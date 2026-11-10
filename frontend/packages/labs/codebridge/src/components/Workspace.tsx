@@ -58,6 +58,13 @@ export interface WorkspaceProps {
    * its breadcrumb. Most labs pass nothing and keep their tabs.
    */
   tabStrip?: React.ReactNode;
+  /**
+   * Draw no tab bar at all, {@link tabBarStart} with it, so the editor starts
+   * at the top. For a host whose open page carries its own header and has no
+   * way back to offer: World Lab's screen and actor editors, which hold the
+   * whole row themselves. {@link children} are still drawn.
+   */
+  hideTabBar?: boolean;
 }
 
 /**
@@ -76,6 +83,7 @@ export const Workspace = ({
   pinnedFileId,
   tabBarStart,
   tabStrip,
+  hideTabBar,
 }: WorkspaceProps) => {
   const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR.initial);
   // Legacy has no draggable file-browser divider, only a collapse toggle; we
@@ -107,20 +115,22 @@ export const Workspace = ({
         </>
       )}
       <div className={styles.editorPane}>
-        <div className={styles.tabBar}>
-          {!hideFileBrowser && fileBrowserCollapsed && (
-            <span className={styles.reopen}>
-              <FileBrowserToggleButton
-                collapsed
-                onClick={() => setFileBrowserCollapsed(false)}
-              />
-            </span>
-          )}
-          {tabBarStart}
-          <div className={styles.tabsFill}>
-            {tabStrip ?? <FileTabs pinnedFileId={pinnedFileId} />}
+        {!hideTabBar && (
+          <div className={styles.tabBar}>
+            {!hideFileBrowser && fileBrowserCollapsed && (
+              <span className={styles.reopen}>
+                <FileBrowserToggleButton
+                  collapsed
+                  onClick={() => setFileBrowserCollapsed(false)}
+                />
+              </span>
+            )}
+            {tabBarStart}
+            <div className={styles.tabsFill}>
+              {tabStrip ?? <FileTabs pinnedFileId={pinnedFileId} />}
+            </div>
           </div>
-        </div>
+        )}
         {children}
         <div className={styles.editor}>
           <CodeEditor />
