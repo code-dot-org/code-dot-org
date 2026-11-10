@@ -75,8 +75,10 @@ below, and are listed last.
   editor, after Back when there is one.
 
 - **Back is an icon.** Its name says where it goes ("Back to Player"), and
-  so does its tooltip. It comes and goes with the page behind, which moves
-  the controls after it; it is never the control focus lands on.
+  so does its tooltip. With no page behind it is drawn disabled, named
+  only "Back", so the controls after it do not move. It is never the
+  control focus lands on; going back to the last page behind disables it
+  under focus, and focus then goes to the page's name.
 
 - **A trait is a `<details>`.** Its header is the `<summary>`, which a
   keyboard reaches by Tab and opens by Enter or Space, and which is read as

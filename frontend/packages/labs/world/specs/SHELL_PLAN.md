@@ -255,7 +255,7 @@ has its own PAGES: a screen, a map or a world is a page of Screens; an
 actor, a rule and an effect are each a page of their own mode. A page's
 header is one row, and its first control is the mode:
 
-    [Screens ▾] [Platform World ▾] ⋯ | Width  Height | undo redo
+    [←] [Screens ▾] [Platform World ▾] ⋯ | Width  Height | undo redo
     [←] [Actors ▾]  [Player ▾]  ⋯ | Game actor           Code
     [←] [Rules ▾]   [Gravity ▾] ⋯                          JS
     [←] [Effects ▾] [Ripple ▾]  ⋯
@@ -306,8 +306,8 @@ in Rules or Effects. The mode switch brings the learner back.
 
 **Back goes to the page last left**, as it was left, trail and all: from
 Gravity, opened by Player's trait, back to Player. It is the arrow before
-the mode, named for where it goes ("Back to Player"), and drawn only while
-there is a page behind. The layout keeps the last 20 pages left this
+the mode, named for where it goes ("Back to Player"), always drawn, and
+disabled while there is no page behind. The layout keeps the last 20 pages left this
 session, dropping any whose file has gone; going back is not leaving, so
 there is no forward. The browser's own Back is not used: the lab is one
 page of studio, and its history is the level's.

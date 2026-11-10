@@ -5,7 +5,7 @@
 // else the Main Screen; any other to its page last open, else its picker,
 // since no actor, rule or effect is the one a learner must mean.
 //
-// Before it, while there is one, Back: to the page last left, as it was.
+// Before it, Back: to the page last left, as it was; disabled with none.
 
 import {
   Button,
@@ -81,18 +81,19 @@ export const ModeSwitcher = ({isReadOnly}: ModeSwitcherProps) => {
 
   return (
     <>
-      {behind && trail?.back && (
-        <Tooltip title={`Back to ${backTo}`}>
+      <Tooltip title={behind ? `Back to ${backTo}` : 'Back'}>
+        {/* A disabled button gets no pointer events, so the tooltip holds on this. */}
+        <span className={styles.back}>
           <IconButton
             size="small"
-            className={styles.back}
-            aria-label={`Back to ${backTo}`}
-            onClick={trail.back}
+            aria-label={behind ? `Back to ${backTo}` : 'Back'}
+            disabled={!behind || !trail?.back}
+            onClick={trail?.back}
           >
             <FontAwesomeV6Icon iconName="arrow-left" iconStyle="solid" />
           </IconButton>
-        </Tooltip>
-      )}
+        </span>
+      </Tooltip>
       <Button
         variant="text"
         size="small"

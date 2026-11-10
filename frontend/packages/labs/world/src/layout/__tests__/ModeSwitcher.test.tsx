@@ -119,9 +119,9 @@ describe('the mode switch', () => {
 });
 
 describe('Back', () => {
-  it('is not there with no page left behind', () => {
+  it('is there but disabled with no page left behind', () => {
     inMode('rules');
-    expect(screen.queryByRole('button', {name: /^Back/})).toBeNull();
+    expect(screen.getByRole('button', {name: 'Back'})).toBeDisabled();
   });
 
   it('names the page it goes back to, and goes', () => {
