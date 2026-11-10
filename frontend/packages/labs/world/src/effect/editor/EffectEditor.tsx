@@ -89,6 +89,8 @@ export interface EffectEditorProps {
    * parameter try-out sliders. None of those touch the file.
    */
   readOnly?: boolean;
+  /** False when the host names the effect itself, and renames it there. */
+  showName?: boolean;
   className?: string;
 }
 
@@ -125,6 +127,7 @@ function EffectEditorContent({
   registry = defaultNodeRegistry,
   onChange,
   readOnly = false,
+  showName = true,
   className,
 }: EffectEditorProps) {
   const [initial] = useState(() => initialDocument ?? createEffectDocument());
@@ -908,6 +911,7 @@ function EffectEditorContent({
                 document={document}
                 onRename={handleRenameEffect}
                 onDescribe={handleDescribeEffect}
+                showName={showName}
                 readOnly={readOnly}
               />
             )}
@@ -1079,6 +1083,7 @@ interface EffectBarProps {
   document: EffectDocument;
   onRename: (name: string) => void;
   onDescribe: (description: string) => void;
+  showName: boolean;
   readOnly: boolean;
 }
 
@@ -1092,29 +1097,37 @@ interface EffectBarProps {
  * effect in a gallery, not the place to explain the graph. That job belongs to
  * the notes and Comment nodes in the workspace itself.
  */
-function EffectBar({document, onRename, onDescribe, readOnly}: EffectBarProps) {
+function EffectBar({
+  document,
+  onRename,
+  onDescribe,
+  showName,
+  readOnly,
+}: EffectBarProps) {
   // Same non-empty-name discipline as functions and parameters: a nameless
   // effect is an unlabelled entry in whatever list a host shows.
   const [nameDraft, setNameDraft] = useState(document.name);
 
   return (
     <div className={styles.functionBar}>
-      <TextField
-        name="effect-name"
-        size="s"
-        className={styles.effectName}
-        disabled={readOnly}
-        aria-label={translate('Effect name')}
-        value={nameDraft}
-        onChange={event => {
-          setNameDraft(event.target.value);
-          const trimmed = event.target.value.trim();
-          if (trimmed.length > 0) {
-            onRename(trimmed);
-          }
-        }}
-        onBlur={() => setNameDraft(document.name)}
-      />
+      {showName && (
+        <TextField
+          name="effect-name"
+          size="s"
+          className={styles.effectName}
+          disabled={readOnly}
+          aria-label={translate('Effect name')}
+          value={nameDraft}
+          onChange={event => {
+            setNameDraft(event.target.value);
+            const trimmed = event.target.value.trim();
+            if (trimmed.length > 0) {
+              onRename(trimmed);
+            }
+          }}
+          onBlur={() => setNameDraft(document.name)}
+        />
+      )}
       <TextField
         name="effect-description"
         size="s"

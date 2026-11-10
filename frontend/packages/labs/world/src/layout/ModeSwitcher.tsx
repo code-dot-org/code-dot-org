@@ -2,25 +2,31 @@
 // as a menu that moves between them (specs/SHELL_PLAN.md, "Modes").
 //
 // A mode comes back as it was left: Screens to the screen or map last open,
-// else the Main Screen; Actors to the actor last open, else the actor
-// picker, since no actor is the one a learner must mean.
+// else the Main Screen; any other to its page last open, else its picker,
+// since no actor, rule or effect is the one a learner must mean.
+//
+// Before it, while there is one, Back: to the page last left, as it was.
 
 import {
   Button,
+  IconButton,
   ListItemIcon,
   ListItemText,
   Menu,
   MenuItem,
+  Tooltip,
 } from '@mui/material';
 import {useState} from 'react';
 
-import {activateFile} from '@code-dot-org/codebridge';
+import {activateFile, useCodebridgeConfig} from '@code-dot-org/codebridge';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 import {useSources} from '@code-dot-org/lab/contexts';
 
 import {ActorSwitcher} from '../actors/switch/ActorSwitcher';
+import {EffectSwitcher} from '../effect/EffectSwitcher';
 import {entryFileOf} from '../mainWorld';
+import {RuleSwitcher} from '../rules/switch/RuleSwitcher';
 import {fileIdAt} from '../runtime/projectFiles';
 
 import styles from './modeSwitcher.module.css';
@@ -30,7 +36,16 @@ import {useTrail} from './TrailContext';
 const MODES: ReadonlyArray<{mode: Mode; name: string; icon: string}> = [
   {mode: 'screens', name: 'Screens', icon: 'display'},
   {mode: 'actors', name: 'Actors', icon: 'user'},
+  {mode: 'rules', name: 'Rules', icon: 'scroll'},
+  {mode: 'effects', name: 'Effects', icon: 'wand-sparkles'},
 ];
+
+/** Each mode's picker, but Screens', which is never needed: it has the entry. */
+const PICKERS = {
+  actors: ActorSwitcher,
+  rules: RuleSwitcher,
+  effects: EffectSwitcher,
+} as const;
 
 export interface ModeSwitcherProps {
   isReadOnly: boolean;
@@ -40,8 +55,11 @@ export const ModeSwitcher = ({isReadOnly}: ModeSwitcherProps) => {
   const trail = useTrail();
   const {currentSources, updateSources} = useSources<MultiFileSource>();
   const [menuAt, setMenuAt] = useState<HTMLElement | null>(null);
-  const [picking, setPicking] = useState(false);
+  const config = useCodebridgeConfig();
+  const [picking, setPicking] = useState<Mode | null>(null);
   const mode = trail?.mode ?? 'screens';
+  const behind = trail?.behind && currentSources.source.files[trail.behind];
+  const backTo = behind ? (config.fileLabel?.(behind) ?? behind.name) : '';
   const here = MODES.find(each => each.mode === mode) ?? MODES[0];
 
   const choose = (wanted: Mode) => {
@@ -56,12 +74,25 @@ export const ModeSwitcher = ({isReadOnly}: ModeSwitcherProps) => {
     if (target) {
       updateSources({...currentSources, source: activateFile(source, target)});
     } else {
-      setPicking(true);
+      setPicking(wanted);
     }
   };
+  const Picker = picking && picking !== 'screens' ? PICKERS[picking] : null;
 
   return (
     <>
+      {behind && trail?.back && (
+        <Tooltip title={`Back to ${backTo}`}>
+          <IconButton
+            size="small"
+            className={styles.back}
+            aria-label={`Back to ${backTo}`}
+            onClick={trail.back}
+          >
+            <FontAwesomeV6Icon iconName="arrow-left" iconStyle="solid" />
+          </IconButton>
+        </Tooltip>
+      )}
       <Button
         variant="text"
         size="small"
@@ -92,11 +123,8 @@ export const ModeSwitcher = ({isReadOnly}: ModeSwitcherProps) => {
           </MenuItem>
         ))}
       </Menu>
-      {picking && (
-        <ActorSwitcher
-          onClose={() => setPicking(false)}
-          isReadOnly={isReadOnly}
-        />
+      {Picker && (
+        <Picker onClose={() => setPicking(null)} isReadOnly={isReadOnly} />
       )}
     </>
   );

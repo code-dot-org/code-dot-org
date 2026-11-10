@@ -7,15 +7,21 @@
 
 import {useEffect, useRef} from 'react';
 
-import type {Trail} from './trail';
+import {onItsPage, type Trail} from './trail';
 
 /** How long the page has to draw what focus goes to, in frames. */
 const PATIENCE = 30;
 
 export function useTrailFocus(trail: Trail): void {
   const tip = trail.at(-1);
-  const key = tip ? `${trail.length}:${JSON.stringify(tip)}` : '';
-  const onTop = trail.length === 1;
+  const onTop = onItsPage(trail);
+  // A trait chosen in the Rule Editor's panel is the same page: focus stays
+  // on what chose it.
+  const key = onTop
+    ? `page:${trail[0].fileId}`
+    : tip
+      ? `${trail.length}:${JSON.stringify(tip)}`
+      : '';
   const seen = useRef(key);
   useEffect(() => {
     if (seen.current === key) {

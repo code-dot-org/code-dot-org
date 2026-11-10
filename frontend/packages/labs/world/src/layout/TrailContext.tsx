@@ -17,6 +17,9 @@ export interface TrailContextValue {
   mode?: Mode;
   /** The page last open in `mode` this session, if it is still there. */
   lastTop?: (mode: Mode) => string | undefined;
+  /** The file of the page last left this session, which `back` returns to. */
+  behind?: string;
+  back?: () => void;
   /** Open `script` in `fileId`, or close the one open there. */
   setScript: (fileId: string, script: ScriptStep | null) => void;
   /** Where the breadcrumb bar holds the open page's actions (`TrailActions`). */

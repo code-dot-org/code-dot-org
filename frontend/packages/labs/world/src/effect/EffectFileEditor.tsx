@@ -9,12 +9,15 @@
 // here is the join between Codebridge's text-file world and the editor's
 // document world.
 
-import {useCallback, useRef, useState} from 'react';
+import {useCallback, useState} from 'react';
 
 import type {CustomEditorProps} from '@code-dot-org/codebridge';
+import type {MultiFileSource} from '@code-dot-org/core/api';
+import {useSources} from '@code-dot-org/lab/contexts';
 
 import {EffectEditor} from './editor';
 import styles from './effectFileEditor.module.css';
+import {EffectHeading} from './EffectHeading';
 import {parseEffectDocument, serializeEffectDocument} from './model';
 import {createEffectDocument} from './model/document';
 import type {EffectDocument} from './model/types';
@@ -44,46 +47,72 @@ function readDocument(
 }
 
 export const EffectFileEditor = ({
+  fileId,
   initialContents,
   isReadOnly,
   onChange,
 }: CustomEditorProps) => {
-  // Read once: Codebridge keys this component by file id, so it remounts (and
-  // re-reads `initialContents`) when the active file changes. Re-parsing on
-  // every render would also fight the editor's own undo history.
-  const [parsed] = useState(() => readDocument(initialContents));
+  // Read once per opening: Codebridge keys this component by file id, so it
+  // remounts when the active file changes; and again when the project is
+  // REPLACED (a rename, a version restored), which only `sourcesEpoch` says.
+  // Re-parsing on every render would fight the editor's own undo history.
+  const {sourcesEpoch} = useSources<MultiFileSource>();
+  const [opened, setOpened] = useState(() => ({
+    epoch: sourcesEpoch,
+    contents: initialContents,
+    parsed: readDocument(initialContents),
+  }));
+  const [name, setName] = useState(opened.parsed.document?.name ?? '');
+  if (opened.epoch !== sourcesEpoch) {
+    const parsed = readDocument(initialContents);
+    setOpened({epoch: sourcesEpoch, contents: initialContents, parsed});
+    setName(parsed.document?.name ?? '');
+  }
+  const {parsed} = opened;
 
   // The editor hands back a document; the file wants text. Serializing here
   // rather than in the editor keeps the editor unaware there is a file at all.
   const handleChange = useCallback(
-    (document: EffectDocument) => onChange(serializeEffectDocument(document)),
+    (document: EffectDocument) => {
+      setName(document.name);
+      onChange(serializeEffectDocument(document));
+    },
     [onChange],
   );
-
-  // Only used when the file did not parse, and only to keep the hook count
-  // stable across the two branches below.
-  const contentsRef = useRef(initialContents);
+  const head = (
+    <div className={styles.head}>
+      <EffectHeading fileId={fileId} name={name} isReadOnly={isReadOnly} />
+    </div>
+  );
 
   if (!parsed.document) {
     return (
-      <div className={styles.error} role="alert">
-        <p className={styles.errorMessage}>{parsed.error}</p>
-        {/* The raw text, so the learner (or whoever is helping) can see what
+      <div className={styles.page}>
+        {head}
+        <div className={styles.error} role="alert">
+          <p className={styles.errorMessage}>{parsed.error}</p>
+          {/* The raw text, so the learner (or whoever is helping) can see what
             is actually in the file. Not editable here: a graph editor is the
             wrong tool for repairing JSON by hand, and offering a half-working
             one would be worse than saying so. */}
-        <pre className={styles.errorSource}>{contentsRef.current}</pre>
+          <pre className={styles.errorSource}>{opened.contents}</pre>
+        </div>
       </div>
     );
   }
 
   return (
-    <EffectEditor
-      className={styles.editor}
-      initialDocument={parsed.document}
-      onChange={handleChange}
-      readOnly={isReadOnly}
-    />
+    <div className={styles.page}>
+      {head}
+      <EffectEditor
+        key={opened.epoch}
+        className={styles.editor}
+        initialDocument={parsed.document}
+        onChange={handleChange}
+        readOnly={isReadOnly}
+        showName={false}
+      />
+    </div>
   );
 };
 

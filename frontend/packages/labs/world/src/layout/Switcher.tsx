@@ -24,9 +24,15 @@ export interface SwitcherSection {
   /** The Font Awesome icon a tile with no picture shows. */
   icon: string;
   items: readonly SwitcherItem[];
-  /** The label of the way to add one; none, and there is none. */
-  add?: string;
-  onAdd?: () => void;
+  /** The ways to add one, at the section's foot. */
+  adds?: readonly SwitcherAdd[];
+}
+
+export interface SwitcherAdd {
+  label: string;
+  /** A Font Awesome icon; a plus when none is given. */
+  icon?: string;
+  onAdd: () => void;
 }
 
 export interface SwitcherProps {
@@ -96,18 +102,26 @@ export const Switcher = ({
                 </li>
               ))}
             </ul>
-            {!isReadOnly && section.add && section.onAdd && (
-              <Button
-                variant="text"
-                size="small"
-                startIcon={
-                  <FontAwesomeV6Icon iconName="plus" iconStyle="solid" />
-                }
-                onClick={section.onAdd}
-              >
-                {section.add}
-              </Button>
-            )}
+            {!isReadOnly && section.adds?.length ? (
+              <div className={styles.adds}>
+                {section.adds.map(add => (
+                  <Button
+                    key={add.label}
+                    variant="text"
+                    size="small"
+                    startIcon={
+                      <FontAwesomeV6Icon
+                        iconName={add.icon ?? 'plus'}
+                        iconStyle="solid"
+                      />
+                    }
+                    onClick={add.onAdd}
+                  >
+                    {add.label}
+                  </Button>
+                ))}
+              </div>
+            ) : null}
           </section>
         ))}
       </div>

@@ -37,15 +37,13 @@ export const PlaceSwitcher = ({
         title: 'Screens',
         icon: 'display',
         items: screens,
-        add: 'New screen',
-        onAdd: () => onNew('screens'),
+        adds: [{label: 'New screen', onAdd: () => onNew('screens')}],
       },
       {
         title: 'Maps',
         icon: 'map',
         items: maps,
-        add: 'New map',
-        onAdd: () => onNew('maps'),
+        adds: [{label: 'New map', onAdd: () => onNew('maps')}],
       },
     ]}
     currentId={currentId}

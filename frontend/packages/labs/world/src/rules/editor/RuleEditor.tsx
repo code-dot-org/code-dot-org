@@ -35,7 +35,7 @@ import {
 import {MemberPage} from '../../actors/editor/MemberPage';
 import {BUILTIN_RULE_META} from '../../blockly/builtinMeta';
 import {parseRuleMeta, type RuleMeta} from '../../blockly/ruleMeta';
-import {requestFileAct} from '../../files/fileActs';
+import {JavaScriptButton} from '../../debug/JavaScriptButton';
 import {fileLabel} from '../../files/fileLabel';
 import {useScriptStep} from '../../layout/TrailContext';
 import {filePath, projectFiles} from '../../runtime/projectFiles';
@@ -77,6 +77,7 @@ import {
   stepsOf,
   type StepAt,
 } from '../ruleSteps';
+import {RuleHeading} from '../switch/RuleHeading';
 
 import styles from './ruleEditor.module.css';
 import {RulePropertyRow} from './RulePropertyRow';
@@ -992,18 +993,10 @@ export const RuleEditor = (props: CustomEditorProps) => {
   return (
     <div className={styles.editor} data-testid="rule-editor">
       <div className={styles.head}>
-        <Typography variant="h4" component="h2" className={styles.name}>
-          {data.name}
-        </Typography>
-        {!isReadOnly && (
-          <Button
-            variant="text"
-            size="small"
-            onClick={() => void requestFileAct({act: 'rename', fileId})}
-          >
-            Rename
-          </Button>
-        )}
+        <RuleHeading fileId={fileId} name={data.name} isReadOnly={isReadOnly} />
+        <div className={styles.headEnd}>
+          <JavaScriptButton />
+        </div>
       </div>
       <div className={styles.body}>
         <div

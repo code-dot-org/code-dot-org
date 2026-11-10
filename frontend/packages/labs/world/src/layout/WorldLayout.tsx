@@ -48,6 +48,7 @@ import {
   follow,
   isTopFile,
   modeOf,
+  onItsPage,
   withScript,
   type Mode,
   type ScriptStep,
@@ -63,6 +64,8 @@ const clamp = (value: number, min: number, max: number) =>
 
 const INSTRUCTIONS = {initial: 320, min: 200, max: 640};
 const PREVIEW = {initial: 460, min: 240, max: 900};
+/** How many pages Back remembers. */
+const PAGES_KEPT = 20;
 
 /**
  * The World Lab workspace, mirroring web-lab's `WebLayout`: the instructions /
@@ -147,7 +150,20 @@ const WorldLayout = () => {
     fileId => shouldShowFile(source.files[fileId]),
     fileId => isTopFile(source.files[fileId]?.name),
   );
+  // The pages left behind this session, newest last, each as its trail was,
+  // for Back, which sets the trail itself and so is not a leaving.
+  const pagesBehind = useRef<Trail[]>([]);
   if (trail !== storedTrail) {
+    const was = storedTrail[0]?.fileId;
+    if (
+      was &&
+      trail[0]?.fileId !== was &&
+      pagesBehind.current.at(-1) !== storedTrail
+    ) {
+      pagesBehind.current = [...pagesBehind.current, storedTrail].slice(
+        -PAGES_KEPT,
+      );
+    }
     setTrail(trail);
   }
   const topFile = trail[0] && source.files[trail[0].fileId];
@@ -164,8 +180,22 @@ const WorldLayout = () => {
       : undefined;
   }, []);
   // A mode's own page has its header and nothing to go back to: no bar.
-  const onTop =
-    trail.length === 1 && Boolean(topFile && isTopFile(topFile.name));
+  const onTop = onItsPage(trail) && Boolean(topFile && isTopFile(topFile.name));
+  // The page Back goes to: the newest left whose file is still there.
+  pagesBehind.current = pagesBehind.current.filter(page =>
+    shouldShowFile(source.files[page[0].fileId]),
+  );
+  const behind = pagesBehind.current.at(-1)?.[0].fileId;
+  const back = useCallback(() => {
+    const page = pagesBehind.current.pop();
+    const tip = page?.at(-1);
+    if (!page || !tip) {
+      return;
+    }
+    setTrail(page);
+    const now = sourcesRef.current;
+    updateRef.current({...now, source: activateFile(now.source, tip.fileId)});
+  }, []);
   useTrailFocus(trail);
   const trailRef = useRef(trail);
   trailRef.current = trail;
@@ -197,11 +227,13 @@ const WorldLayout = () => {
       goTo,
       mode,
       lastTop,
+      behind,
+      back,
       setScript,
       actionsHost,
       setActionsHost,
     }),
-    [trail, goTo, mode, lastTop, setScript, actionsHost],
+    [trail, goTo, mode, lastTop, behind, back, setScript, actionsHost],
   );
   const [instructionsWidth, setInstructionsWidth] = useState(
     INSTRUCTIONS.initial,

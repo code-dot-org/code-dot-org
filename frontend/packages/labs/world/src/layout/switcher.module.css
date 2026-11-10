@@ -24,6 +24,12 @@
   margin: 0;
 }
 
+.adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
 .places {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));

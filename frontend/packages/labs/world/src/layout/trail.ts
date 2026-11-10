@@ -40,20 +40,46 @@ const sameScript = (a?: ScriptStep, b?: ScriptStep): boolean =>
   a?.kind === b?.kind &&
   (!('id' in (a ?? {})) || (a as {id: string}).id === (b as {id: string}).id);
 
-/** What a top step's editor is a mode of: its screens, or its actors. */
-export type Mode = 'screens' | 'actors';
+/** What a top step's editor is a mode of. */
+export type Mode = 'screens' | 'actors' | 'rules' | 'effects';
+
+const MODE_OF_EXTENSION: Readonly<Record<string, Mode>> = {
+  screen: 'screens',
+  map: 'screens',
+  world: 'screens',
+  actor: 'actors',
+  rule: 'rules',
+  effect: 'effects',
+};
+
+const extensionOf = (name: string | undefined): string =>
+  /\.([^.]+)$/.exec(name ?? '')?.[1] ?? '';
 
 /**
  * Whether a file is a TOP step: a page a mode opens on, with its own header
  * and no way back to offer, which the trail therefore starts again at. A
- * screen, a map or a world is the Screens mode's; an actor the Actors mode's.
+ * screen, a map or a world is the Screens mode's; an actor, a rule and an
+ * effect are each their own mode's.
  */
 export const isTopFile = (name: string | undefined): boolean =>
-  /\.(screen|map|world|actor)$/.test(name ?? '');
+  extensionOf(name) in MODE_OF_EXTENSION;
 
 /** The mode a top step's file belongs to. */
 export const modeOf = (name: string | undefined): Mode =>
-  name?.endsWith('.actor') ? 'actors' : 'screens';
+  MODE_OF_EXTENSION[extensionOf(name)] ?? 'screens';
+
+/**
+ * Whether the trail is still on its page: its one step, or a rule's trait
+ * chosen in the Rule Editor's own panel, which is the page showing more of
+ * itself rather than something opened inside it.
+ */
+export const onItsPage = (trail: Trail): boolean =>
+  trail.length > 0 &&
+  trail
+    .slice(1)
+    .every(
+      step => step.fileId === trail[0].fileId && step.script?.kind === 'trait',
+    );
 
 /**
  * The trail once `activeId` is the file in front.

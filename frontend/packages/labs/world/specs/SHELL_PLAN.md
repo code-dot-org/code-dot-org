@@ -250,27 +250,38 @@ the Game tab, and went back by the breadcrumb, with no page errors.
 ## Modes
 
 SUPERSEDES the first-step rule of step 1 and the switcher's "beside" of
-step 4. The lab has two MODES, Screens and Actors. Each has its own PAGES:
-a screen, a map or a world is a page of Screens; an actor is a page of
-Actors. A page's header is one row, and its first control is the mode:
+step 4. The lab has four MODES: Screens, Actors, Rules and Effects. Each
+has its own PAGES: a screen, a map or a world is a page of Screens; an
+actor, a rule and an effect are each a page of their own mode. A page's
+header is one row, and its first control is the mode:
 
     [Screens ▾] [Platform World ▾] ⋯ | Width  Height | undo redo
-    [Actors ▾]  [Player ▾]         ⋯ | Game actor          Code
+    [←] [Actors ▾]  [Player ▾]  ⋯ | Game actor           Code
+    [←] [Rules ▾]   [Gravity ▾] ⋯                          JS
+    [←] [Effects ▾] [Ripple ▾]  ⋯
 
 The second control is the page's name, opening its mode's picker: the
-Screens and Maps switcher, or the actor picker (game actors and
-interface actors, each with New). ⋯ is Rename, Clone and Delete on a screen
-or map, and Rename and Delete on an actor.
+Screens and Maps switcher; the actor picker (game actors and interface
+actors, each with New); the rule picker (the project's `.rule` files, with
+New and the stock shelf); or the effect picker (likewise). ⋯ is Rename,
+Clone and Delete on a screen, a map, a rule or an effect, and Rename and
+Delete on an actor. A rule another rule needs is refused at Delete
+(`rules/deleteGuard`). The Effect Editor's own name field is not drawn
+under the header (`EffectEditor`'s `showName`); its description is.
 
 **A page has no breadcrumb.** Its header is the way between pages, and
 there is nothing before it to go back to, so Codebridge's tab bar is not
 drawn (`Workspace`'s `hideTabBar`). What is opened INSIDE a page — its
-code, a placement's code, a rule from a trait, a drawing, a tween — is a
-step after it, and the breadcrumb is drawn while one is open:
+code, a placement's code, a drawing, a tween, a rule's member or step —
+is a step after it, and the breadcrumb is drawn while one is open:
 
     Player › Code
-    Player › Physics › Can Move
+    Gravity › Affected by Gravity › (one of its steps)
     Platform World › Code
+
+A rule's trait chosen in the Rule Editor's own panel is the page showing
+more of itself, not a step inside it: no breadcrumb, and focus stays on
+the trait (`onItsPage`).
 
 **The trail starts at the page in front.** When the active file changes:
 
@@ -287,7 +298,16 @@ last page this session. Choosing Screens goes back to the screen or map
 last open, else the Main Screen; choosing Actors goes back to the actor
 last open, else opens the actor picker, and Escape there stays in Screens.
 Opening an actor from a screen (the palette's Open) is going to it in
-Actors: Screens brings the learner back to the screen.
+Actors; opening a trait's rule or an effect from an actor is going to it
+in Rules or Effects. The mode switch brings the learner back.
+
+**Back goes to the page last left**, as it was left, trail and all: from
+Gravity, opened by Player's trait, back to Player. It is the arrow before
+the mode, named for where it goes ("Back to Player"), and drawn only while
+there is a page behind. The layout keeps the last 20 pages left this
+session, dropping any whose file has gone; going back is not leaving, so
+there is no forward. The browser's own Back is not used: the lab is one
+page of studio, and its history is the level's.
 
 **Focus follows what opens** (`layout/trailFocus`): to the breadcrumb's
 last step on a step inside a page, and to the page's name in its header
@@ -304,9 +324,11 @@ map's Width and Height carry their labels beside their boxes, not over
 them. The breadcrumb's bar is Codebridge's 40-pixel row, which draws no rule
 under it, and is a pixel short of the band.
 
-BUILT. `layout/trail.ts` (`isTopFile`, `modeOf`, `follow`),
-`layout/ModeSwitcher`, `layout/Switcher` (the picker both modes use),
-`actors/switch/ActorSwitcher` and `ActorHeading`; Codebridge's
+BUILT. `layout/trail.ts` (`isTopFile`, `modeOf`, `follow`, `onItsPage`),
+`layout/ModeSwitcher` (with Back), `layout/Switcher` (the picker every mode
+uses), `layout/PageHeading` (the actor's, rule's and effect's head),
+`actors/switch/ActorSwitcher` and `ActorHeading`, `rules/switch/RuleSwitcher`
+and `RuleHeading`, `effect/EffectSwitcher` and `EffectHeading`; Codebridge's
 `Workspace.hideTabBar`, and `FileMenus` moved from the tab bar into the
 workspace's children so the file acts stay mounted without it. The actor
 picker asks the sandbox for any picture not yet known, and the map editor
@@ -316,7 +338,11 @@ Actors, focus on its name; its Code as Player › Code with focus on the
 step; back by the step to the actor with focus on its name; Screens back
 to Platform World; Actors back to Player; Actors from a fresh session
 opening the picker with every actor's picture, and Escape staying in
-Screens; the screen's code as Platform World › Code.
+Screens; the screen's code as Platform World › Code. Rules and Effects:
+Player's Gravity trait opening Gravity in Rules with Back to Player and
+no breadcrumb; a trait chosen in its panel keeping both; Back to Player in
+Actors; Effects opening its picker, then Ripple; Rules back to Gravity; the
+rule picker listing the project's rules. Both heads are 41 pixels.
 
 ## Not in this phase
 

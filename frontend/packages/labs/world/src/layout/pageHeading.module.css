@@ -1,4 +1,4 @@
-/* The mode, the name and its actions, at the head of the Actor Editor, as
+/* The mode, the name and its actions, at the head of a mode's page, as
    the Screen/Map toolbar has them (`mapEditor/placeHeading.module.css`). */
 .heading {
   display: flex;

@@ -5,9 +5,20 @@
 import {fireEvent, render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
-import {EffectFileEditor} from '../EffectFileEditor';
 import {serializeEffectDocument} from '../model';
 import {rippleEffect} from '../stock';
+
+const sources = {epoch: 0};
+vi.mock('@code-dot-org/lab/contexts', async importOriginal => ({
+  ...(await importOriginal<object>()),
+  useSources: () => ({
+    currentSources: {source: {files: {}, folders: {}}},
+    updateSources: vi.fn(),
+    sourcesEpoch: sources.epoch,
+  }),
+}));
+
+const {EffectFileEditor} = await import('../EffectFileEditor');
 
 const props = (overrides: Partial<Parameters<typeof EffectFileEditor>[0]>) => ({
   fileId: 'ripple',
@@ -26,14 +37,19 @@ describe('EffectFileEditor', () => {
       />,
     );
 
-    expect(screen.getByLabelText('Effect name')).toHaveValue('Ripple');
+    // In the page's head, as the name that opens the effect picker.
+    expect(screen.getByRole('button', {name: /Ripple/})).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
+    expect(screen.queryByLabelText('Effect name')).toBeNull();
   });
 
   it('treats an empty file as a new effect, not a broken one', () => {
     // Codebridge creates a new file with no contents at all.
     render(<EffectFileEditor {...props({initialContents: ''})} />);
 
-    expect(screen.getByLabelText('Effect name')).toBeInTheDocument();
+    expect(screen.getByLabelText('Effect description')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -93,6 +109,37 @@ describe('EffectFileEditor', () => {
       />,
     );
 
-    expect(screen.getByLabelText('Effect name')).toBeDisabled();
+    expect(screen.getByLabelText('Effect description')).toBeDisabled();
+    expect(screen.queryByRole('button', {name: 'Effect actions'})).toBeNull();
+  });
+
+  it('reads the file again when the project is replaced, as by a rename', () => {
+    const onChange = vi.fn();
+    const contents = serializeEffectDocument(rippleEffect);
+    const {rerender} = render(
+      <EffectFileEditor {...props({initialContents: contents, onChange})} />,
+    );
+    sources.epoch = 1;
+    rerender(
+      <EffectFileEditor
+        {...props({
+          initialContents: serializeEffectDocument({
+            ...rippleEffect,
+            name: 'Wave',
+          }),
+          onChange,
+        })}
+      />,
+    );
+    expect(screen.getByRole('button', {name: /Wave/})).toBeInTheDocument();
+
+    // …and an edit after it keeps the new name, rather than writing the old.
+    fireEvent.change(screen.getByLabelText('Effect description'), {
+      target: {value: 'Wavy'},
+    });
+    expect(JSON.parse(onChange.mock.calls.at(-1)?.[0] as string).name).toBe(
+      'Wave',
+    );
+    sources.epoch = 0;
   });
 });

@@ -10,18 +10,20 @@
   background: var(--background-neutral-primary);
 }
 
+/* As tall as the preview's header beside it (`actorEditor.module.css`). */
 .head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 0.75rem;
-  padding: 0.5rem;
+  height: 2.5rem;
+  box-sizing: content-box;
+  padding: 0 0.5rem;
   flex-shrink: 0;
   border-bottom: var(--lab-border-default);
 }
 
-.name {
-  align-self: center;
-  margin: 0;
+.headEnd {
+  margin-left: auto;
 }
 
 .body {

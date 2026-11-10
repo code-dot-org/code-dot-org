@@ -6,6 +6,7 @@ import {
   follow,
   isTopFile,
   modeOf,
+  onItsPage,
   scriptOf,
   withScript,
   type Trail,
@@ -70,16 +71,46 @@ describe('the trail', () => {
 });
 
 describe('a mode', () => {
-  it('has screens, maps and worlds as its pages, or actors', () => {
-    expect(['a.screen', 'b.map', 'c.world', 'd.actor'].map(isTopFile)).toEqual([
-      true,
-      true,
-      true,
-      true,
-    ]);
-    expect(isTopFile('gravity.rule')).toBe(false);
+  it('has screens, maps and worlds as its pages, or actors, rules or effects', () => {
+    expect(
+      ['a.screen', 'b.map', 'c.world', 'd.actor', 'e.rule', 'f.effect'].map(
+        isTopFile,
+      ),
+    ).toEqual([true, true, true, true, true, true]);
+    expect(isTopFile('ball.png')).toBe(false);
+    expect(isTopFile('gravity.js')).toBe(false);
     expect(modeOf('d.actor')).toBe('actors');
     expect(modeOf('b.map')).toBe('screens');
+    expect(modeOf('e.rule')).toBe('rules');
+    expect(modeOf('f.effect')).toBe('effects');
+  });
+
+  it('is still on its page with a rule trait chosen, and not inside it', () => {
+    expect(onItsPage([{fileId: 'r'}])).toBe(true);
+    expect(
+      onItsPage([
+        {fileId: 'r'},
+        {fileId: 'r', script: {kind: 'trait', id: 'T'}},
+      ]),
+    ).toBe(true);
+    expect(
+      onItsPage([{fileId: 'p'}, {fileId: 'p', script: {kind: 'code'}}]),
+    ).toBe(false);
+    expect(
+      onItsPage([
+        {fileId: 'r'},
+        {fileId: 'r', script: {kind: 'trait', id: 'T'}},
+        {fileId: 'r', script: {kind: 'member', id: 'm', trait: 'T'}},
+      ]),
+    ).toBe(false);
+    expect(onItsPage([])).toBe(false);
+  });
+
+  it('starts again at a rule opened from an actor', () => {
+    const trail = [{fileId: 'player'}];
+    expect(
+      follow(trail, 'gravity', 'main', undefined, id => id === 'gravity'),
+    ).toEqual([{fileId: 'gravity'}]);
   });
 });
 

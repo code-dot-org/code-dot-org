@@ -107,15 +107,15 @@ export const ActorSwitcher = ({
           title: 'Game actors',
           icon: 'user',
           items: byPurpose.game,
-          add: 'New game actor',
-          onAdd: () => make('game'),
+          adds: [{label: 'New game actor', onAdd: () => make('game')}],
         },
         {
           title: 'Interface actors',
           icon: 'window-maximize',
           items: byPurpose.interface,
-          add: 'New interface actor',
-          onAdd: () => make('interface'),
+          adds: [
+            {label: 'New interface actor', onAdd: () => make('interface')},
+          ],
         },
       ]}
       currentId={currentId}

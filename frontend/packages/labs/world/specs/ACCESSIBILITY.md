@@ -69,9 +69,14 @@ below, and are listed last.
 
 - **A page's name is a button, not a heading.** The Actor Editor's `h2`
   went with its title row (SHELL_PLAN.md, "Modes"): the actor's name is the
-  header's picker button, as a screen's name already was. A screen reader
-  that moves by headings finds neither page's name; the mode button and the
-  name are the first two stops in the editor.
+  header's picker button, as a screen's name already was. The Rule Editor's
+  `h2` went the same way. A screen reader that moves by headings finds no
+  page's name; the mode button and the name are the first stops in the
+  editor, after Back when there is one.
+
+- **Back is an icon.** Its name says where it goes ("Back to Player"), and
+  so does its tooltip. It comes and goes with the page behind, which moves
+  the controls after it; it is never the control focus lands on.
 
 - **A trait is a `<details>`.** Its header is the `<summary>`, which a
   keyboard reaches by Tab and opens by Enter or Space, and which is read as

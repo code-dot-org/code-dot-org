@@ -173,7 +173,11 @@ describe('the Rule Editor', () => {
       within(steps).getByText('applyVelocity, during push'),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', {name: 'Gravity'}));
+    fireEvent.click(
+      within(
+        screen.getByRole('region', {name: 'Properties and traits'}),
+      ).getByRole('button', {name: 'Gravity'}),
+    );
     expect(document.activeElement).toBe(name);
   });
 
@@ -397,7 +401,9 @@ describe('a rule’s trait', () => {
       ]),
     );
     expect(document.activeElement).toBe(
-      screen.getByRole('button', {name: 'Gravity'}),
+      within(
+        screen.getByRole('region', {name: 'Properties and traits'}),
+      ).getByRole('button', {name: 'Gravity'}),
     );
   });
 });

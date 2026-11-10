@@ -2,8 +2,27 @@
    blocklyFileEditor.module.css. `EffectEditor` lays itself out as a flex
    column (palette beside a stack of rows); this only has to give it a sized
    box to fill. */
-.editor {
+.page {
+  display: flex;
+  flex-direction: column;
   height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* As tall as the preview's header beside it (`actorEditor.module.css`). */
+.head {
+  display: flex;
+  align-items: center;
+  height: 2.5rem;
+  box-sizing: content-box;
+  padding: 0 0.5rem;
+  flex-shrink: 0;
+  border-bottom: var(--lab-border-default);
+}
+
+.editor {
+  flex: 1;
   min-height: 0;
   min-width: 0;
 }
@@ -13,7 +32,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  height: 100%;
+  flex: 1;
   min-height: 0;
   padding: 1rem;
   overflow: auto;
