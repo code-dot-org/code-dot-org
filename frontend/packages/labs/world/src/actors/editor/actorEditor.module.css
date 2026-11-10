@@ -616,3 +616,15 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* The traits, as the Map Editor's inspector lists them. */
+.traits {
+  padding: 0.5rem;
+}
+
+/* Rule and Remove, at the foot of an open trait. */
+.traitActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.125rem;
+}

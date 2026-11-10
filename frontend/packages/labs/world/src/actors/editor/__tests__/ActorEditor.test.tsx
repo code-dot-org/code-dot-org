@@ -99,6 +99,17 @@ const open = (contents = PLAYER) =>
 
 const written = () => JSON.parse(onChange.mock.calls.at(-1)![0] as string);
 
+/** A trait's item in the panel, opened by its header as a person would. */
+const openTrait = (name: string): HTMLDetailsElement => {
+  const item = screen
+    .getByText(name, {selector: 'summary *'})
+    .closest('details')!;
+  if (!item.open) {
+    fireEvent.click(item.querySelector('summary')!);
+  }
+  return item;
+};
+
 describe('the Actor Editor', () => {
   it('opens a data-shaped actor', () => {
     open();
@@ -475,7 +486,7 @@ describe('the Actor Editor', () => {
 
   it('shows each trait with what can be set on it, and takes one away', () => {
     open();
-    const jumps = screen.getByRole('region', {name: 'Jumps'});
+    const jumps = openTrait('Jumps');
     const field = within(jumps).getAllByRole('spinbutton')[0];
     fireEvent.change(field, {target: {value: '777'}});
     fireEvent.blur(field);
@@ -487,11 +498,35 @@ describe('the Actor Editor', () => {
     expect(written().traits).not.toContain('Jumping#JumpsTrait');
   });
 
+  it('shows each trait closed, as the Map Editor does', () => {
+    open();
+    const jumps = screen
+      .getByText('Jumps', {selector: 'summary *'})
+      .closest('details')!;
+    expect(jumps.open).toBe(false);
+    expect(openTrait('Jumps').open).toBe(true);
+  });
+
+  it('opens a trait just taken from the menu', () => {
+    open();
+    fireEvent.click(screen.getByRole('button', {name: 'Enhance Actor'}));
+    const offered = within(screen.getByRole('menu'))
+      .getAllByRole('menuitem')
+      .find(item => item.textContent !== 'Enhancements…')!;
+    const name = offered.querySelector(
+      '.MuiListItemText-primary',
+    )!.textContent!;
+    fireEvent.click(offered);
+    expect(
+      screen.getByText(name, {selector: 'summary *'}).closest('details')!.open,
+    ).toBe(true);
+  });
+
   it('opens the rule a trait is written in', () => {
     const acts = vi.fn(async () => undefined);
     setFileActHandler(acts);
     open();
-    const jumps = screen.getByRole('region', {name: 'Jumps'});
+    const jumps = openTrait('Jumps');
     fireEvent.click(
       within(jumps).getByRole('button', {name: /^Open the .* rule$/}),
     );

@@ -29,6 +29,7 @@ import {
 } from 'react';
 
 import {usePrompts, type CustomEditorProps} from '@code-dot-org/codebridge';
+import Accordion from '@code-dot-org/component-library/accordion';
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
@@ -57,6 +58,7 @@ import {fileLabel} from '../../files/fileLabel';
 import {useScriptStep} from '../../layout/TrailContext';
 import {showsRuleSource, type WorldLevelProperties} from '../../levelData';
 import {gameModuleOf} from '../../mainWorld';
+import mapStyles from '../../mapEditor/mapEditor.module.css';
 import {useAfterImport} from '../../mapEditor/useAfterImport';
 import {StepPageView} from '../../rules/editor/StepPage';
 import {
@@ -265,6 +267,25 @@ export const ActorEditor = (props: CustomEditorProps) => {
   /** The member just made, whose page opens on its design. */
   const [fresh, setFresh] = useState<string | null>(null);
   const [enhanceAt, setEnhanceAt] = useState<HTMLElement | null>(null);
+  /** The trait last added from the menu, opened once it is drawn. */
+  const [justAdded, setJustAdded] = useState<string>();
+  const traitList = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!justAdded) {
+      return;
+    }
+    const details = [
+      ...(traitList.current?.querySelectorAll<HTMLElement>('[data-trait]') ??
+        []),
+    ]
+      .find(label => label.dataset.trait === justAdded)
+      ?.closest('details');
+    if (details) {
+      details.open = true;
+      details.scrollIntoView?.({block: 'nearest'});
+      setJustAdded(undefined);
+    }
+  });
   const {promptForName, confirm} = usePrompts();
   const [effectAt, setEffectAt] = useState<HTMLElement | null>(null);
   const [newName, setNewName] = useState('');
@@ -1198,79 +1219,94 @@ export const ActorEditor = (props: CustomEditorProps) => {
                   </div>
                 )}
               </section>
-              {taken.map(trait => (
-                <section
-                  key={trait.value}
-                  className={styles.group}
-                  aria-label={trait.name}
-                >
-                  <div className={styles.groupHead}>
-                    <Typography variant="body2" component="h3">
-                      {trait.name}
-                    </Typography>
-                    <div className={styles.groupActions}>
-                      {/* Where the trait is written: its rule, opened as a
-                          step on the trail, which is how a learner reads
-                          what a trait does and changes it
-                          (specs/ACTORS_AS_DATA_PLAN.md, step 7). */}
-                      {ruleSource && trait.rulePath && (
-                        <Button
-                          variant="text"
-                          size="extraSmall"
-                          aria-label={`Open the ${trait.rule} rule`}
-                          onClick={() =>
-                            void requestFileAct({
-                              act: 'open',
-                              path: `${trait.rulePath}.rule`,
-                            })
-                          }
+              {taken.length > 0 && (
+                // The Map Editor's inspector, so a trait reads the same in
+                // both: closed until asked for, its description first and its
+                // values in the same controls (`ValueField`).
+                <div ref={traitList} className={styles.traits}>
+                  <Accordion
+                    className={mapStyles.inspectorAccordion}
+                    items={taken.map(trait => ({
+                      id: trait.value,
+                      label: (
+                        <Typography
+                          variant="body2"
+                          component="span"
+                          data-trait={trait.value}
                         >
-                          Rule
-                        </Button>
-                      )}
-                      {!isReadOnly && (
-                        <Button
-                          variant="text"
-                          size="extraSmall"
-                          aria-label={`Remove ${trait.name}`}
-                          onClick={() => edit(removeTrait(data, trait))}
-                        >
-                          Remove
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                  {trait.description && (
-                    <Typography
-                      variant="body3"
-                      component="p"
-                      className={styles.note}
-                    >
-                      {trait.description}
-                    </Typography>
-                  )}
-                  {trait.properties
-                    .filter(property => takesValue(property.type))
-                    .map(property => (
-                      <ValueField
-                        key={property.setter}
-                        name={`trait-${property.setter}`}
-                        label={capitalize(property.name)}
-                        type={property.type}
-                        pictures={pictureNames}
-                        value={
-                          valueText(
-                            (data.values ?? []).find(
-                              value => value.setter === property.setter,
-                            ),
-                          ) ?? property.default
-                        }
-                        isReadOnly={isReadOnly}
-                        onValue={text => edit(setValue(data, property, text))}
-                      />
-                    ))}
-                </section>
-              ))}
+                          <strong>{trait.name}</strong>
+                        </Typography>
+                      ),
+                      content: (
+                        <div className={mapStyles.inspectorGroup}>
+                          {trait.description && (
+                            <Typography
+                              variant="body3"
+                              component="p"
+                              className={styles.note}
+                            >
+                              {trait.description}
+                            </Typography>
+                          )}
+                          {trait.properties
+                            .filter(property => takesValue(property.type))
+                            .map(property => (
+                              <ValueField
+                                key={property.setter}
+                                name={`trait-${property.setter}`}
+                                label={capitalize(property.name)}
+                                type={property.type}
+                                pictures={pictureNames}
+                                value={
+                                  valueText(
+                                    (data.values ?? []).find(
+                                      value => value.setter === property.setter,
+                                    ),
+                                  ) ?? property.default
+                                }
+                                isReadOnly={isReadOnly}
+                                onValue={text =>
+                                  edit(setValue(data, property, text))
+                                }
+                              />
+                            ))}
+                          <div className={styles.traitActions}>
+                            {/* Where the trait is written: its rule, opened
+                                as a step on the trail, which is how a learner
+                                reads what a trait does and changes it
+                                (specs/ACTORS_AS_DATA_PLAN.md, step 7). */}
+                            {ruleSource && trait.rulePath && (
+                              <Button
+                                variant="text"
+                                size="extraSmall"
+                                aria-label={`Open the ${trait.rule} rule`}
+                                onClick={() =>
+                                  void requestFileAct({
+                                    act: 'open',
+                                    path: `${trait.rulePath}.rule`,
+                                  })
+                                }
+                              >
+                                Rule
+                              </Button>
+                            )}
+                            {!isReadOnly && (
+                              <Button
+                                variant="text"
+                                size="extraSmall"
+                                aria-label={`Remove ${trait.name}`}
+                                onClick={() => edit(removeTrait(data, trait))}
+                              >
+                                Remove
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      ),
+                    }))}
+                  />
+                </div>
+              )}
             </div>
           )}
           {!isReadOnly && tab === 'effects' && (
@@ -1417,6 +1453,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                     key={choice.value}
                     onClick={() => {
                       setEnhanceAt(null);
+                      setJustAdded(choice.value);
                       edit(addTrait(data, choice.value));
                     }}
                   >

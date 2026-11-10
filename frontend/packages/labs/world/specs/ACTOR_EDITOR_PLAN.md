@@ -212,6 +212,19 @@ editor from the palette; a property and Affected by Gravity were added, the
 trait showing its two fields; Code opened the view as a step on the
 breadcrumb, and the breadcrumb led back.
 
+**Each trait is an item of the Map Editor's accordion**, with its classes
+(`mapEditor.module.css`, `inspectorAccordion`), so a trait reads alike on
+an actor and on a placement. Every item starts closed; the one just taken
+from Enhance Actor opens, and is scrolled to. Open, it shows the trait's
+description, its fields, then Rule and Remove at its foot. A button cannot
+go inside the `<summary>` an item's header is drawn in, so a menu in the
+header would need an accordion with the menu beside its toggle.
+`ValueField` draws an angle as the Map Editor's dial (`AngleInput`) and a
+vector as its dial and arrow grid (`VectorInput`); a point stays two
+numbers. In the browser: the Player's six traits shown closed, Affected by
+Gravity opened to its two fields, and Can Move taken from the menu opened
+on its velocity dial.
+
 ### 4c. The code rows as roots
 
 The Code view opens the actor's own workspace, its handlers and its code,

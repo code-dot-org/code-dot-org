@@ -67,6 +67,11 @@ below, and are listed last.
 
 ### The Actor Editor (ACTOR_EDITOR_PLAN.md)
 
+- **A trait is a `<details>`.** Its header is the `<summary>`, which a
+  keyboard reaches by Tab and opens by Enter or Space, and which is read as
+  expanded or collapsed. Rule and Remove are inside the item, not in the
+  header, since a control inside a `<summary>` is not reachable on its own.
+
 - **Focus after an in-place change.** Rename and Delete on a property swap
   its row for a field or a question in place; where focus goes when the
   row comes back, and after the property is gone, is not managed.

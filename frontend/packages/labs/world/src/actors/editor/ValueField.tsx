@@ -1,9 +1,10 @@
 // One value in the Actor Editor's panel: a field shaped for its type, which
 // says what was typed when it is left (specs/ACTOR_EDITOR_PLAN.md, step 4).
 //
-// The camera inspector's fields, for an actor (`mapEditor/CameraInspector`):
-// a box for a truth value, two numbers for a vector, a swatch for a color,
-// and text for the rest. What is typed is kept until the field is left or
+// The Map Editor's inspector's fields, for an actor (`mapEditor/MapStage`):
+// a box for a truth value, the dial for an angle, the dial and arrow grid for
+// a vector, two numbers for a point, a swatch for a color, and text for the
+// rest. What is typed is kept until the field is left or
 // Enter is pressed, so a half-typed number is not written.
 
 import {useEffect, useState, type ChangeEvent, type KeyboardEvent} from 'react';
@@ -12,6 +13,8 @@ import Checkbox from '@code-dot-org/component-library/checkbox';
 import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import TextField from '@code-dot-org/component-library/textField';
 
+import {AngleInput} from '../../mapEditor/AngleInput';
+import {VectorInput} from '../../mapEditor/VectorInput';
 import {parseVectorText, vectorText} from '../../mapEditor/worldProperties';
 
 import styles from './actorEditor.module.css';
@@ -66,7 +69,30 @@ export const ValueField = ({
       />
     );
   }
-  if (type === 'vector' || type === 'point') {
+  if (type === 'angle') {
+    const held = Number(value);
+    return (
+      <AngleInput
+        name={name}
+        label={label}
+        value={Number.isFinite(held) ? held : 0}
+        disabled={isReadOnly}
+        onChange={degrees => onValue(String(degrees))}
+      />
+    );
+  }
+  if (type === 'vector') {
+    return (
+      <VectorInput
+        name={name}
+        label={label}
+        value={parseVectorText(value) ?? {x: 0, y: 0}}
+        disabled={isReadOnly}
+        onChange={next => onValue(vectorText(next))}
+      />
+    );
+  }
+  if (type === 'point') {
     const at = parseVectorText(draft) ?? parseVectorText(value) ?? {x: 0, y: 0};
     return (
       <div className={styles.pair}>
@@ -131,7 +157,7 @@ export const ValueField = ({
     <TextField
       name={name}
       label={label}
-      inputType={type === 'number' || type === 'angle' ? 'number' : 'text'}
+      inputType={type === 'number' ? 'number' : 'text'}
       size="s"
       value={draft}
       disabled={isReadOnly}
