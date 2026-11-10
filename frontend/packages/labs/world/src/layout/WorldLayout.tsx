@@ -42,6 +42,7 @@ import {WorldPreview} from '../preview/WorldPreview';
 import {ProgressionButton} from '../progression/ProgressionButton';
 import {fileIdAt} from '../runtime/projectFiles';
 
+import {useAddress} from './address';
 import {Breadcrumb} from './Breadcrumb';
 import {ShortcutsContext} from './ShortcutsContext';
 import {
@@ -52,6 +53,7 @@ import {
   withScript,
   type Mode,
   type ScriptStep,
+  sameTrail,
   type Trail,
 } from './trail';
 import {TrailContext, type TrailContextValue} from './TrailContext';
@@ -102,7 +104,8 @@ const WorldLayout = () => {
     return () => setActiveAppBuilder(false);
   }, [app]);
 
-  const {currentSources, updateSources} = useSources<MultiFileSource>();
+  const {currentSources, updateSources, sourcesEpoch} =
+    useSources<MultiFileSource>();
 
   // "Show me" for a place in another FILE. Only the active file's editor is
   // mounted, so until the file is in front nobody answers for what is in it
@@ -186,19 +189,32 @@ const WorldLayout = () => {
     shouldShowFile(source.files[page[0].fileId]),
   );
   const behind = pagesBehind.current.at(-1)?.[0].fileId;
-  const back = useCallback(() => {
-    const page = pagesBehind.current.pop();
-    const tip = page?.at(-1);
-    if (!page || !tip) {
+  const trailRef = useRef(trail);
+  trailRef.current = trail;
+  // Opens a trail as it was: Back's page, or the address's.
+  const visit = useCallback((page: Trail, leaving: boolean) => {
+    const tip = page.at(-1);
+    const was = trailRef.current;
+    if (!tip || sameTrail(page, was)) {
       return;
+    }
+    if (leaving && was[0] && was[0].fileId !== page[0].fileId) {
+      pagesBehind.current = [...pagesBehind.current, was].slice(-PAGES_KEPT);
     }
     setTrail(page);
     const now = sourcesRef.current;
-    updateRef.current({...now, source: activateFile(now.source, tip.fileId)});
+    if (!now.source.files[tip.fileId]?.active) {
+      updateRef.current({...now, source: activateFile(now.source, tip.fileId)});
+    }
   }, []);
+  const back = useCallback(() => {
+    const page = pagesBehind.current.pop();
+    if (page) {
+      visit(page, false);
+    }
+  }, [visit]);
+  useAddress(trail, source, sourcesEpoch, visit);
   useTrailFocus(trail);
-  const trailRef = useRef(trail);
-  trailRef.current = trail;
   const goTo = useCallback((index: number) => {
     const step = trailRef.current[index];
     if (!step) {

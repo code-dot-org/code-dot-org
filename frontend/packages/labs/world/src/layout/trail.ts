@@ -40,6 +40,14 @@ const sameScript = (a?: ScriptStep, b?: ScriptStep): boolean =>
   a?.kind === b?.kind &&
   (!('id' in (a ?? {})) || (a as {id: string}).id === (b as {id: string}).id);
 
+/** Whether two trails are the same steps. */
+export const sameTrail = (a: Trail, b: Trail): boolean =>
+  a.length === b.length &&
+  a.every(
+    (step, at) =>
+      step.fileId === b[at].fileId && sameScript(step.script, b[at].script),
+  );
+
 /** What a top step's editor is a mode of. */
 export type Mode = 'screens' | 'actors' | 'rules' | 'effects';
 
@@ -113,14 +121,7 @@ export function follow(
           ? [{fileId: activeId}]
           : [...next, {fileId: activeId}];
   }
-  const unchanged =
-    next.length === trail.length &&
-    next.every(
-      (step, at) =>
-        step.fileId === trail[at].fileId &&
-        sameScript(step.script, trail[at].script),
-    );
-  return unchanged ? trail : next;
+  return sameTrail(next, trail) ? trail : next;
 }
 
 /**

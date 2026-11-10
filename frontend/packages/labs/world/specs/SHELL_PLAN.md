@@ -310,7 +310,7 @@ the mode, named for where it goes ("Back to Player"), always drawn, and
 disabled while there is no page behind. The layout keeps the last 20 pages left this
 session, dropping any whose file has gone; going back is not leaving, so
 there is no forward. The browser's own Back is not used: the lab is one
-page of studio, and its history is the level's.
+page of studio, and its history is the level's (see "The address").
 
 **Focus follows what opens** (`layout/trailFocus`): to the breadcrumb's
 last step on a step inside a page, and to the page's name in its header
@@ -346,6 +346,69 @@ Player's Gravity trait opening Gravity in Rules with Back to Player and
 no breadcrumb; a trait chosen in its panel keeping both; Back to Player in
 Actors; Effects opening its picker, then Ripple; Rules back to Gravity; the
 rule picker listing the project's rules. Both heads are 41 pixels.
+
+## The address
+
+The view in front is named in the address bar's fragment, after the
+level's own address, which studio owns: `…/levels/2#actors/pilot/code`.
+Reloading opens that view, and the address can be passed around as a link
+to it.
+
+A ROUTE is the trail spelled out (`layout/route.ts`). Each step's file is
+its path without the extension, unless another file the learner can open
+has the same stem, when the extension stays (`actors/pilot.actor` beside
+`actors/pilot.js`); a hidden companion (`.picture`, `.sheet`) does not
+count. What is open within a file follows it:
+
+    screens/main                     the Main Screen
+    screens/main/code                its own code
+    maps/level-1/Coin7/code          a placed actor's code
+    actors/pilot/code                an actor's code
+    actors/pilot/members/<id>        one of its events or blocks
+    actors/pilot/steps/<id>          one of its steps
+    actors/pilot/drawing             its drawing
+    actors/pilot/drawing/tweens/<id> one of its tweens
+    rules/gravity/traits/<name>      one of a rule's traits
+    rules/gravity/traits/<name>/members/<id>
+    effects/radial-ripple            an effect
+
+Each segment is URI-encoded, so a trait called `Has Gravity` is
+`traits/Has%20Gravity`. A path may also be given with its extension. A
+route is read as far as it names files and scripts there are; what follows
+is dropped, and a route whose first file is not there opens nothing, leaving
+the Main Screen. The ids a script names (a placement, a member) are taken as
+written, as they are for a trail Back restores.
+
+The fragment is WRITTEN with `replaceState` whenever the route changes,
+keeping the history entry's state (`layout/address.ts`). It is never
+pushed. Studio's own handler for the browser's Back and Forward
+(`code-studio/browserNavigation.js`) takes an entry carrying a level for a
+change of level, and a lab history laid over the level's would go back
+through every view before leaving it. Studio's move to another level
+writes the level's path and query, dropping the fragment, which is right:
+the next level is another project. The fragment is cleared when the lab
+goes.
+
+It is READ when the project is first in front and again whenever it is
+replaced (`sourcesEpoch`), which on the development server happens once
+more just after the first render; the write in the same commit as a read is
+skipped, or it would overwrite the name with the view the read is
+replacing. A fragment changed by hand (`hashchange`) is read as going to a
+page, so Back returns to the one left. That change is the browser's own new
+entry; going back through it reaches the level's entry, which studio's
+handler takes for a move to the same level. What that does in studio has
+not been tried.
+
+BUILT. `layout/route.ts` (`routeOf`, `trailOf`), `layout/address.ts`
+(`useAddress`), WorldLayout's `visit` (which Back now also uses), and
+`files/hiddenFiles.ts` (the hidden kinds, shared with `config`). In the
+browser: each mode's page written as it opens, with the history's length
+unchanged; a fresh load of `#rules/gravity`, `#actors/player/code`,
+`#screens/main/code`, `#effects/ripple`, and
+`#rules/gravity/traits/Affected%20by%20Gravity` each opening that view;
+`#maps/nowhere` opening the Main Screen and writing `#screens/main`; a
+fragment typed by hand opening Player › Code, and Back on Player then
+naming Gravity.
 
 ## Not in this phase
 
