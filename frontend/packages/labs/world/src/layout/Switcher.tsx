@@ -3,7 +3,8 @@
 //
 // Sections of tiles, each a page's picture over its name, with a way to add
 // one at the foot of each. One with no picture yet shows its section's icon
-// on a plain tile.
+// on a plain tile. Pages that have no pictures at all are a list instead,
+// each row its section's icon beside the name.
 
 import {Button, Typography} from '@mui/material';
 
@@ -24,6 +25,8 @@ export interface SwitcherSection {
   /** The Font Awesome icon a tile with no picture shows. */
   icon: string;
   items: readonly SwitcherItem[];
+  /** Rows of names instead of tiles, for pages that have no pictures. */
+  list?: boolean;
   /** The ways to add one, at the section's foot. */
   adds?: readonly SwitcherAdd[];
 }
@@ -68,15 +71,22 @@ export const Switcher = ({
             className={styles.section}
             aria-label={section.title}
           >
-            <Typography variant="h4" component="h3" className={styles.heading}>
-              {section.title}
-            </Typography>
-            <ul className={styles.places}>
+            {/* A lone section is the dialog's whole subject, already its title. */}
+            {sections.length > 1 && (
+              <Typography
+                variant="h4"
+                component="h3"
+                className={styles.heading}
+              >
+                {section.title}
+              </Typography>
+            )}
+            <ul className={section.list ? styles.rows : styles.places}>
               {section.items.map(item => (
                 <li key={item.fileId}>
                   <button
                     type="button"
-                    className={styles.place}
+                    className={section.list ? styles.row : styles.place}
                     aria-current={
                       item.fileId === currentId ? 'page' : undefined
                     }
@@ -87,8 +97,10 @@ export const Switcher = ({
                     }
                   >
                     {/* The name says which; the picture is to know it by. */}
-                    <span className={styles.picture}>
-                      {item.picture ? (
+                    <span
+                      className={section.list ? styles.icon : styles.picture}
+                    >
+                      {item.picture && !section.list ? (
                         <img src={item.picture} alt="" />
                       ) : (
                         <FontAwesomeV6Icon

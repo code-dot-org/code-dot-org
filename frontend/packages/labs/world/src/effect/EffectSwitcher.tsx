@@ -66,6 +66,7 @@ export const EffectSwitcher = ({
           title: 'Effects',
           icon: 'wand-sparkles',
           items,
+          list: true,
           adds: [
             {
               label: 'New effect',

@@ -263,7 +263,10 @@ header is one row, and its first control is the mode:
 The second control is the page's name, opening its mode's picker: the
 Screens and Maps switcher; the actor picker (game actors and interface
 actors, each with New); the rule picker (the project's `.rule` files, with
-New and the stock shelf); or the effect picker (likewise). ⋯ is Rename,
+New and the stock shelf); or the effect picker (likewise). Rules and
+effects have no pictures, so their pickers are rows of names in columns
+rather than tiles (`Switcher`'s `list`), and a picker of one section
+does not repeat its title over it. ⋯ is Rename,
 Clone and Delete on a screen, a map, a rule or an effect, and Rename and
 Delete on an actor. A rule another rule needs is refused at Delete
 (`rules/deleteGuard`). The Effect Editor's own name field is not drawn

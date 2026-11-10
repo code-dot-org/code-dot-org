@@ -67,6 +67,7 @@ export const RuleSwitcher = ({
           title: 'Rules',
           icon: 'scroll',
           items,
+          list: true,
           adds: [
             {
               label: 'New rule',
