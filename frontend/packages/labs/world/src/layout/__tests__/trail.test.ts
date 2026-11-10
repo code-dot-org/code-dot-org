@@ -1,8 +1,15 @@
-// The way back to the Main Screen (specs/SHELL_PLAN.md, step 1).
+// The way back to a mode's own page (specs/SHELL_PLAN.md, step 1 and "Modes").
 
 import {describe, expect, it} from 'vitest';
 
-import {follow, fromEntry, scriptOf, withScript, type Trail} from '../trail';
+import {
+  follow,
+  isTopFile,
+  modeOf,
+  scriptOf,
+  withScript,
+  type Trail,
+} from '../trail';
 
 const MAIN = 'main';
 const LEVEL = 'level';
@@ -27,17 +34,18 @@ describe('the trail', () => {
     expect(follow(trail, MAIN, MAIN)).toEqual([{fileId: MAIN}]);
   });
 
-  it('goes from the entry to a file opened beside the one in front', () => {
-    const other = 'other';
-    let trail = follow([], LEVEL, MAIN);
-    trail = follow(trail, HERO, MAIN);
-    expect(follow(fromEntry(trail), other, MAIN)).toEqual([
-      {fileId: MAIN},
-      {fileId: other},
+  it('starts again at a mode’s own page', () => {
+    const top = (id: string) => id === MAIN || id === HERO || id === 'other';
+    let trail = follow([], MAIN, MAIN, undefined, top);
+    trail = follow(trail, LEVEL, MAIN, undefined, top);
+    expect(trail.map(step => step.fileId)).toEqual([MAIN, LEVEL]);
+    trail = follow(trail, HERO, MAIN, undefined, top);
+    expect(trail).toEqual([{fileId: HERO}]);
+    trail = follow(trail, LEVEL, MAIN, undefined, top);
+    expect(trail.map(step => step.fileId)).toEqual([HERO, LEVEL]);
+    expect(follow(trail, 'other', MAIN, undefined, top)).toEqual([
+      {fileId: 'other'},
     ]);
-    expect(follow(fromEntry(trail), MAIN, MAIN)).toEqual([{fileId: MAIN}]);
-    const entry = follow([], MAIN, MAIN);
-    expect(fromEntry(entry)).toBe(entry);
   });
 
   it('is the same trail when nothing changed', () => {
@@ -53,12 +61,25 @@ describe('the trail', () => {
     ]);
   });
 
-  it('starts again at a new entry', () => {
+  it('starts at the entry once every step is gone', () => {
     const trail: Trail = [{fileId: 'old'}, {fileId: LEVEL}];
-    expect(follow(trail, LEVEL, MAIN)).toEqual([
+    expect(follow(trail, MAIN, MAIN, id => id === MAIN)).toEqual([
       {fileId: MAIN},
-      {fileId: LEVEL},
     ]);
+  });
+});
+
+describe('a mode', () => {
+  it('has screens, maps and worlds as its pages, or actors', () => {
+    expect(['a.screen', 'b.map', 'c.world', 'd.actor'].map(isTopFile)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(isTopFile('gravity.rule')).toBe(false);
+    expect(modeOf('d.actor')).toBe('actors');
+    expect(modeOf('b.map')).toBe('screens');
   });
 });
 

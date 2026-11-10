@@ -51,12 +51,15 @@ import {Breadcrumb} from './Breadcrumb';
 import {ShortcutsContext} from './ShortcutsContext';
 import {
   follow,
-  fromEntry,
+  isTopFile,
+  modeOf,
   withScript,
+  type Mode,
   type ScriptStep,
   type Trail,
 } from './trail';
 import {TrailContext, type TrailContextValue} from './TrailContext';
+import {useTrailFocus} from './trailFocus';
 import styles from './worldLayout.module.css';
 import {WORLD_SHORTCUTS} from './worldShortcuts';
 
@@ -134,30 +137,41 @@ const WorldLayout = () => {
     [currentSources],
   );
 
-  // THE TRAIL, from the entry to the file in front, which the breadcrumb
-  // draws where the tabs were (specs/SHELL_PLAN.md, step 1). It follows the
-  // active file rather than being told where the learner went, and is
-  // brought up to date as this renders, so no editor below ever reads one a
-  // file behind.
+  // THE TRAIL, from the page a mode has open to the file in front, which the
+  // breadcrumb draws where the tabs were (specs/SHELL_PLAN.md, step 1 and
+  // "Modes"). It follows the active file rather than being told where the
+  // learner went, and is brought up to date as this renders, so no editor
+  // below ever reads one a file behind.
   const [storedTrail, setTrail] = useState<Trail>([]);
-  // A file opened beside the one in front, which follows the entry once it
-  // is in front itself; a made file arrives after its prompt, not at once.
-  const [beside, setBeside] = useState<string>();
   const source = currentSources.source;
   const activeId = getActiveFileForSource(source)?.id;
-  const cut = beside !== undefined && beside === activeId;
-  if (cut) {
-    setBeside(undefined);
-  }
   const trail = follow(
-    cut ? fromEntry(storedTrail) : storedTrail,
+    storedTrail,
     activeId,
     entryFileId,
     fileId => shouldShowFile(source.files[fileId]),
+    fileId => isTopFile(source.files[fileId]?.name),
   );
   if (trail !== storedTrail) {
     setTrail(trail);
   }
+  const topFile = trail[0] && source.files[trail[0].fileId];
+  const mode = modeOf(topFile?.name);
+  // Each mode's page, as last left, for the mode switch to go back to.
+  const lastTops = useRef<Partial<Record<Mode, string>>>({});
+  if (topFile && isTopFile(topFile.name)) {
+    lastTops.current[mode] = topFile.id;
+  }
+  const lastTop = useCallback((wanted: Mode) => {
+    const id = lastTops.current[wanted];
+    return id && shouldShowFile(sourcesRef.current.source.files[id])
+      ? id
+      : undefined;
+  }, []);
+  // A mode's own page has its header and nothing to go back to: no bar.
+  const onTop =
+    trail.length === 1 && Boolean(topFile && isTopFile(topFile.name));
+  useTrailFocus(trail);
   const trailRef = useRef(trail);
   trailRef.current = trail;
   const goTo = useCallback((index: number) => {
@@ -186,12 +200,13 @@ const WorldLayout = () => {
     () => ({
       trail,
       goTo,
-      openBeside: setBeside,
+      mode,
+      lastTop,
       setScript,
       actionsHost,
       setActionsHost,
     }),
-    [trail, goTo, setScript, actionsHost],
+    [trail, goTo, mode, lastTop, setScript, actionsHost],
   );
   const [instructionsWidth, setInstructionsWidth] = useState(
     INSTRUCTIONS.initial,
@@ -384,11 +399,14 @@ const WorldLayout = () => {
                           // breadcrumb is the way back to the ones before it
                           // (specs/SHELL_PLAN.md).
                           tabStrip={<Breadcrumb />}
-                          // The host of the file acts, which draws nothing of its
-                          // own: every door asks it (`files/FileMenus`). Here
-                          // because it needs what the workspace provides.
-                          tabBarStart={<FileMenus />}
-                        />
+                          hideTabBar={onTop}
+                        >
+                          {/* The host of the file acts, which draws nothing of
+                              its own: every door asks it (`files/FileMenus`).
+                              Inside the workspace for what it provides, and
+                              not in its tab bar, which a mode's page hides. */}
+                          <FileMenus />
+                        </Workspace>
                       </div>
                       {/* Code-only view: the console falls back to under the editor. */}
                       {!showPreview && <ConsolePanel />}

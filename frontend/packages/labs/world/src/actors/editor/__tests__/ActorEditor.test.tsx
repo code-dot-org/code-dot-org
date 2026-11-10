@@ -114,7 +114,7 @@ describe('the Actor Editor', () => {
   it('opens a data-shaped actor', () => {
     open();
     expect(screen.getByTestId('actor-editor')).toBeInTheDocument();
-    expect(screen.getByRole('heading', {name: 'Player'})).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Player'})).toBeInTheDocument();
     expect(screen.queryByTestId('blocks')).toBeNull();
   });
 

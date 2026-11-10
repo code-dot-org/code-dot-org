@@ -1,4 +1,6 @@
-/* Scrolls itself because the design system's dialog panel has no height
+/* A mode's pages, to move between (`Switcher`).
+
+   Scrolls itself because the design system's dialog panel has no height
    limit, and a project's places can outnumber the window. */
 .body {
   display: flex;

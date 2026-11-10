@@ -11,16 +11,11 @@
 
 .head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 0.75rem;
   padding: 0.5rem;
   flex-shrink: 0;
   border-bottom: var(--lab-border-default);
-}
-
-.name {
-  align-self: center;
-  margin: 0;
 }
 
 .codeButton {

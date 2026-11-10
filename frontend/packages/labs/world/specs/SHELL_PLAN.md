@@ -247,6 +247,66 @@ world, for tapper and novel) with the breadcrumb at its first step and the
 palette on the Interface tab, opened its first map from the switcher onto
 the Game tab, and went back by the breadcrumb, with no page errors.
 
+## Modes
+
+SUPERSEDES the first-step rule of step 1 and the switcher's "beside" of
+step 4. The lab has two MODES, Screens and Actors. Each has its own PAGES:
+a screen, a map or a world is a page of Screens; an actor is a page of
+Actors. A page's header is one row, and its first control is the mode:
+
+    [Screens ▾] [Platform World ▾] ⋯ | Width  Height | undo redo
+    [Actors ▾]  [Player ▾]         ⋯ | Game actor          Code
+
+The second control is the page's name, opening its mode's picker: the
+Screens and Maps switcher, or the actor picker (game actors and
+interface actors, each with New). ⋯ is Rename, Clone and Delete on a screen
+or map, and Rename and Delete on an actor.
+
+**A page has no breadcrumb.** Its header is the way between pages, and
+there is nothing before it to go back to, so Codebridge's tab bar is not
+drawn (`Workspace`'s `hideTabBar`). What is opened INSIDE a page — its
+code, a placement's code, a rule from a trait, a drawing, a tween — is a
+step after it, and the breadcrumb is drawn while one is open:
+
+    Player › Code
+    Player › Physics › Can Move
+    Platform World › Code
+
+**The trail starts at the page in front.** When the active file changes:
+
+- if the last step is that file, nothing changes;
+- if it is an earlier step, the trail is cut back to it;
+- if it is a page (`isTopFile`), the trail is that file alone;
+- otherwise it gains the file as a new step.
+
+A trail left with no step starts at the entry. The mode is the kind of the
+trail's first file (`modeOf`).
+
+**A mode comes back as it was left.** The layout remembers each mode's
+last page this session. Choosing Screens goes back to the screen or map
+last open, else the Main Screen; choosing Actors goes back to the actor
+last open, else opens the actor picker, and Escape there stays in Screens.
+Opening an actor from a screen (the palette's Open) is going to it in
+Actors: Screens brings the learner back to the screen.
+
+**Focus follows what opens** (`layout/trailFocus`): to the breadcrumb's
+last step on a step inside a page, and to the page's name in its header
+(`data-trail-home`) on a page. Not on the first page.
+
+BUILT. `layout/trail.ts` (`isTopFile`, `modeOf`, `follow`),
+`layout/ModeSwitcher`, `layout/Switcher` (the picker both modes use),
+`actors/switch/ActorSwitcher` and `ActorHeading`; Codebridge's
+`Workspace.hideTabBar`, and `FileMenus` moved from the tab bar into the
+workspace's children so the file acts stay mounted without it. The actor
+picker asks the sandbox for any picture not yet known, and the map editor
+now shares the ones it has (`addActorThumbnails`). In the browser: the
+Main Screen with no breadcrumb row; Player opened from the palette in
+Actors, focus on its name; its Code as Player › Code with focus on the
+step; back by the step to the actor with focus on its name; Screens back
+to Platform World; Actors back to Player; Actors from a fresh session
+opening the picker with every actor's picture, and Escape staying in
+Screens; the screen's code as Platform World › Code.
+
 ## Not in this phase
 
 - The Actor Editor, and an actor as data and events.

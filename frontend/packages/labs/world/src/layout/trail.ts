@@ -1,5 +1,6 @@
-// The way back to the Main Screen: the steps from the entry file to what is
-// open, which the breadcrumb draws (specs/SHELL_PLAN.md, step 1).
+// The way back to a mode's own page: the steps from the screen or actor a
+// mode has open to what is open inside it, which the breadcrumb draws
+// (specs/SHELL_PLAN.md, step 1 and "Modes").
 //
 // The trail follows the active file rather than being told where the learner
 // went. Every way of opening a file already ends in `activateFile` — the
@@ -39,29 +40,52 @@ const sameScript = (a?: ScriptStep, b?: ScriptStep): boolean =>
   a?.kind === b?.kind &&
   (!('id' in (a ?? {})) || (a as {id: string}).id === (b as {id: string}).id);
 
+/** What a top step's editor is a mode of: its screens, or its actors. */
+export type Mode = 'screens' | 'actors';
+
+/**
+ * Whether a file is a TOP step: a page a mode opens on, with its own header
+ * and no way back to offer, which the trail therefore starts again at. A
+ * screen, a map or a world is the Screens mode's; an actor the Actors mode's.
+ */
+export const isTopFile = (name: string | undefined): boolean =>
+  /\.(screen|map|world|actor)$/.test(name ?? '');
+
+/** The mode a top step's file belongs to. */
+export const modeOf = (name: string | undefined): Mode =>
+  name?.endsWith('.actor') ? 'actors' : 'screens';
+
 /**
  * The trail once `activeId` is the file in front.
  *
- * The entry is always the first step. A file already on the trail cuts it
- * back to that file's own step; any other file is a new step after the last.
- * Steps whose files are gone (`exists`) are dropped first, so a deleted map
- * does not stay on the way back. The same trail is returned when nothing
- * changed, so a caller holding it in state does not render again.
+ * A TOP file (`isTop`) starts the trail again: it is a mode's own page, and
+ * its header, not the breadcrumb, is the way between them. Any other file is
+ * a new step after the last, unless it is already on the trail, which cuts
+ * the trail back to it. Steps whose files are gone (`exists`) are dropped
+ * first, and a trail left empty starts at the entry. The same trail is
+ * returned when nothing changed, so a caller holding it in state does not
+ * render again.
  */
 export function follow(
   trail: Trail,
   activeId: string | undefined,
   entryId: string | undefined,
   exists: (fileId: string) => boolean = () => true,
+  isTop: (fileId: string) => boolean = () => false,
 ): Trail {
   let next: TrailStep[] = trail.filter(step => exists(step.fileId));
-  if (entryId && next[0]?.fileId !== entryId) {
+  if (next.length === 0 && entryId) {
     next = [{fileId: entryId}];
   }
   const last = next[next.length - 1];
   if (activeId && last?.fileId !== activeId) {
     const at = next.findIndex(step => step.fileId === activeId && !step.script);
-    next = at >= 0 ? next.slice(0, at + 1) : [...next, {fileId: activeId}];
+    next =
+      at >= 0
+        ? next.slice(0, at + 1)
+        : isTop(activeId)
+          ? [{fileId: activeId}]
+          : [...next, {fileId: activeId}];
   }
   const unchanged =
     next.length === trail.length &&
@@ -71,14 +95,6 @@ export function follow(
         sameScript(step.script, trail[at].script),
     );
   return unchanged ? trail : next;
-}
-
-/**
- * The trail cut back to its entry, for a file opened beside the one in front
- * rather than from inside it: `follow` then makes it the entry's next step.
- */
-export function fromEntry(trail: Trail): Trail {
-  return trail.length > 1 ? trail.slice(0, 1) : trail;
 }
 
 /**

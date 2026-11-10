@@ -95,6 +95,7 @@ import {
   tweenUses,
 } from '../actorTweens';
 import {requestActorEnhance} from '../enhance/actorEnhance';
+import {ActorHeading} from '../switch/ActorHeading';
 
 import styles from './actorEditor.module.css';
 import {
@@ -955,6 +956,15 @@ export const ActorEditor = (props: CustomEditorProps) => {
   if (!data) {
     return (
       <div className={styles.editor}>
+        {/* Still the Actors mode's page, so still its way out. */}
+        <div className={styles.head}>
+          <ActorHeading
+            fileId={fileId}
+            name={path.split('/').pop()?.replace(/\.actor$/, '') ?? ''}
+            modulePath={modulePath}
+            isReadOnly={isReadOnly}
+          />
+        </div>
         <Typography variant="body3" className={styles.note}>
           This actor’s file cannot be read.
         </Typography>
@@ -965,18 +975,12 @@ export const ActorEditor = (props: CustomEditorProps) => {
   return (
     <div className={styles.editor} data-testid="actor-editor">
       <div className={styles.head}>
-        <Typography variant="h4" component="h2" className={styles.name}>
-          {data.name}
-        </Typography>
-        {!isReadOnly && (
-          <Button
-            variant="text"
-            size="small"
-            onClick={() => void requestFileAct({act: 'rename', fileId})}
-          >
-            Rename
-          </Button>
-        )}
+        <ActorHeading
+          fileId={fileId}
+          name={data.name}
+          modulePath={modulePath}
+          isReadOnly={isReadOnly}
+        />
         {/* WHAT IT IS FOR IS SAID, NOT CHOSEN. It is decided when the actor
             is made — by the palette tab its Add New Actor was under, or by
             the library — and never changed: a game actor wears pictures and

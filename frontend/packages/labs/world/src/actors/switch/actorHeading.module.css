@@ -1,0 +1,15 @@
+/* The mode, the name and its actions, at the head of the Actor Editor, as
+   the Screen/Map toolbar has them (`mapEditor/placeHeading.module.css`). */
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.name {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

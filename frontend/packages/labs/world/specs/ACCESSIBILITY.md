@@ -67,6 +67,12 @@ below, and are listed last.
 
 ### The Actor Editor (ACTOR_EDITOR_PLAN.md)
 
+- **A page's name is a button, not a heading.** The Actor Editor's `h2`
+  went with its title row (SHELL_PLAN.md, "Modes"): the actor's name is the
+  header's picker button, as a screen's name already was. A screen reader
+  that moves by headings finds neither page's name; the mode button and the
+  name are the first two stops in the editor.
+
 - **A trait is a `<details>`.** Its header is the `<summary>`, which a
   keyboard reaches by Tab and opens by Enter or Space, and which is read as
   expanded or collapsed. Rule and Remove are inside the item, not in the

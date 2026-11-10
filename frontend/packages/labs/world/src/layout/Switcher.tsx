@@ -1,0 +1,116 @@
+// A mode's pages, to move between: the dialog a header's name opens
+// (specs/SHELL_PLAN.md, step 4 and "Modes").
+//
+// Sections of tiles, each a page's picture over its name, with a way to add
+// one at the foot of each. One with no picture yet shows its section's icon
+// on a plain tile.
+
+import {Button, Typography} from '@mui/material';
+
+import {MuiDialog as Dialog} from '@code-dot-org/component-library/dialog';
+import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+
+import styles from './switcher.module.css';
+
+export interface SwitcherItem {
+  fileId: string;
+  name: string;
+  /** What it looks like, as an image URL, when there is one to show. */
+  picture?: string;
+}
+
+export interface SwitcherSection {
+  title: string;
+  /** The Font Awesome icon a tile with no picture shows. */
+  icon: string;
+  items: readonly SwitcherItem[];
+  /** The label of the way to add one; none, and there is none. */
+  add?: string;
+  onAdd?: () => void;
+}
+
+export interface SwitcherProps {
+  title: string;
+  sections: readonly SwitcherSection[];
+  /** The one open now, which is marked and closes the dialog when chosen. */
+  currentId?: string;
+  onOpen: (fileId: string) => void;
+  onClose: () => void;
+  isReadOnly: boolean;
+}
+
+export const Switcher = ({
+  title,
+  sections,
+  currentId,
+  onOpen,
+  onClose,
+  isReadOnly,
+}: SwitcherProps) => (
+  <Dialog
+    // A place to choose from, not an alert (`RulesInPlayDialog`).
+    role="dialog"
+    title={title}
+    onClose={onClose}
+    closeLabel="Close"
+    primaryButtonProps={{children: 'Done', onClick: onClose}}
+    customContent={
+      <div className={styles.body}>
+        {sections.map(section => (
+          <section
+            key={section.title}
+            className={styles.section}
+            aria-label={section.title}
+          >
+            <Typography variant="h4" component="h3" className={styles.heading}>
+              {section.title}
+            </Typography>
+            <ul className={styles.places}>
+              {section.items.map(item => (
+                <li key={item.fileId}>
+                  <button
+                    type="button"
+                    className={styles.place}
+                    aria-current={
+                      item.fileId === currentId ? 'page' : undefined
+                    }
+                    onClick={() =>
+                      item.fileId === currentId
+                        ? onClose()
+                        : onOpen(item.fileId)
+                    }
+                  >
+                    {/* The name says which; the picture is to know it by. */}
+                    <span className={styles.picture}>
+                      {item.picture ? (
+                        <img src={item.picture} alt="" />
+                      ) : (
+                        <FontAwesomeV6Icon
+                          iconName={section.icon}
+                          iconStyle="solid"
+                        />
+                      )}
+                    </span>
+                    <span>{item.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {!isReadOnly && section.add && section.onAdd && (
+              <Button
+                variant="text"
+                size="small"
+                startIcon={
+                  <FontAwesomeV6Icon iconName="plus" iconStyle="solid" />
+                }
+                onClick={section.onAdd}
+              >
+                {section.add}
+              </Button>
+            )}
+          </section>
+        ))}
+      </div>
+    }
+  />
+);

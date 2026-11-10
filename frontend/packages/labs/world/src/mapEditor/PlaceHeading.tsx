@@ -1,6 +1,7 @@
-// The head of the map editor's toolbar: the Screen's or Map's name, drawn as
-// a dropdown that opens the switcher, and beside it the actions on it
-// (SIMPLE_INTERFACE.md, "Screen/Map Toolbar"; specs/SHELL_PLAN.md, step 4).
+// The head of the map editor's toolbar: the mode, then the Screen's or Map's
+// name, drawn as a dropdown that opens the switcher, and beside it the
+// actions on it (SIMPLE_INTERFACE.md, "Screen/Map Toolbar"; specs/SHELL_PLAN.md,
+// step 4 and "Modes").
 //
 // Rename, Clone and Delete are the file menus' own acts, asked for through
 // `files/fileActs`; the Main Screen can be renamed and not deleted, since a
@@ -16,7 +17,7 @@ import {useSources} from '@code-dot-org/lab/contexts';
 
 import {requestFileAct} from '../files/fileActs';
 import {fileLabel} from '../files/fileLabel';
-import {useTrail} from '../layout/TrailContext';
+import {ModeSwitcher} from '../layout/ModeSwitcher';
 import {entryFileOf} from '../mainWorld';
 import {filePath} from '../runtime/projectFiles';
 
@@ -45,7 +46,6 @@ const placesOf = (source: MultiFileSource, extensions: RegExp): Place[] =>
 export const PlaceHeading = ({fileId, isReadOnly}: PlaceHeadingProps) => {
   const {currentSources, updateSources} = useSources<MultiFileSource>();
   const source = currentSources.source;
-  const trail = useTrail();
   const [switching, setSwitching] = useState(false);
   const [actionsAt, setActionsAt] = useState<HTMLElement | null>(null);
 
@@ -68,8 +68,6 @@ export const PlaceHeading = ({fileId, isReadOnly}: PlaceHeadingProps) => {
 
   const open = (id: string) => {
     setSwitching(false);
-    // A place chosen here sits beside this one, not inside it.
-    trail?.openBeside(id);
     updateSources({...currentSources, source: activateFile(source, id)});
   };
   const act = (request: Parameters<typeof requestFileAct>[0]) => {
@@ -77,22 +75,22 @@ export const PlaceHeading = ({fileId, isReadOnly}: PlaceHeadingProps) => {
     setActionsAt(null);
     void requestFileAct(request);
   };
-  /** Make or clone one, which opens beside this one. */
+  /** Make or clone one, which the file acts open. */
   const besideIt = async (request: Parameters<typeof requestFileAct>[0]) => {
     setSwitching(false);
     setActionsAt(null);
-    const made = await requestFileAct(request);
-    if (typeof made === 'string') {
-      trail?.openBeside(made);
-    }
+    await requestFileAct(request);
   };
 
   return (
     <div className={styles.heading}>
+      <ModeSwitcher isReadOnly={isReadOnly} />
       <Button
         variant="text"
         size="small"
         className={styles.name}
+        // Where focus comes back to when the screen does (`useTrailFocus`).
+        data-trail-home
         endIcon={<FontAwesomeV6Icon iconName="caret-down" iconStyle="solid" />}
         aria-haspopup="dialog"
         onClick={() => setSwitching(true)}

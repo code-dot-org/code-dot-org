@@ -7,17 +7,16 @@
 import {createContext, useContext, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 
-import {scriptOf, type ScriptStep, type Trail} from './trail';
+import {scriptOf, type Mode, type ScriptStep, type Trail} from './trail';
 
 export interface TrailContextValue {
   trail: Trail;
   /** Go back to the step at `index`. */
   goTo: (index: number) => void;
-  /**
-   * Follow the entry with `fileId` once it is in front: a file opened beside
-   * the one in front rather than from inside it.
-   */
-  openBeside: (fileId: string) => void;
+  /** The mode the trail's first step is a page of. */
+  mode?: Mode;
+  /** The page last open in `mode` this session, if it is still there. */
+  lastTop?: (mode: Mode) => string | undefined;
   /** Open `script` in `fileId`, or close the one open there. */
   setScript: (fileId: string, script: ScriptStep | null) => void;
   /** Where the breadcrumb bar holds the open page's actions (`TrailActions`). */

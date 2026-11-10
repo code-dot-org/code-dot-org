@@ -34,6 +34,7 @@ import {isBackgroundPath} from '../appearance/backgroundsFolder';
 import {useProjectImages} from '../appearance/useProjectImages';
 import {projectActorIcons} from '../blockly/actorIconMeta';
 import {actorIconImage} from '../blockly/actorIcons';
+import {addActorThumbnails} from '../blockly/actorThumbnails';
 import {buildDomainPalette} from '../blockly/domainBlocks';
 import {eventChoicesIn, type EventChoice} from '../blockly/eventChoices';
 import {eventsNarrowerFor, type NarrowEvents} from '../blockly/kindEvents';
@@ -427,6 +428,8 @@ export const MapEditor = ({
         // cannot picture stays missing, and a fresh object would run this
         // effect again and ask again, without end (`withAnswers`).
         setThumbnails(prev => withAnswers(prev, info.thumbnails));
+        // …and for every other view of an actor, the actor picker among them.
+        addActorThumbnails(info.thumbnails);
         setSchemas(prev => withAnswers(prev, info.schemas));
         setSizes(prev => withAnswers(prev, info.sizes));
         setScales(prev => withAnswers(prev, info.scales));

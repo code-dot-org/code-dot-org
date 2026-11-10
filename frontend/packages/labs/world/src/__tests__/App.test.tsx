@@ -1,4 +1,4 @@
-import {act, fireEvent, render, screen, within} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import {expect, it, vi} from 'vitest';
 
 import {
@@ -79,14 +79,10 @@ it('renders the World Lab shell from the default project', async () => {
   // default project renders.
   await act(async () => {});
 
-  // No file tabs: the breadcrumb stands where they were, and names the open
-  // file what the screen in it is called — the word its blocks use
-  // (`worldConfig.fileLabel`, specs/SHELL_PLAN.md).
-  const trail = await screen.findByRole('navigation', {name: 'Breadcrumb'});
-  expect(within(trail).getByText('Platform World')).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  // No file tabs, and on a mode's own page no breadcrumb either: the page's
+  // header is the way between pages (specs/SHELL_PLAN.md, "Modes").
+  await screen.findByText('screen editor');
+  expect(screen.queryByRole('navigation', {name: 'Breadcrumb'})).toBeNull();
   expect(screen.queryByRole('tab', {name: 'Platform World'})).toBeNull();
   // No folder buttons before it: each kind of file is reached where it is
   // used (specs/SHELL_FINISH_PLAN.md, step 5).
@@ -127,10 +123,6 @@ it('swaps the editor for the JavaScript it makes, and back', async () => {
   // …in the editor's PLACE, which is the whole of what changed from a panel
   // below it.
   expect(screen.queryByText('screen editor')).toBeNull();
-  // …and the breadcrumb is still there, which is why the swap is around each
-  // editor rather than around Codebridge's whole workspace: a reader can move
-  // between files without leaving the code first.
-  expect(screen.getByRole('navigation', {name: 'Breadcrumb'})).toBeTruthy();
 
   // The view's own way out, beside the button that opened it.
   fireEvent.click(screen.getByRole('button', {name: 'Back'}));

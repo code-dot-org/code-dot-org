@@ -1,0 +1,10 @@
+/* The mode, at the very front of a mode's header, with a rule after it
+   between it and the page's own name. */
+.mode {
+  flex-shrink: 0;
+  margin-inline-end: 0.25rem;
+  padding-inline-end: 0.75rem;
+  border-inline-end: 1px solid var(--borders-neutral-primary, #d0d4d9);
+  border-radius: 0;
+  white-space: nowrap;
+}

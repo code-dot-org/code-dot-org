@@ -151,7 +151,7 @@ describe('a door for everything the folder buttons did', () => {
     // The host draws nothing of its own (`FileMenus`).
     expect(source('files/FileMenus.tsx')).not.toMatch(/IconButtonWithTooltip/);
     expect(source('layout/WorldLayout.tsx')).toMatch(
-      /tabBarStart=\{<FileMenus \/>\}/,
+      /<Workspace[\s\S]*<FileMenus \/>[\s\S]*<\/Workspace>/,
     );
   });
 });
