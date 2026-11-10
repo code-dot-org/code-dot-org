@@ -350,34 +350,37 @@ rule picker listing the project's rules. Both heads are 41 pixels.
 ## The address
 
 The view in front is named in the address bar's fragment, after the
-level's own address, which studio owns: `…/levels/2#actors/pilot/code`.
+level's own address, which studio owns: `…/levels/2#/actors/pilot/code`.
 Reloading opens that view, and the address can be passed around as a link
 to it.
 
-A ROUTE is the trail spelled out (`layout/route.ts`). Each step's file is
-its path without the extension, unless another file the learner can open
-has the same stem, when the extension stays (`actors/pilot.actor` beside
-`actors/pilot.js`); a hidden companion (`.picture`, `.sheet`) does not
-count. What is open within a file follows it:
+A ROUTE is a slash and then the trail spelled out (`layout/route.ts`). The
+slash marks the fragment as a route: a fragment is otherwise the id of an
+element to scroll to. Each step's file is its path without the extension,
+unless another file the learner can open has the same stem, when the
+extension stays (`actors/pilot.actor` beside `actors/pilot.js`); a hidden
+companion (`.picture`, `.sheet`) does not count. What is open within a file
+follows it:
 
-    screens/main                     the Main Screen
-    screens/main/code                its own code
-    maps/level-1/Coin7/code          a placed actor's code
-    actors/pilot/code                an actor's code
-    actors/pilot/members/<id>        one of its events or blocks
-    actors/pilot/steps/<id>          one of its steps
-    actors/pilot/drawing             its drawing
-    actors/pilot/drawing/tweens/<id> one of its tweens
-    rules/gravity/traits/<name>      one of a rule's traits
-    rules/gravity/traits/<name>/members/<id>
-    effects/radial-ripple            an effect
+    /screens/main                     the Main Screen
+    /screens/main/code                its own code
+    /maps/level-1/Coin7/code          a placed actor's code
+    /actors/pilot/code                an actor's code
+    /actors/pilot/members/<id>        one of its events or blocks
+    /actors/pilot/steps/<id>          one of its steps
+    /actors/pilot/drawing             its drawing
+    /actors/pilot/drawing/tweens/<id> one of its tweens
+    /rules/gravity/traits/<name>      one of a rule's traits
+    /rules/gravity/traits/<name>/members/<id>
+    /effects/radial-ripple            an effect
 
 Each segment is URI-encoded, so a trait called `Has Gravity` is
-`traits/Has%20Gravity`. A path may also be given with its extension. A
-route is read as far as it names files and scripts there are; what follows
-is dropped, and a route whose first file is not there opens nothing, leaving
-the Main Screen. The ids a script names (a placement, a member) are taken as
-written, as they are for a trail Back restores.
+`traits/Has%20Gravity`. A path may also be given with its extension, and a
+route without its slash is read the same. A route is read as far as it
+names files and scripts there are; what follows is dropped, and a route
+whose first file is not there opens nothing, leaving the Main Screen. The
+ids a script names (a placement, a member) are taken as written, as they
+are for a trail Back restores.
 
 The fragment is WRITTEN with `replaceState` whenever the route changes,
 keeping the history entry's state (`layout/address.ts`). It is never
@@ -403,10 +406,10 @@ BUILT. `layout/route.ts` (`routeOf`, `trailOf`), `layout/address.ts`
 (`useAddress`), WorldLayout's `visit` (which Back now also uses), and
 `files/hiddenFiles.ts` (the hidden kinds, shared with `config`). In the
 browser: each mode's page written as it opens, with the history's length
-unchanged; a fresh load of `#rules/gravity`, `#actors/player/code`,
-`#screens/main/code`, `#effects/ripple`, and
-`#rules/gravity/traits/Affected%20by%20Gravity` each opening that view;
-`#maps/nowhere` opening the Main Screen and writing `#screens/main`; a
+unchanged; a fresh load of `#/rules/gravity`, `#/actors/player/code`,
+`#/screens/main/code`, `#/effects/ripple`, and
+`#/rules/gravity/traits/Affected%20by%20Gravity` each opening that view;
+`#/maps/nowhere` opening the Main Screen and writing `#/screens/main`; a
 fragment typed by hand opening Player › Code, and Back on Player then
 naming Gravity.
 

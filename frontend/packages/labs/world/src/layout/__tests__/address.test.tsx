@@ -56,20 +56,28 @@ describe('the address', () => {
   it('names the view in front, keeping studio’s state and history', () => {
     const length = window.history.length;
     const {rerender} = show(MAIN);
-    expect(hash()).toBe('#screens/main');
+    expect(hash()).toBe('#/screens/main');
     rerender({trail: GRAVITY, epoch: 0});
-    expect(hash()).toBe('#rules/gravity');
+    expect(hash()).toBe('#/rules/gravity');
     expect(window.history.state).toEqual({levelId: 7});
     expect(window.history.length).toBe(length);
   });
 
   it('opens what it names on load, without writing over the name first', () => {
+    window.history.replaceState(null, '', '/levels/2#/rules/gravity');
+    const {visit, rerender} = show(MAIN);
+    expect(visit).toHaveBeenCalledWith(GRAVITY, false);
+    expect(hash()).toBe('#/rules/gravity');
+    rerender({trail: GRAVITY, epoch: 0});
+    expect(hash()).toBe('#/rules/gravity');
+  });
+
+  it('opens a name written without the slash, and writes it with one', () => {
     window.history.replaceState(null, '', '/levels/2#rules/gravity');
     const {visit, rerender} = show(MAIN);
     expect(visit).toHaveBeenCalledWith(GRAVITY, false);
-    expect(hash()).toBe('#rules/gravity');
     rerender({trail: GRAVITY, epoch: 0});
-    expect(hash()).toBe('#rules/gravity');
+    expect(hash()).toBe('#/rules/gravity');
   });
 
   it('reads it again when the project is replaced', () => {
@@ -82,7 +90,7 @@ describe('the address', () => {
   it('opens a name changed by hand as a page left', () => {
     const {visit} = show(MAIN);
     act(() => {
-      window.history.replaceState(null, '', '/levels/2#rules/gravity');
+      window.history.replaceState(null, '', '/levels/2#/rules/gravity');
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
     expect(visit).toHaveBeenLastCalledWith(GRAVITY, true);
@@ -92,7 +100,7 @@ describe('the address', () => {
     window.history.replaceState(null, '', '/levels/2#maps/nowhere');
     const {visit, unmount} = show(MAIN);
     expect(visit).not.toHaveBeenCalled();
-    expect(hash()).toBe('#screens/main');
+    expect(hash()).toBe('#/screens/main');
     unmount();
     expect(window.location.hash).toBe('');
   });

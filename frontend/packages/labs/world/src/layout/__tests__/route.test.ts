@@ -42,34 +42,34 @@ const both = (trail: Trail, route: string) => {
 
 describe('a route', () => {
   it('names a page by its path without the extension', () => {
-    both([{fileId: 'main'}], 'screens/main');
-    both([{fileId: 'ripple'}], 'effects/radial-ripple');
-    both([{fileId: 'ship'}], 'actors/ship');
+    both([{fileId: 'main'}], '/screens/main');
+    both([{fileId: 'ripple'}], '/effects/radial-ripple');
+    both([{fileId: 'ship'}], '/actors/ship');
   });
 
   it('keeps the extension where another file it could open has the same stem', () => {
-    both([{fileId: 'pilot'}], 'actors/pilot.actor');
+    both([{fileId: 'pilot'}], '/actors/pilot.actor');
     both(
       [{fileId: 'main'}, {fileId: 'pilotJs'}],
-      'screens/main/actors/pilot.js',
+      '/screens/main/actors/pilot.js',
     );
   });
 
   it('names what is open in a page after it', () => {
     both(
       [{fileId: 'ship'}, {fileId: 'ship', script: {kind: 'code'}}],
-      'actors/ship/code',
+      '/actors/ship/code',
     );
     both(
       [
         {fileId: 'level'},
         {fileId: 'level', script: {kind: 'placement', id: 'Coin7'}},
       ],
-      'maps/level-1/Coin7/code',
+      '/maps/level-1/Coin7/code',
     );
     both(
       [{fileId: 'main'}, {fileId: 'main', script: {kind: 'map'}}],
-      'screens/main/code',
+      '/screens/main/code',
     );
     both(
       [
@@ -77,11 +77,11 @@ describe('a route', () => {
         {fileId: 'ship', script: {kind: 'drawing'}},
         {fileId: 'ship', script: {kind: 'tween', id: 't1'}},
       ],
-      'actors/ship/drawing/tweens/t1',
+      '/actors/ship/drawing/tweens/t1',
     );
     both(
       [{fileId: 'ship'}, {fileId: 'ship', script: {kind: 'member', id: 'm2'}}],
-      'actors/ship/members/m2',
+      '/actors/ship/members/m2',
     );
   });
 
@@ -95,12 +95,15 @@ describe('a route', () => {
           script: {kind: 'step', id: 's1', trait: 'Has Gravity'},
         },
       ],
-      'rules/gravity/traits/Has%20Gravity/steps/s1',
+      '/rules/gravity/traits/Has%20Gravity/steps/s1',
     );
   });
 
-  it('accepts a path with its extension, and a leading #', () => {
-    expect(trailOf('#effects/radial-ripple.effect', source)).toEqual([
+  it('accepts a path with its extension, a leading #, and no slash', () => {
+    expect(trailOf('#/effects/radial-ripple.effect', source)).toEqual([
+      {fileId: 'ripple'},
+    ]);
+    expect(trailOf('#effects/radial-ripple', source)).toEqual([
       {fileId: 'ripple'},
     ]);
   });
@@ -108,6 +111,8 @@ describe('a route', () => {
   it('stops at what the project does not have', () => {
     expect(trailOf('maps/nowhere', source)).toBeUndefined();
     expect(trailOf('', source)).toBeUndefined();
+    expect(trailOf('#/', source)).toBeUndefined();
+    expect(routeOf([], source)).toBe('');
     expect(trailOf('%E0%A4%A', source)).toBeUndefined();
     expect(trailOf('actors/ship/traits/x/actors/nowhere', source)).toEqual([
       {fileId: 'ship'},

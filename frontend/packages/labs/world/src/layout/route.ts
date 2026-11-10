@@ -1,16 +1,17 @@
 // The view in front, as the address bar's fragment, and back again
 // (specs/SHELL_PLAN.md, "The address").
 //
-// A route is the trail spelled out: each step's file by its path without the
+// A route is a slash and then the trail spelled out, the slash marking the
+// fragment as a route rather than an element to scroll to: each step's file by its path without the
 // extension, then what is open within it. The path keeps its extension when
 // another file the learner can see has the same stem (`actors/pilot.actor`
 // beside `actors/pilot.js`); a hidden companion (`screens/main.picture`) does
 // not count.
 //
-//     screens/main
-//     actors/pilot/code
-//     maps/level-1/Coin7/code
-//     rules/gravity/traits/Has%20Gravity/members/m3
+//     /screens/main
+//     /actors/pilot/code
+//     /maps/level-1/Coin7/code
+//     /rules/gravity/traits/Has%20Gravity/members/m3
 
 import {shouldShowFile} from '@code-dot-org/codebridge';
 import type {MultiFileSource} from '@code-dot-org/core/api';
@@ -69,7 +70,7 @@ const scriptSegments = (script: ScriptStep): string[] => {
   }
 };
 
-/** The route of a trail, with no leading `#`; '' for an empty trail. */
+/** The route of a trail, with no `#`; '' for an empty trail. */
 export function routeOf(trail: Trail, source: MultiFileSource): string {
   const names = routeNames(source);
   const segments: string[] = [];
@@ -85,7 +86,9 @@ export function routeOf(trail: Trail, source: MultiFileSource): string {
       segments.push(...scriptSegments(step.script));
     }
   });
-  return segments.map(encodeURIComponent).join('/');
+  return segments.length
+    ? `/${segments.map(encodeURIComponent).join('/')}`
+    : '';
 }
 
 const MAP_FILES = new Set(['screen', 'map', 'world']);
