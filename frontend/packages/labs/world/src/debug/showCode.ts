@@ -2,7 +2,7 @@
 // become.
 //
 // Two places need the same answer and neither contains the other: the button
-// that asks for it lives in the workspace panel's header (`layout/WorldLayout`)
+// that asks for it is in the header of the page it reads (`JavaScriptButton`),
 // and the switch that obeys it is around each Blockly editor, several
 // components down inside Codebridge's `Workspace` (`config.editorComponents`).
 // A context is the shortest line between them.
@@ -19,6 +19,8 @@ export interface ShowCodeState {
   showing: boolean;
   /** Put the editor back. What the view's own "Back" does. */
   hide: () => void;
+  /** Put the JavaScript up instead. */
+  show: () => void;
 }
 
 /**
@@ -31,6 +33,7 @@ export interface ShowCodeState {
 export const ShowCodeContext = createContext<ShowCodeState>({
   showing: false,
   hide: () => {},
+  show: () => {},
 });
 
 export const useShowCode = (): ShowCodeState => useContext(ShowCodeContext);

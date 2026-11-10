@@ -2,11 +2,10 @@
 .heading {
   display: flex;
   align-items: center;
-  align-self: flex-end;
   gap: 0.125rem;
   flex-shrink: 0;
-  margin-right: 0.5rem;
-  padding-right: 0.5rem;
+  margin-right: 0.25rem;
+  padding-right: 0.25rem;
   border-right: var(--lab-border-default);
 }
 

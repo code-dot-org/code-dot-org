@@ -222,16 +222,18 @@ Adapted from `HTMLPreview.tsx`. Responsibilities:
 - Toolbar (reuse `WorkspaceHeader` + segmented buttons already in
   `WorldLayout`): run/refresh, stop, pause/resume.
 - Relay `console`/`engine_error` (the preview's `FromPreviewMessage`) into a
-  **Console/Debugger box in the layout**, not the Codebridge console. Placement
-  rule: the box sits **under the preview pane** in split or preview-only view,
-  and **under the editor pane** only when the editor is the sole visible pane —
-  it follows the preview and falls back to the editor when the preview is
-  hidden. This is _not_ a full-width bar under both panes (web-lab's shape);
-  World's console tracks whichever pane is showing the running game. A richer
+  **Console/Debugger box in the layout**, not the Codebridge console. The box
+  sits **under the preview pane**, which is always shown. This is _not_ a
+  full-width bar under both panes (web-lab's shape); World's console tracks
+  the pane showing the running game. A richer
   web-lab-style debug panel (network, etc.) is later work.
 - **A JavaScript view IN THE EDITOR'S PLACE** (`debug/GeneratedCodeView`), off
-  until a "JavaScript" button in the workspace header asks for it, and dismissed
-  by its own "Back" or by the button again. It shows the module the OPEN FILE
+  until a JavaScript button asks for it, and dismissed by its own "Back" or by
+  the button again. The button is in the header of the page it reads
+  (`debug/JavaScriptButton`): the Screen/Map toolbar, the Actor Editor's, or
+  the breadcrumb's bar over anything opened inside one. The workspace panel
+  has no header of its own: the editor and the preview are always side by
+  side, as tall as each other's headers (SHELL_PLAN.md, "Modes"). It shows the module the OPEN FILE
   compiles to — a World project is authored in blocks and runs as JavaScript,
   and the second half is otherwise seen by nothing but the compiler and the AI
   Tutor. It reads the sources rather than a workspace, because with a body

@@ -36,7 +36,9 @@ const props: CustomEditorProps = {
 const showing = (value: boolean) => {
   const Wrapped = orShowCode(Editor);
   render(
-    <ShowCodeContext.Provider value={{showing: value, hide: () => {}}}>
+    <ShowCodeContext.Provider
+      value={{showing: value, hide: () => {}, show: () => {}}}
+    >
       <Wrapped {...props} />
     </ShowCodeContext.Provider>,
   );

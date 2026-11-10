@@ -1059,15 +1059,3 @@ export function starterFile(key: string): ProjectFile {
   }
   return file;
 }
-
-/**
- * Which of the workspace's two panes are showing. Mirrors web-lab's `ViewMode`;
- * the segmented buttons in the workspace header switch between them.
- */
-export const ViewMode = {
-  SPLIT: 'split',
-  CODE: 'code',
-  PREVIEW: 'preview',
-} as const;
-
-export type ViewModeType = (typeof ViewMode)[keyof typeof ViewMode];

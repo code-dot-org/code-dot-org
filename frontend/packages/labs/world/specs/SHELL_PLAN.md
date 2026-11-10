@@ -293,6 +293,17 @@ Actors: Screens brings the learner back to the screen.
 last step on a step inside a page, and to the page's name in its header
 (`data-trail-home`) on a page. Not on the first page.
 
+**There is no workspace bar.** The panel's header — its name, Code,
+Preview and Split View, and JavaScript — is gone: the editor and the
+preview are always side by side, and JavaScript is in the header of the page
+it reads (`debug/JavaScriptButton`), at the end of the Screen/Map toolbar,
+of the Actor Editor's header, or of the breadcrumb's bar, for the four kinds
+written in blocks. Both toolbars are one row exactly as tall as the
+preview's header (2.5rem and its rule), so the two read as one band: the
+map's Width and Height carry their labels beside their boxes, not over
+them. The breadcrumb's bar is Codebridge's 40-pixel row, which draws no rule
+under it, and is a pixel short of the band.
+
 BUILT. `layout/trail.ts` (`isTopFile`, `modeOf`, `follow`),
 `layout/ModeSwitcher`, `layout/Switcher` (the picker both modes use),
 `actors/switch/ActorSwitcher` and `ActorHeading`; Codebridge's

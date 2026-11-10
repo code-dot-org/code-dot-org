@@ -61,7 +61,7 @@
   flex-direction: column;
 }
 
-/* Split: sized by the layout's inline width, so it must NOT flex — `flex: 1`
+/* Sized by the layout's inline width, so it must NOT flex — `flex: 1`
    implies `flex-basis: 0%`, which makes that width inert and leaves the divider
    dragging state that changes nothing on screen. */
 .previewPane {
@@ -70,9 +70,4 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-}
-
-/* Alone in the row (view mode "Preview"): take all of it. */
-.previewPaneFull {
-  flex: 1;
 }

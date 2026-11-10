@@ -19,10 +19,16 @@
 }
 
 /* The strip over the stage and the palette: the map's name and size. */
+
+/* One row, as tall as the preview's header beside it (`PanelContainer`'s
+   2.5rem and its rule), so the two read as one band across the top. */
 .picker {
   display: flex;
-  gap: 0.5rem;
-  padding: 0.5rem;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.5rem;
+  box-sizing: content-box;
+  padding: 0 0.5rem;
   overflow-x: auto;
   flex-shrink: 0;
   border-bottom: var(--lab-border-default);
@@ -31,25 +37,45 @@
 /* How big the map is, in tiles. */
 .sizeField {
   flex-shrink: 0;
-  width: 4.5rem;
+}
+
+/* The label beside its box rather than over it, which is what lets the row
+   be one line: `FormFieldWrapper` is a column with a form's minimum width. */
+.sizeField label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.sizeField input {
+  width: 3rem;
+  height: 1.75rem;
+  padding: 0 0.375rem;
 }
 
 .sizeUnit {
-  align-self: flex-end;
-  padding-bottom: 0.35rem;
   margin-right: 0.25rem;
   flex-shrink: 0;
   color: var(--text-neutral-secondary, var(--text-neutral-primary));
 }
 
 /* Undo and redo, after the size. */
+
+/* What reads the whole page, at the far end of the strip. */
+.toolbarEnd {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
 .history {
   display: flex;
   align-items: center;
-  align-self: flex-end;
   flex-shrink: 0;
-  margin-left: 0.5rem;
-  padding-left: 0.5rem;
+  margin-left: 0.25rem;
+  padding-left: 0.25rem;
   border-left: var(--lab-border-default);
 }
 
@@ -231,6 +257,7 @@
   pointer-events: auto;
   padding: 0.6rem;
   border-radius: 6px;
+
   /* Opaque: see-through, the map's words showed behind its fields. */
   background: var(--background-neutral-primary);
   border: var(--lab-border-default);

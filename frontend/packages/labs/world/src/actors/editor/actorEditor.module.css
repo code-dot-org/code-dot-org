@@ -9,11 +9,15 @@
   background: var(--background-neutral-primary);
 }
 
+/* One row, as tall as the preview's header beside it, as the Screen/Map
+   toolbar is (`mapEditor.module.css`, `.picker`). */
 .head {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.5rem;
+  height: 2.5rem;
+  box-sizing: content-box;
+  padding: 0 0.5rem;
   flex-shrink: 0;
   border-bottom: var(--lab-border-default);
 }

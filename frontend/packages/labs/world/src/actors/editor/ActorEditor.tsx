@@ -50,6 +50,7 @@ import {BlocklyFileEditor} from '../../blockly/BlocklyFileEditor';
 import {WORKSPACE_KEYS} from '../../blockly/documentExtras';
 import {requestEffectImport} from '../../blockly/effectImport';
 import {projectActorOptions} from '../../blockly/projectModules';
+import {JavaScriptButton} from '../../debug/JavaScriptButton';
 import {parseEffectDocument} from '../../effect/model/schema';
 import type {EffectParameter} from '../../effect/model/types';
 import {DEFAULT_BACKDROP_COLOR} from '../../engine';
@@ -960,7 +961,12 @@ export const ActorEditor = (props: CustomEditorProps) => {
         <div className={styles.head}>
           <ActorHeading
             fileId={fileId}
-            name={path.split('/').pop()?.replace(/\.actor$/, '') ?? ''}
+            name={
+              path
+                .split('/')
+                .pop()
+                ?.replace(/\.actor$/, '') ?? ''
+            }
             modulePath={modulePath}
             isReadOnly={isReadOnly}
           />
@@ -1001,6 +1007,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
         >
           Code
         </Button>
+        <JavaScriptButton />
       </div>
       <div className={styles.body}>
         <div className={styles.panel}>

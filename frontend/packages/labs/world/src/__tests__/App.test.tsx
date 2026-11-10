@@ -42,9 +42,18 @@ vi.mock('../blockly/BlocklyFileEditor', () => ({
 }));
 // The Main Screen opens in the screen editor, which is the map editor over
 // it (specs/SCREEN_MAP_PLAN.md).
-vi.mock('../mapEditor/ScreenEditor', () => ({
-  ScreenEditor: () => <div>screen editor</div>,
-}));
+// Its header's JavaScript button stays, since it is how the view is asked for.
+vi.mock('../mapEditor/ScreenEditor', async () => {
+  const {JavaScriptButton} = await import('../debug/JavaScriptButton');
+  return {
+    ScreenEditor: () => (
+      <div>
+        screen editor
+        <JavaScriptButton />
+      </div>
+    ),
+  };
+});
 
 // Stub the info panel: it renders the base ResourcePanel, which calls the
 // dashboard API (via useApiClient) and needs the host's ApiClientProvider.
@@ -95,8 +104,8 @@ it('renders the World Lab shell from the default project', async () => {
   expect(screen.queryByRole('button', {name: /file manager/i})).toBeNull();
   // The active file is the Main Screen, so its (stubbed) editor mounts.
   expect(screen.getByText('screen editor')).toBeTruthy();
-  // The preview view toggle rendered.
-  expect(screen.getByText('Preview')).toBeTruthy();
+  // No view toggles: the editor and the preview are always side by side.
+  expect(screen.queryByRole('button', {name: /Split View/})).toBeNull();
   // No sandbox is configured under jsdom, so the preview says so.
   expect(screen.getByText(/no sandbox origin is configured/i)).toBeTruthy();
 });
@@ -124,7 +133,7 @@ it('swaps the editor for the JavaScript it makes, and back', async () => {
   // below it.
   expect(screen.queryByText('screen editor')).toBeNull();
 
-  // The view's own way out, beside the button that opened it.
+  // The view's own way out, in place of the page's header.
   fireEvent.click(screen.getByRole('button', {name: 'Back'}));
   expect(screen.getByText('screen editor')).toBeTruthy();
   expect(

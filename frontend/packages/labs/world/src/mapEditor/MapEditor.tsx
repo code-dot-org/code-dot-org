@@ -51,8 +51,8 @@ import {
 } from '../blockly/projectModules';
 import {parseScreenData} from '../blockly/screenData';
 import {setRevealer} from '../callouts/reveal';
+import {JavaScriptButton} from '../debug/JavaScriptButton';
 import {fileLabel} from '../files/fileLabel';
-import fields from '../formFields.module.css';
 import {useOpenShortcuts} from '../layout/ShortcutsContext';
 import {useScriptStep} from '../layout/TrailContext';
 import {worldOpensOn, type WorldLevelProperties} from '../levelData';
@@ -921,7 +921,7 @@ export const MapEditor = ({
             it, and a level's is how far its camera can scroll. */}
         {!otherScreen && (
           <>
-            <div className={`${styles.sizeField} ${fields.narrow}`}>
+            <div className={styles.sizeField}>
               <TextField
                 name="map-width"
                 label="Width"
@@ -938,7 +938,7 @@ export const MapEditor = ({
                 }
               />
             </div>
-            <div className={`${styles.sizeField} ${fields.narrow}`}>
+            <div className={styles.sizeField}>
               <TextField
                 name="map-height"
                 label="Height"
@@ -1016,6 +1016,9 @@ export const MapEditor = ({
           inside rather than a property of the finished thing, and they are
           adjusted while looking at the canvas.
         */}
+        <div className={styles.toolbarEnd}>
+          <JavaScriptButton />
+        </div>
       </div>
       <div className={styles.body}>
         <ActorPalette

@@ -12,6 +12,7 @@ import {useSources} from '@code-dot-org/lab/contexts';
 import {actorDataOf, memberName} from '../actors/actorData';
 import {actorStepAt} from '../actors/actorSteps';
 import {actorTweenAt} from '../actors/actorTweens';
+import {JavaScriptButton, readsAsJavaScript} from '../debug/JavaScriptButton';
 import {ruleDataOf} from '../rules/ruleEdits';
 import {ruleMemberName} from '../rules/ruleMembers';
 import {stepAtOf, stepOf} from '../rules/ruleSteps';
@@ -107,6 +108,9 @@ export const Breadcrumb = () => {
       </nav>
       {/* The open page's actions (`TrailActions`). */}
       <div ref={trail.setActionsHost} className={styles.actions} />
+      {readsAsJavaScript(
+        currentSources.source.files[trail.trail[last].fileId]?.name,
+      ) && <JavaScriptButton />}
     </div>
   );
 };
