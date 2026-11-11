@@ -49,8 +49,7 @@ export const SUBJECT_FIELD = 'SUBJECT';
 /** The words shown for this actor, and the input that holds them. */
 export const THIS_FIELD = 'SUBJECT_THIS';
 export const THIS_INPUT = 'SUBJECT_THIS_INPUT';
-/** The word in front of a kind, and the input holding it and the kind. */
-export const ANY_FIELD = 'SUBJECT_ANY';
+/** The input holding the chip with the menu (`fields/kindChip`). */
 export const ANY_INPUT = 'SUBJECT_ANY_INPUT';
 
 export const EVENT_SUBJECT_EXTENSION = 'world_event_subject';
@@ -148,9 +147,10 @@ const setVisible = (block: Block, input: string, visible: boolean) => {
 };
 
 /**
- * Show the words that say what is stored: `this actor`, or `any` and the kind.
- * The kind also shows for an empty value in the game's code, where the empty
- * value is a mistake and the dropdown is how it is put right.
+ * Show the words that say what is stored: `this actor`, or the chip holding
+ * the menu, which says `any` and the kind, a property, or `this` and the
+ * actor. The chip also shows for an empty value in the game's code, where the
+ * empty value is a mistake and the menu is how it is put right.
  *
  * WHOLE INPUTS, not fields: Blockly lays out a hidden field's spacing as
  * though it were there, which left a gap the width of two spaces where the
@@ -165,15 +165,6 @@ export function syncSubject(block: Block): void {
   const picking = !kind && (inGameCode(block) || offersProperty(block));
   setVisible(block, THIS_INPUT, !kind && !picking);
   setVisible(block, ANY_INPUT, Boolean(kind) || picking);
-  // `any` before a kind, and nothing before a property, which names one, or
-  // before `this actor` outside the game's code.
-  block
-    .getField(ANY_FIELD)
-    ?.setValue(
-      subjectPropertyOf(block) || (picking && !inGameCode(block))
-        ? ''
-        : translate('any'),
-    );
   (block as BlockSvg).queueRender?.();
 }
 
@@ -193,7 +184,6 @@ export const eventSubjectExtension: Extension = defineExtension(
       }
       bindLiveOptions(subject, subjectOptions);
       this.getField(THIS_FIELD)?.setValue(translate('this actor'));
-      this.getField(ANY_FIELD)?.setValue(translate('any'));
       const kinds = actorFieldOptions().filter(([, value]) => value !== '');
       subject.setValue(inGameCode(this) ? (kinds[0]?.[1] ?? '') : '');
       // Whatever sets the value — the menu, a load, an undo — the words

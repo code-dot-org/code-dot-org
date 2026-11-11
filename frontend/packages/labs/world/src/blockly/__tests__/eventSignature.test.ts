@@ -24,6 +24,7 @@ import {
   hatFlyoutBlocks,
   registerEventFlyout,
 } from '../extensions/eventActorToolbox';
+import {KIND_CHIP} from '../fields/kindChip';
 import {setProjectActors} from '../moduleOptions';
 import {parseRuleMeta} from '../ruleMeta';
 import {registerProjectRules} from '../ruleRegistry';
@@ -356,7 +357,7 @@ describe('an event that carries an ACTOR', () => {
     };
   };
 
-  it('offers the kinds the project holds, and only `(any)` beside them', () => {
+  it('offers the kinds the project holds, and only `actor` beside them', () => {
     setProjectActors([
       ['Key', 'actors/key'],
       ['Door', 'actors/door'],
@@ -384,12 +385,25 @@ describe('an event that carries an ACTOR', () => {
 
     const shown = field.getOptions(false) as Array<[string, string]>;
 
-    expect(shown[0]).toEqual(['(any)', '']);
+    // The one actor an event carries is a chip, `some ⟨…▾⟩`, where `(any)`
+    // reads `some actor`.
+    expect(shown[0]).toEqual(['actor', '']);
     expect(shown.map(([label]) => label)).toContain('Key');
     expect(shown.map(([label]) => label)).toContain('Door');
     // …and NOT `(none)`, which is `orNone`'s way of saying a list is empty and
-    // carries the same empty value `(any)` does. Two entries, one meaning.
+    // carries the same empty value `actor` does. Two entries, one meaning.
     expect(shown.map(([label]) => label)).not.toContain('(none)');
+  });
+
+  it('draws the actor it carries as a chip', () => {
+    const hat = hatFor(ruleWithEvent(TOUCHED)) as unknown as {
+      args0: Array<{type?: string; name?: string; role?: string}>;
+    };
+    const chips = hat.args0.filter(arg => arg.type === KIND_CHIP);
+
+    expect(chips.map(({name, role}) => [name, role])).toEqual([
+      ['FILTER0', 'object'],
+    ]);
   });
 });
 

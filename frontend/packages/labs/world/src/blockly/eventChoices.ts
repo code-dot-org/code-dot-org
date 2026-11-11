@@ -14,7 +14,7 @@ import type {Toolbox, ToolboxCategory} from '@code-dot-org/blockly';
 
 import {isActorData} from '../actors/actorData';
 
-import {ANY_FIELD, THIS_FIELD} from './eventSubject';
+import {THIS_FIELD} from './eventSubject';
 import {EVENT_LOCAL_FIELD} from './fields/eventLocal';
 import type {EventMeta, RuleMeta} from './ruleMeta';
 import {memberLocalName, memberValue} from './ruleRegistry';
@@ -39,18 +39,14 @@ interface Definition {
 /**
  * The wording of a hat, its sockets and fields as "…".
  *
- * Whose event it is (`eventSubject`) is `this actor`, or `any` and a kind,
- * in inputs of their own. Here it is one "…", as every other choice the
+ * Whose event it is (`eventSubject`) is `this actor`, or a chip with a
+ * menu, in inputs of their own. Here it is one "…", as every other choice the
  * block holds is: the words and the inputs that hold them say nothing.
  */
 const labelOf = (definition: Definition | undefined, type: string): string => {
   const silent = new Set(
     (definition?.args0 ?? []).flatMap((arg, index) =>
-      arg.type === 'input_dummy' ||
-      arg.name === THIS_FIELD ||
-      arg.name === ANY_FIELD
-        ? [index + 1]
-        : [],
+      arg.type === 'input_dummy' || arg.name === THIS_FIELD ? [index + 1] : [],
     ),
   );
   // A value's chip reads as the value's name (`fields/eventLocal`).

@@ -6,7 +6,6 @@ import {beforeAll, describe, expect, it} from 'vitest';
 
 import {setEditingFile, setSubjectPropertiesWithheld} from '../editingRule';
 import {
-  ANY_FIELD,
   ANY_INPUT,
   EVENT_SUBJECT_EXTENSION,
   eventSubjectExtension,
@@ -38,12 +37,11 @@ beforeAll(() => {
     {type: 'world_actor', message0: 'define actor', nextStatement: null},
     {
       type: HAT,
-      message0: 'when %1 %2 %3 %4 %5 %6 is clicked',
+      message0: 'when %1 %2 %3 %4 %5 is clicked',
       args0: [
         {type: 'input_dummy'},
         {type: 'field_label', name: THIS_FIELD, text: 'this actor'},
         {type: 'input_dummy', name: THIS_INPUT},
-        {type: 'field_label', name: ANY_FIELD, text: 'any'},
         {type: 'field_dropdown', name: SUBJECT_FIELD, options: [['', '']]},
         {type: 'input_dummy', name: ANY_INPUT},
       ],
@@ -136,7 +134,6 @@ describe('this actor, once a property is on offer', () => {
   it('is the menu, so the hat can be pointed at one', () => {
     const hat = placed(false);
     expect(shown(hat)).toEqual([ANY_INPUT]);
-    expect(hat.getFieldValue(ANY_FIELD)).toBe('');
     hat.setFieldValue('test_get_current_player', SUBJECT_FIELD);
     expect(shown(hat)).toEqual([ANY_INPUT]);
   });

@@ -1408,9 +1408,9 @@ describe('the map edges', () => {
     expect(message('world_query_Space_OutsideMapQuery')).toBe(
       '%1 is outside the map',
     );
-    // `%1`…`%6` are `when` and whose event it is (`eventSubject`).
+    // `%1`…`%5` are `when` and whose event it is (`eventSubject`).
     expect(message('world_on_Space_LeftMapEvent')).toBe(
-      'when %1 %2 %3 %4 %5 %6 leaves the map',
+      'when %1 %2 %3 %4 %5 leaves the map',
     );
   });
 });

@@ -12,7 +12,13 @@ import {Blockly} from '@code-dot-org/blockly';
 
 import {collisionsRule} from '../../rules/stock/collisions';
 import {inputRule} from '../../rules/stock/input';
-import {actorAbout, kindFilterField, registerKindFilter} from '../actorAbout';
+import {
+  actorAbout,
+  kindFilterField,
+  objectNameOf,
+  registerKindFilter,
+  registerObjectName,
+} from '../actorAbout';
 import {buildDomainPalette} from '../domainBlocks';
 import {setEditingActor} from '../editingRule';
 import {TWEEN_HEAD} from '../pageHeads';
@@ -298,6 +304,43 @@ describe('what `object actor` is about', () => {
     };
 
     expect(actorAbout(asBlock({parent: hat}), 'object')).toBeUndefined();
+  });
+});
+
+describe('what `object actor` is called', () => {
+  const COLLECTS = 'world_on_test_CollectsEvent';
+  registerObjectName(COLLECTS, 'item');
+
+  it("is the name the hat's event gives the actor it carries", () => {
+    const hat = {type: COLLECTS, fields: {FILTER0: ''}};
+    const print: Stub = {type: 'world_print', parent: hat};
+
+    expect(objectNameOf(asBlock({parent: print}))).toBe('item');
+  });
+
+  it("is the hat's while taken out of its chip and not yet put down", () => {
+    // No parent, and no flyout between it and the hat: the workspace it is
+    // on holds the hat itself.
+    const hat = asBlock({type: COLLECTS, id: 'hat1'});
+    const workspace = {
+      getBlockById: (id: string) => (id === 'hat1' ? hat : null),
+    };
+
+    expect(
+      objectNameOf(
+        asBlock({
+          type: 'world_object_actor',
+          workspace,
+          miniToolboxSourceId_: 'hat1',
+        }),
+      ),
+    ).toBe('item');
+  });
+
+  it('is nothing under a hat whose event did not name one', () => {
+    const hat = {type: 'world_on_test_PressedEvent'};
+
+    expect(objectNameOf(asBlock({parent: hat}))).toBeUndefined();
   });
 });
 

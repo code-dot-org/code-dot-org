@@ -50,8 +50,8 @@ home for that). What else the socket took was meaningless — a variable is
 read once, when the world is built — or broken: `this actor` in a world
 names an actor nothing declares, and stopped the project as it loaded.
 
-The words are two inputs of the block, `this actor` and `any ⟨kind⟩`, of
-which one is shown; a hidden FIELD would still take its share of the
+The words are two inputs of the block, `this actor` and a chip with the
+menu, of which one is shown; a hidden FIELD would still take its share of the
 row's spacing. The stored value decides which, so a block says the right
 thing however it was loaded; which kind of file it is in decides only
 what a new handler starts as, and whether a pasted one belongs
@@ -67,6 +67,23 @@ and moving takes out a `this actor` block under the pointer, as a value's
 chip gives up its getter (`fields/dragGetterOut`'s `beginBlockDrag`); a
 press that does not move takes out nothing. Let go in no socket, the block
 goes, as any loose block in an actor's code does (`useSectionWorkspace`).
+
+Where the subject can be changed — any world file, and an actor file once
+a property could be its subject — the menu is drawn the same way
+(`blockly/fields/kindChip`): a chip in the actor colour holding the word
+and the choice, `this ⟨picture▾⟩`, `any ⟨Coin▾⟩`, or a property by its
+name alone. A click opens the menu. Pressing and moving takes out the
+block the choice stands for: `this actor` for this actor, `subject actor`
+for a kind or a property.
+
+The one actor an event carries, where it carries only that, is a chip too:
+`when this actor collects ⟨some Coin▾⟩`, its empty choice reading `some
+actor`. Pressing and moving takes out `object actor`, which under a hat
+whose event names that actor reads as the name (`collects ⟨item⟩` gives
+`item ⟨picture⟩`), and `object actor` elsewhere (`actorAbout`). Until it
+is let go the block stands in the hat it came from, so it shows the hat's
+kind while it is dragged. An event carrying several values keeps its
+plain filter after each value's chip (EVENT_VALUES_PLAN.md).
 
 That is a good model for a game, and its limits are visible in the lab's
 own interface kit: **five stock controls each hand-roll a change event** —

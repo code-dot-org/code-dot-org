@@ -13,6 +13,7 @@ import {createTypedVariable, type TypedVariable} from '@code-dot-org/blockly';
 import {enumRefOfParamType} from './enums';
 import {scopedVariableDefaultExtension} from './extensions/scopedVariableDefault';
 import {registerEventLocalField} from './fields/eventLocal';
+import {registerKindChip} from './fields/kindChip';
 import {
   registerScopedVariableField,
   SCOPED_VARIABLE_FIELD,
@@ -29,6 +30,7 @@ registerScopedVariableField();
 registerVariableNameField();
 registerEventLocalField();
 registerThisActorChip();
+registerKindChip();
 // …and before any workspace is made, since a workspace picks its store once.
 registerOwnedVariableMap();
 registerOwnedPaster();

@@ -40,23 +40,24 @@ const CONTACT_HAT = 'world_on_Collisions_StartsTouchingEvent';
 const KEY_HAT = 'world_on_Input_IsPressedEvent';
 
 describe('an event that carries an actor', () => {
-  it('filters by kind, with `(any)` first', () => {
+  it('filters by kind, with every actor first', () => {
     // "Starts touching a brick" is what a game means almost every time, and it
-    // saves the handler opening with `if ⟨…⟩ is a ⟨Brick⟩`. `(any)` first, so
+    // saves the handler opening with `if ⟨…⟩ is a ⟨Brick⟩`. `some actor` first, so
     // a hat dragged out hears everything until someone narrows it.
     const hat = blockNamed('rules/collisions', collisionsRule, CONTACT_HAT);
     const filter = hat?.args0?.find(arg => arg.name === 'FILTER0') as
       | {type: string; options?: Array<[string, string]>}
       | undefined;
 
-    expect(filter?.type).toBe('field_dropdown');
+    // A dropdown drawn as a chip, `some ⟨…▾⟩` (`fields/kindChip`).
+    expect(filter?.type).toBe('field_kind_chip');
     expect(filter?.options?.[0]?.[1]).toBe('');
   });
 
   it('says so in the wording', () => {
     expect(
       blockNamed('rules/collisions', collisionsRule, CONTACT_HAT)?.message0,
-    ).toMatch(/when %1 %2 %3 %4 %5 %6 starts touching %7/);
+    ).toMatch(/when %1 %2 %3 %4 %5 starts touching %6/);
   });
 
   it('binds nothing — no variable, no renamed argument', () => {

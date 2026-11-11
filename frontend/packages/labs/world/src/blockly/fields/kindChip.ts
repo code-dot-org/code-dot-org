@@ -1,0 +1,244 @@
+// A hat's choice of actor, drawn as the block it stands for: `this ⟨▾⟩`,
+// `any ⟨Coin▾⟩`, `some ⟨Coin▾⟩`. A dropdown still — the menu opens on a click
+// and the value is the one the plain dropdown held — painted in the actor
+// colour, with the word in front. Pressing it and moving takes out the block
+// the choice names, as a value's chip takes out its getter (`eventLocal`).
+//
+// What the word is, which block is taken out, and the picture shown for
+// `this actor` all follow from where the hat is (`actorAbout`, which knows).
+
+import * as Blockly from 'blockly/core';
+
+import {beginBlockDrag} from './dragGetterOut';
+
+/** Which actor the chip names: whose event it is, or the one it carries. */
+export type ChipRole = 'subject' | 'object';
+
+/** How a chip on this hat reads, and what a press takes out. */
+export interface ChipReading {
+  /** The word before the choice — `this`, `any`, `some` — or none. */
+  word: string;
+  /** A picture drawn in place of the choice's own words. */
+  picture?: {src: string; name: string};
+  /** The block type a press takes out. */
+  takes: string;
+}
+
+type Reader = (hat: Blockly.Block, role: ChipRole) => ChipReading;
+type Stander = (block: Blockly.BlockSvg, hat: Blockly.Block) => void;
+
+let readingOf: Reader = (_hat, role) => ({
+  word: '',
+  takes: role === 'object' ? 'world_object_actor' : 'world_this_actor',
+});
+let standIn: Stander = () => {};
+
+/**
+ * Where the reading comes from, and how a block taken out is told which hat
+ * it came from while it has no parent; set by `actorAbout`.
+ */
+export const setKindChipReading = (read: Reader, stand: Stander): void => {
+  readingOf = read;
+  standIn = stand;
+};
+
+/** How big the picture is drawn, square, as on the block. */
+const PICTURE = 20;
+/** The room between the word, the picture and the arrow. */
+const GAP = 4;
+
+interface Config extends Blockly.FieldDropdownConfig {
+  role?: ChipRole;
+  /** The block style the chip is painted in. */
+  chipStyle?: string;
+}
+
+export class KindChip extends Blockly.FieldDropdown {
+  private readonly role: ChipRole;
+  private readonly chipStyle: string;
+  private wordElement: SVGTextElement | null = null;
+  private image: SVGImageElement | null = null;
+
+  constructor(options: Blockly.MenuGenerator, config: Config = {}) {
+    super(options, undefined, config);
+    this.role = config.role ?? 'subject';
+    this.chipStyle = config.chipStyle ?? 'sprite_blocks';
+  }
+
+  static override fromJson(
+    options: Blockly.FieldDropdownFromJsonConfig & Config,
+  ): KindChip {
+    return new KindChip(options.options ?? [['', '']], options);
+  }
+
+  private reading(): ChipReading | undefined {
+    const block = this.getSourceBlock();
+    return block ? readingOf(block, this.role) : undefined;
+  }
+
+  override initView(): void {
+    super.initView();
+    const block = this.getSourceBlock() as Blockly.BlockSvg | null;
+    const group = this.fieldGroup_;
+    if (!block || !group) {
+      return;
+    }
+    group.classList.add('worldKindChip');
+    // Captured, and ahead of the dropdown's own listener, which `init` binds
+    // after this: a press that moves is a block taken out, one that does not
+    // is the menu.
+    group.addEventListener(
+      'pointerdown',
+      event => {
+        if (block.isInFlyout || block.workspace.isReadOnly()) {
+          return;
+        }
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        beginBlockDrag({
+          workspace: block.workspace,
+          make: workspace => {
+            const taken = workspace.newBlock(
+              this.reading()?.takes ?? 'world_this_actor',
+            ) as Blockly.BlockSvg;
+            standIn(taken, block);
+            return taken;
+          },
+          event,
+          onClick: () => this.showEditor(),
+        });
+      },
+      {capture: true},
+    );
+  }
+
+  protected override render_(): void {
+    super.render_();
+    const group = this.fieldGroup_;
+    const text = this.textElement_;
+    const reading = this.reading();
+    if (!group || !text || !reading) {
+      return;
+    }
+    const constants = this.getConstants()!;
+    const measure = (element: SVGTextElement) =>
+      Blockly.utils.dom.getFastTextWidth(
+        element,
+        constants.FIELD_TEXT_FONTSIZE,
+        constants.FIELD_TEXT_FONTWEIGHT,
+        constants.FIELD_TEXT_FONTFAMILY,
+      );
+    const pad = this.borderRect_ ? constants.FIELD_BORDER_RECT_X_PADDING : 0;
+    let own = this.size_.width - 2 * pad;
+    const oldHeight = this.size_.height;
+    let height = oldHeight;
+    let x = pad;
+
+    if (reading.word) {
+      if (!this.wordElement) {
+        this.wordElement = Blockly.utils.dom.createSvgElement(
+          Blockly.utils.Svg.TEXT,
+          {class: 'blocklyText'},
+        );
+        group.insertBefore(this.wordElement, text);
+      }
+      this.wordElement.textContent = reading.word;
+      this.wordElement.setAttribute('x', String(x));
+      x += measure(this.wordElement) + GAP;
+    } else {
+      this.wordElement?.remove();
+      this.wordElement = null;
+    }
+
+    if (reading.picture) {
+      // The choice's own words give way to the picture; the arrow stays.
+      this.getTextContent().nodeValue = '';
+      own = measure(text);
+      if (!this.image) {
+        this.image = Blockly.utils.dom.createSvgElement(
+          Blockly.utils.Svg.IMAGE,
+          {height: PICTURE, width: PICTURE},
+          group,
+        );
+      }
+      this.image.setAttributeNS(
+        Blockly.utils.dom.XLINK_NS,
+        'xlink:href',
+        reading.picture.src,
+      );
+      this.image.setAttribute('x', String(x));
+      x += PICTURE;
+      height = Math.max(height, PICTURE + 2 * GAP);
+    } else {
+      this.image?.remove();
+      this.image = null;
+    }
+
+    const shift = x - pad;
+    const middle = height / 2;
+    const theirs = this as unknown as {
+      imageElement?: SVGImageElement | null;
+      svgArrow?: SVGElement | null;
+    };
+    text.setAttribute('transform', `translate(${shift}, 0)`);
+    theirs.imageElement?.setAttribute(
+      'transform',
+      `translate(${shift}, ${middle - oldHeight / 2})`,
+    );
+    if (theirs.svgArrow) {
+      theirs.svgArrow.setAttribute(
+        'transform',
+        `translate(${shift}, ${middle - oldHeight / 2}) ${
+          theirs.svgArrow.getAttribute('transform') ?? ''
+        }`,
+      );
+    }
+    if (height !== oldHeight) {
+      text.setAttribute('y', String(middle));
+    }
+    if (this.wordElement) {
+      this.wordElement.setAttribute('y', text.getAttribute('y') ?? '');
+      const baseline = text.getAttribute('dominant-baseline');
+      if (baseline) {
+        this.wordElement.setAttribute('dominant-baseline', baseline);
+      }
+    }
+    this.image?.setAttribute('y', String(middle - PICTURE / 2));
+    this.size_.width = pad + shift + own + pad;
+    this.size_.height = height;
+    this.positionBorderRect_();
+    this.applyColour();
+  }
+
+  /** Painted as the block it names: the actor colour, its words white. */
+  override applyColour(): void {
+    const block = this.getSourceBlock() as Blockly.BlockSvg | null;
+    const style = block?.workspace.getTheme().blockStyles[this.chipStyle];
+    if (this.borderRect_ && style) {
+      // As styles: an editable field's rect is painted white by stylesheet,
+      // which outranks an attribute.
+      this.borderRect_.style.fill = style.colourPrimary;
+      this.borderRect_.style.stroke = style.colourTertiary;
+      this.borderRect_.style.fillOpacity = '1';
+    }
+    for (const words of [this.textElement_, this.wordElement]) {
+      if (words) {
+        words.style.fill = '#fff';
+      }
+    }
+  }
+}
+
+/** The name a block's JSON asks for this field by. */
+export const KIND_CHIP = 'field_kind_chip';
+
+let registered = false;
+
+/** Register the field, once. */
+export function registerKindChip(): void {
+  if (registered) {
+    return;
+  }
+  registered = true;
+  Blockly.fieldRegistry.register(KIND_CHIP, KindChip as never);
+}

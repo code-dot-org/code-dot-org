@@ -454,6 +454,17 @@ below, and are listed last.
   The same hat's `+` offers `this actor` and is the keyboard's way to it
   (`eventActorToolbox`). (2.1.1 Keyboard, met through the `+`.)
 
+### A hat's menus as chips (EVENTS.md, "Whose event")
+
+- **Still dropdowns.** The subject's and the carried actor's chips are
+  Blockly dropdowns: keyboard navigation reaches them and Enter opens the
+  menu, as before.
+- **`this ⟨picture▾⟩` has the same gap** as the plain chip: the picture
+  stands in for the words `this actor` and carries no alternative text of
+  its own. Not done.
+- **Taking a block out is pointer-only**; the hat's `+` offers the same
+  blocks (`subject actor` or `this actor`, and `object actor`).
+
 ### An actor's drawing and steps on pages (DRAWING_PAGE_PLAN.md)
 
 - **Every frame is a headed list on the Blocks tab**, as Events and Blocks

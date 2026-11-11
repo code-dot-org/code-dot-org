@@ -41,6 +41,7 @@ import {
   actorPictureExtension,
   fromMiniToolbox,
   registerKindFilter,
+  registerObjectName,
 } from './actorAbout';
 import {actorInputExtension, cameraInputExtension} from './actorInput';
 import {animationOptions, animationOptionsExtension} from './animationOptions';
@@ -63,7 +64,6 @@ import {
   type ParamType,
 } from './enums';
 import {
-  ANY_FIELD,
   ANY_INPUT,
   eventSubjectExtension,
   SUBJECT_FIELD,
@@ -115,6 +115,7 @@ import {installColorPickerField} from './fields/FieldColorPicker';
 import {FieldMarkdown} from './fields/FieldMarkdown';
 import {fieldSliderArg} from './fields/FieldSlider';
 import {fieldVectorArg, type VectorValue} from './fields/FieldVector';
+import {KIND_CHIP} from './fields/kindChip';
 import {THIS_ACTOR_CHIP} from './fields/thisActorChip';
 import {VARIABLE_NAME_FIELD} from './fields/variableName';
 import {ROOT_HOMES, type FileKind} from './fileKind';
@@ -1328,6 +1329,8 @@ const carriedName = (index: number): string =>
 
 /** The dropdown entry meaning "whatever was emitted" — no filter at all. */
 const ANY_CHOICE: [string, string] = ['(any)', ''];
+/** …and on the chip for the one actor an event carries: `some actor`. */
+const SOME_ACTOR: [string, string] = ['actor', ''];
 
 /**
  * An event's hat: `when <actor> <phrasing>`, body chained below.
@@ -1345,10 +1348,10 @@ const defineEventBlock = (event: EventMeta) => {
   // `when ⟨actor⟩ …`, and registers on the world.
   const forActor = event.scope !== 'world';
   // WHOSE EVENT, in words rather than a socket (`eventSubject`): `this
-  // actor`, or `any` and a kind, as the stored subject says. Each is an
-  // input of its own, so that one can be hidden whole: Blockly lays out a
-  // hidden FIELD's spacing as though it were there, and a hidden input not
-  // at all.
+  // actor`, or a chip holding the menu that changes it (`fields/kindChip`),
+  // as the stored subject says. Each is an input of its own, so that one can
+  // be hidden whole: Blockly lays out a hidden FIELD's spacing as though it
+  // were there, and a hidden input not at all.
   const args0: BlockArgDefinition[] = forActor
     ? [
         {type: 'input_dummy'},
@@ -1357,15 +1360,19 @@ const defineEventBlock = (event: EventMeta) => {
           name: THIS_FIELD,
         } as unknown as BlockArgDefinition,
         {type: 'input_dummy', name: THIS_INPUT},
-        {type: 'field_label', name: ANY_FIELD, text: 'any'},
-        {type: 'field_dropdown', name: SUBJECT_FIELD, options: [['', '']]},
+        {
+          type: KIND_CHIP,
+          name: SUBJECT_FIELD,
+          options: [['', '']],
+          role: 'subject',
+        } as unknown as BlockArgDefinition,
         {type: 'input_dummy', name: ANY_INPUT},
       ]
     : [];
   const extensions: Extension[] = forActor ? [eventSubjectExtension] : [];
-  // `%1`…`%6` are `when` and the subject, when there is one; the phrasing
+  // `%1`…`%5` are `when` and the subject, when there is one; the phrasing
   // follows them.
-  let message0 = forActor ? 'when %1 %2 %3 %4 %5 %6' : 'when';
+  let message0 = forActor ? 'when %1 %2 %3 %4 %5' : 'when';
   // A filter and the value it is a filter FOR. The value matters now that
   // there can be more than one: a guard comparing `eventValue` was right when
   // that was the only thing an event carried, and would compare the wrong one
@@ -1439,11 +1446,27 @@ const defineEventBlock = (event: EventMeta) => {
       // there is nothing to choose, and its value is the empty string — which
       // is what `(any)` already means here. Two entries doing one job, one of
       // them reading as a kind of actor that a game might have.
+      //
+      // The one actor an event carries is a chip, `some ⟨Coin▾⟩`, that a
+      // press takes `object actor` out of, called by its name in the
+      // signature (`fields/kindChip`); there `(any)` reads `some actor`.
       const options = (): DropdownOptions => [
-        ANY_CHOICE,
+        chipped ? ANY_CHOICE : SOME_ACTOR,
         ...actorFieldOptions().filter(([, value]) => value !== ''),
       ];
-      args0.push({type: 'field_dropdown', name: field, options: options()});
+      args0.push(
+        chipped
+          ? {type: 'field_dropdown', name: field, options: options()}
+          : ({
+              type: KIND_CHIP,
+              name: field,
+              options: options(),
+              role: 'object',
+            } as unknown as BlockArgDefinition),
+      );
+      if (!chipped) {
+        registerObjectName(eventBlockType(event), part.name);
+      }
       extensions.push(
         liveDropdown(`world_event_kind_${field}`, field, options),
       );
@@ -1482,10 +1505,9 @@ const defineEventBlock = (event: EventMeta) => {
   //
   // A LONE ACTOR KEEPS `object actor`. That is every contact hat in the
   // library — `when ⟨this actor⟩ starts touching ⟨Brick⟩` carries one actor,
-  // which the stock rule's signature calls `other` — and of the two names for
-  // that one value, `object actor` is the one the lessons point at and the one
-  // that draws the kind it was filtered to. Two names for one value would be
-  // worse than either alone, so the author's name is not also offered there,
+  // which the stock rule's signature calls `other` — and `object actor` is
+  // the block that draws the kind it was filtered to. Under the hat it reads
+  // as the signature's name (`actorAbout`), so the value has one name there,
   // and the hat binds no local. Every other shape of signature hands its
   // values over as LOCALS, read with the getter every other local is read
   // with (specs/EVENT_VALUES_PLAN.md).

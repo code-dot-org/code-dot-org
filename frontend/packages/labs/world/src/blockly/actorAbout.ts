@@ -43,6 +43,7 @@ import {editingActorModule} from './editingRule';
 import {SUBJECT_FIELD, subjectPropertyOf, THIS_FIELD} from './eventSubject';
 import {NAME_FIELD, NAMED} from './extensions/addActorName';
 import {addOnChange, isStructuralChange} from './extensions/onChange';
+import {setKindChipReading} from './fields/kindChip';
 import {setChipPicture} from './fields/thisActorChip';
 import {TWEEN_HEAD} from './pageHeads';
 import {PLAY_TWEEN_HERE} from './tweens';
@@ -75,6 +76,17 @@ export function registerKindFilter(blockType: string, field: string): void {
 export const kindFilterField = (blockType: string): string | undefined =>
   kindFilters.get(blockType);
 
+/**
+ * What the actor an event carries is called, by hat type, when it carries
+ * exactly one: the name its signature gives it (`collects ⟨item⟩`).
+ */
+const objectNames = new Map<string, string>();
+
+/** Say what the one actor this hat's event carries is called. */
+export function registerObjectName(blockType: string, name: string): void {
+  objectNames.set(blockType, name);
+}
+
 /** An actor kind, as the thing that draws one needs it. */
 export interface ActorAbout {
   /** The type a thumbnail is keyed by: a module path, or a world's own id. */
@@ -93,18 +105,21 @@ interface Surroundings {
   workspace?: {
     getTopBlocks?: (ordered?: boolean) => Surroundings[];
     targetWorkspace?: {getBlockById?: (id: string) => Surroundings | null};
+    getBlockById?: (id: string) => Surroundings | null;
   };
   /** The hat whose `+` this block sits in (`fromMiniToolbox`). */
   miniToolboxSourceId_?: string;
 }
 
 /**
- * Where a block in a hat's `+` stands: in that hat, as though it were the
- * hat's first row, since that is where it will mean what it means.
+ * Where a block in a hat's `+`, or taken out of a hat's chip and not yet put
+ * down, stands: in that hat, as though it were the hat's first row, since
+ * that is where it will mean what it means.
  */
 const standingIn = (block: Surroundings): Surroundings | undefined => {
   const id = block.getParent?.() ? undefined : block.miniToolboxSourceId_;
-  const hat = id && block.workspace?.targetWorkspace?.getBlockById?.(id);
+  const workspace = block.workspace?.targetWorkspace ?? block.workspace;
+  const hat = id && workspace?.getBlockById?.(id);
   return hat
     ? {type: block.type, getParent: () => hat, workspace: hat.workspace}
     : undefined;
@@ -236,6 +251,17 @@ export function actorAbout(
   return which === 'this' ? fileActor(block) : undefined;
 }
 
+/** The name of the one actor the event above this block carries, if named. */
+export const objectNameOf = (block: Surroundings): string | undefined => {
+  const from = standingIn(block) ?? block;
+  for (let at = from.getParent?.(); at; at = at.getParent?.() ?? null) {
+    if (at.type?.startsWith('world_on_')) {
+      return objectNames.get(at.type);
+    }
+  }
+  return undefined;
+};
+
 /** What a kind is drawn as: its elected symbol, else its picture, else nothing. */
 export const actorPicture = (type: string): string | undefined =>
   actorIconImage(actorIcon(type) ?? '') ?? actorThumbnail(type);
@@ -256,14 +282,16 @@ function drawActor(block: Blockly.Block): void {
   const src = about && actorPicture(about.type);
   const word = input.fieldRow.find(field => field.name === WORD);
   const shown = input.fieldRow.find(field => field.name === PICTURE_FIELD);
+  // Under a hat whose event names the one actor it carries, that name.
+  const named = which === 'object' ? objectNameOf(block as never) : undefined;
   if (!src || !about) {
     if (shown) {
       input.removeField(PICTURE_FIELD);
     }
-    word?.setValue(`${which} actor`);
+    word?.setValue(named ?? `${which} actor`);
     return;
   }
-  word?.setValue(which);
+  word?.setValue(named ?? which);
   if (shown) {
     shown.setValue(src);
     (shown as Blockly.FieldImage).setAlt?.(about.name);
@@ -333,10 +361,51 @@ setChipPicture(hat => {
   return about && src ? {src, name: about.name} : undefined;
 });
 
+// A hat's chips (`fields/kindChip`): `this` and the file's actor, `any` and a
+// kind, a property by its name alone; and `some` before what the event
+// carries.
+setKindChipReading(
+  (hat, role) => {
+    if (role === 'object') {
+      return {word: 'some', takes: 'world_object_actor'};
+    }
+    if (subjectPropertyOf(hat)) {
+      return {word: '', takes: 'world_subject_actor'};
+    }
+    if (hat.getFieldValue(SUBJECT_FIELD) || inGameCode(hat as never)) {
+      return {
+        word: 'any',
+        takes: hat.getFieldValue(SUBJECT_FIELD)
+          ? 'world_subject_actor'
+          : 'world_this_actor',
+      };
+    }
+    const about = fileActor(hat as never);
+    const src = about && actorPicture(about.type);
+    // Without a picture the choice's own words, `this actor`, say it.
+    return about && src
+      ? {
+          word: 'this',
+          picture: {src, name: about.name},
+          takes: 'world_this_actor',
+        }
+      : {word: '', takes: 'world_this_actor'};
+  },
+  (block, hat) => {
+    (block as Surroundings).miniToolboxSourceId_ = hat.id;
+    drawActor(block);
+  },
+);
+
 /** Redraw every actor picture on a workspace — see the extension. */
 export function refreshActorPictures(workspace: Blockly.Workspace): void {
   for (const block of workspace.getAllBlocks(false)) {
     block.getField(THIS_FIELD)?.forceRerender();
+    block.getField(SUBJECT_FIELD)?.forceRerender();
+    const filter = kindFilterField(block.type);
+    if (filter) {
+      block.getField(filter)?.forceRerender();
+    }
     if (
       block.type === 'world_this_actor' ||
       block.type === 'world_subject_actor' ||
