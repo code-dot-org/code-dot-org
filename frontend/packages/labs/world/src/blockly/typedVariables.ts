@@ -17,6 +17,7 @@ import {
   registerScopedVariableField,
   SCOPED_VARIABLE_FIELD,
 } from './fields/scopedVariable';
+import {registerThisActorChip} from './fields/thisActorChip';
 import {registerVariableNameField} from './fields/variableName';
 import {registerOwnedPaster} from './ownedPaster';
 import {registerOwnedVariableMap} from './ownedVariableMap';
@@ -27,6 +28,7 @@ import {registerOwnedVariableMap} from './ownedVariableMap';
 registerScopedVariableField();
 registerVariableNameField();
 registerEventLocalField();
+registerThisActorChip();
 // …and before any workspace is made, since a workspace picks its store once.
 registerOwnedVariableMap();
 registerOwnedPaster();

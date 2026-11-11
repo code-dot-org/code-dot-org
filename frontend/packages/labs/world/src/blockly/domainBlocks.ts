@@ -115,6 +115,7 @@ import {installColorPickerField} from './fields/FieldColorPicker';
 import {FieldMarkdown} from './fields/FieldMarkdown';
 import {fieldSliderArg} from './fields/FieldSlider';
 import {fieldVectorArg, type VectorValue} from './fields/FieldVector';
+import {THIS_ACTOR_CHIP} from './fields/thisActorChip';
 import {VARIABLE_NAME_FIELD} from './fields/variableName';
 import {ROOT_HOMES, type FileKind} from './fileKind';
 import {
@@ -1351,7 +1352,10 @@ const defineEventBlock = (event: EventMeta) => {
   const args0: BlockArgDefinition[] = forActor
     ? [
         {type: 'input_dummy'},
-        {type: 'field_label', name: THIS_FIELD, text: 'this actor'},
+        {
+          type: THIS_ACTOR_CHIP,
+          name: THIS_FIELD,
+        } as unknown as BlockArgDefinition,
         {type: 'input_dummy', name: THIS_INPUT},
         {type: 'field_label', name: ANY_FIELD, text: 'any'},
         {type: 'field_dropdown', name: SUBJECT_FIELD, options: [['', '']]},

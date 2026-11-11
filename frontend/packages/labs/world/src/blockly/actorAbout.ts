@@ -40,9 +40,10 @@ import {
 import {actorIconImage} from './actorIcons';
 import {actorIcon, actorThumbnail} from './actorThumbnails';
 import {editingActorModule} from './editingRule';
-import {SUBJECT_FIELD, subjectPropertyOf} from './eventSubject';
+import {SUBJECT_FIELD, subjectPropertyOf, THIS_FIELD} from './eventSubject';
 import {NAME_FIELD, NAMED} from './extensions/addActorName';
 import {addOnChange, isStructuralChange} from './extensions/onChange';
+import {setChipPicture} from './fields/thisActorChip';
 import {TWEEN_HEAD} from './pageHeads';
 import {PLAY_TWEEN_HERE} from './tweens';
 import {holdsGameCode} from './workspaceRoots';
@@ -324,9 +325,18 @@ export const fromMiniToolbox = defineMutator('world_from_mini_toolbox', {
   },
 });
 
+// A hat's `this actor` (`fields/thisActorChip`) is the file's actor: a hat
+// stands in no other.
+setChipPicture(hat => {
+  const about = fileActor(hat as never);
+  const src = about && actorPicture(about.type);
+  return about && src ? {src, name: about.name} : undefined;
+});
+
 /** Redraw every actor picture on a workspace — see the extension. */
 export function refreshActorPictures(workspace: Blockly.Workspace): void {
   for (const block of workspace.getAllBlocks(false)) {
+    block.getField(THIS_FIELD)?.forceRerender();
     if (
       block.type === 'world_this_actor' ||
       block.type === 'world_subject_actor' ||

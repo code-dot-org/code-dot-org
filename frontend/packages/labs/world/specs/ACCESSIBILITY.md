@@ -441,6 +441,16 @@ below, and are listed last.
   are the shared themes' (`@code-dot-org/blockly/themes`), used by every
   Blockly lab. Not changed here.
 
+### `this actor` in a hat as a chip (EVENTS.md, "Whose event")
+
+- **The picture says nothing.** The chip's words are `this` beside the
+  actor's picture, and the picture has no text of its own, so a reader
+  that reads the hat's fields hears `when this starts falling`. The
+  `this actor` block's picture has its kind's name as alternative text
+  (`actorAbout`); the chip's should say the same. Not done.
+- **White on the actor colour** is the same pairing as every actor value
+  block, with the same measured contrast (above). Not changed here.
+
 ### An actor's drawing and steps on pages (DRAWING_PAGE_PLAN.md)
 
 - **Every frame is a headed list on the Blocks tab**, as Events and Blocks
