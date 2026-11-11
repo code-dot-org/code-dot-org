@@ -33,6 +33,99 @@ export const heightenChip = (
   return middle;
 };
 
+/** The grip's dots: two columns of three, this far apart and this big. */
+const GRIP_STEP = 3.5;
+const GRIP_DOT = 1;
+/** The room a grip takes at the front of a chip, its gap after it included. */
+const GRIP_ROOM = GRIP_STEP + 2 * GRIP_DOT + GAP;
+
+/** Whether chips wear a grip (`levelData.chipGrips`); set by the editor. */
+let chipGrips = false;
+
+/** Say whether chips wear a grip. Their fields must be re-rendered after. */
+export const setChipGrips = (on: boolean): void => {
+  chipGrips = on;
+};
+
+/**
+ * The room a chip on `block` gives its grip, or 0 where it has none: in the
+ * flyout a press takes the whole hat, and read-only nothing is taken.
+ */
+export const chipGripRoom = (block: Blockly.Block | null): number =>
+  chipGrips && block && !block.isInFlyout && !block.workspace.isReadOnly()
+    ? GRIP_ROOM
+    : 0;
+
+const grips = new WeakMap<SVGGElement, SVGGElement>();
+
+/**
+ * Draw the grip in a chip's `group`, its first dot column at `x` and its
+ * middle row on `middle`; with no room, take it off.
+ */
+export function drawChipGrip(
+  group: SVGGElement,
+  room: number,
+  x: number,
+  middle: number,
+): void {
+  let grip = grips.get(group);
+  if (!room) {
+    grip?.remove();
+    grips.delete(group);
+    return;
+  }
+  if (!grip) {
+    grip = Blockly.utils.dom.createSvgElement(Blockly.utils.Svg.G, {
+      class: 'worldChipGrip',
+      fill: '#fff',
+      'fill-opacity': '0.8',
+    });
+    grip.style.cursor = 'grab';
+    for (const row of [-1, 0, 1]) {
+      for (const column of [0, 1]) {
+        Blockly.utils.dom.createSvgElement(
+          Blockly.utils.Svg.CIRCLE,
+          {
+            cx: GRIP_DOT + column * GRIP_STEP,
+            cy: row * GRIP_STEP,
+            r: GRIP_DOT,
+          },
+          grip,
+        );
+      }
+    }
+    grips.set(group, grip);
+  }
+  // Over the chip's own rectangle, under everything else.
+  group.insertBefore(grip, group.firstChild?.nextSibling ?? null);
+  grip.setAttribute('transform', `translate(${x}, ${middle})`);
+}
+
+/**
+ * Make room for the grip at the front of a chip laid out without one: its
+ * width grown, and each of `moved` (placed by `x`) put that much further on.
+ */
+export function gripChip(
+  block: Blockly.Block | null,
+  group: SVGGElement | null,
+  size: Blockly.utils.Size,
+  moved: ReadonlyArray<SVGElement | null>,
+  pad: number,
+): void {
+  if (!group) {
+    return;
+  }
+  const room = chipGripRoom(block);
+  for (const element of room ? moved : []) {
+    element?.setAttribute(
+      'x',
+      String(Number(element.getAttribute('x') ?? 0) + room),
+    );
+  }
+  size.width += room;
+  drawChipGrip(group, room, pad, size.height / 2);
+}
+
 /** The kind's picture and name, when the chip has one to show. */
 export type ChipPicture = (
   block: Blockly.Block,
@@ -115,7 +208,7 @@ export class ThisActorChip extends Blockly.Field<string> {
       this.image = null;
       this.shown = undefined;
       heightenChip(this.size_, this.textElement_);
-      this.positionBorderRect_();
+      this.gripped();
       return;
     }
     if (!this.image) {
@@ -140,6 +233,19 @@ export class ThisActorChip extends Blockly.Field<string> {
     const middle = heightenChip(this.size_, this.textElement_);
     this.image.setAttribute('x', String(wordsEnd + GAP));
     this.image.setAttribute('y', String(middle - PICTURE / 2));
+    this.gripped();
+  }
+
+  /** The grip at the front, when chips wear one, and the chip around it. */
+  private gripped(): void {
+    const pad = Number(this.textElement_?.getAttribute('x')) || GAP;
+    gripChip(
+      this.getSourceBlock(),
+      this.fieldGroup_,
+      this.size_,
+      [this.textElement_, this.image],
+      pad,
+    );
     this.positionBorderRect_();
   }
 

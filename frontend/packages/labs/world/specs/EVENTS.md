@@ -72,9 +72,12 @@ Where the subject can be changed — any world file, and an actor file once
 a property could be its subject — the menu is drawn the same way
 (`blockly/fields/kindChip`): a chip in the actor colour holding the word
 and the choice, `this ⟨picture▾⟩`, `any ⟨Coin▾⟩`, or a property by its
-name alone. A click opens the menu. Pressing and moving takes out the
-block the choice stands for: `this actor` for this actor, `subject actor`
-for a kind or a property.
+name alone. The chip is two surfaces. The word ahead of the choice is the
+block's: it wears the grab cursor a block wears, pressing and moving there
+takes out the block the choice stands for (`this actor` for this actor,
+`subject actor` for a kind or a property), and a click there does nothing.
+The box holding the choice is the dropdown's: its own cursor, and a click
+opens the menu.
 
 The one actor an event carries, where it carries only that, is a chip too:
 `when this actor collects ⟨some Coin▾⟩`, its empty choice reading `some
@@ -87,9 +90,17 @@ kind while it is dragged.
 A value the hat filters on is one chip in the same way, worded and
 painted as the value's getter with its filter inside: `presses ⟨key
 space▾⟩`, `is clicked with ⟨button (any)▾⟩`. A click opens the filter's
-menu; pressing and moving takes out the getter for the hat's own
-variable (VARIABLE_OWNERSHIP_PLAN.md), whose field the hat keeps in an
-input it hides.
+menu; pressing and moving ahead of the filter takes out the getter for
+the hat's own variable (VARIABLE_OWNERSHIP_PLAN.md), whose field the hat
+keeps in an input it hides.
+
+With `levelData.chipGrips` every chip on a hat in the workspace (not the
+flyout, and not read-only) wears a grip at its front, two columns of dots
+in its words' white with the grab cursor, which says that part of it can
+be picked up (`chipGripRoom`, `fields/thisActorChip`). Fields have no
+context to read a level from, so the section workspace sets it before they
+render and marks them to draw again when it changes. The Platformer
+scenario says so.
 
 That is a good model for a game, and its limits are visible in the lab's
 own interface kit: **five stock controls each hand-roll a change event** —

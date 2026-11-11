@@ -33,12 +33,18 @@ import {
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
 
-import {keepsSectionsOpen, type WorldLevelProperties} from '../levelData';
+import {
+  keepsSectionsOpen,
+  showsChipGrips,
+  showsSectionGrips,
+  type WorldLevelProperties,
+} from '../levelData';
 
 import {clearAddButtons, drawAddButtons} from './addSectionButtons';
 import {onBlockResized} from './blockResized';
 import {syncBodyToggles} from './bodyToggle';
 import {eventChoicesIn, type EventChoice} from './eventChoices';
+import {setChipGrips} from './fields/thisActorChip';
 import {
   bodyWithoutVariable,
   collapsedByFile,
@@ -55,6 +61,7 @@ import {
   type Document as LazyDocument,
 } from './lazyBodies';
 import {isPinnedRoot, pinRoots, withoutPins} from './pinnedRoots';
+import {syncSectionGrips} from './sectionGrip';
 import {sectionsOf, type SectionEntry} from './sectionOutline';
 import styles from './sectionWorkspace.module.css';
 import {
@@ -221,10 +228,15 @@ export function useSectionWorkspace({
   workspaceRef,
   isShowingSections = () => true,
 }: SectionWorkspaceOptions) {
+  const levelProperties = useMaybeLevelProperties<WorldLevelProperties>();
   // Every section always open: no chevrons, and nothing opens collapsed.
-  const alwaysExpanded = keepsSectionsOpen(
-    useMaybeLevelProperties<WorldLevelProperties>(),
-  );
+  const alwaysExpanded = keepsSectionsOpen(levelProperties);
+  const grips = showsSectionGrips(levelProperties);
+  const gripsRef = useRef(grips);
+  gripsRef.current = grips;
+  // Fields have no context to read the level from; set before they render.
+  const chipGrips = showsChipGrips(levelProperties);
+  setChipGrips(chipGrips);
   const showingRef = useRef(isShowingSections);
   showingRef.current = isShowingSections;
   const toolboxRef = useRef(getToolbox);
@@ -406,6 +418,8 @@ export function useSectionWorkspace({
         id => toggleBodyRef.current(id),
         !expandedRef.current,
       );
+      // After the chevrons, which go in at the front, so the grip is first.
+      syncSectionGrips(tops, gripsRef.current);
       for (const top of tops) {
         if (copyCarriesBody.current.has(top)) {
           continue;
@@ -551,6 +565,22 @@ export function useSectionWorkspace({
     rememberCollapsed();
     layOut(workspace);
   }, [alwaysExpanded, bodies, layOut, rememberCollapsed, workspaceRef]);
+  // …and grips put on or taken off when the level says: a field draws again
+  // only when it is marked.
+  useEffect(() => {
+    const workspace = workspaceRef.current;
+    if (!workspace) {
+      return;
+    }
+    for (const block of workspace.getAllBlocks(false)) {
+      for (const input of block.inputList) {
+        for (const field of input.fieldRow) {
+          field.markDirty();
+        }
+      }
+    }
+    layOut(workspace);
+  }, [grips, chipGrips, layOut, workspaceRef]);
 
   toggleBodyRef.current = (id: string) => {
     const workspace = workspaceRef.current;

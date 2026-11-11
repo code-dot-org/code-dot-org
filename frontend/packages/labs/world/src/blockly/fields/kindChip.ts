@@ -13,7 +13,7 @@
 import * as Blockly from 'blockly/core';
 
 import {beginBlockDrag, beginGetterDrag} from './dragGetterOut';
-import {CHIP_HEIGHT} from './thisActorChip';
+import {CHIP_HEIGHT, chipGripRoom, drawChipGrip} from './thisActorChip';
 
 /**
  * What the chip names: whose event it is, the one actor it carries, or a
@@ -86,6 +86,8 @@ export class KindChip extends Blockly.FieldDropdown {
   private image: SVGImageElement | null = null;
   /** The box the choice sits in, so it reads as a dropdown. */
   private well: SVGRectElement | null = null;
+  /** Where the box starts, in the chip; ahead of it a press takes a block. */
+  private wellStart = 0;
 
   constructor(options: Blockly.MenuGenerator, config: Config = {}) {
     super(options, undefined, config);
@@ -123,15 +125,19 @@ export class KindChip extends Blockly.FieldDropdown {
     }
     group.classList.add('worldKindChip');
     // Captured, and ahead of the dropdown's own listener, which `init` binds
-    // after this: a press that moves is a block taken out, one that does not
-    // is the menu.
+    // after this. Ahead of the box (the grip, the word) a press that moves
+    // takes out a block and one that does not does nothing; on the box it is
+    // the dropdown's.
     group.addEventListener(
       'pointerdown',
       event => {
-        if (block.isInFlyout || block.workspace.isReadOnly()) {
+        if (
+          block.isInFlyout ||
+          block.workspace.isReadOnly() ||
+          this.onWell(event)
+        ) {
           return;
         }
-        const onClick = () => this.showEditor();
         if (this.role === 'value') {
           const id = block.getFieldValue(this.local) as string | null;
           if (!id || !this.getterType) {
@@ -144,7 +150,6 @@ export class KindChip extends Blockly.FieldDropdown {
             variableId: id,
             getterType: this.getterType,
             event,
-            onClick,
           });
           return;
         }
@@ -160,11 +165,22 @@ export class KindChip extends Blockly.FieldDropdown {
             return taken;
           },
           event,
-          onClick,
         });
       },
       {capture: true},
     );
+  }
+
+  /** Whether a press is on the box, in the chip's own units. */
+  private onWell(event: PointerEvent): boolean {
+    const matrix = this.fieldGroup_?.getScreenCTM();
+    if (!matrix) {
+      return false;
+    }
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+      matrix.inverse(),
+    );
+    return point.x >= this.wellStart;
   }
 
   protected override render_(): void {
@@ -189,8 +205,11 @@ export class KindChip extends Blockly.FieldDropdown {
     const oldHeight = this.size_.height;
     const height = CHIP_HEIGHT;
     const middle = height / 2;
+    // The grip, when chips wear one, ahead of everything else.
+    const room = chipGripRoom(this.getSourceBlock());
+    drawChipGrip(group, room, pad, middle);
 
-    let wellX = EDGE;
+    let wellX = EDGE + room;
     if (reading.word) {
       if (!this.wordElement) {
         this.wordElement = Blockly.utils.dom.createSvgElement(
@@ -200,8 +219,8 @@ export class KindChip extends Blockly.FieldDropdown {
         group.insertBefore(this.wordElement, text);
       }
       this.wordElement.textContent = reading.word;
-      this.wordElement.setAttribute('x', String(pad));
-      wellX = pad + measure(this.wordElement) + GAP;
+      this.wordElement.setAttribute('x', String(pad + room));
+      wellX = pad + room + measure(this.wordElement) + GAP;
     } else {
       this.wordElement?.remove();
       this.wordElement = null;
@@ -279,6 +298,13 @@ export class KindChip extends Blockly.FieldDropdown {
     }
 
     const wellWidth = x + own + WELL_PAD - wellX;
+    this.wellStart = wellX;
+    // What is ahead of the box is a block's to drag, and says so as one does.
+    for (const element of [this.borderRect_, this.wordElement]) {
+      if (element) {
+        element.style.cursor = 'grab';
+      }
+    }
     this.well.setAttribute('x', String(wellX));
     this.well.setAttribute('y', String(EDGE));
     this.well.setAttribute('width', String(wellWidth));

@@ -60,6 +60,20 @@ export function keepsSectionsOpen(
   return properties?.levelData?.expandedSections === true;
 }
 
+/** Whether each section's header wears a grip that says it can be moved. */
+export function showsSectionGrips(
+  properties: WorldLevelProperties | undefined,
+): boolean {
+  return properties?.levelData?.sectionGrips === true;
+}
+
+/** Whether a hat's chips wear a grip that says a block can be taken out. */
+export function showsChipGrips(
+  properties: WorldLevelProperties | undefined,
+): boolean {
+  return properties?.levelData?.chipGrips === true;
+}
+
 /**
  * Whether the stock libraries offer only what this learner has unlocked.
  *

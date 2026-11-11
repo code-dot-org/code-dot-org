@@ -40,6 +40,13 @@ export const WorldLevelDataSchema = z.object({
   // shows or hides a top block's body is taken off, and a large file opens
   // built rather than collapsed (specs/LAZY_WORKSPACE_PLAN.md). Default OFF.
   expandedSections: z.boolean().optional(),
+  // Whether each section's header wears a grip, a column of dots that says
+  // it can be picked up and moved (`blockly/sectionGrip`). Default OFF.
+  sectionGrips: z.boolean().optional(),
+  // Whether a hat's chips (`this`, a kind, a value) wear a grip at their
+  // front, which says a press there takes out a block (`fields/thisActorChip`).
+  // Default OFF.
+  chipGrips: z.boolean().optional(),
   // Where a game opens: on its map, or on its Main Screen's code
   // (mapEditor/MapEditor). Default `map` — a game is its map first
   // (specs/MAP_FIRST.md) — and a lesson whose task is in the workspace says

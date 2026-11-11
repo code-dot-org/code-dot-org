@@ -10,7 +10,7 @@
 import * as Blockly from 'blockly/core';
 
 import {beginGetterDrag} from './dragGetterOut';
-import {heightenChip} from './thisActorChip';
+import {gripChip, heightenChip} from './thisActorChip';
 
 interface Config extends Blockly.FieldConfig {
   /** The value's name in the event's signature. */
@@ -133,6 +133,13 @@ export class EventLocalField extends Blockly.Field<string> {
   protected override render_(): void {
     super.render_();
     heightenChip(this.size_, this.textElement_);
+    gripChip(
+      this.getSourceBlock(),
+      this.fieldGroup_,
+      this.size_,
+      [this.textElement_],
+      Number(this.textElement_?.getAttribute('x')) || 0,
+    );
     this.positionBorderRect_();
   }
 

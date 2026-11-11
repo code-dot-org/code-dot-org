@@ -30,6 +30,12 @@ only when the learner expands it.
   whatever its size; a body held when the level's properties arrive is built
   then. Picking up a section to reorder still folds the file to its headers
   while the drag lasts. The Platformer scenario says so.
+- **A level may give each section a grip.** With `levelData.sectionGrips`
+  every section that can be moved wears two columns of dots at the front of
+  its header (`blockly/sectionGrip`), ahead of its chevron: a picture, not a
+  control, since the whole header is what is picked up. A pinned definition
+  and a read-only workspace have none. Off in every scenario for now; the
+  chips' grips are EVENTS.md's (`levelData.chipGrips`).
 
 ## Why it can be lazy
 
