@@ -77,11 +77,22 @@
   min-width: 0;
 }
 
-/* An effect's own buttons at the end of its heading: Open, then Remove. */
+/* An effect's own controls at the end of its heading: its switch, Open,
+   then Remove. */
 .groupActions {
   display: flex;
   align-items: center;
   gap: 0.125rem;
+}
+
+/* The Toggle's label box keeps a body line's gutter even with no words. */
+.effectSwitch {
+  display: flex;
+  margin-inline-end: 0.25rem;
+}
+
+.effectSwitch label {
+  margin: 0;
 }
 
 .group h3 {
