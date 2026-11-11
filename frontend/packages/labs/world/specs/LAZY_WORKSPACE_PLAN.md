@@ -25,6 +25,11 @@ only when the learner expands it.
 - **Bodies on demand.** A large file opens collapsed, and only its top
   blocks are built. A small one (under about forty blocks) opens expanded.
   What is expanded is remembered per file for the session.
+- **A level may keep every section open.** With `levelData.expandedSections`
+  no top block wears the show/hide chevron and every file opens built,
+  whatever its size; a body held when the level's properties arrive is built
+  then. Picking up a section to reorder still folds the file to its headers
+  while the drag lasts. The Platformer scenario says so.
 
 ## Why it can be lazy
 

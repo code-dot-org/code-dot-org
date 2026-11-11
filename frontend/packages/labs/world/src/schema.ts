@@ -36,6 +36,10 @@ export const WorldLevelDataSchema = z.object({
   // lesson about color is not a lesson about picking one exactly, and a level
   // says so here (`levelData.simpleColors`).
   simpleColors: z.boolean().optional(),
+  // Whether every section of a workspace is always open: the chevron that
+  // shows or hides a top block's body is taken off, and a large file opens
+  // built rather than collapsed (specs/LAZY_WORKSPACE_PLAN.md). Default OFF.
+  expandedSections: z.boolean().optional(),
   // Where a game opens: on its map, or on its Main Screen's code
   // (mapEditor/MapEditor). Default `map` — a game is its map first
   // (specs/MAP_FIRST.md) — and a lesson whose task is in the workspace says

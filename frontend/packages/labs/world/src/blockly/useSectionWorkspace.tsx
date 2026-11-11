@@ -18,6 +18,7 @@
 import {Button, ListSubheader, Menu, MenuItem} from '@mui/material';
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -30,6 +31,9 @@ import {
   type Toolbox,
 } from '@code-dot-org/blockly';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
+
+import {keepsSectionsOpen, type WorldLevelProperties} from '../levelData';
 
 import {clearAddButtons, drawAddButtons} from './addSectionButtons';
 import {onBlockResized} from './blockResized';
@@ -217,12 +221,19 @@ export function useSectionWorkspace({
   workspaceRef,
   isShowingSections = () => true,
 }: SectionWorkspaceOptions) {
+  // Every section always open: no chevrons, and nothing opens collapsed.
+  const alwaysExpanded = keepsSectionsOpen(
+    useMaybeLevelProperties<WorldLevelProperties>(),
+  );
   const showingRef = useRef(isShowingSections);
   showingRef.current = isShowingSections;
   const toolboxRef = useRef(getToolbox);
   toolboxRef.current = getToolbox;
   const narrowRef = useRef(narrowEvents);
   narrowRef.current = narrowEvents;
+  // A ref: the level's properties can arrive after the file is laid out.
+  const expandedRef = useRef(alwaysExpanded);
+  expandedRef.current = alwaysExpanded;
 
   /**
    * Where the layout put each top block, and which the learner has moved
@@ -279,7 +290,9 @@ export function useSectionWorkspace({
         documentSize(document as unknown as LazyDocument) > COLLAPSE_ABOVE;
       const {document: stripped, bodies: taken} = stripBodies(
         document as unknown as LazyDocument,
-        top => (remembered ? remembered.has(top.id ?? '') : big),
+        top =>
+          !expandedRef.current &&
+          (remembered ? remembered.has(top.id ?? '') : big),
         statementInputs,
       );
       taken.forEach((body, id) => bodies.set(id, body));
@@ -391,6 +404,7 @@ export function useSectionWorkspace({
         tops as never,
         id => bodies.has(id),
         id => toggleBodyRef.current(id),
+        !expandedRef.current,
       );
       for (const top of tops) {
         if (copyCarriesBody.current.has(top)) {
@@ -521,6 +535,22 @@ export function useSectionWorkspace({
     },
     [syncToggles, afterLayout],
   );
+
+  // Held open once the level says so, though the file opened collapsed.
+  useEffect(() => {
+    const workspace = workspaceRef.current;
+    if (!alwaysExpanded || !workspace) {
+      return;
+    }
+    for (const id of [...bodies.keys()]) {
+      const top = workspace.getBlockById(id);
+      if (top) {
+        expandTop(workspace, top);
+      }
+    }
+    rememberCollapsed();
+    layOut(workspace);
+  }, [alwaysExpanded, bodies, layOut, rememberCollapsed, workspaceRef]);
 
   toggleBodyRef.current = (id: string) => {
     const workspace = workspaceRef.current;

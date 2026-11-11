@@ -27,20 +27,22 @@ const shownState = new WeakMap<Block, boolean>();
  * take it off any that has none.
  *
  * `collapsed` says whether a top block's body is held unbuilt; `onToggle` is
- * what a press does. Cheap to run after every edit: a block whose toggle
- * already says the right thing is left alone.
+ * what a press does; with `offered` false every toggle is taken off. Cheap to
+ * run after every edit: a block whose toggle already says the right thing is
+ * left alone.
  */
 export function syncBodyToggles(
   tops: readonly Block[],
   collapsed: (id: string) => boolean,
   onToggle: (id: string) => void,
+  offered = true,
 ): void {
   for (const block of tops) {
     if (block.isShadow() || block.isInsertionMarker()) {
       continue;
     }
     const held = collapsed(block.id);
-    const wanted = held || hasBuiltBody(block);
+    const wanted = offered && (held || hasBuiltBody(block));
     const input = block.inputList[0];
     const has = Boolean(block.getField(FIELD_NAME));
     if (!input) {

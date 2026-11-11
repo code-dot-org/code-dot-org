@@ -53,6 +53,13 @@ export function hiddenToolboxCategories(
   return properties?.levelData?.hiddenToolboxCategories ?? [];
 }
 
+/** Whether every section of a workspace is always open, with no chevrons. */
+export function keepsSectionsOpen(
+  properties: WorldLevelProperties | undefined,
+): boolean {
+  return properties?.levelData?.expandedSections === true;
+}
+
 /**
  * Whether the stock libraries offer only what this learner has unlocked.
  *

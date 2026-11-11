@@ -7,6 +7,7 @@
 import * as Blockly from 'blockly/core';
 import {beforeAll, describe, expect, it} from 'vitest';
 
+import {syncBodyToggles} from '../bodyToggle';
 import {
   bodyWithoutVariable,
   collapseTop,
@@ -206,6 +207,30 @@ describe('collapsing and expanding a live workspace', () => {
     }
     expect(store.size).toBe(0);
     expect(Blockly.serialization.workspaces.save(workspace)).toEqual(built);
+  });
+
+  it('offers a toggle on each top block with a body, or none at all', () => {
+    const store: UnbuiltBodies = new Map();
+    const workspace = workspaceOf(store);
+    collapseTop(workspace, workspace.getBlockById('hat')!);
+    const toggled = () =>
+      workspace
+        .getTopBlocks(false)
+        .filter(top => top.getField('BODY_TOGGLE'))
+        .map(top => top.id)
+        .sort();
+    const sync = (offered?: boolean) =>
+      syncBodyToggles(
+        workspace.getTopBlocks(false),
+        id => store.has(id),
+        () => {},
+        offered,
+      );
+    sync();
+    expect(toggled()).toEqual(['hat', 'screen', 'tween']);
+    // A level that keeps every section open (`levelData.expandedSections`).
+    sync(false);
+    expect(toggled()).toEqual([]);
   });
 
   it('is silent: a collapse is not an edit and not an undo step', () => {
