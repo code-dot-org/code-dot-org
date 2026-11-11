@@ -42,7 +42,7 @@ Give the carrier **Carries** and anything pocketable **Can Be Carried**.`,
 // is what holds it afterwards, so a project says which of the things it
 // collects are worth keeping:
 //
-//     when ⟨Player⟩ collects ⟨item⟩  →  ⟨this actor⟩ takes ⟨item⟩
+//     when ⟨Player⟩ collects ⟨some actor⟩  →  ⟨this actor⟩ takes ⟨collected⟩
 //
 // One handler, and it is the handler that makes the two rules one idea. Written
 // the other way — a bag that helped itself to whatever was collected — a coin

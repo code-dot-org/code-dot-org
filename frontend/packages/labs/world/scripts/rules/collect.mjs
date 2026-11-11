@@ -98,7 +98,7 @@ const taken = collectible.boolean('taken', false, {readonly: true});
 /** `when ⟨Player⟩ collects ⟨Coin⟩` — the collector's side. */
 export const collectsItem = collects.event([
   'collects',
-  param('item', 'actor'),
+  param('collected', 'actor'),
 ]);
 
 /** `when ⟨Coin⟩ is collected by ⟨Player⟩` — the item's side. */
@@ -128,7 +128,7 @@ collects.step('pick things up', 'react', [
       collected.push(thisActor(), item.get()),
       note('The thing taken is told first, while it is still in the world.'),
       isCollected({collector: thisActor()}, item.get()),
-      collectsItem({item: item.get()}, thisActor()),
+      collectsItem({collected: item.get()}, thisActor()),
       note('Gone at the end of the tick, so both handlers still find it.'),
       removeActor(item.get()),
     ],

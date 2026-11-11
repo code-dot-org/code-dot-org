@@ -79,8 +79,8 @@ for a kind or a property.
 The one actor an event carries, where it carries only that, is a chip too:
 `when this actor collects ⟨some Coin▾⟩`, its empty choice reading `some
 actor`. Pressing and moving takes out `object actor`, which under a hat
-whose event names that actor reads as the name (`collects ⟨item⟩` gives
-`item ⟨picture⟩`), and `object actor` elsewhere (`actorAbout`). Until it
+whose event names that actor reads as the name (`collects` gives
+`collected ⟨picture⟩`), and `object actor` elsewhere (`actorAbout`). Until it
 is let go the block stands in the hat it came from, so it shows the hat's
 kind while it is dragged. An event carrying several values keeps its
 plain filter after each value's chip (EVENT_VALUES_PLAN.md).

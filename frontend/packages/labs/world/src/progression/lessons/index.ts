@@ -5546,9 +5546,10 @@ door is how you will know you got it right.
 
 ### What you do
 
-1. Add **when ⟨any Player⟩ collects ⟨item⟩ → ⟨this actor⟩ takes ⟨event
-   actor⟩**. Collecting is picking it up off the floor; taking is having it,
-   and **object actor** is the thing that was picked up.
+1. Add **when ⟨any Player⟩ collects ⟨some actor⟩ → ⟨this actor⟩ takes
+   ⟨collected⟩**. Collecting is picking it up off the floor; taking is
+   having it, and **collected**, pulled out of the hat's **some actor**, is
+   the thing that was picked up.
 2. Add **when ⟨any Door⟩ starts touching ⟨Player⟩** — the second dropdown is
    what the door listens for, so a Crate rolling into it is not somebody
    arriving with a key.

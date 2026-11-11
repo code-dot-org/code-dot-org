@@ -78,7 +78,7 @@ export const kindFilterField = (blockType: string): string | undefined =>
 
 /**
  * What the actor an event carries is called, by hat type, when it carries
- * exactly one: the name its signature gives it (`collects ⟨item⟩`).
+ * exactly one: the name its signature gives it (`collects ⟨collected⟩`).
  */
 const objectNames = new Map<string, string>();
 
