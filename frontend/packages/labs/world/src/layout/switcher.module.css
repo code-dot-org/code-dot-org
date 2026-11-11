@@ -136,6 +136,16 @@
   height: 100%;
 }
 
+/* The dialog gives every image in it a banner's shape (260 by 138, its
+   height from its width), which drew a square still as a strip along the
+   top of its box. Two classes, to outrank that one class and element. */
+.row .thumb img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
 .row:hover {
   background: var(--background-neutral-secondary);
 }
