@@ -456,14 +456,16 @@ below, and are listed last.
 
 ### A hat's menus as chips (EVENTS.md, "Whose event")
 
-- **Still dropdowns.** The subject's and the carried actor's chips are
-  Blockly dropdowns: keyboard navigation reaches them and Enter opens the
-  menu, as before.
+- **Still dropdowns.** The subject's and the carried actor's chips, and a
+  filtered value's (`key ⟨space▾⟩`), are Blockly dropdowns: keyboard
+  navigation reaches them and Enter opens the menu, as before. The
+  value's own field is hidden, so it is no longer a stop of its own.
 - **`this ⟨picture▾⟩` has the same gap** as the plain chip: the picture
   stands in for the words `this actor` and carries no alternative text of
   its own. Not done.
 - **Taking a block out is pointer-only**; the hat's `+` offers the same
-  blocks (`subject actor` or `this actor`, and `object actor`).
+  blocks (`subject actor` or `this actor`, `object actor`, and each
+  value's getter).
 
 ### An actor's drawing and steps on pages (DRAWING_PAGE_PLAN.md)
 

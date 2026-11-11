@@ -90,7 +90,8 @@ describe('an event that carries a choice', () => {
     const hat = blockNamed('rules/input', inputRule, KEY_HAT);
 
     expect(hat?.args0?.some(arg => arg.name === 'BOUND')).toBeFalsy();
-    expect(hat?.args0?.some(arg => arg.type === 'field_dropdown')).toBe(true);
+    // The filter, drawn as the value's chip (`fields/kindChip`).
+    expect(hat?.args0?.some(arg => arg.type === 'field_kind_chip')).toBe(true);
   });
 });
 

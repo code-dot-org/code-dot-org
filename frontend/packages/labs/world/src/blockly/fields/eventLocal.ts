@@ -165,6 +165,16 @@ export const EVENT_LOCAL_FIELD = 'field_event_local';
 /** The field holding the hat's variable for the value at `at`. */
 export const localFieldName = (at: number): string => `LOCAL${at}`;
 
+/**
+ * The input a filtered value's field is held in, hidden: the filter's chip
+ * draws the value instead (`fields/kindChip`).
+ */
+export const heldLocalInput = (at: number): string => `HELD_LOCAL${at}`;
+
+/** Whether an input of that name is one of those. */
+export const isHeldLocalInput = (name: string): boolean =>
+  /^HELD_LOCAL\d+$/.test(name);
+
 /** Whether a field of that name holds a hat's value (`variableScope`). */
 export const isLocalField = (name: string): boolean => /^LOCAL\d+$/.test(name);
 

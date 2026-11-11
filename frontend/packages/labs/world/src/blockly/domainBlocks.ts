@@ -109,7 +109,12 @@ import {soundImportFieldExtension} from './extensions/soundImportField';
 import {spritePickExtension} from './extensions/spritePickField';
 import {traitTooltipExtension} from './extensions/traitTooltip';
 import {worldContextExtension} from './extensions/worldContext';
-import {EVENT_LOCAL_FIELD, localFieldName} from './fields/eventLocal';
+import {
+  EVENT_LOCAL_FIELD,
+  heldLocalInput,
+  isHeldLocalInput,
+  localFieldName,
+} from './fields/eventLocal';
 import {fieldAngleArg} from './fields/FieldAngle';
 import {installColorPickerField} from './fields/FieldColorPicker';
 import {FieldMarkdown} from './fields/FieldMarkdown';
@@ -1329,6 +1334,17 @@ const carriedName = (index: number): string =>
 
 /** The dropdown entry meaning "whatever was emitted" — no filter at all. */
 const ANY_CHOICE: [string, string] = ['(any)', ''];
+/** Hides the inputs a hat keeps its filtered values' variables in. */
+const heldLocalsExtension = defineExtension('world_event_held_locals', {
+  extension() {
+    for (const input of this.inputList) {
+      if (isHeldLocalInput(input.name)) {
+        input.setVisible(false);
+      }
+    }
+  },
+});
+
 /** …and on the chip for the one actor an event carries: `some actor`. */
 const SOME_ACTOR: [string, string] = ['actor', ''];
 
@@ -1398,23 +1414,51 @@ const defineEventBlock = (event: EventMeta) => {
   const chipped = !(values.length === 1 && values[0].type === 'actor');
   // The hat's own variable for a value, drawn as its getter: press it to
   // take one out (`fields/eventLocal`, specs/VARIABLE_OWNERSHIP_PLAN.md).
-  // A filtered value draws one too, before its filter.
-  const chip = (at: number, part: {name: string; type: string}) => {
+  //
+  // A FILTERED value is drawn by its filter instead, `key ⟨space▾⟩`: the
+  // variable's field is kept, in an input of its own that is hidden, and the
+  // filter is a chip worded and painted as the getter (`fields/kindChip`).
+  // A hidden input takes no room, where a hidden field leaves its spacing.
+  const chip = (
+    at: number,
+    part: {name: string; type: string},
+    filtered = false,
+  ) => {
     if (!chipped) {
-      return;
+      return undefined;
     }
     const flavour = paramFlavour(part.type);
+    const chipStyle = (flavour.getterBlock as {style?: string}).style;
     const field = {
       type: EVENT_LOCAL_FIELD,
       name: localFieldName(at),
       local: part.name,
       variableType: flavour.type,
       getterType: flavour.getterType,
-      chipStyle: (flavour.getterBlock as {style?: string}).style,
+      chipStyle,
     } as unknown as BlockArgDefinition;
+    if (filtered) {
+      // Ends the input before, so the words ahead of the value stay shown.
+      args0.push({type: 'input_dummy'});
+      message0 += ` %${args0.length}`;
+    }
     args0.push(field);
     message0 += ` %${args0.length}`;
+    if (!filtered) {
+      return undefined;
+    }
+    args0.push({type: 'input_dummy', name: heldLocalInput(at)});
+    message0 += ` %${args0.length}`;
+    holdsLocals = true;
+    return {
+      role: 'value',
+      local: localFieldName(at),
+      localName: part.name,
+      getterType: flavour.getterType,
+      chipStyle,
+    };
   };
+  let holdsLocals = false;
   for (const part of parts) {
     if (part.kind === 'label') {
       message0 += ` ${part.text}`;
@@ -1437,7 +1481,7 @@ const defineEventBlock = (event: EventMeta) => {
         chip(at, part);
         continue;
       }
-      chip(at, part);
+      const held = chip(at, part, true);
       const field = filterFieldName(filters.length + kinds.length);
       // Pictures where the project has them, names where it does not — and
       // `(any)` is always a word, since "no filter" has nothing to draw.
@@ -1454,16 +1498,12 @@ const defineEventBlock = (event: EventMeta) => {
         chipped ? ANY_CHOICE : SOME_ACTOR,
         ...actorFieldOptions().filter(([, value]) => value !== ''),
       ];
-      args0.push(
-        chipped
-          ? {type: 'field_dropdown', name: field, options: options()}
-          : ({
-              type: KIND_CHIP,
-              name: field,
-              options: options(),
-              role: 'object',
-            } as unknown as BlockArgDefinition),
-      );
+      args0.push({
+        type: KIND_CHIP,
+        name: field,
+        options: options(),
+        ...(held ?? {role: 'object'}),
+      } as unknown as BlockArgDefinition);
       if (!chipped) {
         registerObjectName(eventBlockType(event), part.name);
       }
@@ -1484,13 +1524,22 @@ const defineEventBlock = (event: EventMeta) => {
     // one field, two fields' worth of meaning. Nothing in the library mixes
     // the two, which is why it went unseen; a signature that may now name
     // several values makes mixing them ordinary.
-    chip(at, part);
+    const held = chip(at, part, true);
     const field = filterFieldName(filters.length + kinds.length);
     const options = (): Array<[string, string]> => [
       ANY_CHOICE,
       ...enumOptions(choice),
     ];
-    args0.push({type: 'field_dropdown', name: field, options: options()});
+    args0.push(
+      held
+        ? ({
+            type: KIND_CHIP,
+            name: field,
+            options: options(),
+            ...held,
+          } as unknown as BlockArgDefinition)
+        : {type: 'field_dropdown', name: field, options: options()},
+    );
     extensions.push(
       liveDropdown(
         `world_event_filter_${choice.replace(/[^A-Za-z0-9]+/g, '_')}_${field}`,
@@ -1500,6 +1549,9 @@ const defineEventBlock = (event: EventMeta) => {
     );
     filters.push({field, ref: choice, carried: at});
     message0 += ` %${args0.length}`;
+  }
+  if (holdsLocals) {
+    extensions.push(heldLocalsExtension);
   }
   // What the `+` offers, and whether there is one at all.
   //

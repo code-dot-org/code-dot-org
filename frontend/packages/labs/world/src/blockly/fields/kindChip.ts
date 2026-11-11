@@ -1,19 +1,25 @@
-// A hat's choice of actor, drawn as the block it stands for: `this ⟨▾⟩`,
-// `any ⟨Coin▾⟩`, `some ⟨Coin▾⟩`. A dropdown still — the menu opens on a click
-// and the value is the one the plain dropdown held — painted in the actor
-// colour, with the word in front. Pressing it and moving takes out the block
-// the choice names, as a value's chip takes out its getter (`eventLocal`).
+// A choice on a hat, drawn as the block it stands for: `this ⟨▾⟩`, `any
+// ⟨Coin▾⟩`, `some ⟨Coin▾⟩`, `key ⟨space▾⟩`. A dropdown still — the menu
+// opens on a click and the value is the one the plain dropdown held —
+// painted in the block's colour, with a word in front. Pressing it and
+// moving takes out the block the choice names.
 //
-// What the word is, which block is taken out, and the picture shown for
-// `this actor` all follow from where the hat is (`actorAbout`, which knows).
+// For whose event it is and the actor it carries, the word, the block and
+// the picture shown for `this actor` follow from where the hat is
+// (`actorAbout`, which knows). For a value the event carries and the hat
+// filters, the word is the value's name and the block its getter, reading
+// the hat's own variable, which a hidden `eventLocal` field keeps.
 
 import * as Blockly from 'blockly/core';
 
-import {beginBlockDrag} from './dragGetterOut';
+import {beginBlockDrag, beginGetterDrag} from './dragGetterOut';
 import {CHIP_HEIGHT} from './thisActorChip';
 
-/** Which actor the chip names: whose event it is, or the one it carries. */
-export type ChipRole = 'subject' | 'object';
+/**
+ * What the chip names: whose event it is, the one actor it carries, or a
+ * value it carries.
+ */
+export type ChipRole = 'subject' | 'object' | 'value';
 
 /** How a chip on this hat reads, and what a press takes out. */
 export interface ChipReading {
@@ -25,7 +31,10 @@ export interface ChipReading {
   takes: string;
 }
 
-type Reader = (hat: Blockly.Block, role: ChipRole) => ChipReading;
+type Reader = (
+  hat: Blockly.Block,
+  role: Exclude<ChipRole, 'value'>,
+) => ChipReading;
 type Stander = (block: Blockly.BlockSvg, hat: Blockly.Block) => void;
 
 let readingOf: Reader = (_hat, role) => ({
@@ -59,11 +68,20 @@ interface Config extends Blockly.FieldDropdownConfig {
   role?: ChipRole;
   /** The block style the chip is painted in. */
   chipStyle?: string;
+  /** For a value: the field holding the hat's variable for it… */
+  local?: string;
+  /** …the value's name, until that variable exists… */
+  localName?: string;
+  /** …and the getter a press takes out. */
+  getterType?: string;
 }
 
 export class KindChip extends Blockly.FieldDropdown {
   private readonly role: ChipRole;
   private readonly chipStyle: string;
+  private readonly local: string;
+  private readonly localName: string;
+  private readonly getterType: string;
   private wordElement: SVGTextElement | null = null;
   private image: SVGImageElement | null = null;
   /** The box the choice sits in, so it reads as a dropdown. */
@@ -73,6 +91,9 @@ export class KindChip extends Blockly.FieldDropdown {
     super(options, undefined, config);
     this.role = config.role ?? 'subject';
     this.chipStyle = config.chipStyle ?? 'sprite_blocks';
+    this.local = config.local ?? '';
+    this.localName = config.localName ?? '';
+    this.getterType = config.getterType ?? '';
   }
 
   static override fromJson(
@@ -83,7 +104,14 @@ export class KindChip extends Blockly.FieldDropdown {
 
   private reading(): ChipReading | undefined {
     const block = this.getSourceBlock();
-    return block ? readingOf(block, this.role) : undefined;
+    if (!block) {
+      return undefined;
+    }
+    if (this.role === 'value') {
+      const word = block.getField(this.local)?.getText() || this.localName;
+      return {word, takes: this.getterType};
+    }
+    return readingOf(block, this.role);
   }
 
   override initView(): void {
@@ -103,6 +131,23 @@ export class KindChip extends Blockly.FieldDropdown {
         if (block.isInFlyout || block.workspace.isReadOnly()) {
           return;
         }
+        const onClick = () => this.showEditor();
+        if (this.role === 'value') {
+          const id = block.getFieldValue(this.local) as string | null;
+          if (!id || !this.getterType) {
+            return;
+          }
+          event.stopImmediatePropagation();
+          event.preventDefault();
+          beginGetterDrag({
+            workspace: block.workspace,
+            variableId: id,
+            getterType: this.getterType,
+            event,
+            onClick,
+          });
+          return;
+        }
         event.stopImmediatePropagation();
         event.preventDefault();
         beginBlockDrag({
@@ -115,7 +160,7 @@ export class KindChip extends Blockly.FieldDropdown {
             return taken;
           },
           event,
-          onClick: () => this.showEditor(),
+          onClick,
         });
       },
       {capture: true},

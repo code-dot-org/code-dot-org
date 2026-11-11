@@ -108,9 +108,11 @@ ways a learner can see.
    hat, and pressing one drags out a getter for that hat's own variable, as
    a member head's sockets do (`memberHead`, `fields/dragGetterOut`). A
    field, not a plugged-in block, because a hat is saved and a member head
-   is not. A filtered value gets one too, before its filter: `is hit by
-⟨who⟩ (any ▾) ⟨amount⟩`. The values stay in the `+` as well, which is
-   the keyboard's way to them. Browser check.
+   is not. A filtered value's chip holds its filter, `is hit by ⟨who
+(any ▾)⟩ ⟨amount⟩` (`fields/kindChip`): a click opens the filter's
+   menu, and the variable's field is kept in a hidden input of the hat.
+   The values stay in the `+` as well, which is the keyboard's way to
+   them. Browser check.
 6. The scope rule's exception: find what still sets a name no binding
    gives. If nothing, remove the exception, and every name is bound.
 7. Specs: this record; PASTE.md and EVENT_VALUES_PLAN.md where they

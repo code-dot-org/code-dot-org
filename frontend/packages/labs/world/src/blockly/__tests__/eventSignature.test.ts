@@ -139,17 +139,21 @@ describe('an event with a designed phrasing', () => {
     // filter is the first argument rather than the second.
     const hat = hatFor(ruleWithEvent(PRESSED, KEY_VAR));
 
-    // The value's chip, then its filter (`fields/eventLocal`).
-    expect(hat.message0).toBe('when %1 %2 is pressed');
-    expect(hat.args0[0]).toMatchObject({name: 'LOCAL0'});
-    expect(hat.args0[1]).toMatchObject({
-      type: 'field_dropdown',
+    // The value's variable, in an input that is hidden, then its filter as
+    // the value's chip (`fields/kindChip`).
+    expect(hat.message0).toBe('when %1 %2 %3 %4 is pressed');
+    expect(hat.args0[1]).toMatchObject({name: 'LOCAL0'});
+    expect(hat.args0[2]).toMatchObject({name: 'HELD_LOCAL0'});
+    expect(hat.args0[3]).toMatchObject({
+      type: 'field_kind_chip',
       name: 'FILTER0',
+      role: 'value',
+      local: 'LOCAL0',
     });
     // `(any)` leads, because "fires for every key" has to be sayable — and as
     // an emptied socket it would be a thing a learner found by deleting a block.
-    expect(hat.args0[1].options?.[0]).toEqual(['(any)', '']);
-    expect(hat.args0[1].options).toContainEqual(['space', 'space']);
+    expect(hat.args0[3].options?.[0]).toEqual(['(any)', '']);
+    expect(hat.args0[3].options).toContainEqual(['space', 'space']);
   });
 
   it('generates the guard the learner would have written', () => {
@@ -458,17 +462,20 @@ describe('an event that carries several values', () => {
   it('names the values it cannot filter on, so the hat reads as a sentence', () => {
     const hat = hatFor(ruleWithEvent(DAMAGED, DAMAGE_VARS));
 
-    // The kind dropdown for the actor, and each value as its getter: `who`
-    // before its filter, `amount` where the word was
+    // `who` as the chip holding its kind filter, its variable kept in a
+    // hidden input; `amount` as its getter, where the word was
     // (specs/VARIABLE_OWNERSHIP_PLAN.md, step 5).
-    expect(hat.message0).toBe('when is damaged by %1 %2 %3');
+    expect(hat.message0).toBe('when is damaged by %1 %2 %3 %4 %5');
     expect(hat.args0.map(arg => arg.type)).toEqual([
+      'input_dummy',
       'field_event_local',
-      'field_dropdown',
+      'input_dummy',
+      'field_kind_chip',
       'field_event_local',
     ]);
-    expect(hat.args0[0]).toMatchObject({local: 'who'});
-    expect(hat.args0[2]).toMatchObject({local: 'amount'});
+    expect(hat.args0[1]).toMatchObject({local: 'who'});
+    expect(hat.args0[3]).toMatchObject({localName: 'who', role: 'value'});
+    expect(hat.args0[4]).toMatchObject({local: 'amount'});
   });
 
   it('hands the handler one parameter per value', () => {

@@ -82,8 +82,14 @@ actor`. Pressing and moving takes out `object actor`, which under a hat
 whose event names that actor reads as the name (`collects` gives
 `collected ⟨picture⟩`), and `object actor` elsewhere (`actorAbout`). Until it
 is let go the block stands in the hat it came from, so it shows the hat's
-kind while it is dragged. An event carrying several values keeps its
-plain filter after each value's chip (EVENT_VALUES_PLAN.md).
+kind while it is dragged.
+
+A value the hat filters on is one chip in the same way, worded and
+painted as the value's getter with its filter inside: `presses ⟨key
+space▾⟩`, `is clicked with ⟨button (any)▾⟩`. A click opens the filter's
+menu; pressing and moving takes out the getter for the hat's own
+variable (VARIABLE_OWNERSHIP_PLAN.md), whose field the hat keeps in an
+input it hides.
 
 That is a good model for a game, and its limits are visible in the lab's
 own interface kit: **five stock controls each hand-roll a change event** —
