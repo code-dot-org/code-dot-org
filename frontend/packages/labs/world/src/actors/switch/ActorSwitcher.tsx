@@ -4,7 +4,8 @@
 //
 // Game actors and interface actors in sections of their own, as the map's
 // palette has them on tabs, each with New Actor asking the Creator for that
-// kind (`requestActorCreate`). Each is its picture over its name.
+// kind (`requestActorCreate`). Each is a row, its picture small beside its
+// name: an actor is told apart at a glance, and a big one says no more.
 
 import {useEffect, useMemo, useRef, useState} from 'react';
 
@@ -107,12 +108,14 @@ export const ActorSwitcher = ({
           title: 'Game actors',
           icon: 'user',
           items: byPurpose.game,
+          list: true,
           adds: [{label: 'New game actor', onAdd: () => make('game')}],
         },
         {
           title: 'Interface actors',
           icon: 'window-maximize',
           items: byPurpose.interface,
+          list: true,
           adds: [
             {label: 'New interface actor', onAdd: () => make('interface')},
           ],

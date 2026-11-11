@@ -120,7 +120,9 @@
 }
 
 /* A row's picture, small: the still and, over it while the row is pointed
-   at, whatever the section draws live, stacked in one cell. */
+   at, whatever the section draws live, stacked in one cell. On the tiles'
+   ground, so a picture that is pale or mostly clear (a Label's words) still
+   shows against the white dialog. */
 .thumb {
   display: grid;
   flex: none;
@@ -128,6 +130,7 @@
   height: 2.5rem;
   overflow: hidden;
   border-radius: 4px;
+  background: var(--background-neutral-tertiary, #e8eaed);
 }
 
 .thumb > * {
@@ -144,6 +147,8 @@
   max-width: none;
   height: 100%;
   aspect-ratio: auto;
+  object-fit: contain;
+  image-rendering: pixelated;
 }
 
 .row:hover {

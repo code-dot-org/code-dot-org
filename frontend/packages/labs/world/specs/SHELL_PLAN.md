@@ -263,9 +263,11 @@ header is one row, and its first control is the mode:
 The second control is the page's name, opening its mode's picker: the
 Screens and Maps switcher; the actor picker (game actors and interface
 actors, each with New); the rule picker (the project's `.rule` files, with
-New and the stock shelf); or the effect picker (likewise). Rules and
-effects are rows of names in columns rather than tiles (`Switcher`'s
-`list`), and a picker of one section does not repeat its title over it.
+New and the stock shelf); or the effect picker (likewise). Actors, rules
+and effects are rows of names in columns rather than tiles (`Switcher`'s
+`list`), an actor's or an effect's with a 40-pixel picture before the name;
+screens and maps keep tiles, where a larger picture says more. A picker of
+one section does not repeat its title over it.
 An effect's row has a 40-pixel picture of its first frame, drawn in the
 browser since the learner may have changed it (`useEffectPreviews`), and
 runs the effect while pointed at or focused, one row at a time; with
