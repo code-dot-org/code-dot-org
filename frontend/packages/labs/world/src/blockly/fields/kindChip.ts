@@ -172,8 +172,12 @@ export class KindChip extends Blockly.FieldDropdown {
     let x = wellX + WELL_PAD;
     if (reading.picture) {
       // The choice's own words give way to the picture; the arrow stays.
+      // Laid out as Blockly lays out a picture option's arrow: anchored at
+      // its end, which leaves room either side of the glyph.
       this.getTextContent().nodeValue = '';
       own = measure(text);
+      text.setAttribute('text-anchor', 'end');
+      text.setAttribute('x', String(pad + own));
       if (!this.image) {
         this.image = Blockly.utils.dom.createSvgElement(
           Blockly.utils.Svg.IMAGE,
