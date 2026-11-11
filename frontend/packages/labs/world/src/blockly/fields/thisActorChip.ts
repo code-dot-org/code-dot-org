@@ -4,9 +4,16 @@
 // (`eventSubject`); this makes those words look like the value they stand
 // for, without taking one.
 //
-// Not saved: what it shows follows from the file the hat is in.
+// Not saved: what it shows follows from the file the hat is in. Pressing it
+// and moving takes out a `this actor` block, as a value's chip takes out its
+// getter (`eventLocal`).
 
 import * as Blockly from 'blockly/core';
+
+import {beginBlockDrag} from './dragGetterOut';
+
+/** The block a press takes out. */
+const THIS_ACTOR_BLOCK = 'world_this_actor';
 
 /** How big the picture is drawn, square, as on the block. */
 const PICTURE = 20;
@@ -59,7 +66,28 @@ export class ThisActorChip extends Blockly.Field<string> {
 
   override initView(): void {
     super.initView();
-    this.fieldGroup_?.classList.add('worldThisActorChip');
+    const block = this.getSourceBlock() as Blockly.BlockSvg | null;
+    const group = this.fieldGroup_;
+    if (!block || !group) {
+      return;
+    }
+    group.classList.add('worldThisActorChip');
+    group.style.cursor = 'grab';
+    // Before the block's own listener: a press here is a block taken out,
+    // not the hat dragged. In the flyout the hat itself is what is taken.
+    group.addEventListener('pointerdown', event => {
+      if (block.isInFlyout || block.workspace.isReadOnly()) {
+        return;
+      }
+      event.stopPropagation();
+      event.preventDefault();
+      beginBlockDrag({
+        workspace: block.workspace,
+        make: workspace =>
+          workspace.newBlock(THIS_ACTOR_BLOCK) as Blockly.BlockSvg,
+        event,
+      });
+    });
   }
 
   protected override render_(): void {

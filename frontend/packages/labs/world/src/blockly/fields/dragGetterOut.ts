@@ -1,4 +1,5 @@
-// Pulling a variable getter out of a field, the way a flyout gives up a block.
+// Pulling a block out of a field, the way a flyout gives up a block: a
+// variable's getter, or `this actor`.
 //
 // Blockly hands blocks out of flyouts through a Gesture: press a flyout block,
 // move, and a copy is created on the target workspace already being dragged. A
@@ -16,6 +17,17 @@ import * as Blockly from 'blockly/core';
 /** How far the pointer must travel before a press becomes a drag, in pixels. */
 const dragRadius = (): number => Blockly.config.dragRadius ?? 5;
 
+export interface BlockDragRequest {
+  /** The workspace the block is created on — the one the field's block is on. */
+  workspace: Blockly.WorkspaceSvg;
+  /** Makes the block, once the press has become a drag. */
+  make: (workspace: Blockly.WorkspaceSvg) => Blockly.BlockSvg;
+  /** The `pointerdown` that started this. */
+  event: PointerEvent;
+  /** Called instead of dragging when the pointer never left the press point. */
+  onClick?: (event: PointerEvent) => void;
+}
+
 export interface GetterDragRequest {
   /** The workspace the getter is created on — the one the field's block is on. */
   workspace: Blockly.WorkspaceSvg;
@@ -29,24 +41,36 @@ export interface GetterDragRequest {
   onClick?: (event: PointerEvent) => void;
 }
 
+/** Take a press and turn it into either a getter drag or a click. */
+export function beginGetterDrag(request: GetterDragRequest): void {
+  const {variableId, getterType, ...rest} = request;
+  beginBlockDrag({
+    ...rest,
+    make: workspace => {
+      const getter = workspace.newBlock(getterType) as Blockly.BlockSvg;
+      getter.setFieldValue(variableId, 'VAR');
+      return getter;
+    },
+  });
+}
+
 /**
- * Take a press and turn it into either a getter drag or a click.
+ * Take a press and turn it into either a drag of a new block or a click.
  *
  * Nothing is created on the press itself: a press that never moves has to end
  * up being a click, and creating a block first would leave one behind every
  * time. The caller is expected to have claimed the event (`stopPropagation`)
  * before calling, since otherwise Blockly drags the field's own block.
  */
-export function beginGetterDrag(request: GetterDragRequest): void {
-  const {workspace, variableId, getterType, event, onClick} = request;
+export function beginBlockDrag(request: BlockDragRequest): void {
+  const {workspace, make, event, onClick} = request;
   const pressAt = {x: event.clientX, y: event.clientY};
   let dragger: Blockly.dragging.Dragger | null = null;
   let dragFrom: {x: number; y: number} | null = null;
 
   const start = (e: PointerEvent): void => {
     Blockly.Events.setGroup(true);
-    const getter = workspace.newBlock(getterType) as Blockly.BlockSvg;
-    getter.setFieldValue(variableId, 'VAR');
+    const getter = make(workspace);
     getter.initSvg();
     getter.queueRender();
     // Rendered NOW, not on the next frame. A block whose render is still queued

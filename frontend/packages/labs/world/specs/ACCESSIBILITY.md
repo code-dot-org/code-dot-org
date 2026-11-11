@@ -450,6 +450,9 @@ below, and are listed last.
   (`actorAbout`); the chip's should say the same. Not done.
 - **White on the actor colour** is the same pairing as every actor value
   block, with the same measured contrast (above). Not changed here.
+- **Taking a block out of it is pointer-only**, as for a value's chip.
+  The same hat's `+` offers `this actor` and is the keyboard's way to it
+  (`eventActorToolbox`). (2.1.1 Keyboard, met through the `+`.)
 
 ### An actor's drawing and steps on pages (DRAWING_PAGE_PLAN.md)
 

@@ -62,9 +62,11 @@ one, is disabled until its dropdown is set right.
 (`blockly/fields/thisActorChip`): a chip in the actor colour, its words
 white, and `this` beside the actor's picture where the file's actor has
 one, else `this actor`. A socket would have said the handler takes an
-actor; the chip says which one it is about. It is not saved, and holds
-nothing a press can take out. Taking a `this actor` block out of it, as a
-value's chip gives up its getter, is not built.
+actor; the chip says which one it is about. It is not saved. Pressing it
+and moving takes out a `this actor` block under the pointer, as a value's
+chip gives up its getter (`fields/dragGetterOut`'s `beginBlockDrag`); a
+press that does not move takes out nothing. Let go in no socket, the block
+goes, as any loose block in an actor's code does (`useSectionWorkspace`).
 
 That is a good model for a game, and its limits are visible in the lab's
 own interface kit: **five stock controls each hand-roll a change event** —
