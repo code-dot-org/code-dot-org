@@ -39,6 +39,18 @@ const result = () =>
   renderHook(() => useEffectPreviews(documents, ids)).result.current;
 
 describe('the previews a picker can offer', () => {
+  it("leaves a project's own effect without a still where nothing can draw one", () => {
+    // A project's effects have no committed still: one is drawn in the
+    // browser (`drawMissingStills`), and with no WebGL the row keeps its icon.
+    // Held, as a caller holds them: the hook reads a new array as new effects.
+    const mine = [documents[0]];
+    const paths = ['effects/mine'];
+    const {result} = renderHook(() => useEffectPreviews(mine, paths));
+
+    expect(result.current.previews[0].still).toBeNull();
+    expect(result.current.previews[0].fragmentSource).toBeTruthy();
+  });
+
   it('compiles every effect the library ships', () => {
     // The guard on the library rather than on the dialog: a stock effect that
     // will not compile shows an empty square, and nothing else would say so.

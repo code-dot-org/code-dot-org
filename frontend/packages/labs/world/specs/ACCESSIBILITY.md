@@ -454,6 +454,16 @@ below, and are listed last.
   The same hat's `+` offers `this actor` and is the keyboard's way to it
   (`eventActorToolbox`). (2.1.1 Keyboard, met through the `+`.)
 
+### The effect picker's pictures (SHELL_PLAN.md, "Modes")
+
+- **Decorative.** A row's picture has empty alternative text and the
+  running canvas is hidden from assistive technology; the row's name is
+  its accessible name, as before.
+- **Motion follows pointing and focus**, one row at a time, and never
+  starts with reduced motion asked for (`useEffectPreviews`). Focus moving
+  through the list starts each row in turn. (2.3.3 Animation from
+  Interactions.)
+
 ### A hat's menus as chips (EVENTS.md, "Whose event")
 
 - **Still dropdowns.** The subject's and the carried actor's chips, and a

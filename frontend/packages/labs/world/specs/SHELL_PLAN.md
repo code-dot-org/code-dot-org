@@ -264,9 +264,12 @@ The second control is the page's name, opening its mode's picker: the
 Screens and Maps switcher; the actor picker (game actors and interface
 actors, each with New); the rule picker (the project's `.rule` files, with
 New and the stock shelf); or the effect picker (likewise). Rules and
-effects have no pictures, so their pickers are rows of names in columns
-rather than tiles (`Switcher`'s `list`), and a picker of one section
-does not repeat its title over it. ⋯ is Rename,
+effects are rows of names in columns rather than tiles (`Switcher`'s
+`list`), and a picker of one section does not repeat its title over it.
+An effect's row has a 40-pixel picture of its first frame, drawn in the
+browser since the learner may have changed it (`useEffectPreviews`), and
+runs the effect while pointed at or focused, one row at a time; with
+reduced motion asked for, or no WebGL, it stays still. ⋯ is Rename,
 Clone and Delete on a screen, a map, a rule or an effect, and Rename and
 Delete on an actor. A rule another rule needs is refused at Delete
 (`rules/deleteGuard`). The Effect Editor's own name field is not drawn

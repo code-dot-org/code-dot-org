@@ -119,6 +119,23 @@
   text-align: center;
 }
 
+/* A row's picture, small: the still and, over it while the row is pointed
+   at, whatever the section draws live, stacked in one cell. */
+.thumb {
+  display: grid;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.thumb > * {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+}
+
 .row:hover {
   background: var(--background-neutral-secondary);
 }

@@ -1,0 +1,10 @@
+/* The running effect over a row's still in the Effects switcher, the same
+   size. `PreviewCanvas` is dressed for the editor, with a border outside its
+   size and a checkerboard behind; neither belongs over a still, and until the
+   first frame is drawn the still shows through instead. Written as a
+   descendant so it outranks the wrapper's one class. */
+.running .live {
+  border: none;
+  background: none;
+  border-radius: 0;
+}

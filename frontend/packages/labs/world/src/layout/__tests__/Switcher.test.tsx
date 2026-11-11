@@ -28,10 +28,24 @@ const show = (sections: SwitcherSection[], onOpen = vi.fn()) =>
   );
 
 describe('the switcher', () => {
-  it('lists names without pictures, and opens one chosen', () => {
+  it("draws a list's live picture over the row pointed at, one at a time", () => {
+    show([{...rules, live: item => <i data-live={item.fileId} />}]);
+    // A row with no picture has nothing to run over.
+    fireEvent.mouseEnter(screen.getByRole('button', {name: 'Jumping'}));
+    expect(document.querySelector('[data-live]')).toBeNull();
+
+    fireEvent.mouseEnter(screen.getByRole('button', {name: 'Gravity'}));
+    expect(document.querySelectorAll('[data-live]')).toHaveLength(1);
+    expect(document.querySelector('[data-live]')).toHaveAttribute(
+      'data-live',
+      'g',
+    );
+  });
+
+  it('lists names, a small picture before those that have one, and opens one chosen', () => {
     const onOpen = vi.fn();
     show([rules], onOpen);
-    expect(document.querySelector('img')).toBeNull();
+    expect(document.querySelectorAll('img')).toHaveLength(1);
     expect(screen.getByRole('button', {name: 'Gravity'})).toHaveAttribute(
       'aria-current',
       'page',
@@ -51,7 +65,7 @@ describe('the switcher', () => {
       {...rules, list: false},
       {...rules, title: 'More'},
     ]);
-    expect(document.querySelectorAll('img')).toHaveLength(1);
+    expect(document.querySelectorAll('img')).toHaveLength(2);
     expect(
       screen.getAllByRole('heading', {level: 3}).map(h => h.textContent),
     ).toEqual(['Rules', 'More']);

@@ -22,7 +22,10 @@ import {useEffect, useMemo, useState} from 'react';
 
 import {compileEffect} from './compiler/compileEffect';
 import type {EffectDocument} from './model/types';
-import type {ShaderPreviewParameterValue} from './preview/ShaderPreview';
+import {
+  ShaderPreview,
+  type ShaderPreviewParameterValue,
+} from './preview/ShaderPreview';
 import {findTestTexture, renderTestTexture} from './preview/testTextures';
 import {EFFECT_STILLS} from './stock/stills';
 
@@ -128,13 +131,29 @@ export function useEffectPreviews(
     setCanAnimate(hasWebGL());
   }, [documents]);
 
+  // Stills for the documents the library has none for — a project's own
+  // effects, which the learner may have changed. Drawn here as the build
+  // script draws the library's, in one context, over each one's own sample.
+  const [drawnStills, setDrawnStills] = useState<
+    readonly (string | null | undefined)[]
+  >([]);
+  useEffect(() => {
+    setDrawnStills(
+      drawMissingStills(
+        compiled,
+        documents.map(document => document.testTexture ?? FALLBACK_TEXTURE),
+        ids.map(id => EFFECT_STILLS[id] !== undefined),
+      ),
+    );
+  }, [compiled, documents, ids]);
+
   const previews = useMemo(
     () =>
       compiled.map((effect, index) => ({
         ...effect,
-        still: EFFECT_STILLS[ids[index]] ?? null,
+        still: EFFECT_STILLS[ids[index]] ?? drawnStills[index] ?? null,
       })),
-    [compiled, ids],
+    [compiled, ids, drawnStills],
   );
 
   return {
@@ -142,6 +161,83 @@ export function useEffectPreviews(
     textures,
     canAnimate: canAnimate && !reduced,
   };
+}
+
+/**
+ * Stills already drawn, by sample and shader, so reopening a picker draws
+ * only what has changed since.
+ */
+const stillCache = new Map<string, string | null>();
+
+/**
+ * The first frame of each effect not `committed`, as a PNG; undefined for
+ * the committed ones, and null where it would not compile or there is no
+ * WebGL to draw with.
+ */
+function drawMissingStills(
+  compiled: ReadonlyArray<{
+    fragmentSource: string | null;
+    parameters: ReadonlyMap<string, ShaderPreviewParameterValue>;
+  }>,
+  samples: readonly string[],
+  committed: readonly boolean[],
+): Array<string | null | undefined> {
+  const keyOf = (index: number) =>
+    JSON.stringify([
+      samples[index],
+      compiled[index].fragmentSource,
+      [...compiled[index].parameters],
+    ]);
+  const wanted = compiled.flatMap((effect, index) =>
+    committed[index] || !effect.fragmentSource || stillCache.has(keyOf(index))
+      ? []
+      : [index],
+  );
+  if (wanted.length > 0) {
+    const canvas = document.createElement('canvas');
+    canvas.width = SAMPLE_SIZE;
+    canvas.height = SAMPLE_SIZE;
+    let preview: ShaderPreview | null = null;
+    try {
+      preview = new ShaderPreview(canvas);
+    } catch {
+      preview = null; // no WebGL: the rows keep their icon
+    }
+    const samplesDrawn = new Map<string, TexImageSource | null>();
+    for (const index of wanted) {
+      let still: string | null = null;
+      if (preview) {
+        try {
+          const id = samples[index];
+          if (!samplesDrawn.has(id)) {
+            samplesDrawn.set(
+              id,
+              renderTestTexture(findTestTexture(id), SAMPLE_SIZE),
+            );
+          }
+          const sample = samplesDrawn.get(id);
+          if (sample) {
+            preview.setTexture(sample);
+          }
+          preview.setFragmentShader(compiled[index].fragmentSource!);
+          // Frame zero of both clocks, as the library's stills are.
+          preview.render(0, 0, compiled[index].parameters);
+          still = preview.snapshot();
+        } catch {
+          still = null;
+        }
+      }
+      stillCache.set(keyOf(index), still);
+    }
+    preview?.dispose();
+  }
+  return compiled.map((effect, index) =>
+    committed[index]
+      ? undefined
+      : effect.fragmentSource
+        ? (stillCache.get(keyOf(index)) ?? null)
+        : null,
+  );
 }
 
 /**
