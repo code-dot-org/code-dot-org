@@ -132,7 +132,7 @@ export class KindChip extends Blockly.FieldDropdown {
     const pad = this.borderRect_ ? constants.FIELD_BORDER_RECT_X_PADDING : 0;
     let own = this.size_.width - 2 * pad;
     const oldHeight = this.size_.height;
-    const height = Math.max(oldHeight, CHIP_HEIGHT);
+    const height = CHIP_HEIGHT;
     let x = pad;
 
     if (reading.word) {
@@ -180,11 +180,19 @@ export class KindChip extends Blockly.FieldDropdown {
       imageElement?: SVGImageElement | null;
       svgArrow?: SVGElement | null;
     };
-    text.setAttribute('transform', `translate(${shift}, 0)`);
-    theirs.imageElement?.setAttribute(
-      'transform',
-      `translate(${shift}, ${middle - oldHeight / 2})`,
-    );
+    // A kind's picture is drawn as the option's size, which is larger than
+    // the chip's; drawn at the chip's instead, the words after it move up.
+    let shrink = 0;
+    const option = theirs.imageElement;
+    if (option && option.style.display !== 'none') {
+      shrink = Math.max(0, Number(option.getAttribute('width')) - PICTURE);
+      option.setAttribute('width', String(PICTURE));
+      option.setAttribute('height', String(PICTURE));
+      option.setAttribute('y', String(middle - PICTURE / 2));
+      option.setAttribute('transform', `translate(${shift}, 0)`);
+      own -= shrink;
+    }
+    text.setAttribute('transform', `translate(${shift - shrink}, 0)`);
     if (theirs.svgArrow) {
       theirs.svgArrow.setAttribute(
         'transform',
@@ -193,9 +201,7 @@ export class KindChip extends Blockly.FieldDropdown {
         }`,
       );
     }
-    if (height !== oldHeight) {
-      text.setAttribute('y', String(middle));
-    }
+    text.setAttribute('y', String(middle));
     if (this.wordElement) {
       this.wordElement.setAttribute('y', text.getAttribute('y') ?? '');
       const baseline = text.getAttribute('dominant-baseline');
