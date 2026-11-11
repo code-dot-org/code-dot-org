@@ -10,6 +10,7 @@
 import * as Blockly from 'blockly/core';
 
 import {beginGetterDrag} from './dragGetterOut';
+import {heightenChip} from './thisActorChip';
 
 interface Config extends Blockly.FieldConfig {
   /** The value's name in the event's signature. */
@@ -127,6 +128,12 @@ export class EventLocalField extends Blockly.Field<string> {
         event,
       });
     });
+  }
+
+  protected override render_(): void {
+    super.render_();
+    heightenChip(this.size_, this.textElement_);
+    this.positionBorderRect_();
   }
 
   /** Painted as the getter is: its style's colour, its text white. */

@@ -19,6 +19,19 @@ const THIS_ACTOR_BLOCK = 'world_this_actor';
 const PICTURE = 20;
 /** The room between the words and the picture, and after the picture. */
 const GAP = 4;
+/** How tall every chip on a hat is, picture or not, so a row's chips match. */
+export const CHIP_HEIGHT = PICTURE + 2 * GAP;
+
+/** Make a chip `CHIP_HEIGHT` tall, its words on the new middle line. */
+export const heightenChip = (
+  size: Blockly.utils.Size,
+  text: SVGTextElement | null,
+): number => {
+  size.height = Math.max(size.height, CHIP_HEIGHT);
+  const middle = size.height / 2;
+  text?.setAttribute('y', String(middle));
+  return middle;
+};
 
 /** The kind's picture and name, when the chip has one to show. */
 export type ChipPicture = (
@@ -101,6 +114,8 @@ export class ThisActorChip extends Blockly.Field<string> {
       this.image?.remove();
       this.image = null;
       this.shown = undefined;
+      heightenChip(this.size_, this.textElement_);
+      this.positionBorderRect_();
       return;
     }
     if (!this.image) {
@@ -122,11 +137,9 @@ export class ThisActorChip extends Blockly.Field<string> {
     const pad = Number(this.textElement_?.getAttribute('x')) || GAP;
     const wordsEnd = this.size_.width - pad;
     this.size_.width = wordsEnd + GAP + PICTURE + pad;
-    this.size_.height = Math.max(this.size_.height, PICTURE + 2 * GAP);
-    const middle = this.size_.height / 2;
+    const middle = heightenChip(this.size_, this.textElement_);
     this.image.setAttribute('x', String(wordsEnd + GAP));
     this.image.setAttribute('y', String(middle - PICTURE / 2));
-    this.textElement_?.setAttribute('y', String(middle));
     this.positionBorderRect_();
   }
 

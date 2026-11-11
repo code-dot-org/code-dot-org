@@ -10,6 +10,7 @@
 import * as Blockly from 'blockly/core';
 
 import {beginBlockDrag} from './dragGetterOut';
+import {CHIP_HEIGHT} from './thisActorChip';
 
 /** Which actor the chip names: whose event it is, or the one it carries. */
 export type ChipRole = 'subject' | 'object';
@@ -131,7 +132,7 @@ export class KindChip extends Blockly.FieldDropdown {
     const pad = this.borderRect_ ? constants.FIELD_BORDER_RECT_X_PADDING : 0;
     let own = this.size_.width - 2 * pad;
     const oldHeight = this.size_.height;
-    let height = oldHeight;
+    const height = Math.max(oldHeight, CHIP_HEIGHT);
     let x = pad;
 
     if (reading.word) {
@@ -168,7 +169,6 @@ export class KindChip extends Blockly.FieldDropdown {
       );
       this.image.setAttribute('x', String(x));
       x += PICTURE;
-      height = Math.max(height, PICTURE + 2 * GAP);
     } else {
       this.image?.remove();
       this.image = null;
