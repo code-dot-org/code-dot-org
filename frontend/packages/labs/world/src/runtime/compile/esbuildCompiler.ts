@@ -46,9 +46,12 @@ export class WorldCompiler {
   // A warm, incremental build context per entry. Keying by entry (rather than a
   // single shared context) is what keeps the game entry and the thumbnail-
   // manifest entry BOTH warm: alternating between them no longer disposes and
-  // rebuilds the other's context. Rebuilds are sequential, so the shared `files`
-  // map is set correctly before each one.
+  // rebuilds the other's context.
   private readonly contexts = new Map<string, esbuild.BuildContext>();
+  // Every rebuild reads the one `files` map, so compiles run one at a time:
+  // the compile surface starts one per request without waiting, and two that
+  // overlapped were both built from whichever set the files last.
+  private queue: Promise<unknown> = Promise.resolve();
 
   constructor(
     opts: {wasmURL?: string; assetBase?: string; esbuildWorker?: boolean} = {},
@@ -74,7 +77,16 @@ export class WorldCompiler {
    * keeps its own warm context, so rebuilds of the same entry are incremental.
    * @throws CompileError on a resolve/parse/bundle failure.
    */
-  async compile(files: Record<string, string>, entry: string): Promise<string> {
+  compile(files: Record<string, string>, entry: string): Promise<string> {
+    const next = this.queue.then(() => this.compileNow(files, entry));
+    this.queue = next.catch(() => {});
+    return next;
+  }
+
+  private async compileNow(
+    files: Record<string, string>,
+    entry: string,
+  ): Promise<string> {
     await this.init();
 
     this.files.clear();

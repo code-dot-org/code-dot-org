@@ -20,8 +20,10 @@ export const BUILD_CACHE_NAME = 'world-build-v1';
 // a refresh asks for.
 export const BUILD_CACHE_MAX_ENTRIES = 50;
 
-// Bumped when the key FORMAT below changes, to invalidate every stored bundle.
-const KEY_FORMAT = 'k1';
+// Bumped when the key FORMAT below changes, or when stored bundles cannot be
+// trusted, to invalidate every one. k2: before compiles were queued, two that
+// overlapped could store one's bundle under the other's key.
+const KEY_FORMAT = 'k2';
 
 /**
  * A stable content key for `files` bundled from `entry`. `salt` folds in

@@ -63,6 +63,25 @@ describe('WorldCompiler', () => {
     expect(code).toContain('type: "sample"');
   });
 
+  it('builds each of two overlapping compiles from its own files', async () => {
+    // The code editor and the actor editor each ask for a thumbnail manifest
+    // as a page opens, with the same entry and different contents. Built from
+    // whichever files were set last, both came out as one of them, and the
+    // other was stored under its own key and served on every reload after.
+    const manifest = (word: string) => ({
+      'thumbs.ts': `import word from './word'; console.log(word);`,
+      'word.ts': `export default '${word}';`,
+    });
+    const [first, second] = await Promise.all([
+      compiler.compile(manifest('alpha'), 'thumbs.ts'),
+      compiler.compile(manifest('omega'), 'thumbs.ts'),
+    ]);
+
+    expect(first).toContain('alpha');
+    expect(first).not.toContain('omega');
+    expect(second).toContain('omega');
+  });
+
   it('reflects an edit on a subsequent (warm) rebuild', async () => {
     await compiler.compile(PROJECT, 'screens/main.ts');
     const edited = {...PROJECT, 'screens/label.ts': `export default 'v2';`};
