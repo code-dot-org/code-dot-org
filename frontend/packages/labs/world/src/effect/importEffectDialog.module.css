@@ -17,6 +17,13 @@
   list-style: none;
 }
 
+/* As tall as its picture and words. The theme gives a small button a fixed
+   32 pixels, which crushed every row and spilled each one over the next.
+   Written as a descendant so it outranks the theme's one class. */
+.list .effect {
+  height: auto;
+}
+
 /* One row per effect: a whole-row button, so the target is the size of the
    thing being chosen rather than a word inside it. Layout only — the colors,
    the border, the hover and the focus ring are the design system's, because a
