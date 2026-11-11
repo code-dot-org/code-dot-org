@@ -14,6 +14,8 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 import {useSources} from '@code-dot-org/lab/contexts';
 
 import {actorPicture} from '../../blockly/actorAbout';
+import {projectActorIcons} from '../../blockly/actorIconMeta';
+import {actorIconImage} from '../../blockly/actorIcons';
 import {
   addActorThumbnails,
   onActorPictures,
@@ -63,12 +65,21 @@ export const ActorSwitcher = ({
     }
   }, [files, options, hasCompiled]);
   const byPurpose = useMemo(() => {
+    // Read from the files, as the map's palette reads them: the icons the
+    // shared registry holds are set by a code editor, and none may be open.
+    const icons = projectActorIcons(files);
     const all = options.flatMap(([name, path]) => {
       const fileId = fileIdForModule(source, path);
       return fileId
         ? [
             {
-              item: {fileId, name, picture: actorPicture(path)},
+              item: {
+                fileId,
+                name,
+                // An actor that chose an icon is known by it, as on the map.
+                picture:
+                  actorIconImage(icons[path] ?? '') ?? actorPicture(path),
+              },
               purpose: purposeOf(files[`${path}.actor`]),
             },
           ]
