@@ -45,8 +45,15 @@ export const setKindChipReading = (read: Reader, stand: Stander): void => {
 
 /** How big the picture is drawn, square, as on the block. */
 const PICTURE = 20;
-/** The room between the word, the picture and the arrow. */
+/** The room between the word and the choice. */
 const GAP = 4;
+/** The room between the choice's box and the chip's edge. */
+const EDGE = 2;
+/** The room inside the choice's box, either side. */
+const WELL_PAD = 4;
+/** The choice's box, as Blockly draws a dropdown on a block. */
+const WELL_CORNER = 4;
+const WELL_OPACITY = 0.6;
 
 interface Config extends Blockly.FieldDropdownConfig {
   role?: ChipRole;
@@ -59,6 +66,8 @@ export class KindChip extends Blockly.FieldDropdown {
   private readonly chipStyle: string;
   private wordElement: SVGTextElement | null = null;
   private image: SVGImageElement | null = null;
+  /** The box the choice sits in, so it reads as a dropdown. */
+  private well: SVGRectElement | null = null;
 
   constructor(options: Blockly.MenuGenerator, config: Config = {}) {
     super(options, undefined, config);
@@ -130,11 +139,13 @@ export class KindChip extends Blockly.FieldDropdown {
         constants.FIELD_TEXT_FONTFAMILY,
       );
     const pad = this.borderRect_ ? constants.FIELD_BORDER_RECT_X_PADDING : 0;
+    // The dropdown's own content, as it laid it out from `pad`.
     let own = this.size_.width - 2 * pad;
     const oldHeight = this.size_.height;
     const height = CHIP_HEIGHT;
-    let x = pad;
+    const middle = height / 2;
 
+    let wellX = EDGE;
     if (reading.word) {
       if (!this.wordElement) {
         this.wordElement = Blockly.utils.dom.createSvgElement(
@@ -144,13 +155,21 @@ export class KindChip extends Blockly.FieldDropdown {
         group.insertBefore(this.wordElement, text);
       }
       this.wordElement.textContent = reading.word;
-      this.wordElement.setAttribute('x', String(x));
-      x += measure(this.wordElement) + GAP;
+      this.wordElement.setAttribute('x', String(pad));
+      wellX = pad + measure(this.wordElement) + GAP;
     } else {
       this.wordElement?.remove();
       this.wordElement = null;
     }
+    if (!this.well) {
+      this.well = Blockly.utils.dom.createSvgElement(Blockly.utils.Svg.RECT, {
+        rx: WELL_CORNER,
+        ry: WELL_CORNER,
+      });
+      group.insertBefore(this.well, this.wordElement ?? text);
+    }
 
+    let x = wellX + WELL_PAD;
     if (reading.picture) {
       // The choice's own words give way to the picture; the arrow stays.
       this.getTextContent().nodeValue = '';
@@ -168,6 +187,7 @@ export class KindChip extends Blockly.FieldDropdown {
         reading.picture.src,
       );
       this.image.setAttribute('x', String(x));
+      this.image.setAttribute('y', String(middle - PICTURE / 2));
       x += PICTURE;
     } else {
       this.image?.remove();
@@ -175,7 +195,6 @@ export class KindChip extends Blockly.FieldDropdown {
     }
 
     const shift = x - pad;
-    const middle = height / 2;
     const theirs = this as unknown as {
       imageElement?: SVGImageElement | null;
       svgArrow?: SVGElement | null;
@@ -203,20 +222,28 @@ export class KindChip extends Blockly.FieldDropdown {
     }
     text.setAttribute('y', String(middle));
     if (this.wordElement) {
-      this.wordElement.setAttribute('y', text.getAttribute('y') ?? '');
+      this.wordElement.setAttribute('y', String(middle));
       const baseline = text.getAttribute('dominant-baseline');
       if (baseline) {
         this.wordElement.setAttribute('dominant-baseline', baseline);
       }
     }
-    this.image?.setAttribute('y', String(middle - PICTURE / 2));
-    this.size_.width = pad + shift + own + pad;
+
+    const wellWidth = x + own + WELL_PAD - wellX;
+    this.well.setAttribute('x', String(wellX));
+    this.well.setAttribute('y', String(EDGE));
+    this.well.setAttribute('width', String(wellWidth));
+    this.well.setAttribute('height', String(height - 2 * EDGE));
+    this.size_.width = wellX + wellWidth + EDGE;
     this.size_.height = height;
     this.positionBorderRect_();
     this.applyColour();
   }
 
-  /** Painted as the block it names: the actor colour, its words white. */
+  /**
+   * Painted as the block it names, the actor colour with its word white,
+   * around the choice painted as any dropdown on a block is.
+   */
   override applyColour(): void {
     const block = this.getSourceBlock() as Blockly.BlockSvg | null;
     const style = block?.workspace.getTheme().blockStyles[this.chipStyle];
@@ -227,10 +254,12 @@ export class KindChip extends Blockly.FieldDropdown {
       this.borderRect_.style.stroke = style.colourTertiary;
       this.borderRect_.style.fillOpacity = '1';
     }
-    for (const words of [this.textElement_, this.wordElement]) {
-      if (words) {
-        words.style.fill = '#fff';
-      }
+    if (this.well) {
+      this.well.style.fill = '#fff';
+      this.well.style.fillOpacity = String(WELL_OPACITY);
+    }
+    if (this.wordElement) {
+      this.wordElement.style.fill = '#fff';
     }
   }
 }
