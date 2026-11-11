@@ -11,6 +11,7 @@ import {
   toParamState,
   type EffectParamState,
 } from '../../blockly/extensions/effectParamsMutator';
+import {niceStep} from '../../blockly/fields/FieldSlider';
 import {projectRuleMetas} from '../../blockly/projectModules';
 import {memberLocalName, memberValue} from '../../blockly/ruleRegistry';
 import type {EffectParameter} from '../../effect/model/types';
@@ -476,6 +477,14 @@ export interface EffectSetting {
   label: string;
   type: 'number' | 'boolean' | 'color';
   value: string;
+  /** The bounds of a number its block draws as a slider, and its step. */
+  range?: SettingRange;
+}
+
+export interface SettingRange {
+  min: number;
+  max: number;
+  step: number;
 }
 
 const withEffects = (data: ActorData, effects: ActorEffect[]): ActorData => {
@@ -540,14 +549,31 @@ export const removeEffect = (data: ActorData, effect: string): ActorData =>
     (data.effects ?? []).filter(one => one.effect !== effect),
   );
 
-/** What a socket holds, as text, and the field that holds it. */
+/**
+ * What a socket holds, as text, the field that holds it, and the range of a
+ * slider: the step is the one the block's slider lands on (`sliderRange`).
+ */
 function socketValue(
   input: unknown,
-): {field: string; value: string} | undefined {
+): {field: string; value: string; range?: SettingRange} | undefined {
   const held =
     (input as {shadow?: Block; block?: Block} | undefined)?.block ??
     (input as {shadow?: Block} | undefined)?.shadow;
   const fields = (held?.fields ?? {}) as Record<string, unknown>;
+  const bounds = held?.type === 'world_slider' ? held.extraState : undefined;
+  const {min, max, precision} = (bounds ?? {}) as {
+    min?: unknown;
+    max?: unknown;
+    precision?: unknown;
+  };
+  const range =
+    typeof min === 'number' && typeof max === 'number' && min < max
+      ? {
+          min,
+          max,
+          step: typeof precision === 'number' ? precision : niceStep(min, max),
+        }
+      : undefined;
   for (const field of ['NUM', 'BOOL', 'COLOUR']) {
     if (field in fields) {
       const value = fields[field];
@@ -555,11 +581,25 @@ function socketValue(
         field,
         value:
           field === 'BOOL' ? String(value === 'TRUE') : String(value ?? ''),
+        ...(field === 'NUM' && range ? {range} : {}),
       };
     }
   }
   return undefined;
 }
+
+/** A number put in its range and on its step, as the block's slider would. */
+export const withinRange = (value: number, range: SettingRange): number => {
+  const inside = Math.min(range.max, Math.max(range.min, value));
+  if (!(range.step > 0)) {
+    return inside;
+  }
+  const stepped =
+    range.min + Math.round((inside - range.min) / range.step) * range.step;
+  // Floating steps drift (0.1 * 3); as many decimals as the step has.
+  const decimals = (String(range.step).split('.')[1] ?? '').length;
+  return Math.min(range.max, Number(stepped.toFixed(decimals)));
+};
 
 /** An effect's settings: each socket of each of its parameters. */
 export function effectSettings(effect: ActorEffect): EffectSetting[] {
@@ -580,6 +620,7 @@ export function effectSettings(effect: ActorEffect): EffectSetting[] {
                 : param.name,
               type: socket.kind,
               value: held.value,
+              ...(held.range ? {range: held.range} : {}),
             },
           ]
         : [];
@@ -616,6 +657,10 @@ export function setEffectSetting(
   if (held.field === 'NUM' && !Number.isFinite(value as number)) {
     return data;
   }
+  const kept =
+    held.field === 'NUM' && held.range
+      ? withinRange(value as number, held.range)
+      : value;
   const slot = input.block ? 'block' : 'shadow';
   const block = input[slot]!;
   const row = {
@@ -626,7 +671,7 @@ export function setEffectSetting(
         ...input,
         [slot]: {
           ...block,
-          fields: {...(block.fields as object), [held.field]: value},
+          fields: {...(block.fields as object), [held.field]: kept},
         },
       },
     },

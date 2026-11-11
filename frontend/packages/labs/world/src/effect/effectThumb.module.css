@@ -1,0 +1,32 @@
+/* The still and the running effect stacked in one cell, on the tiles' ground,
+   as the Effects picker's rows are (`layout/switcher.module.css`). */
+.thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--background-neutral-tertiary, #e8eaed);
+  color: var(--text-neutral-tertiary, #5f6368);
+}
+
+.thumb > * {
+  grid-area: 1 / 1;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* `PreviewCanvas` is dressed for the editor, with a border and a
+   checkerboard; over a still, neither belongs. */
+.thumb .live {
+  border: none;
+  background: none;
+  border-radius: 0;
+}

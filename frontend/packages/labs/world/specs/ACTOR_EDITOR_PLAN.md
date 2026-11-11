@@ -202,9 +202,13 @@ One that is off adds no row, so a fold of a view would lose it: `asActorData`
 takes the file the view came from and keeps its switched-off effects, and
 every fold of a view (`throughView`, the code) passes it. The tab lists
 them with the switch and the settings (a number, a truth value or a color
-per socket); Add Effect offers the
-project's effects and Import…, which adds the one brought once the project
-holds it (`useAfterImport`). In the browser: Ripple added from the menu and
+per socket). A number the block draws as a slider (`world_slider`, for a
+parameter with a min and max) is a slider beside a small number here,
+with the block's bounds and step; what is typed or dragged is put in the
+range and on the step before it is written. Add Effect opens the Effects picker (`EffectPicker`), each
+row the effect's first frame, running while pointed at, less the effects
+the actor has, with New effect and Add from the library at its foot; one
+brought or made is added once the project holds it (`useAfterImport`). In the browser: Ripple added from the menu and
 switched off, Pulse imported from the shelf with its two settings.
 
 In the browser: a Badge made with the wizard from nothing opened in the

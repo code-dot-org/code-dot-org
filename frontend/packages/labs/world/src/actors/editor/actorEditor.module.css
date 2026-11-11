@@ -69,8 +69,15 @@
   justify-content: space-between;
 }
 
-/* An effect's own buttons at the right of its heading: Edit, Remove, and
-   the menu of what else can be done to the effect itself. */
+/* An effect's square and name, at the start of its heading. */
+.effectName {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* An effect's own buttons at the end of its heading: Open, then Remove. */
 .groupActions {
   display: flex;
   align-items: center;
@@ -109,6 +116,38 @@
 }
 
 .pair input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* A bounded number: its label, then a slider and a number that says it. */
+.ranged {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--text-neutral-primary);
+}
+
+.rangeRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rangeSlider {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The text field's wrapper is 300px wide at least, which left the slider no
+   room. Two classes, to outrank its one. */
+.rangeRow .rangeNumber {
+  flex: none;
+  width: 5rem;
+  min-width: 0;
+}
+
+.rangeRow .rangeNumber input {
   width: 100%;
   box-sizing: border-box;
 }

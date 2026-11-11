@@ -13,7 +13,6 @@
 import {
   Button,
   Divider,
-  IconButton,
   ListItemText,
   Menu,
   MenuItem,
@@ -48,17 +47,20 @@ import {TimelineThumb} from '../../appearance/TimelineThumb';
 import {useProjectImages} from '../../appearance/useProjectImages';
 import {BlocklyFileEditor} from '../../blockly/BlocklyFileEditor';
 import {WORKSPACE_KEYS} from '../../blockly/documentExtras';
-import {requestEffectImport} from '../../blockly/effectImport';
 import {projectActorOptions} from '../../blockly/projectModules';
 import {JavaScriptButton} from '../../debug/JavaScriptButton';
+import {EffectPicker} from '../../effect/EffectPicker';
+import {EffectThumb} from '../../effect/EffectThumb';
 import {parseEffectDocument} from '../../effect/model/schema';
-import type {EffectParameter} from '../../effect/model/types';
+import type {EffectDocument} from '../../effect/model/types';
+import {useEffectPreviews} from '../../effect/useEffectPreviews';
 import {DEFAULT_BACKDROP_COLOR} from '../../engine';
 import {requestFileAct} from '../../files/fileActs';
 import {fileLabel} from '../../files/fileLabel';
 import {useScriptStep} from '../../layout/TrailContext';
 import {showsRuleSource, type WorldLevelProperties} from '../../levelData';
 import {gameModuleOf} from '../../mainWorld';
+import {IconAction} from '../../mapEditor/IconAction';
 import mapStyles from '../../mapEditor/mapEditor.module.css';
 import {useAfterImport} from '../../mapEditor/useAfterImport';
 import {StepPageView} from '../../rules/editor/StepPage';
@@ -186,12 +188,12 @@ const withWorkspace = (contents: string, saved: string): string => {
   return JSON.stringify({...data, blocks}, null, 2);
 };
 
-/** An effect file's parameters, or none for one that cannot be read. */
-const parametersOf = (contents: string): EffectParameter[] => {
+/** An effect file's document, or null for one that cannot be read. */
+const effectDocumentOf = (contents: string): EffectDocument | null => {
   try {
-    return parseEffectDocument(contents).parameters;
+    return parseEffectDocument(contents);
   } catch {
-    return [];
+    return null;
   }
 };
 
@@ -289,7 +291,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
     }
   });
   const {promptForName, confirm} = usePrompts();
-  const [effectAt, setEffectAt] = useState<HTMLElement | null>(null);
+  const [picking, setPicking] = useState(false);
   const [newName, setNewName] = useState('');
   // A property row gone from under focus: renamed, focus goes to the row
   // under its new name; deleted, to New property. Waited for until the
@@ -323,13 +325,45 @@ export const ActorEditor = (props: CustomEditorProps) => {
         .filter(
           ([one]) => one.startsWith('effects/') && one.endsWith('.effect'),
         )
-        .map(([one, held]) => ({
-          path: one.replace(/\.effect$/, ''),
-          name: fileLabel({name: one.split('/').pop(), contents: held}),
-          parameters: parametersOf(held),
-        })),
+        .map(([one, held]) => {
+          const document = effectDocumentOf(held);
+          return {
+            path: one.replace(/\.effect$/, ''),
+            name: fileLabel({name: one.split('/').pop(), contents: held}),
+            document,
+            parameters: document?.parameters ?? [],
+          };
+        }),
     [files],
   );
+  // The actor's effects that can be drawn, for the squares on their rows. By
+  // their paths and text: the data and the project are read afresh each
+  // render, and a new list draws every still again.
+  const effectsText = (data?.effects ?? [])
+    .map(one => `${one.effect}\n${files[`${one.effect}.effect`] ?? ''}`)
+    .join('\0');
+  const drawnEffects = useMemo(
+    () =>
+      (effectsText ? effectsText.split('\0') : []).flatMap(entry => {
+        const at = entry.indexOf('\n');
+        const document = effectDocumentOf(entry.slice(at + 1));
+        return document ? [{path: entry.slice(0, at), document}] : [];
+      }),
+    [effectsText],
+  );
+  const effectDocuments = useMemo(
+    () => drawnEffects.map(one => one.document),
+    [drawnEffects],
+  );
+  const effectPaths = useMemo(
+    () => drawnEffects.map(one => one.path),
+    [drawnEffects],
+  );
+  const effectPreviews = useEffectPreviews(effectDocuments, effectPaths);
+  /** The effect whose row is pointed at or focused, which runs. */
+  const [runningEffect, setRunningEffect] = useState<string | null>(null);
+  const stopEffect = (effect: string) =>
+    setRunningEffect(at => (at === effect ? null : at));
   const effectNamed = (effect: string) =>
     effectFiles.find(one => one.path === effect)?.name ??
     effect.split('/').pop() ??
@@ -352,11 +386,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
       }
     },
   );
-  /** The effect whose row's menu is open, and where. */
-  const [effectMenu, setEffectMenu] = useState<{
-    effect: string;
-    anchor: HTMLElement;
-  } | null>(null);
   const taken = (data?.traits ?? []).map(
     value =>
       choices.find(choice => choice.value === value) ??
@@ -1035,62 +1064,63 @@ export const ActorEditor = (props: CustomEditorProps) => {
                 </Typography>
               )}
               {(data.effects ?? []).map(effect => (
+                // Pointing or focus only runs the square's preview, which
+                // is hidden from readers; nothing is done.
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
                 <section
                   key={effect.effect}
                   className={styles.group}
                   aria-label={effectNamed(effect.effect)}
+                  onMouseEnter={() => setRunningEffect(effect.effect)}
+                  onMouseLeave={() => stopEffect(effect.effect)}
+                  onFocus={() => setRunningEffect(effect.effect)}
+                  onBlur={() => stopEffect(effect.effect)}
                 >
                   <div className={styles.groupHead}>
-                    <Typography variant="body2" component="h3">
-                      {effectNamed(effect.effect)}
-                    </Typography>
+                    <div className={styles.effectName}>
+                      <EffectThumb
+                        preview={
+                          effectPreviews.previews[
+                            effectPaths.indexOf(effect.effect)
+                          ]
+                        }
+                        texture={
+                          effectPreviews.textures[
+                            effectPaths.indexOf(effect.effect)
+                          ] ?? null
+                        }
+                        running={
+                          effectPreviews.canAnimate &&
+                          runningEffect === effect.effect
+                        }
+                        label={effectNamed(effect.effect)}
+                      />
+                      <Typography variant="body2" component="h3">
+                        {effectNamed(effect.effect)}
+                      </Typography>
+                    </div>
                     <div className={styles.groupActions}>
-                      {/* The effect itself, not this actor's use of it:
-                          opened in the effect editor, a step on the trail,
-                          or renamed or deleted from the project. */}
-                      <Button
-                        variant="text"
-                        size="extraSmall"
-                        aria-label={`Edit ${effectNamed(effect.effect)}`}
+                      {/* The effect itself, opened in the effect editor, a
+                          step on the trail; then this actor's use of it. */}
+                      <IconAction
+                        label={`Open ${effectNamed(effect.effect)}`}
+                        icon="arrow-up-right-from-square"
                         onClick={() =>
                           void requestFileAct({
                             act: 'open',
                             path: `${effect.effect}.effect`,
                           })
                         }
-                      >
-                        Edit
-                      </Button>
+                      />
+                      {/* Off this actor; the effect stays in the project. */}
                       {!isReadOnly && (
-                        <Button
-                          variant="text"
-                          size="extraSmall"
-                          aria-label={`Remove ${effectNamed(effect.effect)}`}
+                        <IconAction
+                          label={`Remove ${effectNamed(effect.effect)}`}
+                          icon="xmark"
                           onClick={() =>
                             edit(removeEffect(data, effect.effect))
                           }
-                        >
-                          Remove
-                        </Button>
-                      )}
-                      {!isReadOnly && (
-                        <IconButton
-                          size="extraSmall"
-                          color="tertiary"
-                          aria-label={`More for ${effectNamed(effect.effect)}`}
-                          aria-haspopup="menu"
-                          onClick={event =>
-                            setEffectMenu({
-                              effect: effect.effect,
-                              anchor: event.currentTarget,
-                            })
-                          }
-                        >
-                          <FontAwesomeV6Icon
-                            iconName="ellipsis-v"
-                            iconStyle="solid"
-                          />
-                        </IconButton>
+                        />
                       )}
                     </div>
                   </div>
@@ -1114,6 +1144,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                       label={capitalize(setting.label)}
                       type={setting.type}
                       value={setting.value}
+                      range={setting.range}
                       isReadOnly={isReadOnly}
                       onValue={text =>
                         edit(
@@ -1327,40 +1358,24 @@ export const ActorEditor = (props: CustomEditorProps) => {
                 color="secondary"
                 size="small"
                 fullWidth
-                aria-haspopup="menu"
+                aria-haspopup="dialog"
                 startIcon={
                   <FontAwesomeV6Icon iconName="plus" iconStyle="solid" />
                 }
-                onClick={event => setEffectAt(event.currentTarget)}
+                onClick={() => setPicking(true)}
               >
                 Add Effect
               </Button>
-              <Menu
-                open={Boolean(effectAt)}
-                anchorEl={effectAt}
-                onClose={() => setEffectAt(null)}
-              >
-                {effectFiles
-                  .filter(
-                    file =>
-                      !(data.effects ?? []).some(
-                        one => one.effect === file.path,
-                      ),
-                  )
-                  .map(file => (
-                    <MenuItem
-                      key={file.path}
-                      onClick={() => {
-                        setEffectAt(null);
-                        addEffectAt(file.path);
-                      }}
-                    >
-                      <ListItemText>{file.name}</ListItemText>
-                    </MenuItem>
-                  ))}
-                <MenuItem
-                  onClick={() => {
-                    setEffectAt(null);
+              {picking && (
+                <EffectPicker
+                  title="Add Effect"
+                  hidden={(data.effects ?? []).map(one => one.effect)}
+                  onPick={path => {
+                    setPicking(false);
+                    addEffectAt(path);
+                  }}
+                  onNew={() => {
+                    setPicking(false);
                     importEffectThen(
                       () =>
                         requestFileAct({
@@ -1375,64 +1390,13 @@ export const ActorEditor = (props: CustomEditorProps) => {
                       {open: true},
                     );
                   }}
-                >
-                  <ListItemText>New effect…</ListItemText>
-                </MenuItem>
-                <MenuItem
-                  onClick={() => {
-                    setEffectAt(null);
-                    importEffectThen(requestEffectImport, undefined);
+                  onImported={path => {
+                    setPicking(false);
+                    importEffectThen(() => Promise.resolve(path), undefined);
                   }}
-                >
-                  <ListItemText>Import…</ListItemText>
-                </MenuItem>
-              </Menu>
-              {effectMenu && (
-                <Menu
-                  open
-                  anchorEl={effectMenu.anchor}
-                  onClose={() => setEffectMenu(null)}
-                >
-                  <MenuItem
-                    onClick={() => {
-                      setEffectMenu(null);
-                      void requestFileAct({
-                        act: 'rename',
-                        path: `${effectMenu.effect}.effect`,
-                      });
-                    }}
-                  >
-                    <ListItemText>
-                      Rename {effectNamed(effectMenu.effect)}…
-                    </ListItemText>
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => {
-                      setEffectMenu(null);
-                      void requestFileAct({
-                        act: 'clone',
-                        path: `${effectMenu.effect}.effect`,
-                      });
-                    }}
-                  >
-                    <ListItemText>
-                      Clone {effectNamed(effectMenu.effect)}…
-                    </ListItemText>
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => {
-                      setEffectMenu(null);
-                      void requestFileAct({
-                        act: 'delete',
-                        path: `${effectMenu.effect}.effect`,
-                      });
-                    }}
-                  >
-                    <ListItemText>
-                      Delete {effectNamed(effectMenu.effect)} from the project…
-                    </ListItemText>
-                  </MenuItem>
-                </Menu>
+                  onClose={() => setPicking(false)}
+                  isReadOnly={isReadOnly}
+                />
               )}
             </div>
           )}

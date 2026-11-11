@@ -4,13 +4,16 @@
 // The Map Editor's inspector's fields, for an actor (`mapEditor/MapStage`):
 // a box for a truth value, the dial for an angle, the dial and arrow grid for
 // a vector, two numbers for a point, a swatch for a color, and text for the
-// rest. What is typed is kept until the field is left or
-// Enter is pressed, so a half-typed number is not written.
+// rest, and for a number with bounds a slider beside a small number. What is
+// typed or dragged is kept until the field is left, Enter is pressed or the
+// slider let go, so a half-typed number is not written.
 
+import {Typography} from '@mui/material';
 import {useEffect, useState, type ChangeEvent, type KeyboardEvent} from 'react';
 
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
+import Slider from '@code-dot-org/component-library/slider';
 import TextField from '@code-dot-org/component-library/textField';
 
 import {AngleInput} from '../../mapEditor/AngleInput';
@@ -18,6 +21,7 @@ import {VectorInput} from '../../mapEditor/VectorInput';
 import {parseVectorText, vectorText} from '../../mapEditor/worldProperties';
 
 import styles from './actorEditor.module.css';
+import {withinRange, type SettingRange} from './actorEdits';
 
 export interface ValueFieldProps {
   /** Unique in the panel: what the field is named by. */
@@ -30,6 +34,8 @@ export interface ValueFieldProps {
   isReadOnly: boolean;
   /** The project's pictures, by file name, which a picture is one of. */
   pictures?: readonly string[];
+  /** A number's bounds and step, which a slider shows. */
+  range?: SettingRange;
 }
 
 const blurOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -46,6 +52,7 @@ export const ValueField = ({
   onValue,
   isReadOnly,
   pictures = [],
+  range,
 }: ValueFieldProps) => {
   const [draft, setDraft] = useState(value);
   // What the file says, once it says something else.
@@ -151,6 +158,59 @@ export const ValueField = ({
           onChange={event => onValue(event.target.value)}
         />
       </label>
+    );
+  }
+  if (type === 'number' && range) {
+    const held = Number(draft);
+    const settle = (text: string) => {
+      const typed = Number(text);
+      const kept = Number.isFinite(typed)
+        ? String(withinRange(typed, range))
+        : value;
+      setDraft(kept);
+      commit(kept);
+    };
+    return (
+      <div className={styles.ranged}>
+        <Typography variant="body3" component="span" id={`${name}-label`}>
+          {label}
+        </Typography>
+        <div className={styles.rangeRow}>
+          <Slider
+            name={`${name}-slider`}
+            // Its own would name a label it draws only when given one.
+            aria-labelledby={`${name}-label`}
+            className={styles.rangeSlider}
+            value={Number.isFinite(held) ? held : range.min}
+            minValue={range.min}
+            maxValue={range.max}
+            step={range.step}
+            hideValue
+            disabled={isReadOnly}
+            onChange={event => setDraft(event.target.value)}
+            onPointerUp={() => commit(draft)}
+            onKeyUp={() => commit(draft)}
+            onBlur={() => commit(draft)}
+          />
+          <TextField
+            name={name}
+            aria-labelledby={`${name}-label`}
+            className={styles.rangeNumber}
+            inputType="number"
+            size="s"
+            min={range.min}
+            max={range.max}
+            step={range.step}
+            value={draft}
+            disabled={isReadOnly}
+            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+              setDraft(event.target.value)
+            }
+            onBlur={() => settle(draft)}
+            onKeyDown={blurOnEnter}
+          />
+        </div>
+      </div>
     );
   }
   return (

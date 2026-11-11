@@ -294,7 +294,7 @@ describe('the Actor Editor', () => {
     const view = open();
     fireEvent.click(screen.getByRole('button', {name: 'Effects'}));
     fireEvent.click(screen.getByRole('button', {name: 'Add Effect'}));
-    fireEvent.click(screen.getByRole('menuitem', {name: 'New effect…'}));
+    fireEvent.click(screen.getByRole('button', {name: 'New effect'}));
     expect(acts).toHaveBeenCalledWith({
       act: 'make',
       folder: 'effects',
@@ -330,26 +330,21 @@ describe('the Actor Editor', () => {
       path: 'effects/glow.effect',
     });
 
-    // On its row: Edit opens it, and its menu renames and deletes it.
+    // On its row: Open opens it, and Remove takes it off the actor.
     again(onChange.mock.calls.at(-1)![0] as string);
     // The effect's own section, beside the animations'.
     const name = screen
       .getAllByRole('region')
       .map(region => region.getAttribute('aria-label')!)
       .find(label => label !== 'Animations')!;
-    fireEvent.click(screen.getByRole('button', {name: `Edit ${name}`}));
+    fireEvent.click(screen.getByRole('button', {name: `Open ${name}`}));
     expect(acts).toHaveBeenCalledWith({
       act: 'open',
       path: 'effects/glow.effect',
     });
-    fireEvent.click(screen.getByRole('button', {name: `More for ${name}`}));
-    fireEvent.click(
-      screen.getByRole('menuitem', {name: `Delete ${name} from the project…`}),
-    );
-    expect(acts).toHaveBeenCalledWith({
-      act: 'delete',
-      path: 'effects/glow.effect',
-    });
+    expect(screen.queryByRole('button', {name: `More for ${name}`})).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: `Remove ${name}`}));
+    expect(written().effects).toBeUndefined();
     SOURCE = shipped;
     setFileActHandler(null);
   });

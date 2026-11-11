@@ -189,6 +189,23 @@ describe('an effect', () => {
     expect(removeEffect(data, 'effects/ripple').effects).toBeUndefined();
   });
 
+  it('keeps a bounded setting in its range, on the step its slider takes', () => {
+    let data = addEffect(PLAYER, 'effects/ripple', [
+      ...RIPPLE,
+      {id: 'p3', name: 'rings', type: 'int', defaultValue: 3, min: 1, max: 8},
+    ]);
+    const [strength, , rings] = effectSettings(data.effects![0]);
+    // An unbounded one (the tint) has no range; an int steps by whole numbers.
+    expect(strength.range).toEqual({min: 0, max: 1, step: 0.01});
+    expect(rings.range).toEqual({min: 1, max: 8, step: 1});
+    data = setEffectSetting(data, 'effects/ripple', strength, '7');
+    data = setEffectSetting(data, 'effects/ripple', rings, '2.6');
+    const [held, , heldRings] = effectSettings(data.effects![0]);
+    expect([held.value, heldRings.value]).toEqual(['1', '3']);
+    data = setEffectSetting(data, 'effects/ripple', strength, '0.333');
+    expect(effectSettings(data.effects![0])[0].value).toBe('0.33');
+  });
+
   it('is read back from the block it stands for, on or off', () => {
     // A rename walks it as its `add effect` block (`keyRows`).
     let data = addEffect(PLAYER, 'effects/ripple', RIPPLE);

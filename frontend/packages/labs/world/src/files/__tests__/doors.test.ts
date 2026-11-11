@@ -22,6 +22,7 @@ type Door = [file: string, asks: RegExp];
 const ACTOR_EDITOR = 'actors/editor/ActorEditor.tsx';
 const BACKGROUND_FIELD = 'mapEditor/BackgroundField.tsx';
 const THEME_FIELD = 'mapEditor/ThemeField.tsx';
+const EFFECT_HEADING = 'effect/EffectHeading.tsx';
 const SHELVES = 'library/LibraryImports.tsx';
 
 /** The audit's list, as it was written, with the door for each item now. */
@@ -105,19 +106,11 @@ const AUDIT: ReadonlyArray<[item: string, doors: readonly Door[]]> = [
   ],
   [
     'renaming, cloning and deleting an effect',
+    // In the Effect Editor's heading, which the Actor Editor's Open reaches.
     [
-      [
-        ACTOR_EDITOR,
-        /act: 'rename',\s+path: `\$\{effectMenu\.effect\}\.effect`/,
-      ],
-      [
-        ACTOR_EDITOR,
-        /act: 'clone',\s+path: `\$\{effectMenu\.effect\}\.effect`/,
-      ],
-      [
-        ACTOR_EDITOR,
-        /act: 'delete',\s+path: `\$\{effectMenu\.effect\}\.effect`/,
-      ],
+      [EFFECT_HEADING, /act: 'rename', fileId/],
+      [EFFECT_HEADING, /act: 'clone', fileId/],
+      [EFFECT_HEADING, /act: 'delete', fileId/],
     ],
   ],
   [
@@ -136,7 +129,13 @@ const AUDIT: ReadonlyArray<[item: string, doors: readonly Door[]]> = [
   // 7. A list of everything of one kind.
   ['every rule', [['rules/RulesInPlayDialog.tsx', /heldRules\(source\)/]]],
   ['every sound', [[SHELVES, /own=\{ownSounds\(/]]],
-  ['every effect', [[ACTOR_EDITOR, /\{effectFiles\s*\.filter/]]],
+  [
+    'every effect',
+    [
+      [ACTOR_EDITOR, /<EffectPicker/],
+      ['effect/EffectPicker.tsx', /projectEffectFileOptions\(files\)/],
+    ],
+  ],
   ['every theme', [[THEME_FIELD, /options\.map\(\(\[label, path\]\)/]]],
 ];
 
