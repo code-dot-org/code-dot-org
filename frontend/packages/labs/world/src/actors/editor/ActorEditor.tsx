@@ -80,6 +80,7 @@ import {
   withMainAnimation,
   type ActorData,
   type ActorMember,
+  type Block,
 } from '../actorData';
 import {drawOwn, inheritedDrawing} from '../actorDrawing';
 import {
@@ -116,6 +117,7 @@ import {
   animationNameProblem,
   animationNames,
   effectSettings,
+  effectValues,
   removeAnimation,
   removeEffect,
   moveAnimationKey,
@@ -127,6 +129,7 @@ import {
   setAnimationLoop,
   setEffectSetting,
   switchEffect,
+  withEffectValues,
   setLook,
   setValue,
   takesValue,
@@ -338,18 +341,31 @@ export const ActorEditor = (props: CustomEditorProps) => {
         }),
     [files],
   );
-  // The actor's effects that can be drawn, for the squares on their rows. By
-  // their paths and text: the data and the project are read afresh each
-  // render, and a new list draws every still again.
+  // The actor's effects that can be drawn, for the squares on their rows, at
+  // the actor's settings. By their paths, rows and text: the data and the
+  // project are read afresh each render, and a new list draws every still
+  // again.
   const effectsText = (data?.effects ?? [])
-    .map(one => `${one.effect}\n${files[`${one.effect}.effect`] ?? ''}`)
+    .map(
+      one =>
+        `${one.effect}\n${JSON.stringify(one.row ?? null)}\n${files[`${one.effect}.effect`] ?? ''}`,
+    )
     .join('\0');
   const drawnEffects = useMemo(
     () =>
       (effectsText ? effectsText.split('\0') : []).flatMap(entry => {
-        const at = entry.indexOf('\n');
-        const document = effectDocumentOf(entry.slice(at + 1));
-        return document ? [{path: entry.slice(0, at), document}] : [];
+        const [path, row] = entry.split('\n', 2);
+        const document = effectDocumentOf(
+          entry.slice(path.length + row.length + 2),
+        );
+        const values = effectValues({
+          effect: path,
+          on: true,
+          ...(JSON.parse(row) ? {row: JSON.parse(row) as Block} : {}),
+        });
+        return document
+          ? [{path, document: withEffectValues(document, values)}]
+          : [];
       }),
     [effectsText],
   );
@@ -1141,7 +1157,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                       {!isReadOnly && (
                         <IconAction
                           label={`Remove ${effectNamed(effect.effect)}`}
-                          icon="xmark"
+                          icon="trash"
                           onClick={() =>
                             edit(removeEffect(data, effect.effect))
                           }

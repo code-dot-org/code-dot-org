@@ -14,7 +14,12 @@ import {
 import {niceStep} from '../../blockly/fields/FieldSlider';
 import {projectRuleMetas} from '../../blockly/projectModules';
 import {memberLocalName, memberValue} from '../../blockly/ruleRegistry';
-import type {EffectParameter} from '../../effect/model/types';
+import type {
+  EffectDocument,
+  EffectLiteral,
+  EffectParameter,
+} from '../../effect/model/types';
+import {rgb, rgba} from '../../engine/core/color';
 import {
   endOf,
   withKey,
@@ -627,6 +632,75 @@ export function effectSettings(effect: ActorEffect): EffectSetting[] {
     }),
   );
 }
+
+/**
+ * An effect's settings as the values its shader takes, by parameter id: what
+ * the `add effect` row's call passes (`effectParamValuesCode`), a color as
+ * floats and a truth value as 1 or 0.
+ */
+export function effectValues(
+  effect: ActorEffect,
+): ReadonlyMap<string, EffectLiteral> {
+  const params = ((effect.row?.extraState as {params?: EffectParamState[]})
+    ?.params ?? []) as EffectParamState[];
+  const settings = effectSettings(effect);
+  const values = new Map<string, EffectLiteral>();
+  params.forEach((param, index) => {
+    const held = settings.filter(setting => setting.param === index);
+    const text = (socket: number) =>
+      held.find(setting => setting.socket === socket)?.value;
+    const number = (socket: number) => {
+      const value = Number(text(socket));
+      return text(socket) !== undefined && Number.isFinite(value)
+        ? value
+        : undefined;
+    };
+    let value: EffectLiteral | undefined;
+    switch (param.type) {
+      case 'vec3':
+      case 'vec4': {
+        const color = text(0);
+        value =
+          color === undefined
+            ? undefined
+            : param.type === 'vec3'
+              ? rgb(color)
+              : rgba(color);
+        break;
+      }
+      case 'vec2': {
+        const [x, y] = [number(0), number(1)];
+        value = x !== undefined && y !== undefined ? [x, y] : undefined;
+        break;
+      }
+      case 'bool':
+        value = text(0) === undefined ? undefined : text(0) === 'true' ? 1 : 0;
+        break;
+      default:
+        value = number(0);
+    }
+    if (value !== undefined) {
+      values.set(param.id, value);
+    }
+  });
+  return values;
+}
+
+/** The document with `values` as its parameters' defaults. */
+export const withEffectValues = (
+  document: EffectDocument,
+  values: ReadonlyMap<string, EffectLiteral>,
+): EffectDocument =>
+  values.size === 0
+    ? document
+    : {
+        ...document,
+        parameters: document.parameters.map(parameter =>
+          values.has(parameter.id)
+            ? {...parameter, defaultValue: values.get(parameter.id)!}
+            : parameter,
+        ),
+      };
 
 /** The data with one setting of an effect changed, or as it was. */
 export function setEffectSetting(

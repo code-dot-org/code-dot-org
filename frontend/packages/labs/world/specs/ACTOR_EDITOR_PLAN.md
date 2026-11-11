@@ -203,7 +203,10 @@ takes the file the view came from and keeps its switched-off effects, and
 every fold of a view (`throughView`, the code) passes it. The tab lists
 them, each headed by its square and name, then its switch (a small Toggle
 whose name and tooltip are "On from the start"), Open and Remove, over its
-settings (a number, a truth value or a color per socket). A number the block draws as a slider (`world_slider`, for a
+settings (a number, a truth value or a color per socket). The square is
+drawn, and runs, at the actor's settings: each is converted as the block's
+call converts it (`effectValues`) and stands as its parameter's default in
+the document the preview compiles. A number the block draws as a slider (`world_slider`, for a
 parameter with a min and max) is a slider beside a small number here,
 with the block's bounds and step; what is typed or dragged is put in the
 range and on the step before it is written. Add Effect opens the Effects picker (`EffectPicker`), each

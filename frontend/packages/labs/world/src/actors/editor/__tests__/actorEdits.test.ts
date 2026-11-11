@@ -12,6 +12,7 @@ import {
   addProperty,
   addTrait,
   effectSettings,
+  effectValues,
   literalOf,
   removeEffect,
   removeTrait,
@@ -34,6 +35,7 @@ import {
   setValue,
   switchEffect,
   takesValue,
+  withEffectValues,
   type TraitChoice,
 } from '../actorEdits';
 
@@ -204,6 +206,43 @@ describe('an effect', () => {
     expect([held.value, heldRings.value]).toEqual(['1', '3']);
     data = setEffectSetting(data, 'effects/ripple', strength, '0.333');
     expect(effectSettings(data.effects![0])[0].value).toBe('0.33');
+  });
+
+  it('gives its preview the values the block would pass', () => {
+    const OFFSET: EffectParameter = {
+      id: 'p3',
+      name: 'offset',
+      type: 'vec2',
+      defaultValue: [0, 0],
+    };
+    const GLOW: EffectParameter = {
+      id: 'p4',
+      name: 'glow',
+      type: 'bool',
+      defaultValue: 0,
+    };
+    let data = addEffect(PLAYER, 'effects/ripple', [...RIPPLE, OFFSET, GLOW]);
+    const [strength, tint, , y, glow] = effectSettings(data.effects![0]);
+    data = setEffectSetting(data, 'effects/ripple', strength, '0.25');
+    data = setEffectSetting(data, 'effects/ripple', tint, '#00ff00');
+    data = setEffectSetting(data, 'effects/ripple', y, '2');
+    data = setEffectSetting(data, 'effects/ripple', glow, 'true');
+    const values = effectValues(data.effects![0]);
+    expect(Object.fromEntries(values)).toEqual({
+      p1: 0.25,
+      p2: [0, 1, 0],
+      p3: [0, 2],
+      p4: 1,
+    });
+    const document = {parameters: [...RIPPLE, OFFSET, GLOW]} as Parameters<
+      typeof withEffectValues
+    >[0];
+    expect(
+      withEffectValues(document, values).parameters.map(
+        parameter => parameter.defaultValue,
+      ),
+    ).toEqual([0.25, [0, 1, 0], [0, 2], 1]);
+    expect(withEffectValues(document, new Map())).toBe(document);
   });
 
   it('is read back from the block it stands for, on or off', () => {
