@@ -109,6 +109,16 @@ const eventMenuItems = (
   return rows;
 };
 
+/**
+ * Whether a block is being dragged: by a gesture, or by a chip handing out a
+ * block (`fields/dragGetterOut`), which drives Blockly's `Dragger` with no
+ * gesture for the workspace to know of. Laid out mid-drag, the loose block
+ * would be put in the column as a section.
+ */
+const dragging = (workspace: Blockly.WorkspaceSvg): boolean =>
+  workspace.isDragging() ||
+  workspace.getTopBlocks(false).some(block => block.isDragging());
+
 /** How far below the view's top edge a section jumped to is put. */
 const JUMP_MARGIN = 12;
 
@@ -534,14 +544,14 @@ export function useSectionWorkspace({
   const reflowPending = useRef(false);
   const reflow = useCallback(
     (workspace: Blockly.WorkspaceSvg): void => {
-      if (reflowPending.current || workspace.isDragging()) {
+      if (reflowPending.current || dragging(workspace)) {
         return;
       }
       reflowPending.current = true;
       syncToggles(workspace);
       void Blockly.renderManagement.finishQueuedRenders().then(() => {
         reflowPending.current = false;
-        if (!workspace.isDragging()) {
+        if (!dragging(workspace)) {
           tidyTopBlocks(workspace, layoutMemory.current);
           afterLayout(workspace);
         }

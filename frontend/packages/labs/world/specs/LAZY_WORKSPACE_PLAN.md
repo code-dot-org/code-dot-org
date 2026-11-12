@@ -197,6 +197,13 @@ on a body surface, which is not a list of sections.
   canvas; in the drag's group, one undo puts it back where it was taken
   from. Seen in the browser: a row dragged out of `define world` onto empty
   canvas is gone, and Ctrl+Z puts it back in the stack.
+- **No layout while a block is dragged, whoever drags it.** A hat's chip
+  hands out a block by driving Blockly's `Dragger` itself
+  (`fields/dragGetterOut`), with no gesture, so the workspace does not
+  count itself as dragging. The layout asks the top blocks too
+  (`dragging`); otherwise the block being dragged out was laid out as a
+  section, the column parted for it, and the order it was given moved a
+  section when it was let go.
 - **The file never knows, and a test holds it to that.** A collapsed body
   is spliced back into its top block on every save — `readFile`, the
   interface kept for a body surface, a block's copy for the clipboard — so a
