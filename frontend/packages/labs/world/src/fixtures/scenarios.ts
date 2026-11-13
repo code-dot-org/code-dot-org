@@ -197,7 +197,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- `console.log` output appears in the Console\n' +
       '- Try changing the player’s start position, gravity, or move speed — or ' +
       'make the ball collectible too, which is one row in `ball.actor`',
-    levelData: {expandedSections: true, chipStacks: true},
+    levelData: {expandedSections: true},
   },
   breakout: {
     name: 'Breakout',

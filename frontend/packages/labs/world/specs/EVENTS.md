@@ -105,14 +105,14 @@ be picked up (`chipGripRoom`, `fields/thisActorChip`). Fields have no
 context to read a level from, so the section workspace sets it before they
 render and marks them to draw again when it changes.
 
-With `levelData.chipStacks`, under the same conditions, each chip sits on
-two copies of itself instead, each 2px further straight down and darker,
+Unless `levelData.chipStacks` is `false`, under the same conditions, each
+chip sits on two copies of itself, each 2px further straight down and darker,
 which says there are more where it came from (`chipStackDepth`,
 `fields/thisActorChip`). The copies are `<use>` elements of the chip's own
 rectangle, so they follow its size and colour. The chip is raised by the
 stack's depth, so the lowest copy sits where the chip would; the stack
-takes no room in the hat's layout. The Platformer scenario
-says so; the two settings are independent.
+takes no room in the hat's layout. It is on by default, since November
+2026; the two settings are independent.
 
 That is a good model for a game, and its limits are visible in the lab's
 own interface kit: **five stock controls each hand-roll a change event** —

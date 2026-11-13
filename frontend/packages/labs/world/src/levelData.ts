@@ -78,7 +78,7 @@ export function showsChipGrips(
 export function showsChipStacks(
   properties: WorldLevelProperties | undefined,
 ): boolean {
-  return properties?.levelData?.chipStacks === true;
+  return properties?.levelData?.chipStacks !== false;
 }
 
 /**

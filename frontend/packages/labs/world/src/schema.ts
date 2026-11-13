@@ -48,7 +48,8 @@ export const WorldLevelDataSchema = z.object({
   // Default OFF.
   chipGrips: z.boolean().optional(),
   // Whether a hat's chips sit on a stack of copies of themselves, which says
-  // there are more to take out (`fields/thisActorChip`). Default OFF.
+  // there are more to take out (`fields/thisActorChip`). Default ON; `false`
+  // turns it off.
   chipStacks: z.boolean().optional(),
   // Where a game opens: on its map, or on its Main Screen's code
   // (mapEditor/MapEditor). Default `map` — a game is its map first
