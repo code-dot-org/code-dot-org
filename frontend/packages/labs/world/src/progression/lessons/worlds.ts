@@ -48,7 +48,7 @@ export const addActor = (actor: string, body: object[]) => ({
 export const actorPath = (id: string): string => `actors/${id}`;
 
 /**
- * `any ⟨Kind⟩` as a value: every actor of that kind there is. A handler
+ * `every ⟨Kind⟩` as a value: every actor of that kind there is. A handler
  * about a kind says so in its own `SUBJECT` field, with `actorPath`.
  */
 export const anyKind = (id: string) => ({

@@ -97,6 +97,11 @@ import {
   registerEventFlyout,
 } from './extensions/eventActorToolbox';
 import {installIfPlusMinus} from './extensions/ifPlusMinus';
+import {
+  KIND_WORD_FIELD,
+  kindWordExtension,
+  registerEveryActorSocket,
+} from './extensions/kindWord';
 import {lessonButtonExtension} from './extensions/lessonButton';
 import {missingRuleExtension} from './extensions/missingRule';
 import {openSourceButtonExtension} from './extensions/openSourceButton';
@@ -2827,6 +2832,10 @@ const defineSetPropertyBlock = (property: PropertyMeta) => {
   // Seed the value sockets with their default shadow blocks (attached on init).
   registerValueShadows(type, shadows);
   registerMemberBlockType(type, property.ref);
+  // A set of actors keeps every one it is given (`extensions/kindWord`).
+  if (property.type === 'actors') {
+    registerEveryActorSocket(type, DEFAULT_VALUE_NAMES.value);
+  }
   return defineBlock({
     type,
     message0,
@@ -4745,10 +4754,12 @@ const worldThisCamera = defineBlock({
  * A KIND of actor: every one of them there is.
  *
  * The counterpart to `this actor` where a block has to say which actors and
- * usually means "all of these": hide any Coin, for each actor in any Enemy.
- * It reads the world — `world.actors.ofType(…)` — so it needs a `world`, and
- * the context guard says so where there is none: `any ⟨Coin⟩` inside `define
- * actor`, where the name is unbound entirely.
+ * usually means "all of these": hide every Coin, for each actor in every
+ * Enemy. Its word follows its socket: `every`, or `first` where the socket
+ * reads one actor (`extensions/kindWord`). It reads the world —
+ * `world.actors.ofType(…)` — so it needs a `world`, and the context guard
+ * says so where there is none: `every ⟨Coin⟩` inside `define actor`, where
+ * the name is unbound entirely.
  *
  * A HANDLER'S `any ⟨kind⟩` is a different thing with the same words: whose
  * event it hears, which is a field on the event block and registers on the
@@ -4765,10 +4776,15 @@ const worldThisCamera = defineBlock({
  */
 const worldActorKind = defineBlock({
   type: 'world_actor_kind',
-  message0: 'any %1',
-  args0: [{type: 'field_dropdown', name: 'ACTOR', options: actorFieldOptions}],
+  // `every`, or `first` in a socket that reads one (`extensions/kindWord`).
+  message0: '%1 %2',
+  args0: [
+    {type: 'field_label', name: KIND_WORD_FIELD, text: 'every'},
+    {type: 'field_dropdown', name: 'ACTOR', options: actorFieldOptions},
+  ],
   output: 'Actor',
   extensions: [
+    kindWordExtension,
     actorOptionsExtension,
     worldContextExtension,
     openSourceButtonExtension,
@@ -4780,7 +4796,7 @@ const worldActorKind = defineBlock({
   generator: {
     javascript(block) {
       const actor = block.getFieldValue('ACTOR');
-      // Nothing chosen is NO ACTORS: `for each actor ⟨each⟩ in ⟨any ⟨…⟩⟩`
+      // Nothing chosen is NO ACTORS: `for each actor ⟨each⟩ in ⟨every ⟨…⟩⟩`
       // falling back to `actor` would be a loop that runs its body exactly
       // once, on the subject — a loop that looks like a loop and is not.
       // Emitting none is the bargain every other unfinished dropdown here

@@ -2755,7 +2755,7 @@ const hunter: WorldScenario = {
             // WHO IT IS AFTER, in a step of the Robot's own.
             //
             // Not a row beside the traits: a row under `define actor` is a
-            // DECLARATION, and `any ⟨Hero⟩` there has no world to ask. Not a
+            // DECLARATION, and `first ⟨Hero⟩` there has no world to ask. Not a
             // row in the world either: that runs while the world is being
             // built, when the list of Heroes is still empty. A step has a
             // world and runs after everything is in it, and re-answering the
@@ -2810,7 +2810,7 @@ pursuit, and in a room it is a machine pressed against a ceiling.
 1. Open the Robot, **Remove** **Chases**, and give it **Prowls** from
    **Enhance Actor** instead; then, in its code, swap **set actor to chase**
    for **set actor to hunt** — the same answer to a different question.
-   That row is in its code for a reason worth knowing: **any ⟨Hero⟩** has to
+   That row is in its code for a reason worth knowing: **first ⟨Hero⟩** has to
    be read once there IS a Hero, and a value set in the panel is set before
    anything has been put in the world.
 2. Watch it. It goes the way it is going and reconsiders only where
@@ -5943,8 +5943,8 @@ every simulation ever written is that shape: not "what is everything doing" but
 
 ### What you do
 
-1. Drop **the actors in ⟨any Dot⟩ within ⟨80⟩ of ⟨this actor⟩** into the second
-   loop's list socket, in place of **any Dot**.
+1. Drop **the actors in ⟨every Dot⟩ within ⟨80⟩ of ⟨this actor⟩** into the
+   second loop's list socket, in place of **every Dot**.
 2. Watch the lit patch travel with the Walker. Change the 80 and watch it grow.
 
 The first loop is not spare. It dims every Dot before the second lights a few,

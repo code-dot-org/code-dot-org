@@ -84,6 +84,18 @@ fits every actor socket. The kind block's generator asks what it was plugged
 into: a hat's subject socket gets the template, everything else gets the
 actors.
 
+### Its word, by its socket (November 2026)
+
+The block says what its socket does with the kind (`extensions/kindWord`):
+`every ⟨Coin⟩` where the socket takes them all — a statement's subject, a
+list's socket (`SOURCE`, `LIST`), `how many in`, an `actors` property's
+setter, a variable's setter — and `first ⟨Coin⟩` where it reads one, which is
+every other socket, a question's included. Loose, it says `every`. A hat's
+`any ⟨kind⟩` is the event block's own field and keeps its word
+(specs/EVENTS.md, "Whose event"). This closes most of the quiet gap below: the
+block reading the first says so. An action or question PARAMETER typed
+`actors` still reads `first`, wrongly; none of the stock rules has one.
+
 ## One value, many actors: what an operation means
 
 A block that acts on an actor and a block that reads one want different things
