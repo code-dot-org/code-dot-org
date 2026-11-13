@@ -141,7 +141,7 @@ export const FOLDER_MENUS: readonly FolderMenu[] = [
   {
     folder: 'maps',
     label: 'Maps',
-    icon: 'map',
+    icon: 'table-cells',
     makes: [{label: 'New map', extension: 'map', placeholder: 'Level 2'}],
   },
   {

@@ -80,7 +80,8 @@ describe('a mode', () => {
     expect(isTopFile('ball.png')).toBe(false);
     expect(isTopFile('gravity.js')).toBe(false);
     expect(modeOf('d.actor')).toBe('actors');
-    expect(modeOf('b.map')).toBe('screens');
+    expect(modeOf('b.map')).toBe('maps');
+    expect(modeOf('c.world')).toBe('screens');
     expect(modeOf('e.rule')).toBe('rules');
     expect(modeOf('f.effect')).toBe('effects');
   });

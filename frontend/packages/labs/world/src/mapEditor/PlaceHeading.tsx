@@ -10,9 +10,9 @@
 import {Button, IconButton, ListItemText, Menu, MenuItem} from '@mui/material';
 import {useMemo, useState} from 'react';
 
-import {activateFile, shouldShowFile} from '@code-dot-org/codebridge';
+import {activateFile} from '@code-dot-org/codebridge';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import type {MultiFileSource, ProjectFile} from '@code-dot-org/core/api';
+import type {MultiFileSource} from '@code-dot-org/core/api';
 import {useSources} from '@code-dot-org/lab/contexts';
 
 import {requestFileAct} from '../files/fileActs';
@@ -22,26 +22,12 @@ import {entryFileOf} from '../mainWorld';
 import {filePath} from '../runtime/projectFiles';
 
 import styles from './placeHeading.module.css';
-import {placePicture} from './placePicture';
-import {PlaceSwitcher, type Place} from './PlaceSwitcher';
+import {PlaceSwitcher, placesOf} from './PlaceSwitcher';
 
 export interface PlaceHeadingProps {
   fileId: string;
   isReadOnly: boolean;
 }
-
-/** The files in a project of one kind, by name, as the switcher lists them. */
-const placesOf = (source: MultiFileSource, extensions: RegExp): Place[] =>
-  Object.values(source.files)
-    .filter(
-      (file: ProjectFile) => shouldShowFile(file) && extensions.test(file.name),
-    )
-    .map(file => ({
-      fileId: file.id,
-      name: fileLabel(file),
-      picture: placePicture(source, file.id),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
 
 export const PlaceHeading = ({fileId, isReadOnly}: PlaceHeadingProps) => {
   const {currentSources, updateSources} = useSources<MultiFileSource>();
@@ -59,12 +45,12 @@ export const PlaceHeading = ({fileId, isReadOnly}: PlaceHeadingProps) => {
     () => filePath(source, fileId) === entryFileOf(),
     [source, fileId],
   );
-  // A world is what a Main Screen was, and is listed with the screens.
-  const screens = useMemo(
-    () => placesOf(source, /\.(screen|world)$/),
-    [source],
+  // The switcher lists this one's kind only; the other is another mode.
+  const placeKind = kind === 'Map' ? 'maps' : 'screens';
+  const places = useMemo(
+    () => placesOf(source, placeKind),
+    [source, placeKind],
   );
-  const maps = useMemo(() => placesOf(source, /\.map$/), [source]);
 
   const open = (id: string) => {
     setSwitching(false);
@@ -134,8 +120,8 @@ export const PlaceHeading = ({fileId, isReadOnly}: PlaceHeadingProps) => {
       )}
       {switching && (
         <PlaceSwitcher
-          screens={screens}
-          maps={maps}
+          kind={placeKind}
+          places={places}
           currentId={fileId}
           onOpen={open}
           onNew={folder => void besideIt({act: 'make', folder, answer: 'id'})}

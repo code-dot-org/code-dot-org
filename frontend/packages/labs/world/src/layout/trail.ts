@@ -49,11 +49,11 @@ export const sameTrail = (a: Trail, b: Trail): boolean =>
   );
 
 /** What a top step's editor is a mode of. */
-export type Mode = 'screens' | 'actors' | 'rules' | 'effects';
+export type Mode = 'screens' | 'maps' | 'actors' | 'rules' | 'effects';
 
 const MODE_OF_EXTENSION: Readonly<Record<string, Mode>> = {
   screen: 'screens',
-  map: 'screens',
+  map: 'maps',
   world: 'screens',
   actor: 'actors',
   rule: 'rules',
@@ -66,7 +66,7 @@ const extensionOf = (name: string | undefined): string =>
 /**
  * Whether a file is a TOP step: a page a mode opens on, with its own header
  * and no way back to offer, which the trail therefore starts again at. A
- * screen, a map or a world is the Screens mode's; an actor, a rule and an
+ * screen or a world is the Screens mode's; a map, an actor, a rule and an
  * effect are each their own mode's.
  */
 export const isTopFile = (name: string | undefined): boolean =>

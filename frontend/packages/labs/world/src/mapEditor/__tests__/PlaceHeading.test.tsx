@@ -43,32 +43,37 @@ vi.mock('@code-dot-org/lab/contexts', () => ({
 }));
 
 const {PlaceHeading} = await import('../PlaceHeading');
+const {MapSwitcher} = await import('../PlaceSwitcher');
 
 beforeEach(() => vi.clearAllMocks());
 
 describe('the head of the toolbar', () => {
-  it('names the place, and opens the switcher on it', () => {
+  it('names the place, and opens the switcher on its own kind', () => {
     render(<PlaceHeading fileId="main" isReadOnly={false} />);
     fireEvent.click(screen.getByRole('button', {name: 'Coins'}));
+    const screens = within(screen.getByRole('dialog', {name: 'Screens'}));
+    expect(screens.getByRole('button', {name: 'Coins'})).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    // Maps are their own mode, with their own switcher.
+    expect(screens.queryByRole('button', {name: 'Level1'})).toBeNull();
+  });
 
-    const switcher = screen.getByRole('dialog');
-    const screens = within(switcher).getByRole('region', {name: 'Screens'});
-    const maps = within(switcher).getByRole('region', {name: 'Maps'});
-    expect(
-      within(screens).getByRole('button', {name: 'Coins'}),
-    ).toHaveAttribute('aria-current', 'page');
-
-    fireEvent.click(within(maps).getByRole('button', {name: 'Level1'}));
+  it('opens a map from the Maps switcher', () => {
+    render(<MapSwitcher onClose={vi.fn()} isReadOnly={false} />);
+    const maps = within(screen.getByRole('dialog', {name: 'Maps'}));
+    expect(maps.queryByRole('button', {name: 'Coins'})).toBeNull();
+    fireEvent.click(maps.getByRole('button', {name: 'Level1'}));
     const written = updateSources.mock.calls.at(-1)![0] as {
       source: MultiFileSource;
     };
     expect(written.source.files.level.active).toBe(true);
-    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('asks the file menus for a new one', () => {
-    render(<PlaceHeading fileId="main" isReadOnly={false} />);
-    fireEvent.click(screen.getByRole('button', {name: 'Coins'}));
+    render(<PlaceHeading fileId="level" isReadOnly={false} />);
+    fireEvent.click(screen.getByRole('button', {name: 'Level1'}));
     fireEvent.click(screen.getByRole('button', {name: 'New map'}));
     expect(requestFileAct).toHaveBeenCalledWith({
       act: 'make',

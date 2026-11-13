@@ -1,29 +1,65 @@
-// The Screens and Maps of a project, to move between, opened from the name
-// at the head of the map editor (SIMPLE_INTERFACE.md, "Screen/Map Toolbar";
-// specs/SHELL_PLAN.md, step 4).
+// The Screens, or the Maps, of a project, to move between: what the name at
+// the head of the map editor opens, and what the Maps mode opens on when no
+// map has been yet (SIMPLE_INTERFACE.md, "Screen/Map Toolbar";
+// specs/SHELL_PLAN.md, step 4 and "Modes").
 //
 // Each is its picture over its name: the place as the game shows it, kept
 // beside it in the project (`placePicture`). One not yet opened since has
 // no picture, and shows its kind's icon on a plain tile instead.
 
+import {activateFile, shouldShowFile} from '@code-dot-org/codebridge';
+import type {MultiFileSource, ProjectFile} from '@code-dot-org/core/api';
+import {useSources} from '@code-dot-org/lab/contexts';
+
+import {requestFileAct} from '../files/fileActs';
+import {fileLabel} from '../files/fileLabel';
 import {Switcher, type SwitcherItem} from '../layout/Switcher';
+
+import {placePicture} from './placePicture';
 
 export type Place = SwitcherItem;
 
+/** Which places: a world is what a Main Screen was, and is a screen. */
+export type PlaceKind = 'screens' | 'maps';
+
+const KINDS = {
+  screens: {
+    title: 'Screens',
+    icon: 'display',
+    add: 'New screen',
+    files: /\.(screen|world)$/,
+  },
+  maps: {title: 'Maps', icon: 'table-cells', add: 'New map', files: /\.map$/},
+} as const;
+
+/** The project's places of one kind, by name, as the switcher lists them. */
+export const placesOf = (source: MultiFileSource, kind: PlaceKind): Place[] =>
+  Object.values(source.files)
+    .filter(
+      (file: ProjectFile) =>
+        shouldShowFile(file) && KINDS[kind].files.test(file.name),
+    )
+    .map(file => ({
+      fileId: file.id,
+      name: fileLabel(file),
+      picture: placePicture(source, file.id),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
 export interface PlaceSwitcherProps {
-  screens: readonly Place[];
-  maps: readonly Place[];
+  kind: PlaceKind;
+  places: readonly Place[];
   /** The one open now, which is marked and not offered. */
-  currentId: string;
+  currentId?: string;
   onOpen: (fileId: string) => void;
-  onNew: (folder: 'screens' | 'maps') => void;
+  onNew: (folder: PlaceKind) => void;
   onClose: () => void;
   isReadOnly: boolean;
 }
 
 export const PlaceSwitcher = ({
-  screens,
-  maps,
+  kind,
+  places,
   currentId,
   onOpen,
   onNew,
@@ -31,24 +67,46 @@ export const PlaceSwitcher = ({
   isReadOnly,
 }: PlaceSwitcherProps) => (
   <Switcher
-    title="Screens and Maps"
+    title={KINDS[kind].title}
     sections={[
       {
-        title: 'Screens',
-        icon: 'display',
-        items: screens,
-        adds: [{label: 'New screen', onAdd: () => onNew('screens')}],
-      },
-      {
-        title: 'Maps',
-        icon: 'map',
-        items: maps,
-        adds: [{label: 'New map', onAdd: () => onNew('maps')}],
+        title: KINDS[kind].title,
+        icon: KINDS[kind].icon,
+        items: places,
+        adds: [{label: KINDS[kind].add, onAdd: () => onNew(kind)}],
       },
     ]}
-    currentId={currentId}
+    currentId={currentId ?? ''}
     onOpen={onOpen}
     onClose={onClose}
     isReadOnly={isReadOnly}
   />
 );
+
+/** The Maps mode's picker, for when no map has been open (`ModeSwitcher`). */
+export const MapSwitcher = ({
+  onClose,
+  isReadOnly,
+}: {
+  onClose: () => void;
+  isReadOnly: boolean;
+}) => {
+  const {currentSources, updateSources} = useSources<MultiFileSource>();
+  const source = currentSources.source;
+  return (
+    <PlaceSwitcher
+      kind="maps"
+      places={placesOf(source, 'maps')}
+      onOpen={id => {
+        onClose();
+        updateSources({...currentSources, source: activateFile(source, id)});
+      }}
+      onNew={folder => {
+        onClose();
+        void requestFileAct({act: 'make', folder, answer: 'id'});
+      }}
+      onClose={onClose}
+      isReadOnly={isReadOnly}
+    />
+  );
+};

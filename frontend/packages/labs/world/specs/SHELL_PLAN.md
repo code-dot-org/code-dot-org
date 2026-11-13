@@ -247,18 +247,22 @@ the Game tab, and went back by the breadcrumb, with no page errors.
 ## Modes
 
 SUPERSEDES the first-step rule of step 1 and the switcher's "beside" of
-step 4. The lab has four MODES: Screens, Actors, Rules and Effects. Each
-has its own PAGES: a screen, a map or a world is a page of Screens; an
-actor, a rule and an effect are each a page of their own mode. A page's
-header is one row, and its first control is the mode:
+step 4. The lab has five MODES: Screens, Maps, Actors, Rules and Effects.
+Each has its own PAGES: a screen or a world is a page of Screens; a map,
+an actor, a rule and an effect are each a page of their own mode. Maps
+were pages of Screens, with one switcher for both, until a map came to
+hold the World's properties (PROPERTIES_PANEL_PLAN.md). A page's header
+is one row, and its first control is the mode:
 
     [←] [Screens ▾] [Platform World ▾] ⋯ | Width  Height | undo redo
+    [←] [Maps ▾]    [Main ▾]           ⋯ | Width  Height | undo redo
     [←] [Actors ▾]  [Player ▾]  ⋯ | Game actor           Code
     [←] [Rules ▾]   [Gravity ▾] ⋯                          JS
     [←] [Effects ▾] [Ripple ▾]  ⋯
 
 The second control is the page's name, opening its mode's picker: the
-Screens and Maps switcher; the actor picker (game actors and interface
+Screens switcher, the Maps switcher (`PlaceSwitcher`, one kind each); the
+actor picker (game actors and interface
 actors, each with New); the rule picker (the project's `.rule` files, with
 New and the stock shelf); or the effect picker (likewise). Actors, rules
 and effects are rows of names in columns rather than tiles (`Switcher`'s
@@ -300,9 +304,10 @@ A trail left with no step starts at the entry. The mode is the kind of the
 trail's first file (`modeOf`).
 
 **A mode comes back as it was left.** The layout remembers each mode's
-last page this session. Choosing Screens goes back to the screen or map
-last open, else the Main Screen; choosing Actors goes back to the actor
-last open, else opens the actor picker, and Escape there stays in Screens.
+last page this session. Choosing Screens goes back to the screen last
+open, else the Main Screen; choosing Maps, Actors, Rules or Effects goes
+back to the page last open, else opens its picker (Maps' is
+`MapSwitcher`), and Escape there stays where it was.
 Opening an actor from a screen (the palette's Open) is going to it in
 Actors; opening a trait's rule or an effect from an actor is going to it
 in Rules or Effects. The mode switch brings the learner back.
