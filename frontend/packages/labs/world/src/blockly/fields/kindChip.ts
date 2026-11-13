@@ -93,7 +93,6 @@ export class KindChip extends Blockly.FieldDropdown {
   private well: SVGRectElement | null = null;
   /** Where the box starts, in the chip; ahead of it a press takes a block. */
   private wellStart = 0;
-  private wellEnd = 0;
 
   constructor(options: Blockly.MenuGenerator, config: Config = {}) {
     super(options, undefined, config);
@@ -186,7 +185,7 @@ export class KindChip extends Blockly.FieldDropdown {
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
       matrix.inverse(),
     );
-    return point.x >= this.wellStart && point.x <= this.wellEnd;
+    return point.x >= this.wellStart;
   }
 
   protected override render_(): void {
@@ -305,7 +304,6 @@ export class KindChip extends Blockly.FieldDropdown {
 
     const wellWidth = x + own + WELL_PAD - wellX;
     this.wellStart = wellX;
-    this.wellEnd = wellX + wellWidth;
     // What is ahead of the box is a block's to drag, and says so as one does.
     for (const element of [this.borderRect_, this.wordElement]) {
       if (element) {
@@ -319,12 +317,7 @@ export class KindChip extends Blockly.FieldDropdown {
     this.size_.width = wellX + wellWidth + EDGE;
     this.size_.height = height;
     this.positionBorderRect_();
-    stackChip(
-      this.getSourceBlock(),
-      this.fieldGroup_,
-      this.borderRect_,
-      this.size_,
-    );
+    stackChip(this.getSourceBlock(), this.fieldGroup_, this.borderRect_);
     this.applyColour();
   }
 

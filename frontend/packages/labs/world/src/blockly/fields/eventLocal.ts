@@ -141,12 +141,7 @@ export class EventLocalField extends Blockly.Field<string> {
       Number(this.textElement_?.getAttribute('x')) || 0,
     );
     this.positionBorderRect_();
-    stackChip(
-      this.getSourceBlock(),
-      this.fieldGroup_,
-      this.borderRect_,
-      this.size_,
-    );
+    stackChip(this.getSourceBlock(), this.fieldGroup_, this.borderRect_);
   }
 
   /** Painted as the getter is: its style's colour, its text white. */

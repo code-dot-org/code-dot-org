@@ -62,32 +62,34 @@ const takesOut = (block: Blockly.Block | null): boolean =>
 export const chipGripRoom = (block: Blockly.Block | null): number =>
   chipGrips && takesOut(block) ? GRIP_ROOM : 0;
 
-/** The chips drawn behind a chip on a stack, and how far down and right each. */
+/** The chips drawn under a chip on a stack, and how far down each is. */
 const STACK_LAYERS = 2;
 const STACK_STEP = 2;
 
-/** How far a chip on `block` reaches past its own edge, or 0 with no stack. */
+/** How far a chip on `block` reaches below its own edge, or 0 with no stack. */
 export const chipStackDepth = (block: Blockly.Block | null): number =>
   chipStacks && takesOut(block) ? STACK_LAYERS * STACK_STEP : 0;
 
 const stacks = new WeakMap<SVGGElement, SVGUseElement[]>();
 
 /**
- * Put copies of a chip's `rect` behind it, each further down and right and
- * darker, and widen `size` by the room they take; with no stack, take them
- * off. Call after the rect is placed: the copies follow it as it changes.
+ * Put copies of a chip's `rect` behind it, each further straight down and
+ * darker, and raise the chip so the lowest sits where the chip did; with no
+ * stack, take them off. Call after the rect is placed: the copies follow it
+ * as it changes.
  */
 export function stackChip(
   block: Blockly.Block | null,
   group: SVGGElement | null,
   rect: SVGRectElement | null,
-  size: Blockly.utils.Size,
 ): void {
   if (!group || !rect) {
     return;
   }
   const depth = chipStackDepth(block);
   let layers = stacks.get(group);
+  // A property apart from the `transform` the renderer places the field by.
+  group.style.translate = depth ? `0 ${-depth}px` : '';
   if (!depth) {
     layers?.forEach(layer => layer.remove());
     stacks.delete(group);
@@ -103,7 +105,7 @@ export function stackChip(
         'use' as unknown as Blockly.utils.Svg<SVGUseElement>,
         {
           class: 'worldChipStack',
-          transform: `translate(${layer * STACK_STEP}, ${layer * STACK_STEP})`,
+          transform: `translate(0, ${layer * STACK_STEP})`,
         },
       );
       copy.style.filter = `brightness(${1 - 0.15 * layer})`;
@@ -115,8 +117,6 @@ export function stackChip(
     layer.setAttribute('href', `#${rect.id}`);
     group.insertBefore(layer, rect);
   }
-  // Below the chip the hat's own padding gives room; to the right, nothing.
-  size.width += depth;
 }
 
 const grips = new WeakMap<SVGGElement, SVGGElement>();
@@ -310,12 +310,7 @@ export class ThisActorChip extends Blockly.Field<string> {
       pad,
     );
     this.positionBorderRect_();
-    stackChip(
-      this.getSourceBlock(),
-      this.fieldGroup_,
-      this.borderRect_,
-      this.size_,
-    );
+    stackChip(this.getSourceBlock(), this.fieldGroup_, this.borderRect_);
   }
 
   /** Painted as the block is: its style's colour, its words white. */
