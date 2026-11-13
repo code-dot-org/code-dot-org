@@ -168,7 +168,7 @@ editor as now. New actors from the wizard are data-shaped.
   properties, each a name, a type and a value, with Add. Then each trait,
   which opens to its properties and can be removed. Enhance Actor at the
   foot lists the known traits and opens the enhancement checklist.
-- **Effects** (4b), each with an on switch and its settings, and Add Effect at
+- **Effects** (4b), each with its settings, Enabled first, and Add Effect at
   the foot. The data gains `effects: [{effect, on, settings}]`, which the
   view writes as `add effect` rows for the ones that are on.
 - **The preview** of the actor's look, with its animations listed under it.
@@ -204,9 +204,9 @@ is a socket's shadow and that block is what builds them
 One that is off adds no row, so a fold of a view would lose it: `asActorData`
 takes the file the view came from and keeps its switched-off effects, and
 every fold of a view (`throughView`, the code) passes it. The tab lists
-them, each headed by its square and name, then its switch (a small Toggle
-whose name and tooltip are "On from the start"), Open and Remove, over its
-settings (a number, a truth value or a color per socket). The square is
+them, each headed by its square and name, then Open and Remove, over its
+settings: Enabled, whether it is on from the start, a truth value like any
+other, then a number, a truth value or a color per socket. The square is
 drawn, and runs, at the actor's settings: each is converted as the block's
 call converts it (`effectValues`) and stands as its parameter's default in
 the document the preview compiles. A number the block draws as a slider (`world_slider`, for a

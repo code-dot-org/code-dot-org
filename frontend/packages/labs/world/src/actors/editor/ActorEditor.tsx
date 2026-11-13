@@ -16,7 +16,6 @@ import {
   ListItemText,
   Menu,
   MenuItem,
-  Tooltip,
   Typography,
 } from '@mui/material';
 import {
@@ -36,7 +35,6 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 import SegmentedButtons from '@code-dot-org/component-library/segmentedButtons';
 import Tabs from '@code-dot-org/component-library/tabs';
 import TextField from '@code-dot-org/component-library/textField';
-import Toggle from '@code-dot-org/component-library/toggle';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 import {useMaybeLevelProperties, useSources} from '@code-dot-org/lab/contexts';
 
@@ -1112,29 +1110,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
                       </Typography>
                     </div>
                     <div className={styles.groupActions}>
-                      {/* How it starts; code and animations turn it on and
-                          off while the game runs. The Toggle draws no
-                          label, so the words are its name and tooltip. */}
-                      <Tooltip title="On from the start">
-                        <span className={styles.effectSwitch}>
-                          <Toggle
-                            name={`effect-${effect.effect}-on`}
-                            size="xs"
-                            aria-label="On from the start"
-                            checked={effect.on}
-                            disabled={isReadOnly}
-                            onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                              edit(
-                                switchEffect(
-                                  data,
-                                  effect.effect,
-                                  event.target.checked,
-                                ),
-                              )
-                            }
-                          />
-                        </span>
-                      </Tooltip>
                       {/* The effect itself, opened in the effect editor, a
                           step on the trail; then this actor's use of it. */}
                       <IconAction
@@ -1159,6 +1134,18 @@ export const ActorEditor = (props: CustomEditorProps) => {
                       )}
                     </div>
                   </div>
+                  {/* How it starts; code and animations turn it on and
+                      off while the game runs. */}
+                  <ValueField
+                    name={`effect-${effect.effect}-on`}
+                    label="Enabled"
+                    type="boolean"
+                    value={String(effect.on)}
+                    isReadOnly={isReadOnly}
+                    onValue={text =>
+                      edit(switchEffect(data, effect.effect, text === 'true'))
+                    }
+                  />
                   {effectSettings(effect).map(setting => (
                     <ValueField
                       key={`${setting.param}-${setting.socket}`}

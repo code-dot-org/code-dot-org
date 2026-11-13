@@ -343,6 +343,12 @@ describe('the Actor Editor', () => {
       path: 'effects/glow.effect',
     });
     expect(screen.queryByRole('button', {name: `More for ${name}`})).toBeNull();
+    // Whether it is on from the start, among its settings.
+    const enabled = screen.getByRole('checkbox', {name: 'Enabled'});
+    const wasOn = (enabled as HTMLInputElement).checked;
+    fireEvent.click(enabled);
+    expect(written().effects[0].on).toBe(!wasOn);
+    again(onChange.mock.calls.at(-1)![0] as string);
     fireEvent.click(screen.getByRole('button', {name: `Remove ${name}`}));
     expect(written().effects).toBeUndefined();
     SOURCE = shipped;
