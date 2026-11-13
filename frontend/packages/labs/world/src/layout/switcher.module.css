@@ -11,6 +11,10 @@
   min-width: min(28rem, 80vw);
   padding: 2px;
   overflow-y: auto;
+
+  /* Its own, since it is opened from places that set none: an add effect
+     block's picker is mounted above every editor (LibraryImports). */
+  font-family: var(--font-family-main, sans-serif);
 }
 
 .section {
