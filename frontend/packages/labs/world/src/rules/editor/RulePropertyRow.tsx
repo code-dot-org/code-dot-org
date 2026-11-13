@@ -6,10 +6,11 @@
 // sets it. A rename rewrites every block that reads or sets the property, in
 // every file; a delete first says which files' code uses it.
 
-import {Button, Typography} from '@mui/material';
+import {Button, Tooltip, Typography} from '@mui/material';
 import {useEffect, useRef, useState, type ChangeEvent} from 'react';
 
 import Checkbox from '@code-dot-org/component-library/checkbox';
+import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {PropertyForm} from '../../actors/editor/SelfProperty';
@@ -46,6 +47,9 @@ export interface RulePropertyRowProps {
   isReadOnly: boolean;
   pictures?: readonly string[];
 }
+
+/** What the crossed-out eye says, and the Edit form's checkbox. */
+const ONLY_RULE = 'Only this rule sets it';
 
 const capitalize = (text: string) =>
   text ? text[0].toUpperCase() + text.slice(1) : text;
@@ -126,7 +130,7 @@ export const RulePropertyRow = ({
           extra={
             <Checkbox
               name={`${id}-readonly`}
-              label="Only this rule sets it"
+              label={ONLY_RULE}
               size="s"
               checked={onlyRule}
               onChange={(event: ChangeEvent<HTMLInputElement>) =>
@@ -207,38 +211,49 @@ export const RulePropertyRow = ({
           {capitalize(property.name)}, starts empty
         </Typography>
       )}
-      {property.access === 'readonly' && (
-        <Typography variant="body3" component="p" className={styles.note}>
-          Only this rule sets it.
-        </Typography>
-      )}
-      {!isReadOnly && (
+      {(property.access === 'readonly' || !isReadOnly) && (
         <div className={styles.acts}>
-          <Button
-            variant="text"
-            size="extraSmall"
-            aria-label={`Edit ${property.name}`}
-            data-act="edit"
-            onClick={() => {
-              setOnlyRule(property.access === 'readonly');
-              setMode('edit');
-              setFocus('input');
-            }}
-          >
-            Edit
-          </Button>
-          <Button
-            variant="text"
-            size="extraSmall"
-            aria-label={`Delete ${property.name}`}
-            data-act="delete"
-            onClick={() => {
-              setMode('delete');
-              setFocus('[data-cancel]');
-            }}
-          >
-            Delete
-          </Button>
+          {property.access === 'readonly' && (
+            // Said, not pressed: Edit is where it changes.
+            <Tooltip title={ONLY_RULE}>
+              <span
+                role="img"
+                aria-label={ONLY_RULE}
+                className={styles.onlyRule}
+              >
+                <FontAwesomeV6Icon iconName="eye-slash" iconStyle="solid" />
+              </span>
+            </Tooltip>
+          )}
+          {!isReadOnly && (
+            <>
+              <Button
+                variant="text"
+                size="extraSmall"
+                aria-label={`Edit ${property.name}`}
+                data-act="edit"
+                onClick={() => {
+                  setOnlyRule(property.access === 'readonly');
+                  setMode('edit');
+                  setFocus('input');
+                }}
+              >
+                Edit
+              </Button>
+              <Button
+                variant="text"
+                size="extraSmall"
+                aria-label={`Delete ${property.name}`}
+                data-act="delete"
+                onClick={() => {
+                  setMode('delete');
+                  setFocus('[data-cancel]');
+                }}
+              >
+                Delete
+              </Button>
+            </>
+          )}
         </div>
       )}
     </div>

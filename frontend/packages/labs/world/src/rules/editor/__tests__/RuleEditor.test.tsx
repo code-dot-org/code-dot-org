@@ -124,7 +124,8 @@ describe('the Rule Editor', () => {
 
   it('says a property is the rule’s alone to set, in its edit', () => {
     open();
-    const said = () => screen.queryAllByText('Only this rule sets it.').length;
+    const said = () =>
+      screen.queryAllByRole('img', {name: 'Only this rule sets it'}).length;
     const before = said();
     fireEvent.click(
       screen.getByRole('button', {name: 'Edit direction of gravity'}),

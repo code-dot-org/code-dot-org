@@ -211,3 +211,12 @@
 .stepBar > p {
   flex-basis: 100%;
 }
+
+/* The crossed-out eye: only this rule sets the property. Said, not pressed. */
+.onlyRule {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.25rem;
+  color: var(--text-neutral-secondary, var(--text-neutral-primary));
+}
+

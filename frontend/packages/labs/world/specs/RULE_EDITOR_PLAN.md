@@ -165,8 +165,9 @@ own properties are an accordion under its name, then a Traits heading and
 each trait's accordion, then Add trait, which opens a name with Add and
 Cancel. Opening a definition's accordion shows it in the main area; the one
 shown is marked on its summary (`aria-current`) and is opened when it comes
-to be shown any other way. A property row shows its default, and "Only
-this rule sets it." when it is so, with Edit and Delete; Edit opens the
+to be shown any other way. A property row shows its default, and, when
+only this rule sets it, a crossed-out eye that says so in its tooltip, with
+Edit and Delete; Edit opens the
 actor's own name-and-kind form (`PropertyForm`, given the rule's kinds) with
 the Only-this-rule checkbox in it, and Add property opens the same with Add.
 Fields fill the panel's width.)

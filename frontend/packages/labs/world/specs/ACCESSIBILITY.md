@@ -596,6 +596,9 @@ below, and are listed last.
 - **Focus** returns to a definition's summary as it returned to its name
   button. A property's Edit and Delete, and Add property and Add trait,
   put focus in the form and back on the button, as the Actor Editor's do.
+- **The crossed-out eye** is an image named "Only this rule sets it", its
+  tooltip the same words. It is not focusable, so its tooltip is a
+  pointer's; a screen reader reads its name, and Edit shows the checkbox.
 - **Untested**: no screen reader.
 
 ### A dark-theme and keyboard pass over the shell (November 2026)
