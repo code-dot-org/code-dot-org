@@ -1,11 +1,17 @@
 // The grips: on a section's header (`sectionGrip`, `levelData.sectionGrips`)
-// and on a hat's chips (`fields/thisActorChip`, `levelData.chipGrips`).
+// and on a hat's chips (`fields/thisActorChip`, `levelData.chipGrips`), and
+// the stack a chip may sit on instead (`levelData.chipStacks`).
 
 import * as Blockly from 'blockly/core';
 import {beforeAll, describe, expect, it} from 'vitest';
 
 import {syncBodyToggles} from '../bodyToggle';
-import {chipGripRoom, setChipGrips} from '../fields/thisActorChip';
+import {
+  chipGripRoom,
+  chipStackDepth,
+  setChipGrips,
+  setChipStacks,
+} from '../fields/thisActorChip';
 import {syncSectionGrips} from '../sectionGrip';
 
 describe('a section’s grip', () => {
@@ -85,5 +91,23 @@ describe('a chip’s grip', () => {
     space.setIsReadOnly(true);
     expect(chipGripRoom(block)).toBe(0);
     setChipGrips(false);
+  });
+});
+
+describe('a chip’s stack', () => {
+  it('reaches past a chip in the workspace, when the level says', () => {
+    const space = new Blockly.Workspace();
+    const block = space.newBlock('grip_hat');
+    setChipStacks(false);
+    expect(chipStackDepth(block)).toBe(0);
+    setChipStacks(true);
+    expect(chipStackDepth(block)).toBeGreaterThan(0);
+    expect(chipGripRoom(block)).toBe(0);
+    block.isInFlyout = true;
+    expect(chipStackDepth(block)).toBe(0);
+    block.isInFlyout = false;
+    space.setIsReadOnly(true);
+    expect(chipStackDepth(block)).toBe(0);
+    setChipStacks(false);
   });
 });

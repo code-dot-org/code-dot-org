@@ -99,8 +99,16 @@ flyout, and not read-only) wears a grip at its front, two columns of dots
 in its words' white with the grab cursor, which says that part of it can
 be picked up (`chipGripRoom`, `fields/thisActorChip`). Fields have no
 context to read a level from, so the section workspace sets it before they
-render and marks them to draw again when it changes. The Platformer
-scenario says so.
+render and marks them to draw again when it changes.
+
+With `levelData.chipStacks`, under the same conditions, each chip sits on
+two copies of itself instead, each 2px further down and right and darker,
+which says there are more where it came from (`chipStackDepth`,
+`fields/thisActorChip`). The copies are `<use>` elements of the chip's own
+rectangle, so they follow its size and colour. They widen the chip; below
+it the hat's padding gives room. The menu of a kind chip opens only on its
+box, not on the stack's edge to its right. The Platformer scenario says
+so; the two settings are independent.
 
 That is a good model for a game, and its limits are visible in the lab's
 own interface kit: **five stock controls each hand-roll a change event** —

@@ -35,7 +35,8 @@ only when the learner expands it.
   its header (`blockly/sectionGrip`), ahead of its chevron: a picture, not a
   control, since the whole header is what is picked up. A pinned definition
   and a read-only workspace have none. Off in every scenario for now; the
-  chips' grips are EVENTS.md's (`levelData.chipGrips`).
+  chips' grips and stacks are EVENTS.md's (`levelData.chipGrips`,
+  `levelData.chipStacks`).
 
 ## Why it can be lazy
 

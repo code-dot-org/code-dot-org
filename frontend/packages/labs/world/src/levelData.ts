@@ -74,6 +74,13 @@ export function showsChipGrips(
   return properties?.levelData?.chipGrips === true;
 }
 
+/** Whether a hat's chips sit on a stack that says there are more to take. */
+export function showsChipStacks(
+  properties: WorldLevelProperties | undefined,
+): boolean {
+  return properties?.levelData?.chipStacks === true;
+}
+
 /**
  * Whether the stock libraries offer only what this learner has unlocked.
  *

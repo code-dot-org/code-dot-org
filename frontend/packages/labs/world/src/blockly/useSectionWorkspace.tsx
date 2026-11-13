@@ -36,6 +36,7 @@ import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
 import {
   keepsSectionsOpen,
   showsChipGrips,
+  showsChipStacks,
   showsSectionGrips,
   type WorldLevelProperties,
 } from '../levelData';
@@ -44,7 +45,7 @@ import {clearAddButtons, drawAddButtons} from './addSectionButtons';
 import {onBlockResized} from './blockResized';
 import {syncBodyToggles} from './bodyToggle';
 import {eventChoicesIn, type EventChoice} from './eventChoices';
-import {setChipGrips} from './fields/thisActorChip';
+import {setChipGrips, setChipStacks} from './fields/thisActorChip';
 import {
   bodyWithoutVariable,
   collapsedByFile,
@@ -247,6 +248,8 @@ export function useSectionWorkspace({
   // Fields have no context to read the level from; set before they render.
   const chipGrips = showsChipGrips(levelProperties);
   setChipGrips(chipGrips);
+  const chipStacks = showsChipStacks(levelProperties);
+  setChipStacks(chipStacks);
   const showingRef = useRef(isShowingSections);
   showingRef.current = isShowingSections;
   const toolboxRef = useRef(getToolbox);
@@ -590,7 +593,7 @@ export function useSectionWorkspace({
       }
     }
     layOut(workspace);
-  }, [grips, chipGrips, layOut, workspaceRef]);
+  }, [grips, chipGrips, chipStacks, layOut, workspaceRef]);
 
   toggleBodyRef.current = (id: string) => {
     const workspace = workspaceRef.current;

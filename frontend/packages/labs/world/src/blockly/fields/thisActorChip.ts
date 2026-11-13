@@ -41,20 +41,83 @@ const GRIP_ROOM = GRIP_STEP + 2 * GRIP_DOT + GAP;
 
 /** Whether chips wear a grip (`levelData.chipGrips`); set by the editor. */
 let chipGrips = false;
+/** Whether chips sit on a stack (`levelData.chipStacks`); set by the editor. */
+let chipStacks = false;
 
 /** Say whether chips wear a grip. Their fields must be re-rendered after. */
 export const setChipGrips = (on: boolean): void => {
   chipGrips = on;
 };
 
-/**
- * The room a chip on `block` gives its grip, or 0 where it has none: in the
- * flyout a press takes the whole hat, and read-only nothing is taken.
- */
+/** Say whether chips sit on a stack. Their fields must be re-rendered after. */
+export const setChipStacks = (on: boolean): void => {
+  chipStacks = on;
+};
+
+/** In the flyout a press takes the whole hat, and read-only nothing is taken. */
+const takesOut = (block: Blockly.Block | null): boolean =>
+  !!block && !block.isInFlyout && !block.workspace.isReadOnly();
+
+/** The room a chip on `block` gives its grip, or 0 where it has none. */
 export const chipGripRoom = (block: Blockly.Block | null): number =>
-  chipGrips && block && !block.isInFlyout && !block.workspace.isReadOnly()
-    ? GRIP_ROOM
-    : 0;
+  chipGrips && takesOut(block) ? GRIP_ROOM : 0;
+
+/** The chips drawn behind a chip on a stack, and how far down and right each. */
+const STACK_LAYERS = 2;
+const STACK_STEP = 2;
+
+/** How far a chip on `block` reaches past its own edge, or 0 with no stack. */
+export const chipStackDepth = (block: Blockly.Block | null): number =>
+  chipStacks && takesOut(block) ? STACK_LAYERS * STACK_STEP : 0;
+
+const stacks = new WeakMap<SVGGElement, SVGUseElement[]>();
+
+/**
+ * Put copies of a chip's `rect` behind it, each further down and right and
+ * darker, and widen `size` by the room they take; with no stack, take them
+ * off. Call after the rect is placed: the copies follow it as it changes.
+ */
+export function stackChip(
+  block: Blockly.Block | null,
+  group: SVGGElement | null,
+  rect: SVGRectElement | null,
+  size: Blockly.utils.Size,
+): void {
+  if (!group || !rect) {
+    return;
+  }
+  const depth = chipStackDepth(block);
+  let layers = stacks.get(group);
+  if (!depth) {
+    layers?.forEach(layer => layer.remove());
+    stacks.delete(group);
+    return;
+  }
+  if (!rect.id) {
+    rect.id = Blockly.utils.idGenerator.getNextUniqueId();
+  }
+  if (!layers) {
+    layers = [];
+    for (let layer = STACK_LAYERS; layer > 0; layer--) {
+      const copy = Blockly.utils.dom.createSvgElement(
+        'use' as unknown as Blockly.utils.Svg<SVGUseElement>,
+        {
+          class: 'worldChipStack',
+          transform: `translate(${layer * STACK_STEP}, ${layer * STACK_STEP})`,
+        },
+      );
+      copy.style.filter = `brightness(${1 - 0.15 * layer})`;
+      layers.push(copy);
+    }
+    stacks.set(group, layers);
+  }
+  for (const layer of layers) {
+    layer.setAttribute('href', `#${rect.id}`);
+    group.insertBefore(layer, rect);
+  }
+  // Below the chip the hat's own padding gives room; to the right, nothing.
+  size.width += depth;
+}
 
 const grips = new WeakMap<SVGGElement, SVGGElement>();
 
@@ -236,7 +299,7 @@ export class ThisActorChip extends Blockly.Field<string> {
     this.gripped();
   }
 
-  /** The grip at the front, when chips wear one, and the chip around it. */
+  /** The grip or stack, when chips wear one, and the chip around it. */
   private gripped(): void {
     const pad = Number(this.textElement_?.getAttribute('x')) || GAP;
     gripChip(
@@ -247,6 +310,12 @@ export class ThisActorChip extends Blockly.Field<string> {
       pad,
     );
     this.positionBorderRect_();
+    stackChip(
+      this.getSourceBlock(),
+      this.fieldGroup_,
+      this.borderRect_,
+      this.size_,
+    );
   }
 
   /** Painted as the block is: its style's colour, its words white. */
