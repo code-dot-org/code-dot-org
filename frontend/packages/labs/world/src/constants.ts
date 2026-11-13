@@ -284,9 +284,8 @@ const healthLeft = (who: () => object) => {
 };
 
 /**
- * `when any ⟨Player⟩ ⟨event⟩: set fraction of ⟨any Progress Bar⟩` to what
- * health the Player has left. The game's code has no `the ⟨placement⟩`, and
- * the HUD's bar is the starter's only Progress Bar.
+ * `when any ⟨Player⟩ ⟨event⟩: set fraction of ⟨the HealthBar⟩` to what health
+ * the Player has left.
  */
 const barHears = (event: string, y: number) => ({
   type: `world_on_${event}`,
@@ -297,12 +296,7 @@ const barHears = (event: string, y: number) => ({
     block: {
       type: 'world_set_ActorsProgressBar_FractionProperty',
       inputs: {
-        ACTOR: {
-          block: {
-            type: 'world_actor_kind',
-            fields: {ACTOR: 'actors/progressBar'},
-          },
-        },
+        ACTOR: {block: {type: 'world_placement', fields: {NAME: 'HealthBar'}}},
         VALUE: healthLeft(() => ({block: {type: 'world_subject_actor'}})),
       },
     },

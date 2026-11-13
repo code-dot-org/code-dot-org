@@ -100,6 +100,7 @@ import {installIfPlusMinus} from './extensions/ifPlusMinus';
 import {lessonButtonExtension} from './extensions/lessonButton';
 import {missingRuleExtension} from './extensions/missingRule';
 import {openSourceButtonExtension} from './extensions/openSourceButton';
+import {placementPickExtension} from './extensions/placementPickField';
 import {rgbaPreviewExtension} from './extensions/rgbaPreview';
 import {screenImportFieldExtension} from './extensions/screenImportField';
 import {sliderRangeMutator} from './extensions/sliderRange';
@@ -4818,6 +4819,13 @@ const worldActorKind = defineBlock({
  * actor the load placed under that id (`placed`, a parameter of the map's
  * script). One actor, not a list: a placement is one thing.
  *
+ * In the game's code, the Main Screen's own, which runs outside its map's
+ * script, the actor is looked up on the Main Screen when the block runs
+ * (`World.mainScreenPlacement`).
+ *
+ * The menu's last row picks one by clicking it on the stage
+ * (`placementPick`); the row is never a value.
+ *
  * A placement since deleted leaves `undefined` here and a block over it
  * throws when it runs. Renaming rewrites the values that name it; nothing
  * softer is built (specs/MAP_SCRIPTS_PLAN.md).
@@ -4827,16 +4835,22 @@ const worldPlacement = defineBlock({
   message0: 'the %1',
   args0: [{type: 'field_dropdown', name: 'NAME', options: placementOptions}],
   output: 'Actor',
-  extensions: [placementOptionsExtension],
+  extensions: [placementOptionsExtension, placementPickExtension],
   style: 'sprite_blocks',
   tooltip:
     'Another actor placed on this map, by the name the map gives it — to ' +
     'move, remove, ask or tell.',
   generator: {
-    javascript(block) {
+    javascript(block, generator) {
       const id = String(block.getFieldValue('NAME') ?? '');
       if (!id || id === NONE_VALUE) {
         return ['[]', Order.ATOMIC] as [string, number];
+      }
+      if (!(generator as {__mapModule?: string}).__mapModule) {
+        return [
+          `world.mainScreenPlacement(${str(id)})`,
+          Order.FUNCTION_CALL,
+        ] as [string, number];
       }
       return [`placed[${str(id)}]`, Order.MEMBER] as [string, number];
     },

@@ -2362,6 +2362,17 @@ export class World {
     return this.rootSpace.loads.filter(load => load.screen);
   }
 
+  /**
+   * The actor the Main Screen placed under `id`, as a list of it or of none:
+   * `the ⟨placement⟩` in the game's code, which runs outside the Main
+   * Screen's script and so has no `placed` of its own. None before the Main
+   * Screen is loaded, which is where the editor's pictures are made.
+   */
+  mainScreenPlacement(id: string): Actor[] {
+    const found = this.screens()[0]?.actors.find(actor => actor.id === id);
+    return found ? [found] : [];
+  }
+
   /** How big the screen is, in tiles: its own bounds, beside `setViewSize`. */
   setScreenSize(columns: number, rows: number): void {
     this.onScreen(() => this.setMapSize(columns, rows));

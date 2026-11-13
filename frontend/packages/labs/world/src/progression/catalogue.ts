@@ -2820,9 +2820,11 @@ export const TILES: readonly Tile[] = [
     task: 'The health bar never moves. Make the Main Screen hear the Player being damaged, and fill the bar.',
     requires: ['story/screen'],
     unlocks: [{kind: 'block', type: 'world_subject_actor'}],
-    // A fraction is a division, and Story is reached without Math.
+    // A fraction is a division, and Story is reached without Math. Naming the
+    // bar is `place/script`'s to give, and Story is reached without Place.
     offers: [
       {kind: 'block', type: 'math_arithmetic'},
+      {kind: 'block', type: 'world_placement'},
       {kind: 'affordance', id: 'map-scripts'},
     ],
     check: {

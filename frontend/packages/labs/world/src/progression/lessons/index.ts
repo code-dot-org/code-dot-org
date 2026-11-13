@@ -3959,9 +3959,9 @@ what happens to **any** actor of a kind, and set the bar from it.
 ### What you do
 
 1. Open the Main Screen's code. It hears **when any ⟨Player⟩ is created**
-   and fills **any ⟨Progress Bar⟩**, the only one there is, from it.
+   and fills **the ⟨HealthBar⟩** from it.
 2. Add **when any ⟨Player⟩ is damaged** from the Health drawer.
-3. Under it, **set fraction of ⟨any Progress Bar⟩** to **health of ⟨subject
+3. Under it, **set fraction of ⟨the HealthBar⟩** to **health of ⟨subject
    actor⟩ ÷ most health of ⟨subject actor⟩**. **subject actor** is the
    Player that was hurt; the **+** on the hat has it.
 4. Run it and walk into the Crawler. The bar goes down with each hit.

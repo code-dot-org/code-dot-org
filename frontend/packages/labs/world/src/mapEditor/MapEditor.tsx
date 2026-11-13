@@ -95,6 +95,7 @@ import {
   parseMap,
   type MapDoc,
   type WorkspaceState,
+  withPlacementPicked,
 } from './mapModel';
 import {MapStage} from './MapStage';
 import {PlaceHeading} from './PlaceHeading';
@@ -830,6 +831,29 @@ export const MapEditor = ({
     setRevealer('placement', () => false);
     return () => setRevealer('placement', null);
   }, [scriptOpen]);
+  // `the ⟨placement⟩` picked by clicking it: the code gives way to the stage,
+  // and the click is written into the block by its id (`placementPick`).
+  const [pickFor, setPickFor] = useState<{
+    step: NonNullable<typeof script>;
+    blockId: string;
+  } | null>(null);
+  const pickOn = document.scriptKind === 'screen' ? 'screen' : 'map';
+  // Code opened any other way ends a pick that was waiting.
+  useEffect(() => {
+    if (script) {
+      setPickFor(null);
+    }
+  }, [script]);
+  const backToCode = (picked?: string) => {
+    if (!pickFor) {
+      return;
+    }
+    if (picked !== undefined) {
+      commit(withPlacementPicked(map, pickFor.blockId, picked));
+    }
+    setPickFor(null);
+    setScript(pickFor.step);
+  };
   const mapModule = useMemo(
     () => document.modulePath(filePath(currentSources.source, fileId) ?? ''),
     [currentSources, fileId, document],
@@ -879,6 +903,11 @@ export const MapEditor = ({
         onChange={writeScript}
         onBack={onTrail ? undefined : () => setScript(null)}
         backLabel={document.scriptKind === 'screen' ? 'Screen' : 'Map'}
+        pickOn={pickOn}
+        onPickPlacement={blockId => {
+          setPickFor({step: script, blockId});
+          setScript(null);
+        }}
         isReadOnly={isReadOnly}
       />
     );
@@ -1176,6 +1205,15 @@ export const MapEditor = ({
           canDock={(filePath(currentSources.source, fileId) ?? '').endsWith(
             '.screen',
           )}
+          pickPlacement={
+            pickFor
+              ? {
+                  on: pickOn,
+                  onPick: id => backToCode(id),
+                  onCancel: () => backToCode(),
+                }
+              : undefined
+          }
           onEditScript={id => {
             setScript(
               id !== undefined ? {kind: 'placement', id} : {kind: 'map'},

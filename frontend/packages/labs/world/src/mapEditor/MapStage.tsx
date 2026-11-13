@@ -324,6 +324,16 @@ export interface MapStageProps {
    */
   onEditScript?: (id: string | undefined) => void;
   /**
+   * While set, the next click names a placement for the code it came from
+   * (`blockly/placementPick`): an actor answers `onPick` with its id, and
+   * nothing, or Escape, answers `onCancel`. `on` is `screen` or `map`.
+   */
+  pickPlacement?: {
+    on: string;
+    onPick: (id: string) => void;
+    onCancel: () => void;
+  };
+  /**
    * Undo and redo, which the editor keeps (`editHistory`); asked for by the
    * usual keys while the stage has focus.
    */
@@ -557,6 +567,7 @@ export const MapStage = ({
   onDocChange,
   onDocPreview,
   onEditScript,
+  pickPlacement,
   onPutDown,
   onBackToTile,
   propertiesSlot,
@@ -2121,6 +2132,16 @@ export const MapStage = ({
     // Left button while POINTING a reference: the click chooses, and does not
     // select or drag. Changing the selection would take away the very actor
     // whose property is being set, which is the one thing this must not do.
+    if (pickPlacement) {
+      event.preventDefault();
+      const named = hit && mapRef.current.actors.find(one => one.id === hit.id);
+      if (named?.id) {
+        pickPlacement.onPick(named.id);
+      } else {
+        pickPlacement.onCancel();
+      }
+      return;
+    }
     if (picking && selectedActor) {
       event.preventDefault();
       setPicking(null);
@@ -2394,6 +2415,25 @@ export const MapStage = ({
    */
   const [announcement, setAnnouncement] = useState('');
   const say = (what: string) => setAnnouncement(what);
+  // A pick for the code is cancelled by Escape wherever the focus is: it
+  // arrives from a workspace that has just gone, and the focus with it.
+  const cancelPick = useRef(pickPlacement?.onCancel);
+  cancelPick.current = pickPlacement?.onCancel;
+  const pickingForCode = pickPlacement !== undefined;
+  useEffect(() => {
+    if (!pickingForCode) {
+      return undefined;
+    }
+    canvasRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        cancelPick.current?.();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pickingForCode]);
 
   // A press focuses the canvas too, and its pointer is the cursor then.
   const pointerFocus = useRef(false);
@@ -3350,7 +3390,7 @@ export const MapStage = ({
       // which is the color the line to it will be.
       strokeActorBox(
         hoveredTransform,
-        picking ? REFERENCE : HOVER,
+        picking || pickPlacement ? REFERENCE : HOVER,
         hoveredType,
         hoveredKey,
         hoveredId ?? undefined,
@@ -3547,6 +3587,7 @@ export const MapStage = ({
     selectedSchema,
     // …and the hover changes color while a reference is being pointed.
     picking,
+    pickPlacement,
     // The world may say how much of itself is on screen while this is open.
     visible,
     // …and the corner marks come and go with their toggle.
@@ -3574,7 +3615,7 @@ export const MapStage = ({
     styles.canvas,
     // Pointing borrows the crosshair, which is the one cursor that already
     // means "this click is a choice, not a grab".
-    picking ? styles.picking : '',
+    picking || pickPlacement ? styles.picking : '',
     panning
       ? styles.panning
       : selected
@@ -4233,6 +4274,20 @@ export const MapStage = ({
 
   return (
     <div className={styles.stage} ref={stageRef}>
+      {pickPlacement && (
+        <div className={styles.pickBanner} role="status">
+          <span>
+            Click an actor on the {pickPlacement.on} to name it in the code.
+          </span>
+          <Button
+            variant="text"
+            size="extraSmall"
+            onClick={pickPlacement.onCancel}
+          >
+            Cancel
+          </Button>
+        </div>
+      )}
       <canvas
         ref={canvasRef}
         className={canvasClass}

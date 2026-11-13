@@ -52,6 +52,9 @@ const MANY_BY_TYPE = new Set([
   'world_extreme_actor',
   // None at all, which wants the wrapper as a search matching nothing does.
   'world_no_actors',
+  // A placement named from the game's code is one actor or none: none before
+  // the Main Screen is loaded (`World.mainScreenPlacement`).
+  'world_placement',
 ]);
 
 /**

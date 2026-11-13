@@ -74,6 +74,9 @@ const RUNTIME_ONLY: Record<string, string> = {
     'read by name from a map or another screen, whose code runs once the ' +
     'world is built and the screen is shown (specs/SCREEN_STACK_PLAN.md)',
   setValueNamed: 'the same, to write one',
+  mainScreenPlacement:
+    'read from a handler in the game\u2019s code, which runs once the Main ' +
+    'Screen has placed its actors (specs/ACTOR_SUBJECT_PLAN.md)',
   useChannel: 'which project this is arrives with the driver',
   type:
     'typing is read by the frame after the one that typed it, and a world ' +

@@ -568,6 +568,17 @@ below, and are listed last.
   properties are back in the column beside the map."
 - **Untested**: no screen reader; the announcements are seen in unit tests.
 
+### Picking a placement for the code (ACTOR_SUBJECT_PLAN.md)
+
+- **Picking is by pointer only.** The dropdown is the keyboard's way: it
+  lists every placement by id. Escape cancels a pick from anywhere on the
+  page.
+- **The banner is a `status` region**, so its words are announced when the
+  stage comes up; the stage's canvas takes the focus.
+- **Nothing says where the focus went** on the way back to the code, and the
+  block that was picked for is not focused again.
+- **Untested**: no screen reader.
+
 ### A dark-theme and keyboard pass over the shell (November 2026)
 
 Seen in a headless browser at 1500 by 1000, in the Dark theme, and walked

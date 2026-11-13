@@ -154,7 +154,8 @@ describe('the module a map compiles to', () => {
     expect(js).toContain('world.emitNamed("quit");');
     expect(js).not.toContain("from 'screens/main'");
     expect(js).not.toContain('export const QuitEvent');
-    expect(js).toContain('world.removeActor(placed["Pause"]);');
+    // One actor or none, so the statement runs over what is there.
+    expect(js).toContain('WorldLab.each(placed["Pause"], subject => {');
   });
 
   it('imports the engine when its code names it', async () => {
@@ -207,11 +208,11 @@ describe('assembleMapModule', () => {
 });
 
 describe('the ⟨placement⟩', () => {
-  const emit = (name: string): string => {
+  const emit = (name: string, mapModule?: string): string => {
     const definition = DOMAIN_BLOCKS.find(b => b.type === 'world_placement')!;
     const [code] = definition.generator.javascript(
       {getFieldValue: () => name} as never,
-      {} as never,
+      {__mapModule: mapModule} as never,
       {} as never,
     ) as [string, number];
     return code;
@@ -219,7 +220,12 @@ describe('the ⟨placement⟩', () => {
 
   it('is the actor the load placed under that id', () => {
     setCurrentPlacements(['Door']);
-    expect(emit('Door')).toBe('placed["Door"]');
+    expect(emit('Door', 'maps/main')).toBe('placed["Door"]');
+  });
+
+  it('is looked up on the Main Screen from the game’s code', () => {
+    setCurrentPlacements(['HealthBar']);
+    expect(emit('HealthBar')).toBe('world.mainScreenPlacement("HealthBar")');
   });
 
   it('is nobody when the map has nothing to name', () => {

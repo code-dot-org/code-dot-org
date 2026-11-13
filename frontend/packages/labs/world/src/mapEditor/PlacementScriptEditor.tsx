@@ -50,6 +50,7 @@ import {
   setFileContext,
 } from '../blockly/misplacedBlocks';
 import {setCurrentPlacements} from '../blockly/moduleOptions';
+import {setPlacementPicker} from '../blockly/placementPick';
 import {projectOwnMetas, projectRuleMetas} from '../blockly/projectModules';
 import {standInBlocks} from '../blockly/standInBlocks';
 import {withoutBlocks, withoutEmptyHeadings} from '../blockly/toolboxFilter';
@@ -101,6 +102,13 @@ export interface PlacementScriptEditorProps {
   onBack?: () => void;
   /** What the way back says: the map, or the screen. */
   backLabel?: string;
+  /**
+   * Pick `the ⟨placement⟩` for a block on the stage, which is `pickOn`
+   * (`blockly/placementPick`). The blocks are saved first, so the block's id
+   * is in them to be written to.
+   */
+  pickOn?: string;
+  onPickPlacement?: (blockId: string) => void;
   isReadOnly: boolean;
 }
 
@@ -116,6 +124,8 @@ export const PlacementScriptEditor = ({
   onChange,
   onBack,
   backLabel = 'Map',
+  pickOn,
+  onPickPlacement,
   isReadOnly,
 }: PlacementScriptEditorProps) => {
   const {currentSources} = useSources<MultiFileSource>();
@@ -217,6 +227,25 @@ export const PlacementScriptEditor = ({
   const loadedWorkspace = useRef<Blockly.WorkspaceSvg | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const onPickRef = useRef(onPickPlacement);
+  onPickRef.current = onPickPlacement;
+  const canPick = Boolean(pickOn && onPickPlacement && !isReadOnly);
+  useEffect(() => {
+    if (!canPick || !pickOn) {
+      return undefined;
+    }
+    setPlacementPicker({
+      on: pickOn,
+      pick: blockId => {
+        const workspace = workspaceRef.current;
+        if (workspace) {
+          onChangeRef.current(sections.save(workspace));
+        }
+        onPickRef.current?.(blockId);
+      },
+    });
+    return () => setPlacementPicker(null);
+  }, [canPick, pickOn]);
   useEffect(() => {
     return () => {
       loadedWorkspace.current = null;

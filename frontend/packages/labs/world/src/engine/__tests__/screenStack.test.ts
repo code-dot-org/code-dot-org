@@ -75,6 +75,15 @@ describe('the stack of screens', () => {
     expect(named(world, 'Menu')).toBeDefined();
   });
 
+  it('names a Main Screen placement for the game’s code, or nobody', () => {
+    const world = makeWorld();
+    expect(world.mainScreenPlacement('Menu')).toEqual([named(world, 'Menu')]);
+    // Not the World's, and not a screen shown over the Main Screen.
+    expect(world.mainScreenPlacement('Coin')).toEqual([]);
+    world.showScreen('screens/pause');
+    expect(world.mainScreenPlacement('Resume')).toEqual([]);
+  });
+
   it('puts a screen on top, and going back takes it off', () => {
     const world = makeWorld();
     world.showScreen('screens/pause');

@@ -319,6 +319,44 @@ export function renamePlacementReferences(
   };
 }
 
+/**
+ * The document with the `the ⟨placement⟩` block `blockId` naming `id`, in
+ * whichever of its workspaces holds it: a placement picked on the stage for
+ * the code (`blockly/placementPick`).
+ */
+export function withPlacementPicked(
+  doc: MapDoc,
+  blockId: string,
+  id: string,
+): MapDoc {
+  const pick = (value: unknown): unknown => {
+    if (Array.isArray(value)) {
+      return value.map(pick);
+    }
+    if (!value || typeof value !== 'object') {
+      return value;
+    }
+    const record = value as Record<string, unknown>;
+    const picked: Record<string, unknown> = {};
+    for (const [key, held] of Object.entries(record)) {
+      picked[key] = pick(held);
+    }
+    if (record.type === 'world_placement' && record.id === blockId) {
+      picked.fields = {...(record.fields as object), NAME: id};
+    }
+    return picked;
+  };
+  return {
+    ...doc,
+    ...(doc.blocks ? {blocks: pick(doc.blocks) as WorkspaceState} : {}),
+    actors: doc.actors.map(actor =>
+      actor.blocks
+        ? {...actor, blocks: pick(actor.blocks) as WorkspaceState}
+        : actor,
+    ),
+  };
+}
+
 /** The map without the placement `id`. */
 export function withoutPlacement(doc: MapDoc, id: string): MapDoc {
   return {...doc, actors: doc.actors.filter(a => a.id !== id)};

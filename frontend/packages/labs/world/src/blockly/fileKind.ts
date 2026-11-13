@@ -56,7 +56,8 @@ export const ROOT_HOMES: ReadonlyMap<string, ReadonlySet<FileKind>> = new Map([
   // …and the root a map's workspace opens with, which every other Blockly
   // file kind already had (specs/MAP_EVENTS_PLAN.md).
   ['world_map', new Set<FileKind>(['map'])],
-  ['world_placement', new Set<FileKind>(['map', 'placement'])],
+  // A screen's own code names its placements as well (`the ⟨HealthBar⟩`).
+  ['world_placement', new Set<FileKind>(['map', 'placement', 'screen'])],
   ['world_unload_this_map', new Set<FileKind>(['map', 'placement'])],
   // A layer's name is its map's, so a block naming one is the map's too.
   ['world_all_actors_in_layer', new Set<FileKind>(['map', 'placement'])],

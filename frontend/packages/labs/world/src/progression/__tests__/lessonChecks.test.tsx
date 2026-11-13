@@ -2723,10 +2723,7 @@ describe('the watch lesson’s check', () => {
             type: 'world_set_ActorsProgressBar_FractionProperty',
             inputs: {
               ACTOR: {
-                block: {
-                  type: 'world_actor_kind',
-                  fields: {ACTOR: 'actors/progressBar'},
-                },
+                block: {type: 'world_placement', fields: {NAME: 'HealthBar'}},
               },
               VALUE: {
                 block: {

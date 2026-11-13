@@ -21,6 +21,7 @@ import {editingActorModule} from './editingRule';
 import {IMPORT_EFFECT_VALUE} from './effectImport';
 import {label} from './label';
 import {localizeLabel, localizeText} from './localizeBlocks';
+import {PICK_PLACEMENT_VALUE, placementPickOn} from './placementPick';
 import {projectImage} from './projectImages';
 
 // `[label, path]` dropdown options, refreshed from the project (projectModules).
@@ -203,12 +204,21 @@ export function setCurrentPlacements(ids: readonly string[]): void {
   currentPlacements = [...ids];
 }
 
-/** Rows for `the ⟨placement⟩`: this map's placements, or a fallback. */
+/**
+ * Rows for `the ⟨placement⟩`: this map's placements, or a fallback, and a row
+ * that picks one on the stage where an editor can (`placementPick`).
+ */
 export function placementOptions(): Array<[string, string]> {
-  return orNone(
-    currentPlacements.map(id => [id, id]),
-    '(no placements yet)',
-  );
+  const on = placementPickOn();
+  return [
+    ...orNone(
+      currentPlacements.map(id => [id, id]),
+      '(no placements yet)',
+    ),
+    ...(on
+      ? [[`Pick on the ${on}…`, PICK_PLACEMENT_VALUE] as [string, string]]
+      : []),
+  ];
 }
 
 /** Replace the layer registry. */

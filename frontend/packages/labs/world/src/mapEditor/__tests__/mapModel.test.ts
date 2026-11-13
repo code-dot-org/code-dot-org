@@ -26,6 +26,7 @@ import {
   withBackground,
   withScreenBackground,
   renamePlacementReferences,
+  withPlacementPicked,
   withoutPlacement,
   MAX_MAP_TILES,
   MIN_MAP_TILES,
@@ -553,6 +554,26 @@ describe('a placement’s workspace', () => {
     expect(renamed.actors[2].blocks).toEqual(naming('Quit'));
     expect(renamed.actors[0]).toBe(map.actors[0]);
     expect(map.actors[1].blocks).toEqual(naming('Pause'));
+  });
+
+  it('names what was picked on the stage, in the one block asked for', () => {
+    const picking = (id: string, name: string) => ({
+      blocks: {
+        blocks: [{type: 'world_placement', id, fields: {NAME: name}}],
+      },
+    });
+    const map: MapDoc = {
+      type: 'map',
+      size: {width: 10, height: 10},
+      tile: {width: 32, height: 32},
+      actors: [{type: 'actors/button', id: 'Quit', blocks: picking('b1', '')}],
+      blocks: picking('b2', ''),
+    };
+
+    const picked = withPlacementPicked(map, 'b1', 'Pause');
+
+    expect(picked.actors[0].blocks).toEqual(picking('b1', 'Pause'));
+    expect(picked.blocks).toEqual(picking('b2', ''));
   });
 });
 

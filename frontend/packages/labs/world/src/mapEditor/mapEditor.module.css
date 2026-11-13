@@ -201,6 +201,23 @@
   cursor: crosshair;
 }
 
+/* What a click does while a placement is picked for the code. */
+.pickBanner {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  z-index: 2;
+  white-space: nowrap;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px 4px 12px;
+  border-radius: 4px;
+  background: var(--background-neutral-primary, #fff);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+  font-size: 0.875rem;
+}
+
 /* Floating view controls (zoom readout + reset), top-right of the stage. */
 .toolbar {
   position: absolute;
@@ -265,6 +282,7 @@
 }
 
 /* The palette's column, holding a selection's inspector in its place. */
+
 /* The column beside the stage: Properties or the Toolbox. */
 .side {
   display: flex;
