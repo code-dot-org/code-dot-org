@@ -2816,16 +2816,11 @@ export const TILES: readonly Tile[] = [
     at: at('story', 5, 1),
     title: 'A bar about the player',
     teaches:
-      'A handler can be about a value rather than an actor, and hears whichever actor the value holds when the event happens.',
-    task: 'The health bar never moves. Make it hear the current player being damaged.',
+      'A screen’s code can hear what happens to any actor of a kind, and set another actor from it.',
+    task: 'The health bar never moves. Make the Main Screen hear the Player being damaged, and fill the bar.',
     requires: ['story/screen'],
-    unlocks: [
-      {kind: 'affordance', id: 'subject-properties'},
-      {kind: 'block', type: 'world_subject_actor'},
-    ],
-    // A fraction is a division, and Story is reached without Math. The bar's
-    // code is a placement's, which is `place/script`'s to give, and Story is
-    // reached without Place.
+    unlocks: [{kind: 'block', type: 'world_subject_actor'}],
+    // A fraction is a division, and Story is reached without Math.
     offers: [
       {kind: 'block', type: 'math_arithmetic'},
       {kind: 'affordance', id: 'map-scripts'},
@@ -2834,7 +2829,7 @@ export const TILES: readonly Tile[] = [
       kind: 'outcome',
       says: 'Walking into the Crawler empties the bar as it empties the Player.',
       falsePass:
-        'A handler about `any ⟨Player⟩` instead of `current player`, which moves the bar the same way in a game with one Player. The check accepts it: the two differ only once the value is set to another actor, which this level never does.',
+        'A bar set to the Player’s health over a fixed 3 rather than its most health, which matches here because the Player starts with 3. The check accepts it: the two differ only for an actor with more or less, which this level never has.',
       run: {
         probes: {
           health: {kind: 'property', of: 'Player', name: 'health'},

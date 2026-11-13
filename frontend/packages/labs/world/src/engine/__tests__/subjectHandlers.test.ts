@@ -1,7 +1,7 @@
-// An actor's event heard through a subject read when it happens
-// (specs/PROPERTY_SUBJECTS_PLAN.md, step 2).
+// An actor's event heard through a subject read when it happens: how a
+// screen's own code hears `any ⟨kind⟩`.
 
-import {describe, expect, it, vi} from 'vitest';
+import {describe, expect, it} from 'vitest';
 
 import {ActorBuilder} from '../builders/ActorBuilder';
 import {WorldBuilder} from '../builders/WorldBuilder';
@@ -13,14 +13,6 @@ const HURT: GameEvent = {id: 'hurt', ownerId: 'rules/health'};
 
 const makeWorld = () => {
   const builder = new WorldBuilder({id: 'w', name: 'W'});
-  const current = builder.defineProperty(
-    'current_player',
-    'actor',
-    [] as Actor[],
-    {
-      name: 'current player',
-    },
-  );
   const world = builder.instantiate();
   world.define(
     'actors/player',
@@ -32,7 +24,7 @@ const makeWorld = () => {
       {type: 'actors/player', id: 'Two'},
     ],
   });
-  return {world, current, one, two};
+  return {world, one, two};
 };
 
 /** Raise `hurt` on each actor, and run the queue. */
@@ -83,20 +75,6 @@ describe('a subject read when the event happens', () => {
     expect(heard).toEqual(['One', 'Two']);
   });
 
-  it('reads a game value by name, as a screen’s code does', () => {
-    const {world, current, one, two} = makeWorld();
-    const heard: string[] = [];
-    world.onSubject(
-      () => world.valueNamed('current player') as Actor[],
-      HURT,
-      (_world, actor) => heard.push(actor.id),
-    );
-
-    world.set(current, [two]);
-    hurt(world, one, two);
-    expect(heard).toEqual(['Two']);
-  });
-
   it('runs after the actor’s own handlers', () => {
     const {world, one} = makeWorld();
     const order: string[] = [];
@@ -136,41 +114,19 @@ describe('a subject read when the event happens', () => {
   });
 });
 
-describe('a subject that holds nobody', () => {
-  it('says so once, by the property’s name', () => {
-    const {world, one} = makeWorld();
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    world.onSubject(
-      () => [],
-      HURT,
-      () => {},
-      'current player',
-    );
-
-    hurt(world, one);
-    hurt(world, one);
-
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0][0]).toContain('“current player” holds nobody');
-    warn.mockRestore();
-  });
-
-  it('counts a removed actor as nobody', () => {
+describe('a removed actor', () => {
+  it('is nobody, whatever the subject still answers', () => {
     const {world, one, two} = makeWorld();
     const heard: string[] = [];
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     world.onSubject(
-      () => [one],
+      () => [one, two],
       HURT,
       (_world, actor) => heard.push(actor.id),
-      'current player',
     );
     world.removeActor(one);
     world.tick(1 / 60);
 
-    hurt(world, two);
-    expect(heard).toEqual([]);
-    expect(warn).toHaveBeenCalledTimes(1);
-    warn.mockRestore();
+    hurt(world, one, two);
+    expect(heard).toEqual(['Two']);
   });
 });

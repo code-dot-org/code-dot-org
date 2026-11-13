@@ -3920,9 +3920,8 @@ a Quit button.
 // ── story/watch ──────────────────────────────────────────────────────────────
 
 /**
- * The starter, its health bar hearing only `player arrived`: full when the
- * game starts, and full however often the Player is hurt
- * (specs/PROPERTY_SUBJECTS_PLAN.md, step 6).
+ * The starter, its Main Screen filling the health bar only as the Player is
+ * made: full when the game starts, and full however often the Player is hurt.
  */
 const watchSource = () => {
   const source = structuredClone(DEFAULT_PROJECT.source);
@@ -3930,14 +3929,10 @@ const watchSource = () => {
     file => file.name === 'main.screen',
   )!;
   const screen = JSON.parse(main.contents) as {
-    actors: Array<{
-      id: string;
-      blocks?: {blocks: {blocks: Array<{type: string}>}};
-    }>;
+    blocks: {blocks: {blocks: Array<{type: string}>}};
   };
-  const bar = screen.actors.find(actor => actor.id === 'HealthBar')!;
   // …and not healing either, which would be the answer written out.
-  bar.blocks!.blocks.blocks = bar.blocks!.blocks.blocks.filter(
+  screen.blocks.blocks.blocks = screen.blocks.blocks.blocks.filter(
     hat =>
       hat.type !== 'world_on_Health_IsDamagedEvent' &&
       hat.type !== 'world_on_Health_IsHealedEvent',
@@ -3957,21 +3952,18 @@ const watchLesson: WorldScenario = {
 Walk into the Crawler. The Player is hurt, and hurt again until the board
 says GAME OVER, and the health bar in the corner stays full the whole time.
 
-The bar is on the Main Screen and the Player is in the level, so the bar
-cannot name the Player. The game can: it keeps an actor value, **current
-player**, and sets it as the game starts. A handler can be about that value
-instead of about an actor, and it hears whichever actor the value holds when
-the event happens.
+The bar is on the Main Screen and the Player is in the level. The bar's own
+code can only hear what happens to the bar. The Main Screen's code can hear
+what happens to **any** actor of a kind, and set the bar from it.
 
 ### What you do
 
-1. Open the Main Screen, select the health bar, and open its code. It hears
-   **player arrived** and fills itself from **current player**.
-2. Add **when ⟨this actor⟩ is damaged** from the Health drawer, and change
-   **this actor** to **current player**.
-3. Under it, **set fraction of ⟨this actor⟩** to **health of ⟨subject
-   actor⟩ ÷ most health of ⟨subject actor⟩**. **subject actor** is the actor
-   the event happened to; the **+** on the hat has it.
+1. Open the Main Screen's code. It hears **when any ⟨Player⟩ is created**
+   and fills **any ⟨Progress Bar⟩**, the only one there is, from it.
+2. Add **when any ⟨Player⟩ is damaged** from the Health drawer.
+3. Under it, **set fraction of ⟨any Progress Bar⟩** to **health of ⟨subject
+   actor⟩ ÷ most health of ⟨subject actor⟩**. **subject actor** is the
+   Player that was hurt; the **+** on the hat has it.
 4. Run it and walk into the Crawler. The bar goes down with each hit.
 `.trim(),
 };

@@ -100,14 +100,12 @@ describe('every stock actor', () => {
 
   it('borrows a property when a rule owns the idea, and keeps its own when none does', () => {
     // An actor MAY keep its own now — they are exported, and every actor's are
-    // in every file's palette, so `set subject of ⟨any ⟨Health Bar⟩⟩` is a
-    // sentence a world can say (blockly/ownProperties).
+    // in every file's palette, so `set on of ⟨any ⟨Toggle⟩⟩` is a sentence a
+    // world can say (blockly/ownProperties).
     //
     // What decides which is whether the idea is shared. `text` is Writing's
     // because a Label and a Score and a Button all mean the same thing by it;
-    // `subject` is the Health Bar's because "whose health this bar is about"
-    // is nobody else's idea and a rule for it would be a rule for one
-    // property.
+    // `on` is the Toggle's because nobody else means it.
     const own = (id: string, contents: string) =>
       (parseActorOwnMeta(`actors/${id}`, contents)?.properties ?? []).map(
         property => property.id,
@@ -115,8 +113,7 @@ describe('every stock actor', () => {
     /** What each kind keeps for itself, and nothing keeps by accident. */
     const KEEPS: Record<string, readonly string[]> = {
       subject: [],
-      // Whose health this bar is about — nobody else's idea.
-      healthBar: ['subject'],
+      healthBar: [],
       // Whether the switch is on: the Toggle's, and what its two events say.
       toggle: ['on'],
       // A slider is as big as it says. What it was following is the Gestures
@@ -371,40 +368,22 @@ describe('Progress Bar', () => {
 });
 
 describe('Health Bar', () => {
-  it('hears its subject damaged and healed, and fills a progress bar', () => {
-    // IT IS A PROGRESS BAR THAT WORKS OUT ITS OWN FRACTION — literally, since
-    // it acts like one. `fraction` is that actor's own property, so the block
-    // this writes carries THAT file and this one has the slot because the
-    // description came across (`ActorBuilder.actsLike`).
-    //
-    // By events about its own `subject`, not by a step once a frame
-    // (specs/OWN_SUBJECTS_PLAN.md).
+  it('is a Progress Bar with no code of its own', () => {
+    // What fills it is the code of the actor it shows, or a screen's: an
+    // actor's code hears only that actor (specs/ACTOR_SUBJECT_PLAN.md).
     const held = types(healthBarActor);
-    const hats = [...healthBarActor.matchAll(/"SUBJECT": "([^"]+)"/g)].map(
-      match => match[1],
-    );
 
-    expect(held).toContain('world_on_Health_IsDamagedEvent');
-    expect(held).toContain('world_on_Health_IsHealedEvent');
-    expect(hats).toEqual([
-      'world_get_ActorsHealthBar_SubjectProperty',
-      'world_get_ActorsHealthBar_SubjectProperty',
-    ]);
-    expect(held).toContain('world_subject_actor');
-    expect(held).toContain('world_get_Health_HealthProperty');
-    expect(held).toContain('world_get_Health_MostHealthProperty');
-    expect(held).toContain('world_set_ActorsProgressBar_FractionProperty');
+    expect(held.filter(type => type.startsWith('world_on_'))).toEqual([]);
     expect(JSON.parse(healthBar)).not.toHaveProperty('steps');
     // …and NOT the picture, which is the Progress Bar's along with the colors
-    // it reads. A second copy of the track, the fill and the expression
-    // between them would be somewhere for the two to disagree — this file
-    // says `acts like` instead, in a row a learner can read.
+    // it reads. This file says `acts like` instead, in a row a learner can
+    // read.
     expect(held).toContain('world_acts_like');
     expect(JSON.parse(healthBar)).not.toHaveProperty('drawing');
     expect(held).not.toContain('world_get_Progress_BarColorProperty');
   });
 
-  it('says whose health it is about, and nothing about where it sits', () => {
+  it('has no health of its own, and says nothing about where it sits', () => {
     // TWO INTENTIONS, TWO PROPERTIES. An earlier version read the actor
     // Attachment pointed it at, so one line said both — which is right for a
     // bar over an enemy's head and impossible for the commonest health bar
@@ -419,9 +398,8 @@ describe('Health Bar', () => {
 
     // NONE, and that is the change: `Shows Progress` says what this actor IS,
     // and what it is is a Progress Bar — so it acts like one and the trait
-    // comes with it (`ActorBuilder.actsLike`). Whose health it shows is
-    // `subject`, its own property, because the health belongs to whatever that
-    // names. Electing Health here would give the BAR three hit points.
+    // comes with it (`ActorBuilder.actsLike`). Electing Health here would give
+    // the BAR three hit points.
     expect(elected).toEqual([]);
     expect(healthBarActor).toContain('actors/progressBar');
     // Attachment is a project's to add, and composes: set both and it is a

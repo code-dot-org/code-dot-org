@@ -215,17 +215,16 @@ this one ACT LIKE it, and the slots come across with the picture.
 It is not a HEALTH bar. What fills it is a project's own handler, and health is
 one of the things that might — which is what the fourth stock actor is.
 
-**Health Bar** carries the actor it is about, and hears that actor damaged
-and healed. One property, two hats, no rule and no trait:
+**Health Bar** acts like a Progress Bar and has no code. The actor it shows
+sets its fraction from its own code, or a screen's code does with `any`:
 
 ```
-set subject of ⟨any ⟨Health Bar⟩⟩ to ⟨this actor⟩
-set fraction of ⟨any ⟨Health Bar⟩⟩ to ⟨health ÷ most health of this actor⟩
+when ⟨this actor⟩ is damaged:
+  set fraction of ⟨health bar of this actor⟩ to ⟨health ÷ most health⟩
 ```
 
-(It asked its subject in a step once a frame until a kind's hat could be about
-its own property, specs/OWN_SUBJECTS_PLAN.md: `when ⟨subject⟩ is damaged` in
-its file. Whoever points it fills it then, since nothing has happened yet.)
+(It carried a `subject` and heard that actor's damage in its own code until
+November 2026, specs/ACTOR_SUBJECT_PLAN.md.)
 
 WHERE IT SITS IS A SEPARATE QUESTION, and that is the design. A bar in the
 corner of the screen shows the player and must not follow the player; a bar

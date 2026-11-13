@@ -172,6 +172,7 @@ function generateWorkspaces(
     generator.init(workspace);
     (generator as {__ruleModule?: string}).__ruleModule = modulePath;
     (generator as {__mapModule?: string}).__mapModule = modulePath;
+    (generator as {__placement?: boolean}).__placement = key !== 'map';
     const declared = camera
       ? [
           {
@@ -206,6 +207,7 @@ function generateWorkspaces(
       : [];
   });
   (generator as {__mapModule?: string}).__mapModule = undefined;
+  (generator as {__placement?: boolean}).__placement = undefined;
   (generator as {__ruleModule?: string}).__ruleModule = undefined;
   return {placements, mapLevel, definitions};
 }

@@ -148,7 +148,7 @@ describe('the lesson being done', () => {
 /** The affordances a lesson's steps cannot be done without. */
 const NEEDS: Partial<Record<TileId, readonly Affordance[]>> = {
   'motion/gravity': ['map-enhance'],
-  'story/watch': ['map-scripts', 'subject-properties'],
+  'story/watch': ['map-scripts'],
 };
 
 /** Every tile a learner must have finished to reach `id`. */

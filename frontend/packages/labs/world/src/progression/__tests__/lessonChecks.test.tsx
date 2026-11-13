@@ -2699,14 +2699,13 @@ describe('the screen lesson’s check', () => {
 });
 
 describe('the watch lesson’s check', () => {
-  // specs/PROPERTY_SUBJECTS_PLAN.md, step 6.
   const lesson = LESSONS['story/watch'];
 
-  /** The bar's code with `when ⟨subject⟩ is damaged` filling it again. */
-  const hearing = (subject: string) =>
+  /** The Main Screen's code with `when any ⟨Player⟩ is damaged` filling it. */
+  const hearing = () =>
     editing(lesson.source, 'main.screen', contents => {
       const screen = JSON.parse(contents) as {
-        actors: Array<{id: string; blocks: {blocks: {blocks: object[]}}}>;
+        blocks: {blocks: {blocks: object[]}};
       };
       const of = (exportName: string) => ({
         block: {
@@ -2714,32 +2713,35 @@ describe('the watch lesson’s check', () => {
           inputs: {ACTOR: {block: {type: 'world_subject_actor'}}},
         },
       });
-      screen.actors
-        .find(actor => actor.id === 'HealthBar')!
-        .blocks.blocks.blocks.push({
-          type: 'world_on_Health_IsDamagedEvent',
-          fields: {SUBJECT: subject},
-          x: 20,
-          y: 400,
-          next: {
-            block: {
-              type: 'world_set_ActorsProgressBar_FractionProperty',
-              inputs: {
-                ACTOR: {shadow: {type: 'world_this_actor'}},
-                VALUE: {
-                  block: {
-                    type: 'math_arithmetic',
-                    fields: {OP: 'DIVIDE'},
-                    inputs: {
-                      A: of('HealthProperty'),
-                      B: of('MostHealthProperty'),
-                    },
+      screen.blocks.blocks.blocks.push({
+        type: 'world_on_Health_IsDamagedEvent',
+        fields: {SUBJECT: 'actors/player'},
+        x: 20,
+        y: 400,
+        next: {
+          block: {
+            type: 'world_set_ActorsProgressBar_FractionProperty',
+            inputs: {
+              ACTOR: {
+                block: {
+                  type: 'world_actor_kind',
+                  fields: {ACTOR: 'actors/progressBar'},
+                },
+              },
+              VALUE: {
+                block: {
+                  type: 'math_arithmetic',
+                  fields: {OP: 'DIVIDE'},
+                  inputs: {
+                    A: of('HealthProperty'),
+                    B: of('MostHealthProperty'),
                   },
                 },
               },
             },
           },
-        });
+        },
+      });
       return JSON.stringify(screen);
     });
 
@@ -2748,11 +2750,8 @@ describe('the watch lesson’s check', () => {
     expect(passes).toBe(false);
   });
 
-  it('accepts the bar hearing `current player` being damaged', async () => {
-    const {passes, result} = await check(
-      'story/watch',
-      hearing('world_get_ScreensMain_CurrentPlayerProperty'),
-    );
+  it('accepts the Main Screen hearing any Player being damaged', async () => {
+    const {passes, result} = await check('story/watch', hearing());
     expect(result.error).toBeUndefined();
     expect(passes).toBe(true);
   });

@@ -40,12 +40,7 @@ import {useLocalization} from '@code-dot-org/core/plugins/localization';
 import {useSources} from '@code-dot-org/lab/contexts';
 
 import {buildDomainPalette} from '../blockly/domainBlocks';
-import {
-  setEditingActor,
-  setEditingFile,
-  setSubjectPropertiesWithheld,
-  SUBJECT_PROPERTIES,
-} from '../blockly/editingRule';
+import {setEditingActor, setEditingFile} from '../blockly/editingRule';
 import {type EventChoice} from '../blockly/eventChoices';
 import type {FileKind} from '../blockly/fileKind';
 import {eventsNarrowerFor, eventsUnheardBy} from '../blockly/kindEvents';
@@ -64,7 +59,6 @@ import {markCode} from '../blockly/workspaceRoots';
 import {useWorldBlocklyTheme} from '../blockly/worldBlocklyTheme';
 import {refreshFor} from '../library/refreshRegistries';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
-import {useMaybeProgression} from '../progression/progressionContext';
 import {projectFiles} from '../runtime/projectFiles';
 
 import styles from './mapEditor.module.css';
@@ -125,7 +119,6 @@ export const PlacementScriptEditor = ({
   isReadOnly,
 }: PlacementScriptEditorProps) => {
   const {currentSources} = useSources<MultiFileSource>();
-  const progression = useMaybeProgression();
   // `locale` is not read; it is the signal to translate again, as in the
   // file editor (`BlocklyFileEditor.localizedBlocks`).
   const locale = useLocalization();
@@ -141,11 +134,6 @@ export const PlacementScriptEditor = ({
   useMemo(() => refreshFor(currentSources.source), [currentSources]);
   useMemo(() => setCurrentPlacements(placements), [placements]);
 
-  // Whether a hat may be about an actor property yet (`eventSubject`).
-  const propertiesWithheld = progression?.gated
-    ? !progression.holds(SUBJECT_PROPERTIES)
-    : false;
-
   const {blocks, toolbox, unheard} = useMemo(() => {
     const rules = projectRuleMetas(files);
     const palette = buildDomainPalette(rules, {
@@ -154,10 +142,9 @@ export const PlacementScriptEditor = ({
       ownMapModule: mapModule,
     });
     const known = new Set(palette.blocks.map(block => block.type));
-    // The hats the placed actor cannot hear (`kindEvents`). Until a hat may
-    // be about a property, its handlers are about it and nobody else, so
-    // they are not offered; after, they are, and one left about this actor
-    // is marked (`misplacedBlocks`).
+    // The hats the placed actor cannot hear (`kindEvents`): its handlers are
+    // about it and nobody else (specs/ACTOR_SUBJECT_PLAN.md), so they are not
+    // offered, and one that arrives anyway is marked (`misplacedBlocks`).
     const unheard = actorKind
       ? eventsUnheardBy(
           palette.toolbox,
@@ -174,15 +161,11 @@ export const PlacementScriptEditor = ({
         }),
       ],
       toolbox: withAddRules(
-        withoutEmptyHeadings(
-          propertiesWithheld
-            ? withoutBlocks(palette.toolbox, unheard)
-            : palette.toolbox,
-        ),
+        withoutEmptyHeadings(withoutBlocks(palette.toolbox, unheard)),
       ),
       unheard,
     };
-  }, [files, kind, mapModule, actorKind, propertiesWithheld]);
+  }, [files, kind, mapModule, actorKind]);
   const localizedBlocks = useMemo(
     () => localizeBlocks(blocks),
     [blocks, locale],
@@ -207,14 +190,14 @@ export const PlacementScriptEditor = ({
 
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
   // A placed actor's "+" offers what its kind can hear, as the quick add
-  // does (`kindEvents`), until a hat may be about a property, as its drawers.
+  // does (`kindEvents`), and as its drawers.
   const narrowEvents = useMemo(() => {
-    if (!actorKind || !propertiesWithheld) {
+    if (!actorKind) {
       return undefined;
     }
     const narrow = eventsNarrowerFor(files);
     return (choices: EventChoice[]) => narrow(choices, actorKind);
-  }, [files, actorKind, propertiesWithheld]);
+  }, [files, actorKind]);
   const sections = useSectionWorkspace({
     memoryKey,
     definitions: blocks,
@@ -299,14 +282,13 @@ export const PlacementScriptEditor = ({
                   : undefined,
               );
               // Which file this is, and which actor a placement's code is
-              // about: what `this actor` draws, and which actor properties a
-              // hat may be about (`eventSubject`).
+              // about: what `this actor` draws, and that its hats hear only
+              // that actor (`eventSubject`).
               setEditingFile(workspace, mapModule);
               setEditingActor(
                 workspace,
                 kind === 'placement' ? actorKind : undefined,
               );
-              setSubjectPropertiesWithheld(workspace, propertiesWithheld);
               // …and which hats here the placed actor never hears.
               if (kind === 'placement') {
                 setFileContext(workspace, {

@@ -123,8 +123,7 @@ export type Affordance =
   | 'rule-properties'
   | 'rule-traits'
   | 'rule-blocks'
-  | 'rule-steps'
-  | 'subject-properties';
+  | 'rule-steps';
 
 export type Unlock = UnlockTarget & {
   /**

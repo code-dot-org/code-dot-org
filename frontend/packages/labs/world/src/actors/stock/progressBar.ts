@@ -60,8 +60,7 @@ const height = () => box('Height');
  *
  * EXPORTED, because a project may declare a bar of its OWN rather than
  * import this file, and the two tellings must
- * declare the same three properties or they are two different bars — the same
- * bargain `HEALTH_BAR_SUBJECT` strikes one file over.
+ * declare the same three properties or they are two different bars.
  *
  * `fraction` starts FULL, so a bar nobody has told anything to reads as a bar
  * rather than as an empty frame that looks deliberate. Red is the bar color

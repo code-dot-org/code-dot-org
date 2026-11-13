@@ -40,7 +40,7 @@ import {
 import {actorIconImage} from './actorIcons';
 import {actorIcon, actorThumbnail} from './actorThumbnails';
 import {editingActorModule} from './editingRule';
-import {SUBJECT_FIELD, subjectPropertyOf, THIS_FIELD} from './eventSubject';
+import {SUBJECT_FIELD, THIS_FIELD} from './eventSubject';
 import {NAME_FIELD, NAMED} from './extensions/addActorName';
 import {addOnChange, isStructuralChange} from './extensions/onChange';
 import {setKindChipReading} from './fields/kindChip';
@@ -153,9 +153,7 @@ const kindOfValue = (
 
 /** The kind a handler is about: its subject, when that is `any ⟨Kind⟩`. */
 const subjectOf = (hat: Surroundings): ActorAbout | undefined =>
-  subjectPropertyOf(hat as never)
-    ? undefined
-    : kindOfValue(hat.getFieldValue?.(SUBJECT_FIELD));
+  kindOfValue(hat.getFieldValue?.(SUBJECT_FIELD));
 
 /** Whether the code is the game's own, where a kind's hat binds `this actor`. */
 const inGameCode = (block: Surroundings): boolean =>
@@ -212,8 +210,7 @@ export function actorAbout(
       if (which === 'this') {
         // A world's hat names a kind, and in the game's own code `this actor`
         // is that kind's actor. In a map's or a placement's code it is the
-        // placement, whatever the hat is about (specs/PROPERTY_SUBJECTS_PLAN.md).
-        // An actor file's hat is `this actor`, and then the answer is the
+        // placement, whatever the hat is about. An actor file's hat is `this actor`, and then the answer is the
         // file's own.
         const subject = at.getFieldValue?.(SUBJECT_FIELD);
         if (subject) {
@@ -362,15 +359,11 @@ setChipPicture(hat => {
 });
 
 // A hat's chips (`fields/kindChip`): `this` and the file's actor, `any` and a
-// kind, a property by its name alone; and `some` before what the event
-// carries.
+// kind; and `some` before what the event carries.
 setKindChipReading(
   (hat, role) => {
     if (role === 'object') {
       return {word: 'some', takes: 'world_object_actor'};
-    }
-    if (subjectPropertyOf(hat)) {
-      return {word: '', takes: 'world_subject_actor'};
     }
     if (hat.getFieldValue(SUBJECT_FIELD) || inGameCode(hat as never)) {
       return {

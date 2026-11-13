@@ -1,20 +1,11 @@
-// "Health Bar" — a bar that fills itself in.
+// "Health Bar" — a Progress Bar for showing health.
 //
-// A Progress Bar is filled by somebody: set its fraction and it draws that
-// much. This one is filled by an ACTOR — point it at something and it rides
-// above that thing and shows how much health it has left.
-//
-// POINT IT AT SOMEBODY and that is the whole of the wiring:
-//
-//     set subject of ⟨any ⟨Health Bar⟩⟩ to ⟨this actor⟩
-//
-// `subject` IS ITS OWN, declared here with `define property` and belonging to
-// no rule. An earlier version put it in a rule because a `define property` was
-// module-local and nothing else could set one — which is the whole point of a
-// property on an interface element. It is exported now, and every actor's is
-// in every file's palette, so an actor may keep a name for something the way a
-// trait may (blockly/ownProperties). No rule, no trait, no ceremony: this bar
-// is one property and one picture.
+// IT HAS NO CODE. What moves it is the code of whatever it shows, or a
+// screen's: `when this actor is damaged` in the actor (the Health
+// enhancement writes that), or `when any ⟨Player⟩ is damaged` in the screen
+// the bar sits on. A bar about another actor, heard in the bar's own code,
+// was a handler nobody reading that actor's code would find
+// (specs/ACTOR_SUBJECT_PLAN.md).
 //
 // WHERE IT SITS IS A SEPARATE QUESTION, deliberately. A bar in the corner of
 // the screen shows the player and must not follow the player; a bar over an
@@ -39,75 +30,11 @@
 // placed from, so a Health Bar is never among them — a world's `set fraction
 // of ⟨any ⟨Progress Bar⟩⟩` does not reach into the health bars. What carries
 // is the trait, which is the relationship that asks what a thing can do.
-//
-// IT FILLS ITSELF BY EVENTS, not by a step once a frame: `when ⟨subject⟩ is
-// damaged` and `when ⟨subject⟩ is healed`, heard by every Health Bar about
-// its own `subject` (specs/OWN_SUBJECTS_PLAN.md). Whoever points the bar sets
-// its fraction then, since nothing has happened to the subject yet; a bar
-// pointed at nobody stays as it was last drawn, which is full.
 
-import type {ActorProperty} from '../actorData';
 import {actorDocument} from '../actorDocument';
-
-import {me, property} from './workspace';
-
-/**
- * The property this bar keeps: the actor it is about.
- *
- * Exported with the drawing below, because a project may declare this actor
- * itself rather than importing the file, and the two must declare the same
- * property or they are two different bars.
- */
-export const HEALTH_BAR_SUBJECT: ActorProperty = property('actor', 'subject');
-
-/** `health of ⟨subject actor⟩ ÷ most health of ⟨subject actor⟩`. */
-const healthLeft = () => {
-  const of = (exportName: string) => ({
-    block: {
-      type: `world_get_Health_${exportName}`,
-      inputs: {ACTOR: {block: {type: 'world_subject_actor'}}},
-    },
-  });
-  return {
-    block: {
-      type: 'math_arithmetic',
-      fields: {OP: 'DIVIDE'},
-      inputs: {A: of('HealthProperty'), B: of('MostHealthProperty')},
-    },
-  };
-};
-
-/**
- * `when ⟨subject⟩ ⟨event⟩: set fraction of ⟨this actor⟩ to what is left`,
- * for a Health event, given the getter of the `subject` this bar declares.
- */
-export const healthBarHears = (event: string, subjectGetType: string) => ({
-  type: `world_on_Health_${event}`,
-  fields: {SUBJECT: subjectGetType},
-  next: {
-    block: {
-      type: 'world_set_ActorsProgressBar_FractionProperty',
-      inputs: {ACTOR: me(), VALUE: healthLeft()},
-    },
-  },
-});
 
 export const healthBarActor = actorDocument({
   name: 'Health Bar',
-  // FIRST, so everything below overrides it rather than the other way about —
-  // that is what reading a file downwards means, and what lets a bar that
-  // wanted its own picture simply say so underneath.
   actsLike: 'actors/progressBar',
   icon: 'health',
-  properties: [HEALTH_BAR_SUBJECT],
-  code: [
-    healthBarHears(
-      'IsDamagedEvent',
-      'world_get_ActorsHealthBar_SubjectProperty',
-    ),
-    healthBarHears(
-      'IsHealedEvent',
-      'world_get_ActorsHealthBar_SubjectProperty',
-    ),
-  ],
 });

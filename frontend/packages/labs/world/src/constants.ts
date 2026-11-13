@@ -269,9 +269,6 @@ const HUD_HEIGHT = TILE_SIZE;
 /** …and how much of it the health bar takes, at its right. */
 const HEALTH_BAR_WIDTH = 96;
 
-/** The Main Screen's actor value naming the Player, and the getter for it. */
-const CURRENT_PLAYER = 'world_get_ScreensMain_CurrentPlayerProperty';
-
 /** `⟨health ÷ most health⟩ of ⟨who⟩`, the fraction a health bar shows. */
 const healthLeft = (who: () => object) => {
   const of = (exportName: string) => ({
@@ -286,49 +283,31 @@ const healthLeft = (who: () => object) => {
   };
 };
 
-/** `set fraction of ⟨this actor⟩ to ⟨value⟩`. */
-const showFraction = (value: object) => ({
-  type: 'world_set_ActorsProgressBar_FractionProperty',
-  inputs: {ACTOR: {shadow: {type: 'world_this_actor'}}, VALUE: value},
-});
-
-/** `when ⟨current player⟩ ⟨event⟩`: show what health the subject has left. */
-const hearsCurrentPlayer = (event: string, y: number) => ({
-  type: `world_on_Health_${event}`,
-  fields: {SUBJECT: CURRENT_PLAYER},
+/**
+ * `when any ⟨Player⟩ ⟨event⟩: set fraction of ⟨any Progress Bar⟩` to what
+ * health the Player has left. The game's code has no `the ⟨placement⟩`, and
+ * the HUD's bar is the starter's only Progress Bar.
+ */
+const barHears = (event: string, y: number) => ({
+  type: `world_on_${event}`,
+  fields: {SUBJECT: 'actors/player'},
   x: 20,
   y,
   next: {
-    block: showFraction(
-      healthLeft(() => ({block: {type: 'world_subject_actor'}})),
-    ),
+    block: {
+      type: 'world_set_ActorsProgressBar_FractionProperty',
+      inputs: {
+        ACTOR: {
+          block: {
+            type: 'world_actor_kind',
+            fields: {ACTOR: 'actors/progressBar'},
+          },
+        },
+        VALUE: healthLeft(() => ({block: {type: 'world_subject_actor'}})),
+      },
+    },
   },
 });
-
-/**
- * The health bar's own code: handlers, and nothing run every frame
- * (specs/PROPERTY_SUBJECTS_PLAN.md, step 5). Damage and healing move it,
- * and so does the game saying the player has arrived, which neither would.
- */
-const HEALTH_BAR_CODE = {
-  blocks: {
-    languageVersion: 0,
-    blocks: [
-      hearsCurrentPlayer('IsDamagedEvent', 20),
-      hearsCurrentPlayer('IsHealedEvent', 200),
-      {
-        type: 'world_on_ScreensMain_PlayerArrivedEvent',
-        x: 20,
-        y: 380,
-        next: {
-          block: showFraction(
-            healthLeft(() => ({block: {type: CURRENT_PLAYER}})),
-          ),
-        },
-      },
-    ],
-  },
-};
 
 /**
  * The starter's HUD: the Scoreboard and a health bar, in a bar docked above
@@ -336,17 +315,13 @@ const HEALTH_BAR_CODE = {
  * rest (specs/DOCKING_PLAN.md, step 6). Their positions are where the editor
  * first draws them; docked, the layout places them.
  *
- * The bar is a plain Progress Bar. The Player is in the level, a map this
- * screen cannot name a placement in, so the bar hears whoever the game's
- * `current player` holds.
+ * The bar is a plain Progress Bar with no code of its own: what moves it is
+ * the Main Screen's, which hears the Player (`MAIN_SCREEN_CODE`).
  */
 const STARTER_HUD = {
   actors: [
     place('actors/scoreboard', 'Scoreboard', tileCenter(3), tileCenter(0)),
-    {
-      ...place('actors/progressBar', 'HealthBar', tileCenter(8), tileCenter(0)),
-      blocks: HEALTH_BAR_CODE,
-    },
+    place('actors/progressBar', 'HealthBar', tileCenter(8), tileCenter(0)),
   ],
   layout: {
     split: 'down',
@@ -364,32 +339,16 @@ const STARTER_HUD = {
 };
 
 /**
- * The Main Screen's own code: as the game starts, name the Player and say it
- * has arrived. A game with levels says both again after each `load map`.
+ * The Main Screen's own code: the health bar follows the Player, from the
+ * moment it is made, which is again after each `load map`.
  */
 const MAIN_SCREEN_CODE = {
   blocks: {
     languageVersion: 0,
     blocks: [
-      {
-        type: 'world_on_screen_loads',
-        x: 20,
-        y: 20,
-        next: {
-          block: {
-            type: 'world_set_ScreensMain_CurrentPlayerProperty',
-            inputs: {
-              VALUE: {
-                block: {
-                  type: 'world_actor_kind',
-                  fields: {ACTOR: 'actors/player'},
-                },
-              },
-            },
-            next: {block: {type: 'world_emit_ScreensMain_PlayerArrivedEvent'}},
-          },
-        },
-      },
+      barHears('Space_CreatedEvent', 20),
+      barHears('Health_IsDamagedEvent', 200),
+      barHears('Health_IsHealedEvent', 380),
     ],
   },
 };
@@ -407,8 +366,6 @@ const MAIN_SCREEN = gameScreen(
         value: '30',
       },
     ],
-    properties: [{name: 'current player', type: 'actor', value: ''}],
-    events: [{name: 'player arrived'}],
     blocks: MAIN_SCREEN_CODE,
   },
   // A tile taller than the level, for the HUD bar over it, so the Viewport

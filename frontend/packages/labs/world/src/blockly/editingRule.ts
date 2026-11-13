@@ -7,13 +7,10 @@
 
 import type {Blockly} from '@code-dot-org/blockly';
 
-import type {UnlockTarget} from '../progression/types';
-
 /** The tags, on the workspace object itself. */
 interface Tagged {
   __editingActorModule?: string;
   __editingFileModule?: string;
-  __subjectPropertiesWithheld?: boolean;
 }
 
 /**
@@ -56,8 +53,7 @@ export function editingActorModule(
  *
  * The two tags above answer questions about a file's own subject — which rule
  * may not use itself, which actor `this actor` means. This one answers "where
- * am I": which map's layers a block may name (`layers`), and which file's own
- * properties a hat may be about (`eventSubject`).
+ * am I": which map's layers a block may name (`layers`).
  */
 export function setEditingFile(
   workspace: Blockly.Workspace,
@@ -80,37 +76,4 @@ export function editingFileModule(
     ? (workspace.targetWorkspace as (Blockly.WorkspaceSvg & Tagged) | undefined)
     : workspace;
   return target?.__editingFileModule;
-}
-
-/** The shelf's grant that lets a hat be about an actor property. */
-export const SUBJECT_PROPERTIES: UnlockTarget = {
-  kind: 'affordance',
-  id: 'subject-properties',
-};
-
-/**
- * Record whether a gated lab withholds actor properties as a hat's subject
- * (the `subject-properties` affordance, specs/PROPERTY_SUBJECTS_PLAN.md).
- */
-export function setSubjectPropertiesWithheld(
-  workspace: Blockly.Workspace,
-  withheld: boolean,
-): void {
-  (workspace as Tagged).__subjectPropertiesWithheld = withheld;
-}
-
-/** Whether this block's workspace withholds actor properties as subjects. */
-export function subjectPropertiesWithheld(
-  block: Blockly.Block | undefined,
-): boolean {
-  const workspace = block?.workspace as
-    | (Blockly.WorkspaceSvg & Tagged)
-    | undefined;
-  if (!workspace) {
-    return false;
-  }
-  const target = workspace.isFlyout
-    ? (workspace.targetWorkspace as (Blockly.WorkspaceSvg & Tagged) | undefined)
-    : workspace;
-  return target?.__subjectPropertiesWithheld ?? false;
 }

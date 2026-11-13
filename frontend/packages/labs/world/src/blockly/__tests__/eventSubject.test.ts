@@ -4,14 +4,14 @@
 import * as Blockly from 'blockly/core';
 import {beforeAll, describe, expect, it} from 'vitest';
 
-import {setEditingFile, setSubjectPropertiesWithheld} from '../editingRule';
+import {setEditingActor} from '../editingRule';
 import {
   ANY_INPUT,
   EVENT_SUBJECT_EXTENSION,
   eventSubjectExtension,
-  registerSubjectProperty,
   SUBJECT_FIELD,
   subjectKindOf,
+  subjectOptions,
   THIS_FIELD,
   THIS_INPUT,
 } from '../eventSubject';
@@ -110,35 +110,26 @@ describe('whose event a handler is', () => {
   });
 });
 
-describe('this actor, once a property is on offer', () => {
-  /** A placed actor's code, in the Main Screen, and a handler in it. */
-  const placed = (withheld: boolean) => {
+describe('in a placed actor’s code', () => {
+  /** A Player's code on a map, and a handler in it. */
+  const placed = (saved?: object) => {
     const workspace = new Blockly.Workspace();
-    setEditingFile(workspace, 'screens/main');
-    setSubjectPropertiesWithheld(workspace, withheld);
-    return workspace.newBlock(HAT);
+    setEditingActor(workspace, 'actors/player');
+    return saved
+      ? Blockly.serialization.blocks.append(saved as never, workspace)
+      : workspace.newBlock(HAT);
   };
+  const values = (hat: Blockly.Block) =>
+    subjectOptions(hat.getField(SUBJECT_FIELD) as never).map(([, v]) => v);
 
-  beforeAll(() => {
-    registerSubjectProperty('test_get_current_player', {
-      name: 'current player',
-      scope: 'world',
-      ref: {
-        source: 'project',
-        modulePath: 'screens/main',
-        exportName: 'CurrentPlayerProperty',
-      },
-    } as never);
+  it('is this actor in words, with no menu', () => {
+    expect(shown(placed())).toEqual([THIS_INPUT]);
+    expect(values(placed())).toEqual(['']);
   });
 
-  it('is the menu, so the hat can be pointed at one', () => {
-    const hat = placed(false);
+  it('offers a kind that arrived there only the way back', () => {
+    const hat = placed({type: HAT, fields: {[SUBJECT_FIELD]: 'actors/coin'}});
     expect(shown(hat)).toEqual([ANY_INPUT]);
-    hat.setFieldValue('test_get_current_player', SUBJECT_FIELD);
-    expect(shown(hat)).toEqual([ANY_INPUT]);
-  });
-
-  it('is plain words while the shelf withholds them', () => {
-    expect(shown(placed(true))).toEqual([THIS_INPUT]);
+    expect(values(hat)).toEqual(['', 'actors/coin']);
   });
 });

@@ -139,12 +139,15 @@ export const misplacementOf = (block: Blockly.Block): string | undefined => {
     if (context.kind === 'screen' && !subject) {
       return 'A screen’s handler is about a kind of actor: pick one after “any”.';
     }
-    // An actor file's handler is about this actor or its own property.
-    if (context.kind === 'actor' && subjectKindOf(block)) {
-      return 'This handler is about this actor: choose “this actor” instead of a kind.';
+    // An actor's code hears only that actor (specs/ACTOR_SUBJECT_PLAN.md).
+    if (
+      (context.kind === 'actor' || context.kind === 'placement') &&
+      subjectKindOf(block)
+    ) {
+      return 'This handler is about this actor: choose “this actor” instead of a kind, or move it to a screen’s code.';
     }
     if (!subject && context.unheard?.has(block.type)) {
-      return `A ${context.actorName ?? 'placed actor'} never hears this: choose a property or a kind instead of “this actor”.`;
+      return `A ${context.actorName ?? 'placed actor'} never hears this. Hear it in the code of the actor it happens to, or in a screen’s code with “any”.`;
     }
   }
   return undefined;

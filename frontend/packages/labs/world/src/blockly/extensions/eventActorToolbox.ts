@@ -1,11 +1,9 @@
 // The `+` on a hat: a flyout holding what the handler can name.
 //
-// Three things, in order, each only where the event has it
-// (specs/PROPERTY_SUBJECTS_PLAN.md):
+// Three things, in order, each only where the event has it:
 //
 //   - the SUBJECT, the actor the event happened to: `this actor` where the
-//     hat is about this actor, and `subject actor` where it is about a kind
-//     or a property;
+//     hat is about this actor, and `subject actor` where it is about a kind;
 //   - the OBJECT, the one actor the event carries: `object actor`;
 //   - the values the event's author named, one ordinary getter each
 //     (specs/EVENT_VALUES_PLAN.md).

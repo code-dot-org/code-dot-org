@@ -67,9 +67,7 @@ import {
   ANY_INPUT,
   eventSubjectExtension,
   SUBJECT_FIELD,
-  registerSubjectProperty,
   subjectKindOf,
-  subjectPropertyOf,
   THIS_FIELD,
   THIS_INPUT,
 } from './eventSubject';
@@ -1210,6 +1208,10 @@ const subjectTarget = (
   return importVar(kind);
 };
 
+/** Whether the generator is writing one placement's code, not its map's own. */
+const inPlacement = (generator: JavascriptGenerator): boolean =>
+  Boolean((generator as {__placement?: boolean}).__placement);
+
 /** Wrap a handler body as the runtime `.on` registration on the target actor. */
 const onHandler = (
   target: string,
@@ -1252,32 +1254,6 @@ const onWorldHandler = (
  */
 type ScreenReach = 'copy' | 'named' | 'unseen' | 'import';
 
-/**
- * What an actor property holds, as code read when an event happens — a
- * handler's subject (specs/PROPERTY_SUBJECTS_PLAN.md). A game value by
- * where it is reached from (`screenReach`); an actor's own property on the
- * placement whose code this is, `actor`, which a game's own code has none of.
- * Nothing for one that cannot be reached from here.
- */
-const subjectRead = (
-  property: PropertyMeta,
-  generator: JavascriptGenerator,
-): string | undefined => {
-  const inMap = (generator as {__mapModule?: string}).__mapModule;
-  if (property.scope !== 'world') {
-    return inMap ? `actor.get(${refCode(property.ref, generator)})` : undefined;
-  }
-  switch (screenReach(property.ref, generator)) {
-    case 'copy':
-      return `map.get(${refCode(property.ref, generator)})`;
-    case 'named':
-      return `world.valueNamed(${str(property.id)})`;
-    case 'unseen':
-      return undefined;
-    default:
-      return `world.get(${refCode(property.ref, generator)})`;
-  }
-};
 const screenReach = (
   ref: MemberRef,
   generator: JavascriptGenerator,
@@ -1575,7 +1551,7 @@ const defineEventBlock = (event: EventMeta) => {
     registerEventLocals(eventBlockType(event), locals);
   }
   // The hat's `+`: the subject, the object, and the named values
-  // (`extensions/eventActorToolbox`, specs/PROPERTY_SUBJECTS_PLAN.md).
+  // (`extensions/eventActorToolbox`).
   registerEventFlyout(eventBlockType(event), {
     subject: forActor,
     object: Boolean(lonelyActor),
@@ -1689,44 +1665,23 @@ const defineEventBlock = (event: EventMeta) => {
             reach === 'copy' ? 'map' : 'world',
           );
         }
-        // ABOUT A PROPERTY, or a kind heard from a map's, a screen's or a
-        // placement's code: held by the World and read when the event
-        // happens, so it reaches the actors already there, follows a property
-        // set to another, and goes with the load that hung it. `actor` is not
-        // rebound, so `this actor` is still the placement; the actor the event
-        // happened to is `subject` (specs/PROPERTY_SUBJECTS_PLAN.md).
-        const property = subjectPropertyOf(block);
+        // A KIND HEARD FROM A SCREEN'S OWN CODE: held by the World and read
+        // when the event happens, so it reaches the actors already there and
+        // goes with the load that hung it. The actor the event happened to is
+        // `subject`.
         const kind = subjectKindOf(block);
         const inMap = (generator as {__mapModule?: string}).__mapModule;
-        // ABOUT THE ACTOR'S OWN PROPERTY, in an actor file: carried by the
-        // kind, so every actor of it hears the event through its own value
-        // (specs/OWN_SUBJECTS_PLAN.md). `actor` is the one that hears.
         const self = (generator as {__ruleModule?: string}).__ruleModule;
-        if (
-          property &&
-          property.scope !== 'world' &&
-          !inMap &&
-          self?.startsWith('actors/')
-        ) {
-          return (
-            `actor.onOwnSubject(${refCode(property.ref, generator)}, ` +
-            `${refCode(event.ref, generator)}, ` +
-            `(world, actor, subject, ${parameters.join(', ')}) => {\n${body}});\n`
-          );
+        // An actor's code hears only that actor (specs/ACTOR_SUBJECT_PLAN.md);
+        // a kind here is misplaced, and nothing hears it.
+        if (kind && (inPlacement(generator) || self?.startsWith('actors/'))) {
+          return '';
         }
-        if (property || (kind && inMap)) {
-          const read = property
-            ? subjectRead(property, generator)
-            : `world.actors.ofType(${str(kind!)})`;
-          if (read === undefined) {
-            return '';
-          }
+        if (kind && inMap) {
           return (
-            `world.onSubject((world) => ${read}, ` +
+            `world.onSubject((world) => world.actors.ofType(${str(kind)}), ` +
             `${refCode(event.ref, generator)}, ` +
-            `(world, subject, ${parameters.join(', ')}) => {\n${body}}` +
-            (property ? `, ${str(property.name)}` : '') +
-            ');\n'
+            `(world, subject, ${parameters.join(', ')}) => {\n${body}});\n`
           );
         }
         return onHandler(
@@ -3177,9 +3132,6 @@ const defineGetPropertyBlock = (property: PropertyMeta) => {
     // store narrows it (Traited), and this is what covers every path that does
     // not go through the store.
     registerManyActorBlock(type);
-    // …and a handler may be about whichever actor it holds
-    // (specs/PROPERTY_SUBJECTS_PLAN.md).
-    registerSubjectProperty(type, property);
   }
   registerMemberBlockType(type, property.ref);
 
@@ -4193,8 +4145,7 @@ registerValueShadows('world_kind_of', [
 
 /**
  * The OBJECT of an event: the one actor it carries — the one just touched,
- * the one just hit. Beside `subject actor`, the actor the event happened to
- * (specs/PROPERTY_SUBJECTS_PLAN.md).
+ * the one just hit. Beside `subject actor`, the actor the event happened to.
  *
  * `event value` says the same thing untyped, and would do: this is that block
  * with a name and a type. Both matter here. The name, because "the actor this
@@ -4232,13 +4183,12 @@ const worldObjectActor = defineBlock({
 
 /**
  * The SUBJECT of an event: the actor it happened to — the Player in `when
- * ⟨current player⟩ is damaged` (specs/PROPERTY_SUBJECTS_PLAN.md).
+ * any ⟨Player⟩ is damaged`.
  *
  * Where the subject is `this actor` the two are the same actor, and the hat
- * offers `this actor` instead. Where the World holds the handler — a subject
- * that is a property, or a kind heard from a map's, a screen's or a
- * placement's code — it is the handler's `subject`; anywhere else the
- * handler's actor.
+ * offers `this actor` instead. Where the World holds the handler — a kind
+ * heard from a screen's own code — it is the handler's `subject`; anywhere
+ * else the handler's actor.
  */
 const worldSubjectActor = defineBlock({
   type: 'world_subject_actor',
@@ -4259,7 +4209,7 @@ const worldSubjectActor = defineBlock({
       }
       const inMap = (generator as {__mapModule?: string}).__mapModule;
       const heldByWorld =
-        hat && (subjectPropertyOf(hat) || (subjectKindOf(hat) && inMap));
+        hat && subjectKindOf(hat) && inMap && !inPlacement(generator);
       return [heldByWorld ? 'subject' : 'actor', Order.ATOMIC] as [
         string,
         number,
@@ -9799,8 +9749,8 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // How long it has been here — what a bullet, a spark or a lapsing shield
       // compares against to know it is done.
       'world_actor_age',
-      // The actor an event happened to, under a hat about a kind or a
-      // property, and the one actor it carries (specs/PROPERTY_SUBJECTS_PLAN.md).
+      // The actor an event happened to, under a hat about a kind, and the one
+      // actor it carries.
       'world_subject_actor',
       'world_object_actor',
       // …and the other half of what a hat hands over: what the event CARRIED —

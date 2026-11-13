@@ -305,6 +305,7 @@ screen` is, and `map ⟨…⟩` is gone. Nothing worked a path out in code, so
   so any string can be plugged in instead.
 - **HUD bindings**, decided against: a display changes because a handler
   changed it, not because it was bound to a value. What a HUD needs is to
-  hear the right actor's events, which is specs/PROPERTY_SUBJECTS_PLAN.md.
+  hear the right actor's events: `any ⟨Player⟩` in the screen's own code
+  (specs/ACTOR_SUBJECT_PLAN.md).
 - **Editing a screen's values and events in the World inspector.** Pending
   from WORLD_AS_DATA_PLAN.md, and needed by step 4's palette only as data.

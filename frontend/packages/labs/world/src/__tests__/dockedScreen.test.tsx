@@ -35,7 +35,7 @@ describe.each(['simple', 'flappy', 'breakout'] as const)(
 );
 
 describe('the starter’s HUD', () => {
-  it('is a bar over the game, filled by the game’s `current player`', async () => {
+  it('is a bar over the game, filled by the game’s own code', async () => {
     const {world, modules} = await compileProject(
       projectFiles(WORLD_SCENARIOS.simple.source),
     );
@@ -47,7 +47,7 @@ describe('the starter’s HUD', () => {
     const fraction = modules['actors/progressBar'].FractionProperty as never;
     const bar = () => named('HealthBar').get(fraction) as unknown as number;
 
-    // Hurt before the first frame, so `player arrived` has a thing to show.
+    // Hurt before the first frame, so `is created` has a thing to show.
     named('Player').set(member('HealthProperty'), 1 as never);
     world.tick(1 / 60);
 

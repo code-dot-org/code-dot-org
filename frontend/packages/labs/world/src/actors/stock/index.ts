@@ -116,20 +116,14 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     for: 'interface',
     name: 'Health Bar',
     description:
-      'A bar that fills itself in. Point it at an actor with “subject”, set its “fraction” to that actor’s health, and it follows each time the actor is damaged or healed. Put it in the corner for a HUD, or set its parent to have it ride above the actor it is about.',
-    // HEALTH ALONE, for what it READS. The health belongs to the actor this
-    // bar is pointed at, and a `world_get_Health_…` block in a project without
-    // that rule is one the palette never mints — the file then fails to
-    // generate with nothing on screen saying why.
-    //
+      'A Progress Bar for health. Set its “fraction” to an actor’s health over its most health each time that actor is damaged or healed: in that actor’s own code, or in a screen’s code with “any”. Put it in the corner for a HUD, or set its parent to have it ride above the actor it is about.',
     // Everything a bar IS arrives with the bar it acts like: the fraction it
     // fills to and the two colors it fills with are the Progress Bar's own
-    // `define property` rows now, where they used to be a rule this had to
-    // ask for as well.
+    // `define property` rows.
     //
     // Where a bar sits is the project's business: one over an enemy's head is
     // the enemy's child (specs/PARENTING.md); one in the corner is nobody's.
-    requires: ['Health'],
+    requires: [],
     // …and the bar it IS. `acts like ⟨actors/progressBar⟩` names a module
     // path, and a path naming a file the project lacks inherits nothing at all
     // — no trait, no picture — which is a Health Bar that draws as a plain box

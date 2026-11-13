@@ -1,13 +1,8 @@
-// The imported Health Bar, PLAYED, pointed at nobody.
+// The imported Health Bar, PLAYED, with nothing telling it anything.
 //
-// A bar is placed before it is wired: `subject` starts empty, and a learner who
-// drags one in and reads the instructions has a bar watching nothing for as
-// long as that takes. It used to work out `health ÷ most health` in a step,
-// once a frame, and needed a guard so `health of ⟨nothing⟩` did not throw.
-// It fills itself by events about its subject now (specs/OWN_SUBJECTS_PLAN.md),
-// and a bar about nobody hears none: it runs without throwing and stays full.
-//
-// The other half — that a wired bar actually empties — is the enhancement's
+// The bar has no code: what fills it is the code of the actor it shows, or a
+// screen's (specs/ACTOR_SUBJECT_PLAN.md). Placed alone it runs without
+// throwing and stays full. That a wired bar empties is the enhancement's
 // test, which hurts and heals the actor a bar is about.
 
 import {describe, expect, it} from 'vitest';
@@ -40,7 +35,7 @@ const placeBar = {
   },
 };
 
-/** The empty scenario with a bar imported, placed, and pointed at nobody. */
+/** The empty scenario with a bar imported and placed. */
 const unwired = () => {
   const source = importStockActor(EMPTY_APP_PROJECT, healthBar).source;
   const world = Object.values(source.files).find(
@@ -69,18 +64,13 @@ const unwired = () => {
   };
 };
 
-describe('a Health Bar pointed at nobody', () => {
-  it('brings the rule it reads and the bar it IS', async () => {
-    // Health for what it reads off its subject, and the Progress Bar for what
-    // it is: the fraction it fills to and the two colors it fills with are
-    // that ACTOR's own `define property` rows now, and they come across
-    // because this bar acts like one. A block from a file the project does not
-    // hold is one the palette never mints, and the file fails to generate with
-    // nothing on screen saying why — so the shelf entry asks for both
-    // (`actors/stock/index`).
+describe('a Health Bar placed alone', () => {
+  it('brings the bar it IS', async () => {
+    // The fraction it fills to and the two colors it fills with are the
+    // Progress Bar's own `define property` rows, and they come across because
+    // this bar acts like one (`actors/stock/index`).
     const {modules} = await compileProject(projectFiles(unwired()));
 
-    expect(modules['rules/health']).toBeDefined();
     expect(modules['actors/progressBar']).toBeDefined();
   });
 

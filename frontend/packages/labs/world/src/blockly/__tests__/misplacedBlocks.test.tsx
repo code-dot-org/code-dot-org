@@ -18,7 +18,7 @@ import {collisionsRule} from '../../rules/stock/collisions';
 import {inputRule} from '../../rules/stock/input';
 import BlocklyGenerator from '../BlocklyGenerator';
 import {buildDomainPalette, heldNotOffered} from '../domainBlocks';
-import {registerSubjectProperty, SUBJECT_FIELD} from '../eventSubject';
+import {SUBJECT_FIELD} from '../eventSubject';
 import type {FileKind} from '../fileKind';
 import {
   MISPLACED,
@@ -185,26 +185,6 @@ describe('whose event a handler is, by file', () => {
     );
   });
 
-  describe('about a property', () => {
-    /** An actor property a hat may be about, by its getter's type. */
-    const PROPERTY = 'world_get_Main_CurrentPlayerProperty';
-    registerSubjectProperty(PROPERTY, {
-      name: 'current player',
-    } as Parameters<typeof registerSubjectProperty>[1]);
-
-    it('is fine in a screen, which holds the property', () => {
-      expect(
-        misplacementOf(hatAbout(fileOf('screen'), PROPERTY)),
-      ).toBeUndefined();
-    });
-
-    it('is fine in an actor file, about its own', () => {
-      expect(
-        misplacementOf(hatAbout(fileOf('actor'), PROPERTY)),
-      ).toBeUndefined();
-    });
-  });
-
   describe('in a placed actor’s code', () => {
     /** A Progress Bar's code, which hears nothing of Input's. */
     const placement = () => {
@@ -224,15 +204,10 @@ describe('whose event a handler is, by file', () => {
       );
     });
 
-    it('is fine about a property or a kind instead', () => {
-      expect(
-        misplacementOf(
-          hatAbout(placement(), 'world_get_Main_CurrentPlayerProperty'),
-        ),
-      ).toBeUndefined();
-      expect(
-        misplacementOf(hatAbout(placement(), 'actors/coin')),
-      ).toBeUndefined();
+    it('is an orphan about a kind, which belongs in a screen’s code', () => {
+      expect(misplacementOf(hatAbout(placement(), 'actors/coin'))).toMatch(
+        /about this actor/,
+      );
     });
   });
 });

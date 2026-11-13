@@ -165,8 +165,8 @@ and the Health Bar watching the Player in the Viewport's space. In the
 browser: walking right took two coins and ran into the Crawler, and the
 bar at the top drained to empty while the Scoreboard said GAME OVER.
 
-(Since: the starter's bar is a plain Progress Bar filled by its own
-handlers on the game's `current player`, specs/PROPERTY_SUBJECTS_PLAN.md.
+(Since: the starter's bar is a plain Progress Bar with no code, filled by
+the Main Screen's own handlers on `any ⟨Player⟩`, specs/ACTOR_SUBJECT_PLAN.md.
 A placement value naming a kind still resolves as above; the stock Health
 Bar placed by the Health enhancement uses it.)
 

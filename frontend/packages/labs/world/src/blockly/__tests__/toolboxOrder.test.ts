@@ -277,13 +277,11 @@ describe('an actor’s own blocks', () => {
     const drawer = cats.find(category => category.name === 'Health Bar');
     const general = cats.find(category => category.name === 'Actor');
 
-    // Its own first, then the Progress Bar's — a Health Bar ACTS LIKE one, and
+    // The Progress Bar's — a Health Bar ACTS LIKE one, and
     // a learner looking in its drawer for the thing that fills a bar should
     // find it there rather than having to know where it came from. The same
     // blocks, not a second minting: a type carries the file that declared it.
     expect(drawer?.blocks).toEqual([
-      'world_set_ActorsHealthBar_SubjectProperty',
-      'world_get_ActorsHealthBar_SubjectProperty',
       'world_set_ActorsProgressBar_FractionProperty',
       'world_get_ActorsProgressBar_FractionProperty',
       'world_set_ActorsProgressBar_BarColorProperty',

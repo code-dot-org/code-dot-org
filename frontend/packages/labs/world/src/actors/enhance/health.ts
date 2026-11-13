@@ -16,11 +16,19 @@
 //
 //                            when ⟨this actor⟩ is created:
 //                              add actor ⟨Health Bar⟩ as ⟨bar⟩ do:
-//                                set subject of ⟨bar⟩ to ⟨this actor⟩
 //                                set fraction of ⟨bar⟩ to ⟨health ÷ most health⟩
 //                                set parent of ⟨bar⟩ to ⟨this actor⟩
 //                                set local position of ⟨bar⟩ to x 0 y −24
 //                                set ⟨health bar⟩ of ⟨this actor⟩ to ⟨bar⟩
+//
+//                            when ⟨this actor⟩ is damaged, and is healed:
+//                              set fraction of ⟨health bar of this actor⟩
+//                                to ⟨health ÷ most health⟩
+//
+// THE ACTOR MOVES ITS BAR, in its own code, because an actor's code hears
+// only that actor (specs/ACTOR_SUBJECT_PLAN.md): a bar listening for its
+// actor's damage in the bar's code was a handler nobody reading the actor
+// would find.
 //
 // THE BAR IS THE ACTOR'S CHILD (specs/PARENTING.md), which is what makes it
 // ride along and what takes it away again: a parent removed removes its
@@ -65,7 +73,7 @@ import type {ActorData, ActorProperty} from '../actorData';
 import {importStockActor} from '../importStockActor';
 import {stockActorById} from '../stock';
 
-import {actorAt, editActor, me} from './actorPatch';
+import {actorAt, editActor, importRules, me} from './actorPatch';
 import type {Enhancement, EnhanceTarget} from './enhancements';
 import {
   addRoot,
@@ -132,6 +140,30 @@ export const healthLeftOf = (who: () => object) => {
 const handler = (target: EnhanceTarget): BlockJson => {
   const variable = barVariable(target);
   const bar = named(variable);
+  // …and the actor remembers it, because `as ⟨bar⟩` is a block scope and a
+  // project may want to say things about the bar later.
+  const remember = {
+    type: `world_set_${pathSlug(ownerOf(target))}_${BAR_PROPERTY_EXPORT}`,
+    inputs: {ACTOR: me(), VALUE: bar},
+  };
+  // …and where it sits on its parent: over the head.
+  const overHead = {
+    type: 'world_set_local_position',
+    inputs: {
+      ACTOR: bar,
+      X: {block: {type: 'math_number', fields: {NUM: 0}}},
+      Y: {block: {type: 'math_number', fields: {NUM: -24}}},
+    },
+    next: {block: remember},
+  };
+  // …and whose it is, which is a separate question from what it is about: a
+  // HUD bar shows the player and must not follow it. A child goes where its
+  // parent goes, and goes when its parent goes (specs/PARENTING.md).
+  const parented = {
+    type: 'world_set_Space_ParentProperty',
+    inputs: {ACTOR: bar, VALUE: me()},
+    next: {block: overHead},
+  };
   return {
     type: CREATED_HAT,
     next: {
@@ -142,52 +174,11 @@ const handler = (target: EnhanceTarget): BlockJson => {
         inputs: {
           DO: {
             block: {
-              // Whose health it shows. The bar's own property, so its block
-              // type carries the file it is declared in
-              // (`blockly/ownProperties`).
-              type: `world_set_${pathSlug(BAR_PATH)}_SubjectProperty`,
-              inputs: {ACTOR: bar, VALUE: me()},
-              next: {
-                block: {
-                  // …and what it shows now. The bar hears damage and healing
-                  // after this, and nothing before it
-                  // (specs/OWN_SUBJECTS_PLAN.md).
-                  type: 'world_set_ActorsProgressBar_FractionProperty',
-                  inputs: {ACTOR: bar, VALUE: healthLeftOf(me)},
-                  next: {
-                    block: {
-                      // …and whose it is, which is a separate question from what
-                      // it is about: a HUD bar shows the player and must not
-                      // follow it. A child goes where its parent goes, and goes
-                      // when its parent goes (specs/PARENTING.md).
-                      type: 'world_set_Space_ParentProperty',
-                      inputs: {ACTOR: bar, VALUE: me()},
-                      next: {
-                        block: {
-                          // …and where it sits on its parent: over the head.
-                          type: 'world_set_local_position',
-                          inputs: {
-                            ACTOR: bar,
-                            X: {block: {type: 'math_number', fields: {NUM: 0}}},
-                            Y: {
-                              block: {type: 'math_number', fields: {NUM: -24}},
-                            },
-                          },
-                          next: {
-                            block: {
-                              // …and the actor remembers it, because `as ⟨bar⟩`
-                              // is a block scope and a project may want to say
-                              // things about the bar later.
-                              type: `world_set_${pathSlug(ownerOf(target))}_${BAR_PROPERTY_EXPORT}`,
-                              inputs: {ACTOR: me(), VALUE: bar},
-                            },
-                          },
-                        },
-                      },
-                    },
-                  },
-                },
-              },
+              // What it shows now; the actor's damage and healing move it
+              // after this.
+              type: 'world_set_ActorsProgressBar_FractionProperty',
+              inputs: {ACTOR: bar, VALUE: healthLeftOf(me)},
+              next: {block: parented},
             },
           },
         },
@@ -195,6 +186,25 @@ const handler = (target: EnhanceTarget): BlockJson => {
     },
   };
 };
+
+/** `when this actor ⟨event⟩: set fraction of ⟨health bar of this actor⟩`. */
+const showsHealth = (target: EnhanceTarget, event: string): BlockJson => ({
+  type: `world_on_Health_${event}`,
+  next: {
+    block: {
+      type: 'world_set_ActorsProgressBar_FractionProperty',
+      inputs: {
+        ACTOR: {
+          block: {
+            type: `world_get_${pathSlug(ownerOf(target))}_${BAR_PROPERTY_EXPORT}`,
+            inputs: {ACTOR: me()},
+          },
+        },
+        VALUE: healthLeftOf(me),
+      },
+    },
+  },
+});
 
 /** Whether this actor already brings its own bar. */
 const brings = (
@@ -232,10 +242,10 @@ export const healthEnhancement: Enhancement = {
     return wears(actor, HAS_HEALTH) && brings(actor, target);
   },
   apply(source: MultiFileSource, target: EnhanceTarget) {
-    // The bar brings Health with it; riding along is the engine's own
-    // parenting and imports nothing.
+    // The bar and Health; riding along is the engine's own parenting and
+    // imports nothing.
     const current = importStockActor(
-      source,
+      importRules(source, ['Health']),
       stockActorById('healthBar')!,
     ).source;
 
@@ -243,6 +253,8 @@ export const healthEnhancement: Enhancement = {
       let next = withProperties(electTraits(data, [HAS_HEALTH]), [BAR]);
       if (!brings(next, target)) {
         next = addRoot(next, handler(target));
+        next = addRoot(next, showsHealth(target, 'IsDamagedEvent'));
+        next = addRoot(next, showsHealth(target, 'IsHealedEvent'));
         next = withVariable(next, barVariable(target));
       }
       return next;

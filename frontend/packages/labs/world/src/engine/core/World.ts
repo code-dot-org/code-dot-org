@@ -67,7 +67,6 @@ import {DependencySet} from './traits';
 import type {
   AppliedEffectSpec,
   EventHandler,
-  OwnSubjectHandler,
   GameEvent,
   Property,
   Rule,
@@ -1490,9 +1489,6 @@ export class World {
       }
     }
     this.actorList.push(actor);
-    if (actor.hasOwnSubjects()) {
-      this.listeners.push(actor);
-    }
     this.actorsById.set(actor.id, (this.actorsById.get(actor.id) ?? 0) + 1);
     // A Viewport gets a space of its own, seen through a camera of its own
     // that starts at the middle of what it shows (`rules/viewport`). After
@@ -1775,10 +1771,6 @@ export class World {
     const index = this.actorList.indexOf(actor);
     if (index >= 0) {
       this.actorList.splice(index, 1);
-      const listening = this.listeners.indexOf(actor);
-      if (listening >= 0) {
-        this.listeners.splice(listening, 1);
-      }
       const left = (this.actorsById.get(actor.id) ?? 1) - 1;
       if (left > 0) {
         this.actorsById.set(actor.id, left);
@@ -2106,28 +2098,17 @@ export class World {
   private scriptLoad: MapLoad | undefined;
 
   /**
-   * Hear an actor's event for whichever actor `subject` holds when it
-   * happens — `when ⟨current player⟩ is hurt` (specs/PROPERTY_SUBJECTS_PLAN.md).
-   *
-   * `subject` is read at dispatch, not now: a property set to another actor
-   * points the handler at it with nothing moved, and one that holds nobody
-   * hears nothing. It is also how a kind is heard from a screen's or a
-   * placement's code, with a `subject` that answers the kind's actors, so
-   * the actors already in the World hear it too. Hung while a map's or a
-   * screen's script runs, it goes when that load does.
+   * Hear an actor's event for whichever actors `subject` answers when it
+   * happens: how a kind is heard from a screen's own code, so the actors
+   * already in the World hear it too. Hung while a screen's script runs, it
+   * goes when that load does.
    */
   onSubject(
     subject: (world: World) => ActorValue | undefined,
     event: GameEvent,
     handler: EventHandler,
-    /**
-     * The property's name, for the console to say so the first time the
-     * event finds it holding nobody. None for a kind, which may have no
-     * actors and mean nothing by it.
-     */
-    named?: string,
   ): void {
-    const entry = {subject, event, handler, named, warned: false};
+    const entry = {subject, event, handler};
     this.subjectHandlers.push(entry);
     this.scriptLoad?.onUnload(() => {
       const at = this.subjectHandlers.indexOf(entry);
@@ -2141,8 +2122,6 @@ export class World {
     subject: (world: World) => ActorValue | undefined;
     event: GameEvent;
     handler: EventHandler;
-    named: string | undefined;
-    warned: boolean;
   }> = [];
 
   /**
@@ -2151,47 +2130,14 @@ export class World {
    */
   subjectHandlersFor(event: GameEvent, actor: Actor): EventHandler[] {
     return this.subjectHandlers
-      .filter(entry => {
-        if (entry.event !== event) {
-          return false;
-        }
-        // A removed actor is nobody: it is in the value still, and in no
-        // world (specs/PROPERTY_SUBJECTS_PLAN.md).
-        const held = all(entry.subject(this) ?? []).filter(
-          one => one.world === this,
-        );
-        if (held.length === 0 && entry.named && !entry.warned) {
-          entry.warned = true;
-          console.warn(
-            `world-lab: “${entry.named}” holds nobody, so a handler about ` +
-              `it did not hear “${entry.event.name ?? entry.event.id}”. Set ` +
-              'it in code, as the game starts and after each load map.',
-          );
-        }
-        return held.includes(actor);
-      })
+      .filter(
+        entry =>
+          entry.event === event &&
+          // A removed actor is nobody.
+          actor.world === this &&
+          all(entry.subject(this) ?? []).includes(actor),
+      )
       .map(entry => entry.handler);
-  }
-
-  /**
-   * The actors here that hear something through their own properties
-   * (specs/OWN_SUBJECTS_PLAN.md), so dispatch need not ask every actor.
-   */
-  private readonly listeners: Actor[] = [];
-
-  /**
-   * Each listener whose own property holds `actor` now, with its handler
-   * for `event`; used by the EventQueue on flush, after the subject handlers.
-   */
-  ownSubjectHandlersFor(
-    event: GameEvent,
-    actor: Actor,
-  ): Array<[Actor, OwnSubjectHandler]> {
-    return this.listeners.flatMap(listener =>
-      listener
-        .ownSubjectHandlersFor(event, actor)
-        .map(handler => [listener, handler] as [Actor, OwnSubjectHandler]),
-    );
   }
 
   /** Handlers registered for a world event; used by the EventQueue on flush. */

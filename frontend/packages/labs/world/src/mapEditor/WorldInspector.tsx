@@ -110,8 +110,6 @@ const NEW_VALUE_TYPES = [
   ['Number', 'number'],
   ['Text', 'string'],
   ['True or false', 'boolean'],
-  // …and one actor, which a hat may be about: `when ⟨current player⟩ is
-  // damaged` (specs/PROPERTY_SUBJECTS_PLAN.md).
   ['Actor', 'actor'],
 ] as const;
 

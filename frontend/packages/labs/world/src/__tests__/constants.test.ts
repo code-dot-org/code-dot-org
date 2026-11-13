@@ -113,23 +113,18 @@ describe('the starter project', () => {
     );
   });
 
-  it('fills its health bar from `current player`, by events', () => {
-    // A plain Progress Bar: no per-frame step, and no file of its own
-    // (specs/PROPERTY_SUBJECTS_PLAN.md, step 5).
+  it('fills its health bar from the Main Screen’s code, by events', () => {
+    // A plain Progress Bar with no code: an actor's code hears only that
+    // actor (specs/ACTOR_SUBJECT_PLAN.md).
     expect(() => starterFile('healthBar')).toThrow();
     const screen = JSON.parse(starterFile('main').contents) as {
       layout: unknown;
-      properties: Array<{name: string; type: string}>;
-      events: Array<{name: string}>;
-      blocks: {blocks: {blocks: Array<{type: string}>}};
-      actors: Array<{
-        id?: string;
-        type?: string;
-        blocks?: {blocks: {blocks: Array<{type: string; fields?: object}>}};
-      }>;
+      blocks: {blocks: {blocks: Array<{type: string; fields?: object}>}};
+      actors: Array<{id?: string; type?: string; blocks?: unknown}>;
     };
     const bar = screen.actors.find(actor => actor.id === 'HealthBar');
     expect(bar?.type).toBe('actors/progressBar');
+    expect(bar?.blocks).toBeUndefined();
     // Docked in the HUD bar over the Viewport (specs/DOCKING_PLAN.md, step 6).
     expect(dockedIds(screen.layout as never)).toEqual([
       'Scoreboard',
@@ -137,25 +132,16 @@ describe('the starter project', () => {
       'Game',
     ]);
 
-    // The game names the Player and says it has arrived…
-    expect(screen.properties).toContainEqual({
-      name: 'current player',
-      type: 'actor',
-      value: '',
-    });
-    expect(screen.events).toContainEqual({name: 'player arrived'});
-    expect(JSON.stringify(screen.blocks)).toContain(
-      'world_emit_ScreensMain_PlayerArrivedEvent',
-    );
-    // …and the bar hears both.
-    expect(bar?.blocks?.blocks.blocks.map(hat => hat.type)).toEqual([
+    // The game hears any Player made, hurt or healed.
+    const hats = screen.blocks.blocks.blocks;
+    expect(hats.map(hat => hat.type)).toEqual([
+      'world_on_Space_CreatedEvent',
       'world_on_Health_IsDamagedEvent',
       'world_on_Health_IsHealedEvent',
-      'world_on_ScreensMain_PlayerArrivedEvent',
     ]);
-    expect(bar?.blocks?.blocks.blocks[0].fields).toEqual({
-      SUBJECT: 'world_get_ScreensMain_CurrentPlayerProperty',
-    });
+    for (const hat of hats) {
+      expect(hat.fields).toEqual({SUBJECT: 'actors/player'});
+    }
   });
 
   it('gives the player a jump, in one block instead of four', () => {

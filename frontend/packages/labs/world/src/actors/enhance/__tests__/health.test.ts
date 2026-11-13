@@ -69,10 +69,12 @@ describe('the health enhancement, as edits', () => {
     const actor = at(after, 'actors/player.actor')!;
     expect(actor).toContain('world_on_Space_CreatedEvent');
     expect(actor).toContain('world_add_actor');
-    expect(actor).toContain('ActorsHealthBar_SubjectProperty');
-    // …and fills it there, since the bar hears only what happens next
-    // (specs/OWN_SUBJECTS_PLAN.md).
+    // …and fills it there, and again from its own damage and healing,
+    // since the bar has no code (specs/ACTOR_SUBJECT_PLAN.md).
     expect(actor).toContain('world_set_ActorsProgressBar_FractionProperty');
+    expect(actor).toContain('world_on_Health_IsDamagedEvent');
+    expect(actor).toContain('world_on_Health_IsHealedEvent');
+    expect(actor).not.toContain('SubjectProperty');
     expect(actor).toContain('world_set_Space_ParentProperty');
     expect(actor).toContain('world_set_local_position');
     // Named, so `this actor` in the body still means the actor that was

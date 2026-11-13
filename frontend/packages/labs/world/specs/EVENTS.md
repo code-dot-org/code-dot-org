@@ -37,11 +37,14 @@ A handler about an actor's event says whose it is in words, from one
 stored field, `SUBJECT` (`blockly/eventSubject`):
 
 - **In an actor file, and in one placed actor's code on a map**, it is
-  the actor the code is about: `when this actor starts falling`. Nothing
-  is stored, and the handler registers on `actor`.
-- **In a world file** it is every actor of a kind: `when any ⟨Coin▾⟩ is
-clicked`. The kind's module path is stored, and the handler registers
-  on the kind's template, so the coins placed later hear it too.
+  the actor the code is about: `when this actor starts falling`, and never
+  anyone else (specs/ACTOR_SUBJECT_PLAN.md). Nothing is stored, and the
+  handler registers on `actor`.
+- **In a screen's own code** it is every actor of a kind: `when any ⟨Coin▾⟩
+is clicked`. The kind's module path is stored. In the game's code the
+  handler registers on the kind's template, so the coins placed later hear
+  it too; in another screen's it is held by the World and goes with the
+  screen.
 
 It used to be a socket, taking any actor value. Every project the lab
 had held one of the two above in it, by file, and nothing else: no actor
@@ -68,14 +71,15 @@ chip gives up its getter (`fields/dragGetterOut`'s `beginBlockDrag`); a
 press that does not move takes out nothing. Let go in no socket, the block
 goes, as any loose block in an actor's code does (`useSectionWorkspace`).
 
-Where the subject can be changed — any world file, and an actor file once
-a property could be its subject — the menu is drawn the same way
+Where the subject can be changed — a screen's own code, and an actor's code
+holding a pasted kind, whose menu offers only the way back — the menu is
+drawn the same way
 (`blockly/fields/kindChip`): a chip in the actor colour holding the word
-and the choice, `this ⟨picture▾⟩`, `any ⟨Coin▾⟩`, or a property by its
-name alone. The chip is two surfaces. The word ahead of the choice is the
+and the choice, `this ⟨picture▾⟩` or `any ⟨Coin▾⟩`. The chip is two
+surfaces. The word ahead of the choice is the
 block's: it wears the grab cursor a block wears, pressing and moving there
 takes out the block the choice stands for (`this actor` for this actor,
-`subject actor` for a kind or a property), and a click there does nothing.
+`subject actor` for a kind), and a click there does nothing.
 The box holding the choice is the dropdown's: its own cursor, and a click
 opens the menu.
 

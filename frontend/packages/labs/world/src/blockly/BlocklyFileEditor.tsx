@@ -59,12 +59,7 @@ import {addActorThumbnails, setActorIcons} from './actorThumbnails';
 import styles from './blocklyFileEditor.module.css';
 import {documentExtras, withDocumentExtras} from './documentExtras';
 import {buildDomainPalette, heldNotOffered} from './domainBlocks';
-import {
-  setEditingActor,
-  setEditingFile,
-  setSubjectPropertiesWithheld,
-  SUBJECT_PROPERTIES,
-} from './editingRule';
+import {setEditingActor, setEditingFile} from './editingRule';
 import {movedItself} from './editorEvents';
 import {type EventChoice} from './eventChoices';
 import type {BlockPart} from './extensions/blockDesigner';
@@ -937,12 +932,6 @@ export const BlocklyFileEditor = ({
         workspaceRef.current,
         filePath(currentSources.source, fileId)?.replace(/\.[^./]+$/, ''),
       );
-      // …and whether a hat may be about an actor property yet, before the
-      // sweep below redraws each hat's subject by it.
-      setSubjectPropertiesWithheld(
-        workspaceRef.current,
-        shelf ? !shelf.holds(SUBJECT_PROPERTIES) : false,
-      );
       // …and what kind of file, and what it offers, which is what says a
       // block pasted here from another tab cannot be here (`misplacedBlocks`).
       setFileContext(
@@ -963,7 +952,6 @@ export const BlocklyFileEditor = ({
     fileId,
     fileKind,
     holdable,
-    shelf,
   ]);
 
   /**

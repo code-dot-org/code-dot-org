@@ -1,7 +1,9 @@
 # Plan: a kind's hat about its own property
 
-STATUS: BUILT, October 2026. All five steps are in. Follows specs/PROPERTY_SUBJECTS_PLAN.md,
-whose one open item this is.
+STATUS: RETIRED, November 2026 (specs/ACTOR_SUBJECT_PLAN.md). Built in
+October 2026; `onOwnSubject` and the Health Bar's own `subject` are gone.
+Kept as the record. It followed specs/PROPERTY_SUBJECTS_PLAN.md, whose one
+open item it was.
 
 A hat in an actor file may be about that actor's own actor-typed property:
 in `healthBar.actor`, `when ⟨subject⟩ is damaged`. Every actor of the kind

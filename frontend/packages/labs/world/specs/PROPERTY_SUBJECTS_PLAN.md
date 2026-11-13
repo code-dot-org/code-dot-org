@@ -1,6 +1,10 @@
 # Plan: an actor property as an event's subject
 
-STATUS: BUILT, October 2026. All seven steps are in.
+STATUS: RETIRED, November 2026 (specs/ACTOR_SUBJECT_PLAN.md). Built in
+October 2026; an actor's code now hears only that actor, and no hat is
+about a property. What survives is `subject actor`, the `object actor`
+rename, and a kind in a screen's code held by the World (`World.onSubject`).
+The rest is kept as the record.
 
 A hat can be about `this actor` or `any ⟨kind⟩`. This plan adds a third
 subject: an actor-typed property in scope. `when ⟨current player⟩ is hurt`
