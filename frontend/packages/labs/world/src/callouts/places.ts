@@ -128,8 +128,8 @@ const PLACES: Readonly<Record<string, PlaceOf>> = {
     mark: 'world.properties',
     reveals: [theScreen, {kind: 'mapPanel', panel: 'inspector'}],
     says:
-      'The game’s own properties are beside the Main Screen, with nothing ' +
-      'selected on it.',
+      'The game’s own properties are under Screen, in the column beside ' +
+      'the Main Screen.',
   }),
   'map.layers': () => ({
     mark: 'map.layers',

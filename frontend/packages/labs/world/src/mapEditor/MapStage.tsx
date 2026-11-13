@@ -192,25 +192,6 @@ type Picture = HTMLImageElement | HTMLCanvasElement;
  * owner about all of them instead of knowing which kind is which
  * (specs/BOXES_PLAN.md).
  */
-const INSPECTOR_FOLDED_KEY = 'world.mapInspectorFolded';
-
-/** Whether the map's own inspector starts folded; it does, unless unfolded. */
-const readInspectorFolded = (): boolean => {
-  try {
-    return localStorage.getItem(INSPECTOR_FOLDED_KEY) !== 'false';
-  } catch {
-    return true;
-  }
-};
-
-const keepInspectorFolded = (folded: boolean) => {
-  try {
-    localStorage.setItem(INSPECTOR_FOLDED_KEY, String(folded));
-  } catch {
-    // Kept for this visit only.
-  }
-};
-
 const BOX_OWNER = 'hasABox';
 /** Small enough to grab again, which is the only floor a box needs. */
 const MIN_BOX = 8;
@@ -359,6 +340,15 @@ export interface MapStageProps {
    * Without one it floats at the foot of the stage, as alone in a test.
    */
   inspectorSlot?: HTMLElement | null;
+  /**
+   * Where the screen's or map's own properties go: a tab of the Actor
+   * Palette's column, null while another tab is showing. Without one they
+   * are drawn at the foot of the stage while nothing is selected, as alone
+   * in a test.
+   */
+  propertiesSlot?: HTMLElement | null;
+  /** Show the properties' tab, for a lesson that points at them. */
+  onShowProperties?: () => void;
   /** Told whether a selection's inspector is showing, so the column can swap. */
   onInspecting?: (inspecting: boolean) => void;
   onUndo?: () => void;
@@ -579,6 +569,8 @@ export const MapStage = ({
   onPutDown,
   onBackToTile,
   inspectorSlot,
+  propertiesSlot,
+  onShowProperties,
   onInspecting,
   onUndo,
   onRedo,
@@ -933,15 +925,6 @@ export const MapStage = ({
   // (`callouts/places`, `map.layers`). The cameras were the other such
   // panel; a Viewport's camera is a row of its own inspector now.
   const [panels, setPanels] = useState({layers: false});
-  // Folded at first: open, it covers half a narrow stage, and what a learner
-  // came to the map for is on the map. Kept per browser once changed.
-  const [inspectorFolded, setInspectorFolded] = useState(readInspectorFolded);
-  /** What the folded inspector's head says: the open one's own title. */
-  const inspectorTitle = world ? (world.title ?? 'World') : mapTitle;
-  const foldInspector = (folded: boolean) => {
-    setInspectorFolded(folded);
-    keepInspectorFolded(folded);
-  };
   const togglePanel = (panel: 'layers') =>
     setPanels(open => ({...open, [panel]: !open[panel]}));
   /**
@@ -1123,10 +1106,12 @@ export const MapStage = ({
     return () => setRevealer('placement', null);
   }, []);
 
+  const onShowPropertiesRef = useRef(onShowProperties);
+  onShowPropertiesRef.current = onShowProperties;
   useEffect(() => {
     setRevealer('mapPanel', ({panel}) => {
       if (panel === 'inspector') {
-        setInspectorFolded(false);
+        onShowPropertiesRef.current?.();
         return true;
       }
       if (panel === 'palette') {
@@ -4191,6 +4176,43 @@ export const MapStage = ({
     </>
   );
 
+  /** The screen's or map's own properties: the world's on a main map. */
+  const propertiesInspector = world ? (
+    <WorldInspector
+      // NOT re-keyed on the header, though that is the obvious way to
+      // make a change from outside show: a remount closes the rule
+      // groups and the vector popover, and a drag on the grid commits
+      // on every move. The inspector follows the header itself.
+      {...world}
+      // …and the theme, which is the WORLD's, and
+      // so its main map's: there is no difference to keep between them.
+      theme={world.header.theme}
+      themeOptions={themeOptions}
+      onTheme={path => world.onTheme?.(path)}
+      {...backgroundProps}
+      isReadOnly={isReadOnly}
+    />
+  ) : (
+    <MapInspector
+      title={mapTitle}
+      backgroundColor={map.backgroundColor}
+      onBackgroundColor={color => {
+        const next = {...mapRef.current};
+        if (color) {
+          next.backgroundColor = color;
+        } else {
+          delete next.backgroundColor;
+        }
+        commit(next);
+      }}
+      theme={map.theme}
+      themeOptions={themeOptions}
+      onTheme={path => commit({...mapRef.current, theme: path})}
+      {...backgroundProps}
+      isReadOnly={isReadOnly}
+    />
+  );
+
   return (
     <div className={styles.stage} ref={stageRef}>
       <canvas
@@ -4395,74 +4417,11 @@ export const MapStage = ({
           />
         </div>
         {!inspectorSlot && selectionInspectors}
-        {!selectedActor &&
+        {propertiesSlot === undefined &&
+          !selectedActor &&
           !(inspectingLayer && inspectedLayer) &&
           !inspectedCamera &&
-          inspectorFolded && (
-            <div
-              className={`${styles.inspector} ${styles.inspectorFolded}`}
-              data-testid="folded-inspector"
-              {...(world ? {'data-callout': 'world.properties'} : {})}
-            >
-              <div className={styles.inspectorHead}>
-                <Typography variant="subtitle2" component="span">
-                  {inspectorTitle}
-                </Typography>
-                <IconAction
-                  label={`Show ${inspectorTitle} properties`}
-                  icon="chevron-up"
-                  aria-expanded={false}
-                  onClick={() => foldInspector(false)}
-                />
-              </div>
-            </div>
-          )}
-        {!selectedActor &&
-          !(inspectingLayer && inspectedLayer) &&
-          !inspectedCamera &&
-          !inspectorFolded &&
-          world && (
-            <WorldInspector
-              // NOT re-keyed on the header, though that is the obvious way to
-              // make a change from outside show: a remount closes the rule
-              // groups and the vector popover, and a drag on the grid commits
-              // on every move. The inspector follows the header itself.
-              {...world}
-              // …and the theme, which is the WORLD's, and
-              // so its main map's: there is no difference to keep between them.
-              theme={world.header.theme}
-              themeOptions={themeOptions}
-              onTheme={path => world.onTheme?.(path)}
-              {...backgroundProps}
-              isReadOnly={isReadOnly}
-              onFold={() => foldInspector(true)}
-            />
-          )}
-        {!selectedActor &&
-          !(inspectingLayer && inspectedLayer) &&
-          !inspectedCamera &&
-          !inspectorFolded &&
-          !world && (
-            <MapInspector
-              title={mapTitle}
-              backgroundColor={map.backgroundColor}
-              onBackgroundColor={color => {
-                const next = {...mapRef.current};
-                if (color) {
-                  next.backgroundColor = color;
-                } else {
-                  delete next.backgroundColor;
-                }
-                commit(next);
-              }}
-              theme={map.theme}
-              themeOptions={themeOptions}
-              onTheme={path => commit({...mapRef.current, theme: path})}
-              {...backgroundProps}
-              isReadOnly={isReadOnly}
-              onFold={() => foldInspector(true)}
-            />
-          )}
+          propertiesInspector}
       </div>
       {inspectorSlot &&
         inspecting &&
@@ -4486,6 +4445,11 @@ export const MapStage = ({
             {selectionInspectors}
           </div>,
           inspectorSlot,
+        )}
+      {propertiesSlot &&
+        createPortal(
+          <div className={styles.columnInspector}>{propertiesInspector}</div>,
+          propertiesSlot,
         )}
     </div>
   );

@@ -21,6 +21,14 @@
   border-bottom: var(--lab-border-default);
 }
 
+/* The screen's or map's own properties, drawn here by the stage. */
+.properties {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* Two to a row; the actor in hand takes the whole row, for its acts. */
 .actors {
   flex: 1;

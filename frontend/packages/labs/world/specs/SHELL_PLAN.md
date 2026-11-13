@@ -112,8 +112,14 @@ inspector takes the palette's column, which has nothing to do then; over
 the map it covered what it was about. The column keeps the palette's
 width, so the map does not move. **Actors** at its top, Escape on the map,
 or a click at nothing lets go and gives the palette back, and a lesson's
-link to a palette tile does the same. The inspector shown with nothing
-selected stays on the map, folded (`MapStage.inspectorSlot`).
+link to a palette tile does the same (`MapStage.inspectorSlot`).
+
+The screen's or map's own properties, which the stage showed with nothing
+selected, are the column's third tab beside Game and Interface: Screen on
+a screen, Map on a map, holding the Main Screen's world properties where
+it has them. They are no longer over the map, and there is nothing to
+fold. A lesson's link to the game's properties chooses the tab
+(`MapStage.propertiesSlot`, `ActorPalette.propertiesLabel`).
 
 The tabs need to know what each actor is for. A stock actor says so
 (`StockActor.for`: `game`, `interface` or `both`), and importing one writes

@@ -376,6 +376,12 @@ export const MapEditor = ({
     null,
   );
   const [inspecting, setInspecting] = useState(false);
+  // The screen's or map's own properties are a tab of the same column.
+  const [propertiesSlot, setPropertiesSlot] = useState<HTMLDivElement | null>(
+    null,
+  );
+  /** Counts the times a lesson asked for the properties' tab. */
+  const [propertiesAsked, setPropertiesAsked] = useState(0);
   /**
    * The place's picture, written beside it when it is new or different
    * (`placePicture`). Through a ref, since it is asked a while after the
@@ -1046,6 +1052,9 @@ export const MapEditor = ({
           }}
           focusTile={tileFocus}
           hidden={inspecting}
+          propertiesLabel={document.scriptKind === 'screen' ? 'Screen' : 'Map'}
+          propertiesSlot={setPropertiesSlot}
+          propertiesAsked={propertiesAsked}
         />
         <div
           ref={setInspectorSlot}
@@ -1054,6 +1063,8 @@ export const MapEditor = ({
         />
         <MapStage
           inspectorSlot={inspectorSlot}
+          propertiesSlot={propertiesSlot}
+          onShowProperties={() => setPropertiesAsked(asked => asked + 1)}
           onInspecting={setInspecting}
           incoming={incoming}
           onPicture={isReadOnly ? undefined : keepPicture}

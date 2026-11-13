@@ -44,6 +44,18 @@ describe('the Actor Palette', () => {
     expect(names('Interface')).toEqual(['Label', 'Viewport']);
   });
 
+  it('gives its column to the screen’s properties under a third tab', () => {
+    const propertiesSlot = vi.fn();
+    const props = renderPalette({propertiesLabel: 'Screen', propertiesSlot});
+    fireEvent.click(screen.getByRole('button', {name: 'Screen'}));
+    expect(screen.queryByRole('list', {name: 'Game actors'})).toBeNull();
+    expect(screen.queryByRole('button', {name: 'Add New Actor'})).toBeNull();
+    expect(propertiesSlot).toHaveBeenLastCalledWith(expect.any(HTMLDivElement));
+    fireEvent.click(screen.getByRole('button', {name: 'Game'}));
+    expect(names('Game')).toEqual(['Player']);
+    expect(props.onNew).not.toHaveBeenCalled();
+  });
+
   it('opens on the tab it is given', () => {
     renderPalette({startTab: 'interface'});
     expect(names('Interface')).toEqual(['Label', 'Viewport']);

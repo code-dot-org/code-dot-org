@@ -70,6 +70,14 @@ export interface ActorPaletteProps {
   focusTile?: {path: string} | null;
   /** Kept, not unmounted, while an inspector has its column: the tab stays. */
   hidden?: boolean;
+  /**
+   * The third tab, the screen's or map's own properties, by what it is
+   * called; the stage draws them into `propertiesSlot`.
+   */
+  propertiesLabel?: string;
+  propertiesSlot?: (slot: HTMLDivElement | null) => void;
+  /** The properties' tab is chosen each time this changes from 0. */
+  propertiesAsked?: number;
 }
 
 export const ActorPalette = ({
@@ -86,11 +94,20 @@ export const ActorPalette = ({
   onTakenByKey,
   focusTile,
   hidden,
+  propertiesLabel,
+  propertiesSlot,
+  propertiesAsked = 0,
 }: ActorPaletteProps) => {
-  const [tab, setTab] = useState<PaletteTab>(startTab);
+  const [tab, setTab] = useState<PaletteTab | 'properties'>(startTab);
+  useEffect(() => {
+    if (propertiesAsked) {
+      setTab('properties');
+    }
+  }, [propertiesAsked]);
   const withheldSentence = useWithheldSentence();
   const {explain, popover} = useWithheldPopover();
-  const shown = actors.filter(actor => isUnder(actor.purpose, tab));
+  const actorTab: PaletteTab = tab === 'properties' ? startTab : tab;
+  const shown = actors.filter(actor => isUnder(actor.purpose, actorTab));
   const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
     if (focusTile) {
@@ -126,7 +143,7 @@ export const ActorPalette = ({
             'aria-describedby': 'withheld-map-new-actor',
             onClick: explain('map-new-actor'),
           }
-        : {onClick: () => onNew(tab)})}
+        : {onClick: () => onNew(actorTab)})}
     >
       <span className={newWithheld ? styles.dimmed : undefined}>
         Add New Actor
@@ -140,110 +157,121 @@ export const ActorPalette = ({
         <SegmentedButtons
           size="xs"
           selectedButtonValue={tab}
-          onChange={value => setTab(value as PaletteTab)}
+          onChange={value => setTab(value as PaletteTab | 'properties')}
           buttons={[
             {value: 'game', label: 'Game'},
             {value: 'interface', label: 'Interface'},
+            ...(propertiesLabel
+              ? [{value: 'properties', label: propertiesLabel}]
+              : []),
           ]}
         />
       </div>
-      <ul
-        ref={listRef}
-        className={styles.actors}
-        aria-label={`${label(tab)} actors`}
-      >
-        {shown.map(actor => {
-          const inHand = actor.path === selected;
-          return (
-            <li
-              key={actor.path}
-              className={
-                inHand ? `${styles.cell} ${styles.inHand}` : styles.cell
-              }
-            >
-              <button
-                type="button"
-                className={styles.actor}
-                onClick={event => {
-                  onSelect(inHand ? null : actor.path);
-                  // A click from a key has no pointer, so no count.
-                  if (!inHand && event.detail === 0) {
-                    onTakenByKey?.();
-                  }
-                }}
-                onKeyDown={event => {
-                  if (event.key === 'Escape' && selected) {
-                    event.preventDefault();
-                    onSelect(null);
-                  }
-                }}
-                {...(onDragOut &&
-                !isReadOnly &&
-                isUnder(actor.purpose, 'interface')
-                  ? {
-                      draggable: true,
-                      onDragStart: (event: DragEvent<HTMLButtonElement>) => {
-                        event.dataTransfer.effectAllowed = 'copy';
-                        event.dataTransfer.setData('text/plain', actor.name);
-                        const picture =
-                          event.currentTarget.querySelector('img');
-                        if (picture) {
-                          event.dataTransfer.setDragImage(picture, 16, 16);
-                        }
-                        onDragOut(actor.path);
-                      },
-                      onDragEnd: () => onDragOut(null),
-                    }
-                  : {})}
-                aria-pressed={inHand}
-                data-callout={`map.palette:${actor.name}`}
-                data-path={actor.path}
+      {tab === 'properties' && (
+        <div ref={propertiesSlot} className={styles.properties} />
+      )}
+      {tab !== 'properties' && (
+        <ul
+          ref={listRef}
+          className={styles.actors}
+          aria-label={`${label(actorTab)} actors`}
+        >
+          {shown.map(actor => {
+            const inHand = actor.path === selected;
+            return (
+              <li
+                key={actor.path}
+                className={
+                  inHand ? `${styles.cell} ${styles.inHand}` : styles.cell
+                }
               >
-                {/* The picker's own ground behind a transparent picture, as
+                <button
+                  type="button"
+                  className={styles.actor}
+                  onClick={event => {
+                    onSelect(inHand ? null : actor.path);
+                    // A click from a key has no pointer, so no count.
+                    if (!inHand && event.detail === 0) {
+                      onTakenByKey?.();
+                    }
+                  }}
+                  onKeyDown={event => {
+                    if (event.key === 'Escape' && selected) {
+                      event.preventDefault();
+                      onSelect(null);
+                    }
+                  }}
+                  {...(onDragOut &&
+                  !isReadOnly &&
+                  isUnder(actor.purpose, 'interface')
+                    ? {
+                        draggable: true,
+                        onDragStart: (event: DragEvent<HTMLButtonElement>) => {
+                          event.dataTransfer.effectAllowed = 'copy';
+                          event.dataTransfer.setData('text/plain', actor.name);
+                          const picture =
+                            event.currentTarget.querySelector('img');
+                          if (picture) {
+                            event.dataTransfer.setDragImage(picture, 16, 16);
+                          }
+                          onDragOut(actor.path);
+                        },
+                        onDragEnd: () => onDragOut(null),
+                      }
+                    : {})}
+                  aria-pressed={inHand}
+                  data-callout={`map.palette:${actor.name}`}
+                  data-path={actor.path}
+                >
+                  {/* The picker's own ground behind a transparent picture, as
                     the strip had: a white Label on nothing is an empty
                     cell. */}
-                <span
-                  className={styles.thumb}
-                  style={{background: DEFAULT_BACKDROP_COLOR}}
-                >
-                  {actor.picture && <img src={actor.picture} alt="" />}
-                </span>
-                <span className={styles.name}>{actor.name}</span>
-              </button>
-              {inHand && (
-                <div className={styles.acts}>
-                  <Button
-                    variant="text"
-                    size="extraSmall"
-                    startIcon={
-                      <FontAwesomeV6Icon
-                        iconName="up-right-from-square"
-                        iconStyle="solid"
-                      />
-                    }
-                    onClick={() => onOpen(actor.path)}
+                  <span
+                    className={styles.thumb}
+                    style={{background: DEFAULT_BACKDROP_COLOR}}
                   >
-                    Open
-                  </Button>
-                  {!isReadOnly && (
+                    {actor.picture && <img src={actor.picture} alt="" />}
+                  </span>
+                  <span className={styles.name}>{actor.name}</span>
+                </button>
+                {inHand && (
+                  <div className={styles.acts}>
                     <Button
                       variant="text"
                       size="extraSmall"
                       startIcon={
-                        <FontAwesomeV6Icon iconName="trash" iconStyle="solid" />
+                        <FontAwesomeV6Icon
+                          iconName="up-right-from-square"
+                          iconStyle="solid"
+                        />
                       }
-                      onClick={() => onDelete(actor.path)}
+                      onClick={() => onOpen(actor.path)}
                     >
-                      Delete
+                      Open
                     </Button>
-                  )}
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {!isReadOnly && (
+                    {!isReadOnly && (
+                      <Button
+                        variant="text"
+                        size="extraSmall"
+                        startIcon={
+                          <FontAwesomeV6Icon
+                            iconName="trash"
+                            iconStyle="solid"
+                          />
+                        }
+                        onClick={() => onDelete(actor.path)}
+                      >
+                        Delete
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {tab !== 'properties' && !isReadOnly && (
         <div className={styles.foot}>
           {newWithheld ? (
             <Tooltip title={withheldSentence('map-new-actor')}>
