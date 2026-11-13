@@ -14,6 +14,7 @@
 // none of which they can see today except as the whole project failing to run.
 
 import {fileKindOf} from '../blockly/fileKind';
+import {resolveRuleContents} from '../rules/ruleReference';
 
 /** What to put in the panel. */
 export type CodeView =
@@ -55,7 +56,9 @@ export function generatedCodeFor(
     };
   }
   try {
-    return {kind: 'code', code: generate(contents, path)};
+    // A stock rule's file holds a reference to the shelf's, which the
+    // compiler reads through (`projectFiles`); so does this.
+    return {kind: 'code', code: generate(resolveRuleContents(contents), path)};
   } catch (thrown) {
     return {
       kind: 'error',

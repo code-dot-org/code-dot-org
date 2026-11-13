@@ -251,11 +251,17 @@ Adapted from `HTMLPreview.tsx`. Responsibilities:
   switching files, and the alternative is a hidden Blockly workspace measuring
   itself at zero.
 
-  Two things are later work: syntax highlighting, which wants a read-only
-  CodeMirror and so `@codemirror/view` plus the light/dark theme plumbing (the
-  view is monospace text, as the console is); and showing blocks and code at
-  once, which the pane swap gives up and which would want the generator to
-  record block-id-to-line spans.
+  Laid out and coloured, for reading only (November 2026). The imports are
+  gathered at the top, then Prettier lays the module out with the
+  repository's settings (`debug/formatCode`, loaded the first time it is
+  needed); Lezer's class highlighter colours it over CodeMirror's JavaScript
+  grammar (`debug/highlightCode`), each colour at 4.5:1 or more in light and
+  dark. It stays a `<pre>`, not an editor. What the compiler runs is the
+  module as generated. A stock rule's file holds a reference to the shelf's,
+  which the view reads through as the compiler does (`resolveRuleContents`).
+
+  Later work: showing blocks and code at once, which the pane swap gives up
+  and which would want the generator to record block-id-to-line spans.
 
 ### 5.3 The direct backend (`runtime/driverManager.ts`)
 

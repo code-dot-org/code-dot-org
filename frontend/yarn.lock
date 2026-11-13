@@ -2772,6 +2772,7 @@ __metadata:
     "@emotion/react": "catalog:"
     "@emotion/styled": "catalog:"
     "@fortawesome/fontawesome-free": "npm:^7.1.0"
+    "@lezer/highlight": "npm:^1.2.0"
     "@mui/material": "catalog:"
     "@testing-library/dom": "catalog:"
     "@testing-library/jest-dom": "catalog:"

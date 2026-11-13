@@ -7,6 +7,7 @@
 
 import {describe, expect, it, vi} from 'vitest';
 
+import {referenceToStock, resolveRuleContents} from '../../rules/ruleReference';
 import {generatedCodeFor} from '../generatedCode';
 
 describe('what the JavaScript panel shows', () => {
@@ -19,6 +20,17 @@ describe('what the JavaScript panel shows', () => {
     // The PATH goes with the contents, and a `.rule` needs it: its module path
     // names where its own members are imported from.
     expect(generate).toHaveBeenCalledWith('{}', 'actors/label.actor');
+  });
+
+  it('generates a stock rule from the shelf’s, as the compiler does', () => {
+    const generate = vi.fn(() => 'export {};\n');
+    const reference = referenceToStock('jump');
+    generatedCodeFor('rules/jump.rule', reference, generate);
+    expect(generate).toHaveBeenCalledWith(
+      resolveRuleContents(reference),
+      'rules/jump.rule',
+    );
+    expect(resolveRuleContents(reference)).not.toBe(reference);
   });
 
   it('says so, and why, when the file will not generate', () => {

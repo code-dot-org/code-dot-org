@@ -63,3 +63,84 @@
   font-size: 0.75rem;
   color: var(--text-neutral-tertiary);
 }
+
+/* Syntax, by the token names Lezer's class highlighter gives (`highlightCode`).
+   Light first; the lab's Dark setting below. */
+.source :global(.tok-keyword),
+.source :global(.tok-operatorKeyword),
+.source :global(.tok-controlKeyword),
+.source :global(.tok-definitionKeyword),
+.source :global(.tok-moduleKeyword) {
+  color: #a626a4;
+}
+
+.source :global(.tok-string),
+.source :global(.tok-string2) {
+  color: #2e7d32;
+}
+
+.source :global(.tok-number),
+.source :global(.tok-bool),
+.source :global(.tok-atom),
+.source :global(.tok-literal) {
+  color: #8a5a00;
+}
+
+.source :global(.tok-comment) {
+  color: #6a737d;
+  font-style: italic;
+}
+
+.source :global(.tok-propertyName) {
+  color: #0b6db8;
+}
+
+.source :global(.tok-variableName.tok-definition),
+.source :global(.tok-className),
+.source :global(.tok-typeName) {
+  color: #b34d00;
+}
+
+.source :global(.tok-punctuation),
+.source :global(.tok-operator) {
+  color: #4b5563;
+}
+
+:global([data-theme='Dark']) .source :global(.tok-keyword),
+:global([data-theme='Dark']) .source :global(.tok-operatorKeyword),
+:global([data-theme='Dark']) .source :global(.tok-controlKeyword),
+:global([data-theme='Dark']) .source :global(.tok-definitionKeyword),
+:global([data-theme='Dark']) .source :global(.tok-moduleKeyword) {
+  color: #d58ff3;
+}
+
+:global([data-theme='Dark']) .source :global(.tok-string),
+:global([data-theme='Dark']) .source :global(.tok-string2) {
+  color: #98c379;
+}
+
+:global([data-theme='Dark']) .source :global(.tok-number),
+:global([data-theme='Dark']) .source :global(.tok-bool),
+:global([data-theme='Dark']) .source :global(.tok-atom),
+:global([data-theme='Dark']) .source :global(.tok-literal) {
+  color: #e5b567;
+}
+
+:global([data-theme='Dark']) .source :global(.tok-comment) {
+  color: #9aa4af;
+}
+
+:global([data-theme='Dark']) .source :global(.tok-propertyName) {
+  color: #6cb6f5;
+}
+
+:global([data-theme='Dark']) .source :global(.tok-variableName.tok-definition),
+:global([data-theme='Dark']) .source :global(.tok-className),
+:global([data-theme='Dark']) .source :global(.tok-typeName) {
+  color: #f0a45d;
+}
+
+:global([data-theme='Dark']) .source :global(.tok-punctuation),
+:global([data-theme='Dark']) .source :global(.tok-operator) {
+  color: #b8c0c8;
+}

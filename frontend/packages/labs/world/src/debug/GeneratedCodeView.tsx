@@ -1,5 +1,5 @@
 import {Button, Typography} from '@mui/material';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import type {MultiFileSource} from '@code-dot-org/core/api';
@@ -8,8 +8,10 @@ import {useSources} from '@code-dot-org/lab/contexts';
 import {filePath} from '../runtime/projectFiles';
 import {useWorldRuntime} from '../runtime/WorldRuntimeContext';
 
+import {formatGenerated} from './formatCode';
 import {generatedCodeFor, type CodeView} from './generatedCode';
 import styles from './generatedCodeView.module.css';
+import {highlightJavaScript} from './highlightCode';
 import {useShowCode} from './showCode';
 
 /**
@@ -77,6 +79,30 @@ export const GeneratedCodeView = ({fileId}: {fileId: string}) => {
     return () => clearTimeout(timer);
   }, [path, contents, hasCompiled]);
 
+  // The code laid out for reading (`formatCode`), kept with the code it was
+  // made from so a reply to an older generation is not shown over a newer.
+  const [formatted, setFormatted] = useState<{from: string; text: string}>();
+  const raw = view.kind === 'code' ? view.code : undefined;
+  useEffect(() => {
+    if (raw === undefined) {
+      return;
+    }
+    let current = true;
+    void formatGenerated(raw).then(text => {
+      if (current) {
+        setFormatted({from: raw, text});
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [raw]);
+  const shown = formatted && formatted.from === raw ? formatted.text : raw;
+  const highlighted = useMemo(
+    () => (shown === undefined ? null : highlightJavaScript(shown)),
+    [shown],
+  );
+
   return (
     <div className={styles.pane}>
       {/* It says what is in the pane and how to get out of it. */}
@@ -104,7 +130,7 @@ export const GeneratedCodeView = ({fileId}: {fileId: string}) => {
         tabIndex={0}
       >
         {view.kind === 'code' && (
-          <pre className={styles.source}>{view.code}</pre>
+          <pre className={styles.source}>{highlighted}</pre>
         )}
         {view.kind === 'error' && (
           // Worth showing rather than hiding: a file that will not generate is
