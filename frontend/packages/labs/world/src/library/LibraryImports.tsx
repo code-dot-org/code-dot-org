@@ -58,7 +58,10 @@ import type {
   StockBackground,
   StockSprite,
 } from '../appearance/stock';
-import {setEffectImportHandler} from '../blockly/effectImport';
+import {
+  setEffectImportHandler,
+  setEffectPickHandler,
+} from '../blockly/effectImport';
 import {
   setCameraRuleImportHandler,
   setRuleImportHandler,
@@ -67,6 +70,7 @@ import {
   setRulesConfigHandler,
   type RulesConfigRequest,
 } from '../blockly/rulesConfig';
+import {EffectPicker} from '../effect/EffectPicker';
 import {ImportEffectDialog} from '../effect/ImportEffectDialog';
 import {importStockEffect} from '../effect/importStockEffect';
 import type {StockEffect} from '../effect/stock';
@@ -80,6 +84,7 @@ import {importStockRule} from '../rules/importStockRule';
 import {removeRule, type HeldRule} from '../rules/removeRule';
 import {RulesInPlayDialog} from '../rules/RulesInPlayDialog';
 import type {StockRule} from '../rules/stock';
+import {fileIdAt} from '../runtime/projectFiles';
 import {fetchStockSound} from '../sound/fetchStockSound';
 import {importStockSound} from '../sound/importStockSound';
 import {SOUNDS_FOLDER} from '../sound/soundFiles';
@@ -107,6 +112,9 @@ const ownSounds = (source: MultiFileSource): OwnSound[] => {
 /** Which shelf is open. One at a time, which is what a modal means anyway. */
 type Shelf =
   | 'effect'
+  // …and the Actor Editor's effect picker, for an `add effect` block, with
+  // the effect the block holds now.
+  | {picking: string | undefined}
   | 'rule'
   | 'actor'
   | 'screen'
@@ -155,6 +163,7 @@ export const LibraryImports = () => {
 
   useEffect(() => {
     setEffectImportHandler(() => open('effect'));
+    setEffectPickHandler(current => open({picking: current}));
     setRuleImportHandler(() => open('rule'));
     setCameraRuleImportHandler(() => open('cameraRule'));
     setActorImportHandler(() => open('actor'));
@@ -168,6 +177,7 @@ export const LibraryImports = () => {
     // Cleared on unmount so nothing can open a dialog that is no longer here.
     return () => {
       setEffectImportHandler(null);
+      setEffectPickHandler(null);
       setRuleImportHandler(null);
       setCameraRuleImportHandler(null);
       setActorImportHandler(null);
@@ -243,6 +253,20 @@ export const LibraryImports = () => {
     },
     [took],
   );
+
+  // A new effect made from the picker, waited for: the field takes it once the
+  // file is in the project and the registries know it, since a dropdown drops
+  // a value it has no option for.
+  const [made, setMade] = useState<string | null>(null);
+  useEffect(() => {
+    const source = currentSources.source;
+    if (made && fileIdAt(source, `${made}.effect`)) {
+      setMade(null);
+      refreshFor(source);
+      finish(made);
+      void requestFileAct({act: 'open', path: `${made}.effect`});
+    }
+  }, [made, currentSources, finish]);
 
   const cancel = useCallback(() => {
     setFailure(undefined);
@@ -329,6 +353,33 @@ export const LibraryImports = () => {
           onClose={finishRules}
         />
       )}
+      {shelf !== null && typeof shelf === 'object' && 'picking' in shelf && (
+        <EffectPicker
+          title="Add Effect"
+          currentId={
+            shelf.picking
+              ? fileIdAt(sourcesRef.current.source, `${shelf.picking}.effect`)
+              : undefined
+          }
+          onPick={finish}
+          onImported={finish}
+          onNew={() => {
+            setShelf(null);
+            void requestFileAct({
+              act: 'make',
+              folder: 'effects',
+              open: false,
+              answer: 'name',
+            }).then(name =>
+              name
+                ? setMade(`effects/${name.replace(/\.effect$/, '')}`)
+                : finish(undefined),
+            );
+          }}
+          onClose={cancel}
+          isReadOnly={false}
+        />
+      )}
       {shelf === 'effect' && (
         <ImportEffectDialog
           onImport={(effect: StockEffect) => {
@@ -372,7 +423,7 @@ export const LibraryImports = () => {
           onCancel={cancel}
         />
       )}
-      {shelf !== null && typeof shelf === 'object' && (
+      {shelf !== null && typeof shelf === 'object' && 'enhancing' in shelf && (
         // Not an import: this one EDITS the actor it was given, so the source
         // goes in as well as out — the dialog reads it to say what that actor
         // already has (`actors/enhance`).

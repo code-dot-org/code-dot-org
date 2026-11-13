@@ -956,6 +956,16 @@ workspace:
 the plain dropdown: importing an effect in order to stop playing it is not
 something anyone means to do.
 
+**Since November 2026 pressing the field opens the Actor Editor's picker**
+(`effect/EffectPicker`), not the dropdown's menu: the project's effects as
+pictures that run when pointed at, New effect and Add from the library. The
+field keeps the dropdown's look and value. The block asks through
+`requestEffectPick`, answered by `library/LibraryImports`; a choice, an
+import, or a new effect, once its file is in the project and the registries
+know it, becomes the field's value, and a new one opens in its editor as the
+Actor Editor's does. Where no editor can show the picker the menu opens as
+before, `(import…)` row included.
+
 ## 12. Deferred
 
 Everything this plan set out to build is done. What is left are the things

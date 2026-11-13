@@ -19,3 +19,19 @@ const seam = importSeam();
 
 export const setEffectImportHandler = seam.register;
 export const requestEffectImport = seam.request;
+
+/**
+ * Opens the effect picker the Actor Editor's Add Effect opens, and resolves
+ * with the module path chosen, made or imported, or undefined on Close. The
+ * `add effect` blocks ask it in place of their dropdown's menu.
+ */
+const pickSeam = importSeam<[current: string | undefined]>();
+let picking = false;
+
+export const setEffectPickHandler: typeof pickSeam.register = next => {
+  picking = next !== null;
+  pickSeam.register(next);
+};
+export const requestEffectPick = pickSeam.request;
+/** Whether an editor is mounted that can show the picker. */
+export const canPickEffect = (): boolean => picking;

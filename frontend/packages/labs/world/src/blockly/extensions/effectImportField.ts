@@ -17,7 +17,12 @@ import type {Block, FieldDropdown} from 'blockly';
 
 import {defineExtension, type Extension} from '@code-dot-org/blockly';
 
-import {IMPORT_EFFECT_VALUE, requestEffectImport} from '../effectImport';
+import {
+  canPickEffect,
+  IMPORT_EFFECT_VALUE,
+  requestEffectImport,
+  requestEffectPick,
+} from '../effectImport';
 
 export const EFFECT_IMPORT_FIELD_EXTENSION = 'world_effect_import_field';
 
@@ -53,6 +58,26 @@ export const effectImportFieldExtension: Extension = defineExtension(
         // effect.
         return null;
       });
+
+      // PRESSED, it opens the Actor Editor's effect picker rather than its
+      // menu: the project's effects as pictures, New effect and the library
+      // (`effect/EffectPicker`). The menu stays where nothing can show the
+      // picker, and the field keeps its dropdown's look and its value.
+      const dropdown = field as unknown as {
+        showEditor_: (event?: Event) => void;
+      };
+      const menu = dropdown.showEditor_.bind(field);
+      dropdown.showEditor_ = (event?: Event) => {
+        if (!canPickEffect()) {
+          menu(event);
+          return;
+        }
+        void requestEffectPick(field.getValue() ?? undefined).then(path => {
+          if (path && !block.isDisposed() && path !== field.getValue()) {
+            field.setValue(path);
+          }
+        });
+      };
     },
   },
 );
