@@ -570,9 +570,13 @@ below, and are listed last.
 
 ### Picking a placement for the code (ACTOR_SUBJECT_PLAN.md)
 
-- **Picking is by pointer only.** The dropdown is the keyboard's way: it
-  lists every placement by id. Escape cancels a pick from anywhere on the
-  page.
+- **Picking on the stage is by pointer only.** Typing is the keyboard's
+  way: the name's input carries a native `<datalist>` of the ids, which
+  browsers expose as a combobox, and completes to an id when editing ends.
+  Escape cancels a pick from anywhere on the page.
+- **The crosshairs button is named by its tooltip**, "Pick the actor on the
+  screen" (`FieldButton`). Whether Blockly's keyboard navigation reaches it
+  is untested.
 - **The banner is a `status` region**, so its words are announced when the
   stage comes up; the stage's canvas takes the focus.
 - **Nothing says where the focus went** on the way back to the code, and the

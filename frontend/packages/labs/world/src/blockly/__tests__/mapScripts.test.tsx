@@ -155,7 +155,7 @@ describe('the module a map compiles to', () => {
     expect(js).not.toContain("from 'screens/main'");
     expect(js).not.toContain('export const QuitEvent');
     // One actor or none, so the statement runs over what is there.
-    expect(js).toContain('WorldLab.each(placed["Pause"], subject => {');
+    expect(js).toContain('WorldLab.each((placed["Pause"] ?? []), subject => {');
   });
 
   it('imports the engine when its code names it', async () => {
@@ -220,7 +220,7 @@ describe('the ⟨placement⟩', () => {
 
   it('is the actor the load placed under that id', () => {
     setCurrentPlacements(['Door']);
-    expect(emit('Door', 'maps/main')).toBe('placed["Door"]');
+    expect(emit('Door', 'maps/main')).toBe('(placed["Door"] ?? [])');
   });
 
   it('is looked up on the Main Screen from the game’s code', () => {

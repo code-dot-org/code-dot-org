@@ -100,7 +100,7 @@ import {installIfPlusMinus} from './extensions/ifPlusMinus';
 import {lessonButtonExtension} from './extensions/lessonButton';
 import {missingRuleExtension} from './extensions/missingRule';
 import {openSourceButtonExtension} from './extensions/openSourceButton';
-import {placementPickExtension} from './extensions/placementPickField';
+import {placementPickButtonExtension} from './extensions/placementPickButton';
 import {rgbaPreviewExtension} from './extensions/rgbaPreview';
 import {screenImportFieldExtension} from './extensions/screenImportField';
 import {sliderRangeMutator} from './extensions/sliderRange';
@@ -120,6 +120,10 @@ import {FieldMarkdown} from './fields/FieldMarkdown';
 import {fieldSliderArg} from './fields/FieldSlider';
 import {fieldVectorArg, type VectorValue} from './fields/FieldVector';
 import {KIND_CHIP} from './fields/kindChip';
+import {
+  PLACEMENT_NAME_FIELD,
+  registerPlacementName,
+} from './fields/placementName';
 import {THIS_ACTOR_CHIP} from './fields/thisActorChip';
 import {VARIABLE_NAME_FIELD} from './fields/variableName';
 import {ROOT_HOMES, type FileKind} from './fileKind';
@@ -161,8 +165,6 @@ import {
   projectScreenPaths,
   screenActorTypes,
   NONE_VALUE,
-  placementOptions,
-  placementOptionsExtension,
   ruleModuleOptions,
   backgroundImportOptions,
   soundImportOptions,
@@ -4823,19 +4825,27 @@ const worldActorKind = defineBlock({
  * script, the actor is looked up on the Main Screen when the block runs
  * (`World.mainScreenPlacement`).
  *
- * The menu's last row picks one by clicking it on the stage
- * (`placementPick`); the row is never a value.
+ * The name is typed and completes to an id (`fields/placementName`); the
+ * crosshairs beside it pick one by clicking it on the stage
+ * (`extensions/placementPickButton`). A name nobody has is nobody.
  *
  * A placement since deleted leaves `undefined` here and a block over it
  * throws when it runs. Renaming rewrites the values that name it; nothing
  * softer is built (specs/MAP_SCRIPTS_PLAN.md).
  */
+registerPlacementName();
 const worldPlacement = defineBlock({
   type: 'world_placement',
   message0: 'the %1',
-  args0: [{type: 'field_dropdown', name: 'NAME', options: placementOptions}],
+  args0: [
+    {
+      type: PLACEMENT_NAME_FIELD,
+      name: 'NAME',
+      text: '',
+    } as unknown as BlockArgDefinition,
+  ],
   output: 'Actor',
-  extensions: [placementOptionsExtension, placementPickExtension],
+  extensions: [placementPickButtonExtension],
   style: 'sprite_blocks',
   tooltip:
     'Another actor placed on this map, by the name the map gives it — to ' +
@@ -4852,7 +4862,7 @@ const worldPlacement = defineBlock({
           Order.FUNCTION_CALL,
         ] as [string, number];
       }
-      return [`placed[${str(id)}]`, Order.MEMBER] as [string, number];
+      return [`(placed[${str(id)}] ?? [])`, Order.ATOMIC] as [string, number];
     },
   },
 });

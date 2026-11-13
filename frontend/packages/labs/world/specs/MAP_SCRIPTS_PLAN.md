@@ -86,8 +86,9 @@ should be read with them.
   (Since November 2026 a statement over it runs over what is there, one
   actor or none (`manyActors`), and the game's own code reaches the Main
   Screen's placements through `world.mainScreenPlacement`, which answers
-  none before the Main Screen is loaded. The menu's last row picks one on
-  the stage; see specs/ACTOR_SUBJECT_PLAN.md.)
+  none before the Main Screen is loaded. The name is typed, completing to an
+  id, and a button beside it picks one on the stage; see
+  specs/ACTOR_SUBJECT_PLAN.md.)
 - **`fileKindOf('maps/x.map')` is `'map'`, and `'placement'` is a palette
   kind that no file has.** `ROOT_HOMES` admits `define event` to `map`;
   event hats are `actorOnly` for a placement and `none` for a map's own
