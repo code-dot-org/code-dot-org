@@ -29,12 +29,10 @@ import {
 
 import {usePrompts, type CustomEditorProps} from '@code-dot-org/codebridge';
 import Accordion from '@code-dot-org/component-library/accordion';
-import Checkbox from '@code-dot-org/component-library/checkbox';
 import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import SegmentedButtons from '@code-dot-org/component-library/segmentedButtons';
 import Tabs from '@code-dot-org/component-library/tabs';
-import TextField from '@code-dot-org/component-library/textField';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 import {useMaybeLevelProperties, useSources} from '@code-dot-org/lab/contexts';
 
@@ -81,6 +79,7 @@ import {
   type Block,
 } from '../actorData';
 import {drawOwn, inheritedDrawing} from '../actorDrawing';
+import {purposeOf} from '../actorPurpose';
 import {
   ACTOR_PHASES,
   actorStepAt,
@@ -111,7 +110,6 @@ import {
   addTrait,
   setActsLike,
   setIcon,
-  setIsRecord,
   animationNameProblem,
   animationNames,
   effectSettings,
@@ -144,7 +142,8 @@ import {memberReading} from './memberPalette';
 import {actorSlug, memberUses, renameMember} from './memberRename';
 import {MembersTab} from './MembersTab';
 import {MomentPanel} from './MomentPanel';
-import {SelfProperty} from './SelfProperty';
+import {renameProblem} from './selfProperties';
+import {PropertyForm, SelfProperty} from './SelfProperty';
 import {TimelineStrip} from './TimelineStrip';
 import {TweenPage} from './TweenPage';
 import {ValueField} from './ValueField';
@@ -201,8 +200,6 @@ const effectDocumentOf = (contents: string): EffectDocument | null => {
 };
 
 /** The property types a new property of its own can be. */
-const NEW_TYPES = ['number', 'string', 'boolean', 'color', 'picture', 'vector'];
-
 const capitalize = (text: string) =>
   text ? text[0].toUpperCase() + text.slice(1) : text;
 
@@ -295,10 +292,14 @@ export const ActorEditor = (props: CustomEditorProps) => {
   });
   const {promptForName, confirm} = usePrompts();
   const [picking, setPicking] = useState(false);
-  const [newName, setNewName] = useState('');
-  // A property row gone from under focus: renamed, focus goes to the row
-  // under its new name; deleted, to New property. Waited for until the
-  // project has changed, which is the edit arriving.
+  // Whether the new property's name and kind are showing (`PropertyForm`).
+  const [adding, setAdding] = useState(false);
+  // Where focus goes once the Self group has drawn what was just done: the
+  // name of a new property, the property added, or Add property again.
+  const [selfNext, setSelfNext] = useState<string>();
+  // A property row gone from under focus: edited, focus goes to the row
+  // under its name now; deleted, or a new one cancelled, to Add property.
+  // Waited for until the project has changed, which is the edit arriving.
   const selfGroup = useRef<HTMLElement>(null);
   const [selfFocus, setSelfFocus] = useState<{
     renamedTo?: string;
@@ -310,15 +311,20 @@ export const ActorEditor = (props: CustomEditorProps) => {
     }
     const target = selfFocus.renamedTo
       ? selfGroup.current?.querySelector<HTMLElement>(
-          `[aria-label="Rename ${CSS.escape(selfFocus.renamedTo)}"]`,
+          `[aria-label="Edit ${CSS.escape(selfFocus.renamedTo)}"]`,
         )
-      : selfGroup.current?.querySelector<HTMLElement>(
-          'input[name="self-new-name"]',
-        );
+      : selfGroup.current?.querySelector<HTMLElement>('[data-add-property]');
     target?.focus();
     setSelfFocus(undefined);
   }, [selfFocus, contents]);
-  const [newType, setNewType] = useState('number');
+  useEffect(() => {
+    const target =
+      selfNext && selfGroup.current?.querySelector<HTMLElement>(selfNext);
+    if (target) {
+      target.focus();
+      setSelfNext(undefined);
+    }
+  }, [selfNext, contents, adding]);
 
   const choices = useMemo(() => actorTraitChoices(files), [files]);
   /** The project's effects, by module path, with what each is called. */
@@ -775,10 +781,17 @@ export const ActorEditor = (props: CustomEditorProps) => {
   // Drawn and shown by its icon, with no pictures to choose
   // (specs/ACTORS_AS_DATA_PLAN.md, step 3).
   const isInterface = data?.for === 'interface';
-  // What it may act like: the project's other actors.
+  // What it may act like: the project's other actors of its own purpose. A
+  // game actor acting like an interface one, or the other way, would take
+  // traits and a drawing made for the other place.
+  const purpose = data?.for ?? 'game';
   const others = useMemo(
-    () => projectActorOptions(files).filter(([, path]) => path !== modulePath),
-    [files, modulePath],
+    () =>
+      projectActorOptions(files).filter(
+        ([, path]) =>
+          path !== modulePath && purposeOf(files[`${path}.actor`]) === purpose,
+      ),
+    [files, modulePath, purpose],
   );
 
   /** What draws it, and the way to that drawing, on the Look tab. */
@@ -1192,89 +1205,103 @@ export const ActorEditor = (props: CustomEditorProps) => {
                     edit(setActsLike(data, event.target.value || undefined))
                   }
                 />
-                <Checkbox
-                  name="actor-is-record"
-                  label="Is a record"
-                  checked={Boolean(data.isData)}
-                  disabled={isReadOnly}
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    edit(setIsRecord(data, event.target.checked))
-                  }
-                />
-                <Typography variant="body3" className={styles.note}>
-                  A record is fields to keep and find, with nowhere to be drawn.
-                </Typography>
               </section>
+              {/* The actor's own properties, closed until asked for as a
+                  trait is, and each with its starting value. */}
               <section
                 ref={selfGroup}
-                className={styles.group}
+                className={styles.traits}
                 aria-label="Self"
               >
-                <Typography variant="body2" component="h3">
-                  Self
-                </Typography>
-                {(data.properties ?? []).map(property => (
-                  <SelfProperty
-                    key={property.name}
-                    property={property}
-                    pictures={pictureNames}
-                    data={data}
-                    fileId={fileId}
-                    modulePath={modulePath}
-                    source={currentSources.source}
-                    onEdit={edit}
-                    // A rename reaches other files, so the project is
-                    // replaced, and the editors open on them read it again.
-                    onProject={source =>
-                      replaceSources({...currentSources, source})
-                    }
-                    isReadOnly={isReadOnly}
-                    onGone={renamedTo =>
-                      setSelfFocus({renamedTo, on: contents})
-                    }
-                  />
-                ))}
-                {!isReadOnly && (
-                  <div className={styles.add}>
-                    <TextField
-                      name="self-new-name"
-                      label="New property"
-                      size="s"
-                      value={newName}
-                      onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                        setNewName(event.target.value)
-                      }
-                    />
-                    <SimpleDropdown
-                      name="self-new-type"
-                      labelText="Kind"
-                      size="s"
-                      selectedValue={newType}
-                      items={NEW_TYPES.map(type => ({value: type, text: type}))}
-                      onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                        setNewType(event.target.value)
-                      }
-                    />
-                    <Button
-                      variant="outlined"
-                      color="secondary"
-                      size="small"
-                      disabled={!newName.trim()}
-                      onClick={() => {
-                        edit(addProperty(data, newName, newType));
-                        setNewName('');
-                      }}
-                    >
-                      Add property
-                    </Button>
-                  </div>
-                )}
+                <Accordion
+                  className={mapStyles.inspectorAccordion}
+                  items={[
+                    {
+                      id: 'self',
+                      label: (
+                        <Typography variant="body2" component="span">
+                          <strong>Self</strong>
+                        </Typography>
+                      ),
+                      content: (
+                        <div className={mapStyles.inspectorGroup}>
+                          {(data.properties ?? []).map(property => (
+                            <SelfProperty
+                              key={property.name}
+                              property={property}
+                              pictures={pictureNames}
+                              data={data}
+                              fileId={fileId}
+                              modulePath={modulePath}
+                              source={currentSources.source}
+                              onEdit={edit}
+                              // An edit reaches other files, so the project
+                              // is replaced, and the editors open on them
+                              // read it again.
+                              onProject={source =>
+                                replaceSources({...currentSources, source})
+                              }
+                              isReadOnly={isReadOnly}
+                              onGone={renamedTo =>
+                                setSelfFocus({renamedTo, on: contents})
+                              }
+                            />
+                          ))}
+                          {!isReadOnly &&
+                            (adding ? (
+                              <PropertyForm
+                                name="self-new"
+                                label="New property"
+                                initialName=""
+                                initialType="number"
+                                submit="Add"
+                                problem={name => renameProblem(data, '', name)}
+                                onSubmit={(name, type) => {
+                                  edit(addProperty(data, name, type));
+                                  setAdding(false);
+                                  setSelfNext(
+                                    `[name^="self-${CSS.escape(name)}"]`,
+                                  );
+                                }}
+                                onCancel={() => {
+                                  setAdding(false);
+                                  setSelfNext('[data-add-property]');
+                                }}
+                              />
+                            ) : (
+                              <div className={styles.acts}>
+                                <Button
+                                  variant="outlined"
+                                  color="secondary"
+                                  size="small"
+                                  data-add-property
+                                  onClick={() => {
+                                    setAdding(true);
+                                    setSelfNext('input[name="self-new-name"]');
+                                  }}
+                                >
+                                  Add property
+                                </Button>
+                              </div>
+                            ))}
+                        </div>
+                      ),
+                    },
+                  ]}
+                />
               </section>
               {taken.length > 0 && (
                 // The Map Editor's inspector, so a trait reads the same in
                 // both: closed until asked for, its description first and its
                 // values in the same controls (`ValueField`).
                 <div ref={traitList} className={styles.traits}>
+                  <Typography
+                    variant="body2"
+                    component="h3"
+                    className={styles.traitsHead}
+                  >
+                    Traits
+                  </Typography>
                   <Accordion
                     className={mapStyles.inspectorAccordion}
                     items={taken.map(trait => ({

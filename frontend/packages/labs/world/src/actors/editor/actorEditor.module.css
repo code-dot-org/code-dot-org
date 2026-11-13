@@ -55,6 +55,18 @@
   overflow-y: auto;
 }
 
+/* A design-system field is at least 18.75rem wide, which is wider than this
+   panel, and wider still once its scrollbar takes a share: fields here fill
+   the width they are given instead. A color swatch keeps its own size. */
+.groups label,
+.groups label > div,
+.groups input:not([type='checkbox'], [type='radio'], [type='color']),
+.groups select {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+}
+
 .group {
   display: flex;
   flex-direction: column;
@@ -658,6 +670,12 @@
 /* The traits, as the Map Editor's inspector lists them. */
 .traits {
   padding: 0.5rem;
+}
+
+/* `Traits`, over the accordions that follow Self. */
+.traitsHead {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
 }
 
 /* Rule and Remove, at the foot of an open trait. */

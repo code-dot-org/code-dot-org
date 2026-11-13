@@ -357,10 +357,15 @@ describe('the Actor Editor', () => {
 
   it('adds a property of its own, and sets where it starts', () => {
     open();
-    fireEvent.change(screen.getByLabelText('New property'), {
+    const self = openTrait('Self');
+    // The name and kind are hidden until asked for.
+    expect(within(self).queryByLabelText('Name')).toBeNull();
+    fireEvent.click(within(self).getByRole('button', {name: 'Add property'}));
+    expect(within(self).getByLabelText('Name')).toHaveFocus();
+    fireEvent.change(within(self).getByLabelText('Name'), {
       target: {value: 'lives'},
     });
-    fireEvent.click(screen.getByRole('button', {name: 'Add property'}));
+    fireEvent.click(within(self).getByRole('button', {name: 'Add'}));
     expect(written().properties).toEqual([
       {name: 'lives', type: 'number', access: 'writable', value: '0'},
     ]);
@@ -371,7 +376,18 @@ describe('the Actor Editor', () => {
     expect(written().properties[0].value).toBe('3');
   });
 
-  it('renames a property of its own across the project, and deletes one after saying so', () => {
+  it('puts the name and kind away again on Cancel', () => {
+    open();
+    const self = openTrait('Self');
+    fireEvent.click(within(self).getByRole('button', {name: 'Add property'}));
+    fireEvent.click(within(self).getByRole('button', {name: 'Cancel'}));
+    expect(within(self).queryByLabelText('Name')).toBeNull();
+    expect(
+      within(self).getByRole('button', {name: 'Add property'}),
+    ).toHaveFocus();
+  });
+
+  it('edits a property of its own across the project, and deletes one after saying so', () => {
     // A Player with lives of its own.
     const withLives = JSON.stringify({
       ...JSON.parse(PLAYER),
@@ -386,18 +402,26 @@ describe('the Actor Editor', () => {
       },
     };
     open(withLives);
+    openTrait('Self');
 
-    fireEvent.click(screen.getByRole('button', {name: 'Rename lives'}));
-    fireEvent.change(screen.getByLabelText('Rename lives'), {
+    fireEvent.click(screen.getByRole('button', {name: 'Edit lives'}));
+    const editing = screen.getByRole('group', {name: 'Edit lives'});
+    fireEvent.change(within(editing).getByLabelText('Name'), {
       target: {value: 'hearts'},
     });
-    fireEvent.click(screen.getByRole('button', {name: 'Save name'}));
+    fireEvent.change(within(editing).getByLabelText('Kind'), {
+      target: {value: 'string'},
+    });
+    fireEvent.click(within(editing).getByRole('button', {name: 'Update'}));
     const replaced = replaceSources.mock.calls.at(-1)![0] as {
       source: MultiFileSource;
     };
+    // Renamed, and of the new kind, starting again at its starting value.
     expect(
-      JSON.parse(replaced.source.files[PLAYER_ID].contents).properties[0].name,
-    ).toBe('hearts');
+      JSON.parse(replaced.source.files[PLAYER_ID].contents).properties,
+    ).toEqual([
+      {name: 'hearts', type: 'string', access: 'writable', value: ''},
+    ]);
 
     fireEvent.click(screen.getByRole('button', {name: 'Delete lives'}));
     expect(screen.getByRole('group', {name: 'Delete lives'})).toHaveTextContent(
@@ -409,7 +433,7 @@ describe('the Actor Editor', () => {
         {name: 'Delete'},
       ),
     );
-    // The project, as a rename writes it, so what placements set it to goes
+    // The project, as an edit writes it, so what placements set it to goes
     // with it (`selfProperties.deletePropertyInProject`).
     const deleted = replaceSources.mock.calls.at(-1)![0] as {
       source: MultiFileSource;
@@ -420,7 +444,7 @@ describe('the Actor Editor', () => {
     SOURCE = shipped;
   });
 
-  it('keeps focus with a property through a rename and a delete', () => {
+  it('keeps focus with a property through an edit and a delete', () => {
     const withProperties = (...names: string[]) =>
       JSON.stringify({
         ...JSON.parse(PLAYER),
@@ -442,6 +466,7 @@ describe('the Actor Editor', () => {
       },
     };
     const view = open(withProperties('lives'));
+    openTrait('Self');
     const reopen = (contents: string) =>
       view.rerender(
         <ActorFileEditor
@@ -452,27 +477,27 @@ describe('the Actor Editor', () => {
           onChange={onChange}
         />,
       );
+    const nameOf = (what: string) =>
+      within(screen.getByRole('group', {name: what})).getByLabelText('Name');
 
-    // In place: the field, then back on Rename; Cancel, then back on Delete.
-    fireEvent.click(screen.getByRole('button', {name: 'Rename lives'}));
-    expect(screen.getByLabelText('Rename lives')).toHaveFocus();
-    fireEvent.keyDown(screen.getByLabelText('Rename lives'), {key: 'Escape'});
-    expect(screen.getByRole('button', {name: 'Rename lives'})).toHaveFocus();
+    // In place: the name, then back on Edit; Cancel, then back on Delete.
+    fireEvent.click(screen.getByRole('button', {name: 'Edit lives'}));
+    expect(nameOf('Edit lives')).toHaveFocus();
+    fireEvent.keyDown(nameOf('Edit lives'), {key: 'Escape'});
+    expect(screen.getByRole('button', {name: 'Edit lives'})).toHaveFocus();
     fireEvent.click(screen.getByRole('button', {name: 'Delete lives'}));
     expect(screen.getByRole('button', {name: 'Cancel'})).toHaveFocus();
     fireEvent.click(screen.getByRole('button', {name: 'Cancel'}));
     expect(screen.getByRole('button', {name: 'Delete lives'})).toHaveFocus();
 
     // Renamed, the row comes back under its new name, and focus with it.
-    fireEvent.click(screen.getByRole('button', {name: 'Rename lives'}));
-    fireEvent.change(screen.getByLabelText('Rename lives'), {
-      target: {value: 'hearts'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Save name'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Edit lives'}));
+    fireEvent.change(nameOf('Edit lives'), {target: {value: 'hearts'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Update'}));
     reopen(withProperties('hearts'));
-    expect(screen.getByRole('button', {name: 'Rename hearts'})).toHaveFocus();
+    expect(screen.getByRole('button', {name: 'Edit hearts'})).toHaveFocus();
 
-    // Deleted, focus goes to New property.
+    // Deleted, focus goes to Add property.
     fireEvent.click(screen.getByRole('button', {name: 'Delete hearts'}));
     fireEvent.click(
       within(screen.getByRole('group', {name: 'Delete hearts'})).getByRole(
@@ -481,7 +506,7 @@ describe('the Actor Editor', () => {
       ),
     );
     reopen(withProperties());
-    expect(screen.getByLabelText('New property')).toHaveFocus();
+    expect(screen.getByRole('button', {name: 'Add property'})).toHaveFocus();
     SOURCE = shipped;
   });
 
@@ -651,11 +676,23 @@ describe('what it is for (specs/ACTORS_AS_DATA_PLAN.md, step 3)', () => {
     expect(written().actsLike).toBe(other);
   });
 
+  it('offers to act like only actors of its own kind, game or interface', () => {
+    const offered = (view: ReturnType<typeof open>) =>
+      [
+        ...within(view.container)
+          .getByLabelText('Acts like')
+          .querySelectorAll('option'),
+      ].map(one => one.value);
+    const game = offered(open());
+    expect(game).toContain('actors/coin');
+    expect(game).not.toContain('actors/scoreboard');
+    const ui = offered(open(as({for: 'interface'})));
+    expect(ui).toContain('actors/scoreboard');
+    expect(ui).not.toContain('actors/coin');
+  });
+
   it('is a record, which has no look at all', () => {
-    open();
-    fireEvent.click(screen.getByRole('checkbox', {name: 'Is a record'}));
-    expect(written().isData).toBe(true);
-    onChange.mockClear();
+    // Nothing in the editor makes one for now; the data still says so.
     const record = within(open(as({isData: true})).container);
     // …so it opens on what it adds, and Look says why it is empty.
     expect(record.getByRole('tab', {name: 'Blocks'})).toHaveAttribute(

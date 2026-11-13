@@ -1,10 +1,11 @@
 // One property of an actor's own in the Actor Editor's Self group: where it
-// starts, and a rename or a delete (specs/ACTOR_EDITOR_PLAN.md, step 6).
+// starts, and an edit or a delete (specs/ACTOR_EDITOR_PLAN.md, step 6).
 //
-// Both are said in place rather than in a dialog. A rename rewrites every
-// block that reads or sets the property, in every file (`selfProperties`);
-// a delete first says which files' code uses it, since those blocks will
-// name nothing afterwards.
+// Both are said in place rather than in a dialog. An edit is the same name
+// and kind a new property is made with (`PropertyForm`). A rename rewrites
+// every block that reads or sets the property, in every file, and a new kind
+// starts it again (`selfProperties`); a delete first says which files' code
+// uses it, since those blocks will name nothing afterwards.
 
 import {Button, Typography} from '@mui/material';
 import {
@@ -15,6 +16,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 
+import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import TextField from '@code-dot-org/component-library/textField';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
@@ -28,6 +30,7 @@ import {
   propertyUses,
   renameProblem,
   renameProperty,
+  retypePropertyInProject,
 } from './selfProperties';
 import {ValueField} from './ValueField';
 
@@ -54,6 +57,106 @@ export interface SelfPropertyProps {
 const capitalize = (text: string) =>
   text ? text[0].toUpperCase() + text.slice(1) : text;
 
+/** The kinds a property of an actor's own may be. */
+export const PROPERTY_KINDS = [
+  'number',
+  'string',
+  'boolean',
+  'color',
+  'picture',
+  'vector',
+];
+
+export interface PropertyFormProps {
+  /** Names the fields: `self-new`, or `self-⟨name⟩`. */
+  name: string;
+  /** What the form is about, for its group's name: `New property`. */
+  label: string;
+  initialName: string;
+  initialType: string;
+  /** `Add`, or `Update`. */
+  submit: string;
+  /** Why the name will not do, or nothing. */
+  problem: (name: string) => string | undefined;
+  onSubmit: (name: string, type: string) => void;
+  onCancel: () => void;
+}
+
+/**
+ * A property's name and kind, and the buttons that commit them: a new
+ * property's, and an edit of one. In the name, Enter commits and Escape
+ * cancels.
+ */
+export const PropertyForm = ({
+  name,
+  label,
+  initialName,
+  initialType,
+  submit,
+  problem,
+  onSubmit,
+  onCancel,
+}: PropertyFormProps) => {
+  const [draft, setDraft] = useState(initialName);
+  const [type, setType] = useState(initialType);
+  // Said only once something is typed: an empty new form is not a mistake.
+  const wrong = problem(draft);
+  const shown = draft === initialName && !initialName ? undefined : wrong;
+  const commit = () => {
+    if (!wrong) {
+      onSubmit(draft.trim(), type);
+    }
+  };
+  const keys = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commit();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      onCancel();
+    }
+  };
+  return (
+    <div className={styles.add} role="group" aria-label={label}>
+      <TextField
+        name={`${name}-name`}
+        label="Name"
+        size="s"
+        value={draft}
+        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+          setDraft(event.target.value)
+        }
+        onKeyDown={keys}
+        errorMessage={shown}
+      />
+      <SimpleDropdown
+        name={`${name}-type`}
+        labelText="Kind"
+        size="s"
+        selectedValue={type}
+        items={PROPERTY_KINDS.map(kind => ({value: kind, text: kind}))}
+        onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+          setType(event.target.value)
+        }
+      />
+      <div className={styles.acts}>
+        <Button
+          variant="outlined"
+          color="secondary"
+          size="small"
+          disabled={Boolean(wrong)}
+          onClick={commit}
+        >
+          {submit}
+        </Button>
+        <Button variant="text" size="small" data-cancel onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 export const SelfProperty = ({
   property,
   data,
@@ -66,7 +169,7 @@ export const SelfProperty = ({
   pictures,
   onGone,
 }: SelfPropertyProps) => {
-  const [mode, setMode] = useState<'show' | 'rename' | 'delete'>('show');
+  const [mode, setMode] = useState<'show' | 'edit' | 'delete'>('show');
   // Each mode draws the row anew, so focus is put where it belongs after:
   // into the name field, on Cancel, or back on the button that was pressed.
   const root = useRef<HTMLDivElement>(null);
@@ -77,61 +180,52 @@ export const SelfProperty = ({
       setFocus(undefined);
     }
   }, [focus]);
-  const back = (from: 'rename' | 'delete') => {
+  const back = (from: 'edit' | 'delete') => {
     setMode('show');
     setFocus(`[data-act="${from}"]`);
   };
-  const [draft, setDraft] = useState(property.name);
-  const problem =
-    draft.trim() === property.name
-      ? undefined
-      : renameProblem(data, property.name, draft);
-
-  if (mode === 'rename') {
-    const save = () => {
-      if (!problem && draft.trim() !== property.name) {
-        onProject(
-          renameProperty(source, fileId, modulePath, property.name, draft),
-        );
-        setMode('show');
-        onGone?.(draft.trim());
-        return;
-      }
-      back('rename');
-    };
+  if (mode === 'edit') {
     return (
-      <div ref={root} className={styles.add}>
-        <TextField
-          name={`self-${property.name}-rename`}
-          label={`Rename ${property.name}`}
-          size="s"
-          value={draft}
-          onChange={(event: ChangeEvent<HTMLInputElement>) =>
-            setDraft(event.target.value)
+      <div ref={root}>
+        <PropertyForm
+          name={`self-${property.name}`}
+          label={`Edit ${property.name}`}
+          initialName={property.name}
+          initialType={property.type}
+          submit="Update"
+          problem={name =>
+            name.trim() === property.name
+              ? undefined
+              : renameProblem(data, property.name, name)
           }
-          onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-            if (event.key === 'Enter') {
-              save();
-            } else if (event.key === 'Escape') {
-              back('rename');
+          onSubmit={(name, type) => {
+            const renamed = name !== property.name;
+            if (!renamed && type === property.type) {
+              back('edit');
+              return;
             }
+            // The kind first, under the name the data still has.
+            let next = retypePropertyInProject(
+              source,
+              fileId,
+              property.name,
+              type,
+            );
+            if (renamed) {
+              next = renameProperty(
+                next,
+                fileId,
+                modulePath,
+                property.name,
+                name,
+              );
+            }
+            onProject(next);
+            setMode('show');
+            onGone?.(name);
           }}
-          errorMessage={problem}
+          onCancel={() => back('edit')}
         />
-        <div className={styles.acts}>
-          <Button
-            variant="outlined"
-            color="secondary"
-            size="small"
-            disabled={Boolean(problem)}
-            onClick={save}
-          >
-            Save name
-          </Button>
-          <Button variant="text" size="small" onClick={() => back('rename')}>
-            Cancel
-          </Button>
-        </div>
       </div>
     );
   }
@@ -204,15 +298,14 @@ export const SelfProperty = ({
           <Button
             variant="text"
             size="extraSmall"
-            aria-label={`Rename ${property.name}`}
-            data-act="rename"
+            aria-label={`Edit ${property.name}`}
+            data-act="edit"
             onClick={() => {
-              setDraft(property.name);
-              setMode('rename');
+              setMode('edit');
               setFocus('input');
             }}
           >
-            Rename
+            Edit
           </Button>
           <Button
             variant="text"

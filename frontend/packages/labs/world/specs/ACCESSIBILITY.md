@@ -92,6 +92,11 @@ below, and are listed last.
   CLOSED: Rename puts focus in the name field and Delete on Cancel; backing
   out returns it to the button pressed. A saved rename brings focus to the
   row under its new name, and a delete to New property.
+  Since November 2026, Edit in place of Rename and the same: Edit puts
+  focus in the name, Update brings it to the row under its name, and a
+  delete to Add property. Add property puts it in the new name; Add, on
+  the new property's value, and Cancel back on Add property. The form is
+  a group named for what it is ("New property", "Edit lives").
 - **The preview is a picture with a name**, and says nothing of what the
   actor looks like beyond it.
 - **The "+" between sections**, which is now how an actor's drawing, its own

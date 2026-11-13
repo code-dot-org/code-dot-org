@@ -240,7 +240,7 @@ export function removeTrait(
 }
 
 /** What a new property of each type starts at. */
-const STARTING: Record<string, string | undefined> = {
+export const STARTING: Record<string, string | undefined> = {
   number: '0',
   angle: '0',
   boolean: 'false',

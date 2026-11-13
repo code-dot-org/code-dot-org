@@ -164,8 +164,9 @@ A data-shaped actor opens in it; a block-shaped one opens in the block
 editor as now. New actors from the wizard are data-shaped.
 
 - **The side panel**, as wide as the Actor Palette, with a Traits tab and
-  an Effects tab. Under Traits, Self comes first: the actor's own
-  properties, each a name, a type and a value, with Add. Then each trait,
+  an Effects tab. Under Traits, Self comes first, an accordion closed until
+  asked for as a trait is: the actor's own properties, each with its
+  starting value, Edit and Delete, and Add property. Then each trait,
   which opens to its properties and can be removed. Enhance Actor at the
   foot lists the known traits and opens the enhancement checklist.
 - **Effects** (4b), each with its settings, Enabled first, and Add Effect at
@@ -312,6 +313,15 @@ and its kin), the actor's own starting value among them; it is written with
 delete names the files whose code uses the property (not counting the
 value it starts at) and takes the property and that value away. In the
 browser: lives, added to the starter's Player, renamed hearts and deleted.
+
+(Since November 2026 a property's name and kind are one form,
+`SelfProperty.PropertyForm`, hidden until asked for. Add property opens it
+with Add and Cancel; a property's Edit opens it with Update and Cancel.
+Update changes the kind first (`retypePropertyInProject`, which starts the
+property again at the new kind's starting value and forgets what
+placements set it to) and then the name, as a rename did. Delete is as it
+was. Fields in the panel fill its width rather than the design system's
+18.75rem, which overflowed the accordions once a scrollbar took its share.)
 
 ### 7. Documents and the browser
 

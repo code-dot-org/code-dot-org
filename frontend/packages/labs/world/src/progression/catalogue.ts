@@ -2717,7 +2717,7 @@ export const TILES: readonly Tile[] = [
       // enough: a kind's actors, with the properties that kind declares
       // (specs/RECORDS_PLAN.md).
       // …and the kind that IS a record — fields, and nowhere to be — is the
-      // Actor Editor's Is a record, which needs no grant
+      // data's `isData`, which no grant gives and the editor no longer sets
       // (specs/ACTORS_AS_DATA_PLAN.md, step 3).
       {kind: 'block', type: 'world_remember_actors'},
       {kind: 'block', type: 'world_recall_actors'},

@@ -204,7 +204,9 @@ no game's (`APP_ACTORS`); the Viewport, which an app is never offered —
 the game's window on a Screen — may need the camera rules.
 
 The Traits tab opens on "What it is": **Acts like**, the project's other
-actors or nothing, and **Is a record**, with a line on what one is. A
+actors of its own purpose, game or interface, or nothing, and **Is a record**, with a line on what one is. (Is a
+record was taken out of the editor in November 2026, since records are to
+be made another way; `isData` and what it does are unchanged.) A
 record's preview column says it is never drawn, in place of its look and
 animations. An interface actor has the **Icon** picker
 (`ActorIconPicker`, the sixteen of `blockly/actorIcons`, each a button

@@ -25,7 +25,9 @@ import {
   renamePlacedProperty,
 } from '../../rules/rulePlacements';
 import {resolveRuleContents} from '../../rules/ruleReference';
-import {isActorData, type ActorData} from '../actorData';
+import {isActorData, type ActorData, type ActorProperty} from '../actorData';
+
+import {STARTING} from './actorEdits';
 
 /** What a property's blocks are named by: `lives` → `LivesProperty`. */
 export const propertyKey = (name: string): string => `${pascal(name)}Property`;
@@ -197,6 +199,62 @@ export function deletePropertyInProject(
         ...file,
         contents: JSON.stringify(
           deleteProperty(data, modulePath, name),
+          null,
+          2,
+        ),
+      },
+    },
+  };
+  return forgetPlacedProperty(declared, data.name, name);
+}
+
+/**
+ * The project with the actor's property `name` of another kind. It starts
+ * again at that kind's own starting value, and what placements set it to is
+ * forgotten: a value of one kind is not one of another. Its blocks are left,
+ * and their sockets say what no longer fits. The same project when the kind
+ * is the one it has.
+ */
+export function retypePropertyInProject(
+  source: MultiFileSource,
+  fileId: string,
+  name: string,
+  type: string,
+): MultiFileSource {
+  const file = source.files[fileId];
+  let data: unknown;
+  try {
+    data = JSON.parse(file?.contents ?? '');
+  } catch {
+    return source;
+  }
+  if (!isActorData(data)) {
+    return source;
+  }
+  const was = (data.properties ?? []).find(one => one.name === name);
+  if (!was || was.type === type) {
+    return source;
+  }
+  const start = STARTING[type];
+  const retyped: ActorProperty = {
+    name: was.name,
+    type,
+    access: was.access,
+    ...(start === undefined ? {} : {value: start}),
+  };
+  const declared: MultiFileSource = {
+    ...source,
+    files: {
+      ...source.files,
+      [fileId]: {
+        ...file,
+        contents: JSON.stringify(
+          {
+            ...data,
+            properties: data.properties!.map(one =>
+              one.name === name ? retyped : one,
+            ),
+          },
           null,
           2,
         ),
