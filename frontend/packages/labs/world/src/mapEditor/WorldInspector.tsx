@@ -38,6 +38,8 @@ export interface WorldInspectorProps {
   header: WorldHeader;
   /** What the head says: `World`, or `Main Screen`. */
   title?: string;
+  /** Without its title, where what is above it already says. */
+  hideHead?: boolean;
   /**
    * Declare a new value of the game's own. Only where they are data — a
    * Main Screen's; a world's are `define property` rows in its code.
@@ -47,7 +49,8 @@ export interface WorldInspectorProps {
   onRemoveProperty?: (name: string) => void;
   /** The files whose code uses a value of the game's own, by label. */
   propertyUses?: (name: string) => string[];
-  onRename: (name: string) => void;
+  /** Rename it; without this, its name is not shown. */
+  onRename?: (name: string) => void;
   /**
    * Set one property's starting value. What that MEANS differs by where the
    * property comes from, and the caller knows: the screen's own value, or a
@@ -58,10 +61,11 @@ export interface WorldInspectorProps {
    * The theme the world is painted in, which is its
    * main map's too: a main map has no theme of its own (`worldProperties`).
    */
-  theme: string | undefined;
+  theme?: string;
   /** The project's themes, as `[label, path]`. */
-  themeOptions: ReadonlyArray<readonly [string, string]>;
-  onTheme: (path: string | undefined) => void;
+  themeOptions?: ReadonlyArray<readonly [string, string]>;
+  /** Without this, no theme is shown. */
+  onTheme?: (path: string | undefined) => void;
   /**
    * The map the World starts with, and the project's maps to choose from, as
    * `[label, path]` (specs/ONE_WORLD_PLAN.md). Only a Main Screen has one.
@@ -114,6 +118,7 @@ const NEW_VALUE_TYPES = [
 export const WorldInspector = ({
   header,
   title = 'World',
+  hideHead = false,
   onAddProperty,
   onRemoveProperty,
   propertyUses,
@@ -200,7 +205,7 @@ export const WorldInspector = ({
   const commitName = () => {
     const next = name.trim();
     if (next && next !== header.name) {
-      onRename(next);
+      onRename?.(next);
     } else {
       setName(header.name);
     }
@@ -368,23 +373,27 @@ export const WorldInspector = ({
       data-testid="world-inspector"
       data-callout="world.properties"
     >
-      <div className={styles.inspectorHead}>
-        <Typography variant="subtitle2" component="span">
-          {title}
-        </Typography>
-      </div>
-      <TextField
-        name="world-name"
-        label="Name"
-        size="s"
-        value={name}
-        disabled={isReadOnly}
-        onChange={(event: ChangeEvent<HTMLInputElement>) =>
-          setName(event.target.value)
-        }
-        onBlur={commitName}
-        onKeyDown={blurOnEnter}
-      />
+      {!hideHead && (
+        <div className={styles.inspectorHead}>
+          <Typography variant="subtitle2" component="span">
+            {title}
+          </Typography>
+        </div>
+      )}
+      {onRename && (
+        <TextField
+          name="world-name"
+          label="Name"
+          size="s"
+          value={name}
+          disabled={isReadOnly}
+          onChange={(event: ChangeEvent<HTMLInputElement>) =>
+            setName(event.target.value)
+          }
+          onBlur={commitName}
+          onKeyDown={blurOnEnter}
+        />
+      )}
       {ruleCount !== undefined && (
         // THE RULES IN PLAY, opening the rules panel
         // (`blockly/rulesConfig`): adding a rule
@@ -575,13 +584,15 @@ export const WorldInspector = ({
           isReadOnly={isReadOnly}
         />
       )}
-      <ThemeField
-        value={theme}
-        options={themeOptions}
-        onChange={onTheme}
-        emptyLabel="(none)"
-        isReadOnly={isReadOnly}
-      />
+      {onTheme && (
+        <ThemeField
+          value={theme}
+          options={themeOptions ?? []}
+          onChange={onTheme}
+          emptyLabel="(none)"
+          isReadOnly={isReadOnly}
+        />
+      )}
       {cameras}
     </div>
   );

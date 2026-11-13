@@ -265,16 +265,59 @@
 }
 
 /* The palette's column, holding a selection's inspector in its place. */
-.inspectorColumn {
+/* The column beside the stage: Properties or the Toolbox. */
+.side {
   display: flex;
   flex-direction: column;
-  width: 13.5rem; /* the palette's, so the map does not move */
+  width: 13.5rem;
   flex-shrink: 0;
   min-height: 0;
   border-right: var(--lab-border-default);
+  font-family: var(--font-family-main, sans-serif);
 }
 
-.inspectorColumn[hidden] {
+.sideTabs,
+.chooser {
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0.5rem;
+  border-bottom: var(--lab-border-default);
+}
+
+/* Whose properties a screen's column shows: an icon, then a name. */
+.whose {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.whose img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* The design system's dropdown is as wide as its words; this one fills. */
+.chooser label,
+.chooser label > div,
+.chooser select {
+  width: 100%;
+}
+
+.properties,
+.propertiesBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.properties[hidden] {
   display: none;
 }
 
@@ -283,12 +326,6 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-}
-
-.columnBack {
-  flex-shrink: 0;
-  padding: 0.25rem 0.5rem;
-  border-bottom: var(--lab-border-default);
 }
 
 /* In the column it is the column's whole height, and nothing to float. */

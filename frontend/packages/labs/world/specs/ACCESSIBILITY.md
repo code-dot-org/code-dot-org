@@ -549,28 +549,23 @@ below, and are listed last.
 - **Untested**: no screen reader; seen by keyboard in unit tests and by
   mouse in a headless browser.
 
-### The screen's properties, a tab of the palette's column
+### Properties and the Toolbox in the column (PROPERTIES_PANEL_PLAN.md)
 
-- **Screen (or Map) is a third segment** of the column's Game | Interface
-  toggle; the properties replace the tiles under it, before the map in
-  the tab order. Off that tab they are not in the page.
-- **The segments are toggle buttons with `aria-pressed`**, as Game and
-  Interface were; nothing says the column's content changed when one is
-  pressed. Whether that is enough is untested.
-
-### A selection's inspector in the palette's column (SHELL_PLAN.md, step 2)
-
+- **Properties | Toolbox are toggle buttons with `aria-pressed`.** Nothing
+  says the column's content changed when one is pressed. Whether that is
+  enough is untested.
+- **The chooser is a native select named "Properties of"**, its label
+  hidden; a screen's column has a level-two heading in its place, its icon
+  hidden from readers.
 - **The column is before the map in the page**, so Tab from the map goes
-  away from the inspector. I on the map moves focus to its first button,
-  Back to the actors, and the canvas's name says so.
-- **Back to the actors returns focus to the map**, where the selection
-  was; Escape on the map does the same without moving it.
-- **The palette is hidden, not removed**, so its tab is kept; while it is
-  hidden its tiles are out of the tab order.
-- **The swap is announced** through the map's live region: on selecting,
-  the box as before and "Its properties are in the column beside the map.
-  I goes there, and Escape lets go."; on letting go, "The actors are back
-  in the column beside the map."
+  away from it. I on the map moves focus to the selection's first button,
+  and the canvas's name says so. Escape on the map lets go.
+- **The Toolbox is hidden, not removed**, so its filter is kept; while it
+  is hidden its tiles are out of the tab order. The same for Properties.
+- **Selecting is announced** through the map's live region: the box as
+  before and "Its properties are in the column beside the map. I goes
+  there, and Escape lets go."; on letting go, "The ⟨World, Map, Screen⟩
+  properties are back in the column beside the map."
 - **Untested**: no screen reader; the announcements are seen in unit tests.
 
 ### A dark-theme and keyboard pass over the shell (November 2026)

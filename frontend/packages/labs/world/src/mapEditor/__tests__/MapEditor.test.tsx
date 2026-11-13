@@ -28,9 +28,10 @@ vi.mock('../MapStage', () => ({
     onOpenKind?: (type: string) => void;
     world?: {
       header: {name: string};
-      onRename: (name: string) => void;
-      onSetDefault: (property: string, value: string) => void;
+      onSetDefault: (property: {name: string}, value: string) => void;
     };
+    page?: string;
+    screenName?: {name: string};
   }) => (
     <div
       data-testid="stage"
@@ -40,6 +41,8 @@ vi.mock('../MapStage', () => ({
         props.doc.actors[0]?.properties?.positional?.position ?? null,
       )}
       data-withheld={[...(props.withheld ?? [])].sort().join(' ')}
+      data-page={props.page}
+      data-screen-name={props.screenName?.name}
       data-kinds={Object.entries(props.kinds ?? {})
         .map(([type, kind]) => `${type}=${kind.name}`)
         .join(' ')}
@@ -62,12 +65,9 @@ vi.mock('../MapStage', () => ({
       {props.world && (
         <>
           <span data-testid="world-name">{props.world.header.name}</span>
-          <button type="button" onClick={() => props.world!.onRename('Z')}>
-            Rename world
-          </button>
           <button
             type="button"
-            onClick={() => props.world!.onSetDefault('score', '30')}
+            onClick={() => props.world!.onSetDefault({name: 'score'}, '30')}
           >
             Set score
           </button>
@@ -599,5 +599,78 @@ describe('the Main Screen of a level whose work is in blocks', () => {
   it('opens on the screen itself otherwise', () => {
     openScreen();
     expect(screen.queryByTestId('script')).toBeNull();
+  });
+});
+
+describe('the column beside the stage (specs/PROPERTIES_PANEL_PLAN.md)', () => {
+  const GAME = JSON.stringify({
+    type: 'map',
+    name: 'Tapper',
+    size: {width: 10, height: 10},
+    tile: {width: 32, height: 32},
+    actors: [],
+    properties: [{name: 'score', type: 'number', value: '0'}],
+  });
+  const withGame = (run: () => void) => {
+    const held = SOURCE.files['4'].contents;
+    SOURCE.files['4'].contents = GAME;
+    try {
+      run();
+    } finally {
+      SOURCE.files['4'].contents = held;
+    }
+  };
+  beforeEach(() => updateSources.mockClear());
+
+  it('offers a map the World, written to the Main Screen’s file', () => {
+    withGame(() => {
+      open();
+      expect(screen.getByRole('button', {name: 'Toolbox'})).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      fireEvent.click(screen.getByRole('button', {name: 'Properties'}));
+      const chooser = screen.getByRole('combobox', {name: 'Properties of'});
+      expect(
+        [...(chooser as HTMLSelectElement).options].map(one => one.text),
+      ).toEqual(['World', 'Map']);
+      expect(screen.getByTestId('world-name')).toHaveTextContent('Tapper');
+      expect(screen.getByTestId('stage')).toHaveAttribute('data-page', 'world');
+      fireEvent.click(screen.getByRole('button', {name: 'Set score'}));
+      const {source} = updateSources.mock.calls.at(-1)![0] as {
+        source: MultiFileSource;
+      };
+      expect(JSON.parse(source.files['4'].contents!).properties).toEqual([
+        expect.objectContaining({name: 'score', value: '30'}),
+      ]);
+      fireEvent.change(chooser, {target: {value: 'map'}});
+      expect(screen.getByTestId('stage')).toHaveAttribute('data-page', 'map');
+    });
+  });
+
+  it('gives a screen no World, no chooser, and only interface actors', () => {
+    withGame(() => {
+      render(
+        <MapEditor
+          fileId="4"
+          initialContents={GAME}
+          language="screen"
+          document={screenFileDocument}
+          isReadOnly={false}
+          onChange={vi.fn()}
+        />,
+      );
+      expect(screen.queryByTestId('world-name')).toBeNull();
+      expect(screen.getByTestId('stage')).toHaveAttribute(
+        'data-screen-name',
+        'Tapper',
+      );
+      expect(screen.queryByRole('button', {name: 'Game'})).toBeNull();
+      fireEvent.click(screen.getByRole('button', {name: 'Properties'}));
+      expect(
+        screen.queryByRole('combobox', {name: 'Properties of'}),
+      ).toBeNull();
+      expect(screen.getByRole('heading', {name: 'Screen'})).toBeInTheDocument();
+    });
   });
 });

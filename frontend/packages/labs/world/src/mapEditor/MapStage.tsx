@@ -335,22 +335,29 @@ export interface MapStageProps {
    */
   onBackToTile?: () => void;
   /**
-   * Where a selection's inspector goes instead of over the map: the Actor
-   * Palette's column, which has nothing to do while something is selected.
-   * Without one it floats at the foot of the stage, as alone in a test.
-   */
-  inspectorSlot?: HTMLElement | null;
-  /**
-   * Where the screen's or map's own properties go: a tab of the Actor
-   * Palette's column, null while another tab is showing. Without one they
-   * are drawn at the foot of the stage while nothing is selected, as alone
-   * in a test.
+   * The column beside the stage where properties are shown: a selection's,
+   * else the page's (`page`). Null while the column shows something else.
+   * Without one, as alone in a test, they are drawn at the foot of the stage.
    */
   propertiesSlot?: HTMLElement | null;
-  /** Show the properties' tab, for a lesson that points at them. */
-  onShowProperties?: () => void;
-  /** Told whether a selection's inspector is showing, so the column can swap. */
-  onInspecting?: (inspecting: boolean) => void;
+  /**
+   * Whose properties show with nothing selected: the World's, or the map's.
+   * The World's by default, where there is one.
+   */
+  page?: 'world' | 'map';
+  /**
+   * Told what is selected, by name and, for a placement, its kind's path; or
+   * null when nothing is.
+   */
+  onSelection?: (label: string | null, kind?: string) => void;
+  /** The selection is let go of each time this changes from 0. */
+  letGoAsked?: number;
+  /** Show the properties of `page`, for a lesson that points at them. */
+  onShowProperties?: (page: 'world' | 'map') => void;
+  /** Show the toolbox, for a lesson that points at the palette. */
+  onShowToolbox?: () => void;
+  /** The Main Screen's name, which is the game's, with its own properties. */
+  screenName?: {name: string; onRename: (name: string) => void};
   onUndo?: () => void;
   /**
    * The place's picture, painted plain a while after it last changed, for
@@ -406,27 +413,11 @@ export interface MapStageProps {
   /** Make a kind's own file the active tab. */
   onOpenKind?: (type: string) => void;
   /**
-   * The world this map is the main map of, shown in the inspector with
-   * nothing selected (`WorldInspector`); absent for a `.map`.
-   *
-   * Without the background image, which the stage supplies itself: it is a
-   * property of the MAP this stage is showing, written the way every other
-   * map-level change is. The theme is the world's, so the caller says how it
-   * is written.
+   * The World: the game's values and rule settings, global to every map, read
+   * from the Main Screen (`WorldInspector`); `page` shows them. Absent on a
+   * screen, and where there is no Main Screen to read.
    */
-  world?: Omit<
-    WorldInspectorProps,
-    | 'isReadOnly'
-    | 'theme'
-    | 'themeOptions'
-    | 'onTheme'
-    | 'background'
-    | 'backgrounds'
-    | 'onBackground'
-  > & {
-    /** The world's theme changed (`worldProperties`). */
-    onTheme?: (path: string | undefined) => void;
-  };
+  world?: Omit<WorldInspectorProps, 'isReadOnly'>;
   /**
    * The traits the project's rules offer a camera, for a selected
    * Viewport's cameras; absent, a Viewport's are listed and not edited.
@@ -568,10 +559,13 @@ export const MapStage = ({
   onEditScript,
   onPutDown,
   onBackToTile,
-  inspectorSlot,
   propertiesSlot,
+  page: pageProp,
+  onSelection,
+  letGoAsked = 0,
   onShowProperties,
-  onInspecting,
+  onShowToolbox,
+  screenName,
   onUndo,
   onRedo,
   canDock = false,
@@ -1108,16 +1102,19 @@ export const MapStage = ({
 
   const onShowPropertiesRef = useRef(onShowProperties);
   onShowPropertiesRef.current = onShowProperties;
+  const onShowToolboxRef = useRef(onShowToolbox);
+  onShowToolboxRef.current = onShowToolbox;
   useEffect(() => {
     setRevealer('mapPanel', ({panel}) => {
       if (panel === 'inspector') {
-        onShowPropertiesRef.current?.();
+        onShowPropertiesRef.current?.('world');
         return true;
       }
       if (panel === 'palette') {
         setSelectedId(null);
         setInspectingLayer(false);
         setInspectingCamera(false);
+        onShowToolboxRef.current?.();
         return true;
       }
       // An app has neither panel, so there is nothing to open.
@@ -2643,7 +2640,7 @@ export const MapStage = ({
     // the wrong way to reach it.
     if (
       event.key.toLowerCase() === 'i' &&
-      inspectorSlot &&
+      propertiesSlot !== undefined &&
       inspecting &&
       !event.ctrlKey &&
       !event.metaKey &&
@@ -3715,27 +3712,49 @@ export const MapStage = ({
       say(`Let go to dock: ${zoneSaid}`);
     }
   }, [zoneSaid]);
+  /** What the selection is called in the column's chooser. */
+  const selectionLabel = !inspecting
+    ? null
+    : selectedActor
+      ? `${kindName(selectedActor.type)}${inspectedCamera ? ' camera' : ''}`
+      : inspectedLayer
+        ? `${layerName(inspectedLayer)} layer`
+        : null;
+  /** Whose properties the column shows with nothing selected. */
+  const page = pageProp ?? (world ? 'world' : 'map');
+  const pageName = page === 'world' && world ? 'World' : mapTitle;
   const wasInspecting = useRef(inspecting);
   useEffect(() => {
-    onInspecting?.(inspecting);
+    onSelection?.(selectionLabel, selectedActor?.type);
+  }, [selectionLabel, selectedActor?.type, onSelection]);
+  useEffect(() => {
     // The column changing is a change nobody looking at the map sees, and a
     // screen reader is not told of by anything else.
-    if (inspectorSlot && inspecting !== wasInspecting.current) {
+    if (propertiesSlot !== undefined && inspecting !== wasInspecting.current) {
       const box = inspecting && selectedId ? announceBox(selectedId) : '';
       say(
         inspecting
           ? `${box ? `${box}. ` : ''}Its properties are in the column beside ` +
               'the map. I goes there, and Escape lets go.'
-          : 'The actors are back in the column beside the map.',
+          : `The ${pageName} properties are back in the column beside the map.`,
       );
     }
     wasInspecting.current = inspecting;
-  }, [inspecting, onInspecting]);
-  /** Out of the column's inspector, back to the palette and the map. */
-  const backToActors = () => {
+  }, [inspecting]);
+  /** Let go of the selection, leaving focus where it is. */
+  const letGo = () => {
     setSelectedId(null);
     setInspectingLayer(false);
     setInspectingCamera(false);
+  };
+  useEffect(() => {
+    if (letGoAsked) {
+      letGo();
+    }
+  }, [letGoAsked]);
+  /** Out of the selection's inspector, back to the map. */
+  const backToActors = () => {
+    letGo();
     canvasRef.current?.focus();
   };
 
@@ -4176,42 +4195,41 @@ export const MapStage = ({
     </>
   );
 
-  /** The screen's or map's own properties: the world's on a main map. */
-  const propertiesInspector = world ? (
-    <WorldInspector
-      // NOT re-keyed on the header, though that is the obvious way to
-      // make a change from outside show: a remount closes the rule
-      // groups and the vector popover, and a drag on the grid commits
-      // on every move. The inspector follows the header itself.
-      {...world}
-      // …and the theme, which is the WORLD's, and
-      // so its main map's: there is no difference to keep between them.
-      theme={world.header.theme}
-      themeOptions={themeOptions}
-      onTheme={path => world.onTheme?.(path)}
-      {...backgroundProps}
-      isReadOnly={isReadOnly}
-    />
-  ) : (
-    <MapInspector
-      title={mapTitle}
-      backgroundColor={map.backgroundColor}
-      onBackgroundColor={color => {
-        const next = {...mapRef.current};
-        if (color) {
-          next.backgroundColor = color;
-        } else {
-          delete next.backgroundColor;
-        }
-        commit(next);
-      }}
-      theme={map.theme}
-      themeOptions={themeOptions}
-      onTheme={path => commit({...mapRef.current, theme: path})}
-      {...backgroundProps}
-      isReadOnly={isReadOnly}
-    />
-  );
+  /** The page's own properties: the World's, or the map's or screen's. */
+  const propertiesInspector =
+    page === 'world' && world ? (
+      <WorldInspector
+        // NOT re-keyed on the header, though that is the obvious way to
+        // make a change from outside show: a remount closes the rule
+        // groups and the vector popover, and a drag on the grid commits
+        // on every move. The inspector follows the header itself.
+        {...world}
+        hideHead={propertiesSlot !== undefined}
+        isReadOnly={isReadOnly}
+      />
+    ) : (
+      <MapInspector
+        title={mapTitle}
+        hideHead={propertiesSlot !== undefined}
+        name={screenName?.name}
+        onRename={screenName?.onRename}
+        backgroundColor={map.backgroundColor}
+        onBackgroundColor={color => {
+          const next = {...mapRef.current};
+          if (color) {
+            next.backgroundColor = color;
+          } else {
+            delete next.backgroundColor;
+          }
+          commit(next);
+        }}
+        theme={map.theme}
+        themeOptions={themeOptions}
+        onTheme={path => commit({...mapRef.current, theme: path})}
+        {...backgroundProps}
+        isReadOnly={isReadOnly}
+      />
+    );
 
   return (
     <div className={styles.stage} ref={stageRef}>
@@ -4250,7 +4268,7 @@ export const MapStage = ({
               'arrow moves the selected one, Alt and an arrow resizes it, and ' +
               'the square brackets turn it. Enter opens its code, and Delete ' +
               'removes it.' +
-              (inspectorSlot
+              (propertiesSlot !== undefined
                 ? ' I goes to its properties, and Escape lets go of it.'
                 : '')
         }
@@ -4416,39 +4434,18 @@ export const MapStage = ({
             nameOf={kindName}
           />
         </div>
-        {!inspectorSlot && selectionInspectors}
-        {propertiesSlot === undefined &&
-          !selectedActor &&
-          !(inspectingLayer && inspectedLayer) &&
-          !inspectedCamera &&
-          propertiesInspector}
+        {propertiesSlot === undefined && selectionInspectors}
+        {propertiesSlot === undefined && !inspecting && propertiesInspector}
       </div>
-      {inspectorSlot &&
-        inspecting &&
+      {propertiesSlot &&
         createPortal(
           <div
             ref={columnRef}
             className={styles.columnInspector}
             data-testid="column-inspector"
           >
-            <div className={styles.columnBack}>
-              <Button
-                variant="text"
-                size="small"
-                aria-label="Back to the actors"
-                startIcon={<FontAwesomeV6Icon iconName="arrow-left" />}
-                onClick={backToActors}
-              >
-                Actors
-              </Button>
-            </div>
-            {selectionInspectors}
+            {inspecting ? selectionInspectors : propertiesInspector}
           </div>,
-          inspectorSlot,
-        )}
-      {propertiesSlot &&
-        createPortal(
-          <div className={styles.columnInspector}>{propertiesInspector}</div>,
           propertiesSlot,
         )}
     </div>

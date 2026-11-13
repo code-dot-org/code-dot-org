@@ -52,7 +52,7 @@ type PlaceOf = (argument: string | undefined) => Place;
 const onTheMap: Reveal = {kind: 'file', level: true};
 const theScreen: Reveal = {kind: 'file', screen: true};
 const theScreenCode: readonly Reveal[] = [theScreen, {kind: 'code'}];
-/** The palette, which a selection's inspector stands in for (`MapEditor`). */
+/** The palette, the column's Toolbox (`MapEditor`). */
 const thePalette: Reveal = {kind: 'mapPanel', panel: 'palette'};
 
 /**
@@ -126,10 +126,10 @@ const PLACES: Readonly<Record<string, PlaceOf>> = {
   ),
   'world.properties': () => ({
     mark: 'world.properties',
-    reveals: [theScreen, {kind: 'mapPanel', panel: 'inspector'}],
+    reveals: [onTheMap, {kind: 'mapPanel', panel: 'inspector'}],
     says:
-      'The game’s own properties are under Screen, in the column beside ' +
-      'the Main Screen.',
+      'The game’s own properties are the World’s, under Properties in the ' +
+      'column beside the map.',
   }),
   'map.layers': () => ({
     mark: 'map.layers',

@@ -33,7 +33,7 @@ import type {ActorSchema} from '../../runtime/messages';
 import {fitLayout} from '../docking';
 import type {MapDoc, Vec} from '../mapModel';
 import {extentOf} from '../mapModel';
-import {MapStage} from '../MapStage';
+import {MapStage, type MapStageProps} from '../MapStage';
 import {handlePoint, rotationPoint} from '../rotatedResize';
 import {fitView, worldToScreen} from '../stageGeometry';
 
@@ -1160,96 +1160,121 @@ describe('trait groups that have not arrived', () => {
   });
 });
 
-describe('a selection’s inspector in the palette’s column', () => {
-  const inColumn = (map: MapDoc) => {
+describe('the properties column (specs/PROPERTIES_PANEL_PLAN.md)', () => {
+  const WORLD = {
+    header: {name: 'Tapper', properties: []},
+    title: 'World',
+    onSetDefault: vi.fn(),
+  };
+  const inColumn = (map: MapDoc, more: Partial<MapStageProps> = {}) => {
     const slot = document.createElement('div');
     document.body.appendChild(slot);
-    const onInspecting = vi.fn();
-    const view = mount(map, {inspectorSlot: slot, onInspecting});
-    pointer(view.canvas, 'pointerdown', screenPoint(map, {x: 48, y: 48}));
-    pointer(view.canvas, 'pointerup', screenPoint(map, {x: 48, y: 48}));
-    return {slot, onInspecting, ...view};
+    const onSelection = vi.fn();
+    const view = mount(map, {propertiesSlot: slot, onSelection, ...more});
+    const select = () => {
+      pointer(view.canvas, 'pointerdown', screenPoint(map, {x: 48, y: 48}));
+      pointer(view.canvas, 'pointerup', screenPoint(map, {x: 48, y: 48}));
+    };
+    return {slot, onSelection, select, ...view};
   };
   afterEach(() => {
     document.body.innerHTML = '';
   });
 
-  it('goes in the column, not over the map', () => {
-    const {slot, onInspecting, container} = inColumn(doc());
-    expect(slot.querySelector('input[name="actor-id"]')).not.toBeNull();
-    expect(container.querySelector('input[name="actor-id"]')).toBeNull();
-    expect(onInspecting).toHaveBeenLastCalledWith(true);
+  it('holds the page’s properties, and a selection’s in their place', () => {
+    const view = inColumn(doc());
+    expect(
+      view.slot.querySelector('[data-testid="map-inspector"]'),
+    ).not.toBeNull();
+    expect(
+      view.container.querySelector('[data-testid="map-inspector"]'),
+    ).toBeNull();
+    view.select();
+    expect(view.slot.querySelector('input[name="actor-id"]')).not.toBeNull();
+    expect(view.slot.querySelector('[data-testid="map-inspector"]')).toBeNull();
+    expect(view.container.querySelector('input[name="actor-id"]')).toBeNull();
+    expect(view.onSelection.mock.lastCall?.[0]).toBe('Coin');
+  });
+
+  it('shows the World or the map, as the page says', () => {
+    const view = inColumn(doc(), {world: WORLD});
+    expect(
+      view.slot.querySelector('[data-testid="world-inspector"]'),
+    ).not.toBeNull();
+    view.rerender(
+      <MapStage
+        {...stageProps(doc(), {
+          propertiesSlot: view.slot,
+          world: WORLD,
+          page: 'map',
+        })}
+      />,
+    );
+    expect(
+      view.slot.querySelector('[data-testid="map-inspector"]'),
+    ).not.toBeNull();
   });
 
   it('says so, both ways', () => {
     const view = inColumn(doc());
+    view.select();
     const said = () => screen.getByTestId('stage-announcer').textContent;
     expect(said()).toMatch(/Its properties are in the column beside the map/);
     fireEvent.keyDown(view.canvas, {key: 'Escape'});
-    expect(said()).toBe('The actors are back in the column beside the map.');
-  });
-
-  it('gives the column back on Actors, with the map focused', () => {
-    const view = inColumn(doc());
-    fireEvent.click(view.getByRole('button', {name: 'Back to the actors'}));
-    expect(view.slot.childElementCount).toBe(0);
-    expect(view.onInspecting).toHaveBeenLastCalledWith(false);
-    expect(document.activeElement).toBe(view.canvas);
-  });
-
-  it('is let go of by Escape on the map, and reached by I', () => {
-    const view = inColumn(doc());
-    fireEvent.keyDown(view.canvas, {key: 'i'});
-    expect(document.activeElement).toBe(
-      view.getByRole('button', {name: 'Back to the actors'}),
+    expect(said()).toBe(
+      'The Map properties are back in the column beside the map.',
     );
-    fireEvent.keyDown(view.canvas, {key: 'Escape'});
-    expect(view.onInspecting).toHaveBeenLastCalledWith(false);
+    expect(view.onSelection.mock.lastCall?.[0]).toBeNull();
   });
 
-  it('is let go of by a lesson pointing at the palette', () => {
+  it('is reached by I, and let go of when the column asks', () => {
     const view = inColumn(doc());
+    view.select();
+    fireEvent.keyDown(view.canvas, {key: 'i'});
+    expect(view.slot.contains(document.activeElement)).toBe(true);
+    view.rerender(
+      <MapStage
+        {...stageProps(doc(), {
+          propertiesSlot: view.slot,
+          onSelection: view.onSelection,
+          letGoAsked: 1,
+        })}
+      />,
+    );
+    expect(view.onSelection.mock.lastCall?.[0]).toBeNull();
+  });
+
+  it('is let go of, and the toolbox shown, by a lesson pointing at the palette', () => {
+    const onShowToolbox = vi.fn();
+    const view = inColumn(doc(), {onShowToolbox});
+    view.select();
     let answer: unknown;
     act(() => {
       answer = reveal({kind: 'mapPanel', panel: 'palette'});
     });
     expect(answer).toBe(true);
-    expect(view.onInspecting).toHaveBeenLastCalledWith(false);
-  });
-});
-
-describe('the screen’s own properties, in the palette’s column', () => {
-  it('are drawn into the column’s tab, and not over the stage', () => {
-    const slot = document.createElement('div');
-    document.body.append(slot);
-    const view = mount(doc(), {propertiesSlot: slot});
-    expect(slot.querySelector('[data-testid="map-inspector"]')).not.toBeNull();
-    expect(view.getAllByTestId('map-inspector')).toHaveLength(1);
-    view.unmount();
-    // Another tab showing: nowhere.
-    const hidden = mount(doc(), {propertiesSlot: null});
-    expect(hidden.queryByTestId('map-inspector')).toBeNull();
-    slot.remove();
+    expect(view.onSelection.mock.lastCall?.[0]).toBeNull();
+    expect(onShowToolbox).toHaveBeenCalled();
   });
 
-  it('are shown when a lesson points at the game’s properties', () => {
+  it('shows the World when a lesson points at the game’s properties', () => {
     const onShowProperties = vi.fn();
-    mount(doc(), {
-      propertiesSlot: null,
-      onShowProperties,
-      world: {
-        header: {name: 'Tapper', properties: []},
-        title: 'Main Screen',
-        onRename: vi.fn(),
-        onSetDefault: vi.fn(),
-      },
-    });
+    inColumn(doc(), {onShowProperties, world: WORLD});
     let answer: unknown;
     act(() => {
       answer = reveal({kind: 'mapPanel', panel: 'inspector'});
     });
     expect(answer).toBe(true);
-    expect(onShowProperties).toHaveBeenCalled();
+    expect(onShowProperties).toHaveBeenCalledWith('world');
+  });
+
+  it('names the Main Screen, which is the game', () => {
+    const onRename = vi.fn();
+    const view = inColumn(doc(), {screenName: {name: 'Tapper', onRename}});
+    const field = view.getByRole('textbox', {name: 'Name'});
+    fireEvent.change(field, {target: {value: 'Tapper 2'}});
+    fireEvent.blur(field);
+    expect(onRename).toHaveBeenCalledWith('Tapper 2');
   });
 });
 
@@ -1287,27 +1312,22 @@ describe('a level, with nothing selected', () => {
     });
   });
 
-  it('sets a world’s background color, beside its main map’s image', () => {
-    const onBackgroundColor = vi.fn();
-    const main = mount(doc(), {
-      world: {
-        header: {
-          name: 'W',
-          properties: [],
-          backgroundColor: {color: '#101020', inCode: false},
-        },
-        onRename: vi.fn(),
-        onSetDefault: vi.fn(),
-        onBackgroundColor,
-      },
-    });
+  it('keeps the background off the World, on the map’s own page', () => {
+    const world = {header: {name: 'W', properties: []}, onSetDefault: vi.fn()};
+    const main = mount(doc(), {world});
+    expect(main.getByTestId('world-inspector')).toBeInTheDocument();
     expect(
       main.container.querySelector('select[name="map-background"]'),
+    ).toBeNull();
+    main.unmount();
+    const {written, ...page} = mount(doc(), {world, page: 'map'});
+    expect(
+      page.container.querySelector('select[name="map-background"]'),
     ).not.toBeNull();
-    const field = main.getByLabelText('Background color');
+    const field = page.getByLabelText('Background color');
     fireEvent.change(field, {target: {value: '#7ec8e3'}});
     fireEvent.blur(field);
-    expect(onBackgroundColor).toHaveBeenCalledWith('#7ec8e3');
+    expect(written().backgroundColor).toBe('#7ec8e3');
   });
 
   it('opens the rules a world holds, as its block’s button does', () => {
@@ -1392,10 +1412,7 @@ describe('a level, with nothing selected', () => {
     expect(main.queryByLabelText('Covers what is under it')).toBeNull();
   });
 
-  it('offers the theme on a level and on a world’s main map alike', () => {
-    // Unlike the flag above: a world HAS a theme, and its main map is where it
-    // is said. The field is one component in both inspectors, because it is one
-    // question (`mapEditor/ThemeField`).
+  it('offers the theme on a map’s own page', () => {
     const options = [['Neon', 'styles/neon'] as const];
     const {written, ...view} = mount(doc(), {themeOptions: options});
     const theme = () =>
@@ -1411,17 +1428,12 @@ describe('a level, with nothing selected', () => {
     fireEvent.change(theme(), {target: {value: 'styles/neon'}});
     expect(written().theme).toBe('styles/neon');
 
+    // The World's page has none: a map's theme is the map's.
     const main = mount(doc(), {
       themeOptions: options,
-      world: {
-        header: {name: 'W', properties: []},
-        onRename: vi.fn(),
-        onSetDefault: vi.fn(),
-      },
+      world: {header: {name: 'W', properties: []}, onSetDefault: vi.fn()},
     });
-    expect(
-      main.container.querySelector('select[name="map-theme"]'),
-    ).not.toBeNull();
+    expect(main.container.querySelector('select[name="map-theme"]')).toBeNull();
   });
 
   it('gives way to a placement, and to the world on a main map', () => {

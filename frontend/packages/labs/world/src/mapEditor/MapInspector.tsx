@@ -12,9 +12,13 @@
 // have to configure a camera, which is the argument that took a map's own events
 // off it too (specs/MAP_EVENTS_PLAN.md).
 //
-// A world's main map shows the world here (`WorldInspector`) instead.
+// A screen is shown here too, and the Main Screen with its name, which is the
+// game's. The World's properties are a map's other page (`WorldInspector`).
 
 import {Typography} from '@mui/material';
+import {useEffect, useState, type ChangeEvent, type KeyboardEvent} from 'react';
+
+import TextField from '@code-dot-org/component-library/textField';
 
 import fields from '../formFields.module.css';
 
@@ -26,6 +30,11 @@ import {ThemeField} from './ThemeField';
 export interface MapInspectorProps {
   /** What the head says: `Map`, or `Screen` for a screen the game shows. */
   title?: string;
+  /** Without its title, where what is above it already says. */
+  hideHead?: boolean;
+  /** Its name, where it has one to change: the Main Screen's, the game's. */
+  name?: string;
+  onRename?: (name: string) => void;
   /** The color behind the map's placements; absent shows what is under it. */
   backgroundColor?: string;
   onBackgroundColor?: (color: string | undefined) => void;
@@ -47,6 +56,9 @@ export interface MapInspectorProps {
 
 export const MapInspector = ({
   title = 'Map',
+  hideHead = false,
+  name,
+  onRename,
   backgroundColor,
   onBackgroundColor,
   theme,
@@ -61,11 +73,16 @@ export const MapInspector = ({
     className={`${styles.inspector} ${fields.narrow}`}
     data-testid="map-inspector"
   >
-    <div className={styles.inspectorHead}>
-      <Typography variant="subtitle2" component="span">
-        {title}
-      </Typography>
-    </div>
+    {!hideHead && (
+      <div className={styles.inspectorHead}>
+        <Typography variant="subtitle2" component="span">
+          {title}
+        </Typography>
+      </div>
+    )}
+    {onRename && name !== undefined && (
+      <NameField name={name} onRename={onRename} isReadOnly={isReadOnly} />
+    )}
     {onBackground && (
       <BackgroundField
         key={JSON.stringify(background ?? null)}
@@ -96,5 +113,45 @@ export const MapInspector = ({
     />
   </div>
 );
+
+/** A name, committed on blur or Enter; an empty one is put back. */
+const NameField = ({
+  name,
+  onRename,
+  isReadOnly,
+}: {
+  name: string;
+  onRename: (name: string) => void;
+  isReadOnly: boolean;
+}) => {
+  const [draft, setDraft] = useState(name);
+  useEffect(() => setDraft(name), [name]);
+  const commit = () => {
+    const next = draft.trim();
+    if (next && next !== name) {
+      onRename(next);
+    } else {
+      setDraft(name);
+    }
+  };
+  return (
+    <TextField
+      name="screen-name"
+      label="Name"
+      size="s"
+      value={draft}
+      disabled={isReadOnly}
+      onChange={(event: ChangeEvent<HTMLInputElement>) =>
+        setDraft(event.target.value)
+      }
+      onBlur={commit}
+      onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'Enter') {
+          (event.target as HTMLInputElement).blur();
+        }
+      }}
+    />
+  );
+};
 
 export default MapInspector;

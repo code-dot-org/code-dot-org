@@ -20,7 +20,9 @@ import {
 } from 'react';
 
 import {activateFile, type CustomEditorProps} from '@code-dot-org/codebridge';
+import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+import SegmentedButtons from '@code-dot-org/component-library/segmentedButtons';
 import TextField from '@code-dot-org/component-library/textField';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 import {useMaybeLevelProperties, useSources} from '@code-dot-org/lab/contexts';
@@ -63,6 +65,7 @@ import {gameViewSize} from '../runtime/declaredSizes';
 import {browserTextMetrics} from '../runtime/driver/textMetrics';
 import type {ActorSchema} from '../runtime/messages';
 import {
+  fileIdAt,
   filePath,
   projectFiles,
   projectImagePaths,
@@ -79,7 +82,11 @@ import {
   type LocalPicture,
 } from './localPictures';
 import {mapChange} from './mapChange';
-import {mapFileDocument, type MapDocumentAdapter} from './mapDocument';
+import {
+  mapFileDocument,
+  screenFileDocument,
+  type MapDocumentAdapter,
+} from './mapDocument';
 import styles from './mapEditor.module.css';
 import {
   clampTiles,
@@ -369,19 +376,27 @@ export const MapEditor = ({
   /** Whether the actor in hand was taken by a key (`MapStage.onBackToTile`). */
   const [takenByKey, setTakenByKey] = useState(false);
   const openShortcuts = useOpenShortcuts();
-  // A selection's inspector takes the palette's column while it is open: the
-  // palette has nothing to do then, and over the map it covered what it was
-  // about.
-  const [inspectorSlot, setInspectorSlot] = useState<HTMLDivElement | null>(
-    null,
-  );
-  const [inspecting, setInspecting] = useState(false);
-  // The screen's or map's own properties are a tab of the same column.
+  // THE COLUMN BESIDE THE STAGE is Properties or the Toolbox (the palette).
+  // Properties are the page's — the World's or the map's on a map, the
+  // screen's on a screen — or the selection's, chosen at its head; selecting
+  // on the stage shows them (specs/PROPERTIES_PANEL_PLAN.md).
+  const [side, setSide] = useState<'properties' | 'toolbox'>('toolbox');
   const [propertiesSlot, setPropertiesSlot] = useState<HTMLDivElement | null>(
     null,
   );
-  /** Counts the times a lesson asked for the properties' tab. */
-  const [propertiesAsked, setPropertiesAsked] = useState(0);
+  const [page, setPage] = useState<'world' | 'map'>('world');
+  /** What is selected on the stage, by name, and a placement's kind. */
+  const [selection, setSelection] = useState<string | null>(null);
+  const [selectedKind, setSelectedKind] = useState<string | undefined>();
+  /** Counts the times the chooser let go of the selection. */
+  const [letGoAsked, setLetGoAsked] = useState(0);
+  const onSelection = useCallback((label: string | null, kind?: string) => {
+    setSelection(label);
+    setSelectedKind(label ? kind : undefined);
+    if (label) {
+      setSide('properties');
+    }
+  }, []);
   /**
    * The place's picture, written beside it when it is new or different
    * (`placePicture`). Through a ref, since it is asked a while after the
@@ -677,106 +692,98 @@ export const MapEditor = ({
   // (`worldRuleProperties`, specs/WORLD_RULE_FIELDS_PLAN.md).
   const ruleProperties = useMemo(() => worldRuleProperties(files), [files]);
 
-  // The world itself, for the inspector with nothing selected — only when
-  // the document is one (specs/MAIN_MAP_PLAN.md).
+  // The Main Screen's own header: on the Main Screen, its name, the game's.
   const worldHeader = useMemo(
     () => document.world?.read(fileText, ruleProperties),
     [document, fileText, ruleProperties],
   );
+  const screenName =
+    document.world && worldHeader
+      ? {
+          name: worldHeader.name,
+          onRename: (name: string) =>
+            writeFile(document.world!.writeName(contentsRef.current, name)),
+        }
+      : undefined;
   // The traits a Viewport's camera may elect: the project's rules' camera
   // traits.
   const cameraChoices = useMemo(() => cameraTraitChoices(files), [files]);
-  const worldInspector =
-    document.world && worldHeader
-      ? {
-          header: worldHeader,
-          title: document.world.title,
-          // The game's enhancements, on the Main Screen that is the game.
-          ...(isMainScreen
-            ? {
-                onEnhance: () =>
-                  void requestActorEnhance({
-                    kind: 'game',
-                    path: MAIN_SCREEN_PATH,
-                    name: worldHeader.name,
-                  }),
-              }
-            : {}),
-          onRename: (name: string) =>
-            writeFile(document.world!.writeName(contentsRef.current, name)),
-          // A rule's property is a `set` row; the world's own is a DEFAULT
-          // field on the row that declares it.
-          onSetDefault: (property: WorldProperty, value: string) => {
-            const found =
-              property.setter &&
-              ruleProperties.find(each => each.setter === property.setter);
-            writeFile(
-              found
-                ? document.world!.writeRuleValue(
-                    contentsRef.current,
-                    found,
-                    value,
-                  )
-                : document.world!.writeDefault(
-                    contentsRef.current,
-                    property.name,
-                    value,
-                  ),
-            );
-          },
-          // …and its theme, which is its main map's too: the world's `use
-          // theme` row is written, and a theme the main map held of its own
-          // goes, so that there is one answer and not two.
-          onTheme: (path: string | undefined) => {
-            // A screen's theme is its map's own key, and the game's base.
-            if (document.scriptKind === 'screen') {
-              commit({...map, theme: path});
-              return;
-            }
-            const written = document.world!.writeTheme(
-              contentsRef.current,
-              path,
-            );
-            if (map.theme === undefined) {
-              writeFile(written);
-              return;
-            }
-            const next = {...map, theme: undefined};
-            setMap(next);
-            writeFile(document.write(written, next));
-          },
-          // …and a new value of the game's own, where the document holds
-          // them as data (a screen).
-          onAddProperty: document.world.addProperty
-            ? (name: string, type: string) =>
-                writeFile(
-                  document.world!.addProperty!(contentsRef.current, name, type),
-                )
-            : undefined,
-          // …and one taken away, naming the files whose code uses it first.
-          onRemoveProperty: document.world.removeProperty
-            ? (name: string) =>
-                writeFile(
-                  document.world!.removeProperty!(contentsRef.current, name),
-                )
-            : undefined,
-          propertyUses: (name: string) =>
-            screenPropertyUses(currentSources.source, mapModule, name).map(id =>
-              fileLabel(currentSources.source.files[id]),
-            ),
-          // …and the map the World starts with.
-          mapChoices,
-          onWorldMap: (path: string | undefined) =>
-            writeFile(document.world!.writeWorldMap(contentsRef.current, path)),
-          // …and how many rules it holds, for the button that opens them.
-          ruleCount: projectRuleOptions(files).length,
-          // …and the color behind the background, a row in the world's code.
-          onBackgroundColor: (color: string) =>
-            writeFile(
-              document.world!.writeBackgroundColor(contentsRef.current, color),
-            ),
-        }
-      : undefined;
+
+  // THE WORLD, a map's other page: the game's values and rule settings,
+  // global to every map. They are held by the Main Screen, so they are read
+  // from its file and written back to it (specs/PROPERTIES_PANEL_PLAN.md).
+  // Not on a screen, where game logic is not edited.
+  const mainScreenPath = `${MAIN_SCREEN_PATH}.screen`;
+  const mainScreenText =
+    document.scriptKind === 'screen' ? undefined : files[mainScreenPath];
+  const gameHeader = useMemo(
+    () =>
+      mainScreenText === undefined
+        ? undefined
+        : screenFileDocument.world!.read(mainScreenText, ruleProperties),
+    [mainScreenText, ruleProperties],
+  );
+  /** Change the Main Screen's file, from a page that is not it. */
+  const writeMainScreen = (change: (contents: string) => string) => {
+    const now = latestSources.current;
+    const id = fileIdAt(now.source, mainScreenPath);
+    const file = id ? now.source.files[id] : undefined;
+    if (!id || !file) {
+      return;
+    }
+    const contents = change(file.contents ?? '');
+    if (contents !== file.contents) {
+      updateSources({
+        ...now,
+        source: {
+          ...now.source,
+          files: {...now.source.files, [id]: {...file, contents}},
+        },
+      });
+    }
+  };
+  const game = screenFileDocument.world!;
+  const worldInspector = gameHeader
+    ? {
+        header: gameHeader,
+        title: 'World',
+        onEnhance: () =>
+          void requestActorEnhance({
+            kind: 'game',
+            path: MAIN_SCREEN_PATH,
+            name: gameHeader.name,
+          }),
+        // A rule's property is a rule setting; the game's own is a value's
+        // starting value.
+        onSetDefault: (property: WorldProperty, value: string) => {
+          const found =
+            property.setter &&
+            ruleProperties.find(each => each.setter === property.setter);
+          writeMainScreen(contents =>
+            found
+              ? game.writeRuleValue(contents, found, value)
+              : game.writeDefault(contents, property.name, value),
+          );
+        },
+        onAddProperty: (name: string, type: string) =>
+          writeMainScreen(contents => game.addProperty!(contents, name, type)),
+        // …and one taken away, naming the files whose code uses it first.
+        onRemoveProperty: (name: string) =>
+          writeMainScreen(contents => game.removeProperty!(contents, name)),
+        propertyUses: (name: string) =>
+          screenPropertyUses(currentSources.source, MAIN_SCREEN_PATH, name).map(
+            id => fileLabel(currentSources.source.files[id]),
+          ),
+        // …and the map the World starts with.
+        mapChoices,
+        onWorldMap: (path: string | undefined) =>
+          writeMainScreen(contents => game.writeWorldMap(contents, path)),
+        // …and how many rules it holds, for the button that opens them.
+        ruleCount: projectRuleOptions(files).length,
+      }
+    : undefined;
+  /** The page shown with nothing selected: a screen has no World. */
+  const shownPage = worldInspector ? page : 'map';
 
   /**
    * The third view (specs/MAP_FIRST.md, "The editor's modes"): a placement's
@@ -1027,45 +1034,110 @@ export const MapEditor = ({
         </div>
       </div>
       <div className={styles.body}>
-        <ActorPalette
-          // A screen holds an interface, a map a game; either tab is a
-          // press away.
-          key={document.scriptKind === 'screen' ? 'interface' : 'game'}
-          startTab={document.scriptKind === 'screen' ? 'interface' : 'game'}
-          actors={paletteActors}
-          selected={selected}
-          // Entering place mode clears any placed-actor selection — the
-          // stage does that itself, since that selection is its state.
-          onSelect={path => {
-            setSelected(path);
-            setTakenByKey(false);
-          }}
-          onOpen={openKind}
-          onDelete={deleteKind}
-          onNew={newActor}
-          newWithheld={withheld.has('map-new-actor')}
-          isReadOnly={isReadOnly}
-          onDragOut={setIncoming}
-          onTakenByKey={() => {
-            setTakenByKey(true);
-            setStageFocus(asked => asked + 1);
-          }}
-          focusTile={tileFocus}
-          hidden={inspecting}
-          propertiesLabel={document.scriptKind === 'screen' ? 'Screen' : 'Map'}
-          propertiesSlot={setPropertiesSlot}
-          propertiesAsked={propertiesAsked}
-        />
-        <div
-          ref={setInspectorSlot}
-          className={styles.inspectorColumn}
-          hidden={!inspecting}
-        />
+        <div className={styles.side}>
+          <div className={styles.sideTabs}>
+            <SegmentedButtons
+              size="xs"
+              selectedButtonValue={side}
+              onChange={value => setSide(value as 'properties' | 'toolbox')}
+              buttons={[
+                {value: 'properties', label: 'Properties'},
+                {value: 'toolbox', label: 'Toolbox'},
+              ]}
+            />
+          </div>
+          <ActorPalette
+            // A screen holds an interface, a map a game; either tab is a
+            // press away.
+            key={document.scriptKind === 'screen' ? 'interface' : 'game'}
+            startTab={document.scriptKind === 'screen' ? 'interface' : 'game'}
+            actors={paletteActors}
+            selected={selected}
+            // Entering place mode clears any placed-actor selection — the
+            // stage does that itself, since that selection is its state.
+            onSelect={path => {
+              setSelected(path);
+              setTakenByKey(false);
+            }}
+            onOpen={openKind}
+            onDelete={deleteKind}
+            onNew={newActor}
+            newWithheld={withheld.has('map-new-actor')}
+            isReadOnly={isReadOnly}
+            onDragOut={setIncoming}
+            onTakenByKey={() => {
+              setTakenByKey(true);
+              setStageFocus(asked => asked + 1);
+            }}
+            focusTile={tileFocus}
+            hidden={side !== 'toolbox'}
+            // A screen holds an interface, and only that.
+            fixedTab={document.scriptKind === 'screen'}
+          />
+          <div className={styles.properties} hidden={side !== 'properties'}>
+            {document.scriptKind === 'screen' ? (
+              // A screen has one page, so nothing to choose: whose they are.
+              <div className={styles.chooser}>
+                <Typography
+                  variant="body2"
+                  component="h2"
+                  className={styles.whose}
+                >
+                  {selectedKind && pictureOf(selectedKind) ? (
+                    <img src={pictureOf(selectedKind)} alt="" />
+                  ) : (
+                    <FontAwesomeV6Icon
+                      iconName={selection ? 'cube' : 'display'}
+                      iconStyle="solid"
+                    />
+                  )}
+                  {selection ?? 'Screen'}
+                </Typography>
+              </div>
+            ) : (
+              <div className={styles.chooser}>
+                <SimpleDropdown
+                  name="properties-of"
+                  labelText="Properties of"
+                  isLabelVisible={false}
+                  size="s"
+                  selectedValue={selection ? 'selection' : shownPage}
+                  items={[
+                    ...(worldInspector
+                      ? [{value: 'world', text: 'World'}]
+                      : []),
+                    {value: 'map', text: 'Map'},
+                    ...(selection
+                      ? [{value: 'selection', text: selection}]
+                      : []),
+                  ]}
+                  onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+                    const chosen = event.target.value;
+                    if (chosen === 'selection') {
+                      return;
+                    }
+                    setPage(chosen as 'world' | 'map');
+                    if (selection) {
+                      setLetGoAsked(asked => asked + 1);
+                    }
+                  }}
+                />
+              </div>
+            )}
+            <div ref={setPropertiesSlot} className={styles.propertiesBody} />
+          </div>
+        </div>
         <MapStage
-          inspectorSlot={inspectorSlot}
           propertiesSlot={propertiesSlot}
-          onShowProperties={() => setPropertiesAsked(asked => asked + 1)}
-          onInspecting={setInspecting}
+          page={shownPage}
+          onSelection={onSelection}
+          letGoAsked={letGoAsked}
+          onShowProperties={wanted => {
+            setPage(wanted);
+            setSide('properties');
+          }}
+          onShowToolbox={() => setSide('toolbox')}
+          screenName={screenName}
           incoming={incoming}
           onPicture={isReadOnly ? undefined : keepPicture}
           doc={map}

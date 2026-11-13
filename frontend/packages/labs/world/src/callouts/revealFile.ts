@@ -10,14 +10,15 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {fileIdForModule} from '../blockly/openModule';
 import {projectActorOptions} from '../blockly/projectModules';
+import {parseScreenData} from '../blockly/screenData';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 import {fileIdAt, projectFiles} from '../runtime/projectFiles';
 
 /**
  * The id of the file a reveal asks for, or nothing when the project holds no
  * such thing — an actor by the NAME its file declares, whatever its file is
- * called; the level, which is `main.map` or the Main Screen where that is
- * the level; or the Main Screen.
+ * called; the level, which is the map the World starts on, `main.map`, or the
+ * Main Screen where that is the level; or the Main Screen.
  */
 export function fileToReveal(
   source: MultiFileSource,
@@ -33,7 +34,15 @@ export function fileToReveal(
     return first(`${MAIN_SCREEN_PATH}.screen`);
   }
   if (level) {
-    return first('maps/main.map', `${MAIN_SCREEN_PATH}.screen`);
+    // The map the World starts on, which the Main Screen names, first.
+    const worldMap = parseScreenData(
+      files[`${MAIN_SCREEN_PATH}.screen`] ?? '',
+    )?.worldMap;
+    return first(
+      ...(worldMap ? [`${worldMap}.map`] : []),
+      'maps/main.map',
+      `${MAIN_SCREEN_PATH}.screen`,
+    );
   }
   const modulePath = wanted
     ? projectActorOptions(files).find(

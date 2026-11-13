@@ -2,11 +2,9 @@
    head, the actors scrolling between, and Add New Actor fixed at the foot. */
 .palette {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  width: 13.5rem;
-  flex-shrink: 0;
   min-height: 0;
-  border-right: var(--lab-border-default);
   font-family: var(--font-family-main, sans-serif);
 }
 
@@ -19,14 +17,6 @@
   justify-content: center;
   padding: 0.5rem;
   border-bottom: var(--lab-border-default);
-}
-
-/* The screen's or map's own properties, drawn here by the stage. */
-.properties {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
 }
 
 /* Two to a row; the actor in hand takes the whole row, for its acts. */
