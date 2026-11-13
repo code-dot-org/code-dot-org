@@ -40,7 +40,33 @@ function toUniformValue(
   return typeof value === 'number' ? value : [...value];
 }
 
-/** Parameter values by uniform name, defaults filled in for anything missing. */
+/**
+ * A scalar held to the parameter's range, when it declares one.
+ *
+ * The slider keeps a value in range, but code may supply any number: a number
+ * block in the slider's place, a variable, a sum. The range is the effect
+ * author's promise about what the shader can take, so it holds whatever the
+ * value came from. Not a number is the default.
+ */
+function inRange(
+  value: number | number[],
+  parameter: CompiledEffect['parameters'][number],
+): number | number[] {
+  if (typeof value !== 'number') {
+    return value;
+  }
+  if (!Number.isFinite(value)) {
+    const fallback = parameter.defaultValue;
+    return typeof fallback === 'number' ? fallback : 0;
+  }
+  const {min, max} = parameter;
+  return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value));
+}
+
+/**
+ * Parameter values by uniform name, defaults filled in for anything missing,
+ * and each scalar held to its parameter's range.
+ */
 export function buildUniformValues(
   compiled: CompiledEffect,
   values: EffectParameterValues = {},
@@ -50,7 +76,7 @@ export function buildUniformValues(
     const supplied = values[parameter.parameterId];
     uniforms.set(
       parameter.name,
-      toUniformValue(supplied ?? parameter.defaultValue),
+      inRange(toUniformValue(supplied ?? parameter.defaultValue), parameter),
     );
   }
   return uniforms;

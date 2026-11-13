@@ -242,5 +242,10 @@ the typed value as well as the dragged one: a knob whose slider snaps to 0.02
 but whose text box accepts 0.0234 would be showing a value its own control
 cannot express. These arguments are then
 supplied when the Effect is assigned to the Actor or World (or Camera).
+
+The range holds at run time too. Code may hand a knob any number — a number
+block where the slider was, a variable, a sum — and the block keeps what it
+says; the value the shader receives is held to the parameter's `min` and `max`,
+and one that is not a number is the default (`effectFilter.buildUniformValues`).
 Updating the Effect is tricky and will be deferred for just setting parameters
 on assignment.

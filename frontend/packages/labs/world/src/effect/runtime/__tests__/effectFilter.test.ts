@@ -18,7 +18,14 @@ import {buildUniformValues} from '../effectFilter';
 const document = {
   ...emptyEffectDocument(),
   parameters: [
-    {id: 'strength', name: 'strength', type: 'float' as const, defaultValue: 1},
+    {
+      id: 'strength',
+      name: 'strength',
+      type: 'float' as const,
+      defaultValue: 1,
+      min: 0,
+      max: 2,
+    },
     {
       id: 'offset',
       name: 'offset',
@@ -55,5 +62,17 @@ describe('buildUniformValues', () => {
         ['uParam_offset', [0, 0]],
       ]),
     );
+  });
+
+  it('holds a scalar to its parameter’s range, whatever supplied it', () => {
+    const compiled = compileEffect(document);
+    const strength = (value: number) =>
+      buildUniformValues(compiled, {strength: value}).get('uParam_strength');
+
+    expect(strength(5)).toBe(2);
+    expect(strength(-3)).toBe(0);
+    expect(strength(1.5)).toBe(1.5);
+    // Not a number is the default, which a shader can take.
+    expect(strength(NaN)).toBe(1);
   });
 });
