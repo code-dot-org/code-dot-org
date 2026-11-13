@@ -1,19 +1,18 @@
 // One of a rule's properties in the Rule Editor's side panel: where it
-// starts, whether only the rule may set it, and a change of name or kind, or
-// a delete (specs/RULE_EDITOR_PLAN.md, step 2).
+// starts, and an edit or a delete (specs/RULE_EDITOR_PLAN.md, step 2).
 //
-// Said in place, as an actor's own property is (`SelfProperty`). A rename
-// rewrites every block that reads or sets the property, in every file; a
-// delete first says which files' code uses it.
+// Said in place, as an actor's own property is (`SelfProperty`), and in the
+// same form (`PropertyForm`): a name, a kind, and here whether only the rule
+// sets it. A rename rewrites every block that reads or sets the property, in
+// every file; a delete first says which files' code uses it.
 
 import {Button, Typography} from '@mui/material';
-import {useState, type ChangeEvent, type KeyboardEvent} from 'react';
+import {useEffect, useRef, useState, type ChangeEvent} from 'react';
 
 import Checkbox from '@code-dot-org/component-library/checkbox';
-import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
-import TextField from '@code-dot-org/component-library/textField';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
+import {PropertyForm} from '../../actors/editor/SelfProperty';
 import {ValueField} from '../../actors/editor/ValueField';
 import {fileLabel} from '../../files/fileLabel';
 import type {RuleData, RuleProperty} from '../ruleData';
@@ -62,99 +61,82 @@ export const RulePropertyRow = ({
   isReadOnly,
   pictures,
 }: RulePropertyRowProps) => {
-  const [mode, setMode] = useState<'show' | 'change' | 'delete'>('show');
-  const [draft, setDraft] = useState(property.name);
-  const [kind, setKind] = useState(property.type);
+  const [mode, setMode] = useState<'show' | 'edit' | 'delete'>('show');
+  const [onlyRule, setOnlyRule] = useState(property.access === 'readonly');
   const id = `rule-${owner ?? 'own'}-${property.name}`;
-  const problem =
-    draft.trim() === property.name
-      ? undefined
-      : propertyProblem(data, draft, property.name);
+  // Each mode draws the row anew, so focus is put where it belongs after:
+  // into the name, on Cancel, or back on the button that was pressed.
+  const root = useRef<HTMLDivElement>(null);
+  const [focus, setFocus] = useState<string>();
+  useEffect(() => {
+    if (focus) {
+      root.current?.querySelector<HTMLElement>(focus)?.focus();
+      setFocus(undefined);
+    }
+  }, [focus]);
+  const back = (from: 'edit' | 'delete') => {
+    setMode('show');
+    setFocus(`[data-act="${from}"]`);
+  };
 
-  if (mode === 'change') {
-    const save = () => {
-      if (problem) {
-        return;
-      }
-      const retyped =
-        kind === property.type
+  if (mode === 'edit') {
+    const update = (name: string, type: string) => {
+      let next =
+        type === property.type
           ? data
-          : setPropertyType(data, owner, property.name, kind);
-      if (draft.trim() === property.name) {
-        if (retyped !== data) {
-          onEdit(retyped);
-        }
-      } else {
-        const own = source.files[fileId];
-        const held: MultiFileSource =
-          retyped === data
-            ? source
-            : {
-                ...source,
-                files: {
-                  ...source.files,
-                  [fileId]: {
-                    ...own,
-                    contents: JSON.stringify(retyped, null, 2),
-                  },
-                },
-              };
-        onProject(renameProperty(held, fileId, owner, property.name, draft));
+          : setPropertyType(data, owner, property.name, type);
+      if (onlyRule !== (property.access === 'readonly')) {
+        next = setPropertyReadOnly(next, owner, property.name, onlyRule);
       }
       setMode('show');
+      if (name === property.name) {
+        if (next !== data) {
+          onEdit(next);
+        }
+        setFocus('[data-act="edit"]');
+        return;
+      }
+      const own = source.files[fileId];
+      const held: MultiFileSource =
+        next === data
+          ? source
+          : {
+              ...source,
+              files: {
+                ...source.files,
+                [fileId]: {...own, contents: JSON.stringify(next, null, 2)},
+              },
+            };
+      onProject(renameProperty(held, fileId, owner, property.name, name));
     };
     return (
-      <div
-        className={styles.add}
-        role="group"
-        aria-label={`Change ${property.name}`}
-      >
-        <TextField
-          name={`${id}-name`}
-          label="Name"
-          size="s"
-          value={draft}
-          onChange={(event: ChangeEvent<HTMLInputElement>) =>
-            setDraft(event.target.value)
+      <div ref={root}>
+        <PropertyForm
+          name={id}
+          label={`Edit ${property.name}`}
+          initialName={property.name}
+          initialType={property.type}
+          kinds={PROPERTY_TYPES}
+          submit="Update"
+          problem={name =>
+            name.trim() === property.name
+              ? undefined
+              : propertyProblem(data, name, property.name)
           }
-          onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-            if (event.key === 'Enter') {
-              save();
-            } else if (event.key === 'Escape') {
-              setMode('show');
-            }
-          }}
-          errorMessage={problem}
-        />
-        <SimpleDropdown
-          name={`${id}-kind`}
-          labelText="Kind"
-          size="s"
-          selectedValue={kind}
-          items={PROPERTY_TYPES.map(type => ({value: type, text: type}))}
-          onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-            setKind(event.target.value)
+          extra={
+            <Checkbox
+              name={`${id}-readonly`}
+              label="Only this rule sets it"
+              size="s"
+              checked={onlyRule}
+              onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                setOnlyRule(event.target.checked)
+              }
+            />
           }
+          onSubmit={update}
+          onCancel={() => back('edit')}
         />
-        {kind !== property.type && (
-          <Typography variant="body3" component="p" className={styles.note}>
-            A new kind starts again from its own default.
-          </Typography>
-        )}
-        <div className={styles.acts}>
-          <Button
-            variant="outlined"
-            color="secondary"
-            size="small"
-            disabled={Boolean(problem)}
-            onClick={save}
-          >
-            Save
-          </Button>
-          <Button variant="text" size="small" onClick={() => setMode('show')}>
-            Cancel
-          </Button>
-        </div>
       </div>
     );
   }
@@ -168,6 +150,7 @@ export const RulePropertyRow = ({
     ).map(file => fileLabel(source.files[file]));
     return (
       <div
+        ref={root}
         className={styles.add}
         role="group"
         aria-label={`Delete ${property.name}`}
@@ -192,7 +175,12 @@ export const RulePropertyRow = ({
           >
             Delete
           </Button>
-          <Button variant="text" size="small" onClick={() => setMode('show')}>
+          <Button
+            variant="text"
+            size="small"
+            data-cancel
+            onClick={() => back('delete')}
+          >
             Cancel
           </Button>
         </div>
@@ -201,11 +189,11 @@ export const RulePropertyRow = ({
   }
 
   return (
-    <div className={styles.property}>
+    <div ref={root} className={styles.property}>
       {takesDefault(property.type) ? (
         <ValueField
           name={id}
-          label={`${capitalize(property.name)} (${property.type})`}
+          label={capitalize(property.name)}
           type={property.type}
           value={defaultText(property)}
           isReadOnly={isReadOnly}
@@ -216,45 +204,38 @@ export const RulePropertyRow = ({
         />
       ) : (
         <Typography variant="body3" component="p">
-          {capitalize(property.name)} ({property.type}), starts empty
+          {capitalize(property.name)}, starts empty
         </Typography>
       )}
-      <Checkbox
-        name={`${id}-readonly`}
-        label={`Only this rule sets ${property.name}`}
-        size="s"
-        checked={property.access === 'readonly'}
-        disabled={isReadOnly}
-        onChange={(event: ChangeEvent<HTMLInputElement>) =>
-          onEdit(
-            setPropertyReadOnly(
-              data,
-              owner,
-              property.name,
-              event.target.checked,
-            ),
-          )
-        }
-      />
+      {property.access === 'readonly' && (
+        <Typography variant="body3" component="p" className={styles.note}>
+          Only this rule sets it.
+        </Typography>
+      )}
       {!isReadOnly && (
         <div className={styles.acts}>
           <Button
             variant="text"
             size="extraSmall"
-            aria-label={`Change ${property.name}`}
+            aria-label={`Edit ${property.name}`}
+            data-act="edit"
             onClick={() => {
-              setDraft(property.name);
-              setKind(property.type);
-              setMode('change');
+              setOnlyRule(property.access === 'readonly');
+              setMode('edit');
+              setFocus('input');
             }}
           >
-            Change
+            Edit
           </Button>
           <Button
             variant="text"
             size="extraSmall"
             aria-label={`Delete ${property.name}`}
-            onClick={() => setMode('delete')}
+            data-act="delete"
+            onClick={() => {
+              setMode('delete');
+              setFocus('[data-cancel]');
+            }}
           >
             Delete
           </Button>

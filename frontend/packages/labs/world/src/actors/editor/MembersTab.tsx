@@ -106,65 +106,24 @@ export const MembersTab = ({
   );
   return (
     <div className={styles.members}>
-      {GROUPS.map(group => {
-        const mine = members.filter(member => member.kind === group.kind);
-        const headingId = `${modulePath}-${group.kind}-heading`;
-        return (
-          <section
-            key={group.kind}
-            className={styles.memberGroup}
-            aria-labelledby={headingId}
-          >
-            <Typography variant="h5" component="h3" id={headingId}>
-              {group.heading}
-            </Typography>
-            {mine.length === 0 ? (
-              <Typography variant="body3" component="p" className={styles.note}>
-                {group.empty(data.name)}
-              </Typography>
-            ) : (
-              <ul className={styles.memberList}>
-                {mine.map(member => (
-                  <MemberRow
-                    key={member.id}
-                    member={member}
-                    actorName={data.name}
-                    palette={palette}
-                    isReadOnly={isReadOnly}
-                    onEdit={onEdit}
-                    onDelete={onDelete}
-                    editRef={element => {
-                      if (element) {
-                        edits.current.set(member.id, element);
-                      } else {
-                        edits.current.delete(member.id);
-                      }
-                    }}
-                  />
-                ))}
-              </ul>
-            )}
-            {onNew && !isReadOnly && (
-              <Button
-                ref={element => {
-                  if (element) {
-                    edits.current.set(`new-${group.kind}`, element);
-                  }
-                }}
-                variant="text"
-                size="small"
-                className={styles.memberNew}
-                startIcon={
-                  <FontAwesomeV6Icon iconName="plus" iconStyle="solid" />
-                }
-                onClick={() => onNew(group.kind)}
-              >
-                {group.add}
-              </Button>
-            )}
-          </section>
-        );
-      })}
+      {GROUPS.map(group => (
+        <MemberGroup
+          key={group.kind}
+          heading={group.heading}
+          headingId={`${modulePath}-${group.kind}-heading`}
+          empty={group.empty(data.name)}
+          add={group.add}
+          members={members.filter(member => member.kind === group.kind)}
+          subject={data.name}
+          palette={palette}
+          isReadOnly={isReadOnly}
+          onEdit={onEdit}
+          onDelete={onDelete}
+          onNew={onNew && (() => onNew(group.kind))}
+          refs={edits.current}
+          newKey={`new-${group.kind}`}
+        />
+      ))}
       {steps.length > 0 && (
         <NamedList
           heading="Every frame"
@@ -212,6 +171,96 @@ export const MembersTab = ({
     </div>
   );
 };
+
+export interface MemberGroupProps {
+  heading: string;
+  /** Unique in the page: the heading's id, which names the region. */
+  headingId: string;
+  /** What is said when there are none. */
+  empty: string;
+  /** The New button's words. */
+  add: string;
+  members: readonly ActorMember[];
+  /** Who an event happens to, as its reading says it (`memberReading`). */
+  subject: string;
+  palette: MemberPalette;
+  isReadOnly: boolean;
+  onEdit?: (member: ActorMember) => void;
+  onDelete?: (member: ActorMember) => void;
+  onNew?: () => void;
+  /** Where each Edit, and the New, is kept to be focused, by id and `newKey`. */
+  refs: Map<string, HTMLButtonElement>;
+  newKey: string;
+}
+
+/**
+ * One kind of member, each drawn as the block it makes with Edit and
+ * Delete, and a way to make one: the Actor Editor's Events and Blocks, and
+ * a rule's or a trait's.
+ */
+export const MemberGroup = ({
+  heading,
+  headingId,
+  empty,
+  add,
+  members,
+  subject,
+  palette,
+  isReadOnly,
+  onEdit,
+  onDelete,
+  onNew,
+  refs,
+  newKey,
+}: MemberGroupProps) => (
+  <section className={styles.memberGroup} aria-labelledby={headingId}>
+    <Typography variant="h5" component="h3" id={headingId}>
+      {heading}
+    </Typography>
+    {members.length === 0 ? (
+      <Typography variant="body3" component="p" className={styles.note}>
+        {empty}
+      </Typography>
+    ) : (
+      <ul className={styles.memberList}>
+        {members.map(member => (
+          <MemberRow
+            key={member.id}
+            member={member}
+            actorName={subject}
+            palette={palette}
+            isReadOnly={isReadOnly}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            editRef={element => {
+              if (element) {
+                refs.set(member.id, element);
+              } else {
+                refs.delete(member.id);
+              }
+            }}
+          />
+        ))}
+      </ul>
+    )}
+    {onNew && !isReadOnly && (
+      <Button
+        ref={element => {
+          if (element) {
+            refs.set(newKey, element);
+          }
+        }}
+        variant="text"
+        size="small"
+        className={styles.memberNew}
+        startIcon={<FontAwesomeV6Icon iconName="plus" iconStyle="solid" />}
+        onClick={onNew}
+      >
+        {add}
+      </Button>
+    )}
+  </section>
+);
 
 interface MemberRowProps {
   member: ActorMember;
@@ -295,7 +344,7 @@ function secondsOf(tween: ActorTween): string {
     : 'a time it works out';
 }
 
-interface NamedRow {
+export interface NamedRow {
   key: string;
   name: string;
   detail: string;
@@ -306,7 +355,7 @@ interface NamedRow {
 }
 
 /** A heading and the named things under it — steps, tweens — each opened by Edit. */
-const NamedList = ({
+export const NamedList = ({
   heading,
   headingId,
   empty,

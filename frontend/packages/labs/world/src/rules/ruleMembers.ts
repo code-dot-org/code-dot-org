@@ -28,6 +28,7 @@ import {
   buildDomainPalette,
   callBlockType,
   emitBlockType,
+  readBlockType,
   eventBlockType,
 } from '../blockly/domainBlocks';
 import {designedName, parseRuleMeta} from '../blockly/ruleMeta';
@@ -156,6 +157,11 @@ export function rulePalette(
       if (member.kind === 'event') {
         const event = meta.events.find(one => one.name === name);
         return event ? eventBlockType(event) : undefined;
+      }
+      // A block that reports something is a query, read where a value goes.
+      const query = meta.queries.find(one => one.name === name);
+      if (query) {
+        return readBlockType(query);
       }
       const action = meta.actions.find(one => one.name === name);
       return action ? callBlockType(action) : undefined;

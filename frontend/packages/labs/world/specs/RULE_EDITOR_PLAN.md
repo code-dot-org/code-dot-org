@@ -160,6 +160,17 @@ blocks and steps. A trait is a step on the trail (`{kind: 'trait', id}`).
 Code opens the whole rule in blocks, and what it saves is folded back into
 data, which is how a body is written until steps 4 and 5.
 
+(Since November 2026 the panel is the Actor Editor's in shape. The rule's
+own properties are an accordion under its name, then a Traits heading and
+each trait's accordion, then Add trait, which opens a name with Add and
+Cancel. Opening a definition's accordion shows it in the main area; the one
+shown is marked on its summary (`aria-current`) and is opened when it comes
+to be shown any other way. A property row shows its default, and "Only
+this rule sets it." when it is so, with Edit and Delete; Edit opens the
+actor's own name-and-kind form (`PropertyForm`, given the rule's kinds) with
+the Only-this-rule checkbox in it, and Add property opens the same with Add.
+Fields fill the panel's width.)
+
 A rule the data cannot say whole opens in blocks, as every rule did.
 
 The edits are `rules/ruleEdits`. A property's name is unique across the
@@ -193,6 +204,13 @@ actor's member page (`MemberPage`) on the trail, after the trait when it
 is a trait's ("Gravity › Affected by Gravity › is on the ground?"). Back
 puts focus on its Edit; a delete says which files use it and puts focus on
 the row that took its place, else New.
+
+(Since November 2026 the lists are the Actor Editor's own, `MemberGroup`
+and `NamedList` from `actors/editor/MembersTab`: each member drawn as the
+block it makes, a block that reports drawn as its query block
+(`rulePalette`), its description under it, and New with a plus; the steps
+under Every frame, each with when it runs. Edit and Delete are named by the
+member's reading, or the step's name, as an actor's are.)
 
 The page is handed the rule as an actor's data (`rules/ruleMembers`): every
 member of the rule in one list, traits' included, and the rule's variables.

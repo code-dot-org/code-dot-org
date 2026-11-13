@@ -40,27 +40,22 @@
   border-right: var(--lab-border-default);
 }
 
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  border-bottom: var(--lab-border-default);
+/* The definition shown in the main view, marked on its summary. */
+.shown strong {
+  color: var(--text-brand-teal-primary, var(--text-neutral-primary));
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-/* A trait's heading is the way to open it; the one open is marked. */
-.groupHead {
-  margin: 0;
-}
-
-.groupHead button {
-  justify-content: flex-start;
+/* As in the Actor Editor's panel: a design-system field is wider than this
+   panel, so fields here fill the width they are given. */
+.panel label,
+.panel label > div,
+.panel input:not([type='checkbox'], [type='radio'], [type='color']),
+.panel select {
+  box-sizing: border-box;
+  min-width: 0;
   width: 100%;
-  text-align: left;
-}
-
-.open {
-  box-shadow: inset 3px 0 0 var(--borders-brand-teal-primary);
 }
 
 .add {

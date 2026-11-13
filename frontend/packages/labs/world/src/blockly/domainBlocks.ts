@@ -3419,6 +3419,10 @@ for (const rule of AUTHORING_RULES) {
 // A query with no `returns` (e.g. Collision's `TouchingQuery`, which returns an
 // actor list surfaced as the `for each … touching` loop) gets no block.
 
+/** …and that type for a query as its metadata names it. */
+export const readBlockType = (query: QueryMeta): string =>
+  queryBlockType(memberKey(query.ref));
+
 /** The registry/toolbox type for the block that reads `query`. */
 const queryBlockType = (exportName: string): string =>
   `world_query_${exportName}`;

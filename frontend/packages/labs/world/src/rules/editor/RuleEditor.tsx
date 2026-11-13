@@ -16,10 +16,13 @@ import {
   useState,
   type ChangeEvent,
   type KeyboardEvent,
+  type MouseEvent,
 } from 'react';
 
 import {BlocklyMarkdown} from '@code-dot-org/blockly';
 import {usePrompts, type CustomEditorProps} from '@code-dot-org/codebridge';
+import Accordion from '@code-dot-org/component-library/accordion';
+import Checkbox from '@code-dot-org/component-library/checkbox';
 import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import TextField from '@code-dot-org/component-library/textField';
@@ -27,22 +30,30 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 import {useSources} from '@code-dot-org/lab/contexts';
 
 import type {ActorMember} from '../../actors/actorData';
+import actorStyles from '../../actors/editor/actorEditor.module.css';
 import {
   addMember,
   newMember,
   removeMember,
 } from '../../actors/editor/memberEdits';
 import {MemberPage} from '../../actors/editor/MemberPage';
+import type {MemberPalette} from '../../actors/editor/memberPalette';
+import {MemberGroup, NamedList} from '../../actors/editor/MembersTab';
+import {PropertyForm} from '../../actors/editor/SelfProperty';
 import {BUILTIN_RULE_META} from '../../blockly/builtinMeta';
 import {parseRuleMeta, type RuleMeta} from '../../blockly/ruleMeta';
 import {JavaScriptButton} from '../../debug/JavaScriptButton';
+import {PHASES} from '../../engine/core/phases';
 import {fileLabel} from '../../files/fileLabel';
 import {useScriptStep} from '../../layout/TrailContext';
+import mapStyles from '../../mapEditor/mapEditor.module.css';
 import {filePath, projectFiles} from '../../runtime/projectFiles';
 import {type RuleData, type RuleStep, type RuleTrait} from '../ruleData';
 import {
   addProperty,
   addTrait,
+  propertyProblem,
+  setPropertyReadOnly,
   addUse,
   deleteTrait,
   PROPERTY_TYPES,
@@ -110,11 +121,33 @@ function projectRules(source: MultiFileSource): RuleMeta[] {
 /** Where focus goes in a members list: an Edit by member id, or a New. */
 type MemberFocus = Map<string, HTMLButtonElement>;
 
-/** One kind of member, each with Edit and Delete, and a way to make one. */
+/** A member as a question about it says it: an event after `when`. */
+const memberSays = (member: ActorMember): string =>
+  member.kind === 'event' ? `when ${reading(member)}` : reading(member);
+
+/** A step as a question about it says it: its name and when it runs. */
+const stepSays = (step: RuleStep): string =>
+  `${step.name}, ${stepMoment(step)}`;
+
+/** An id for a list's heading: a trait's name may hold spaces. */
+const headingIdOf = (modulePath: string, owner: Owner, list: string) =>
+  `${modulePath}-${owner ?? ''}-${list}-heading`.replace(/[^\w-]/g, '_');
+
+/** Who a definition's members are about, as their notes say it. */
+const whose = (owner: Owner): string =>
+  owner ? `an actor with ${owner}` : 'this rule';
+
+/**
+ * One kind of member, drawn as the Actor Editor draws its own
+ * (`MemberGroup`): each as the block it makes, with Edit and Delete, and a
+ * way to make one.
+ */
 const MemberList = ({
   kind,
   owner,
   members,
+  modulePath,
+  palette,
   isReadOnly,
   buttons,
   onEdit,
@@ -124,97 +157,48 @@ const MemberList = ({
   kind: 'event' | 'block';
   owner: Owner;
   members: readonly ActorMember[];
+  modulePath: string;
+  palette: MemberPalette;
   isReadOnly: boolean;
   buttons: MemberFocus;
   onEdit: (member: ActorMember) => void;
   onDelete: (member: ActorMember) => void;
   onNew: () => void;
-}) => {
-  const title = kind === 'event' ? 'Events' : 'Blocks';
-  const keep = (key: string) => (element: HTMLButtonElement | null) => {
-    if (element) {
-      buttons.set(key, element);
-    } else {
-      buttons.delete(key);
+}) => (
+  <MemberGroup
+    heading={kind === 'event' ? 'Events' : 'Blocks'}
+    headingId={headingIdOf(modulePath, owner, kind)}
+    empty={
+      kind === 'event'
+        ? `No events yet. An event is something that happens to ${whose(owner)}, which any file can hear and handle.`
+        : `No blocks yet. A block is something ${whose(owner)} does, written once and used anywhere.`
     }
-  };
-  return (
-    <section aria-label={title}>
-      <Typography variant="h5" component="h3">
-        {title}
-      </Typography>
-      {members.length ? (
-        <ul className={styles.list}>
-          {members.map(member => {
-            const said = memberSays(member);
-            return (
-              <li key={member.id} className={styles.item}>
-                <Typography variant="body3" component="span">
-                  {said}
-                </Typography>
-                <div className={styles.acts}>
-                  <Button
-                    ref={keep(member.id)}
-                    variant="text"
-                    size="extraSmall"
-                    aria-label={`Edit ${said}`}
-                    onClick={() => onEdit(member)}
-                  >
-                    Edit
-                  </Button>
-                  {!isReadOnly && (
-                    <Button
-                      variant="text"
-                      size="extraSmall"
-                      aria-label={`Delete ${said}`}
-                      onClick={() => onDelete(member)}
-                    >
-                      Delete
-                    </Button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <Typography variant="body3" component="p" className={styles.note}>
-          {kind === 'event' ? 'No events.' : 'No blocks.'}
-        </Typography>
-      )}
-      {!isReadOnly && (
-        <div className={styles.acts}>
-          <Button
-            ref={keep(`new-${kind}:${owner ?? ''}`)}
-            variant="outlined"
-            color="secondary"
-            size="small"
-            onClick={onNew}
-          >
-            {kind === 'event' ? 'New event' : 'New block'}
-          </Button>
-        </div>
-      )}
-    </section>
-  );
+    add={kind === 'event' ? 'New event' : 'New block'}
+    members={members}
+    subject=""
+    palette={palette}
+    isReadOnly={isReadOnly}
+    onEdit={onEdit}
+    onDelete={onDelete}
+    onNew={onNew}
+    refs={buttons}
+    newKey={`new-${kind}:${owner ?? ''}`}
+  />
+);
+
+/** When a step runs, as the Actor Editor says its own (`actorMoment`). */
+const stepMoment = (step: RuleStep): string => {
+  const phase = PHASES.find(one => one.id === step.phase);
+  return step.phase
+    ? `each frame, during ${phase?.name ?? step.phase}`
+    : 'each frame';
 };
 
-/** A member as its row says it: an event after `when`, a block and what it reports. */
-const memberSays = (member: ActorMember): string =>
-  member.kind === 'event'
-    ? `when ${reading(member)}`
-    : `${reading(member)}${member.returns ? `, reports a ${member.returns}` : ''}`;
-
-/** A step as its row says it: its name and when it runs. */
-const stepSays = (step: RuleStep): string =>
-  step.phase
-    ? `${step.name}, during ${step.phase}`
-    : `${step.name}, every tick`;
-
-/** A definition's steps, each with Edit and Delete, and a way to make one. */
+/** A definition's steps, as the Actor Editor lists its own (`NamedList`). */
 const StepList = ({
   owner,
   steps,
+  modulePath,
   isReadOnly,
   buttons,
   onEdit,
@@ -223,79 +207,30 @@ const StepList = ({
 }: {
   owner: Owner;
   steps: readonly RuleStep[];
+  modulePath: string;
   isReadOnly: boolean;
   buttons: MemberFocus;
   onEdit: (at: number) => void;
   onDelete: (at: number) => void;
   onNew: () => void;
-}) => {
-  const keep = (key: string) => (element: HTMLButtonElement | null) => {
-    if (element) {
-      buttons.set(key, element);
-    } else {
-      buttons.delete(key);
-    }
-  };
-  return (
-    <section aria-label="Steps">
-      <Typography variant="h5" component="h3">
-        Steps
-      </Typography>
-      {steps.length ? (
-        <ul className={styles.list}>
-          {steps.map((step, at) => {
-            const said = stepSays(step);
-            return (
-              <li key={`${step.name}-${at}`} className={styles.item}>
-                <Typography variant="body3" component="span">
-                  {said}
-                </Typography>
-                <div className={styles.acts}>
-                  <Button
-                    ref={keep(stepId({owner, at}))}
-                    variant="text"
-                    size="extraSmall"
-                    aria-label={`Edit ${said}`}
-                    onClick={() => onEdit(at)}
-                  >
-                    Edit
-                  </Button>
-                  {!isReadOnly && (
-                    <Button
-                      variant="text"
-                      size="extraSmall"
-                      aria-label={`Delete ${said}`}
-                      onClick={() => onDelete(at)}
-                    >
-                      Delete
-                    </Button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <Typography variant="body3" component="p" className={styles.note}>
-          No steps.
-        </Typography>
-      )}
-      {!isReadOnly && (
-        <div className={styles.acts}>
-          <Button
-            ref={keep(`new-step:${owner ?? ''}`)}
-            variant="outlined"
-            color="secondary"
-            size="small"
-            onClick={onNew}
-          >
-            New step
-          </Button>
-        </div>
-      )}
-    </section>
-  );
-};
+}) => (
+  <NamedList
+    heading="Every frame"
+    headingId={headingIdOf(modulePath, owner, 'steps')}
+    empty={`Nothing yet. A step is work ${whose(owner)} does once a frame, in the moment it names.`}
+    rows={steps.map((step, at) => ({
+      key: `${step.name}-${at}`,
+      name: step.name,
+      detail: stepMoment(step),
+      focus: stepId({owner, at}),
+      edit: () => onEdit(at),
+      remove: isReadOnly ? undefined : () => onDelete(at),
+    }))}
+    add={{label: 'New step', focus: `new-step:${owner ?? ''}`, act: onNew}}
+    isReadOnly={isReadOnly}
+    refs={buttons}
+  />
+);
 
 /**
  * What a definition uses: the rules a rule needs, or the traits a trait
@@ -565,7 +500,11 @@ const TraitActions = ({
   );
 };
 
-/** A way to add a property to a definition: a button, then a short form. */
+/**
+ * A way to add a property to a definition: Add property, then the name and
+ * kind an actor's own is made with (`PropertyForm`), and whether only the
+ * rule sets it.
+ */
 const AddProperty = ({
   owner,
   data,
@@ -576,68 +515,161 @@ const AddProperty = ({
   onEdit: (data: RuleData) => void;
 }) => {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
-  const [type, setType] = useState('number');
+  const [onlyRule, setOnlyRule] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const [focus, setFocus] = useState<string>();
+  useEffect(() => {
+    if (focus) {
+      root.current?.querySelector<HTMLElement>(focus)?.focus();
+      setFocus(undefined);
+    }
+  }, [focus, open]);
   const id = `rule-${owner ?? 'own'}-new`;
-  if (!open) {
-    return (
-      <Button
-        variant="text"
-        size="small"
-        aria-label={`Add a property to ${owner ?? data.name}`}
-        onClick={() => setOpen(true)}
-      >
-        Add property
-      </Button>
-    );
-  }
+  return (
+    <div ref={root}>
+      {open ? (
+        <PropertyForm
+          name={id}
+          label={`New property for ${owner ?? data.name}`}
+          initialName=""
+          initialType="number"
+          kinds={PROPERTY_TYPES}
+          submit="Add"
+          problem={name => propertyProblem(data, name)}
+          extra={
+            <Checkbox
+              name={`${id}-readonly`}
+              label="Only this rule sets it"
+              size="s"
+              checked={onlyRule}
+              onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                setOnlyRule(event.target.checked)
+              }
+            />
+          }
+          onSubmit={(name, type) => {
+            let next = addProperty(data, owner, name, type);
+            if (next !== data && onlyRule) {
+              next = setPropertyReadOnly(next, owner, name, true);
+            }
+            if (next !== data) {
+              onEdit(next);
+            }
+            setOpen(false);
+            setOnlyRule(false);
+            setFocus('[data-add-property]');
+          }}
+          onCancel={() => {
+            setOpen(false);
+            setFocus('[data-add-property]');
+          }}
+        />
+      ) : (
+        <div className={styles.acts}>
+          <Button
+            variant="outlined"
+            color="secondary"
+            size="small"
+            data-add-property
+            aria-label={`Add a property to ${owner ?? data.name}`}
+            onClick={() => {
+              setOpen(true);
+              setFocus('input');
+            }}
+          >
+            Add property
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** A way to add a trait: Add trait, then its name, with Add and Cancel. */
+const AddTrait = ({
+  data,
+  fileId,
+  onAdd,
+}: {
+  data: RuleData;
+  fileId: string;
+  onAdd: (name: string) => void;
+}) => {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const root = useRef<HTMLDivElement>(null);
+  const [focus, setFocus] = useState<string>();
+  useEffect(() => {
+    if (focus) {
+      root.current?.querySelector<HTMLElement>(focus)?.focus();
+      setFocus(undefined);
+    }
+  }, [focus, open]);
+  const problem = name.trim() ? traitProblem(data, name) : undefined;
+  const close = () => {
+    setOpen(false);
+    setName('');
+    setFocus('[data-add-trait]');
+  };
   const add = () => {
-    const next = addProperty(data, owner, name, type);
-    if (next !== data) {
-      onEdit(next);
-      setName('');
+    if (name.trim() && !problem) {
+      onAdd(name.trim());
       setOpen(false);
+      setName('');
     }
   };
   return (
-    <div
-      className={styles.add}
-      role="group"
-      aria-label={`New property for ${owner ?? data.name}`}
-    >
-      <TextField
-        name={`${id}-name`}
-        label="Name"
-        size="s"
-        value={name}
-        onChange={(event: ChangeEvent<HTMLInputElement>) =>
-          setName(event.target.value)
-        }
-      />
-      <SimpleDropdown
-        name={`${id}-kind`}
-        labelText="Kind"
-        size="s"
-        selectedValue={type}
-        items={PROPERTY_TYPES.map(one => ({value: one, text: one}))}
-        onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-          setType(event.target.value)
-        }
-      />
-      <div className={styles.acts}>
-        <Button
-          variant="outlined"
-          color="secondary"
-          size="small"
-          disabled={!name.trim()}
-          onClick={add}
-        >
-          Add
-        </Button>
-        <Button variant="text" size="small" onClick={() => setOpen(false)}>
-          Cancel
-        </Button>
-      </div>
+    <div ref={root}>
+      {open ? (
+        <div className={styles.add} role="group" aria-label="New trait">
+          <TextField
+            name={`${fileId}-new-trait`}
+            label="Name"
+            size="s"
+            value={name}
+            errorMessage={problem}
+            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+              setName(event.target.value)
+            }
+            onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+              if (event.key === 'Enter') {
+                add();
+              } else if (event.key === 'Escape') {
+                close();
+              }
+            }}
+          />
+          <div className={styles.acts}>
+            <Button
+              variant="outlined"
+              color="secondary"
+              size="small"
+              disabled={!name.trim() || Boolean(problem)}
+              onClick={add}
+            >
+              Add
+            </Button>
+            <Button variant="text" size="small" onClick={close}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className={styles.acts}>
+          <Button
+            variant="outlined"
+            color="secondary"
+            size="small"
+            data-add-trait
+            onClick={() => {
+              setOpen(true);
+              setFocus('input');
+            }}
+          >
+            Add trait
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
@@ -677,12 +709,13 @@ export const RuleEditor = (props: CustomEditorProps) => {
     () => projectRules(currentSources.source),
     [currentSources],
   );
-  const [newTrait, setNewTrait] = useState('');
 
   // Focus follows the trait: its view's heading on opening, and its name in
   // the panel on the way back.
   const heading = useRef<HTMLHeadingElement>(null);
-  const traitButtons = useRef(new Map<string, HTMLButtonElement>());
+  // A definition's summary in the panel, by trait name, '' for the rule's.
+  const traitButtons = useRef(new Map<string, HTMLElement>());
+  const panel = useRef<HTMLDivElement>(null);
   const returnTo = useRef<string | null>(null);
   const openTrait = script?.kind === 'trait' ? script.id : null;
   useEffect(() => {
@@ -695,6 +728,20 @@ export const RuleEditor = (props: CustomEditorProps) => {
       returnTo.current = null;
     }
   }, [openTrait]);
+
+  // The definition shown has its accordion open, however it came to be
+  // shown: a new trait, the trail, or its own summary.
+  // After the press that chose it, whose own toggle comes last.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const summary = traitButtons.current.get(openTrait ?? '');
+      const details = summary?.parentElement;
+      if (details instanceof HTMLDetailsElement && !details.open) {
+        details.open = true;
+      }
+    });
+    return () => clearTimeout(timer);
+  }, [openTrait, contents]);
 
   /** A change made to the data as the file now holds it, not as last drawn. */
   const update = (change: (now: RuleData) => RuleData) => {
@@ -719,14 +766,13 @@ export const RuleEditor = (props: CustomEditorProps) => {
     /\.rule$/,
     '',
   );
-  // Minted only while a member's page is open: it builds a whole palette.
-  const palette = useMemo(
-    () =>
-      openId
-        ? rulePalette(modulePath, resolveRuleContents(contents))
-        : undefined,
-    [openId, modulePath, contents],
+  // The blocks the rule's members make, for the lists and a member's page,
+  // minted again only when the file's text changes.
+  const listPalette = useMemo(
+    () => rulePalette(modulePath, resolveRuleContents(contents)),
+    [modulePath, contents],
   );
+  const palette = openId ? listPalette : undefined;
   useEffect(() => {
     if (!openId && returnToMember) {
       memberButtons.current.get(returnToMember)?.focus();
@@ -988,7 +1034,58 @@ export const RuleEditor = (props: CustomEditorProps) => {
       />
     ));
 
-  const problem = newTrait.trim() ? traitProblem(data, newTrait) : undefined;
+
+  /** One definition's accordion: its name, then its properties and Add. */
+  const definitionItem = (owner: Owner, definition: RuleData | RuleTrait) => {
+    const shown = owner === (trait?.name ?? null);
+    const name = owner ?? data.name;
+    return {
+      id: owner ?? '',
+      label: (
+        <Typography
+          variant="body2"
+          component="span"
+          data-definition={owner ?? ''}
+          aria-current={shown ? 'true' : undefined}
+          className={shown ? styles.shown : undefined}
+          ref={(element: HTMLElement | null) => {
+            const summary = element?.closest('summary');
+            if (summary) {
+              traitButtons.current.set(owner ?? '', summary);
+            } else {
+              traitButtons.current.delete(owner ?? '');
+            }
+          }}
+        >
+          <strong>{name}</strong>
+        </Typography>
+      ),
+      content: (
+        <div className={mapStyles.inspectorGroup}>
+          {(definition.properties ?? []).length === 0 && (
+            <Typography variant="body3" component="p" className={styles.note}>
+              No properties.
+            </Typography>
+          )}
+          {propertyRows(owner, definition)}
+          {!isReadOnly && (
+            <AddProperty owner={owner} data={data} onEdit={edit} />
+          )}
+        </div>
+      ),
+    };
+  };
+  /** A definition's summary pressed: show that definition. */
+  const chooseDefinition = (event: MouseEvent<HTMLDivElement>) => {
+    const summary = (event.target as Element).closest('summary');
+    const owner = summary
+      ?.querySelector('[data-definition]')
+      ?.getAttribute('data-definition');
+    if (owner === undefined || owner === null) {
+      return;
+    }
+    setScript(owner ? {kind: 'trait', id: owner} : null);
+  };
 
   return (
     <div className={styles.editor} data-testid="rule-editor">
@@ -1000,107 +1097,51 @@ export const RuleEditor = (props: CustomEditorProps) => {
       </div>
       <div className={styles.body}>
         <div
+          ref={panel}
           className={styles.panel}
           aria-label="Properties and traits"
           role="region"
         >
-          <section
-            className={`${styles.group} ${trait ? '' : styles.open}`}
-            aria-labelledby={`${fileId}-own`}
-          >
-            <h3 className={styles.groupHead} id={`${fileId}-own`}>
-              <Button
-                ref={element => {
-                  if (element) {
-                    traitButtons.current.set('', element);
-                  } else {
-                    traitButtons.current.delete('');
-                  }
-                }}
-                variant="text"
-                size="small"
-                aria-current={trait ? undefined : 'true'}
-                onClick={() => setScript(null)}
-              >
-                {data.name}
-              </Button>
-            </h3>
-            {propertyRows(null, data)}
-            {!isReadOnly && (
-              <AddProperty owner={null} data={data} onEdit={edit} />
-            )}
+          {/* The rule's own properties, then its traits', each closed until
+              asked for as the Actor Editor's are. Opening one shows it. */}
+          <section className={actorStyles.traits} aria-label={data.name}>
+            <Accordion
+              className={mapStyles.inspectorAccordion}
+              onClick={chooseDefinition}
+              items={[definitionItem(null, data)]}
+            />
           </section>
-          {(data.traits ?? []).map(one => (
-            <section
-              key={one.name}
-              className={`${styles.group} ${trait === one ? styles.open : ''}`}
-              aria-labelledby={`${fileId}-trait-${one.name}`}
+          <div className={actorStyles.traits}>
+            <Typography
+              variant="body2"
+              component="h3"
+              className={actorStyles.traitsHead}
             >
-              <h3
-                className={styles.groupHead}
-                id={`${fileId}-trait-${one.name}`}
-              >
-                <Button
-                  ref={element => {
-                    if (element) {
-                      traitButtons.current.set(one.name, element);
-                    } else {
-                      traitButtons.current.delete(one.name);
-                    }
-                  }}
-                  variant="text"
-                  size="small"
-                  aria-current={trait === one ? 'true' : undefined}
-                  onClick={() => setScript({kind: 'trait', id: one.name})}
-                >
-                  {one.name}
-                </Button>
-              </h3>
-              {(one.properties ?? []).length === 0 && (
-                <Typography
-                  variant="body3"
-                  component="p"
-                  className={styles.note}
-                >
-                  No properties.
-                </Typography>
-              )}
-              {propertyRows(one.name, one)}
-              {!isReadOnly && (
-                <AddProperty owner={one.name} data={data} onEdit={edit} />
-              )}
-            </section>
-          ))}
-          {!isReadOnly && (
-            <div className={`${styles.group} ${styles.add}`}>
-              <TextField
-                name={`${fileId}-new-trait`}
-                label="New trait"
-                size="s"
-                value={newTrait}
-                errorMessage={problem}
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                  setNewTrait(event.target.value)
-                }
+              Traits
+            </Typography>
+            {(data.traits ?? []).length > 0 && (
+              <Accordion
+                className={mapStyles.inspectorAccordion}
+                onClick={chooseDefinition}
+                items={(data.traits ?? []).map(one =>
+                  definitionItem(one.name, one),
+                )}
               />
-              <Button
-                variant="outlined"
-                color="secondary"
-                size="small"
-                disabled={!newTrait.trim() || Boolean(problem)}
-                onClick={() => {
-                  const next = addTrait(data, newTrait);
+            )}
+            {!isReadOnly && (
+              <AddTrait
+                data={data}
+                fileId={fileId}
+                onAdd={name => {
+                  const next = addTrait(data, name);
                   if (next !== data) {
                     edit(next);
-                    setScript({kind: 'trait', id: newTrait.trim()});
-                    setNewTrait('');
+                    setScript({kind: 'trait', id: name});
                   }
                 }}
-              >
-                Add trait
-              </Button>
-            </div>
-          )}
+              />
+            )}
+          </div>
         </div>
         <div className={styles.main}>
           {trait ? (
@@ -1176,6 +1217,8 @@ export const RuleEditor = (props: CustomEditorProps) => {
                 onRemove={used => edit(removeUse(data, trait.name, used))}
               />
               <MemberList
+                modulePath={modulePath}
+                palette={listPalette}
                 kind="event"
                 owner={trait.name}
                 members={(trait.members ?? []).filter(
@@ -1188,6 +1231,8 @@ export const RuleEditor = (props: CustomEditorProps) => {
                 onNew={() => makeMember('event', trait.name)}
               />
               <MemberList
+                modulePath={modulePath}
+                palette={listPalette}
                 kind="block"
                 owner={trait.name}
                 members={(trait.members ?? []).filter(
@@ -1200,6 +1245,7 @@ export const RuleEditor = (props: CustomEditorProps) => {
                 onNew={() => makeMember('block', trait.name)}
               />
               <StepList
+                modulePath={modulePath}
                 owner={trait.name}
                 steps={trait.steps ?? []}
                 isReadOnly={isReadOnly}
@@ -1247,6 +1293,8 @@ export const RuleEditor = (props: CustomEditorProps) => {
                 onRemove={used => edit(removeUse(data, null, used))}
               />
               <MemberList
+                modulePath={modulePath}
+                palette={listPalette}
                 kind="event"
                 owner={null}
                 members={(data.members ?? []).filter(
@@ -1259,6 +1307,8 @@ export const RuleEditor = (props: CustomEditorProps) => {
                 onNew={() => makeMember('event', null)}
               />
               <MemberList
+                modulePath={modulePath}
+                palette={listPalette}
                 kind="block"
                 owner={null}
                 members={(data.members ?? []).filter(
@@ -1271,6 +1321,7 @@ export const RuleEditor = (props: CustomEditorProps) => {
                 onNew={() => makeMember('block', null)}
               />
               <StepList
+                modulePath={modulePath}
                 owner={null}
                 steps={data.steps ?? []}
                 isReadOnly={isReadOnly}

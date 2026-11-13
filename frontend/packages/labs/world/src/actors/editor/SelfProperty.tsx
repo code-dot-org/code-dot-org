@@ -14,6 +14,7 @@ import {
   useState,
   type ChangeEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react';
 
 import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
@@ -80,6 +81,10 @@ export interface PropertyFormProps {
   problem: (name: string) => string | undefined;
   onSubmit: (name: string, type: string) => void;
   onCancel: () => void;
+  /** The kinds offered, when not an actor's own (`PROPERTY_KINDS`). */
+  kinds?: readonly string[];
+  /** More to say about the property, between its kind and the buttons. */
+  extra?: ReactNode;
 }
 
 /**
@@ -96,6 +101,8 @@ export const PropertyForm = ({
   problem,
   onSubmit,
   onCancel,
+  kinds = PROPERTY_KINDS,
+  extra,
 }: PropertyFormProps) => {
   const [draft, setDraft] = useState(initialName);
   const [type, setType] = useState(initialType);
@@ -134,11 +141,12 @@ export const PropertyForm = ({
         labelText="Kind"
         size="s"
         selectedValue={type}
-        items={PROPERTY_KINDS.map(kind => ({value: kind, text: kind}))}
+        items={kinds.map(kind => ({value: kind, text: kind}))}
         onChange={(event: ChangeEvent<HTMLSelectElement>) =>
           setType(event.target.value)
         }
       />
+      {extra}
       <div className={styles.acts}>
         <Button
           variant="outlined"

@@ -588,6 +588,16 @@ below, and are listed last.
   block that was picked for is not focused again.
 - **Untested**: no screen reader.
 
+### The Rule Editor's panel as the Actor Editor's (RULE_EDITOR_PLAN.md, step 2)
+
+- **A definition's summary both opens it and shows it**, so pressing it
+  moves the main area too; a summary is not named as a button that does
+  that. The shown one carries `aria-current="true"` on its name.
+- **Focus** returns to a definition's summary as it returned to its name
+  button. A property's Edit and Delete, and Add property and Add trait,
+  put focus in the form and back on the button, as the Actor Editor's do.
+- **Untested**: no screen reader.
+
 ### A dark-theme and keyboard pass over the shell (November 2026)
 
 Seen in a headless browser at 1500 by 1000, in the Dark theme, and walked

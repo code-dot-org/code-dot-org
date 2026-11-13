@@ -47,6 +47,12 @@ vi.mock('../../../blockly/BlocklyFileEditor', () => ({
 const {RuleFileEditor} = await import('../RuleEditor');
 
 const onChange = vi.fn();
+
+/** A definition's summary in the panel: the rule's own, or a trait's. */
+const definition = (name: string): HTMLElement =>
+  within(screen.getByRole('region', {name: 'Properties and traits'}))
+    .getByText(name, {selector: 'summary *'})
+    .closest('summary')!;
 beforeEach(() => {
   onChange.mockClear();
   replaceSources.mockClear();
@@ -73,19 +79,15 @@ describe('the Rule Editor', () => {
       screen.getByRole('heading', {name: 'Rule: Gravity'}),
     ).toBeInTheDocument();
     const panel = screen.getByRole('region', {name: 'Properties and traits'});
-    expect(
-      within(panel).getByRole('button', {name: 'Affected by Gravity'}),
-    ).toBeInTheDocument();
-    expect(
-      within(panel).getByRole('button', {name: 'Acts as Ground'}),
-    ).toBeInTheDocument();
+    expect(within(panel).getByText('Affected by Gravity')).toBeInTheDocument();
+    expect(within(panel).getByText('Acts as Ground')).toBeInTheDocument();
     expect(screen.queryByTestId('blocks')).toBeNull();
   });
 
   it('writes a default as data, the reference becoming the learner’s', () => {
     open();
     const field = screen.getByRole('spinbutton', {
-      name: 'Amount of gravity (number)',
+      name: 'Amount of gravity',
     });
     fireEvent.change(field, {target: {value: '12'}});
     fireEvent.blur(field);
@@ -120,14 +122,22 @@ describe('the Rule Editor', () => {
     ).not.toBeNull();
   });
 
-  it('says a property is the rule’s alone to set', () => {
+  it('says a property is the rule’s alone to set, in its edit', () => {
     open();
+    const said = () => screen.queryAllByText('Only this rule sets it.').length;
+    const before = said();
     fireEvent.click(
-      screen.getByRole('checkbox', {
-        name: 'Only this rule sets direction of gravity',
-      }),
+      screen.getByRole('button', {name: 'Edit direction of gravity'}),
     );
+    const form = screen.getByRole('group', {
+      name: 'Edit direction of gravity',
+    });
+    fireEvent.click(
+      within(form).getByRole('checkbox', {name: 'Only this rule sets it'}),
+    );
+    fireEvent.click(within(form).getByRole('button', {name: 'Update'}));
     expect(written().properties[0].access).toBe('readonly');
+    expect(said()).toBe(before + 1);
   });
 
   it('adds a property to a trait', () => {
@@ -158,26 +168,22 @@ describe('the Rule Editor', () => {
 
   it('opens a trait with focus on it, and goes back to its name', () => {
     open();
-    const name = screen.getByRole('button', {name: 'Affected by Gravity'});
+    const name = definition('Affected by Gravity');
     fireEvent.click(name);
 
     const heading = screen.getByRole('heading', {
       name: 'Trait: Affected by Gravity',
     });
     expect(document.activeElement).toBe(heading);
-    expect(name).toHaveAttribute('aria-current', 'true');
+    expect(name.querySelector('[aria-current="true"]')).not.toBeNull();
     const needs = screen.getByRole('region', {name: 'Traits it needs'});
     expect(within(needs).getByText('Can Move')).toBeInTheDocument();
-    const steps = screen.getByRole('region', {name: 'Steps'});
+    const steps = screen.getByRole('region', {name: 'Every frame'});
     expect(
-      within(steps).getByText('applyVelocity, during push'),
+      within(steps).getByText('each frame, during push'),
     ).toBeInTheDocument();
 
-    fireEvent.click(
-      within(
-        screen.getByRole('region', {name: 'Properties and traits'}),
-      ).getByRole('button', {name: 'Gravity'}),
-    );
+    fireEvent.click(definition('Gravity'));
     expect(document.activeElement).toBe(name);
   });
 
@@ -213,12 +219,10 @@ const traitOf = (data: {
 describe('a rule’s member', () => {
   it('opens on its page from its trait, and says what it reports', () => {
     open();
-    fireEvent.click(
-      screen.getByRole('button', {name: /^Affected by Gravity$/}),
-    );
+    fireEvent.click(definition('Affected by Gravity'));
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Edit is on the ground?, reports a boolean',
+        name: 'Edit is on the ground?',
       }),
     );
 
@@ -237,9 +241,7 @@ describe('a rule’s member', () => {
 
   it('is made in the definition it is made from', () => {
     open();
-    fireEvent.click(
-      screen.getByRole('button', {name: /^Affected by Gravity$/}),
-    );
+    fireEvent.click(definition('Affected by Gravity'));
     const events = screen.getByRole('region', {name: 'Events'});
     fireEvent.click(within(events).getByRole('button', {name: 'New event'}));
 
@@ -273,17 +275,12 @@ describe('a rule’s member', () => {
 });
 
 describe('a rule’s step', () => {
-  const openTrait = () =>
-    fireEvent.click(
-      screen.getByRole('button', {name: /^Affected by Gravity$/}),
-    );
+  const openTrait = () => fireEvent.click(definition('Affected by Gravity'));
 
   it('opens on its page, its head saying when it runs', () => {
     open();
     openTrait();
-    fireEvent.click(
-      screen.getByRole('button', {name: 'Edit applyVelocity, during push'}),
-    );
+    fireEvent.click(screen.getByRole('button', {name: 'Edit applyVelocity'}));
 
     const heading = screen.getByRole('heading', {name: 'Step: applyVelocity'});
     expect(document.activeElement).toBe(heading);
@@ -301,9 +298,7 @@ describe('a rule’s step', () => {
   it('is renamed and given another moment', () => {
     open();
     openTrait();
-    fireEvent.click(
-      screen.getByRole('button', {name: 'Edit applyVelocity, during push'}),
-    );
+    fireEvent.click(screen.getByRole('button', {name: 'Edit applyVelocity'}));
     const name = screen.getByLabelText('Name');
     fireEvent.change(name, {target: {value: 'fall'}});
     fireEvent.blur(name);
@@ -318,7 +313,7 @@ describe('a rule’s step', () => {
   it('is made under its trait', () => {
     open();
     openTrait();
-    const steps = screen.getByRole('region', {name: 'Steps'});
+    const steps = screen.getByRole('region', {name: 'Every frame'});
     fireEvent.click(within(steps).getByRole('button', {name: 'New step'}));
     expect(traitOf(written()).steps.at(-1)).toEqual({
       name: 'do something',
@@ -334,7 +329,7 @@ describe('a rule’s step', () => {
     openTrait();
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Delete handleCollisions, during react',
+        name: 'Delete handleCollisions',
       }),
     );
     await vi.waitFor(() =>
@@ -347,9 +342,7 @@ describe('a rule’s step', () => {
   it('is deleted from its own page, back on its trait', async () => {
     open();
     openTrait();
-    fireEvent.click(
-      screen.getByRole('button', {name: 'Edit applyVelocity, during push'}),
-    );
+    fireEvent.click(screen.getByRole('button', {name: 'Edit applyVelocity'}));
 
     fireEvent.click(screen.getByRole('button', {name: 'Delete step'}));
 
@@ -361,7 +354,7 @@ describe('a rule’s step', () => {
     await vi.waitFor(() =>
       expect(document.activeElement).toBe(
         screen.getByRole('button', {
-          name: 'Edit handleCollisions, during react',
+          name: 'Edit handleCollisions',
         }),
       ),
     );
@@ -369,8 +362,7 @@ describe('a rule’s step', () => {
 });
 
 describe('a rule’s trait', () => {
-  const openTrait = () =>
-    fireEvent.click(screen.getByRole('button', {name: /^Acts as Ground$/}));
+  const openTrait = () => fireEvent.click(definition('Acts as Ground'));
 
   it('is renamed across the project, and stays open under its new name', () => {
     open();
@@ -400,10 +392,6 @@ describe('a rule’s trait', () => {
         'Affected by Gravity',
       ]),
     );
-    expect(document.activeElement).toBe(
-      within(
-        screen.getByRole('region', {name: 'Properties and traits'}),
-      ).getByRole('button', {name: 'Gravity'}),
-    );
+    expect(document.activeElement).toBe(definition('Gravity'));
   });
 });

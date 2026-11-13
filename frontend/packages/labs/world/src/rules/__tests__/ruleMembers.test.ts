@@ -15,7 +15,9 @@ import {
   renameRuleMember,
   ruleMemberName,
   ruleMemberTypes,
+  rulePalette,
 } from '../ruleMembers';
+import {stockRule} from '../stock';
 
 const word = (text: string) => ({kind: 'label' as const, text});
 
@@ -117,5 +119,18 @@ describe('a rule’s member', () => {
       parts: [word('can go?')],
     });
     expect(next.files.s.contents).toContain('world_query_Time_CanGoQuery');
+  });
+});
+
+describe('a rule’s palette', () => {
+  it('draws a block that reports as its query, and an event with its emit', () => {
+    const gravity = stockRule('gravity')!;
+    const data = JSON.parse(gravity.contents) as RuleData;
+    const members = (data.traits ?? []).flatMap(trait => trait.members ?? []);
+    const palette = rulePalette('rules/gravity', gravity.contents);
+    const reports = members.find(member => member.returns)!;
+    expect(palette.typeOf(reports)).toMatch(/^world_query_/);
+    const event = members.find(member => member.kind === 'event')!;
+    expect(palette.typeOf(event)).toMatch(/^world_on_/);
   });
 });
