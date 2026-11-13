@@ -139,7 +139,11 @@ Edit opens the member's page, a script step on the trail
 step 6 turned a block's page into its workspace, with this design above
 it:
 
-- **The block**, drawn from the parts as they are edited.
+- **The block**, drawn from the parts as they are edited. An event's page
+  draws, under its hat, the `emit` block that raises it, "Raised with:",
+  its sockets holding the values' defaults (`memberPalette.emitTypeOf`; a
+  rule's event the same, `rulePalette`). A picture shows no warnings: a
+  statement drawn alone is in no handler, which says nothing of the block.
 - **The palette**, a row of chips to take from: **Word**, one per type a
   value may have (the designer's: what a `let` can hold, an actor, an
   enum, a kind), and **Line break**. A chip is pressed, which puts it after

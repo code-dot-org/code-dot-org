@@ -9,6 +9,7 @@
 import {
   buildDomainPalette,
   callBlockType,
+  emitBlockType,
   eventBlockType,
 } from '../../blockly/domainBlocks';
 import {parseActorOwnMeta} from '../../blockly/ownProperties';
@@ -23,6 +24,8 @@ export interface MemberPalette {
    * words, or reading the same as one before it, whose block it would be.
    */
   typeOf: (member: ActorMember) => string | undefined;
+  /** For an event, the block that raises it, with its values' defaults. */
+  emitTypeOf: (member: ActorMember) => string | undefined;
 }
 
 /** The palette for the actor in `contents`, written at `modulePath`. */
@@ -33,7 +36,7 @@ export function memberPalette(
   const meta = parseActorOwnMeta(modulePath, contents);
   const members = membersOf(contents);
   if (!meta) {
-    return {blocks: [], typeOf: () => undefined};
+    return {blocks: [], typeOf: () => undefined, emitTypeOf: () => undefined};
   }
   const {blocks} = buildDomainPalette([], {
     ownProperties: [meta],
@@ -48,8 +51,26 @@ export function memberPalette(
       firstOf.set(key, member.id);
     }
   }
+  /** The event a member is, when it is the one with a block. */
+  const eventOf = (member: ActorMember) => {
+    const name = designedName(member.parts);
+    if (
+      member.kind !== 'event' ||
+      !name ||
+      firstOf.get(`event:${name}`) !== member.id
+    ) {
+      return undefined;
+    }
+    return meta.events.find(one => one.name === name);
+  };
+  const minted = new Set(blocks.map(block => block.type));
   return {
     blocks,
+    emitTypeOf: member => {
+      const event = eventOf(member);
+      const type = event && emitBlockType(event);
+      return type && minted.has(type) ? type : undefined;
+    },
     typeOf: member => {
       const name = designedName(member.parts);
       if (!name || firstOf.get(`${member.kind}:${name}`) !== member.id) {

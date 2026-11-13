@@ -27,6 +27,7 @@ import {
 import {
   buildDomainPalette,
   callBlockType,
+  emitBlockType,
   eventBlockType,
 } from '../blockly/domainBlocks';
 import {designedName, parseRuleMeta} from '../blockly/ruleMeta';
@@ -132,11 +133,21 @@ export function rulePalette(
 ): MemberPalette {
   const meta = parseRuleMeta(modulePath, contents);
   if (!meta) {
-    return {blocks: [], typeOf: () => undefined};
+    return {blocks: [], typeOf: () => undefined, emitTypeOf: () => undefined};
   }
   const {blocks} = buildDomainPalette([meta], {ownRuleModule: modulePath});
+  const minted = new Set(blocks.map(block => block.type));
   return {
     blocks,
+    emitTypeOf: member => {
+      const name = designedName(member.parts);
+      const event =
+        member.kind === 'event' && name
+          ? meta.events.find(one => one.name === name)
+          : undefined;
+      const type = event && emitBlockType(event);
+      return type && minted.has(type) ? type : undefined;
+    },
     typeOf: member => {
       const name = designedName(member.parts);
       if (!name) {

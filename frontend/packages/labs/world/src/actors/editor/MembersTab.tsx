@@ -1,7 +1,9 @@
 // The Actor Editor's Blocks tab: the events and blocks an actor adds to the
 // language, each drawn as the block it makes (specs/ACTOR_BLOCKS_PLAN.md,
-// step 2), what it does every frame (specs/DRAWING_PAGE_PLAN.md), and the
-// movements it can be given (specs/TWEENS_AS_DATA_PLAN.md).
+// step 2). What it does every frame (specs/DRAWING_PAGE_PLAN.md) and the
+// movements it can be given (specs/TWEENS_AS_DATA_PLAN.md) are listed only
+// for an actor that has some: they are not offered for new work, and an
+// actor that has them keeps a way to them.
 
 import {Button, Typography} from '@mui/material';
 import {useEffect, useMemo, useRef} from 'react';
@@ -163,46 +165,50 @@ export const MembersTab = ({
           </section>
         );
       })}
-      <NamedList
-        heading="Every frame"
-        headingId={`${modulePath}-steps-heading`}
-        empty={`Nothing yet. A step is work every ${data.name} does once a frame, in the moment it names.`}
-        rows={steps.map((step, at) => ({
-          key: `${at}:${step.name}`,
-          name: step.name,
-          detail: actorMoment(step),
-          focus: `step-${at}`,
-          edit: onEditStep && (() => onEditStep(at)),
-          remove: onDeleteStep && (() => onDeleteStep(at)),
-        }))}
-        add={
-          onNewStep && {label: 'New step', focus: 'new-step', act: onNewStep}
-        }
-        isReadOnly={isReadOnly}
-        refs={edits.current}
-      />
-      <NamedList
-        heading="Tweens"
-        headingId={`${modulePath}-tweens-heading`}
-        empty={`No tweens yet. A tween is a movement over time — a fade, a slide — that code anywhere can play on a ${data.name}, or on anything else.`}
-        rows={tweens.map(tween => ({
-          key: tween.id,
-          name: tween.name,
-          detail: `over ${secondsOf(tween)}`,
-          focus: `tween-${tween.id}`,
-          edit: onEditTween && (() => onEditTween(tween.id)),
-          remove: onDeleteTween && (() => onDeleteTween(tween.id)),
-        }))}
-        add={
-          onNewTween && {
-            label: 'New tween',
-            focus: 'new-tween',
-            act: onNewTween,
+      {steps.length > 0 && (
+        <NamedList
+          heading="Every frame"
+          headingId={`${modulePath}-steps-heading`}
+          empty={`Nothing yet. A step is work every ${data.name} does once a frame, in the moment it names.`}
+          rows={steps.map((step, at) => ({
+            key: `${at}:${step.name}`,
+            name: step.name,
+            detail: actorMoment(step),
+            focus: `step-${at}`,
+            edit: onEditStep && (() => onEditStep(at)),
+            remove: onDeleteStep && (() => onDeleteStep(at)),
+          }))}
+          add={
+            onNewStep && {label: 'New step', focus: 'new-step', act: onNewStep}
           }
-        }
-        isReadOnly={isReadOnly}
-        refs={edits.current}
-      />
+          isReadOnly={isReadOnly}
+          refs={edits.current}
+        />
+      )}
+      {tweens.length > 0 && (
+        <NamedList
+          heading="Tweens"
+          headingId={`${modulePath}-tweens-heading`}
+          empty={`No tweens yet. A tween is a movement over time — a fade, a slide — that code anywhere can play on a ${data.name}, or on anything else.`}
+          rows={tweens.map(tween => ({
+            key: tween.id,
+            name: tween.name,
+            detail: `over ${secondsOf(tween)}`,
+            focus: `tween-${tween.id}`,
+            edit: onEditTween && (() => onEditTween(tween.id)),
+            remove: onDeleteTween && (() => onDeleteTween(tween.id)),
+          }))}
+          add={
+            onNewTween && {
+              label: 'New tween',
+              focus: 'new-tween',
+              act: onNewTween,
+            }
+          }
+          isReadOnly={isReadOnly}
+          refs={edits.current}
+        />
+      )}
     </div>
   );
 };

@@ -60,6 +60,18 @@ export const MemberPicture = ({palette, type, label}: MemberPictureProps) => {
   // Measured once the block is laid out on the page, and the view moved so
   // the block's corner is the workspace's.
   const fit = useCallback((workspace: Blockly.WorkspaceSvg) => {
+    // No warnings: a statement drawn alone is in no handler, which says
+    // nothing about the block it pictures. Again after every change, since
+    // a block's own checks run on the workspace's events and come first.
+    const unwarn = () => {
+      for (const block of workspace.getAllBlocks(false)) {
+        if (block.hasIcon(Blockly.icons.IconType.WARNING)) {
+          block.removeIcon(Blockly.icons.IconType.WARNING);
+        }
+      }
+    };
+    unwarn();
+    workspace.addChangeListener(unwarn);
     // Drawn now: a queued render measures as the block it was before.
     Blockly.renderManagement.triggerQueuedRenders(workspace);
     const box = workspace.getBlocksBoundingBox();

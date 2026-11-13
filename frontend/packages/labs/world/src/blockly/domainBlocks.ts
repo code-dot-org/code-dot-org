@@ -1704,7 +1704,7 @@ const defineEventBlock = (event: EventMeta) => {
 };
 
 /** The toolbox/registry type for the block that RAISES `event`. */
-const emitBlockType = (event: EventMeta): string =>
+export const emitBlockType = (event: EventMeta): string =>
   `world_emit_${memberKey(event.ref)}`;
 
 /**

@@ -44,7 +44,10 @@ So a tween stays a tween, and only where it is written changes.
 - **`play a tween on ⟨…⟩`** stays code: it is a statement with a body,
   not a definition, and a screen that wants a movement uses it.
 - **Where they are reached.** The Blocks tab lists the tweens under
-  Tweens, with New tween; each opens "Pad › fade out".
+  Tweens, with New tween; each opens "Pad › fade out". (Since November
+  2026, listed only for an actor that has some.)
+  PROPOSED: an actor's tweens become animations, edited in the animation
+  editor, and the Tweens list goes with the last of them.
 
 ## Order
 

@@ -146,3 +146,34 @@ describe('memberPalette', () => {
     ).toBe('heal now');
   });
 });
+
+describe('every frame and tweens', () => {
+  it('are not offered to an actor that has neither', () => {
+    show(stock('list'), {onNewStep: vi.fn(), onNewTween: vi.fn()});
+    expect(screen.queryByRole('region', {name: 'Every frame'})).toBeNull();
+    expect(screen.queryByRole('region', {name: 'Tweens'})).toBeNull();
+  });
+
+  it('are listed for an actor that has them', () => {
+    show(stock('textInput'));
+    expect(screen.getByRole('region', {name: 'Every frame'})).toBeTruthy();
+    show(stock('portrait'));
+    expect(screen.getByRole('region', {name: 'Tweens'})).toBeTruthy();
+  });
+});
+
+describe('an event’s palette', () => {
+  it('gives the block that raises it, and nothing for a block', () => {
+    const contents = stock('list');
+    const data = JSON.parse(contents) as ActorData;
+    const palette = memberPalette('actors/list', contents);
+    const [event] = data.members!.filter(member => member.kind === 'event');
+    const [block] = data.members!.filter(member => member.kind === 'block');
+    expect(palette.emitTypeOf(event)).toBe(
+      'world_emit_ActorsList_IsChosenAtEvent',
+    );
+    if (block) {
+      expect(palette.emitTypeOf(block)).toBeUndefined();
+    }
+  });
+});

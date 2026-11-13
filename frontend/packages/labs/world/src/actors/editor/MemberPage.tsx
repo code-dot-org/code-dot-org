@@ -163,6 +163,7 @@ export const MemberPage = ({
   );
   const palette = given ?? own!;
   const type = palette.typeOf(member);
+  const emitType = palette.emitTypeOf(member);
 
   const isBlock = member.kind === 'block';
   const heading = useRef<HTMLHeadingElement>(null);
@@ -268,6 +269,20 @@ export const MemberPage = ({
           {title}
         </Typography>
         <div className={styles.memberShown}>{picture}</div>
+        {emitType && (
+          // …and the block that raises it, its values at their defaults.
+          <div className={styles.memberShown}>
+            <Typography variant="body3" component="p" className={styles.note}>
+              Raised with:
+            </Typography>
+            <MemberPicture
+              key={`emit:${JSON.stringify(member.parts)}`}
+              palette={palette}
+              type={emitType}
+              label={`emit ${reading}`}
+            />
+          </div>
+        )}
         {chips}
         {purpose}
         <div className={styles.announcer} aria-live="polite" role="status">

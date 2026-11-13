@@ -81,8 +81,9 @@ its handlers and nothing else.
    Draw its own, and one that draws its own offers to draw as the other
    again. A game actor's Looks like offers "(a drawing)", and a picture
    chosen over a drawing deletes the drawing, asking first if anything
-   is drawn. The Blocks tab lists the steps under Every frame. The
-   lesson checks' test view still shows a drawing and the steps as the
+   is drawn. The Blocks tab lists the steps under Every frame (since
+   November 2026, only for an actor that has some: new work is not offered
+   steps). The lesson checks' test view still shows a drawing and the steps as the
    rows they were, under `define actor`, and reads them back.
 4. **The lesson. BUILT.** The seven lessons that said `define drawing`,
    `each frame` or the pencil say Edit drawing and the Blocks tab.
