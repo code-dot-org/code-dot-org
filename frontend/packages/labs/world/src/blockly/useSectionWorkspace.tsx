@@ -120,6 +120,37 @@ const dragging = (workspace: Blockly.WorkspaceSvg): boolean =>
   workspace.isDragging() ||
   workspace.getTopBlocks(false).some(block => block.isDragging());
 
+/**
+ * Take away every shadow at the top of the workspace, and say whether there
+ * was one.
+ *
+ * A shadow is a socket's stand-in and nothing without its socket: on its own
+ * it cannot be selected, dragged or deleted, and the generator skips it. One
+ * has been seen there, from an edit not yet pinned down, and saved; this is
+ * the way out of it, after an edit and as a file is laid out. In the edit's
+ * own group, so an undo of the edit is one undo.
+ */
+export const sweepLooseShadows = (
+  workspace: Blockly.Workspace,
+  group?: string,
+): boolean => {
+  const loose = workspace
+    .getTopBlocks(false)
+    .filter(block => block.isShadow() && !block.isDeadOrDying());
+  if (!loose.length) {
+    return false;
+  }
+  Blockly.Events.setGroup(group || true);
+  try {
+    for (const block of loose) {
+      block.dispose(false);
+    }
+  } finally {
+    Blockly.Events.setGroup(false);
+  }
+  return true;
+};
+
 /** How far below the view's top edge a section jumped to is put. */
 const JUMP_MARGIN = 12;
 
@@ -518,6 +549,7 @@ export function useSectionWorkspace({
   /** Measure every block, then arrange: after any load. */
   const layOut = useCallback(
     (workspace: Blockly.WorkspaceSvg): void => {
+      sweepLooseShadows(workspace);
       syncToggles(workspace);
       for (const block of workspace.getAllBlocks(false)) {
         block.queueRender();
@@ -992,8 +1024,12 @@ export function useSectionWorkspace({
           reflow(workspace);
         }
       } else if (!event.isUiEvent) {
-        // …and the layout catches up with whatever the edit did to a stack's
-        // size or to the order of the top blocks.
+        // …and a shadow an edit left loose goes (`sweepLooseShadows`), and the
+        // layout catches up with whatever the edit did to a stack's size or to
+        // the order of the top blocks.
+        if (!dragging(workspace)) {
+          sweepLooseShadows(workspace, event.group);
+        }
         reflow(workspace);
       }
     },

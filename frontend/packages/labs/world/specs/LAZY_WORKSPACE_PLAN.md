@@ -13,7 +13,11 @@ only when the learner expands it.
 - **No free-floating blocks.** A block alone on the canvas means nothing:
   the generator ignores it and an orphan plugin disables it. A block dropped
   on empty canvas is deleted, as one dropped on the toolbox is, and undo
-  brings it back.
+  brings it back. A block bumped out of a socket stays, on a line of its
+  own, to be dragged back. A SHADOW at the top, which nothing can select or
+  delete, is taken away after an edit and as a file is laid out
+  (`sweepLooseShadows`); one was seen there, from an edit not yet pinned
+  down.
 - **One column instead of tidying.** The editor places every top block,
   in file order, definitions first, in a single column, so a file reads top
   to bottom as one list. (Built as columns first — the definition alone and
