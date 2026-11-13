@@ -283,13 +283,14 @@ drawn (`Workspace`'s `hideTabBar`). What is opened INSIDE a page — its
 code, a placement's code, a drawing, a tween, a rule's member or step —
 is a step after it, and the breadcrumb is drawn while one is open:
 
-    Player › Code
     Gravity › Affected by Gravity › (one of its steps)
     Platform World › Code
 
 A rule's trait chosen in the Rule Editor's own panel is the page showing
 more of itself, not a step inside it: no breadcrumb, and focus stays on
-the trait (`onItsPage`).
+the trait (`onItsPage`). An actor's code is the same: it is switched to
+by the Editor | Code toggle in the actor's header, which stays, and is
+still a step on the trail (`codeIsAViewOf`), so the address keeps it.
 
 **The trail starts at the page in front.** When the active file changes:
 

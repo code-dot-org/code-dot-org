@@ -4,7 +4,7 @@
 //
 // An icon with its name in a tooltip, since the toolbars it sits in are one
 // line beside the preview. Named "JavaScript" and not "Show Code": the Actor
-// Editor's Code button opens the blocks, and two controls using that word
+// Editor's Code toggle shows the blocks, and two controls using that word
 // for two different panes is a lab nobody can be told about.
 
 import {IconButton, Tooltip} from '@mui/material';

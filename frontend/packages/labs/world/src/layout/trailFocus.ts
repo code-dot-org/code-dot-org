@@ -12,11 +12,11 @@ import {onItsPage, type Trail} from './trail';
 /** How long the page has to draw what focus goes to, in frames. */
 const PATIENCE = 30;
 
-export function useTrailFocus(trail: Trail): void {
+export function useTrailFocus(trail: Trail, codeIsAView = false): void {
   const tip = trail.at(-1);
-  const onTop = onItsPage(trail);
-  // A trait chosen in the Rule Editor's panel is the same page: focus stays
-  // on what chose it.
+  const onTop = onItsPage(trail, codeIsAView);
+  // A trait chosen in the Rule Editor's panel, or an actor's code switched to
+  // in its header, is the same page: focus stays on what chose it.
   const key = onTop
     ? `page:${trail[0].fileId}`
     : tip

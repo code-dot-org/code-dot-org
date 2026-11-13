@@ -96,6 +96,10 @@ describe('a mode', () => {
     expect(
       onItsPage([{fileId: 'p'}, {fileId: 'p', script: {kind: 'code'}}]),
     ).toBe(false);
+    // An actor's code is switched to in its header: still its page.
+    expect(
+      onItsPage([{fileId: 'p'}, {fileId: 'p', script: {kind: 'code'}}], true),
+    ).toBe(true);
     expect(
       onItsPage([
         {fileId: 'r'},

@@ -79,15 +79,23 @@ export const modeOf = (name: string | undefined): Mode =>
 /**
  * Whether the trail is still on its page: its one step, or a rule's trait
  * chosen in the Rule Editor's own panel, which is the page showing more of
- * itself rather than something opened inside it.
+ * itself rather than something opened inside it. With `codeIsAView`, as on
+ * an actor, the page's own code is also the page, switched to from its header.
  */
-export const onItsPage = (trail: Trail): boolean =>
+export const onItsPage = (trail: Trail, codeIsAView = false): boolean =>
   trail.length > 0 &&
   trail
     .slice(1)
     .every(
-      step => step.fileId === trail[0].fileId && step.script?.kind === 'trait',
+      step =>
+        step.fileId === trail[0].fileId &&
+        (step.script?.kind === 'trait' ||
+          (codeIsAView && step.script?.kind === 'code')),
     );
+
+/** Whether a top file's code is a view of its page rather than a step past it. */
+export const codeIsAViewOf = (name: string | undefined): boolean =>
+  extensionOf(name) === 'actor';
 
 /**
  * The trail once `activeId` is the file in front.

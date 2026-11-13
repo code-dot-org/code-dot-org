@@ -172,7 +172,10 @@ editor as now. New actors from the wizard are data-shaped.
   the foot. The data gains `effects: [{effect, on, settings}]`, which the
   view writes as `add effect` rows for the ones that are on.
 - **The preview** of the actor's look, with its animations listed under it.
-- **Code**, which opens the events workspace as a step on the breadcrumb.
+- **Editor | Code**, a toggle in the header that switches the page between
+  the editor and the events workspace. The header stays over both and no
+  breadcrumb is drawn; the code is still a step on the trail, so the
+  address says which is showing.
 
 BUILT, but for Effects. `actors/editor/ActorEditor` (the panel, the
 preview and Code), `actorEdits` (each change to the data, and the traits on
@@ -184,7 +187,7 @@ is set in code. The preview is the sandbox's picture of the actor, asked
 again whenever the file changes; "Looks like" offers the project's sprites
 and animations.
 
-**The code is the actor's view, for now.** Code opens the file editor over
+**The code is the actor's view, for now.** Code shows the file editor over
 the `define actor` workspace the data stands for, and each save there is
 folded back. The definition rows are therefore in the code as well as the
 panel. Giving the code rows (a drawing, an own block, an own event, an

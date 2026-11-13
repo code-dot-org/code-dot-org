@@ -49,6 +49,7 @@ import {
   follow,
   isTopFile,
   modeOf,
+  codeIsAViewOf,
   onItsPage,
   withScript,
   type Mode,
@@ -183,7 +184,10 @@ const WorldLayout = () => {
       : undefined;
   }, []);
   // A mode's own page has its header and nothing to go back to: no bar.
-  const onTop = onItsPage(trail) && Boolean(topFile && isTopFile(topFile.name));
+  const codeIsAView = codeIsAViewOf(topFile?.name);
+  const onTop =
+    onItsPage(trail, codeIsAView) &&
+    Boolean(topFile && isTopFile(topFile.name));
   // The page Back goes to: the newest left whose file is still there.
   pagesBehind.current = pagesBehind.current.filter(page =>
     shouldShowFile(source.files[page[0].fileId]),
@@ -214,7 +218,7 @@ const WorldLayout = () => {
     }
   }, [visit]);
   useAddress(trail, source, sourcesEpoch, visit);
-  useTrailFocus(trail);
+  useTrailFocus(trail, codeIsAView);
   const goTo = useCallback((index: number) => {
     const step = trailRef.current[index];
     if (!step) {

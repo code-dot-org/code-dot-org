@@ -574,6 +574,16 @@ describe('the Actor Editor', () => {
       blocks: {blocks: {blocks: []}},
     });
   });
+
+  it('switches between the editor and its code under one header', () => {
+    open();
+    fireEvent.click(screen.getByRole('button', {name: 'Code'}));
+    expect(screen.getByTestId('blocks')).toBeInTheDocument();
+    expect(screen.getByText('Game actor')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Editor'}));
+    expect(screen.queryByTestId('blocks')).toBeNull();
+    expect(screen.getByTestId('actor-editor')).toBeInTheDocument();
+  });
 });
 
 describe('what it is for (specs/ACTORS_AS_DATA_PLAN.md, step 3)', () => {

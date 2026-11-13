@@ -4,9 +4,9 @@
 // The panel down the left holds the actor's own properties (Self) and the
 // traits it takes, each opening to its properties, with Enhance Actor at the
 // foot. Beside it is the actor's picture and what it looks like. Its code is
-// one press away, as a step on the breadcrumb.
+// the other side of the Editor | Code toggle in the header.
 //
-// THE CODE IS ITS WORKSPACE, AND ONLY THAT. Code opens the file editor over
+// THE CODE IS ITS WORKSPACE, AND ONLY THAT. Code shows the file editor over
 // the actor's handlers; what it is stays in the panel, and what is saved
 // there goes into the file's workspace with the data left as it was.
 
@@ -973,23 +973,45 @@ export const ActorEditor = (props: CustomEditorProps) => {
     );
   }
 
-  if (script?.kind === 'code') {
+  const showingCode = script?.kind === 'code';
+  // One header for the actor and its code, the switch between them in it.
+  const head = data && (
+    <div className={styles.head}>
+      <ActorHeading
+        fileId={fileId}
+        name={data.name}
+        modulePath={modulePath}
+        isReadOnly={isReadOnly}
+      />
+      {/* WHAT IT IS FOR IS SAID, NOT CHOSEN. It is decided when the actor
+          is made — by the palette tab its Add New Actor was under, or by
+          the library — and never changed: a game actor wears pictures and
+          an interface actor is drawn, and turning one into the other would
+          take away what it has (specs/ACTORS_AS_DATA_PLAN.md). */}
+      <Typography variant="body3" component="p" className={styles.purpose}>
+        {isInterface ? 'Interface actor' : 'Game actor'}
+      </Typography>
+      <div className={styles.viewSwitch}>
+        <SegmentedButtons
+          size="s"
+          selectedButtonValue={showingCode ? 'code' : 'editor'}
+          onChange={value =>
+            setScript(value === 'code' ? {kind: 'code'} : null)
+          }
+          buttons={[
+            {value: 'editor', label: 'Editor'},
+            {value: 'code', label: 'Code'},
+          ]}
+        />
+      </div>
+      <JavaScriptButton />
+    </div>
+  );
+
+  if (showingCode) {
     return (
-      <div className={styles.code}>
-        {!onTrail && (
-          <div className={styles.codeHeader}>
-            <Button
-              variant="text"
-              size="extraSmall"
-              startIcon={
-                <FontAwesomeV6Icon iconName="arrow-left" iconStyle="solid" />
-              }
-              onClick={() => setScript(null)}
-            >
-              Actor
-            </Button>
-          </div>
-        )}
+      <div className={styles.editor}>
+        {head}
         <div className={styles.codeBlocks}>
           <BlocklyFileEditor
             {...props}
@@ -1027,35 +1049,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
 
   return (
     <div className={styles.editor} data-testid="actor-editor">
-      <div className={styles.head}>
-        <ActorHeading
-          fileId={fileId}
-          name={data.name}
-          modulePath={modulePath}
-          isReadOnly={isReadOnly}
-        />
-        {/* WHAT IT IS FOR IS SAID, NOT CHOSEN. It is decided when the actor
-            is made — by the palette tab its Add New Actor was under, or by
-            the library — and never changed: a game actor wears pictures and
-            an interface actor is drawn, and turning one into the other would
-            take away what it has (specs/ACTORS_AS_DATA_PLAN.md). */}
-        <Typography variant="body3" component="p" className={styles.purpose}>
-          {isInterface ? 'Interface actor' : 'Game actor'}
-        </Typography>
-        <Button
-          variant="outlined"
-          color="secondary"
-          size="small"
-          className={styles.codeButton}
-          startIcon={
-            <FontAwesomeV6Icon iconName="puzzle-piece" iconStyle="solid" />
-          }
-          onClick={() => setScript({kind: 'code'})}
-        >
-          Code
-        </Button>
-        <JavaScriptButton />
-      </div>
+      {head}
       <div className={styles.body}>
         <div className={styles.panel}>
           <div className={styles.tabs}>
