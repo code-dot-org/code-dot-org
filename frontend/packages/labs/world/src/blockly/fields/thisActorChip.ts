@@ -12,16 +12,25 @@ import * as Blockly from 'blockly/core';
 
 import {beginBlockDrag} from './dragGetterOut';
 
-// Outlined under the pointer as a chip with a menu is: Blockly outlines only
-// an editable field, and this chip and an event's named value
-// (`worldEventLocal`) are not editable, though each is pressed and dragged
-// out. The same stroke as Blockly's own rule, at import, since a rule
+// Under the pointer, the part of a chip that is a block to take out wears what
+// a block does there in the flyout, Blockly's selected stroke: all of this
+// chip and of an event's named value (`worldEventLocal`), and a dropdown
+// chip's word but not its box (`worldChipOverWord`, `kindChip`). The box
+// alone keeps a dropdown's own white outline, the chip's edge none. Important, since a chip's border is
+// stroked inline (`kindChip.applyColour`); registered at import, since a rule
 // registered after the first workspace is injected is never read.
 Blockly.Css.register(`
-.blocklyDraggable:not(.blocklyDisabled) .worldThisActorChip:hover > rect,
-.blocklyDraggable:not(.blocklyDisabled) .worldEventLocal:hover > rect {
-  stroke: #fff;
-  stroke-width: 2;
+.blocklyDraggable:not(.blocklyDisabled) .worldThisActorChip:hover > rect.blocklyFieldRect,
+.blocklyDraggable:not(.blocklyDisabled) .worldEventLocal:hover > rect.blocklyFieldRect,
+.blocklyDraggable:not(.blocklyDisabled) .worldKindChip.worldChipOverWord > rect.blocklyFieldRect {
+  stroke: #fc3 !important;
+  stroke-width: 3px !important;
+}
+.blocklyDraggable:not(.blocklyDisabled) .worldKindChip.worldChipOverWord > rect.worldChipWell {
+  stroke: none !important;
+}
+.blocklyDraggable:not(.blocklyDisabled) .worldKindChip:not(.worldChipOverWord):hover > rect.blocklyFieldRect {
+  stroke: none !important;
 }
 `);
 

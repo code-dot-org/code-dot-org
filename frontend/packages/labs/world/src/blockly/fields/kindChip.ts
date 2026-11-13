@@ -129,6 +129,18 @@ export class KindChip extends Blockly.FieldDropdown {
       return;
     }
     group.classList.add('worldKindChip');
+    // Which surface is under the pointer: ahead of the box is a block to take
+    // out, and wears a block's highlight (`thisActorChip`'s stylesheet).
+    const overWord = (on: boolean) =>
+      group.classList.toggle('worldChipOverWord', on);
+    group.addEventListener('pointermove', event =>
+      overWord(
+        !block.isInFlyout &&
+          !block.workspace.isReadOnly() &&
+          !this.onWell(event),
+      ),
+    );
+    group.addEventListener('pointerleave', () => overWord(false));
     // Captured, and ahead of the dropdown's own listener, which `init` binds
     // after this. Ahead of the box (the grip, the word) a press that moves
     // takes out a block and one that does not does nothing; on the box it is
@@ -232,6 +244,7 @@ export class KindChip extends Blockly.FieldDropdown {
     }
     if (!this.well) {
       this.well = Blockly.utils.dom.createSvgElement(Blockly.utils.Svg.RECT, {
+        class: 'worldChipWell',
         rx: WELL_CORNER,
         ry: WELL_CORNER,
       });

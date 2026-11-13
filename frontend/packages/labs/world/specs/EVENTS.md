@@ -81,7 +81,11 @@ block's: it wears the grab cursor a block wears, pressing and moving there
 takes out the block the choice stands for (`this actor` for this actor,
 `subject actor` for a kind), and a click there does nothing.
 The box holding the choice is the dropdown's: its own cursor, and a click
-opens the menu.
+opens the menu. Under the pointer each surface says which it is: the part that
+is a block to take out (all of `this actor`'s chip and of a named value's,
+a dropdown chip's word) wears the flyout's hover, Blockly's selected stroke
+(`#fc3`, 3px), and the box alone a dropdown's white outline
+(`fields/thisActorChip`, `worldChipOverWord`).
 
 The one actor an event carries, where it carries only that, is a chip too:
 `when this actor collects ⟨some Coin▾⟩`, its empty choice reading `some
