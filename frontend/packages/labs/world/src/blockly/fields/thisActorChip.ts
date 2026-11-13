@@ -12,6 +12,19 @@ import * as Blockly from 'blockly/core';
 
 import {beginBlockDrag} from './dragGetterOut';
 
+// Outlined under the pointer as a chip with a menu is: Blockly outlines only
+// an editable field, and this chip and an event's named value
+// (`worldEventLocal`) are not editable, though each is pressed and dragged
+// out. The same stroke as Blockly's own rule, at import, since a rule
+// registered after the first workspace is injected is never read.
+Blockly.Css.register(`
+.blocklyDraggable:not(.blocklyDisabled) .worldThisActorChip:hover > rect,
+.blocklyDraggable:not(.blocklyDisabled) .worldEventLocal:hover > rect {
+  stroke: #fff;
+  stroke-width: 2;
+}
+`);
+
 /** The block a press takes out. */
 const THIS_ACTOR_BLOCK = 'world_this_actor';
 
