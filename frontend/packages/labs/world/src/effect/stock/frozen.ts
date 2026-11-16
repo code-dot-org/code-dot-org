@@ -19,9 +19,8 @@ import type {EffectDocument} from '../model/types';
  *
  * The frost is added to all four channels as one number, which brightens the
  * alpha too; the picture's own alpha is put back at the end, so the frost
- * lands only on solid parts. Edge Detect weighs brightness, not alpha, and
- * finds the outline only because the color under a transparent pixel is
- * usually darker than the actor.
+ * lands only on solid parts. Edge Detect finds the outline by its alpha, so
+ * the frost rims the shape whatever color it is.
  */
 export const frozenEffect: EffectDocument = {
   ...emptyEffectDocument('Frozen'),
@@ -58,7 +57,7 @@ export const frozenEffect: EffectDocument = {
       note: [
         'Ice is two things here: icy colors, and white frost on the edges.',
         'For the colors, Brightness Of gives every spot one number, and a Ramp turns it into ice: deep blue where it is dark, pale blue in between, almost white where it is bright.',
-        'For the frost, Edge Detect looks around each spot. Where the brightness changes suddenly, at an edge, it gives a big number. Adding that number makes the edges glow white.',
+        'For the frost, Edge Detect looks around each spot. Where the picture changes suddenly, at an edge or the outline of the shape, it gives a big number. Adding that number makes the edges glow white.',
         'The picture’s alpha is put back at the end, so the frost only lands on the solid parts.',
       ].join('\n\n'),
     },
@@ -109,7 +108,7 @@ export const frozenEffect: EffectDocument = {
       type: 'edgeDetect',
       position: {x: -200, y: 340},
       params: {radius: 1.5},
-      note: 'Looks at the spots all around this one. If the brightness changes sharply, this is an edge, and the number is big. On a flat color it is 0.',
+      note: 'Looks at the spots all around this one. If the picture changes sharply, in brightness or in how solid it is, this is an edge, and the number is big. On a flat color it is 0.',
     },
     {
       id: 'multiply-1',

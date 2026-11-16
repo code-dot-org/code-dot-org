@@ -94,9 +94,11 @@ past the picture's edge, an outline or a glow, says how far in its document's
 `padding`, in pixels, and the filter asks Phaser for that much room
 (`effectFilter.applyPadding`), again after a recompile.
 
-**Edge Detect** measures how sharply brightness changes around a point, the
+**Edge Detect** measures how sharply the picture changes around a point, the
 Sobel measure over the eight neighbours a radius in pixels away, scaled to 0
-on a flat color and about 1 on a hard edge. **Pixel Size** is one pixel in UV,
+on a flat color and about 1 on a hard edge. It measures brightness weighed by
+alpha and alpha itself, and keeps the sharper, so a shape's outline is an
+edge whatever color the see-through pixels around it hold. **Pixel Size** is one pixel in UV,
 `1 / uResolution`. **To Polar** gives a point's angle from a center and its
 distance; **From Polar** turns them back into a UV. Their angles are degrees
 clockwise from the right, as an angle knob reads, so a knob wires straight in;
@@ -118,10 +120,8 @@ stills in the browser; the committed stills are of the samples.
 - Edges and blur: Blur, Outline, Glow, Drop Shadow, Chromatic Aberration,
   Frozen.
 
-Shake reads its picture a whole step off even at rest: Random of the first
-tick is 0, which maps to the far end of the step. Frozen's rim comes from Edge
-Detect, which measures brightness, so it finds a sprite's outline only where
-the transparent pixels around it are dark.
+Shake's jump is turned off at a speed of 0 by Step, since Random of the one
+tick there would otherwise hold the picture a step off its place.
 
 Functions are essentially created by using whatever process our graph engine
 provides for creating a separate named sub-workspace so the individual can make

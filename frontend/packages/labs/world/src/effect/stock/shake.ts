@@ -19,8 +19,8 @@ import type {EffectDocument} from '../model/types';
  * between, so the picture jerks rather than slides. The two directions use
  * different rows of Random so they do not move in step.
  *
- * At a speed of 0 the picture is held at one jolted place rather than at
- * rest, since Random of the first step is not zero.
+ * Step against the speed turns the jump off at a speed of 0, where Random of
+ * the one step there would otherwise hold the picture off its place.
  */
 export const shakeEffect: EffectDocument = {
   ...emptyEffectDocument('Shake'),
@@ -47,7 +47,8 @@ export const shakeEffect: EffectDocument = {
       defaultValue: 20,
       min: 0,
       max: 60,
-      description: 'How many times a second the picture jumps somewhere new.',
+      description:
+        'How many times a second the picture jumps somewhere new. 0 keeps it still.',
     },
   ],
   nodes: [
@@ -120,6 +121,19 @@ export const shakeEffect: EffectDocument = {
       note: 'Times the amount: how many pixels to jump this time.',
     },
     {
+      id: 'step-1',
+      type: 'step',
+      position: {x: 120, y: 60},
+      params: {edge: 0.001},
+      note: '1 while the speed is above 0, and 0 when it is 0: whether to shake at all.',
+    },
+    {
+      id: 'multiply-3',
+      type: 'multiply',
+      position: {x: 300, y: 60},
+      note: 'The amount, or none when the speed is 0. Without this, a stopped shake would hold the picture at its last jump.',
+    },
+    {
       id: 'sampleNearby-1',
       type: 'sampleNearby',
       position: {x: 300, y: 360},
@@ -154,9 +168,15 @@ export const shakeEffect: EffectDocument = {
     edge({node: 'combine2-3', port: 'out'}, {node: 'remap-1', port: 'value'}),
     edge({node: 'remap-1', port: 'out'}, {node: 'multiply-2', port: 'a'}),
     edge(
-      {node: parameterNodeId('amount'), port: GHOST_PORT},
-      {node: 'multiply-2', port: 'b'},
+      {node: parameterNodeId('speed'), port: GHOST_PORT},
+      {node: 'step-1', port: 'x'},
     ),
+    edge(
+      {node: parameterNodeId('amount'), port: GHOST_PORT},
+      {node: 'multiply-3', port: 'a'},
+    ),
+    edge({node: 'step-1', port: 'out'}, {node: 'multiply-3', port: 'b'}),
+    edge({node: 'multiply-3', port: 'out'}, {node: 'multiply-2', port: 'b'}),
     edge(
       {node: INPUT_TEXTURE_NODE_ID, port: GHOST_PORT},
       {node: 'sampleNearby-1', port: 'texture'},

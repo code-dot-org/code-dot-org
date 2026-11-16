@@ -53,26 +53,36 @@ const BLUR_SOURCE = [
  */
 const EDGES = 'effectEdges';
 /**
- * How sharply brightness changes at a point: the Sobel measure, across and
- * down, over the eight neighbours `radius` pixels away. 0 on a flat color, up
- * to about 1 on a hard edge.
+ * How sharply a picture changes at a point: the Sobel measure, across and
+ * down, over the eight neighbours `radius` pixels away, of brightness and of
+ * alpha, whichever is the sharper. 0 on a flat color, up to about 1 on a hard
+ * edge. Brightness is weighed by alpha, so the color a see-through pixel
+ * happens to hold does not count, and alpha makes a shape's outline an edge
+ * however dark the shape is.
  */
 const EDGES_SOURCE = [
+  `vec2 ${EDGES}Read(sampler2D picture, vec2 uv)`,
+  '{',
+  '    vec4 c = texture2D(picture, uv);',
+  '    return vec2(dot(c.rgb, vec3(0.299, 0.587, 0.114)) * c.a, c.a);',
+  '}',
+  '',
   `float ${EDGES}(sampler2D picture, vec2 uv, float radius)`,
   '{',
   `    vec2 d = radius / ${UNIFORM_RESOLUTION};`,
-  '    vec3 w = vec3(0.299, 0.587, 0.114);',
-  '    float tl = dot(texture2D(picture, uv + vec2(-d.x, d.y)).rgb, w);',
-  '    float t = dot(texture2D(picture, uv + vec2(0.0, d.y)).rgb, w);',
-  '    float tr = dot(texture2D(picture, uv + vec2(d.x, d.y)).rgb, w);',
-  '    float l = dot(texture2D(picture, uv + vec2(-d.x, 0.0)).rgb, w);',
-  '    float r = dot(texture2D(picture, uv + vec2(d.x, 0.0)).rgb, w);',
-  '    float bl = dot(texture2D(picture, uv + vec2(-d.x, -d.y)).rgb, w);',
-  '    float b = dot(texture2D(picture, uv + vec2(0.0, -d.y)).rgb, w);',
-  '    float br = dot(texture2D(picture, uv + vec2(d.x, -d.y)).rgb, w);',
-  '    float across = (tr + 2.0 * r + br) - (tl + 2.0 * l + bl);',
-  '    float down = (tl + 2.0 * t + tr) - (bl + 2.0 * b + br);',
-  '    return clamp(length(vec2(across, down)) / 4.0, 0.0, 1.0);',
+  `    vec2 tl = ${EDGES}Read(picture, uv + vec2(-d.x, d.y));`,
+  `    vec2 t = ${EDGES}Read(picture, uv + vec2(0.0, d.y));`,
+  `    vec2 tr = ${EDGES}Read(picture, uv + vec2(d.x, d.y));`,
+  `    vec2 l = ${EDGES}Read(picture, uv + vec2(-d.x, 0.0));`,
+  `    vec2 r = ${EDGES}Read(picture, uv + vec2(d.x, 0.0));`,
+  `    vec2 bl = ${EDGES}Read(picture, uv + vec2(-d.x, -d.y));`,
+  `    vec2 b = ${EDGES}Read(picture, uv + vec2(0.0, -d.y));`,
+  `    vec2 br = ${EDGES}Read(picture, uv + vec2(d.x, -d.y));`,
+  '    vec2 across = (tr + 2.0 * r + br) - (tl + 2.0 * l + bl);',
+  '    vec2 down = (tl + 2.0 * t + tr) - (bl + 2.0 * b + br);',
+  '    float light = length(vec2(across.x, down.x));',
+  '    float shape = length(vec2(across.y, down.y));',
+  '    return clamp(max(light, shape) / 4.0, 0.0, 1.0);',
   '}',
 ].join('\n');
 
@@ -155,7 +165,7 @@ export const textureNodes: readonly EffectNodeDefinition[] = [
     label: 'Edge Detect',
     category: 'texture',
     description:
-      'How sharply the brightness changes around a point: 0 on a flat color, up to 1 on a hard edge. Draw it dark for an inked comic look.',
+      'How sharply the picture changes around a point, in brightness or in how solid it is: 0 on a flat color, up to 1 on a hard edge or a shape’s outline. Draw it dark for an inked comic look.',
     inputs: [
       port('texture', 'Texture', 'sampler2D'),
       {
