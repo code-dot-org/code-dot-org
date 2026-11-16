@@ -89,6 +89,20 @@
   min-width: 0;
 }
 
+/* The handle an effect is moved by; the pointer drags from it alone. */
+.effectGrip {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Lifted above the sections it passes over. */
+.effectDragging {
+  position: relative;
+  z-index: 1;
+  background: var(--background-neutral-primary);
+  opacity: 0.9;
+}
+
 /* An effect's own controls at the end of its heading: Open, then Remove. */
 .groupActions {
   display: flex;

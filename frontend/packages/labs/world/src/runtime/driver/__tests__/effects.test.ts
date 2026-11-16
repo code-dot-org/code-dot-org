@@ -28,11 +28,13 @@ vi.mock('../../../effect/runtime', () => ({
   })),
   applyEffectToActor: vi.fn(() => ({
     remove: vi.fn(),
+    reattach: vi.fn(),
     setValues: vi.fn(),
     controller: {uniformValues: null},
   })),
   applyEffectToWorld: vi.fn(() => ({
     remove: vi.fn(),
+    reattach: vi.fn(),
     setValues: vi.fn(),
     controller: {uniformValues: null},
   })),
@@ -194,6 +196,32 @@ describe('EffectRegistry.reconcile', () => {
     // The glow (second attach) goes; the ripple stays attached, not re-added.
     expect(removeOf(1)).toHaveBeenCalledTimes(1);
     expect(removeOf(0)).not.toHaveBeenCalled();
+    expect(applyEffectToActor).toHaveBeenCalledTimes(2);
+  });
+
+  it('puts attached filters in the order of a reordered list', () => {
+    const object = gameObject();
+    registry.reconcile(scene, object, [
+      spec('effects/ripple'),
+      spec('effects/glow'),
+    ]);
+    const reattachOf = (call: number) =>
+      vi.mocked(applyEffectToActor).mock.results[call].value.reattach;
+    const moved: string[] = [];
+    reattachOf(0).mockImplementation(() => moved.push('ripple'));
+    reattachOf(1).mockImplementation(() => moved.push('glow'));
+
+    registry.reconcile(scene, object, [
+      spec('effects/glow'),
+      spec('effects/ripple'),
+    ]);
+    expect(moved).toEqual(['glow', 'ripple']);
+
+    registry.reconcile(scene, object, [
+      spec('effects/glow'),
+      spec('effects/ripple'),
+    ]);
+    expect(moved).toHaveLength(2);
     expect(applyEffectToActor).toHaveBeenCalledTimes(2);
   });
 

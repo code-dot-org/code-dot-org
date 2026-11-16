@@ -250,6 +250,18 @@ export class EffectRegistry {
         this.report(effect.path, effect.document, error);
       }
     }
+
+    // Filters run in list order, and one attached earlier keeps its place
+    // when the list is reordered.
+    const order = effects.map(one => one.path).filter(path => live.has(path));
+    if (order.some((path, at) => path !== [...live.keys()][at])) {
+      for (const path of order) {
+        live.get(path)!.applied.reattach();
+        const entry = live.get(path)!;
+        live.delete(path);
+        live.set(path, entry);
+      }
+    }
   }
 
   /** Compile and register an effect, or return undefined having reported why. */

@@ -44,6 +44,8 @@ export interface AppliedEffect {
   restart: () => void;
   /** Remove the effect from whatever it was applied to. */
   remove: () => void;
+  /** Move it to the end of its filter list, which runs last. */
+  reattach: () => void;
 }
 
 /**

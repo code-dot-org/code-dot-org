@@ -469,6 +469,20 @@ below, and are listed last.
   through the list starts each row in turn. (2.3.3 Animation from
   Interactions.)
 
+### Ordering an actor's effects (ACTOR_EDITOR_PLAN.md, "Effects")
+
+- **Each effect's grip is a button** named for the effect and its place
+  ("Move Glow, 2 of 2"), shown when there are two or more. The up and down
+  arrows move it one place, Home and End to the top and the bottom, and
+  focus stays on the grip, which is read again with its new place; one
+  hidden sentence describes each grip with those keys. A note above the
+  list says the order changes the look.
+- **Open: no single-pointer way to move one.** The pointer drags the grip
+  (dnd-kit); a pointer user who cannot drag has no Move up or Move down to
+  press. (2.5.7 Dragging Movements.)
+- **Open: a move is not announced** beyond the grip's name; a pointer drag
+  says nothing. dnd-kit's own announcements are left at its defaults.
+
 ### A hat's menus as chips (EVENTS.md, "Whose event")
 
 - **Still dropdowns.** The subject's and the carried actor's chips, and a

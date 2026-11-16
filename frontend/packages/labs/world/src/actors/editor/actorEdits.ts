@@ -548,6 +548,23 @@ export const switchEffect = (
     ),
   );
 
+/** The data with an effect moved to another place in its list. */
+export function moveEffect(
+  data: ActorData,
+  effect: string,
+  to: number,
+): ActorData {
+  const effects = [...(data.effects ?? [])];
+  const from = effects.findIndex(one => one.effect === effect);
+  const place = Math.min(effects.length - 1, Math.max(0, to));
+  if (from < 0 || from === place) {
+    return data;
+  }
+  const [moved] = effects.splice(from, 1);
+  effects.splice(place, 0, moved);
+  return withEffects(data, effects);
+}
+
 /** The data without an effect. */
 export const removeEffect = (data: ActorData, effect: string): ActorData =>
   withEffects(

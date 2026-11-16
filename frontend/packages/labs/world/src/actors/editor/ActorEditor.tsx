@@ -11,6 +11,15 @@
 // there goes into the file's workspace with the data left as it was.
 
 import {
+  closestCenter,
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {SortableContext, verticalListSortingStrategy} from '@dnd-kit/sortable';
+import {
   Button,
   Divider,
   ListItemText,
@@ -115,6 +124,7 @@ import {
   effectSettings,
   effectValues,
   removeAnimation,
+  moveEffect,
   removeEffect,
   moveAnimationKey,
   removeAnimationKey,
@@ -144,6 +154,7 @@ import {MembersTab} from './MembersTab';
 import {MomentPanel} from './MomentPanel';
 import {renameProblem} from './selfProperties';
 import {PropertyForm, SelfProperty} from './SelfProperty';
+import {EFFECT_MOVE_HELP, SortableEffect} from './SortableEffect';
 import {TimelineStrip} from './TimelineStrip';
 import {TweenPage} from './TweenPage';
 import {ValueField} from './ValueField';
@@ -380,6 +391,11 @@ export const ActorEditor = (props: CustomEditorProps) => {
   const effectPaths = useMemo(
     () => drawnEffects.map(one => one.path),
     [drawnEffects],
+  );
+  /** The effect last moved by the keys, whose grip keeps the focus. */
+  const [movedEffect, setMovedEffect] = useState<string | null>(null);
+  const effectSensors = useSensors(
+    useSensor(PointerSensor, {activationConstraint: {distance: 4}}),
   );
   /** The effect whose row is pointed at or focused, which runs. */
   const [runningEffect, setRunningEffect] = useState<string | null>(null);
@@ -1092,97 +1108,157 @@ export const ActorEditor = (props: CustomEditorProps) => {
                   ripple, a glow, a tint.
                 </Typography>
               )}
-              {(data.effects ?? []).map(effect => (
-                // Pointing or focus only runs the square's preview, which
-                // is hidden from readers; nothing is done.
-                // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-                <section
-                  key={effect.effect}
-                  className={styles.group}
-                  aria-label={effectNamed(effect.effect)}
-                  onMouseEnter={() => setRunningEffect(effect.effect)}
-                  onMouseLeave={() => stopEffect(effect.effect)}
-                  onFocus={() => setRunningEffect(effect.effect)}
-                  onBlur={() => stopEffect(effect.effect)}
+              {(data.effects ?? []).length > 1 && (
+                <Typography
+                  variant="body3"
+                  component="p"
+                  className={`${styles.note} ${styles.group}`}
                 >
-                  <div className={styles.groupHead}>
-                    <div className={styles.effectName}>
-                      <EffectThumb
-                        preview={
-                          effectPreviews.previews[
-                            effectPaths.indexOf(effect.effect)
-                          ]
-                        }
-                        texture={
-                          effectPreviews.textures[
-                            effectPaths.indexOf(effect.effect)
-                          ] ?? null
-                        }
-                        running={
-                          effectPreviews.canAnimate &&
-                          runningEffect === effect.effect
-                        }
-                        label={effectNamed(effect.effect)}
-                      />
-                      <Typography variant="body2" component="h3">
-                        {effectNamed(effect.effect)}
-                      </Typography>
-                    </div>
-                    <div className={styles.groupActions}>
-                      {/* The effect itself, opened in the effect editor, a
-                          step on the trail; then this actor's use of it. */}
-                      <IconAction
-                        label={`Open ${effectNamed(effect.effect)}`}
-                        icon="arrow-up-right-from-square"
-                        onClick={() =>
-                          void requestFileAct({
-                            act: 'open',
-                            path: `${effect.effect}.effect`,
-                          })
-                        }
-                      />
-                      {/* Off this actor; the effect stays in the project. */}
-                      {!isReadOnly && (
-                        <IconAction
-                          label={`Remove ${effectNamed(effect.effect)}`}
-                          icon="trash"
-                          onClick={() =>
-                            edit(removeEffect(data, effect.effect))
-                          }
-                        />
-                      )}
-                    </div>
-                  </div>
-                  {/* How it starts; code and animations turn it on and
-                      off while the game runs. */}
-                  <ValueField
-                    name={`effect-${effect.effect}-on`}
-                    label="Enabled"
-                    type="boolean"
-                    value={String(effect.on)}
-                    isReadOnly={isReadOnly}
-                    onValue={text =>
-                      edit(switchEffect(data, effect.effect, text === 'true'))
-                    }
-                  />
-                  {effectSettings(effect).map(setting => (
-                    <ValueField
-                      key={`${setting.param}-${setting.socket}`}
-                      name={`effect-${effect.effect}-${setting.param}-${setting.socket}`}
-                      label={capitalize(setting.label)}
-                      type={setting.type}
-                      value={setting.value}
-                      range={setting.range}
+                  Effects are drawn top first: each one works on the picture the
+                  one above it made, so moving them can change the look.
+                  <span id={EFFECT_MOVE_HELP} hidden>
+                    The up and down arrow keys move it; Home and End move it to
+                    the top or the bottom.
+                  </span>
+                </Typography>
+              )}
+              <DndContext
+                sensors={effectSensors}
+                collisionDetection={closestCenter}
+                onDragEnd={({active, over}: DragEndEvent) => {
+                  const to = (data.effects ?? []).findIndex(
+                    one => one.effect === over?.id,
+                  );
+                  if (over && to >= 0) {
+                    edit(moveEffect(data, String(active.id), to));
+                  }
+                }}
+              >
+                <SortableContext
+                  items={(data.effects ?? []).map(one => one.effect)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  {(data.effects ?? []).map((effect, at, all) => (
+                    // Pointing or focus only runs the square's preview, which
+                    // is hidden from readers; nothing is done.
+                    <SortableEffect
+                      key={effect.effect}
+                      id={effect.effect}
+                      label={effectNamed(effect.effect)}
+                      at={at}
+                      count={all.length}
                       isReadOnly={isReadOnly}
-                      onValue={text =>
-                        edit(
-                          setEffectSetting(data, effect.effect, setting, text),
-                        )
-                      }
-                    />
+                      refocus={movedEffect === effect.effect}
+                      onMove={to => {
+                        setMovedEffect(effect.effect);
+                        edit(moveEffect(data, effect.effect, to));
+                      }}
+                      className={styles.group}
+                      aria-label={effectNamed(effect.effect)}
+                      onMouseEnter={() => setRunningEffect(effect.effect)}
+                      onMouseLeave={() => stopEffect(effect.effect)}
+                      onFocus={() => setRunningEffect(effect.effect)}
+                      onBlur={() => {
+                        stopEffect(effect.effect);
+                        setMovedEffect(null);
+                      }}
+                    >
+                      {grip => (
+                        <>
+                          <div className={styles.groupHead}>
+                            <div className={styles.effectName}>
+                              {grip}
+                              <EffectThumb
+                                preview={
+                                  effectPreviews.previews[
+                                    effectPaths.indexOf(effect.effect)
+                                  ]
+                                }
+                                texture={
+                                  effectPreviews.textures[
+                                    effectPaths.indexOf(effect.effect)
+                                  ] ?? null
+                                }
+                                running={
+                                  effectPreviews.canAnimate &&
+                                  runningEffect === effect.effect
+                                }
+                                label={effectNamed(effect.effect)}
+                              />
+                              <Typography variant="body2" component="h3">
+                                {effectNamed(effect.effect)}
+                              </Typography>
+                            </div>
+                            <div className={styles.groupActions}>
+                              {/* The effect itself, opened in the effect editor, a
+                          step on the trail; then this actor's use of it. */}
+                              <IconAction
+                                label={`Open ${effectNamed(effect.effect)}`}
+                                icon="arrow-up-right-from-square"
+                                onClick={() =>
+                                  void requestFileAct({
+                                    act: 'open',
+                                    path: `${effect.effect}.effect`,
+                                  })
+                                }
+                              />
+                              {/* Off this actor; the effect stays in the project. */}
+                              {!isReadOnly && (
+                                <IconAction
+                                  label={`Remove ${effectNamed(effect.effect)}`}
+                                  icon="trash"
+                                  onClick={() =>
+                                    edit(removeEffect(data, effect.effect))
+                                  }
+                                />
+                              )}
+                            </div>
+                          </div>
+                          {/* How it starts; code and animations turn it on and
+                      off while the game runs. */}
+                          <ValueField
+                            name={`effect-${effect.effect}-on`}
+                            label="Enabled"
+                            type="boolean"
+                            value={String(effect.on)}
+                            isReadOnly={isReadOnly}
+                            onValue={text =>
+                              edit(
+                                switchEffect(
+                                  data,
+                                  effect.effect,
+                                  text === 'true',
+                                ),
+                              )
+                            }
+                          />
+                          {effectSettings(effect).map(setting => (
+                            <ValueField
+                              key={`${setting.param}-${setting.socket}`}
+                              name={`effect-${effect.effect}-${setting.param}-${setting.socket}`}
+                              label={capitalize(setting.label)}
+                              type={setting.type}
+                              value={setting.value}
+                              range={setting.range}
+                              isReadOnly={isReadOnly}
+                              onValue={text =>
+                                edit(
+                                  setEffectSetting(
+                                    data,
+                                    effect.effect,
+                                    setting,
+                                    text,
+                                  ),
+                                )
+                              }
+                            />
+                          ))}
+                        </>
+                      )}
+                    </SortableEffect>
                   ))}
-                </section>
-              ))}
+                </SortableContext>
+              </DndContext>
             </div>
           ) : (
             <div className={styles.groups}>

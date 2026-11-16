@@ -14,6 +14,7 @@ import {
   effectSettings,
   effectValues,
   literalOf,
+  moveEffect,
   removeEffect,
   removeTrait,
   setEffectSetting,
@@ -189,6 +190,27 @@ describe('an effect', () => {
       data,
     );
     expect(removeEffect(data, 'effects/ripple').effects).toBeUndefined();
+  });
+
+  it('is moved to another place in the list', () => {
+    let data = addEffect(PLAYER, 'effects/ripple', RIPPLE);
+    data = addEffect(data, 'effects/glow', []);
+    data = addEffect(data, 'effects/tint', []);
+    const order = (moved: typeof data) =>
+      moved.effects!.map(one => one.effect.split('/')[1]);
+
+    expect(order(moveEffect(data, 'effects/tint', 0))).toEqual([
+      'tint',
+      'ripple',
+      'glow',
+    ]);
+    expect(order(moveEffect(data, 'effects/ripple', 9))).toEqual([
+      'glow',
+      'tint',
+      'ripple',
+    ]);
+    expect(moveEffect(data, 'effects/glow', 1)).toBe(data);
+    expect(moveEffect(data, 'effects/nope', 0)).toBe(data);
   });
 
   it('sets an angle with the dial', () => {

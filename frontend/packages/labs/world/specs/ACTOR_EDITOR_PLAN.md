@@ -219,6 +219,14 @@ the actor has, with New effect and Add from the library at its foot; one
 brought or made is added once the project holds it (`useAfterImport`). In the browser: Ripple added from the menu and
 switched off, Pulse imported from the shelf with its two settings.
 
+Effects are drawn in the list's order, top first, each over the picture
+the one above it made; with two or more, a note says so, and each effect
+has a grip to move it by (`SortableEffect`, `moveEffect`): dragged, or the
+arrow keys, Home and End. The game follows a new order without a restart:
+the driver moves attached filters to match (`EffectRegistry.reconcile`,
+`AppliedEffect.reattach`). In the browser: Tint and Glow on the Coin,
+swapped by ArrowUp and back by a drag.
+
 In the browser: a Badge made with the wizard from nothing opened in the
 editor from the palette; a property and Affected by Gravity were added, the
 trait showing its two fields; Code opened the view as a step on the

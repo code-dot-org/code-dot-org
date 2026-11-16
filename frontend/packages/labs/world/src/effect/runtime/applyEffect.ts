@@ -49,6 +49,10 @@ function attach(
     remove: () => {
       list.remove(controller);
     },
+    reattach: () => {
+      list.remove(controller);
+      list.add(controller);
+    },
   };
 }
 
