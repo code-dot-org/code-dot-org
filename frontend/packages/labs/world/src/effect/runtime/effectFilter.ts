@@ -307,19 +307,13 @@ export function applyPadding(
 }
 
 /**
- * What a filter reads past the picture's edge, when the effect leaves it to
- * the host: nothing round an actor, where that room is padding for a glow or
- * an outline, and the edge pixels over the world, where a ripple across the
- * whole screen would otherwise open a gap along each side.
+ * What a reading node set to Auto gives past the picture's edge, by what the
+ * filter draws on: nothing round an actor, where that room is padding for a
+ * glow or an outline, and the edge pixels over the world, where a ripple
+ * across the whole screen would otherwise open a gap along each side.
  */
-export function applyWrap(
-  controller: Pick<EffectFilterController, 'target' | 'wrap'>,
-  compiled: CompiledEffect,
-): void {
-  controller.wrap = compiled.wrap
-    ? EFFECT_WRAP_CODES[compiled.wrap]
-    : EFFECT_WRAP_CODES[controller.target === 'world' ? 'stretch' : 'clear'];
-}
+export const hostWrap = (target: 'actor' | 'world'): number =>
+  EFFECT_WRAP_CODES[target === 'world' ? 'stretch' : 'clear'];
 
 export function createEffectController(
   phaser: PhaserNamespace,
@@ -334,12 +328,11 @@ export function createEffectController(
     pictureKeys = pictureKeysOf(effect.compiled, values);
     startedAt = camera.scene.time.now;
     target = on;
-    wrap = 0;
+    wrap = hostWrap(on);
 
     constructor() {
       super(camera, effect.renderNodeName);
       applyPadding(this, effect.compiled);
-      applyWrap(this, effect.compiled);
     }
   }
 

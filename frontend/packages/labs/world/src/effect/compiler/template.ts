@@ -13,8 +13,6 @@ import {EffectCompileError} from './types';
 
 export interface FragmentShaderParts {
   precision: 'mediump' | 'highp';
-  /** A wrap code to fix, or undefined for the host to set `uWrap`. */
-  wrap?: number;
   /** `uniform <type> <name>;` lines for the effect's parameters. */
   parameterUniforms: string[];
   /** Helper function declarations, in the order they were first requested. */
@@ -61,11 +59,7 @@ export function buildFragmentShader(parts: FragmentShaderParts): string {
     `uniform float ${UNIFORM_TIME};`,
     `uniform float ${UNIFORM_EFFECT_TIME};`,
     `uniform vec2 ${UNIFORM_RESOLUTION};`,
-    // A constant when the effect chooses its own wrap, so the host cannot
-    // override it; a uniform the host sets when it does not.
-    parts.wrap === undefined
-      ? `uniform float ${UNIFORM_WRAP};`
-      : `const float ${UNIFORM_WRAP} = ${parts.wrap.toFixed(1)};`,
+    `uniform float ${UNIFORM_WRAP};`,
   );
 
   if (parts.parameterUniforms.length > 0) {

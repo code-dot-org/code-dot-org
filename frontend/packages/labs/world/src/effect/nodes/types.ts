@@ -34,9 +34,23 @@ export interface EffectPortDefinition {
  * combine `inputs.a` and `inputs.b` without checking whether one was a float
  * broadcast against a vec3.
  */
+/**
+ * A choice a node offers that is not a value on a wire: one of a fixed list,
+ * shown as a menu on the node and passed to `emit` as text.
+ */
+export interface EffectSettingDefinition {
+  id: string;
+  label: string;
+  description?: string;
+  choices: readonly {value: string; label: string}[];
+  defaultValue: string;
+}
+
 export interface EffectEmitContext {
   /** Id of the graph node being emitted, for diagnostics. */
   readonly nodeId: string;
+  /** Each of the definition's settings, defaults filled in. */
+  readonly settings: Readonly<Record<string, string>>;
   /** GLSL expression per input port id. */
   readonly inputs: Readonly<Record<string, string>>;
   /** Resolved concrete type per port id, inputs and outputs alike. */
@@ -70,6 +84,8 @@ export interface EffectNodeDefinition {
    * — native color inputs cannot pick it.
    */
   colorPicker?: 'rgba' | 'hsla';
+  /** Choices that are not values on a wire, shown as menus on the node. */
+  settings?: readonly EffectSettingDefinition[];
   /**
    * Emit this node. Returning an expression per output port is enough for most
    * nodes; use `context.statement` when a value must be held in a local (for

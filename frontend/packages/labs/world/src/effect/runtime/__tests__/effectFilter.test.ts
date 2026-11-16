@@ -11,8 +11,8 @@ import {edge} from '../../model/document';
 import {pictureFillEffect} from '../../stock/pictureFill';
 import {
   applyPadding,
-  applyWrap,
   buildUniformValues,
+  hostWrap,
   NO_PICTURE,
   pictureKeysOf,
 } from '../effectFilter';
@@ -124,29 +124,10 @@ describe('picture parameters', () => {
   });
 });
 
-describe('wrap', () => {
-  const wrapOf = (target: 'actor' | 'world', wrap?: 'repeat') => {
-    const controller = {target, wrap: -1};
-    applyWrap(
-      controller,
-      compileEffect({...document, ...(wrap ? {wrap} : {})}),
-    );
-    return controller.wrap;
-  };
-
-  it('is clear round an actor and stretched over the world, unless chosen', () => {
-    expect(wrapOf('actor')).toBe(0);
-    expect(wrapOf('world')).toBe(1);
-    expect(wrapOf('world', 'repeat')).toBe(2);
-  });
-
-  it('is a uniform unless the effect fixes it, then a constant', () => {
-    expect(compileEffect(document).fragmentSource).toContain(
-      'uniform float uWrap;',
-    );
-    expect(
-      compileEffect({...document, wrap: 'repeat'}).fragmentSource,
-    ).toContain('const float uWrap = 2.0;');
+describe('hostWrap', () => {
+  it('is clear round an actor and stretched over the world', () => {
+    expect(hostWrap('actor')).toBe(0);
+    expect(hostWrap('world')).toBe(1);
   });
 });
 

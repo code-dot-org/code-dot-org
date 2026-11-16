@@ -1,5 +1,4 @@
 import type {
-  EffectWrap,
   EffectLiteral,
   EffectParameterType,
   EffectPortRef,
@@ -62,8 +61,6 @@ export interface CompiledEffect {
   fragmentSource: string;
   /** Room around the picture the filter asks for, in pixels (`padding`). */
   padding: number;
-  /** What the effect reads past the edge, or undefined to leave it to the host. */
-  wrap?: EffectWrap;
   /** Every declared parameter, in document order. */
   parameters: EffectUniformDescriptor[];
   /** True when the shader reads the engine clock. */

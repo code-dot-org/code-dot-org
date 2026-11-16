@@ -54,6 +54,7 @@ export function EffectFlowNode({id, data, selected}: NodeProps) {
     setLiteral,
     setLiterals,
     setNote,
+    setSetting,
     readOnly,
   } = useEffectEditorContext();
 
@@ -155,6 +156,40 @@ export function EffectFlowNode({id, data, selected}: NodeProps) {
           onPick={values => setLiterals(id, values)}
           readOnly={readOnly}
         />
+      )}
+
+      {definition.settings && definition.settings.length > 0 && (
+        <ul className={styles.ports}>
+          {definition.settings.map(setting => (
+            <li key={setting.id} className={styles.port}>
+              <span className={styles.portLabel} title={setting.description}>
+                {translate(setting.label)}
+              </span>
+              <select
+                className={styles.setting}
+                value={node.settings?.[setting.id] ?? setting.defaultValue}
+                disabled={readOnly}
+                aria-label={translate('{node} {setting}', {
+                  node: nodeDisplayLabel(definition),
+                  setting: translate(setting.label),
+                })}
+                title={setting.description}
+                onChange={event =>
+                  setSetting(id, setting.id, event.target.value)
+                }
+                // As the literal fields: React Flow would take the press as
+                // the start of a drag of the node.
+                onPointerDown={event => event.stopPropagation()}
+              >
+                {setting.choices.map(choice => (
+                  <option key={choice.value} value={choice.value}>
+                    {translate(choice.label)}
+                  </option>
+                ))}
+              </select>
+            </li>
+          ))}
+        </ul>
       )}
 
       {/* Only unwired ports get a body row — a wired port's label is already

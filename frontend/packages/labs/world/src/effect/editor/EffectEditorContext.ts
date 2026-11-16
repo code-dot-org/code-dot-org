@@ -68,6 +68,8 @@ export interface EffectEditorContextValue {
     nodeId: string,
     bounds: {position: EffectPosition; size: EffectSize},
   ) => void;
+  /** Choose one of a node's settings (`EffectSettingDefinition`). */
+  setSetting: (nodeId: string, settingId: string, value: string) => void;
   /** Write or clear a node's note. A blank note removes it. */
   setNote: (nodeId: string, note: string | undefined) => void;
   /** Set several literals in one undo step — the color picker's whole pick. */

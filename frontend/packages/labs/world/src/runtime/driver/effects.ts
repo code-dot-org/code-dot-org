@@ -23,7 +23,6 @@ import {
   applyEffectToActor,
   applyEffectToWorld,
   applyPadding,
-  applyWrap,
   buildUniformValues,
   pictureKeysOf,
   registerEffect,
@@ -356,7 +355,6 @@ export class EffectRegistry {
       applied.controller.uniformValues = buildUniformValues(compiled, values);
       applied.controller.pictureKeys = pictureKeysOf(compiled, values);
       applyPadding(applied.controller, compiled);
-      applyWrap(applied.controller, compiled);
     }
   }
 

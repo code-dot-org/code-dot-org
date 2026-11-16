@@ -12,9 +12,10 @@ import type {EffectDocument} from '../model/types';
  * The shape filled with another picture, tiled: a pattern on a shirt, stars
  * on a cape.
  *
- * Teaches a second picture: a picture knob is a texture like the one being
- * drawn, read with its own Sample. The shape comes from the first picture's
- * alpha and the color from the second, read where Fraction repeats it.
+ * Teaches a second picture, and a Sample's Edge: a picture knob is a texture
+ * like the one being drawn, read with its own Sample, and that Sample's Edge
+ * set to Repeat reads the picture again past its edge, so stretching where it
+ * reads tiles it. The shape comes from the first picture's alpha.
  */
 export const pictureFillEffect: EffectDocument = {
   ...emptyEffectDocument('Picture Fill'),
@@ -57,7 +58,7 @@ export const pictureFillEffect: EffectDocument = {
       size: {width: 300, height: 260},
       note: [
         'A picture knob is a second picture to read, as the effect reads its own: with a Sample.',
-        'Stretching the spot by the repeat and keeping only the part after the decimal point (Fraction) reads the second picture over and over, like tiles.',
+        'Its Sample has its Edge set to Repeat: past the edge of the picture, it reads the picture again. Stretching the spot by the repeat then reads it over and over, like tiles.',
         'The shape is the first picture’s alpha, so the fill stays inside the outline.',
       ].join('\n\n'),
     },
@@ -68,16 +69,11 @@ export const pictureFillEffect: EffectDocument = {
       note: 'Stretches the spot by the repeat: with 2, the picture’s width now counts from 0 to 2.',
     },
     {
-      id: 'fract-1',
-      type: 'fract',
-      position: {x: -420, y: 60},
-      note: 'Keeps the part after the decimal point, so 1.3 reads where 0.3 does: the second picture again.',
-    },
-    {
       id: 'sample-fill',
       type: 'sample',
       position: {x: -240, y: 60},
-      note: 'Reads the other picture at the repeated spot.',
+      settings: {wrap: 'repeat'},
+      note: 'Reads the other picture at the stretched spot. Its Edge is Repeat, so past the picture’s edge it reads the picture again.',
     },
     {
       id: 'split-fill',
@@ -125,12 +121,11 @@ export const pictureFillEffect: EffectDocument = {
       {node: parameterNodeId('repeat'), port: GHOST_PORT},
       {node: 'multiply-1', port: 'b'},
     ),
-    edge({node: 'multiply-1', port: 'out'}, {node: 'fract-1', port: 'x'}),
     edge(
       {node: parameterNodeId('picture'), port: GHOST_PORT},
       {node: 'sample-fill', port: 'texture'},
     ),
-    edge({node: 'fract-1', port: 'out'}, {node: 'sample-fill', port: 'uv'}),
+    edge({node: 'multiply-1', port: 'out'}, {node: 'sample-fill', port: 'uv'}),
     edge(
       {node: 'sample-fill', port: 'color'},
       {node: 'split-fill', port: 'in'},

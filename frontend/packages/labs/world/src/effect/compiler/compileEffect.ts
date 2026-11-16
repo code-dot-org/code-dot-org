@@ -26,7 +26,6 @@ import type {
   EffectLiteral,
   EffectValueType,
 } from '../model/types';
-import {EFFECT_WRAP_CODES} from '../model/types';
 import {defaultNodeRegistry} from '../nodes/definitions/index';
 import {functionNodeDefinition} from '../nodes/functions';
 import {ghostForNodeId} from '../nodes/ghosts';
@@ -360,6 +359,12 @@ export function compileEffect(
                 nodeId,
                 inputs,
                 types,
+                settings: Object.fromEntries(
+                  (definition.settings ?? []).map(setting => [
+                    setting.id,
+                    node.settings?.[setting.id] ?? setting.defaultValue,
+                  ]),
+                ),
                 local: hint => {
                   localCounter += 1;
                   return allocateName(`${hint}_${localCounter}`);
@@ -647,7 +652,6 @@ export function compileEffect(
 
   const fragmentSource = buildFragmentShader({
     precision: options.precision ?? 'highp',
-    wrap: document.wrap && EFFECT_WRAP_CODES[document.wrap],
     parameterUniforms,
     helpers: [...helpers.values()],
     body: mainWalker.body,
@@ -671,7 +675,6 @@ export function compileEffect(
   return {
     fragmentSource,
     padding: document.padding ?? 0,
-    ...(document.wrap ? {wrap: document.wrap} : {}),
     parameters,
     usesTime: referencesIdentifier(fragmentSource, 'uTime'),
     usesEffectTime: referencesIdentifier(fragmentSource, 'uEffectTime'),

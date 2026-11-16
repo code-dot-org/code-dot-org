@@ -64,9 +64,9 @@ export interface EffectFilterController {
    * unit 1 (`pictureKeysOf`); unit 0 is the picture being filtered.
    */
   pictureKeys: string[];
-  /** What it draws on, which says what it reads past the edge (`applyWrap`). */
+  /** What it draws on. */
   target: 'actor' | 'world';
-  /** The wrap code for `uWrap`, unless the effect fixed its own. */
+  /** The wrap code for `uWrap`, which a reading node set to Auto uses (`hostWrap`). */
   wrap: number;
   /** Scene clock reading when this effect was applied, in milliseconds. */
   startedAt: number;

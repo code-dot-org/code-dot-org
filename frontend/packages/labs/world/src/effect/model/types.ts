@@ -114,6 +114,11 @@ export interface EffectGraphNode {
   size?: EffectSize;
   /** The "eye" toggle — render this node's output in the editor. */
   inspected?: boolean;
+  /**
+   * The node's choices that are not values on a wire, by setting id
+   * (`EffectSettingDefinition`); absent is the setting's default.
+   */
+  settings?: Record<string, string>;
 }
 
 export interface EffectGraphEdge {
@@ -197,14 +202,14 @@ export interface EffectDocument extends EffectGraphScope {
    * picture's own bounds.
    */
   padding?: number;
-  /**
-   * What reading past the picture's edge gives: nothing (`clear`), the edge
-   * pixels (`stretch`), or the picture again (`repeat`). Absent, the host
-   * chooses: clear on an actor, stretch on the whole world.
-   */
-  wrap?: EffectWrap;
 }
 
+/**
+ * What a texture read past the picture's edge gives: nothing (`clear`), the
+ * edge pixels (`stretch`), or the picture again (`repeat`). Each reading node
+ * chooses, or leaves it to the host (`auto`): clear on an actor, stretch on
+ * the whole world.
+ */
 export type EffectWrap = 'clear' | 'stretch' | 'repeat';
 
 /** Each `EffectWrap` as the number the shader compares against. */

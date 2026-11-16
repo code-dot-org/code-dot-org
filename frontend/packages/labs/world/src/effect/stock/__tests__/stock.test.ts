@@ -156,7 +156,7 @@ describe('the library as a whole', () => {
     //   clouds         noise: a node that MAKES a picture, and octaves
     //   dissolve       a threshold: Step against noise as a mask
     //   fire           time moves WHERE you read; a coordinate as a mask; a ramp
-    //   pictureFill    a picture knob: a second picture, read with its own Sample
+    //   pictureFill    a picture knob, read by a Sample whose Edge repeats it
     //   Edges and blur
     //   blur           many readings averaged into one
     //   outline        blur a shape and take the shape away: the ring is left

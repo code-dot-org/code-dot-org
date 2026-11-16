@@ -202,6 +202,34 @@ export function setNodeNote<S extends EffectGraphScope>(
   };
 }
 
+/**
+ * Set one of a node's settings. The default is stored as nothing, so a node
+ * left alone and a node set back are the same node.
+ */
+export function setNodeSetting<S extends EffectGraphScope>(
+  document: S,
+  nodeId: string,
+  settingId: string,
+  value: string,
+  defaultValue: string,
+): S {
+  return {
+    ...document,
+    nodes: document.nodes.map(node => {
+      if (node.id !== nodeId) {
+        return node;
+      }
+      const {[settingId]: _was, ...others} = node.settings ?? {};
+      void _was;
+      const settings =
+        value === defaultValue ? others : {...others, [settingId]: value};
+      const {settings: _old, ...rest} = node;
+      void _old;
+      return Object.keys(settings).length ? {...rest, settings} : rest;
+    }),
+  };
+}
+
 /** Set several of a node's literals at once — one document step, not N. */
 export function setNodeLiterals<S extends EffectGraphScope>(
   document: S,

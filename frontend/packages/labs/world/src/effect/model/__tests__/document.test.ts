@@ -19,6 +19,7 @@ import {
   removeFunction,
   removeParameter,
   setNodeNote,
+  setNodeSetting,
   updateParameter,
 } from '../document';
 import type {EffectDocument, EffectParameter} from '../types';
@@ -356,5 +357,18 @@ describe('setNodeNote', () => {
     );
 
     expect(clone?.note).toBe('Makes it wobble.');
+  });
+});
+
+describe('setNodeSetting', () => {
+  it('stores a choice, and stores the default as nothing', () => {
+    const document = createEffectDocument();
+    const sample = document.nodes.find(node => node.type === 'sample')!;
+
+    const set = setNodeSetting(document, sample.id, 'wrap', 'repeat', 'auto');
+    expect(findNode(set, sample.id)?.settings).toEqual({wrap: 'repeat'});
+
+    const back = setNodeSetting(set, sample.id, 'wrap', 'auto', 'auto');
+    expect(findNode(back, sample.id)).not.toHaveProperty('settings');
   });
 });

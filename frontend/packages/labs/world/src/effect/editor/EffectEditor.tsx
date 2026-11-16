@@ -31,13 +31,13 @@ import {
   setNodeLiteral,
   setNodeLiterals,
   setNodeNote,
+  setNodeSetting,
   updateFunction,
   updateNode,
   updateParameter,
 } from '../model/document';
 import type {
   EffectDocument,
-  EffectWrap,
   EffectFunction,
   EffectGraphEdge,
   EffectGraphNode,
@@ -675,6 +675,30 @@ function EffectEditorContent({
     [update, editingFunctionId],
   );
 
+  const handleSetSetting = useCallback(
+    (nodeId: string, settingId: string, value: string) =>
+      update(current =>
+        applyToScope(current, editingFunctionId, inner => {
+          const node = inner.nodes.find(each => each.id === nodeId);
+          const setting = node
+            ? registry
+                .get(node.type)
+                ?.settings?.find(each => each.id === settingId)
+            : undefined;
+          return setting
+            ? setNodeSetting(
+                inner,
+                nodeId,
+                settingId,
+                value,
+                setting.defaultValue,
+              )
+            : inner;
+        }),
+      ),
+    [update, editingFunctionId, registry],
+  );
+
   const handleSetLiterals = useCallback(
     (nodeId: string, values: Readonly<Record<string, EffectLiteral>>) =>
       update(
@@ -810,18 +834,6 @@ function EffectEditorContent({
     [update],
   );
 
-  const handleWrap = useCallback(
-    (wrap: EffectWrap | undefined) =>
-      update(current => {
-        // Absent rather than undefined, as with the description: the two
-        // serialize alike but do not compare equal.
-        const {wrap: _was, ...rest} = current;
-        void _was;
-        return wrap ? {...rest, wrap} : (rest as EffectDocument);
-      }),
-    [update],
-  );
-
   const handleFunctionOutputType = useCallback(
     (functionId: string, outputType: EffectFunctionOutputType) =>
       update(current => updateFunction(current, functionId, {outputType})),
@@ -856,6 +868,7 @@ function EffectEditorContent({
       setLiteral: handleSetLiteral,
       setLiterals: handleSetLiterals,
       setNote: handleSetNote,
+      setSetting: handleSetSetting,
       resizeNode: handleResizeNode,
       disconnect: handleDisconnect,
       readOnly,
@@ -871,6 +884,7 @@ function EffectEditorContent({
       handleSetLiteral,
       handleSetLiterals,
       handleSetNote,
+      handleSetSetting,
       handleResizeNode,
       handleDisconnect,
       readOnly,
@@ -924,7 +938,6 @@ function EffectEditorContent({
                 document={document}
                 onRename={handleRenameEffect}
                 onDescribe={handleDescribeEffect}
-                onWrap={handleWrap}
                 showName={showName}
                 readOnly={readOnly}
               />
@@ -1097,7 +1110,6 @@ interface EffectBarProps {
   document: EffectDocument;
   onRename: (name: string) => void;
   onDescribe: (description: string) => void;
-  onWrap: (wrap: EffectWrap | undefined) => void;
   showName: boolean;
   readOnly: boolean;
 }
@@ -1116,7 +1128,6 @@ function EffectBar({
   document,
   onRename,
   onDescribe,
-  onWrap,
   showName,
   readOnly,
 }: EffectBarProps) {
@@ -1153,26 +1164,6 @@ function EffectBar({
         aria-label={translate('Effect description')}
         value={document.description ?? ''}
         onChange={event => onDescribe(event.target.value)}
-      />
-      {/* What reading past the picture's edge gives: nothing, the edge
-          pixels, or the picture again. Unchosen, the game decides: clear
-          round an actor, stretched over the world. */}
-      <SimpleDropdown
-        name="effect-wrap"
-        size="s"
-        labelText={translate('Past the edge')}
-        isLabelVisible={false}
-        disabled={readOnly}
-        selectedValue={document.wrap ?? ''}
-        items={[
-          {value: '', text: translate('Edge: auto')},
-          {value: 'clear', text: translate('Edge: clear')},
-          {value: 'stretch', text: translate('Edge: stretch')},
-          {value: 'repeat', text: translate('Edge: repeat')},
-        ]}
-        onChange={event =>
-          onWrap((event.target.value || undefined) as EffectWrap | undefined)
-        }
       />
     </div>
   );

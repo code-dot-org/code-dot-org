@@ -47,9 +47,26 @@ describe('compileEffect', () => {
     expect(fragmentSource).toContain('varying vec2 outTexCoord;');
     // Each node's result is a named local — the shader reads like the graph.
     expect(fragmentSource).toContain(
-      'vec4 sample_1 = effectRead(uMainSampler, outTexCoord);',
+      'vec4 sample_1 = effectRead(uMainSampler, outTexCoord, uWrap);',
     );
     expect(fragmentSource).toContain('gl_FragColor = sample_1;');
+  });
+
+  it('reads past the edge as a node’s Edge says, or as the host says', () => {
+    const document = createEffectDocument();
+    const repeating = {
+      ...document,
+      nodes: document.nodes.map(node =>
+        node.type === 'sample' ? {...node, settings: {wrap: 'repeat'}} : node,
+      ),
+    };
+
+    expect(compileEffect(repeating).fragmentSource).toContain(
+      'effectRead(uMainSampler, outTexCoord, 2.0)',
+    );
+    expect(compileEffect(document).fragmentSource).toContain(
+      'effectRead(uMainSampler, outTexCoord, uWrap)',
+    );
   });
 
   it('guards highp so it degrades on a device that lacks it', () => {
@@ -454,7 +471,7 @@ describe('compileEffect', () => {
         [
           '    // Read the picture.',
           '    // This is where the color comes from.',
-          '    vec4 sample_1 = effectRead(uMainSampler, outTexCoord);',
+          '    vec4 sample_1 = effectRead(uMainSampler, outTexCoord, uWrap);',
         ].join('\n'),
       );
     });
@@ -602,7 +619,7 @@ describe('compileEffect', () => {
       const {fragmentSource, resolvedPortTypes} = compileEffect(document);
 
       expect(fragmentSource).toContain(
-        'vec4 sample_2 = effectRead(uMainSampler, sample_1.zx);',
+        'vec4 sample_2 = effectRead(uMainSampler, sample_1.zx, uWrap);',
       );
       // The vec2 port took a vec2; no coercion was needed or invented.
       expect(resolvedPortTypes['sample-2'].color).toBe('vec4');

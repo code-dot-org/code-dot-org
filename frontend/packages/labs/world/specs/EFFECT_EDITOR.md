@@ -86,7 +86,7 @@ To pull a color out of a texture, there will be a `sample` node that takes the
 UV coordinate and a texture (for instance the input texture).
 
 Two more read a texture (November 2026). **Sample Nearby** reads it a few
-pixels away from a point, its offset in pixels across and down
+pixels away from a point, its offset in pixels across and up
 (`uv + offset / uResolution`). **Blur** averages thirteen readings around a
 point, weighted toward the middle, each counted by how solid it is so the
 color under a transparent pixel does not darken the edge. An effect that draws
@@ -99,14 +99,20 @@ through one helper (`effectRead`), which decides what a read past the
 picture's edge gives rather than leaving it to the texture: Phaser wraps a
 power-of-two texture with REPEAT and any other with CLAMP_TO_EDGE, so a
 glow once drew copies of a coin round it, and the preview, which clamps,
-disagreed with the game. The document's `wrap` says: `clear` (nothing),
-`stretch` (the edge pixels) or `repeat` (the picture again), chosen in the
-effect's bar ("Edge: …"). Unchosen, the host decides through the `uWrap`
-uniform (`applyWrap`): clear round an actor, where that room is padding for
-a glow or an outline, and stretch over the world, where a ripple across the
-screen would otherwise open a gap along each side. The editor's preview
-leaves `uWrap` at 0 and shows clear. A chosen wrap is a constant in the
-shader rather than a uniform, so the host cannot override it.
+disagreed with the game. Each of those four nodes has an Edge setting:
+Clear (nothing), Stretch (the edge pixels), Repeat (the picture again), or
+Auto, the default, which leaves it to the host through the `uWrap` uniform
+(`hostWrap`): clear round an actor, where that room is padding for a glow
+or an outline, and stretch over the world, where a ripple across the screen
+would otherwise open a gap along each side. The editor's preview leaves
+`uWrap` at 0 and shows clear. A chosen Edge is a constant argument in the
+shader, so the host cannot override it. Picture Fill reads its picture with
+Repeat to tile it.
+
+A node's settings are choices that are not values on a wire
+(`EffectSettingDefinition`): a fixed list, shown as a menu on the node,
+stored in the graph node's `settings` only when it is not the default, and
+passed to `emit` with defaults filled in.
 
 **Edge Detect** measures how sharply the picture changes around a point, the
 Sobel measure over the eight neighbours a radius in pixels away, scaled to 0

@@ -1,28 +1,53 @@
 import {UNIFORM_RESOLUTION, UNIFORM_WRAP} from '../../glsl/symbols';
-import type {EffectNodeDefinition} from '../types';
+import {EFFECT_WRAP_CODES, type EffectWrap} from '../../model/types';
+import type {EffectNodeDefinition, EffectSettingDefinition} from '../types';
 
 import {defineNode, floatInput, port} from './helpers';
 
 const READ = 'effectRead';
 /**
- * A texture's color at a point, and past its edges what the effect's wrap
- * says (`EffectWrap`): nothing, the edge pixels, or the picture again. Phaser
- * wraps a power-of-two texture with REPEAT and any other with CLAMP_TO_EDGE,
- * so the wrap is never left to the texture.
+ * A texture's color at a point, and past its edges what `wrap` says
+ * (`EFFECT_WRAP_CODES`): nothing, the edge pixels, or the picture again.
+ * Phaser wraps a power-of-two texture with REPEAT and any other with
+ * CLAMP_TO_EDGE, so the wrap is never left to the texture.
  */
 const READ_SOURCE = [
-  `vec4 ${READ}(sampler2D picture, vec2 uv)`,
+  `vec4 ${READ}(sampler2D picture, vec2 uv, float wrap)`,
   '{',
-  `    if (${UNIFORM_WRAP} > 1.5) {`,
+  '    if (wrap > 1.5) {',
   '        return texture2D(picture, fract(uv));',
   '    }',
-  `    if (${UNIFORM_WRAP} > 0.5) {`,
+  '    if (wrap > 0.5) {',
   '        return texture2D(picture, clamp(uv, 0.0, 1.0));',
   '    }',
   '    vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));',
   '    return texture2D(picture, uv) * inside.x * inside.y;',
   '}',
 ].join('\n');
+
+/**
+ * Each reading node's Edge: what it reads past the picture's edge. Auto is
+ * the host's choice (`uWrap`): clear round an actor, stretched over the world.
+ */
+const EDGE_SETTING: EffectSettingDefinition = {
+  id: 'wrap',
+  label: 'Edge',
+  description:
+    'What it reads past the edge of the picture: nothing, the edge stretched out, or the picture again. Auto is nothing on an actor and stretched on the whole world.',
+  choices: [
+    {value: 'auto', label: 'Auto'},
+    {value: 'clear', label: 'Clear'},
+    {value: 'stretch', label: 'Stretch'},
+    {value: 'repeat', label: 'Repeat'},
+  ],
+  defaultValue: 'auto',
+};
+
+/** A node's Edge as the GLSL `wrap` argument of `effectRead`. */
+const wrapArgument = (setting: string | undefined): string =>
+  setting && setting in EFFECT_WRAP_CODES
+    ? EFFECT_WRAP_CODES[setting as EffectWrap].toFixed(1)
+    : UNIFORM_WRAP;
 
 const BLUR = 'effectBlur';
 const BLUR_TAP = 'effectBlurTap';
@@ -36,31 +61,31 @@ const BLUR_TAP = 'effectBlurTap';
  * often black, does not darken the edge it is averaged into.
  */
 const BLUR_SOURCE = [
-  `vec4 ${BLUR_TAP}(sampler2D picture, vec2 uv, float weight)`,
+  `vec4 ${BLUR_TAP}(sampler2D picture, vec2 uv, float wrap, float weight)`,
   '{',
-  `    vec4 color = ${READ}(picture, uv);`,
+  `    vec4 color = ${READ}(picture, uv, wrap);`,
   '    return vec4(color.rgb * color.a, color.a) * weight;',
   '}',
-  `vec4 ${BLUR}(sampler2D picture, vec2 uv, float radius)`,
+  `vec4 ${BLUR}(sampler2D picture, vec2 uv, float radius, float wrap)`,
   '{',
   `    vec2 reach = radius / ${UNIFORM_RESOLUTION};`,
   '    vec2 across = vec2(reach.x, 0.0);',
   '    vec2 down = vec2(0.0, reach.y);',
   '    vec2 slant = reach * 0.7071;',
   '    vec2 other = vec2(slant.x, -slant.y);',
-  `    vec4 sum = ${BLUR_TAP}(picture, uv, 4.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + across * 0.5, 2.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - across * 0.5, 2.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + down * 0.5, 2.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - down * 0.5, 2.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + across, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - across, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + down, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - down, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + slant, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - slant, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + other, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - other, 1.0);`,
+  `    vec4 sum = ${BLUR_TAP}(picture, uv, wrap, 4.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv + across * 0.5, wrap, 2.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv - across * 0.5, wrap, 2.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv + down * 0.5, wrap, 2.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv - down * 0.5, wrap, 2.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv + across, wrap, 1.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv - across, wrap, 1.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv + down, wrap, 1.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv - down, wrap, 1.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv + slant, wrap, 1.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv - slant, wrap, 1.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv + other, wrap, 1.0);`,
+  `    sum += ${BLUR_TAP}(picture, uv - other, wrap, 1.0);`,
   '    sum /= 20.0;',
   '    return vec4(sum.rgb / max(sum.a, 0.0001), sum.a);',
   '}',
@@ -82,23 +107,23 @@ const EDGES = 'effectEdges';
  * however dark the shape is.
  */
 const EDGES_SOURCE = [
-  `vec2 ${EDGES}Read(sampler2D picture, vec2 uv)`,
+  `vec2 ${EDGES}Read(sampler2D picture, vec2 uv, float wrap)`,
   '{',
-  `    vec4 c = ${READ}(picture, uv);`,
+  `    vec4 c = ${READ}(picture, uv, wrap);`,
   '    return vec2(dot(c.rgb, vec3(0.299, 0.587, 0.114)) * c.a, c.a);',
   '}',
   '',
-  `float ${EDGES}(sampler2D picture, vec2 uv, float radius)`,
+  `float ${EDGES}(sampler2D picture, vec2 uv, float radius, float wrap)`,
   '{',
   `    vec2 d = radius / ${UNIFORM_RESOLUTION};`,
-  `    vec2 tl = ${EDGES}Read(picture, uv + vec2(-d.x, d.y));`,
-  `    vec2 t = ${EDGES}Read(picture, uv + vec2(0.0, d.y));`,
-  `    vec2 tr = ${EDGES}Read(picture, uv + vec2(d.x, d.y));`,
-  `    vec2 l = ${EDGES}Read(picture, uv + vec2(-d.x, 0.0));`,
-  `    vec2 r = ${EDGES}Read(picture, uv + vec2(d.x, 0.0));`,
-  `    vec2 bl = ${EDGES}Read(picture, uv + vec2(-d.x, -d.y));`,
-  `    vec2 b = ${EDGES}Read(picture, uv + vec2(0.0, -d.y));`,
-  `    vec2 br = ${EDGES}Read(picture, uv + vec2(d.x, -d.y));`,
+  `    vec2 tl = ${EDGES}Read(picture, uv + vec2(-d.x, d.y), wrap);`,
+  `    vec2 t = ${EDGES}Read(picture, uv + vec2(0.0, d.y), wrap);`,
+  `    vec2 tr = ${EDGES}Read(picture, uv + vec2(d.x, d.y), wrap);`,
+  `    vec2 l = ${EDGES}Read(picture, uv + vec2(-d.x, 0.0), wrap);`,
+  `    vec2 r = ${EDGES}Read(picture, uv + vec2(d.x, 0.0), wrap);`,
+  `    vec2 bl = ${EDGES}Read(picture, uv + vec2(-d.x, -d.y), wrap);`,
+  `    vec2 b = ${EDGES}Read(picture, uv + vec2(0.0, -d.y), wrap);`,
+  `    vec2 br = ${EDGES}Read(picture, uv + vec2(d.x, -d.y), wrap);`,
   '    vec2 across = (tr + 2.0 * r + br) - (tl + 2.0 * l + bl);',
   '    vec2 down = (tl + 2.0 * t + tr) - (bl + 2.0 * b + br);',
   '    float light = length(vec2(across.x, down.x));',
@@ -125,10 +150,12 @@ export const textureNodes: readonly EffectNodeDefinition[] = [
       },
     ],
     outputs: [port('color', 'Color', 'vec4')],
+    settings: [EDGE_SETTING],
     emit: context => {
       context.helper(READ, READ_SOURCE);
       const {texture, uv} = context.inputs;
-      return {color: `${READ}(${texture}, ${uv})`};
+      const wrap = wrapArgument(context.settings.wrap);
+      return {color: `${READ}(${texture}, ${uv}, ${wrap})`};
     },
   }),
 
@@ -156,11 +183,13 @@ export const textureNodes: readonly EffectNodeDefinition[] = [
       },
     ],
     outputs: [port('color', 'Color', 'vec4')],
+    settings: [EDGE_SETTING],
     emit: context => {
       context.helper(READ, READ_SOURCE);
       const {texture, uv, offset} = context.inputs;
+      const wrap = wrapArgument(context.settings.wrap);
       return {
-        color: `${READ}(${texture}, ${uv} + ${offset} / ${UNIFORM_RESOLUTION})`,
+        color: `${READ}(${texture}, ${uv} + ${offset} / ${UNIFORM_RESOLUTION}, ${wrap})`,
       };
     },
   }),
@@ -183,11 +212,13 @@ export const textureNodes: readonly EffectNodeDefinition[] = [
       floatInput('radius', 'Radius', 2),
     ],
     outputs: [port('color', 'Color', 'vec4')],
+    settings: [EDGE_SETTING],
     emit: context => {
       context.helper(READ, READ_SOURCE);
       context.helper(BLUR, BLUR_SOURCE);
       const {texture, uv, radius} = context.inputs;
-      return {color: `${BLUR}(${texture}, ${uv}, ${radius})`};
+      const wrap = wrapArgument(context.settings.wrap);
+      return {color: `${BLUR}(${texture}, ${uv}, ${radius}, ${wrap})`};
     },
   }),
 
@@ -209,11 +240,13 @@ export const textureNodes: readonly EffectNodeDefinition[] = [
       floatInput('radius', 'Radius', 1),
     ],
     outputs: [port('out', 'Edge', 'float')],
+    settings: [EDGE_SETTING],
     emit: context => {
       context.helper(READ, READ_SOURCE);
       context.helper(EDGES, EDGES_SOURCE);
       const {texture, uv, radius} = context.inputs;
-      return {out: `${EDGES}(${texture}, ${uv}, ${radius})`};
+      const wrap = wrapArgument(context.settings.wrap);
+      return {out: `${EDGES}(${texture}, ${uv}, ${radius}, ${wrap})`};
     },
   }),
 ];

@@ -36,6 +36,7 @@ const graphNodeSchema = z.object({
     .object({width: z.number().positive(), height: z.number().positive()})
     .optional(),
   inspected: z.boolean().optional(),
+  settings: z.record(z.string(), z.string()).optional(),
 });
 
 const graphEdgeSchema = z.object({
@@ -86,7 +87,6 @@ export const effectDocumentSchema = z.object({
   edges: z.array(graphEdgeSchema),
   testTexture: z.string().optional(),
   padding: z.number().min(0).optional(),
-  wrap: z.enum(['clear', 'stretch', 'repeat']).optional(),
 });
 
 /** Thrown when a `.effect` file cannot be read as a document. */
