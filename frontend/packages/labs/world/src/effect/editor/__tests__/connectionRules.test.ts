@@ -313,6 +313,7 @@ describe('connectableNodes', () => {
       'sample',
       'sampleNearby',
       'blur',
+      'edgeDetect',
     ]);
     expect(options.every(option => option.portId === 'texture')).toBe(true);
   });

@@ -1,3 +1,4 @@
+import {UNIFORM_RESOLUTION} from '../../glsl/symbols';
 import {componentCount} from '../../glsl/valueTypes';
 import type {EffectNodeDefinition} from '../types';
 
@@ -155,5 +156,59 @@ export const vectorNodes: readonly EffectNodeDefinition[] = [
         out: `${name}(${context.inputs.uv}, ${context.inputs.angle}, ${context.inputs.center})`,
       };
     },
+  }),
+
+  expressionNode({
+    type: 'pixelSize',
+    label: 'Pixel Size',
+    category: 'vector',
+    description:
+      'How big one pixel is in UV, across and down. Multiply a number of pixels by it to step that far.',
+    inputs: [],
+    output: port('out', 'Out', 'vec2'),
+    glsl: () => `(1.0 / ${UNIFORM_RESOLUTION})`,
+  }),
+
+  defineNode({
+    type: 'toPolar',
+    label: 'To Polar',
+    category: 'vector',
+    description:
+      'Which way a point is from a center, in degrees clockwise from the right, and how far. The start of a swirl, a sunburst or a radial wipe.',
+    inputs: [
+      port('uv', 'UV', 'vec2'),
+      {id: 'center', label: 'Center', type: 'vec2', defaultValue: [0.5, 0.5]},
+    ],
+    outputs: [
+      port('angle', 'Angle', 'float'),
+      port('distance', 'Distance', 'float'),
+    ],
+    emit: context => {
+      const offset = context.local('polar');
+      context.statement(
+        `vec2 ${offset} = ${context.inputs.uv} - ${context.inputs.center};`,
+      );
+      // UV counts up the picture, and an angle here turns clockwise on screen.
+      return {
+        angle: `mod(degrees(atan(-${offset}.y, ${offset}.x)) + 360.0, 360.0)`,
+        distance: `length(${offset})`,
+      };
+    },
+  }),
+
+  expressionNode({
+    type: 'fromPolar',
+    label: 'From Polar',
+    category: 'vector',
+    description:
+      'The point that is a distance from a center, turned an angle in degrees clockwise from the right: To Polar, backwards.',
+    inputs: [
+      floatInput('angle', 'Angle', 0),
+      floatInput('distance', 'Distance', 0),
+      {id: 'center', label: 'Center', type: 'vec2', defaultValue: [0.5, 0.5]},
+    ],
+    output: port('out', 'UV', 'vec2'),
+    glsl: inputs =>
+      `(${inputs.center} + ${inputs.distance} * vec2(cos(radians(${inputs.angle})), -sin(radians(${inputs.angle}))))`,
   }),
 ];

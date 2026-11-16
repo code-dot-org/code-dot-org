@@ -94,6 +94,14 @@ past the picture's edge, an outline or a glow, says how far in its document's
 `padding`, in pixels, and the filter asks Phaser for that much room
 (`effectFilter.applyPadding`), again after a recompile.
 
+**Edge Detect** measures how sharply brightness changes around a point, the
+Sobel measure over the eight neighbours a radius in pixels away, scaled to 0
+on a flat color and about 1 on a hard edge. **Pixel Size** is one pixel in UV,
+`1 / uResolution`. **To Polar** gives a point's angle from a center and its
+distance; **From Polar** turns them back into a UV. Their angles are degrees
+clockwise from the right, as an angle knob reads, so a knob wires straight in;
+UV counts up the picture, so the sine's sign is turned.
+
 The library holds twenty-three effects, in the order they teach
 (`stock/index.ts`, pinned in `stock.test.ts`): Tint, Invert, Fade,
 Grayscale, Pulse, Flash, Rainbow, Hue Shift, Shine, Scanlines, Pixelate,
