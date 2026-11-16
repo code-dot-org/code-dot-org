@@ -269,8 +269,8 @@ file name, which is the key the game loads it under. An unset picture is
 Phaser's see-through `__DEFAULT`. The filter puts the texture each picture
 names on units 1 and on (`setupTextures`, `pictureKeysOf`) and tells each
 sampler its unit; unit 0 is the picture being filtered. The Actor Editor's
-square keeps the test picture, so a fill there is not the one the game
-draws. Picture Fill is the first.
+square reads the project picture its setting names (`effectPictures`,
+handed to the preview as the parameter's `picture`). Picture Fill is the first.
 
 The socket layout for each parameter type is one definition (`paramSockets`),
 read both by the mutator that builds the sockets and by the generator that

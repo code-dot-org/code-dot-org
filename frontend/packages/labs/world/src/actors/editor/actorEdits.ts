@@ -713,6 +713,20 @@ export function effectValues(
   return values;
 }
 
+/** The project picture each picture setting names, by parameter id. */
+export function effectPictures(effect: ActorEffect): Map<string, string> {
+  const params = ((effect.row?.extraState as {params?: EffectParamState[]})
+    ?.params ?? []) as EffectParamState[];
+  const pictures = new Map<string, string>();
+  for (const setting of effectSettings(effect)) {
+    const param = params[setting.param];
+    if (setting.type === 'picture' && param && setting.value) {
+      pictures.set(param.id, setting.value);
+    }
+  }
+  return pictures;
+}
+
 /** The document with `values` as its parameters' defaults. */
 export const withEffectValues = (
   document: EffectDocument,

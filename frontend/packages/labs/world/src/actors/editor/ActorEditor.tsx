@@ -122,6 +122,7 @@ import {
   animationNameProblem,
   animationNames,
   effectSettings,
+  effectPictures,
   effectValues,
   removeAnimation,
   moveEffect,
@@ -374,13 +375,19 @@ export const ActorEditor = (props: CustomEditorProps) => {
         const document = effectDocumentOf(
           entry.slice(path.length + row.length + 2),
         );
-        const values = effectValues({
+        const effect = {
           effect: path,
           on: true,
           ...(JSON.parse(row) ? {row: JSON.parse(row) as Block} : {}),
-        });
+        };
         return document
-          ? [{path, document: withEffectValues(document, values)}]
+          ? [
+              {
+                path,
+                document: withEffectValues(document, effectValues(effect)),
+                pictures: effectPictures(effect),
+              },
+            ]
           : [];
       }),
     [effectsText],
@@ -477,13 +484,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
       alive = false;
     };
   }, [contents, hasCompiled, modulePath, worldPath]);
-
-  // Effects shown on this actor, not on each one's own sample.
-  const effectPreviews = useEffectPreviews(
-    effectDocuments,
-    effectPaths,
-    picture,
-  );
 
   /**
    * What it can look like: the project's pictures that are not backdrops;
@@ -596,6 +596,26 @@ export const ActorEditor = (props: CustomEditorProps) => {
   const imageFor = useCallback(
     (file: string) => projectImages[file],
     [projectImages],
+  );
+  // The project pictures each effect's picture settings name.
+  const effectPictureImages = useMemo(
+    () =>
+      drawnEffects.map(
+        one =>
+          new Map(
+            [...one.pictures].flatMap(([id, file]) =>
+              projectImages[file] ? [[id, projectImages[file]] as const] : [],
+            ),
+          ),
+      ),
+    [drawnEffects, projectImages],
+  );
+  // Effects shown on this actor, not on each one's own sample.
+  const effectPreviews = useEffectPreviews(
+    effectDocuments,
+    effectPaths,
+    picture,
+    effectPictureImages,
   );
   const chosenTimeline = selected
     ? parse(contents)?.animations?.[selected]

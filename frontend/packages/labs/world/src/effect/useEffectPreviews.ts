@@ -83,21 +83,38 @@ export function useEffectPreviews(
    * use, and every still is drawn.
    */
   own?: string,
+  /**
+   * Parallel to `documents`: the picture each picture parameter reads, by
+   * parameter id, in place of its test picture. A caller holds the array, as
+   * it holds `documents`.
+   */
+  pictures?: ReadonlyArray<ReadonlyMap<string, TexImageSource> | undefined>,
 ): EffectPreviews {
   // Compiling is pure and cheap; drawing is neither, so they are separate.
   const compiled = useMemo(
     () =>
-      documents.map(document => {
+      documents.map((document, index) => {
         try {
           const effect = compileEffect(document);
           const parameters = new Map<string, ShaderPreviewParameterValue>();
+          const chosen = pictures?.[index];
+          const pictureKeys: string[] = [];
           for (const parameter of effect.parameters) {
+            const picture = chosen?.get(parameter.parameterId);
             parameters.set(parameter.name, {
               type: parameter.type,
               value: parameter.defaultValue,
+              ...(picture ? {picture} : {}),
             });
+            if (picture) {
+              pictureKeys.push(`${parameter.name}=${identityOf(picture)}`);
+            }
           }
-          return {fragmentSource: effect.fragmentSource, parameters};
+          return {
+            fragmentSource: effect.fragmentSource,
+            parameters,
+            pictureKey: pictureKeys.join(','),
+          };
         } catch {
           // A stock effect that will not compile is a bug in the library, not
           // in the project being edited, and it must not stop a learner from
@@ -105,10 +122,11 @@ export function useEffectPreviews(
           return {
             fragmentSource: null,
             parameters: new Map<string, ShaderPreviewParameterValue>(),
+            pictureKey: '',
           };
         }
       }),
-    [documents],
+    [documents, pictures],
   );
 
   const [textures, setTextures] = useState<readonly (TexImageSource | null)[]>(
@@ -169,8 +187,9 @@ export function useEffectPreviews(
 
   const previews = useMemo(
     () =>
-      compiled.map((effect, index) => ({
-        ...effect,
+      compiled.map(({fragmentSource, parameters}, index) => ({
+        fragmentSource,
+        parameters,
         still:
           (own ? undefined : EFFECT_STILLS[ids[index]]) ??
           drawnStills[index] ??
@@ -185,6 +204,18 @@ export function useEffectPreviews(
     canAnimate: canAnimate && !reduced,
   };
 }
+
+/** A number per picture, so a cache key can say which one was read. */
+const pictureIds = new WeakMap<object, number>();
+let nextPictureId = 0;
+const identityOf = (picture: TexImageSource): number => {
+  let id = pictureIds.get(picture);
+  if (id === undefined) {
+    id = nextPictureId++;
+    pictureIds.set(picture, id);
+  }
+  return id;
+};
 
 /**
  * Stills already drawn, by sample and shader, so reopening a picker draws
@@ -201,6 +232,8 @@ function drawMissingStills(
   compiled: ReadonlyArray<{
     fragmentSource: string | null;
     parameters: ReadonlyMap<string, ShaderPreviewParameterValue>;
+    /** Which pictures it reads, which `parameters` cannot say as text. */
+    pictureKey: string;
   }>,
   /** A test texture's id, or a picture already drawn and its key. */
   samples: ReadonlyArray<{key: string; sample?: TexImageSource}>,
@@ -209,6 +242,7 @@ function drawMissingStills(
   const keyOf = (index: number) =>
     JSON.stringify([
       samples[index].key,
+      compiled[index].pictureKey,
       compiled[index].fragmentSource,
       [...compiled[index].parameters],
     ]);

@@ -12,6 +12,7 @@ import {
   addProperty,
   addTrait,
   effectSettings,
+  effectPictures,
   effectValues,
   literalOf,
   moveEffect,
@@ -222,8 +223,11 @@ describe('an effect', () => {
 
     data = setEffectSetting(data, 'effects/pictureFill', picture, 'stars.png');
     expect(effectSettings(data.effects![0])[0].value).toBe('stars.png');
-    // The preview keeps its test picture: no project file is one.
+    // Not a value: the square reads the file itself, by parameter id.
     expect(effectValues(data.effects![0]).has('p')).toBe(false);
+    expect(effectPictures(data.effects![0])).toEqual(
+      new Map([['p', 'stars.png']]),
+    );
   });
 
   it('sets an angle with the dial', () => {
