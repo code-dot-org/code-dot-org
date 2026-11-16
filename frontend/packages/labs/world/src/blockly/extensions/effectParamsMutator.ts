@@ -91,6 +91,7 @@ export interface ParamSocket {
 const SOCKETS: Record<EffectParameterType, readonly ParamSocket[]> = {
   float: [{kind: 'number'}],
   int: [{kind: 'number'}],
+  angle: [{kind: 'number'}],
   bool: [{kind: 'boolean'}],
   vec2: [
     {kind: 'number', label: 'x'},
@@ -203,17 +204,20 @@ export const numberShadowFor = (
   parameter: EffectParamState,
   value: number,
 ): Blockly.serialization.blocks.State =>
-  parameter.min !== undefined && parameter.max !== undefined
-    ? {
-        type: 'world_slider',
-        fields: {NUM: value},
-        extraState: {
-          min: parameter.min,
-          max: parameter.max,
-          ...(parameter.type === 'int' ? {precision: 1} : {}),
-        },
-      }
-    : {type: 'math_number', fields: {NUM: value}};
+  // An angle is set with the dial, the `angle` block's field.
+  parameter.type === 'angle'
+    ? {type: 'world_angle', fields: {ANGLE: value}}
+    : parameter.min !== undefined && parameter.max !== undefined
+      ? {
+          type: 'world_slider',
+          fields: {NUM: value},
+          extraState: {
+            min: parameter.min,
+            max: parameter.max,
+            ...(parameter.type === 'int' ? {precision: 1} : {}),
+          },
+        }
+      : {type: 'math_number', fields: {NUM: value}};
 
 export const effectParamsMutator = defineMutator(EFFECT_PARAMS_MUTATOR, {
   // Per-instance list. NOT a mixin property — that would share one array across

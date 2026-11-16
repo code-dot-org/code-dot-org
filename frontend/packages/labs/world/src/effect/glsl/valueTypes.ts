@@ -33,7 +33,25 @@ export function componentCount(type: EffectValueType): number {
  * turn a feature on and off, with no conversion node in between.
  */
 export function parameterValueType(type: EffectParameterType): EffectValueType {
-  return type === 'bool' || type === 'int' ? 'float' : type;
+  return type === 'bool' || type === 'int' || type === 'angle' ? 'float' : type;
+}
+
+/** A full turn: an angle's range when it declares none. */
+export const ANGLE_RANGE = {min: 0, max: 360} as const;
+
+/**
+ * A scalar parameter's bounds, as declared, or a full turn for an angle that
+ * declares none.
+ */
+export function parameterRange(parameter: {
+  type: EffectParameterType;
+  min?: number;
+  max?: number;
+}): {min: number; max: number} | undefined {
+  if (parameter.min !== undefined && parameter.max !== undefined) {
+    return {min: parameter.min, max: parameter.max};
+  }
+  return parameter.type === 'angle' ? ANGLE_RANGE : undefined;
 }
 
 /**

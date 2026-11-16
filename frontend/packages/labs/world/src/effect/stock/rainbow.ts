@@ -38,10 +38,8 @@ export const rainbowEffect: EffectDocument = {
     {
       id: 'direction',
       name: 'direction',
-      type: 'float',
+      type: 'angle',
       defaultValue: 45,
-      min: 0,
-      max: 360,
       description:
         'Which way the colors move, in degrees: 0 is to the right, 90 is down.',
     },

@@ -47,6 +47,7 @@ const PORT_TYPE_LABELS: Record<EffectValueType, string> = {
 const PARAMETER_TYPE_LABELS: Record<EffectParameterType, string> = {
   float: 'number',
   int: 'whole number',
+  angle: 'angle',
   bool: 'on or off',
   vec2: '2D value',
   vec3: 'color (RGB)',

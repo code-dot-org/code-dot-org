@@ -48,7 +48,7 @@ const parameterSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   // `bool` and `int` are authoring constraints on a float uniform.
-  type: z.enum(['float', 'int', 'bool', 'vec2', 'vec3', 'vec4']),
+  type: z.enum(['float', 'int', 'bool', 'vec2', 'vec3', 'vec4', 'angle']),
   defaultValue: literalSchema,
   min: z.number().optional(),
   max: z.number().optional(),

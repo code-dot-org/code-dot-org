@@ -75,4 +75,25 @@ describe('buildUniformValues', () => {
     // Not a number is the default, which a shader can take.
     expect(strength(NaN)).toBe(1);
   });
+
+  it('turns an angle round before holding it to its range', () => {
+    const compiled = compileEffect({
+      ...document,
+      parameters: [
+        {id: 'turn', name: 'turn', type: 'angle' as const, defaultValue: 0},
+      ],
+      edges: [
+        edge(
+          {node: parameterNodeId('turn'), port: GHOST_PORT},
+          {node: OUTPUT_NODE_ID, port: GHOST_PORT},
+        ),
+      ],
+    });
+    const turn = (value: number) =>
+      buildUniformValues(compiled, {turn: value}).get('uParam_turn');
+
+    expect(turn(400)).toBe(40);
+    expect(turn(-90)).toBe(270);
+    expect(turn(90)).toBe(90);
+  });
 });

@@ -74,6 +74,15 @@ describe('numberShadowFor', () => {
     expect(shadow.extraState).toEqual({min: 2, max: 128, precision: 1});
   });
 
+  it('gives an angle the dial block', () => {
+    expect(
+      numberShadowFor(
+        toParamState(parameter({type: 'angle', defaultValue: 45})),
+        45,
+      ),
+    ).toEqual({type: 'world_angle', fields: {ANGLE: 45}});
+  });
+
   it('leaves a float to derive its own step from the range', () => {
     // `precision` absent means `sliderRange` computes one with `niceStep`;
     // hard-coding a step per parameter type would be wrong for both 0–0.1 and

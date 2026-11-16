@@ -2,10 +2,15 @@ import {Slider} from '@mui/material';
 
 import Toggle from '@code-dot-org/component-library/toggle';
 
-import {componentCount, parameterValueType} from '../glsl/valueTypes';
+import {
+  componentCount,
+  parameterRange,
+  parameterValueType,
+} from '../glsl/valueTypes';
 import {translate} from '../localization';
 import type {EffectLiteral, EffectParameter} from '../model/types';
 
+import {AngleDial} from './AngleDial';
 import styles from './ParameterControls.module.css';
 
 /** Track length of the vertical try-out slider, in px. */
@@ -109,6 +114,27 @@ export function ParameterTryOut({
           value={shown}
           aria-label={translate('{name} value', {name: parameter.name})}
           onChange={(_event, next) => onChange(Math.round(next as number))}
+        />
+      </div>
+    );
+  }
+
+  if (parameter.type === 'angle') {
+    // A direction, so a dial that points it, as the lab's angle blocks do.
+    const {min, max} = parameterRange(parameter)!;
+    const shown = typeof current === 'number' ? current : 0;
+    return (
+      <div className={styles.control}>
+        <span className={styles.value} aria-hidden="true">
+          {Math.round(shown)}°
+        </span>
+        <AngleDial
+          className={styles.dial}
+          value={shown}
+          min={min}
+          max={max}
+          label={translate('{name} value', {name: parameter.name})}
+          onChange={onChange}
         />
       </div>
     );

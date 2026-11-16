@@ -4,6 +4,7 @@ import {
   UNIFORM_RESOLUTION,
   UNIFORM_TIME,
 } from '../glsl/symbols';
+import {parameterRange} from '../glsl/valueTypes';
 import {translate} from '../localization';
 
 import type {
@@ -59,7 +60,16 @@ function inRange(
     const fallback = parameter.defaultValue;
     return typeof fallback === 'number' ? fallback : 0;
   }
-  const {min, max} = parameter;
+  // An angle goes round first: 400 is 40, and -90 is 270.
+  if (parameter.kind === 'angle') {
+    value = ((value % 360) + 360) % 360;
+  }
+  const {min, max} =
+    parameterRange({
+      type: parameter.kind,
+      min: parameter.min,
+      max: parameter.max,
+    }) ?? {};
   return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value));
 }
 

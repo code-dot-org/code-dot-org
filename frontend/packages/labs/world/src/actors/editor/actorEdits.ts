@@ -480,7 +480,8 @@ export interface EffectSetting {
   param: number;
   socket: number;
   label: string;
-  type: 'number' | 'boolean' | 'color';
+  /** `angle` for a number its block sets with the dial (`world_angle`). */
+  type: 'number' | 'boolean' | 'color' | 'angle';
   value: string;
   /** The bounds of a number its block draws as a slider, and its step. */
   range?: SettingRange;
@@ -580,7 +581,7 @@ function socketValue(
             typeof precision === 'number' ? precision : alignedStep(min, max),
         }
       : undefined;
-  for (const field of ['NUM', 'BOOL', 'COLOUR']) {
+  for (const field of ['NUM', 'BOOL', 'COLOUR', 'ANGLE']) {
     if (field in fields) {
       const value = fields[field];
       return {
@@ -624,7 +625,7 @@ export function effectSettings(effect: ActorEffect): EffectSetting[] {
               label: socket.label
                 ? `${param.name} ${socket.label}`
                 : param.name,
-              type: socket.kind,
+              type: held.field === 'ANGLE' ? 'angle' : socket.kind,
               value: held.value,
               ...(held.range ? {range: held.range} : {}),
             },
@@ -721,15 +722,15 @@ export function setEffectSetting(
   if (!one?.row || !input || !held) {
     return data;
   }
-  const value =
-    held.field === 'NUM'
-      ? Number(text)
-      : held.field === 'BOOL'
-        ? text === 'true'
-          ? 'TRUE'
-          : 'FALSE'
-        : text;
-  if (held.field === 'NUM' && !Number.isFinite(value as number)) {
+  const numeric = held.field === 'NUM' || held.field === 'ANGLE';
+  const value = numeric
+    ? Number(text)
+    : held.field === 'BOOL'
+      ? text === 'true'
+        ? 'TRUE'
+        : 'FALSE'
+      : text;
+  if (numeric && !Number.isFinite(value as number)) {
     return data;
   }
   const kept =

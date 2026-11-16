@@ -5,7 +5,11 @@ import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import TextField from '@code-dot-org/component-library/textField';
 import Toggle from '@code-dot-org/component-library/toggle';
 
-import {defaultParameterValue, parameterValueType} from '../glsl/valueTypes';
+import {
+  ANGLE_RANGE,
+  defaultParameterValue,
+  parameterValueType,
+} from '../glsl/valueTypes';
 import {translate} from '../localization';
 import type {EffectParameter, EffectParameterType} from '../model/types';
 
@@ -17,6 +21,7 @@ import {parameterTypeLabel} from './portTypes';
 const PARAMETER_TYPES: readonly EffectParameterType[] = [
   'float',
   'int',
+  'angle',
   'bool',
   'vec2',
   'vec3',
@@ -83,7 +88,9 @@ export function ParameterEditor({
         ? {min: 0, max: 1}
         : type === 'int'
           ? DEFAULT_INT_RANGE
-          : {min: undefined, max: undefined}),
+          : type === 'angle'
+            ? ANGLE_RANGE
+            : {min: undefined, max: undefined}),
     });
   };
 
@@ -172,7 +179,9 @@ export function ParameterEditor({
           </div>
         )}
 
-        {(parameter.type === 'float' || parameter.type === 'int') && (
+        {(parameter.type === 'float' ||
+          parameter.type === 'int' ||
+          parameter.type === 'angle') && (
           <div className={styles.rangeRow}>
             <TextField
               name="parameter-min"
@@ -180,7 +189,7 @@ export function ParameterEditor({
               label={translate('Min')}
               inputType="number"
               step={parameter.type === 'int' ? 1 : 0.1}
-              value={parameter.min ?? (parameter.type === 'int' ? 0 : 0)}
+              value={parameter.min ?? 0}
               onChange={event =>
                 onChange(
                   {min: quantize(Number(event.target.value) || 0)},
@@ -196,7 +205,11 @@ export function ParameterEditor({
               step={parameter.type === 'int' ? 1 : 0.1}
               value={
                 parameter.max ??
-                (parameter.type === 'int' ? DEFAULT_INT_RANGE.max : 1)
+                (parameter.type === 'int'
+                  ? DEFAULT_INT_RANGE.max
+                  : parameter.type === 'angle'
+                    ? ANGLE_RANGE.max
+                    : 1)
               }
               onChange={event =>
                 onChange(

@@ -45,3 +45,10 @@
   color: var(--effect-editor-text);
   pointer-events: none;
 }
+
+/* An angle's dial, standing where a slider would. */
+.dial {
+  margin: 4px 0 2px;
+  color: var(--effect-editor-text);
+  cursor: grab;
+}

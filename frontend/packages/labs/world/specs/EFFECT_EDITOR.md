@@ -212,6 +212,14 @@ numbers there.
 A `vec2` keeps its pair of number sockets: it is a direction or an offset, not
 a color.
 
+An `angle` is a direction in degrees, clockwise from east, as the lab's own
+angles are: a float to the shader, and 0 to 360 when it declares no range of
+its own (`parameterRange`). It is set with a dial everywhere it is set: the
+`angle` block in a block's socket (`world_angle`), the Actor Editor's dial
+(`AngleInput`), and a small dial of the effect editor's own in the try-out
+strip (`effect/editor/AngleDial`), since that editor imports nothing from the
+rest of the lab. Rainbow's direction is the first.
+
 The socket layout for each parameter type is one definition (`paramSockets`),
 read both by the mutator that builds the sockets and by the generator that
 reads them back. They were separate lists that had to agree.
@@ -249,5 +257,7 @@ The range holds at run time too. Code may hand a knob any number — a number
 block where the slider was, a variable, a sum — and the block keeps what it
 says; the value the shader receives is held to the parameter's `min` and `max`,
 and one that is not a number is the default (`effectFilter.buildUniformValues`).
+An angle goes round first, so 400 is 40 and -90 is 270, and is then held to
+its range.
 Updating the Effect is tricky and will be deferred for just setting parameters
 on assignment.

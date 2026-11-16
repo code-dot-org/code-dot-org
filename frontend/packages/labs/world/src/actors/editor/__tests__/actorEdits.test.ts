@@ -191,6 +191,16 @@ describe('an effect', () => {
     expect(removeEffect(data, 'effects/ripple').effects).toBeUndefined();
   });
 
+  it('sets an angle with the dial', () => {
+    let data = addEffect(PLAYER, 'effects/rainbow', [
+      {id: 'd', name: 'direction', type: 'angle', defaultValue: 45},
+    ]);
+    const [direction] = effectSettings(data.effects![0]);
+    expect(direction).toMatchObject({type: 'angle', value: '45'});
+    data = setEffectSetting(data, 'effects/rainbow', direction, '90');
+    expect(effectSettings(data.effects![0])[0].value).toBe('90');
+  });
+
   it('keeps a bounded setting in its range, on the step its slider takes', () => {
     let data = addEffect(PLAYER, 'effects/ripple', [
       ...RIPPLE,

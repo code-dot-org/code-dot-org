@@ -28,7 +28,13 @@ export type EffectPortType = EffectValueType | 'generic';
 export type EffectParameterType =
   | Exclude<EffectValueType, 'sampler2D'>
   | 'bool'
-  | 'int';
+  | 'int'
+  /**
+   * A direction in degrees, clockwise from east: a float to the shader,
+   * set with the dial, and held between 0 and 360 when it declares no range
+   * of its own (`parameterRange`).
+   */
+  | 'angle';
 
 /**
  * What a function may return.
