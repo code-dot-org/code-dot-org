@@ -8,7 +8,7 @@ import {
   parameterNodeId,
 } from '../../model/constants';
 import {edge} from '../../model/document';
-import {buildUniformValues} from '../effectFilter';
+import {applyPadding, buildUniformValues} from '../effectFilter';
 
 /**
  * Booting Phaser needs a WebGL context, so the filter classes themselves are
@@ -95,5 +95,22 @@ describe('buildUniformValues', () => {
     expect(turn(400)).toBe(40);
     expect(turn(-90)).toBe(270);
     expect(turn(90)).toBe(90);
+  });
+});
+
+describe('padding', () => {
+  it('carries the room an effect asks for to its filter, all round', () => {
+    const compiled = compileEffect({...document, padding: 6});
+    expect(compiled.padding).toBe(6);
+    const calls: number[][] = [];
+    applyPadding(
+      {setPaddingOverride: (...room: number[]) => calls.push(room)},
+      compiled,
+    );
+    expect(calls).toEqual([[-6, -6, 6, 6]]);
+  });
+
+  it('is none when the effect asks for none', () => {
+    expect(compileEffect(document).padding).toBe(0);
   });
 });

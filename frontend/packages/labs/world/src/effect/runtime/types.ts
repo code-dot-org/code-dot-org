@@ -59,4 +59,11 @@ export interface EffectFilterController {
   uniformValues: Map<string, number | number[]>;
   /** Scene clock reading when this effect was applied, in milliseconds. */
   startedAt: number;
+  /** Phaser's own: the room past the picture's edge (`applyPadding`). */
+  setPaddingOverride(
+    left: number,
+    top: number,
+    right: number,
+    bottom: number,
+  ): unknown;
 }

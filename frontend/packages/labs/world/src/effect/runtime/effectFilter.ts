@@ -242,6 +242,19 @@ export function updateEffect(
 }
 
 /** Build the controller class for a registered effect. */
+/**
+ * Give a filter the room past the picture's edge its effect asks for
+ * (`EffectDocument.padding`), or none; again after a recompile, since the
+ * room may have changed.
+ */
+export function applyPadding(
+  controller: Pick<EffectFilterController, 'setPaddingOverride'>,
+  compiled: CompiledEffect,
+): void {
+  const room = compiled.padding;
+  controller.setPaddingOverride(-room, -room, room, room);
+}
+
 export function createEffectController(
   phaser: PhaserNamespace,
   camera: Phaser.Cameras.Scene2D.Camera,
@@ -255,6 +268,7 @@ export function createEffectController(
 
     constructor() {
       super(camera, effect.renderNodeName);
+      applyPadding(this, effect.compiled);
     }
   }
 

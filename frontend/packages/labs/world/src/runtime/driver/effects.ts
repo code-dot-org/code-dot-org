@@ -22,6 +22,7 @@ import type {CompiledEffect} from '../../effect/compiler/types';
 import {
   applyEffectToActor,
   applyEffectToWorld,
+  applyPadding,
   buildUniformValues,
   registerEffect,
   updateEffect,
@@ -331,6 +332,7 @@ export class EffectRegistry {
         compiled,
         effect.values,
       );
+      applyPadding(applied.controller, compiled);
     }
   }
 

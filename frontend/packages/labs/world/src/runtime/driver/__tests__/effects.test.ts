@@ -21,6 +21,7 @@ vi.mock('../../../effect/compiler', () => ({
 }));
 
 vi.mock('../../../effect/runtime', () => ({
+  applyPadding: vi.fn(),
   registerEffect: vi.fn((_phaser, _scene, name: string) => ({
     renderNodeName: `EffectShader.${name}`,
     version: 0,

@@ -302,15 +302,19 @@ describe('explainRefusal', () => {
 });
 
 describe('connectableNodes', () => {
-  it('offers exactly the Sample node for a texture wire', () => {
+  it('offers exactly the texture readers for a texture wire', () => {
     const options = connectableNodes(
       defaultNodeRegistry,
       'sampler2D',
       'source',
     );
 
-    expect(options.map(option => option.definition.type)).toEqual(['sample']);
-    expect(options[0].portId).toBe('texture');
+    expect(options.map(option => option.definition.type)).toEqual([
+      'sample',
+      'sampleNearby',
+      'blur',
+    ]);
+    expect(options.every(option => option.portId === 'texture')).toBe(true);
   });
 
   it('binds to the first compatible port, skipping incompatible ones', () => {

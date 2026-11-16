@@ -59,6 +59,8 @@ export interface EffectUniformDescriptor {
 export interface CompiledEffect {
   /** Complete GLSL ES 1.00 fragment shader, ready for a Phaser filter. */
   fragmentSource: string;
+  /** Room around the picture the filter asks for, in pixels (`padding`). */
+  padding: number;
   /** Every declared parameter, in document order. */
   parameters: EffectUniformDescriptor[];
   /** True when the shader reads the engine clock. */

@@ -184,4 +184,10 @@ export interface EffectDocument extends EffectGraphScope {
    * learner reopening the file sees what they were working against.
    */
   testTexture?: string;
+  /**
+   * Room around the picture, in pixels, for an effect that draws past its
+   * edge: an outline, a glow, a blur. Without it the filter is cut off at the
+   * picture's own bounds.
+   */
+  padding?: number;
 }

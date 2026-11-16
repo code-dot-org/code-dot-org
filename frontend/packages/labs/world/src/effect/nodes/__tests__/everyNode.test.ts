@@ -80,6 +80,8 @@ const EMITS: Record<string, string> = {
   normalize: 'normalize(',
   rotate: 'effectRotate2D(',
   sample: 'texture2D(',
+  sampleNearby: '/ uResolution',
+  blur: 'effectBlur(',
   colorRgba: 'vec4(',
   ramp: 'effectRamp(',
   colorHsla: 'effectHslToRgb(',

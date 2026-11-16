@@ -668,6 +668,7 @@ export function compileEffect(
 
   return {
     fragmentSource,
+    padding: document.padding ?? 0,
     parameters,
     usesTime: referencesIdentifier(fragmentSource, 'uTime'),
     usesEffectTime: referencesIdentifier(fragmentSource, 'uEffectTime'),

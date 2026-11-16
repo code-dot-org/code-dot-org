@@ -76,6 +76,7 @@ export const effectDocumentSchema = z.object({
   nodes: z.array(graphNodeSchema),
   edges: z.array(graphEdgeSchema),
   testTexture: z.string().optional(),
+  padding: z.number().min(0).optional(),
 });
 
 /** Thrown when a `.effect` file cannot be read as a document. */
