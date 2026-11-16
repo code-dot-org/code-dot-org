@@ -1,6 +1,7 @@
 export {applyEffectToActor, applyEffectToWorld} from './applyEffect';
 export {
   applyPadding,
+  applyWrap,
   buildUniformValues,
   createEffectController,
   NO_PICTURE,

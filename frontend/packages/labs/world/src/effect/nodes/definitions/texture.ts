@@ -1,18 +1,24 @@
-import {UNIFORM_RESOLUTION} from '../../glsl/symbols';
+import {UNIFORM_RESOLUTION, UNIFORM_WRAP} from '../../glsl/symbols';
 import type {EffectNodeDefinition} from '../types';
 
 import {defineNode, floatInput, port} from './helpers';
 
 const READ = 'effectRead';
 /**
- * A texture's color at a point, and nothing past its edges. A filter given
- * room past the picture (`padding`) reads there, and Phaser wraps a
- * power-of-two texture with REPEAT and any other with CLAMP_TO_EDGE, so
- * left to itself the picture would be copied or smeared into that room.
+ * A texture's color at a point, and past its edges what the effect's wrap
+ * says (`EffectWrap`): nothing, the edge pixels, or the picture again. Phaser
+ * wraps a power-of-two texture with REPEAT and any other with CLAMP_TO_EDGE,
+ * so the wrap is never left to the texture.
  */
 const READ_SOURCE = [
   `vec4 ${READ}(sampler2D picture, vec2 uv)`,
   '{',
+  `    if (${UNIFORM_WRAP} > 1.5) {`,
+  '        return texture2D(picture, fract(uv));',
+  '    }',
+  `    if (${UNIFORM_WRAP} > 0.5) {`,
+  '        return texture2D(picture, clamp(uv, 0.0, 1.0));',
+  '    }',
   '    vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));',
   '    return texture2D(picture, uv) * inside.x * inside.y;',
   '}',

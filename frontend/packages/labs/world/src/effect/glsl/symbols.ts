@@ -19,6 +19,12 @@ export const UNIFORM_TIME = 'uTime';
 export const UNIFORM_EFFECT_TIME = 'uEffectTime';
 /** Size of the target being filtered, in pixels. */
 export const UNIFORM_RESOLUTION = 'uResolution';
+/**
+ * What a read past the picture's edge gives (`EFFECT_WRAP_CODES`), set by the
+ * host for an effect that does not choose: clear on an actor, stretched on the
+ * world. Left at 0, which is clear, by the editor's preview.
+ */
+export const UNIFORM_WRAP = 'uWrap';
 
 const PARAMETER_UNIFORM_PREFIX = 'uParam_';
 

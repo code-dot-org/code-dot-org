@@ -3,9 +3,11 @@ import {
   UNIFORM_EFFECT_TIME,
   UNIFORM_RESOLUTION,
   UNIFORM_TIME,
+  UNIFORM_WRAP,
 } from '../glsl/symbols';
 import {parameterRange} from '../glsl/valueTypes';
 import {translate} from '../localization';
+import {EFFECT_WRAP_CODES} from '../model/types';
 
 import type {
   EffectFilterController,
@@ -190,6 +192,7 @@ export function registerEffect(
         drawingContext.width,
         drawingContext.height,
       ]);
+      programManager.setUniform(UNIFORM_WRAP, effectController.wrap);
 
       for (const [uniform, value] of effectController.uniformValues) {
         programManager.setUniform(uniform, value);
@@ -303,21 +306,40 @@ export function applyPadding(
   controller.setPaddingOverride(-room, -room, room, room);
 }
 
+/**
+ * What a filter reads past the picture's edge, when the effect leaves it to
+ * the host: nothing round an actor, where that room is padding for a glow or
+ * an outline, and the edge pixels over the world, where a ripple across the
+ * whole screen would otherwise open a gap along each side.
+ */
+export function applyWrap(
+  controller: Pick<EffectFilterController, 'target' | 'wrap'>,
+  compiled: CompiledEffect,
+): void {
+  controller.wrap = compiled.wrap
+    ? EFFECT_WRAP_CODES[compiled.wrap]
+    : EFFECT_WRAP_CODES[controller.target === 'world' ? 'stretch' : 'clear'];
+}
+
 export function createEffectController(
   phaser: PhaserNamespace,
   camera: Phaser.Cameras.Scene2D.Camera,
   effect: RegisteredEffect,
   values: EffectParameterValues = {},
+  on: 'actor' | 'world' = 'actor',
 ): Phaser.Filters.Controller & EffectFilterController {
   class EffectController extends phaser.Filters.Controller {
     effect = effect;
     uniformValues = buildUniformValues(effect.compiled, values);
     pictureKeys = pictureKeysOf(effect.compiled, values);
     startedAt = camera.scene.time.now;
+    target = on;
+    wrap = 0;
 
     constructor() {
       super(camera, effect.renderNodeName);
       applyPadding(this, effect.compiled);
+      applyWrap(this, effect.compiled);
     }
   }
 

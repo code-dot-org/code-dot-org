@@ -11,6 +11,7 @@ import {edge} from '../../model/document';
 import {pictureFillEffect} from '../../stock/pictureFill';
 import {
   applyPadding,
+  applyWrap,
   buildUniformValues,
   NO_PICTURE,
   pictureKeysOf,
@@ -120,6 +121,32 @@ describe('picture parameters', () => {
     ]);
     expect(pictureKeysOf(compiled, {picture: ''})).toEqual([NO_PICTURE]);
     expect(pictureKeysOf(compiled)).toEqual([NO_PICTURE]);
+  });
+});
+
+describe('wrap', () => {
+  const wrapOf = (target: 'actor' | 'world', wrap?: 'repeat') => {
+    const controller = {target, wrap: -1};
+    applyWrap(
+      controller,
+      compileEffect({...document, ...(wrap ? {wrap} : {})}),
+    );
+    return controller.wrap;
+  };
+
+  it('is clear round an actor and stretched over the world, unless chosen', () => {
+    expect(wrapOf('actor')).toBe(0);
+    expect(wrapOf('world')).toBe(1);
+    expect(wrapOf('world', 'repeat')).toBe(2);
+  });
+
+  it('is a uniform unless the effect fixes it, then a constant', () => {
+    expect(compileEffect(document).fragmentSource).toContain(
+      'uniform float uWrap;',
+    );
+    expect(
+      compileEffect({...document, wrap: 'repeat'}).fragmentSource,
+    ).toContain('const float uWrap = 2.0;');
   });
 });
 

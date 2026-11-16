@@ -95,11 +95,18 @@ past the picture's edge, an outline or a glow, says how far in its document's
 (`effectFilter.applyPadding`), again after a recompile.
 
 Every read of a texture, by Sample, Sample Nearby, Blur and Edge Detect, goes
-through one helper (`effectRead`) that is see-through past the picture's
-edges. That room is read whenever an effect draws past the edge or warps
-the picture, and Phaser wraps a power-of-two texture with REPEAT and any
-other with CLAMP_TO_EDGE: left to the wrap, a glow drew copies of a coin
-around it, and the preview, which clamps, disagreed with the game.
+through one helper (`effectRead`), which decides what a read past the
+picture's edge gives rather than leaving it to the texture: Phaser wraps a
+power-of-two texture with REPEAT and any other with CLAMP_TO_EDGE, so a
+glow once drew copies of a coin round it, and the preview, which clamps,
+disagreed with the game. The document's `wrap` says: `clear` (nothing),
+`stretch` (the edge pixels) or `repeat` (the picture again), chosen in the
+effect's bar ("Edge: …"). Unchosen, the host decides through the `uWrap`
+uniform (`applyWrap`): clear round an actor, where that room is padding for
+a glow or an outline, and stretch over the world, where a ripple across the
+screen would otherwise open a gap along each side. The editor's preview
+leaves `uWrap` at 0 and shows clear. A chosen wrap is a constant in the
+shader rather than a uniform, so the host cannot override it.
 
 **Edge Detect** measures how sharply the picture changes around a point, the
 Sobel measure over the eight neighbours a radius in pixels away, scaled to 0

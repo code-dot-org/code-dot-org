@@ -197,4 +197,19 @@ export interface EffectDocument extends EffectGraphScope {
    * picture's own bounds.
    */
   padding?: number;
+  /**
+   * What reading past the picture's edge gives: nothing (`clear`), the edge
+   * pixels (`stretch`), or the picture again (`repeat`). Absent, the host
+   * chooses: clear on an actor, stretch on the whole world.
+   */
+  wrap?: EffectWrap;
 }
+
+export type EffectWrap = 'clear' | 'stretch' | 'repeat';
+
+/** Each `EffectWrap` as the number the shader compares against. */
+export const EFFECT_WRAP_CODES: Readonly<Record<EffectWrap, number>> = {
+  clear: 0,
+  stretch: 1,
+  repeat: 2,
+};

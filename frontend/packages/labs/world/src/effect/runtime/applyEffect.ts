@@ -105,6 +105,12 @@ export function applyEffectToWorld(
   effect: RegisteredEffect,
   values: EffectParameterValues = {},
 ): AppliedEffect {
-  const controller = createEffectController(phaser, camera, effect, values);
+  const controller = createEffectController(
+    phaser,
+    camera,
+    effect,
+    values,
+    'world',
+  );
   return attach(camera.filters.internal, controller, effect, camera);
 }
