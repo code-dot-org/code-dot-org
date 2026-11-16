@@ -34,6 +34,7 @@ class InlineHint extends React.Component {
         textToSpeechEnabled={this.props.textToSpeechEnabled}
         ttsUrl={this.props.ttsUrl}
         ttsMessage={this.props.ttsMessage}
+        ttsText={this.props.markdown}
         isMinecraft={this.props.isMinecraft}
         skinId={this.props.skinId}
       >

@@ -33,6 +33,7 @@ const ChatBubble = ({
   isDashed,
   ttsUrl,
   ttsMessage,
+  ttsText,
   textToSpeechEnabled,
 }) => {
   borderColor ||= 'var(--borders-neutral-white-fixed)';
@@ -68,7 +69,12 @@ const ChatBubble = ({
       </div>
       {showAudioControls && (
         <div className={styles.audioControls}>
-          <InlineAudio src={ttsUrl} message={ttsMessage} style={audioStyle} />
+          <InlineAudio
+            src={ttsUrl}
+            message={ttsMessage}
+            text={ttsText}
+            style={audioStyle}
+          />
         </div>
       )}
     </div>
@@ -84,6 +90,7 @@ ChatBubble.propTypes = {
   skinId: PropTypes.string,
   ttsUrl: PropTypes.string,
   ttsMessage: PropTypes.string,
+  ttsText: PropTypes.string,
   textToSpeechEnabled: PropTypes.bool,
 };
 

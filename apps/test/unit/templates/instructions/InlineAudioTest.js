@@ -1,17 +1,29 @@
-import {render, waitFor} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {mount} from 'enzyme'; // eslint-disable-line no-restricted-imports
 import React from 'react';
 import {act} from 'react-dom/test-utils';
+import {Provider} from 'react-redux';
+import {createStore} from 'redux';
 import sinon from 'sinon'; // eslint-disable-line no-restricted-imports
 
+import DCDO from '@cdo/apps/dcdo';
 import {
   AudioQueue,
   AudioQueueContext,
 } from '@cdo/apps/templates/instructions/AudioQueue';
-import {UnconnectedInlineAudio as InlineAudio} from '@cdo/apps/templates/instructions/InlineAudio';
+import ConnectedInlineAudio, {
+  UnconnectedInlineAudio as InlineAudio,
+} from '@cdo/apps/templates/instructions/InlineAudio';
 
 import {assert, expect} from '../../../util/reconfiguredChai'; // eslint-disable-line no-restricted-imports
 import {setExternalGlobals} from '../../../util/testUtils';
+
+const mockBrowserTts = {isTtsAvailable: true, speak() {}, cancel() {}};
+jest.mock('@cdo/apps/sharedComponents/BrowserTextToSpeechWrapper', () => ({
+  useBrowserTextToSpeech: () => mockBrowserTts,
+}));
+
+let fakeAudios = [];
 
 const DEFAULT_PROPS = {
   assetUrl: () => {},
@@ -31,12 +43,19 @@ function getComponent(element) {
   return wrapper.at(0).find(InlineAudio);
 }
 
+function failMp3() {
+  act(() => {
+    fakeAudios[fakeAudios.length - 1].dispatchEvent(new Event('error'));
+  });
+}
+
 describe('InlineAudio', function () {
   setExternalGlobals();
 
   let windowAudio;
 
   beforeEach(() => {
+    fakeAudios = [];
     windowAudio = window.Audio;
     window.Audio = FakeAudio;
   });
@@ -221,19 +240,220 @@ describe('InlineAudio', function () {
     );
     expect(addToQueueSpy).to.not.have.been.called;
   });
+
+  describe('when the MP3 fails to load', () => {
+    const TEXT =
+      'Drag a block.<xml><block type="move"><title name="DIR">north</title></block></xml>';
+    let utterance, speak, cancelSpeech;
+
+    beforeEach(() => {
+      utterance = new EventTarget();
+      speak = sinon.stub().returns(utterance);
+      cancelSpeech = sinon.spy();
+    });
+
+    function renderWithSpeech(props = {}) {
+      return render(
+        <AudioQueue>
+          <InlineAudio
+            {...DEFAULT_PROPS}
+            text={TEXT}
+            speechFallbackEnabled
+            speak={speak}
+            cancelSpeech={cancelSpeech}
+            {...props}
+          />
+        </AudioQueue>
+      );
+    }
+
+    function clickPlay() {
+      fireEvent.click(screen.getByRole('button', {name: 'Play audio'}));
+    }
+
+    function fireUtterance(type) {
+      act(() => {
+        utterance.dispatchEvent(new Event(type));
+      });
+    }
+
+    it('hides controls when browser speech is off', () => {
+      renderWithSpeech({speechFallbackEnabled: false});
+      failMp3();
+      expect(screen.queryByRole('button')).to.be.null;
+    });
+
+    it('hides controls when there is no text to speak', () => {
+      renderWithSpeech({text: undefined});
+      failMp3();
+      expect(screen.queryByRole('button')).to.be.null;
+    });
+
+    it('speaks the text without its Blockly XML', () => {
+      renderWithSpeech();
+      failMp3();
+      clickPlay();
+      expect(speak).to.have.been.calledOnceWith('Drag a block.');
+    });
+
+    it('speaks the message when no text is given', () => {
+      renderWithSpeech({
+        src: undefined,
+        text: undefined,
+        message: 'Try replacing "???" with a value.',
+      });
+      failMp3();
+      clickPlay();
+      expect(speak).to.have.been.calledOnceWith(
+        'Try replacing the question marks with a value.'
+      );
+    });
+
+    it('shows the pause control while speaking and cancels speech when toggled', () => {
+      renderWithSpeech();
+      failMp3();
+      clickPlay();
+      fireUtterance('start');
+      fireEvent.click(screen.getByRole('button', {name: 'Pause audio'}));
+      expect(cancelSpeech).to.have.been.calledOnce;
+      expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
+    });
+
+    it('shows the play control again when speech ends', () => {
+      renderWithSpeech();
+      failMp3();
+      clickPlay();
+      fireUtterance('start');
+      fireUtterance('end');
+      expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
+    });
+
+    it('plays the next queued audio when autoplayed speech ends', () => {
+      const playNextAudio = sinon.spy();
+      render(
+        <AudioQueueContext.Provider
+          value={{
+            addToQueue: () => {},
+            playNextAudio,
+            clearQueue: () => {},
+            isPlaying: {current: false},
+          }}
+        >
+          <InlineAudio
+            {...DEFAULT_PROPS}
+            text={TEXT}
+            ttsAutoplayEnabled
+            speechFallbackEnabled
+            speak={speak}
+            cancelSpeech={cancelSpeech}
+          />
+        </AudioQueueContext.Provider>
+      );
+      failMp3();
+      clickPlay();
+      fireUtterance('start');
+      fireUtterance('end');
+      expect(playNextAudio).to.have.been.calledOnce;
+    });
+
+    it('speaks when playing finds the MP3 missing', async () => {
+      renderWithSpeech();
+      const audio = fakeAudios[0];
+      act(() => {
+        audio.dispatchEvent(new Event('canplay'));
+      });
+      audio.error = {code: 4};
+      audio.play = () =>
+        Promise.reject(new DOMException('No source', 'NotSupportedError'));
+      clickPlay();
+      await waitFor(() => expect(speak).to.have.been.calledOnce);
+    });
+
+    it('cancels its speech when unmounted', () => {
+      const {unmount} = renderWithSpeech();
+      failMp3();
+      clickPlay();
+      fireUtterance('start');
+      unmount();
+      expect(cancelSpeech).to.have.been.calledOnce;
+    });
+  });
+
+  describe('browser speech locale gate', () => {
+    const KEY = 'browser-tts-button-enabled-locales';
+
+    afterEach(() => {
+      DCDO.reset();
+      mockBrowserTts.isTtsAvailable = true;
+    });
+
+    function renderConnected() {
+      const store = createStore(() => ({
+        pageConstants: {
+          assetUrl: () => {},
+          textToSpeechEnabled: true,
+          locale: 'it_it',
+        },
+        instructions: {
+          noInstructionsWhenCollapsed: true,
+          ttsAutoplayEnabledForLevel: false,
+        },
+      }));
+      render(
+        <Provider store={store}>
+          <AudioQueue>
+            <ConnectedInlineAudio src="test_source" text="Drag a block." />
+          </AudioQueue>
+        </Provider>
+      );
+      failMp3();
+    }
+
+    it('offers speech in a locale the DCDO flag lists', () => {
+      DCDO.set(KEY, ['en-US']);
+      renderConnected();
+      expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
+    });
+
+    it('offers speech in every locale when the DCDO flag is true', () => {
+      DCDO.set(KEY, true);
+      renderConnected();
+      expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
+    });
+
+    it('withholds speech in a locale the DCDO flag omits', () => {
+      DCDO.set(KEY, ['es-MX']);
+      renderConnected();
+      expect(screen.queryByRole('button')).to.be.null;
+    });
+
+    it('withholds speech when the browser has no voices', () => {
+      DCDO.set(KEY, true);
+      mockBrowserTts.isTtsAvailable = false;
+      renderConnected();
+      expect(screen.queryByRole('button')).to.be.null;
+    });
+  });
 });
 
-// Could extend this to have real EventTarget behavior,
-// then write tests for 'ended' and 'error' events.
 class FakeAudio {
+  constructor() {
+    this.events = new EventTarget();
+    fakeAudios.push(this);
+  }
   play() {
     return Promise.resolve();
   }
   pause() {}
   load() {}
-  // EventTarget interface
-  addEventListener() {}
-  removeEventListener() {}
-  dispatchEvent() {}
+  addEventListener(...args) {
+    this.events.addEventListener(...args);
+  }
+  removeEventListener(...args) {
+    this.events.removeEventListener(...args);
+  }
+  dispatchEvent(event) {
+    return this.events.dispatchEvent(event);
+  }
   removeAttribute() {}
 }
