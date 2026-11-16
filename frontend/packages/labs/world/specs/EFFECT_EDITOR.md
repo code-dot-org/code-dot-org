@@ -287,7 +287,8 @@ picture the editor and the stills read it as (`testTextures`), chosen in
 the parameter's popover and the try-out strip; no project file can be named
 there, since the effect editor knows none. The game has no default: the
 `add effect` socket takes the picture block (`world_picture`), the Actor
-Editor's setting a picture dropdown, and either names a project picture by
+Editor's setting a picture dropdown, which offers backgrounds as well as
+sprites, and either names a project picture by
 file name, which is the key the game loads it under. An unset picture is
 Phaser's see-through `__DEFAULT`. The filter puts the texture each picture
 names on units 1 and on (`setupTextures`, `pictureKeysOf`) and tells each

@@ -506,6 +506,19 @@ export const ActorEditor = (props: CustomEditorProps) => {
         .sort(),
     [currentSources],
   );
+  // An effect's picture may be any of them, a background's pattern too: the
+  // game loads both under their file names.
+  const effectPictureNames = useMemo(
+    () =>
+      [
+        ...new Set(
+          projectImagePaths(currentSources.source).map(
+            one => one.split('/').pop()!,
+          ),
+        ),
+      ].sort(),
+    [currentSources],
+  );
   /** The drawing it draws with when it has none of its own, and whose it is. */
   const inherited = useMemo(
     () => inheritedDrawing(files, modulePath),
@@ -1302,7 +1315,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                               type={setting.type}
                               value={setting.value}
                               range={setting.range}
-                              pictures={pictureNames}
+                              pictures={effectPictureNames}
                               isReadOnly={isReadOnly}
                               onValue={text =>
                                 edit(
