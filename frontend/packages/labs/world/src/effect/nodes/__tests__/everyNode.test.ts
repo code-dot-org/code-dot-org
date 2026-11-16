@@ -79,7 +79,7 @@ const EMITS: Record<string, string> = {
   dot: 'dot(',
   normalize: 'normalize(',
   rotate: 'effectRotate2D(',
-  sample: 'texture2D(',
+  sample: 'effectRead(',
   sampleNearby: '/ uResolution',
   blur: 'effectBlur(',
   edgeDetect: 'effectEdges(',

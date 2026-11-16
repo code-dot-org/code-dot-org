@@ -47,7 +47,7 @@ describe('compileEffect', () => {
     expect(fragmentSource).toContain('varying vec2 outTexCoord;');
     // Each node's result is a named local — the shader reads like the graph.
     expect(fragmentSource).toContain(
-      'vec4 sample_1 = texture2D(uMainSampler, outTexCoord);',
+      'vec4 sample_1 = effectRead(uMainSampler, outTexCoord);',
     );
     expect(fragmentSource).toContain('gl_FragColor = sample_1;');
   });
@@ -454,7 +454,7 @@ describe('compileEffect', () => {
         [
           '    // Read the picture.',
           '    // This is where the color comes from.',
-          '    vec4 sample_1 = texture2D(uMainSampler, outTexCoord);',
+          '    vec4 sample_1 = effectRead(uMainSampler, outTexCoord);',
         ].join('\n'),
       );
     });
@@ -602,7 +602,7 @@ describe('compileEffect', () => {
       const {fragmentSource, resolvedPortTypes} = compileEffect(document);
 
       expect(fragmentSource).toContain(
-        'vec4 sample_2 = texture2D(uMainSampler, sample_1.zx);',
+        'vec4 sample_2 = effectRead(uMainSampler, sample_1.zx);',
       );
       // The vec2 port took a vec2; no coercion was needed or invented.
       expect(resolvedPortTypes['sample-2'].color).toBe('vec4');

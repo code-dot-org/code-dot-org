@@ -1,7 +1,22 @@
 import {UNIFORM_RESOLUTION} from '../../glsl/symbols';
 import type {EffectNodeDefinition} from '../types';
 
-import {defineNode, expressionNode, floatInput, port} from './helpers';
+import {defineNode, floatInput, port} from './helpers';
+
+const READ = 'effectRead';
+/**
+ * A texture's color at a point, and nothing past its edges. A filter given
+ * room past the picture (`padding`) reads there, and Phaser wraps a
+ * power-of-two texture with REPEAT and any other with CLAMP_TO_EDGE, so
+ * left to itself the picture would be copied or smeared into that room.
+ */
+const READ_SOURCE = [
+  `vec4 ${READ}(sampler2D picture, vec2 uv)`,
+  '{',
+  '    vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));',
+  '    return texture2D(picture, uv) * inside.x * inside.y;',
+  '}',
+].join('\n');
 
 const BLUR = 'effectBlur';
 const BLUR_TAP = 'effectBlurTap';
@@ -17,7 +32,7 @@ const BLUR_TAP = 'effectBlurTap';
 const BLUR_SOURCE = [
   `vec4 ${BLUR_TAP}(sampler2D picture, vec2 uv, float weight)`,
   '{',
-  '    vec4 color = texture2D(picture, uv);',
+  `    vec4 color = ${READ}(picture, uv);`,
   '    return vec4(color.rgb * color.a, color.a) * weight;',
   '}',
   `vec4 ${BLUR}(sampler2D picture, vec2 uv, float radius)`,
@@ -63,7 +78,7 @@ const EDGES = 'effectEdges';
 const EDGES_SOURCE = [
   `vec2 ${EDGES}Read(sampler2D picture, vec2 uv)`,
   '{',
-  '    vec4 c = texture2D(picture, uv);',
+  `    vec4 c = ${READ}(picture, uv);`,
   '    return vec2(dot(c.rgb, vec3(0.299, 0.587, 0.114)) * c.a, c.a);',
   '}',
   '',
@@ -87,7 +102,7 @@ const EDGES_SOURCE = [
 ].join('\n');
 
 export const textureNodes: readonly EffectNodeDefinition[] = [
-  expressionNode({
+  defineNode({
     type: 'sample',
     label: 'Sample',
     category: 'texture',
@@ -103,11 +118,15 @@ export const textureNodes: readonly EffectNodeDefinition[] = [
         description: 'Which point of the texture to read.',
       },
     ],
-    output: port('color', 'Color', 'vec4'),
-    glsl: inputs => `texture2D(${inputs.texture}, ${inputs.uv})`,
+    outputs: [port('color', 'Color', 'vec4')],
+    emit: context => {
+      context.helper(READ, READ_SOURCE);
+      const {texture, uv} = context.inputs;
+      return {color: `${READ}(${texture}, ${uv})`};
+    },
   }),
 
-  expressionNode({
+  defineNode({
     type: 'sampleNearby',
     label: 'Sample Nearby',
     category: 'texture',
@@ -130,9 +149,14 @@ export const textureNodes: readonly EffectNodeDefinition[] = [
         description: 'How far away to read, in pixels: across, then up.',
       },
     ],
-    output: port('color', 'Color', 'vec4'),
-    glsl: inputs =>
-      `texture2D(${inputs.texture}, ${inputs.uv} + ${inputs.offset} / ${UNIFORM_RESOLUTION})`,
+    outputs: [port('color', 'Color', 'vec4')],
+    emit: context => {
+      context.helper(READ, READ_SOURCE);
+      const {texture, uv, offset} = context.inputs;
+      return {
+        color: `${READ}(${texture}, ${uv} + ${offset} / ${UNIFORM_RESOLUTION})`,
+      };
+    },
   }),
 
   defineNode({
@@ -154,6 +178,7 @@ export const textureNodes: readonly EffectNodeDefinition[] = [
     ],
     outputs: [port('color', 'Color', 'vec4')],
     emit: context => {
+      context.helper(READ, READ_SOURCE);
       context.helper(BLUR, BLUR_SOURCE);
       const {texture, uv, radius} = context.inputs;
       return {color: `${BLUR}(${texture}, ${uv}, ${radius})`};
@@ -179,6 +204,7 @@ export const textureNodes: readonly EffectNodeDefinition[] = [
     ],
     outputs: [port('out', 'Edge', 'float')],
     emit: context => {
+      context.helper(READ, READ_SOURCE);
       context.helper(EDGES, EDGES_SOURCE);
       const {texture, uv, radius} = context.inputs;
       return {out: `${EDGES}(${texture}, ${uv}, ${radius})`};

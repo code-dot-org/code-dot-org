@@ -94,6 +94,13 @@ past the picture's edge, an outline or a glow, says how far in its document's
 `padding`, in pixels, and the filter asks Phaser for that much room
 (`effectFilter.applyPadding`), again after a recompile.
 
+Every read of a texture, by Sample, Sample Nearby, Blur and Edge Detect, goes
+through one helper (`effectRead`) that is see-through past the picture's
+edges. That room is read whenever an effect draws past the edge or warps
+the picture, and Phaser wraps a power-of-two texture with REPEAT and any
+other with CLAMP_TO_EDGE: left to the wrap, a glow drew copies of a coin
+around it, and the preview, which clamps, disagreed with the game.
+
 **Edge Detect** measures how sharply the picture changes around a point, the
 Sobel measure over the eight neighbours a radius in pixels away, scaled to 0
 on a flat color and about 1 on a hard edge. It measures brightness weighed by
