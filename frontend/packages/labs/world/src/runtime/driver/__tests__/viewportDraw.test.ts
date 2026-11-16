@@ -332,10 +332,25 @@ vi.mock('phaser', () => {
   return {default: Phaser, ...Phaser};
 });
 
+/** Each camera a world effect was put on, with what was put on it. */
+let cameraEffects: Array<[unknown, readonly unknown[]]> = [];
+/** Each object effects were put on, with them and its target. */
+let objectEffects: Array<[unknown, readonly unknown[], string | undefined]> =
+  [];
+
 vi.mock('../effects', () => ({
   EffectRegistry: class {
-    reconcile() {}
-    reconcileCamera() {}
+    reconcile(
+      _scene: unknown,
+      object: unknown,
+      effects: unknown[],
+      target?: string,
+    ) {
+      objectEffects.push([object, effects, target]);
+    }
+    reconcileCamera(_scene: unknown, camera: unknown, effects: unknown[]) {
+      cameraEffects.push([camera, effects]);
+    }
     release() {}
   },
 }));
@@ -545,6 +560,25 @@ describe('drawing the World through a Viewport', () => {
     expect(camera.viewport).toEqual([110 * 3, 120 * 3, 100 * 3, 80 * 3]);
     expect(camera.zoom).toBe(3);
     expect(camera.center).toEqual([320, 160]);
+  });
+
+  it('puts a world effect on the map the Viewport shows, not on a camera', () => {
+    // The World's effect filters the map itself, at the map's size, and the
+    // Viewport shows that; the main camera draws the root and gets none.
+    const ripple = {path: 'effects/ripple'};
+    const held = world({spaces: true});
+    (held as {effects: () => unknown[]}).effects = () => [ripple];
+    new PhaserBinding(held, pane());
+    runFrame();
+    cameraEffects = [];
+    objectEffects = [];
+    runFrame();
+
+    expect(cameraEffects.map(([, effects]) => effects)).toEqual([[]]);
+    const onMap = objectEffects.filter(([, , target]) => target === 'world');
+    expect(onMap).toHaveLength(1);
+    expect((onMap[0][0] as {record: unknown}).record).toBe(inner());
+    expect(onMap[0][1]).toEqual([ripple]);
   });
 
   it('zooms the box’s camera, and measures its layers from what it shows', () => {

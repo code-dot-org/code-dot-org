@@ -300,6 +300,10 @@ export class PhaserBinding {
      * shifted like a layer's, because the clip has to come from somewhere,
      * and a camera's viewport is exactly that.
      */
+    /** The World's space, whose container wears the World's effects. */
+    let worldSpace: string | undefined;
+    /** The map's size, which a World effect's picture is. */
+    let worldBounds: {x: number; y: number} | undefined;
     const spaceHosts = new Map<
       string,
       {
@@ -1057,15 +1061,31 @@ export class PhaserBinding {
       syncViewSize(scene);
       syncBackdrops(scene);
 
-      // Viewport-wide effects, applied to the camera rather than to any one
-      // object — everything it has drawn gets filtered. Reconciled each frame
-      // like an actor's, so a world effect can be added and removed while the
-      // game runs.
+      // World effects filter the map itself (specs/VIEWPORT.md, "Effects on
+      // a Camera"): the World's container, at the map's size from its corner,
+      // whatever the camera shows of it, as last frame left it. Each Viewport
+      // onto the World then shows the filtered map. Without a World space,
+      // the World is the main camera's to draw, and so are its effects.
+      // Reconciled each frame, so a world effect can come and go in play.
+      const effects = world.effects();
+      const worldHost = worldSpace ? spaceHosts.get(worldSpace) : undefined;
       effectRegistry.reconcileCamera(
         scene,
         scene.cameras.main,
-        world.effects(),
+        worldHost ? [] : effects,
       );
+      if (worldHost && worldBounds) {
+        const map = worldHost.inner;
+        effectRegistry.reconcile(scene, map as never, effects, 'world');
+        if (map.filters) {
+          map.focusFiltersOverride(map.x, map.y, worldBounds.x, worldBounds.y);
+          // A Container measures 0 by 0, so Phaser takes it as filtered
+          // in the drawing camera's frame and composites the result
+          // untransformed, at one pixel per world pixel in the corner.
+          // Cleared, the result goes where the map is, at the camera's zoom.
+          map.filtersFocusContext = false;
+        }
+      }
 
       const snapshot = world.renderSnapshot() as RenderState[];
 
@@ -1190,6 +1210,10 @@ export class PhaserBinding {
         // The World has no owner: its host holds its actors and layers, and
         // only the Viewports onto it draw them.
         const world = !space.owner;
+        if (world) {
+          worldSpace = space.id;
+          worldBounds = space.bounds;
+        }
         const owner = byId.get(space.owner);
         if (!owner && !world) {
           continue;

@@ -135,9 +135,11 @@ export class EffectRegistry {
     scene: Phaser.Scene,
     object: FilterableGameObject,
     effects: readonly AppliedEffectSpec[],
+    /** `world` for the World's container, the whole map. */
+    target: 'actor' | 'world' = 'actor',
   ): void {
     this.reconcileInto(scene, object, effects, (registered, values) =>
-      applyEffectToActor(this.phaser, object, registered, values),
+      applyEffectToActor(this.phaser, object, registered, values, target),
     );
   }
 

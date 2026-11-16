@@ -116,12 +116,31 @@ that lens's output sees it. Pointing a viewport at a different Camera swaps its
 effects along with its view, which is the intuitive reading of "show me the
 security camera".
 
-An effect on the WORLD remains an effect on the whole screen. The two coincide
-today, and only because there is one viewport — a fact worth stating so that
-neither is later folded into the other on the grounds that they look identical.
+An effect on the WORLD is an effect on the map, not on the screen (see the
+scopes below). The two would look alike with one viewport showing the whole
+map — a fact worth stating so that neither is later folded into the other.
 They separate as soon as there are two: a global flash is the world's, and
 blurring one half of a split screen because that player was poisoned is that
 half's Camera.
+
+Three scopes, each filtering a different picture:
+
+- **World**: the whole map, its picture the map's size whatever any camera
+  shows of it, so a ripple stays put on the map as the camera moves. Built:
+  `add effect … to the world` filters the World's container
+  (`PhaserBinding`, `sync`), focused on the map from its corner
+  (`focusFiltersOverride`), and each Viewport onto the World shows the
+  filtered map. A Container measures 0 by 0, so Phaser would composite it as
+  if filtered in the drawing camera's frame; `filtersFocusContext` is cleared
+  so the result goes where the map is, at the camera's zoom. The picture is
+  one pixel per world pixel. Auto edges stretch at the map's border. Before
+  this, a world effect was on the main camera, which skips the World's
+  actors when a Viewport draws them, and showed nothing.
+- **Viewport**: just that view on the screen, on the Viewport's camera.
+  PROPOSED; no block yet.
+- **Screen**: the HUD and the viewport together. Phaser has no filter over
+  the finished canvas, so this means each camera that draws, each filtered in
+  its own rectangle. PROPOSED; no block yet.
 
 That leaves room for a third scope nobody needs yet — an effect on a VIEWPORT
 alone, applying to that one region even when it shares a Camera with another.
