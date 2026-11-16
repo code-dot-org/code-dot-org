@@ -85,6 +85,21 @@ few stock ones to choose from. For instance, `sine`, `multiply`, `clamp`, etc.
 To pull a color out of a texture, there will be a `sample` node that takes the
 UV coordinate and a texture (for instance the input texture).
 
+Two more read a texture (November 2026). **Sample Nearby** reads it a few
+pixels away from a point, its offset in pixels across and down
+(`uv + offset / uResolution`). **Blur** averages thirteen readings around a
+point, weighted toward the middle, each counted by how solid it is so the
+color under a transparent pixel does not darken the edge. An effect that draws
+past the picture's edge, an outline or a glow, says how far in its document's
+`padding`, in pixels, and the filter asks Phaser for that much room
+(`effectFilter.applyPadding`), again after a recompile.
+
+The library holds twenty-three effects, in the order they teach
+(`stock/index.ts`, pinned in `stock.test.ts`): Tint, Invert, Fade,
+Grayscale, Pulse, Flash, Rainbow, Hue Shift, Shine, Scanlines, Pixelate,
+Posterize, Ripple, Wave, Radial Ripple, Vignette, Clouds, Dissolve, Fire,
+Blur, Outline, Glow and Chromatic Aberration.
+
 Functions are essentially created by using whatever process our graph engine
 provides for creating a separate named sub-workspace so the individual can make
 a reusable node of their own.

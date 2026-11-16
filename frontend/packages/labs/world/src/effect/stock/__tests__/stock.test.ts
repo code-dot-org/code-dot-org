@@ -126,15 +126,28 @@ describe('the library as a whole', () => {
     // teach in: each introduces one idea the next one assumes.
     //
     //   tint      sample a color, multiply it
+    //   invert    1 minus a color is its opposite; put the alpha back
     //   fade      take a color apart; alpha is not like the other three
     //   grayscale measure brightness; Mix applies an effect PARTLY
     //   pulse     the clock, and turning it into a back-and-forth
+    //   flash     the effect's own clock, remapped into a one-shot fade
     //   rainbow   a spot's place read as a number; a hue that wraps
+    //   hueShift  a color turned round the gray line by cosine and sine
+    //   shine     a repeat with a rest in it: Fract, stretched past the edges
+    //   scanlines Fract makes a pattern repeat, Step cuts it into stripes
     //   pixelate  change WHERE you read, not what you do with it
+    //   posterize Floor rounds a color the way Pixelate rounds a place
     //   ripple    all of the above at once
+    //   wave      Ripple turned on its side, each part of a wave a knob
     //   radialRipple   the same wave, driven by distance from a point
+    //   vignette       distance, softened by Smooth Step, as a "how much"
     //   clouds         noise: a node that MAKES a picture, and octaves
+    //   dissolve       a threshold: Step against noise as a mask
     //   fire           time moves WHERE you read; a coordinate as a mask; a ramp
+    //   blur           many readings averaged into one
+    //   outline        blur a shape and take the shape away: the ring is left
+    //   glow           layers: a blurred colored copy under the sharp picture
+    //   chromaticAberration  red, green and blue each read from somewhere else
     //
     // Pinned rather than derived, because the obvious proxy is wrong: by node
     // count Grayscale (8) would follow Pulse (6), yet split-and-recombine is a
@@ -144,15 +157,28 @@ describe('the library as a whole', () => {
     // updates this list.
     expect(STOCK_EFFECTS.map(effect => effect.id)).toEqual([
       'tint',
+      'invert',
       'fade',
       'grayscale',
       'pulse',
+      'flash',
       'rainbow',
+      'hueShift',
+      'shine',
+      'scanlines',
       'pixelate',
+      'posterize',
       'ripple',
+      'wave',
       'radialRipple',
+      'vignette',
       'clouds',
+      'dissolve',
       'fire',
+      'blur',
+      'outline',
+      'glow',
+      'chromaticAberration',
     ]);
   });
 

@@ -30,28 +30,54 @@
 
 import type {EffectDocument} from '../model/types';
 
+import {blurEffect} from './blur';
+import {chromaticAberrationEffect} from './chromaticAberration';
 import {cloudsEffect} from './clouds';
+import {dissolveEffect} from './dissolve';
 import {fadeEffect} from './fade';
 import {fireEffect} from './fire';
+import {flashEffect} from './flash';
+import {glowEffect} from './glow';
 import {grayscaleEffect} from './grayscale';
+import {hueShiftEffect} from './hueShift';
+import {invertEffect} from './invert';
+import {outlineEffect} from './outline';
 import {pixelateEffect} from './pixelate';
+import {posterizeEffect} from './posterize';
 import {pulseEffect} from './pulse';
 import {radialRippleEffect} from './radialRipple';
 import {rainbowEffect} from './rainbow';
 import {rippleEffect} from './ripple';
+import {scanlinesEffect} from './scanlines';
+import {shineEffect} from './shine';
 import {tintEffect} from './tint';
+import {vignetteEffect} from './vignette';
+import {waveEffect} from './wave';
 
 export {
+  blurEffect,
+  chromaticAberrationEffect,
   cloudsEffect,
+  dissolveEffect,
   fadeEffect,
   fireEffect,
+  flashEffect,
+  glowEffect,
   grayscaleEffect,
+  hueShiftEffect,
+  invertEffect,
+  outlineEffect,
   pixelateEffect,
+  posterizeEffect,
   pulseEffect,
   radialRippleEffect,
   rainbowEffect,
   rippleEffect,
+  scanlinesEffect,
+  shineEffect,
   tintEffect,
+  vignetteEffect,
+  waveEffect,
 };
 
 /** One entry in the library. */
@@ -75,15 +101,28 @@ export interface StockEffect {
  */
 export const STOCK_EFFECTS: readonly StockEffect[] = [
   {id: 'tint', document: tintEffect},
+  {id: 'invert', document: invertEffect},
   {id: 'fade', document: fadeEffect},
   {id: 'grayscale', document: grayscaleEffect},
   {id: 'pulse', document: pulseEffect},
+  {id: 'flash', document: flashEffect},
   {id: 'rainbow', document: rainbowEffect},
+  {id: 'hueShift', document: hueShiftEffect},
+  {id: 'shine', document: shineEffect},
+  {id: 'scanlines', document: scanlinesEffect},
   {id: 'pixelate', document: pixelateEffect},
+  {id: 'posterize', document: posterizeEffect},
   {id: 'ripple', document: rippleEffect},
+  {id: 'wave', document: waveEffect},
   {id: 'radialRipple', document: radialRippleEffect},
+  {id: 'vignette', document: vignetteEffect},
   {id: 'clouds', document: cloudsEffect},
+  {id: 'dissolve', document: dissolveEffect},
   {id: 'fire', document: fireEffect},
+  {id: 'blur', document: blurEffect},
+  {id: 'outline', document: outlineEffect},
+  {id: 'glow', document: glowEffect},
+  {id: 'chromaticAberration', document: chromaticAberrationEffect},
 ];
 
 /** Look one up by its file stem. */
