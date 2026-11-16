@@ -156,7 +156,7 @@ import {MembersTab} from './MembersTab';
 import {MomentPanel} from './MomentPanel';
 import {renameProblem} from './selfProperties';
 import {PropertyForm, SelfProperty} from './SelfProperty';
-import {EFFECT_MOVE_HELP, SortableEffect} from './SortableEffect';
+import {SortableEffect} from './SortableEffect';
 import {TimelineStrip} from './TimelineStrip';
 import {TweenPage} from './TweenPage';
 import {ValueField} from './ValueField';
@@ -400,8 +400,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
     () => drawnEffects.map(one => one.path),
     [drawnEffects],
   );
-  /** The effect last moved by the keys, whose grip keeps the focus. */
-  const [movedEffect, setMovedEffect] = useState<string | null>(null);
   const {said: effectSaid, say: sayEffect} = useAnnouncer();
   /** Move an effect to a place in the list, and say where it went. */
   const moveEffectTo = (effect: string, to: number) => {
@@ -1152,10 +1150,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
                 >
                   Effects are drawn top first: each one works on the picture the
                   one above it made, so moving them can change the look.
-                  <span id={EFFECT_MOVE_HELP} hidden>
-                    The up and down arrow keys move it; Home and End move it to
-                    the top or the bottom.
-                  </span>
                 </Typography>
               )}
               <div
@@ -1168,6 +1162,16 @@ export const ActorEditor = (props: CustomEditorProps) => {
               <DndContext
                 sensors={effectSensors}
                 collisionDetection={closestCenter}
+                // Our own region says each move, by name.
+                accessibility={{
+                  announcements: {
+                    onDragStart: () => undefined,
+                    onDragOver: () => undefined,
+                    onDragEnd: () => undefined,
+                    onDragCancel: () => undefined,
+                  },
+                  screenReaderInstructions: {draggable: ''},
+                }}
                 onDragEnd={({active, over}: DragEndEvent) => {
                   const to = (data.effects ?? []).findIndex(
                     one => one.effect === over?.id,
@@ -1187,30 +1191,24 @@ export const ActorEditor = (props: CustomEditorProps) => {
                     <SortableEffect
                       key={effect.effect}
                       id={effect.effect}
-                      label={effectNamed(effect.effect)}
-                      at={at}
-                      count={all.length}
                       isReadOnly={isReadOnly}
-                      refocus={movedEffect === effect.effect}
-                      onMove={to => {
-                        setMovedEffect(effect.effect);
-                        moveEffectTo(effect.effect, to);
-                      }}
                       className={styles.group}
                       aria-label={effectNamed(effect.effect)}
                       onMouseEnter={() => setRunningEffect(effect.effect)}
                       onMouseLeave={() => stopEffect(effect.effect)}
                       onFocus={() => setRunningEffect(effect.effect)}
-                      onBlur={() => {
-                        stopEffect(effect.effect);
-                        setMovedEffect(null);
-                      }}
+                      onBlur={() => stopEffect(effect.effect)}
                     >
-                      {grip => (
+                      {handle => (
                         <>
                           <div className={styles.groupHead}>
-                            <div className={styles.effectName}>
-                              {grip}
+                            {/* Dragged by its picture and name; the buttons
+                                beside are the other way (2.5.7). */}
+                            <div
+                              ref={handle.ref}
+                              {...handle.listeners}
+                              className={`${styles.effectName} ${handle.className}`}
+                            >
                               <EffectThumb
                                 preview={
                                   effectPreviews.previews[

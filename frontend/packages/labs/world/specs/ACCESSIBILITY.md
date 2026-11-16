@@ -471,18 +471,16 @@ below, and are listed last.
 
 ### Ordering an actor's effects (ACTOR_EDITOR_PLAN.md, "Effects")
 
-- **Each effect's grip is a button** named for the effect and its place
-  ("Move Glow, 2 of 2"), shown when there are two or more. The up and down
-  arrows move it one place, Home and End to the top and the bottom, and
-  focus stays on the grip, which is read again with its new place; one
-  hidden sentence describes each grip with those keys. A note above the
-  list says the order changes the look.
-- **Move up and Move down** beside Open and Remove are the single-pointer
-  way (2.5.7 Dragging Movements). They are never disabled at an end, which
-  would drop the focus; pressed there they say the effect is already first
-  or last.
-- **Every move is said** through a polite region, whether made by the keys,
-  the buttons or a drag ("Glow moved to 1 of 2.").
+- **Move up and Move down** beside Open and Remove are the keyboard's way
+  and the single-pointer way (2.1.1 Keyboard; 2.5.7 Dragging Movements),
+  shown when there are two or more. They are never disabled at an end,
+  which would drop the focus; pressed there they say the effect is already
+  first or last. A note above the list says the order changes the look.
+- **Dragging is by the picture and name**, which are not a stop of their
+  own: the buttons are, and dragging is never the only way.
+- **Every move is said** through a polite region, whether made by the
+  buttons or a drag ("Glow moved to 1 of 2."); dnd-kit's own announcements
+  are silenced.
 
 ### A hat's menus as chips (EVENTS.md, "Whose event")
 

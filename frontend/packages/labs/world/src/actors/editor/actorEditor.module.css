@@ -89,8 +89,8 @@
   min-width: 0;
 }
 
-/* The handle an effect is moved by; the pointer drags from it alone. */
-.effectGrip {
+/* An effect's picture and name, which the pointer drags it by. */
+.effectHandle {
   cursor: grab;
   touch-action: none;
 }

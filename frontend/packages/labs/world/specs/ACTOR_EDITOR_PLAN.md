@@ -221,8 +221,8 @@ switched off, Pulse imported from the shelf with its two settings.
 
 Effects are drawn in the list's order, top first, each over the picture
 the one above it made; with two or more, a note says so, and each effect
-has a grip to move it by (`SortableEffect`, `moveEffect`): dragged, or the
-arrow keys, Home and End; and Move up and Move down beside Open and Remove.
+has Move up and Move down beside Open and Remove (`moveEffect`), and is
+dragged by its picture and name (`SortableEffect`).
 Each move is said in a polite region. The game follows a new order without a restart:
 the driver moves attached filters to match (`EffectRegistry.reconcile`,
 `AppliedEffect.reattach`). In the browser: Tint and Glow on the Coin,
