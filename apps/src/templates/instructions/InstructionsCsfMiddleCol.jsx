@@ -144,6 +144,7 @@ class InstructionsCsfMiddleCol extends React.Component {
       >
         <ChatBubble
           ttsUrl={ttsUrl}
+          ttsText={markdown}
           textToSpeechEnabled={this.props.textToSpeechEnabled}
           isMinecraft={this.props.isMinecraft}
           skinId={this.props.skinId}
