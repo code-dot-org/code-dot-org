@@ -24,10 +24,6 @@ export const EffectSwitcher = ({
   isReadOnly,
 }: EffectSwitcherProps) => {
   const {currentSources, updateSources} = useSources<MultiFileSource>();
-  const open = (path: string) => {
-    onClose();
-    void requestFileAct({act: 'open', path: `${path}.effect`});
-  };
   return (
     <EffectPicker
       title="Effects"
@@ -46,7 +42,16 @@ export const EffectSwitcher = ({
         onClose();
         void requestFileAct({act: 'make', folder: 'effects'});
       }}
-      onImported={open}
+      onImported={(path, source) => {
+        const fileId = fileIdAt(source, `${path}.effect`);
+        onClose();
+        if (fileId) {
+          updateSources({
+            ...currentSources,
+            source: activateFile(source, fileId),
+          });
+        }
+      }}
       onClose={onClose}
       isReadOnly={isReadOnly}
     />

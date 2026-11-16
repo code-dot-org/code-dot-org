@@ -34,8 +34,11 @@ export interface EffectPickerProps {
   /** One chosen, by module path. */
   onPick: (path: string) => void;
   onNew: () => void;
-  /** One brought from the library, by module path, once it is written. */
-  onImported: (path: string) => void;
+  /**
+   * One brought from the library, by module path, once it is written, with
+   * the project that holds it: the sources a caller reads may not yet.
+   */
+  onImported: (path: string, source: MultiFileSource) => void;
   onClose: () => void;
   isReadOnly: boolean;
   /** The picture of the actor it is chosen for, to show each effect on. */
@@ -106,7 +109,7 @@ export const EffectPicker = ({
           const {source: next, path} = importStockEffect(source, effect);
           updateSources({...currentSources, source: next});
           refreshFor(next);
-          onImported(path);
+          onImported(path, next);
         }}
         onCancel={onClose}
         own={own}
