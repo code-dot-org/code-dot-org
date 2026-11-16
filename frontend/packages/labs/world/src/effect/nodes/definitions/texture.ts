@@ -102,7 +102,7 @@ export const textureNodes: readonly EffectNodeDefinition[] = [
     label: 'Sample Nearby',
     category: 'texture',
     description:
-      'Reads the color a few pixels away from a point: X pixels across and Y down. How an outline finds the edge, and a shadow its shape.',
+      'Reads the color a few pixels away from a point: X pixels across and Y up. How an outline finds the edge, and a shadow its shape.',
     inputs: [
       port('texture', 'Texture', 'sampler2D'),
       {
@@ -117,7 +117,7 @@ export const textureNodes: readonly EffectNodeDefinition[] = [
         label: 'Offset',
         type: 'vec2',
         defaultValue: [1, 0],
-        description: 'How far away to read, in pixels: across, then down.',
+        description: 'How far away to read, in pixels: across, then up.',
       },
     ],
     output: port('color', 'Color', 'vec4'),

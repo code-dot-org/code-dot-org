@@ -128,8 +128,12 @@ describe('the library as a whole', () => {
     //   Color
     //   tint      sample a color, multiply it
     //   invert    1 minus a color is its opposite; put the alpha back
+    //   brightnessContrast  spread a color from the middle gray, then shift it
     //   fade      take a color apart; alpha is not like the other three
+    //   silhouette     keep only the alpha, and fill it with one color
     //   grayscale measure brightness; Mix applies an effect PARTLY
+    //   sepia     brightness turned into a color through a ramp
+    //   gradientMap    the same ramp, its colors knobs
     //   hueShift  a color turned round the gray line by cosine and sine
     //   posterize Floor rounds a color into a few flat steps
     //   Over time
@@ -137,11 +141,15 @@ describe('the library as a whole', () => {
     //   flash     the effect's own clock, remapped into a one-shot fade
     //   rainbow   a spot's place read as a number; a hue that wraps
     //   shine     a repeat with a rest in it: Fract, stretched past the edges
+    //   filmGrain Floor makes the clock tick in frames; Random each frame
     //   Moving the picture
     //   pixelate  change WHERE you read, not what you do with it
+    //   shake     move where you read by a random step each tick
     //   ripple    all of the above at once
     //   wave      Ripple turned on its side, each part of a wave a knob
     //   radialRipple   the same wave, driven by distance from a point
+    //   swirl     To Polar: turn each spot by more the nearer the middle
+    //   bulge     From Polar: push each spot outward from the middle
     //   Patterns
     //   scanlines Fract makes a pattern repeat, Step cuts it into stripes
     //   vignette       distance, softened by Smooth Step, as a "how much"
@@ -152,7 +160,9 @@ describe('the library as a whole', () => {
     //   blur           many readings averaged into one
     //   outline        blur a shape and take the shape away: the ring is left
     //   glow           layers: a blurred colored copy under the sharp picture
+    //   dropShadow     the same layers, the copy moved and laid under
     //   chromaticAberration  red, green and blue each read from somewhere else
+    //   frozen         Edge Detect: where the brightness changes sharply
     //
     // Pinned rather than derived, because the obvious proxy is wrong: by node
     // count Grayscale (8) would follow Pulse (6), yet split-and-recombine is a
@@ -168,12 +178,44 @@ describe('the library as a whole', () => {
     ).toEqual([
       [
         'Color',
-        ['tint', 'invert', 'fade', 'grayscale', 'hueShift', 'posterize'],
+        [
+          'tint',
+          'invert',
+          'brightnessContrast',
+          'fade',
+          'silhouette',
+          'grayscale',
+          'sepia',
+          'gradientMap',
+          'hueShift',
+          'posterize',
+        ],
       ],
-      ['Over time', ['pulse', 'flash', 'rainbow', 'shine']],
-      ['Moving the picture', ['pixelate', 'ripple', 'wave', 'radialRipple']],
+      ['Over time', ['pulse', 'flash', 'rainbow', 'shine', 'filmGrain']],
+      [
+        'Moving the picture',
+        [
+          'pixelate',
+          'shake',
+          'ripple',
+          'wave',
+          'radialRipple',
+          'swirl',
+          'bulge',
+        ],
+      ],
       ['Patterns', ['scanlines', 'vignette', 'clouds', 'dissolve', 'fire']],
-      ['Edges and blur', ['blur', 'outline', 'glow', 'chromaticAberration']],
+      [
+        'Edges and blur',
+        [
+          'blur',
+          'outline',
+          'glow',
+          'dropShadow',
+          'chromaticAberration',
+          'frozen',
+        ],
+      ],
     ]);
   });
 

@@ -32,13 +32,19 @@
 import type {EffectDocument} from '../model/types';
 
 import {blurEffect} from './blur';
+import {brightnessContrastEffect} from './brightnessContrast';
+import {bulgeEffect} from './bulge';
 import {chromaticAberrationEffect} from './chromaticAberration';
 import {cloudsEffect} from './clouds';
 import {dissolveEffect} from './dissolve';
+import {dropShadowEffect} from './dropShadow';
 import {fadeEffect} from './fade';
+import {filmGrainEffect} from './filmGrain';
 import {fireEffect} from './fire';
 import {flashEffect} from './flash';
+import {frozenEffect} from './frozen';
 import {glowEffect} from './glow';
+import {gradientMapEffect} from './gradientMap';
 import {grayscaleEffect} from './grayscale';
 import {hueShiftEffect} from './hueShift';
 import {invertEffect} from './invert';
@@ -50,20 +56,30 @@ import {radialRippleEffect} from './radialRipple';
 import {rainbowEffect} from './rainbow';
 import {rippleEffect} from './ripple';
 import {scanlinesEffect} from './scanlines';
+import {sepiaEffect} from './sepia';
+import {shakeEffect} from './shake';
 import {shineEffect} from './shine';
+import {silhouetteEffect} from './silhouette';
+import {swirlEffect} from './swirl';
 import {tintEffect} from './tint';
 import {vignetteEffect} from './vignette';
 import {waveEffect} from './wave';
 
 export {
   blurEffect,
+  brightnessContrastEffect,
+  bulgeEffect,
   chromaticAberrationEffect,
   cloudsEffect,
   dissolveEffect,
+  dropShadowEffect,
   fadeEffect,
+  filmGrainEffect,
   fireEffect,
   flashEffect,
+  frozenEffect,
   glowEffect,
+  gradientMapEffect,
   grayscaleEffect,
   hueShiftEffect,
   invertEffect,
@@ -75,7 +91,11 @@ export {
   rainbowEffect,
   rippleEffect,
   scanlinesEffect,
+  sepiaEffect,
+  shakeEffect,
   shineEffect,
+  silhouetteEffect,
+  swirlEffect,
   tintEffect,
   vignetteEffect,
   waveEffect,
@@ -113,8 +133,12 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
     effects: [
       {id: 'tint', document: tintEffect},
       {id: 'invert', document: invertEffect},
+      {id: 'brightnessContrast', document: brightnessContrastEffect},
       {id: 'fade', document: fadeEffect},
+      {id: 'silhouette', document: silhouetteEffect},
       {id: 'grayscale', document: grayscaleEffect},
+      {id: 'sepia', document: sepiaEffect},
+      {id: 'gradientMap', document: gradientMapEffect},
       {id: 'hueShift', document: hueShiftEffect},
       {id: 'posterize', document: posterizeEffect},
     ],
@@ -126,15 +150,19 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
       {id: 'flash', document: flashEffect},
       {id: 'rainbow', document: rainbowEffect},
       {id: 'shine', document: shineEffect},
+      {id: 'filmGrain', document: filmGrainEffect},
     ],
   },
   {
     name: 'Moving the picture',
     effects: [
       {id: 'pixelate', document: pixelateEffect},
+      {id: 'shake', document: shakeEffect},
       {id: 'ripple', document: rippleEffect},
       {id: 'wave', document: waveEffect},
       {id: 'radialRipple', document: radialRippleEffect},
+      {id: 'swirl', document: swirlEffect},
+      {id: 'bulge', document: bulgeEffect},
     ],
   },
   {
@@ -153,7 +181,9 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
       {id: 'blur', document: blurEffect},
       {id: 'outline', document: outlineEffect},
       {id: 'glow', document: glowEffect},
+      {id: 'dropShadow', document: dropShadowEffect},
       {id: 'chromaticAberration', document: chromaticAberrationEffect},
+      {id: 'frozen', document: frozenEffect},
     ],
   },
 ];

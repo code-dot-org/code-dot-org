@@ -102,15 +102,23 @@ distance; **From Polar** turns them back into a UV. Their angles are degrees
 clockwise from the right, as an angle knob reads, so a knob wires straight in;
 UV counts up the picture, so the sine's sign is turned.
 
-The library holds twenty-three effects on five shelves (`STOCK_GROUPS` in
+The library holds thirty-three effects on five shelves (`STOCK_GROUPS` in
 `stock/index.ts`, pinned in `stock.test.ts`), in the order they teach, shelf
 by shelf. The import dialog shows each shelf under its heading.
 
-- Color: Tint, Invert, Fade, Grayscale, Hue Shift, Posterize.
-- Over time: Pulse, Flash, Rainbow, Shine.
-- Moving the picture: Pixelate, Ripple, Wave, Radial Ripple.
+- Color: Tint, Invert, Brightness & Contrast, Fade, Silhouette, Grayscale,
+  Sepia, Gradient Map, Hue Shift, Posterize.
+- Over time: Pulse, Flash, Rainbow, Shine, Film Grain.
+- Moving the picture: Pixelate, Shake, Ripple, Wave, Radial Ripple, Swirl,
+  Bulge.
 - Patterns: Scanlines, Vignette, Clouds, Dissolve, Fire.
-- Edges and blur: Blur, Outline, Glow, Chromatic Aberration.
+- Edges and blur: Blur, Outline, Glow, Drop Shadow, Chromatic Aberration,
+  Frozen.
+
+Shake reads its picture a whole step off even at rest: Random of the first
+tick is 0, which maps to the far end of the step. Frozen's rim comes from Edge
+Detect, which measures brightness, so it finds a sprite's outline only where
+the transparent pixels around it are dark.
 
 Functions are essentially created by using whatever process our graph engine
 provides for creating a separate named sub-workspace so the individual can make
