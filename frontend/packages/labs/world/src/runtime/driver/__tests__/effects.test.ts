@@ -364,6 +364,41 @@ describe('EffectRegistry.reconcile', () => {
       expect(buildUniformValues).toHaveBeenCalledTimes(2);
     });
 
+    it('rebuilds each filter from its own settings, not the editor’s', () => {
+      // Two actors wearing one effect at different settings; the edit arrives
+      // through one of them.
+      const first = gameObject();
+      const second = gameObject();
+      registry.reconcile(scene, first, [
+        tuned('effects/ripple', {strength: 1}),
+      ]);
+      registry.reconcile(scene, second, [
+        tuned('effects/ripple', {strength: 9}),
+      ]);
+      vi.mocked(buildUniformValues).mockClear();
+
+      registry.reconcile(scene, first, [
+        {...edited('effects/ripple'), values: {strength: 1}},
+      ]);
+
+      expect(
+        vi.mocked(buildUniformValues).mock.calls.map(([, values]) => values),
+      ).toEqual([{strength: 1}, {strength: 9}]);
+    });
+
+    it('forgets a filter once it is detached', () => {
+      const first = gameObject();
+      const second = gameObject();
+      registry.reconcile(scene, first, [spec('effects/ripple')]);
+      registry.reconcile(scene, second, [spec('effects/ripple')]);
+      registry.reconcile(scene, second, []);
+      vi.mocked(buildUniformValues).mockClear();
+
+      registry.reconcile(scene, first, [edited('effects/ripple')]);
+
+      expect(buildUniformValues).toHaveBeenCalledTimes(1);
+    });
+
     it('does nothing when the graph object is unchanged', () => {
       // Compared by identity: the engine replaces the whole spec on an edit, so
       // the same object means the same graph, every frame, for free.

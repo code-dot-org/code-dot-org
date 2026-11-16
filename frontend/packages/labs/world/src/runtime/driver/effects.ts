@@ -78,8 +78,14 @@ export class EffectRegistry {
    * work done to learn what a pointer comparison already says.
    */
   private readonly compiledFrom = new Map<string, unknown>();
-  /** Controllers attached per path, so a shader swap can refresh their uniforms. */
-  private readonly controllers = new Map<string, Set<AppliedEffect>>();
+  /**
+   * Controllers attached per path, each with the knob settings it was last
+   * given, so a shader swap rebuilds each one's uniforms from its own.
+   */
+  private readonly controllers = new Map<
+    string,
+    Map<AppliedEffect, AppliedEffectSpec['values']>
+  >();
   /**
    * The graph that last failed to compile, by path.
    *
@@ -202,6 +208,7 @@ export class EffectRegistry {
     for (const [path, entry] of [...live]) {
       if (!wanted.has(path)) {
         entry.applied.remove();
+        this.controllers.get(path)?.delete(entry.applied);
         live.delete(path);
       }
     }
@@ -232,6 +239,9 @@ export class EffectRegistry {
         const identity = effectSnapshotId(effect);
         if (existing.identity !== identity) {
           existing.applied.setValues(effect.values ?? {});
+          this.controllers
+            .get(effect.path)
+            ?.set(existing.applied, effect.values);
           existing.identity = identity;
         }
         continue;
@@ -244,8 +254,9 @@ export class EffectRegistry {
         live.set(effect.path, {applied, identity: effectSnapshotId(effect)});
         // Remembered so a later shader swap can refresh this filter's uniforms.
         const forPath =
-          this.controllers.get(effect.path) ?? new Set<AppliedEffect>();
-        forPath.add(applied);
+          this.controllers.get(effect.path) ??
+          new Map<AppliedEffect, AppliedEffectSpec['values']>();
+        forPath.set(applied, effect.values);
         this.controllers.set(effect.path, forPath);
       } catch (error) {
         this.report(effect.path, effect.document, error);
@@ -340,12 +351,9 @@ export class EffectRegistry {
       this.report(effect.path, effect.document, error);
       return;
     }
-    for (const applied of this.controllers.get(effect.path) ?? []) {
-      applied.controller.uniformValues = buildUniformValues(
-        compiled,
-        effect.values,
-      );
-      applied.controller.pictureKeys = pictureKeysOf(compiled, effect.values);
+    for (const [applied, values] of this.controllers.get(effect.path) ?? []) {
+      applied.controller.uniformValues = buildUniformValues(compiled, values);
+      applied.controller.pictureKeys = pictureKeysOf(compiled, values);
       applyPadding(applied.controller, compiled);
     }
   }
