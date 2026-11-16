@@ -1676,6 +1676,15 @@ export class PhaserBinding {
           }
         },
         create(this: Phaser.Scene) {
+          // Phaser leaves `isTop` set when `windowEvents` is off, so tearing
+          // the game down removes listeners from `window.top`, which a
+          // cross-origin sandbox refuses with a SecurityError.
+          const input = this.game?.input;
+          for (const manager of [input?.mouse, input?.touch]) {
+            if (manager) {
+              (manager as {isTop: boolean}).isTop = false;
+            }
+          }
           // What the sound port plays through. Handed over here rather than
           // closed over at construction, because the scene does not exist until
           // Phaser makes one — and passed as an argument, like `sync(this)`
