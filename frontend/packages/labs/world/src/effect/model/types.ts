@@ -34,7 +34,14 @@ export type EffectParameterType =
    * set with the dial, and held between 0 and 360 when it declares no range
    * of its own (`parameterRange`).
    */
-  | 'angle';
+  | 'angle'
+  /**
+   * A second picture to read, a `sampler2D` to the shader. Its default is the
+   * index of the test picture the editor previews it with (`testTextures`);
+   * the game has none, and reads see-through until given one of the
+   * project's pictures.
+   */
+  | 'picture';
 
 /**
  * What a function may return.

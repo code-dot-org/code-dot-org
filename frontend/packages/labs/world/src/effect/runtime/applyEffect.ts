@@ -1,6 +1,10 @@
 import {translate} from '../localization';
 
-import {buildUniformValues, createEffectController} from './effectFilter';
+import {
+  buildUniformValues,
+  createEffectController,
+  pictureKeysOf,
+} from './effectFilter';
 import type {
   AppliedEffect,
   EffectParameterValues,
@@ -42,6 +46,7 @@ function attach(
     controller,
     setValues: values => {
       controller.uniformValues = buildUniformValues(effect.compiled, values);
+      controller.pictureKeys = pictureKeysOf(effect.compiled, values);
     },
     restart: () => {
       controller.startedAt = camera.scene.time.now;

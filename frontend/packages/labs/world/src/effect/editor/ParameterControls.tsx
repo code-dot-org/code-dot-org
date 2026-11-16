@@ -1,5 +1,6 @@
 import {Slider} from '@mui/material';
 
+import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import Toggle from '@code-dot-org/component-library/toggle';
 
 import {
@@ -9,6 +10,7 @@ import {
 } from '../glsl/valueTypes';
 import {translate} from '../localization';
 import type {EffectLiteral, EffectParameter} from '../model/types';
+import {testTextures} from '../preview/testTextures';
 
 import {AngleDial} from './AngleDial';
 import styles from './ParameterControls.module.css';
@@ -114,6 +116,25 @@ export function ParameterTryOut({
           value={shown}
           aria-label={translate('{name} value', {name: parameter.name})}
           onChange={(_event, next) => onChange(Math.round(next as number))}
+        />
+      </div>
+    );
+  }
+
+  if (parameter.type === 'picture') {
+    return (
+      <div className={styles.control}>
+        <SimpleDropdown
+          name={`try-${parameter.id}`}
+          size="xs"
+          labelText={translate('{name} value', {name: parameter.name})}
+          isLabelVisible={false}
+          selectedValue={String(typeof current === 'number' ? current : 0)}
+          items={testTextures.map((texture, index) => ({
+            value: String(index),
+            text: texture.label,
+          }))}
+          onChange={event => onChange(Number(event.target.value))}
         />
       </div>
     );

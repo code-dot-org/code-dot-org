@@ -171,3 +171,15 @@ describe('socketShadow, for a color socket', () => {
     expect(colorShadow([0, 0, 0]).type).toBe('colour_picker');
   });
 });
+
+describe('a picture parameter', () => {
+  it('takes one picture socket, seeded with the picture block', () => {
+    const picture = toParamState(
+      parameter({id: 'p', name: 'picture', type: 'picture', defaultValue: 0}),
+    );
+    const [socket] = paramSockets('picture');
+
+    expect(paramSockets('picture')).toEqual([{kind: 'picture'}]);
+    expect(socketShadow(picture, socket, 0)).toEqual({type: 'world_picture'});
+  });
+});

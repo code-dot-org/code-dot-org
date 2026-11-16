@@ -49,6 +49,7 @@ import {grayscaleEffect} from './grayscale';
 import {hueShiftEffect} from './hueShift';
 import {invertEffect} from './invert';
 import {outlineEffect} from './outline';
+import {pictureFillEffect} from './pictureFill';
 import {pixelateEffect} from './pixelate';
 import {posterizeEffect} from './posterize';
 import {pulseEffect} from './pulse';
@@ -84,6 +85,7 @@ export {
   hueShiftEffect,
   invertEffect,
   outlineEffect,
+  pictureFillEffect,
   pixelateEffect,
   posterizeEffect,
   pulseEffect,
@@ -173,6 +175,7 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
       {id: 'clouds', document: cloudsEffect},
       {id: 'dissolve', document: dissolveEffect},
       {id: 'fire', document: fireEffect},
+      {id: 'pictureFill', document: pictureFillEffect},
     ],
   },
   {

@@ -2023,6 +2023,33 @@ describe('world block generators', () => {
     expect(code).toContain('{"strength": 0.02}');
   });
 
+  it('world_add_effect passes a picture by file name, or none', () => {
+    const picture = [
+      {id: 'fill', name: 'fill', type: 'picture', defaultValue: 0},
+    ];
+    expect(
+      run(
+        'world_add_effect',
+        {EFFECT: 'effects/pictureFill'},
+        {},
+        '',
+        {EPARAM_0_0: '"stars.png"'},
+        picture,
+      ),
+    ).toContain('{"fill": "stars.png"}');
+    // Emptied: no picture, not the test picture the editor previews with.
+    expect(
+      run(
+        'world_add_effect',
+        {EFFECT: 'effects/pictureFill'},
+        {},
+        '',
+        {},
+        picture,
+      ),
+    ).toContain(`{"fill": ''}`);
+  });
+
   it('world_add_effect gathers a vec2 into an array', () => {
     // A vec2 is a direction or an offset, not a color — it keeps its pair of
     // number sockets.

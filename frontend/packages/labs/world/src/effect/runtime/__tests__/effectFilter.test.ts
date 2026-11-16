@@ -8,7 +8,13 @@ import {
   parameterNodeId,
 } from '../../model/constants';
 import {edge} from '../../model/document';
-import {applyPadding, buildUniformValues} from '../effectFilter';
+import {pictureFillEffect} from '../../stock/pictureFill';
+import {
+  applyPadding,
+  buildUniformValues,
+  NO_PICTURE,
+  pictureKeysOf,
+} from '../effectFilter';
 
 /**
  * Booting Phaser needs a WebGL context, so the filter classes themselves are
@@ -95,6 +101,25 @@ describe('buildUniformValues', () => {
     expect(turn(400)).toBe(40);
     expect(turn(-90)).toBe(270);
     expect(turn(90)).toBe(90);
+  });
+});
+
+describe('picture parameters', () => {
+  const compiled = compileEffect(pictureFillEffect);
+
+  it('is a sampler uniform, told its texture unit from 1', () => {
+    expect(compiled.fragmentSource).toContain(
+      'uniform sampler2D uParam_picture;',
+    );
+    expect(buildUniformValues(compiled).get('uParam_picture')).toBe(1);
+  });
+
+  it('reads the picture it is given by file name, or none', () => {
+    expect(pictureKeysOf(compiled, {picture: 'stars.png'})).toEqual([
+      'stars.png',
+    ]);
+    expect(pictureKeysOf(compiled, {picture: ''})).toEqual([NO_PICTURE]);
+    expect(pictureKeysOf(compiled)).toEqual([NO_PICTURE]);
   });
 });
 

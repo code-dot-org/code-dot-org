@@ -46,7 +46,7 @@ interface ReconcilableWorld {
     /** Their knob settings, by the same key — patchable, unlike the above. */
     effectValues: Record<
       string,
-      Readonly<Record<string, number | boolean | number[]>> | undefined
+      Readonly<Record<string, number | boolean | number[] | string>> | undefined
     >;
     /** The graph behind each effect in play, hashed, by module path. */
     effectDocs: Record<string, string>;
@@ -87,7 +87,9 @@ interface ReconcilableWorld {
   setEffectValues(
     owner: string,
     path: string,
-    values: Readonly<Record<string, number | boolean | number[]>> | undefined,
+    values:
+      | Readonly<Record<string, number | boolean | number[] | string>>
+      | undefined,
   ): boolean;
   /**
    * Every effect in play — the world's own AND every actor's — so a patch can

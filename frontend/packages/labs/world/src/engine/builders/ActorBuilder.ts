@@ -443,7 +443,7 @@ export class ActorBuilder {
   addEffect(
     path: string,
     document: EffectDocument,
-    values?: Readonly<Record<string, number | number[] | boolean>>,
+    values?: Readonly<Record<string, number | number[] | boolean | string>>,
   ): this {
     // One per path, as on the live actor: an actor either wears an effect or it
     // does not. And RETUNING one retunes it — the second call wins — because

@@ -178,6 +178,7 @@ import {
 } from './moduleOptions';
 import {type OwnMeta} from './ownProperties';
 import {DRAWING_HEAD, MEMBER_HEAD, STEP_HEAD, TWEEN_HEAD} from './pageHeads';
+import {PICTURE_BLOCK, PICTURE_CHECK} from './pictureCheck';
 import {inHand} from './ruleMeta';
 import type {
   ActionMeta,
@@ -675,17 +676,20 @@ const effectParamValuesCode = (
      */
     const socket = (n: number): string =>
       generator.valueToCode(block, `EPARAM_${index}_${n}`, Order.NONE) ||
-      (sockets[n]?.kind === 'color'
-        ? // Exactly the components the effect declared. Padding to four would
-          // write an explicit alpha of 0 for a three-component default, and
-          // `rgba`'s "missing means opaque" could no longer see it was missing.
-          `[${(Array.isArray(parameter.defaultValue)
-            ? parameter.defaultValue
-            : [0, 0, 0]
-          )
-            .map((_unused, component) => fallback(component))
-            .join(', ')}]`
-        : fallback(n));
+      (sockets[n]?.kind === 'picture'
+        ? // No picture: the effect reads see-through there.
+          "''"
+        : sockets[n]?.kind === 'color'
+          ? // Exactly the components the effect declared. Padding to four would
+            // write an explicit alpha of 0 for a three-component default, and
+            // `rgba`'s "missing means opaque" could no longer see it was missing.
+            `[${(Array.isArray(parameter.defaultValue)
+              ? parameter.defaultValue
+              : [0, 0, 0]
+            )
+              .map((_unused, component) => fallback(component))
+              .join(', ')}]`
+          : fallback(n));
 
     // Colors arrive as `#rrggbb` — from the picker, or from any other color
     // block a learner plugged in — and a shader wants floats. The conversion
@@ -1057,10 +1061,7 @@ const worldChildrenOf = defineBlock({
   },
 });
 
-/** What a picture reports, and what a picture socket takes. */
-export const PICTURE_CHECK = 'Picture';
-/** `⟨picture⟩`: one of the project's pictures, as a value. */
-export const PICTURE_BLOCK = 'world_picture';
+export {PICTURE_BLOCK, PICTURE_CHECK};
 
 /**
  * One of the project's pictures, as a value: what a picture property holds

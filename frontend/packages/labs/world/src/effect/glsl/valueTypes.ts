@@ -33,6 +33,9 @@ export function componentCount(type: EffectValueType): number {
  * turn a feature on and off, with no conversion node in between.
  */
 export function parameterValueType(type: EffectParameterType): EffectValueType {
+  if (type === 'picture') {
+    return 'sampler2D';
+  }
   return type === 'bool' || type === 'int' || type === 'angle' ? 'float' : type;
 }
 
@@ -64,6 +67,9 @@ export function parameterRange(parameter: {
 export function defaultParameterValue(
   type: EffectParameterType,
 ): EffectLiteral {
+  if (type === 'picture') {
+    return 0;
+  }
   return type === 'bool' ? 1 : defaultLiteral(parameterValueType(type));
 }
 

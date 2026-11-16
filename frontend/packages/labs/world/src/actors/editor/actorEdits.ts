@@ -12,6 +12,7 @@ import {
   type EffectParamState,
 } from '../../blockly/extensions/effectParamsMutator';
 import {alignedStep} from '../../blockly/fields/FieldSlider';
+import {PICTURE_BLOCK} from '../../blockly/pictureCheck';
 import {projectRuleMetas} from '../../blockly/projectModules';
 import {memberLocalName, memberValue} from '../../blockly/ruleRegistry';
 import type {
@@ -481,7 +482,7 @@ export interface EffectSetting {
   socket: number;
   label: string;
   /** `angle` for a number its block sets with the dial (`world_angle`). */
-  type: 'number' | 'boolean' | 'color' | 'angle';
+  type: 'number' | 'boolean' | 'color' | 'angle' | 'picture';
   value: string;
   /** The bounds of a number its block draws as a slider, and its step. */
   range?: SettingRange;
@@ -598,6 +599,10 @@ function socketValue(
             typeof precision === 'number' ? precision : alignedStep(min, max),
         }
       : undefined;
+  // A picture's field is filled by Blockly; a row written here has none yet.
+  if (held?.type === PICTURE_BLOCK) {
+    return {field: 'SPRITE', value: String(fields.SPRITE ?? '')};
+  }
   for (const field of ['NUM', 'BOOL', 'COLOUR', 'ANGLE']) {
     if (field in fields) {
       const value = fields[field];
@@ -694,6 +699,9 @@ export function effectValues(
       }
       case 'bool':
         value = text(0) === undefined ? undefined : text(0) === 'true' ? 1 : 0;
+        break;
+      case 'picture':
+        // A project picture is no test picture; the preview keeps its own.
         break;
       default:
         value = number(0);

@@ -24,6 +24,7 @@ import {
   applyEffectToWorld,
   applyPadding,
   buildUniformValues,
+  pictureKeysOf,
   registerEffect,
   updateEffect,
 } from '../../effect/runtime';
@@ -344,6 +345,7 @@ export class EffectRegistry {
         compiled,
         effect.values,
       );
+      applied.controller.pictureKeys = pictureKeysOf(compiled, effect.values);
       applyPadding(applied.controller, compiled);
     }
   }

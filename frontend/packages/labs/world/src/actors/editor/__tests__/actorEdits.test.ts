@@ -213,6 +213,19 @@ describe('an effect', () => {
     expect(moveEffect(data, 'effects/nope', 0)).toBe(data);
   });
 
+  it('sets a picture by its file name', () => {
+    let data = addEffect(PLAYER, 'effects/pictureFill', [
+      {id: 'p', name: 'picture', type: 'picture', defaultValue: 0},
+    ]);
+    const [picture] = effectSettings(data.effects![0]);
+    expect(picture).toMatchObject({type: 'picture', value: ''});
+
+    data = setEffectSetting(data, 'effects/pictureFill', picture, 'stars.png');
+    expect(effectSettings(data.effects![0])[0].value).toBe('stars.png');
+    // The preview keeps its test picture: no project file is one.
+    expect(effectValues(data.effects![0]).has('p')).toBe(false);
+  });
+
   it('sets an angle with the dial', () => {
     let data = addEffect(PLAYER, 'effects/rainbow', [
       {id: 'd', name: 'direction', type: 'angle', defaultValue: 45},

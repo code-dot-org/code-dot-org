@@ -18,7 +18,7 @@ export type PhaserNamespace = typeof import('phaser');
  * what a game would naturally write.
  */
 export type EffectParameterValues = Readonly<
-  Record<string, EffectLiteral | boolean>
+  Record<string, EffectLiteral | boolean | string>
 >;
 
 /** A compiled effect registered with a renderer and ready to apply. */
@@ -59,6 +59,11 @@ export interface EffectFilterController {
   effect: RegisteredEffect;
   /** Parameter values by uniform name, ready to hand to `setUniform`. */
   uniformValues: Map<string, number | number[]>;
+  /**
+   * The texture key each picture parameter reads, in texture-unit order from
+   * unit 1 (`pictureKeysOf`); unit 0 is the picture being filtered.
+   */
+  pictureKeys: string[];
   /** Scene clock reading when this effect was applied, in milliseconds. */
   startedAt: number;
   /** Phaser's own: the room past the picture's edge (`applyPadding`). */

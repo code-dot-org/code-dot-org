@@ -1240,6 +1240,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                               type={setting.type}
                               value={setting.value}
                               range={setting.range}
+                              pictures={pictureNames}
                               isReadOnly={isReadOnly}
                               onValue={text =>
                                 edit(

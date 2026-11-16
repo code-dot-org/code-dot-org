@@ -30,6 +30,7 @@ import type {
 import {toHex} from '../../engine';
 import {COLOUR_CHECK} from '../colorCheck';
 import {effectParameters} from '../moduleOptions';
+import {PICTURE_BLOCK, PICTURE_CHECK} from '../pictureCheck';
 
 export const EFFECT_PARAMS_MUTATOR = 'effect_params_mutator';
 
@@ -80,7 +81,7 @@ const PARAM_INPUT = 'EPARAM_';
  * socket to understand instead of two, and it keeps alpha where the other
  * channels are rather than orphaned beside them.
  */
-export type ParamSocketKind = 'number' | 'boolean' | 'color';
+export type ParamSocketKind = 'number' | 'boolean' | 'color' | 'picture';
 
 export interface ParamSocket {
   kind: ParamSocketKind;
@@ -99,6 +100,7 @@ const SOCKETS: Record<EffectParameterType, readonly ParamSocket[]> = {
   ],
   vec3: [{kind: 'color'}],
   vec4: [{kind: 'color'}],
+  picture: [{kind: 'picture'}],
 };
 
 /** The sockets a parameter of this type occupies. */
@@ -150,6 +152,7 @@ const SOCKET_CHECK: Record<ParamSocketKind, string> = {
   number: 'Number',
   boolean: 'Boolean',
   color: COLOUR_CHECK,
+  picture: PICTURE_CHECK,
 };
 
 /**
@@ -180,6 +183,11 @@ export const socketShadow = (
       // declared default.
       fields: {COLOUR: toHex(componentsOf(parameter.defaultValue, 3))},
     };
+  }
+  if (socket.kind === 'picture') {
+    // Unset, so the field takes the project's first picture, or says there
+    // are none; the effect's own default is a test picture the game lacks.
+    return {type: PICTURE_BLOCK};
   }
   if (socket.kind === 'boolean') {
     return {

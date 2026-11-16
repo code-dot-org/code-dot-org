@@ -35,7 +35,9 @@ export interface AppliedEffectSpec {
    * parameter's own default when the driver builds the uniforms. Kept opaque
    * here like the document — the engine never reads a shader knob.
    */
-  readonly values?: Readonly<Record<string, number | number[] | boolean>>;
+  readonly values?: Readonly<
+    Record<string, number | number[] | boolean | string>
+  >;
 }
 
 /**

@@ -40,6 +40,7 @@ vi.mock('../../../effect/runtime', () => ({
   })),
   updateEffect: vi.fn(),
   buildUniformValues: vi.fn(() => new Map([['uParam', 1]])),
+  pictureKeysOf: vi.fn(() => []),
 }));
 
 const {

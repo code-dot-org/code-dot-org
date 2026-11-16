@@ -33,12 +33,35 @@ import type {
  * a game than `{glow: 1}` — and become the 1.0 or 0.0 the float uniform wants.
  */
 function toUniformValue(
-  value: number | boolean | readonly number[],
+  value: number | boolean | string | readonly number[],
 ): number | number[] {
   if (typeof value === 'boolean') {
     return value ? 1 : 0;
   }
+  if (typeof value === 'string') {
+    return 0;
+  }
   return typeof value === 'number' ? value : [...value];
+}
+
+/** The texture Phaser draws for a picture parameter given none: see-through. */
+export const NO_PICTURE = '__DEFAULT';
+
+/**
+ * The texture key each picture parameter reads, in texture-unit order from
+ * unit 1. A picture is named by its file in the project, which is the key the
+ * game loads it under; anything else is no picture.
+ */
+export function pictureKeysOf(
+  compiled: CompiledEffect,
+  values: EffectParameterValues = {},
+): string[] {
+  return compiled.parameters
+    .filter(parameter => parameter.kind === 'picture')
+    .map(parameter => {
+      const supplied = values[parameter.parameterId];
+      return typeof supplied === 'string' && supplied ? supplied : NO_PICTURE;
+    });
 }
 
 /**
@@ -82,7 +105,15 @@ export function buildUniformValues(
   values: EffectParameterValues = {},
 ): Map<string, number | number[]> {
   const uniforms = new Map<string, number | number[]>();
+  let unit = 0;
   for (const parameter of compiled.parameters) {
+    if (parameter.kind === 'picture') {
+      // A sampler is told its texture unit; the texture is bound to that
+      // unit by `setupTextures`.
+      unit += 1;
+      uniforms.set(parameter.name, unit);
+      continue;
+    }
     const supplied = values[parameter.parameterId];
     uniforms.set(
       parameter.name,
@@ -123,6 +154,23 @@ export function registerEffect(
         undefined,
         registered.compiled.fragmentSource,
       );
+    }
+
+    override setupTextures(
+      controller: Phaser.Filters.Controller,
+      textures: Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper[],
+    ): void {
+      const keys = (controller as unknown as EffectFilterController)
+        .pictureKeys;
+      const manager = controller.camera.scene.sys.textures;
+      keys.forEach((key, at) => {
+        const frame = manager.exists(key)
+          ? manager.getFrame(key)
+          : manager.getFrame(NO_PICTURE);
+        if (frame?.glTexture) {
+          textures[at + 1] = frame.glTexture;
+        }
+      });
     }
 
     override setupUniforms(
@@ -264,6 +312,7 @@ export function createEffectController(
   class EffectController extends phaser.Filters.Controller {
     effect = effect;
     uniformValues = buildUniformValues(effect.compiled, values);
+    pictureKeys = pictureKeysOf(effect.compiled, values);
     startedAt = camera.scene.time.now;
 
     constructor() {

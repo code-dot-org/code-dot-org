@@ -8,6 +8,8 @@ import {
 import {translate} from '../localization';
 import type {EffectLiteral, EffectValueType} from '../model/types';
 
+import {renderTestTexture, testTextures} from './testTextures';
+
 /**
  * A minimal WebGL renderer for compiled effects.
  *
@@ -37,8 +39,14 @@ const QUAD = new Float32Array([-1, -1, 3, -1, -1, 3]);
 export interface ShaderPreviewParameterValue {
   /** GLSL type of the uniform — `bool` and `int` knobs arrive as floats. */
   type: EffectValueType;
+  /** For a picture (`sampler2D`), the index of the test picture to read. */
   value: EffectLiteral;
+  /** For a picture, a picture to read in place of the test one. */
+  picture?: TexImageSource;
 }
+
+/** How big a test picture is drawn for a picture parameter, in pixels. */
+const PICTURE_SIZE = 128;
 
 /** Raised when the driver rejects a shader, carrying the driver's own log. */
 export class ShaderCompileError extends Error {
@@ -58,6 +66,8 @@ export class ShaderPreview {
   private readonly quadBuffer: WebGLBuffer;
   private program: WebGLProgram | null = null;
   private texture: WebGLTexture | null = null;
+  /** Each picture parameter's picture, uploaded once. */
+  private pictures = new Map<TexImageSource | number, WebGLTexture>();
   private uniformCache = new Map<string, WebGLUniformLocation | null>();
   private disposed = false;
 
@@ -111,7 +121,12 @@ export class ShaderPreview {
     if (!this.texture) {
       this.texture = gl.createTexture();
     }
-    gl.bindTexture(gl.TEXTURE_2D, this.texture);
+    this.upload(this.texture, source);
+  }
+
+  private upload(texture: WebGLTexture | null, source: TexImageSource): void {
+    const {gl} = this;
+    gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     // Non-power-of-two textures require clamped, non-mipmapped sampling in
@@ -159,8 +174,14 @@ export class ShaderPreview {
     this.setFloat(UNIFORM_EFFECT_TIME, effectTime);
     this.setVec2(UNIFORM_RESOLUTION, canvas.width, canvas.height);
 
+    let unit = 0;
     for (const [name, parameter] of parameters) {
-      this.setParameter(name, parameter);
+      if (parameter.type === 'sampler2D') {
+        unit += 1;
+        this.bindPicture(name, parameter, unit);
+      } else {
+        this.setParameter(name, parameter);
+      }
     }
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -236,6 +257,10 @@ export class ShaderPreview {
       gl.deleteTexture(this.texture);
       this.texture = null;
     }
+    for (const texture of this.pictures.values()) {
+      gl.deleteTexture(texture);
+    }
+    this.pictures.clear();
     gl.deleteBuffer(this.quadBuffer);
     this.uniformCache.clear();
 
@@ -248,6 +273,39 @@ export class ShaderPreview {
   }
 
   // --- internals ---
+
+  /** A picture parameter's picture, on its own texture unit. */
+  private bindPicture(
+    name: string,
+    {value, picture}: ShaderPreviewParameterValue,
+    unit: number,
+  ): void {
+    const {gl} = this;
+    const index = typeof value === 'number' ? value : 0;
+    const key = picture ?? index;
+    // Before any upload, which binds to the active unit; unit 0 is the
+    // picture being filtered.
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    let texture = this.pictures.get(key);
+    if (!texture) {
+      const source =
+        picture ??
+        renderTestTexture(testTextures[index] ?? testTextures[0], PICTURE_SIZE);
+      texture = gl.createTexture() ?? undefined;
+      if (!texture || !source) {
+        gl.activeTexture(gl.TEXTURE0);
+        return;
+      }
+      this.upload(texture, source);
+      this.pictures.set(key, texture);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.activeTexture(gl.TEXTURE0);
+    const location = this.locate(name);
+    if (location) {
+      gl.uniform1i(location, unit);
+    }
+  }
 
   private setParameter(
     name: string,

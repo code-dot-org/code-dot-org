@@ -102,7 +102,7 @@ distance; **From Polar** turns them back into a UV. Their angles are degrees
 clockwise from the right, as an angle knob reads, so a knob wires straight in;
 UV counts up the picture, so the sine's sign is turned.
 
-The library holds thirty-three effects on five shelves (`STOCK_GROUPS` in
+The library holds thirty-four effects on five shelves (`STOCK_GROUPS` in
 `stock/index.ts`, pinned in `stock.test.ts`), in the order they teach, shelf
 by shelf. The import dialog shows each shelf under its heading.
 Opened from the Actor Editor, the picker and the library show every effect on
@@ -114,7 +114,7 @@ stills in the browser; the committed stills are of the samples.
 - Over time: Pulse, Flash, Rainbow, Shine, Film Grain.
 - Moving the picture: Pixelate, Shake, Ripple, Wave, Radial Ripple, Swirl,
   Bulge.
-- Patterns: Scanlines, Vignette, Clouds, Dissolve, Fire.
+- Patterns: Scanlines, Vignette, Clouds, Dissolve, Fire, Picture Fill.
 - Edges and blur: Blur, Outline, Glow, Drop Shadow, Chromatic Aberration,
   Frozen.
 
@@ -257,6 +257,20 @@ its own (`parameterRange`). It is set with a dial everywhere it is set: the
 (`AngleInput`), and a small dial of the effect editor's own in the try-out
 strip (`effect/editor/AngleDial`), since that editor imports nothing from the
 rest of the lab. Rainbow's direction is the first.
+
+A `picture` is a second picture to read, a `sampler2D` uniform wired like
+the texture input into a Sample. Its default is the index of the test
+picture the editor and the stills read it as (`testTextures`), chosen in
+the parameter's popover and the try-out strip; no project file can be named
+there, since the effect editor knows none. The game has no default: the
+`add effect` socket takes the picture block (`world_picture`), the Actor
+Editor's setting a picture dropdown, and either names a project picture by
+file name, which is the key the game loads it under. An unset picture is
+Phaser's see-through `__DEFAULT`. The filter puts the texture each picture
+names on units 1 and on (`setupTextures`, `pictureKeysOf`) and tells each
+sampler its unit; unit 0 is the picture being filtered. The Actor Editor's
+square keeps the test picture, so a fill there is not the one the game
+draws. Picture Fill is the first.
 
 The socket layout for each parameter type is one definition (`paramSockets`),
 read both by the mutator that builds the sockets and by the generator that

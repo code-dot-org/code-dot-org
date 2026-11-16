@@ -12,6 +12,7 @@ import {
 } from '../glsl/valueTypes';
 import {translate} from '../localization';
 import type {EffectParameter, EffectParameterType} from '../model/types';
+import {testTextures} from '../preview/testTextures';
 
 import {LiteralInput} from './LiteralInput';
 import styles from './ParameterEditor.module.css';
@@ -26,6 +27,7 @@ const PARAMETER_TYPES: readonly EffectParameterType[] = [
   'vec2',
   'vec3',
   'vec4',
+  'picture',
 ];
 
 /** Fallback range for a whole-number knob, when none has been set. */
@@ -143,7 +145,23 @@ export function ParameterEditor({
           }
         />
 
-        {parameter.type === 'bool' ? (
+        {parameter.type === 'picture' ? (
+          // No picture of the project's can be named here: the editor knows
+          // only its test pictures, and this is the one the preview reads.
+          <SimpleDropdown
+            name="parameter-default"
+            size="s"
+            labelText={translate('Preview with')}
+            selectedValue={String(parameter.defaultValue)}
+            items={testTextures.map((texture, index) => ({
+              value: String(index),
+              text: texture.label,
+            }))}
+            onChange={event =>
+              onChange({defaultValue: Number(event.target.value)})
+            }
+          />
+        ) : parameter.type === 'bool' ? (
           // "Starts on" reads better than "default: 1" for a switch, and it
           // is the same 1-or-0 underneath.
           <Toggle

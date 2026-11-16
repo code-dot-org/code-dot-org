@@ -3,6 +3,8 @@ export {
   applyPadding,
   buildUniformValues,
   createEffectController,
+  NO_PICTURE,
+  pictureKeysOf,
   registerEffect,
   updateEffect,
 } from './effectFilter';
