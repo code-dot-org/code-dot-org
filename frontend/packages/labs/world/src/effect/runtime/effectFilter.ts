@@ -1,6 +1,7 @@
 import type {CompiledEffect} from '../compiler/types';
 import {
   UNIFORM_EFFECT_TIME,
+  UNIFORM_FRAME,
   UNIFORM_RESOLUTION,
   UNIFORM_TIME,
   UNIFORM_WRAP,
@@ -188,10 +189,14 @@ export function registerEffect(
         UNIFORM_EFFECT_TIME,
         (now - effectController.startedAt) / 1000,
       );
-      programManager.setUniform(UNIFORM_RESOLUTION, [
-        drawingContext.width,
-        drawingContext.height,
-      ]);
+      programManager.setUniform(
+        UNIFORM_RESOLUTION,
+        effectController.resolution ?? [
+          drawingContext.width,
+          drawingContext.height,
+        ],
+      );
+      programManager.setUniform(UNIFORM_FRAME, effectController.frame);
       programManager.setUniform(UNIFORM_WRAP, effectController.wrap);
 
       for (const [uniform, value] of effectController.uniformValues) {
@@ -329,6 +334,8 @@ export function createEffectController(
     startedAt = camera.scene.time.now;
     target = on;
     wrap = hostWrap(on);
+    frame = [0, 0, 1, 1];
+    resolution: number[] | undefined = undefined;
 
     constructor() {
       super(camera, effect.renderNodeName);

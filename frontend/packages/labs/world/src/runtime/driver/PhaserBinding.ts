@@ -76,6 +76,12 @@ const VIEW_HEIGHT = VIEWPORT_HEIGHT;
 // and is why the factor wants to be whole.
 const GAME_WIDTH = VIEW_WIDTH * RENDER_SCALE;
 const GAME_HEIGHT = VIEW_HEIGHT * RENDER_SCALE;
+/**
+ * How far past a Viewport, in world pixels, a camera wearing world effects
+ * draws, unless an effect asks for more room (`padding`): enough that a
+ * gentle warp at the edge reads the map rather than stretching the border.
+ */
+const WORLD_EFFECT_MARGIN = 16;
 
 /**
  * How far the view has moved from where a camera rests.
@@ -300,10 +306,43 @@ export class PhaserBinding {
      * shifted like a layer's, because the clip has to come from somewhere,
      * and a camera's viewport is exactly that.
      */
-    /** The World's space, whose container wears the World's effects. */
+    /** The World's space, whose Viewports wear the World's effects. */
     let worldSpace: string | undefined;
-    /** The map's size, which a World effect's picture is. */
+    /** The map's size, which a world effect's UV spans. */
     let worldBounds: {x: number; y: number} | undefined;
+
+    /**
+     * Point each world effect on a Viewport's camera at the map: its frame
+     * is the camera's window, margin and all, as a share of the map, so the
+     * effect's UV is a place on the map; its resolution is the map's, so a
+     * pixel in a graph is a world pixel; and the last crops the margin.
+     * UV counts up the map, as it counts up an actor's picture.
+     */
+    const frameWorldEffects = (
+      camera: Phaser.Cameras.Scene2D.Camera,
+      at: {x: number; y: number},
+      map: {x: number; y: number},
+      zoom: number,
+      margin: number,
+    ) => {
+      const across = camera.width / zoom;
+      const down = camera.height / zoom;
+      const left = at.x - across / 2;
+      const top = at.y - down / 2;
+      const frame = [
+        left / map.x,
+        1 - (top + down) / map.y,
+        across / map.x,
+        down / map.y,
+      ];
+      const applied = effectRegistry.appliedOn(camera);
+      applied.forEach(({controller}, index) => {
+        controller.frame = frame;
+        controller.resolution = [map.x, map.y];
+        const crop = index === applied.length - 1 ? margin : 0;
+        controller.setPaddingOverride(crop, crop, -crop, -crop);
+      });
+    };
     const spaceHosts = new Map<
       string,
       {
@@ -1061,30 +1100,23 @@ export class PhaserBinding {
       syncViewSize(scene);
       syncBackdrops(scene);
 
-      // World effects filter the map itself (specs/VIEWPORT.md, "Effects on
-      // a Camera"): the World's container, at the map's size from its corner,
-      // whatever the camera shows of it, as last frame left it. Each Viewport
-      // onto the World then shows the filtered map. Without a World space,
-      // the World is the main camera's to draw, and so are its effects.
-      // Reconciled each frame, so a world effect can come and go in play.
-      const effects = world.effects();
-      const worldHost = worldSpace ? spaceHosts.get(worldSpace) : undefined;
+      // World effects are filters on each Viewport camera onto the World
+      // (specs/VIEWPORT.md, "Effects on a Camera"), reading the map in its
+      // own coordinates, so an effect stays put on the map as the camera
+      // moves (`uFrame`, set with the cameras below). Without a Viewport onto
+      // the World, the main camera draws it, and wears them. Reconciled each
+      // frame, as last frame left the cameras, so one can come and go.
+      const worldEffects = world.effects();
+      const viewing = [...spaceHosts.values()].filter(
+        host => worldSpace !== undefined && host.mirrors === worldSpace,
+      );
       effectRegistry.reconcileCamera(
         scene,
         scene.cameras.main,
-        worldHost ? [] : effects,
+        viewing.length ? [] : worldEffects,
       );
-      if (worldHost && worldBounds) {
-        const map = worldHost.inner;
-        effectRegistry.reconcile(scene, map as never, effects, 'world');
-        if (map.filters) {
-          map.focusFiltersOverride(map.x, map.y, worldBounds.x, worldBounds.y);
-          // A Container measures 0 by 0, so Phaser takes it as filtered
-          // in the drawing camera's frame and composites the result
-          // untransformed, at one pixel per world pixel in the corner.
-          // Cleared, the result goes where the map is, at the camera's zoom.
-          map.filtersFocusContext = false;
-        }
+      for (const host of viewing) {
+        effectRegistry.reconcileCamera(scene, host.camera, worldEffects);
       }
 
       const snapshot = world.renderSnapshot() as RenderState[];
@@ -1489,16 +1521,39 @@ export class PhaserBinding {
         const matrix = group.getWorldTransformMatrix();
         const width = space.view.x * Math.abs(matrix.scaleX);
         const height = space.view.y * Math.abs(matrix.scaleY);
+        const zoom = RENDER_SCALE * Math.abs(matrix.scaleX) * space.camera.zoom;
+        // A camera wearing world effects draws a margin past the Viewport,
+        // so a filter reading just off-screen finds the map there; its last
+        // filter crops the margin away again.
+        const wearing =
+          worldEffects.length > 0 &&
+          worldBounds !== undefined &&
+          host.mirrors === worldSpace;
+        const margin = wearing
+          ? Math.ceil(
+              Math.max(
+                WORLD_EFFECT_MARGIN,
+                ...worldEffects.map(effect => effect.document.padding ?? 0),
+              ) * zoom,
+            )
+          : 0;
         host.camera.setViewport(
-          (matrix.tx - width / 2) * RENDER_SCALE,
-          (matrix.ty - height / 2) * RENDER_SCALE,
-          width * RENDER_SCALE,
-          height * RENDER_SCALE,
+          (matrix.tx - width / 2) * RENDER_SCALE - margin,
+          (matrix.ty - height / 2) * RENDER_SCALE - margin,
+          width * RENDER_SCALE + margin * 2,
+          height * RENDER_SCALE + margin * 2,
         );
-        host.camera.setZoom(
-          RENDER_SCALE * Math.abs(matrix.scaleX) * space.camera.zoom,
-        );
+        host.camera.setZoom(zoom);
         host.camera.centerOn(space.camera.x, space.camera.y);
+        if (wearing) {
+          frameWorldEffects(
+            host.camera,
+            space.camera,
+            worldBounds!,
+            zoom,
+            margin,
+          );
+        }
         // The space's own sky, painted inside its rectangle; none leaves the
         // box see-through, as it always was (`World.setBackgroundColor`).
         const [r, g, b, a] = space.clearColor ?? [0, 0, 0, 0];

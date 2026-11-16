@@ -73,8 +73,6 @@ export function applyEffectToActor(
   actor: FilterableGameObject,
   effect: RegisteredEffect,
   values: EffectParameterValues = {},
-  /** `world` for the World's own container, the whole map. */
-  target: 'actor' | 'world' = 'actor',
 ): AppliedEffect {
   actor.enableFilters();
 
@@ -90,13 +88,7 @@ export function applyEffectToActor(
   // Filters render through the Game Object's own filter camera, not the
   // scene's main camera, so that is the camera the controller belongs to.
   const camera = actor.filterCamera;
-  const controller = createEffectController(
-    phaser,
-    camera,
-    effect,
-    values,
-    target,
-  );
+  const controller = createEffectController(phaser, camera, effect, values);
   return attach(filters.internal, controller, effect, camera);
 }
 

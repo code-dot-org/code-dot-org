@@ -47,7 +47,7 @@ describe('compileEffect', () => {
     expect(fragmentSource).toContain('varying vec2 outTexCoord;');
     // Each node's result is a named local — the shader reads like the graph.
     expect(fragmentSource).toContain(
-      'vec4 sample_1 = effectRead(uMainSampler, outTexCoord, uWrap);',
+      'vec4 sample_1 = effectRead(uMainSampler, (outTexCoord * uFrame.zw + uFrame.xy), uWrap, uFrame);',
     );
     expect(fragmentSource).toContain('gl_FragColor = sample_1;');
   });
@@ -62,10 +62,33 @@ describe('compileEffect', () => {
     };
 
     expect(compileEffect(repeating).fragmentSource).toContain(
-      'effectRead(uMainSampler, outTexCoord, 2.0)',
+      'effectRead(uMainSampler, (outTexCoord * uFrame.zw + uFrame.xy), 2.0, uFrame)',
     );
     expect(compileEffect(document).fragmentSource).toContain(
-      'effectRead(uMainSampler, outTexCoord, uWrap)',
+      'effectRead(uMainSampler, (outTexCoord * uFrame.zw + uFrame.xy), uWrap, uFrame)',
+    );
+  });
+
+  it('reads a picture parameter through no frame', () => {
+    // A picture parameter is all of itself; only the picture being filtered
+    // is a window onto a larger one.
+    const document = documentWith(
+      [{id: 'sample-1', type: 'sample', position: at()}],
+      [
+        edge(
+          {node: parameterNodeId('pic'), port: GHOST_PORT},
+          {node: 'sample-1', port: 'texture'},
+        ),
+        edge(
+          {node: 'sample-1', port: 'color'},
+          {node: OUTPUT_NODE_ID, port: GHOST_PORT},
+        ),
+      ],
+      [{id: 'pic', name: 'pic', type: 'picture', defaultValue: 0}],
+    );
+
+    expect(compileEffect(document).fragmentSource).toContain(
+      'uWrap, vec4(0.0, 0.0, 1.0, 1.0))',
     );
   });
 
@@ -201,7 +224,9 @@ describe('compileEffect', () => {
     );
 
     const {fragmentSource} = compileEffect(document);
-    expect(fragmentSource).toContain('float length_1 = length(outTexCoord);');
+    expect(fragmentSource).toContain(
+      'float length_1 = length((outTexCoord * uFrame.zw + uFrame.xy));',
+    );
     expect(fragmentSource).toContain(
       'gl_FragColor = vec4(vec3(length_1), 1.0);',
     );
@@ -471,7 +496,7 @@ describe('compileEffect', () => {
         [
           '    // Read the picture.',
           '    // This is where the color comes from.',
-          '    vec4 sample_1 = effectRead(uMainSampler, outTexCoord, uWrap);',
+          '    vec4 sample_1 = effectRead(uMainSampler, (outTexCoord * uFrame.zw + uFrame.xy), uWrap, uFrame);',
         ].join('\n'),
       );
     });
@@ -619,7 +644,7 @@ describe('compileEffect', () => {
       const {fragmentSource, resolvedPortTypes} = compileEffect(document);
 
       expect(fragmentSource).toContain(
-        'vec4 sample_2 = effectRead(uMainSampler, sample_1.zx, uWrap);',
+        'vec4 sample_2 = effectRead(uMainSampler, sample_1.zx, uWrap, uFrame);',
       );
       // The vec2 port took a vec2; no coercion was needed or invented.
       expect(resolvedPortTypes['sample-2'].color).toBe('vec4');
@@ -891,6 +916,51 @@ describe('compileEffect', () => {
       );
     });
 
+    it('passes a texture to a function with the frame it is read through', () => {
+      // look(t) = sample t at the UV: the picture being filtered, passed in.
+      const look = {
+        id: 'fn2',
+        name: 'Look',
+        outputType: 'vec4' as const,
+        parameters: [
+          {id: 'tex', name: 't', type: 'picture' as const, defaultValue: 0},
+        ],
+        nodes: [{id: 'sample-1', type: 'sample', position: at()}],
+        edges: [
+          edge(
+            {node: parameterNodeId('tex'), port: GHOST_PORT},
+            {node: 'sample-1', port: 'texture'},
+          ),
+          edge(
+            {node: 'sample-1', port: 'color'},
+            {node: OUTPUT_NODE_ID, port: GHOST_PORT},
+          ),
+        ],
+      };
+      const document = documentUsing(
+        [look],
+        [{id: 'call-1', type: 'fn:fn2', position: at()}],
+        [
+          edge(
+            {node: INPUT_TEXTURE_NODE_ID, port: GHOST_PORT},
+            {node: 'call-1', port: 'tex'},
+          ),
+          edge(
+            {node: 'call-1', port: 'out'},
+            {node: OUTPUT_NODE_ID, port: GHOST_PORT},
+          ),
+        ],
+      );
+
+      const {fragmentSource} = compileEffect(document);
+
+      expect(fragmentSource).toContain(
+        'vec4 fn_fn2(sampler2D p_tex, vec4 p_tex_frame)',
+      );
+      expect(fragmentSource).toContain('uWrap, p_tex_frame)');
+      expect(fragmentSource).toContain('fn_fn2(uMainSampler, uFrame)');
+    });
+
     it('feeds an unwired function input its default literal', () => {
       const document = documentUsing(
         [wobble],
@@ -1127,7 +1197,7 @@ describe('compileEffect', () => {
 
       // The radial gradient from the spec's worked example.
       expect(fragmentSource).toContain(
-        'float distance_1 = distance(outTexCoord, vec2(0.5, 0.5));',
+        'float distance_1 = distance((outTexCoord * uFrame.zw + uFrame.xy), vec2(0.5, 0.5));',
       );
       expect(fragmentSource).toContain(
         'gl_FragColor = vec4(vec3(distance_1), 1.0);',

@@ -1,5 +1,6 @@
 import {
   UNIFORM_EFFECT_TIME,
+  UNIFORM_FRAME,
   UNIFORM_MAIN_SAMPLER,
   UNIFORM_TIME,
   VARYING_TEX_COORD,
@@ -58,7 +59,8 @@ export const inputGhosts: readonly EffectGhost[] = [
       'Which pixel this run is computing, from (0,0) at one corner to (1,1) at the other.',
     type: 'vec2',
     role: 'source',
-    glsl: VARYING_TEX_COORD,
+    // On the world, a place on the map rather than in the camera's window.
+    glsl: `(${VARYING_TEX_COORD} * ${UNIFORM_FRAME}.zw + ${UNIFORM_FRAME}.xy)`,
   },
   {
     id: INPUT_TIME_NODE_ID,

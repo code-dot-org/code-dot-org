@@ -135,11 +135,9 @@ export class EffectRegistry {
     scene: Phaser.Scene,
     object: FilterableGameObject,
     effects: readonly AppliedEffectSpec[],
-    /** `world` for the World's container, the whole map. */
-    target: 'actor' | 'world' = 'actor',
   ): void {
     this.reconcileInto(scene, object, effects, (registered, values) =>
-      applyEffectToActor(this.phaser, object, registered, values, target),
+      applyEffectToActor(this.phaser, object, registered, values),
     );
   }
 
@@ -276,6 +274,13 @@ export class EffectRegistry {
         live.set(path, entry);
       }
     }
+  }
+
+  /** The effects attached to an object or camera now, in the order they run. */
+  appliedOn(target: object): AppliedEffect[] {
+    return [...(this.attached.get(target)?.values() ?? [])].map(
+      entry => entry.applied,
+    );
   }
 
   /** Compile and register an effect, or return undefined having reported why. */

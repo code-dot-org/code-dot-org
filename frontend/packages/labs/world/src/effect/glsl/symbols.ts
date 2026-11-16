@@ -25,6 +25,15 @@ export const UNIFORM_RESOLUTION = 'uResolution';
  * world. Left at 0, which is clear, by the editor's preview.
  */
 export const UNIFORM_WRAP = 'uWrap';
+/**
+ * Where the picture being filtered sits in the effect's UV: UV is the frame's
+ * coordinate times `.zw` plus `.xy`. Identity for an actor and in the
+ * preview; for the world, the camera's window onto the map, so UV is a place
+ * on the map and an effect stays put as the camera moves.
+ */
+export const UNIFORM_FRAME = 'uFrame';
+/** The frame of a picture that is all of itself, a picture parameter's. */
+export const IDENTITY_FRAME = 'vec4(0.0, 0.0, 1.0, 1.0)';
 
 const PARAMETER_UNIFORM_PREFIX = 'uParam_';
 

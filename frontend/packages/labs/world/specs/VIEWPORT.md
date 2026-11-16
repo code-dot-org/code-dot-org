@@ -125,17 +125,25 @@ half's Camera.
 
 Three scopes, each filtering a different picture:
 
-- **World**: the whole map, its picture the map's size whatever any camera
-  shows of it, so a ripple stays put on the map as the camera moves. Built:
-  `add effect … to the world` filters the World's container
-  (`PhaserBinding`, `sync`), focused on the map from its corner
-  (`focusFiltersOverride`), and each Viewport onto the World shows the
-  filtered map. A Container measures 0 by 0, so Phaser would composite it as
-  if filtered in the drawing camera's frame; `filtersFocusContext` is cleared
-  so the result goes where the map is, at the camera's zoom. The picture is
-  one pixel per world pixel. Auto edges stretch at the map's border. Before
-  this, a world effect was on the main camera, which skips the World's
-  actors when a Viewport draws them, and showed nothing.
+- **World**: the map, in the map's own coordinates, so a ripple stays put
+  on the map as the camera moves and scales; the effect's UV is a place on
+  the map, from its corner, whether or not that corner is on screen. Built:
+  `add effect … to the world` is a filter on each Viewport camera onto the
+  World (`PhaserBinding`, `sync`), or on the main camera when none is. The
+  camera draws a margin past its Viewport, 16 world pixels or an effect's
+  `padding` if more, so a filter reading just off-screen finds the map there;
+  the last filter crops it back off with negative padding. Each frame, every
+  filter is told the camera's window as a share of the map (`uFrame`,
+  `frameWorldEffects`) and the map's size as its resolution, so a pixel in a
+  graph is a world pixel. A read converts the effect's UV through the frame of
+  the texture it reads (the compiler pairs each texture with one: `uFrame` for
+  the picture being filtered, none for a picture parameter, and a companion
+  argument for a function's texture input), and the Edge setting applies at
+  the map's border, not the window's. Only the map near the view is drawn;
+  rendering the whole map to filter it was tried and dropped. Before this, a
+  world effect was on the main camera, which skips the World's actors when a
+  Viewport draws them, and showed nothing. The margin is part of the camera,
+  so a click a little outside the Viewport can land on the map there.
 - **Viewport**: just that view on the screen, on the Viewport's camera.
   PROPOSED; no block yet.
 - **Screen**: the HUD and the viewport together. Phaser has no filter over

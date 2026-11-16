@@ -1,6 +1,7 @@
 import {
   UNIFORM_WRAP,
   UNIFORM_EFFECT_TIME,
+  UNIFORM_FRAME,
   UNIFORM_MAIN_SAMPLER,
   UNIFORM_RESOLUTION,
   UNIFORM_TIME,
@@ -60,6 +61,7 @@ export function buildFragmentShader(parts: FragmentShaderParts): string {
     `uniform float ${UNIFORM_EFFECT_TIME};`,
     `uniform vec2 ${UNIFORM_RESOLUTION};`,
     `uniform float ${UNIFORM_WRAP};`,
+    `uniform vec4 ${UNIFORM_FRAME};`,
   );
 
   if (parts.parameterUniforms.length > 0) {

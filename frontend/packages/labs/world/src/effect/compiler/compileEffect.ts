@@ -1,4 +1,9 @@
-import {buildParameterUniformNames} from '../glsl/symbols';
+import {
+  buildParameterUniformNames,
+  IDENTITY_FRAME,
+  UNIFORM_FRAME,
+  UNIFORM_MAIN_SAMPLER,
+} from '../glsl/symbols';
 import {
   applySwizzle,
   coerce,
@@ -92,6 +97,23 @@ export function compileEffect(
 
   const uniformNames = buildParameterUniformNames(document.parameters);
   const usedParameterIds = new Set<string>();
+  /**
+   * The frame each texture expression is read through, by expression: the
+   * picture being filtered through `uFrame`, a picture parameter through
+   * none, and a function's texture argument through the frame passed with it.
+   * Textures only ever come from these, so the expression is the key.
+   */
+  const samplerFrames = new Map<string, string>([
+    [UNIFORM_MAIN_SAMPLER, UNIFORM_FRAME],
+  ]);
+  for (const parameter of document.parameters) {
+    if (parameter.type === 'picture') {
+      samplerFrames.set(uniformNames.get(parameter.id)!, IDENTITY_FRAME);
+    }
+  }
+  const frameOf = (expression: string | undefined): string =>
+    (expression !== undefined && samplerFrames.get(expression)) ||
+    IDENTITY_FRAME;
 
   /** Top-level GLSL declarations, in dependency order. Shared by all scopes. */
   const helpers = new Map<string, string>();
@@ -359,6 +381,11 @@ export function compileEffect(
                 nodeId,
                 inputs,
                 types,
+                frames: Object.fromEntries(
+                  definition.inputs
+                    .filter(input => input.type === 'sampler2D')
+                    .map(input => [input.id, frameOf(inputs[input.id])]),
+                ),
                 settings: Object.fromEntries(
                   (definition.settings ?? []).map(setting => [
                     setting.id,
@@ -443,7 +470,12 @@ export function compileEffect(
 
     const helperName = ensureFunctionCompiled(fn);
     const {inputs, types} = resolved;
-    const args = fn.parameters.map(input => inputs[input.id]);
+    // A texture argument carries its frame along with it.
+    const args = fn.parameters.flatMap(input =>
+      input.type === 'picture'
+        ? [inputs[input.id], frameOf(inputs[input.id])]
+        : [inputs[input.id]],
+    );
     return {
       outputs: {out: `${helperName}(${args.join(', ')})`},
       types,
@@ -459,6 +491,12 @@ export function compileEffect(
     compilingFunctions.add(fn.id);
     try {
       const argNames = buildParameterUniformNames(fn.parameters, 'p_');
+      for (const input of fn.parameters) {
+        if (input.type === 'picture') {
+          const argument = argNames.get(input.id)!;
+          samplerFrames.set(argument, `${argument}_frame`);
+        }
+      }
       const walker = createWalker(fn, nodeId =>
         emitFunctionGhost(fn, argNames, nodeId),
       );
@@ -493,10 +531,12 @@ export function compileEffect(
       helperNamesTaken.add(name);
 
       const parameterList = fn.parameters
-        .map(
-          input =>
-            `${parameterValueType(input.type)} ${argNames.get(input.id)}`,
-        )
+        .flatMap(input => {
+          const argument = `${parameterValueType(input.type)} ${argNames.get(input.id)}`;
+          return input.type === 'picture'
+            ? [argument, `vec4 ${argNames.get(input.id)}_frame`]
+            : [argument];
+        })
         .join(', ');
       helpers.set(
         name,

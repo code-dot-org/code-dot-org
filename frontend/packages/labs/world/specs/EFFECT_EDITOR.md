@@ -98,8 +98,10 @@ past the picture's edge, an outline or a glow, says how far in its document's
 (`effectFilter.applyPadding`), again after a recompile.
 
 Every read of a texture, by Sample, Sample Nearby, Blur and Edge Detect, goes
-through one helper (`effectRead`), which decides what a read past the
-picture's edge gives rather than leaving it to the texture: Phaser wraps a
+through one helper (`effectRead`), which applies the Edge in the effect's UV,
+where 0 to 1 is the picture or, for a world effect, the map, then finds the
+point in the texture through its frame (`uFrame`; see VIEWPORT.md, "World"). It never leaves the edge to the
+texture: Phaser wraps a
 power-of-two texture with REPEAT and any other with CLAMP_TO_EDGE, so a
 glow once drew copies of a coin round it, and the preview, which clamps,
 disagreed with the game. Each of those four nodes has an Edge setting:

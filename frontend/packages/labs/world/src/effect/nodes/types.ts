@@ -51,6 +51,11 @@ export interface EffectEmitContext {
   readonly nodeId: string;
   /** Each of the definition's settings, defaults filled in. */
   readonly settings: Readonly<Record<string, string>>;
+  /**
+   * For each texture input, the frame of the picture it reads (`uFrame`): a
+   * texture read converts UV through it to the picture's own coordinates.
+   */
+  readonly frames: Readonly<Record<string, string>>;
   /** GLSL expression per input port id. */
   readonly inputs: Readonly<Record<string, string>>;
   /** Resolved concrete type per port id, inputs and outputs alike. */

@@ -1,5 +1,6 @@
 import {
   UNIFORM_EFFECT_TIME,
+  UNIFORM_FRAME,
   UNIFORM_MAIN_SAMPLER,
   UNIFORM_RESOLUTION,
   UNIFORM_TIME,
@@ -173,6 +174,12 @@ export class ShaderPreview {
     this.setFloat(UNIFORM_TIME, time);
     this.setFloat(UNIFORM_EFFECT_TIME, effectTime);
     this.setVec2(UNIFORM_RESOLUTION, canvas.width, canvas.height);
+    // The preview's picture is all of itself; unset, the frame's scale would
+    // be zero and every read divide by it.
+    const frame = this.locate(UNIFORM_FRAME);
+    if (frame) {
+      gl.uniform4f(frame, 0, 0, 1, 1);
+    }
 
     let unit = 0;
     for (const [name, parameter] of parameters) {
