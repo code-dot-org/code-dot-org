@@ -11,7 +11,7 @@ import {
   toParamState,
   type EffectParamState,
 } from '../../blockly/extensions/effectParamsMutator';
-import {niceStep} from '../../blockly/fields/FieldSlider';
+import {alignedStep} from '../../blockly/fields/FieldSlider';
 import {projectRuleMetas} from '../../blockly/projectModules';
 import {memberLocalName, memberValue} from '../../blockly/ruleRegistry';
 import type {
@@ -576,7 +576,8 @@ function socketValue(
       ? {
           min,
           max,
-          step: typeof precision === 'number' ? precision : niceStep(min, max),
+          step:
+            typeof precision === 'number' ? precision : alignedStep(min, max),
         }
       : undefined;
   for (const field of ['NUM', 'BOOL', 'COLOUR']) {

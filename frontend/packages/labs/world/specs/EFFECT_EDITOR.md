@@ -236,7 +236,9 @@ text anyone sees, and each is load-bearing:
   colour_picker".
 
 Values snap to a step derived from the range (about a hundred positions across
-it, rounded to 1, 2 or 5 times a power of ten), which is finer than the track
+it, rounded to 1, 2 or 5 times a power of ten, and made finer until the
+minimum is on its grid: a slider counts from its minimum, so 0.1 from 0.25
+never reaches 1, and the Actor Editor takes 0.05 there, `alignedStep`), which is finer than the track
 can resolve and coarse enough that every value reads cleanly. The step governs
 the typed value as well as the dragged one: a knob whose slider snaps to 0.02
 but whose text box accepts 0.0234 would be showing a value its own control

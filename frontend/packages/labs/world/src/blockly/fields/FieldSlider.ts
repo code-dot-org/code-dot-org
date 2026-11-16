@@ -73,6 +73,25 @@ export function niceStep(min: number, max: number): number {
   return nice * magnitude;
 }
 
+/**
+ * `niceStep`, made finer until `min` is on its grid: a slider counts its steps
+ * from its minimum, so 0.1 from 0.25 offers 0.95 and 1.05 and never 1. Finer
+ * by the same 1, 2, 5 pattern, so 0.1 becomes 0.05 there.
+ */
+export function alignedStep(min: number, max: number): number {
+  const onGrid = (value: number, by: number) =>
+    Math.abs(value / by - Math.round(value / by)) < 1e-9;
+  let step = niceStep(min, max);
+  // Ten times finer at most each round, and the grid of 0 always fits.
+  for (let rounds = 0; step > 0 && !onGrid(min, step) && rounds < 6; rounds++) {
+    const finer = [step / 2, step / 5, step / 10].map(one =>
+      Number(one.toPrecision(6)),
+    );
+    step = finer.find(one => onGrid(min, one)) ?? finer[2];
+  }
+  return step;
+}
+
 export type FieldSliderConfig = Blockly.FieldNumberFromJsonConfig;
 
 export class FieldSlider extends Blockly.FieldNumber {
