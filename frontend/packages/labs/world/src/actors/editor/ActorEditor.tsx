@@ -381,7 +381,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
     () => drawnEffects.map(one => one.path),
     [drawnEffects],
   );
-  const effectPreviews = useEffectPreviews(effectDocuments, effectPaths);
   /** The effect whose row is pointed at or focused, which runs. */
   const [runningEffect, setRunningEffect] = useState<string | null>(null);
   const stopEffect = (effect: string) =>
@@ -446,6 +445,13 @@ export const ActorEditor = (props: CustomEditorProps) => {
       alive = false;
     };
   }, [contents, hasCompiled, modulePath, worldPath]);
+
+  // Effects shown on this actor, not on each one's own sample.
+  const effectPreviews = useEffectPreviews(
+    effectDocuments,
+    effectPaths,
+    picture,
+  );
 
   /**
    * What it can look like: the project's pictures that are not backdrops;
@@ -1405,6 +1411,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
               {picking && (
                 <EffectPicker
                   title="Add Effect"
+                  own={picture}
                   hidden={(data.effects ?? []).map(one => one.effect)}
                   onPick={path => {
                     setPicking(false);

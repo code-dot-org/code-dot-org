@@ -105,6 +105,9 @@ UV counts up the picture, so the sine's sign is turned.
 The library holds thirty-three effects on five shelves (`STOCK_GROUPS` in
 `stock/index.ts`, pinned in `stock.test.ts`), in the order they teach, shelf
 by shelf. The import dialog shows each shelf under its heading.
+Opened from the Actor Editor, the picker and the library show every effect on
+that actor's own picture instead of each effect's sample, and draw those
+stills in the browser; the committed stills are of the samples.
 
 - Color: Tint, Invert, Brightness & Contrast, Fade, Silhouette, Grayscale,
   Sepia, Gradient Map, Hue Shift, Posterize.

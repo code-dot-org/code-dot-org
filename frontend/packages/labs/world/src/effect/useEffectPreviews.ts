@@ -77,6 +77,12 @@ export function useEffectPreviews(
   documents: readonly EffectDocument[],
   /** Stock ids, parallel to `documents` — what the committed stills key on. */
   ids: readonly string[],
+  /**
+   * A picture to show every effect on in place of each one's own sample: the
+   * actor the effect is being chosen for. The committed stills are then of no
+   * use, and every still is drawn.
+   */
+  own?: string,
 ): EffectPreviews {
   // Compiling is pure and cheap; drawing is neither, so they are separate.
   const compiled = useMemo(
@@ -110,6 +116,7 @@ export function useEffectPreviews(
   );
   const [canAnimate, setCanAnimate] = useState(false);
   const reduced = useReducedMotion();
+  const ownSample = useOwnSample(own);
 
   // The sample the live canvas runs its shader over, and the question of
   // whether it can run one at all. Both only matter for the hovered row, so
@@ -121,6 +128,9 @@ export function useEffectPreviews(
     const drawn = new Map<string, TexImageSource | null>();
     setTextures(
       documents.map(document => {
+        if (ownSample) {
+          return ownSample;
+        }
         const id = document.testTexture ?? FALLBACK_TEXTURE;
         if (!drawn.has(id)) {
           drawn.set(id, renderTestTexture(findTestTexture(id), SAMPLE_SIZE));
@@ -129,7 +139,7 @@ export function useEffectPreviews(
       }),
     );
     setCanAnimate(hasWebGL());
-  }, [documents]);
+  }, [documents, ownSample]);
 
   // Stills for the documents the library has none for — a project's own
   // effects, which the learner may have changed. Drawn here as the build
@@ -138,22 +148,35 @@ export function useEffectPreviews(
     readonly (string | null | undefined)[]
   >([]);
   useEffect(() => {
+    if (own && !ownSample) {
+      // Still loading: the stills on the effects' own samples would be
+      // pictures of something else.
+      setDrawnStills([]);
+      return;
+    }
     setDrawnStills(
       drawMissingStills(
         compiled,
-        documents.map(document => document.testTexture ?? FALLBACK_TEXTURE),
-        ids.map(id => EFFECT_STILLS[id] !== undefined),
+        documents.map(document =>
+          ownSample
+            ? {key: `own:${own}`, sample: ownSample}
+            : {key: document.testTexture ?? FALLBACK_TEXTURE},
+        ),
+        ids.map(id => !ownSample && EFFECT_STILLS[id] !== undefined),
       ),
     );
-  }, [compiled, documents, ids]);
+  }, [compiled, documents, ids, own, ownSample]);
 
   const previews = useMemo(
     () =>
       compiled.map((effect, index) => ({
         ...effect,
-        still: EFFECT_STILLS[ids[index]] ?? drawnStills[index] ?? null,
+        still:
+          (own ? undefined : EFFECT_STILLS[ids[index]]) ??
+          drawnStills[index] ??
+          null,
       })),
-    [compiled, ids, drawnStills],
+    [compiled, ids, drawnStills, own],
   );
 
   return {
@@ -179,12 +202,13 @@ function drawMissingStills(
     fragmentSource: string | null;
     parameters: ReadonlyMap<string, ShaderPreviewParameterValue>;
   }>,
-  samples: readonly string[],
+  /** A test texture's id, or a picture already drawn and its key. */
+  samples: ReadonlyArray<{key: string; sample?: TexImageSource}>,
   committed: readonly boolean[],
 ): Array<string | null | undefined> {
   const keyOf = (index: number) =>
     JSON.stringify([
-      samples[index],
+      samples[index].key,
       compiled[index].fragmentSource,
       [...compiled[index].parameters],
     ]);
@@ -208,14 +232,14 @@ function drawMissingStills(
       let still: string | null = null;
       if (preview) {
         try {
-          const id = samples[index];
-          if (!samplesDrawn.has(id)) {
+          const {key, sample: given} = samples[index];
+          if (!samplesDrawn.has(key)) {
             samplesDrawn.set(
-              id,
-              renderTestTexture(findTestTexture(id), SAMPLE_SIZE),
+              key,
+              given ?? renderTestTexture(findTestTexture(key), SAMPLE_SIZE),
             );
           }
-          const sample = samplesDrawn.get(id);
+          const sample = samplesDrawn.get(key);
           if (sample) {
             preview.setTexture(sample);
           }
@@ -238,6 +262,47 @@ function drawMissingStills(
         ? (stillCache.get(keyOf(index)) ?? null)
         : null,
   );
+}
+
+/**
+ * `url` drawn into a sample-sized square, whole and centered, or null until
+ * it has loaded (and for no url, or one that will not load).
+ */
+function useOwnSample(url: string | undefined): HTMLCanvasElement | null {
+  const [sample, setSample] = useState<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    setSample(null);
+    if (!url) {
+      return undefined;
+    }
+    let alive = true;
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = SAMPLE_SIZE;
+      canvas.height = SAMPLE_SIZE;
+      const context = canvas.getContext('2d');
+      const width = image.naturalWidth;
+      const height = image.naturalHeight;
+      if (!alive || !context || width === 0 || height === 0) {
+        return;
+      }
+      const scale = SAMPLE_SIZE / Math.max(width, height);
+      context.drawImage(
+        image,
+        (SAMPLE_SIZE - width * scale) / 2,
+        (SAMPLE_SIZE - height * scale) / 2,
+        width * scale,
+        height * scale,
+      );
+      setSample(canvas);
+    };
+    image.src = url;
+    return () => {
+      alive = false;
+    };
+  }, [url]);
+  return sample;
 }
 
 /**

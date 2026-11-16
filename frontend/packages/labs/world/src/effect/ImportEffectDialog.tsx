@@ -50,11 +50,14 @@ export interface ImportEffectDialogProps {
   onImport: (effect: StockEffect) => void;
   /** Dismissed without choosing. */
   onCancel: () => void;
+  /** The picture of the actor it is chosen for, to show each effect on. */
+  own?: string;
 }
 
 export const ImportEffectDialog = ({
   onImport,
   onCancel,
+  own,
 }: ImportEffectDialogProps) => {
   // Picking a row selects it; `Import` is what commits. A click that copies a
   // file into the project the moment it lands is a decision made by the mouse,
@@ -65,7 +68,11 @@ export const ImportEffectDialog = ({
     [],
   );
   const ids = useMemo(() => STOCK_EFFECTS.map(effect => effect.id), []);
-  const {previews, textures, canAnimate} = useEffectPreviews(documents, ids);
+  const {previews, textures, canAnimate} = useEffectPreviews(
+    documents,
+    ids,
+    own,
+  );
   // Which row is being LOOKED at — hovered, or focused by the keyboard. The one
   // that animates, and only while that is true.
   const [active, setActive] = useState<number | null>(null);

@@ -38,6 +38,8 @@ export interface EffectPickerProps {
   onImported: (path: string) => void;
   onClose: () => void;
   isReadOnly: boolean;
+  /** The picture of the actor it is chosen for, to show each effect on. */
+  own?: string;
 }
 
 export const EffectPicker = ({
@@ -49,6 +51,7 @@ export const EffectPicker = ({
   onImported,
   onClose,
   isReadOnly,
+  own,
 }: EffectPickerProps) => {
   const {currentSources, updateSources} = useSources<MultiFileSource>();
   const source = currentSources.source;
@@ -83,7 +86,11 @@ export const EffectPicker = ({
     [drawable],
   );
   const paths = useMemo(() => drawable.map(effect => effect.path), [drawable]);
-  const {previews, textures, canAnimate} = useEffectPreviews(documents, paths);
+  const {previews, textures, canAnimate} = useEffectPreviews(
+    documents,
+    paths,
+    own,
+  );
   const at = (fileId: string) =>
     drawable.findIndex(effect => effect.fileId === fileId);
   const items = effects.map(({fileId, name}) => ({
@@ -102,6 +109,7 @@ export const EffectPicker = ({
           onImported(path);
         }}
         onCancel={onClose}
+        own={own}
       />
     );
   }

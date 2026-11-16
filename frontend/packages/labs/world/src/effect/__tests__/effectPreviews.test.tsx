@@ -51,6 +51,19 @@ describe('the previews a picker can offer', () => {
     expect(result.current.previews[0].fragmentSource).toBeTruthy();
   });
 
+  it('shows no library still while an actor is shown in its place', () => {
+    // Each library still is of the effect's own sample; for an actor, it would
+    // be a picture of something else. jsdom never loads the image, so the
+    // actor's own still never arrives either.
+    const {result} = renderHook(() =>
+      useEffectPreviews(documents, ids, 'data:image/png;base64,'),
+    );
+
+    for (const preview of result.current.previews) {
+      expect(preview.still).toBeNull();
+    }
+  });
+
   it('compiles every effect the library ships', () => {
     // The guard on the library rather than on the dialog: a stock effect that
     // will not compile shows an empty square, and nothing else would say so.
