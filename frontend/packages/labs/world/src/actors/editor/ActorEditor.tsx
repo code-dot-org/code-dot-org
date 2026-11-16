@@ -149,6 +149,7 @@ import {DrawingPage} from './DrawingPage';
 import {addMember, newMember, removeMember} from './memberEdits';
 import {MemberPage} from './MemberPage';
 import {memberReading} from './memberPalette';
+import {useAnnouncer} from './MemberParts';
 import {actorSlug, memberUses, renameMember} from './memberRename';
 import {MembersTab} from './MembersTab';
 import {MomentPanel} from './MomentPanel';
@@ -394,6 +395,21 @@ export const ActorEditor = (props: CustomEditorProps) => {
   );
   /** The effect last moved by the keys, whose grip keeps the focus. */
   const [movedEffect, setMovedEffect] = useState<string | null>(null);
+  const {said: effectSaid, say: sayEffect} = useAnnouncer();
+  /** Move an effect to a place in the list, and say where it went. */
+  const moveEffectTo = (effect: string, to: number) => {
+    if (!data) {
+      return;
+    }
+    const count = (data.effects ?? []).length;
+    const name = effectNamed(effect);
+    if (to < 0 || to >= count) {
+      sayEffect(`${name} is already ${to < 0 ? 'first' : 'last'}.`);
+      return;
+    }
+    edit(moveEffect(data, effect, to));
+    sayEffect(`${name} moved to ${to + 1} of ${count}.`);
+  };
   const effectSensors = useSensors(
     useSensor(PointerSensor, {activationConstraint: {distance: 4}}),
   );
@@ -1122,6 +1138,13 @@ export const ActorEditor = (props: CustomEditorProps) => {
                   </span>
                 </Typography>
               )}
+              <div
+                className={styles.announcer}
+                role="status"
+                aria-live="polite"
+              >
+                {effectSaid}
+              </div>
               <DndContext
                 sensors={effectSensors}
                 collisionDetection={closestCenter}
@@ -1130,7 +1153,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                     one => one.effect === over?.id,
                   );
                   if (over && to >= 0) {
-                    edit(moveEffect(data, String(active.id), to));
+                    moveEffectTo(String(active.id), to);
                   }
                 }}
               >
@@ -1151,7 +1174,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                       refocus={movedEffect === effect.effect}
                       onMove={to => {
                         setMovedEffect(effect.effect);
-                        edit(moveEffect(data, effect.effect, to));
+                        moveEffectTo(effect.effect, to);
                       }}
                       className={styles.group}
                       aria-label={effectNamed(effect.effect)}
@@ -1202,6 +1225,27 @@ export const ActorEditor = (props: CustomEditorProps) => {
                                   })
                                 }
                               />
+                              {/* Moving without a drag (2.5.7). Never
+                                  disabled at an end, which would drop the
+                                  focus; there it says so instead. */}
+                              {!isReadOnly && all.length > 1 && (
+                                <>
+                                  <IconAction
+                                    label={`Move ${effectNamed(effect.effect)} up`}
+                                    icon="arrow-up"
+                                    onClick={() =>
+                                      moveEffectTo(effect.effect, at - 1)
+                                    }
+                                  />
+                                  <IconAction
+                                    label={`Move ${effectNamed(effect.effect)} down`}
+                                    icon="arrow-down"
+                                    onClick={() =>
+                                      moveEffectTo(effect.effect, at + 1)
+                                    }
+                                  />
+                                </>
+                              )}
                               {/* Off this actor; the effect stays in the project. */}
                               {!isReadOnly && (
                                 <IconAction

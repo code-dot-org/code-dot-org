@@ -477,11 +477,12 @@ below, and are listed last.
   focus stays on the grip, which is read again with its new place; one
   hidden sentence describes each grip with those keys. A note above the
   list says the order changes the look.
-- **Open: no single-pointer way to move one.** The pointer drags the grip
-  (dnd-kit); a pointer user who cannot drag has no Move up or Move down to
-  press. (2.5.7 Dragging Movements.)
-- **Open: a move is not announced** beyond the grip's name; a pointer drag
-  says nothing. dnd-kit's own announcements are left at its defaults.
+- **Move up and Move down** beside Open and Remove are the single-pointer
+  way (2.5.7 Dragging Movements). They are never disabled at an end, which
+  would drop the focus; pressed there they say the effect is already first
+  or last.
+- **Every move is said** through a polite region, whether made by the keys,
+  the buttons or a drag ("Glow moved to 1 of 2.").
 
 ### A hat's menus as chips (EVENTS.md, "Whose event")
 
