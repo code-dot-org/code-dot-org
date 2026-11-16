@@ -21,15 +21,17 @@ export const glowEffect: EffectDocument = {
   // A glow needs see-through space around a shape to spread into.
   testTexture: 'sprite',
   // The blur reaches as far as the largest radius past the picture's edge.
-  padding: 12,
+  padding: 24,
   parameters: [
     {
       id: 'radius',
       name: 'radius',
       type: 'float',
-      defaultValue: 6,
+      // Game sprites are a few dozen pixels across, and a glow fades over its
+      // radius; at 6 it was a thin rim on a coin, and at 12 it reads.
+      defaultValue: 12,
       min: 1,
-      max: 12,
+      max: 24,
       description: 'How far the glow spreads out from the edge, in pixels.',
     },
     {

@@ -87,9 +87,12 @@ UV coordinate and a texture (for instance the input texture).
 
 Two more read a texture (November 2026). **Sample Nearby** reads it a few
 pixels away from a point, its offset in pixels across and up
-(`uv + offset / uResolution`). **Blur** averages thirteen readings around a
-point, weighted toward the middle, each counted by how solid it is so the
-color under a transparent pixel does not darken the edge. An effect that draws
+(`uv + offset / uResolution`). **Blur** averages 81 readings around a point,
+a 9 by 9 grid a quarter of the radius apart with Gaussian weights, each
+counted by how solid it is so the color under a transparent pixel does not
+darken the edge. It was thirteen readings, which past a few pixels showed as
+rings, copies of the shape, rather than a fade. Glow's default radius is 12:
+game sprites are a few dozen pixels across, and at 6 a glow was a thin rim. An effect that draws
 past the picture's edge, an outline or a glow, says how far in its document's
 `padding`, in pixels, and the filter asks Phaser for that much room
 (`effectFilter.applyPadding`), again after a recompile.

@@ -52,9 +52,9 @@ const wrapArgument = (setting: string | undefined): string =>
 const BLUR = 'effectBlur';
 const BLUR_TAP = 'effectBlurTap';
 /**
- * The average of thirteen readings around a point: itself, eight on a ring
- * `radius` pixels out, and four halfway, weighted toward the middle so a small
- * radius softens rather than doubles.
+ * A Gaussian average of 81 readings around a point, a 9 by 9 grid spaced a
+ * quarter of `radius` apart, so the edge of a large blur fades smoothly
+ * rather than in rings, as thirteen readings did past a few pixels.
  *
  * Each reading counts its color by how solid it is, and the sum is divided
  * by the alpha after, so the color under a transparent pixel, which is
@@ -68,25 +68,17 @@ const BLUR_SOURCE = [
   '}',
   `vec4 ${BLUR}(sampler2D picture, vec2 uv, float radius, float wrap)`,
   '{',
-  `    vec2 reach = radius / ${UNIFORM_RESOLUTION};`,
-  '    vec2 across = vec2(reach.x, 0.0);',
-  '    vec2 down = vec2(0.0, reach.y);',
-  '    vec2 slant = reach * 0.7071;',
-  '    vec2 other = vec2(slant.x, -slant.y);',
-  `    vec4 sum = ${BLUR_TAP}(picture, uv, wrap, 4.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + across * 0.5, wrap, 2.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - across * 0.5, wrap, 2.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + down * 0.5, wrap, 2.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - down * 0.5, wrap, 2.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + across, wrap, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - across, wrap, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + down, wrap, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - down, wrap, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + slant, wrap, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - slant, wrap, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv + other, wrap, 1.0);`,
-  `    sum += ${BLUR_TAP}(picture, uv - other, wrap, 1.0);`,
-  '    sum /= 20.0;',
+  `    vec2 spacing = radius * 0.25 / ${UNIFORM_RESOLUTION};`,
+  '    vec4 sum = vec4(0.0);',
+  '    float total = 0.0;',
+  '    for (int i = -4; i <= 4; i++) {',
+  '        for (int j = -4; j <= 4; j++) {',
+  '            float weight = exp(-float(i * i + j * j) / 8.0);',
+  `            sum += ${BLUR_TAP}(picture, uv + vec2(float(i), float(j)) * spacing, wrap, weight);`,
+  '            total += weight;',
+  '        }',
+  '    }',
+  '    sum /= total;',
   '    return vec4(sum.rgb / max(sum.a, 0.0001), sum.a);',
   '}',
 ].join('\n');
