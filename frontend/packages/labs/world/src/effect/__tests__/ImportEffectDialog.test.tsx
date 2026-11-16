@@ -48,7 +48,10 @@ describe('ImportEffectDialog', () => {
     // you control, which is worth knowing before importing one.
     open();
 
-    expect(screen.getByText(/Knobs:.*speed.*strength/)).toBeInTheDocument();
+    expect(screen.getByText(/Knobs: speed, strength$/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Knobs: speed, direction, bands, strength$/),
+    ).toBeInTheDocument();
   });
 
   it('lists them in the library’s teaching order', () => {

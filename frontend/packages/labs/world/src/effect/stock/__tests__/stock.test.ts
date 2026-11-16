@@ -129,6 +129,7 @@ describe('the library as a whole', () => {
     //   fade      take a color apart; alpha is not like the other three
     //   grayscale measure brightness; Mix applies an effect PARTLY
     //   pulse     the clock, and turning it into a back-and-forth
+    //   rainbow   a spot's place read as a number; a hue that wraps
     //   pixelate  change WHERE you read, not what you do with it
     //   ripple    all of the above at once
     //   radialRipple   the same wave, driven by distance from a point
@@ -146,6 +147,7 @@ describe('the library as a whole', () => {
       'fade',
       'grayscale',
       'pulse',
+      'rainbow',
       'pixelate',
       'ripple',
       'radialRipple',

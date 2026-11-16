@@ -37,6 +37,7 @@ import {grayscaleEffect} from './grayscale';
 import {pixelateEffect} from './pixelate';
 import {pulseEffect} from './pulse';
 import {radialRippleEffect} from './radialRipple';
+import {rainbowEffect} from './rainbow';
 import {rippleEffect} from './ripple';
 import {tintEffect} from './tint';
 
@@ -48,6 +49,7 @@ export {
   pixelateEffect,
   pulseEffect,
   radialRippleEffect,
+  rainbowEffect,
   rippleEffect,
   tintEffect,
 };
@@ -76,6 +78,7 @@ export const STOCK_EFFECTS: readonly StockEffect[] = [
   {id: 'fade', document: fadeEffect},
   {id: 'grayscale', document: grayscaleEffect},
   {id: 'pulse', document: pulseEffect},
+  {id: 'rainbow', document: rainbowEffect},
   {id: 'pixelate', document: pixelateEffect},
   {id: 'ripple', document: rippleEffect},
   {id: 'radialRipple', document: radialRippleEffect},
