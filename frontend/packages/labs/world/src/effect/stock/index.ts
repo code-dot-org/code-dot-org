@@ -2,7 +2,7 @@
 // copied into a project.
 //
 // Effect-domain DATA, not a layer. It imports `model` and nothing else, so the
-// lab's default project (src/constants.ts) and — later — the import dialog can
+// lab's default project (src/constants.ts) and the import dialog can
 // both read it without reaching into the editor or the compiler.
 //
 // Every one of these is written to be READ, not just run. A learner meeting
@@ -17,7 +17,8 @@
 // GLSL as line comments above each node's own statements, so the shader a
 // learner eventually reads is annotated in the same words as the graph.
 //
-// They are ordered by how much they ask of the reader, and they build on each
+// They are shelved by what they do (`STOCK_GROUPS`), and the shelves and what
+// is on each are ordered by how much they ask of the reader. They build on each
 // other deliberately: Tint introduces sampling and multiplying a color; Fade
 // introduces taking a color apart; Grayscale introduces mixing; Pulse
 // introduces the clock; Pixelate introduces changing *where* the picture is
@@ -93,37 +94,74 @@ export interface StockEffect {
   document: EffectDocument;
 }
 
+/** A shelf of the library: effects that do the same kind of thing. */
+export interface StockGroup {
+  /** Learner-facing heading. */
+  name: string;
+  effects: readonly StockEffect[];
+}
+
 /**
- * The library, simplest first.
+ * The library, by shelf.
  *
- * Order is meaningful: it is the order an import dialog should list them in,
- * and the order they teach in.
+ * Order is meaningful: it is the order an import dialog lists them in, and the
+ * order they teach in, shelf by shelf and within each shelf.
  */
-export const STOCK_EFFECTS: readonly StockEffect[] = [
-  {id: 'tint', document: tintEffect},
-  {id: 'invert', document: invertEffect},
-  {id: 'fade', document: fadeEffect},
-  {id: 'grayscale', document: grayscaleEffect},
-  {id: 'pulse', document: pulseEffect},
-  {id: 'flash', document: flashEffect},
-  {id: 'rainbow', document: rainbowEffect},
-  {id: 'hueShift', document: hueShiftEffect},
-  {id: 'shine', document: shineEffect},
-  {id: 'scanlines', document: scanlinesEffect},
-  {id: 'pixelate', document: pixelateEffect},
-  {id: 'posterize', document: posterizeEffect},
-  {id: 'ripple', document: rippleEffect},
-  {id: 'wave', document: waveEffect},
-  {id: 'radialRipple', document: radialRippleEffect},
-  {id: 'vignette', document: vignetteEffect},
-  {id: 'clouds', document: cloudsEffect},
-  {id: 'dissolve', document: dissolveEffect},
-  {id: 'fire', document: fireEffect},
-  {id: 'blur', document: blurEffect},
-  {id: 'outline', document: outlineEffect},
-  {id: 'glow', document: glowEffect},
-  {id: 'chromaticAberration', document: chromaticAberrationEffect},
+export const STOCK_GROUPS: readonly StockGroup[] = [
+  {
+    name: 'Color',
+    effects: [
+      {id: 'tint', document: tintEffect},
+      {id: 'invert', document: invertEffect},
+      {id: 'fade', document: fadeEffect},
+      {id: 'grayscale', document: grayscaleEffect},
+      {id: 'hueShift', document: hueShiftEffect},
+      {id: 'posterize', document: posterizeEffect},
+    ],
+  },
+  {
+    name: 'Over time',
+    effects: [
+      {id: 'pulse', document: pulseEffect},
+      {id: 'flash', document: flashEffect},
+      {id: 'rainbow', document: rainbowEffect},
+      {id: 'shine', document: shineEffect},
+    ],
+  },
+  {
+    name: 'Moving the picture',
+    effects: [
+      {id: 'pixelate', document: pixelateEffect},
+      {id: 'ripple', document: rippleEffect},
+      {id: 'wave', document: waveEffect},
+      {id: 'radialRipple', document: radialRippleEffect},
+    ],
+  },
+  {
+    name: 'Patterns',
+    effects: [
+      {id: 'scanlines', document: scanlinesEffect},
+      {id: 'vignette', document: vignetteEffect},
+      {id: 'clouds', document: cloudsEffect},
+      {id: 'dissolve', document: dissolveEffect},
+      {id: 'fire', document: fireEffect},
+    ],
+  },
+  {
+    name: 'Edges and blur',
+    effects: [
+      {id: 'blur', document: blurEffect},
+      {id: 'outline', document: outlineEffect},
+      {id: 'glow', document: glowEffect},
+      {id: 'chromaticAberration', document: chromaticAberrationEffect},
+    ],
+  },
 ];
+
+/** The library in one list, in the shelves' order. */
+export const STOCK_EFFECTS: readonly StockEffect[] = STOCK_GROUPS.flatMap(
+  group => group.effects,
+);
 
 /** Look one up by its file stem. */
 export function stockEffect(id: string): StockEffect | undefined {

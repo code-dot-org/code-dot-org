@@ -9,11 +9,28 @@
   display: flex;
   width: 100%;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   max-height: 55vh;
+  overflow-y: auto;
+}
+
+/* A shelf: its heading, then its rows. */
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.heading {
+  margin: 4px 0 0;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
 }
 

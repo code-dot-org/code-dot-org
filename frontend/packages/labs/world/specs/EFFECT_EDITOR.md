@@ -102,11 +102,15 @@ distance; **From Polar** turns them back into a UV. Their angles are degrees
 clockwise from the right, as an angle knob reads, so a knob wires straight in;
 UV counts up the picture, so the sine's sign is turned.
 
-The library holds twenty-three effects, in the order they teach
-(`stock/index.ts`, pinned in `stock.test.ts`): Tint, Invert, Fade,
-Grayscale, Pulse, Flash, Rainbow, Hue Shift, Shine, Scanlines, Pixelate,
-Posterize, Ripple, Wave, Radial Ripple, Vignette, Clouds, Dissolve, Fire,
-Blur, Outline, Glow and Chromatic Aberration.
+The library holds twenty-three effects on five shelves (`STOCK_GROUPS` in
+`stock/index.ts`, pinned in `stock.test.ts`), in the order they teach, shelf
+by shelf. The import dialog shows each shelf under its heading.
+
+- Color: Tint, Invert, Fade, Grayscale, Hue Shift, Posterize.
+- Over time: Pulse, Flash, Rainbow, Shine.
+- Moving the picture: Pixelate, Ripple, Wave, Radial Ripple.
+- Patterns: Scanlines, Vignette, Clouds, Dissolve, Fire.
+- Edges and blur: Blur, Outline, Glow, Chromatic Aberration.
 
 Functions are essentially created by using whatever process our graph engine
 provides for creating a separate named sub-workspace so the individual can make

@@ -10,7 +10,7 @@ import {describe, expect, it} from 'vitest';
 
 import {compileEffect} from '../../compiler';
 import {effectDocumentSchema} from '../../model/schema';
-import {STOCK_EFFECTS, stockEffect} from '../index';
+import {STOCK_EFFECTS, STOCK_GROUPS, stockEffect} from '../index';
 
 describe('every stock effect', () => {
   it.each(STOCK_EFFECTS.map(effect => [effect.id, effect] as const))(
@@ -125,25 +125,30 @@ describe('the library as a whole', () => {
     // The order is the order an import dialog lists them, and the order they
     // teach in: each introduces one idea the next one assumes.
     //
+    //   Color
     //   tint      sample a color, multiply it
     //   invert    1 minus a color is its opposite; put the alpha back
     //   fade      take a color apart; alpha is not like the other three
     //   grayscale measure brightness; Mix applies an effect PARTLY
+    //   hueShift  a color turned round the gray line by cosine and sine
+    //   posterize Floor rounds a color into a few flat steps
+    //   Over time
     //   pulse     the clock, and turning it into a back-and-forth
     //   flash     the effect's own clock, remapped into a one-shot fade
     //   rainbow   a spot's place read as a number; a hue that wraps
-    //   hueShift  a color turned round the gray line by cosine and sine
     //   shine     a repeat with a rest in it: Fract, stretched past the edges
-    //   scanlines Fract makes a pattern repeat, Step cuts it into stripes
+    //   Moving the picture
     //   pixelate  change WHERE you read, not what you do with it
-    //   posterize Floor rounds a color the way Pixelate rounds a place
     //   ripple    all of the above at once
     //   wave      Ripple turned on its side, each part of a wave a knob
     //   radialRipple   the same wave, driven by distance from a point
+    //   Patterns
+    //   scanlines Fract makes a pattern repeat, Step cuts it into stripes
     //   vignette       distance, softened by Smooth Step, as a "how much"
     //   clouds         noise: a node that MAKES a picture, and octaves
     //   dissolve       a threshold: Step against noise as a mask
     //   fire           time moves WHERE you read; a coordinate as a mask; a ramp
+    //   Edges and blur
     //   blur           many readings averaged into one
     //   outline        blur a shape and take the shape away: the ring is left
     //   glow           layers: a blurred colored copy under the sharp picture
@@ -155,30 +160,20 @@ describe('the library as a whole', () => {
     // more of the reader than either. Complexity here is conceptual, and no
     // count measures it — so reordering the library is a deliberate act that
     // updates this list.
-    expect(STOCK_EFFECTS.map(effect => effect.id)).toEqual([
-      'tint',
-      'invert',
-      'fade',
-      'grayscale',
-      'pulse',
-      'flash',
-      'rainbow',
-      'hueShift',
-      'shine',
-      'scanlines',
-      'pixelate',
-      'posterize',
-      'ripple',
-      'wave',
-      'radialRipple',
-      'vignette',
-      'clouds',
-      'dissolve',
-      'fire',
-      'blur',
-      'outline',
-      'glow',
-      'chromaticAberration',
+    expect(
+      STOCK_GROUPS.map(group => [
+        group.name,
+        group.effects.map(effect => effect.id),
+      ]),
+    ).toEqual([
+      [
+        'Color',
+        ['tint', 'invert', 'fade', 'grayscale', 'hueShift', 'posterize'],
+      ],
+      ['Over time', ['pulse', 'flash', 'rainbow', 'shine']],
+      ['Moving the picture', ['pixelate', 'ripple', 'wave', 'radialRipple']],
+      ['Patterns', ['scanlines', 'vignette', 'clouds', 'dissolve', 'fire']],
+      ['Edges and blur', ['blur', 'outline', 'glow', 'chromaticAberration']],
     ]);
   });
 

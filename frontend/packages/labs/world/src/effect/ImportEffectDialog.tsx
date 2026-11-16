@@ -1,7 +1,7 @@
 // The stock-effect picker, opened by the `(import…)` row on an effect dropdown.
 //
-// It lists the library in its teaching order (see stock/index.ts) and copies
-// the chosen one into the project. What a learner needs to choose well is the
+// It lists the library shelf by shelf, in its teaching order (see
+// stock/index.ts), and copies the chosen one into the project. What a learner needs to choose well is the
 // same thing the library was written to provide: a name, a sentence saying what
 // the effect does, and the knobs it offers — and, since an effect is a picture
 // and not a word, the picture.
@@ -27,6 +27,7 @@
 
 import {Button, Typography} from '@mui/material';
 import {
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -38,7 +39,7 @@ import {MuiDialog as Dialog} from '@code-dot-org/component-library/dialog';
 
 import styles from './importEffectDialog.module.css';
 import {PreviewCanvas} from './preview/PreviewCanvas';
-import {STOCK_EFFECTS, type StockEffect} from './stock';
+import {STOCK_EFFECTS, STOCK_GROUPS, type StockEffect} from './stock';
 import {useEffectPreviews} from './useEffectPreviews';
 
 /** Edge length of a row's preview, in CSS pixels. */
@@ -135,7 +136,7 @@ export const ImportEffectDialog = ({
   };
 
   /** Where the parked canvas sits, and whether it is showing. */
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [parked, setParked] = useState<CSSProperties>({opacity: 0});
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -161,6 +162,14 @@ export const ImportEffectDialog = ({
 
   // Stills are what the dialog is; without them it is the list it always was.
   const showPreviews = previews.some(preview => preview.still !== null);
+  const headingId = useId();
+  // Each shelf's first row, as an index into STOCK_EFFECTS.
+  const shelfStarts = STOCK_GROUPS.map((_, shelf) =>
+    STOCK_GROUPS.slice(0, shelf).reduce(
+      (count, group) => count + group.effects.length,
+      0,
+    ),
+  );
 
   return (
     <Dialog
@@ -184,80 +193,111 @@ export const ImportEffectDialog = ({
       customContent={
         /* In the library's order, which is the order they teach in: the first
            is the one to read if you have never seen a shader. */
-        <ul className={styles.list} ref={listRef}>
-          {STOCK_EFFECTS.map((effect, index) => (
-            <li key={effect.id}>
-              <Button
-                className={styles.effect}
-                // The design system's own colors, so a row reads as the same
-                // kind of thing as every other button on the site — and its
-                // selected state is the one the system already has a look for.
-                variant={chosen?.id === effect.id ? 'contained' : 'outlined'}
-                color="secondary"
-                size="small"
-                fullWidth
-                aria-pressed={chosen?.id === effect.id}
-                onClick={() => setChosen(effect)}
-                onDoubleClick={() => onImport(effect)}
-                // Hover AND focus, because the keyboard is not a lesser way to
-                // read this list: tabbing down it should show the same thing
-                // moving the pointer down it does.
-                onMouseEnter={() => show(index)}
-                onMouseLeave={() => active === index && show(null)}
-                onFocus={() => show(index)}
-                onBlur={() => active === index && show(null)}
+        <div className={styles.list} ref={listRef}>
+          {STOCK_GROUPS.map((group, shelf) => (
+            <section
+              key={group.name}
+              className={styles.shelf}
+              aria-labelledby={`${headingId}-${shelf}`}
+            >
+              <Typography
+                id={`${headingId}-${shelf}`}
+                component="h3"
+                variant="overline2"
+                className={styles.heading}
               >
-                {showPreviews && (
-                  // Decorative: the name and the description beside it already
-                  // say what this is, and a canvas cannot be described better
-                  // in words than the sentence already next to it.
-                  //
-                  // The still is an IMAGE and the live one a canvas, swapped in
-                  // place at the same size so nothing shifts. Only the active
-                  // row mounts a canvas, so only one WebGL context exists —
-                  // and `ShaderPreview.dispose` hands it back, which is what
-                  // makes swapping it from row to row safe.
-                  // The two are STACKED, not swapped. Both occupy the one
-                  // cell; the still is simply on top until the canvas has
-                  // something in it, and gone the moment it has — so there is
-                  // no frame showing neither, and no frame showing both (which
-                  // would double up a translucent effect like `fade`).
-                  <span aria-hidden="true" className={styles.preview}>
-                    <canvas
-                      ref={element => paintStill(index, element)}
-                      className={styles.square}
-                      style={{
-                        width: PREVIEW_SIZE,
-                        height: PREVIEW_SIZE,
-                        opacity: active === index && drawn ? 0 : 1,
-                      }}
-                    />
-                  </span>
-                )}
-                <span className={styles.words}>
-                  <Typography component="span" variant="label2" color="inherit">
-                    {effect.document.name}
-                  </Typography>
-                  <Typography component="span" variant="body4" color="inherit">
-                    {effect.document.description}
-                  </Typography>
-                  {effect.document.parameters.length > 0 && (
-                    // The knobs, named. Two effects can do similar things and
-                    // differ entirely in what they let you control.
-                    <Typography
-                      component="span"
-                      variant="body4"
-                      color="inherit"
-                    >
-                      Knobs:{' '}
-                      {effect.document.parameters
-                        .map(parameter => parameter.name)
-                        .join(', ')}
-                    </Typography>
-                  )}
-                </span>
-              </Button>
-            </li>
+                {group.name}
+              </Typography>
+              <ul className={styles.rows}>
+                {group.effects.map((effect, place) => {
+                  const index = shelfStarts[shelf] + place;
+                  return (
+                    <li key={effect.id}>
+                      <Button
+                        className={styles.effect}
+                        // The design system's own colors, so a row reads as the same
+                        // kind of thing as every other button on the site — and its
+                        // selected state is the one the system already has a look for.
+                        variant={
+                          chosen?.id === effect.id ? 'contained' : 'outlined'
+                        }
+                        color="secondary"
+                        size="small"
+                        fullWidth
+                        aria-pressed={chosen?.id === effect.id}
+                        onClick={() => setChosen(effect)}
+                        onDoubleClick={() => onImport(effect)}
+                        // Hover AND focus, because the keyboard is not a lesser way to
+                        // read this list: tabbing down it should show the same thing
+                        // moving the pointer down it does.
+                        onMouseEnter={() => show(index)}
+                        onMouseLeave={() => active === index && show(null)}
+                        onFocus={() => show(index)}
+                        onBlur={() => active === index && show(null)}
+                      >
+                        {showPreviews && (
+                          // Decorative: the name and the description beside it already
+                          // say what this is, and a canvas cannot be described better
+                          // in words than the sentence already next to it.
+                          //
+                          // The still is an IMAGE and the live one a canvas, swapped in
+                          // place at the same size so nothing shifts. Only the active
+                          // row mounts a canvas, so only one WebGL context exists —
+                          // and `ShaderPreview.dispose` hands it back, which is what
+                          // makes swapping it from row to row safe.
+                          // The two are STACKED, not swapped. Both occupy the one
+                          // cell; the still is simply on top until the canvas has
+                          // something in it, and gone the moment it has — so there is
+                          // no frame showing neither, and no frame showing both (which
+                          // would double up a translucent effect like `fade`).
+                          <span aria-hidden="true" className={styles.preview}>
+                            <canvas
+                              ref={element => paintStill(index, element)}
+                              className={styles.square}
+                              style={{
+                                width: PREVIEW_SIZE,
+                                height: PREVIEW_SIZE,
+                                opacity: active === index && drawn ? 0 : 1,
+                              }}
+                            />
+                          </span>
+                        )}
+                        <span className={styles.words}>
+                          <Typography
+                            component="span"
+                            variant="label2"
+                            color="inherit"
+                          >
+                            {effect.document.name}
+                          </Typography>
+                          <Typography
+                            component="span"
+                            variant="body4"
+                            color="inherit"
+                          >
+                            {effect.document.description}
+                          </Typography>
+                          {effect.document.parameters.length > 0 && (
+                            // The knobs, named. Two effects can do similar things and
+                            // differ entirely in what they let you control.
+                            <Typography
+                              component="span"
+                              variant="body4"
+                              color="inherit"
+                            >
+                              Knobs:{' '}
+                              {effect.document.parameters
+                                .map(parameter => parameter.name)
+                                .join(', ')}
+                            </Typography>
+                          )}
+                        </span>
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ))}
           {canAnimate && (
             // ONE canvas for the whole dialog, parked over the row being looked
@@ -270,7 +310,7 @@ export const ImportEffectDialog = ({
             // to anything reading canvas PIXELS — the picture underneath was
             // measured full and correct on every frame — because the artifact
             // is in what the compositor paints, not in what the canvas holds.
-            <li aria-hidden="true" className={styles.parked} style={parked}>
+            <div aria-hidden="true" className={styles.parked} style={parked}>
               <PreviewCanvas
                 className={styles.live}
                 // Null when nothing is active: `useShaderPreview` stops its
@@ -292,9 +332,9 @@ export const ImportEffectDialog = ({
                 snapshotRef={snapshotRef}
                 label=""
               />
-            </li>
+            </div>
           )}
-        </ul>
+        </div>
       }
     />
   );

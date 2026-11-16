@@ -4,11 +4,11 @@
 // library is that each effect explains itself, and a picker that lists bare
 // names throws that away and leaves the learner guessing.
 
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, within} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
 import {ImportEffectDialog} from '../ImportEffectDialog';
-import {STOCK_EFFECTS} from '../stock';
+import {STOCK_EFFECTS, STOCK_GROUPS} from '../stock';
 
 const open = (
   props: Partial<React.ComponentProps<typeof ImportEffectDialog>> = {},
@@ -64,6 +64,19 @@ describe('ImportEffectDialog', () => {
       ...container.querySelectorAll('li button span > span:first-child'),
     ].map(node => node.textContent);
     expect(names).toEqual(STOCK_EFFECTS.map(effect => effect.document.name));
+  });
+
+  it('shelves them under a heading each', () => {
+    open();
+
+    for (const group of STOCK_GROUPS) {
+      const shelf = screen.getByRole('region', {name: group.name});
+      expect(
+        within(shelf)
+          .getAllByRole('listitem')
+          .map(row => row.querySelector('span > span')?.textContent),
+      ).toEqual(group.effects.map(effect => effect.document.name));
+    }
   });
 
   it('defers the choice: a row selects, `Import` commits', () => {
