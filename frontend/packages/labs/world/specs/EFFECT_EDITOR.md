@@ -91,7 +91,11 @@ pixels away from a point, its offset in pixels across and up
 a 9 by 9 grid a quarter of the radius apart with Gaussian weights, each
 counted by how solid it is so the color under a transparent pixel does not
 darken the edge. It was thirteen readings, which past a few pixels showed as
-rings, copies of the shape, rather than a fade. Glow's default radius is 12:
+rings, copies of the shape, rather than a fade. Its cost is unmeasured on slow
+hardware: a world Blur on Flappy is about 27 million reads a frame, and this
+environment renders WebGL on the CPU. Kept as it is until a slow frame is
+seen; then a spiral of about 32 readings, or effects compiled to more than
+one pass, would cut it. Glow's default radius is 12:
 game sprites are a few dozen pixels across, and at 6 a glow was a thin rim. An effect that draws
 past the picture's edge, an outline or a glow, says how far in its document's
 `padding`, in pixels, and the filter asks Phaser for that much room
