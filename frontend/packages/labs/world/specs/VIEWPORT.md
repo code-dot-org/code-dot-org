@@ -142,8 +142,11 @@ Three scopes, each filtering a different picture:
   the map's border, not the window's. Only the map near the view is drawn;
   rendering the whole map to filter it was tried and dropped. Before this, a
   world effect was on the main camera, which skips the World's actors when a
-  Viewport draws them, and showed nothing. The margin is part of the camera,
-  so a click a little outside the Viewport can land on the map there.
+  Viewport draws them, and showed nothing. The margin is part of the camera but not of a click: the engine maps the
+  pointer through its own Viewport, not Phaser's camera
+  (`World.mousePosition`). Checked in Flappy, whose camera follows the bird: a
+  Vignette on the world dims a pipe the same near the screen's edge as near its
+  middle, as the map's long falloff says, where one on the screen would not.
 - **Viewport**: just that view on the screen, on the Viewport's camera.
   PROPOSED; no block yet.
 - **Screen**: the HUD and the viewport together. Phaser has no filter over
