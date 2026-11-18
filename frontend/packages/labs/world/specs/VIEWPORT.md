@@ -147,8 +147,13 @@ Three scopes, each filtering a different picture:
   (`World.mousePosition`). Checked in Flappy, whose camera follows the bird: a
   Vignette on the world dims a pipe the same near the screen's edge as near its
   middle, as the map's long falloff says, where one on the screen would not.
-- **Viewport**: just that view on the screen, on the Viewport's camera.
-  PROPOSED; no block yet.
+- **Viewport**: just that view on the screen, which is an effect on the
+  Viewport actor: `add effect` on it, or on its kind. Built: the view is drawn
+  by the Viewport's camera, not by the actor's group, so the driver takes a
+  Viewport's effects off its group and puts them on its camera after any
+  world effects, framed to the Viewport's rectangle without the margin, so
+  their UV spans just the view and a pixel is a world pixel at the camera's
+  zoom. One effect worn both ways is worn once, as the world's.
 - **Screen**: the HUD and the viewport together. Phaser has no filter over
   the finished canvas, so this means each camera that draws, each filtered in
   its own rectangle. PROPOSED; no block yet.

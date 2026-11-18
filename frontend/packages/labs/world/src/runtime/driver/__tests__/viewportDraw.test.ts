@@ -334,10 +334,14 @@ vi.mock('phaser', () => {
 
 /** Each camera a world effect was put on, with what was put on it. */
 let cameraEffects: Array<[unknown, readonly unknown[]]> = [];
+/** Each object effects were reconciled on, with them. */
+let objectEffects: Array<[unknown, readonly unknown[]]> = [];
 
 vi.mock('../effects', () => ({
   EffectRegistry: class {
-    reconcile() {}
+    reconcile(_scene: unknown, object: unknown, effects: unknown[]) {
+      objectEffects.push([object, effects]);
+    }
     reconcileCamera(_scene: unknown, camera: unknown, effects: unknown[]) {
       cameraEffects.push([camera, effects]);
     }
@@ -420,6 +424,8 @@ const world = (held: {
   weather?: boolean;
   /** A half-clear screen over the game, whose first actor is the Score. */
   screen?: boolean;
+  /** Effects on the Viewport actor itself. */
+  windowEffects?: unknown[];
 }) => {
   const shown = () => held.window !== false;
   const camera = () => ({x: 320, y: 160, zoom: held.zoom ?? 1});
@@ -455,7 +461,9 @@ const world = (held: {
     useClock: () => {},
     renderSnapshot: () => [
       ...(held.around ? [state(FLOOR, 10, 10)] : []),
-      ...(shown() ? [state(WINDOW, 160, 160)] : []),
+      ...(shown()
+        ? [state(WINDOW, 160, 160, {effects: held.windowEffects ?? []})]
+        : []),
       ...(held.mini ? [state(MINI, 60, 60)] : []),
       ...(held.spaces ? [state(COIN, 48, 48, {space: 'world', layer: 1})] : []),
       ...(held.around ? [state(SCORE, 160, 20)] : []),
@@ -579,6 +587,26 @@ describe('drawing the World through a Viewport', () => {
       100 * 3 + margin * 2,
       80 * 3 + margin * 2,
     ]);
+  });
+
+  it('puts a Viewport’s own effects on its camera, after the world’s', () => {
+    // The view is drawn by the camera, not by the Viewport's group, so an
+    // effect on the group would filter nothing of it.
+    const ripple = {path: 'effects/ripple', document: {}};
+    const tint = {path: 'effects/tint', document: {}};
+    const held = world({spaces: true, windowEffects: [tint]});
+    (held as {effects: () => unknown[]}).effects = () => [ripple];
+    new PhaserBinding(held, pane());
+    runFrame();
+    cameraEffects = [];
+    objectEffects = [];
+    runFrame();
+
+    const [, [, onViewport]] = cameraEffects;
+    expect(onViewport).toEqual([ripple, tint]);
+    expect(
+      objectEffects.some(([, effects]) => effects.includes(tint as never)),
+    ).toBe(false);
   });
 
   it('zooms the box’s camera, and measures its layers from what it shows', () => {
