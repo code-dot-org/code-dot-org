@@ -108,6 +108,8 @@ interface MapSource {
     effects?: ActorEffect[];
   }>;
   blocks?: object;
+  /** The page's own effects: the world's for a map, the screen's for one. */
+  effects?: ActorEffect[];
 }
 
 /** A workspace generated: its top blocks' code, keyed by the entry's id. */
@@ -153,6 +155,8 @@ function generateWorkspaces(
   source: MapSource,
   modulePath: string,
   rootTypes: ReadonlySet<string>,
+  /** What the file's own effects are rows of: on the world, or the screen. */
+  pageEffects = 'world_add_world_effect',
 ): GeneratedWorkspaces {
   const ids = (source.actors ?? []).flatMap(entry =>
     entry.id ? [entry.id] : [],
@@ -202,7 +206,10 @@ function generateWorkspaces(
     }
     return [...declared, ...generated];
   };
-  const mapLevel = generateOne(source.blocks, 'map');
+  const mapLevel = generateOne(
+    withPlacementEffectRows(source.blocks, source.effects, pageEffects),
+    'map',
+  );
   // A placement's code, with its stored camera set up ahead of it.
   const placements = (source.actors ?? []).flatMap(entry => {
     const state = withPlacementEffectRows(
@@ -283,6 +290,11 @@ function generateMap(
     source,
     modulePath,
     rootTypes,
+    // A map's own effects are the world's while it is loaded; a screen's,
+    // the screen's.
+    path.endsWith('.screen')
+      ? 'world_add_screen_effect'
+      : 'world_add_world_effect',
   );
   const data = withoutBlocks(source);
   const actors = (source.actors ?? []).map(withoutBlocks);

@@ -5,11 +5,14 @@ import {describe, expect, it} from 'vitest';
 
 import {
   CAMERA_SETTINGS_ID,
+  effectRows,
   PLACEMENT_EFFECTS_ID,
   withCameraSettings,
   withPlacementEffectRows,
 } from '../../blockly/placementCameras';
+import {screenSetupRows} from '../../blockly/screenData';
 import {
+  withMapEffects,
   withPlacementEffects,
   withPlacementCameraZoom,
   withPlacementCameraTrait,
@@ -124,5 +127,26 @@ describe('a placement’s own effects', () => {
     });
     expect(stack.next).toBeUndefined();
     expect(withPlacementEffectRows(undefined, [ripple])).toBeUndefined();
+  });
+});
+
+describe('a map’s or screen’s own effects', () => {
+  const tint = {effect: 'effects/tint', on: true};
+
+  it('are kept on the page, and none is kept as nothing', () => {
+    const worn = withMapEffects(MAP, [tint]);
+    expect(worn.effects).toEqual([tint]);
+    expect(withMapEffects(worn, [])).not.toHaveProperty('effects');
+  });
+
+  it('compile to rows on the world or on the screen', () => {
+    expect(effectRows([tint], 'world_add_world_effect')).toMatchObject({
+      type: 'world_add_world_effect',
+      fields: {EFFECT: 'effects/tint'},
+    });
+    expect(screenSetupRows({effects: [tint]})).toMatchObject({
+      type: 'world_add_screen_effect',
+      fields: {EFFECT: 'effects/tint'},
+    });
   });
 });

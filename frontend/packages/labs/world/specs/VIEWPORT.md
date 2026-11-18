@@ -172,9 +172,12 @@ compiler writes the ones switched on as `add effect` rows about that actor,
 run with the placement's own code after its kind's (`withPlacementEffectRows`).
 On a Viewport placement they are that Viewport's view effects. The editor's
 stage draws a placement by its kind's thumbnail and so does not show them; the
-game does. PROPOSED: the same panel in the World inspector for world effects,
-and in a screen's inspector for screen effects, kept in the map or screen file
-and compiled to the matching blocks.
+game does. The page inspector has the same panel, under the World's or a map's
+properties as World effects and under a screen's as Screen effects. They are
+the page's own (`MapDoc.effects`): a map's compile to `add effect … to the
+world` rows in its script, run while it is loaded, and a screen's to
+`add effect … to the screen` rows, in its set-up for the Main Screen
+(`screenSetupRows`) or its script for another (`effectRows`).
 
 That leaves room for a third scope nobody needs yet — an effect on a VIEWPORT
 alone, applying to that one region even when it shares a Camera with another.

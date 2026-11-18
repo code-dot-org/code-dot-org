@@ -104,19 +104,33 @@ const chain = (blocks: Block[]): Block | undefined =>
 export const PLACEMENT_EFFECTS_ID = 'placement_effects';
 
 /**
- * A placement's workspace with its switched-on effects as one more stack, an
- * `add effect` row each about this actor, for the compiler only: it runs with
- * the placement's code, after its kind's own (`actorSheet`). Identity when
- * none is on.
+ * The switched-on effects as one chain of `add effect` rows of `type`: about
+ * this actor for a placement, or on the world or the screen for a map's or a
+ * screen's own (`world_add_world_effect`, `world_add_screen_effect`), which
+ * take the same parameter sockets. Nothing when none is on.
+ */
+export function effectRows(
+  effects: readonly ActorEffect[] | undefined,
+  type = 'world_add_effect',
+): Block | undefined {
+  return chain(
+    (effects ?? [])
+      .filter(effect => effect.on)
+      .map(effect => ({...(writeEffect(effect) as Block), type})),
+  );
+}
+
+/**
+ * A workspace with its effects as one more stack, for the compiler only: it
+ * runs with the workspace's own code, after a placement's kind's
+ * (`actorSheet`). Identity when none is on.
  */
 export function withPlacementEffectRows(
   state: object | undefined,
   effects: readonly ActorEffect[] | undefined,
+  type?: string,
 ): object | undefined {
-  const rows = (effects ?? [])
-    .filter(effect => effect.on)
-    .map(effect => writeEffect(effect) as Block);
-  const stack = chain(rows);
+  const stack = effectRows(effects, type);
   if (!stack) {
     return state;
   }

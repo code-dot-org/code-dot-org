@@ -123,6 +123,7 @@ import {
   withoutPlacement,
   withLayer,
   withPlacementAnchor,
+  withMapEffects,
   withPlacementEffects,
   withPlacementLayer,
   withBackground,
@@ -1077,6 +1078,17 @@ export const MapStage = ({
   const selectedActor = selectedId
     ? (map.actors.find(a => a.id === selectedId) ?? null)
     : null;
+  // The page's own effects: the screen's on a screen, else the world's.
+  const onScreen =
+    canDock && (pageProp ?? (world ? 'world' : 'map')) !== 'world';
+  const pageEffects = useEffectsPanel({
+    effects: map.effects ?? [],
+    onEffects: effects => commit(withMapEffects(mapRef.current, effects)),
+    empty: onScreen
+      ? 'No effects on the screen. One here filters all of it: every view, and what is drawn around and over them.'
+      : 'No effects on the world. One here filters the whole map, through every view onto it, and stays put on the map as the camera moves.',
+    isReadOnly,
+  });
   // The selected placement's own effects, on it alone, after its kind's.
   const placementEffects = useEffectsPanel({
     effects: selectedActor?.effects ?? [],
@@ -4267,7 +4279,26 @@ export const MapStage = ({
   );
 
   /** The page's own properties: the World's, or the map's or screen's. */
-  const propertiesInspector =
+  const pageEffectsSection = (
+    <Accordion
+      className={styles.inspectorAccordion}
+      items={[
+        {
+          id: 'page-effects',
+          label: `${onScreen ? 'Screen' : 'World'} effects${
+            (map.effects ?? []).length ? ` (${(map.effects ?? []).length})` : ''
+          }`,
+          content: (
+            <div className={styles.inspectorGroup}>
+              {pageEffects.list}
+              {pageEffects.foot}
+            </div>
+          ),
+        },
+      ]}
+    />
+  );
+  const pageInspector =
     page === 'world' && world ? (
       <WorldInspector
         // NOT re-keyed on the header, though that is the obvious way to
@@ -4301,6 +4332,12 @@ export const MapStage = ({
         isReadOnly={isReadOnly}
       />
     );
+  const propertiesInspector = (
+    <>
+      {pageInspector}
+      {pageEffectsSection}
+    </>
+  );
 
   return (
     <div className={styles.stage} ref={stageRef}>

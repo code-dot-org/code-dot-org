@@ -382,6 +382,11 @@ export interface MapDoc {
   tile: Tile;
   actors: Placement[];
   /**
+   * The page's own effects (`ActorEffect` rows): on the world while a map is
+   * loaded, on the whole screen for a screen.
+   */
+  effects?: ActorEffect[];
+  /**
    * The theme everything this map places is painted out of, by module path.
    *
    * THE MIDDLE OF THREE. A drawing names a class and never a file; which file
@@ -878,6 +883,13 @@ const withPlacement = (
   ...doc,
   actors: doc.actors.map(actor => (actor.id === id ? change(actor) : actor)),
 });
+
+/** The map's or screen's own effects, none said by saying nothing. */
+export const withMapEffects = (doc: MapDoc, effects: ActorEffect[]): MapDoc => {
+  const {effects: _was, ...rest} = doc;
+  void _was;
+  return effects.length ? {...rest, effects} : rest;
+};
 
 /** The map with a placement's effects, none said by saying nothing. */
 export const withPlacementEffects = (
