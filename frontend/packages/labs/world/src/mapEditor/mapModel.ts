@@ -12,6 +12,7 @@
 
 import type {BlocklySerialization} from '@code-dot-org/blockly';
 
+import type {ActorEffect} from '../actors/actorData';
 import type {CameraValue, PlacementCamera} from '../blockly/placementCameras';
 import {isLayout, type LayoutNode} from '../engine/core/layout';
 import {TILE_SIZE, VIEWPORT_TILES} from '../runtime/viewport';
@@ -84,6 +85,11 @@ export interface Placement {
    * compiler turns into its set-up (`blockly/placementCameras`).
    */
   camera?: PlacementCamera;
+  /**
+   * Effects on this one placed instance, as an actor file holds its own
+   * (`ActorEffect`): compiled into its code, after its kind's.
+   */
+  effects?: ActorEffect[];
 }
 
 /** The id of the layer every map has, and an unlayered placement is on. */
@@ -872,6 +878,18 @@ const withPlacement = (
   ...doc,
   actors: doc.actors.map(actor => (actor.id === id ? change(actor) : actor)),
 });
+
+/** The map with a placement's effects, none said by saying nothing. */
+export const withPlacementEffects = (
+  doc: MapDoc,
+  actorId: string,
+  effects: ActorEffect[],
+): MapDoc =>
+  withPlacement(doc, actorId, actor => {
+    const {effects: _was, ...rest} = actor;
+    void _was;
+    return effects.length ? {...rest, effects} : rest;
+  });
 
 /** The map with a Viewport's camera changed by `change`, made if it has none. */
 const withCamera = (

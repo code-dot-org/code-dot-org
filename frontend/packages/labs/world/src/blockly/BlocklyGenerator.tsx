@@ -15,7 +15,7 @@ import {
   useBlocklyContext,
 } from '@code-dot-org/blockly';
 
-import {actorDataOf} from '../actors/actorData';
+import {actorDataOf, type ActorEffect} from '../actors/actorData';
 import {ruleBodySheet} from '../rules/ruleBodies';
 import {isRuleData} from '../rules/ruleData';
 import {TILE_SIZE} from '../runtime/viewport';
@@ -53,6 +53,7 @@ import {DRAWING_HEAD, MEMBER_HEAD, STEP_HEAD, TWEEN_HEAD} from './pageHeads';
 import {
   CAMERA_SETTINGS_ID,
   withCameraSettings,
+  withPlacementEffectRows,
   type PlacementCamera,
 } from './placementCameras';
 import {
@@ -103,6 +104,8 @@ interface MapSource {
     blocks?: object;
     /** A Viewport's camera, set up in the map editor (`placementCameras`). */
     camera?: PlacementCamera;
+    /** Effects on this one instance, set in the map editor. */
+    effects?: ActorEffect[];
   }>;
   blocks?: object;
 }
@@ -126,6 +129,7 @@ const withoutBlocks = <T extends {blocks?: object}>(
   const copy: Partial<T> & {camera?: unknown} = {...held};
   delete copy.blocks;
   delete copy.camera;
+  delete (copy as {effects?: unknown}).effects;
   return copy as Omit<T, 'blocks'>;
 };
 
@@ -201,7 +205,10 @@ function generateWorkspaces(
   const mapLevel = generateOne(source.blocks, 'map');
   // A placement's code, with its stored camera set up ahead of it.
   const placements = (source.actors ?? []).flatMap(entry => {
-    const state = withCameraSettings(entry.blocks, entry.camera);
+    const state = withPlacementEffectRows(
+      withCameraSettings(entry.blocks, entry.camera),
+      entry.effects,
+    );
     return entry.id && (state || entry.camera)
       ? [{id: entry.id, blocks: generateOne(state, entry.id, entry.camera)}]
       : [];

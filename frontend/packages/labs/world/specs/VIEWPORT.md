@@ -164,6 +164,18 @@ the screen` and its remove (`World.addScreenEffect`). Phaser has no filter
   pattern lines up across them; a read across a camera's border clamps at
   it, so a warp shows the seam. A pixel is a view pixel.
 
+The same effects are set in the editors, with one panel (`EffectsPanel`,
+`useEffectsPanel`): the Actor Editor's Effects tab, for a kind, and the map
+editor's inspector, for one placement. A placement's effects are data on it
+(`Placement.effects`, `ActorEffect` rows as an actor file holds them), and the
+compiler writes the ones switched on as `add effect` rows about that actor,
+run with the placement's own code after its kind's (`withPlacementEffectRows`).
+On a Viewport placement they are that Viewport's view effects. The editor's
+stage draws a placement by its kind's thumbnail and so does not show them; the
+game does. PROPOSED: the same panel in the World inspector for world effects,
+and in a screen's inspector for screen effects, kept in the map or screen file
+and compiled to the matching blocks.
+
 That leaves room for a third scope nobody needs yet — an effect on a VIEWPORT
 alone, applying to that one region even when it shares a Camera with another.
 It is a coherent thing to want (a scanlined monitor, a bordered picture-in-

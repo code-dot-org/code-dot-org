@@ -5,9 +5,12 @@ import {describe, expect, it} from 'vitest';
 
 import {
   CAMERA_SETTINGS_ID,
+  PLACEMENT_EFFECTS_ID,
   withCameraSettings,
+  withPlacementEffectRows,
 } from '../../blockly/placementCameras';
 import {
+  withPlacementEffects,
   withPlacementCameraZoom,
   withPlacementCameraTrait,
   withPlacementCameraValue,
@@ -94,5 +97,32 @@ describe('the rows the compiler makes of it', () => {
     expect(withCameraSettings(state, undefined)).toBe(state);
     expect(withCameraSettings(state, bare)).toBe(state);
     expect(withCameraSettings(undefined, undefined)).toBeUndefined();
+  });
+});
+
+describe('a placement’s own effects', () => {
+  const tint = {effect: 'effects/tint', on: true};
+  const ripple = {effect: 'effects/ripple', on: false};
+
+  it('are kept on the placement, and none is kept as nothing', () => {
+    const worn = withPlacementEffects(MAP, 'Mini', [tint]);
+    expect(mini(worn).effects).toEqual([tint]);
+    expect(mini(withPlacementEffects(worn, 'Mini', []))).not.toHaveProperty(
+      'effects',
+    );
+  });
+
+  it('compile to one stack of `add effect` rows, the ones switched on', () => {
+    const made = withPlacementEffectRows(undefined, [tint, ripple]) as {
+      blocks: {blocks: Array<{type: string; id?: string; next?: unknown}>};
+    };
+    const [stack] = made.blocks.blocks;
+    expect(stack).toMatchObject({
+      type: 'world_add_effect',
+      id: PLACEMENT_EFFECTS_ID,
+      fields: {EFFECT: 'effects/tint'},
+    });
+    expect(stack.next).toBeUndefined();
+    expect(withPlacementEffectRows(undefined, [ripple])).toBeUndefined();
   });
 });

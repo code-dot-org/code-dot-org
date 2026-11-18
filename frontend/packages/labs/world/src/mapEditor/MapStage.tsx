@@ -41,6 +41,7 @@ import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropd
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import TextField from '@code-dot-org/component-library/textField';
 
+import {useEffectsPanel} from '../actors/editor/EffectsPanel';
 import type {EventChoice} from '../blockly/eventChoices';
 import {placementKey} from '../blockly/mapPlacements';
 import {setRevealer} from '../callouts/reveal';
@@ -122,6 +123,7 @@ import {
   withoutPlacement,
   withLayer,
   withPlacementAnchor,
+  withPlacementEffects,
   withPlacementLayer,
   withBackground,
   withScreenBackground,
@@ -1075,6 +1077,19 @@ export const MapStage = ({
   const selectedActor = selectedId
     ? (map.actors.find(a => a.id === selectedId) ?? null)
     : null;
+  // The selected placement's own effects, on it alone, after its kind's.
+  const placementEffects = useEffectsPanel({
+    effects: selectedActor?.effects ?? [],
+    onEffects: effects => {
+      if (selectedActor) {
+        commit(withPlacementEffects(mapRef.current, selectedActor.id, effects));
+      }
+    },
+    own: selectedActor ? thumbnails[selectedActor.type] : undefined,
+    empty:
+      'No effects on this one. Its kind’s effects still apply; these are added to it alone.',
+    isReadOnly,
+  });
   // "Show me" on something in a placement's properties needs a placement
   // selected (`callouts/reveal`). By the NAME its kind declares — `Enhance
   // Ground…` wants a Ground — or by its own id; with no name, whatever is
@@ -4189,48 +4204,63 @@ export const MapStage = ({
               Loading its traits…
             </Typography>
           )}
-          {settable.length > 0 && (
+          {
             <Accordion
               className={styles.inspectorAccordion}
-              items={settable.map(group => ({
-                id: group.trait,
-                label: group.traitName,
-                content: (
-                  <div className={styles.inspectorGroup}>
-                    {/* What the trait is FOR: a name like "Slows" says
+              items={[
+                ...settable.map(group => ({
+                  id: group.trait,
+                  label: group.traitName,
+                  content: (
+                    <div className={styles.inspectorGroup}>
+                      {/* What the trait is FOR: a name like "Slows" says
                         little, and this is where its settings are. */}
-                    {group.traitDescription && (
-                      <Typography
-                        variant="body3"
-                        component="p"
-                        className={styles.inspectorNote}
-                      >
-                        {group.traitDescription}
-                      </Typography>
-                    )}
-                    {selectedDocked &&
-                      group.props.some(prop =>
-                        SET_BY_DOCK.some(
-                          one =>
-                            one.owner === prop.ownerId &&
-                            one.prop === prop.propId,
-                        ),
-                      ) && (
+                      {group.traitDescription && (
                         <Typography
                           variant="body3"
                           component="p"
                           className={styles.inspectorNote}
                         >
-                          Its place, size and turn are set by where it is
-                          docked.
+                          {group.traitDescription}
                         </Typography>
                       )}
-                    {group.props.map(prop => renderProp(selectedActor, prop))}
-                  </div>
-                ),
-              }))}
+                      {selectedDocked &&
+                        group.props.some(prop =>
+                          SET_BY_DOCK.some(
+                            one =>
+                              one.owner === prop.ownerId &&
+                              one.prop === prop.propId,
+                          ),
+                        ) && (
+                          <Typography
+                            variant="body3"
+                            component="p"
+                            className={styles.inspectorNote}
+                          >
+                            Its place, size and turn are set by where it is
+                            docked.
+                          </Typography>
+                        )}
+                      {group.props.map(prop => renderProp(selectedActor, prop))}
+                    </div>
+                  ),
+                })),
+                // Its own effects, on this one alone (`Placement.effects`).
+                {
+                  id: 'effects',
+                  label: (selectedActor.effects ?? []).length
+                    ? `Effects (${(selectedActor.effects ?? []).length})`
+                    : 'Effects',
+                  content: (
+                    <div className={styles.inspectorGroup}>
+                      {placementEffects.list}
+                      {placementEffects.foot}
+                    </div>
+                  ),
+                },
+              ]}
             />
-          )}
+          }
         </div>
       )}
     </>

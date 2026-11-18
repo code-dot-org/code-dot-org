@@ -20,6 +20,8 @@ const source = (path: string): string =>
 type Door = [file: string, asks: RegExp];
 
 const ACTOR_EDITOR = 'actors/editor/ActorEditor.tsx';
+// The effects list an actor and a placement share.
+const EFFECTS_PANEL = 'actors/editor/EffectsPanel.tsx';
 const BACKGROUND_FIELD = 'mapEditor/BackgroundField.tsx';
 const THEME_FIELD = 'mapEditor/ThemeField.tsx';
 const EFFECT_HEADING = 'effect/EffectHeading.tsx';
@@ -42,7 +44,7 @@ const AUDIT: ReadonlyArray<[item: string, doors: readonly Door[]]> = [
   ['an animation', [[ACTOR_EDITOR, /requestAppearanceImport\('animation'\)/]]],
   [
     'the effect editor',
-    [[ACTOR_EDITOR, /path: `\$\{effect\.effect\}\.effect`/]],
+    [[EFFECTS_PANEL, /path: `\$\{effect\.effect\}\.effect`/]],
   ],
   [
     'the theme editor',
@@ -54,7 +56,7 @@ const AUDIT: ReadonlyArray<[item: string, doors: readonly Door[]]> = [
     'a new background',
     [[BACKGROUND_FIELD, /act: 'make',\s+folder: BACKGROUNDS_FOLDER/]],
   ],
-  ['a new effect', [[ACTOR_EDITOR, /act: 'make',\s+folder: 'effects'/]]],
+  ['a new effect', [[EFFECTS_PANEL, /act: 'make',\s+folder: 'effects'/]]],
   ['a new theme', [[THEME_FIELD, /act: 'make',\s+folder: 'styles'/]]],
   ['a new rule', [[SHELVES, /act: 'make', folder: 'rules'/]]],
   // 3. Uploading.
@@ -132,7 +134,7 @@ const AUDIT: ReadonlyArray<[item: string, doors: readonly Door[]]> = [
   [
     'every effect',
     [
-      [ACTOR_EDITOR, /<EffectPicker/],
+      [EFFECTS_PANEL, /<EffectPicker/],
       ['effect/EffectPicker.tsx', /projectEffectFileOptions\(files\)/],
     ],
   ],

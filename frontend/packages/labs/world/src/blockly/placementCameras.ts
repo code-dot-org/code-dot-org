@@ -17,6 +17,8 @@
 // Plain JSON in, plain JSON out, so the editor's writes and the compiler's
 // reading are tested without a workspace.
 
+import {writeEffect, type ActorEffect} from '../actors/actorData';
+
 /** One property a camera sets, as a camera's inspector edits it. */
 export interface CameraValue {
   /** The `set` block's type: `world_set_CameraFollow_ActorToFollowProperty`. */
@@ -97,6 +99,42 @@ const chain = (blocks: Block[]): Block | undefined =>
     (next, block) => (next ? {...block, next: {block: next}} : block),
     undefined,
   );
+
+/** The id of the stack that holds a placement's effects while it compiles. */
+export const PLACEMENT_EFFECTS_ID = 'placement_effects';
+
+/**
+ * A placement's workspace with its switched-on effects as one more stack, an
+ * `add effect` row each about this actor, for the compiler only: it runs with
+ * the placement's code, after its kind's own (`actorSheet`). Identity when
+ * none is on.
+ */
+export function withPlacementEffectRows(
+  state: object | undefined,
+  effects: readonly ActorEffect[] | undefined,
+): object | undefined {
+  const rows = (effects ?? [])
+    .filter(effect => effect.on)
+    .map(effect => writeEffect(effect) as Block);
+  const stack = chain(rows);
+  if (!stack) {
+    return state;
+  }
+  const document = (state ?? {}) as {
+    blocks?: {languageVersion?: number; blocks?: Block[]};
+  };
+  return {
+    ...document,
+    blocks: {
+      languageVersion: 0,
+      ...document.blocks,
+      blocks: [
+        ...(document.blocks?.blocks ?? []),
+        {...stack, id: PLACEMENT_EFFECTS_ID, x: 0, y: 0},
+      ],
+    },
+  };
+}
 
 /** The id of the stack that holds the camera's `set` rows while it compiles. */
 export const CAMERA_SETTINGS_ID = 'camera_settings';
