@@ -11,15 +11,6 @@
 // there goes into the file's workspace with the data left as it was.
 
 import {
-  closestCenter,
-  DndContext,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core';
-import {SortableContext, verticalListSortingStrategy} from '@dnd-kit/sortable';
-import {
   Button,
   Divider,
   ListItemText,
@@ -56,18 +47,12 @@ import {BlocklyFileEditor} from '../../blockly/BlocklyFileEditor';
 import {WORKSPACE_KEYS} from '../../blockly/documentExtras';
 import {projectActorOptions} from '../../blockly/projectModules';
 import {JavaScriptButton} from '../../debug/JavaScriptButton';
-import {EffectPicker} from '../../effect/EffectPicker';
-import {EffectThumb} from '../../effect/EffectThumb';
-import {parseEffectDocument} from '../../effect/model/schema';
-import type {EffectDocument} from '../../effect/model/types';
-import {useEffectPreviews} from '../../effect/useEffectPreviews';
 import {DEFAULT_BACKDROP_COLOR} from '../../engine';
 import {requestFileAct} from '../../files/fileActs';
 import {fileLabel} from '../../files/fileLabel';
 import {useScriptStep} from '../../layout/TrailContext';
 import {showsRuleSource, type WorldLevelProperties} from '../../levelData';
 import {gameModuleOf} from '../../mainWorld';
-import {IconAction} from '../../mapEditor/IconAction';
 import mapStyles from '../../mapEditor/mapEditor.module.css';
 import {useAfterImport} from '../../mapEditor/useAfterImport';
 import {StepPageView} from '../../rules/editor/StepPage';
@@ -85,7 +70,6 @@ import {
   withMainAnimation,
   type ActorData,
   type ActorMember,
-  type Block,
 } from '../actorData';
 import {drawOwn, inheritedDrawing} from '../actorDrawing';
 import {purposeOf} from '../actorPurpose';
@@ -112,7 +96,6 @@ import {ActorHeading} from '../switch/ActorHeading';
 import styles from './actorEditor.module.css';
 import {
   actorTraitChoices,
-  addEffect,
   addProperty,
   addAnimation,
   addAnimationFrames,
@@ -121,12 +104,7 @@ import {
   setIcon,
   animationNameProblem,
   animationNames,
-  effectSettings,
-  effectPictures,
-  effectValues,
   removeAnimation,
-  moveEffect,
-  removeEffect,
   moveAnimationKey,
   removeAnimationKey,
   renameAnimation,
@@ -134,10 +112,8 @@ import {
   setAnimationKey,
   setAnimationLength,
   setAnimationLoop,
-  setEffectSetting,
-  switchEffect,
-  withEffectValues,
   setLook,
+  withEffects,
   setValue,
   takesValue,
   valueText,
@@ -147,16 +123,15 @@ import {ActorIconPicker} from './ActorIconPicker';
 import {AddFramesDialog} from './AddFramesDialog';
 import {AnimationRow} from './AnimationRow';
 import {DrawingPage} from './DrawingPage';
+import {useEffectsPanel} from './EffectsPanel';
 import {addMember, newMember, removeMember} from './memberEdits';
 import {MemberPage} from './MemberPage';
 import {memberReading} from './memberPalette';
-import {useAnnouncer} from './MemberParts';
 import {actorSlug, memberUses, renameMember} from './memberRename';
 import {MembersTab} from './MembersTab';
 import {MomentPanel} from './MomentPanel';
 import {renameProblem} from './selfProperties';
 import {PropertyForm, SelfProperty} from './SelfProperty';
-import {SortableEffect} from './SortableEffect';
 import {TimelineStrip} from './TimelineStrip';
 import {TweenPage} from './TweenPage';
 import {ValueField} from './ValueField';
@@ -204,13 +179,6 @@ const withWorkspace = (contents: string, saved: string): string => {
 };
 
 /** An effect file's document, or null for one that cannot be read. */
-const effectDocumentOf = (contents: string): EffectDocument | null => {
-  try {
-    return parseEffectDocument(contents);
-  } catch {
-    return null;
-  }
-};
 
 /** The property types a new property of its own can be. */
 const capitalize = (text: string) =>
@@ -304,7 +272,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
     }
   });
   const {promptForName, confirm} = usePrompts();
-  const [picking, setPicking] = useState(false);
   // Whether the new property's name and kind are showing (`PropertyForm`).
   const [adding, setAdding] = useState(false);
   // Where focus goes once the Self group has drawn what was just done: the
@@ -340,110 +307,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
   }, [selfNext, contents, adding]);
 
   const choices = useMemo(() => actorTraitChoices(files), [files]);
-  /** The project's effects, by module path, with what each is called. */
-  const effectFiles = useMemo(
-    () =>
-      Object.entries(files)
-        .filter(
-          ([one]) => one.startsWith('effects/') && one.endsWith('.effect'),
-        )
-        .map(([one, held]) => {
-          const document = effectDocumentOf(held);
-          return {
-            path: one.replace(/\.effect$/, ''),
-            name: fileLabel({name: one.split('/').pop(), contents: held}),
-            document,
-            parameters: document?.parameters ?? [],
-          };
-        }),
-    [files],
-  );
-  // The actor's effects that can be drawn, for the squares on their rows, at
-  // the actor's settings. By their paths, rows and text: the data and the
-  // project are read afresh each render, and a new list draws every still
-  // again.
-  const effectsText = (data?.effects ?? [])
-    .map(
-      one =>
-        `${one.effect}\n${JSON.stringify(one.row ?? null)}\n${files[`${one.effect}.effect`] ?? ''}`,
-    )
-    .join('\0');
-  const drawnEffects = useMemo(
-    () =>
-      (effectsText ? effectsText.split('\0') : []).flatMap(entry => {
-        const [path, row] = entry.split('\n', 2);
-        const document = effectDocumentOf(
-          entry.slice(path.length + row.length + 2),
-        );
-        const effect = {
-          effect: path,
-          on: true,
-          ...(JSON.parse(row) ? {row: JSON.parse(row) as Block} : {}),
-        };
-        return document
-          ? [
-              {
-                path,
-                document: withEffectValues(document, effectValues(effect)),
-                pictures: effectPictures(effect),
-              },
-            ]
-          : [];
-      }),
-    [effectsText],
-  );
-  const effectDocuments = useMemo(
-    () => drawnEffects.map(one => one.document),
-    [drawnEffects],
-  );
-  const effectPaths = useMemo(
-    () => drawnEffects.map(one => one.path),
-    [drawnEffects],
-  );
-  const {said: effectSaid, say: sayEffect} = useAnnouncer();
-  /** Move an effect to a place in the list, and say where it went. */
-  const moveEffectTo = (effect: string, to: number) => {
-    if (!data) {
-      return;
-    }
-    const count = (data.effects ?? []).length;
-    const name = effectNamed(effect);
-    if (to < 0 || to >= count) {
-      sayEffect(`${name} is already ${to < 0 ? 'first' : 'last'}.`);
-      return;
-    }
-    edit(moveEffect(data, effect, to));
-    sayEffect(`${name} moved to ${to + 1} of ${count}.`);
-  };
-  const effectSensors = useSensors(
-    useSensor(PointerSensor, {activationConstraint: {distance: 4}}),
-  );
-  /** The effect whose row is pointed at or focused, which runs. */
-  const [runningEffect, setRunningEffect] = useState<string | null>(null);
-  const stopEffect = (effect: string) =>
-    setRunningEffect(at => (at === effect ? null : at));
-  const effectNamed = (effect: string) =>
-    effectFiles.find(one => one.path === effect)?.name ??
-    effect.split('/').pop() ??
-    effect;
-  const addEffectAt = (effect: string) => {
-    const file = effectFiles.find(one => one.path === effect);
-    if (data && file) {
-      edit(addEffect(data, effect, file.parameters));
-    }
-  };
-  // An effect brought from the shelf, or made here, is added once the
-  // project holds it; one made here is then opened in the effect editor, a
-  // step on the trail (`fileActs`).
-  const importEffectThen = useAfterImport<{open: boolean} | undefined>(
-    effectFiles.map(one => one.path),
-    (effect, then) => {
-      addEffectAt(effect);
-      if (then?.open) {
-        void requestFileAct({act: 'open', path: `${effect}.effect`});
-      }
-    },
-  );
   const taken = (data?.traits ?? []).map(
     value =>
       choices.find(choice => choice.value === value) ??
@@ -483,6 +346,19 @@ export const ActorEditor = (props: CustomEditorProps) => {
     };
   }, [contents, hasCompiled, modulePath, worldPath]);
 
+  const effectsPanel = useEffectsPanel({
+    effects: data?.effects ?? [],
+    onEffects: effects => {
+      if (data) {
+        edit(withEffects(data, effects));
+      }
+    },
+    own: picture,
+    empty:
+      'No effects yet. An effect changes how the actor is drawn: a ripple, a glow, a tint.',
+    isReadOnly,
+  });
+
   /**
    * What it can look like: the project's pictures that are not backdrops;
    * its own Main animation, when Main moves; and an animation from the
@@ -504,19 +380,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
         .filter(one => !isBackgroundPath(one))
         .map(one => one.split('/').pop()!)
         .sort(),
-    [currentSources],
-  );
-  // An effect's picture may be any of them, a background's pattern too: the
-  // game loads both under their file names.
-  const effectPictureNames = useMemo(
-    () =>
-      [
-        ...new Set(
-          projectImagePaths(currentSources.source).map(
-            one => one.split('/').pop()!,
-          ),
-        ),
-      ].sort(),
     [currentSources],
   );
   /** The drawing it draws with when it has none of its own, and whose it is. */
@@ -607,26 +470,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
   const imageFor = useCallback(
     (file: string) => projectImages[file],
     [projectImages],
-  );
-  // The project pictures each effect's picture settings name.
-  const effectPictureImages = useMemo(
-    () =>
-      drawnEffects.map(
-        one =>
-          new Map(
-            [...one.pictures].flatMap(([id, file]) =>
-              projectImages[file] ? [[id, projectImages[file]] as const] : [],
-            ),
-          ),
-      ),
-    [drawnEffects, projectImages],
-  );
-  // Effects shown on this actor, not on each one's own sample.
-  const effectPreviews = useEffectPreviews(
-    effectDocuments,
-    effectPaths,
-    picture,
-    effectPictureImages,
   );
   const chosenTimeline = selected
     ? parse(contents)?.animations?.[selected]
@@ -1144,198 +987,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
             />
           </div>
           {tab === 'effects' ? (
-            <div className={styles.groups}>
-              {(data.effects ?? []).length === 0 && (
-                <Typography
-                  variant="body3"
-                  component="p"
-                  className={`${styles.note} ${styles.group}`}
-                >
-                  No effects yet. An effect changes how the actor is drawn: a
-                  ripple, a glow, a tint.
-                </Typography>
-              )}
-              {(data.effects ?? []).length > 1 && (
-                <Typography
-                  variant="body3"
-                  component="p"
-                  className={`${styles.note} ${styles.group}`}
-                >
-                  Effects are drawn top first: each one works on the picture the
-                  one above it made, so moving them can change the look.
-                </Typography>
-              )}
-              <div
-                className={styles.announcer}
-                role="status"
-                aria-live="polite"
-              >
-                {effectSaid}
-              </div>
-              <DndContext
-                sensors={effectSensors}
-                collisionDetection={closestCenter}
-                // Our own region says each move, by name.
-                accessibility={{
-                  announcements: {
-                    onDragStart: () => undefined,
-                    onDragOver: () => undefined,
-                    onDragEnd: () => undefined,
-                    onDragCancel: () => undefined,
-                  },
-                  screenReaderInstructions: {draggable: ''},
-                }}
-                onDragEnd={({active, over}: DragEndEvent) => {
-                  const to = (data.effects ?? []).findIndex(
-                    one => one.effect === over?.id,
-                  );
-                  if (over && to >= 0) {
-                    moveEffectTo(String(active.id), to);
-                  }
-                }}
-              >
-                <SortableContext
-                  items={(data.effects ?? []).map(one => one.effect)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {(data.effects ?? []).map((effect, at, all) => (
-                    // Pointing or focus only runs the square's preview, which
-                    // is hidden from readers; nothing is done.
-                    <SortableEffect
-                      key={effect.effect}
-                      id={effect.effect}
-                      isReadOnly={isReadOnly}
-                      className={styles.group}
-                      aria-label={effectNamed(effect.effect)}
-                      onMouseEnter={() => setRunningEffect(effect.effect)}
-                      onMouseLeave={() => stopEffect(effect.effect)}
-                      onFocus={() => setRunningEffect(effect.effect)}
-                      onBlur={() => stopEffect(effect.effect)}
-                    >
-                      {handle => (
-                        <>
-                          <div className={styles.groupHead}>
-                            {/* Dragged by its picture and name; the buttons
-                                beside are the other way (2.5.7). */}
-                            <div
-                              ref={handle.ref}
-                              {...handle.listeners}
-                              className={`${styles.effectName} ${handle.className}`}
-                            >
-                              <EffectThumb
-                                preview={
-                                  effectPreviews.previews[
-                                    effectPaths.indexOf(effect.effect)
-                                  ]
-                                }
-                                texture={
-                                  effectPreviews.textures[
-                                    effectPaths.indexOf(effect.effect)
-                                  ] ?? null
-                                }
-                                running={
-                                  effectPreviews.canAnimate &&
-                                  runningEffect === effect.effect
-                                }
-                                label={effectNamed(effect.effect)}
-                              />
-                              <Typography variant="body2" component="h3">
-                                {effectNamed(effect.effect)}
-                              </Typography>
-                            </div>
-                            <div className={styles.groupActions}>
-                              {/* The effect itself, opened in the effect editor, a
-                          step on the trail; then this actor's use of it. */}
-                              <IconAction
-                                label={`Open ${effectNamed(effect.effect)}`}
-                                icon="arrow-up-right-from-square"
-                                onClick={() =>
-                                  void requestFileAct({
-                                    act: 'open',
-                                    path: `${effect.effect}.effect`,
-                                  })
-                                }
-                              />
-                              {/* Moving without a drag (2.5.7). Never
-                                  disabled at an end, which would drop the
-                                  focus; there it says so instead. */}
-                              {!isReadOnly && all.length > 1 && (
-                                <>
-                                  <IconAction
-                                    label={`Move ${effectNamed(effect.effect)} up`}
-                                    icon="arrow-up"
-                                    onClick={() =>
-                                      moveEffectTo(effect.effect, at - 1)
-                                    }
-                                  />
-                                  <IconAction
-                                    label={`Move ${effectNamed(effect.effect)} down`}
-                                    icon="arrow-down"
-                                    onClick={() =>
-                                      moveEffectTo(effect.effect, at + 1)
-                                    }
-                                  />
-                                </>
-                              )}
-                              {/* Off this actor; the effect stays in the project. */}
-                              {!isReadOnly && (
-                                <IconAction
-                                  label={`Remove ${effectNamed(effect.effect)}`}
-                                  icon="trash"
-                                  onClick={() =>
-                                    edit(removeEffect(data, effect.effect))
-                                  }
-                                />
-                              )}
-                            </div>
-                          </div>
-                          {/* How it starts; code and animations turn it on and
-                      off while the game runs. */}
-                          <ValueField
-                            name={`effect-${effect.effect}-on`}
-                            label="Enabled"
-                            type="boolean"
-                            value={String(effect.on)}
-                            isReadOnly={isReadOnly}
-                            onValue={text =>
-                              edit(
-                                switchEffect(
-                                  data,
-                                  effect.effect,
-                                  text === 'true',
-                                ),
-                              )
-                            }
-                          />
-                          {effectSettings(effect).map(setting => (
-                            <ValueField
-                              key={`${setting.param}-${setting.socket}`}
-                              name={`effect-${effect.effect}-${setting.param}-${setting.socket}`}
-                              label={capitalize(setting.label)}
-                              type={setting.type}
-                              value={setting.value}
-                              range={setting.range}
-                              pictures={effectPictureNames}
-                              isReadOnly={isReadOnly}
-                              onValue={text =>
-                                edit(
-                                  setEffectSetting(
-                                    data,
-                                    effect.effect,
-                                    setting,
-                                    text,
-                                  ),
-                                )
-                              }
-                            />
-                          ))}
-                        </>
-                      )}
-                    </SortableEffect>
-                  ))}
-                </SortableContext>
-              </DndContext>
-            </div>
+            effectsPanel.list
           ) : (
             <div className={styles.groups}>
               {/* What kind of thing it is, beyond its traits. */}
@@ -1546,54 +1198,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
             </div>
           )}
           {!isReadOnly && tab === 'effects' && (
-            <div className={styles.foot}>
-              <Button
-                variant="outlined"
-                color="secondary"
-                size="small"
-                fullWidth
-                aria-haspopup="dialog"
-                startIcon={
-                  <FontAwesomeV6Icon iconName="plus" iconStyle="solid" />
-                }
-                onClick={() => setPicking(true)}
-              >
-                Add Effect
-              </Button>
-              {picking && (
-                <EffectPicker
-                  title="Add Effect"
-                  own={picture}
-                  hidden={(data.effects ?? []).map(one => one.effect)}
-                  onPick={path => {
-                    setPicking(false);
-                    addEffectAt(path);
-                  }}
-                  onNew={() => {
-                    setPicking(false);
-                    importEffectThen(
-                      () =>
-                        requestFileAct({
-                          act: 'make',
-                          folder: 'effects',
-                          open: false,
-                          answer: 'name',
-                        }).then(
-                          made =>
-                            made && `effects/${made.replace(/\.effect$/, '')}`,
-                        ),
-                      {open: true},
-                    );
-                  }}
-                  onImported={path => {
-                    setPicking(false);
-                    importEffectThen(() => Promise.resolve(path), undefined);
-                  }}
-                  onClose={() => setPicking(false)}
-                  isReadOnly={isReadOnly}
-                />
-              )}
-            </div>
+            <div className={styles.foot}>{effectsPanel.foot}</div>
           )}
           {!isReadOnly && tab === 'traits' && (
             <div className={styles.foot}>
@@ -1963,7 +1568,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                           timeline={chosenTimeline}
                           time={time}
                           onTime={setTime}
-                          effectName={path => effectNamed(path)}
+                          effectName={path => effectsPanel.effectNamed(path)}
                           selectedKey={selectedKey}
                           onSelectKey={setSelectedKey}
                           onMoveKey={
@@ -2017,7 +1622,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                           pictures={isInterface ? undefined : pictureNames}
                           effects={(data.effects ?? []).map(effect => ({
                             path: effect.effect,
-                            name: effectNamed(effect.effect),
+                            name: effectsPanel.effectNamed(effect.effect),
                           }))}
                           onSet={(property, value) =>
                             edit(

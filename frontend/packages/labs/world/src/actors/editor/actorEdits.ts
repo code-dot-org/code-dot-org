@@ -494,7 +494,16 @@ export interface SettingRange {
   step: number;
 }
 
-const withEffects = (data: ActorData, effects: ActorEffect[]): ActorData => {
+/**
+ * Whatever holds a list of effects: an actor's data, or a placement in a map
+ * or screen. The edits below are the same for each.
+ */
+export type HasEffects = {effects?: ActorEffect[]};
+
+export const withEffects = <D extends HasEffects>(
+  data: D,
+  effects: ActorEffect[],
+): D => {
   const next = {...data};
   if (effects.length) {
     next.effects = effects;
@@ -508,11 +517,11 @@ const withEffects = (data: ActorData, effects: ActorEffect[]): ActorData => {
  * The data with an effect added, on, at its parameters' own defaults: the
  * `add effect` row its block would be built as (`effectParamsMutator`).
  */
-export function addEffect(
-  data: ActorData,
+export function addEffect<D extends HasEffects>(
+  data: D,
   effect: string,
   parameters: readonly EffectParameter[],
-): ActorData {
+): D {
   if ((data.effects ?? []).some(one => one.effect === effect)) {
     return data;
   }
@@ -537,11 +546,11 @@ export function addEffect(
 }
 
 /** The data with an effect on or off at the start. */
-export const switchEffect = (
-  data: ActorData,
+export const switchEffect = <D extends HasEffects>(
+  data: D,
   effect: string,
   on: boolean,
-): ActorData =>
+): D =>
   withEffects(
     data,
     (data.effects ?? []).map(one =>
@@ -550,11 +559,11 @@ export const switchEffect = (
   );
 
 /** The data with an effect moved to another place in its list. */
-export function moveEffect(
-  data: ActorData,
+export function moveEffect<D extends HasEffects>(
+  data: D,
   effect: string,
   to: number,
-): ActorData {
+): D {
   const effects = [...(data.effects ?? [])];
   const from = effects.findIndex(one => one.effect === effect);
   const place = Math.min(effects.length - 1, Math.max(0, to));
@@ -567,7 +576,10 @@ export function moveEffect(
 }
 
 /** The data without an effect. */
-export const removeEffect = (data: ActorData, effect: string): ActorData =>
+export const removeEffect = <D extends HasEffects>(
+  data: D,
+  effect: string,
+): D =>
   withEffects(
     data,
     (data.effects ?? []).filter(one => one.effect !== effect),
@@ -744,12 +756,12 @@ export const withEffectValues = (
       };
 
 /** The data with one setting of an effect changed, or as it was. */
-export function setEffectSetting(
-  data: ActorData,
+export function setEffectSetting<D extends HasEffects>(
+  data: D,
   effect: string,
   setting: EffectSetting,
   text: string,
-): ActorData {
+): D {
   const one = (data.effects ?? []).find(each => each.effect === effect);
   const name = socketName(setting.param, setting.socket);
   const input = (
