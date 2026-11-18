@@ -2236,6 +2236,15 @@ describe('world block generators', () => {
     expect(code).toContain('{"murk": 0.4}');
   });
 
+  it('world_add_screen_effect and its remove reach the screen', () => {
+    expect(
+      run('world_add_screen_effect', {EFFECT: 'effects/flash'}, {}, ''),
+    ).toBe('world.addScreenEffect("effects/flash", EffectsFlash);\n');
+    expect(
+      run('world_remove_screen_effect', {EFFECT: 'effects/flash'}, {}, ''),
+    ).toBe('world.removeScreenEffect("effects/flash");\n');
+  });
+
   it('world_remove_world_effect needs only the path', () => {
     const defs: Record<string, string> = {};
     const code = run(

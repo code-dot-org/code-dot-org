@@ -154,9 +154,15 @@ Three scopes, each filtering a different picture:
   world effects, framed to the Viewport's rectangle without the margin, so
   their UV spans just the view and a pixel is a world pixel at the camera's
   zoom. One effect worn both ways is worn once, as the world's.
-- **Screen**: the HUD and the viewport together. Phaser has no filter over
-  the finished canvas, so this means each camera that draws, each filtered in
-  its own rectangle. PROPOSED; no block yet.
+- **Screen**: the HUD and the viewport together. Built: `add effect … to
+the screen` and its remove (`World.addScreenEffect`). Phaser has no filter
+  over the finished canvas, so the driver puts screen effects last on every
+  camera that draws: the main camera, which draws the HUD, each Viewport's
+  camera after its world and own effects, and each camera drawing over a
+  Viewport. Each one's frame is its camera's rectangle as a share of the
+  canvas, so the effect's UV is a place on the screen on every camera and a
+  pattern lines up across them; a read across a camera's border clamps at
+  it, so a warp shows the seam. A pixel is a view pixel.
 
 That leaves room for a third scope nobody needs yet — an effect on a VIEWPORT
 alone, applying to that one region even when it shares a Camera with another.

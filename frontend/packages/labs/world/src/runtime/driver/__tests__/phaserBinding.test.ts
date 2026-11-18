@@ -55,6 +55,9 @@ vi.mock('../effects', () => ({
   EffectRegistry: class {
     reconcile() {}
     reconcileCamera() {}
+    appliedOn() {
+      return [];
+    }
   },
 }));
 
@@ -71,6 +74,7 @@ const world = (over: Record<string, unknown> = {}) =>
     setPointer: () => {},
     tick: () => {},
     effects: () => [],
+    screenEffects: () => [],
     renderSnapshot: () => [],
     spaceSnapshot: () => [],
     // Drained after every tick (specs/SOUND.md).

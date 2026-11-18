@@ -336,7 +336,43 @@ export class PhaserBinding {
       const own = (viewportEffects.get(id) ?? []).filter(
         effect => !worn.has(effect.path),
       );
-      return {forWorld, own};
+      own.forEach(effect => worn.add(effect.path));
+      return {forWorld, own, screen: unworn(world.screenEffects(), worn)};
+    };
+    /** Those of `effects` not already in `worn`, as one camera wears once. */
+    const unworn = (
+      effects: readonly AppliedEffectSpec[],
+      worn: ReadonlySet<string>,
+    ) => effects.filter(effect => !worn.has(effect.path));
+
+    /**
+     * Frame a camera's screen effects: its rectangle as a share of the whole
+     * canvas, so their UV is a place on the screen on every camera, and a
+     * pixel is a view pixel. UV counts up, as everywhere.
+     */
+    const frameScreenEffects = (
+      scene: Phaser.Scene,
+      camera: Phaser.Cameras.Scene2D.Camera,
+      from: number,
+    ) => {
+      const applied = effectRegistry.appliedOn(camera);
+      if (applied.length <= from) {
+        return;
+      }
+      const canvas = {x: scene.scale.width, y: scene.scale.height};
+      const frame = [
+        camera.x / canvas.x,
+        1 - (camera.y + camera.height) / canvas.y,
+        camera.width / canvas.x,
+        camera.height / canvas.y,
+      ];
+      applied.slice(from).forEach(({controller}) => {
+        controller.frame = frame;
+        controller.resolution = [
+          canvas.x / RENDER_SCALE,
+          canvas.y / RENDER_SCALE,
+        ];
+      });
     };
 
     /**
@@ -1153,20 +1189,25 @@ export class PhaserBinding {
       const viewing = [...spaceHosts.values()].filter(
         host => worldSpace !== undefined && host.mirrors === worldSpace,
       );
-      effectRegistry.reconcileCamera(
-        scene,
-        scene.cameras.main,
-        viewing.length ? [] : worldEffects,
-      );
+      // Screen effects come last on every camera that draws, so they filter
+      // what the others made.
+      const mainWorld = viewing.length ? [] : worldEffects;
+      const screenEffects = world.screenEffects();
+      effectRegistry.reconcileCamera(scene, scene.cameras.main, [
+        ...mainWorld,
+        ...unworn(screenEffects, new Set(mainWorld.map(effect => effect.path))),
+      ]);
       for (const [id, host] of spaceHosts) {
         if (id === worldSpace) {
           continue;
         }
-        const {forWorld, own} = cameraEffectsOf(id, host.mirrors);
+        const {forWorld, own, screen} = cameraEffectsOf(id, host.mirrors);
         effectRegistry.reconcileCamera(scene, host.camera, [
           ...forWorld,
           ...own,
+          ...screen,
         ]);
+        effectRegistry.reconcileCamera(scene, host.over, screenEffects);
       }
 
       const snapshot = world.renderSnapshot() as RenderState[];
@@ -1586,8 +1627,8 @@ export class PhaserBinding {
         // A camera wearing effects draws a margin past the Viewport, so a
         // filter reading just off-screen finds the map there; its last
         // filter crops the margin away again.
-        const {forWorld, own} = cameraEffectsOf(space.id, host.mirrors);
-        const worn = [...forWorld, ...own];
+        const {forWorld, own, screen} = cameraEffectsOf(space.id, host.mirrors);
+        const worn = [...forWorld, ...own, ...screen];
         const wearing = worn.length > 0;
         const margin = wearing
           ? Math.ceil(
@@ -1614,7 +1655,9 @@ export class PhaserBinding {
             margin,
             forWorld.length,
           );
+          frameScreenEffects(scene, host.camera, forWorld.length + own.length);
         }
+        frameScreenEffects(scene, host.over, 0);
         // The space's own sky, painted inside its rectangle; none leaves the
         // box see-through, as it always was (`World.setBackgroundColor`).
         const [r, g, b, a] = space.clearColor ?? [0, 0, 0, 0];
@@ -1623,6 +1666,11 @@ export class PhaserBinding {
           Phaser.Display.Color.GetColor32(byte(r), byte(g), byte(b), byte(a)),
         );
       }
+      frameScreenEffects(
+        scene,
+        scene.cameras.main,
+        viewing.length ? 0 : worldEffects.length,
+      );
       fillScreens(scene, byId, stateOf);
       band(scene, spaces, byId, stateOf);
     };

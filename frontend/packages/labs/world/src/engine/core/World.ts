@@ -990,6 +990,9 @@ export class World {
   // Effects played across the whole viewport, not on any one actor. Mutable for
   // the same reason an actor's list is: the driver re-reads it every frame.
   private readonly appliedEffects: AppliedEffectSpec[];
+  // Effects played across the whole screen: every view and what is drawn over
+  // and around them, the HUD included (specs/VIEWPORT.md, "Screen").
+  private readonly screenEffectList: AppliedEffectSpec[] = [];
   // The one color behind everything. World-scoped, not per layer: a color on
   // any layer but the bottom is behind the layer under it and can never be
   // seen, so there is one sky (BACKGROUNDS.md).
@@ -4584,6 +4587,43 @@ export class World {
     return this.appliedEffects;
   }
 
+  /** Effects played across the whole screen, in application order. */
+  screenEffects(): readonly AppliedEffectSpec[] {
+    return this.screenEffectList;
+  }
+
+  /**
+   * Start an effect across the whole screen, or retune one already playing.
+   * One entry per path, as with {@link World.addEffect}.
+   */
+  addScreenEffect(
+    path: string,
+    document: AppliedEffectSpec['document'],
+    values?: AppliedEffectSpec['values'],
+  ): this {
+    const spec = values ? {path, document, values} : {path, document};
+    const index = this.screenEffectList.findIndex(
+      effect => effect.path === path,
+    );
+    if (index >= 0) {
+      this.screenEffectList[index] = spec;
+      return this;
+    }
+    this.screenEffectList.push(spec);
+    return this;
+  }
+
+  /** Stop an effect across the screen. Removing one not playing is a no-op. */
+  removeScreenEffect(path: string): this {
+    const index = this.screenEffectList.findIndex(
+      effect => effect.path === path,
+    );
+    if (index >= 0) {
+      this.screenEffectList.splice(index, 1);
+    }
+    return this;
+  }
+
   /**
    * Start a viewport-wide effect now, or retune one already playing.
    *
@@ -4940,6 +4980,7 @@ export class World {
   allEffects(): AppliedEffectSpec[] {
     return [
       ...this.appliedEffects,
+      ...this.screenEffectList,
       ...[...this.worldSpace.layers, ...this.layerList].flatMap(layer => [
         ...layer.effects,
         ...layer.background.effects,
@@ -4960,6 +5001,9 @@ export class World {
     return [
       ...this.appliedEffects.map(
         effect => ['world', effect] as [string, AppliedEffectSpec],
+      ),
+      ...this.screenEffectList.map(
+        effect => ['screen', effect] as [string, AppliedEffectSpec],
       ),
       ...this.worldSpace.layers.flatMap(layer => [
         ...layer.effects.map(
@@ -5024,6 +5068,9 @@ export class World {
     if (owner === 'world') {
       return retune(this.appliedEffects);
     }
+    if (owner === 'screen') {
+      return retune(this.screenEffectList);
+    }
     const slot = /^(screen-)?backdrop:(.+)$/.exec(owner);
     if (slot) {
       const layer = slot[1]
@@ -5059,6 +5106,7 @@ export class World {
       });
     };
     patch(this.appliedEffects);
+    patch(this.screenEffectList);
     for (const layer of [...this.worldSpace.layers, ...this.layerList]) {
       patch(layer.effects);
       patch(layer.background.effects);

@@ -400,6 +400,20 @@ export class WorldBuilder {
     return this.defer('removeEffect', path);
   }
 
+  /** Play an effect across the whole screen. See {@link World.addScreenEffect}. */
+  addScreenEffect(
+    path: string,
+    document: EffectDocument,
+    values?: AppliedEffectSpec['values'],
+  ): this {
+    return this.defer('addScreenEffect', path, document, values);
+  }
+
+  /** Stop an effect across the screen. See {@link World.removeScreenEffect}. */
+  removeScreenEffect(path: string): this {
+    return this.defer('removeScreenEffect', path);
+  }
+
   /** Draw an image behind everything (BACKGROUNDS.md). */
   setBackground(sprite: string | undefined, layer = DEFAULT_LAYER_ID): this {
     return this.defer('setBackground', sprite, layer);

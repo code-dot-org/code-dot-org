@@ -68,7 +68,13 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
   // The world's drawer, and the topics it was split into
   // (specs/TOOLBOX_TOPICS.md): the same blocks the one World drawer hid,
   // filed where they now live.
-  World: ['world_actor_kind', 'world_remove_world_effect'],
+  // Screen effects too: no lesson teaches the screen as a scope yet.
+  World: [
+    'world_actor_kind',
+    'world_remove_world_effect',
+    'world_add_screen_effect',
+    'world_remove_screen_effect',
+  ],
   // Withheld whole: a world's cameras are made in the map editor, so the
   // camera lessons teach the camera inspector rather than these.
   Cameras: [

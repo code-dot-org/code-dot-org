@@ -7531,7 +7531,7 @@ const defineEffectBlocks = (owner: {
   return [add, remove];
 };
 
-/** The three non-actor owners, and the six blocks they generate. */
+/** The four non-actor owners, and the eight blocks they generate. */
 const EFFECT_OWNER_BLOCKS = [
   defineEffectBlocks({
     infix: 'world',
@@ -7546,6 +7546,14 @@ const EFFECT_OWNER_BLOCKS = [
     filters:
       'everything this layer draws — its actors and its images together, ' +
       'leaving the other layers alone',
+  }),
+  defineEffectBlocks({
+    infix: 'screen',
+    noun: 'the screen',
+    method: 'Screen',
+    filters:
+      'the whole screen — every view and what is drawn around and over ' +
+      'them, the scoreboard included',
   }),
   defineEffectBlocks({
     infix: 'background',
@@ -9856,6 +9864,8 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // nobody has opened still loads and runs.
       'world_add_world_effect',
       'world_remove_world_effect',
+      'world_add_screen_effect',
+      'world_remove_screen_effect',
     ],
   },
   {

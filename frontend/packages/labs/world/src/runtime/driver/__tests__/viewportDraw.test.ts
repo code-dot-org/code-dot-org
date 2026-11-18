@@ -435,6 +435,7 @@ const world = (held: {
     setPointer: () => {},
     tick: () => {},
     effects: () => [],
+    screenEffects: () => [],
     drainSounds: () => [],
     music: () => undefined,
     screenBackdropSnapshot: () => [
@@ -575,8 +576,10 @@ describe('drawing the World through a Viewport', () => {
     cameraEffects = [];
     runFrame();
 
-    const [[main, onMain], [viewport, onViewport]] = cameraEffects;
-    expect(cameraEffects).toHaveLength(2);
+    // The main camera, the Viewport's, and the one drawing over it.
+    const [[main, onMain], [viewport, onViewport], [, onOver]] = cameraEffects;
+    expect(cameraEffects).toHaveLength(3);
+    expect(onOver).toEqual([]);
     expect(onMain).toEqual([]);
     expect(onViewport).toEqual([ripple]);
     expect(viewport).not.toBe(main);
@@ -607,6 +610,29 @@ describe('drawing the World through a Viewport', () => {
     expect(
       objectEffects.some(([, effects]) => effects.includes(tint as never)),
     ).toBe(false);
+  });
+
+  it('puts a screen effect last on every camera that draws', () => {
+    // The main camera, which draws the HUD; the Viewport's, after the world's;
+    // and the one drawing over the Viewport. Not the World's own, which draw
+    // nothing.
+    const ripple = {path: 'effects/ripple', document: {}};
+    const flash = {path: 'effects/flash', document: {}};
+    const held = world({spaces: true});
+    Object.assign(held as object, {
+      effects: () => [ripple],
+      screenEffects: () => [flash],
+    });
+    new PhaserBinding(held, pane());
+    runFrame();
+    cameraEffects = [];
+    runFrame();
+
+    expect(cameraEffects.map(([, effects]) => effects)).toEqual([
+      [flash],
+      [ripple, flash],
+      [flash],
+    ]);
   });
 
   it('zooms the box’s camera, and measures its layers from what it shows', () => {

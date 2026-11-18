@@ -124,6 +124,9 @@ vi.mock('../effects', () => ({
   EffectRegistry: class {
     reconcile() {}
     reconcileCamera() {}
+    appliedOn() {
+      return [];
+    }
     release() {
       released++;
     }
@@ -145,6 +148,7 @@ const world = (actors: string[]) => {
       setPointer: () => {},
       tick: () => {},
       effects: () => [],
+      screenEffects: () => [],
       screenBackdropSnapshot: () => [
         {effects: [], offset: {x: 0, y: 0}, repeat: false},
       ],
