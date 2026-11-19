@@ -9,6 +9,7 @@ import {
   ReflectionData,
   ReflectionValue,
   SendEvent,
+  SkillsCheck,
   TimeSpentBox,
   TutorSummaryBox,
   ValidatedLevelsBox,
@@ -27,7 +28,7 @@ import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 import {LessonObjectiveReflectionValues} from '@cdo/generated-scripts/sharedConstants';
 
 import TutorChat from './ReviewModalities/TutorChat';
-import SkillsCheck from './SkillsCheck/SkillsCheck';
+import TutorFeedback from './SkillsCheck/TutorFeedback';
 import {LessonDeepDiveData} from './types';
 
 import styles from './lesson-deep-dive-container.module.scss';
@@ -500,6 +501,8 @@ const LessonDeepDiveContainer: FC<LessonDeepDiveContainerProps> = ({
             objectives={lessonDeepDiveData.objectives}
             reflectionData={reflectionData}
             onComplete={goToNext}
+            TutorFeedback={TutorFeedback}
+            sendEvent={sendEvent}
           />
         );
       case 'tutor-summary':
