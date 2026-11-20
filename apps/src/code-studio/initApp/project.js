@@ -1107,6 +1107,18 @@ var projects = (module.exports = {
       return;
     }
 
+    // getUpdatedSourceAndHtml_ reports failure by passing {error}. Writing that
+    // through would overwrite the project with an undefined source object.
+    if (sourceAndHtml.error) {
+      this.showSaveError_();
+      MetricsReporter.incrementCounter('LegacyLab.ProjectSaveFailureClient', [
+        {name: 'AppName', value: this.getStandaloneAppForMetrics()},
+        {name: 'SaveType', value: 'sources'},
+        {name: 'ErrorType', value: 'invalid-sources'},
+      ]);
+      return;
+    }
+
     header.showProjectSaving();
 
     // Force a new version if we have not done so recently. This creates

@@ -1049,11 +1049,14 @@ describe('project.js', () => {
       // spy on updateChannels_ to determine if a request to save channel
       // metadata was sent
       updateChannelSpy = sinon.spy(project, 'updateChannels_');
+
+      sinon.stub(header, 'showProjectSaveError');
     });
 
     afterEach(() => {
       server.restore();
       project.updateChannels_.restore();
+      header.showProjectSaveError.restore();
     });
 
     it('calls updateChannels_ if source code changes', done => {
@@ -1098,6 +1101,26 @@ describe('project.js', () => {
           done();
         })
         .catch(err => done(err));
+    });
+
+    it('writes nothing when the source handler fails', async () => {
+      const flushPromises = () =>
+        new Promise(resolve => setTimeout(resolve, 0));
+      setData({isOwner: true});
+      setSources({source: 'the student work we must not overwrite'});
+      sourceHandler.getLevelSource = sinon
+        .stub()
+        .rejects(new Error('severed droplet tree'));
+
+      project.saveIfSourcesChanged();
+      await flushPromises();
+
+      const sourceWrites = server.requests.filter(request =>
+        /main\.json/.test(request.url)
+      );
+      expect(sourceWrites).to.be.empty;
+      expect(updateChannelSpy).not.to.have.been.called;
+      expect(header.showProjectSaveError).to.have.been.called;
     });
   });
 });
