@@ -4310,7 +4310,10 @@ export const MapStage = ({
     ? placementEffects
     : pageEffects;
   const effectsView = (
-    <div className={styles.inspectorGroup} data-testid="column-effects">
+    <div
+      className={`${styles.inspectorGroup} ${styles.columnEffects}`}
+      data-testid="column-effects"
+    >
       {effectsList}
       {effectsFoot}
     </div>

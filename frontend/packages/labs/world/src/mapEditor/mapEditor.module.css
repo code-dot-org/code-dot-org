@@ -351,6 +351,14 @@
   min-height: 0;
 }
 
+/* A selection's effects: the column's height, the list scrolling within it
+   (its own `.groups`, as in the Actor Editor) and Add Effect kept below, so
+   a long list does not push the page down. */
+.columnEffects {
+  flex: 1;
+  min-height: 0;
+}
+
 /* In the column it is the column's whole height, and nothing to float. */
 .columnInspector .inspector {
   flex: 1;
