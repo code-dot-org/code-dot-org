@@ -31,10 +31,12 @@ vi.mock('../MapStage', () => ({
       onSetDefault: (property: {name: string}, value: string) => void;
     };
     page?: string;
+    facet?: string;
     screenName?: {name: string};
   }) => (
     <div
       data-testid="stage"
+      data-facet={props.facet}
       data-size={`${props.doc.size.width}x${props.doc.size.height}`}
       data-actors={props.doc.actors.length}
       data-first-at={JSON.stringify(
@@ -625,15 +627,16 @@ describe('the column beside the stage (specs/PROPERTIES_PANEL_PLAN.md)', () => {
   it('offers a map the World, written to the Main Screen’s file', () => {
     withGame(() => {
       open();
-      expect(screen.getByRole('button', {name: 'Toolbox'})).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-      fireEvent.click(screen.getByRole('button', {name: 'Properties'}));
-      const chooser = screen.getByRole('combobox', {name: 'Properties of'});
+      // Nothing selected: the column is the Toolbox, and the World and the
+      // Map are in it, to pick.
       expect(
-        [...(chooser as HTMLSelectElement).options].map(one => one.text),
-      ).toEqual(['World', 'Map']);
+        screen.getByRole('heading', {name: 'Toolbox'}),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', {name: 'Map'})).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', {name: 'World'}));
+      expect(
+        screen.getByRole('heading', {name: 'Modifying'}),
+      ).toBeInTheDocument();
       expect(screen.getByTestId('world-name')).toHaveTextContent('Tapper');
       expect(screen.getByTestId('stage')).toHaveAttribute('data-page', 'world');
       fireEvent.click(screen.getByRole('button', {name: 'Set score'}));
@@ -643,12 +646,25 @@ describe('the column beside the stage (specs/PROPERTIES_PANEL_PLAN.md)', () => {
       expect(JSON.parse(source.files['4'].contents!).properties).toEqual([
         expect.objectContaining({name: 'score', value: '30'}),
       ]);
-      fireEvent.change(chooser, {target: {value: 'map'}});
+      // Let go of the World, and pick the Map from the Toolbox.
+      fireEvent.click(screen.getByRole('button', {name: 'Unselect World'}));
+      fireEvent.click(screen.getByRole('button', {name: 'Map'}));
       expect(screen.getByTestId('stage')).toHaveAttribute('data-page', 'map');
+      // Its effects are the other face: the world's, while this map is loaded.
+      fireEvent.click(screen.getByRole('button', {name: 'Effects'}));
+      expect(screen.getByTestId('stage')).toHaveAttribute(
+        'data-facet',
+        'effects',
+      );
+      // Let go of it, and the Toolbox is back.
+      fireEvent.click(screen.getByRole('button', {name: 'Unselect Map'}));
+      expect(
+        screen.getByRole('heading', {name: 'Toolbox'}),
+      ).toBeInTheDocument();
     });
   });
 
-  it('gives a screen no World, no chooser, and only interface actors', () => {
+  it('gives a screen no World, and only interface actors', () => {
     withGame(() => {
       render(
         <MapEditor
@@ -666,11 +682,13 @@ describe('the column beside the stage (specs/PROPERTIES_PANEL_PLAN.md)', () => {
         'Tapper',
       );
       expect(screen.queryByRole('button', {name: 'Game'})).toBeNull();
-      fireEvent.click(screen.getByRole('button', {name: 'Properties'}));
+      fireEvent.click(screen.getByRole('button', {name: 'Screen'}));
       expect(
-        screen.queryByRole('combobox', {name: 'Properties of'}),
-      ).toBeNull();
-      expect(screen.getByRole('heading', {name: 'Screen'})).toBeInTheDocument();
+        screen.getByRole('heading', {name: 'Modifying'}),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {name: 'Unselect Screen'}),
+      ).toBeInTheDocument();
     });
   });
 });

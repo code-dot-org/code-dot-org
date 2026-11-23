@@ -354,6 +354,11 @@ export interface MapStageProps {
    */
   propertiesSlot?: HTMLElement | null;
   /**
+   * Which face of the selection the column shows: its properties, or its
+   * effects (the placement's own, or the page's: the world's or screen's).
+   */
+  facet?: 'properties' | 'effects';
+  /**
    * Whose properties show with nothing selected: the World's, or the map's.
    * The World's by default, where there is one.
    */
@@ -574,6 +579,7 @@ export const MapStage = ({
   onPutDown,
   onBackToTile,
   propertiesSlot,
+  facet = 'properties',
   page: pageProp,
   onSelection,
   letGoAsked = 0,
@@ -3780,7 +3786,7 @@ export const MapStage = ({
       say(`Let go to dock: ${zoneSaid}`);
     }
   }, [zoneSaid]);
-  /** What the selection is called in the column's chooser. */
+  /** What the selection is called in the column's head. */
   const selectionLabel = !inspecting
     ? null
     : selectedActor
@@ -4216,88 +4222,54 @@ export const MapStage = ({
               Loading its traits…
             </Typography>
           )}
-          {
+          {settable.length > 0 && (
             <Accordion
               className={styles.inspectorAccordion}
-              items={[
-                ...settable.map(group => ({
-                  id: group.trait,
-                  label: group.traitName,
-                  content: (
-                    <div className={styles.inspectorGroup}>
-                      {/* What the trait is FOR: a name like "Slows" says
+              items={settable.map(group => ({
+                id: group.trait,
+                label: group.traitName,
+                content: (
+                  <div className={styles.inspectorGroup}>
+                    {/* What the trait is FOR: a name like "Slows" says
                         little, and this is where its settings are. */}
-                      {group.traitDescription && (
+                    {group.traitDescription && (
+                      <Typography
+                        variant="body3"
+                        component="p"
+                        className={styles.inspectorNote}
+                      >
+                        {group.traitDescription}
+                      </Typography>
+                    )}
+                    {selectedDocked &&
+                      group.props.some(prop =>
+                        SET_BY_DOCK.some(
+                          one =>
+                            one.owner === prop.ownerId &&
+                            one.prop === prop.propId,
+                        ),
+                      ) && (
                         <Typography
                           variant="body3"
                           component="p"
                           className={styles.inspectorNote}
                         >
-                          {group.traitDescription}
+                          Its place, size and turn are set by where it is
+                          docked.
                         </Typography>
                       )}
-                      {selectedDocked &&
-                        group.props.some(prop =>
-                          SET_BY_DOCK.some(
-                            one =>
-                              one.owner === prop.ownerId &&
-                              one.prop === prop.propId,
-                          ),
-                        ) && (
-                          <Typography
-                            variant="body3"
-                            component="p"
-                            className={styles.inspectorNote}
-                          >
-                            Its place, size and turn are set by where it is
-                            docked.
-                          </Typography>
-                        )}
-                      {group.props.map(prop => renderProp(selectedActor, prop))}
-                    </div>
-                  ),
-                })),
-                // Its own effects, on this one alone (`Placement.effects`).
-                {
-                  id: 'effects',
-                  label: (selectedActor.effects ?? []).length
-                    ? `Effects (${(selectedActor.effects ?? []).length})`
-                    : 'Effects',
-                  content: (
-                    <div className={styles.inspectorGroup}>
-                      {placementEffects.list}
-                      {placementEffects.foot}
-                    </div>
-                  ),
-                },
-              ]}
+                    {group.props.map(prop => renderProp(selectedActor, prop))}
+                  </div>
+                ),
+              }))}
             />
-          }
+          )}
         </div>
       )}
     </>
   );
 
   /** The page's own properties: the World's, or the map's or screen's. */
-  const pageEffectsSection = (
-    <Accordion
-      className={styles.inspectorAccordion}
-      items={[
-        {
-          id: 'page-effects',
-          label: `${onScreen ? 'Screen' : 'World'} effects${
-            (map.effects ?? []).length ? ` (${(map.effects ?? []).length})` : ''
-          }`,
-          content: (
-            <div className={styles.inspectorGroup}>
-              {pageEffects.list}
-              {pageEffects.foot}
-            </div>
-          ),
-        },
-      ]}
-    />
-  );
   const pageInspector =
     page === 'world' && world ? (
       <WorldInspector
@@ -4332,11 +4304,16 @@ export const MapStage = ({
         isReadOnly={isReadOnly}
       />
     );
-  const propertiesInspector = (
-    <>
-      {pageInspector}
-      {pageEffectsSection}
-    </>
+  const propertiesInspector = pageInspector;
+  /** The selection's effects: a placement's own, else the page's. */
+  const {list: effectsList, foot: effectsFoot} = selectedActor
+    ? placementEffects
+    : pageEffects;
+  const effectsView = (
+    <div className={styles.inspectorGroup} data-testid="column-effects">
+      {effectsList}
+      {effectsFoot}
+    </div>
   );
 
   return (
@@ -4566,7 +4543,11 @@ export const MapStage = ({
             className={styles.columnInspector}
             data-testid="column-inspector"
           >
-            {inspecting ? selectionInspectors : propertiesInspector}
+            {facet === 'effects'
+              ? effectsView
+              : inspecting
+                ? selectionInspectors
+                : propertiesInspector}
           </div>,
           propertiesSlot,
         )}

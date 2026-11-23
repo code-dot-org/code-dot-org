@@ -163,8 +163,9 @@ its stock file.
 A data-shaped actor opens in it; a block-shaped one opens in the block
 editor as now. New actors from the wizard are data-shaped.
 
-- **The side panel**, as wide as the Actor Palette, with a Traits tab and
-  an Effects tab. Under Traits, Self comes first, an accordion closed until
+- **The side panel**, as wide as the Actor Palette, with a Properties tab
+  (its traits) and an Effects tab, as a selection in the map editor has.
+  Under Properties, Self comes first, an accordion closed until
   asked for as a trait is: the actor's own properties, each with its
   starting value, Edit and Delete, and Add property. Then each trait,
   which opens to its properties and can be removed. Enhance Actor at the

@@ -294,13 +294,24 @@
   font-family: var(--font-family-main, sans-serif);
 }
 
-.sideTabs,
-.chooser {
+.sideTabs {
   display: flex;
   justify-content: center;
   flex-shrink: 0;
   padding: 0.5rem;
   border-bottom: var(--lab-border-default);
+}
+
+/* The column inside the lab's panel head (`PanelContainer`). */
+.sidePanel {
+  min-height: 0;
+}
+
+/* The head's middle takes the room: nothing goes on its left, and the way
+   out on its right is one button. Three classes, to outrank the panel's two. */
+.side .sidePanel .sideHeader {
+  grid-template-columns: 0 minmax(0, 1fr) auto;
+  gap: 0.25rem;
 }
 
 /* Whose properties a screen's column shows: an icon, then a name. */
@@ -318,13 +329,6 @@
   height: 24px;
   object-fit: contain;
   image-rendering: pixelated;
-}
-
-/* The design system's dropdown is as wide as its words; this one fills. */
-.chooser label,
-.chooser label > div,
-.chooser select {
-  width: 100%;
 }
 
 .properties,

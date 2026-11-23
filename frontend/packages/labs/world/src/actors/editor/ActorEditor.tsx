@@ -981,7 +981,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
               selectedButtonValue={tab}
               onChange={value => setTab(value as 'traits' | 'effects')}
               buttons={[
-                {value: 'traits', label: 'Traits'},
+                {value: 'traits', label: 'Properties'},
                 {value: 'effects', label: 'Effects'},
               ]}
             />

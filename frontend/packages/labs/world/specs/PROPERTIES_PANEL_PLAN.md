@@ -13,26 +13,35 @@ Toolbox, and moves the World to the map.
 
 ## The column
 
-- **Properties | Toolbox**, a segmented toggle at its top. A page opens on
-  the Toolbox, which is what is placed from.
-- **The Toolbox** is the Actor Palette as it was. On a map its Game |
-  Interface toggle filters the list; a screen holds an interface and only
-  that, so it lists interface actors with no toggle (`fixedTab`).
-- **Properties** on a map are chosen at their head: World, Map, and what is
-  selected, by name. Choosing World or Map lets the selection go. On a
-  screen there is nothing to choose, so the head says whose they are: a
-  generic screen icon and "Screen", or the selected actor's picture and
-  name.
-- **Selecting on the stage shows Properties**, the selection chosen. Placing
-  from the Toolbox does not: a click that places selects nothing. Letting go
-  (Escape on the map, a click at nothing) shows the page again.
-- **A lesson's link to the palette** lets the selection go and shows the
-  Toolbox; its link to the game's properties opens the level map and shows
-  the World.
+Revised November 2026: the column is the Toolbox while nothing is selected,
+and the selection's Properties and Effects while something is.
 
-The stage draws whatever Properties show through one portal into the
-column (`MapStage.propertiesSlot`): the selection's inspectors while there
-is one, else the page's, the World's or the map's as `page` says. It tells
+- **Its head** is the lab's panel head (`PanelContainer`), the height and
+  type of every other panel's. It says "Toolbox" with nothing selected and
+  "Modifying" with something selected. A button at its right lets go and
+  shows the Toolbox again; it is named for what is selected: "Unselect
+  Progress Bar" for a placement, by its kind, or "Unselect World", "Unselect
+  Map", "Unselect Screen". What else to modify is picked from the Toolbox.
+- **The toggles under the head** stay in one place: Game | Interface over
+  the Toolbox on a map (none on a screen, which holds an interface and only
+  that: `fixedTab`), and Properties | Effects over a selection.
+- **The Toolbox** is the Actor Palette, with the pages ahead of the actors as
+  tiles of their own (`ActorPalette.pages`): the World and the Map on a map,
+  the Screen on a screen. Picking one selects it.
+- **Properties** are the inspector they were. **Effects** is the Effects
+  panel the Actor Editor uses (`useEffectsPanel`): a placement's own, or the
+  page's, which are the world's on a map and the screen's on a screen
+  (VIEWPORT.md, "Effects on a Camera").
+- **Selecting on the stage** selects the placement. Placing from the
+  Toolbox does not: a click that places selects nothing. Letting go of a
+  placement (Escape on the map, a click at nothing) goes back to the page if
+  the page was picked, else to the Toolbox.
+- **A lesson's link to the palette** lets go and shows the Toolbox; its
+  link to the game's properties selects the World.
+
+The stage draws the selection's face through one portal into the column
+(`MapStage.propertiesSlot`, `facet`): for Properties, the placement's
+inspectors while one is selected, else the page's, the World's or the map's as `page` says. It tells
 the editor what is selected (`onSelection`, a name and a placement's kind),
 and the editor asks it to let go (`letGoAsked`). Alone, as in a test, the
 stage draws them at its own foot instead. The inspectors' own title line is

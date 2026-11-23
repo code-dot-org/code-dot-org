@@ -72,6 +72,12 @@ export interface ActorPaletteProps {
   focusTile?: {path: string} | null;
   /** Kept, not unmounted, while Properties has the column: the tab stays. */
   hidden?: boolean;
+  /**
+   * The pages, ahead of the actors: the World and the Map, or the Screen.
+   * Picking one shows its properties and effects in the column.
+   */
+  pages?: ReadonlyArray<{id: string; name: string; icon: string}>;
+  onPage?: (id: string) => void;
 }
 
 export const ActorPalette = ({
@@ -89,6 +95,8 @@ export const ActorPalette = ({
   onTakenByKey,
   focusTile,
   hidden,
+  pages = [],
+  onPage,
 }: ActorPaletteProps) => {
   const [tab, setTab] = useState<PaletteTab>(startTab);
   const withheldSentence = useWithheldSentence();
@@ -151,6 +159,24 @@ export const ActorPalette = ({
             ]}
           />
         </div>
+      )}
+      {pages.length > 0 && (
+        <ul className={`${styles.actors} ${styles.pages}`} aria-label="Pages">
+          {pages.map(page => (
+            <li key={page.id} className={styles.cell}>
+              <button
+                type="button"
+                className={styles.actor}
+                onClick={() => onPage?.(page.id)}
+              >
+                <span className={styles.thumb}>
+                  <FontAwesomeV6Icon iconName={page.icon} iconStyle="solid" />
+                </span>
+                <span className={styles.name}>{page.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
       <ul
         ref={listRef}

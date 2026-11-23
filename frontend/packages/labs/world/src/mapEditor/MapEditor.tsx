@@ -20,11 +20,11 @@ import {
 } from 'react';
 
 import {activateFile, type CustomEditorProps} from '@code-dot-org/codebridge';
-import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import SegmentedButtons from '@code-dot-org/component-library/segmentedButtons';
 import TextField from '@code-dot-org/component-library/textField';
 import type {MultiFileSource} from '@code-dot-org/core/api';
+import {PanelContainer} from '@code-dot-org/lab/components';
 import {useMaybeLevelProperties, useSources} from '@code-dot-org/lab/contexts';
 
 import {requestActorDelete} from '../actors/actorDelete';
@@ -377,11 +377,17 @@ export const MapEditor = ({
   /** Whether the actor in hand was taken by a key (`MapStage.onBackToTile`). */
   const [takenByKey, setTakenByKey] = useState(false);
   const openShortcuts = useOpenShortcuts();
-  // THE COLUMN BESIDE THE STAGE is Properties or the Toolbox (the palette).
-  // Properties are the page's — the World's or the map's on a map, the
-  // screen's on a screen — or the selection's, chosen at its head; selecting
-  // on the stage shows them (specs/PROPERTIES_PANEL_PLAN.md).
+  // THE COLUMN BESIDE THE STAGE is the Toolbox while nothing is selected,
+  // and the selection's Properties and Effects while something is: a
+  // placement picked on the stage, or the World, the Map or the Screen
+  // picked from the Toolbox (specs/PROPERTIES_PANEL_PLAN.md).
   const [side, setSide] = useState<'properties' | 'toolbox'>('toolbox');
+  const [facet, setFacet] = useState<'properties' | 'effects'>('properties');
+  /**
+   * Whether the page itself is selected, rather than a placement on it: what
+   * the column goes back to when a placement is let go.
+   */
+  const pageChosen = useRef(false);
   const [propertiesSlot, setPropertiesSlot] = useState<HTMLDivElement | null>(
     null,
   );
@@ -389,13 +395,16 @@ export const MapEditor = ({
   /** What is selected on the stage, by name, and a placement's kind. */
   const [selection, setSelection] = useState<string | null>(null);
   const [selectedKind, setSelectedKind] = useState<string | undefined>();
-  /** Counts the times the chooser let go of the selection. */
+  /** Counts the times the column let go of the selection. */
   const [letGoAsked, setLetGoAsked] = useState(0);
   const onSelection = useCallback((label: string | null, kind?: string) => {
     setSelection(label);
     setSelectedKind(label ? kind : undefined);
     if (label) {
+      pageChosen.current = false;
       setSide('properties');
+    } else if (!pageChosen.current) {
+      setSide('toolbox');
     }
   }, []);
   /**
@@ -785,6 +794,41 @@ export const MapEditor = ({
     : undefined;
   /** The page shown with nothing selected: a screen has no World. */
   const shownPage = worldInspector ? page : 'map';
+  const isScreen = document.scriptKind === 'screen';
+  /** Pick the World, the Map or the Screen: what the column modifies. */
+  const choosePage = (chosen: 'world' | 'map') => {
+    setPage(chosen);
+    pageChosen.current = true;
+    setSide('properties');
+    if (selection) {
+      setLetGoAsked(asked => asked + 1);
+    }
+  };
+  /** Let go of whatever is selected, and show the Toolbox. */
+  const letGo = () => {
+    pageChosen.current = false;
+    if (selection) {
+      setLetGoAsked(asked => asked + 1);
+    }
+    setSide('toolbox');
+  };
+  /** What the column modifies: a placement's kind, else the page. */
+  const modifying = selection
+    ? (actorOptions.find(([, path]) => path === selectedKind)?.[0] ?? selection)
+    : isScreen
+      ? 'Screen'
+      : shownPage === 'world'
+        ? 'World'
+        : 'Map';
+  /** The pages the Toolbox offers to pick, ahead of the actors. */
+  const pages = isScreen
+    ? [{id: 'map', name: 'Screen', icon: 'display'}]
+    : [
+        ...(worldInspector
+          ? [{id: 'world', name: 'World', icon: 'earth-americas'}]
+          : []),
+        {id: 'map', name: 'Map', icon: 'map'},
+      ];
 
   /**
    * The third view (specs/MAP_FIRST.md, "The editor's modes"): a placement's
@@ -1064,108 +1108,85 @@ export const MapEditor = ({
       </div>
       <div className={styles.body}>
         <div className={styles.side}>
-          <div className={styles.sideTabs}>
-            <SegmentedButtons
-              size="xs"
-              selectedButtonValue={side}
-              onChange={value => setSide(value as 'properties' | 'toolbox')}
-              buttons={[
-                {value: 'properties', label: 'Properties'},
-                {value: 'toolbox', label: 'Toolbox'},
-              ]}
-            />
-          </div>
-          <ActorPalette
-            // A screen holds an interface, a map a game; either tab is a
-            // press away.
-            key={document.scriptKind === 'screen' ? 'interface' : 'game'}
-            startTab={document.scriptKind === 'screen' ? 'interface' : 'game'}
-            actors={paletteActors}
-            selected={selected}
-            // Entering place mode clears any placed-actor selection — the
-            // stage does that itself, since that selection is its state.
-            onSelect={path => {
-              setSelected(path);
-              setTakenByKey(false);
-            }}
-            onOpen={openKind}
-            onDelete={deleteKind}
-            onNew={newActor}
-            newWithheld={withheld.has('map-new-actor')}
-            isReadOnly={isReadOnly}
-            onDragOut={setIncoming}
-            onTakenByKey={() => {
-              setTakenByKey(true);
-              setStageFocus(asked => asked + 1);
-            }}
-            focusTile={tileFocus}
-            hidden={side !== 'toolbox'}
-            // A screen holds an interface, and only that.
-            fixedTab={document.scriptKind === 'screen'}
-          />
-          <div className={styles.properties} hidden={side !== 'properties'}>
-            {document.scriptKind === 'screen' ? (
-              // A screen has one page, so nothing to choose: whose they are.
-              <div className={styles.chooser}>
-                <Typography
-                  variant="body2"
-                  component="h2"
-                  className={styles.whose}
+          {/* The lab's own panel head: what the column is about, and, for
+              a selection, the way to let it go. The toggles beneath stay in
+              one place whatever that is. */}
+          <PanelContainer
+            id="map-editor-column"
+            className={styles.sidePanel}
+            headerClassName={styles.sideHeader}
+            headerContent={side === 'toolbox' ? 'Toolbox' : 'Modifying'}
+            rightHeaderContent={
+              side === 'properties' ? (
+                <IconButton
+                  size="small"
+                  aria-label={`Unselect ${modifying}`}
+                  title={`Unselect ${modifying}`}
+                  onClick={letGo}
                 >
-                  {selectedKind && pictureOf(selectedKind) ? (
-                    <img src={pictureOf(selectedKind)} alt="" />
-                  ) : (
-                    <FontAwesomeV6Icon
-                      iconName={selection ? 'cube' : 'display'}
-                      iconStyle="solid"
-                    />
-                  )}
-                  {selection ?? 'Screen'}
-                </Typography>
-              </div>
-            ) : (
-              <div className={styles.chooser}>
-                <SimpleDropdown
-                  name="properties-of"
-                  labelText="Properties of"
-                  isLabelVisible={false}
-                  size="s"
-                  selectedValue={selection ? 'selection' : shownPage}
-                  items={[
-                    ...(worldInspector
-                      ? [{value: 'world', text: 'World'}]
-                      : []),
-                    {value: 'map', text: 'Map'},
-                    ...(selection
-                      ? [{value: 'selection', text: selection}]
-                      : []),
+                  <FontAwesomeV6Icon iconName="xmark" iconStyle="solid" />
+                </IconButton>
+              ) : undefined
+            }
+          >
+            {side === 'properties' && (
+              <div className={styles.sideTabs}>
+                <SegmentedButtons
+                  size="xs"
+                  selectedButtonValue={facet}
+                  onChange={value =>
+                    setFacet(value as 'properties' | 'effects')
+                  }
+                  buttons={[
+                    {value: 'properties', label: 'Properties'},
+                    {value: 'effects', label: 'Effects'},
                   ]}
-                  onChange={(event: ChangeEvent<HTMLSelectElement>) => {
-                    const chosen = event.target.value;
-                    if (chosen === 'selection') {
-                      return;
-                    }
-                    setPage(chosen as 'world' | 'map');
-                    if (selection) {
-                      setLetGoAsked(asked => asked + 1);
-                    }
-                  }}
                 />
               </div>
             )}
-            <div ref={setPropertiesSlot} className={styles.propertiesBody} />
-          </div>
+            <ActorPalette
+              // A screen holds an interface, a map a game; either tab is a
+              // press away.
+              key={document.scriptKind === 'screen' ? 'interface' : 'game'}
+              startTab={document.scriptKind === 'screen' ? 'interface' : 'game'}
+              actors={paletteActors}
+              selected={selected}
+              // Entering place mode clears any placed-actor selection — the
+              // stage does that itself, since that selection is its state.
+              onSelect={path => {
+                setSelected(path);
+                setTakenByKey(false);
+              }}
+              onOpen={openKind}
+              onDelete={deleteKind}
+              onNew={newActor}
+              newWithheld={withheld.has('map-new-actor')}
+              isReadOnly={isReadOnly}
+              onDragOut={setIncoming}
+              onTakenByKey={() => {
+                setTakenByKey(true);
+                setStageFocus(asked => asked + 1);
+              }}
+              focusTile={tileFocus}
+              hidden={side !== 'toolbox'}
+              pages={pages}
+              onPage={id => choosePage(id as 'world' | 'map')}
+              // A screen holds an interface, and only that.
+              fixedTab={document.scriptKind === 'screen'}
+            />
+            <div className={styles.properties} hidden={side !== 'properties'}>
+              <div ref={setPropertiesSlot} className={styles.propertiesBody} />
+            </div>
+          </PanelContainer>
         </div>
         <MapStage
           propertiesSlot={propertiesSlot}
           page={shownPage}
           onSelection={onSelection}
           letGoAsked={letGoAsked}
-          onShowProperties={wanted => {
-            setPage(wanted);
-            setSide('properties');
-          }}
-          onShowToolbox={() => setSide('toolbox')}
+          facet={facet}
+          onShowProperties={choosePage}
+          onShowToolbox={letGo}
           screenName={screenName}
           incoming={incoming}
           onPicture={isReadOnly ? undefined : keepPicture}

@@ -203,7 +203,7 @@ needs no interface's rule, and an interface actor an app is offered needs
 no game's (`APP_ACTORS`); the Viewport, which an app is never offered —
 the game's window on a Screen — may need the camera rules.
 
-The Traits tab opens on "What it is": **Acts like**, the project's other
+The Properties tab (once called Traits) opens on "What it is": **Acts like**, the project's other
 actors of its own purpose, game or interface, or nothing, and **Is a record**, with a line on what one is. (Is a
 record was taken out of the editor in November 2026, since records are to
 be made another way; `isData` and what it does are unchanged.) A

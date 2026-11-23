@@ -33,6 +33,12 @@
   list-style: none;
 }
 
+/* The pages ahead of the actors: as tall as they are, then a rule. */
+.actors.pages {
+  flex: none;
+  border-bottom: var(--lab-border-default);
+}
+
 .cell {
   display: flex;
   flex-direction: column;
