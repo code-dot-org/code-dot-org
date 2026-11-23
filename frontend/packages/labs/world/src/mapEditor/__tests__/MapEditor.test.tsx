@@ -635,7 +635,7 @@ describe('the column beside the stage (specs/PROPERTIES_PANEL_PLAN.md)', () => {
       expect(screen.getByRole('button', {name: 'Map'})).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', {name: 'World'}));
       expect(
-        screen.getByRole('heading', {name: 'Modifying'}),
+        screen.getByRole('heading', {name: 'Modifying World'}),
       ).toBeInTheDocument();
       expect(screen.getByTestId('world-name')).toHaveTextContent('Tapper');
       expect(screen.getByTestId('stage')).toHaveAttribute('data-page', 'world');
@@ -684,7 +684,7 @@ describe('the column beside the stage (specs/PROPERTIES_PANEL_PLAN.md)', () => {
       expect(screen.queryByRole('button', {name: 'Game'})).toBeNull();
       fireEvent.click(screen.getByRole('button', {name: 'Screen'}));
       expect(
-        screen.getByRole('heading', {name: 'Modifying'}),
+        screen.getByRole('heading', {name: 'Modifying Screen'}),
       ).toBeInTheDocument();
       expect(
         screen.getByRole('button', {name: 'Unselect Screen'}),

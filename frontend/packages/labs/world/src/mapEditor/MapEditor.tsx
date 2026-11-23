@@ -1115,7 +1115,14 @@ export const MapEditor = ({
             id="map-editor-column"
             className={styles.sidePanel}
             headerClassName={styles.sideHeader}
-            headerContent={side === 'toolbox' ? 'Toolbox' : 'Modifying'}
+            headerContent={
+              side === 'toolbox'
+                ? 'Toolbox'
+                : // A page by name; a placement is named by its inspector.
+                  selection
+                  ? 'Modifying'
+                  : `Modifying ${modifying}`
+            }
             rightHeaderContent={
               side === 'properties' ? (
                 <IconButton

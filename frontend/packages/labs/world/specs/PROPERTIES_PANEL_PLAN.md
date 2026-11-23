@@ -13,12 +13,15 @@ Toolbox, and moves the World to the map.
 
 ## The column
 
+The column is as wide as the Actor Editor's, 15rem.
+
 Revised November 2026: the column is the Toolbox while nothing is selected,
 and the selection's Properties and Effects while something is.
 
 - **Its head** is the lab's panel head (`PanelContainer`), the height and
   type of every other panel's. It says "Toolbox" with nothing selected and
-  "Modifying" with something selected. A button at its right lets go and
+  "Modifying World", "Modifying Map" or "Modifying Screen" with a page selected,
+  and "Modifying" with a placement, which its inspector names. A button at its right lets go and
   shows the Toolbox again; it is named for what is selected: "Unselect
   Progress Bar" for a placement, by its kind, or "Unselect World", "Unselect
   Map", "Unselect Screen". What else to modify is picked from the Toolbox.

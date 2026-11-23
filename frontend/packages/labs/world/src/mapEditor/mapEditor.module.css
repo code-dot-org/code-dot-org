@@ -283,11 +283,12 @@
 
 /* The palette's column, holding a selection's inspector in its place. */
 
-/* The column beside the stage: Properties or the Toolbox. */
+/* The column beside the stage: the Toolbox, or a selection's Properties and
+   Effects. As wide as the Actor Editor's. */
 .side {
   display: flex;
   flex-direction: column;
-  width: 13.5rem;
+  width: 15rem;
   flex-shrink: 0;
   min-height: 0;
   border-right: var(--lab-border-default);
