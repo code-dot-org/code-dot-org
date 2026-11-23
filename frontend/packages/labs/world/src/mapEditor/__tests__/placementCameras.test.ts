@@ -12,6 +12,7 @@ import {
 } from '../../blockly/placementCameras';
 import {screenSetupRows} from '../../blockly/screenData';
 import {
+  parseMap,
   withMapEffects,
   withPlacementEffects,
   withPlacementCameraZoom,
@@ -137,6 +138,11 @@ describe('a map’s or screen’s own effects', () => {
     const worn = withMapEffects(MAP, [tint]);
     expect(worn.effects).toEqual([tint]);
     expect(withMapEffects(worn, [])).not.toHaveProperty('effects');
+  });
+
+  it('are read back from the file, as a page left and opened again is', () => {
+    const worn = withMapEffects(MAP, [tint]);
+    expect(parseMap(JSON.stringify(worn)).effects).toEqual([tint]);
   });
 
   it('compile to rows on the world or on the screen', () => {

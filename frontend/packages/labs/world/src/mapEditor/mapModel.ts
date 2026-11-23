@@ -498,6 +498,11 @@ export function mapFromRaw(raw: Partial<MapDoc>): MapDoc {
     ...(typeof raw.backgroundColor === 'string' && raw.backgroundColor
       ? {backgroundColor: raw.backgroundColor}
       : {}),
+    // The page's own effects, read back or the inspector shows none while
+    // the game still plays them, and the next save drops them.
+    ...(Array.isArray(raw.effects) && raw.effects.length
+      ? {effects: raw.effects}
+      : {}),
   };
 }
 
