@@ -161,6 +161,11 @@ describe('the library as a whole', () => {
     //   dissolve       a threshold: Step against noise as a mask
     //   fire           time moves WHERE you read; a coordinate as a mask; a ramp
     //   pictureFill    a picture knob, read by a Sample whose Edge repeats it
+    //   Weather and water
+    //   heatHaze       noise moves where the picture is read, and rises
+    //   underwater     two waves crossed, Sine and Cosine; a tint by an alpha
+    //   rain           a sliding grid of one-pixel cells, Random per cell
+    //   snow           the same grid with a shape per cell, three Randoms
     //   Edges and blur
     //   blur           many readings averaged into one
     //   outline        blur a shape and take the shape away: the ring is left
@@ -224,6 +229,7 @@ describe('the library as a whole', () => {
           'pictureFill',
         ],
       ],
+      ['Weather and water', ['heatHaze', 'underwater', 'rain', 'snow']],
       [
         'Edges and blur',
         [

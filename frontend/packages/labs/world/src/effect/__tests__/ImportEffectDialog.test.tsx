@@ -23,11 +23,10 @@ describe('ImportEffectDialog', () => {
 
     for (const effect of STOCK_EFFECTS) {
       expect(
-        // Anchored: "Ripple" is a prefix of "Radial Ripple" is not the
-        // relationship here, but it IS a substring of it, and an unanchored
-        // match finds both and fails on the ambiguity.
+        // Anchored at both ends of the name: "Ripple" is inside "Radial
+        // Ripple", and "Rain" begins "Rainbow".
         screen.getByRole('button', {
-          name: new RegExp(`^${effect.document.name}`),
+          name: new RegExp(`^${effect.document.name}(?![a-z])`),
         }),
       ).toBeInTheDocument();
     }

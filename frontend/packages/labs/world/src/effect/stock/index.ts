@@ -28,7 +28,9 @@
 // what octaves are; Fire moves WHERE the noise is read, masks by a coordinate,
 // and turns a number into a color through a ramp; Spotlight counts in pixels
 // rather than UV, at a center a block can move; Halftone gives each square of a
-// grid a shape of its own. Anything added here should
+// grid a shape of its own; Heat Haze moves where the picture is read by
+// noise; Rain and Snow give each cell of a sliding grid a Random of its own.
+// Anything added here should
 // say where it belongs in that progression.
 
 import type {EffectDocument} from '../model/types';
@@ -49,6 +51,7 @@ import {glowEffect} from './glow';
 import {gradientMapEffect} from './gradientMap';
 import {grayscaleEffect} from './grayscale';
 import {halftoneEffect} from './halftone';
+import {heatHazeEffect} from './heatHaze';
 import {hueShiftEffect} from './hueShift';
 import {invertEffect} from './invert';
 import {irisWipeEffect} from './irisWipe';
@@ -59,6 +62,7 @@ import {pixelateEffect} from './pixelate';
 import {posterizeEffect} from './posterize';
 import {pulseEffect} from './pulse';
 import {radialRippleEffect} from './radialRipple';
+import {rainEffect} from './rain';
 import {rainbowEffect} from './rainbow';
 import {rippleEffect} from './ripple';
 import {scanlinesEffect} from './scanlines';
@@ -66,9 +70,11 @@ import {sepiaEffect} from './sepia';
 import {shakeEffect} from './shake';
 import {shineEffect} from './shine';
 import {silhouetteEffect} from './silhouette';
+import {snowEffect} from './snow';
 import {spotlightEffect} from './spotlight';
 import {swirlEffect} from './swirl';
 import {tintEffect} from './tint';
+import {underwaterEffect} from './underwater';
 import {vignetteEffect} from './vignette';
 import {waveEffect} from './wave';
 
@@ -89,6 +95,7 @@ export {
   gradientMapEffect,
   grayscaleEffect,
   halftoneEffect,
+  heatHazeEffect,
   hueShiftEffect,
   invertEffect,
   irisWipeEffect,
@@ -99,6 +106,7 @@ export {
   posterizeEffect,
   pulseEffect,
   radialRippleEffect,
+  rainEffect,
   rainbowEffect,
   rippleEffect,
   scanlinesEffect,
@@ -106,9 +114,11 @@ export {
   shakeEffect,
   shineEffect,
   silhouetteEffect,
+  snowEffect,
   spotlightEffect,
   swirlEffect,
   tintEffect,
+  underwaterEffect,
   vignetteEffect,
   waveEffect,
 };
@@ -190,6 +200,15 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
       {id: 'dissolve', document: dissolveEffect},
       {id: 'fire', document: fireEffect},
       {id: 'pictureFill', document: pictureFillEffect},
+    ],
+  },
+  {
+    name: 'Weather and water',
+    effects: [
+      {id: 'heatHaze', document: heatHazeEffect},
+      {id: 'underwater', document: underwaterEffect},
+      {id: 'rain', document: rainEffect},
+      {id: 'snow', document: snowEffect},
     ],
   },
   {

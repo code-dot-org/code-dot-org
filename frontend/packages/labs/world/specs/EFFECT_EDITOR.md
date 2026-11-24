@@ -133,7 +133,7 @@ distance; **From Polar** turns them back into a UV. Their angles are degrees
 clockwise from the right, as an angle knob reads, so a knob wires straight in;
 UV counts up the picture, so the sine's sign is turned.
 
-The library holds thirty-eight effects on five shelves (`STOCK_GROUPS` in
+The library holds forty-two effects on six shelves (`STOCK_GROUPS` in
 `stock/index.ts`, pinned in `stock.test.ts`), in the order they teach, shelf
 by shelf. The import dialog shows each shelf under its heading.
 Opened from the Actor Editor, the picker and the library show every effect on
@@ -149,6 +149,7 @@ the Effect Time to draw it at: a transition has not begun at 0.
   Bulge, Kaleidoscope.
 - Patterns: Scanlines, Vignette, Spotlight, Iris Wipe, Halftone, Clouds,
   Dissolve, Fire, Picture Fill.
+- Weather and water: Heat Haze, Underwater, Rain, Snow.
 - Edges and blur: Blur, Outline, Glow, Drop Shadow, Chromatic Aberration,
   Frozen.
 
@@ -158,6 +159,11 @@ center is in pixels from the top left, as the game counts, so on the world an
 actor's x and y are its center as they stand; adding the effect again each
 tick moves it. Iris Wipe runs once from the moment it is added, over Effect
 Time, and is meant for the screen.
+
+Heat Haze, Underwater, Rain and Snow count in pixels too. Rain and Snow
+draw over the picture from a grid that slides down with Time, each cell
+holding a drop or a flake by its own Random; on the world they belong to the
+map and scroll with it, and on the screen they stay put as the camera moves.
 
 Shake's jump is turned off at a speed of 0 by Step, since Random of the one
 tick there would otherwise hold the picture a step off its place.
