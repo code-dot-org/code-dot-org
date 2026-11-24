@@ -1,9 +1,20 @@
 # The color picker
 
-One picker chooses every color a learner sets by eye in a block's field
-or a side panel (`colorPicker/buildColorPicker`). A block's field opens it
-in Blockly's dropdown (`blockly/fields/FieldColorPicker`); a side panel's
-color is a swatch that opens it in a popover (`colorPicker/ColorField`).
+One picker chooses every color in the lab (`colorPicker/buildColorPicker`).
+A block's field opens it in Blockly's dropdown
+(`blockly/fields/FieldColorPicker`). Everywhere else a color is a
+`ColorField` (`colorPicker/ColorField`): the design system's text field
+holding the hex, with a swatch inside its left edge that opens the picker
+in a popover. That is the Actor Editor's and the Effects panel's values, a
+placement's color property in the map inspector, the map's and the Main
+Screen's background, and the style editor's color tokens and fields. An
+effect node, with no room for a field, has the swatch alone
+(`ColorSwatch`).
+
+The field takes a pasted or typed hex when it is left or Enter is
+pressed; one that is not a hex is said below the field and changes
+nothing. A field whose emptiness means something (a map's background)
+takes empty as no color.
 
 ## Parts
 
@@ -16,8 +27,9 @@ color is a swatch that opens it in a popover (`colorPicker/ColorField`).
 - **Hex**: a box for an exact color, `#rrggbb`, or `#rrggbbaa` for a color
   with an opacity.
 
-A color with an opacity is `#rrggbbaa`: an effect's `vec4` parameter, and
-the `world_color_alpha` block. An `rgb` color is `#rrggbb` and has no
+A color with an opacity is `#rrggbbaa`: an effect's `vec4` parameter, the
+`world_color_alpha` block, and a style's colors. A typed six-digit hex is
+kept as typed. An `rgb` color is `#rrggbb` and has no
 opacity slider or see-through swatch.
 
 ## Simple
@@ -49,6 +61,6 @@ invalid; the color is unchanged.
 
 ## Not yet
 
-The map's and the Main Screen's background, the style editor, a
-placement's color property in the map inspector, and the effect editor's
-own knobs still use the browser's color input beside a text field.
+A style token holding a CSS color that is not a hex (`transparent`,
+`rgb(…)`) is shown as typed, with an empty swatch, and the field takes
+only a hex in its place. No stock theme holds one.

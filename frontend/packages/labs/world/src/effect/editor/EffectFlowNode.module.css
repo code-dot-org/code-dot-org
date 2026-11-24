@@ -172,19 +172,11 @@
   color: var(--effect-editor-error);
 }
 
-/* The color nodes' swatch: the native color input is both preview and
-   picker. `nodrag` on the input keeps React Flow from starting a node drag. */
 .swatchRow {
   display: flex;
   padding: 4px 8px 0;
 }
 
-.swatch {
-  width: 100%;
-  height: 22px;
-  padding: 1px;
-  cursor: pointer;
-  background: var(--effect-editor-field);
-  border: 1px solid var(--effect-editor-border);
-  border-radius: 4px;
+.swatchRow > button {
+  border-color: var(--effect-editor-border);
 }

@@ -725,13 +725,15 @@ themes. Not seen with a screen reader.
 
 ### The color picker (COLOR_PICKER.md)
 
-- **One picker in blocks and side panels**, with named swatches as one
+- **One picker for every color**, with named swatches as one
   radio group (arrows move and choose), the color range as a slider
   (left and right the hue, up and down the lightness), an opacity
   slider for a color with one, and a hex box whose error is said and
-  tied to it. A side panel's swatch says its color and opacity
-  ("Paper: #fff7e000, 0 percent opaque"), opens a labelled dialog
-  holding focus, and takes focus back on Escape.
+  tied to it. Outside blocks a color is a labelled text field holding
+  the hex, with its own error said and tied to it, and a swatch button
+  after it in the tab order that says its color and opacity ("Pick
+  Paper: #fff7e000, 0 percent opaque"), opens a labelled dialog holding
+  focus, and takes focus back on Escape.
 - **The range is two dimensions announced as one**: its value is the
   hue, and the lightness is only in its value text. The hex box is the
   exact way in.

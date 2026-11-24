@@ -3,6 +3,7 @@ import {Fragment, useCallback, useEffect, useMemo, useRef} from 'react';
 
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 
+import {ColorSwatch} from '../../colorPicker/ColorField';
 import {compileEffect} from '../compiler/compileEffect';
 import {EffectCompileError} from '../compiler/types';
 import {defaultLiteral} from '../glsl/valueTypes';
@@ -399,8 +400,7 @@ interface ColorSwatchRowProps {
 }
 
 /**
- * The node's color swatch — a native `<input type="color">`, which is both
- * the preview and the picker (and portals nothing). Picking writes every
+ * The node's color swatch, which opens the lab's picker. Picking writes every
  * channel in one document step; the channel inputs below stay editable and
  * wireable on their own.
  */
@@ -434,20 +434,14 @@ function ColorSwatchRow({
 
   return (
     <div className={styles.swatchRow}>
-      <input
-        type="color"
-        // `nodrag` is React Flow's own opt-out: without it, pressing on the
-        // swatch starts a node drag.
-        className={`${styles.swatch} nodrag`}
+      {/* `nodrag` is React Flow's own opt-out: without it, pressing on the
+          swatch starts a node drag. */}
+      <ColorSwatch
+        className="nodrag"
+        label={translate('Color')}
         value={rgbToHex(rgb.r, rgb.g, rgb.b)}
         disabled={readOnly}
-        aria-label={readOnly ? translate('Color') : translate('Pick a color')}
-        title={
-          readOnly
-            ? undefined
-            : translate('Pick this color with a color picker')
-        }
-        onChange={event => commitPick(event.target.value)}
+        onValue={commitPick}
       />
     </div>
   );

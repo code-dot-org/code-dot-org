@@ -398,23 +398,12 @@
   gap: 0.5rem;
 }
 
-/* A color property: the hex, then the swatch that picks it. The field takes
-   the row and the swatch is a fixed square after it, so this row's field
-   starts where every other row's does whatever the panel's width — leading
-   with the picker indented the color rows by its width and left the rest
-   where they were. */
-.inspectorColor {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.5rem;
-}
-
 /* A reference field: the exact way to say it and the quick one, side by side.
    The dropdown names any placement in the map and is the only one a keyboard
    can reach; the button beside it arms a click on the canvas, which is what
    anybody with a pointer will actually do once a level has thirty things in
-   it. Bottom-aligned like the color row above, so the control lines up with
-   the field rather than with its label. */
+   it. Bottom-aligned, so the control lines up with the field rather than with
+   its label. */
 .inspectorPick {
   display: flex;
   align-items: flex-end;

@@ -66,8 +66,6 @@
   margin: 0;
   padding: 0;
   display: grid;
-  /* A field, a swatch and the gap between them, and no more: a wider column
-     would leave the swatch adrift from the field again. */
   grid-template-columns: repeat(auto-fill, 9.25rem);
   gap: 0.25rem 0.75rem;
 }
@@ -82,13 +80,14 @@
   min-height: 1.75rem;
 }
 
-/* The hex a swatch sits beside: wide enough for `#rrggbbaa` and no wider.
-
-   The same lane the number fields sit in, so a list mixing colours and
-   numbers reads as one column of fields with swatches down its right. */
-.hex,
+/* A number's lane. A color's is the column's whole width, for `#rrggbbaa`
+   and the swatch inside the field. */
 .number {
   flex: 0 0 6rem;
+}
+
+.hex {
+  flex: 0 0 9.25rem;
 }
 
 /* A dropdown has the same 18.75rem in it — `styleAsFormField` sets it

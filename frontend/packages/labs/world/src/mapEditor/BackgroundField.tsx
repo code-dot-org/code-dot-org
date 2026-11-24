@@ -24,8 +24,8 @@ import TextField from '@code-dot-org/component-library/textField';
 import {requestAppearanceImport} from '../appearance/appearanceImport';
 import {BACKGROUNDS_FOLDER} from '../appearance/backgroundsFolder';
 import {label} from '../blockly/label';
+import {ColorField} from '../colorPicker/ColorField';
 import {requestFileAct} from '../files/fileActs';
-import fields from '../formFields.module.css';
 
 import styles from './mapEditor.module.css';
 import type {MapSlotDoc} from './mapModel';
@@ -298,17 +298,9 @@ export interface BackgroundColorFieldProps {
   isReadOnly: boolean;
 }
 
-/** A full six-digit hex, which is all the browser's picker can show. */
-const HEX = /^#[0-9a-f]{6}$/i;
-
 /**
  * The color behind the background image, and behind everything where there
  * is none: the world's `set background color` row.
- *
- * NOT A DESIGN-SYSTEM COMPONENT, because there is not one: the library has
- * no color input. So it is the inspector's color row — a field for a hex
- * somebody was given, and the browser's swatch beside it for picking — as a
- * color property's is (`MapStage`).
  */
 export const BackgroundColorField = ({
   color,
@@ -319,18 +311,6 @@ export const BackgroundColorField = ({
   name = 'world-background-color',
   isReadOnly,
 }: BackgroundColorFieldProps) => {
-  const [typed, setTyped] = useState(color ?? (onClear ? '' : fallback));
-  const commit = (next: string) => {
-    if (!next && onClear) {
-      if (color !== undefined) {
-        onClear();
-      }
-      return;
-    }
-    if (HEX.test(next) && next.toLowerCase() !== (color ?? '').toLowerCase()) {
-      onChange(next.toLowerCase());
-    }
-  };
   if (inCode) {
     return (
       <Typography
@@ -343,36 +323,18 @@ export const BackgroundColorField = ({
     );
   }
   return (
-    <div className={styles.inspectorColor}>
-      <TextField
-        name={name}
-        label="Background color"
-        placeholder={onClear ? 'None' : undefined}
-        size="s"
-        value={typed}
-        disabled={isReadOnly}
-        onChange={(event: ChangeEvent<HTMLInputElement>) =>
-          setTyped(event.target.value)
+    <ColorField
+      name={name}
+      label="Background color"
+      placeholder={onClear ? 'None' : undefined}
+      value={color ?? (onClear ? '' : fallback)}
+      disabled={isReadOnly}
+      onValue={next => {
+        if (next.toLowerCase() !== (color ?? '').toLowerCase()) {
+          onChange(next.toLowerCase());
         }
-        onBlur={() => commit(typed.trim())}
-        onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-          if (event.key === 'Enter') {
-            (event.target as HTMLInputElement).blur();
-          }
-        }}
-      />
-      <input
-        type="color"
-        className={fields.swatch}
-        name={`${name}-swatch`}
-        aria-label="pick background color"
-        value={HEX.test(typed) ? typed : fallback}
-        disabled={isReadOnly}
-        onChange={event => {
-          setTyped(event.target.value);
-          commit(event.target.value);
-        }}
-      />
-    </div>
+      }}
+      onClear={onClear}
+    />
   );
 };

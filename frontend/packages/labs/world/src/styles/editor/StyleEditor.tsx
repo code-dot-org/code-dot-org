@@ -23,8 +23,8 @@ import {useCallback, useMemo, useState, type ChangeEvent} from 'react';
 import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import TextField from '@code-dot-org/component-library/textField';
 
+import {ColorField} from '../../colorPicker/ColorField';
 import type {StyleSpec, ThemeDocument} from '../../engine/core/theme';
-
 import fields from '../../formFields.module.css';
 
 import styles from './styleEditor.module.css';
@@ -173,13 +173,15 @@ export const StyleEditor = ({
         */}
         {setting === 'literal' &&
           (field.kind === 'color' ? (
-            <input
-              type="color"
-              className={fields.swatch}
+            <ColorField
+              name={`field-${String(field.key)}-value`}
+              label={`${field.label} value`}
+              hideLabel
+              alpha
+              className={styles.hex}
               disabled={readOnly}
-              aria-label={`${field.label} colour`}
               value={String(value)}
-              onChange={event => set(event.target.value)}
+              onValue={set}
             />
           ) : (
             <TextField
@@ -220,56 +222,18 @@ export const StyleEditor = ({
             Every control is painted out of these. Change one and everything
             that uses it changes.
           </Typography>
-          {/*
-            ONE VISIBLE LABEL PER ROW, and it is the field's own. These rows
-            carried a name of their own beside a control that draws a label
-            too, so every number token read its name twice.
-
-            The colour row is the map editor's inspector shape, copied: a
-            native swatch carrying only an `aria-label`, and the labelled
-            field beside it holding the hex. The swatch is for picking and the
-            field is for pasting a colour somebody was given — which this
-            editor had no way to do at all (`mapEditor/MapStage`).
-          */}
           <ul className={styles.tokens}>
             {tokens.map(([name, value]) =>
               isColorToken(value) ? (
                 <li key={name} className={styles.token}>
-                  {/*
-                    THE FIELD FIRST AND THE SWATCH AFTER IT, so that every
-                    field in the list starts at the same x whether or not its
-                    row has a swatch. With the picker leading, the colour rows
-                    were indented by its width and the number rows were not.
-                  */}
-                  <TextField
+                  <ColorField
                     name={`token-${name}`}
                     label={name}
-                    size="s"
+                    alpha
                     className={styles.hex}
                     disabled={readOnly}
                     value={String(value)}
-                    onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                      setToken(name, event.target.value)
-                    }
-                  />
-                  <input
-                    type="color"
-                    className={fields.swatch}
-                    disabled={readOnly}
-                    // NOT the token's own name, which the field beside it
-                    // already answers to: two controls in a row with one
-                    // accessible name is a reader saying "accent" twice and
-                    // no way to tell which is which.
-                    aria-label={`pick ${name}`}
-                    // The picker shows six digits or nothing: a value it
-                    // cannot parse would silently become black, so it falls
-                    // back and the field beside it still holds the truth.
-                    value={
-                      /^#[0-9a-fA-F]{6}$/.test(String(value))
-                        ? String(value)
-                        : '#ffffff'
-                    }
-                    onChange={event => setToken(name, event.target.value)}
+                    onValue={next => setToken(name, next)}
                   />
                 </li>
               ) : (

@@ -1,31 +1,71 @@
 /* See `ColorField`. */
 
 .field {
+  --checker: repeating-conic-gradient(#c8c8c8 0% 25%, #fff 0% 50%) 0 0 / 8px 8px;
+
+  /* A `size="s"` input's height, from its own tokens (`formFields.module.css`). */
+  --field-height: calc(
+    var(--font-size-body-sm, 0.875rem) * 1.54 + 0.625rem + 2px
+  );
+  --chip: calc(var(--field-height) - 12px);
+
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: var(--font-size-body-s, 14px);
-  color: var(--text-neutral-primary);
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
 }
 
-.swatch {
-  width: 3rem;
-  height: 1.75rem;
-  padding: 2px;
-  border: 1px solid var(--borders-neutral-primary, rgb(0 0 0 / 40%));
-  border-radius: 4px;
-  background: repeating-conic-gradient(#c8c8c8 0% 25%, #fff 0% 50%) 0 0 / 8px
-    8px;
+/* The field and the swatch laid over its left padding. The swatch is outside
+   the field's <label>, which would otherwise hand its clicks to the button. */
+.control {
+  position: relative;
+}
+
+.text {
+  width: 100%;
+  min-width: 0;
+}
+
+.text input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding-left: calc(var(--chip) + 12px);
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch,
+.bare {
+  padding: 0;
+  border: 1px solid var(--borders-neutral-solid, rgb(0 0 0 / 40%));
+  background: var(--checker);
   cursor: pointer;
 }
 
-.swatch:disabled {
-  cursor: default;
-  opacity: 0.6;
+.swatch {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  width: var(--chip);
+  height: var(--chip);
+  border-radius: 3px;
 }
 
-.swatch:focus-visible {
+.bare {
+  display: block;
+  width: 100%;
+  height: 22px;
+  border-radius: 4px;
+}
+
+.swatch:disabled,
+.bare:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.swatch:focus-visible,
+.bare:focus-visible {
   outline: 2px solid var(--borders-brand-teal-primary, #0093a4);
   outline-offset: 2px;
 }
@@ -34,5 +74,14 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 2px;
+  border-radius: inherit;
+}
+
+.error {
+  color: var(--text-error-primary, #b3261e);
+  font-size: var(--font-size-body-xs, 0.75rem);
+}
+
+.text input[aria-invalid='true'] {
+  border-color: var(--borders-error-primary, #b3261e);
 }

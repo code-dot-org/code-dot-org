@@ -95,7 +95,6 @@ export const MapInspector = ({
     )}
     {onBackgroundColor && (
       <BackgroundColorField
-        key={backgroundColor ?? ''}
         name="map-background-color"
         color={backgroundColor}
         fallback="#000000"

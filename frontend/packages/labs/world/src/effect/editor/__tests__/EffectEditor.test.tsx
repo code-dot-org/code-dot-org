@@ -497,6 +497,17 @@ describe('EffectEditor', () => {
   });
 
   describe('color picker nodes', () => {
+    // Types into the picker's hex box, opening the picker first.
+    const pickColor = (hex: string) => {
+      // By label: React Flow hides an unmeasured node from the role queries.
+      if (!screen.queryByLabelText('Hex')) {
+        fireEvent.click(screen.getByLabelText(/^Pick Color/));
+      }
+      fireEvent.change(screen.getByLabelText('Hex'), {
+        target: {value: hex},
+      });
+    };
+
     it('writes a picked color to every channel in one undo step', () => {
       const document = createEffectDocument();
       const withColor = {
@@ -509,9 +520,7 @@ describe('EffectEditor', () => {
       const onChange = vi.fn();
       render(<EffectEditor initialDocument={withColor} onChange={onChange} />);
 
-      fireEvent.change(screen.getByLabelText('Pick a color'), {
-        target: {value: '#ff0080'},
-      });
+      pickColor('#ff0080');
 
       const picked = lastDocument(onChange).nodes.find(
         node => node.id === 'colorRgba-1',
@@ -541,12 +550,15 @@ describe('EffectEditor', () => {
         render(
           <EffectEditor initialDocument={withColor} onChange={onChange} />,
         );
-        const swatch = screen.getByLabelText('Pick a color');
+        pickColor('#000001');
+        act(() => {
+          vi.advanceTimersByTime(150);
+        });
         const updatesBefore = onChange.mock.calls.length;
 
         // A drag streams events; only the first commits immediately.
         for (const hex of ['#100000', '#200000', '#300000', '#400000']) {
-          fireEvent.change(swatch, {target: {value: hex}});
+          pickColor(hex);
         }
         expect(onChange.mock.calls.length).toBe(updatesBefore + 1);
         expect(
@@ -581,9 +593,7 @@ describe('EffectEditor', () => {
       render(<EffectEditor initialDocument={withColor} onChange={onChange} />);
 
       // Pure green: hue 120, full saturation, half lightness.
-      fireEvent.change(screen.getByLabelText('Pick a color'), {
-        target: {value: '#00ff00'},
-      });
+      pickColor('#00ff00');
 
       const picked = lastDocument(onChange).nodes.find(
         node => node.id === 'colorHsla-1',

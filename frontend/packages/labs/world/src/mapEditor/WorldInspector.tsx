@@ -574,7 +574,6 @@ export const WorldInspector = ({
       )}
       {onBackgroundColor && (
         <BackgroundColorField
-          key={header.backgroundColor?.color ?? ''}
           color={header.backgroundColor?.color}
           fallback={DEFAULT_BACKDROP_COLOR}
           inCode={Boolean(header.backgroundColor?.inCode)}
