@@ -160,7 +160,7 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_vector_direction',
     'world_vector_from_angle',
   ],
-  Color: ['world_rgba', 'colour_random', 'colour_blend'],
+  Color: ['world_color_alpha', 'world_rgba', 'colour_random', 'colour_blend'],
   Text: [
     'world_new_line',
     'world_text_width',

@@ -74,10 +74,8 @@ const PARAM_INPUT = 'EPARAM_';
  * picks a color by typing three floats, and 0.53, 0.27, 0.08 tells a learner
  * nothing about what it looks like.
  *
- * `vec4` takes the same color socket and an opacity beside it, since a picker
- * cannot express alpha and the panel can show only a picker. The opacity
- * multiplies whatever alpha the color carries, so an `r g b a` block in the
- * color socket keeps its own.
+ * `vec4` takes the same single socket, whose shadow is `world_color_alpha`:
+ * the picker with an opacity slider, as `#rrggbbaa`.
  */
 export type ParamSocketKind = 'number' | 'boolean' | 'color' | 'picture';
 
@@ -97,7 +95,7 @@ const SOCKETS: Record<EffectParameterType, readonly ParamSocket[]> = {
     {kind: 'number', label: 'y'},
   ],
   vec3: [{kind: 'color'}],
-  vec4: [{kind: 'color'}, {kind: 'number', label: 'opacity'}],
+  vec4: [{kind: 'color'}],
   picture: [{kind: 'picture'}],
 };
 
@@ -172,6 +170,12 @@ export const socketShadow = (
   socket: ParamSocket,
   socketIndex: number,
 ): Blockly.serialization.blocks.State => {
+  if (socket.kind === 'color' && parameter.type === 'vec4') {
+    return {
+      type: 'world_color_alpha',
+      fields: {COLOUR: toHexAlpha(componentsOf(parameter.defaultValue, 4))},
+    };
+  }
   if (socket.kind === 'color') {
     return {
       type: 'colour_picker',
@@ -180,13 +184,6 @@ export const socketShadow = (
       // appears holding the picker's built-in red instead of the effect's
       // declared default.
       fields: {COLOUR: toHex(componentsOf(parameter.defaultValue, 3))},
-    };
-  }
-  if (parameter.type === 'vec4' && socketIndex === 1) {
-    return {
-      type: 'world_slider',
-      fields: {NUM: declaredOpacity(parameter.defaultValue)},
-      extraState: {min: 0, max: 1},
     };
   }
   if (socket.kind === 'picture') {
@@ -206,9 +203,11 @@ export const socketShadow = (
   );
 };
 
-/** A color literal's alpha; opaque when it declares none. */
-export const declaredOpacity = (value: EffectLiteral | undefined): number =>
-  Array.isArray(value) && typeof value[3] === 'number' ? value[3] : 1;
+/** Four 0–1 floats as `#rrggbbaa`; a missing alpha is opaque. */
+const toHexAlpha = ([r, g, b, a]: number[]): string =>
+  `${toHex([r, g, b])}${Math.round(Math.min(1, Math.max(0, a ?? 1)) * 255)
+    .toString(16)
+    .padStart(2, '0')}`;
 
 /** The first `count` components of a literal, zero-filled. */
 const componentsOf = (

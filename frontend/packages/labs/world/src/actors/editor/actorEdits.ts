@@ -486,6 +486,8 @@ export interface EffectSetting {
   value: string;
   /** The bounds of a number its block draws as a slider, and its step. */
   range?: SettingRange;
+  /** A color with an opacity, held as `#rrggbbaa`. */
+  alpha?: boolean;
 }
 
 export interface SettingRange {
@@ -661,6 +663,7 @@ export function effectSettings(effect: ActorEffect): EffectSetting[] {
                 : param.name,
               type: held.field === 'ANGLE' ? 'angle' : socket.kind,
               value: held.value,
+              ...(param.type === 'vec4' ? {alpha: true} : {}),
               ...(held.range ? {range: held.range} : {}),
             },
           ]
@@ -701,7 +704,7 @@ export function effectValues(
             ? undefined
             : param.type === 'vec3'
               ? rgb(color)
-              : rgba(color, number(1) ?? 1);
+              : rgba(color);
         break;
       }
       case 'vec2': {

@@ -9,7 +9,11 @@ import {describe, expect, it} from 'vitest';
 
 import {COLOR_SWATCHES, SWATCHES_PER_ROW, swatchName} from '../../colorPalette';
 import {usesSimpleColors, type WorldLevelProperties} from '../../levelData';
-import {offersSpectrum, setSimpleColors} from '../fields/FieldColorPicker';
+import {
+  FieldColorPicker,
+  offersSpectrum,
+  setSimpleColors,
+} from '../fields/FieldColorPicker';
 
 describe('the offered colors', () => {
   it('are sixteen, each a six-digit hex, none of them twice', () => {
@@ -62,5 +66,22 @@ describe('how much of the picker a level opens', () => {
     } finally {
       setSimpleColors(false);
     }
+  });
+});
+
+describe('a field with an opacity', () => {
+  it('holds #rrggbbaa, an opaque color made fully opaque', () => {
+    const field = FieldColorPicker.fromJson({colour: '#ff8800', alpha: true});
+    expect(field.getValue()).toBe('#ff8800ff');
+    field.setValue('#12345680');
+    expect(field.getValue()).toBe('#12345680');
+    field.setValue('not a color');
+    expect(field.getValue()).toBe('#12345680');
+  });
+
+  it('is refused to a field without one', () => {
+    const field = FieldColorPicker.fromJson({colour: '#ff8800'});
+    field.setValue('#12345680');
+    expect(field.getValue()).toBe('#ff8800');
   });
 });

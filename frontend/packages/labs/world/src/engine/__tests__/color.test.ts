@@ -48,11 +48,6 @@ describe('rgb', () => {
 });
 
 describe('rgba', () => {
-  it('multiplies the alpha by an opacity', () => {
-    expect(rgba('#ffffff', 0.5)).toEqual([1, 1, 1, 0.5]);
-    expect(rgba([1, 0, 0, 0.5], 0.5)).toEqual([1, 0, 0, 0.25]);
-  });
-
   it('reads the alpha out of an eight-digit hex', () => {
     expect(rgba('#ff880040')).toEqual([1, 0x88 / 255, 0, 0x40 / 255]);
   });

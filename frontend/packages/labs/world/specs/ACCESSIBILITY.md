@@ -723,6 +723,21 @@ themes. Not seen with a screen reader.
 - **Untested**: no screen reader. The tests pin the attributes and the
   popover; a keyboard walk was done in a browser on the inspector's Code.
 
+### The color picker (COLOR_PICKER.md)
+
+- **One picker in blocks and side panels**, with named swatches as one
+  radio group (arrows move and choose), the color range as a slider
+  (left and right the hue, up and down the lightness), an opacity
+  slider for a color with one, and a hex box whose error is said and
+  tied to it. A side panel's swatch says its color and opacity
+  ("Paper: #fff7e000, 0 percent opaque"), opens a labelled dialog
+  holding focus, and takes focus back on Escape.
+- **The range is two dimensions announced as one**: its value is the
+  hue, and the lightness is only in its value text. The hex box is the
+  exact way in.
+- **Untested**: no screen reader; seen by keyboard in unit tests and a
+  headless browser.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

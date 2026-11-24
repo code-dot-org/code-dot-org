@@ -3,8 +3,9 @@
 //
 // The Map Editor's inspector's fields, for an actor (`mapEditor/MapStage`):
 // a box for a truth value, the dial for an angle, the dial and arrow grid for
-// a vector, two numbers for a point, a swatch for a color, and text for the
-// rest, and for a number with bounds a slider beside a small number. What is
+// a vector, two numbers for a point, a swatch opening the lab's color picker
+// for a color (`ColorField`), and text for the rest, and for a number with
+// bounds a slider beside a small number. What is
 // typed or dragged is kept until the field is left, Enter is pressed or the
 // slider let go, so a half-typed number is not written.
 
@@ -16,6 +17,7 @@ import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropd
 import Slider from '@code-dot-org/component-library/slider';
 import TextField from '@code-dot-org/component-library/textField';
 
+import {ColorField} from '../../colorPicker/ColorField';
 import {AngleInput} from '../../mapEditor/AngleInput';
 import {VectorInput} from '../../mapEditor/VectorInput';
 import {parseVectorText, vectorText} from '../../mapEditor/worldProperties';
@@ -36,6 +38,8 @@ export interface ValueFieldProps {
   pictures?: readonly string[];
   /** A number's bounds and step, which a slider shows. */
   range?: SettingRange;
+  /** A color's opacity is chosen as well, and its value is `#rrggbbaa`. */
+  alpha?: boolean;
 }
 
 const blurOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -53,6 +57,7 @@ export const ValueField = ({
   isReadOnly,
   pictures = [],
   range,
+  alpha = false,
 }: ValueFieldProps) => {
   const [draft, setDraft] = useState(value);
   // What the file says, once it says something else.
@@ -148,16 +153,14 @@ export const ValueField = ({
   }
   if (type === 'color') {
     return (
-      <label className={styles.color}>
-        <span>{label}</span>
-        <input
-          type="color"
-          name={name}
-          value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#ffffff'}
-          disabled={isReadOnly}
-          onChange={event => onValue(event.target.value)}
-        />
-      </label>
+      <ColorField
+        name={name}
+        label={label}
+        value={value}
+        alpha={alpha}
+        disabled={isReadOnly}
+        onValue={onValue}
+      />
     );
   }
   if (type === 'number' && range) {

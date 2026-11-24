@@ -1,7 +1,8 @@
 // The lab's color field: Blockly's swatch, with a picker of our own behind it.
 //
-// It subclasses `@blockly/field-colour`'s `FieldColour` and replaces exactly one
-// thing — what opens when you click it. Everything else about a color field is
+// It subclasses `@blockly/field-colour`'s `FieldColour` and replaces what opens
+// when you click it (`colorPicker/buildColorPicker`, which the side panel opens
+// too). Everything else about an opaque color field is
 // already right and worth keeping: a `colour_picker` block IS its color, painted
 // edge to edge, and the same field on a statement row draws a small swatch. That
 // behaviour is a hundred lines of renderer agreement (`isFullBlockField`,
@@ -20,27 +21,20 @@
 // lesson about picking one exactly, and `simpleColors` in the level data says so
 // — see `setSimpleColors` below, which is how a React setting reaches a Blockly
 // field in this lab (the same shape as `setModuleOpener` and friends).
+//
+// A FIELD MAY CARRY AN OPACITY (`alpha` in its JSON), and its value is then
+// `#rrggbbaa`. It is drawn as a swatch over a checkerboard on its block rather
+// than as the whole block, which a see-through color would make vanish.
 
 import {FieldColour} from '@blockly/field-colour';
 import * as Blockly from 'blockly/core';
 
-import {COLOR_SWATCHES, SWATCHES_PER_ROW} from '../../colorPalette';
-import {
-  paintSpectrum,
-  pickSpectrum,
-  SPECTRUM_HEIGHT,
-  SPECTRUM_WIDTH,
-} from '../../colorSpectrum';
-import {toHex} from '../../engine/core/color';
+import {buildColorPicker} from '../../colorPicker/buildColorPicker';
 
 /** White, for a color nothing has chosen yet. */
 export const DEFAULT_COLOR = '#ffffff';
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
-
-/** The swatch grid's geometry, in the dropdown's own pixels. */
-const SWATCH_SIZE = 26;
-const SWATCH_GAP = 2;
 
 let simpleColors = false;
 
@@ -58,146 +52,148 @@ export function setSimpleColors(simple: boolean): void {
 /** What the picker is currently offering. Exported for tests. */
 export const offersSpectrum = (): boolean => !simpleColors;
 
+const HEX_ALPHA = /^#[0-9a-fA-F]{8}$/;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+let checkers = 0;
+
 export class FieldColorPicker extends FieldColour {
+  /** The color carries an opacity, and the value is `#rrggbbaa`. */
+  readonly alpha: boolean;
+  /** A checkerboard under the swatch, so a see-through color shows as one. */
+  private checker: SVGRectElement | null = null;
+
+  constructor(value?: string, alpha = false) {
+    // Before the base validates the value, which reads it.
+    super(Blockly.Field.SKIP_SETUP);
+    this.alpha = alpha;
+    if (value !== undefined || alpha) {
+      this.setValue(value ?? DEFAULT_COLOR);
+    }
+  }
+
   /**
    * Built by the field registry from a block's JSON, which is how every color
-   * field in the lab is made — `colour_picker`'s own, and the `r g b a` block's
-   * preview swatch. The base class's `fromJson` would hand back a base-class
-   * field, so the registry would get the stock grid however this was registered.
+   * field in the lab is made — `colour_picker`'s own, the `r g b a` block's
+   * preview swatch, and `world_color_alpha`'s. The base class's `fromJson`
+   * would hand back a base-class field, so the registry would get the stock
+   * grid however this was registered.
    */
   static override fromJson(
-    options: Blockly.FieldConfig & {colour?: string; color?: string},
+    options: Blockly.FieldConfig & {
+      colour?: string;
+      color?: string;
+      alpha?: boolean;
+    },
   ): FieldColorPicker {
     // Both spellings: the stock `colour_picker` JSON says `colour` and the
     // lab's own swatch helper says `color` (`domainBlocks.swatchArg`).
     const value = options.colour ?? options.color;
-    return new FieldColorPicker(HEX.test(String(value)) ? value : undefined);
+    const alpha = options.alpha === true;
+    const valid =
+      HEX.test(String(value)) || (alpha && HEX_ALPHA.test(String(value)));
+    return new FieldColorPicker(valid ? value : undefined, alpha);
+  }
+
+  protected override doClassValidation_(
+    newValue: string,
+  ): string | null | undefined;
+  protected override doClassValidation_(newValue?: string): string | null;
+  protected override doClassValidation_(
+    newValue?: string,
+  ): string | null | undefined {
+    if (!this.alpha) {
+      return super.doClassValidation_(newValue);
+    }
+    if (typeof newValue !== 'string') {
+      return null;
+    }
+    if (HEX_ALPHA.test(newValue)) {
+      return newValue.toLowerCase();
+    }
+    const opaque = super.doClassValidation_(newValue);
+    return opaque ? `${opaque}ff` : null;
+  }
+
+  /** A color with an opacity is a swatch on its block, never the whole block. */
+  override isFullBlockField(): boolean {
+    return this.alpha ? false : super.isFullBlockField();
+  }
+
+  override applyColour(): void {
+    super.applyColour();
+    if (!this.alpha || !this.fieldGroup_ || !this.borderRect_) {
+      return;
+    }
+    if (!this.checker) {
+      const id = `world-color-checker-${++checkers}`;
+      const defs = document.createElementNS(SVG_NS, 'defs');
+      const pattern = document.createElementNS(SVG_NS, 'pattern');
+      pattern.setAttribute('id', id);
+      pattern.setAttribute('width', '8');
+      pattern.setAttribute('height', '8');
+      pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+      for (const [x, y, fill] of [
+        [0, 0, '#ffffff'],
+        [4, 0, '#c8c8c8'],
+        [0, 4, '#c8c8c8'],
+        [4, 4, '#ffffff'],
+      ] as const) {
+        const cell = document.createElementNS(SVG_NS, 'rect');
+        cell.setAttribute('x', String(x));
+        cell.setAttribute('y', String(y));
+        cell.setAttribute('width', '4');
+        cell.setAttribute('height', '4');
+        cell.setAttribute('fill', fill);
+        pattern.appendChild(cell);
+      }
+      defs.appendChild(pattern);
+      this.checker = document.createElementNS(SVG_NS, 'rect');
+      this.checker.setAttribute('fill', `url(#${id})`);
+      this.fieldGroup_.insertBefore(defs, this.borderRect_);
+      this.fieldGroup_.insertBefore(this.checker, this.borderRect_);
+    }
+    for (const name of ['x', 'y', 'width', 'height', 'rx', 'ry']) {
+      const value = this.borderRect_.getAttribute(name);
+      if (value !== null) {
+        this.checker.setAttribute(name, value);
+      }
+    }
   }
 
   /**
    * Open the picker under the field.
    *
    * In `DropDownDiv`, which is what every other field's editor in this lab opens
-   * in: positioned under the field, arrow pointing at it, painted in the block's
-   * own colors, closing when you click away. A native `<input type="color">` was
-   * tried first and cannot be placed — the browser opens its dialog wherever it
-   * likes, which in Chrome is the corner of the screen.
+   * in: positioned under the field, arrow pointing at it, closing when you click
+   * away. White, rather than the block's colors, so the picker's words are
+   * legible on any block. A native `<input type="color">` was tried first and
+   * cannot be placed — the browser opens its dialog wherever it likes, which in
+   * Chrome is the corner of the screen.
    */
   protected override showEditor_(): void {
     const block = this.getSourceBlock() as Blockly.BlockSvg | null;
     if (!block) {
       return;
     }
-    const wrapper = document.createElement('div');
-    wrapper.style.cssText = 'padding:6px;';
-    wrapper.appendChild(this.buildSwatches());
-    if (offersSpectrum()) {
-      wrapper.appendChild(this.buildSpectrum());
-    }
-    Blockly.DropDownDiv.getContentDiv().appendChild(wrapper);
-
-    Blockly.DropDownDiv.setColour(
-      block.style.colourPrimary,
-      block.style.colourTertiary,
-    );
+    const close = () => Blockly.DropDownDiv.hideIfOwner(this);
+    const picker = buildColorPicker({
+      value: this.getValue() ?? DEFAULT_COLOR,
+      alpha: this.alpha,
+      simple: !offersSpectrum(),
+      label: 'Block',
+      onChange: value => this.setValue(value),
+      onDone: close,
+    });
+    picker.element.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        close();
+      }
+    });
+    Blockly.DropDownDiv.getContentDiv().appendChild(picker.element);
+    Blockly.DropDownDiv.setColour('#ffffff', '#c8c8c8');
     Blockly.DropDownDiv.showPositionedByField(this);
-  }
-
-  /** Take a color and be done: every path here ends the same way. */
-  private choose(value: string): void {
-    this.setValue(value);
-    Blockly.DropDownDiv.hideIfOwner(this);
-  }
-
-  /** The named colors, eight to a row. */
-  private buildSwatches(): HTMLElement {
-    const grid = document.createElement('div');
-    const width = SWATCHES_PER_ROW * (SWATCH_SIZE + SWATCH_GAP) - SWATCH_GAP;
-    grid.style.cssText =
-      `display:grid;gap:${SWATCH_GAP}px;width:${width}px;` +
-      `grid-template-columns:repeat(${SWATCHES_PER_ROW}, ${SWATCH_SIZE}px);`;
-    for (const {hex, name} of COLOR_SWATCHES) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.title = name;
-      button.setAttribute('aria-label', name);
-      // A pale outline on every one, so black on a dark block and white on a
-      // light one are both a swatch rather than a hole.
-      button.style.cssText =
-        `height:${SWATCH_SIZE}px;padding:0;border-radius:3px;cursor:pointer;` +
-        `border:1px solid rgba(0,0,0,.25);background:${hex};`;
-      button.addEventListener('click', () => this.choose(hex));
-      grid.appendChild(button);
-    }
-    return grid;
-  }
-
-  /** The whole color range, and a box for an exact one. */
-  private buildSpectrum(): HTMLElement {
-    const holder = document.createElement('div');
-    holder.style.cssText = `margin-top:6px;width:${SPECTRUM_WIDTH}px;`;
-
-    const canvas = document.createElement('canvas');
-    canvas.width = SPECTRUM_WIDTH;
-    canvas.height = SPECTRUM_HEIGHT;
-    canvas.style.cssText =
-      `display:block;width:${SPECTRUM_WIDTH}px;height:${SPECTRUM_HEIGHT}px;` +
-      'border-radius:4px;cursor:crosshair;';
-
-    const hex = document.createElement('input');
-    hex.type = 'text';
-    hex.value = this.getValue() ?? DEFAULT_COLOR;
-    hex.spellcheck = false;
-    hex.setAttribute('aria-label', 'Color, as six hexadecimal digits');
-    hex.style.cssText =
-      'display:block;width:100%;margin-top:6px;box-sizing:border-box;' +
-      'font-family:monospace;font-size:12px;padding:3px 5px;border-radius:3px;' +
-      'border:1px solid rgba(0,0,0,.25);';
-
-    holder.appendChild(canvas);
-    holder.appendChild(hex);
-    // Painted once it is in the document, so the canvas has been laid out.
-    paintSpectrum(canvas);
-
-    // A drag keeps setting the value, so the block follows the pointer and what
-    // is chosen is what was seen; letting go ends it.
-    const pick = (event: PointerEvent) => {
-      const picked = pickSpectrum(canvas, event.clientX, event.clientY);
-      if (!picked) {
-        return;
-      }
-      const value = toHex(picked.map(byte => byte / 255));
-      this.setValue(value);
-      hex.value = value;
-    };
-    canvas.addEventListener('pointerdown', event => {
-      canvas.setPointerCapture(event.pointerId);
-      pick(event);
-    });
-    canvas.addEventListener('pointermove', event => {
-      if (event.buttons & 1) {
-        pick(event);
-      }
-    });
-    canvas.addEventListener('pointerup', () =>
-      Blockly.DropDownDiv.hideIfOwner(this),
-    );
-
-    const commitTyped = () => {
-      const typed = hex.value.trim();
-      if (HEX.test(typed)) {
-        this.setValue(typed.toLowerCase());
-      }
-      hex.value = this.getValue() ?? DEFAULT_COLOR;
-    };
-    hex.addEventListener('change', commitTyped);
-    hex.addEventListener('keydown', event => {
-      if (event.key === 'Enter') {
-        commitTyped();
-        Blockly.DropDownDiv.hideIfOwner(this);
-      }
-    });
-    return holder;
+    picker.focus();
   }
 
   override dispose(): void {

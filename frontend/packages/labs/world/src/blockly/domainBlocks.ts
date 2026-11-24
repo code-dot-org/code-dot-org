@@ -86,7 +86,6 @@ import {shadowed, type SocketState} from './extensions/blockDesigner';
 import {drawingContextExtension} from './extensions/drawingContext';
 import {effectImportFieldExtension} from './extensions/effectImportField';
 import {
-  declaredOpacity,
   effectParamsInitExtension,
   effectParamsMutator,
   paramSockets,
@@ -684,16 +683,13 @@ const effectParamValuesCode = (
           ? // Exactly the components the effect declared. Padding to four would
             // write an explicit alpha of 0 for a three-component default, and
             // `rgba`'s "missing means opaque" could no longer see it was missing.
-            // A vec4's alpha is its opacity socket's, so the color is opaque.
             `[${(Array.isArray(parameter.defaultValue)
-              ? parameter.defaultValue.slice(0, 3)
+              ? parameter.defaultValue
               : [0, 0, 0]
             )
               .map((_unused, component) => fallback(component))
               .join(', ')}]`
-          : parameter.type === 'vec4' && n === 1
-            ? String(declaredOpacity(parameter.defaultValue))
-            : fallback(n));
+          : fallback(n));
 
     // Colors arrive as `#rrggbb` — from the picker, or from any other color
     // block a learner plugged in — and a shader wants floats. The conversion
@@ -704,7 +700,7 @@ const effectParamValuesCode = (
         case 'vec3':
           return `WorldLab.rgb(${socket(0)})`;
         case 'vec4':
-          return `WorldLab.rgba(${socket(0)}, ${socket(1)})`;
+          return `WorldLab.rgba(${socket(0)})`;
         case 'vec2':
           return `[${socket(0)}, ${socket(1)}]`;
         default:
@@ -4344,6 +4340,9 @@ const worldSlider = defineBlock({
  */
 const swatchArg = (name: string) =>
   ({type: fieldColourPlugin, name, color: '#000000'}) as const;
+/** The same, for a color with an opacity (`FieldColorPicker`'s `alpha`). */
+const alphaSwatchArg = (name: string) =>
+  ({type: fieldColourPlugin, name, color: '#ffffffff', alpha: true}) as const;
 
 /** Whether `colour_picker` and friends have been registered yet. */
 let colorBlocksInstalled = false;
@@ -4426,6 +4425,26 @@ const worldRgba = defineBlock({
         `[${channel('R', '0')}, ${channel('G', '0')}, ${channel('B', '0')}, ${channel('A', '1')}]`,
         Order.ATOMIC,
       ] as [string, number];
+    },
+  },
+});
+
+// A color with an opacity: the picker with its opacity slider
+// (`FieldColorPicker`'s `alpha`), as `#rrggbbaa`. The shadow of an effect's
+// `vec4` color, and a color for anything else that draws see-through.
+const worldColorAlpha = defineBlock({
+  type: 'world_color_alpha',
+  message0: '%1',
+  args0: [alphaSwatchArg('COLOUR')],
+  output: COLOUR_CHECK,
+  style: 'colour_blocks',
+  tooltip: 'A color and how see-through it is.',
+  generator: {
+    javascript(block) {
+      return [JSON.stringify(block.getFieldValue('COLOUR')), Order.ATOMIC] as [
+        string,
+        number,
+      ];
     },
   },
 });
@@ -9540,6 +9559,7 @@ export const DOMAIN_BLOCKS = [
   worldAngle,
   worldLetAngle,
   worldRgba,
+  worldColorAlpha,
   worldVectorLength,
   worldVectorDirection,
   worldVectorFromAngle,
@@ -10186,12 +10206,19 @@ const TOOLBOX_TAIL: ToolboxCategory[] = [
       'world_vector_from_angle',
     ],
   },
-  // Color values, beside Math because that is what they are. The picker is
-  // what an effect's color socket already holds; `world_rgba` is the way past
-  // it, and `colour_random`/`colour_blend` fit the same socket.
+  // Color values, beside Math because that is what they are. The pickers are
+  // what an effect's color socket already holds, `world_color_alpha` for a
+  // color with an opacity; `world_rgba` is the way past them, and
+  // `colour_random`/`colour_blend` fit the same socket.
   {
     name: 'Color',
-    blocks: ['colour_picker', 'world_rgba', 'colour_random', 'colour_blend'],
+    blocks: [
+      'colour_picker',
+      'world_color_alpha',
+      'world_rgba',
+      'colour_random',
+      'colour_blend',
+    ],
   },
   // A note block sits with Text: it is words, and it is the one block here that
   // a learner writes for another person rather than for the machine.

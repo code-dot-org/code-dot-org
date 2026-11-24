@@ -250,13 +250,11 @@ from `#rrggbb` to the floats a uniform wants happens in the _generated code_ —
 `WorldLab.rgb("#ff8800")` — rather than inside the block. A bespoke picker that
 emitted floats directly would have shut that door for no gain.
 
-A `vec4` takes the same socket and an `opacity` beside it, a 0 to 1 slider
-seeded with the declared alpha: a picker cannot express alpha, and the
-effects panel shows only the picker. The generated call is
-`WorldLab.rgba(color, opacity)`, which multiplies the color's own alpha by
-the opacity, so the `r g b a` block, which also outputs `Color`, keeps its
-alpha in the socket. An emptied color socket falls back to the declared
-color without its alpha, which the opacity already carries.
+A `vec4` takes the same single socket, whose shadow is `world_color_alpha`:
+the lab's picker with an opacity slider (COLOR_PICKER.md), answering
+`#rrggbbaa`. The `r g b a` block, which also outputs `Color`, fits the same
+socket for an alpha that code works out. The side panel shows the same
+picker, so it can set the alpha too.
 
 That block is also the answer to the other thing a picker cannot do: drive a
 channel from something that is not a constant — a variable, a query, a bit of

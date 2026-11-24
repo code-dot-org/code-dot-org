@@ -382,6 +382,7 @@ export function useEffectsPanel({
                       type={setting.type}
                       value={setting.value}
                       range={setting.range}
+                      alpha={setting.alpha}
                       pictures={effectPictureNames}
                       isReadOnly={isReadOnly}
                       onValue={text =>

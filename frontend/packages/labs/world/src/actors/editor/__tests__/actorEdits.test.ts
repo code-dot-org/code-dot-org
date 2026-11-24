@@ -294,7 +294,7 @@ describe('an effect', () => {
     expect(withEffectValues(document, new Map())).toBe(document);
   });
 
-  it('gives a color with alpha an opacity setting beside its swatch', () => {
+  it('holds a color with alpha as one setting, in #rrggbbaa', () => {
     const PAPER: EffectParameter = {
       id: 'paper',
       name: 'paper',
@@ -302,14 +302,20 @@ describe('an effect', () => {
       defaultValue: [1, 1, 1, 0],
     };
     let data = addEffect(PLAYER, 'effects/halftone', [PAPER]);
-    const [swatch, opacity] = effectSettings(data.effects![0]);
-    expect([swatch.type, opacity.label, opacity.value]).toEqual([
+    const settings = effectSettings(data.effects![0]);
+    expect(settings).toHaveLength(1);
+    expect([settings[0].type, settings[0].alpha, settings[0].value]).toEqual([
       'color',
-      'paper opacity',
-      '0',
+      true,
+      '#ffffff00',
     ]);
-    data = setEffectSetting(data, 'effects/halftone', opacity, '0.5');
-    expect(effectValues(data.effects![0]).get('paper')).toEqual([1, 1, 1, 0.5]);
+    data = setEffectSetting(data, 'effects/halftone', settings[0], '#ffffff80');
+    expect(effectValues(data.effects![0]).get('paper')).toEqual([
+      1,
+      1,
+      1,
+      0x80 / 255,
+    ]);
   });
 
   it('is read back from the block it stands for, on or off', () => {
