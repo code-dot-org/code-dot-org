@@ -15,8 +15,9 @@ import type {EffectDocument} from '../model/types';
  * answer, and here every spot also knows where its square's middle is, so
  * each square can draw a shape of its own. One reading at the middle decides
  * the dot's color, alpha and size; the distance from the middle decides
- * whether this spot is inside it. Paper fills everything between the dots,
- * as solid as its own alpha, which starts at 0.
+ * whether this spot is inside it. The ink turns every dot toward one color,
+ * and paper fills everything between the dots, each as far as its own alpha,
+ * which starts at 0.
  */
 export const halftoneEffect: EffectDocument = {
   ...emptyEffectDocument('Halftone'),
@@ -33,6 +34,14 @@ export const halftoneEffect: EffectDocument = {
       min: 3,
       max: 32,
       description: 'How many pixels across each dot’s square is.',
+    },
+    {
+      id: 'ink',
+      name: 'ink',
+      type: 'vec4',
+      defaultValue: [0, 0, 0, 0],
+      description:
+        'One color to print every dot in, like newspaper ink. Its opacity is how far the dots turn to it: 0 keeps each square’s own color.',
     },
     {
       id: 'paper',
@@ -53,6 +62,7 @@ export const halftoneEffect: EffectDocument = {
         'Pixelate rounded each spot to its square of a grid, so a whole square read one color. This goes one step further: each square draws a dot.',
         'Every spot works out the middle of its square and reads the picture there. All the spots in a square read the same middle, so they agree on the dot’s color and on how big it is.',
         'A dark middle makes a big dot and a light one a small dot. A spot near enough to the middle is inside the dot and takes its color, alpha and all, so a dot may hang past the outline.',
+        'The ink, given some opacity, prints every dot in one color instead, as a newspaper does.',
         'Between the dots is paper, as solid as the paper’s own alpha, over the whole picture: on the world, the empty places too. At first the paper is see-through and the dots alone make the shape.',
       ].join('\n\n'),
     },
@@ -162,10 +172,28 @@ export const halftoneEffect: EffectDocument = {
       note: 'No dot where the middle of the square is see-through, so the edge of a shape is paper, not black.',
     },
     {
+      id: 'split-ink',
+      type: 'split',
+      position: {x: 120, y: 620},
+      note: 'Takes the ink apart into its color and its alpha.',
+    },
+    {
+      id: 'combine4-ink',
+      type: 'combine4',
+      position: {x: 300, y: 620},
+      note: 'The ink’s color with the square’s own alpha, so a dot stays as solid as the picture.',
+    },
+    {
+      id: 'mix-ink',
+      type: 'mix',
+      position: {x: 480, y: 520},
+      note: 'The dot’s color: the square’s own, turned toward the ink by the ink’s alpha.',
+    },
+    {
       id: 'mix-1',
       type: 'mix',
       position: {x: 480, y: 340},
-      note: 'Paper outside the dot; inside it, the square’s color with its own alpha.',
+      note: 'Paper outside the dot, the dot’s color inside it.',
     },
   ],
   edges: [
@@ -215,7 +243,18 @@ export const halftoneEffect: EffectDocument = {
     edge({node: 'multiply-1', port: 'out'}, {node: 'distance-1', port: 'b'}),
     edge({node: 'distance-1', port: 'out'}, {node: 'step-1', port: 'edge'}),
     edge({node: 'multiply-4', port: 'out'}, {node: 'step-1', port: 'x'}),
-    edge({node: 'sample-cell', port: 'color'}, {node: 'mix-1', port: 'b'}),
+    edge(
+      {node: parameterNodeId('ink'), port: GHOST_PORT},
+      {node: 'split-ink', port: 'in'},
+    ),
+    edge({node: 'split-ink', port: 'x'}, {node: 'combine4-ink', port: 'x'}),
+    edge({node: 'split-ink', port: 'y'}, {node: 'combine4-ink', port: 'y'}),
+    edge({node: 'split-ink', port: 'z'}, {node: 'combine4-ink', port: 'z'}),
+    edge({node: 'split-cell', port: 'w'}, {node: 'combine4-ink', port: 'w'}),
+    edge({node: 'sample-cell', port: 'color'}, {node: 'mix-ink', port: 'a'}),
+    edge({node: 'combine4-ink', port: 'out'}, {node: 'mix-ink', port: 'b'}),
+    edge({node: 'split-ink', port: 'w'}, {node: 'mix-ink', port: 'amount'}),
+    edge({node: 'mix-ink', port: 'out'}, {node: 'mix-1', port: 'b'}),
     edge({node: 'step-1', port: 'out'}, {node: 'multiply-5', port: 'a'}),
     edge({node: 'split-cell', port: 'w'}, {node: 'multiply-5', port: 'b'}),
     edge(
