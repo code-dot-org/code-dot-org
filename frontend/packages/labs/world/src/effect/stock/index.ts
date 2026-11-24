@@ -26,7 +26,9 @@
 // turn, driving the same wave from distance-to-a-point rather than one axis;
 // Clouds adds a node that GENERATES a picture instead of reading one, and shows
 // what octaves are; Fire moves WHERE the noise is read, masks by a coordinate,
-// and turns a number into a color through a ramp. Anything added here should
+// and turns a number into a color through a ramp; Spotlight counts in pixels
+// rather than UV, at a center a block can move; Halftone gives each square of a
+// grid a shape of its own. Anything added here should
 // say where it belongs in that progression.
 
 import type {EffectDocument} from '../model/types';
@@ -46,8 +48,11 @@ import {frozenEffect} from './frozen';
 import {glowEffect} from './glow';
 import {gradientMapEffect} from './gradientMap';
 import {grayscaleEffect} from './grayscale';
+import {halftoneEffect} from './halftone';
 import {hueShiftEffect} from './hueShift';
 import {invertEffect} from './invert';
+import {irisWipeEffect} from './irisWipe';
+import {kaleidoscopeEffect} from './kaleidoscope';
 import {outlineEffect} from './outline';
 import {pictureFillEffect} from './pictureFill';
 import {pixelateEffect} from './pixelate';
@@ -61,6 +66,7 @@ import {sepiaEffect} from './sepia';
 import {shakeEffect} from './shake';
 import {shineEffect} from './shine';
 import {silhouetteEffect} from './silhouette';
+import {spotlightEffect} from './spotlight';
 import {swirlEffect} from './swirl';
 import {tintEffect} from './tint';
 import {vignetteEffect} from './vignette';
@@ -82,8 +88,11 @@ export {
   glowEffect,
   gradientMapEffect,
   grayscaleEffect,
+  halftoneEffect,
   hueShiftEffect,
   invertEffect,
+  irisWipeEffect,
+  kaleidoscopeEffect,
   outlineEffect,
   pictureFillEffect,
   pixelateEffect,
@@ -97,6 +106,7 @@ export {
   shakeEffect,
   shineEffect,
   silhouetteEffect,
+  spotlightEffect,
   swirlEffect,
   tintEffect,
   vignetteEffect,
@@ -165,6 +175,7 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
       {id: 'radialRipple', document: radialRippleEffect},
       {id: 'swirl', document: swirlEffect},
       {id: 'bulge', document: bulgeEffect},
+      {id: 'kaleidoscope', document: kaleidoscopeEffect},
     ],
   },
   {
@@ -172,6 +183,9 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
     effects: [
       {id: 'scanlines', document: scanlinesEffect},
       {id: 'vignette', document: vignetteEffect},
+      {id: 'spotlight', document: spotlightEffect},
+      {id: 'irisWipe', document: irisWipeEffect},
+      {id: 'halftone', document: halftoneEffect},
       {id: 'clouds', document: cloudsEffect},
       {id: 'dissolve', document: dissolveEffect},
       {id: 'fire', document: fireEffect},

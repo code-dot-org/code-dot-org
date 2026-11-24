@@ -133,21 +133,31 @@ distance; **From Polar** turns them back into a UV. Their angles are degrees
 clockwise from the right, as an angle knob reads, so a knob wires straight in;
 UV counts up the picture, so the sine's sign is turned.
 
-The library holds thirty-four effects on five shelves (`STOCK_GROUPS` in
+The library holds thirty-eight effects on five shelves (`STOCK_GROUPS` in
 `stock/index.ts`, pinned in `stock.test.ts`), in the order they teach, shelf
 by shelf. The import dialog shows each shelf under its heading.
 Opened from the Actor Editor, the picker and the library show every effect on
 that actor's own picture instead of each effect's sample, and draw those
-stills in the browser; the committed stills are of the samples.
+stills in the browser; the committed stills are of the samples. A still is
+the first frame of both clocks, except where a document's `stillTime` names
+the Effect Time to draw it at: a transition has not begun at 0.
 
 - Color: Tint, Invert, Brightness & Contrast, Fade, Silhouette, Grayscale,
   Sepia, Gradient Map, Hue Shift, Posterize.
 - Over time: Pulse, Flash, Rainbow, Shine, Film Grain.
 - Moving the picture: Pixelate, Shake, Ripple, Wave, Radial Ripple, Swirl,
-  Bulge.
-- Patterns: Scanlines, Vignette, Clouds, Dissolve, Fire, Picture Fill.
+  Bulge, Kaleidoscope.
+- Patterns: Scanlines, Vignette, Spotlight, Iris Wipe, Halftone, Clouds,
+  Dissolve, Fire, Picture Fill.
 - Edges and blur: Blur, Outline, Glow, Drop Shadow, Chromatic Aberration,
   Frozen.
+
+Spotlight, Iris Wipe and Halftone count in pixels, the UV over Pixel Size,
+so their circles stay round on a picture that is not square. Spotlight's
+center is in pixels from the top left, as the game counts, so on the world an
+actor's x and y are its center as they stand; adding the effect again each
+tick moves it. Iris Wipe runs once from the moment it is added, over Effect
+Time, and is meant for the screen.
 
 Shake's jump is turned off at a speed of 0 by Step, since Random of the one
 tick there would otherwise hold the picture a step off its place.

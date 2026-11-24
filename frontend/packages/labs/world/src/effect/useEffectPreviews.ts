@@ -181,6 +181,7 @@ export function useEffectPreviews(
             : {key: document.testTexture ?? FALLBACK_TEXTURE},
         ),
         ids.map(id => !ownSample && EFFECT_STILLS[id] !== undefined),
+        documents.map(document => document.stillTime ?? 0),
       ),
     );
   }, [compiled, documents, ids, own, ownSample]);
@@ -238,10 +239,13 @@ function drawMissingStills(
   /** A test texture's id, or a picture already drawn and its key. */
   samples: ReadonlyArray<{key: string; sample?: TexImageSource}>,
   committed: readonly boolean[],
+  /** Each one's Effect Time to draw at (`stillTime`). */
+  times: readonly number[],
 ): Array<string | null | undefined> {
   const keyOf = (index: number) =>
     JSON.stringify([
       samples[index].key,
+      times[index],
       compiled[index].pictureKey,
       compiled[index].fragmentSource,
       [...compiled[index].parameters],
@@ -278,8 +282,9 @@ function drawMissingStills(
             preview.setTexture(sample);
           }
           preview.setFragmentShader(compiled[index].fragmentSource!);
-          // Frame zero of both clocks, as the library's stills are.
-          preview.render(0, 0, compiled[index].parameters);
+          // Frame zero of both clocks but where `stillTime` says otherwise,
+          // as the library's stills are.
+          preview.render(0, times[index], compiled[index].parameters);
           still = preview.snapshot();
         } catch {
           still = null;

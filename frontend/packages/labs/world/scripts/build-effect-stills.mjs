@@ -103,7 +103,8 @@ const {outputFiles} = await esbuild.build({
           }
           // Frame zero of both clocks, so the column is a fair comparison
           // rather than stills caught at whatever moment each was rendered.
-          preview.render(0, 0, parameters);
+          // A transition says otherwise (\`stillTime\`): at zero it has not begun.
+          preview.render(0, effect.document.stillTime ?? 0, parameters);
           out[effect.id] = preview.snapshot();
         }
         preview.dispose();

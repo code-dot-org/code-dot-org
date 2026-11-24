@@ -86,6 +86,7 @@ export const effectDocumentSchema = z.object({
   nodes: z.array(graphNodeSchema),
   edges: z.array(graphEdgeSchema),
   testTexture: z.string().optional(),
+  stillTime: z.number().nonnegative().optional(),
   padding: z.number().min(0).optional(),
 });
 

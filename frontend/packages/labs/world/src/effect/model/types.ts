@@ -197,6 +197,11 @@ export interface EffectDocument extends EffectGraphScope {
    */
   testTexture?: string;
   /**
+   * Seconds of Effect Time its still is drawn at; 0 when absent. A
+   * transition's first frame shows nothing of it.
+   */
+  stillTime?: number;
+  /**
    * Room around the picture, in pixels, for an effect that draws past its
    * edge: an outline, a glow, a blur. Without it the filter is cut off at the
    * picture's own bounds.

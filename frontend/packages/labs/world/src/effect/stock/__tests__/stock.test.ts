@@ -150,9 +150,13 @@ describe('the library as a whole', () => {
     //   radialRipple   the same wave, driven by distance from a point
     //   swirl     To Polar: turn each spot by more the nearer the middle
     //   bulge     From Polar: push each spot outward from the middle
+    //   kaleidoscope   Modulo folds every angle into one mirrored slice
     //   Patterns
     //   scanlines Fract makes a pattern repeat, Step cuts it into stripes
     //   vignette       distance, softened by Smooth Step, as a "how much"
+    //   spotlight      the same, in pixels, at a center a block moves
+    //   irisWipe       a progress number: Effect Time over the seconds, mixed
+    //   halftone       cells: each square of a grid draws its own dot
     //   clouds         noise: a node that MAKES a picture, and octaves
     //   dissolve       a threshold: Step against noise as a mask
     //   fire           time moves WHERE you read; a coordinate as a mask; a ramp
@@ -203,11 +207,22 @@ describe('the library as a whole', () => {
           'radialRipple',
           'swirl',
           'bulge',
+          'kaleidoscope',
         ],
       ],
       [
         'Patterns',
-        ['scanlines', 'vignette', 'clouds', 'dissolve', 'fire', 'pictureFill'],
+        [
+          'scanlines',
+          'vignette',
+          'spotlight',
+          'irisWipe',
+          'halftone',
+          'clouds',
+          'dissolve',
+          'fire',
+          'pictureFill',
+        ],
       ],
       [
         'Edges and blur',
