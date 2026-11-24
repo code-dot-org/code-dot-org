@@ -74,12 +74,10 @@ const PARAM_INPUT = 'EPARAM_';
  * picks a color by typing three floats, and 0.53, 0.27, 0.08 tells a learner
  * nothing about what it looks like.
  *
- * `vec4` takes the SAME single color socket. A picker cannot express alpha, so
- * the shadow it seeds simply means opaque — which is what a learner choosing a
- * color from a swatch expects. Reaching the fourth channel means swapping the
- * picker for the `r g b a` block, which has a slider per channel. That is one
- * socket to understand instead of two, and it keeps alpha where the other
- * channels are rather than orphaned beside them.
+ * `vec4` takes the same color socket and an opacity beside it, since a picker
+ * cannot express alpha and the panel can show only a picker. The opacity
+ * multiplies whatever alpha the color carries, so an `r g b a` block in the
+ * color socket keeps its own.
  */
 export type ParamSocketKind = 'number' | 'boolean' | 'color' | 'picture';
 
@@ -99,7 +97,7 @@ const SOCKETS: Record<EffectParameterType, readonly ParamSocket[]> = {
     {kind: 'number', label: 'y'},
   ],
   vec3: [{kind: 'color'}],
-  vec4: [{kind: 'color'}],
+  vec4: [{kind: 'color'}, {kind: 'number', label: 'opacity'}],
   picture: [{kind: 'picture'}],
 };
 
@@ -184,6 +182,13 @@ export const socketShadow = (
       fields: {COLOUR: toHex(componentsOf(parameter.defaultValue, 3))},
     };
   }
+  if (parameter.type === 'vec4' && socketIndex === 1) {
+    return {
+      type: 'world_slider',
+      fields: {NUM: declaredOpacity(parameter.defaultValue)},
+      extraState: {min: 0, max: 1},
+    };
+  }
   if (socket.kind === 'picture') {
     // Unset, so the field takes the project's first picture, or says there
     // are none; the effect's own default is a test picture the game lacks.
@@ -200,6 +205,10 @@ export const socketShadow = (
     component(parameter.defaultValue, socketIndex),
   );
 };
+
+/** A color literal's alpha; opaque when it declares none. */
+export const declaredOpacity = (value: EffectLiteral | undefined): number =>
+  Array.isArray(value) && typeof value[3] === 'number' ? value[3] : 1;
 
 /** The first `count` components of a literal, zero-filled. */
 const componentsOf = (

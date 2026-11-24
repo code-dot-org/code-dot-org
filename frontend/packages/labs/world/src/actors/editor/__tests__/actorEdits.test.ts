@@ -294,6 +294,24 @@ describe('an effect', () => {
     expect(withEffectValues(document, new Map())).toBe(document);
   });
 
+  it('gives a color with alpha an opacity setting beside its swatch', () => {
+    const PAPER: EffectParameter = {
+      id: 'paper',
+      name: 'paper',
+      type: 'vec4',
+      defaultValue: [1, 1, 1, 0],
+    };
+    let data = addEffect(PLAYER, 'effects/halftone', [PAPER]);
+    const [swatch, opacity] = effectSettings(data.effects![0]);
+    expect([swatch.type, opacity.label, opacity.value]).toEqual([
+      'color',
+      'paper opacity',
+      '0',
+    ]);
+    data = setEffectSetting(data, 'effects/halftone', opacity, '0.5');
+    expect(effectValues(data.effects![0]).get('paper')).toEqual([1, 1, 1, 0.5]);
+  });
+
   it('is read back from the block it stands for, on or off', () => {
     // A rename walks it as its `add effect` block (`keyRows`).
     let data = addEffect(PLAYER, 'effects/ripple', RIPPLE);

@@ -130,11 +130,23 @@ describe('paramSockets', () => {
     expect(paramSockets('vec3')).toEqual([{kind: 'color'}]);
   });
 
-  it('gives vec4 the same single color socket', () => {
-    // Alpha rides in the value rather than getting a socket of its own: the
-    // picker's shadow means opaque, and reaching the fourth channel means
-    // swapping in the `r g b a` block, which has a slider for it.
-    expect(paramSockets('vec4')).toEqual([{kind: 'color'}]);
+  it('gives vec4 a color socket and an opacity beside it', () => {
+    // A picker cannot hold alpha, and the panel shows only a picker.
+    expect(paramSockets('vec4')).toEqual([
+      {kind: 'color'},
+      {kind: 'number', label: 'opacity'},
+    ]);
+  });
+
+  it('seeds the opacity with the declared alpha, on a 0 to 1 slider', () => {
+    const state = toParamState(
+      parameter({type: 'vec4', defaultValue: [1, 1, 1, 0.25]}),
+    );
+    expect(socketShadow(state, {kind: 'number', label: 'opacity'}, 1)).toEqual({
+      type: 'world_slider',
+      fields: {NUM: 0.25},
+      extraState: {min: 0, max: 1},
+    });
   });
 });
 

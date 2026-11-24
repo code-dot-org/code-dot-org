@@ -701,7 +701,7 @@ export function effectValues(
             ? undefined
             : param.type === 'vec3'
               ? rgb(color)
-              : rgba(color);
+              : rgba(color, number(1) ?? 1);
         break;
       }
       case 'vec2': {

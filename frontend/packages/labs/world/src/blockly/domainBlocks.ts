@@ -86,6 +86,7 @@ import {shadowed, type SocketState} from './extensions/blockDesigner';
 import {drawingContextExtension} from './extensions/drawingContext';
 import {effectImportFieldExtension} from './extensions/effectImportField';
 import {
+  declaredOpacity,
   effectParamsInitExtension,
   effectParamsMutator,
   paramSockets,
@@ -683,13 +684,16 @@ const effectParamValuesCode = (
           ? // Exactly the components the effect declared. Padding to four would
             // write an explicit alpha of 0 for a three-component default, and
             // `rgba`'s "missing means opaque" could no longer see it was missing.
+            // A vec4's alpha is its opacity socket's, so the color is opaque.
             `[${(Array.isArray(parameter.defaultValue)
-              ? parameter.defaultValue
+              ? parameter.defaultValue.slice(0, 3)
               : [0, 0, 0]
             )
               .map((_unused, component) => fallback(component))
               .join(', ')}]`
-          : fallback(n));
+          : parameter.type === 'vec4' && n === 1
+            ? String(declaredOpacity(parameter.defaultValue))
+            : fallback(n));
 
     // Colors arrive as `#rrggbb` — from the picker, or from any other color
     // block a learner plugged in — and a shader wants floats. The conversion
@@ -700,7 +704,7 @@ const effectParamValuesCode = (
         case 'vec3':
           return `WorldLab.rgb(${socket(0)})`;
         case 'vec4':
-          return `WorldLab.rgba(${socket(0)})`;
+          return `WorldLab.rgba(${socket(0)}, ${socket(1)})`;
         case 'vec2':
           return `[${socket(0)}, ${socket(1)}]`;
         default:

@@ -2082,18 +2082,17 @@ describe('world block generators', () => {
     expect(defs['world_lab']).toBe(`import * as WorldLab from 'world-lab';`);
   });
 
-  it('world_add_effect takes a vec4 from the same single color socket', () => {
-    // No separate opacity socket: alpha rides in the value, whether that is an
-    // eight-digit hex or the float array `r g b a` produces.
+  it('world_add_effect takes a vec4 from a color and an opacity', () => {
+    // The opacity multiplies the color's own alpha, as `r g b a` gives one.
     const code = run(
       'world_add_effect',
       {EFFECT: 'effects/tint'},
       {},
       '',
-      {EPARAM_0_0: '[1, 0.5, 0, 0.25]'},
+      {EPARAM_0_0: '[1, 0.5, 0, 0.25]', EPARAM_0_1: '0.5'},
       [{id: 'color', name: 'color', type: 'vec4', defaultValue: [0, 0, 0, 1]}],
     );
-    expect(code).toContain(`{"color": WorldLab.rgba([1, 0.5, 0, 0.25])}`);
+    expect(code).toContain(`{"color": WorldLab.rgba([1, 0.5, 0, 0.25], 0.5)}`);
   });
 
   it('world_add_effect falls back to the declared color as floats', () => {
@@ -2106,18 +2105,17 @@ describe('world block generators', () => {
     expect(code).toContain(`{"color": WorldLab.rgb([1, 0.5, 0])}`);
   });
 
-  it('world_add_effect keeps a vec4 default’s alpha in the fallback', () => {
-    // Padding a three-component default to four would write an explicit alpha
-    // of 0, and `rgba` could no longer tell it was never given one.
+  it('world_add_effect falls back to a vec4 default’s alpha as its opacity', () => {
+    // The color falls back opaque, so the alpha is counted once.
     const code = run('world_add_effect', {EFFECT: 'effects/tint'}, {}, '', {}, [
       {
         id: 'color',
         name: 'color',
         type: 'vec4',
-        defaultValue: [1, 0.6, 0.6, 1],
+        defaultValue: [1, 0.6, 0.6, 0.5],
       },
     ]);
-    expect(code).toContain(`{"color": WorldLab.rgba([1, 0.6, 0.6, 1])}`);
+    expect(code).toContain(`{"color": WorldLab.rgba([1, 0.6, 0.6], 0.5)}`);
   });
 
   it('world_add_effect emits a boolean parameter as true/false', () => {

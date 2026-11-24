@@ -73,9 +73,13 @@ export function rgb(value: ColorValue): Rgb {
   return [r, g, b];
 }
 
-/** The same with alpha, which defaults to opaque when the value omits one. */
-export function rgba(value: ColorValue): Rgba {
-  return channels(value);
+/**
+ * The same with alpha, which defaults to opaque when the value omits one,
+ * times `opacity`.
+ */
+export function rgba(value: ColorValue, opacity = 1): Rgba {
+  const [r, g, b, a] = channels(value);
+  return [r, g, b, a * clamp01(Number(opacity))];
 }
 
 /**
