@@ -14,13 +14,14 @@ import type {EffectDocument} from '../model/types';
  * Teaches cells: Pixelate's rounding gives each square of a grid one
  * answer, and here every spot also knows where its square's middle is, so
  * each square can draw a shape of its own. One reading at the middle decides
- * the dot's color and size; the distance from the middle decides whether this
- * spot is inside it.
+ * the dot's color, alpha and size; the distance from the middle decides
+ * whether this spot is inside it. Paper fills between the dots only inside
+ * the shape, and only as solid as its own alpha, which starts at 0.
  */
 export const halftoneEffect: EffectDocument = {
   ...emptyEffectDocument('Halftone'),
   description:
-    'Prints the picture as dots on paper, big dots where it is dark and small ones where it is light, like an old comic book.',
+    'Draws the picture as dots, big where it is dark and small where it is light, like an old comic book. Give the paper some alpha to print them on paper.',
   // The sprite's dark eyes and pale face give dots of every size.
   testTexture: 'sprite',
   parameters: [
@@ -37,8 +38,9 @@ export const halftoneEffect: EffectDocument = {
       id: 'paper',
       name: 'paper',
       type: 'vec4',
-      defaultValue: [1, 0.97, 0.88, 1],
-      description: 'The color between the dots.',
+      defaultValue: [1, 0.97, 0.88, 0],
+      description:
+        'The color between the dots, inside the shape. Its alpha is 0 at first, so only the dots show; raise it to print them on paper.',
     },
   ],
   nodes: [
@@ -50,7 +52,8 @@ export const halftoneEffect: EffectDocument = {
       note: [
         'Pixelate rounded each spot to its square of a grid, so a whole square read one color. This goes one step further: each square draws a dot.',
         'Every spot works out the middle of its square and reads the picture there. All the spots in a square read the same middle, so they agree on the dot’s color and on how big it is.',
-        'A dark middle makes a big dot and a light one a small dot. A spot near enough to the middle is inside the dot and takes its color; the rest is paper.',
+        'A dark middle makes a big dot and a light one a small dot. A spot near enough to the middle is inside the dot and takes its color, alpha and all, so a dot may hang past the outline.',
+        'Between the dots is paper, as solid as the paper’s own alpha but only where the picture is. At first the paper is see-through and the dots alone make the shape.',
       ].join('\n\n'),
     },
     {
@@ -162,31 +165,37 @@ export const halftoneEffect: EffectDocument = {
       id: 'mix-1',
       type: 'mix',
       position: {x: 480, y: 340},
-      note: 'Paper outside the dot, the square’s color inside it.',
-    },
-    {
-      id: 'split-mix',
-      type: 'split',
-      position: {x: 660, y: 340},
-      note: 'Takes the printed color’s red, green and blue.',
+      note: 'Paper outside the dot; inside it, the square’s color with its own alpha.',
     },
     {
       id: 'sample-1',
       type: 'sample',
-      position: {x: 480, y: 520},
+      position: {x: -60, y: 620},
       note: 'Reads the picture at this very spot, for its alpha.',
     },
     {
       id: 'split-1',
       type: 'split',
-      position: {x: 660, y: 520},
+      position: {x: 120, y: 620},
       note: 'Takes the picture’s alpha (W) here: its shape.',
     },
     {
-      id: 'combine4-1',
+      id: 'split-paper',
+      type: 'split',
+      position: {x: 120, y: 760},
+      note: 'Takes the paper apart into its color and its alpha.',
+    },
+    {
+      id: 'multiply-paper',
+      type: 'multiply',
+      position: {x: 300, y: 680},
+      note: 'The paper’s alpha times the picture’s: paper only inside the shape, and only as solid as you made it.',
+    },
+    {
+      id: 'combine4-paper',
       type: 'combine4',
-      position: {x: 840, y: 420},
-      note: 'The printed color, in the picture’s own shape, so the paper stops at its outline.',
+      position: {x: 480, y: 620},
+      note: 'The paper’s color with that alpha. Outside the shape it is see-through.',
     },
   ],
   edges: [
@@ -236,15 +245,11 @@ export const halftoneEffect: EffectDocument = {
     edge({node: 'multiply-1', port: 'out'}, {node: 'distance-1', port: 'b'}),
     edge({node: 'distance-1', port: 'out'}, {node: 'step-1', port: 'edge'}),
     edge({node: 'multiply-4', port: 'out'}, {node: 'step-1', port: 'x'}),
-    edge(
-      {node: parameterNodeId('paper'), port: GHOST_PORT},
-      {node: 'mix-1', port: 'a'},
-    ),
+    edge({node: 'combine4-paper', port: 'out'}, {node: 'mix-1', port: 'a'}),
     edge({node: 'sample-cell', port: 'color'}, {node: 'mix-1', port: 'b'}),
     edge({node: 'step-1', port: 'out'}, {node: 'multiply-5', port: 'a'}),
     edge({node: 'split-cell', port: 'w'}, {node: 'multiply-5', port: 'b'}),
     edge({node: 'multiply-5', port: 'out'}, {node: 'mix-1', port: 'amount'}),
-    edge({node: 'mix-1', port: 'out'}, {node: 'split-mix', port: 'in'}),
     edge(
       {node: INPUT_TEXTURE_NODE_ID, port: GHOST_PORT},
       {node: 'sample-1', port: 'texture'},
@@ -254,12 +259,21 @@ export const halftoneEffect: EffectDocument = {
       {node: 'sample-1', port: 'uv'},
     ),
     edge({node: 'sample-1', port: 'color'}, {node: 'split-1', port: 'in'}),
-    edge({node: 'split-mix', port: 'x'}, {node: 'combine4-1', port: 'x'}),
-    edge({node: 'split-mix', port: 'y'}, {node: 'combine4-1', port: 'y'}),
-    edge({node: 'split-mix', port: 'z'}, {node: 'combine4-1', port: 'z'}),
-    edge({node: 'split-1', port: 'w'}, {node: 'combine4-1', port: 'w'}),
     edge(
-      {node: 'combine4-1', port: 'out'},
+      {node: parameterNodeId('paper'), port: GHOST_PORT},
+      {node: 'split-paper', port: 'in'},
+    ),
+    edge({node: 'split-paper', port: 'w'}, {node: 'multiply-paper', port: 'a'}),
+    edge({node: 'split-1', port: 'w'}, {node: 'multiply-paper', port: 'b'}),
+    edge({node: 'split-paper', port: 'x'}, {node: 'combine4-paper', port: 'x'}),
+    edge({node: 'split-paper', port: 'y'}, {node: 'combine4-paper', port: 'y'}),
+    edge({node: 'split-paper', port: 'z'}, {node: 'combine4-paper', port: 'z'}),
+    edge(
+      {node: 'multiply-paper', port: 'out'},
+      {node: 'combine4-paper', port: 'w'},
+    ),
+    edge(
+      {node: 'mix-1', port: 'out'},
       {node: OUTPUT_NODE_ID, port: GHOST_PORT},
     ),
   ],
