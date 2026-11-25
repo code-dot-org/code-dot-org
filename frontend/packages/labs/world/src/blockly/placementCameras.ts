@@ -107,7 +107,8 @@ export const PLACEMENT_EFFECTS_ID = 'placement_effects';
  * The switched-on effects as one chain of `add effect` rows of `type`: about
  * this actor for a placement, or on the world or the screen for a map's or a
  * screen's own (`world_add_world_effect`, `world_add_screen_effect`), which
- * take the same parameter sockets. Nothing when none is on.
+ * take the same parameter sockets. A map's effect set to its background is a
+ * `world_add_background_effect` row. Nothing when none is on.
  */
 export function effectRows(
   effects: readonly ActorEffect[] | undefined,
@@ -116,7 +117,13 @@ export function effectRows(
   return chain(
     (effects ?? [])
       .filter(effect => effect.on)
-      .map(effect => ({...(writeEffect(effect) as Block), type})),
+      .map(effect => ({
+        ...(writeEffect(effect) as Block),
+        type:
+          effect.background && type === 'world_add_world_effect'
+            ? 'world_add_background_effect'
+            : type,
+      })),
   );
 }
 

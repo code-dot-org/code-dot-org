@@ -98,7 +98,11 @@ remove effect [ripple ▾] from the background
 **World effect vs backdrop effect.** A world effect filters the camera, so it
 covers everything the frame drew, backdrop included. A backdrop effect filters
 the backdrop's own pixels. Underwater-the-view is the first; ripple-the-water-
-behind-the-player is the second. Both use the same `.effect` file.
+behind-the-player is the second. Both use the same `.effect` file. A map
+says either without a block: its World effects panel sets each one to the
+whole world or, with Background only, to the backdrop (specs/VIEWPORT.md).
+A backdrop effect filters the picture, not the color behind it, so on a map
+with no background picture it draws nothing.
 
 ## 4. Rendering
 

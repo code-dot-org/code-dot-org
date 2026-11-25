@@ -35,6 +35,7 @@ import {
   setAnimationLoop,
   setPropertyDefault,
   setValue,
+  placeEffect,
   switchEffect,
   takesValue,
   withEffectValues,
@@ -191,6 +192,17 @@ describe('an effect', () => {
       data,
     );
     expect(removeEffect(data, 'effects/ripple').effects).toBeUndefined();
+  });
+
+  it('is put on the background alone, and back on the whole', () => {
+    let data = addEffect(PLAYER, 'effects/ripple', RIPPLE);
+    data = placeEffect(data, 'effects/ripple', true);
+    expect(data.effects![0].background).toBe(true);
+    const [strength] = effectSettings(data.effects![0]);
+    data = setEffectSetting(data, 'effects/ripple', strength, '0.9');
+    expect(data.effects![0].background).toBe(true);
+    data = placeEffect(data, 'effects/ripple', false);
+    expect(data.effects![0]).not.toHaveProperty('background');
   });
 
   it('is moved to another place in the list', () => {

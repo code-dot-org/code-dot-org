@@ -54,6 +54,11 @@ export interface ActorEffect {
   /** The effect's module path: `effects/ripple`. */
   effect: string;
   on: boolean;
+  /**
+   * On a map's own effect: the back layer's background alone, the one the
+   * Map inspector's Background sets, rather than the whole world.
+   */
+  background?: true;
   /** Its `add effect` row, settings and all; absent for one set to nothing. */
   row?: Block;
 }

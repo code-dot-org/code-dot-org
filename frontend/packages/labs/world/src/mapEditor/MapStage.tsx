@@ -1093,7 +1093,8 @@ export const MapStage = ({
     onEffects: effects => commit(withMapEffects(mapRef.current, effects)),
     empty: onScreen
       ? 'No effects on the screen. One here filters all of it: every view, and what is drawn around and over them.'
-      : 'No effects on the world. One here filters the whole map, through every view onto it, and stays put on the map as the camera moves.',
+      : 'No effects on the world. One here filters the whole map, through every view onto it, and stays put on the map as the camera moves. Set Background only to filter the background picture and leave the actors alone.',
+    backgroundOption: !onScreen,
     isReadOnly,
   });
   // The selected placement's own effects, on it alone, after its kind's.

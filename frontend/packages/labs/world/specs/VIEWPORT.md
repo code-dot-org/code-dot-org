@@ -177,7 +177,11 @@ properties as World effects and under a screen's as Screen effects. They are
 the page's own (`MapDoc.effects`): a map's compile to `add effect … to the
 world` rows in its script, run while it is loaded, and a screen's to
 `add effect … to the screen` rows, in its set-up for the Main Screen
-(`screenSetupRows`) or its script for another (`effectRows`).
+(`screenSetupRows`) or its script for another (`effectRows`). A map's
+effect set to Background only (`ActorEffect.background`) compiles to an
+`add effect … to the background` row instead: it filters the back layer's
+picture, the one the Map inspector's Background sets, and leaves the actors
+alone. A screen has no layers, so its panel does not offer it.
 
 That leaves room for a third scope nobody needs yet — an effect on a VIEWPORT
 alone, applying to that one region even when it shares a Camera with another.

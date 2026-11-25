@@ -155,4 +155,19 @@ describe('a map’s or screen’s own effects', () => {
       fields: {EFFECT: 'effects/tint'},
     });
   });
+
+  it('compile to background rows when set to the background alone', () => {
+    const sky = {...tint, background: true as const};
+    expect(effectRows([tint, sky], 'world_add_world_effect')).toMatchObject({
+      type: 'world_add_world_effect',
+      next: {block: {type: 'world_add_background_effect'}},
+    });
+    // A screen has no layers, so the flag says nothing there.
+    expect(screenSetupRows({effects: [sky]})).toMatchObject({
+      type: 'world_add_screen_effect',
+    });
+    expect(
+      parseMap(JSON.stringify(withMapEffects(MAP, [sky]))).effects,
+    ).toEqual([sky]);
+  });
 });

@@ -40,6 +40,7 @@ import {
   effectSettings,
   effectValues,
   moveEffect,
+  placeEffect,
   removeEffect,
   setEffectSetting,
   switchEffect,
@@ -67,6 +68,8 @@ export interface EffectsPanelProps {
   own?: string;
   /** What the list says when it is empty. */
   empty: string;
+  /** Offer each effect the background alone: a map's own effects. */
+  backgroundOption?: boolean;
   isReadOnly: boolean;
 }
 
@@ -83,6 +86,7 @@ export function useEffectsPanel({
   onEffects,
   own,
   empty,
+  backgroundOption = false,
   isReadOnly,
 }: EffectsPanelProps): EffectsPanel {
   const {currentSources} = useSources<MultiFileSource>();
@@ -374,6 +378,20 @@ export function useEffectsPanel({
                       edit(switchEffect(holder, effect.effect, text === 'true'))
                     }
                   />
+                  {backgroundOption && (
+                    <ValueField
+                      name={`effect-${effect.effect}-background`}
+                      label="Background only"
+                      type="boolean"
+                      value={String(effect.background === true)}
+                      isReadOnly={isReadOnly}
+                      onValue={text =>
+                        edit(
+                          placeEffect(holder, effect.effect, text === 'true'),
+                        )
+                      }
+                    />
+                  )}
                   {effectSettings(effect).map(setting => (
                     <ValueField
                       key={`${setting.param}-${setting.socket}`}

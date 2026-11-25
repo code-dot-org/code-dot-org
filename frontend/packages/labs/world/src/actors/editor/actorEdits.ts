@@ -560,6 +560,24 @@ export const switchEffect = <D extends HasEffects>(
     ),
   );
 
+/** The data with a map's effect on its background alone, or the world. */
+export const placeEffect = <D extends HasEffects>(
+  data: D,
+  effect: string,
+  background: boolean,
+): D =>
+  withEffects(
+    data,
+    (data.effects ?? []).map(one => {
+      if (one.effect !== effect) {
+        return one;
+      }
+      const {background: _was, ...rest} = one;
+      void _was;
+      return background ? {...rest, background: true as const} : rest;
+    }),
+  );
+
 /** The data with an effect moved to another place in its list. */
 export function moveEffect<D extends HasEffects>(
   data: D,
