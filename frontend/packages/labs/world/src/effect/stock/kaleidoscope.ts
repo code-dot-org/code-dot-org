@@ -26,7 +26,7 @@ export const kaleidoscopeEffect: EffectDocument = {
     {
       id: 'slices',
       name: 'slices',
-      type: 'float',
+      type: 'int',
       defaultValue: 6,
       min: 2,
       max: 24,
@@ -36,7 +36,7 @@ export const kaleidoscopeEffect: EffectDocument = {
     {
       id: 'turn',
       name: 'turn',
-      type: 'float',
+      type: 'int',
       defaultValue: 15,
       min: 0,
       max: 360,
@@ -46,7 +46,7 @@ export const kaleidoscopeEffect: EffectDocument = {
     {
       id: 'spin',
       name: 'spin',
-      type: 'float',
+      type: 'int',
       defaultValue: 20,
       min: -180,
       max: 180,

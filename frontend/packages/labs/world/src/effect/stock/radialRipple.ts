@@ -46,7 +46,7 @@ export const radialRippleEffect: EffectDocument = {
     {
       id: 'rings',
       name: 'rings',
-      type: 'float',
+      type: 'int',
       defaultValue: 30,
       min: 2,
       max: 80,

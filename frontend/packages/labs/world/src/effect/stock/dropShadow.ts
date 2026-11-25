@@ -28,7 +28,7 @@ export const dropShadowEffect: EffectDocument = {
     {
       id: 'distance',
       name: 'distance',
-      type: 'float',
+      type: 'int',
       defaultValue: 6,
       min: 0,
       max: 16,
@@ -45,7 +45,7 @@ export const dropShadowEffect: EffectDocument = {
     {
       id: 'softness',
       name: 'softness',
-      type: 'float',
+      type: 'int',
       defaultValue: 3,
       min: 0,
       max: 8,

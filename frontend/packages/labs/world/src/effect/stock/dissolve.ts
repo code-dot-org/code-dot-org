@@ -36,7 +36,7 @@ export const dissolveEffect: EffectDocument = {
     {
       id: 'scale',
       name: 'scale',
-      type: 'float',
+      type: 'int',
       defaultValue: 12,
       min: 1,
       max: 40,

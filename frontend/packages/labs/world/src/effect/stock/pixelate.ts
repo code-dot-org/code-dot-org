@@ -24,7 +24,7 @@ export const pixelateEffect: EffectDocument = {
     {
       id: 'blocks',
       name: 'blocks',
-      type: 'float',
+      type: 'int',
       defaultValue: 16,
       min: 2,
       max: 128,

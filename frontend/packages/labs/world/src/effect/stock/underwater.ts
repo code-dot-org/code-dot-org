@@ -26,7 +26,7 @@ export const underwaterEffect: EffectDocument = {
     {
       id: 'amount',
       name: 'amount',
-      type: 'float',
+      type: 'int',
       defaultValue: 2,
       min: 0,
       max: 8,
@@ -35,7 +35,7 @@ export const underwaterEffect: EffectDocument = {
     {
       id: 'size',
       name: 'size',
-      type: 'float',
+      type: 'int',
       defaultValue: 12,
       min: 2,
       max: 64,

@@ -40,7 +40,7 @@ export const snowEffect: EffectDocument = {
     {
       id: 'speed',
       name: 'speed',
-      type: 'float',
+      type: 'int',
       defaultValue: 30,
       min: 0,
       max: 200,
@@ -58,7 +58,7 @@ export const snowEffect: EffectDocument = {
     {
       id: 'sway',
       name: 'sway',
-      type: 'float',
+      type: 'int',
       defaultValue: 6,
       min: 0,
       max: 24,

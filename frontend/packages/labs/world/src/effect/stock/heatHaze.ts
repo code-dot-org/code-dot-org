@@ -26,7 +26,7 @@ export const heatHazeEffect: EffectDocument = {
     {
       id: 'amount',
       name: 'amount',
-      type: 'float',
+      type: 'int',
       defaultValue: 3,
       min: 0,
       max: 12,
@@ -36,7 +36,7 @@ export const heatHazeEffect: EffectDocument = {
     {
       id: 'size',
       name: 'size',
-      type: 'float',
+      type: 'int',
       defaultValue: 24,
       min: 4,
       max: 96,
@@ -46,7 +46,7 @@ export const heatHazeEffect: EffectDocument = {
     {
       id: 'speed',
       name: 'speed',
-      type: 'float',
+      type: 'int',
       defaultValue: 20,
       min: 0,
       max: 120,

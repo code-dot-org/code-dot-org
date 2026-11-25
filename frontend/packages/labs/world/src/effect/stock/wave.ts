@@ -26,7 +26,7 @@ export const waveEffect: EffectDocument = {
     {
       id: 'frequency',
       name: 'frequency',
-      type: 'float',
+      type: 'int',
       defaultValue: 8,
       min: 0,
       max: 40,

@@ -31,7 +31,7 @@ export const swirlEffect: EffectDocument = {
     {
       id: 'twist',
       name: 'twist',
-      type: 'float',
+      type: 'int',
       defaultValue: 180,
       min: -720,
       max: 720,

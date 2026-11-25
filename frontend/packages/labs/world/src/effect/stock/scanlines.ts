@@ -25,7 +25,7 @@ export const scanlinesEffect: EffectDocument = {
     {
       id: 'lines',
       name: 'lines',
-      type: 'float',
+      type: 'int',
       defaultValue: 60,
       min: 4,
       max: 200,

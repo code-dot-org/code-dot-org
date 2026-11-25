@@ -27,7 +27,7 @@ export const chromaticAberrationEffect: EffectDocument = {
     {
       id: 'amount',
       name: 'amount',
-      type: 'float',
+      type: 'int',
       defaultValue: 3,
       min: 0,
       max: 6,

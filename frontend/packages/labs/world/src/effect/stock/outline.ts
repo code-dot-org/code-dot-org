@@ -26,7 +26,7 @@ export const outlineEffect: EffectDocument = {
     {
       id: 'thickness',
       name: 'thickness',
-      type: 'float',
+      type: 'int',
       defaultValue: 2,
       min: 1,
       max: 8,

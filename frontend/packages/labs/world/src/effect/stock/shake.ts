@@ -34,7 +34,7 @@ export const shakeEffect: EffectDocument = {
     {
       id: 'amount',
       name: 'amount',
-      type: 'float',
+      type: 'int',
       defaultValue: 3,
       min: 0,
       max: 10,
@@ -43,7 +43,7 @@ export const shakeEffect: EffectDocument = {
     {
       id: 'speed',
       name: 'speed',
-      type: 'float',
+      type: 'int',
       defaultValue: 20,
       min: 0,
       max: 60,

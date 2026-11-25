@@ -25,7 +25,7 @@ export const blurEffect: EffectDocument = {
     {
       id: 'radius',
       name: 'radius',
-      type: 'float',
+      type: 'int',
       defaultValue: 3,
       min: 0,
       max: 8,

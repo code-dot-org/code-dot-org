@@ -29,7 +29,7 @@ export const halftoneEffect: EffectDocument = {
     {
       id: 'size',
       name: 'size',
-      type: 'float',
+      type: 'int',
       defaultValue: 6,
       min: 3,
       max: 32,

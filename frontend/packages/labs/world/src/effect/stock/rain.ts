@@ -41,7 +41,7 @@ export const rainEffect: EffectDocument = {
     {
       id: 'speed',
       name: 'speed',
-      type: 'float',
+      type: 'int',
       defaultValue: 240,
       min: 0,
       max: 1000,
@@ -50,7 +50,7 @@ export const rainEffect: EffectDocument = {
     {
       id: 'length',
       name: 'length',
-      type: 'float',
+      type: 'int',
       defaultValue: 14,
       min: 1,
       max: 40,

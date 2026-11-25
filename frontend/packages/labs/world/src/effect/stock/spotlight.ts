@@ -34,7 +34,7 @@ export const spotlightEffect: EffectDocument = {
     {
       id: 'radius',
       name: 'radius',
-      type: 'float',
+      type: 'int',
       defaultValue: 24,
       min: 0,
       max: 400,
@@ -43,7 +43,7 @@ export const spotlightEffect: EffectDocument = {
     {
       id: 'softness',
       name: 'softness',
-      type: 'float',
+      type: 'int',
       defaultValue: 16,
       min: 1,
       max: 200,
