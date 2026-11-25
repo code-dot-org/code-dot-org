@@ -24,11 +24,12 @@ export const sepiaEffect: EffectDocument = {
     {
       id: 'strength',
       name: 'strength',
-      type: 'float',
-      defaultValue: 1,
+      type: 'int',
+      defaultValue: 100,
       min: 0,
-      max: 1,
-      description: '0 leaves the colors alone, 1 is fully sepia.',
+      max: 100,
+      description:
+        'How sepia the picture is, in percent. 0% leaves the colors alone, 100% is fully sepia.',
     },
   ],
   nodes: [
@@ -96,6 +97,13 @@ export const sepiaEffect: EffectDocument = {
       position: {x: 460, y: 340},
       note: 'Slides between the real color and the sepia one. Turn the strength down and the color comes back.',
     },
+    {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: 280, y: 480},
+      params: {b: 100},
+      note: 'The strength as a fraction for Mix. A percent is out of 100, so 100% is 1 and 50% is a half.',
+    },
   ],
   edges: [
     edge(
@@ -124,8 +132,9 @@ export const sepiaEffect: EffectDocument = {
     edge({node: 'combine4-1', port: 'out'}, {node: 'mix-1', port: 'b'}),
     edge(
       {node: parameterNodeId('strength'), port: GHOST_PORT},
-      {node: 'mix-1', port: 'amount'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'mix-1', port: 'amount'}),
     edge(
       {node: 'mix-1', port: 'out'},
       {node: OUTPUT_NODE_ID, port: GHOST_PORT},

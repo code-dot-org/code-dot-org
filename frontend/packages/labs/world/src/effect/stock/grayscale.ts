@@ -25,11 +25,11 @@ export const grayscaleEffect: EffectDocument = {
     {
       id: 'amount',
       name: 'amount',
-      type: 'float',
-      defaultValue: 1,
+      type: 'int',
+      defaultValue: 100,
       min: 0,
-      max: 1,
-      description: '0 leaves the colors alone, 1 removes them completely.',
+      max: 100,
+      description: '0% leaves the colors alone, 100% removes them completely.',
     },
   ],
   nodes: [
@@ -81,6 +81,13 @@ export const grayscaleEffect: EffectDocument = {
       note: 'Slides between the real color and the gray one. Turn the amount knob down and the color comes back.',
     },
     {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: -160, y: 580},
+      params: {b: 100},
+      note: 'The amount as a fraction, which is what Mix slides by. A percent is out of 100, so 100% is 1 and 50% is a half.',
+    },
+    {
       id: 'combine4-1',
       type: 'combine4',
       position: {x: 20, y: 710},
@@ -117,8 +124,9 @@ export const grayscaleEffect: EffectDocument = {
     edge({node: 'combine3-2', port: 'out'}, {node: 'mix-1', port: 'b'}),
     edge(
       {node: parameterNodeId('amount'), port: GHOST_PORT},
-      {node: 'mix-1', port: 'amount'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'mix-1', port: 'amount'}),
     edge({node: 'mix-1', port: 'out'}, {node: 'split-2', port: 'in'}),
     edge({node: 'split-2', port: 'x'}, {node: 'combine4-1', port: 'x'}),
     edge({node: 'split-2', port: 'y'}, {node: 'combine4-1', port: 'y'}),

@@ -26,7 +26,7 @@ export const glowEffect: EffectDocument = {
     {
       id: 'radius',
       name: 'radius',
-      type: 'float',
+      type: 'int',
       // Game sprites are a few dozen pixels across, and a glow fades over its
       // radius; at 6 it was a thin rim on a coin, and at 12 it reads.
       defaultValue: 12,
@@ -44,11 +44,12 @@ export const glowEffect: EffectDocument = {
     {
       id: 'strength',
       name: 'strength',
-      type: 'float',
-      defaultValue: 1.5,
+      type: 'int',
+      defaultValue: 150,
       min: 0,
-      max: 3,
-      description: 'How bright the glow is. 0 is no glow at all.',
+      max: 300,
+      description:
+        'How bright the glow is. 0% is no glow at all, 100% is the smear as it is, and above that it glows brighter and wider.',
     },
   ],
   nodes: [
@@ -79,7 +80,14 @@ export const glowEffect: EffectDocument = {
       id: 'multiply-1',
       type: 'multiply',
       position: {x: -60, y: 60},
-      note: 'Turns the strength up or down. Above 1, the faint outer part of the smear gets brighter, so the glow looks bigger.',
+      note: 'Turns the strength up or down. Above 100%, the faint outer part of the smear gets brighter, so the glow looks bigger.',
+    },
+    {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: -60, y: 200},
+      params: {b: 100},
+      note: 'The strength as a number to multiply by. A percent is out of 100, so 150% is one and a half times.',
     },
     {
       id: 'split-2',
@@ -154,8 +162,9 @@ export const glowEffect: EffectDocument = {
     edge({node: 'split-1', port: 'w'}, {node: 'multiply-1', port: 'a'}),
     edge(
       {node: parameterNodeId('strength'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge(
       {node: parameterNodeId('color'), port: GHOST_PORT},
       {node: 'split-2', port: 'in'},

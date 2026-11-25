@@ -53,11 +53,12 @@ export const spotlightEffect: EffectDocument = {
     {
       id: 'darkness',
       name: 'darkness',
-      type: 'float',
-      defaultValue: 0.85,
+      type: 'int',
+      defaultValue: 85,
       min: 0,
-      max: 1,
-      description: 'How dark it is outside the light. 1 is black.',
+      max: 100,
+      description:
+        'How dark it is outside the light, in percent. 100% is black.',
     },
   ],
   nodes: [
@@ -165,6 +166,13 @@ export const spotlightEffect: EffectDocument = {
       position: {x: 480, y: 520},
       note: 'Darkens the color by the light that is left.',
     },
+    {
+      id: 'divide-3',
+      type: 'divide',
+      position: {x: 120, y: 260},
+      params: {b: 100},
+      note: 'The darkness as a fraction. A percent is out of 100, so 100% is 1: no light left at all.',
+    },
   ],
   edges: [
     edge(
@@ -201,8 +209,9 @@ export const spotlightEffect: EffectDocument = {
     edge({node: 'smoothstep-1', port: 'out'}, {node: 'multiply-1', port: 'a'}),
     edge(
       {node: parameterNodeId('darkness'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: 'divide-3', port: 'a'},
     ),
+    edge({node: 'divide-3', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge({node: 'multiply-1', port: 'out'}, {node: 'subtract-2', port: 'b'}),
     edge({node: 'subtract-2', port: 'out'}, {node: 'combine4-1', port: 'x'}),
     edge({node: 'subtract-2', port: 'out'}, {node: 'combine4-1', port: 'y'}),

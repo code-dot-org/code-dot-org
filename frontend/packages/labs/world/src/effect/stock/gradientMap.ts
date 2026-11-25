@@ -48,12 +48,12 @@ export const gradientMapEffect: EffectDocument = {
     {
       id: 'strength',
       name: 'strength',
-      type: 'float',
-      defaultValue: 1,
+      type: 'int',
+      defaultValue: 100,
       min: 0,
-      max: 1,
+      max: 100,
       description:
-        '0 leaves the picture alone, 1 repaints it fully in the new colors.',
+        '0% leaves the picture alone, 100% repaints it fully in the new colors.',
     },
   ],
   nodes: [
@@ -106,6 +106,13 @@ export const gradientMapEffect: EffectDocument = {
       note: 'Slides from the picture’s own color to the new one by the strength.',
     },
     {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: 180, y: 200},
+      params: {b: 100},
+      note: 'The strength as a fraction, for Mix. A percent is out of 100, so 100% is 1, all the way to the new colors.',
+    },
+    {
       id: 'split-2',
       type: 'split',
       position: {x: 340, y: 340},
@@ -152,8 +159,9 @@ export const gradientMapEffect: EffectDocument = {
     edge({node: 'ramp-1', port: 'out'}, {node: 'mix-1', port: 'b'}),
     edge(
       {node: parameterNodeId('strength'), port: GHOST_PORT},
-      {node: 'mix-1', port: 'amount'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'mix-1', port: 'amount'}),
     edge({node: 'mix-1', port: 'out'}, {node: 'split-2', port: 'in'}),
     edge({node: 'split-2', port: 'x'}, {node: 'combine4-1', port: 'x'}),
     edge({node: 'split-2', port: 'y'}, {node: 'combine4-1', port: 'y'}),

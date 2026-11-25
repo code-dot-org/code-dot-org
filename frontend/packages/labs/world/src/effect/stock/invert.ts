@@ -24,12 +24,12 @@ export const invertEffect: EffectDocument = {
     {
       id: 'amount',
       name: 'amount',
-      type: 'float',
-      defaultValue: 1,
+      type: 'int',
+      defaultValue: 100,
       min: 0,
-      max: 1,
+      max: 100,
       description:
-        'How far to turn the colors around. 0 is the picture as it was, 1 is fully inverted.',
+        'How far to turn the colors around. 0% is the picture as it was, 100% is fully inverted.',
     },
   ],
   nodes: [
@@ -81,6 +81,13 @@ export const invertEffect: EffectDocument = {
       position: {x: 120, y: 420},
       note: 'Blends the picture toward its opposite by the amount. Halfway, every color meets in the middle and the picture turns gray.',
     },
+    {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: -60, y: 420},
+      params: {b: 100},
+      note: 'The amount as a fraction. A percent is out of 100, so 100% is 1 and 50% is a half.',
+    },
   ],
   edges: [
     edge(
@@ -102,8 +109,9 @@ export const invertEffect: EffectDocument = {
     edge({node: 'combine4-1', port: 'out'}, {node: 'mix-1', port: 'b'}),
     edge(
       {node: parameterNodeId('amount'), port: GHOST_PORT},
-      {node: 'mix-1', port: 'amount'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'mix-1', port: 'amount'}),
     edge(
       {node: 'mix-1', port: 'out'},
       {node: OUTPUT_NODE_ID, port: GHOST_PORT},

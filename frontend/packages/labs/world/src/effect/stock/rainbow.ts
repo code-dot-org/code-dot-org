@@ -55,12 +55,12 @@ export const rainbowEffect: EffectDocument = {
     {
       id: 'strength',
       name: 'strength',
-      type: 'float',
-      defaultValue: 0.6,
+      type: 'int',
+      defaultValue: 60,
       min: 0,
-      max: 1,
+      max: 100,
       description:
-        'How much rainbow. 0 is the picture as it was, 1 is all rainbow.',
+        'How much rainbow. 0% is the picture as it was, 100% is all rainbow.',
     },
   ],
   nodes: [
@@ -144,6 +144,13 @@ export const rainbowEffect: EffectDocument = {
       position: {x: 300, y: 480},
       note: 'Blends the picture toward the rainbow by the strength. Both have the same alpha, so the blend keeps it.',
     },
+    {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: 120, y: 480},
+      params: {b: 100},
+      note: 'The strength as a fraction, which is what Mix blends by. A percent is out of 100, so 100% is 1.',
+    },
   ],
   edges: [
     edge(
@@ -187,8 +194,9 @@ export const rainbowEffect: EffectDocument = {
     edge({node: 'colorHsla-1', port: 'out'}, {node: 'mix-1', port: 'b'}),
     edge(
       {node: parameterNodeId('strength'), port: GHOST_PORT},
-      {node: 'mix-1', port: 'amount'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'mix-1', port: 'amount'}),
     edge(
       {node: 'mix-1', port: 'out'},
       {node: OUTPUT_NODE_ID, port: GHOST_PORT},

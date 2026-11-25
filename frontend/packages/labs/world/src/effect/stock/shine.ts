@@ -55,11 +55,12 @@ export const shineEffect: EffectDocument = {
     {
       id: 'strength',
       name: 'strength',
-      type: 'float',
-      defaultValue: 0.7,
+      type: 'int',
+      defaultValue: 70,
       min: 0,
-      max: 1,
-      description: 'How bright the gleam is. 0 has no gleam at all.',
+      max: 100,
+      description:
+        'How bright the gleam is, in percent. 0% has no gleam at all.',
     },
   ],
   nodes: [
@@ -171,6 +172,13 @@ export const shineEffect: EffectDocument = {
       position: {x: 300, y: 560},
       note: 'Adds the light to the picture. Its red, green and blue get brighter; its alpha does not change, so only the solid parts shine.',
     },
+    {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: 480, y: 400},
+      params: {b: 100},
+      note: 'The strength as a fraction. A percent is out of 100, so 70% is 0.7 of full white.',
+    },
   ],
   edges: [
     edge(
@@ -206,8 +214,9 @@ export const shineEffect: EffectDocument = {
     edge({node: 'subtract-2', port: 'out'}, {node: 'multiply-2', port: 'a'}),
     edge(
       {node: parameterNodeId('strength'), port: GHOST_PORT},
-      {node: 'multiply-2', port: 'b'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'multiply-2', port: 'b'}),
     edge({node: 'multiply-2', port: 'out'}, {node: 'combine4-1', port: 'x'}),
     edge({node: 'multiply-2', port: 'out'}, {node: 'combine4-1', port: 'y'}),
     edge({node: 'multiply-2', port: 'out'}, {node: 'combine4-1', port: 'z'}),

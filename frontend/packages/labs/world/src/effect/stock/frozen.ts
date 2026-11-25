@@ -31,21 +31,22 @@ export const frozenEffect: EffectDocument = {
     {
       id: 'strength',
       name: 'strength',
-      type: 'float',
-      defaultValue: 0.8,
+      type: 'int',
+      defaultValue: 80,
       min: 0,
-      max: 1,
+      max: 100,
       description:
-        'How icy the colors turn. 0 keeps the picture’s own colors, 1 is all ice.',
+        'How icy the colors turn. 0% keeps the picture’s own colors, 100% is all ice.',
     },
     {
       id: 'frost',
       name: 'frost',
-      type: 'float',
-      defaultValue: 0.7,
+      type: 'int',
+      defaultValue: 70,
       min: 0,
-      max: 2,
-      description: 'How bright the frost on the edges is. 0 has no frost.',
+      max: 200,
+      description:
+        'How bright the frost on the edges is. 0% has no frost; above 100% it glows extra bright.',
     },
   ],
   nodes: [
@@ -104,6 +105,13 @@ export const frozenEffect: EffectDocument = {
       note: 'Slides from the picture’s own color to the ice color by the strength.',
     },
     {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: 180, y: 60},
+      params: {b: 100},
+      note: 'The strength as a fraction, which is what Mix slides by. A percent is out of 100, so 80% is 0.8.',
+    },
+    {
       id: 'edgeDetect-1',
       type: 'edgeDetect',
       position: {x: -200, y: 340},
@@ -115,6 +123,13 @@ export const frozenEffect: EffectDocument = {
       type: 'multiply',
       position: {x: -20, y: 340},
       note: 'The edge times the frost: how much white to add here.',
+    },
+    {
+      id: 'divide-2',
+      type: 'divide',
+      position: {x: -20, y: 480},
+      params: {b: 100},
+      note: 'The frost as a number to multiply by. 100% is 1, so 70% is a little less than the edge itself, and 200% twice as much.',
     },
     {
       id: 'add-1',
@@ -157,8 +172,9 @@ export const frozenEffect: EffectDocument = {
     edge({node: 'ramp-1', port: 'out'}, {node: 'mix-1', port: 'b'}),
     edge(
       {node: parameterNodeId('strength'), port: GHOST_PORT},
-      {node: 'mix-1', port: 'amount'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'mix-1', port: 'amount'}),
     edge(
       {node: INPUT_TEXTURE_NODE_ID, port: GHOST_PORT},
       {node: 'edgeDetect-1', port: 'texture'},
@@ -170,8 +186,9 @@ export const frozenEffect: EffectDocument = {
     edge({node: 'edgeDetect-1', port: 'out'}, {node: 'multiply-1', port: 'a'}),
     edge(
       {node: parameterNodeId('frost'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: 'divide-2', port: 'a'},
     ),
+    edge({node: 'divide-2', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge({node: 'mix-1', port: 'out'}, {node: 'add-1', port: 'a'}),
     edge({node: 'multiply-1', port: 'out'}, {node: 'add-1', port: 'b'}),
     edge({node: 'add-1', port: 'out'}, {node: 'split-2', port: 'in'}),

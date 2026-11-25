@@ -26,11 +26,12 @@ export const fadeEffect: EffectDocument = {
     {
       id: 'visible',
       name: 'visible',
-      type: 'float',
-      defaultValue: 0.5,
+      type: 'int',
+      defaultValue: 50,
       min: 0,
-      max: 1,
-      description: '1 is completely solid, 0 is completely invisible.',
+      max: 100,
+      description:
+        'How much of it you can see. 100% is completely solid, 0% is completely invisible.',
     },
   ],
   nodes: [
@@ -64,6 +65,13 @@ export const fadeEffect: EffectDocument = {
       note: 'Shrinks ONLY the alpha. The colors themselves are passed along untouched.',
     },
     {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: 160, y: 200},
+      params: {b: 100},
+      note: 'How visible, as a fraction. A percent is out of 100, so 50% is a half and 100% is 1, which leaves the alpha as it was.',
+    },
+    {
       id: 'combine4-1',
       type: 'combine4',
       position: {x: -60, y: 460},
@@ -83,8 +91,9 @@ export const fadeEffect: EffectDocument = {
     edge({node: 'split-1', port: 'w'}, {node: 'multiply-1', port: 'a'}),
     edge(
       {node: parameterNodeId('visible'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge({node: 'split-1', port: 'x'}, {node: 'combine4-1', port: 'x'}),
     edge({node: 'split-1', port: 'y'}, {node: 'combine4-1', port: 'y'}),
     edge({node: 'split-1', port: 'z'}, {node: 'combine4-1', port: 'z'}),

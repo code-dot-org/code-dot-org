@@ -45,11 +45,11 @@ export const vignetteEffect: EffectDocument = {
     {
       id: 'strength',
       name: 'strength',
-      type: 'float',
-      defaultValue: 0.7,
+      type: 'int',
+      defaultValue: 70,
       min: 0,
-      max: 1,
-      description: 'How dark the edges get. 1 is black.',
+      max: 100,
+      description: 'How dark the edges get, in percent. 100% is black.',
     },
   ],
   nodes: [
@@ -108,6 +108,13 @@ export const vignetteEffect: EffectDocument = {
       position: {x: 120, y: 440},
       note: 'Darkens the color by the light that is left. Alpha is times 1, so it does not change.',
     },
+    {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: -260, y: 190},
+      params: {b: 100},
+      note: 'The strength as a fraction. A percent is out of 100, so 70% darkens the edges by 0.7.',
+    },
   ],
   edges: [
     edge(
@@ -126,8 +133,9 @@ export const vignetteEffect: EffectDocument = {
     edge({node: 'smoothstep-1', port: 'out'}, {node: 'multiply-1', port: 'a'}),
     edge(
       {node: parameterNodeId('strength'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge({node: 'multiply-1', port: 'out'}, {node: 'subtract-1', port: 'b'}),
     edge({node: 'subtract-1', port: 'out'}, {node: 'combine4-1', port: 'x'}),
     edge({node: 'subtract-1', port: 'out'}, {node: 'combine4-1', port: 'y'}),

@@ -37,11 +37,12 @@ export const cloudsEffect: EffectDocument = {
     {
       id: 'amount',
       name: 'amount',
-      type: 'float',
-      defaultValue: 0.7,
+      type: 'int',
+      defaultValue: 70,
       min: 0,
-      max: 1,
-      description: 'How thick the cloud cover is. 0 leaves the picture alone.',
+      max: 100,
+      description:
+        'How thick the cloud cover is. 0% leaves the picture alone, 100% is the thickest.',
     },
   ],
   nodes: [
@@ -115,7 +116,14 @@ export const cloudsEffect: EffectDocument = {
       id: 'multiply-4',
       type: 'multiply',
       position: {x: -170, y: 630},
-      note: 'How much cloud to actually show. The amount knob at the top scales the whole pattern down; at 0 nothing is hidden.',
+      note: 'How much cloud to actually show. The amount knob at the top scales the whole pattern down; at 0% nothing is hidden.',
+    },
+    {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: -350, y: 630},
+      params: {b: 100},
+      note: 'The amount as a fraction. A percent is out of 100, so 70% is 0.7 and 100% is 1.',
     },
     {
       id: 'sample-1',
@@ -162,8 +170,9 @@ export const cloudsEffect: EffectDocument = {
     edge({node: 'multiply-3', port: 'out'}, {node: 'multiply-4', port: 'a'}),
     edge(
       {node: parameterNodeId('amount'), port: GHOST_PORT},
-      {node: 'multiply-4', port: 'b'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'multiply-4', port: 'b'}),
     // The picture, the cloud's color, and the blend between them.
     edge(
       {node: INPUT_TEXTURE_NODE_ID, port: GHOST_PORT},

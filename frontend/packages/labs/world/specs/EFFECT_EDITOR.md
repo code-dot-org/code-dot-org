@@ -168,6 +168,15 @@ map and scroll with it, and on the screen they stay put as the camera moves.
 Shake's jump is turned off at a speed of 0 by Step, since Random of the one
 tick there would otherwise hold the picture a step off its place.
 
+A stock knob is a whole number in a unit a learner can picture: pixels,
+degrees, a count, or a percent. The nodes compute in fractions, so a percent
+reaches them through a Divide by 100 in plain view; Dissolve's Remap reads 0
+to 100 itself. Flash and Iris Wipe count seconds, to a tenth. PROPOSED: the
+knobs that still count fractions of the picture (Wave, Ripple, Radial
+Ripple, Bulge, Swirl, Vignette, Shine) or rates with no unit (Fire, Rainbow,
+Pulse, Scanlines, Underwater) move to pixels, percent of the picture, and
+per-second units.
+
 Functions are essentially created by using whatever process our graph engine
 provides for creating a separate named sub-workspace so the individual can make
 a reusable node of their own.
@@ -198,8 +207,9 @@ that can be connected to by other nodes in the workspace. These could be vectors
 or values that need to be configured by the consumer of the Effect.
 
 Let's say we wanted a strength value to dampen the scale for which the effect is
-applied. We could add a "number" as an input, have it default to 1, have it
-constrained to 0 to 1, and then wire that up to a multiply in the effect itself.
+applied. We could add a whole-number input, have it default to 100, have it
+constrained to 0 to 100, divide it by 100, and then wire that up to a multiply
+in the effect itself.
 
 One stock parameter would be the overall engine runtime. This is to power
 continous effects that animate over time. This is just an monotonically

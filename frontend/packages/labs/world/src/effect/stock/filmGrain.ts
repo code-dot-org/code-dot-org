@@ -33,11 +33,12 @@ export const filmGrainEffect: EffectDocument = {
     {
       id: 'amount',
       name: 'amount',
-      type: 'float',
-      defaultValue: 0.25,
+      type: 'int',
+      defaultValue: 25,
       min: 0,
-      max: 1,
-      description: 'How strong the specks are. 0 has none at all.',
+      max: 100,
+      description:
+        'How strong the specks are. 0% has none at all, 100% the strongest.',
     },
     {
       id: 'fps',
@@ -113,6 +114,13 @@ export const filmGrainEffect: EffectDocument = {
       note: 'Times the amount: how much this speck darkens or lightens.',
     },
     {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: 280, y: 200},
+      params: {b: 100},
+      note: 'The amount as a fraction. A percent is out of 100, so 25% is a quarter.',
+    },
+    {
       id: 'combine4-1',
       type: 'combine4',
       position: {x: 260, y: 480},
@@ -155,8 +163,9 @@ export const filmGrainEffect: EffectDocument = {
     edge({node: 'subtract-1', port: 'out'}, {node: 'multiply-2', port: 'a'}),
     edge(
       {node: parameterNodeId('amount'), port: GHOST_PORT},
-      {node: 'multiply-2', port: 'b'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'multiply-2', port: 'b'}),
     edge({node: 'multiply-2', port: 'out'}, {node: 'combine4-1', port: 'x'}),
     edge({node: 'multiply-2', port: 'out'}, {node: 'combine4-1', port: 'y'}),
     edge({node: 'multiply-2', port: 'out'}, {node: 'combine4-1', port: 'z'}),

@@ -43,11 +43,11 @@ export const pictureFillEffect: EffectDocument = {
     {
       id: 'strength',
       name: 'strength',
-      type: 'float',
-      defaultValue: 1,
+      type: 'int',
+      defaultValue: 100,
       min: 0,
-      max: 1,
-      description: '0 leaves the shape alone, 1 is all the other picture.',
+      max: 100,
+      description: '0% leaves the shape alone, 100% is all the other picture.',
     },
   ],
   nodes: [
@@ -111,6 +111,13 @@ export const pictureFillEffect: EffectDocument = {
       position: {x: 480, y: 300},
       note: 'Slides from this picture to the filled one by the strength.',
     },
+    {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: 300, y: 300},
+      params: {b: 100},
+      note: 'The strength as a fraction, for Mix. A percent is out of 100, so 100% is 1.',
+    },
   ],
   edges: [
     edge(
@@ -149,8 +156,9 @@ export const pictureFillEffect: EffectDocument = {
     edge({node: 'combine4-1', port: 'out'}, {node: 'mix-1', port: 'b'}),
     edge(
       {node: parameterNodeId('strength'), port: GHOST_PORT},
-      {node: 'mix-1', port: 'amount'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'mix-1', port: 'amount'}),
     edge(
       {node: 'mix-1', port: 'out'},
       {node: OUTPUT_NODE_ID, port: GHOST_PORT},

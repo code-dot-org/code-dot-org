@@ -31,12 +31,12 @@ export const rainEffect: EffectDocument = {
     {
       id: 'amount',
       name: 'amount',
-      type: 'float',
-      defaultValue: 0.03,
+      type: 'int',
+      defaultValue: 3,
       min: 0,
-      max: 0.3,
+      max: 30,
       description:
-        'How heavy the rain is: the chance that each stretch of each column of pixels holds a drop.',
+        'How heavy the rain is: the chance, in percent, that each stretch of each column of pixels holds a drop. 3% is a drizzle.',
     },
     {
       id: 'speed',
@@ -83,7 +83,7 @@ export const rainEffect: EffectDocument = {
       position: {x: 760, y: -60},
       size: {width: 300, height: 320},
       note: [
-        'Every column of pixels is cut into stretches 48 pixels tall, and Random decides, stretch by stretch, whether one holds a drop. Amount is the chance it does.',
+        'Every column of pixels is cut into stretches 48 pixels tall, and Random decides, stretch by stretch, whether one holds a drop. Amount is the chance it does, in percent.',
         'The stretches slide down as the clock runs, so the drops fall. Each column starts its stretches at its own height, from another Random, so the drops do not fall in rows.',
         'A drop is brightest at the bottom of its stretch, its head, and fades up its length, its tail.',
         'The wind leans the columns: the higher a spot, the further across it reads its column from.',
@@ -198,7 +198,14 @@ export const rainEffect: EffectDocument = {
       id: 'step-1',
       type: 'step',
       position: {x: 720, y: 320},
-      note: '1 if that number is under the amount: this cell holds a drop.',
+      note: '1 if that number is under the chance: this cell holds a drop.',
+    },
+    {
+      id: 'divide-3',
+      type: 'divide',
+      position: {x: 900, y: 290},
+      params: {b: 100},
+      note: 'The amount as a chance from 0 to 1, as Random gives. A percent is out of 100, so 3% is 0.03: three cells in a hundred.',
     },
     {
       id: 'multiply-4',
@@ -304,8 +311,9 @@ export const rainEffect: EffectDocument = {
     edge({node: 'random-2', port: 'out'}, {node: 'step-1', port: 'edge'}),
     edge(
       {node: parameterNodeId('amount'), port: GHOST_PORT},
-      {node: 'step-1', port: 'x'},
+      {node: 'divide-3', port: 'a'},
     ),
+    edge({node: 'divide-3', port: 'out'}, {node: 'step-1', port: 'x'}),
     edge({node: 'fract-1', port: 'out'}, {node: 'multiply-4', port: 'a'}),
     edge(
       {node: parameterNodeId('length'), port: GHOST_PORT},

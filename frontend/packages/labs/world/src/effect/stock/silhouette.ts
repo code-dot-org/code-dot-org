@@ -33,11 +33,12 @@ export const silhouetteEffect: EffectDocument = {
     {
       id: 'strength',
       name: 'strength',
-      type: 'float',
-      defaultValue: 1,
+      type: 'int',
+      defaultValue: 100,
       min: 0,
-      max: 1,
-      description: '0 leaves the picture alone, 1 is a flat silhouette.',
+      max: 100,
+      description:
+        'How much of a silhouette, in percent. 0% leaves the picture alone, 100% is a flat silhouette.',
     },
   ],
   nodes: [
@@ -88,6 +89,13 @@ export const silhouetteEffect: EffectDocument = {
       position: {x: 280, y: 360},
       note: 'Slides between the picture and its silhouette. Turn the strength down and the picture comes back.',
     },
+    {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: 100, y: 360},
+      params: {b: 100},
+      note: 'The strength as a fraction. A percent is out of 100, so 100% is 1: all silhouette.',
+    },
   ],
   edges: [
     edge(
@@ -113,8 +121,9 @@ export const silhouetteEffect: EffectDocument = {
     edge({node: 'combine4-1', port: 'out'}, {node: 'mix-1', port: 'b'}),
     edge(
       {node: parameterNodeId('strength'), port: GHOST_PORT},
-      {node: 'mix-1', port: 'amount'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'mix-1', port: 'amount'}),
     edge(
       {node: 'mix-1', port: 'out'},
       {node: OUTPUT_NODE_ID, port: GHOST_PORT},

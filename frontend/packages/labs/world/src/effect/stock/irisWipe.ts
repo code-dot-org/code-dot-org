@@ -14,7 +14,7 @@ import type {EffectDocument} from '../model/types';
  *
  * Teaches a progress number: Effect Time over the seconds, held between 0 and
  * 1, is how far through the transition it is, and Mix turns that into how
- * open the circle is between two knobs. Swapping the knobs runs it backward.
+ * open the circle is between two percent knobs. Swapping the knobs runs it backward.
  * The circle is measured in pixels, as Spotlight's is, so it stays round.
  */
 export const irisWipeEffect: EffectDocument = {
@@ -37,21 +37,22 @@ export const irisWipeEffect: EffectDocument = {
     {
       id: 'from',
       name: 'from',
-      type: 'float',
-      defaultValue: 1,
+      type: 'int',
+      defaultValue: 100,
       min: 0,
-      max: 1,
+      max: 100,
       description:
-        'How open the circle is at the start. 1 shows everything, 0 shows nothing.',
+        'How open the circle is at the start. 100% shows everything, 0% shows nothing.',
     },
     {
       id: 'to',
       name: 'to',
-      type: 'float',
+      type: 'int',
       defaultValue: 0,
       min: 0,
-      max: 1,
-      description: 'How open the circle is once the seconds are up.',
+      max: 100,
+      description:
+        'How open the circle is once the seconds are up, in percent.',
     },
     {
       id: 'color',
@@ -70,7 +71,7 @@ export const irisWipeEffect: EffectDocument = {
       note: [
         'A transition runs from start to finish once. The number that says how far it has got is its progress: 0 at the start, 1 at the end.',
         'Effect Time divided by the seconds is that number, and Clamp holds it at 1 once the time is up, so the circle stays shut.',
-        'Mix turns progress into how open the circle is, from one knob to the other. Swap them and the same effect opens the circle instead.',
+        'Mix turns progress into how open the circle is, from one knob to the other, in percent. Divide by 100 makes that a fraction of the way to a corner. Swap the knobs and the same effect opens the circle instead.',
         'The circle is measured in pixels, as in Spotlight, so it stays round on a screen that is wider than it is tall.',
       ].join('\n\n'),
     },
@@ -91,7 +92,14 @@ export const irisWipeEffect: EffectDocument = {
       id: 'mix-open',
       type: 'mix',
       position: {x: -240, y: 60},
-      note: 'How open the circle is now: from, sliding to to, by the progress.',
+      note: 'How open the circle is now, in percent: from, sliding to to, by the progress.',
+    },
+    {
+      id: 'divide-3',
+      type: 'divide',
+      position: {x: -240, y: 180},
+      params: {b: 100},
+      note: 'The percent as a fraction: out of 100, so 100% is 1, the whole way to a corner.',
     },
     {
       id: 'pixelSize-1',
@@ -175,7 +183,8 @@ export const irisWipeEffect: EffectDocument = {
     edge({node: 'pixelSize-1', port: 'out'}, {node: 'divide-1', port: 'b'}),
     edge({node: 'pixelSize-1', port: 'out'}, {node: 'divide-2', port: 'b'}),
     edge({node: 'divide-2', port: 'out'}, {node: 'length-1', port: 'in'}),
-    edge({node: 'mix-open', port: 'out'}, {node: 'multiply-1', port: 'a'}),
+    edge({node: 'mix-open', port: 'out'}, {node: 'divide-3', port: 'a'}),
+    edge({node: 'divide-3', port: 'out'}, {node: 'multiply-1', port: 'a'}),
     edge({node: 'length-1', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge({node: 'divide-1', port: 'out'}, {node: 'distance-1', port: 'a'}),
     edge({node: 'divide-2', port: 'out'}, {node: 'distance-1', port: 'b'}),

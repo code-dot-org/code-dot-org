@@ -14,8 +14,9 @@ import type {EffectDocument} from '../model/types';
  * Teaches a threshold: Step against a noise pattern turns a smooth number into
  * a yes-or-no mask, and moving the threshold eats the picture away patch by
  * patch. A second Step a little above the first marks the spots about to go,
- * which glow. The threshold starts a little below 0 so that at amount 0 no
- * spot is in that band and nothing glows.
+ * which glow. The threshold starts a little below 0 so that at amount 0% no
+ * spot is in that band and nothing glows. The amount is a percent, so Remap
+ * reads it from 0 to 100.
  */
 export const dissolveEffect: EffectDocument = {
   ...emptyEffectDocument('Dissolve'),
@@ -27,11 +28,11 @@ export const dissolveEffect: EffectDocument = {
     {
       id: 'amount',
       name: 'amount',
-      type: 'float',
-      defaultValue: 0.4,
+      type: 'int',
+      defaultValue: 40,
       min: 0,
-      max: 1,
-      description: 'How much has dissolved. 0 is all there, 1 is all gone.',
+      max: 100,
+      description: 'How much has dissolved. 0% is all there, 100% is all gone.',
     },
     {
       id: 'scale',
@@ -53,11 +54,12 @@ export const dissolveEffect: EffectDocument = {
     {
       id: 'edgeWidth',
       name: 'edgeWidth',
-      type: 'float',
-      defaultValue: 0.06,
+      type: 'int',
+      defaultValue: 6,
       min: 0,
-      max: 0.2,
-      description: 'How thick the glowing edge is. 0 has no glow at all.',
+      max: 20,
+      description:
+        'How thick the glowing edge is, as a part of the whole way from all there to all gone. 0% has no glow at all.',
     },
   ],
   nodes: [
@@ -83,14 +85,21 @@ export const dissolveEffect: EffectDocument = {
       type: 'subtract',
       position: {x: -600, y: 220},
       params: {a: 0},
-      note: 'The edge width below 0. Starting there means that at amount 0 nothing has begun to burn.',
+      note: 'The edge width below 0. Starting there means that at amount 0% nothing has begun to burn.',
+    },
+    {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: -600, y: 380},
+      params: {b: 100},
+      note: 'The edge width as a fraction. A percent is out of 100, so 6% is 0.06, the same scale as the noise.',
     },
     {
       id: 'remap-1',
       type: 'remap',
       position: {x: -420, y: 220},
-      params: {fromMin: 0, fromMax: 1, toMax: 1},
-      note: 'Turns the amount into the line each spot is measured against. It starts just below 0, so nothing glows yet, and ends at 1, where every spot has gone.',
+      params: {fromMin: 0, fromMax: 100, toMax: 1},
+      note: 'Turns the amount, 0% to 100%, into the line each spot is measured against. It starts just below 0, so nothing glows yet, and ends at 1, where every spot has gone.',
     },
     {
       id: 'add-1',
@@ -164,18 +173,16 @@ export const dissolveEffect: EffectDocument = {
     ),
     edge(
       {node: parameterNodeId('edgeWidth'), port: GHOST_PORT},
-      {node: 'subtract-1', port: 'b'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'subtract-1', port: 'b'}),
     edge(
       {node: parameterNodeId('amount'), port: GHOST_PORT},
       {node: 'remap-1', port: 'value'},
     ),
     edge({node: 'subtract-1', port: 'out'}, {node: 'remap-1', port: 'toMin'}),
     edge({node: 'remap-1', port: 'out'}, {node: 'add-1', port: 'a'}),
-    edge(
-      {node: parameterNodeId('edgeWidth'), port: GHOST_PORT},
-      {node: 'add-1', port: 'b'},
-    ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'add-1', port: 'b'}),
     edge({node: 'remap-1', port: 'out'}, {node: 'step-1', port: 'edge'}),
     edge({node: 'noise-1', port: 'out'}, {node: 'step-1', port: 'x'}),
     edge({node: 'add-1', port: 'out'}, {node: 'step-2', port: 'edge'}),

@@ -34,11 +34,12 @@ export const pulseEffect: EffectDocument = {
     {
       id: 'strength',
       name: 'strength',
-      type: 'float',
-      defaultValue: 0.6,
+      type: 'int',
+      defaultValue: 60,
       min: 0,
-      max: 1,
-      description: 'How much brighter the bright part gets.',
+      max: 100,
+      description:
+        'How much brighter the bright part gets. 100% is twice as bright.',
     },
   ],
   nodes: [
@@ -74,9 +75,16 @@ export const pulseEffect: EffectDocument = {
       note: 'Sine swings from -1 to 1, but a brightness of -1 is meaningless. Remap slides that range up so the dimmest point is normal brightness and the brightest is brighter.',
     },
     {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: 120, y: 190},
+      params: {b: 100},
+      note: 'The strength as a fraction. A percent is out of 100, so 60% is 0.6.',
+    },
+    {
       id: 'add-1',
       type: 'add',
-      position: {x: 100, y: 320},
+      position: {x: 120, y: 320},
       params: {a: 1},
       note: 'The top of the range: 1 plus the strength. Turn strength up and the bright part gets brighter, while the dim part stays put.',
     },
@@ -106,8 +114,9 @@ export const pulseEffect: EffectDocument = {
     edge({node: 'sine-1', port: 'out'}, {node: 'remap-1', port: 'value'}),
     edge(
       {node: parameterNodeId('strength'), port: GHOST_PORT},
-      {node: 'add-1', port: 'b'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'add-1', port: 'b'}),
     edge({node: 'add-1', port: 'out'}, {node: 'remap-1', port: 'toMax'}),
     edge(
       {node: INPUT_TEXTURE_NODE_ID, port: GHOST_PORT},
