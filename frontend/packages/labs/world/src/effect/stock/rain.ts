@@ -32,9 +32,9 @@ export const rainEffect: EffectDocument = {
       id: 'amount',
       name: 'amount',
       type: 'float',
-      defaultValue: 0.1,
+      defaultValue: 0.03,
       min: 0,
-      max: 1,
+      max: 0.3,
       description:
         'How heavy the rain is: the chance that each stretch of each column of pixels holds a drop.',
     },
