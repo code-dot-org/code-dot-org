@@ -49,11 +49,11 @@ export const snowEffect: EffectDocument = {
     {
       id: 'size',
       name: 'size',
-      type: 'float',
-      defaultValue: 1.5,
-      min: 0.5,
-      max: 4,
-      description: 'How many pixels from its middle to its edge each flake is.',
+      type: 'int',
+      defaultValue: 3,
+      min: 1,
+      max: 8,
+      description: 'How many pixels wide each flake is.',
     },
     {
       id: 'sway',
@@ -233,7 +233,14 @@ export const snowEffect: EffectDocument = {
       id: 'step-1',
       type: 'step',
       position: {x: 720, y: 312},
-      note: '1 if this spot is within the size of the flake’s middle.',
+      note: '1 if this spot is within half the size of the flake’s middle.',
+    },
+    {
+      id: 'divide-5',
+      type: 'divide',
+      position: {x: 720, y: 156},
+      params: {b: 2},
+      note: 'Half the flake’s width: how far its edge is from its middle. A flake 3 pixels wide reaches 1.5 pixels each way.',
     },
     {
       id: 'step-2',
@@ -335,8 +342,9 @@ export const snowEffect: EffectDocument = {
     edge({node: 'multiply-4', port: 'out'}, {node: 'step-1', port: 'edge'}),
     edge(
       {node: parameterNodeId('size'), port: GHOST_PORT},
-      {node: 'step-1', port: 'x'},
+      {node: 'divide-5', port: 'a'},
     ),
+    edge({node: 'divide-5', port: 'out'}, {node: 'step-1', port: 'x'}),
     edge({node: 'random-3', port: 'out'}, {node: 'step-2', port: 'edge'}),
     edge(
       {node: parameterNodeId('amount'), port: GHOST_PORT},

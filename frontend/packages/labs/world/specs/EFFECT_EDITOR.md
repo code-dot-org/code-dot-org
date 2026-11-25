@@ -171,11 +171,16 @@ tick there would otherwise hold the picture a step off its place.
 A stock knob is a whole number in a unit a learner can picture: pixels,
 degrees, a count, or a percent. The nodes compute in fractions, so a percent
 reaches them through a Divide by 100 in plain view; Dissolve's Remap reads 0
-to 100 itself. Flash and Iris Wipe count seconds, to a tenth. PROPOSED: the
-knobs that still count fractions of the picture (Wave, Ripple, Radial
-Ripple, Bulge, Swirl, Vignette, Shine) or rates with no unit (Fire, Rainbow,
-Pulse, Scanlines, Underwater) move to pixels, percent of the picture, and
-per-second units.
+to 100 itself. A push is in pixels, multiplied by Pixel Size into UV, so
+Wave and the Ripples move a small actor as far as a whole screen. A size is
+a percent of the picture: Bulge and Swirl's radius, Vignette's edges,
+Shine's band, Picture Fill's tile. A rate is a count a minute (pulses,
+sweeps, sways, waves, windings) through a Divide by 60; where Sine or Cosine
+takes it, a Multiply by 6.283 turns whole waves into the radians they
+count, and the note says so; Radial Ripple's rings and Wave's frequency
+count whole waves for the same reason. Fire rises in percent of the
+picture's height a second, and Scanlines slide in stripes a second. Flash
+and Iris Wipe count seconds, to a tenth.
 
 Functions are essentially created by using whatever process our graph engine
 provides for creating a separate named sub-workspace so the individual can make

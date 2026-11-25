@@ -60,12 +60,12 @@ export const rainEffect: EffectDocument = {
     {
       id: 'wind',
       name: 'wind',
-      type: 'float',
-      defaultValue: 0.25,
-      min: -1,
-      max: 1,
+      type: 'int',
+      defaultValue: 25,
+      min: -100,
+      max: 100,
       description:
-        'How far the rain slants: how many pixels sideways for each pixel down. Below 0 it blows to the left.',
+        'How far the rain slants, in percent: how many pixels sideways for each 100 down. Below 0 it blows to the left.',
     },
     {
       id: 'color',
@@ -112,6 +112,13 @@ export const rainEffect: EffectDocument = {
       type: 'multiply',
       position: {x: -360, y: 0},
       note: 'The height times the wind: how far across the rain has blown by this height.',
+    },
+    {
+      id: 'divide-4',
+      type: 'divide',
+      position: {x: -360, y: -130},
+      params: {b: 100},
+      note: 'The wind as pixels sideways for each pixel down. A percent is out of 100, so 25% is a quarter of a pixel.',
     },
     {
       id: 'add-1',
@@ -276,8 +283,9 @@ export const rainEffect: EffectDocument = {
     edge({node: 'split-1', port: 'y'}, {node: 'multiply-1', port: 'a'}),
     edge(
       {node: parameterNodeId('wind'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: 'divide-4', port: 'a'},
     ),
+    edge({node: 'divide-4', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge({node: 'split-1', port: 'x'}, {node: 'add-1', port: 'a'}),
     edge({node: 'multiply-1', port: 'out'}, {node: 'add-1', port: 'b'}),
     edge({node: 'add-1', port: 'out'}, {node: 'floor-1', port: 'x'}),

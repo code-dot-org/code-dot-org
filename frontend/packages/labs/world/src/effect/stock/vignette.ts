@@ -25,22 +25,22 @@ export const vignetteEffect: EffectDocument = {
     {
       id: 'inner',
       name: 'inner',
-      type: 'float',
-      defaultValue: 0.3,
+      type: 'int',
+      defaultValue: 30,
       min: 0,
-      max: 1,
+      max: 100,
       description:
-        'How far from the middle the darkening starts. Inside this, nothing changes.',
+        'How far from the middle the darkening starts, in percent of the picture: 50% is the edge. Inside this, nothing changes.',
     },
     {
       id: 'outer',
       name: 'outer',
-      type: 'float',
-      defaultValue: 0.75,
+      type: 'int',
+      defaultValue: 75,
       min: 0,
-      max: 1.5,
+      max: 150,
       description:
-        'How far from the middle it is fully dark. Keep it bigger than inner.',
+        'How far from the middle it is fully dark, in percent of the picture. A corner is about 71% away. Keep it bigger than inner.',
     },
     {
       id: 'strength',
@@ -68,7 +68,7 @@ export const vignetteEffect: EffectDocument = {
       id: 'distance-1',
       type: 'distance',
       position: {x: -260, y: 60},
-      note: 'How far this spot is from the middle of the picture. 0 at the centre, about 0.7 in a corner.',
+      note: 'How far this spot is from the middle of the picture, as a fraction of it: 0 at the centre, 0.5 at an edge, about 0.7 in a corner.',
     },
     {
       id: 'smoothstep-1',
@@ -115,6 +115,20 @@ export const vignetteEffect: EffectDocument = {
       params: {b: 100},
       note: 'The strength as a fraction. A percent is out of 100, so 70% darkens the edges by 0.7.',
     },
+    {
+      id: 'divide-2',
+      type: 'divide',
+      position: {x: -160, y: -70},
+      params: {b: 100},
+      note: 'Inner as a fraction of the picture, the way Distance counts: 30% is 0.3.',
+    },
+    {
+      id: 'divide-3',
+      type: 'divide',
+      position: {x: 40, y: -70},
+      params: {b: 100},
+      note: 'Outer as a fraction of the picture too, so both edges of the slope are counted the same way.',
+    },
   ],
   edges: [
     edge(
@@ -123,10 +137,18 @@ export const vignetteEffect: EffectDocument = {
     ),
     edge(
       {node: parameterNodeId('inner'), port: GHOST_PORT},
+      {node: 'divide-2', port: 'a'},
+    ),
+    edge(
+      {node: 'divide-2', port: 'out'},
       {node: 'smoothstep-1', port: 'edge0'},
     ),
     edge(
       {node: parameterNodeId('outer'), port: GHOST_PORT},
+      {node: 'divide-3', port: 'a'},
+    ),
+    edge(
+      {node: 'divide-3', port: 'out'},
       {node: 'smoothstep-1', port: 'edge1'},
     ),
     edge({node: 'distance-1', port: 'out'}, {node: 'smoothstep-1', port: 'x'}),

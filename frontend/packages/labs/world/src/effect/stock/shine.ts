@@ -28,12 +28,12 @@ export const shineEffect: EffectDocument = {
     {
       id: 'speed',
       name: 'speed',
-      type: 'float',
-      defaultValue: 0.5,
+      type: 'int',
+      defaultValue: 30,
       min: 0,
-      max: 3,
+      max: 180,
       description:
-        'How often the gleam comes round, in sweeps a second. 0 stops it.',
+        'How often the gleam comes round, in sweeps a minute. 60 is one a second; 0 stops it.',
     },
     {
       id: 'angle',
@@ -46,11 +46,12 @@ export const shineEffect: EffectDocument = {
     {
       id: 'width',
       name: 'width',
-      type: 'float',
-      defaultValue: 0.12,
-      min: 0.01,
-      max: 0.5,
-      description: 'How wide the gleam is.',
+      type: 'int',
+      defaultValue: 12,
+      min: 1,
+      max: 50,
+      description:
+        'How wide the gleam is, in percent of the picture, from its middle to where it fades out.',
     },
     {
       id: 'strength',
@@ -99,7 +100,7 @@ export const shineEffect: EffectDocument = {
       id: 'multiply-1',
       type: 'multiply',
       position: {x: -600, y: 220},
-      note: 'The clock times the speed: how many gleams have gone by.',
+      note: 'The clock times the sweeps a second: how many gleams have gone by.',
     },
     {
       id: 'add-phase',
@@ -139,6 +140,20 @@ export const shineEffect: EffectDocument = {
       position: {x: 120, y: 280},
       params: {edge0: 0},
       note: 'Eases from 0 at the gleam’s middle up to 1 at the width away from it. That gives the gleam soft sides.',
+    },
+    {
+      id: 'divide-2',
+      type: 'divide',
+      position: {x: -780, y: 220},
+      params: {b: 60},
+      note: 'Sweeps a minute into sweeps a second, because the clock counts seconds. A minute is 60 of them, so 30 a minute is half a sweep each second.',
+    },
+    {
+      id: 'divide-3',
+      type: 'divide',
+      position: {x: -60, y: 280},
+      params: {b: 100},
+      note: 'The width as a fraction of the picture, which runs 0 to 1: 12% is 0.12.',
     },
     {
       id: 'subtract-2',
@@ -197,8 +212,9 @@ export const shineEffect: EffectDocument = {
     ),
     edge(
       {node: parameterNodeId('speed'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: 'divide-2', port: 'a'},
     ),
+    edge({node: 'divide-2', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge({node: 'multiply-1', port: 'out'}, {node: 'add-phase', port: 'a'}),
     edge({node: 'add-phase', port: 'out'}, {node: 'fract-1', port: 'x'}),
     edge({node: 'fract-1', port: 'out'}, {node: 'remap-1', port: 'value'}),
@@ -208,6 +224,10 @@ export const shineEffect: EffectDocument = {
     edge({node: 'abs-1', port: 'out'}, {node: 'smoothstep-1', port: 'x'}),
     edge(
       {node: parameterNodeId('width'), port: GHOST_PORT},
+      {node: 'divide-3', port: 'a'},
+    ),
+    edge(
+      {node: 'divide-3', port: 'out'},
       {node: 'smoothstep-1', port: 'edge1'},
     ),
     edge({node: 'smoothstep-1', port: 'out'}, {node: 'subtract-2', port: 'b'}),

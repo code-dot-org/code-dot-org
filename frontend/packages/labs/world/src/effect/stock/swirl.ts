@@ -19,7 +19,8 @@ import type {EffectDocument} from '../model/types';
  * back into a spot to read.
  *
  * Speed is fed through Cosine rather than Sine so that a speed of 0 leaves
- * the full twist in place instead of none.
+ * the full twist in place instead of none. It counts windings a minute, so the
+ * clock is divided by 60 and turned into Cosine's units on the way in.
  */
 export const swirlEffect: EffectDocument = {
   ...emptyEffectDocument('Swirl'),
@@ -41,22 +42,22 @@ export const swirlEffect: EffectDocument = {
     {
       id: 'radius',
       name: 'radius',
-      type: 'float',
-      defaultValue: 0.5,
-      min: 0.05,
-      max: 0.8,
+      type: 'int',
+      defaultValue: 50,
+      min: 5,
+      max: 80,
       description:
-        'How far from the middle the twist reaches. Past it, the picture is left alone.',
+        'How far from the middle the twist reaches, in percent of the picture’s width: 50 reaches the sides. Past it, the picture is left alone.',
     },
     {
       id: 'speed',
       name: 'speed',
-      type: 'float',
+      type: 'int',
       defaultValue: 0,
       min: 0,
-      max: 5,
+      max: 60,
       description:
-        'How fast the twist winds up and unwinds again. 0 holds it still at full twist.',
+        'How many times a minute the twist winds up and unwinds again. 0 holds it still at full twist.',
     },
   ],
   nodes: [
@@ -78,6 +79,13 @@ export const swirlEffect: EffectDocument = {
       note: 'Which direction this spot is from the middle, in degrees, and how far away it is.',
     },
     {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: -420, y: 200},
+      params: {b: 100},
+      note: 'The radius as a fraction of the picture. A percent is out of 100, so 50% is a half.',
+    },
+    {
       id: 'smoothstep-1',
       type: 'smoothstep',
       position: {x: -240, y: 200},
@@ -94,8 +102,22 @@ export const swirlEffect: EffectDocument = {
     {
       id: 'multiply-1',
       type: 'multiply',
+      position: {x: -780, y: 340},
+      note: 'The clock, in seconds, times the speed, in windings a minute.',
+    },
+    {
+      id: 'divide-2',
+      type: 'divide',
+      position: {x: -600, y: 340},
+      params: {b: 60},
+      note: 'A minute is 60 seconds, so this is how many windings have gone by so far.',
+    },
+    {
+      id: 'multiply-4',
+      type: 'multiply',
       position: {x: -420, y: 340},
-      note: 'The clock times the speed.',
+      params: {b: 6.2832},
+      note: 'Cosine goes through one whole swing every 6.28 or so, not every 1, so this turns windings into what Cosine counts in.',
     },
     {
       id: 'cosine-1',
@@ -143,6 +165,10 @@ export const swirlEffect: EffectDocument = {
     // How much of the twist this spot gets.
     edge(
       {node: parameterNodeId('radius'), port: GHOST_PORT},
+      {node: 'divide-1', port: 'a'},
+    ),
+    edge(
+      {node: 'divide-1', port: 'out'},
       {node: 'smoothstep-1', port: 'edge1'},
     ),
     edge(
@@ -159,7 +185,9 @@ export const swirlEffect: EffectDocument = {
       {node: parameterNodeId('speed'), port: GHOST_PORT},
       {node: 'multiply-1', port: 'b'},
     ),
-    edge({node: 'multiply-1', port: 'out'}, {node: 'cosine-1', port: 'x'}),
+    edge({node: 'multiply-1', port: 'out'}, {node: 'divide-2', port: 'a'}),
+    edge({node: 'divide-2', port: 'out'}, {node: 'multiply-4', port: 'a'}),
+    edge({node: 'multiply-4', port: 'out'}, {node: 'cosine-1', port: 'x'}),
     edge(
       {node: parameterNodeId('twist'), port: GHOST_PORT},
       {node: 'multiply-2', port: 'a'},

@@ -25,11 +25,12 @@ export const pulseEffect: EffectDocument = {
     {
       id: 'speed',
       name: 'speed',
-      type: 'float',
-      defaultValue: 3,
+      type: 'int',
+      defaultValue: 30,
       min: 0,
-      max: 12,
-      description: 'How many times it pulses. Bigger is faster.',
+      max: 120,
+      description:
+        'How many times a minute it pulses, like a heartbeat. 60 is once a second.',
     },
     {
       id: 'strength',
@@ -60,6 +61,20 @@ export const pulseEffect: EffectDocument = {
       type: 'multiply',
       position: {x: -60, y: 60},
       note: 'Multiplying the clock speeds it up. A bigger speed means the wobble arrives sooner, so it pulses faster.',
+    },
+    {
+      id: 'divide-2',
+      type: 'divide',
+      position: {x: -440, y: 60},
+      params: {b: 60},
+      note: 'Beats a minute into beats a second, since the clock counts seconds. There are 60 seconds in a minute.',
+    },
+    {
+      id: 'multiply-3',
+      type: 'multiply',
+      position: {x: -260, y: 60},
+      params: {b: 6.283},
+      note: 'Sine goes once round, up, down and back, every 6.283 (that is twice pi). Multiplying by it makes one beat one whole pulse.',
     },
     {
       id: 'sine-1',
@@ -108,8 +123,10 @@ export const pulseEffect: EffectDocument = {
     ),
     edge(
       {node: parameterNodeId('speed'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: 'divide-2', port: 'a'},
     ),
+    edge({node: 'divide-2', port: 'out'}, {node: 'multiply-3', port: 'a'}),
+    edge({node: 'multiply-3', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge({node: 'multiply-1', port: 'out'}, {node: 'sine-1', port: 'x'}),
     edge({node: 'sine-1', port: 'out'}, {node: 'remap-1', port: 'value'}),
     edge(

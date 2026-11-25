@@ -45,11 +45,12 @@ export const underwaterEffect: EffectDocument = {
     {
       id: 'speed',
       name: 'speed',
-      type: 'float',
-      defaultValue: 2,
+      type: 'int',
+      defaultValue: 20,
       min: 0,
-      max: 8,
-      description: 'How fast the water moves. 0 holds it still.',
+      max: 80,
+      description:
+        'How many times a minute the water sways back and forth. 0 holds it still.',
     },
     {
       id: 'water',
@@ -95,6 +96,20 @@ export const underwaterEffect: EffectDocument = {
       type: 'multiply',
       position: {x: -540, y: 320},
       note: 'The clock times the speed: how far along both waves are by now.',
+    },
+    {
+      id: 'divide-4',
+      type: 'divide',
+      position: {x: -900, y: 320},
+      params: {b: 60},
+      note: 'Sways a minute into sways a second, since the clock counts seconds. There are 60 seconds in a minute.',
+    },
+    {
+      id: 'multiply-5',
+      type: 'multiply',
+      position: {x: -720, y: 320},
+      params: {b: 6.283},
+      note: 'Sine and Cosine go once round, there and back, every 6.283 (that is twice pi). Multiplying by it makes one sway one whole wave.',
     },
     {
       id: 'divide-2',
@@ -201,8 +216,10 @@ export const underwaterEffect: EffectDocument = {
     ),
     edge(
       {node: parameterNodeId('speed'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: 'divide-4', port: 'a'},
     ),
+    edge({node: 'divide-4', port: 'out'}, {node: 'multiply-5', port: 'a'}),
+    edge({node: 'multiply-5', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge({node: 'split-1', port: 'y'}, {node: 'divide-2', port: 'a'}),
     edge(
       {node: parameterNodeId('size'), port: GHOST_PORT},

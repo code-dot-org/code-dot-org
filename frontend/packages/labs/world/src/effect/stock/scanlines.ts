@@ -53,10 +53,10 @@ export const scanlinesEffect: EffectDocument = {
     {
       id: 'speed',
       name: 'speed',
-      type: 'float',
+      type: 'int',
       defaultValue: 0,
-      min: -5,
-      max: 5,
+      min: -10,
+      max: 10,
       description:
         'How many stripes roll past each second. 0 holds them still; below 0 rolls them the other way.',
     },

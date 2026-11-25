@@ -15,7 +15,8 @@ import type {EffectDocument} from '../model/types';
  * Teaches a second picture, and a Sample's Edge: a picture knob is a texture
  * like the one being drawn, read with its own Sample, and that Sample's Edge
  * set to Repeat reads the picture again past its edge, so stretching where it
- * reads tiles it. The shape comes from the first picture's alpha.
+ * reads tiles it. The size is a percent, so 100 over it is how many times
+ * the picture fits across. The shape comes from the first picture's alpha.
  */
 export const pictureFillEffect: EffectDocument = {
   ...emptyEffectDocument('Picture Fill'),
@@ -32,13 +33,14 @@ export const pictureFillEffect: EffectDocument = {
       description: 'The picture to fill the shape with.',
     },
     {
-      id: 'repeat',
-      name: 'repeat',
-      type: 'float',
-      defaultValue: 2,
-      min: 0.25,
-      max: 8,
-      description: 'How many times the picture repeats across the shape.',
+      id: 'size',
+      name: 'size',
+      type: 'int',
+      defaultValue: 50,
+      min: 10,
+      max: 400,
+      description:
+        'How big each copy of the picture is, in percent of the shape. 100% fills it once; 50% fits it twice across.',
     },
     {
       id: 'strength',
@@ -55,10 +57,11 @@ export const pictureFillEffect: EffectDocument = {
       id: 'comment-1',
       type: 'comment',
       position: {x: 480, y: 40},
-      size: {width: 300, height: 260},
+      size: {width: 300, height: 320},
       note: [
         'A picture knob is a second picture to read, as the effect reads its own: with a Sample.',
-        'Its Sample has its Edge set to Repeat: past the edge of the picture, it reads the picture again. Stretching the spot by the repeat then reads it over and over, like tiles.',
+        'Its Sample has its Edge set to Repeat: past the edge of the picture, it reads the picture again. Stretching the spot then reads it over and over, like tiles.',
+        'The size says how big one tile is, in percent. 100 over the size is how many tiles fit across: 100% is one, 50% is two, 25% is four.',
         'The shape is the first picture’s alpha, so the fill stays inside the outline.',
       ].join('\n\n'),
     },
@@ -66,7 +69,14 @@ export const pictureFillEffect: EffectDocument = {
       id: 'multiply-1',
       type: 'multiply',
       position: {x: -600, y: 60},
-      note: 'Stretches the spot by the repeat: with 2, the picture’s width now counts from 0 to 2.',
+      note: 'Stretches the spot by how many tiles fit: with 2, the picture’s width now counts from 0 to 2.',
+    },
+    {
+      id: 'divide-2',
+      type: 'divide',
+      position: {x: -780, y: 60},
+      params: {a: 100},
+      note: '100 over the size: how many tiles fit across. A 50% tile fits twice, a 200% tile only half.',
     },
     {
       id: 'sample-fill',
@@ -125,9 +135,10 @@ export const pictureFillEffect: EffectDocument = {
       {node: 'multiply-1', port: 'a'},
     ),
     edge(
-      {node: parameterNodeId('repeat'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: parameterNodeId('size'), port: GHOST_PORT},
+      {node: 'divide-2', port: 'b'},
     ),
+    edge({node: 'divide-2', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge(
       {node: parameterNodeId('picture'), port: GHOST_PORT},
       {node: 'sample-fill', port: 'texture'},

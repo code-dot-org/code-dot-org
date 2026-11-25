@@ -29,11 +29,12 @@ export const rainbowEffect: EffectDocument = {
     {
       id: 'speed',
       name: 'speed',
-      type: 'float',
-      defaultValue: 0.5,
+      type: 'int',
+      defaultValue: 30,
       min: 0,
-      max: 4,
-      description: 'How fast the colors slide along. 0 holds them still.',
+      max: 240,
+      description:
+        'How many times a minute each color comes round again. 0 holds them still.',
     },
     {
       id: 'direction',
@@ -46,11 +47,12 @@ export const rainbowEffect: EffectDocument = {
     {
       id: 'bands',
       name: 'bands',
-      type: 'float',
+      type: 'int',
       defaultValue: 1,
-      min: 0.25,
+      min: 0,
       max: 6,
-      description: 'How many rainbows fit across the picture.',
+      description:
+        'How many rainbows fit across the picture. 0 makes the whole picture one color, changing as one.',
     },
     {
       id: 'strength',
@@ -105,6 +107,13 @@ export const rainbowEffect: EffectDocument = {
       type: 'multiply',
       position: {x: -60, y: 200},
       note: 'The clock times the speed: how far the rainbow has slid by now.',
+    },
+    {
+      id: 'divide-2',
+      type: 'divide',
+      position: {x: -240, y: 220},
+      params: {b: 60},
+      note: 'Times a minute into times a second, since the clock counts seconds. There are 60 seconds in a minute.',
     },
     {
       id: 'subtract-1',
@@ -174,8 +183,9 @@ export const rainbowEffect: EffectDocument = {
     ),
     edge(
       {node: parameterNodeId('speed'), port: GHOST_PORT},
-      {node: 'multiply-2', port: 'b'},
+      {node: 'divide-2', port: 'a'},
     ),
+    edge({node: 'divide-2', port: 'out'}, {node: 'multiply-2', port: 'b'}),
     edge({node: 'multiply-2', port: 'out'}, {node: 'subtract-1', port: 'a'}),
     edge({node: 'multiply-1', port: 'out'}, {node: 'subtract-1', port: 'b'}),
     edge({node: 'subtract-1', port: 'out'}, {node: 'multiply-3', port: 'a'}),

@@ -45,20 +45,22 @@ export const fireEffect: EffectDocument = {
     {
       id: 'speed',
       name: 'speed',
-      type: 'float',
-      defaultValue: 0.6,
+      type: 'int',
+      defaultValue: 60,
       min: 0,
-      max: 3,
-      description: 'How fast the flames climb.',
+      max: 300,
+      description:
+        'How fast the flames climb, in percent of the picture’s height each second. 100% climbs the whole picture in a second.',
     },
     {
       id: 'intensity',
       name: 'intensity',
-      type: 'float',
-      defaultValue: 3.5,
+      type: 'int',
+      defaultValue: 350,
       min: 0,
-      max: 6,
-      description: 'How fierce the fire is. 0 puts it out.',
+      max: 600,
+      description:
+        'How fierce the fire is, in percent. 0% puts it out; above 100% the hottest parts burn white.',
     },
   ],
   nodes: [
@@ -79,6 +81,20 @@ export const fireEffect: EffectDocument = {
       type: 'multiply',
       position: {x: -400, y: 0},
       note: 'How far the pattern has slid by now: the clock times the speed knob.',
+    },
+    {
+      id: 'divide-1',
+      type: 'divide',
+      position: {x: -580, y: 0},
+      params: {b: 100},
+      note: 'The speed as a part of the picture each second. A percent is out of 100, and the whole picture is 1 tall here, so 60% is 0.6.',
+    },
+    {
+      id: 'divide-2',
+      type: 'divide',
+      position: {x: -400, y: 600},
+      params: {b: 100},
+      note: 'The intensity as a multiplier. A percent is out of 100, so 350% is three and a half times.',
     },
     {
       id: 'combine2-1',
@@ -137,7 +153,7 @@ export const fireEffect: EffectDocument = {
       id: 'multiply-3',
       type: 'multiply',
       position: {x: -140, y: 600},
-      note: 'How fierce, from the intensity knob. Above 1 the hottest parts pin to the top of the ramp and go white.',
+      note: 'How fierce, from the intensity knob. Above 100% the hottest parts pin to the top of the ramp and go white.',
     },
     {
       id: 'sample-1',
@@ -184,8 +200,9 @@ export const fireEffect: EffectDocument = {
     ),
     edge(
       {node: parameterNodeId('speed'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: 'divide-1', port: 'a'},
     ),
+    edge({node: 'divide-1', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge({node: 'multiply-1', port: 'out'}, {node: 'combine2-1', port: 'y'}),
     edge(
       {node: INPUT_UV_NODE_ID, port: GHOST_PORT},
@@ -210,8 +227,9 @@ export const fireEffect: EffectDocument = {
     edge({node: 'multiply-2', port: 'out'}, {node: 'multiply-3', port: 'a'}),
     edge(
       {node: parameterNodeId('intensity'), port: GHOST_PORT},
-      {node: 'multiply-3', port: 'b'},
+      {node: 'divide-2', port: 'a'},
     ),
+    edge({node: 'divide-2', port: 'out'}, {node: 'multiply-3', port: 'b'}),
     // …and kept to where the actor actually is.
     edge(
       {node: INPUT_TEXTURE_NODE_ID, port: GHOST_PORT},

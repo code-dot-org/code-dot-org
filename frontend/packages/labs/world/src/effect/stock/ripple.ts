@@ -26,11 +26,12 @@ export const rippleEffect: EffectDocument = {
     {
       id: 'strength',
       name: 'strength',
-      type: 'float',
-      defaultValue: 0.02,
+      type: 'int',
+      defaultValue: 3,
       min: 0,
-      max: 0.1,
-      description: 'How far the ripple pushes each pixel sideways.',
+      max: 20,
+      description:
+        'How many pixels the ripple pushes the picture sideways at most.',
     },
   ],
   nodes: [
@@ -58,7 +59,7 @@ export const rippleEffect: EffectDocument = {
       type: 'multiply',
       position: {x: -160, y: 120},
       params: {b: 14},
-      note: 'Multiplying by 14 fits 14 waves down the picture instead of one. Try a smaller number for bigger, lazier waves.',
+      note: 'Multiplying by 14 packs the waves closer together, so about two fit down the picture. Try a smaller number for bigger, lazier waves.',
     },
     {
       id: 'add-1',
@@ -76,7 +77,7 @@ export const rippleEffect: EffectDocument = {
       id: 'multiply-2',
       type: 'multiply',
       position: {x: -160, y: 470},
-      note: 'Shrinks the wave down to a tiny nudge. The strength knob at the top decides how tiny — a big nudge would smear the picture.',
+      note: 'Times the strength: the wave as a nudge of that many pixels. A big nudge would smear the picture.',
     },
     {
       id: 'combine2-1',
@@ -86,15 +87,27 @@ export const rippleEffect: EffectDocument = {
       note: 'Turns the nudge into a direction. Y is 0, so the picture only ever moves sideways, never up or down.',
     },
     {
+      id: 'pixelSize-1',
+      type: 'pixelSize',
+      position: {x: 220, y: 470},
+      note: 'How big one pixel is in UV.',
+    },
+    {
+      id: 'multiply-3',
+      type: 'multiply',
+      position: {x: 40, y: 600},
+      note: 'The nudge back in UV, which is what Sample reads by.',
+    },
+    {
       id: 'add-2',
       type: 'add',
-      position: {x: 40, y: 600},
+      position: {x: 40, y: 720},
       note: 'Adds the nudge to where we started, so we end up pointing at a spot just beside the original one.',
     },
     {
       id: 'sample-1',
       type: 'sample',
-      position: {x: 40, y: 720},
+      position: {x: 40, y: 840},
       note: 'Reads the color at that shifted spot. Because every row shifts by a different amount, the picture comes out wavy.',
     },
   ],
@@ -120,7 +133,9 @@ export const rippleEffect: EffectDocument = {
       {node: INPUT_UV_NODE_ID, port: GHOST_PORT},
       {node: 'add-2', port: 'a'},
     ),
-    edge({node: 'combine2-1', port: 'out'}, {node: 'add-2', port: 'b'}),
+    edge({node: 'combine2-1', port: 'out'}, {node: 'multiply-3', port: 'a'}),
+    edge({node: 'pixelSize-1', port: 'out'}, {node: 'multiply-3', port: 'b'}),
+    edge({node: 'multiply-3', port: 'out'}, {node: 'add-2', port: 'b'}),
     edge(
       {node: INPUT_TEXTURE_NODE_ID, port: GHOST_PORT},
       {node: 'sample-1', port: 'texture'},

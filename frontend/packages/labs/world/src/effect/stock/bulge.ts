@@ -20,7 +20,8 @@ import type {EffectDocument} from '../model/types';
  * which is d × (1 − amount) at the middle and exactly d at the radius, where
  * its slope is also 1, so the lens has no visible rim. Past the radius
  * d / radius is held at 1 and the picture is untouched. The curve keeps
- * outward order for any amount from −1 to 1, so it never folds over.
+ * outward order for any amount from −1 to 1, so it never folds over. Both
+ * knobs are percents, divided by 100 before they are used.
  */
 export const bulgeEffect: EffectDocument = {
   ...emptyEffectDocument('Bulge'),
@@ -32,22 +33,22 @@ export const bulgeEffect: EffectDocument = {
     {
       id: 'amount',
       name: 'amount',
-      type: 'float',
-      defaultValue: 0.5,
-      min: -1,
-      max: 1,
+      type: 'int',
+      defaultValue: 50,
+      min: -100,
+      max: 100,
       description:
-        'How much the middle swells. Negative pinches it in instead; 0 leaves it alone.',
+        'How much the middle swells, in percent. Negative pinches it in instead; 0 leaves it alone.',
     },
     {
       id: 'radius',
       name: 'radius',
-      type: 'float',
-      defaultValue: 0.5,
-      min: 0.05,
-      max: 0.8,
+      type: 'int',
+      defaultValue: 50,
+      min: 5,
+      max: 80,
       description:
-        'How far from the middle the lens reaches. Past it, the picture is left alone.',
+        'How far from the middle the lens reaches, in percent of the picture’s width: 50 reaches the sides. Past it, the picture is left alone.',
     },
   ],
   nodes: [
@@ -67,6 +68,13 @@ export const bulgeEffect: EffectDocument = {
       type: 'toPolar',
       position: {x: -600, y: 60},
       note: 'Which direction this spot is from the middle, and how far away it is.',
+    },
+    {
+      id: 'divide-2',
+      type: 'divide',
+      position: {x: -600, y: 200},
+      params: {b: 100},
+      note: 'The radius as a fraction of the picture. A percent is out of 100, so 50% is a half.',
     },
     {
       id: 'divide-1',
@@ -94,6 +102,13 @@ export const bulgeEffect: EffectDocument = {
       position: {x: -60, y: 320},
       params: {exponent: 2},
       note: 'Squares it: multiplies it by itself. It still runs from 1 at the middle to 0 at the radius, but flattens out near the radius, so the lens melts into the picture with no hard rim.',
+    },
+    {
+      id: 'divide-3',
+      type: 'divide',
+      position: {x: 120, y: 200},
+      params: {b: 100},
+      note: 'The amount as a fraction: 100% swells the very middle all the way, -100% pinches it as far.',
     },
     {
       id: 'multiply-1',
@@ -137,8 +152,9 @@ export const bulgeEffect: EffectDocument = {
     edge({node: 'toPolar-1', port: 'distance'}, {node: 'divide-1', port: 'a'}),
     edge(
       {node: parameterNodeId('radius'), port: GHOST_PORT},
-      {node: 'divide-1', port: 'b'},
+      {node: 'divide-2', port: 'a'},
     ),
+    edge({node: 'divide-2', port: 'out'}, {node: 'divide-1', port: 'b'}),
     edge({node: 'divide-1', port: 'out'}, {node: 'minimum-1', port: 'a'}),
     edge({node: 'minimum-1', port: 'out'}, {node: 'subtract-1', port: 'b'}),
     edge({node: 'subtract-1', port: 'out'}, {node: 'power-1', port: 'base'}),
@@ -146,8 +162,9 @@ export const bulgeEffect: EffectDocument = {
     edge({node: 'power-1', port: 'out'}, {node: 'multiply-1', port: 'a'}),
     edge(
       {node: parameterNodeId('amount'), port: GHOST_PORT},
-      {node: 'multiply-1', port: 'b'},
+      {node: 'divide-3', port: 'a'},
     ),
+    edge({node: 'divide-3', port: 'out'}, {node: 'multiply-1', port: 'b'}),
     edge({node: 'multiply-1', port: 'out'}, {node: 'subtract-2', port: 'b'}),
     edge(
       {node: 'toPolar-1', port: 'distance'},
