@@ -70,19 +70,21 @@ Making it the World's makes that true of the data as well.
 
 ## The editor
 
-- **The layers are pages**, each of the World's layers but Main listed
-  under Map in the Toolbox's pages. A layer's page is a side panel like the
+- **The layers are pages**, listed under Map in the Toolbox's pages when
+  the World has more than one. A layer's page is a side panel like the
   Map's and the World's:
   - **Properties**: this map's background for the layer; then, under a
     heading that says they are the same in every map, its name and its
     Moves X and Moves Y.
   - **Effects**: this map's effects on the layer, each with Background
     only.
-- **The Map page is Main's page.** Main has no page of its own: its
-  background is the Map's Background, and the strip's Layer properties
-  on Main opens the Map page. The Map's effects are the world's, which
-  filter every layer after they are drawn; an effect on Main alone, apart
-  from the others, is left to blocks.
+- **Main has a page beside another layer.** With more than one layer,
+  Main is listed with the rest, and its page holds effects on Main alone,
+  apart from the others. Alone, it has none: the strip's Layer properties
+  opens the Map page, since an effect on the only layer is an effect on
+  the world. Main's background is the Map's Background either way, shown
+  on both pages. The Map's effects are the world's, which filter every
+  layer after they are drawn.
 - **The strip** above the stage picks the layer new placements land on.
   Its add, move and remove buttons change the World. It opens a layer's
   page from its Layer properties button rather than from a click on the
@@ -108,8 +110,9 @@ Making it the World's makes that true of the data as well.
   effect blocks have no LAYER field; the compiler's rows carry the id in
   `EffectParamsState.layer`, and a learner's row has none and acts where
   its code runs.
-- **Main's page was the Map's twice over.** Both showed Main's
-  background, so Main's page was dropped and the Map page stands for it.
+- **Main's page and the Map page overlap** on Main's background. Main's
+  page was dropped for that, and put back for the one thing only it says:
+  effects on Main alone, which matter once there is another layer.
 
 ## Not in this plan
 

@@ -743,9 +743,9 @@ themes. Not seen with a screen reader.
 ### The World's layers (WORLD_LAYERS_PLAN.md)
 
 - **A layer's page is a Toolbox page button**, named "⟨name⟩ layer",
-  and its column head says "Modifying ⟨name⟩ layer". Main has none: its
-  page is the Map's, and nothing on the strip says so but where its
-  Layer properties lands.
+  and its column head says "Modifying ⟨name⟩ layer". Main alone has
+  none: its Layer properties lands on the Map page, and nothing on the
+  strip says so beforehand.
 - **The page's two owners are two headings**, On this map and On every
   map, so a reader moving by heading hears which fields change one map
   and which change all of them.

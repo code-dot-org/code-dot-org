@@ -91,7 +91,6 @@ import {
 import styles from './mapEditor.module.css';
 import {
   clampTiles,
-  DEFAULT_LAYER,
   layerPageName,
   MAX_MAP_TILES,
   MIN_MAP_TILES,
@@ -848,18 +847,16 @@ export const MapEditor = ({
           ? [{id: 'world', name: 'World', icon: 'earth-americas'}]
           : []),
         {id: 'map', name: 'Map', icon: 'map'},
-        // Each of the World's other layers; Main's page is the Map's
+        // Each of the World's layers, Main among them, once there is more
+        // than Main, whose page alone would be the Map's
         // (specs/WORLD_LAYERS_PLAN.md).
-        ...(appBuilder || withheld.has('map-layers')
+        ...(appBuilder || withheld.has('map-layers') || worldLayers.length < 2
           ? []
-          : [...worldLayers]
-              .reverse()
-              .filter(layer => layer.id !== DEFAULT_LAYER)
-              .map(layer => ({
-                id: `layer:${layer.id}`,
-                name: layerPageName(layer),
-                icon: 'layer-group',
-              }))),
+          : [...worldLayers].reverse().map(layer => ({
+              id: `layer:${layer.id}`,
+              name: layerPageName(layer),
+              icon: 'layer-group',
+            }))),
       ];
 
   /**

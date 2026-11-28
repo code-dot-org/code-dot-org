@@ -1963,10 +1963,16 @@ describe('the World’s layers on a map', () => {
     fireEvent.click(view.getByRole('button', {name: 'Sky'}));
     fireEvent.click(view.getByRole('button', {name: 'Layer properties'}));
     expect(view.onShowProperties).toHaveBeenCalledWith('layer:layer1');
-    // Main's page is the Map's.
+    // …Main's too, beside another layer, for effects on it alone.
     fireEvent.click(view.getByRole('button', {name: 'Main'}));
     fireEvent.click(view.getByRole('button', {name: 'Layer properties'}));
-    expect(view.onShowProperties).toHaveBeenLastCalledWith('map');
+    expect(view.onShowProperties).toHaveBeenLastCalledWith('layer:main');
+  });
+
+  it('opens the Map page for Main when Main is the only layer', () => {
+    const view = mountOpen(doc(), {worldLayers: [{id: 'main'}]});
+    fireEvent.click(view.getByRole('button', {name: 'Layer properties'}));
+    expect(view.onShowProperties).toHaveBeenCalledWith('map');
   });
 
   it('shows a layer’s page, writing the background to the map and the rest to the World', () => {

@@ -1112,13 +1112,12 @@ export const MapStage = ({
     : null;
   /**
    * The World's layer whose page is shown, if one is and the World has it.
-   * Never Main, whose page is the Map's.
+   * Main's only beside another layer; alone, its page is the Map's.
    */
-  const pageLayer = pageProp?.startsWith('layer:')
-    ? layers.find(
-        layer => layer.id !== DEFAULT_LAYER && `layer:${layer.id}` === pageProp,
-      )
-    : undefined;
+  const pageLayer =
+    pageProp?.startsWith('layer:') && layers.length > 1
+      ? layers.find(layer => `layer:${layer.id}` === pageProp)
+      : undefined;
   // The page's own effects: the screen's on a screen, a layer's on its page,
   // else the world's.
   const onScreen =
@@ -4504,9 +4503,9 @@ export const MapStage = ({
                 onProperties={id => {
                   setSelectedId(null);
                   setInspectingCamera(false);
-                  // Main's page is the Map's.
+                  // Main alone has no page but the Map's.
                   onShowPropertiesRef.current?.(
-                    id === DEFAULT_LAYER ? 'map' : `layer:${id}`,
+                    layers.length < 2 ? 'map' : `layer:${id}`,
                   );
                 }}
                 onAdd={() => {
