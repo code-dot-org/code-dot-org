@@ -7469,6 +7469,8 @@ const defineEffectBlocks = (owner: {
   method: string;
   /** The tooltip's description of what gets filtered. */
   filters: string;
+  /** Whether its engine method takes a layer after the values. */
+  layered?: boolean;
 }) => {
   GENERATED_WORLD_CALLS.push(
     `add${owner.method}Effect`,
@@ -7513,11 +7515,18 @@ const defineEffectBlocks = (owner: {
           `import ${importVar(path)} from ${str(path)};`,
         );
         const values = effectParamValuesCode(block, generator);
-        // No layer named: the engine's is the layer this code runs in
-        // (`World.here`).
-        return `world.add${owner.method}Effect(${str(path)}, ${importVar(path)}${
-          values ? `, ${values}` : ''
-        });\n`;
+        // No layer named, the engine's is the layer this code runs in
+        // (`World.here`); the compiler names one for a map's effects on a
+        // layer (`EffectParamsState.layer`).
+        const layer = owner.layered
+          ? (block as {effectLayer_?: string}).effectLayer_
+          : undefined;
+        const rest = layer
+          ? `, ${values || 'undefined'}, ${str(layer)}`
+          : values
+            ? `, ${values}`
+            : '';
+        return `world.add${owner.method}Effect(${str(path)}, ${importVar(path)}${rest});\n`;
       },
     },
   });
@@ -7566,6 +7575,7 @@ const EFFECT_OWNER_BLOCKS = [
     infix: 'layer',
     noun: 'this layer',
     method: 'Layer',
+    layered: true,
     filters:
       'everything this layer draws — its actors and its images together, ' +
       'leaving the other layers alone',
@@ -7582,6 +7592,7 @@ const EFFECT_OWNER_BLOCKS = [
     infix: 'background',
     noun: 'the background',
     method: 'Background',
+    layered: true,
     filters: 'the background only — the actors in front of it are not affected',
   }),
 ].flat();

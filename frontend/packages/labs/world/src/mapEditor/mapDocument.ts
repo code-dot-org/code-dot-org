@@ -81,6 +81,7 @@ const SCREEN_KEYS = [
   'rules',
   'backgroundColor',
   'worldMap',
+  'worldLayers',
 ] as const;
 
 /**

@@ -75,6 +75,7 @@ import {useWorldRuntime} from '../runtime/WorldRuntimeContext';
 import {ActorPalette, type PaletteActor} from './ActorPalette';
 import {atSize, fitLayout} from './docking';
 import {EMPTY_HISTORY, record, redo, undo, type History} from './editHistory';
+import {requestLayerRemove} from './layerRemove';
 import {
   drawsItself,
   localPictures,
@@ -90,18 +91,21 @@ import {
 import styles from './mapEditor.module.css';
 import {
   clampTiles,
+  layerName,
   MAX_MAP_TILES,
   MIN_MAP_TILES,
   parseMap,
   type MapDoc,
+  type WorldLayerDoc,
   type WorkspaceState,
   withPlacementPicked,
 } from './mapModel';
-import {MapStage} from './MapStage';
+import {MapStage, type MapPage} from './MapStage';
 import {PlaceHeading} from './PlaceHeading';
 import {PlacementScriptEditor} from './PlacementScriptEditor';
 import {withPlacePicture} from './placePicture';
-import {screenPropertyUses} from './screenProperties';
+import {screenPropertyUses, writeScreenWorldLayers} from './screenProperties';
+import {projectWorldLayers} from './worldLayers';
 import type {WorldProperty} from './worldProperties';
 import {cameraTraitChoices, worldRuleProperties} from './worldRuleProperties';
 
@@ -391,7 +395,7 @@ export const MapEditor = ({
   const [propertiesSlot, setPropertiesSlot] = useState<HTMLDivElement | null>(
     null,
   );
-  const [page, setPage] = useState<'world' | 'map'>('world');
+  const [page, setPage] = useState<MapPage>('world');
   /** What is selected on the stage, by name, and a placement's kind. */
   const [selection, setSelection] = useState<string | null>(null);
   const [selectedKind, setSelectedKind] = useState<string | undefined>();
@@ -752,6 +756,15 @@ export const MapEditor = ({
       });
     }
   };
+  // THE WORLD'S LAYERS, which every map shares (specs/WORLD_LAYERS_PLAN.md):
+  // kept on the Main Screen, and none on a screen, which is flat.
+  const worldLayers = useMemo(
+    () => (document.scriptKind === 'screen' ? [] : projectWorldLayers(files)),
+    [document, files],
+  );
+  const hasMainScreen = files[mainScreenPath] !== undefined;
+  const writeWorldLayers = (layers: WorldLayerDoc[]) =>
+    writeMainScreen(contents => writeScreenWorldLayers(contents, layers));
   const game = screenFileDocument.world!;
   const worldInspector = gameHeader
     ? {
@@ -793,10 +806,10 @@ export const MapEditor = ({
       }
     : undefined;
   /** The page shown with nothing selected: a screen has no World. */
-  const shownPage = worldInspector ? page : 'map';
+  const shownPage = worldInspector || page.startsWith('layer:') ? page : 'map';
   const isScreen = document.scriptKind === 'screen';
-  /** Pick the World, the Map or the Screen: what the column modifies. */
-  const choosePage = (chosen: 'world' | 'map') => {
+  /** Pick the World, the Map, a layer, or the Screen: what the column modifies. */
+  const choosePage = (chosen: MapPage) => {
     setPage(chosen);
     pageChosen.current = true;
     setSide('properties');
@@ -819,7 +832,13 @@ export const MapEditor = ({
       ? 'Screen'
       : shownPage === 'world'
         ? 'World'
-        : 'Map';
+        : shownPage.startsWith('layer:')
+          ? `${layerName(
+              worldLayers.find(layer => `layer:${layer.id}` === shownPage) ?? {
+                id: shownPage.slice('layer:'.length),
+              },
+            )} layer`
+          : 'Map';
   /** The pages the Toolbox offers to pick, ahead of the actors. */
   const pages = isScreen
     ? [{id: 'map', name: 'Screen', icon: 'display'}]
@@ -828,6 +847,15 @@ export const MapEditor = ({
           ? [{id: 'world', name: 'World', icon: 'earth-americas'}]
           : []),
         {id: 'map', name: 'Map', icon: 'map'},
+        // Each of the World's layers, where there is more than the one
+        // (specs/WORLD_LAYERS_PLAN.md).
+        ...(appBuilder || withheld.has('map-layers') || worldLayers.length < 2
+          ? []
+          : [...worldLayers].reverse().map(layer => ({
+              id: `layer:${layer.id}`,
+              name: `${layerName(layer)} layer`,
+              icon: 'layer-group',
+            }))),
       ];
 
   /**
@@ -1177,7 +1205,7 @@ export const MapEditor = ({
               focusTile={tileFocus}
               hidden={side !== 'toolbox'}
               pages={pages}
-              onPage={id => choosePage(id as 'world' | 'map')}
+              onPage={id => choosePage(id as MapPage)}
               // A screen holds an interface, and only that.
               fixedTab={document.scriptKind === 'screen'}
             />
@@ -1261,6 +1289,17 @@ export const MapEditor = ({
           world={worldInspector}
           cameraChoices={cameraChoices}
           heldMaps={heldMaps}
+          worldLayers={worldLayers}
+          onWorldLayers={
+            hasMainScreen && !isReadOnly ? writeWorldLayers : undefined
+          }
+          onRemoveLayer={id =>
+            void requestLayerRemove(id).then(removed => {
+              if (removed && page === `layer:${id}`) {
+                setPage('map');
+              }
+            })
+          }
           backgroundChoices={backgroundChoices}
           backgroundImages={images}
         />

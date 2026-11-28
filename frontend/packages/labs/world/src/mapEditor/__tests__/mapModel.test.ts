@@ -11,17 +11,22 @@ import {describe, expect, it} from 'vitest';
 import {TILE_SIZE, VIEWPORT_TILES} from '../../runtime/viewport';
 import {
   layersInFrontOf,
-  addLayer,
+  addWorldLayer,
   clampTiles,
   drawOrder,
   extentOf,
   hasScript,
   layerName,
   layerOfPlacement,
-  layersOf,
-  moveLayer,
-  removeLayer,
-  withLayer,
+  mapLayerOf,
+  mapUsesLayer,
+  mapWithoutLayer,
+  moveWorldLayer,
+  removeWorldLayer,
+  withLayerEffects,
+  withWorldLayer,
+  worldLayersOf,
+  type WorldLayerDoc,
   withPlacementLayer,
   withBackground,
   withScreenBackground,
@@ -577,7 +582,7 @@ describe('a placement’s workspace', () => {
   });
 });
 
-describe('a map’s layers', () => {
+describe('the World’s layers', () => {
   const base = (): MapDoc => ({
     type: 'map',
     size: {width: 10, height: 10},
@@ -587,81 +592,145 @@ describe('a map’s layers', () => {
       {type: 'actors/coin', id: 'b', layer: 'layer1'},
       {type: 'actors/coin', id: 'c'},
     ],
-    layers: [{id: 'layer1', name: 'Sky'}, {id: 'main'}],
   });
+  const WORLD: WorldLayerDoc[] = [{id: 'layer1', name: 'Sky'}, {id: 'main'}];
 
-  it('always has the default, at the back unless the map places it', () => {
-    expect(layersOf({...base(), layers: undefined}).map(l => l.id)).toEqual([
+  it('always have the default, at the back unless the World places it', () => {
+    expect(worldLayersOf(undefined).map(l => l.id)).toEqual(['main']);
+    expect(worldLayersOf([{id: 'layer1'}]).map(l => l.id)).toEqual([
       'main',
+      'layer1',
     ]);
-    expect(
-      layersOf({...base(), layers: [{id: 'layer1'}]}).map(l => l.id),
-    ).toEqual(['main', 'layer1']);
-    expect(layersOf(base()).map(l => l.id)).toEqual(['layer1', 'main']);
+    expect(worldLayersOf(WORLD).map(l => l.id)).toEqual(['layer1', 'main']);
   });
 
-  it('is kept through parseMap, with a placement’s layer', () => {
-    const map = parseMap(JSON.stringify(base()));
-    expect(map.layers).toEqual(base().layers);
-    expect(map.actors[1].layer).toBe('layer1');
-    // A map that says nothing keeps saying nothing.
-    expect(parseMap('{"type":"map","actors":[]}').layers).toBeUndefined();
+  it('gain, in front, a layer a map uses that the World does not state', () => {
+    const brought = {
+      ...base(),
+      actors: [{type: 'actors/coin', id: 'd', layer: 'fog'}],
+      layers: [{id: 'rain', background: {sprite: 'rain.png'}}],
+    };
+    expect(worldLayersOf(WORLD, [base(), brought]).map(l => l.id)).toEqual([
+      'layer1',
+      'main',
+      'fog',
+      'rain',
+    ]);
   });
 
-  it('names a layer by its name, and the default when it has none', () => {
+  it('name a layer by its name, and the default when it has none', () => {
     expect(layerName({id: 'layer1', name: 'Sky'})).toBe('Sky');
     expect(layerName({id: 'main'})).toBe('Main');
     expect(layerName({id: 'layer2'})).toBe('layer2');
   });
 
-  it('adds one in front, under the lowest id free', () => {
-    const {doc, id} = addLayer(base());
+  it('add one in front, under the lowest id free', () => {
+    const {layers, id} = addWorldLayer(WORLD);
     expect(id).toBe('layer2');
-    expect(layersOf(doc).map(l => l.id)).toEqual(['layer1', 'main', 'layer2']);
-    expect(layersOf(doc).at(-1)!.name).toBe('Layer 2');
+    expect(layers.map(l => l.id)).toEqual(['layer1', 'main', 'layer2']);
+    expect(layers.at(-1)!.name).toBe('Layer 2');
   });
 
-  it('removes one, its placements falling back to the default', () => {
-    const next = removeLayer(base(), 'layer1');
-    expect(layersOf(next).map(l => l.id)).toEqual(['main']);
-    expect(next.actors[1]).toEqual({type: 'actors/coin', id: 'b'});
-    // …and never the default.
-    expect(removeLayer(base(), 'main')).toEqual(base());
+  it('remove one, and never the default', () => {
+    expect(removeWorldLayer(WORLD, 'layer1').map(l => l.id)).toEqual(['main']);
+    expect(removeWorldLayer(WORLD, 'main')).toEqual(WORLD);
   });
 
-  it('moves one nearer the front or the back, and stops at the ends', () => {
-    expect(layersOf(moveLayer(base(), 'layer1', 1)).map(l => l.id)).toEqual([
+  it('move one nearer the front or the back, and stop at the ends', () => {
+    expect(moveWorldLayer(WORLD, 'layer1', 1).map(l => l.id)).toEqual([
       'main',
       'layer1',
     ]);
-    expect(moveLayer(base(), 'layer1', -1)).toEqual(base());
+    expect(moveWorldLayer(WORLD, 'layer1', -1)).toEqual(WORLD);
   });
 
-  it('changes a layer’s own values, and its background', () => {
-    const moved = withLayer(base(), 'layer1', {parallax: {x: 0.2, y: 0}});
-    expect(layersOf(moved)[0].parallax).toEqual({x: 0.2, y: 0});
-
-    const drawn = withBackground(base(), 'layer1', {sprite: 'sky.png'});
-    expect(layersOf(drawn)[0].background).toEqual({sprite: 'sky.png'});
-    // A background with nothing left to say is dropped from the document.
-    const cleared = withBackground(drawn, 'layer1', {sprite: ''});
-    expect(layersOf(cleared)[0].background).toBeUndefined();
-    // A change to a map with no list yet makes the list.
-    const first = withBackground({...base(), layers: undefined}, 'main', {
-      repeat: true,
+  it('change a name or a parallax, and drop what says nothing', () => {
+    const far = withWorldLayer(WORLD, 'layer1', {parallax: {x: 0.2, y: 0}});
+    expect(far[0].parallax).toEqual({x: 0.2, y: 0});
+    const near = withWorldLayer(far, 'layer1', {parallax: {x: 1, y: 1}});
+    expect(near[0]).not.toHaveProperty('parallax');
+    expect(withWorldLayer(WORLD, 'layer1', {name: ' '})[0]).toEqual({
+      id: 'layer1',
     });
-    expect(first.layers).toEqual([{id: 'main', background: {repeat: true}}]);
+  });
+
+  it('draw by the World’s order, then as the document lists them', () => {
+    expect(drawOrder(base(), WORLD).map(actor => actor.id)).toEqual([
+      'b',
+      'a',
+      'c',
+    ]);
+  });
+
+  it('in front of one are those after it, back to front', () => {
+    const three = [{id: 'sky'}, {id: 'main'}, {id: 'front'}];
+    expect([...layersInFrontOf(three, 'sky')]).toEqual(['main', 'front']);
+    expect([...layersInFrontOf(three, 'front')]).toEqual([]);
+    expect([...layersInFrontOf(three, 'gone')]).toEqual([]);
+  });
+});
+
+describe('what a map says about a layer', () => {
+  const base = (): MapDoc => ({
+    type: 'map',
+    size: {width: 10, height: 10},
+    tile: {width: 32, height: 32},
+    actors: [
+      {type: 'actors/coin', id: 'a'},
+      {type: 'actors/coin', id: 'b', layer: 'layer1'},
+    ],
+  });
+  const tint = {effect: 'effects/tint', on: true};
+
+  it('is nothing until something is said', () => {
+    expect(mapLayerOf(base(), 'layer1')).toEqual({id: 'layer1'});
+    expect(parseMap(JSON.stringify(base())).layers).toBeUndefined();
+  });
+
+  it('keeps a background, and drops one with nothing left to say', () => {
+    const drawn = withBackground(base(), 'layer1', {sprite: 'sky.png'});
+    expect(drawn.layers).toEqual([
+      {id: 'layer1', background: {sprite: 'sky.png'}},
+    ]);
+    expect(parseMap(JSON.stringify(drawn)).layers).toEqual(drawn.layers);
+    const cleared = withBackground(drawn, 'layer1', {sprite: ''});
+    expect(cleared).not.toHaveProperty('layers');
+  });
+
+  it('keeps effects beside the background, and none is said by nothing', () => {
+    const drawn = withBackground(base(), 'main', {sprite: 'sky.png'});
+    const tinted = withLayerEffects(drawn, 'main', [tint]);
+    expect(mapLayerOf(tinted, 'main')).toEqual({
+      id: 'main',
+      background: {sprite: 'sky.png'},
+      effects: [tint],
+    });
+    expect(mapLayerOf(withLayerEffects(tinted, 'main', []), 'main')).toEqual({
+      id: 'main',
+      background: {sprite: 'sky.png'},
+    });
+  });
+
+  it('is dropped with the layer, what was on it falling back to the default', () => {
+    const drawn = withBackground(base(), 'layer1', {sprite: 'sky.png'});
+    expect(mapUsesLayer(drawn, 'layer1')).toBe(true);
+    const gone = mapWithoutLayer(drawn, 'layer1');
+    expect(gone).not.toHaveProperty('layers');
+    expect(gone.actors[1]).toEqual({type: 'actors/coin', id: 'b'});
+    expect(mapUsesLayer(gone, 'layer1')).toBe(false);
+    // …and a map that never used it is the same map.
+    const untouched = base();
+    expect(mapWithoutLayer(untouched, 'other')).toBe(untouched);
   });
 
   it('gives a screen one background of its own, and no layers', () => {
     // A screen is flat (specs/ONE_WORLD_PLAN.md).
-    const screen = {...base(), layers: undefined};
+    const screen = base();
     const drawn = withScreenBackground(screen, {sprite: 'title.png'});
     expect(drawn.background).toEqual({sprite: 'title.png'});
     expect(drawn.layers).toBeUndefined();
     const tiled = withScreenBackground(drawn, {repeat: true});
     expect(tiled.background).toEqual({sprite: 'title.png', repeat: true});
-    // …and one with nothing left to say is dropped from the document.
     const cleared = withScreenBackground(drawn, {sprite: ''});
     expect('background' in cleared).toBe(false);
   });
@@ -670,10 +739,6 @@ describe('a map’s layers', () => {
     expect(withPlacementLayer(base().actors[0], 'layer1').layer).toBe('layer1');
     expect('layer' in withPlacementLayer(base().actors[1], 'main')).toBe(false);
     expect(layerOfPlacement(base().actors[0])).toBe('main');
-  });
-
-  it('draws by layer depth, then as the document lists them', () => {
-    expect(drawOrder(base()).map(actor => actor.id)).toEqual(['b', 'a', 'c']);
   });
 });
 
@@ -736,17 +801,5 @@ describe('withEventHandler', () => {
       'world_on_Space_CreatedEvent',
     );
     expect(added.blocks!.blocks!.blocks).toHaveLength(1);
-  });
-});
-
-describe('the layers in front of one', () => {
-  const map = {
-    ...parseMap('{}'),
-    layers: [{id: 'sky'}, {id: 'main'}, {id: 'front'}],
-  };
-  it('are those after it, back to front', () => {
-    expect([...layersInFrontOf(map, 'sky')]).toEqual(['main', 'front']);
-    expect([...layersInFrontOf(map, 'front')]).toEqual([]);
-    expect([...layersInFrontOf(map, 'gone')]).toEqual([]);
   });
 });

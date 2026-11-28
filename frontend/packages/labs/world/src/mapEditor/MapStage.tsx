@@ -32,7 +32,7 @@ import type {
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
 } from 'react';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 
 import Accordion from '@code-dot-org/component-library/accordion';
@@ -109,20 +109,22 @@ import {
   type Size,
   type Vec,
   type View,
-  addLayer,
   asNum,
   DEFAULT_LAYER,
   hasScript,
   layerName,
+  addWorldLayer,
+  worldLayersOf,
+  mapLayerOf,
+  moveWorldLayer,
+  withLayerEffects,
+  withWorldLayer,
+  type WorldLayerDoc,
   layerOfPlacement,
   layersInFrontOf,
-  layersOf,
-  moveLayer,
   parentIdOf,
-  removeLayer,
   renamePlacementReferences,
   withoutPlacement,
-  withLayer,
   withPlacementAnchor,
   withMapEffects,
   withPlacementEffects,
@@ -267,6 +269,9 @@ const DEG2RAD = Math.PI / 180;
  */
 const STANDARD_WINDOW: Size = {w: VIEWPORT_WIDTH, h: VIEWPORT_HEIGHT};
 
+/** What the column shows with nothing selected; a layer's page by its id. */
+export type MapPage = 'world' | 'map' | `layer:${string}`;
+
 export interface MapStageProps {
   /** The document this stage edits: its grid, and the placements it owns. */
   doc: MapDoc;
@@ -360,10 +365,11 @@ export interface MapStageProps {
    */
   facet?: 'properties' | 'effects';
   /**
-   * Whose properties show with nothing selected: the World's, or the map's.
-   * The World's by default, where there is one.
+   * Whose properties show with nothing selected: the World's, the map's, or
+   * one of the World's layers as `layer:<id>`. The World's by default, where
+   * there is one.
    */
-  page?: 'world' | 'map';
+  page?: MapPage;
   /**
    * Told what is selected, by name and, for a placement, its kind's path; or
    * null when nothing is.
@@ -372,7 +378,7 @@ export interface MapStageProps {
   /** The selection is let go of each time this changes from 0. */
   letGoAsked?: number;
   /** Show the properties of `page`, for a lesson that points at them. */
-  onShowProperties?: (page: 'world' | 'map') => void;
+  onShowProperties?: (page: MapPage) => void;
   /** Show the toolbox, for a lesson that points at the palette. */
   onShowToolbox?: () => void;
   /** The Main Screen's name, which is the game's, with its own properties. */
@@ -449,6 +455,15 @@ export interface MapStageProps {
    * an empty box.
    */
   heldMaps?: Readonly<Record<string, MapDoc>>;
+  /**
+   * The World's layers, back to front (specs/WORLD_LAYERS_PLAN.md); absent,
+   * the default alone. A screen has none.
+   */
+  worldLayers?: readonly WorldLayerDoc[];
+  /** Change the World's layers: every map's. Absent, they cannot be. */
+  onWorldLayers?: (layers: WorldLayerDoc[]) => void;
+  /** Take a layer out of the World and out of every map. */
+  onRemoveLayer?: (id: string) => void;
   /**
    * The project's backgrounds, by file name, for a layer's two slots — and
    * the same images decoded, so the canvas can draw the one a slot names
@@ -604,6 +619,9 @@ export const MapStage = ({
   screenCode = false,
   world,
   heldMaps,
+  worldLayers: worldLayersProp,
+  onWorldLayers,
+  onRemoveLayer,
   backgroundChoices,
   backgroundImages,
   placing,
@@ -674,15 +692,23 @@ export const MapStage = ({
   /** The note a withheld control points at, or nothing when it is held. */
   const note = (id: Affordance, where: string) =>
     locked(id) ? <WithheldNote affordance={id} id={noteId(id, where)} /> : null;
-  /**
-   * The layer a new placement lands on, and the one the strip shows as
-   * selected; and whether its inspector is open, which it is from a click on
-   * its row until it is closed or a placement is selected.
-   */
+  /** The layer a new placement lands on, and the one the strip shows as selected. */
   const [selectedLayer, setSelectedLayer] = useState(DEFAULT_LAYER);
+  // …with any this map uses that the World does not state yet, as the engine
+  // makes them (`layersFor`); a screen has none.
+  const layers: readonly WorldLayerDoc[] = useMemo(
+    () => worldLayersOf(worldLayersProp, canDock ? [] : [map]),
+    [worldLayersProp, canDock, map],
+  );
+  // A layer taken out of the World leaves the default selected; one the
+  // learner kept, when asked, stays.
+  useEffect(() => {
+    if (!layers.some(layer => layer.id === selectedLayer)) {
+      setSelectedLayer(DEFAULT_LAYER);
+    }
+  }, [layers, selectedLayer]);
   /** Whether the layers in front of the selected one are drawn anyway. */
   const [allLayers, setAllLayers] = useState(false);
-  const [inspectingLayer, setInspectingLayer] = useState(false);
   /** Whether the selected Viewport's camera is open in its inspector. */
   const [inspectingCamera, setInspectingCamera] = useState(false);
   // Opening the camera's inspector removes the row pressed, and closing it
@@ -692,12 +718,10 @@ export const MapStage = ({
   );
   /** The Scroll View opened to arrange what it holds, by id. */
   const [openedScroll, setOpenedScroll] = useState<string | null>(null);
-  // A placement selected closes the layer's and the camera's inspectors, so
-  // deselecting it goes back to the world's rather than to one nobody asked
-  // for again.
+  // A placement selected closes the camera's inspector, so deselecting it
+  // goes back to the world's rather than to one nobody asked for again.
   useEffect(() => {
     if (selectedId) {
-      setInspectingLayer(false);
       setInspectingCamera(false);
     }
   }, [selectedId]);
@@ -949,9 +973,9 @@ export const MapStage = ({
    */
   const hiddenLayers =
     panels.layers && !allLayers
-      ? layersInFrontOf(map, selectedLayer)
+      ? layersInFrontOf(layers, selectedLayer)
       : new Set<string>();
-  const layerIds = new Set(layersOf(map).map(layer => layer.id));
+  const layerIds = new Set(layers.map(layer => layer.id));
   /** Whether a placement is on a layer that is drawn. */
   const shown = (actor: Placement) =>
     !hiddenLayers.has(
@@ -1063,8 +1087,8 @@ export const MapStage = ({
         id: `${name}-${crypto.randomUUID().slice(0, 8)}`,
         properties: {positional: {position: pos}},
       },
-      // On the layer the strip has selected, if the map still has it.
-      layersOf(map).some(layer => layer.id === selectedLayer)
+      // On the layer the strip has selected, if the World still has it.
+      layers.some(layer => layer.id === selectedLayer)
         ? selectedLayer
         : DEFAULT_LAYER,
     );
@@ -1085,15 +1109,29 @@ export const MapStage = ({
   const selectedActor = selectedId
     ? (map.actors.find(a => a.id === selectedId) ?? null)
     : null;
-  // The page's own effects: the screen's on a screen, else the world's.
+  /** The World's layer whose page is shown, if one is and the World has it. */
+  const pageLayer = pageProp?.startsWith('layer:')
+    ? layers.find(layer => `layer:${layer.id}` === pageProp)
+    : undefined;
+  // The page's own effects: the screen's on a screen, a layer's on its page,
+  // else the world's.
   const onScreen =
     canDock && (pageProp ?? (world ? 'world' : 'map')) !== 'world';
   const pageEffects = useEffectsPanel({
-    effects: map.effects ?? [],
-    onEffects: effects => commit(withMapEffects(mapRef.current, effects)),
-    empty: onScreen
-      ? 'No effects on the screen. One here filters all of it: every view, and what is drawn around and over them.'
-      : 'No effects on the world. One here filters the whole map, through every view onto it, and stays put on the map as the camera moves. Set Background only to filter the background picture and leave the actors alone.',
+    effects: pageLayer
+      ? (mapLayerOf(map, pageLayer.id).effects ?? [])
+      : (map.effects ?? []),
+    onEffects: effects =>
+      commit(
+        pageLayer
+          ? withLayerEffects(mapRef.current, pageLayer.id, effects)
+          : withMapEffects(mapRef.current, effects),
+      ),
+    empty: pageLayer
+      ? `No effects on the ${layerName(pageLayer)} layer on this map. One here filters what is on the layer and its background, and leaves the other layers alone. Set Background only to filter its background picture alone.`
+      : onScreen
+        ? 'No effects on the screen. One here filters all of it: every view, and what is drawn around and over them.'
+        : 'No effects on the world. One here filters the whole map, through every view onto it, and stays put on the map as the camera moves. Set Background only to filter the background picture and leave the actors alone.',
     backgroundOption: !onScreen,
     isReadOnly,
   });
@@ -1140,7 +1178,6 @@ export const MapStage = ({
       if (found !== current) {
         setSelectedId(found.id);
       }
-      setInspectingLayer(false);
       return true;
     });
     return () => setRevealer('placement', null);
@@ -1158,7 +1195,6 @@ export const MapStage = ({
       }
       if (panel === 'palette') {
         setSelectedId(null);
-        setInspectingLayer(false);
         setInspectingCamera(false);
         onShowToolboxRef.current?.();
         return true;
@@ -1175,10 +1211,6 @@ export const MapStage = ({
 
   /** The selected placement's kind, when it has a file of its own. */
   const selectedKind = selectedActor ? kinds?.[selectedActor.type] : undefined;
-  /** The layer whose inspector is open, if the map still has it. */
-  const inspectedLayer = layersOf(map).find(
-    layer => layer.id === selectedLayer,
-  );
   // The selected type's editable schema (trait groups), introspected in the
   // sandbox; empty until it arrives, or `[]` when nothing is selected.
   const selectedSchema: ActorSchema = selectedActor
@@ -1247,7 +1279,6 @@ export const MapStage = ({
       actors: [...mapRef.current.actors, {type, id}],
     });
     setSelectedId(id);
-    setInspectingLayer(false);
   };
 
   /**
@@ -2859,7 +2890,6 @@ export const MapStage = ({
       return;
     }
     setSelectedId(hit.id);
-    setInspectingLayer(false);
     onEditScript?.(hit.id);
   };
 
@@ -3210,7 +3240,6 @@ export const MapStage = ({
     // (specs/LAYERS_PLAN.md): a layer's background, then what is placed on
     // it in the document's order. A placement naming a
     // layer the map no longer has is on the default, as the engine puts it.
-    const layers = layersOf(map);
     const known = new Set(layers.map(layer => layer.id));
     /** One slot's image over the map: stretched to it, or tiled across it. */
     const drawSlot = (slot: MapSlotDoc | undefined) => {
@@ -3286,7 +3315,7 @@ export const MapStage = ({
       if (decorate && hiddenLayers.has(layer.id)) {
         continue;
       }
-      drawSlot(layer.background);
+      drawSlot(mapLayerOf(map, layer.id).background);
       for (const actor of map.actors) {
         const on = known.has(layerOfPlacement(actor))
           ? layerOfPlacement(actor)
@@ -3634,9 +3663,11 @@ export const MapStage = ({
   // sets — offered in the inspector with nothing selected, so that a map has
   // a background without the Layers panel having to be found first. A
   // screen's is its own, since a screen has no layers.
-  const backLayer = layersOf(map)[0];
+  const backLayer = layers[0];
   const backgroundProps = {
-    background: canDock ? map.background : backLayer.background,
+    background: canDock
+      ? map.background
+      : mapLayerOf(map, backLayer.id).background,
     backgrounds: backgroundChoices ?? [],
     onBackground: (change: Partial<MapSlotDoc>) =>
       commit(
@@ -3727,9 +3758,7 @@ export const MapStage = ({
       setCameraFocus(null);
     }
   }, [cameraFocus, inspectedCamera]);
-  const inspecting = Boolean(
-    selectedActor || inspectedCamera || (inspectingLayer && inspectedLayer),
-  );
+  const inspecting = Boolean(selectedActor || inspectedCamera);
   // A kind the game has not described yet has no trait groups to show, and
   // tabbing through before they come passes over them.
   const traitsPending =
@@ -3757,12 +3786,15 @@ export const MapStage = ({
     ? null
     : selectedActor
       ? `${kindName(selectedActor.type)}${inspectedCamera ? ' camera' : ''}`
-      : inspectedLayer
-        ? `${layerName(inspectedLayer)} layer`
-        : null;
+      : null;
   /** Whose properties the column shows with nothing selected. */
   const page = pageProp ?? (world ? 'world' : 'map');
-  const pageName = page === 'world' && world ? 'World' : mapTitle;
+  const pageName =
+    page === 'world' && world
+      ? 'World'
+      : pageLayer
+        ? `${layerName(pageLayer)} layer`
+        : mapTitle;
   const wasInspecting = useRef(inspecting);
   useEffect(() => {
     onSelection?.(selectionLabel, selectedActor?.type);
@@ -3784,7 +3816,6 @@ export const MapStage = ({
   /** Let go of the selection, leaving focus where it is. */
   const letGo = () => {
     setSelectedId(null);
-    setInspectingLayer(false);
     setInspectingCamera(false);
   };
   useEffect(() => {
@@ -3840,7 +3871,6 @@ export const MapStage = ({
           className={styles.layerRow}
           onClick={() => {
             setInspectingCamera(true);
-            setInspectingLayer(false);
             setCameraFocus('inspector');
           }}
         >
@@ -3857,7 +3887,7 @@ export const MapStage = ({
       </section>
     ) : null;
 
-  /** The inspectors of a selection: a placement's, its camera's, a layer's. */
+  /** The inspectors of a selection: a placement's, or its camera's. */
   const selectionInspectors = (
     <>
       {inspectedCamera && cameraEditor && (
@@ -3879,23 +3909,6 @@ export const MapStage = ({
             setInspectingCamera(false);
             setCameraFocus('row');
           }}
-          isReadOnly={isReadOnly}
-        />
-      )}
-      {!selectedActor && inspectingLayer && inspectedLayer && (
-        <LayerInspector
-          // Re-keyed on what the document says, so a change from outside —
-          // and a different layer — is what the fields show.
-          key={JSON.stringify(inspectedLayer)}
-          layer={inspectedLayer}
-          backgrounds={backgroundChoices ?? []}
-          onChange={change =>
-            commit(withLayer(mapRef.current, inspectedLayer.id, change))
-          }
-          onBackground={change =>
-            commit(withBackground(mapRef.current, inspectedLayer.id, change))
-          }
-          onClose={() => setInspectingLayer(false)}
           isReadOnly={isReadOnly}
         />
       )}
@@ -4153,7 +4166,7 @@ export const MapStage = ({
               }
             />
           )}
-          {!appBuilder && !locked('map-layers') && layersOf(map).length > 1 && (
+          {!appBuilder && !locked('map-layers') && layers.length > 1 && (
             <SimpleDropdown
               name="actor-layer"
               labelText="Layer"
@@ -4161,7 +4174,7 @@ export const MapStage = ({
               className={styles.inspectorDropdown}
               disabled={isReadOnly}
               selectedValue={layerOfPlacement(selectedActor)}
-              items={[...layersOf(map)].reverse().map(layer => ({
+              items={[...layers].reverse().map(layer => ({
                 value: layer.id,
                 text: layerName(layer),
               }))}
@@ -4235,41 +4248,57 @@ export const MapStage = ({
     </>
   );
 
-  /** The page's own properties: the World's, or the map's or screen's. */
-  const pageInspector =
-    page === 'world' && world ? (
-      <WorldInspector
-        // NOT re-keyed on the header, though that is the obvious way to
-        // make a change from outside show: a remount closes the rule
-        // groups and the vector popover, and a drag on the grid commits
-        // on every move. The inspector follows the header itself.
-        {...world}
-        hideHead={propertiesSlot !== undefined}
-        isReadOnly={isReadOnly}
-      />
-    ) : (
-      <MapInspector
-        title={mapTitle}
-        hideHead={propertiesSlot !== undefined}
-        name={screenName?.name}
-        onRename={screenName?.onRename}
-        backgroundColor={map.backgroundColor}
-        onBackgroundColor={color => {
-          const next = {...mapRef.current};
-          if (color) {
-            next.backgroundColor = color;
-          } else {
-            delete next.backgroundColor;
-          }
-          commit(next);
-        }}
-        theme={map.theme}
-        themeOptions={themeOptions}
-        onTheme={path => commit({...mapRef.current, theme: path})}
-        {...backgroundProps}
-        isReadOnly={isReadOnly}
-      />
-    );
+  /** The page's own properties: the World's, a layer's, or the map's or screen's. */
+  const pageInspector = pageLayer ? (
+    <LayerInspector
+      // Re-keyed on what the World and the map say, so a change from outside
+      // — and a different layer — is what the fields show.
+      key={JSON.stringify(pageLayer)}
+      layer={pageLayer}
+      background={mapLayerOf(map, pageLayer.id).background}
+      backgrounds={backgroundChoices ?? []}
+      onChange={change =>
+        onWorldLayers?.(withWorldLayer(layers, pageLayer.id, change))
+      }
+      onBackground={change =>
+        commit(withBackground(mapRef.current, pageLayer.id, change))
+      }
+      hideHead={propertiesSlot !== undefined}
+      isReadOnly={isReadOnly || !onWorldLayers}
+    />
+  ) : page === 'world' && world ? (
+    <WorldInspector
+      // NOT re-keyed on the header, though that is the obvious way to
+      // make a change from outside show: a remount closes the rule
+      // groups and the vector popover, and a drag on the grid commits
+      // on every move. The inspector follows the header itself.
+      {...world}
+      hideHead={propertiesSlot !== undefined}
+      isReadOnly={isReadOnly}
+    />
+  ) : (
+    <MapInspector
+      title={mapTitle}
+      hideHead={propertiesSlot !== undefined}
+      name={screenName?.name}
+      onRename={screenName?.onRename}
+      backgroundColor={map.backgroundColor}
+      onBackgroundColor={color => {
+        const next = {...mapRef.current};
+        if (color) {
+          next.backgroundColor = color;
+        } else {
+          delete next.backgroundColor;
+        }
+        commit(next);
+      }}
+      theme={map.theme}
+      themeOptions={themeOptions}
+      onTheme={path => commit({...mapRef.current, theme: path})}
+      {...backgroundProps}
+      isReadOnly={isReadOnly}
+    />
+  );
   const propertiesInspector = pageInspector;
   /** The selection's effects: a placement's own, else the page's. */
   const {list: effectsList, foot: effectsFoot} = selectedActor
@@ -4463,29 +4492,26 @@ export const MapStage = ({
               </div>
             ) : (
               <LayerPanel
-                layers={layersOf(map)}
+                layers={layers}
                 selected={selectedLayer}
-                onSelect={id => {
-                  setSelectedLayer(id);
-                  setInspectingLayer(true);
-                  setInspectingCamera(false);
+                onSelect={setSelectedLayer}
+                onProperties={id => {
                   setSelectedId(null);
+                  setInspectingCamera(false);
+                  onShowPropertiesRef.current?.(`layer:${id}`);
                 }}
                 onAdd={() => {
-                  const made = addLayer(mapRef.current);
-                  commit(made.doc);
+                  const made = addWorldLayer(layers);
+                  onWorldLayers?.(made.layers);
                   setSelectedLayer(made.id);
-                  setInspectingLayer(true);
-                  setSelectedId(null);
                 }}
-                onRemove={id => {
-                  commit(removeLayer(mapRef.current, id));
-                  setSelectedLayer(DEFAULT_LAYER);
-                }}
-                onMove={(id, by) => commit(moveLayer(mapRef.current, id, by))}
+                onRemove={id => onRemoveLayer?.(id)}
+                onMove={(id, by) =>
+                  onWorldLayers?.(moveWorldLayer(layers, id, by))
+                }
                 showAll={allLayers}
                 onShowAll={setAllLayers}
-                isReadOnly={isReadOnly}
+                isReadOnly={isReadOnly || !onWorldLayers}
               />
             ))}
           <RecordPanel
@@ -4494,7 +4520,6 @@ export const MapStage = ({
             selected={selectedId}
             onSelect={id => {
               setSelectedId(id);
-              setInspectingLayer(false);
             }}
             onAdd={addRecord}
             onRemove={deleteActor}

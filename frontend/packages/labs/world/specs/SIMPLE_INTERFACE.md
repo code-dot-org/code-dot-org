@@ -463,6 +463,11 @@ these layers do not impede visibility of the editing layer. The base properties
 which typically show Map properties in general will also show layer properties.
 Layers have a background and can get their own Effect toggled for it.
 
+(As built, specs/WORLD_LAYERS_PLAN.md: the layers are the World's, the same
+on every map. The strip picks the layer new actors go on; a layer's page,
+listed under Map in the Toolbox, holds this map's background and effects for
+it and the World's name and parallax.)
+
 Actors added to the layer are rendered in that layer. They might interact with
 actors in other layers, potentially. We can revisit that decision later. For
 simplicity, the actors in all layers are generally considered in the same space

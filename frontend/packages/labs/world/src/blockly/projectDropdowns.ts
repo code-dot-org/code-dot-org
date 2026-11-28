@@ -29,7 +29,7 @@ import {
   setProjectStyleFiles,
   setProjectStyleNames,
   setProjectEffectParameters,
-  setMapLayers,
+  setWorldLayers,
   setProjectMaps,
   setProjectScreens,
   setProjectRuleModules,
@@ -44,7 +44,7 @@ import {
   projectStyleFileOptions,
   projectStyleNames,
   projectEffectParameters,
-  mapLayerOptions,
+  worldLayerOptions,
   projectMapActorTypes,
   projectScreenActorTypes,
   projectOwnMetas,
@@ -153,7 +153,7 @@ export function refreshProjectDropdowns(
   const maps = projectMapActorTypes(files);
   setProjectMaps(maps);
   setProjectScreens(projectScreenActorTypes(files));
-  setMapLayers(mapLayerOptions(files));
+  setWorldLayers(worldLayerOptions(files));
   // The `use rule` dropdown offers the project's own rule modules (under
   // `rules/`) alongside the built-ins.
   const ruleModules = projectRuleOptions(files);

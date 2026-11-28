@@ -181,7 +181,12 @@ world` rows in its script, run while it is loaded, and a screen's to
 effect set to Background only (`ActorEffect.background`) compiles to an
 `add effect … to the background` row instead: it filters the back layer's
 picture, the one the Map inspector's Background sets, and leaves the actors
-alone. A screen has no layers, so its panel does not offer it.
+alone. A screen has no layers, so its panel does not offer it. A layer's page
+has the same panel, for the map's effects on that layer alone
+(`MapLayerDoc.effects`, specs/WORLD_LAYERS_PLAN.md): each compiles to an
+`add effect … to this layer` row, or with Background only an `add effect … to
+the background` row, naming the layer by id in the row's extra state, which
+only the compiler writes.
 
 That leaves room for a third scope nobody needs yet — an effect on a VIEWPORT
 alone, applying to that one region even when it shares a Camera with another.
@@ -414,9 +419,10 @@ the map.
 ## Layers
 
 (Superseded in part: an interface is not a layer. Lives and a score are
-placements on a screen, which no camera moves, and `fit` is gone; a layer is
-a map's, with a name, a parallax and a background (specs/ONE_WORLD_PLAN.md).
-What follows is the design as it was.)
+placements on a screen, which no camera moves, and `fit` is gone
+(specs/ONE_WORLD_PLAN.md). A layer is the World's, with a name and a
+parallax, and each map gives it a background and effects
+(specs/WORLD_LAYERS_PLAN.md). What follows is the design as it was.)
 
 The introduction of a Camera means that we may need to render the Camera output
 independently of other Actors which might not be part of the game scene. We

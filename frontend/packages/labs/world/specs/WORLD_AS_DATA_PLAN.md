@@ -155,7 +155,9 @@ Steps 2 and 3 change no output.
   offer that map's layers under that map's names (`mapLayerOptions`, read
   by the block's file through `editingFileModule`). Nothing registers
   every map's layers any more.
-- **Layers named for the whole project.** A project could name its layers
+- **Layers named for the whole project.** BUILT, November 2026, as the
+  World's layers (specs/WORLD_LAYERS_PLAN.md); the two items above are
+  superseded by it. A project could name its layers
   once, and each map use those it has; a block anywhere could then name
   one, and find nothing in a map without it, as `World.addActor` already
   places into the default for a layer a map lacks. Not built: a layer is

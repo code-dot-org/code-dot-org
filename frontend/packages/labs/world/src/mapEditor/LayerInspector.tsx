@@ -1,15 +1,13 @@
-// The inspector for a LAYER: its name, how it moves with the camera, and its
-// background (specs/LAYERS_PLAN.md). Something drawn in FRONT of the actors is
-// a layer above them, with a background of its own.
+// A layer's page: what this map gives it, and what the World says about it
+// (specs/WORLD_LAYERS_PLAN.md).
 //
-// Shown when a layer is opened from the strip and no placement is selected.
-// A factor is a multiplier per axis — `(1, 1)` moves with the view, `(0.2,
-// 0)` is a sky that shifts as the player walks and stays put when they jump.
-// What must ignore the camera altogether is a screen's, not a layer's
-// (specs/ONE_WORLD_PLAN.md). Each slot is an image from the project's
-// backgrounds, stretched over the map or tiled across it, and an offset.
+// Two owners on one page, said as two headings. The background is the map's:
+// another level shows another sky on the same layer. The name and how the
+// layer moves with the camera are the World's, the same in every map — a
+// factor of `(0.2, 0)` is a far sky that shifts as the player walks and stays
+// put when they jump. Its effects are the page's Effects tab.
 
-import {Button, Typography} from '@mui/material';
+import {Typography} from '@mui/material';
 import type {ChangeEvent, KeyboardEvent} from 'react';
 import {useState} from 'react';
 
@@ -19,15 +17,20 @@ import fields from '../formFields.module.css';
 
 import {BackgroundField} from './BackgroundField';
 import styles from './mapEditor.module.css';
-import {layerName, type MapLayerDoc, type MapSlotDoc} from './mapModel';
+import {layerName, type MapSlotDoc, type WorldLayerDoc} from './mapModel';
 
 export interface LayerInspectorProps {
-  layer: MapLayerDoc;
+  /** The World's layer. */
+  layer: WorldLayerDoc;
+  /** This map's background for it. */
+  background: MapSlotDoc | undefined;
   /** The project's backgrounds, by file name. */
   backgrounds: readonly string[];
-  onChange: (change: Partial<Omit<MapLayerDoc, 'id'>>) => void;
+  /** A change to the World's layer: every map's. */
+  onChange: (change: Partial<Omit<WorldLayerDoc, 'id'>>) => void;
   onBackground: (change: Partial<MapSlotDoc>) => void;
-  onClose: () => void;
+  /** Without its title, where what is above it already says. */
+  hideHead?: boolean;
   isReadOnly: boolean;
 }
 
@@ -38,10 +41,11 @@ const asNumber = (text: string, fallback: number): number => {
 
 export const LayerInspector = ({
   layer,
+  background,
   backgrounds,
   onChange,
   onBackground,
-  onClose,
+  hideHead = false,
   isReadOnly,
 }: LayerInspectorProps) => {
   // What is being typed, committed on blur or Enter; the parent re-keys this
@@ -62,31 +66,40 @@ export const LayerInspector = ({
     onChange({
       parallax: {x: asNumber(draft.px, 1), y: asNumber(draft.py, 1)},
     });
-  // The one slot, named so its fields keep the names they had beside a
-  // second one (`layer-background`, `layer-background-tiled`, …).
-  const background = (
-    <BackgroundField
-      name="layer-background"
-      slot={layer.background}
-      backgrounds={backgrounds}
-      onChange={onBackground}
-      isReadOnly={isReadOnly}
-    />
-  );
 
   return (
     <div
       className={`${styles.inspector} ${fields.narrow}`}
       data-testid="layer-inspector"
     >
-      <div className={styles.inspectorHead}>
-        <Typography variant="subtitle2" component="span">
-          Layer: {layerName(layer)}
-        </Typography>
-        <Button variant="text" size="extraSmall" onClick={onClose}>
-          Close
-        </Button>
-      </div>
+      {!hideHead && (
+        <div className={styles.inspectorHead}>
+          <Typography variant="subtitle2" component="span">
+            {layerName(layer)} layer
+          </Typography>
+        </div>
+      )}
+      <Typography variant="subtitle2" component="h3">
+        On this map
+      </Typography>
+      <BackgroundField
+        name="layer-background"
+        slot={background}
+        backgrounds={backgrounds}
+        onChange={onBackground}
+        isReadOnly={isReadOnly}
+      />
+      <Typography variant="subtitle2" component="h3">
+        On every map
+      </Typography>
+      <Typography
+        variant="body4"
+        component="p"
+        className={styles.inspectorNote}
+      >
+        The layer is the World’s. Its name and how it moves are the same on
+        every map.
+      </Typography>
       <TextField
         name="layer-name"
         label="Name"
@@ -121,7 +134,6 @@ export const LayerInspector = ({
           onKeyDown={blurOnEnter}
         />
       </div>
-      {background}
     </div>
   );
 };

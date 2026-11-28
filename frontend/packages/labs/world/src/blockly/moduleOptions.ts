@@ -45,10 +45,8 @@ let projectStyleNameList: string[] = [];
 let projectRuleModules: Array<[string, string]> = [];
 // Map path -> the actor module paths it places (for the load-map generator).
 let projectMaps: Record<string, string[]> = {};
-// `[name, id]` for every layer the project's maps and screens hold, an id once
-// — what a LAYER dropdown offers (blockly/layers).
-/** Each map's layers, as `[name, id]`, by the map's module path. */
-let mapLayers: Record<string, Array<[string, string]>> = {};
+/** The World's layers, back to front, as `[name, id]`: what a LAYER dropdown offers. */
+let worldLayers: Array<[string, string]> = [];
 /**
  * The placements of the map whose workspace is open — `[id, id]` rows.
  *
@@ -209,17 +207,13 @@ export function currentPlacementIds(): readonly string[] {
 }
 
 /** Replace the layer registry. */
-export function setMapLayers(
-  layers: Record<string, Array<[string, string]>>,
-): void {
-  mapLayers = layers;
+export function setWorldLayers(layers: Array<[string, string]>): void {
+  worldLayers = layers;
 }
 
-/** The layers one map holds, as `[name, id]`; none for anything else. */
-export function mapLayerRows(
-  modulePath: string | undefined,
-): Array<[string, string]> {
-  return (modulePath && mapLayers[modulePath]) || [];
+/** The World's layers, as `[name, id]`. */
+export function worldLayerRows(): Array<[string, string]> {
+  return worldLayers;
 }
 
 /** Replace the map registry (path -> the actor modules each map places). */

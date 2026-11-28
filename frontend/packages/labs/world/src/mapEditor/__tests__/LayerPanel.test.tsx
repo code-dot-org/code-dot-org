@@ -4,10 +4,10 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
 import {LayerPanel} from '../LayerPanel';
-import type {MapLayerDoc} from '../mapModel';
+import type {WorldLayerDoc} from '../mapModel';
 
-// Back to front, as the document holds them.
-const LAYERS: MapLayerDoc[] = [
+// Back to front, as the World holds them.
+const LAYERS: WorldLayerDoc[] = [
   {id: 'sky', name: 'Sky'},
   {id: 'main'},
   {id: 'trees', name: 'Trees'},
@@ -19,6 +19,7 @@ const renderPanel = (showAll = false) => {
     layers: LAYERS,
     selected: 'main',
     onSelect: vi.fn(),
+    onProperties: vi.fn(),
     onAdd: vi.fn(),
     onRemove: vi.fn(),
     onMove: vi.fn(),
@@ -63,5 +64,11 @@ describe('the layer strip', () => {
     ).toBeChecked();
     fireEvent.click(screen.getByRole('button', {name: 'Sky'}));
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('opens the selected layer’s page from its Properties button', () => {
+    const props = renderPanel();
+    fireEvent.click(screen.getByRole('button', {name: 'Layer properties'}));
+    expect(props.onProperties).toHaveBeenCalledWith('main');
   });
 });

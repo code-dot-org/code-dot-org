@@ -2128,8 +2128,8 @@ describe('the backdrop lesson’s check', () => {
 
   it('accepts one set, tiled and slid on the map’s layer', async () => {
     // How the lesson is told now (specs/LOOK_PLAN.md): the three steps are
-    // the layer inspector's three controls, and the generator hoists a main
-    // map's layer into the world's declaration, slots and all.
+    // the map's Background controls, which write what the map gives its back
+    // layer (specs/WORLD_LAYERS_PLAN.md).
     const solved = editing(lesson.source, GAME, contents => {
       const file = JSON.parse(contents) as {map: Record<string, unknown>};
       file.map.layers = [
@@ -2540,24 +2540,36 @@ describe('the layers lesson’s check', () => {
   });
 
   interface MainMap {
-    layers?: object[];
     actors: Array<{type: string; id: string; layer?: string}>;
   }
 
-  /** The Hills on a layer of the map's that lags: the lesson's second half. */
+  /**
+   * The Hills on a layer of the World's that lags: the lesson's second half.
+   * The layer is the Main Screen's to declare; the map places on it
+   * (specs/WORLD_LAYERS_PLAN.md).
+   */
   const hillsLag = (from: MultiFileSource = lesson.source) =>
-    editing(from, 'main.map', contents => {
-      const map = JSON.parse(contents) as MainMap;
-      // Back to front, as a map lists them: the hills behind everything.
-      map.layers = [
-        {id: 'layer2', name: 'Hills', parallax: {x: 0.4, y: 1}},
-        {id: 'main'},
-      ];
-      map.actors = map.actors.map(actor =>
-        actor.type === actorPath('hill') ? {...actor, layer: 'layer2'} : actor,
-      );
-      return JSON.stringify(map);
-    });
+    editing(
+      editing(from, 'main.screen', contents => {
+        const screen = JSON.parse(contents) as Record<string, unknown>;
+        // Back to front: the hills behind everything.
+        screen.worldLayers = [
+          {id: 'layer2', name: 'Hills', parallax: {x: 0.4, y: 1}},
+          {id: 'main'},
+        ];
+        return JSON.stringify(screen);
+      }),
+      'main.map',
+      contents => {
+        const map = JSON.parse(contents) as MainMap;
+        map.actors = map.actors.map(actor =>
+          actor.type === actorPath('hill')
+            ? {...actor, layer: 'layer2'}
+            : actor,
+        );
+        return JSON.stringify(map);
+      },
+    );
 
   /** The Score off the map and onto the Main Screen: the first half. */
   const scoreOnScreen = (from: MultiFileSource = lesson.source) =>
@@ -2592,8 +2604,8 @@ describe('the layers lesson’s check', () => {
 
   it('is a game whose Score is on the screen and whose Hills lag', async () => {
     // The check reads the files. This reads the game they build, so what the
-    // check accepts is what a learner sees: the map's layers are the World's,
-    // in the map's order, and the Score is the screen's, which no camera moves.
+    // check accepts is what a learner sees: the World's layers in the Main
+    // Screen's order, and the Score the screen's, which no camera moves.
     const {world} = await compileProject(
       projectFiles(scoreOnScreen(hillsLag())),
     );
@@ -2646,8 +2658,8 @@ describe('the layers lesson’s check', () => {
   });
 
   it('refuses a layer that is declared and holds nothing', async () => {
-    // The strip used and the Layer dropdown not: a lagging layer on the map,
-    // and the Hills still on `main`.
+    // The strip used and the Layer dropdown not: a lagging layer in the
+    // World, and the Hills still on `main`.
     const source = editing(scoreOnScreen(hillsLag()), 'main.map', contents => {
       const map = JSON.parse(contents) as MainMap;
       map.actors = map.actors.map(actor => ({type: actor.type, id: actor.id}));

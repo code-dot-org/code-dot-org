@@ -170,4 +170,32 @@ describe('a map’s or screen’s own effects', () => {
       parseMap(JSON.stringify(withMapEffects(MAP, [sky]))).effects,
     ).toEqual([sky]);
   });
+
+  it('compile a map’s effects on a layer to rows that name it, after its own', () => {
+    const sky = {...tint, background: true as const};
+    const off = {...tint, on: false};
+    const stack = effectRows([tint], 'world_add_world_effect', [
+      {id: 'fog', effects: [tint, sky, off]},
+    ]);
+    expect(stack).toMatchObject({
+      type: 'world_add_world_effect',
+      next: {
+        block: {
+          type: 'world_add_layer_effect',
+          extraState: {layer: 'fog'},
+          next: {
+            block: {
+              type: 'world_add_background_effect',
+              extraState: {layer: 'fog'},
+            },
+          },
+        },
+      },
+    });
+    expect(stack!.next!.block!.next!.block!.next).toBeUndefined();
+    // …and none on is no stack.
+    expect(
+      effectRows([], 'world_add_world_effect', [{id: 'fog', effects: [off]}]),
+    ).toBeUndefined();
+  });
 });

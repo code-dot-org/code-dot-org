@@ -7,6 +7,11 @@ a map's layers and their backgrounds are part of the map, made in the
 map editor. The working record, as before. (Foregrounds were here too and
 are retired; see "Foregrounds retired" at the end.)
 
+SUPERSEDED (specs/WORLD_LAYERS_PLAN.md, November 2026): a layer is the
+World's, the same on every map, and a map gives each its background and
+effects. The strip no longer opens a layer's inspector; a layer's page is
+the side panel. What follows is the record of the map-owned design.
+
 SUPERSEDED IN PART (specs/ONE_WORLD_PLAN.md, step 7). A layer is no longer
 fixed to the screen: `fit`, the inspector's "Fixed to the screen" and `this
 layer is fixed` are gone, since what must ignore the camera is on a screen.

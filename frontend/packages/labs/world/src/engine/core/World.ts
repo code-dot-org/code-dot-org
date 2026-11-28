@@ -39,7 +39,7 @@ import {valueAt, type Timeline} from './keyframes';
 import {KEY_REPEAT_DELAY, KEY_REPEAT_INTERVAL, RESERVED_KEYS} from './keys';
 import {
   DEFAULT_LAYER_ID,
-  layersOfMap,
+  layersFor,
   makeLayer,
   type Layer,
   type LayerInit,
@@ -224,12 +224,8 @@ export interface WorldMap {
     anchor?: string;
   }>;
   /**
-   * The map's layers, back to front, with their slots. They become a
-   * Viewport's space's own when the map is loaded into one; the main map's
-   * are declared into the world by the world's module; a map loaded into
-   * the root while the game runs cannot add any, since the world's list is
-   * fixed when it is built, and its placements' layers resolve against the
-   * world's (specs/LAYERS_PLAN.md).
+   * What the map says about the World's layers: each one's background while
+   * it is loaded. The layers are the World's (specs/WORLD_LAYERS_PLAN.md).
    */
   layers?: MapLayer[];
   /**
@@ -1711,17 +1707,12 @@ export class World {
   }
 
   /**
-   * The World's layers for a map: the ones it names, else the ones the world
-   * was described with (`WorldInit.layers`), the default among them.
+   * The World's layers for a map: the ones the world was described with
+   * (`WorldInit.layers`), the default among them, and any the map uses that
+   * it was not, with the map's backgrounds (specs/WORLD_LAYERS_PLAN.md).
    */
-  private worldLayersFor(named: readonly MapLayer[] | undefined): Layer[] {
-    if (named) {
-      return layersOfMap(named);
-    }
-    const made = this.baseLayers.map(makeLayer);
-    return made.some(layer => layer.id === DEFAULT_LAYER_ID)
-      ? made
-      : [makeLayer({id: DEFAULT_LAYER_ID}), ...made];
+  private worldLayersFor(map: WorldMap | undefined): Layer[] {
+    return layersFor(this.baseLayers, map);
   }
 
   /**
@@ -2476,9 +2467,9 @@ export class World {
     this.unloadSpace(world);
     const held = typeof map === 'string' ? this.maps.get(map) : map;
     world.shown = typeof map === 'string' ? map : undefined;
-    // The World's layers are the map's, made before anything is placed so
-    // each placement's layer resolves against them.
-    world.layers = this.worldLayersFor(held?.layers);
+    // The World's layers, with the map's backgrounds and none of the last
+    // map's effects, made before anything is placed.
+    world.layers = this.worldLayersFor(held);
     world.bounds = this.worldFloor();
     for (const space of this.viewportSpaces) {
       space.bounds = world.bounds;
@@ -2624,6 +2615,8 @@ export class World {
       id: string;
       parallax: {x: number; y: number};
       background: BackdropState;
+      /** On the layer's container: its actors and background together. */
+      effects: readonly AppliedEffectSpec[];
     }>;
   }> {
     const world = this.worldSpace;
@@ -2672,6 +2665,7 @@ export class World {
           id: layer.id,
           parallax: {x: layer.parallax.x, y: layer.parallax.y},
           background: layer.background,
+          effects: layer.effects,
         })),
       },
       ...windows,

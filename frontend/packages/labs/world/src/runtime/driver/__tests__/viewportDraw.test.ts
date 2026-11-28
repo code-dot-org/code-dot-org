@@ -390,11 +390,13 @@ const layersOf = (weather?: boolean) => [
     id: 'sky',
     parallax: {x: 0.5, y: 0},
     background: slot('sky.png'),
+    effects: [],
   },
   {
     id: 'main',
     parallax: {x: 1, y: 1},
     background: slot(),
+    effects: [],
   },
   ...(weather
     ? [
@@ -402,6 +404,7 @@ const layersOf = (weather?: boolean) => [
           id: 'weather',
           parallax: {x: 0, y: 0},
           background: slot(),
+          effects: [],
         },
       ]
     : []),

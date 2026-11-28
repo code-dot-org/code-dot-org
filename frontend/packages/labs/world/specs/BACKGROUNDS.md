@@ -102,7 +102,9 @@ behind-the-player is the second. Both use the same `.effect` file. A map
 says either without a block: its World effects panel sets each one to the
 whole world or, with Background only, to the backdrop (specs/VIEWPORT.md).
 A backdrop effect filters the picture, not the color behind it, so on a map
-with no background picture it draws nothing.
+with no background picture it draws nothing. Each of the World's layers has a
+backdrop of its own on each map, set on the layer's page, with an effects
+panel of its own beside it (specs/WORLD_LAYERS_PLAN.md).
 
 ## 4. Rendering
 

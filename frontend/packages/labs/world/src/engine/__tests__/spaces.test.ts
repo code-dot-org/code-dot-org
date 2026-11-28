@@ -81,10 +81,12 @@ const Window = new ActorBuilder({id: 'window', name: 'Window'})
   .useTraits([ViewportTrait])
   .set(IntrinsicSizeProperty, new Vector(100, 80));
 
-const makeWorld = () => {
-  const world = new WorldBuilder({id: 'w', name: 'W'})
-    .useRules([AimingRule])
-    .instantiate();
+const makeWorld = (layers: Array<{id: string; parallax?: Vector}> = []) => {
+  const builder = new WorldBuilder({id: 'w', name: 'W'}).useRules([AimingRule]);
+  for (const layer of layers) {
+    builder.defineLayer(layer);
+  }
+  const world = builder.instantiate();
   world.define('actors/coin', Coin);
   world.define('actors/window', Window);
   return world;
@@ -473,37 +475,43 @@ describe('what the driver is told', () => {
   });
 });
 
-describe('a map’s layers', () => {
+describe('the World’s layers, and a map’s say in them', () => {
+  // The layers are the World's: declared once, the same for every map. A map
+  // says only what each looks like while it is loaded
+  // (specs/WORLD_LAYERS_PLAN.md).
+  const WORLD_LAYERS = [
+    {id: 'sky', parallax: new Vector(0.2, 0)},
+    {id: 'main'},
+    {id: 'fog'},
+  ];
   const LAYERED: WorldMap = {
     size: {width: 20, height: 10},
     tile: {width: 32, height: 32},
     layers: [
       {
         id: 'sky',
-        name: 'Sky',
-        parallax: {x: 0.2, y: 0},
         background: {sprite: 'sky.png', repeat: true, offset: {x: 4, y: 0}},
       },
-      {id: 'main'},
       // Fog over the game: a layer above it, with a background of its own.
       {id: 'fog', background: {sprite: 'fog.png'}},
     ],
     actors: [
       {type: 'actors/coin', id: 'far', layer: 'sky'},
       {type: 'actors/coin', id: 'near'},
-      {type: 'actors/coin', id: 'lost', layer: 'nowhere'},
+      {type: 'actors/coin', id: 'brought', layer: 'mist'},
     ],
   };
 
-  it('become the World’s when the map is loaded into it', () => {
-    const world = makeWorld();
+  it('are the World’s, with the loaded map’s backgrounds', () => {
+    const world = makeWorld(WORLD_LAYERS);
     placeWindow(world);
-    const [far, near, lost] = world.loadWorldMap(LAYERED);
+    const [far, near, brought] = world.loadWorldMap(LAYERED);
 
     expect(far.layer).toBe('sky');
     expect(near.layer).toBe('main');
-    // A layer the map does not have is the default, as a world's is.
-    expect(lost.layer).toBe('main');
+    // A layer the World was not described with is made, in front: a map
+    // brought from another project brings its layers.
+    expect(brought.layer).toBe('mist');
     const depths = world
       .renderSnapshot()
       .filter(state => state.space)
@@ -511,7 +519,7 @@ describe('a map’s layers', () => {
     expect(depths).toEqual([
       ['far', 0],
       ['near', 1],
-      ['lost', 1],
+      ['brought', 3],
     ]);
     expect(world.spaceSnapshot()[0].layers).toEqual([
       {
@@ -522,19 +530,21 @@ describe('a map’s layers', () => {
           repeat: true,
           offset: {x: 4, y: 0},
         }),
+        effects: [],
       },
       expect.objectContaining({id: 'main', parallax: {x: 1, y: 1}}),
       expect.objectContaining({
         id: 'fog',
         background: expect.objectContaining({sprite: 'fog.png'}),
       }),
+      expect.objectContaining({id: 'mist'}),
     ]);
   });
 
-  it('puts the default at the back of a map that does not place it', () => {
-    const world = makeWorld();
+  it('put the default at the back of a World that does not place it', () => {
+    const world = makeWorld([{id: 'front'}]);
     placeWindow(world);
-    world.loadWorldMap({layers: [{id: 'front'}], actors: []});
+    world.loadWorldMap({actors: []});
     expect(world.spaceSnapshot()[0].layers.map(layer => layer.id)).toEqual([
       'main',
       'front',
@@ -555,14 +565,22 @@ describe('a map’s layers', () => {
     ]);
   });
 
-  it('start over when another map replaces the first', () => {
-    const world = makeWorld();
+  it('stay when another map replaces the first, which brings its own backgrounds and drops the effects', () => {
+    const world = makeWorld(WORLD_LAYERS);
     placeWindow(world);
     world.loadWorldMap(LAYERED);
+    world.addLayerEffect('effects/blur', {} as never, undefined, 'fog');
     world.loadWorldMap(LEVEL);
-    expect(world.spaceSnapshot()[0].layers.map(layer => layer.id)).toEqual([
-      'main',
+    const layers = world.spaceSnapshot()[0].layers;
+    expect(layers.map(layer => layer.id)).toEqual(['sky', 'main', 'fog']);
+    expect(layers.map(layer => layer.background.sprite)).toEqual([
+      undefined,
+      undefined,
+      undefined,
     ]);
+    expect(world.layerSnapshot().every(layer => !layer.effects.length)).toBe(
+      true,
+    );
   });
 });
 
@@ -943,15 +961,14 @@ describe('world blocks act on the World', () => {
   // is in, anything else's on the World's default. The screen is set only by
   // the calls its own module makes (`setScreenBackground` and the rest).
 
-  /** A level of two layers, with a coin on the front one. */
+  /** A level in a World of two layers, with a coin on the front one. */
   const LAYERED: WorldMap = {
     ...LEVEL,
-    layers: [{id: 'main'}, {id: 'front'}],
     actors: [{...LEVEL.actors[0], layer: 'front'}],
   };
 
   const loaded = (script?: WorldMap['script']) => {
-    const world = makeWorld();
+    const world = makeWorld([{id: 'main'}, {id: 'front'}]);
     const window = placeWindow(world);
     const [coin] = world.loadWorldMap({...LAYERED, script});
     return {world, window, coin, space: levelOf(world, window)};

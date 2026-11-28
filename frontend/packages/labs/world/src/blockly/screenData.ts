@@ -10,6 +10,7 @@
 import {writeEffect, type ActorEffect} from '../actors/actorData';
 import type {BlockParam} from '../actors/stock/workspace';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
+import type {WorldLayerDoc} from '../mapEditor/mapModel';
 
 export {MAIN_SCREEN_PATH};
 
@@ -56,6 +57,11 @@ export interface ScreenData {
   worldMap?: string;
   /** Effects on the whole screen, set in its inspector (`ActorEffect` rows). */
   effects?: ActorEffect[];
+  /**
+   * The World's layers, back to front: the Main Screen's alone
+   * (specs/WORLD_LAYERS_PLAN.md). Not `layers`, which is a map's key.
+   */
+  worldLayers?: WorldLayerDoc[];
 }
 
 /** A Blockly block as JSON, as much of one as is built here. */

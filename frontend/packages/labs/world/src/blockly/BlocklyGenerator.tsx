@@ -16,6 +16,7 @@ import {
 } from '@code-dot-org/blockly';
 
 import {actorDataOf, type ActorEffect} from '../actors/actorData';
+import type {WorldLayerDoc} from '../mapEditor/mapModel';
 import {ruleBodySheet} from '../rules/ruleBodies';
 import {isRuleData} from '../rules/ruleData';
 import {TILE_SIZE} from '../runtime/viewport';
@@ -110,6 +111,8 @@ interface MapSource {
   blocks?: object;
   /** The page's own effects: the world's for a map, the screen's for one. */
   effects?: ActorEffect[];
+  /** A map's effects on each of the World's layers (WORLD_LAYERS_PLAN.md). */
+  layers?: Array<{id?: string; effects?: ActorEffect[]}>;
 }
 
 /** A workspace generated: its top blocks' code, keyed by the entry's id. */
@@ -207,7 +210,13 @@ function generateWorkspaces(
     return [...declared, ...generated];
   };
   const mapLevel = generateOne(
-    withPlacementEffectRows(source.blocks, source.effects, pageEffects),
+    withPlacementEffectRows(
+      source.blocks,
+      source.effects,
+      pageEffects,
+      // A screen has no layers.
+      pageEffects === 'world_add_world_effect' ? source.layers : undefined,
+    ),
     'map',
   );
   // A placement's code, with its stored camera set up ahead of it.
@@ -382,6 +391,7 @@ const SCREEN_KEYS: ReadonlySet<string> = new Set([
   'background',
   'theme',
   'blocks',
+  'worldLayers',
 ]);
 
 /**
@@ -662,7 +672,7 @@ function generateMainScreen(
   const own = parseScreenOwnMeta(modulePath, contents);
   const prologue = worldModulePrologue(generator, {
     name: typeof name === 'string' && name ? name : DEFAULT_SCREEN_NAME,
-    hoisted: [],
+    hoisted: worldLayerDeclarations(data.worldLayers),
     own: own ? worldOwnPropertyDeclarations(own) : '',
     screenBackground: screenBackgroundOf(contents),
     // The World's map before the screen's placements, so a camera the
@@ -687,6 +697,26 @@ function generateMainScreen(
     ),
   );
 }
+
+/**
+ * The World's layers, back to front, declared before anything is placed
+ * (specs/WORLD_LAYERS_PLAN.md). Only what the engine reads is written.
+ */
+const worldLayerDeclarations = (layers: unknown): string[] =>
+  (Array.isArray(layers) ? (layers as WorldLayerDoc[]) : [])
+    .filter(layer => layer && typeof layer.id === 'string' && layer.id)
+    .map(
+      ({id, name, parallax}) =>
+        `world.defineLayer(${JSON.stringify({
+          id,
+          ...(typeof name === 'string' && name.trim() ? {name} : {}),
+          ...(parallax &&
+          Number.isFinite(parallax.x) &&
+          Number.isFinite(parallax.y)
+            ? {parallax: {x: parallax.x, y: parallax.y}}
+            : {}),
+        })});\n`,
+    );
 
 /**
  * The view and the root's bounds, set to the screen's extent: a screen's

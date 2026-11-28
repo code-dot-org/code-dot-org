@@ -52,7 +52,8 @@ this map unloads` and the new one `when this map loads`. A level change,
 - **A camera is confined to the map the World holds**, so a level that
   fits the view does not scroll and a wide one does, with nothing set per
   level.
-- **Layers are a map's only**, and a layer is a name, a parallax and a
+- **Layers are a map's only** (superseded: they are the World's,
+  specs/WORLD_LAYERS_PLAN.md), and a layer is a name, a parallax and a
   background. A layer that should not move with the camera has parallax
   (0, 0); it still zooms with the camera, which is right for weather in the
   scene. Anything that must ignore the camera entirely belongs on a screen.

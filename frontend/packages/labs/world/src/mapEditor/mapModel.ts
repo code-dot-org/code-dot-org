@@ -105,32 +105,58 @@ export interface MapSlotDoc {
 }
 
 /**
- * A layer as the map states it (specs/LAYERS_PLAN.md): back to front in the
- * document's list, which is draw order. The id is minted and never changes,
- * so a placement's `layer` survives a rename; the name is the learner's.
+ * A layer as the World states it (specs/WORLD_LAYERS_PLAN.md): one depth,
+ * the same in every map. The id is minted and never changes, so a
+ * placement's `layer` survives a rename; the name is the learner's.
  */
-export interface MapLayerDoc {
+export interface WorldLayerDoc {
   id: string;
   name?: string;
   /** How much of the camera's motion it takes, per axis; `(1, 1)` unless said. */
   parallax?: Vec;
+}
+
+/** What one map says about one of the World's layers. */
+export interface MapLayerDoc {
+  id: string;
   background?: MapSlotDoc;
+  /** On the layer alone, or with `background` set, on its background alone. */
+  effects?: ActorEffect[];
 }
 
 /**
- * The map's layers, back to front, with the default among them — at the
- * back when the document did not place it, which is where the engine puts
- * it (`layersOfMap`).
+ * The World's layers, back to front: the ones it states, with the default at
+ * the back when they do not place it, then any a map uses that it does not
+ * state, in front, so that a map brought in brings its layers.
  */
-export const layersOf = (doc: MapDoc): MapLayerDoc[] => {
-  const stated = doc.layers ?? [];
-  return stated.some(layer => layer.id === DEFAULT_LAYER)
-    ? stated
-    : [{id: DEFAULT_LAYER}, ...stated];
-};
+export function worldLayersOf(
+  stated: readonly WorldLayerDoc[] | undefined,
+  maps: readonly MapDoc[] = [],
+): WorldLayerDoc[] {
+  const listed = (stated ?? []).filter(
+    layer => layer && typeof layer.id === 'string' && layer.id,
+  );
+  const layers = listed.some(layer => layer.id === DEFAULT_LAYER)
+    ? [...listed]
+    : [{id: DEFAULT_LAYER}, ...listed];
+  const known = new Set(layers.map(layer => layer.id));
+  for (const map of maps) {
+    const used = [
+      ...map.actors.map(layerOfPlacement),
+      ...(map.layers ?? []).map(layer => layer.id),
+    ];
+    for (const id of used) {
+      if (typeof id === 'string' && id && !known.has(id)) {
+        known.add(id);
+        layers.push({id});
+      }
+    }
+  }
+  return layers;
+}
 
 /** What a layer is called: its name, or for the default, "Main". */
-export const layerName = (layer: MapLayerDoc): string =>
+export const layerName = (layer: WorldLayerDoc): string =>
   layer.name?.trim() || (layer.id === DEFAULT_LAYER ? 'Main' : layer.id);
 
 /** The layer a placement is on. */
@@ -141,67 +167,89 @@ export const layerOfPlacement = (placement: Placement): string =>
  * The layers in front of `id`, which the editor leaves undrawn while `id`
  * is edited, so that what is in front does not cover what is being worked
  * on (SIMPLE_INTERFACE.md, "Map Layers"). Nothing for the front layer, or
- * for a layer the map has not got.
+ * for a layer the World has not got.
  */
-export function layersInFrontOf(doc: MapDoc, id: string): Set<string> {
-  const layers = layersOf(doc);
+export function layersInFrontOf(
+  layers: readonly WorldLayerDoc[],
+  id: string,
+): Set<string> {
   const at = layers.findIndex(layer => layer.id === id);
   return new Set(at < 0 ? [] : layers.slice(at + 1).map(layer => layer.id));
 }
 
 /** A new layer in front of the rest, and its id: the lowest `layerN` free. */
-export function addLayer(doc: MapDoc): {doc: MapDoc; id: string} {
-  const layers = layersOf(doc);
+export function addWorldLayer(layers: readonly WorldLayerDoc[]): {
+  layers: WorldLayerDoc[];
+  id: string;
+} {
   const taken = new Set(layers.map(layer => layer.id));
   let n = 1;
   while (taken.has(`layer${n}`)) {
     n++;
   }
   const id = `layer${n}`;
-  return {doc: {...doc, layers: [...layers, {id, name: `Layer ${n}`}]}, id};
+  return {layers: [...layers, {id, name: `Layer ${n}`}], id};
 }
 
-/**
- * The map without a layer; what was on it falls back to the default, which
- * is the one layer that cannot be removed.
- */
-export function removeLayer(doc: MapDoc, id: string): MapDoc {
-  if (id === DEFAULT_LAYER) {
-    return doc;
-  }
-  return {
-    ...doc,
-    layers: layersOf(doc).filter(layer => layer.id !== id),
-    actors: doc.actors.map(actor =>
-      actor.layer === id ? withPlacementLayer(actor, DEFAULT_LAYER) : actor,
-    ),
-  };
-}
-
-/** The map with a layer one place nearer the front (+1) or the back (−1). */
-export function moveLayer(doc: MapDoc, id: string, by: 1 | -1): MapDoc {
-  const layers = [...layersOf(doc)];
-  const at = layers.findIndex(layer => layer.id === id);
-  const to = at + by;
-  if (at < 0 || to < 0 || to >= layers.length) {
-    return doc;
-  }
-  [layers[at], layers[to]] = [layers[to], layers[at]];
-  return {...doc, layers};
-}
-
-/** The map with one layer's own values changed. */
-export function withLayer(
-  doc: MapDoc,
+/** The World without a layer; never the default, which an actor with none is on. */
+export function removeWorldLayer(
+  layers: readonly WorldLayerDoc[],
   id: string,
-  change: Partial<Omit<MapLayerDoc, 'id'>>,
-): MapDoc {
-  return {
-    ...doc,
-    layers: layersOf(doc).map(layer =>
-      layer.id === id ? {...layer, ...change} : layer,
-    ),
-  };
+): WorldLayerDoc[] {
+  return id === DEFAULT_LAYER
+    ? [...layers]
+    : layers.filter(layer => layer.id !== id);
+}
+
+/** The World with a layer one place nearer the front (+1) or the back (−1). */
+export function moveWorldLayer(
+  layers: readonly WorldLayerDoc[],
+  id: string,
+  by: 1 | -1,
+): WorldLayerDoc[] {
+  const next = [...layers];
+  const at = next.findIndex(layer => layer.id === id);
+  const to = at + by;
+  if (at < 0 || to < 0 || to >= next.length) {
+    return next;
+  }
+  [next[at], next[to]] = [next[to], next[at]];
+  return next;
+}
+
+/** The World with one layer's name or parallax changed. */
+export function withWorldLayer(
+  layers: readonly WorldLayerDoc[],
+  id: string,
+  change: Partial<Omit<WorldLayerDoc, 'id'>>,
+): WorldLayerDoc[] {
+  return layers.map(layer => {
+    if (layer.id !== id) {
+      return layer;
+    }
+    const next = {...layer, ...change};
+    if (!next.name?.trim()) {
+      delete next.name;
+    }
+    if (next.parallax && next.parallax.x === 1 && next.parallax.y === 1) {
+      delete next.parallax;
+    }
+    return next;
+  });
+}
+
+/** What the map says about a layer; nothing said is an empty one. */
+export const mapLayerOf = (doc: MapDoc, id: string): MapLayerDoc =>
+  doc.layers?.find(layer => layer.id === id) ?? {id};
+
+/** The map with what it says about one layer replaced; nothing said is dropped. */
+function withMapLayer(doc: MapDoc, layer: MapLayerDoc): MapDoc {
+  const said = layer.background || layer.effects?.length;
+  const others = (doc.layers ?? []).filter(held => held.id !== layer.id);
+  const layers = said ? [...others, layer] : others;
+  const rest = {...doc};
+  delete rest.layers;
+  return layers.length ? {...rest, layers} : rest;
 }
 
 /** The map with one layer's background changed; an empty one is dropped. */
@@ -210,14 +258,49 @@ export function withBackground(
   id: string,
   change: Partial<MapSlotDoc>,
 ): MapDoc {
-  const layer = layersOf(doc).find(held => held.id === id);
-  const next: MapSlotDoc = {...layer?.background, ...change};
+  const layer = mapLayerOf(doc, id);
+  const next: MapSlotDoc = {...layer.background, ...change};
   if (!next.sprite) {
     delete next.sprite;
   }
   const empty =
     !next.sprite && !next.repeat && !(next.offset?.x || next.offset?.y);
-  return withLayer(doc, id, {background: empty ? undefined : next});
+  const rest = {...layer};
+  delete rest.background;
+  return withMapLayer(doc, empty ? rest : {...rest, background: next});
+}
+
+/** The map with one layer's effects replaced; none is said by nothing. */
+export function withLayerEffects(
+  doc: MapDoc,
+  id: string,
+  effects: ActorEffect[],
+): MapDoc {
+  const rest = {...mapLayerOf(doc, id)};
+  delete rest.effects;
+  return withMapLayer(doc, effects.length ? {...rest, effects} : rest);
+}
+
+/** Whether the map places anything on a layer or says anything about it. */
+export const mapUsesLayer = (doc: MapDoc, id: string): boolean =>
+  doc.actors.some(actor => actor.layer === id) ||
+  (doc.layers ?? []).some(layer => layer.id === id);
+
+/**
+ * The map without a layer the World no longer has: what was on it falls back
+ * to the default, and what the map said about it goes.
+ */
+export function mapWithoutLayer(doc: MapDoc, id: string): MapDoc {
+  if (id === DEFAULT_LAYER || !mapUsesLayer(doc, id)) {
+    return doc;
+  }
+  const rest = withMapLayer(doc, {id});
+  return {
+    ...rest,
+    actors: rest.actors.map(actor =>
+      actor.layer === id ? withPlacementLayer(actor, DEFAULT_LAYER) : actor,
+    ),
+  };
 }
 
 /** A screen's background changed; one that draws nothing is said by nothing. */
@@ -261,8 +344,11 @@ export function withPlacementAnchor(
  * as the document lists them — what the engine does, since a layer is a
  * container and placement order is draw order within one.
  */
-export function drawOrder(doc: MapDoc): Placement[] {
-  const depth = new Map(layersOf(doc).map((layer, index) => [layer.id, index]));
+export function drawOrder(
+  doc: MapDoc,
+  layers: readonly WorldLayerDoc[] = worldLayersOf(undefined, [doc]),
+): Placement[] {
+  const depth = new Map(layers.map((layer, index) => [layer.id, index]));
   return doc.actors
     .map((actor, index) => ({actor, index}))
     .sort(
@@ -408,7 +494,10 @@ export interface MapDoc {
    * (specs/MAP_EVENTS_PLAN.md).
    */
   blocks?: WorkspaceState;
-  /** The map's layers, back to front; absent, the one default. */
+  /**
+   * What the map says about the World's layers, in no order: each one's
+   * background and effects while the map is loaded (WORLD_LAYERS_PLAN.md).
+   */
   layers?: MapLayerDoc[];
   /** A screen's background: a screen is flat and has no layers. */
   background?: MapSlotDoc;

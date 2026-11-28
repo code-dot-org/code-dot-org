@@ -88,7 +88,7 @@ export interface LayerInit {
   id: string;
   name?: string;
   /** Per-axis multiplier on the view's motion; defaults to `(1, 1)`. */
-  parallax?: Vector;
+  parallax?: {x: number; y: number};
 }
 
 /** A layer, as the world holds it. */
@@ -119,17 +119,14 @@ export interface Layer {
   // fog over the game is a layer above it with an image (specs/LAYERS_PLAN.md).
 }
 
-/** A layer with its defaults filled in. */
 /**
- * A layer as a MAP states it (specs/LAYERS_PLAN.md): what `LayerInit` says,
- * plus the two slots' starting values, as plain data — a map is JSON. The
- * world's own layers are declared by `LayerInit` and their slots set by
- * calls; a space's are made whole from this when a map is loaded into it.
+ * What a MAP says about one of the World's layers (specs/WORLD_LAYERS_PLAN.md):
+ * its background while the map is loaded, as plain data — a map is JSON. The
+ * layers themselves, their order and their parallax, are the World's
+ * (`LayerInit`).
  */
 export interface MapLayer {
   id: string;
-  name?: string;
-  parallax?: {x: number; y: number};
   background?: MapSlot;
 }
 
@@ -150,24 +147,39 @@ const slotFrom = (slot: MapSlot | undefined): LayerSlot => ({
 });
 
 /**
- * The layers a map states, as layers — with the default among them, at the
- * back, when the map did not say where it goes: an actor with no layer is
- * on it, so it has to exist.
+ * The World's layers made fresh for a map: the ones declared, with the
+ * default at the back when they do not place it, then any the map uses that
+ * were not declared, in front; each with the map's background for it.
  */
-export function layersOfMap(layers: readonly MapLayer[] | undefined): Layer[] {
-  const made = (layers ?? []).map(layer => ({
-    ...makeLayer({
-      id: layer.id,
-      name: layer.name,
-      parallax: layer.parallax
-        ? new Vector(layer.parallax.x, layer.parallax.y)
-        : undefined,
-    }),
-    background: slotFrom(layer.background),
+export function layersFor(
+  declared: readonly LayerInit[],
+  map?: {
+    layers?: readonly MapLayer[];
+    actors?: ReadonlyArray<{layer?: string}>;
+  },
+): Layer[] {
+  const listed: LayerInit[] = declared.some(
+    layer => layer.id === DEFAULT_LAYER_ID,
+  )
+    ? [...declared]
+    : [{id: DEFAULT_LAYER_ID}, ...declared];
+  const known = new Set(listed.map(layer => layer.id));
+  const used = [
+    ...(map?.actors ?? []).map(actor => actor.layer),
+    ...(map?.layers ?? []).map(layer => layer.id),
+  ];
+  for (const id of used) {
+    if (typeof id === 'string' && id && !known.has(id)) {
+      known.add(id);
+      listed.push({id});
+    }
+  }
+  return listed.map(init => ({
+    ...makeLayer(init),
+    background: slotFrom(
+      map?.layers?.find(held => held.id === init.id)?.background,
+    ),
   }));
-  return made.some(layer => layer.id === DEFAULT_LAYER_ID)
-    ? made
-    : [makeLayer({id: DEFAULT_LAYER_ID}), ...made];
 }
 
 export function makeLayer(init: LayerInit): Layer {

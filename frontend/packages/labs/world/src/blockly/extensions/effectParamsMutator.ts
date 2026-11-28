@@ -56,6 +56,12 @@ export interface EffectParamState {
 /** The mutator's serialized extra state — the parameter list in order. */
 export interface EffectParamsState {
   params: EffectParamState[];
+  /**
+   * The layer a layer or background row acts on, by id. Written only by the
+   * compiler, for a map's effects on a layer (`placementCameras.effectRows`);
+   * a learner's row names none and acts on the layer its code runs in.
+   */
+  layer?: string;
 }
 
 const PARAM_INPUT = 'EPARAM_';
@@ -243,13 +249,18 @@ export const effectParamsMutator = defineMutator(EFFECT_PARAMS_MUTATOR, {
   // parameter each existing socket belongs to. Not serialized: it describes the
   // live shape, which `saveExtraState` already captures as `effectParams_`.
   builtParams_: [] as EffectParamState[],
+  effectLayer_: '',
 
   saveExtraState: function (): EffectParamsState {
-    return {params: [...(this.effectParams_ ?? [])]};
+    return {
+      params: [...(this.effectParams_ ?? [])],
+      ...(this.effectLayer_ ? {layer: this.effectLayer_} : {}),
+    };
   },
 
   loadExtraState: function (state: EffectParamsState): void {
     this.effectParams_ = [...(state.params ?? [])];
+    this.effectLayer_ = typeof state.layer === 'string' ? state.layer : '';
     this.rebuildEffectParams_();
   },
 

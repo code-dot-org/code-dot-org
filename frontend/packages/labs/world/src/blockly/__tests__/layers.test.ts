@@ -1,86 +1,57 @@
-// The layers a block can name: its own map's (`layers`, specs/VIEWPORT.md).
+// The layers a block can name: the World's (`layers`,
+// specs/WORLD_LAYERS_PLAN.md).
 
-import * as Blockly from 'blockly/core';
 import {afterEach, describe, expect, it} from 'vitest';
 
 import {DEFAULT_LAYER_ID} from '../../engine/core/Layer';
-import {setEditingFile} from '../editingRule';
 import {ROOT_HOMES} from '../fileKind';
 import {layerIdFromValue, layerOptions} from '../layers';
-import {setMapLayers} from '../moduleOptions';
-import {mapLayerOptions} from '../projectModules';
+import {setWorldLayers} from '../moduleOptions';
+import {worldLayerOptions} from '../projectModules';
 
-afterEach(() => setMapLayers({}));
+afterEach(() => setWorldLayers([]));
 
-/** A LAYER dropdown on a block in the code of `modulePath`. */
-const fieldIn = (modulePath: string | undefined) => {
-  const workspace = new Blockly.Workspace();
-  setEditingFile(workspace as never, modulePath);
-  const block = workspace.newBlock('text');
-  return {getSourceBlock: () => block} as unknown as Parameters<
-    typeof layerOptions
-  >[0];
-};
-
-describe('the layers a project’s maps hold', () => {
-  it('are each map’s own, by the names the map editor shows, and never a screen’s', () => {
+describe('the layers a project’s World has', () => {
+  it('are the Main Screen’s, then any a map uses that it does not state', () => {
     const files = {
-      'maps/level.map': JSON.stringify({
-        layers: [{id: 'layer1', name: 'Sky'}, {id: 'main'}],
-      }),
-      // A second map's layer of the same id is that map's, under its name.
-      'maps/other.map': JSON.stringify({
-        layers: [{id: 'layer1', name: 'Clouds'}],
-      }),
-      // A screen is flat, and a list it held anyway is not offered.
       'screens/main.screen': JSON.stringify({
-        layers: [{id: 'hud', name: 'Interface'}],
+        worldLayers: [{id: 'layer1', name: 'Sky'}, {id: 'main'}],
+      }),
+      // A map brought in from elsewhere brings its layer, named by its id.
+      'maps/other.map': JSON.stringify({
+        actors: [{type: 'actors/coin', id: 'a', layer: 'fog'}],
       }),
       'maps/broken.map': '{',
       'actors/coin.actor': JSON.stringify({layers: [{id: 'nope'}]}),
     };
 
-    expect(mapLayerOptions(files)).toEqual({
-      'maps/level': [
-        ['Sky', 'layer1'],
-        ['Main', 'main'],
-      ],
-      // The default is every map's, at the back where a map does not place it.
-      'maps/other': [
-        ['Main', 'main'],
-        ['Clouds', 'layer1'],
-      ],
-    });
+    expect(worldLayerOptions(files)).toEqual([
+      ['Sky', 'layer1'],
+      ['Main', 'main'],
+      ['fog', 'fog'],
+    ]);
+    // The default is the World's whatever it states.
+    expect(worldLayerOptions({})).toEqual([['Main', 'main']]);
   });
 });
 
 describe('a LAYER dropdown', () => {
-  it('offers the layers of the map whose code it is in, the default first', () => {
-    setMapLayers({
-      'maps/level': [['Sky', 'layer1']],
-      'maps/other': [['Clouds', 'layer1']],
-    });
-    expect(layerOptions(fieldIn('maps/level'))).toEqual([
-      ['Main', DEFAULT_LAYER_ID],
+  it('offers the World’s layers, the default among them', () => {
+    setWorldLayers([
       ['Sky', 'layer1'],
-    ]);
-    expect(layerOptions(fieldIn('maps/other'))).toEqual([
-      ['Main', DEFAULT_LAYER_ID],
-      ['Clouds', 'layer1'],
-    ]);
-  });
-
-  it('offers no map’s layers outside a map', () => {
-    setMapLayers({'maps/level': [['Sky', 'layer1']]});
-    expect(layerOptions(fieldIn('actors/hero'))).toEqual([
       ['Main', DEFAULT_LAYER_ID],
     ]);
+    expect(layerOptions()).toEqual([
+      ['Sky', 'layer1'],
+      ['Main', DEFAULT_LAYER_ID],
+    ]);
+    setWorldLayers([]);
     expect(layerOptions()).toEqual([['Main', DEFAULT_LAYER_ID]]);
   });
 
-  it('is on blocks only a map and its placements are offered', () => {
+  it('is on blocks any code is offered, a layer being the World’s', () => {
     for (const type of ['world_all_actors_in_layer', 'world_is_in_layer']) {
-      expect([...(ROOT_HOMES.get(type) ?? [])]).toEqual(['map', 'placement']);
+      expect(ROOT_HOMES.has(type)).toBe(false);
     }
   });
 });

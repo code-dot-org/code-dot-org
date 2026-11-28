@@ -1,28 +1,19 @@
-// The layers a block can name (specs/VIEWPORT.md).
+// The layers a block can name: the World's (specs/WORLD_LAYERS_PLAN.md).
 //
-// A layer is a map's: made in the map editor and kept in the map, with its
-// parallax and background. Code
-// places into the default layer, and a block that acts on a layer without
-// naming one acts on the layer where it runs (`World.layerHere`). What is
-// left here is the dropdown for the blocks that ask about a layer by name.
+// Code places into the default layer, and a block that acts on a layer
+// without naming one acts on the layer where it runs (`World.layerHere`).
+// What is left here is the dropdown for the blocks that ask about a layer by
+// name.
 
 import type {Blockly} from '@code-dot-org/blockly';
 
 import {DEFAULT_LAYER_ID} from '../engine/core/Layer';
 
-import {editingFileModule} from './editingRule';
-import {mapLayerRows, liveDropdown} from './moduleOptions';
+import {liveDropdown, worldLayerRows} from './moduleOptions';
 
-/**
- * The `[label, value]` rows a LAYER dropdown offers: the layers of the map
- * whose code it is in, a placement's included.
- */
-export const layerOptions = (
-  field?: Blockly.FieldDropdown,
-): Array<[string, string]> => {
-  const rows = mapLayerRows(
-    editingFileModule(field?.getSourceBlock() ?? undefined),
-  );
+/** The `[label, value]` rows a LAYER dropdown offers: the World's layers. */
+export const layerOptions = (): Array<[string, string]> => {
+  const rows = worldLayerRows();
   return rows.some(([, id]) => id === DEFAULT_LAYER_ID)
     ? rows
     : [['Main', DEFAULT_LAYER_ID], ...rows];

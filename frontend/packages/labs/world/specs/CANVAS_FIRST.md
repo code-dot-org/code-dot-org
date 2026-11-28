@@ -85,7 +85,7 @@ and opens blocks for its second half.
 | `memory/score`       | both   | import Scoring in blocks; the target score is a world field         |
 | `look/sprite`        | both   | import and paint as before; then make a kind that is offered it     |
 | `look/drawing`       | blocks | a drawing that reads a number is commands                           |
-| `look/background`    | map    | a layer's background, tiled and slid, in the layer's inspector      |
+| `look/background`    | map    | a layer's background, tiled and slid, in the map's Background       |
 | `look/animation`     | blocks | nowhere to pick one on the map; playing one is a row, not a handler |
 | `look/effect`        | blocks |                                                                     |
 | `place/position`     | both   | three places by drag and by field; a random place is a block        |

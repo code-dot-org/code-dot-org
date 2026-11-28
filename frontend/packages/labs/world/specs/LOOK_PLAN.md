@@ -11,8 +11,9 @@ specs/CANVAS_FIRST.md's step 4, after Input and Motion
 
 ## What moves, and how far
 
-- **`look/background`, map.** Its four steps are the layer inspector's four
-  controls: a picture behind everything, stretched, then tiled, then slid.
+- **`look/background`, map.** Its four steps are the map's Background
+  controls, which set the back layer's (specs/WORLD_LAYERS_PLAN.md; they
+  were the layer inspector's): a picture behind everything, stretched, then tiled, then slid.
   That is what a layer's background IS (specs/LAYERS_PLAN.md), and the
   lesson has been saying it in blocks written for a world that had no
   layers. The blocks stay granted, for what changes while the game runs.

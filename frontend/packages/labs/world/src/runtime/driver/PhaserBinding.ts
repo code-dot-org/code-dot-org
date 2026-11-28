@@ -1441,6 +1441,12 @@ export class PhaserBinding {
             held.layers[index] = container;
             unsorted.add(held.inner);
           }
+          // A layer's effects filter its container, as the screen's do.
+          effectRegistry.reconcile(
+            scene,
+            container as never,
+            space.layers[index].effects,
+          );
           const shift = shiftOf(index);
           container.setPosition(offset.x - shift.x, offset.y - shift.y);
           if (unsorted.has(container)) {

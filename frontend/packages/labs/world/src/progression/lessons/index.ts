@@ -473,9 +473,10 @@ own.
 // ── look/background ──────────────────────────────────────────────────────────
 
 const background: WorldScenario = {
-  // ON THE MAP (specs/LOOK_PLAN.md): a backdrop is a LAYER's, and the layer
-  // inspector's four controls are this lesson's four steps. The blocks stay
-  // granted, for what changes while the game runs.
+  // ON THE MAP (specs/LOOK_PLAN.md): a backdrop is a LAYER's, and the back
+  // layer's is in the map's own properties, whose four background controls
+  // are this lesson's four steps. The blocks stay granted, for what changes
+  // while the game runs.
   levelData: {worldView: 'map'},
   name: 'Behind everything',
   description:
@@ -506,13 +507,14 @@ it is **Background color** in the map's properties.
 A **backdrop** is that picture. It is not an actor: it has no position, nothing
 can touch it, and no rule can reach it. It is what is behind the game.
 
-A backdrop belongs to a **layer**, and every world has one to start with.
-The [Layers](#clickable=map.layers) button above the map opens the list of
-them.
+A backdrop belongs to a **layer**, and every world has one to start with,
+Main. The [Layers](#clickable=map.layers) button above the map lists them.
+The map's properties show the backdrop of the layer at the back, which is
+Main until there are more.
 
 ### What you do
 
-1. Click **Main** in the Layers list. Its **Background** is (none): choose
+1. Click the map where nothing is. Its **Background** is (none): choose
    \`(import…)\` and bring a backdrop in from the library.
 2. Run it. It is stretched to fill the view — one copy, whatever shape it is.
 3. Tick **Tiled**. Now it repeats instead of stretching, which is what a
@@ -1547,10 +1549,9 @@ Two traits change how it FEELS, and neither changes where it ends up.
 const SCORE_OWNER = 'ActorsScore';
 
 const layers: WorldScenario = {
-  // ON THE MAP: a layer is made in the map editor's strip, and what is on it
-  // is said by selecting the thing (specs/CURRICULUM_PLAN.md). The blocks
-  // that declare a layer are still granted, for what changes while the game
-  // runs, and a learner who does the lesson with them has done it.
+  // ON THE MAP: a layer is made in the map editor's strip, and is the
+  // World's (specs/WORLD_LAYERS_PLAN.md); what is on it is said by selecting
+  // the thing (specs/CURRICULUM_PLAN.md).
   levelData: {worldView: 'map'},
   name: 'What is in front',
   description:
@@ -1629,10 +1630,10 @@ The level is what the camera looks at. The **Main Screen** is what the level
 is shown on: the window onto it, and anything drawn over that window, which
 stays where it is put whatever the camera does. A score belongs there.
 
-A **layer** is a group in the level with a drawing order and its own
+A **layer** is a depth in the World, with a drawing order and its own
 relationship to the camera. Everything so far has been in one layer, which is
-why everything so far has moved together. A map's layers are listed beside
-it, front at the top.
+why everything so far has moved together. The layers are the World's: every
+map has the same ones, listed beside it, front at the top.
 
 ### What you do
 
@@ -1640,16 +1641,17 @@ it, front at the top.
 2. Open the **Main Screen**, and from the **Game** tab of the actor list put a
    Score where it should be drawn. Run it: the score stays where it is,
    whatever the camera does.
-3. Back on the map, add a layer in the **Layers** list, call it Hills, and
-   move it BACK until it is at the bottom of the list — lower in the list is
-   further back, and the hills belong behind the floor.
-4. Set its **Moves X** to 0.4 and leave **Moves Y** at 1, then put the three
-   Hills on it. They now drift slower than the floor, which is what makes
-   them look far away.
+3. Back on the map, add a layer in the **Layers** list and move it BACK
+   until it is at the bottom of the list — lower in the list is further
+   back, and the hills belong behind the floor.
+4. Press **Layer properties** to open the layer's page. Call it Hills, set
+   its **Moves X** to 0.4 and leave **Moves Y** at 1.
+5. Put the three Hills on it: select each one and pick Hills for its
+   **Layer**. They now drift slower than the floor, which is what makes them
+   look far away.
 
-An actor added while the game runs goes on the default layer. The layers
-themselves are the map's, and are made here; the map's own code can ask
-what is on one with **all actors in layer ⟨…⟩**.
+An actor added while the game runs goes on the default layer. Any code can
+ask what is on a layer with **all actors in layer ⟨…⟩**.
 `.trim(),
 };
 

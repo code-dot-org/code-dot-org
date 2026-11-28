@@ -740,6 +740,21 @@ themes. Not seen with a screen reader.
 - **Untested**: no screen reader; seen by keyboard in unit tests and a
   headless browser.
 
+### The World's layers (WORLD_LAYERS_PLAN.md)
+
+- **A layer's page is a Toolbox page button**, named "⟨name⟩ layer" so
+  that Main layer is not read as Map, and its column head says
+  "Modifying ⟨name⟩ layer".
+- **The page's two owners are two headings**, On this map and On every
+  map, so a reader moving by heading hears which fields change one map
+  and which change all of them.
+- **The strip's Layer properties button is an icon**, named in words for
+  a reader and as a pointer's tooltip, as the strip's others are.
+- **Remove layer asks first** in the lab's own dialog, saying how many
+  maps lose something, with Cancel to keep the layer and the strip's
+  selection where it was.
+- **Untested**: no screen reader; seen by mouse and a headless browser.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

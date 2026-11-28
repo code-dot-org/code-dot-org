@@ -40,7 +40,7 @@ import {useLocalization} from '@code-dot-org/core/plugins/localization';
 import {useSources} from '@code-dot-org/lab/contexts';
 
 import {buildDomainPalette} from '../blockly/domainBlocks';
-import {setEditingActor, setEditingFile} from '../blockly/editingRule';
+import {setEditingActor} from '../blockly/editingRule';
 import {type EventChoice} from '../blockly/eventChoices';
 import type {FileKind} from '../blockly/fileKind';
 import {eventsNarrowerFor, eventsUnheardBy} from '../blockly/kindEvents';
@@ -310,10 +310,9 @@ export const PlacementScriptEditor = ({
                   ? 'game'
                   : undefined,
               );
-              // Which file this is, and which actor a placement's code is
-              // about: what `this actor` draws, and that its hats hear only
-              // that actor (`eventSubject`).
-              setEditingFile(workspace, mapModule);
+              // Which actor a placement's code is about: what `this actor`
+              // draws, and that its hats hear only that actor
+              // (`eventSubject`).
               setEditingActor(
                 workspace,
                 kind === 'placement' ? actorKind : undefined,

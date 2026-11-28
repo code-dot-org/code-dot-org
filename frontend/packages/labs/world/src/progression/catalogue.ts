@@ -51,6 +51,7 @@
 // is reachable from Origin, and that a region's tiles touch each other.
 
 import {actorDataOf, type ActorStep} from '../actors/actorData';
+import {projectWorldLayers} from '../mapEditor/worldLayers';
 import {isRuleData, type RuleData} from '../rules/ruleData';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {stockRule} from '../rules/stock';
@@ -3783,25 +3784,22 @@ function scriptedPlacements(files: Record<string, string>): number {
     .length;
 }
 
-/** A main map's layer, as a check reads it: how it moves, and the kinds on it. */
+/** A layer of the World, as a check reads it: how it moves, and the kinds on it in the level. */
 interface MapLayerShape {
   parallax?: {x?: number; y?: number};
   holds: string[];
 }
 
 /**
- * The layers the project's level declares, each with the kinds placed on
- * it. A placement that names no layer is on `main`, which a
- * map has whether or not it lists it.
+ * The World's layers, each with the kinds the project's level places on it
+ * (specs/WORLD_LAYERS_PLAN.md). A placement that names no layer is on `main`.
  */
 function mainMapLayers(files: Record<string, string>): MapLayerShape[] {
   const map = levelOf(files) as {
-    layers?: Array<{id: string} & Omit<MapLayerShape, 'holds'>>;
     actors?: Array<{type?: string; layer?: string}>;
   };
-  const layers = map.layers?.length ? map.layers : [{id: 'main'}];
-  return layers.map(layer => ({
-    ...layer,
+  return projectWorldLayers(files).map(layer => ({
+    parallax: layer.parallax,
     holds: (map.actors ?? [])
       .filter(actor => (actor.layer ?? 'main') === layer.id)
       .flatMap(actor => (actor.type ? [actor.type] : [])),

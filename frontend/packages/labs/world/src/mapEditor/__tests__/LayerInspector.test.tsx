@@ -23,10 +23,10 @@ const inspector = (
 ) => (
   <LayerInspector
     layer={{id: 'main'}}
+    background={undefined}
     backgrounds={backgrounds}
     onChange={vi.fn()}
     onBackground={onBackground}
-    onClose={vi.fn()}
     isReadOnly={false}
   />
 );
@@ -96,11 +96,11 @@ describe('a layer’s background', () => {
     const onBackground = vi.fn();
     const layer = (backgrounds: string[], on: typeof onBackground) => (
       <LayerInspector
-        layer={{id: 'main', background: {sprite: 'sky.png'}}}
+        layer={{id: 'main'}}
+        background={{sprite: 'sky.png'}}
         backgrounds={backgrounds}
         onChange={vi.fn()}
         onBackground={on}
-        onClose={vi.fn()}
         isReadOnly={false}
       />
     );
@@ -132,5 +132,29 @@ describe('a layer’s background', () => {
       path: 'backgrounds/cave.png',
     });
     setFileActHandler(null);
+  });
+});
+
+describe('what a layer’s page says is whose', () => {
+  it('puts the background under this map, and the name and movement under every map', () => {
+    const onChange = vi.fn();
+    render(
+      <LayerInspector
+        layer={{id: 'layer1', name: 'Hills'}}
+        background={undefined}
+        backgrounds={[]}
+        onChange={onChange}
+        onBackground={vi.fn()}
+        isReadOnly={false}
+      />,
+    );
+    const headings = screen
+      .getAllByRole('heading')
+      .map(heading => heading.textContent);
+    expect(headings).toEqual(['On this map', 'On every map']);
+    const name = screen.getByRole('textbox', {name: 'Name'});
+    fireEvent.change(name, {target: {value: 'Far hills'}});
+    fireEvent.blur(name);
+    expect(onChange).toHaveBeenCalledWith({name: 'Far hills'});
   });
 });

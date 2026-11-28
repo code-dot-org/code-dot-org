@@ -42,6 +42,7 @@ export interface PlacementCamera {
 interface Block {
   type: string;
   id?: string;
+  extraState?: object;
   fields?: Record<string, unknown>;
   inputs?: Record<string, {block?: Block; shadow?: Block}>;
   next?: {block?: Block};
@@ -103,28 +104,67 @@ const chain = (blocks: Block[]): Block | undefined =>
 /** The id of the stack that holds a placement's effects while it compiles. */
 export const PLACEMENT_EFFECTS_ID = 'placement_effects';
 
+/** A map's effects on one of the World's layers, as the map stores them. */
+export interface LayerEffects {
+  id?: string;
+  effects?: readonly ActorEffect[];
+}
+
+/** One switched-on effect's row, of `type`, naming `layer` when one is given. */
+const effectRow = (
+  effect: ActorEffect,
+  type: string,
+  layer?: string,
+): Block => {
+  const row = writeEffect(effect) as Block & {extraState?: object};
+  return {
+    ...row,
+    type,
+    ...(layer ? {extraState: {...row.extraState, layer}} : {}),
+  };
+};
+
 /**
  * The switched-on effects as one chain of `add effect` rows of `type`: about
  * this actor for a placement, or on the world or the screen for a map's or a
  * screen's own (`world_add_world_effect`, `world_add_screen_effect`), which
  * take the same parameter sockets. A map's effect set to its background is a
- * `world_add_background_effect` row. Nothing when none is on.
+ * `world_add_background_effect` row. Then a map's effects on each layer: a
+ * `world_add_layer_effect` row, or a background row, naming the layer in its
+ * extra state, which only this writes. Nothing when none is on.
  */
 export function effectRows(
   effects: readonly ActorEffect[] | undefined,
   type = 'world_add_effect',
+  layers: readonly LayerEffects[] = [],
 ): Block | undefined {
-  return chain(
-    (effects ?? [])
+  return chain([
+    ...(effects ?? [])
       .filter(effect => effect.on)
-      .map(effect => ({
-        ...(writeEffect(effect) as Block),
-        type:
+      .map(effect =>
+        effectRow(
+          effect,
           effect.background && type === 'world_add_world_effect'
             ? 'world_add_background_effect'
             : type,
-      })),
-  );
+        ),
+      ),
+    ...layers.flatMap(layer =>
+      typeof layer.id === 'string' && layer.id
+        ? (layer.effects ?? [])
+            .filter(effect => effect.on)
+            .map(effect =>
+              effectRow(
+                effect,
+                effect.background
+                  ? 'world_add_background_effect'
+                  : 'world_add_layer_effect',
+                layer.id,
+              ),
+            )
+        : [],
+    ),
+  ]);
 }
 
 /**
@@ -136,8 +176,9 @@ export function withPlacementEffectRows(
   state: object | undefined,
   effects: readonly ActorEffect[] | undefined,
   type?: string,
+  layers?: readonly LayerEffects[],
 ): object | undefined {
-  const stack = effectRows(effects, type);
+  const stack = effectRows(effects, type, layers);
   if (!stack) {
     return state;
   }

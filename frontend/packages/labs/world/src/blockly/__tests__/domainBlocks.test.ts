@@ -1956,6 +1956,7 @@ describe('world block generators', () => {
         id: block.id,
         getNextBlock: () => nextBlock,
         effectParams_: effectParams,
+        effectLayer_: block.effectLayer_,
       } as never,
       {
         definitions_: definitions,
@@ -2379,6 +2380,42 @@ describe('world block generators', () => {
       [{id: 'speed', name: 'speed', type: 'float', defaultValue: 0.1}],
     );
     expect(code).toContain('{"speed": 0.4}');
+  });
+
+  it('names the layer a map’s effect on a layer was compiled for', () => {
+    // Only the compiler writes one (`placementCameras.effectRows`); a row
+    // with none acts on the layer its code runs in, as above.
+    expect(
+      run(
+        'world_add_layer_effect',
+        {EFFECT: 'effects/ripple', effectLayer_: 'fog'},
+        {},
+        '',
+      ),
+    ).toBe(
+      'world.addLayerEffect("effects/ripple", EffectsRipple, undefined, "fog");\n',
+    );
+    expect(
+      run(
+        'world_add_background_effect',
+        {EFFECT: 'effects/ripple', effectLayer_: 'fog'},
+        {},
+        '',
+        {EPARAM_0_0: '0.4'},
+        [{id: 'speed', name: 'speed', type: 'float', defaultValue: 0.1}],
+      ),
+    ).toMatch(
+      /^world\.addBackgroundEffect\("effects\/ripple", EffectsRipple, \{"speed": 0\.4\}, "fog"\);/,
+    );
+    // The world's own has no layer to name.
+    expect(
+      run(
+        'world_add_world_effect',
+        {EFFECT: 'effects/ripple', effectLayer_: 'fog'},
+        {},
+        '',
+      ),
+    ).toBe('world.addEffect("effects/ripple", EffectsRipple);\n');
   });
 
   it('world_remove_background_effect needs only the path', () => {

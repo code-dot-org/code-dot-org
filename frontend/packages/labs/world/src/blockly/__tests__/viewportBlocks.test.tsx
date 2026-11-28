@@ -9,6 +9,7 @@ import {describe, expect, it} from 'vitest';
 
 import {compileProject} from '../../__tests__/support/compileProject';
 import {actorDocument} from '../../actors/actorDocument';
+import {grayscaleEffect} from '../../effect/stock/grayscale';
 import {ViewportTrait} from '../../engine';
 import BlocklyGenerator, {
   type BlocklyGeneratorHandle,
@@ -152,5 +153,74 @@ describe('a placed Viewport', () => {
       mirrors: 'world',
       view: {x: 100, y: 80},
     });
+  });
+});
+
+describe('the World’s layers', () => {
+  // Stated once, on the Main Screen; a level says only what each looks like
+  // while it is loaded (specs/WORLD_LAYERS_PLAN.md).
+  const layered = {
+    ...FILES,
+    'screens/main.screen': JSON.stringify({
+      ...JSON.parse(SCREEN),
+      worldLayers: [
+        {id: 'hills', name: 'Hills', parallax: {x: 0.4, y: 1}},
+        {id: 'main'},
+      ],
+    }),
+    'effects/grayscale.effect': JSON.stringify(grayscaleEffect),
+    'maps/level1.map': JSON.stringify({
+      ...JSON.parse(LEVEL),
+      layers: [
+        {
+          id: 'hills',
+          background: {sprite: 'hills.png'},
+          effects: [{effect: 'effects/grayscale', on: true}],
+        },
+      ],
+      actors: [
+        {
+          type: 'actors/coin',
+          id: 'far',
+          layer: 'hills',
+          properties: {positional: {position: {x: 48, y: 48}}},
+        },
+      ],
+    }),
+  };
+
+  it('are declared before the World’s map is loaded, which draws them', async () => {
+    refreshProjectDropdowns(layered, [], {}, []);
+    const ref = createRef<BlocklyGeneratorHandle>();
+    render(<BlocklyGenerator ref={ref} />);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    const js = ref.current!.generate(
+      layered['screens/main.screen'],
+      'screens/main.screen',
+    );
+    expect(js).toContain(
+      'world.defineLayer({"id":"hills","name":"Hills","parallax":{"x":0.4,"y":1}});',
+    );
+    expect(js.indexOf('world.defineLayer(')).toBeLessThan(
+      js.indexOf('world.loadWorldMap('),
+    );
+
+    const {world} = await compileProject(layered);
+    const far = [...world.actors].find(actor => actor.id === 'far')!;
+    expect(far.layer).toBe('hills');
+    expect(
+      world.layers.map(layer => [
+        layer.id,
+        layer.parallax.x,
+        layer.background.sprite,
+      ]),
+    ).toEqual([
+      ['hills', 0.4, 'hills.png'],
+      ['main', 1, undefined],
+    ]);
+    // …and the map's effect on the layer, on that layer alone.
+    expect(
+      world.layers.map(layer => layer.effects.map(effect => effect.path)),
+    ).toEqual([['effects/grayscale'], []]);
   });
 });

@@ -1,11 +1,12 @@
-// The layer strip: the map's layers, front at the top (specs/LAYERS_PLAN.md).
+// The layer strip: the World's layers, front at the top
+// (specs/WORLD_LAYERS_PLAN.md).
 //
-// A layer is a depth slice of the map with a factor and two images, and the
-// map editor is where one is made. The strip says which layers there are
-// and which is SELECTED — the one a new placement lands on and the one the
-// inspector shows when nothing is placed-and-selected. Front at the top,
-// because that is how a stack reads; the document keeps them back to front,
-// since that is the order they are drawn in.
+// The strip says which layers there are and which is SELECTED — the one a new
+// placement lands on. A layer's background, effects, name and parallax are on
+// its page, which the Properties button opens. Adding, moving and removing a
+// layer change the World, and so every map. Front at the top, because that is
+// how a stack reads; the World keeps them back to front, since that is the
+// order they are drawn in.
 
 import {Typography} from '@mui/material';
 import type {ChangeEvent} from 'react';
@@ -15,13 +16,15 @@ import Checkbox from '@code-dot-org/component-library/checkbox';
 
 import {IconAction} from './IconAction';
 import styles from './mapEditor.module.css';
-import {DEFAULT_LAYER, layerName, type MapLayerDoc} from './mapModel';
+import {DEFAULT_LAYER, layerName, type WorldLayerDoc} from './mapModel';
 
 export interface LayerPanelProps {
-  /** Back to front, as the document holds them. */
-  layers: readonly MapLayerDoc[];
+  /** Back to front, as the World holds them. */
+  layers: readonly WorldLayerDoc[];
   selected: string;
   onSelect: (id: string) => void;
+  /** Open the selected layer's page. */
+  onProperties: (id: string) => void;
   onAdd: () => void;
   onRemove: (id: string) => void;
   /** +1 is nearer the front, −1 nearer the back. */
@@ -39,6 +42,7 @@ export const LayerPanel = ({
   layers,
   selected,
   onSelect,
+  onProperties,
   onAdd,
   onRemove,
   onMove,
@@ -53,7 +57,7 @@ export const LayerPanel = ({
     `${count} layer${count === 1 ? '' : 's'}`;
   // Said on a press or a tick, not on every change the strip is shown.
   const [said, setSaid] = useState('');
-  const pressed = (layer: MapLayerDoc, index: number) => {
+  const pressed = (layer: WorldLayerDoc, index: number) => {
     const hides = showAll ? 0 : layers.length - 1 - index;
     setSaid(
       hides
@@ -77,7 +81,7 @@ export const LayerPanel = ({
         component="span"
         className={styles.inspectorNote}
       >
-        Click a layer to give it a background.
+        New actors go on the selected layer. Every map has the same layers.
       </Typography>
       <ul className={styles.layerList} aria-label="Layers, front first">
         {layers
@@ -122,6 +126,12 @@ export const LayerPanel = ({
       {/* Icons, named in words for a reader and a pointer's tooltip, as
           the inspector's actions are (`IconAction`). */}
       <div className={styles.layerActions}>
+        <IconAction
+          label="Layer properties"
+          icon="sliders"
+          onClick={() => onProperties(selected)}
+          disabled={at < 0}
+        />
         <IconAction
           label="Add layer"
           icon="plus"

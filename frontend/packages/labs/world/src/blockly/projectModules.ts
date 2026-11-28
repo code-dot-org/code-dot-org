@@ -8,7 +8,8 @@
 import {isBackgroundPath} from '../appearance/backgroundsFolder';
 import type {EffectParameter} from '../effect/model/types';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
-import {layerName, layersOf, type MapDoc} from '../mapEditor/mapModel';
+import {layerName} from '../mapEditor/mapModel';
+import {projectWorldLayers} from '../mapEditor/worldLayers';
 import {soundLabel} from '../sound/soundFiles';
 
 import {BUILTIN_RULE_META} from './builtinMeta';
@@ -237,37 +238,13 @@ export function projectEffectParameters(
 }
 
 /**
- * Each map's layers, as `[name, id]`, by the map's module path. A layer's
- * name is its map's, and known only in that map's code; a screen has none
- * (specs/ONE_WORLD_PLAN.md).
+ * The World's layers, back to front, as `[name, id]`
+ * (specs/WORLD_LAYERS_PLAN.md).
  */
-export function mapLayerOptions(
+export function worldLayerOptions(
   files: Record<string, string>,
-): Record<string, Array<[string, string]>> {
-  const byMap: Record<string, Array<[string, string]>> = {};
-  for (const path of Object.keys(files)) {
-    if (!/^maps\/.*\.map$/.test(path)) {
-      continue;
-    }
-    let doc: MapDoc;
-    try {
-      doc = JSON.parse(files[path]) as MapDoc;
-    } catch {
-      continue;
-    }
-    const rows: Array<[string, string]> = [];
-    for (const layer of Array.isArray(doc?.layers) ? layersOf(doc) : []) {
-      if (
-        typeof layer?.id !== 'string' ||
-        rows.some(([, taken]) => taken === layer.id)
-      ) {
-        continue;
-      }
-      rows.push([layerName(layer), layer.id]);
-    }
-    byMap[path.replace(/\.map$/, '')] = rows;
-  }
-  return byMap;
+): Array<[string, string]> {
+  return projectWorldLayers(files).map(layer => [layerName(layer), layer.id]);
 }
 
 /**

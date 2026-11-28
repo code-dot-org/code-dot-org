@@ -70,9 +70,15 @@ import {actorIconImage} from '../blockly/actorIcons';
 import {actorIcon, actorThumbnail} from '../blockly/actorThumbnails';
 import {label} from '../blockly/label';
 import {authoredName} from '../blockly/projectModules';
+import {
+  setLayerRemoveHandler,
+  withoutWorldLayer,
+} from '../mapEditor/layerRemove';
+import {layerName} from '../mapEditor/mapModel';
+import {projectWorldLayers} from '../mapEditor/worldLayers';
 import {folderIn} from '../projectWrite';
 import {resolveRuleContents} from '../rules/ruleReference';
-import {fileIdAt, filePath} from '../runtime/projectFiles';
+import {fileIdAt, filePath, projectFiles} from '../runtime/projectFiles';
 
 import {actorUses, withoutPlacementsOf} from './actorUses';
 import {DrawPictureDialog} from './DrawPictureDialog';
@@ -886,6 +892,39 @@ export const FileMenus = () => {
     });
     return () => setActorDeleteHandler(null);
   }, [isReadOnly, thenAsk, config, confirm, replaceSources, currentSources]);
+
+  /**
+   * One of the World's layers taken out, from the map editor's strip
+   * (`mapEditor/layerRemove`). Every map loses it, so this says how many
+   * have something on it before asking. REPLACED, as a deletion is: the map
+   * open beside the strip changes with the others.
+   */
+  useEffect(() => {
+    setLayerRemoveHandler(async id => {
+      const source = live.current;
+      const layer = projectWorldLayers(projectFiles(source)).find(
+        held => held.id === id,
+      );
+      if (isReadOnly || !layer) {
+        return undefined;
+      }
+      await thenAsk();
+      const made = withoutWorldLayer(source, id);
+      const count = made.maps.length;
+      const message = [
+        `Remove the ${layerName(layer)} layer? Every map loses it.`,
+        count
+          ? `What is on it in ${count} map${count === 1 ? '' : 's'} moves to the Main layer, and what ${count === 1 ? 'that map gives' : 'those maps give'} it — a background, effects — goes.`
+          : 'No map has anything on it.',
+      ].join(' ');
+      if (!(await confirm({title: 'Remove layer', message}))) {
+        return undefined;
+      }
+      replaceSources({...currentSources, source: made.source});
+      return id;
+    });
+    return () => setLayerRemoveHandler(null);
+  }, [isReadOnly, thenAsk, confirm, replaceSources, currentSources]);
 
   /**
    * The project's pictures, decoded — what the Actor Creator's picture step

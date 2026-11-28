@@ -18,6 +18,7 @@ import {
   type ScreenRuleSetting,
 } from '../blockly/screenData';
 
+import {DEFAULT_LAYER, type WorldLayerDoc} from './mapModel';
 import type {
   WorldHeader,
   WorldProperty,
@@ -117,6 +118,25 @@ export const writeScreenWorldMap = (
       data.worldMap = path;
     } else {
       delete data.worldMap;
+    }
+    return true;
+  });
+
+/** The World's layers; the default alone is said by saying nothing. */
+export const writeScreenWorldLayers = (
+  contents: string,
+  layers: readonly WorldLayerDoc[],
+): string =>
+  rewrite(contents, data => {
+    const bare =
+      layers.length === 1 &&
+      layers[0].id === DEFAULT_LAYER &&
+      !layers[0].name &&
+      !layers[0].parallax;
+    if (bare) {
+      delete data.worldLayers;
+    } else {
+      data.worldLayers = layers.map(layer => ({...layer}));
     }
     return true;
   });

@@ -1461,7 +1461,6 @@ describe('editing one layer', () => {
     const map = doc();
     return {
       ...map,
-      layers: [{id: 'main'}, {id: 'front'}],
       actors: map.actors.map(actor =>
         actor.id === 'b' ? {...actor, layer: 'front'} : actor,
       ),
@@ -1474,7 +1473,7 @@ describe('editing one layer', () => {
 
   it('leaves what is in front alone, until asked to show it', () => {
     const map = fronted();
-    const view = mount(map);
+    const view = mount(map, {worldLayers: [{id: 'main'}, {id: 'front'}]});
     // Closed, every layer is there to click.
     press(view.canvas, map, {x: 144, y: 48});
     expect(view.selectedId()).toBe('b');
@@ -1500,10 +1499,8 @@ describe('editing one layer', () => {
 });
 
 describe('what a gated lab withholds', () => {
-  const layered = (): MapDoc => ({
-    ...doc(),
-    layers: [{id: 'sky'}, {id: 'main'}],
-  });
+  const layered = (): MapDoc => doc();
+  const WORLD_LAYERS = [{id: 'sky'}, {id: 'main'}];
   const select = (canvas: HTMLCanvasElement, map: MapDoc) => {
     pointer(canvas, 'pointerdown', screenPoint(map, {x: 48, y: 48}));
     pointer(canvas, 'pointerup', screenPoint(map, {x: 48, y: 48}));
@@ -1566,7 +1563,10 @@ describe('what a gated lab withholds', () => {
 
   it('offers a placement no Layer in App Builder', () => {
     const map = layered();
-    const {canvas, ...view} = mount(map, {appBuilder: true});
+    const {canvas, ...view} = mount(map, {
+      appBuilder: true,
+      worldLayers: WORLD_LAYERS,
+    });
     select(canvas, map);
     expect(
       view.container.querySelector('select[name="actor-layer"]'),
@@ -1575,7 +1575,7 @@ describe('what a gated lab withholds', () => {
 
   it('shows the layer strip and a placement’s Layer unless withheld', () => {
     const map = layered();
-    const {canvas, ...view} = mount(map);
+    const {canvas, ...view} = mount(map, {worldLayers: WORLD_LAYERS});
     // Behind its toolbar button until asked for; the placement's own Layer
     // field needs no strip open.
     expect(view.queryByTestId('layer-panel')).toBeNull();
@@ -1658,6 +1658,7 @@ describe('what a gated lab withholds', () => {
     const map = layered();
     const {canvas, onDocChange, ...view} = mount(map, {
       withheld: new Set(['map-layers'] as const),
+      worldLayers: WORLD_LAYERS,
     });
     fireEvent.click(view.getByRole('button', {name: 'Layers'}));
     expect(view.queryByTestId('layer-panel')).toBeNull();
@@ -1907,24 +1908,39 @@ describe('a Viewport on the map', () => {
   });
 });
 
-describe('the map’s layers', () => {
+describe('the World’s layers on a map', () => {
+  // The layers are the World's; the map says what is on each and what each
+  // looks like here (specs/WORLD_LAYERS_PLAN.md).
+  const LAYERS = [{id: 'layer1', name: 'Sky'}, {id: 'main'}];
+
   /** Mounted with the strip open, as a learner who wants it would have it. */
-  const mountOpen = (...args: Parameters<typeof mount>) => {
-    const mounted = mount(...args);
+  const mountOpen = (
+    map: MapDoc,
+    more: Partial<Parameters<typeof MapStage>[0]> = {},
+  ) => {
+    const onWorldLayers = vi.fn();
+    const onRemoveLayer = vi.fn();
+    const onShowProperties = vi.fn();
+    const mounted = mount(map, {
+      worldLayers: LAYERS,
+      onWorldLayers,
+      onRemoveLayer,
+      onShowProperties,
+      ...more,
+    });
     fireEvent.click(mounted.getByRole('button', {name: 'Layers'}));
-    return mounted;
+    return {...mounted, onWorldLayers, onRemoveLayer, onShowProperties};
   };
 
-  /** `a` on the default, `b` on a Sky behind it. */
+  /** `a` on the default, `b` on the Sky behind it. */
   const layered = (): MapDoc => {
     const map = doc();
-    map.layers = [{id: 'layer1', name: 'Sky'}, {id: 'main'}];
     map.actors[1].layer = 'layer1';
     return map;
   };
 
-  it('lists them front first, and adds one in front', () => {
-    const {written, ...view} = mountOpen(layered());
+  it('lists them front first, and adds one in front of the World’s', () => {
+    const view = mountOpen(layered());
     const rows = () =>
       [
         ...view
@@ -1935,64 +1951,69 @@ describe('the map’s layers', () => {
 
     fireEvent.click(view.getByRole('button', {name: 'Add layer'}));
 
-    expect(written().layers!.map(layer => layer.id)).toEqual([
-      'layer1',
-      'main',
-      'layer2',
-    ]);
+    expect(
+      view.onWorldLayers.mock.calls[0][0].map(
+        (layer: {id: string}) => layer.id,
+      ),
+    ).toEqual(['layer1', 'main', 'layer2']);
   });
 
-  it('opens a layer’s inspector from its row, and writes what is set', () => {
-    const {written, ...view} = mountOpen(layered(), {
+  it('opens a layer’s page from the strip’s Properties button', () => {
+    const view = mountOpen(layered());
+    fireEvent.click(view.getByRole('button', {name: 'Sky'}));
+    fireEvent.click(view.getByRole('button', {name: 'Layer properties'}));
+    expect(view.onShowProperties).toHaveBeenCalledWith('layer:layer1');
+  });
+
+  it('shows a layer’s page, writing the background to the map and the rest to the World', () => {
+    const {written, onWorldLayers, ...view} = mountOpen(layered(), {
+      page: 'layer:layer1',
       backgroundChoices: ['sky.png', 'hills.png'],
     });
-    fireEvent.click(view.getByRole('button', {name: 'Sky'}));
     expect(view.getByTestId('layer-inspector')).toBeInTheDocument();
 
     const background = view.container.querySelector(
       'select[name="layer-background"]',
     ) as HTMLSelectElement;
-    // What the project holds, between nothing and the way to more
-    // (`LayerInspector`, specs/LOOK_PLAN.md).
-    expect([...background.options].map(option => option.text)).toEqual([
-      '(none)',
-      'sky.png',
-      'hills.png',
-      '(import…)',
-    ]);
     fireEvent.change(background, {target: {value: 'sky.png'}});
-    expect(written().layers![0].background).toEqual({sprite: 'sky.png'});
+    expect(written().layers).toEqual([
+      {id: 'layer1', background: {sprite: 'sky.png'}},
+    ]);
 
     const movesX = view.container.querySelector(
       'input[name="layer-parallax-x"]',
     ) as HTMLInputElement;
     fireEvent.change(movesX, {target: {value: '0.2'}});
     fireEvent.blur(movesX);
-    expect(written().layers![0].parallax).toEqual({x: 0.2, y: 1});
-
-    fireEvent.click(view.getByRole('button', {name: 'Close'}));
-    expect(view.queryByTestId('layer-inspector')).toBeNull();
+    expect(onWorldLayers).toHaveBeenLastCalledWith([
+      {id: 'layer1', name: 'Sky', parallax: {x: 0.2, y: 1}},
+      {id: 'main'},
+    ]);
   });
 
-  it('removes the selected one, and never the default', () => {
-    const {written, ...view} = mountOpen(layered());
+  it('asks for the selected one to go, and never the default', () => {
+    const view = mountOpen(layered());
     expect(view.getByRole('button', {name: 'Remove layer'})).toBeDisabled();
 
     fireEvent.click(view.getByRole('button', {name: 'Sky'}));
     fireEvent.click(view.getByRole('button', {name: 'Remove layer'}));
 
-    expect(written().layers!.map(layer => layer.id)).toEqual(['main']);
-    expect(written().actors[1].layer).toBeUndefined();
+    expect(view.onRemoveLayer).toHaveBeenCalledWith('layer1');
   });
 
-  it('moves the selected one forward', () => {
-    const {written, ...view} = mountOpen(layered());
+  it('moves the selected one forward in the World', () => {
+    const view = mountOpen(layered());
     fireEvent.click(view.getByRole('button', {name: 'Sky'}));
     fireEvent.click(view.getByRole('button', {name: 'Move layer forward'}));
-    expect(written().layers!.map(layer => layer.id)).toEqual([
-      'main',
-      'layer1',
+    expect(view.onWorldLayers).toHaveBeenCalledWith([
+      {id: 'main'},
+      {id: 'layer1', name: 'Sky'},
     ]);
+  });
+
+  it('cannot change the World where nothing can write it', () => {
+    const view = mountOpen(layered(), {onWorldLayers: undefined});
+    expect(view.getByRole('button', {name: 'Add layer'})).toBeDisabled();
   });
 
   it('places a new actor on the selected layer', () => {
@@ -2023,9 +2044,9 @@ describe('the map’s layers', () => {
     );
   });
 
-  it('offers no layer for a placement on a map with only the default', () => {
+  it('offers no layer for a placement in a World with only the default', () => {
     const map = doc();
-    const {canvas, ...view} = mountOpen(map);
+    const {canvas, ...view} = mountOpen(map, {worldLayers: [{id: 'main'}]});
     pointer(canvas, 'pointerdown', screenPoint(map, {x: 48, y: 48}));
     pointer(canvas, 'pointerup', screenPoint(map, {x: 48, y: 48}));
     expect(
@@ -2033,11 +2054,11 @@ describe('the map’s layers', () => {
     ).toBeNull();
   });
 
-  it('draws a layer’s background before what is on it, back to front', () => {
+  it('draws the map’s background for a layer before what is on it, back to front', () => {
     const map = layered();
-    map.layers![0].background = {sprite: 'sky.png'};
+    map.layers = [{id: 'layer1', background: {sprite: 'sky.png'}}];
     const sky = {width: 64, height: 64} as HTMLImageElement;
-    mount(map, {backgroundImages: {'sky.png': sky}});
+    mount(map, {worldLayers: LAYERS, backgroundImages: {'sky.png': sky}});
 
     const frame = lastFrame();
     const backdrop = frame.findIndex(

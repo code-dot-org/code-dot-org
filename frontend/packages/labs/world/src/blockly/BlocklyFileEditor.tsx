@@ -59,7 +59,7 @@ import {addActorThumbnails, setActorIcons} from './actorThumbnails';
 import styles from './blocklyFileEditor.module.css';
 import {documentExtras, withDocumentExtras} from './documentExtras';
 import {buildDomainPalette, heldNotOffered} from './domainBlocks';
-import {setEditingActor, setEditingFile} from './editingRule';
+import {setEditingActor} from './editingRule';
 import {movedItself} from './editorEvents';
 import {type EventChoice} from './eventChoices';
 import type {BlockPart} from './extensions/blockDesigner';
@@ -927,11 +927,6 @@ export const BlocklyFileEditor = ({
   useEffect(() => {
     if (workspaceRef.current) {
       setEditingActor(workspaceRef.current, ownActorModule);
-      // …and which FILE it is at all (`editingRule.setEditingFile`).
-      setEditingFile(
-        workspaceRef.current,
-        filePath(currentSources.source, fileId)?.replace(/\.[^./]+$/, ''),
-      );
       // …and what kind of file, and what it offers, which is what says a
       // block pasted here from another tab cannot be here (`misplacedBlocks`).
       setFileContext(
