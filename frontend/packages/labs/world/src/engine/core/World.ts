@@ -3324,6 +3324,22 @@ export class World {
     });
   }
 
+  /** `propertyLookup`, kept: the rules in play do not change once it is asked. */
+  private keptLookup: Map<string, Property> | undefined;
+
+  /**
+   * The property `${ownerId}.${propId}` names on an actor, if it has it: a
+   * trait's or a rule's, or the actor's own. What an animation's trait
+   * track is resolved by (specs/ANIMATION_EDITOR_PLAN.md, step 3).
+   */
+  propertyOn(actor: Actor, key: string): Property | undefined {
+    this.keptLookup ??= this.propertyLookup();
+    const property =
+      this.keptLookup.get(key) ??
+      actor.ownProperties().find(own => `${own.ownerId}.${own.id}` === key);
+    return property && actor.hasProperty(property) ? property : undefined;
+  }
+
   /** Map `${ownerId}.${propId}` -> Property across the world's rules + traits. */
   private propertyLookup(): Map<string, Property> {
     const lookup = new Map<string, Property>();

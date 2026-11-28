@@ -561,14 +561,14 @@ and when.
 
 ### What you do
 
-1. On the **Map**, choose the Hero and press **Open**. Under **Looks
+1. On the **Map**, choose the Hero and press **Open Hero**. Under **Looks
    like**, choose **(an animation from the library…)** and take **Player
    Walk**. It becomes the Hero's **Main**, which plays from the moment a
    Hero is made.
 2. Run it. The legs move.
-3. Back in the Hero, look at Main's timeline. Each mark on the **Picture**
-   row is a frame: press one, or step along with the arrow keys, and the
-   picture above shows it. The image is one picture with the walk laid out
+3. Back in the Hero, open the **Animations** tab and look at Main's
+   timeline. Each mark on the **Picture** row is a frame: press one, or
+   step along with the arrow keys, and the picture above shows it. The image is one picture with the walk laid out
    across it, and each mark says which part of it to draw.
 4. Walk slower: put the playhead at the start, press **Add frames…**, and
    take the same four cells at **4** frames a second. Each frame is held

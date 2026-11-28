@@ -49,6 +49,38 @@ export interface Timeline {
   length?: number;
 }
 
+/**
+ * What a track's name says it moves (specs/ANIMATION_EDITOR_PLAN.md, step
+ * 3): the drawing (`sprite`, `opacity`, …), an effect on or off
+ * (`effect:effects/glow`), one of an effect's number knobs
+ * (`effect:effects/glow#strength`), or a trait's property by its owner and
+ * id (`trait:health.amount`).
+ */
+export type TrackRef =
+  | {kind: 'look'; property: string}
+  | {kind: 'effect'; path: string}
+  | {kind: 'knob'; path: string; param: string}
+  | {kind: 'trait'; key: string};
+
+export function parseTrack(property: string): TrackRef {
+  if (property.startsWith('effect:')) {
+    const [path, param] = property.slice('effect:'.length).split('#');
+    return param === undefined
+      ? {kind: 'effect', path}
+      : {kind: 'knob', path, param};
+  }
+  if (property.startsWith('trait:')) {
+    return {kind: 'trait', key: property.slice('trait:'.length)};
+  }
+  return {kind: 'look', property};
+}
+
+export const effectTrack = (path: string): string => `effect:${path}`;
+export const knobTrack = (path: string, param: string): string =>
+  `effect:${path}#${param}`;
+export const traitTrack = (ownerId: string, propId: string): string =>
+  `trait:${ownerId}.${propId}`;
+
 /** How long a new animation's timeline is (SIMPLE_INTERFACE.md). */
 export const DEFAULT_LENGTH = 5;
 

@@ -424,17 +424,47 @@
   width: 3.5rem;
 }
 
-/* A value between two keys, worked out rather than set (`MomentPanel`). */
+/* A value between two keys, worked out rather than set (`TrackList`). */
 .interpolated input {
   font-style: italic;
 }
 
-/* The values at the playhead, under the strip (`MomentPanel`). */
-.moment {
+/* An animation's tracks, under the strip (`TrackList`). */
+.tracks {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 28rem;
   margin-top: 0.75rem;
+}
+
+.trackRows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trackRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: var(--lab-border-default);
+  border-radius: 4px;
+}
+
+.trackField {
+  flex: 1;
+  min-width: 0;
+}
+
+.trackActs {
+  display: flex;
+  flex: none;
 }
 
 .momentPair {

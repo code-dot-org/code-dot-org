@@ -1,6 +1,6 @@
 # Plan: animations that play over the look, and move any property
 
-STATUS: step 1 BUILT, November 2026; steps 2 to 9 PROPOSED. Follows specs/ANIMATION_PLAN.md, and takes up the PROPOSED line
+STATUS: steps 1 to 3 BUILT, November 2026; steps 4 to 9 PROPOSED. Follows specs/ANIMATION_PLAN.md, and takes up the PROPOSED line
 in specs/TWEENS_AS_DATA_PLAN.md that an actor's tweens become animations.
 
 An actor's animations are named, made in the Actor Editor and played from
@@ -96,6 +96,11 @@ An Animations tab in the Actor Editor, beside Look and Blocks: the
 animations as a list, a large preview, the timeline. Looks like keeps the
 picture; Main is edited on the new tab with the rest.
 
+BUILT. The tab holds the preview at the playhead, the animations' row,
+the timeline and the tracks. The Look tab keeps the actor's picture (Main
+at its start), Looks like and the way to its pictures. The preview is the
+size it was; a larger one comes with step 6, which changes what draws it.
+
 ### 3. Tracks, added by name
 
 The fixed fields go. "Add track" offers three groups:
@@ -108,6 +113,33 @@ The fixed fields go. "Add track" offers three groups:
 A track is a row: its name, its value at the playhead, a button that keys
 it there, and its removal. A trait track sets the property in `animate`;
 a rule may name a later phase for its own properties.
+
+BUILT, less the later phase. `TrackList` replaces the fixed fields
+(`MomentPanel`, gone): only the tracks an animation has are listed, each
+field named for its track, with Key here and Remove beside it. Add track
+offers what `animationTracks` works out for the actor, and a new track is
+keyed at the playhead with the property's own value.
+
+- **Names in the data.** An effect's knob is `effect:<path>#<knob id>`,
+  the id the effect's values are keyed by; a trait's property is
+  `trait:<trait id>.<property id>`, the engine's own name for it, which is
+  how a placement names one. A test compiles the starter and finds every
+  trait track offered to its Player on the running Player.
+- **In the engine.** A knob is turned on an effect the actor is wearing,
+  and does nothing for one it is not. A moment puts a knob back to what
+  the actor had set, or to the effect's own value where it had set none.
+  A trait track sets the property, a vector as a vector. A track naming a
+  property the actor has not got is left alone.
+- **What is offered.** Numbers, vectors and on/off. Not a color (a trait's
+  or a knob's), which is held, not blended, until there is a way to blend
+  one; not words or a picture property; and not the actor's own position,
+  scale or turn, which the drawn offset, scale and turn stand in for.
+- **Not built.** A rule naming a later phase for its properties: every
+  track is set in `animate`. The preview paints pictures only, and says
+  that effects and traits are not shown (step 6).
+
+In the browser: the Coin's Main on the Animations tab, an Opacity track
+added from the menu; the Player's menu listing its traits' numbers.
 
 ### 4. What happens at the end
 

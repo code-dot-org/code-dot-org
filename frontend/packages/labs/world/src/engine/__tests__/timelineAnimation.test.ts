@@ -15,6 +15,8 @@ import {
   FrameProperty,
   OpacityProperty,
   PositionProperty,
+  RotationProperty,
+  ScaleProperty,
   SpriteCellOriginProperty,
   SpriteCellSizeProperty,
   SpriteProperty,
@@ -88,6 +90,34 @@ function coinWorld(playing: string) {
               opacity: [
                 {at: 0, value: 0.2},
                 {at: 1, value: 0.2},
+              ],
+            },
+          },
+          Brighten: {
+            tracks: {
+              'effect:effects/glow#strength': [
+                {at: 0, value: 20},
+                {at: 0.2, value: 100},
+              ],
+            },
+          },
+          Swell: {
+            tracks: {
+              'trait:positional.scale': [
+                {at: 0, value: {x: 1, y: 1}},
+                {at: 0.2, value: {x: 2, y: 2}},
+              ],
+              'trait:positional.rotation': [
+                {at: 0, value: 0},
+                {at: 0.2, value: 90},
+              ],
+            },
+          },
+          Nothing: {
+            tracks: {
+              'trait:health.amount': [
+                {at: 0, value: 1},
+                {at: 0.2, value: 0},
               ],
             },
           },
@@ -308,5 +338,45 @@ describe('a moment, played over the look', () => {
       .actsLike(coin);
     expect(Object.keys(gold.ownAnimations).sort()).toEqual(['Hop', 'Spin']);
     expect(gold.ownAnimations.Hop).toBe(GLOW);
+  });
+
+  it('turns a knob of an effect the actor wears, and puts back what it had', () => {
+    const {world, actor} = playing();
+    actor.addEffect('effects/glow', GLOW_DOCUMENT, {strength: 20});
+    playAnimation(actor, 'Brighten');
+    world.tick(0.1);
+    const strength = () =>
+      (actor.effects()[0].values as Record<string, unknown>).strength;
+    expect(strength()).toBeCloseTo(60);
+    world.tick(0.2);
+    expect(strength()).toBe(20);
+  });
+
+  it('leaves the knob as the effect sets it where the actor had said nothing', () => {
+    const {world, actor} = playing();
+    actor.addEffect('effects/glow', GLOW_DOCUMENT);
+    playAnimation(actor, 'Brighten');
+    world.tick(0.1);
+    world.tick(0.2);
+    expect(actor.effects()[0].values ?? {}).toEqual({});
+  });
+
+  it('moves a trait’s property, a vector among them, and puts it back', () => {
+    const {world, actor} = playing();
+    playAnimation(actor, 'Swell');
+    world.tick(0.1);
+    expect(actor.get(ScaleProperty).x).toBeCloseTo(1.5);
+    expect(actor.get(RotationProperty)).toBeCloseTo(45);
+    world.tick(0.2);
+    expect(actor.get(ScaleProperty)).toEqual(new Vector(1, 1));
+    expect(actor.get(RotationProperty)).toBe(0);
+  });
+
+  it('leaves alone a property the actor has not got', () => {
+    const {world, actor} = playing();
+    playAnimation(actor, 'Nothing');
+    expect(() => world.tick(0.1)).not.toThrow();
+    world.tick(0.2);
+    expect(actor.get(OpacityProperty)).toBe(1);
   });
 });

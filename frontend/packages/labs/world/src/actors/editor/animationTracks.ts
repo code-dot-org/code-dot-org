@@ -1,0 +1,197 @@
+// What an animation of this actor may move: the tracks Add track offers
+// (specs/ANIMATION_EDITOR_PLAN.md, step 3).
+//
+// Three groups. The LOOK is the drawing: its picture, where it is drawn
+// against the actor, how big, turned how far, how solid. An EFFECT the actor
+// has may be switched on and off, and each of its number knobs turned. A
+// TRAIT the actor has may have its number, vector and on/off properties
+// moved. Each says what kind of value it holds and what a first key there
+// starts as, which is the property's own value where nothing has moved it.
+
+import type {EffectParameter} from '../../effect/model/types';
+import {
+  effectTrack,
+  knobTrack,
+  parseTrack,
+  traitTrack,
+} from '../../engine/core/keyframes';
+import {parseVectorText} from '../../mapEditor/worldProperties';
+
+import type {TraitChoice} from './actorEdits';
+
+/** The kinds of value a track's field edits. */
+export type TrackValueType = 'number' | 'vector' | 'boolean' | 'picture';
+
+export interface AnimationTrack {
+  /** The track's key in the timeline: `opacity`, `effect:…`, `trait:…`. */
+  property: string;
+  /** What its row is called. */
+  name: string;
+  group: 'Look' | 'Effects' | 'Traits';
+  type: TrackValueType;
+  /** What a first key holds: the property with nothing moving it. */
+  rest: unknown;
+  /** A number's bounds, where it has them: a knob's. */
+  min?: number;
+  max?: number;
+  /** A number that is whole: a knob of type `int`. */
+  whole?: boolean;
+}
+
+const LOOK: AnimationTrack[] = [
+  {
+    property: 'drawnOffset',
+    name: 'Offset',
+    group: 'Look',
+    type: 'vector',
+    rest: {x: 0, y: 0},
+  },
+  {
+    property: 'drawnScale',
+    name: 'Scale',
+    group: 'Look',
+    type: 'number',
+    rest: 1,
+  },
+  {property: 'drawnTurn', name: 'Turn', group: 'Look', type: 'number', rest: 0},
+  {
+    property: 'opacity',
+    name: 'Opacity',
+    group: 'Look',
+    type: 'number',
+    rest: 1,
+    min: 0,
+    max: 1,
+  },
+];
+
+/** The trait property types an animation can move, and how each is edited. */
+const TRAIT_TYPES: Record<string, TrackValueType> = {
+  number: 'number',
+  angle: 'number',
+  boolean: 'boolean',
+  vector: 'vector',
+  point: 'vector',
+};
+
+/** A trait property's default, from the text a field shows it as. */
+const restOf = (type: TrackValueType, text: string): unknown => {
+  if (type === 'boolean') {
+    return text === 'true';
+  }
+  if (type === 'vector') {
+    return parseVectorText(text) ?? {x: 0, y: 0};
+  }
+  const number = Number(text);
+  return Number.isFinite(number) ? number : 0;
+};
+
+export interface TrackSources {
+  /** The project's pictures an actor may wear; none for a drawn actor. */
+  pictures?: readonly string[];
+  /** The actor's effects: each one's path, name and declared knobs. */
+  effects: ReadonlyArray<{
+    path: string;
+    name: string;
+    parameters: readonly EffectParameter[];
+  }>;
+  /** The traits the actor has, with the properties a value means something for. */
+  traits: readonly TraitChoice[];
+}
+
+/** Every track an animation of this actor may have, in the order offered. */
+export function animationTracks({
+  pictures,
+  effects,
+  traits,
+}: TrackSources): AnimationTrack[] {
+  return [
+    ...(pictures?.length
+      ? [
+          {
+            property: 'sprite',
+            name: 'Picture',
+            group: 'Look' as const,
+            type: 'picture' as const,
+            rest: pictures[0],
+          },
+        ]
+      : []),
+    ...LOOK,
+    ...effects.flatMap(effect => [
+      {
+        property: effectTrack(effect.path),
+        name: effect.name,
+        group: 'Effects' as const,
+        type: 'boolean' as const,
+        rest: true,
+      },
+      ...effect.parameters
+        .filter(
+          parameter =>
+            parameter.type === 'float' ||
+            parameter.type === 'int' ||
+            parameter.type === 'angle',
+        )
+        .map(parameter => ({
+          property: knobTrack(effect.path, parameter.id),
+          name: `${effect.name}: ${parameter.name}`,
+          group: 'Effects' as const,
+          type: 'number' as const,
+          rest: Number(parameter.defaultValue) || 0,
+          ...(parameter.min !== undefined ? {min: parameter.min} : {}),
+          ...(parameter.max !== undefined ? {max: parameter.max} : {}),
+          ...(parameter.type === 'int' ? {whole: true} : {}),
+        })),
+    ]),
+    ...traits.flatMap(trait =>
+      trait.properties.flatMap(property => {
+        const type = TRAIT_TYPES[property.type];
+        return type && property.key
+          ? [
+              {
+                property: traitTrack(...splitKey(property.key)),
+                name: `${trait.name}: ${property.name}`,
+                group: 'Traits' as const,
+                type,
+                rest: restOf(type, property.default),
+              },
+            ]
+          : [];
+      }),
+    ),
+  ];
+}
+
+const splitKey = (key: string): [string, string] => {
+  const at = key.indexOf('.');
+  return [key.slice(0, at), key.slice(at + 1)];
+};
+
+/**
+ * A track the catalogue does not offer, as much as its name says: one whose
+ * effect or trait the actor has since lost. Shown, so that it can be removed.
+ */
+export function strayTrack(property: string): AnimationTrack {
+  const ref = parseTrack(property);
+  const name =
+    ref.kind === 'effect'
+      ? ref.path
+      : ref.kind === 'knob'
+        ? `${ref.path}: ${ref.param}`
+        : ref.kind === 'trait'
+          ? ref.key
+          : property;
+  return {
+    property,
+    name,
+    group:
+      ref.kind === 'trait'
+        ? 'Traits'
+        : ref.kind === 'look'
+          ? 'Look'
+          : 'Effects',
+    type: ref.kind === 'effect' ? 'boolean' : 'number',
+    rest: ref.kind === 'effect' ? true : 0,
+  };
+}

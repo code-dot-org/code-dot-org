@@ -17,9 +17,9 @@
 import {RuleBuilder} from '../builders/RuleBuilder';
 import type {Actor} from '../core/Actor';
 import type {Cell} from '../core/animationTypes';
-import {timeIn, valueAt, type Timeline} from '../core/keyframes';
+import {parseTrack, timeIn, valueAt, type Timeline} from '../core/keyframes';
 import {APPEARANCE} from '../core/spatialKeys';
-import type {Property} from '../core/types';
+import type {AppliedEffectSpec, Property} from '../core/types';
 import {Vector} from '../core/Vector';
 import {fitToTile} from '../core/viewport';
 import type {World} from '../core/World';
@@ -304,11 +304,16 @@ const writeOver = (actor: Actor, over: Over): void => {
 };
 
 /** Start a moment over the look, keeping what its tracks are about to move. */
-function startMoment(actor: Actor, name: string, timeline: Timeline): void {
+function startMoment(
+  world: World,
+  actor: Actor,
+  name: string,
+  timeline: Timeline,
+): void {
   const over = readOver(actor);
   for (const property of Object.keys(timeline.tracks)) {
     if (!(property in over.rest)) {
-      over.rest[property] = readTrack(actor, property);
+      over.rest[property] = readTrack(world, actor, property);
     }
   }
   over.moments = [
@@ -379,7 +384,7 @@ export const AdvanceAnimationStep = rule.addStepIn(
         for (const name of asked.split('\n')) {
           const wanted = world.timelineOf(actor, name);
           if (wanted && isMoment(name, wanted)) {
-            startMoment(actor, name, wanted);
+            startMoment(world, actor, name, wanted);
           } else {
             actor.set(AnimationProperty, name);
             requested = true;
@@ -394,7 +399,7 @@ export const AdvanceAnimationStep = rule.addStepIn(
       // A moment named outright, by a `set`, plays over the look as well,
       // which stays the one it was.
       if (timeline && id !== look && isMoment(id, timeline)) {
-        startMoment(actor, id, timeline);
+        startMoment(world, actor, id, timeline);
         actor.set(AnimationProperty, look);
         id = look;
         timeline = id ? world.timelineOf(actor, id) : undefined;
@@ -512,10 +517,26 @@ function playTimeline(
 }
 
 /** What a track's property is now, as a key's value would say it. */
-function readTrack(actor: Actor, property: string): unknown {
-  if (property.startsWith('effect:')) {
-    const path = property.slice('effect:'.length);
-    return actor.effects().some(effect => effect.path === path);
+function readTrack(world: World, actor: Actor, property: string): unknown {
+  const ref = parseTrack(property);
+  if (ref.kind === 'effect') {
+    return actor.effects().some(effect => effect.path === ref.path);
+  }
+  if (ref.kind === 'knob') {
+    const worn = actor.effects().find(effect => effect.path === ref.path);
+    return (
+      (worn?.values as Record<string, unknown> | undefined)?.[ref.param] ?? null
+    );
+  }
+  if (ref.kind === 'trait') {
+    const held = world.propertyOn(actor, ref.key);
+    if (!held) {
+      return null;
+    }
+    const value = actor.get(held) as unknown;
+    return isVectorType(held.type)
+      ? {x: (value as Vector).x, y: (value as Vector).y}
+      : value;
   }
   switch (property) {
     case 'sprite': {
@@ -537,8 +558,11 @@ function readTrack(actor: Actor, property: string): unknown {
     case 'opacity':
       return actor.get(OpacityProperty);
   }
-  return undefined;
+  return null;
 }
+
+const isVectorType = (type: string): boolean =>
+  type === 'vector' || type === 'point' || type === 'position';
 
 /** Set one track's value on the actor. A track nothing knows is left alone. */
 function applyTrack(
@@ -550,17 +574,54 @@ function applyTrack(
   if (value === undefined) {
     return;
   }
-  if (property.startsWith('effect:')) {
-    const path = property.slice('effect:'.length);
-    const worn = actor.effects().some(effect => effect.path === path);
+  const ref = parseTrack(property);
+  if (ref.kind === 'effect') {
+    const worn = actor.effects().some(effect => effect.path === ref.path);
     if (value === true && !worn) {
-      const effect = world.animationEffect(actor, path);
+      const effect = world.animationEffect(actor, ref.path);
       if (effect) {
-        actor.addEffect(path, effect.document, effect.values);
+        actor.addEffect(ref.path, effect.document, effect.values);
       }
     } else if (value === false && worn) {
-      actor.removeEffect(path);
+      actor.removeEffect(ref.path);
     }
+    return;
+  }
+  if (ref.kind === 'knob') {
+    // A knob of an effect the actor is wearing; one it is not has nothing
+    // to turn. `null` is the knob as the effect itself sets it, which is
+    // what a moment puts back where the actor had said nothing.
+    const worn = actor.effects().find(effect => effect.path === ref.path);
+    if (!worn) {
+      return;
+    }
+    const values: Record<string, unknown> = {...worn.values};
+    if (value === null) {
+      delete values[ref.param];
+    } else {
+      values[ref.param] = value;
+    }
+    actor.addEffect(
+      ref.path,
+      worn.document,
+      values as AppliedEffectSpec['values'],
+    );
+    return;
+  }
+  if (ref.kind === 'trait') {
+    const held = world.propertyOn(actor, ref.key);
+    if (!held || value === null) {
+      return;
+    }
+    actor.set(
+      held,
+      isVectorType(held.type)
+        ? Vector.from(value as {x: number; y: number})
+        : value,
+    );
+    return;
+  }
+  if (value === null) {
     return;
   }
   switch (property) {

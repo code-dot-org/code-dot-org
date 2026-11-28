@@ -45,9 +45,13 @@ import {TimelineThumb} from '../../appearance/TimelineThumb';
 import {useProjectImages} from '../../appearance/useProjectImages';
 import {BlocklyFileEditor} from '../../blockly/BlocklyFileEditor';
 import {WORKSPACE_KEYS} from '../../blockly/documentExtras';
-import {projectActorOptions} from '../../blockly/projectModules';
+import {
+  projectActorOptions,
+  projectEffectParameters,
+} from '../../blockly/projectModules';
 import {JavaScriptButton} from '../../debug/JavaScriptButton';
 import {DEFAULT_BACKDROP_COLOR} from '../../engine';
+import {parseTrack, type Timeline} from '../../engine/core/keyframes';
 import {requestFileAct} from '../../files/fileActs';
 import {fileLabel} from '../../files/fileLabel';
 import {useScriptStep} from '../../layout/TrailContext';
@@ -107,6 +111,7 @@ import {
   removeAnimation,
   moveAnimationKey,
   removeAnimationKey,
+  removeAnimationTrack,
   renameAnimation,
   removeTrait,
   setAnimationKey,
@@ -122,6 +127,7 @@ import {
 import {ActorIconPicker} from './ActorIconPicker';
 import {AddFramesDialog} from './AddFramesDialog';
 import {AnimationRow} from './AnimationRow';
+import {animationTracks} from './animationTracks';
 import {DrawingPage} from './DrawingPage';
 import {useEffectsPanel} from './EffectsPanel';
 import {addMember, newMember, removeMember} from './memberEdits';
@@ -129,10 +135,10 @@ import {MemberPage} from './MemberPage';
 import {memberReading} from './memberPalette';
 import {actorSlug, memberUses, renameMember} from './memberRename';
 import {MembersTab} from './MembersTab';
-import {MomentPanel} from './MomentPanel';
 import {renameProblem} from './selfProperties';
 import {PropertyForm, SelfProperty} from './SelfProperty';
 import {TimelineStrip} from './TimelineStrip';
+import {TrackList} from './TrackList';
 import {TweenPage} from './TweenPage';
 import {ValueField} from './ValueField';
 
@@ -239,8 +245,8 @@ export const ActorEditor = (props: CustomEditorProps) => {
   const [script, setScript, onTrail] = useScriptStep(fileId);
   const [tab, setTab] = useState<'traits' | 'effects'>('traits');
   // A record has no look, so it opens on what it adds.
-  const [section, setSection] = useState<'look' | 'blocks'>(() =>
-    parse(initialContents)?.isData ? 'blocks' : 'look',
+  const [section, setSection] = useState<'look' | 'animations' | 'blocks'>(
+    () => (parse(initialContents)?.isData ? 'blocks' : 'look'),
   );
   const sectionTabs = `actor-sections-${fileId}`;
   /** The member whose Edit focus goes back to, once its page is left. */
@@ -479,19 +485,19 @@ export const ActorEditor = (props: CustomEditorProps) => {
   // picture as the actor has it (`core/keyframes.valueAt`).
   const mainPictures =
     parse(contents)?.animations?.[MAIN_ANIMATION]?.tracks.sprite;
-  const shownTimeline =
-    chosenTimeline && !chosenTimeline.tracks.sprite && mainPictures
-      ? {
-          ...chosenTimeline,
-          tracks: {sprite: mainPictures, ...chosenTimeline.tracks},
-        }
-      : chosenTimeline;
-  const shown =
-    shownTimeline &&
-    largestCell(shownTimeline, imageFor).width > 0 &&
-    (shownTimeline.tracks.sprite?.length ?? 0) > 0
-      ? shownTimeline
+  /** A timeline as the preview can paint it, or nothing where it cannot. */
+  const paintable = (timeline: Timeline | undefined): Timeline | undefined => {
+    const onMain =
+      timeline && !timeline.tracks.sprite && mainPictures
+        ? {...timeline, tracks: {sprite: mainPictures, ...timeline.tracks}}
+        : timeline;
+    return onMain &&
+      largestCell(onMain, imageFor).width > 0 &&
+      (onMain.tracks.sprite?.length ?? 0) > 0
+      ? onMain
       : undefined;
+  };
+  const shown = paintable(chosenTimeline);
   // Where the playhead is, in seconds; back to the start for another one.
   const [time, setTime] = useState(0);
   // Adding frames from a sheet: the dialog, and the sheets it offers.
@@ -504,6 +510,43 @@ export const ActorEditor = (props: CustomEditorProps) => {
     setTime(0);
     setSelectedKey(undefined);
   }, [selected]);
+  const mainTimeline = parse(contents)?.animations?.[MAIN_ANIMATION];
+  /** The actor's picture: an animation at a moment, else as the game drew it. */
+  const pictureBox = (
+    timeline: Timeline | undefined,
+    name: string,
+    at: number,
+  ) => (
+    <div
+      className={styles.picture}
+      style={{background: DEFAULT_BACKDROP_COLOR}}
+    >
+      {/* Painted here from the project's pictures; the sandbox's picture of
+          the actor when there is none to paint (`TimelineThumb`). */}
+      {timeline && data ? (
+        <span
+          role="img"
+          aria-label={`${data.name}, ${name} at ${
+            Math.round(at * 10) / 10
+          } seconds`}
+        >
+          <TimelineThumb
+            timeline={timeline}
+            imageFor={imageFor}
+            size={PREVIEW_SIZE}
+            playing={false}
+            at={at}
+          />
+        </span>
+      ) : picture ? (
+        <img src={picture} alt={`${data?.name}, as it is drawn`} />
+      ) : (
+        <Typography variant="body3" className={styles.note}>
+          {data?.name}
+        </Typography>
+      )}
+    </div>
+  );
   const newAnimation = async () => {
     if (!data) {
       return;
@@ -693,6 +736,20 @@ export const ActorEditor = (props: CustomEditorProps) => {
   // Drawn and shown by its icon, with no pictures to choose
   // (specs/ACTORS_AS_DATA_PLAN.md, step 3).
   const isInterface = data?.for === 'interface';
+  // What an animation of this actor may move (`animationTracks`).
+  const tracks = useMemo(() => {
+    const parameters = projectEffectParameters(files);
+    return animationTracks({
+      pictures: isInterface ? undefined : pictureNames,
+      effects: (data?.effects ?? []).map(effect => ({
+        path: effect.effect,
+        name: effectsPanel.effectNamed(effect.effect),
+        parameters: parameters[effect.effect] ?? [],
+      })),
+      traits: taken,
+    });
+    // `taken` and the panel are made each render, from `contents` and `files`.
+  }, [files, contents, isInterface, pictureNames]);
   // What it may act like: the project's other actors of its own purpose. A
   // game actor acting like an interface one, or the other way, would take
   // traits and a drawing made for the other place.
@@ -1269,6 +1326,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
               onChange={value => setSection(value as typeof section)}
               tabs={[
                 {value: 'look', text: 'Look', tabContent: null},
+                {value: 'animations', text: 'Animations', tabContent: null},
                 {value: 'blocks', text: 'Blocks', tabContent: null},
               ]}
             />
@@ -1277,9 +1335,128 @@ export const ActorEditor = (props: CustomEditorProps) => {
             role="tabpanel"
             id={`${sectionTabs}-panel-${section}`}
             aria-labelledby={`${sectionTabs}-tab-${section}`}
-            className={section === 'look' ? styles.preview : styles.blocksPanel}
+            className={
+              section === 'blocks' ? styles.blocksPanel : styles.preview
+            }
           >
-            {section === 'blocks' ? (
+            {section === 'animations' ? (
+              data.isData ? (
+                <Typography variant="body3" className={styles.note}>
+                  {data.name} is a record: it is kept and found by code, and is
+                  never drawn, so it has no animations.
+                </Typography>
+              ) : (
+                <>
+                  {pictureBox(shown, selected ?? MAIN_ANIMATION, time)}
+                  <AnimationRow
+                    names={names}
+                    selected={selected}
+                    loop={Boolean(
+                      selected && data.animations?.[selected]?.loop,
+                    )}
+                    onSelect={setChosen}
+                    onAdd={() => void newAnimation()}
+                    onRename={name => void renameOne(name)}
+                    onRemove={name => void removeOne(name)}
+                    onLoop={(name, loop) =>
+                      edit(setAnimationLoop(data, name, loop))
+                    }
+                    isReadOnly={isReadOnly}
+                  />
+                  {selected && chosenTimeline && (
+                    <>
+                      <TimelineStrip
+                        name={selected}
+                        timeline={chosenTimeline}
+                        time={time}
+                        onTime={setTime}
+                        effectName={path => effectsPanel.effectNamed(path)}
+                        nameOf={property =>
+                          tracks.find(track => track.property === property)
+                            ?.name
+                        }
+                        selectedKey={selectedKey}
+                        onSelectKey={setSelectedKey}
+                        onMoveKey={
+                          isReadOnly
+                            ? undefined
+                            : (property, from, to) => {
+                                edit(
+                                  moveAnimationKey(
+                                    data,
+                                    selected,
+                                    property,
+                                    from,
+                                    to,
+                                  ),
+                                );
+                                setSelectedKey({property, at: to});
+                              }
+                        }
+                        onDeleteKey={
+                          isReadOnly
+                            ? undefined
+                            : (property, at) => {
+                                edit(
+                                  removeAnimationKey(
+                                    data,
+                                    selected,
+                                    property,
+                                    at,
+                                  ),
+                                );
+                                setSelectedKey(undefined);
+                              }
+                        }
+                        onAddFrames={
+                          isReadOnly || isInterface
+                            ? undefined
+                            : () => setAddingFrames(true)
+                        }
+                        onLength={
+                          isReadOnly
+                            ? undefined
+                            : length =>
+                                edit(setAnimationLength(data, selected, length))
+                        }
+                      />
+                      <TrackList
+                        timeline={chosenTimeline}
+                        time={time}
+                        available={tracks}
+                        pictures={isInterface ? undefined : pictureNames}
+                        onSet={(property, value) =>
+                          edit(
+                            setAnimationKey(
+                              data,
+                              selected,
+                              property,
+                              time,
+                              value,
+                            ),
+                          )
+                        }
+                        onRemove={property => {
+                          edit(removeAnimationTrack(data, selected, property));
+                          setSelectedKey(undefined);
+                        }}
+                        isReadOnly={isReadOnly}
+                      />
+                      {Object.keys(chosenTimeline.tracks).some(
+                        track => parseTrack(track).kind !== 'look',
+                      ) && (
+                        // A shader and a rule's own values, which only
+                        // the game runs.
+                        <Typography variant="body3" className={styles.note}>
+                          Effects and traits are not shown here. Run the game to
+                          see them.
+                        </Typography>
+                      )}
+                    </>
+                  )}
+                </>
+              )
+            ) : section === 'blocks' ? (
               <MembersTab
                 data={data}
                 contents={contents}
@@ -1327,39 +1504,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                   </Typography>
                 ) : (
                   <>
-                    <div
-                      className={styles.picture}
-                      style={{background: DEFAULT_BACKDROP_COLOR}}
-                    >
-                      {/* The chosen animation at its start, painted here from the
-                      project's pictures; the sandbox's picture of the actor when
-                      there is none to paint (`TimelineThumb`). */}
-                      {shown ? (
-                        <span
-                          role="img"
-                          aria-label={`${data.name}, ${selected} at ${
-                            Math.round(time * 10) / 10
-                          } seconds`}
-                        >
-                          <TimelineThumb
-                            timeline={shown}
-                            imageFor={imageFor}
-                            size={PREVIEW_SIZE}
-                            playing={false}
-                            at={time}
-                          />
-                        </span>
-                      ) : picture ? (
-                        <img
-                          src={picture}
-                          alt={`${data.name}, as it is drawn`}
-                        />
-                      ) : (
-                        <Typography variant="body3" className={styles.note}>
-                          {data.name}
-                        </Typography>
-                      )}
-                    </div>
+                    {pictureBox(paintable(mainTimeline), MAIN_ANIMATION, 0)}
                     {isInterface ? (
                       // Drawn, and shown by its icon (specs/ACTORS_AS_DATA_PLAN.md,
                       // step 3): no pictures to choose.
@@ -1544,108 +1689,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
                             </Menu>
                           )}
                         </div>
-                      </>
-                    )}
-                    <AnimationRow
-                      names={names}
-                      selected={selected}
-                      loop={Boolean(
-                        selected && data.animations?.[selected]?.loop,
-                      )}
-                      onSelect={setChosen}
-                      onAdd={() => void newAnimation()}
-                      onRename={name => void renameOne(name)}
-                      onRemove={name => void removeOne(name)}
-                      onLoop={(name, loop) =>
-                        edit(setAnimationLoop(data, name, loop))
-                      }
-                      isReadOnly={isReadOnly}
-                    />
-                    {selected && chosenTimeline && (
-                      <>
-                        <TimelineStrip
-                          name={selected}
-                          timeline={chosenTimeline}
-                          time={time}
-                          onTime={setTime}
-                          effectName={path => effectsPanel.effectNamed(path)}
-                          selectedKey={selectedKey}
-                          onSelectKey={setSelectedKey}
-                          onMoveKey={
-                            isReadOnly
-                              ? undefined
-                              : (property, from, to) => {
-                                  edit(
-                                    moveAnimationKey(
-                                      data,
-                                      selected,
-                                      property,
-                                      from,
-                                      to,
-                                    ),
-                                  );
-                                  setSelectedKey({property, at: to});
-                                }
-                          }
-                          onDeleteKey={
-                            isReadOnly
-                              ? undefined
-                              : (property, at) => {
-                                  edit(
-                                    removeAnimationKey(
-                                      data,
-                                      selected,
-                                      property,
-                                      at,
-                                    ),
-                                  );
-                                  setSelectedKey(undefined);
-                                }
-                          }
-                          onAddFrames={
-                            isReadOnly || isInterface
-                              ? undefined
-                              : () => setAddingFrames(true)
-                          }
-                          onLength={
-                            isReadOnly
-                              ? undefined
-                              : length =>
-                                  edit(
-                                    setAnimationLength(data, selected, length),
-                                  )
-                          }
-                        />
-                        <MomentPanel
-                          timeline={chosenTimeline}
-                          time={time}
-                          pictures={isInterface ? undefined : pictureNames}
-                          effects={(data.effects ?? []).map(effect => ({
-                            path: effect.effect,
-                            name: effectsPanel.effectNamed(effect.effect),
-                          }))}
-                          onSet={(property, value) =>
-                            edit(
-                              setAnimationKey(
-                                data,
-                                selected,
-                                property,
-                                time,
-                                value,
-                              ),
-                            )
-                          }
-                          isReadOnly={isReadOnly}
-                        />
-                        {Object.keys(chosenTimeline.tracks).some(track =>
-                          track.startsWith('effect:'),
-                        ) && (
-                          // A shader, which only the game runs.
-                          <Typography variant="body3" className={styles.note}>
-                            Effects are not shown here. Run the game to see
-                            them.
-                          </Typography>
-                        )}
                       </>
                     )}
                   </>

@@ -760,6 +760,24 @@ themes. Not seen with a screen reader.
   selection where it was.
 - **Untested**: no screen reader; seen by mouse and a headless browser.
 
+### An animation's tracks (ANIMATION_EDITOR_PLAN.md, steps 2 and 3)
+
+- **Animations is a tab**, between Look and Blocks, in the tab list they
+  were already in.
+- **Each track's field is named for the track** ("Scale", "Offset X",
+  "Glow on"), and says under it when its value is between keys, held from
+  the last, or before the first; the name and that are one accessible
+  name. A number with bounds says them in its label.
+- **Key here and Remove are icons**, named for their track ("Key Scale
+  here", "Remove the Scale track"). Key here is disabled where a key
+  already is.
+- **Add track is a menu button** with three group headings. The headings
+  are not menu items and are skipped by the arrow keys.
+- **Removing a track moves focus nowhere**: the row and its buttons are
+  gone, and focus falls to the page.
+- **Untested**: no screen reader; seen by mouse, unit tests and a headless
+  browser.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

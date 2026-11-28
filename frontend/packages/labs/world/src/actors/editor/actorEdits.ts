@@ -49,6 +49,11 @@ export interface TraitProperty {
   type: string;
   /** Its own starting value, as text, for a field the actor leaves alone. */
   default: string;
+  /**
+   * The engine's name for it, `<trait id>.<property id>`: what an
+   * animation's trait track is keyed by (`engine/core/keyframes.traitTrack`).
+   */
+  key?: string;
 }
 
 /** A trait an actor may take, with the properties a value means something for. */
@@ -105,6 +110,7 @@ export function actorTraitChoices(
               name: property.name,
               type: property.type,
               default: textOf(property.default),
+              key: `${trait.id}.${property.id}`,
             })),
         };
       }),
@@ -869,6 +875,21 @@ export const removeAnimationKey = (
   at: number,
 ): ActorData =>
   withTimeline(data, name, timeline => withoutKey(timeline, property, at));
+
+/** The data without a track of an animation: every key of `property`. */
+export const removeAnimationTrack = (
+  data: ActorData,
+  name: string,
+  property: string,
+): ActorData =>
+  withTimeline(data, name, timeline => {
+    if (!(property in timeline.tracks)) {
+      return timeline;
+    }
+    const tracks = {...timeline.tracks};
+    delete tracks[property];
+    return {...timeline, tracks};
+  });
 
 /** The data with a key moved from `from` to `to`, over one already there. */
 export const moveAnimationKey = (

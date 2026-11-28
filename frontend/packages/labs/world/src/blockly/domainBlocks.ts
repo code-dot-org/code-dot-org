@@ -30,7 +30,7 @@ import {
   TEXT_ANCHORS,
   type PropertyType,
 } from '../engine';
-import type {Timeline} from '../engine/core/keyframes';
+import {parseTrack, type Timeline} from '../engine/core/keyframes';
 import {DEFAULT_LAYER_ID} from '../engine/core/Layer';
 import {FILE_ICONS} from '../fileIcons';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
@@ -563,8 +563,11 @@ export function animationsCode(
         ...timeline,
         tracks: Object.fromEntries(
           Object.entries(timeline.tracks).map(([property, track]) => {
-            if (property.startsWith('effect:')) {
-              effects.add(property.slice('effect:'.length));
+            // An effect a track switches on or turns a knob of needs its
+            // graph on the kind.
+            const ref = parseTrack(property);
+            if (ref.kind === 'effect' || ref.kind === 'knob') {
+              effects.add(ref.path);
             }
             return [
               property,

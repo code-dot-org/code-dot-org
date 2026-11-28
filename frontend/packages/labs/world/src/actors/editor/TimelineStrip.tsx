@@ -50,6 +50,13 @@ export const trackName = (
     ? effectName(property.slice('effect:'.length))
     : (TRACK_NAMES[property] ?? property);
 
+/** `trackName`, or what the caller calls the track where it says. */
+const labelOf = (
+  property: string,
+  effectName: ((path: string) => string) | undefined,
+  nameOf: ((property: string) => string | undefined) | undefined,
+): string => nameOf?.(property) ?? trackName(property, effectName);
+
 /**
  * How long the strip is drawn, in seconds: what the animation says, else
  * five seconds for one with nothing on it yet — room to put the first keys
@@ -81,6 +88,11 @@ export interface TimelineStripProps {
   onTime: (t: number) => void;
   /** What an effect track's effect is called. */
   effectName?: (path: string) => string;
+  /**
+   * What a track is called, where the caller knows better than its key: an
+   * effect's knob, a trait's property (`animationTracks`).
+   */
+  nameOf?: (property: string) => string | undefined;
   /** The key chosen, if one is: its track and its time. */
   selectedKey?: {property: string; at: number};
   onSelectKey?: (key: {property: string; at: number} | undefined) => void;
@@ -99,6 +111,7 @@ export const TimelineStrip = ({
   time,
   onTime,
   effectName,
+  nameOf,
   selectedKey,
   onSelectKey,
   onMoveKey,
@@ -218,7 +231,9 @@ export const TimelineStrip = ({
     onMoveKey?.(property, from, to);
     onSelectKey?.({property, at: to});
     onTime(to);
-    setSaid(`${trackName(property, effectName)} key moved to ${seconds(to)}`);
+    setSaid(
+      `${labelOf(property, effectName, nameOf)} key moved to ${seconds(to)}`,
+    );
   };
   const keyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
@@ -235,7 +250,7 @@ export const TimelineStrip = ({
       const next = rest.find(t => t > at) ?? rest.at(-1);
       focusAfter(next === undefined ? 'ruler' : {property, at: next});
       setSaid(
-        `${trackName(property, effectName)} key at ${seconds(at)} deleted`,
+        `${labelOf(property, effectName, nameOf)} key at ${seconds(at)} deleted`,
       );
       return;
     }
@@ -312,7 +327,7 @@ export const TimelineStrip = ({
       <div className={styles.timelineBody}>
         <ul className={styles.trackNames} aria-hidden="true">
           {tracks.map(([property]) => (
-            <li key={property}>{trackName(property, effectName)}</li>
+            <li key={property}>{labelOf(property, effectName, nameOf)}</li>
           ))}
         </ul>
         <div
@@ -366,7 +381,7 @@ export const TimelineStrip = ({
                       chosen ? `${styles.key} ${styles.keyChosen}` : styles.key
                     }
                     style={{left: place(shownAt)}}
-                    aria-label={`${trackName(property, effectName)} key at ${seconds(one.at)}`}
+                    aria-label={`${labelOf(property, effectName, nameOf)} key at ${seconds(one.at)}`}
                     aria-pressed={chosen}
                     data-track={property}
                     data-at={one.at}

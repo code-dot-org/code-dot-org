@@ -160,6 +160,7 @@ describe('the Actor Editor', () => {
   // Its animations, under its picture (specs/ANIMATION_PLAN.md, step 5).
   it('lists its animations, Main first, and makes, renames and deletes them', async () => {
     const view = open();
+    fireEvent.click(screen.getByRole('tab', {name: 'Animations'}));
     const row = screen.getByRole('region', {name: 'Animations'});
     // The Player's Main is the library's bob.
     expect(within(row).getByRole('button', {name: /^Main/})).toHaveAttribute(
@@ -213,6 +214,7 @@ describe('the Actor Editor', () => {
 
   it('turns a loop off', () => {
     open();
+    fireEvent.click(screen.getByRole('tab', {name: 'Animations'}));
     const row = screen.getByRole('region', {name: 'Animations'});
     fireEvent.click(within(row).getByLabelText('Loop'));
     expect(written().animations.Main.loop).toBeUndefined();
