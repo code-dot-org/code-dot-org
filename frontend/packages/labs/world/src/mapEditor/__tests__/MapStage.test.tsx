@@ -1963,6 +1963,10 @@ describe('the World’s layers on a map', () => {
     fireEvent.click(view.getByRole('button', {name: 'Sky'}));
     fireEvent.click(view.getByRole('button', {name: 'Layer properties'}));
     expect(view.onShowProperties).toHaveBeenCalledWith('layer:layer1');
+    // Main's page is the Map's.
+    fireEvent.click(view.getByRole('button', {name: 'Main'}));
+    fireEvent.click(view.getByRole('button', {name: 'Layer properties'}));
+    expect(view.onShowProperties).toHaveBeenLastCalledWith('map');
   });
 
   it('shows a layer’s page, writing the background to the map and the rest to the World', () => {

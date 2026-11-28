@@ -70,17 +70,19 @@ Making it the World's makes that true of the data as well.
 
 ## The editor
 
-- **The layers are pages**, listed under Map in the Toolbox's pages when
-  the World has more than one. A layer's page is a side panel like the
+- **The layers are pages**, each of the World's layers but Main listed
+  under Map in the Toolbox's pages. A layer's page is a side panel like the
   Map's and the World's:
   - **Properties**: this map's background for the layer; then, under a
     heading that says they are the same in every map, its name and its
     Moves X and Moves Y.
   - **Effects**: this map's effects on the layer, each with Background
     only.
-- **The Map page** keeps its meaning: world effects, which filter every
-  layer after they are drawn, and `main`'s background as a shortcut.
-  Effects on `main` alone are on the Main layer's page.
+- **The Map page is Main's page.** Main has no page of its own: its
+  background is the Map's Background, and the strip's Layer properties
+  on Main opens the Map page. The Map's effects are the world's, which
+  filter every layer after they are drawn; an effect on Main alone, apart
+  from the others, is left to blocks.
 - **The strip** above the stage picks the layer new placements land on.
   Its add, move and remove buttons change the World. It opens a layer's
   page from its Layer properties button rather than from a click on the
@@ -106,9 +108,8 @@ Making it the World's makes that true of the data as well.
   effect blocks have no LAYER field; the compiler's rows carry the id in
   `EffectParamsState.layer`, and a learner's row has none and acts where
   its code runs.
-- **The Map page and the Main layer's page overlap** on Main's background,
-  which both show. The Map's effects are the world's, over every layer;
-  Main's own are on its page.
+- **Main's page was the Map's twice over.** Both showed Main's
+  background, so Main's page was dropped and the Map page stands for it.
 
 ## Not in this plan
 

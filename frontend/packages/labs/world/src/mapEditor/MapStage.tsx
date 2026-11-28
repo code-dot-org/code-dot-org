@@ -113,6 +113,7 @@ import {
   DEFAULT_LAYER,
   hasScript,
   layerName,
+  layerPageName,
   addWorldLayer,
   worldLayersOf,
   mapLayerOf,
@@ -1109,9 +1110,14 @@ export const MapStage = ({
   const selectedActor = selectedId
     ? (map.actors.find(a => a.id === selectedId) ?? null)
     : null;
-  /** The World's layer whose page is shown, if one is and the World has it. */
+  /**
+   * The World's layer whose page is shown, if one is and the World has it.
+   * Never Main, whose page is the Map's.
+   */
   const pageLayer = pageProp?.startsWith('layer:')
-    ? layers.find(layer => `layer:${layer.id}` === pageProp)
+    ? layers.find(
+        layer => layer.id !== DEFAULT_LAYER && `layer:${layer.id}` === pageProp,
+      )
     : undefined;
   // The page's own effects: the screen's on a screen, a layer's on its page,
   // else the world's.
@@ -3793,7 +3799,7 @@ export const MapStage = ({
     page === 'world' && world
       ? 'World'
       : pageLayer
-        ? `${layerName(pageLayer)} layer`
+        ? layerPageName(pageLayer)
         : mapTitle;
   const wasInspecting = useRef(inspecting);
   useEffect(() => {
@@ -4498,7 +4504,10 @@ export const MapStage = ({
                 onProperties={id => {
                   setSelectedId(null);
                   setInspectingCamera(false);
-                  onShowPropertiesRef.current?.(`layer:${id}`);
+                  // Main's page is the Map's.
+                  onShowPropertiesRef.current?.(
+                    id === DEFAULT_LAYER ? 'map' : `layer:${id}`,
+                  );
                 }}
                 onAdd={() => {
                   const made = addWorldLayer(layers);

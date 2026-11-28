@@ -17,7 +17,7 @@ import fields from '../formFields.module.css';
 
 import {BackgroundField} from './BackgroundField';
 import styles from './mapEditor.module.css';
-import {layerName, type MapSlotDoc, type WorldLayerDoc} from './mapModel';
+import {layerPageName, type MapSlotDoc, type WorldLayerDoc} from './mapModel';
 
 export interface LayerInspectorProps {
   /** The World's layer. */
@@ -75,7 +75,7 @@ export const LayerInspector = ({
       {!hideHead && (
         <div className={styles.inspectorHead}>
           <Typography variant="subtitle2" component="span">
-            {layerName(layer)} layer
+            {layerPageName(layer)}
           </Typography>
         </div>
       )}

@@ -159,6 +159,12 @@ export function worldLayersOf(
 export const layerName = (layer: WorldLayerDoc): string =>
   layer.name?.trim() || (layer.id === DEFAULT_LAYER ? 'Main' : layer.id);
 
+/** A layer named as a page: "Clouds layer", and "Layer 1" as it is. */
+export const layerPageName = (layer: WorldLayerDoc): string => {
+  const name = layerName(layer);
+  return /\blayer\b/i.test(name) ? name : `${name} layer`;
+};
+
 /** The layer a placement is on. */
 export const layerOfPlacement = (placement: Placement): string =>
   placement.layer ?? DEFAULT_LAYER;

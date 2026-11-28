@@ -91,7 +91,8 @@ import {
 import styles from './mapEditor.module.css';
 import {
   clampTiles,
-  layerName,
+  DEFAULT_LAYER,
+  layerPageName,
   MAX_MAP_TILES,
   MIN_MAP_TILES,
   parseMap,
@@ -833,11 +834,11 @@ export const MapEditor = ({
       : shownPage === 'world'
         ? 'World'
         : shownPage.startsWith('layer:')
-          ? `${layerName(
+          ? layerPageName(
               worldLayers.find(layer => `layer:${layer.id}` === shownPage) ?? {
                 id: shownPage.slice('layer:'.length),
               },
-            )} layer`
+            )
           : 'Map';
   /** The pages the Toolbox offers to pick, ahead of the actors. */
   const pages = isScreen
@@ -847,15 +848,18 @@ export const MapEditor = ({
           ? [{id: 'world', name: 'World', icon: 'earth-americas'}]
           : []),
         {id: 'map', name: 'Map', icon: 'map'},
-        // Each of the World's layers, where there is more than the one
+        // Each of the World's other layers; Main's page is the Map's
         // (specs/WORLD_LAYERS_PLAN.md).
-        ...(appBuilder || withheld.has('map-layers') || worldLayers.length < 2
+        ...(appBuilder || withheld.has('map-layers')
           ? []
-          : [...worldLayers].reverse().map(layer => ({
-              id: `layer:${layer.id}`,
-              name: `${layerName(layer)} layer`,
-              icon: 'layer-group',
-            }))),
+          : [...worldLayers]
+              .reverse()
+              .filter(layer => layer.id !== DEFAULT_LAYER)
+              .map(layer => ({
+                id: `layer:${layer.id}`,
+                name: layerPageName(layer),
+                icon: 'layer-group',
+              }))),
       ];
 
   /**

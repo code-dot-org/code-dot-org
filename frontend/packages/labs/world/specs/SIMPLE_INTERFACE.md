@@ -466,7 +466,7 @@ Layers have a background and can get their own Effect toggled for it.
 (As built, specs/WORLD_LAYERS_PLAN.md: the layers are the World's, the same
 on every map. The strip picks the layer new actors go on; a layer's page,
 listed under Map in the Toolbox, holds this map's background and effects for
-it and the World's name and parallax.)
+it and the World's name and parallax. Main's page is the Map page itself.)
 
 Actors added to the layer are rendered in that layer. They might interact with
 actors in other layers, potentially. We can revisit that decision later. For

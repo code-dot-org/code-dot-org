@@ -17,6 +17,7 @@ import {
   extentOf,
   hasScript,
   layerName,
+  layerPageName,
   layerOfPlacement,
   mapLayerOf,
   mapUsesLayer,
@@ -616,6 +617,11 @@ describe('the World’s layers', () => {
       'fog',
       'rain',
     ]);
+  });
+
+  it('name a layer as a page once, whatever it is called', () => {
+    expect(layerPageName({id: 'layer1', name: 'Sky'})).toBe('Sky layer');
+    expect(layerPageName({id: 'layer2', name: 'Layer 2'})).toBe('Layer 2');
   });
 
   it('name a layer by its name, and the default when it has none', () => {
