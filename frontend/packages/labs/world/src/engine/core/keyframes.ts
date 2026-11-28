@@ -37,6 +37,12 @@ export interface Timeline {
   /** Whether it starts again at its end. Absent does not. */
   loop?: boolean;
   /**
+   * `stay` holds its last key when it ends and becomes the actor's look.
+   * Absent, one that does not loop is a moment: it plays over the look and
+   * what it moved goes back (specs/ANIMATION_EDITOR_PLAN.md, step 1).
+   */
+  ends?: 'stay';
+  /**
    * How long the editor's timeline is drawn, in seconds; absent is
    * `DEFAULT_LENGTH`. Not when it ENDS, which is its last key.
    */

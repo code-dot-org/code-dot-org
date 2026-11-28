@@ -54,7 +54,8 @@ const strip = (
 };
 const coinSpin = strip('coinSpin.png', 6, 12);
 const playerWalk = strip('playerWalk.png', 4, 8);
-const oneShot = strip('s', 2, 10, false);
+// One that holds its last picture when it ends: a look, not a moment.
+const oneShot = {...strip('s', 2, 10, false), ends: 'stay' as const};
 
 // A world with the Animation rule and one actor that has the appearance trait.
 function makeWorld(animation = '') {

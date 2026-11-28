@@ -78,7 +78,28 @@ function coinWorld(playing: string) {
       .useTraits([AppearanceTrait])
       .set(PositionProperty, new Vector(50, 50))
       .useAnimations(
-        {Spin: SPIN, Hop: HOP, Glow: GLOW},
+        {
+          Spin: SPIN,
+          Hop: HOP,
+          Glow: GLOW,
+          Turned: {...HOP, ends: 'stay'},
+          Dim: {
+            tracks: {
+              opacity: [
+                {at: 0, value: 0.2},
+                {at: 1, value: 0.2},
+              ],
+            },
+          },
+          Flash: {
+            tracks: {
+              sprite: [
+                {at: 0, value: 'flash.png'},
+                {at: 0.2, value: 'flash.png'},
+              ],
+            },
+          },
+        },
         {'effects/glow': {document: GLOW_DOCUMENT}},
       )
       .set(AnimationProperty, playing),
@@ -127,8 +148,8 @@ describe('a kind’s timeline animation', () => {
 
   it('moves and turns the picture, not the actor, and ends once', () => {
     const {world, actor} = coinWorld('Hop');
-    let ends = 0;
-    actor.on(AnimationEndedEvent, () => ends++);
+    const ends: unknown[] = [];
+    actor.on(AnimationEndedEvent, (_world, _actor, name) => ends.push(name));
     world.tick(0.1);
     expect(actor.get(DrawnOffsetProperty).y).toBeCloseTo(-2);
     expect(actor.get(DrawnTurnProperty)).toBeCloseTo(22.5);
@@ -141,9 +162,19 @@ describe('a kind’s timeline animation', () => {
     for (let i = 0; i < 10; i++) {
       world.tick(0.1);
     }
+    // A moment: what it moved goes back when it ends, and it says its name.
     expect(actor.get(DrawnOffsetProperty)).toEqual(new Vector(0, 0));
+    expect(actor.get(DrawnTurnProperty)).toBe(0);
+    expect(ends).toEqual(['Hop']);
+  });
+
+  it('holds its last key when it says it stays, as the look', () => {
+    const {world, actor} = coinWorld('Turned');
+    for (let i = 0; i < 10; i++) {
+      world.tick(0.1);
+    }
     expect(actor.get(DrawnTurnProperty)).toBe(90);
-    expect(ends).toBe(1);
+    expect(actor.get(AnimationProperty)).toBe('Turned');
   });
 
   it('plays again from the start when it is played again', () => {
@@ -165,9 +196,84 @@ describe('a kind’s timeline animation', () => {
     expect(actor.effects().map(effect => effect.path)).toEqual([
       'effects/glow',
     ]);
-    world.tick(0.2);
+    world.tick(0.1);
+    expect(actor.get(OpacityProperty)).toBeCloseTo(0.5);
+    // …and at its end the effect is off and the fade is put back.
+    world.tick(0.1);
     expect(actor.effects()).toEqual([]);
-    expect(actor.get(OpacityProperty)).toBeCloseTo(0.4);
+    expect(actor.get(OpacityProperty)).toBe(1);
+  });
+});
+
+describe('a moment, played over the look', () => {
+  // specs/ANIMATION_EDITOR_PLAN.md, step 1.
+  const playing = () => {
+    const made = coinWorld('Spin');
+    made.world.tick(0.05);
+    return made;
+  };
+
+  it('leaves the look playing under it', () => {
+    const {world, actor} = playing();
+    playAnimation(actor, 'Hop');
+    world.tick(0.1);
+    // The spin went on to its second picture while the hop lifted it.
+    expect(actor.get(SpriteCellOriginProperty)).toEqual(new Vector(16, 0));
+    expect(actor.get(DrawnOffsetProperty).y).toBeCloseTo(-2);
+    // The look is still the one it was.
+    expect(actor.get(AnimationProperty)).toBe('Spin');
+  });
+
+  it('puts back what it moved when it ends, and says which ended', () => {
+    const {world, actor} = playing();
+    actor.set(OpacityProperty, 0.5);
+    const ends: unknown[] = [];
+    actor.on(AnimationEndedEvent, (_world, _actor, name) => ends.push(name));
+    playAnimation(actor, 'Glow');
+    world.tick(0.15);
+    expect(actor.get(OpacityProperty)).toBeCloseTo(0.7);
+    expect(actor.effects()).toHaveLength(1);
+    world.tick(0.2);
+    // What the actor had, not what a drawing starts with.
+    expect(actor.get(OpacityProperty)).toBe(0.5);
+    expect(actor.effects()).toEqual([]);
+    expect(ends).toEqual(['Glow']);
+  });
+
+  it('starts over when it is played again', () => {
+    const {world, actor} = playing();
+    playAnimation(actor, 'Hop');
+    world.tick(0.3);
+    playAnimation(actor, 'Hop');
+    world.tick(0.1);
+    expect(actor.get(DrawnTurnProperty)).toBeCloseTo(22.5);
+  });
+
+  it('plays beside another, the later one winning what both move', () => {
+    const {world, actor} = playing();
+    playAnimation(actor, 'Glow');
+    world.tick(0.05);
+    playAnimation(actor, 'Dim');
+    world.tick(0.05);
+    expect(actor.get(OpacityProperty)).toBe(0.2);
+    // Glow ends first; Dim is still moving the opacity, so it is not put back.
+    world.tick(0.3);
+    expect(actor.get(OpacityProperty)).toBe(0.2);
+    // …until Dim ends too.
+    world.tick(1);
+    expect(actor.get(OpacityProperty)).toBe(1);
+  });
+
+  it('does not put the old picture back after `set sprite` stopped the look', () => {
+    const {world, actor} = playing();
+    playAnimation(actor, 'Flash');
+    world.tick(0.05);
+    expect(actor.get(SpriteProperty)).toBe('flash.png');
+    // What `set sprite` writes.
+    actor.set(SpriteProperty, 'gem.png');
+    actor.set(AnimationProperty, '');
+    world.tick(0.3);
+    expect(actor.get(SpriteProperty)).toBe('gem.png');
   });
 
   it('is nobody else’s: a kind without one of that name plays nothing', () => {

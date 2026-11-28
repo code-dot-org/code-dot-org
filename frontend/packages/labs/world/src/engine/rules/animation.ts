@@ -2,10 +2,12 @@
 // (INTERFACE.md §Animations; specs/ANIMATION_PLAN.md). Every actor that is
 // drawn has the appearance trait, with a still `sprite` or a named
 // `animation` playing: one of its KIND's own, a timeline of keyframes
-// (`core/keyframes`). Each tick the rule advances it and sets what each of
-// its tracks says — the picture, where the picture is drawn against the
-// actor, how solid, which effects — and emits `AnimationEnded` when one that
-// does not loop finishes. `World.renderSnapshot` reads the result; the driver
+// (`core/keyframes`). Each tick, in `animate`, the rule advances it and sets
+// what each of its tracks says — the picture, where the picture is drawn
+// against the actor, how solid, which effects — and emits `AnimationEnded`
+// when one that does not loop finishes. That one is the actor's LOOK; an
+// animation that neither loops nor stays is a MOMENT, played over the look
+// and put back when it ends (specs/ANIMATION_EDITOR_PLAN.md, step 1). `World.renderSnapshot` reads the result; the driver
 // draws it. The engine owns timing and events — not Phaser.
 //
 // Deterministic (a pure function of accumulated `delta` and the timeline), so
@@ -165,17 +167,35 @@ const PlayingProperty = AppearanceTrait.addProperty(
   '',
   {readonly: true},
 );
-// A pending "play this animation now" request, raised by `playAnimation` and
-// consumed by the step. It lets a replay of the *same* animation restart it —
-// a selection change alone (`id !== PlayingProperty`) cannot express that.
-const RestartRequestedProperty = AppearanceTrait.addProperty(
+// The animations `playAnimation` asked for since the last step, one to a
+// line in the order asked, consumed by the step. Asked for rather than
+// written to `AnimationProperty`, for two reasons: a replay of the SAME look
+// must restart it, which a selection that did not change cannot say; and a
+// moment must not take the place of the look it plays over.
+const AskedProperty = AppearanceTrait.addProperty(
   APPEARANCE.restart,
-  'boolean',
-  false,
+  'string',
+  '',
   {readonly: true},
 );
 
-/** Emitted once when a non-looping animation reaches its last frame. */
+/**
+ * What is playing over the look and what goes back when it ends, as JSON;
+ * empty when nothing is (specs/ANIMATION_EDITOR_PLAN.md, step 1).
+ */
+const OverProperty = AppearanceTrait.addProperty(
+  APPEARANCE.over,
+  'string',
+  '',
+  {
+    readonly: true,
+  },
+);
+
+/**
+ * Emitted once when an animation that does not loop reaches its end,
+ * carrying its name: a look holding its last key, or a moment going back.
+ */
 export const AnimationEndedEvent = rule.addEvent('animationEnded', {
   name: 'animation ends',
 });
@@ -256,42 +276,189 @@ function publishAnimationSize(actor: Actor, timeline: Timeline): void {
   }
 }
 
-export const AdvanceAnimationStep = rule.addStep(
+/** The animation an actor is made playing, which is its look whatever it says. */
+const MAIN = 'Main';
+
+/**
+ * Whether an animation plays over the look and goes back, rather than
+ * becoming the look (specs/ANIMATION_EDITOR_PLAN.md, step 1).
+ */
+export const isMoment = (name: string, timeline: Timeline): boolean =>
+  name !== MAIN && !timeline.loop && timeline.ends !== 'stay';
+
+/** What is playing over an actor's look, as `OverProperty` holds it. */
+interface Over {
+  /** Each moment playing, in the order played, and where it is in seconds. */
+  moments: Array<{name: string; t: number}>;
+  /** What each property a moment moves was before the first one moved it. */
+  rest: Record<string, unknown>;
+}
+
+const readOver = (actor: Actor): Over => {
+  const held = actor.get(OverProperty);
+  return held ? (JSON.parse(held) as Over) : {moments: [], rest: {}};
+};
+
+const writeOver = (actor: Actor, over: Over): void => {
+  actor.set(OverProperty, over.moments.length ? JSON.stringify(over) : '');
+};
+
+/** Start a moment over the look, keeping what its tracks are about to move. */
+function startMoment(actor: Actor, name: string, timeline: Timeline): void {
+  const over = readOver(actor);
+  for (const property of Object.keys(timeline.tracks)) {
+    if (!(property in over.rest)) {
+      over.rest[property] = readTrack(actor, property);
+    }
+  }
+  over.moments = [
+    ...over.moments.filter(moment => moment.name !== name),
+    {name, t: 0},
+  ];
+  writeOver(actor, over);
+}
+
+/**
+ * Advance the moments playing over an actor, and put back what the ended
+ * ones moved and no other is moving. Those still playing are returned, to
+ * be applied after the look has set its own tracks.
+ */
+function advanceMoments(
+  world: World,
+  actor: Actor,
+  delta: number,
+): Array<{timeline: Timeline; t: number}> {
+  if (!actor.get(OverProperty)) {
+    return [];
+  }
+  const over = readOver(actor);
+  const playing: Array<{name: string; timeline: Timeline; t: number}> = [];
+  const ended: Array<{name: string; timeline?: Timeline}> = [];
+  for (const moment of over.moments) {
+    const timeline = world.timelineOf(actor, moment.name);
+    const at = timeline ? timeIn(timeline, moment.t + delta) : undefined;
+    if (timeline && at && !at.ended) {
+      playing.push({name: moment.name, timeline, t: at.t});
+    } else {
+      ended.push({name: moment.name, timeline});
+    }
+  }
+  const moved = new Set(
+    playing.flatMap(moment => Object.keys(moment.timeline.tracks)),
+  );
+  for (const property of Object.keys(over.rest)) {
+    if (!moved.has(property)) {
+      applyTrack(world, actor, property, over.rest[property]);
+      delete over.rest[property];
+    }
+  }
+  over.moments = playing.map(({name, t}) => ({name, t}));
+  writeOver(actor, over);
+  for (const moment of ended) {
+    if (moment.timeline) {
+      world.emit(AnimationEndedEvent, actor, moment.name);
+    }
+  }
+  return playing;
+}
+
+export const AdvanceAnimationStep = rule.addStepIn(
   'advanceAnimation',
+  'animate',
   (world, delta) => {
     for (const actor of world.actors.with(AppearanceTrait)) {
       // Every actor that is drawn at all, before the animation guards below
       // send a picture-only one away — it has a size too.
       publishPictureSize(world, actor);
-      const id = actor.get(AnimationProperty);
+      // What `playAnimation` asked for, consumed either way: a moment plays
+      // over the look; anything else becomes the look.
+      const asked = actor.get(AskedProperty);
+      let requested = false;
+      if (asked) {
+        actor.set(AskedProperty, '');
+        for (const name of asked.split('\n')) {
+          const wanted = world.timelineOf(actor, name);
+          if (wanted && isMoment(name, wanted)) {
+            startMoment(actor, name, wanted);
+          } else {
+            actor.set(AnimationProperty, name);
+            requested = true;
+          }
+        }
+      }
+      const look = actor.get(PlayingProperty);
+      let id = actor.get(AnimationProperty);
       // The actor's KIND's animation of that name, kept on the kind
       // (specs/ANIMATION_PLAN.md). There is no other kind of animation.
-      const timeline = id ? world.timelineOf(actor, id) : undefined;
-      // A replay was requested via `playAnimation` (consume it either way).
-      const requested = actor.get(RestartRequestedProperty);
-      if (requested) {
-        actor.set(RestartRequestedProperty, false);
+      let timeline = id ? world.timelineOf(actor, id) : undefined;
+      // A moment named outright, by a `set`, plays over the look as well,
+      // which stays the one it was.
+      if (timeline && id !== look && isMoment(id, timeline)) {
+        startMoment(actor, id, timeline);
+        actor.set(AnimationProperty, look);
+        id = look;
+        timeline = id ? world.timelineOf(actor, id) : undefined;
       }
-      // Restart when the selection changed — or when a replay of the SAME
-      // animation was requested and that animation does not loop. A loop is
-      // already cycling, so replaying it leaves it be (avoids a visible
-      // hitch); one that does not loop has stopped, so replaying it starts it
-      // over.
-      const changed = id !== actor.get(PlayingProperty);
-      if (changed || (requested && !timeline?.loop)) {
-        actor.set(PlayingProperty, id);
-        actor.set(FrameProperty, 0);
-        actor.set(ElapsedProperty, 0);
-        actor.set(DoneProperty, false);
+      // `set sprite` stopped the look: a moment moving the picture does not
+      // put the old one back.
+      if (!id && look && actor.get(OverProperty)) {
+        const over = readOver(actor);
+        delete over.rest.sprite;
+        writeOver(actor, over);
       }
-      if (!timeline || actor.get(DoneProperty)) {
-        continue;
+      // Before the look sets its tracks, so a look still moving a property
+      // a moment gave back has the last word on it.
+      const moments = advanceMoments(world, actor, delta);
+      playLook(world, actor, id, timeline, requested, delta);
+      for (const moment of moments) {
+        applyTracks(world, actor, moment.timeline, moment.t);
       }
-      publishAnimationSize(actor, timeline);
-      playTimeline(world, actor, timeline, delta);
     }
   },
 );
+
+/** Advance the look: the one animation an actor plays under any moments. */
+function playLook(
+  world: World,
+  actor: Actor,
+  id: string,
+  timeline: Timeline | undefined,
+  requested: boolean,
+  delta: number,
+): void {
+  // Restart when the selection changed — or when a replay of the SAME
+  // animation was requested and that animation does not loop. A loop is
+  // already cycling, so replaying it leaves it be (avoids a visible
+  // hitch); one that does not loop has stopped, so replaying it starts it
+  // over.
+  const changed = id !== actor.get(PlayingProperty);
+  if (changed || (requested && !timeline?.loop)) {
+    actor.set(PlayingProperty, id);
+    actor.set(FrameProperty, 0);
+    actor.set(ElapsedProperty, 0);
+    actor.set(DoneProperty, false);
+  }
+  if (!timeline || actor.get(DoneProperty)) {
+    return;
+  }
+  publishAnimationSize(actor, timeline);
+  playTimeline(world, actor, id, timeline, delta);
+}
+
+/** Set what each of a timeline's tracks says at `t`. */
+function applyTracks(
+  world: World,
+  actor: Actor,
+  timeline: Timeline,
+  t: number,
+): void {
+  for (const [property, track] of Object.entries(timeline.tracks)) {
+    const value = valueAt(track, t);
+    if (value !== undefined) {
+      applyTrack(world, actor, property, value);
+    }
+  }
+}
 
 /** A picture a sprite key names: a file, or one cell of one. */
 type SpriteKey = string | {sprite: string; cell?: Cell};
@@ -307,18 +474,13 @@ type SpriteKey = string | {sprite: string; cell?: Cell};
 function playTimeline(
   world: World,
   actor: Actor,
+  id: string,
   timeline: Timeline,
   delta: number,
 ): void {
   const elapsed = actor.get(ElapsedProperty) + delta * 1000;
   const {t, ended} = timeIn(timeline, elapsed / 1000);
-  for (const [property, track] of Object.entries(timeline.tracks)) {
-    const value = valueAt(track, t);
-    if (value === undefined) {
-      continue;
-    }
-    applyTrack(world, actor, property, value);
-  }
+  applyTracks(world, actor, timeline, t);
   // The frame is which PICTURE, counted as they change: a key repeating the
   // one before it — the closing key that gives a flipbook's last picture its
   // time (`core/keyframes`) — is the same frame, and changes nothing.
@@ -345,8 +507,37 @@ function playTimeline(
   actor.set(ElapsedProperty, t * 1000);
   if (ended) {
     actor.set(DoneProperty, true);
-    world.emit(AnimationEndedEvent, actor);
+    world.emit(AnimationEndedEvent, actor, id);
   }
+}
+
+/** What a track's property is now, as a key's value would say it. */
+function readTrack(actor: Actor, property: string): unknown {
+  if (property.startsWith('effect:')) {
+    const path = property.slice('effect:'.length);
+    return actor.effects().some(effect => effect.path === path);
+  }
+  switch (property) {
+    case 'sprite': {
+      const origin = actor.get(SpriteCellOriginProperty);
+      const size = actor.get(SpriteCellSizeProperty);
+      return {
+        sprite: actor.get(SpriteProperty),
+        cell: {x: origin.x, y: origin.y, width: size.x, height: size.y},
+      };
+    }
+    case 'drawnOffset': {
+      const at = actor.get(DrawnOffsetProperty);
+      return {x: at.x, y: at.y};
+    }
+    case 'drawnScale':
+      return actor.get(DrawnScaleProperty);
+    case 'drawnTurn':
+      return actor.get(DrawnTurnProperty);
+    case 'opacity':
+      return actor.get(OpacityProperty);
+  }
+  return undefined;
 }
 
 /** Set one track's value on the actor. A track nothing knows is left alone. */
@@ -356,6 +547,9 @@ function applyTrack(
   property: string,
   value: unknown,
 ): void {
+  if (value === undefined) {
+    return;
+  }
   if (property.startsWith('effect:')) {
     const path = property.slice('effect:'.length);
     const worn = actor.effects().some(effect => effect.path === path);
@@ -405,21 +599,26 @@ function applyTrack(
 /** Anything the `playAnimation` routine can drive: an Actor or its ActorBuilder. */
 interface AnimationTarget {
   set<T>(property: Property<T>, value: T): unknown;
+  get?<T>(property: Property<T>): T;
 }
 
 /**
- * Play an animation on an actor, restarting it from the first frame. Selecting a
- * different animation restarts it anyway (the step notices the change); this
- * also restarts a *replay* of the same, non-looping animation — one that has run
- * to its held last frame plays again. (Written by the `play animation` block.)
+ * Ask for an animation to be played on an actor (written by the `play
+ * animation` block). The step decides what that means: a moment plays over
+ * the look; a look takes the place of the one playing, and a replay of the
+ * same look that does not loop starts it over.
  *
- * Works on a live Actor (in an event handler) and on an ActorBuilder (in an
- * `.actor` setup body): both `set` the same properties, so the initial play and
- * a runtime replay share one routine.
+ * On an ActorBuilder (an `.actor` setup body) it is the look the actor is
+ * made with, written outright: nothing is playing yet for it to play over,
+ * and the first snapshot draws its first picture before any step has run.
  */
 export function playAnimation(target: AnimationTarget, id: string): void {
-  target.set(AnimationProperty, id);
-  target.set(RestartRequestedProperty, true);
+  if (!target.get) {
+    target.set(AnimationProperty, id);
+    return;
+  }
+  const asked = target.get(AskedProperty);
+  target.set(AskedProperty, asked ? `${asked}\n${id}` : id);
 }
 
 // NO STOCK ANIMATIONS. An animation is the actor's own, made in the Actor

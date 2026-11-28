@@ -1,0 +1,149 @@
+# Plan: animations that play over the look, and move any property
+
+STATUS: step 1 BUILT, November 2026; steps 2 to 9 PROPOSED. Follows specs/ANIMATION_PLAN.md, and takes up the PROPOSED line
+in specs/TWEENS_AS_DATA_PLAN.md that an actor's tweens become animations.
+
+An actor's animations are named, made in the Actor Editor and played from
+code (`play animation ⟨Damage⟩ on ⟨…⟩`). Today an actor plays one at a
+time, an animation moves only how the actor is drawn, and it is edited in
+a corner of the Look tab. This plan makes an animation a thing an actor
+can play over what it already looks like, lets it move a trait's
+properties and an effect's settings, and gives it a place to be edited.
+
+## Why
+
+- **One at a time.** Playing Damage on a spinning Coin stops the spin, and
+  nothing starts it again. A hit, a flash, a transporter are moments over
+  a look, not a new look.
+- **Only the drawing.** The tracks are the picture, the drawn offset, scale
+  and turn, opacity, and each effect on or off. A trait's own properties
+  are a tween's, written elsewhere and played by another block.
+- **Nowhere to work.** The row of names, the timeline and the fields sit
+  under Looks like, with a still preview that shows no effect.
+
+## When an animation's values apply
+
+An animation sets properties. A rule's logic reads properties and seldom
+sets one outright, since a property a rule set would no longer be the
+value the actor was given. So an animation's values are applied in a
+phase of their own, **`animate`**, the first an actor takes part in: after
+`sense` and before `decide`. Every rule's logic then reads what the
+animations say this frame, and nothing a rule worked out is overwritten
+behind it.
+
+A rule that needs an animation's values to land later in the frame may
+name the phase (step 3, with trait tracks). Until one does, `animate` is
+where they land.
+
+## Steps
+
+### 1. Play over the look
+
+BUILT, in the engine (`rules/animation`, `core/phases`).
+
+An animation is one of two things when it is played:
+
+- **A look**: it loops, or it is Main, or it says it stays when it ends
+  (`ends: 'stay'`). It replaces the look that was playing, as every
+  animation does today, and holds its last key if it does not loop.
+- **A moment**: anything else. It plays over the look and over other
+  moments, sets only the properties it has tracks for, and when it ends
+  those go back to what they were. `animation ends` is raised, carrying
+  the animation's name.
+
+Under a moment the look keeps playing: a Coin goes on spinning while it
+flashes.
+
+- **What goes back.** When the first moment that moves a property starts,
+  the property's value is kept. When the last moment moving it ends, the
+  value is put back. A look that is still animating that property has
+  already written this frame's value, and writes over it.
+- **Order in a frame.** Moments that ended are put back; the look sets its
+  tracks; the moments still playing set theirs, in the order they were
+  played, so the later one wins a property two of them move.
+- **Played again.** A moment already playing starts over.
+- **`set sprite`** stops the look, as it does now, and a moment that was
+  moving the picture does not put the old one back.
+- **State.** What is playing over the look, and what goes back, is one
+  Appearance property, so it is in the actor's state with the rest.
+- **Not in this step.** `animation frame changes` is the look's only; the
+  editor's Stay box (step 4); a moment written in the editor already is
+  one, since a new animation does not loop.
+
+Found while building:
+
+- **`play animation` asks; it does not write the look.** It used to set
+  the animation property, so a moment played before an actor's first
+  frame replaced the Main it had not started. A play on a live actor is
+  now queued, in the order asked, and the step decides each: a moment
+  starts over the look, anything else becomes the look. On a builder, in
+  an actor's set-up, it is the look the actor is made with, written
+  outright, so the first snapshot still draws its first picture.
+- **No stock animation changed.** Every one loops, and Jetpack's Fly and
+  Climb loop, so they are looks as before.
+- **Known gap.** An actor with a still picture and no look playing, given
+  `set sprite` while a moment is moving its picture, gets the old picture
+  back when the moment ends: nothing says the look was stopped.
+
+In the browser: the starter's coins spin and Jetpack plays, with no page
+errors. A moment over a look is seen in tests, a compiled project among
+them (`actorAnimationsPlay.test`); nothing in a stock project plays one
+yet.
+
+### 2. A tab for animations
+
+An Animations tab in the Actor Editor, beside Look and Blocks: the
+animations as a list, a large preview, the timeline. Looks like keeps the
+picture; Main is edited on the new tab with the rest.
+
+### 3. Tracks, added by name
+
+The fixed fields go. "Add track" offers three groups:
+
+- **Look**: picture, offset, scale, turn, opacity.
+- **Effects**: each effect on or off, and each of its number knobs.
+- **Traits**: the number, vector, color and on/off properties of the
+  traits the actor has.
+
+A track is a row: its name, its value at the playhead, a button that keys
+it there, and its removal. A trait track sets the property in `animate`;
+a rule may name a later phase for its own properties.
+
+### 4. What happens at the end
+
+A box on each animation but Main: "Stays when it ends". Unticked, it is a
+moment and goes back; ticked, it is a look and holds. The engine's half is
+step 1's.
+
+### 5. Tweens become animations
+
+A first key may say "from wherever it is", and a key may ease to the next
+(steady, ease in, ease out, hold). With those an actor's named tweens are
+animations: the Tweens list and `play tween` go. `play a tween on ⟨…⟩`,
+the statement with a body, stays code.
+
+### 6. A live preview
+
+The preview plays the actor itself, so an effect and a trait's property
+show. The painted still cannot draw either.
+
+### 7. Starting points
+
+Add New Animation offers Blank, Flash, Fade out, Fade in, Pop, Shake,
+Teleport out, Teleport in, and From a sprite sheet. Each writes tracks to
+be edited.
+
+### 8. Playing it from code
+
+Beside each animation: its `play animation` block, and `when animation
+⟨name⟩ ends`. `play animation` in another file offers the target kind's
+names.
+
+### 9. Units, and one bug
+
+Scale and opacity in percent and turn in degrees, as the effects' knobs
+are. Confirming a new animation's name with Enter opens the dialog again.
+
+## Order
+
+1, then 2 and 3 together, then 4, then 5. Steps 6 to 9 stand alone.

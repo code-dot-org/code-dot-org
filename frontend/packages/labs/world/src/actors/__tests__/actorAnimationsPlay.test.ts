@@ -92,11 +92,18 @@ describe('an actor’s animations, played', () => {
     expect(bobber.get(SpriteProperty)).toBe('one.png');
   });
 
-  it('plays another of its own by name', async () => {
+  it('plays another of its own by name, over Main, and puts the picture back', async () => {
+    // Hop neither loops nor stays, so it is a moment: Main goes on changing
+    // its picture under it (specs/ANIMATION_EDITOR_PLAN.md, step 1).
     const {world, bobber} = await play();
     playAnimation(bobber, 'Hop');
     world.tick(0.25);
     expect(bobber.get(DrawnOffsetProperty).y).toBeCloseTo(-5);
+    expect(bobber.get(SpriteProperty)).toBe('two.png');
+    world.tick(0.3);
+    expect(bobber.get(DrawnOffsetProperty).y).toBe(0);
+    // 0.55 seconds is 0.15 into Main's second time round.
+    expect(bobber.get(SpriteProperty)).toBe('one.png');
   });
 
   it('is walked as a plain set sprite when Main is one still picture', () => {

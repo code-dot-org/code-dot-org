@@ -24,6 +24,10 @@ describe('Scheduler', () => {
       .instantiate();
     const ids = world.stepOrder().map(s => `${s.ownerId}.${s.id}`);
     expect(ids).toEqual([
+      // Appearance is in play whether or not a world says so (WorldBuilder's
+      // foundation), and its step is in `animate`, the first an actor takes
+      // part in.
+      'animation.advanceAnimation',
       // Tweens are PHASED (`adjust`), and a phased step sorts ahead of an
       // unanchored one — which every rule in this test is. In a real project
       // the stock rules are phased too, so `adjust` lands after `move` and a
@@ -33,9 +37,6 @@ describe('Scheduler', () => {
       // position the tick ended with, after wrapping and clamping
       // (`spatial.NoticeLeavingStep`).
       'spatial.noticeLeaving',
-      // Appearance is in play whether or not a world says so (WorldBuilder's
-      // foundation), and its step is unanchored, so it sorts to the front.
-      'animation.advanceAnimation',
       'gravity.applyVelocity',
       'motion.reposition',
       'collision.resolve',

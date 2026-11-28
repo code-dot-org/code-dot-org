@@ -2,6 +2,11 @@
 
 STATUS: BUILT, October 2026.
 
+SUPERSEDED IN PART (specs/ANIMATION_EDITOR_PLAN.md, step 1, November 2026):
+an actor no longer plays one animation at a time. One that neither loops
+nor stays is a moment, played over the look and put back when it ends; the
+step runs in the `animate` phase; and `animation ends` carries the name.
+
 The seventh phase of the simple interface: "Animations", under the Actor
 Editor. An actor is a set of animations with a Main one; each is a timeline
 of keyframes over the actor's look; a flipbook and a tween are the same

@@ -166,6 +166,7 @@ describe('which moments a subject takes part in', () => {
   it('offers an actor the actor’s, and the world’s', () => {
     expect(phasesFor('actor').map(phase => phase.id)).toEqual([
       'sense',
+      'animate',
       'decide',
       'push',
       'move',

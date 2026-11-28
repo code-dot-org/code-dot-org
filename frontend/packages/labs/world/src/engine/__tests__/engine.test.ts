@@ -299,6 +299,10 @@ describe('gravity simulation', () => {
   it('runs the steps in the intended per-tick order', () => {
     const {world} = makeWorld();
     expect(world.stepOrder().map(s => `${s.ownerId}.${s.id}`)).toEqual([
+      // The foundation's, which no world asks for (WorldBuilder.rulesInPlay),
+      // in `animate`: an animation's values are set before any rule reads
+      // them (specs/ANIMATION_EDITOR_PLAN.md).
+      'animation.advanceAnimation',
       // Phased, so ahead of the unanchored ones these fixtures use. In a real
       // project the stock rules are phased too and `adjust` lands after
       // `move`, which is the point: a tween is the later word on a position
@@ -308,8 +312,6 @@ describe('gravity simulation', () => {
       // position the tick ended with, after wrapping and clamping
       // (`spatial.NoticeLeavingStep`).
       'spatial.noticeLeaving',
-      // The foundation's, which no world asks for (WorldBuilder.rulesInPlay).
-      'animation.advanceAnimation',
       'gravity.applyVelocity',
       'motion.reposition',
       'collision.resolve',

@@ -59,4 +59,7 @@ export const APPEARANCE = {
   done: 'done',
   playing: 'playing',
   restart: 'restart',
+  // What is playing over the look, and what goes back when it ends
+  // (specs/ANIMATION_EDITOR_PLAN.md, step 1).
+  over: 'over',
 } as const;

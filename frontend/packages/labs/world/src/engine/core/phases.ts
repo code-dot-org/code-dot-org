@@ -71,6 +71,14 @@ export const PHASES: readonly PhaseDef[] = [
       'Read the outside world — keys and pointer. Runs while the game is paused.',
   },
   {
+    id: 'animate',
+    name: 'animate',
+    subject: 'actor',
+    summary:
+      'Set what the playing animations say this frame, before any rule ' +
+      'reads it.',
+  },
+  {
     id: 'decide',
     name: 'decide',
     subject: 'actor',
