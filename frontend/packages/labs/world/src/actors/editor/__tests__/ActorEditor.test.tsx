@@ -42,8 +42,17 @@ vi.mock('@code-dot-org/lab/contexts', () => ({
   useDialogControl: () => ({showDialog}),
   useMaybeLevelProperties: () => levelProperties,
 }));
+// Not compiled, so nothing is asked of the sandbox, but for the case that
+// says it is.
+const runtime = vi.hoisted(() => ({
+  getActorInfo: undefined as unknown,
+  hasCompiled: false,
+}));
 vi.mock('../../../runtime/WorldRuntimeContext', () => ({
-  useWorldRuntime: () => ({getActorInfo: vi.fn(), hasCompiled: false}),
+  useWorldRuntime: () => ({
+    getActorInfo: runtime.getActorInfo ?? vi.fn(),
+    hasCompiled: runtime.hasCompiled,
+  }),
 }));
 // The code is the file editor over the actor's view; what it is handed and
 // what it saves are what is asked about here.
@@ -210,6 +219,43 @@ describe('the Actor Editor', () => {
     await vi.waitFor(() =>
       expect(Object.keys(written().animations)).toEqual(['Main']),
     );
+  });
+
+  it('asks the sandbox for the actor at the playhead, timelines and all', async () => {
+    // specs/ANIMATION_EDITOR_PLAN.md, step 6.
+    const getActorInfo = vi.fn().mockResolvedValue({
+      thumbnails: {},
+      placements: {'animation-pose': 'data:image/png;base64,AAAA'},
+      placementSizes: {},
+      looks: {
+        'animation-pose': {
+          opacity: 1,
+          scaleX: 1,
+          scaleY: 1,
+          rotation: 0,
+          effects: [],
+        },
+      },
+    });
+    runtime.getActorInfo = getActorInfo;
+    runtime.hasCompiled = true;
+    try {
+      open();
+      fireEvent.click(screen.getByRole('tab', {name: 'Animations'}));
+      await vi.waitFor(() =>
+        expect(
+          screen.getByRole('img', {name: /Main at 0 seconds$/}),
+        ).toBeInTheDocument(),
+      );
+      const posed = getActorInfo.mock.calls
+        .map(call => call[2]?.[0]?.pose)
+        .find(Boolean);
+      expect(posed).toMatchObject({animation: 'Main', at: 0});
+      expect(Object.keys(posed.timelines)).toContain('Main');
+    } finally {
+      runtime.getActorInfo = undefined;
+      runtime.hasCompiled = false;
+    }
   });
 
   it('turns a loop off', () => {

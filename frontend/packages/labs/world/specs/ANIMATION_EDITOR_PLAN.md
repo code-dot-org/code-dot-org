@@ -1,6 +1,6 @@
 # Plan: animations that play over the look, and move any property
 
-STATUS: steps 1 to 5 BUILT, November 2026; steps 6 to 9 PROPOSED. Follows
+STATUS: steps 1 to 6 BUILT, November 2026; steps 7 to 9 PROPOSED. Follows
 specs/ANIMATION_PLAN.md, and supersedes specs/TWEENS_AS_DATA_PLAN.md.
 
 An actor's animations are named, made in the Actor Editor and played from
@@ -225,6 +225,40 @@ Jetpack loads and runs with no page errors.
 
 The preview plays the actor itself, so an effect and a trait's property
 show. The painted still cannot draw either.
+
+BUILT (`LivePreview`, `posePaint`, `poseAnimation`). The Animations tab
+asks the sandbox for the actor at the playhead, and draws what comes
+back.
+
+- **Posed by the engine.** The sandbox makes one actor of the kind in a
+  world of its own, as it does for a thumbnail, and `poseAnimation` sets
+  what Main says at that time and then what the chosen animation says.
+  No step runs. The request rides on the thumbnail request, as a
+  placement with a `pose`.
+- **What comes back** is the actor's picture, which is its drawing where
+  it draws itself, and its look: opacity, its own scale and turn, where
+  the picture is drawn against it, and the effects it is wearing with
+  their values.
+- **Drawn in the lab.** The picture is placed by the look, at rest half
+  the box across so that it has room to move. Each worn effect is then
+  compiled and run over the result, in order, with the shared preview
+  clock, so an effect that moves, moves.
+- **Edits need nothing compiled.** The timelines being edited go with
+  the request and stand in for the kind's. The project is compiled when
+  the editor opens, and again when something other than a timeline
+  changes or a track names another effect.
+- **One question at a time.** While one is out only the newest playhead
+  is kept, so playing does not queue a request a frame.
+- **Before the project has compiled**, and for an actor the sandbox
+  cannot pose, the painted still is shown as before.
+- **Not shown.** What a rule does with a trait's value, since no rule
+  runs; the tab says so under a trait track. A picture parameter of an
+  effect reads its test picture. An effect is run over the whole box
+  after the picture is placed, where the game runs it on the picture.
+- **Not built.** The box is the size it was.
+
+In the browser: the Coin's Main with Turn 45 and Opacity 0.5 keyed is
+drawn turned and half solid; given the Ripple effect, it ripples.
 
 ### 7. Starting points
 

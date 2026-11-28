@@ -867,6 +867,36 @@ export function playAnimation(target: AnimationTarget, id: string): void {
   target.set(AskedProperty, asked ? `${asked}\n${id}` : id);
 }
 
+/**
+ * Put an actor as its animation `name` has it `t` seconds in, with no step
+ * run: for a picture of one moment (the Actor Editor's preview). Main is
+ * set first, where it is another, since the actor is made playing it and
+ * the animation takes over only what it moves.
+ *
+ * `timelines` stand in for the kind's own: the editor's, not yet compiled.
+ */
+export function poseAnimation(
+  world: World,
+  actor: Actor,
+  name: string,
+  t: number,
+  timelines?: Readonly<Record<string, Timeline>>,
+): void {
+  for (const id of name === MAIN ? [MAIN] : [MAIN, name]) {
+    const timeline = timelines ? timelines[id] : world.timelineOf(actor, id);
+    if (timeline) {
+      applyTracks(
+        world,
+        actor,
+        timeline,
+        timeIn(timeline, t).t,
+        undefined,
+        startsOf(world, actor, timeline),
+      );
+    }
+  }
+}
+
 // NO STOCK ANIMATIONS. An animation is the actor's own, made in the Actor
 // Editor or copied from the appearance library (`src/appearance/stock`) onto
 // the actor that takes it; the rule owns timing and the properties, and plays

@@ -31,6 +31,7 @@ import {
   type ActorSchema,
   type CheckMessage,
   type LoadMessage,
+  type PlacementLook,
   type PlacementRequest,
   type PropertySchema,
   type ReloadMode,
@@ -167,6 +168,13 @@ interface ThumbnailManifest {
   default?: {
     world: WorldBuilder;
     actors: Array<{type: string; builder: ActorBuilder}>;
+    pose?: (
+      world: World,
+      actor: Actor,
+      animation: string,
+      at: number,
+      timelines?: Record<string, unknown>,
+    ) => void;
   };
 }
 
@@ -354,6 +362,7 @@ export async function start(): Promise<void> {
     // (specs/UI_ACTORS.md, "A size is a property"). The kind's size is wrong
     // for exactly the placements that have a key.
     const placementSizes: Record<string, {width: number; height: number}> = {};
+    const looks: Record<string, PlacementLook> = {};
     try {
       const mod = await importLent<ThumbnailManifest>(moduleUrl, undefined);
       const manifest = mod.default;
@@ -397,6 +406,7 @@ export async function start(): Promise<void> {
         // (specs/UI_ACTORS.md). Placed in the same throwaway world and read out
         // of the same snapshot, so nothing here knows it is doing two jobs.
         const placedFor = new Map<unknown, string>();
+        const posed = new Set<string>();
         for (const request of requested) {
           const builder = builders.get(request.type);
           if (!builder) {
@@ -406,6 +416,16 @@ export async function start(): Promise<void> {
           world.useActorKind(actor.type, builder);
           world.addActor(actor);
           applyPlacementOverrides(actor, request.properties);
+          if (request.pose) {
+            manifest.pose?.(
+              world,
+              actor,
+              request.pose.animation,
+              request.pose.at,
+              request.pose.timelines,
+            );
+            posed.add(request.key);
+          }
           placedFor.set(actor, request.key);
         }
         // NOT TICKED, and it is worth saying why since the obvious fix is to.
@@ -420,6 +440,20 @@ export async function start(): Promise<void> {
           const placementKey = placedFor.get(state.actor);
           if (placementKey) {
             placements[placementKey] = await pictureOf(state);
+            if (posed.has(placementKey)) {
+              looks[placementKey] = {
+                opacity: state.opacity,
+                scaleX: state.scaleX,
+                scaleY: state.scaleY,
+                rotation: state.rotation,
+                ...(state.drawn ? {drawn: state.drawn} : {}),
+                effects: state.effects.map(effect => ({
+                  path: effect.path,
+                  document: effect.document,
+                  ...(effect.values ? {values: effect.values} : {}),
+                })),
+              };
+            }
             const size = world.sizeOf(state.actor);
             if (size) {
               placementSizes[placementKey] = size;
@@ -464,6 +498,7 @@ export async function start(): Promise<void> {
       scales,
       placements,
       placementSizes,
+      looks,
     });
   }
 

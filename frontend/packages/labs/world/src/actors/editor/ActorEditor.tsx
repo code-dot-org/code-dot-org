@@ -60,6 +60,7 @@ import {gameModuleOf} from '../../mainWorld';
 import mapStyles from '../../mapEditor/mapEditor.module.css';
 import {useAfterImport} from '../../mapEditor/useAfterImport';
 import {StepPageView} from '../../rules/editor/StepPage';
+import type {PlacementLook} from '../../runtime/messages';
 import {
   filePath,
   projectFiles,
@@ -127,6 +128,7 @@ import {AnimationRow} from './AnimationRow';
 import {animationTracks} from './animationTracks';
 import {DrawingPage} from './DrawingPage';
 import {useEffectsPanel} from './EffectsPanel';
+import {LivePreview} from './LivePreview';
 import {addMember, newMember, removeMember} from './memberEdits';
 import {MemberPage} from './MemberPage';
 import {memberReading} from './memberPalette';
@@ -149,6 +151,9 @@ const parse = (contents: string): ActorData | undefined => {
 
 /** How big the actor's picture is drawn, in CSS pixels: the 12rem box. */
 const PREVIEW_SIZE = 192;
+
+/** The one placement the preview asks the sandbox to pose. */
+const POSE_KEY = 'animation-pose';
 
 /** Looks like's row for a Main that moves, and for the library's door. */
 const ANIMATED = 'animated:';
@@ -506,12 +511,102 @@ export const ActorEditor = (props: CustomEditorProps) => {
     setTime(0);
     setSelectedKey(undefined);
   }, [selected]);
+  // The actor as the engine has it at the playhead, asked of the sandbox
+  // (step 6). One question at a time: while one is out, only the newest
+  // playhead is kept to ask next, so playing does not queue sixty a second.
+  const [pose, setPose] = useState<{
+    picture: string;
+    look: PlacementLook;
+    size?: {width: number; height: number};
+  }>();
+  const poseAsk = useRef<{busy: boolean; next?: () => void}>({busy: false});
+  // Another file may change while this editor is shut, so each opening
+  // compiles for itself.
+  const poseNonce = useRef(Math.random());
+  useEffect(() => {
+    if (
+      section !== 'animations' ||
+      !hasCompiled ||
+      !modulePath ||
+      !worldPath ||
+      !selected
+    ) {
+      setPose(undefined);
+      return undefined;
+    }
+    // The timelines go with the question, so an edit to one needs nothing
+    // compiled. An effect a track names is imported by the compiled actor,
+    // so those are part of what was compiled.
+    const {animations = {}, ...rest} = parse(contents) ?? {};
+    const compiledAs = JSON.stringify([
+      poseNonce.current,
+      modulePath,
+      rest,
+      [
+        ...new Set(
+          Object.values(animations).flatMap(one =>
+            Object.keys(one.tracks).filter(track =>
+              track.startsWith('effect:'),
+            ),
+          ),
+        ),
+      ].sort(),
+    ]);
+    let alive = true;
+    const ask = () => {
+      poseAsk.current.busy = true;
+      void infoFn
+        .current(
+          [modulePath],
+          worldPath,
+          [
+            {
+              key: POSE_KEY,
+              type: modulePath,
+              properties: {},
+              pose: {animation: selected, at: time, timelines: animations},
+            },
+          ],
+          compiledAs,
+        )
+        .then(info => {
+          const picture = info.placements[POSE_KEY];
+          const look = info.looks?.[POSE_KEY];
+          if (alive) {
+            setPose(
+              picture && look
+                ? {picture, look, size: info.placementSizes[POSE_KEY]}
+                : undefined,
+            );
+          }
+        })
+        .catch(() => alive && setPose(undefined))
+        .finally(() => {
+          poseAsk.current.busy = false;
+          const next = poseAsk.current.next;
+          poseAsk.current.next = undefined;
+          next?.();
+        });
+    };
+    if (poseAsk.current.busy) {
+      poseAsk.current.next = ask;
+    } else {
+      ask();
+    }
+    return () => {
+      alive = false;
+      if (poseAsk.current.next === ask) {
+        poseAsk.current.next = undefined;
+      }
+    };
+  }, [contents, hasCompiled, modulePath, worldPath, section, selected, time]);
   const mainTimeline = parse(contents)?.animations?.[MAIN_ANIMATION];
   /** The actor's picture: an animation at a moment, else as the game drew it. */
   const pictureBox = (
     timeline: Timeline | undefined,
     name: string,
     at: number,
+    posed?: typeof pose,
   ) => (
     <div
       className={styles.picture}
@@ -519,7 +614,15 @@ export const ActorEditor = (props: CustomEditorProps) => {
     >
       {/* Painted here from the project's pictures; the sandbox's picture of
           the actor when there is none to paint (`TimelineThumb`). */}
-      {timeline && data ? (
+      {posed && data ? (
+        <LivePreview
+          picture={posed.picture}
+          look={posed.look}
+          size={posed.size}
+          box={PREVIEW_SIZE}
+          label={`${data.name}, ${name} at ${Math.round(at * 10) / 10} seconds`}
+        />
+      ) : timeline && data ? (
         <span
           role="img"
           aria-label={`${data.name}, ${name} at ${
@@ -1298,7 +1401,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                 </Typography>
               ) : (
                 <>
-                  {pictureBox(shown, selected ?? MAIN_ANIMATION, time)}
+                  {pictureBox(shown, selected ?? MAIN_ANIMATION, time, pose)}
                   <AnimationRow
                     names={names}
                     selected={selected}
@@ -1421,13 +1524,12 @@ export const ActorEditor = (props: CustomEditorProps) => {
                         isReadOnly={isReadOnly}
                       />
                       {Object.keys(chosenTimeline.tracks).some(
-                        track => parseTrack(track).kind !== 'look',
+                        track => parseTrack(track).kind === 'trait',
                       ) && (
-                        // A shader and a rule's own values, which only
-                        // the game runs.
+                        // The preview sets the property and runs no rule.
                         <Typography variant="body3" className={styles.note}>
-                          Effects and traits are not shown here. Run the game to
-                          see them.
+                          A trait’s value is set here, but its rule does not
+                          run. Run the game to see what the rule does with it.
                         </Typography>
                       )}
                     </>

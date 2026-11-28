@@ -14,6 +14,7 @@ import {
   SandboxRole,
   ToPreviewMessage,
   type ActorSchema,
+  type PlacementLook,
   type PlacementRequest,
   type FromPreview,
 } from '../messages';
@@ -31,6 +32,8 @@ export interface ActorInfo {
   placements: Record<string, string>;
   /** How big each requested placement is, by the same key. */
   placementSizes: Record<string, {width: number; height: number}>;
+  /** The look of each placement that asked for a pose. */
+  looks: Record<string, PlacementLook>;
 }
 
 export interface PreviewManagerOptions {
@@ -94,6 +97,7 @@ export class WorldPreviewManager {
           scales: data.scales ?? {},
           placements: data.placements ?? {},
           placementSizes: data.placementSizes ?? {},
+          looks: data.looks ?? {},
         });
         this.pending.delete(data.id);
         break;

@@ -96,6 +96,13 @@ interface WorldRuntimeValue {
     actorPaths: string[],
     worldPath: string,
     placements?: readonly PlacementRequest[],
+    /**
+     * A name for the project as this caller needs it compiled. While it is
+     * the name the last such call gave, that call's module is used again
+     * and nothing is compiled: for a caller whose own edits its request
+     * carries (the Actor Editor's preview, and its timelines).
+     */
+    compiledAs?: string,
   ) => Promise<ActorInfo>;
   /**
    * Run a check against the project as it stands (./checks).
@@ -473,12 +480,17 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
    * actors, then has the preview surface draw a thumbnail and read each actor's
    * editable property schema — independent of the running game.
    */
+  const keptManifest = useRef<{as: string; url: string}>();
   const getActorInfo = async (
     actorPaths: string[],
     worldPath: string,
     placements: readonly PlacementRequest[] = [],
+    compiledAs?: string,
   ): Promise<ActorInfo> => {
     const pair = managers.current;
+    if (pair && compiledAs && keptManifest.current?.as === compiledAs) {
+      return pair.preview.thumbnails(keptManifest.current.url, placements);
+    }
     // No guard on `actorPaths` being empty, which this used to have: a project
     // with no actor files has nothing to introspect and the manifest says so.
     // What is left to skip on is a world to introspect, which is the one thing
@@ -491,6 +503,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
         scales: {},
         placements: {},
         placementSizes: {},
+        looks: {},
       };
     }
     // Thumbnails are decoration, and generation can now refuse a file outright
@@ -524,6 +537,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
         scales: {},
         placements: {},
         placementSizes: {},
+        looks: {},
       };
     }
     const entry = '__thumbnails__.js';
@@ -536,6 +550,9 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
       },
       entry,
     );
+    if (compiledAs) {
+      keptManifest.current = {as: compiledAs, url: moduleUrl};
+    }
     return pair.preview.thumbnails(moduleUrl, placements);
   };
 

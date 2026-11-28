@@ -26,6 +26,14 @@ describe('thumbnailManifest', () => {
     expect(code).toContain('{type: "actors/player", builder: M1}');
   });
 
+  it('hands over the engine’s way to pose an actor', () => {
+    // The sandbox holds the engine's types, not the engine.
+    const code = thumbnailManifest([], 'screens/main');
+
+    expect(code).toContain("import {poseAnimation} from 'world-lab';");
+    expect(code).toContain('pose: poseAnimation');
+  });
+
   it('is valid with no actor modules at all', () => {
     const code = thumbnailManifest([], 'screens/main');
 

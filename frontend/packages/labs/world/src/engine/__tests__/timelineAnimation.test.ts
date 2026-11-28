@@ -23,6 +23,7 @@ import {
   Vector,
   WorldBuilder,
   playAnimation,
+  poseAnimation,
 } from '../index';
 
 /** A coin's spin: three cells, a tenth of a second each, and its closing key. */
@@ -520,5 +521,28 @@ describe('a moment, played over the look', () => {
     expect(() => world.tick(0.1)).not.toThrow();
     world.tick(0.2);
     expect(actor.get(OpacityProperty)).toBe(1);
+  });
+});
+
+describe('an actor posed at a moment of an animation', () => {
+  // specs/ANIMATION_EDITOR_PLAN.md, step 6.
+  it('is as the animation has it then, over Main, with no step run', () => {
+    const builder = new WorldBuilder({id: 'w', name: 'W'}).useRules([
+      AnimationRule,
+    ]);
+    const world = builder.getWorld();
+    const actor = builder.addActor(
+      new ActorBuilder({id: 'coin', name: 'Coin'})
+        .useTraits([AppearanceTrait])
+        .useAnimations({Main: SPIN, Hop: HOP})
+        .set(AnimationProperty, 'Main'),
+    );
+    poseAnimation(world, actor, 'Hop', 0.1);
+    expect(actor.get(DrawnOffsetProperty).y).toBeCloseTo(-2);
+    expect(actor.get(DrawnTurnProperty)).toBeCloseTo(22.5);
+    // Main's second picture, which the hop does not move.
+    expect(actor.get(SpriteCellOriginProperty)).toEqual(new Vector(16, 0));
+    const [drawn] = world.renderSnapshot();
+    expect(drawn.drawn).toMatchObject({y: -2, turn: 22.5});
   });
 });

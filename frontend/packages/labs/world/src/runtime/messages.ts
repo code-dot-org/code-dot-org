@@ -172,6 +172,37 @@ export interface PlacementRequest {
   key: string;
   type: string;
   properties: Record<string, Record<string, unknown>>;
+  /**
+   * Draw it as one of its animations has it, this many seconds in, in place
+   * of as it is made (the Actor Editor's preview). Its look comes back in
+   * `looks`.
+   */
+  pose?: {
+    animation: string;
+    at: number;
+    /** The kind's animations as they are being edited, not yet compiled. */
+    timelines?: Record<string, unknown>;
+  };
+}
+
+/**
+ * How a posed placement is drawn besides its picture, as the engine has it:
+ * what the picture alone does not show.
+ */
+export interface PlacementLook {
+  opacity: number;
+  /** The actor's own scale and turn, which a trait's track may move. */
+  scaleX: number;
+  scaleY: number;
+  rotation: number;
+  /** Where its picture is drawn against it, in world units and degrees. */
+  drawn?: {x: number; y: number; scale: number; turn: number};
+  /** The effects it is wearing, each with the values it has set. */
+  effects: ReadonlyArray<{
+    path: string;
+    document: unknown;
+    values?: Record<string, unknown>;
+  }>;
 }
 
 /**
@@ -361,6 +392,8 @@ export interface ThumbnailsReadyMessage {
    * for one nobody could measure, as `sizes` is.
    */
   placementSizes: Record<string, {width: number; height: number}>;
+  /** The look of each placement that asked for a pose, by the same key. */
+  looks?: Record<string, PlacementLook>;
 }
 
 /** The samples a check produced, for the lab to judge. */

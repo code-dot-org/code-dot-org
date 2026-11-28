@@ -769,6 +769,10 @@ themes. Not seen with a screen reader.
   are not menu items and are skipped by the arrow keys.
 - **Removing a track moves focus nowhere**: the row and its buttons are
   gone, and focus falls to the page.
+- **The preview is one image**, named for the actor, the animation and
+  the playhead ("Coin, Main at 0.5 seconds"). An effect in it is drawn
+  once and does not move for a reader who asked for reduced motion. What
+  the picture shows is not said in words.
 - **A key's ease is a select and its start a checkbox**, each named for
   its track ("From here Scale moves", "Start Scale from wherever it is").
   They appear and go as the playhead moves on and off a key, with nothing
