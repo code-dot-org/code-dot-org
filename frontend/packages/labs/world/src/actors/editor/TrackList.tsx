@@ -73,6 +73,10 @@ const shown = (value: number | undefined) =>
 
 const GROUPS = ['Look', 'Effects', 'Traits'] as const;
 
+/** What a track's number is multiplied by to be shown: 100 for a percent. */
+const per = (track: AnimationTrack): number =>
+  track.unit === 'percent' ? 100 : 1;
+
 /** How a key is left for the next, as a tween's curve is worded. */
 const EASE_NAMES: Array<{value: Ease; text: string}> = [
   {value: 'linear', text: 'steadily'},
@@ -152,7 +156,11 @@ export const TrackList = ({
       size="s"
       className={unkeyed(track.property) ? styles.interpolated : undefined}
       helperMessage={unkeyed(track.property)}
-      value={fromCurrent(track.property) ? '' : (draft[id] ?? shown(held))}
+      value={
+        fromCurrent(track.property)
+          ? ''
+          : (draft[id] ?? shown(held === undefined ? held : held * per(track)))
+      }
       disabled={isReadOnly || fromCurrent(track.property)}
       onChange={(event: ChangeEvent<HTMLInputElement>) =>
         setDraft(was => ({...was, [id]: event.target.value}))
@@ -167,7 +175,7 @@ export const TrackList = ({
         if (typed === undefined || typed.trim() === '') {
           return;
         }
-        let value = Number(typed);
+        let value = Number(typed) / per(track);
         if (!Number.isFinite(value)) {
           return;
         }
@@ -243,12 +251,18 @@ export const TrackList = ({
         </div>
       );
     }
+    const unit =
+      track.unit === 'percent' ? '%' : track.unit === 'degrees' ? '°' : '';
     return number(
       track,
       track.property,
       track.min !== undefined && track.max !== undefined
-        ? `${track.name} (${track.min} to ${track.max})`
-        : track.name,
+        ? `${track.name} (${track.min * per(track)} to ${
+            track.max * per(track)
+          }${unit})`
+        : unit
+          ? `${track.name} (${unit})`
+          : track.name,
       value as number | undefined,
       next => onSet(track.property, next),
     );

@@ -1,6 +1,6 @@
 # Plan: animations that play over the look, and move any property
 
-STATUS: steps 1 to 6 BUILT, November 2026; steps 7 to 9 PROPOSED. Follows
+STATUS: steps 1 to 7 and 9 BUILT, November 2026; step 8 PROPOSED. Follows
 specs/ANIMATION_PLAN.md, and supersedes specs/TWEENS_AS_DATA_PLAN.md.
 
 An actor's animations are named, made in the Actor Editor and played from
@@ -266,6 +266,23 @@ Add New Animation offers Blank, Flash, Fade out, Fade in, Pop, Shake,
 Teleport out, Teleport in, and From a sprite sheet. Each writes tracks to
 be edited.
 
+BUILT (`animationTemplates`). Add New Animation is a menu; each row is a
+name and a line saying what it does. Choosing one asks for the
+animation's name, offered as the template's (numbered where the actor
+has one), and writes its tracks.
+
+- **Moments**: Flash (opacity, held between keys), Pop (scale), Shake
+  (offset). They put back what they moved.
+- **Stay**: Fade out, Fade in, Teleport out, Teleport in. Each opacity
+  track starts from the opacity as it is.
+- **Blank** moves nothing, as a new animation did before.
+- **From a sprite sheet** makes a blank one and opens Add frames. It is
+  not offered to an interface actor, which wears no sheet.
+- Nothing remembers what an animation started as.
+
+In the browser: Teleport out made on the Coin, with its Scale and
+Opacity tracks and Stays ticked.
+
 ### 8. Playing it from code
 
 Beside each animation: its `play animation` block, and `when animation
@@ -276,6 +293,18 @@ names.
 
 Scale and opacity in percent and turn in degrees, as the effects' knobs
 are. Confirming a new animation's name with Enter opens the dialog again.
+
+BUILT.
+
+- **Units.** A track says its unit (`AnimationTrack.unit`). Scale and
+  Opacity are shown and typed as percents, "Scale (%)" and "Opacity (0 to
+  100%)"; the timeline still holds a share of one. Turn, a knob of type
+  `angle` and a trait's `angle` are labelled "(°)".
+- **The bug.** The lab's dialogs confirm on Enter from a listener on the
+  document, which let the key's own action through. The dialog closed,
+  focus went back to Add New Animation, and the key pressed that. The
+  listener now prevents the key's action (`labs/base`,
+  `useKeyboardTrap`), for every dialog of the lab.
 
 ## Order
 

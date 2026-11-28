@@ -769,6 +769,12 @@ themes. Not seen with a screen reader.
   are not menu items and are skipped by the arrow keys.
 - **Removing a track moves focus nowhere**: the row and its buttons are
   gone, and focus falls to the page.
+- **Add New Animation is a menu button**; each item's name is what it
+  starts as and then the line saying what that does, read together.
+- **Enter in a dialog of the lab no longer presses what gets focus when
+  it closes** (`labs/base`, `useKeyboardTrap`). Before, confirming a name
+  with Enter opened Add New Animation again.
+- **A percent is said in the field's label**, not beside the number.
 - **The preview is one image**, named for the actor, the animation and
   the playhead ("Coin, Main at 0.5 seconds"). An effect in it is drawn
   once and does not move for a reader who asked for reduced motion. What

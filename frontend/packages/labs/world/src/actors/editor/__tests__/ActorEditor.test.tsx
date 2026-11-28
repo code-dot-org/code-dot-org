@@ -184,6 +184,8 @@ describe('the Actor Editor', () => {
     fireEvent.click(
       within(row).getByRole('button', {name: 'Add New Animation'}),
     );
+    // What it starts as (step 7): Blank moves nothing.
+    fireEvent.click(screen.getByRole('menuitem', {name: /^Blank/}));
     await vi.waitFor(() =>
       expect(written().animations.Wave).toEqual({tracks: {}}),
     );

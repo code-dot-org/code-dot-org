@@ -362,9 +362,13 @@ export function animationNameProblem(
  * looping (SIMPLE_INTERFACE.md, "Animations": "by default, just the empty
  * properties").
  */
-export const addAnimation = (data: ActorData, name: string): ActorData => ({
+export const addAnimation = (
+  data: ActorData,
+  name: string,
+  timeline: Timeline = {tracks: {}},
+): ActorData => ({
   ...data,
-  animations: {...(data.animations ?? {}), [name.trim()]: {tracks: {}}},
+  animations: {...(data.animations ?? {}), [name.trim()]: timeline},
 });
 
 /**

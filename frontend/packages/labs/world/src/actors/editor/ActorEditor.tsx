@@ -125,6 +125,13 @@ import {
 import {ActorIconPicker} from './ActorIconPicker';
 import {AddFramesDialog} from './AddFramesDialog';
 import {AnimationRow} from './AnimationRow';
+import {
+  ANIMATION_TEMPLATES,
+  BLANK,
+  FROM_SHEET,
+  templateName,
+  type AnimationTemplate,
+} from './animationTemplates';
 import {animationTracks} from './animationTracks';
 import {DrawingPage} from './DrawingPage';
 import {useEffectsPanel} from './EffectsPanel';
@@ -646,18 +653,21 @@ export const ActorEditor = (props: CustomEditorProps) => {
       )}
     </div>
   );
-  const newAnimation = async () => {
+  const newAnimation = async (template: AnimationTemplate) => {
     if (!data) {
       return;
     }
     const name = await promptForName({
-      title: 'New animation',
+      title: template.id === BLANK ? 'New animation' : `New ${template.name}`,
       placeholder: 'Walk',
+      value: templateName(template, names),
       validateInput: value => animationNameProblem(data, value),
     });
     if (name) {
-      edit(addAnimation(data, name));
+      edit(addAnimation(data, name, template.timeline));
       setChosen(name.trim());
+      // Its pictures are chosen next, where they always are.
+      setAddingFrames(template.id === FROM_SHEET);
     }
   };
   const renameOne = async (was: string) => {
@@ -1412,7 +1422,10 @@ export const ActorEditor = (props: CustomEditorProps) => {
                       selected && data.animations?.[selected]?.ends === 'stay',
                     )}
                     onSelect={setChosen}
-                    onAdd={() => void newAnimation()}
+                    templates={ANIMATION_TEMPLATES.filter(
+                      template => template.id !== FROM_SHEET || !isInterface,
+                    )}
+                    onAdd={template => void newAnimation(template)}
                     onRename={name => void renameOne(name)}
                     onRemove={name => void removeOne(name)}
                     onLoop={(name, loop) =>

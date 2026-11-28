@@ -36,6 +36,11 @@ export interface AnimationTrack {
   max?: number;
   /** A number that is whole: a knob of type `int`. */
   whole?: boolean;
+  /**
+   * How a number is shown and typed: a share of one as a percent, or an
+   * angle, which is in degrees already. The timeline holds the number.
+   */
+  unit?: 'percent' | 'degrees';
 }
 
 const LOOK: AnimationTrack[] = [
@@ -52,8 +57,16 @@ const LOOK: AnimationTrack[] = [
     group: 'Look',
     type: 'number',
     rest: 1,
+    unit: 'percent',
   },
-  {property: 'drawnTurn', name: 'Turn', group: 'Look', type: 'number', rest: 0},
+  {
+    property: 'drawnTurn',
+    name: 'Turn',
+    group: 'Look',
+    type: 'number',
+    rest: 0,
+    unit: 'degrees',
+  },
   {
     property: 'opacity',
     name: 'Opacity',
@@ -62,6 +75,7 @@ const LOOK: AnimationTrack[] = [
     rest: 1,
     min: 0,
     max: 1,
+    unit: 'percent',
   },
 ];
 
@@ -142,6 +156,7 @@ export function animationTracks({
           ...(parameter.min !== undefined ? {min: parameter.min} : {}),
           ...(parameter.max !== undefined ? {max: parameter.max} : {}),
           ...(parameter.type === 'int' ? {whole: true} : {}),
+          ...(parameter.type === 'angle' ? {unit: 'degrees' as const} : {}),
         })),
     ]),
     ...traits.flatMap(trait =>
@@ -155,6 +170,9 @@ export function animationTracks({
                 group: 'Traits' as const,
                 type,
                 rest: restOf(type, property.default),
+                ...(property.type === 'angle'
+                  ? {unit: 'degrees' as const}
+                  : {}),
               },
             ]
           : [];

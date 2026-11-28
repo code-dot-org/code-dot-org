@@ -144,21 +144,24 @@ describe('an animation’s tracks at the playhead', () => {
 
   it('shows a key’s value plainly, and one between keys as such', () => {
     show(0.5);
-    expect(field('Opacity').value).toBe('0.5');
-    expect(field('Scale').value).toBe('1.5');
+    // Shares of one, shown as percents (step 9).
+    expect(field('Opacity').value).toBe('50');
+    expect(field('Scale').value).toBe('150');
     expect(field('Scale').closest('[class*="interpolated"]')).not.toBeNull();
     expect(field('Opacity').closest('[class*="interpolated"]')).toBeNull();
-    expect(field('Scale')).toHaveAccessibleName('Scale Between keys');
+    expect(field('Scale')).toHaveAccessibleName('Scale (%) Between keys');
   });
 
   it('says a value after the last key is held, and one before the first is not said yet', () => {
     show(1.5);
-    expect(field('Scale')).toHaveAccessibleName('Scale Held from the last key');
+    expect(field('Scale')).toHaveAccessibleName(
+      'Scale (%) Held from the last key',
+    );
   });
 
   it('writes a key when a value is changed, on leaving the field', () => {
     const {onSet} = show(0.5);
-    fireEvent.change(field('Scale'), {target: {value: '3'}});
+    fireEvent.change(field('Scale'), {target: {value: '300'}});
     expect(onSet).not.toHaveBeenCalled();
     fireEvent.blur(field('Scale'));
     expect(onSet).toHaveBeenCalledWith('drawnScale', 3);
@@ -166,7 +169,7 @@ describe('an animation’s tracks at the playhead', () => {
 
   it('keeps a number inside its bounds', () => {
     const {onSet} = show(0.5);
-    fireEvent.change(field('Opacity'), {target: {value: '4'}});
+    fireEvent.change(field('Opacity'), {target: {value: '400'}});
     fireEvent.blur(field('Opacity'));
     expect(onSet).toHaveBeenCalledWith('opacity', 1);
   });
@@ -295,5 +298,28 @@ describe('a moving track’s key', () => {
         ) as HTMLInputElement
       ).checked,
     ).toBe(true);
+  });
+});
+
+describe('a track’s unit', () => {
+  // specs/ANIMATION_EDITOR_PLAN.md, step 9.
+  it('is said in its label: a percent with its bounds, a turn in degrees', () => {
+    show(0.5, {
+      timeline: {
+        tracks: {
+          opacity: [{at: 0.5, value: 0.25}],
+          drawnTurn: [{at: 0.5, value: 90}],
+        },
+      },
+    });
+    expect(screen.getByLabelText('Opacity (0 to 100%)')).toHaveValue(25);
+    expect(screen.getByLabelText('Turn (°)')).toHaveValue(90);
+  });
+
+  it('is typed as shown and kept as a share of one', () => {
+    const {onSet} = show(0);
+    fireEvent.change(field('Scale'), {target: {value: '125'}});
+    fireEvent.blur(field('Scale'));
+    expect(onSet).toHaveBeenCalledWith('drawnScale', 1.25);
   });
 });
