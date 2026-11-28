@@ -17,6 +17,8 @@ export const useKeyboardTrap = (
   useEffect(() => {
     const callbackRelay = (e: KeyboardEvent) => {
       if (e.key === key) {
+        // Or the key's own action lands on whatever the callback focused.
+        e.preventDefault();
         callback();
       }
     };
