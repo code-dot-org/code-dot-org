@@ -62,4 +62,8 @@ export const APPEARANCE = {
   // What is playing over the look, and what goes back when it ends
   // (specs/ANIMATION_EDITOR_PLAN.md, step 1).
   over: 'over',
+  // The looks still playing under the newest one (step 5).
+  under: 'under',
+  // What the newest look's `current` keys stand for (step 5).
+  from: 'from',
 } as const;

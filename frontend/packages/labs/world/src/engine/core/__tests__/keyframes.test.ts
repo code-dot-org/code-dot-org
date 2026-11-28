@@ -7,7 +7,9 @@ import {
   isKeyAt,
   timeIn,
   valueAt,
+  withFirstKeyCurrent,
   withKey,
+  withKeyEase,
   withKeyMoved,
   withoutKey,
   type Timeline,
@@ -146,5 +148,50 @@ describe('editing a timeline', () => {
     expect(edited.tracks.sprite).toBe(SPIN);
     expect(edited).toMatchObject({loop: true, length: 2});
     expect(timeline.tracks.turn).toBeUndefined();
+  });
+});
+
+describe('a key’s ease, and a first key as the property is', () => {
+  // specs/ANIMATION_EDITOR_PLAN.md, step 5.
+  const FADE: Timeline = {
+    tracks: {
+      opacity: [
+        {at: 0, value: 1},
+        {at: 1, value: 0},
+      ],
+    },
+  };
+
+  it('moves on the curve the earlier key names, or holds', () => {
+    const eased = withKeyEase(FADE, 'opacity', 0, 'ease-in');
+    expect(valueAt(eased.tracks.opacity, 0.5)).toBeCloseTo(0.875);
+    const held = withKeyEase(FADE, 'opacity', 0, 'hold');
+    expect(valueAt(held.tracks.opacity, 0.9)).toBe(1);
+    expect(valueAt(held.tracks.opacity, 1)).toBe(0);
+  });
+
+  it('says a straight line by saying nothing', () => {
+    const eased = withKeyEase(FADE, 'opacity', 0, 'ease-out');
+    expect(withKeyEase(eased, 'opacity', 0, 'linear')).toEqual(FADE);
+    expect(withKeyEase(FADE, 'opacity', 0.5, 'hold')).toBe(FADE);
+  });
+
+  it('keeps a key’s ease when its value is set again', () => {
+    const eased = withKeyEase(FADE, 'opacity', 0, 'ease-out');
+    expect(withKey(eased, 'opacity', 0, 0.5).tracks.opacity[0]).toEqual({
+      at: 0,
+      value: 0.5,
+      ease: 'ease-out',
+    });
+  });
+
+  it('starts from what it is given, where the first key says so', () => {
+    const current = withFirstKeyCurrent(FADE, 'opacity', true);
+    expect(valueAt(current.tracks.opacity, 0.5, 0.4)).toBeCloseTo(0.2);
+    // With nothing playing, the key says its own value.
+    expect(valueAt(current.tracks.opacity, 0.5)).toBeCloseTo(0.5);
+    expect(withFirstKeyCurrent(current, 'opacity', false)).toEqual(FADE);
+    // A value set outright is the key's own again.
+    expect(withKey(current, 'opacity', 0, 1)).toEqual(FADE);
   });
 });

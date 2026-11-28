@@ -17,7 +17,13 @@
 import {RuleBuilder} from '../builders/RuleBuilder';
 import type {Actor} from '../core/Actor';
 import type {Cell} from '../core/animationTypes';
-import {parseTrack, timeIn, valueAt, type Timeline} from '../core/keyframes';
+import {
+  parseTrack,
+  timeIn,
+  tracksFromCurrent,
+  valueAt,
+  type Timeline,
+} from '../core/keyframes';
 import {APPEARANCE} from '../core/spatialKeys';
 import type {AppliedEffectSpec, Property} from '../core/types';
 import {Vector} from '../core/Vector';
@@ -193,6 +199,49 @@ const OverProperty = AppearanceTrait.addProperty(
 );
 
 /**
+ * The looks still playing under the newest one, oldest first, as JSON;
+ * empty when there are none. A look takes over only the properties it has
+ * tracks for, so the one before it goes on moving the rest
+ * (specs/ANIMATION_EDITOR_PLAN.md, step 5).
+ */
+const UnderProperty = AppearanceTrait.addProperty(
+  APPEARANCE.under,
+  'string',
+  '',
+  {readonly: true},
+);
+
+/**
+ * What each property was when the newest look started, for those of its
+ * tracks whose first key is the property as it is; JSON, or empty.
+ */
+const FromProperty = AppearanceTrait.addProperty(
+  APPEARANCE.from,
+  'string',
+  '',
+  {readonly: true},
+);
+
+/** What a timeline's `current` first keys stand for on this actor, now. */
+type Starts = Record<string, unknown>;
+
+function startsOf(
+  world: World,
+  actor: Actor,
+  timeline: Timeline | undefined,
+): Starts | undefined {
+  const properties = timeline ? tracksFromCurrent(timeline) : [];
+  if (!properties.length) {
+    return undefined;
+  }
+  const starts: Starts = {};
+  for (const property of properties) {
+    starts[property] = readTrack(world, actor, property);
+  }
+  return starts;
+}
+
+/**
  * Emitted once when an animation that does not loop reaches its end,
  * carrying its name: a look holding its last key, or a moment going back.
  */
@@ -289,7 +338,7 @@ export const isMoment = (name: string, timeline: Timeline): boolean =>
 /** What is playing over an actor's look, as `OverProperty` holds it. */
 interface Over {
   /** Each moment playing, in the order played, and where it is in seconds. */
-  moments: Array<{name: string; t: number}>;
+  moments: Array<{name: string; t: number; from?: Starts}>;
   /** What each property a moment moves was before the first one moved it. */
   rest: Record<string, unknown>;
 }
@@ -318,7 +367,7 @@ function startMoment(
   }
   over.moments = [
     ...over.moments.filter(moment => moment.name !== name),
-    {name, t: 0},
+    {name, t: 0, from: startsOf(world, actor, timeline)},
   ];
   writeOver(actor, over);
 }
@@ -332,18 +381,23 @@ function advanceMoments(
   world: World,
   actor: Actor,
   delta: number,
-): Array<{timeline: Timeline; t: number}> {
+): Array<{timeline: Timeline; t: number; from?: Starts}> {
   if (!actor.get(OverProperty)) {
     return [];
   }
   const over = readOver(actor);
-  const playing: Array<{name: string; timeline: Timeline; t: number}> = [];
+  const playing: Array<{
+    name: string;
+    timeline: Timeline;
+    t: number;
+    from?: Starts;
+  }> = [];
   const ended: Array<{name: string; timeline?: Timeline}> = [];
   for (const moment of over.moments) {
     const timeline = world.timelineOf(actor, moment.name);
     const at = timeline ? timeIn(timeline, moment.t + delta) : undefined;
     if (timeline && at && !at.ended) {
-      playing.push({name: moment.name, timeline, t: at.t});
+      playing.push({name: moment.name, timeline, t: at.t, from: moment.from});
     } else {
       ended.push({name: moment.name, timeline});
     }
@@ -357,7 +411,7 @@ function advanceMoments(
       delete over.rest[property];
     }
   }
-  over.moments = playing.map(({name, t}) => ({name, t}));
+  over.moments = playing.map(({name, t, from}) => ({name, t, from}));
   writeOver(actor, over);
   for (const moment of ended) {
     if (moment.timeline) {
@@ -404,50 +458,178 @@ export const AdvanceAnimationStep = rule.addStepIn(
         id = look;
         timeline = id ? world.timelineOf(actor, id) : undefined;
       }
-      // `set sprite` stopped the look: a moment moving the picture does not
-      // put the old one back.
-      if (!id && look && actor.get(OverProperty)) {
-        const over = readOver(actor);
-        delete over.rest.sprite;
-        writeOver(actor, over);
+      // `set sprite` stopped the look, every layer of it: a moment moving
+      // the picture does not put the old one back.
+      if (!id && look) {
+        actor.set(UnderProperty, '');
+        if (actor.get(OverProperty)) {
+          const over = readOver(actor);
+          delete over.rest.sprite;
+          writeOver(actor, over);
+        }
       }
       // Before the look sets its tracks, so a look still moving a property
       // a moment gave back has the last word on it.
       const moments = advanceMoments(world, actor, delta);
-      playLook(world, actor, id, timeline, requested, delta);
+      startLook(world, actor, id, timeline, requested);
+      playUnder(world, actor, timeline, delta);
+      if (timeline && !actor.get(DoneProperty)) {
+        publishAnimationSize(actor, timeline);
+        const now = playTimeline(
+          world,
+          actor,
+          timeline,
+          {
+            t: actor.get(ElapsedProperty) / 1000,
+            frame: actor.get(FrameProperty),
+            from: readFrom(actor),
+          },
+          delta,
+        );
+        if (timeline.tracks.sprite) {
+          actor.set(FrameProperty, now.frame);
+        }
+        // Where it is, not how long it has run: kept small while it loops,
+        // so a game left running for an hour is not counting milliseconds a
+        // float can no longer tell apart.
+        actor.set(ElapsedProperty, now.t * 1000);
+        if (now.ended) {
+          actor.set(DoneProperty, true);
+          world.emit(AnimationEndedEvent, actor, id);
+        }
+      }
       for (const moment of moments) {
-        applyTracks(world, actor, moment.timeline, moment.t);
+        applyTracks(
+          world,
+          actor,
+          moment.timeline,
+          moment.t,
+          undefined,
+          moment.from,
+        );
       }
     }
   },
 );
 
-/** Advance the look: the one animation an actor plays under any moments. */
-function playLook(
+/** A look playing under a newer one: where it is, and its picture's count. */
+interface UnderLook {
+  name: string;
+  t: number;
+  frame: number;
+  from?: Starts;
+}
+
+const readFrom = (actor: Actor): Starts | undefined => {
+  const held = actor.get(FromProperty);
+  return held ? (JSON.parse(held) as Starts) : undefined;
+};
+
+const readUnder = (actor: Actor): UnderLook[] => {
+  const held = actor.get(UnderProperty);
+  return held ? (JSON.parse(held) as UnderLook[]) : [];
+};
+
+/**
+ * Make `id` the newest look where the selection changed, or where a replay
+ * of a look that does not loop was asked for. A loop is already cycling, so
+ * replaying it leaves it be; one that does not loop has stopped, so
+ * replaying it starts it over.
+ *
+ * The look it takes over from goes on playing under it, if it had not
+ * ended: what it had already set stays set either way.
+ */
+function startLook(
   world: World,
   actor: Actor,
   id: string,
   timeline: Timeline | undefined,
   requested: boolean,
-  delta: number,
 ): void {
-  // Restart when the selection changed — or when a replay of the SAME
-  // animation was requested and that animation does not loop. A loop is
-  // already cycling, so replaying it leaves it be (avoids a visible
-  // hitch); one that does not loop has stopped, so replaying it starts it
-  // over.
-  const changed = id !== actor.get(PlayingProperty);
-  if (changed || (requested && !timeline?.loop)) {
-    actor.set(PlayingProperty, id);
-    actor.set(FrameProperty, 0);
-    actor.set(ElapsedProperty, 0);
-    actor.set(DoneProperty, false);
-  }
-  if (!timeline || actor.get(DoneProperty)) {
+  const was = actor.get(PlayingProperty);
+  const changed = id !== was;
+  if (!changed && !(requested && !timeline?.loop)) {
     return;
   }
-  publishAnimationSize(actor, timeline);
-  playTimeline(world, actor, id, timeline, delta);
+  if (changed && id) {
+    const under = readUnder(actor).filter(
+      one => one.name !== id && one.name !== was,
+    );
+    if (was && !actor.get(DoneProperty) && world.timelineOf(actor, was)) {
+      under.push({
+        name: was,
+        t: actor.get(ElapsedProperty) / 1000,
+        frame: actor.get(FrameProperty),
+        from: readFrom(actor),
+      });
+    }
+    actor.set(UnderProperty, under.length ? JSON.stringify(under) : '');
+  }
+  actor.set(PlayingProperty, id);
+  actor.set(FrameProperty, 0);
+  actor.set(ElapsedProperty, 0);
+  actor.set(DoneProperty, false);
+  const starts = startsOf(world, actor, timeline);
+  actor.set(FromProperty, starts ? JSON.stringify(starts) : '');
+}
+
+/**
+ * Advance the looks under the newest, oldest first, each setting only the
+ * tracks no newer look has. One with no track left to set is dropped, as is
+ * one that ended: what it set last stays set.
+ */
+function playUnder(
+  world: World,
+  actor: Actor,
+  newest: Timeline | undefined,
+  delta: number,
+): void {
+  if (!actor.get(UnderProperty)) {
+    return;
+  }
+  const looks = readUnder(actor).map(one => ({
+    ...one,
+    timeline: world.timelineOf(actor, one.name),
+  }));
+  const taken = new Set(Object.keys(newest?.tracks ?? {}));
+  const kept: UnderLook[] = [];
+  // Newest first, so each knows what the newer ones have taken.
+  const order: Array<() => void> = [];
+  for (const look of [...looks].reverse()) {
+    const timeline = look.timeline;
+    if (!timeline) {
+      continue;
+    }
+    const skip = new Set(taken);
+    const own = Object.keys(timeline.tracks).filter(one => !skip.has(one));
+    for (const property of own) {
+      taken.add(property);
+    }
+    if (!own.length) {
+      continue;
+    }
+    order.unshift(() => {
+      const now = playTimeline(world, actor, timeline, look, delta, skip);
+      if (own.includes('sprite')) {
+        publishAnimationSize(actor, timeline);
+        actor.set(FrameProperty, now.frame);
+      }
+      if (now.ended) {
+        world.emit(AnimationEndedEvent, actor, look.name);
+      } else {
+        kept.push({
+          name: look.name,
+          t: now.t,
+          frame: now.frame,
+          from: look.from,
+        });
+      }
+    });
+  }
+  for (const play of order) {
+    play();
+  }
+  actor.set(UnderProperty, kept.length ? JSON.stringify(kept) : '');
 }
 
 /** Set what each of a timeline's tracks says at `t`. */
@@ -456,9 +638,14 @@ function applyTracks(
   actor: Actor,
   timeline: Timeline,
   t: number,
+  skip?: ReadonlySet<string>,
+  from?: Starts,
 ): void {
   for (const [property, track] of Object.entries(timeline.tracks)) {
-    const value = valueAt(track, t);
+    if (skip?.has(property)) {
+      continue;
+    }
+    const value = valueAt(track, t, from?.[property]);
     if (value !== undefined) {
       applyTrack(world, actor, property, value);
     }
@@ -469,23 +656,29 @@ function applyTracks(
 type SpriteKey = string | {sprite: string; cell?: Cell};
 
 /**
- * Advance a timeline animation and set what each of its tracks says now
- * (specs/ANIMATION_PLAN.md, step 2; `core/keyframes`).
+ * Advance a look from where it `was` and set what each of its tracks says
+ * now, but for those in `skip` (specs/ANIMATION_PLAN.md, step 2;
+ * `core/keyframes`). Reports where it is, which picture, and whether it
+ * ended.
  *
  * The frame is which picture the sprite track shows, so `animation frame
- * changes` means what it meant for a flipbook: a new picture. A track that says nothing
- * yet — before its first key — leaves its property as the actor has it.
+ * changes` means what it meant for a flipbook: a new picture. Only the look
+ * setting the picture says so. A track that says nothing yet, before its
+ * first key, leaves its property as the actor has it.
  */
 function playTimeline(
   world: World,
   actor: Actor,
-  id: string,
   timeline: Timeline,
+  was: {t: number; frame: number; from?: Starts},
   delta: number,
-): void {
-  const elapsed = actor.get(ElapsedProperty) + delta * 1000;
-  const {t, ended} = timeIn(timeline, elapsed / 1000);
-  applyTracks(world, actor, timeline, t);
+  skip?: ReadonlySet<string>,
+): {t: number; frame: number; ended: boolean} {
+  const {t, ended} = timeIn(timeline, was.t + delta);
+  applyTracks(world, actor, timeline, t, skip, was.from);
+  if (skip?.has('sprite')) {
+    return {t, frame: was.frame, ended};
+  }
   // The frame is which PICTURE, counted as they change: a key repeating the
   // one before it — the closing key that gives a flipbook's last picture its
   // time (`core/keyframes`) — is the same frame, and changes nothing.
@@ -500,20 +693,12 @@ function playTimeline(
       frame += 1;
     }
   }
-  // Against the frame before, which a start has just put at 0: so starting
-  // says nothing, and every picture after it says which it is.
-  if (frame >= 0 && frame !== actor.get(FrameProperty)) {
+  // Against the frame before, which a start has put at 0: so starting says
+  // nothing, and every picture after it says which it is.
+  if (frame >= 0 && frame !== was.frame) {
     world.emit(FrameChangedEvent, actor, frame);
   }
-  actor.set(FrameProperty, Math.max(frame, 0));
-  // Where it is, not how long it has run: kept small while it loops, so a
-  // game left running for an hour is not counting milliseconds a float can
-  // no longer tell apart.
-  actor.set(ElapsedProperty, t * 1000);
-  if (ended) {
-    actor.set(DoneProperty, true);
-    world.emit(AnimationEndedEvent, actor, id);
-  }
+  return {t, frame: Math.max(frame, 0), ended};
 }
 
 /** What a track's property is now, as a key's value would say it. */

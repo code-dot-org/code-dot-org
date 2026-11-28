@@ -121,6 +121,46 @@ function coinWorld(playing: string) {
               ],
             },
           },
+          Fade: {
+            ends: 'stay',
+            tracks: {
+              opacity: [
+                {at: 0, value: 1},
+                {at: 0.2, value: 0},
+              ],
+            },
+          },
+          Pulse: {
+            loop: true,
+            tracks: {
+              opacity: [
+                {at: 0, value: 1},
+                {at: 0.2, value: 0.5},
+              ],
+            },
+          },
+          Still: {
+            ends: 'stay',
+            tracks: {sprite: [{at: 0, value: 'still.png'}]},
+          },
+          FadeOut: {
+            ends: 'stay',
+            tracks: {
+              opacity: [
+                {at: 0, value: 1, current: true, ease: 'ease-in'},
+                {at: 0.2, value: 0},
+              ],
+            },
+          },
+          Blink: {
+            tracks: {
+              opacity: [
+                {at: 0, value: 1, current: true, ease: 'hold'},
+                {at: 0.2, value: 0},
+                {at: 0.4, value: 0},
+              ],
+            },
+          },
           Flash: {
             tracks: {
               sprite: [
@@ -232,6 +272,108 @@ describe('a kind’s timeline animation', () => {
     world.tick(0.1);
     expect(actor.effects()).toEqual([]);
     expect(actor.get(OpacityProperty)).toBe(1);
+  });
+});
+
+describe('a look, played while another is playing', () => {
+  // specs/ANIMATION_EDITOR_PLAN.md, step 5.
+  const spinning = () => {
+    const made = coinWorld('Spin');
+    made.world.tick(0.05);
+    return made;
+  };
+
+  it('takes over only what it moves: a fade that stays leaves the spin', () => {
+    const {world, actor} = spinning();
+    const frames: unknown[] = [];
+    actor.on(FrameChangedEvent, (_world, _actor, frame) => frames.push(frame));
+    playAnimation(actor, 'Fade');
+    world.tick(0.1);
+    expect(actor.get(AnimationProperty)).toBe('Fade');
+    expect(actor.get(OpacityProperty)).toBeCloseTo(0.5);
+    expect(actor.get(SpriteCellOriginProperty)).toEqual(new Vector(16, 0));
+    expect(frames).toEqual([1]);
+    // The fade has ended and holds; the spin goes round again.
+    world.tick(0.1);
+    world.tick(0.1);
+    expect(actor.get(OpacityProperty)).toBe(0);
+    expect(actor.get(SpriteCellOriginProperty)).toEqual(new Vector(0, 0));
+    expect(actor.get(FrameProperty)).toBe(0);
+  });
+
+  it('stops the one before it where it moves everything that one did', () => {
+    const {world, actor} = spinning();
+    playAnimation(actor, 'Still');
+    world.tick(0.1);
+    world.tick(0.1);
+    expect(actor.get(SpriteProperty)).toBe('still.png');
+  });
+
+  it('keeps one look to a property through several', () => {
+    const {world, actor} = spinning();
+    playAnimation(actor, 'Pulse');
+    world.tick(0.1);
+    // Fade takes the opacity from Pulse; the spin is still under both.
+    playAnimation(actor, 'Fade');
+    world.tick(0.1);
+    world.tick(0.1);
+    world.tick(0.1);
+    expect(actor.get(OpacityProperty)).toBe(0);
+    world.tick(0.1);
+    expect(actor.get(OpacityProperty)).toBe(0);
+    expect(actor.get(SpriteCellOriginProperty)).not.toEqual(new Vector(16, 0));
+  });
+
+  it('starts over the one under it when that is played again', () => {
+    const {world, actor} = spinning();
+    playAnimation(actor, 'Fade');
+    world.tick(0.1);
+    playAnimation(actor, 'Spin');
+    world.tick(0.05);
+    expect(actor.get(AnimationProperty)).toBe('Spin');
+    expect(actor.get(SpriteCellOriginProperty)).toEqual(new Vector(0, 0));
+    // The fade, not ended, goes on under it.
+    world.tick(0.1);
+    expect(actor.get(OpacityProperty)).toBe(0);
+  });
+
+  it('is stopped whole by `set sprite`', () => {
+    const {world, actor} = spinning();
+    playAnimation(actor, 'Fade');
+    world.tick(0.05);
+    actor.set(SpriteProperty, 'gem.png');
+    actor.set(AnimationProperty, '');
+    world.tick(0.3);
+    expect(actor.get(SpriteProperty)).toBe('gem.png');
+    expect(actor.get(OpacityProperty)).toBeCloseTo(0.75);
+  });
+});
+
+describe('a key', () => {
+  // specs/ANIMATION_EDITOR_PLAN.md, step 5.
+  it('starts from wherever the property is, and eases to the next', () => {
+    const {world, actor} = coinWorld('Spin');
+    actor.set(OpacityProperty, 0.8);
+    world.tick(0.05);
+    playAnimation(actor, 'FadeOut');
+    world.tick(0.1);
+    // Half way on a cubic ease in: an eighth of the way from 0.8 to 0.
+    expect(actor.get(OpacityProperty)).toBeCloseTo(0.7);
+    world.tick(0.1);
+    expect(actor.get(OpacityProperty)).toBe(0);
+  });
+
+  it('starts a moment from wherever it is, holds, and goes back there', () => {
+    const {world, actor} = coinWorld('Spin');
+    actor.set(OpacityProperty, 0.6);
+    world.tick(0.05);
+    playAnimation(actor, 'Blink');
+    world.tick(0.1);
+    expect(actor.get(OpacityProperty)).toBe(0.6);
+    world.tick(0.15);
+    expect(actor.get(OpacityProperty)).toBe(0);
+    world.tick(0.2);
+    expect(actor.get(OpacityProperty)).toBe(0.6);
   });
 });
 

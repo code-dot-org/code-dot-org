@@ -116,6 +116,8 @@ import {
   removeTrait,
   setAnimationKey,
   setAnimationLength,
+  setAnimationFromCurrent,
+  setAnimationKeyEase,
   setAnimationLoop,
   setAnimationStays,
   setLook,
@@ -1440,6 +1442,27 @@ export const ActorEditor = (props: CustomEditorProps) => {
                               property,
                               time,
                               value,
+                            ),
+                          )
+                        }
+                        onEase={(property, ease) =>
+                          edit(
+                            setAnimationKeyEase(
+                              data,
+                              selected,
+                              property,
+                              time,
+                              ease,
+                            ),
+                          )
+                        }
+                        onFromCurrent={(property, current) =>
+                          edit(
+                            setAnimationFromCurrent(
+                              data,
+                              selected,
+                              property,
+                              current,
                             ),
                           )
                         }

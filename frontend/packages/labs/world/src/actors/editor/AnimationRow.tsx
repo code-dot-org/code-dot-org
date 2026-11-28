@@ -9,7 +9,8 @@
 //
 // What an animation does at its end decides what playing it means
 // (specs/ANIMATION_EDITOR_PLAN.md, steps 1 and 4): one that loops or stays
-// becomes the actor's look; any other plays over the look and goes back.
+// becomes the actor's look on what it moves; any other plays over the look
+// and goes back.
 // Main is the look by its name, so it is not asked.
 //
 // A ROW THAT WRAPS, where the spec has a row that gives way to a dropdown
@@ -135,9 +136,9 @@ export const AnimationRow = ({
     {selected && selected !== MAIN_ANIMATION && (
       <Typography variant="body4" component="p" className={styles.note}>
         {loop
-          ? `Playing ${selected} makes it what the actor looks like, until another is played.`
+          ? `Playing ${selected} takes over what it moves, until another is played.`
           : stays
-            ? `Playing ${selected} makes it what the actor looks like, held where it ends.`
+            ? `Playing ${selected} takes over what it moves, and is held where it ends.`
             : `${selected} plays over what the actor looks like, then puts back what it moved.`}
       </Typography>
     )}

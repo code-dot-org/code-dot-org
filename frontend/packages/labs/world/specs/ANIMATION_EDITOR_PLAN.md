@@ -1,6 +1,7 @@
 # Plan: animations that play over the look, and move any property
 
-STATUS: steps 1 to 4 BUILT, November 2026; steps 5 to 9 PROPOSED. Follows specs/ANIMATION_PLAN.md, and takes up the PROPOSED line
+STATUS: steps 1 to 4 BUILT, November 2026, and the engine and editor halves
+of step 5; the rest of step 5 and steps 6 to 9 PROPOSED. Follows specs/ANIMATION_PLAN.md, and takes up the PROPOSED line
 in specs/TWEENS_AS_DATA_PLAN.md that an actor's tweens become animations.
 
 An actor's animations are named, made in the Actor Editor and played from
@@ -44,8 +45,9 @@ BUILT, in the engine (`rules/animation`, `core/phases`).
 An animation is one of two things when it is played:
 
 - **A look**: it loops, or it is Main, or it says it stays when it ends
-  (`ends: 'stay'`). It replaces the look that was playing, as every
-  animation does today, and holds its last key if it does not loop.
+  (`ends: 'stay'`). It takes the place of the look that was playing, on
+  the properties it has tracks for (step 5), and holds its last key if it
+  does not loop.
 - **A moment**: anything else. It plays over the look and over other
   moments, sets only the properties it has tracks for, and when it ends
   those go back to what they were. `animation ends` is raised, carrying
@@ -162,6 +164,47 @@ A first key may say "from wherever it is", and a key may ease to the next
 (steady, ease in, ease out, hold). With those an actor's named tweens are
 animations: the Tweens list and `play tween` go. `play a tween on ⟨…⟩`,
 the statement with a body, stays code.
+
+Every stock tween is a fade that holds where it ends, so each becomes an
+animation that stays. As step 1 built it, a look that stays stopped the
+look before it: a Coin faded out stopped spinning, which a tween never
+did. So a look now takes over only what it moves.
+
+BUILT, in the engine and the editor:
+
+- **A look takes over the properties it has tracks for.** The look before
+  it goes on playing the rest, under it. Each property has one look: the
+  newest that moves it. A look left with no property is dropped, so a
+  picture animation played over Main's pictures stops Main, as before. A
+  look under another that ends says `animation ends` and is dropped; what
+  it set last stays set.
+- **`animation` names the newest look.** `animation frame changes` comes
+  from the look setting the picture, whichever that is.
+- **Played again**, a look under another becomes the newest and starts
+  over; the one it was under goes on under it.
+- **`set sprite` stops every look**, not only the newest.
+- **Ease.** A key says how it is left for the next: `linear` (said by
+  saying nothing), `ease-in`, `ease-out`, `ease-in-out`, the curves a
+  tween has, or `hold`, which does not move until the next key.
+- **From wherever it is.** A track's first key may be marked `current`.
+  When the animation starts, the property's value is kept, and that key
+  stands for it. A moment keeps one for itself, apart from what it puts
+  back. The key still holds a value, which is what the editor's preview
+  uses.
+- **In the editor.** With the playhead on a key of a number or a vector,
+  the track's row has "From here ⟨track⟩ moves", unless the key is the
+  last, and on the first key "Start ⟨track⟩ from wherever it is", which
+  empties and disables the value's field. Setting a key's value keeps its
+  ease and clears `current`.
+
+PROPOSED, the rest:
+
+- The Portrait's enters and leaves, the Ledge's give way and come back
+  become animations, played by `play animation`.
+- The Pad's fades are played on the traveler, which is another kind, and
+  an animation is its kind's own. They become `play a tween on ⟨…⟩`.
+- `ActorData.tweens`, the tween page, the Tweens list and `play tween`
+  are deleted.
 
 ### 6. A live preview
 

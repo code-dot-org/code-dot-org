@@ -3,8 +3,9 @@
 //
 // An animation is a set of TRACKS, one per property it moves, and a track is
 // a list of keys: a time in seconds and the value the property has then.
-// Between two keys a number or a vector moves in a straight line; anything
-// else — a sprite, an effect's on and off — holds until the next key. A
+// Between two keys a number or a vector moves, on the curve the first of the
+// two names (a straight line unless it says); anything else — a sprite, an
+// effect's on and off — holds until the next key. A
 // flipbook is the case with only a sprite track; a tween is the case with
 // only numbers. They are the same thing, which is why one timeline makes
 // both.
@@ -15,8 +16,22 @@
 // a `Vector` — since a timeline is read from an actor's file and written
 // back to it.
 
-/** How a key is left for the next one. Only a straight line, for now. */
-export type Ease = 'linear';
+import {curveAt, type Curve} from './tween';
+
+/**
+ * How a key is left for the next one: on one of a tween's curves
+ * (`core/tween`), or not at all until the next key is reached.
+ */
+export type Ease = Curve | 'hold';
+
+/** The eases, in the order a list offers them. */
+export const EASES: readonly Ease[] = [
+  'linear',
+  'ease-in',
+  'ease-out',
+  'ease-in-out',
+  'hold',
+];
 
 /** One key: when, and what the property is then. */
 export interface Key<V = unknown> {
@@ -25,6 +40,12 @@ export interface Key<V = unknown> {
   value: V;
   /** How to move from this key to the next; absent is a straight line. */
   ease?: Ease;
+  /**
+   * The property as it is when the animation starts, in place of `value`
+   * (specs/ANIMATION_EDITOR_PLAN.md, step 5). `value` is still held: it is
+   * what stands in where nothing is playing, as in the editor.
+   */
+  current?: true;
 }
 
 /** A property's keys, in time order. */
@@ -109,8 +130,15 @@ const lerp = (a: number, b: number, f: number): number => a + (b - a) * f;
  * NOTHING BEFORE ITS FIRST KEY: a track that switches an effect on at 0.2
  * says nothing about it before then, and the property is left as the actor
  * has it. After the last key, the last value holds.
+ *
+ * `start` is what the property was when the animation began, which a key
+ * marked `current` stands for. Without one, such a key says its `value`.
  */
-export function valueAt<V>(track: Track<V>, t: number): V | undefined {
+export function valueAt<V>(
+  track: Track<V>,
+  t: number,
+  start?: V,
+): V | undefined {
   if (track.length === 0 || t < track[0].at) {
     return undefined;
   }
@@ -118,23 +146,40 @@ export function valueAt<V>(track: Track<V>, t: number): V | undefined {
   while (at + 1 < track.length && track[at + 1].at <= t) {
     at++;
   }
+  const said = (one: Key<V>): V =>
+    one.current && start !== undefined && start !== null ? start : one.value;
   const key = track[at];
   const next = track[at + 1];
-  if (!next || !movable(key.value, next.value)) {
-    return key.value;
+  const from = said(key);
+  if (!next || key.ease === 'hold') {
+    return from;
   }
-  const f = (t - key.at) / (next.at - key.at);
-  if (typeof key.value === 'number') {
-    return lerp(key.value, next.value as number, f) as V;
+  const to = said(next);
+  if (!movable(from, to)) {
+    return from;
   }
-  const from = key.value as {x: number; y: number};
-  const to = next.value as {x: number; y: number};
-  return {x: lerp(from.x, to.x, f), y: lerp(from.y, to.y, f)} as V;
+  const f = curveAt(key.ease ?? 'linear', (t - key.at) / (next.at - key.at));
+  if (typeof from === 'number') {
+    return lerp(from, to as number, f) as V;
+  }
+  const a = from as {x: number; y: number};
+  const b = to as {x: number; y: number};
+  return {x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f)} as V;
 }
+
+/** The properties whose first key is the property as it is at the start. */
+export const tracksFromCurrent = (timeline: Timeline): string[] =>
+  Object.entries(timeline.tracks)
+    .filter(([, track]) => track[0]?.current)
+    .map(([property]) => property);
 
 /** Whether `t` falls on a key of the track, rather than between two. */
 export const isKeyAt = (track: Track, t: number): boolean =>
   track.some(key => key.at === toMs(t));
+
+/** The track's key at `t`, if `t` falls on one. */
+export const keyAt = <V>(track: Track<V>, t: number): Key<V> | undefined =>
+  track.find(key => key.at === toMs(t));
 
 /** When an animation ends: its last key, on any track. */
 export function endOf(timeline: Timeline): number {
@@ -192,10 +237,63 @@ export function withKey(
   value: unknown,
 ): Timeline {
   const time = toMs(Math.max(0, at));
+  const was = (timeline.tracks[property] ?? []).find(key => key.at === time);
   const kept = (timeline.tracks[property] ?? []).filter(key => key.at !== time);
-  const track = [...kept, {at: time, value}].sort((a, b) => a.at - b.at);
+  // The key keeps its ease. A value given outright is no longer "as it is".
+  const key = {at: time, value, ...(was?.ease ? {ease: was.ease} : {})};
+  const track = [...kept, key].sort((a, b) => a.at - b.at);
   return withTrack(timeline, property, track);
 }
+
+/** The timeline with one key changed by `change`, if there is a key there. */
+function withKeyChanged(
+  timeline: Timeline,
+  property: string,
+  at: number,
+  change: (key: Key) => Key,
+): Timeline {
+  const time = toMs(at);
+  const track = timeline.tracks[property] ?? [];
+  return track.some(key => key.at === time)
+    ? withTrack(
+        timeline,
+        property,
+        track.map(key => (key.at === time ? change(key) : key)),
+      )
+    : timeline;
+}
+
+/** The timeline with `property`'s key at `at` left for the next by `ease`. */
+export const withKeyEase = (
+  timeline: Timeline,
+  property: string,
+  at: number,
+  ease: Ease,
+): Timeline =>
+  withKeyChanged(timeline, property, at, key => {
+    const next = {...key};
+    delete next.ease;
+    return ease === 'linear' ? next : {...next, ease};
+  });
+
+/**
+ * The timeline with `property`'s first key standing for the property as it
+ * is when the animation starts, or for its own value again.
+ */
+export const withFirstKeyCurrent = (
+  timeline: Timeline,
+  property: string,
+  current: boolean,
+): Timeline => {
+  const first = timeline.tracks[property]?.[0];
+  return first
+    ? withKeyChanged(timeline, property, first.at, key => {
+        const next = {...key};
+        delete next.current;
+        return current ? {...next, current: true} : next;
+      })
+    : timeline;
+};
 
 /** The timeline without `property`'s key at `at`, if it had one. */
 export function withoutKey(

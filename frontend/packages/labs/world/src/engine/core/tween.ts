@@ -85,6 +85,9 @@ const CURVES: Record<Curve, (t: number) => number> = {
   'ease-in-out': t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
 };
 
+/** Where `curve` puts progress `t`, both from 0 to 1. */
+export const curveAt = (curve: Curve, t: number): number => CURVES[curve](t);
+
 /** Whether two values can be moved between — the same kind, and a kind with a path. */
 export const isTweenable = (value: unknown): value is Tweenable =>
   typeof value === 'number' || value instanceof Vector;

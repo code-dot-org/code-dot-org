@@ -775,6 +775,10 @@ themes. Not seen with a screen reader.
   are not menu items and are skipped by the arrow keys.
 - **Removing a track moves focus nowhere**: the row and its buttons are
   gone, and focus falls to the page.
+- **A key's ease is a select and its start a checkbox**, each named for
+  its track ("From here Scale moves", "Start Scale from wherever it is").
+  They appear and go as the playhead moves on and off a key, with nothing
+  announced. A field disabled by the checkbox does not say why.
 - **Stays when it ends is a checkbox**, disabled while Loop is ticked. The
   line that says why, and what playing the animation will do, is text
   after the row and is not tied to the box (`aria-describedby`), nor

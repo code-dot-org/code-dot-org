@@ -8,6 +8,11 @@
 // move, in three groups (`animationTracks`); a track is removed with every
 // key it has.
 //
+// A number or a vector moves between its keys, so a key of one says more
+// (step 5): how it is left for the next key, and, for the first, whether it
+// is the property as it is when the animation starts. That is what makes a
+// fade a fade from wherever the actor is.
+//
 // Only the tracks the animation HAS are listed. A property it does not
 // move is the actor's own, and a row of fields for every one of them said
 // otherwise.
@@ -30,7 +35,13 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 import TextField from '@code-dot-org/component-library/textField';
 
 import {spriteOf} from '../../appearance/paintTimeline';
-import {isKeyAt, valueAt, type Timeline} from '../../engine/core/keyframes';
+import {
+  isKeyAt,
+  keyAt,
+  valueAt,
+  type Ease,
+  type Timeline,
+} from '../../engine/core/keyframes';
 import fields from '../../formFields.module.css';
 import {IconAction} from '../../mapEditor/IconAction';
 
@@ -49,6 +60,10 @@ export interface TrackListProps {
   onSet: (property: string, value: unknown) => void;
   /** Take a track away, with every key it has. */
   onRemove: (property: string) => void;
+  /** Leave `property`'s key at the playhead for the next one by `ease`. */
+  onEase: (property: string, ease: Ease) => void;
+  /** Start `property` from what it is when the animation plays, or not. */
+  onFromCurrent: (property: string, current: boolean) => void;
   isReadOnly: boolean;
 }
 
@@ -58,6 +73,15 @@ const shown = (value: number | undefined) =>
 
 const GROUPS = ['Look', 'Effects', 'Traits'] as const;
 
+/** How a key is left for the next, as a tween's curve is worded. */
+const EASE_NAMES: Array<{value: Ease; text: string}> = [
+  {value: 'linear', text: 'steadily'},
+  {value: 'ease-in', text: 'starting slowly'},
+  {value: 'ease-out', text: 'ending slowly'},
+  {value: 'ease-in-out', text: 'slow at both ends'},
+  {value: 'hold', text: 'all at once, at the next key'},
+];
+
 export const TrackList = ({
   timeline,
   time,
@@ -65,6 +89,8 @@ export const TrackList = ({
   pictures = [],
   onSet,
   onRemove,
+  onEase,
+  onFromCurrent,
   isReadOnly,
 }: TrackListProps) => {
   const [addAt, setAddAt] = useState<HTMLElement | null>(null);
@@ -105,6 +131,12 @@ export const TrackList = ({
       : 'Held from the last key';
   };
 
+  /** The track's first key, where the playhead is on it and it says "as it is". */
+  const fromCurrent = (property: string) => {
+    const track = timeline.tracks[property] ?? [];
+    return Boolean(track[0]?.current && keyAt(track, time) === track[0]);
+  };
+
   const number = (
     track: AnimationTrack,
     id: string,
@@ -120,8 +152,8 @@ export const TrackList = ({
       size="s"
       className={unkeyed(track.property) ? styles.interpolated : undefined}
       helperMessage={unkeyed(track.property)}
-      value={draft[id] ?? shown(held)}
-      disabled={isReadOnly}
+      value={fromCurrent(track.property) ? '' : (draft[id] ?? shown(held))}
+      disabled={isReadOnly || fromCurrent(track.property)}
       onChange={(event: ChangeEvent<HTMLInputElement>) =>
         setDraft(was => ({...was, [id]: event.target.value}))
       }
@@ -222,6 +254,44 @@ export const TrackList = ({
     );
   };
 
+  /** What a moving track's key at the playhead says besides its value. */
+  const keyed = (track: AnimationTrack) => {
+    const keys = timeline.tracks[track.property] ?? [];
+    const key = keyAt(keys, time);
+    if (!key || (track.type !== 'number' && track.type !== 'vector')) {
+      return null;
+    }
+    const last = key === keys[keys.length - 1];
+    return (
+      <>
+        {key === keys[0] && (
+          <Checkbox
+            name={`track-${track.property}-current`}
+            label={`Start ${track.name} from wherever it is`}
+            checked={Boolean(key.current)}
+            disabled={isReadOnly}
+            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+              onFromCurrent(track.property, event.target.checked)
+            }
+          />
+        )}
+        {!last && (
+          <SimpleDropdown
+            name={`track-${track.property}-ease`}
+            labelText={`From here ${track.name} moves`}
+            size="s"
+            disabled={isReadOnly}
+            selectedValue={key.ease ?? 'linear'}
+            items={EASE_NAMES}
+            onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+              onEase(track.property, event.target.value as Ease)
+            }
+          />
+        )}
+      </>
+    );
+  };
+
   return (
     <section
       className={`${styles.tracks} ${fields.narrow}`}
@@ -241,6 +311,7 @@ export const TrackList = ({
             <li key={track.property} className={styles.trackRow}>
               <div className={styles.trackField}>
                 {field(track)}
+                {keyed(track)}
                 {/* A number's own field says this under it. */}
                 {note && track.type !== 'number' && track.type !== 'vector' && (
                   <Typography

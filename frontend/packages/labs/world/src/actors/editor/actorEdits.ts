@@ -23,9 +23,12 @@ import type {
 import {rgb, rgba} from '../../engine/core/color';
 import {
   endOf,
+  withFirstKeyCurrent,
   withKey,
+  withKeyEase,
   withKeyMoved,
   withoutKey,
+  type Ease,
   type Timeline,
 } from '../../engine/core/keyframes';
 import {parseVectorText, vectorText} from '../../mapEditor/worldProperties';
@@ -912,6 +915,29 @@ export const removeAnimationTrack = (
     delete tracks[property];
     return {...timeline, tracks};
   });
+
+/** The data with a key left for the next one by `ease`. */
+export const setAnimationKeyEase = (
+  data: ActorData,
+  name: string,
+  property: string,
+  at: number,
+  ease: Ease,
+): ActorData =>
+  withTimeline(data, name, timeline =>
+    withKeyEase(timeline, property, at, ease),
+  );
+
+/** The data with a track starting from the property as it is, or not. */
+export const setAnimationFromCurrent = (
+  data: ActorData,
+  name: string,
+  property: string,
+  current: boolean,
+): ActorData =>
+  withTimeline(data, name, timeline =>
+    withFirstKeyCurrent(timeline, property, current),
+  );
 
 /** The data with a key moved from `from` to `to`, over one already there. */
 export const moveAnimationKey = (

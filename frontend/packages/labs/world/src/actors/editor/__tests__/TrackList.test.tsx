@@ -1,7 +1,13 @@
 // An animation's tracks at the playhead, and adding and removing them
 // (specs/ANIMATION_EDITOR_PLAN.md, step 3).
 
-import {fireEvent, render, screen, within} from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
 import type {Timeline} from '../../../engine/core/keyframes';
@@ -72,6 +78,8 @@ const show = (
 ) => {
   const onSet = vi.fn();
   const onRemove = vi.fn();
+  const onEase = vi.fn();
+  const onFromCurrent = vi.fn();
   render(
     <TrackList
       timeline={timeline}
@@ -80,10 +88,12 @@ const show = (
       pictures={['a.png', 'b.png']}
       onSet={onSet}
       onRemove={onRemove}
+      onEase={onEase}
+      onFromCurrent={onFromCurrent}
       isReadOnly={isReadOnly}
     />,
   );
-  return {onSet, onRemove};
+  return {onSet, onRemove, onEase, onFromCurrent};
 };
 
 // A value between keys is named so: "Scale Between keys".
@@ -231,5 +241,59 @@ describe('an animation’s tracks at the playhead', () => {
     expect(
       screen.queryByRole('button', {name: 'Remove the Scale track'}),
     ).toBeNull();
+  });
+});
+
+describe('a moving track’s key', () => {
+  // specs/ANIMATION_EDITOR_PLAN.md, step 5.
+  it('says how it is left for the next key, where there is one', () => {
+    const {onEase} = show(0);
+    fireEvent.change(screen.getByLabelText('From here Scale moves'), {
+      target: {value: 'ease-out'},
+    });
+    expect(onEase).toHaveBeenCalledWith('drawnScale', 'ease-out');
+    // The glow is on or off, and has no way of moving.
+    expect(screen.queryByLabelText('From here Glow moves')).toBeNull();
+  });
+
+  it('is not asked at the last key, nor between keys', () => {
+    show(1);
+    expect(screen.queryByLabelText('From here Scale moves')).toBeNull();
+    cleanup();
+    show(0.5);
+    expect(screen.queryByLabelText('From here Scale moves')).toBeNull();
+  });
+
+  it('may start from wherever the property is, at its first key only', () => {
+    const {onFromCurrent} = show(0);
+    fireEvent.click(screen.getByLabelText('Start Scale from wherever it is'));
+    expect(onFromCurrent).toHaveBeenCalledWith('drawnScale', true);
+    cleanup();
+    show(1);
+    expect(
+      screen.queryByLabelText('Start Scale from wherever it is'),
+    ).toBeNull();
+  });
+
+  it('shows no value of its own while it starts from wherever it is', () => {
+    show(0, {
+      timeline: {
+        tracks: {
+          opacity: [
+            {at: 0, value: 1, current: true},
+            {at: 1, value: 0},
+          ],
+        },
+      },
+    });
+    expect(field('Opacity').disabled).toBe(true);
+    expect(field('Opacity').value).toBe('');
+    expect(
+      (
+        screen.getByLabelText(
+          'Start Opacity from wherever it is',
+        ) as HTMLInputElement
+      ).checked,
+    ).toBe(true);
   });
 });
