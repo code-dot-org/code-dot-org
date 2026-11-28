@@ -294,9 +294,6 @@ export const NONE_VALUE = '';
  * trait, no rule, no property of that kind — but it reads as a CHOICE, and for
  * a list of the project's OWN FILES it is not one: a project with no sounds is
  * not a project that chose silence, it is one with nothing in `sounds/` yet.
- * `play tween` has said "(no tweens yet)" since it was written
- * (`blockly/tweens`), and this is that wording made available to the rest.
- *
  * So every dropdown listing the project's own files says so: actors, sprites,
  * backgrounds, animations, sounds, effects, maps. The line between the two
  * groups is whether an empty list is a state of the PROJECT or an answer the

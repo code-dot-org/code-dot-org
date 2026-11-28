@@ -72,12 +72,8 @@ describe('a route', () => {
       '/screens/main/code',
     );
     both(
-      [
-        {fileId: 'ship'},
-        {fileId: 'ship', script: {kind: 'drawing'}},
-        {fileId: 'ship', script: {kind: 'tween', id: 't1'}},
-      ],
-      '/actors/ship/drawing/tweens/t1',
+      [{fileId: 'ship'}, {fileId: 'ship', script: {kind: 'drawing'}}],
+      '/actors/ship/drawing',
     );
     both(
       [{fileId: 'ship'}, {fileId: 'ship', script: {kind: 'member', id: 'm2'}}],

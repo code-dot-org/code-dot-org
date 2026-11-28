@@ -147,18 +147,15 @@ describe('memberPalette', () => {
   });
 });
 
-describe('every frame and tweens', () => {
-  it('are not offered to an actor that has neither', () => {
-    show(stock('list'), {onNewStep: vi.fn(), onNewTween: vi.fn()});
+describe('every frame', () => {
+  it('is not offered to an actor that has no step', () => {
+    show(stock('list'), {onNewStep: vi.fn()});
     expect(screen.queryByRole('region', {name: 'Every frame'})).toBeNull();
-    expect(screen.queryByRole('region', {name: 'Tweens'})).toBeNull();
   });
 
-  it('are listed for an actor that has them', () => {
+  it('is listed for an actor that has one', () => {
     show(stock('textInput'));
     expect(screen.getByRole('region', {name: 'Every frame'})).toBeTruthy();
-    show(stock('portrait'));
-    expect(screen.getByRole('region', {name: 'Tweens'})).toBeTruthy();
   });
 });
 

@@ -1,6 +1,10 @@
 # Plan: a tween is an actor's data, written on a page
 
-STATUS: BUILT, November 2026, and seen in the browser. Follows
+STATUS: SUPERSEDED, November 2026, by specs/ANIMATION_EDITOR_PLAN.md,
+step 5. It was built and seen in the browser; then an actor's named tweens
+became animations, and `ActorData.tweens`, the tween page, the Tweens list
+and `play tween` were deleted. `play a tween on ⟨…⟩` and the engine's tween
+runtime remain. What follows is the design as it was. Follows
 specs/DRAWING_PAGE_PLAN.md.
 
 `define tween` was the last definition written as a block. A tween is a
@@ -46,8 +50,8 @@ So a tween stays a tween, and only where it is written changes.
 - **Where they are reached.** The Blocks tab lists the tweens under
   Tweens, with New tween; each opens "Pad › fade out". (Since November
   2026, listed only for an actor that has some.)
-  PROPOSED: an actor's tweens become animations, edited in the animation
-  editor, and the Tweens list goes with the last of them.
+  Since step 5 of specs/ANIMATION_EDITOR_PLAN.md an actor's tweens are
+  animations, and the Tweens list is gone.
 
 ## Order
 

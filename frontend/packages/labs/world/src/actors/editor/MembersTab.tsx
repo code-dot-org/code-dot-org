@@ -1,16 +1,15 @@
 // The Actor Editor's Blocks tab: the events and blocks an actor adds to the
 // language, each drawn as the block it makes (specs/ACTOR_BLOCKS_PLAN.md,
-// step 2). What it does every frame (specs/DRAWING_PAGE_PLAN.md) and the
-// movements it can be given (specs/TWEENS_AS_DATA_PLAN.md) are listed only
-// for an actor that has some: they are not offered for new work, and an
-// actor that has them keeps a way to them.
+// step 2). What it does every frame (specs/DRAWING_PAGE_PLAN.md) is listed
+// only for an actor that has some: steps are not offered for new work, and
+// an actor that has them keeps a way to them.
 
 import {Button, Typography} from '@mui/material';
 import {useEffect, useMemo, useRef} from 'react';
 
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 
-import type {ActorData, ActorMember, ActorTween} from '../actorData';
+import type {ActorData, ActorMember} from '../actorData';
 import {actorMoment} from '../actorSteps';
 
 import styles from './actorEditor.module.css';
@@ -33,14 +32,10 @@ export interface MembersTabProps {
   onEditStep?: (at: number) => void;
   onDeleteStep?: (at: number) => void;
   onNewStep?: () => void;
-  onEditTween?: (id: string) => void;
-  onDeleteTween?: (id: string) => void;
-  onNewTween?: () => void;
   /**
    * The member whose Edit takes focus, coming back from its page or after
    * the one before it was deleted; `new-event` or `new-block` for that
-   * button; `step-⟨at⟩` or `new-step` for a step's, `tween-⟨id⟩` or
-   * `new-tween` for a tween's.
+   * button; `step-⟨at⟩` or `new-step` for a step's.
    */
   focusEdit?: string | null;
   onFocused?: () => void;
@@ -81,9 +76,6 @@ export const MembersTab = ({
   onEditStep,
   onDeleteStep,
   onNewStep,
-  onEditTween,
-  onDeleteTween,
-  onNewTween,
   focusEdit,
   onFocused,
 }: MembersTabProps) => {
@@ -97,7 +89,6 @@ export const MembersTab = ({
   }, [focusEdit, onFocused]);
   const members = data.members ?? [];
   const steps = data.steps ?? [];
-  const tweens = data.tweens ?? [];
   // By the file's text: the data is parsed afresh on every render, and
   // minting a palette is not cheap.
   const palette = useMemo(
@@ -139,30 +130,6 @@ export const MembersTab = ({
           }))}
           add={
             onNewStep && {label: 'New step', focus: 'new-step', act: onNewStep}
-          }
-          isReadOnly={isReadOnly}
-          refs={edits.current}
-        />
-      )}
-      {tweens.length > 0 && (
-        <NamedList
-          heading="Tweens"
-          headingId={`${modulePath}-tweens-heading`}
-          empty={`No tweens yet. A tween is a movement over time — a fade, a slide — that code anywhere can play on a ${data.name}, or on anything else.`}
-          rows={tweens.map(tween => ({
-            key: tween.id,
-            name: tween.name,
-            detail: `over ${secondsOf(tween)}`,
-            focus: `tween-${tween.id}`,
-            edit: onEditTween && (() => onEditTween(tween.id)),
-            remove: onDeleteTween && (() => onDeleteTween(tween.id)),
-          }))}
-          add={
-            onNewTween && {
-              label: 'New tween',
-              focus: 'new-tween',
-              act: onNewTween,
-            }
           }
           isReadOnly={isReadOnly}
           refs={edits.current}
@@ -333,17 +300,6 @@ const MemberRow = ({
   );
 };
 
-/** How long a tween takes, as its socket holds a number; "a while" otherwise. */
-function secondsOf(tween: ActorTween): string {
-  const held = (tween.seconds.block ?? tween.seconds.shadow) as
-    | {type?: string; fields?: {NUM?: unknown}}
-    | undefined;
-  const n = held?.type === 'math_number' ? Number(held.fields?.NUM) : NaN;
-  return Number.isFinite(n)
-    ? `${n} ${n === 1 ? 'second' : 'seconds'}`
-    : 'a time it works out';
-}
-
 export interface NamedRow {
   key: string;
   name: string;
@@ -354,7 +310,7 @@ export interface NamedRow {
   remove?: () => void;
 }
 
-/** A heading and the named things under it — steps, tweens — each opened by Edit. */
+/** A heading and the named things under it, each opened by Edit. */
 export const NamedList = ({
   heading,
   headingId,

@@ -9,11 +9,12 @@
 //
 // IT SHIPS ITS ENTRANCE AND ITS EXIT, `enters` and `leaves`, and plays
 // neither: when a character comes on is the scene's decision, so the scene
-// plays them (`play tween ⟨Portrait: enters⟩`, as `fixtures/novel` does).
+// plays them (`play animation ⟨Enters⟩`, as `fixtures/novel` does). Each is
+// a fade from however solid it is, which it then keeps.
 
 import {actorDocument} from '../actorDocument';
 
-import {opacityTo, tween} from './workspace';
+import {fadeTo} from './workspace';
 
 /** The picture it shows until a project gives it a face of its own. */
 export const PORTRAIT_SPRITE = 'player';
@@ -29,8 +30,8 @@ export const portraitActor = actorDocument({
     // Off screen until it is asked for.
     {setter: 'world_set_Appearance_OpacityProperty', type: 'number', value: 0},
   ],
-  tweens: [
-    tween('enters', 'enters', 0.4, 'ease-out', [opacityTo(1)]),
-    tween('leaves', 'leaves', 0.4, 'ease-in', [opacityTo(0)]),
-  ],
+  animations: {
+    Enters: fadeTo(1, 0.4, 'ease-out'),
+    Leaves: fadeTo(0, 0.4, 'ease-in'),
+  },
 });

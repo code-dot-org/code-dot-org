@@ -1,9 +1,6 @@
-// A tween an actor holds, played from another file, end to end.
-//
-// The unit tests either side of this one cover the registry and the runtime.
-// Neither can see whether the two AGREE: the actor's module exports the
-// tween, and the Main Screen's `play tween` imports it under the name its
-// module was given. Real files, real generator, real ticks.
+// `play a tween on ⟨…⟩`, end to end: real files, real generator, real ticks.
+// A movement with a name is an actor's animation
+// (specs/ANIMATION_EDITOR_PLAN.md, step 5; `portraitPlays.test`).
 
 import {describe, expect, it} from 'vitest';
 
@@ -19,46 +16,37 @@ const number = (n: number) => ({
 });
 const me = {block: {type: 'world_this_actor'}};
 
-/**
- * A Player holding two tweens: a fade, and an entrance that moves and fades
- * at once. AN ORDINARY SETTER under each head names a destination, which is
- * what keeps a tween's vocabulary exactly the vocabulary of properties.
- */
-const player = (seconds = 1) =>
-  actorDocument({
-    name: 'Player',
-    tweens: [
-      {
-        id: 'fade-out',
-        name: 'fade out',
-        seconds: number(seconds),
-        curve: 'linear',
-        body: {
-          type: 'world_set_Appearance_OpacityProperty',
-          inputs: {ACTOR: me, VALUE: number(0)},
-        },
+/** A Player, which holds nothing: each tween is written where it is played. */
+const player = () => actorDocument({name: 'Player'});
+
+/** `play a tween on ⟨who⟩` to the destinations given, steadily. */
+const tweenOn = (who: object, seconds: number, destinations: object) => ({
+  type: 'world_play_tween_here',
+  fields: {CURVE: 'linear'},
+  inputs: {ACTOR: who, SECONDS: number(seconds), DO: {block: destinations}},
+});
+
+const fadeOut = (who: object, seconds = 1) =>
+  tweenOn(who, seconds, {
+    type: 'world_set_Appearance_OpacityProperty',
+    inputs: {ACTOR: me, VALUE: number(0)},
+  });
+
+/** Fades in and moves to (100, 0), at once. */
+const enter = (who: object) =>
+  tweenOn(who, 1, {
+    type: 'world_set_Appearance_OpacityProperty',
+    inputs: {ACTOR: me, VALUE: number(1)},
+    next: {
+      block: {
+        type: 'world_set_position',
+        inputs: {ACTOR: me, X: number(100), Y: number(0)},
       },
-      {
-        id: 'enter',
-        name: 'enter',
-        seconds: number(1),
-        curve: 'linear',
-        body: {
-          type: 'world_set_Appearance_OpacityProperty',
-          inputs: {ACTOR: me, VALUE: number(1)},
-          next: {
-            block: {
-              type: 'world_set_position',
-              inputs: {ACTOR: me, X: number(100), Y: number(0)},
-            },
-          },
-        },
-      },
-    ],
+    },
   });
 
 /** A world that places a Player and starts the Player's fade on it. */
-const world = () =>
+const world = (seconds?: number) =>
   levelScreen({
     blocks: {
       blocks: [
@@ -72,11 +60,7 @@ const world = () =>
               fields: {ACTOR: 'actors/player'},
               inputs: {
                 DO: {
-                  block: {
-                    type: 'world_play_tween',
-                    fields: {TWEEN: 'actors/player#fade-out'},
-                    inputs: {ACTOR: {block: {type: 'world_this_actor'}}},
-                  },
+                  block: fadeOut(me, seconds),
                 },
               },
             },
@@ -93,14 +77,14 @@ const project = (seconds?: number) =>
         id: 'p',
         name: 'player.actor',
         language: 'actor',
-        contents: player(seconds),
+        contents: player(),
         folderId: 'actors',
       },
       w: {
         id: 'w',
         name: 'main.screen',
         language: 'screen',
-        contents: world(),
+        contents: world(seconds),
         folderId: 'screens',
       },
     },
@@ -128,18 +112,12 @@ const broadcastWorld = levelScreen({
                 type: 'world_add_actor',
                 fields: {ACTOR: 'actors/player'},
                 next: {
-                  block: {
-                    type: 'world_play_tween',
-                    fields: {TWEEN: 'actors/player#fade-out'},
-                    inputs: {
-                      ACTOR: {
-                        block: {
-                          type: 'world_actor_kind',
-                          fields: {ACTOR: 'actors/player'},
-                        },
-                      },
+                  block: fadeOut({
+                    block: {
+                      type: 'world_actor_kind',
+                      fields: {ACTOR: 'actors/player'},
                     },
-                  },
+                  }),
                 },
               },
             },
@@ -201,10 +179,8 @@ describe('a tween played on several actors at once', () => {
   });
 });
 
-describe('an actor’s tween, played from the Main Screen', () => {
-  it('compiles — the play block imports what the actor exports', async () => {
-    // The agreement the unit tests cannot see. A mismatch here is a
-    // ReferenceError at module scope, which takes the whole world with it.
+describe('a tween played from the Main Screen', () => {
+  it('compiles', async () => {
     await expect(compileProject(project())).resolves.toBeDefined();
   });
 
@@ -267,11 +243,7 @@ const enterWorld = levelScreen({
                     VALUE: {block: {type: 'math_number', fields: {NUM: 0}}},
                   },
                   next: {
-                    block: {
-                      type: 'world_play_tween',
-                      fields: {TWEEN: 'actors/player#enter'},
-                      inputs: {ACTOR: {block: {type: 'world_this_actor'}}},
-                    },
+                    block: enter(me),
                   },
                 },
               },
@@ -336,15 +308,7 @@ describe('a tween of two properties at once', () => {
   });
 });
 
-// A tween with no name, written where it is used.
-//
-// Most tweens are not shared: a door that slides open once, a title that fades
-// on the way to the menu. Putting each in a definition somewhere else — to name
-// it and then name it again — is ceremony for a thing used in one place.
-//
-// What is given up is the end. `a tween finishes` carries the tween's name, so
-// nothing can wait for one of these in particular. That is the trade, and the
-// reason both blocks exist.
+// Written out in full, with `this actor` in its mouth.
 const inlineWorld = levelScreen({
   blocks: {
     blocks: [
@@ -366,9 +330,7 @@ const inlineWorld = levelScreen({
                     SECONDS: {block: {type: 'math_number', fields: {NUM: 1}}},
                     DO: {
                       block: {
-                        // `this actor` HERE means the actor being tweened, as
-                        // it does inside a definition — the two blocks must not
-                        // disagree about whose property this is.
+                        // `this actor` here is the actor being tweened.
                         type: 'world_set_Appearance_OpacityProperty',
                         inputs: {
                           ACTOR: {block: {type: 'world_this_actor'}},
@@ -432,8 +394,7 @@ const inline = () =>
   } as never);
 
 describe('a tween with no name', () => {
-  it('needs no definition anywhere', async () => {
-    // The whole point: one block, no second place to look.
+  it('compiles', async () => {
     await expect(compileProject(inline())).resolves.toBeDefined();
   });
 
@@ -448,10 +409,7 @@ describe('a tween with no name', () => {
   });
 
   it('reads `this actor` as the actor being tweened', async () => {
-    // The inconsistency this had to avoid: generated inline, `this actor`
-    // would otherwise mean the enclosing handler's actor, while inside a
-    // definition it means the played one. The same block would then say two
-    // different things depending on which tween block it sat in.
+    // Not the enclosing handler's actor.
     const {world: built} = await compileProject(inline());
     const actor = [...built.actors][0];
 

@@ -45,7 +45,6 @@ import {NAME_FIELD, NAMED} from './extensions/addActorName';
 import {addOnChange, isStructuralChange} from './extensions/onChange';
 import {setKindChipReading} from './fields/kindChip';
 import {setChipPicture} from './fields/thisActorChip';
-import {TWEEN_HEAD} from './pageHeads';
 import {PLAY_TWEEN_HERE} from './tweens';
 import {holdsGameCode} from './workspaceRoots';
 
@@ -229,16 +228,9 @@ export function actorAbout(
       }
       return fileActor(block);
     }
-    // A TWEEN IS A FUNCTION OF THE ACTOR IT IS PLAYED ON, not of the actor
-    // whose file it sits in — the generator says so in as many words, and
-    // `play tween ⟨…⟩ on ⟨who⟩` is what supplies the argument. So `this actor`
-    // in here is the tween's subject and nobody knowable at edit time.
-    //
-    // Drawing the containing actor's picture on it was an outright lie, and
-    // the Pad is where it read as one: its tweens fade whatever steps on it,
-    // played on `object actor` from the pad's own handlers, and every `this
-    // actor` inside them wore a picture of the pad.
-    if (type === TWEEN_HEAD || type === PLAY_TWEEN_HERE) {
+    // `this actor` in a tween's mouth is whoever it is played on, who is
+    // not known while editing.
+    if (type === PLAY_TWEEN_HERE) {
       return undefined;
     }
   }

@@ -304,7 +304,7 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     name: 'Portrait',
     description:
       'The face of whoever is speaking. It starts invisible, so a scene fades it in when its turn comes and out again when it passes.',
-    // No rule at all: a picture and two tweens, and a tween is not a rule.
+    // No rule at all: a picture and two fades, which are its animations.
     requires: [],
     sprites: [PORTRAIT_SPRITE],
     // …and the Image it IS, which draws the picture into its box.

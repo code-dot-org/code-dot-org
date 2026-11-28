@@ -21,7 +21,6 @@ import {
 } from '../actorAbout';
 import {buildDomainPalette} from '../domainBlocks';
 import {setEditingActor} from '../editingRule';
-import {TWEEN_HEAD} from '../pageHeads';
 import {parseRuleMeta} from '../ruleMeta';
 import {registerProjectRules} from '../ruleRegistry';
 
@@ -175,30 +174,22 @@ describe('what `this actor` is about', () => {
     expect(actorAbout(asBlock({parent: step}), 'this')).toBeUndefined();
   });
 
-  it('is nobody inside a tween, whose actor is whoever plays it', () => {
-    // THE PAD IS WHY. Its tweens fade whatever steps on it — they are played
-    // on `object actor` from the pad's own handlers — and every `this actor`
-    // inside them wore a picture of the pad, which is a picture of the wrong
-    // actor. A tween is a function of the actor it is played on, so at edit
-    // time there is nobody to draw.
-    //
-    // The control is the same block with no head above it, which in an actor
-    // file IS the actor.
+  it('is nobody inside a tween, whose actor is whoever it is played on', () => {
+    // The Pad fades whatever steps on it, so `this actor` in the mouth is
+    // not the Pad. The control is the same block outside one.
     const {workspace} = actorFileWith('actors/pad', 'Pad');
-    const head = {type: TWEEN_HEAD, workspace};
+    const here = {type: 'world_play_tween_here', workspace};
 
     expect(actorAbout(asBlock({workspace}), 'this')).toEqual({
       type: 'actors/pad',
       name: 'Pad',
     });
     expect(
-      actorAbout(asBlock({parent: head, workspace}), 'this'),
+      actorAbout(asBlock({parent: here, workspace}), 'this'),
     ).toBeUndefined();
   });
 
-  it('is nobody inside an unnamed tween either', () => {
-    // `play a tween on` rebinds the actor around its destinations exactly as
-    // an actor's tween does.
+  it('is nobody inside one on a screen either', () => {
     const workspace = aScreen();
     const definition = {type: 'world_actor', id: 'pad1', workspace};
     const here = {

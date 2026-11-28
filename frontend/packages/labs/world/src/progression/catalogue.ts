@@ -488,10 +488,7 @@ export const TILES: readonly Tile[] = [
       'Movement written once and played wherever, instead of a handler that watches a clock.',
     task: 'A door that opens and a platform that slides, both from one description.',
     requires: ['motion/units'],
-    unlocks: [
-      {kind: 'block', type: 'world_play_tween_here'},
-      {kind: 'block', type: 'world_play_tween'},
-    ],
+    unlocks: [{kind: 'block', type: 'world_play_tween_here'}],
     check: {
       kind: 'outcome',
       says: 'The Door is still where it was put after a tenth of a second, and somewhere else a second later.',

@@ -191,9 +191,9 @@ question a test should answer once, so the answers do not drift.
 - **Ids.** A block pasted into a file with no block by its id keeps it;
   into a file that already holds it, gets a fresh one. That is Blockly's, and
   pinned so an upgrade that changed it would say so. (A `play tween` named
-  a `define tween` by block id, so a renumbered pair broke; a tween is an
-  actor's data now, named by path and id, and a paste cannot renumber it:
-  specs/TWEENS_AS_DATA_PLAN.md.)
+  a `define tween` by block id, so a renumbered pair broke. Both blocks are
+  gone: a named movement is an actor's animation, played by its name:
+  specs/ANIMATION_EDITOR_PLAN.md, step 5.)
 - **The orphan reasons.** For each of the three questions in piece 2, a
   workspace of the wrong kind, a created block, and the reason on it; and for
   the defining root, a project that still compiles with the block disabled.

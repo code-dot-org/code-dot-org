@@ -177,7 +177,7 @@ import {
   spriteOptions,
 } from './moduleOptions';
 import {type OwnMeta} from './ownProperties';
-import {DRAWING_HEAD, MEMBER_HEAD, STEP_HEAD, TWEEN_HEAD} from './pageHeads';
+import {DRAWING_HEAD, MEMBER_HEAD, STEP_HEAD} from './pageHeads';
 import {PICTURE_BLOCK, PICTURE_CHECK} from './pictureCheck';
 import {inHand} from './ruleMeta';
 import type {
@@ -209,16 +209,11 @@ import {
   cameraTraitOptions,
   cameraTraitOptionsExtension,
 } from './traitOptions';
-import {tweenHead} from './tweenHead';
 import {
   CURVE_OPTIONS,
   inTweenBody,
-  projectTween,
-  tweenExport,
   PLAY_TWEEN_HERE,
   tweenStepCode,
-  tweenOptions,
-  tweenOptionsExtension,
 } from './tweens';
 import {
   ActorVariable,
@@ -9336,17 +9331,13 @@ const RUNTIME_TRAIT_NOTE =
 /**
  * `play a tween on ⟨…⟩` — a tween with no name, written where it is used.
  *
- * A tween an actor holds, and `play tween`, is what a movement several things
- * share wants: describe it once, play it wherever. Most tweens are not
- * that. A door that slides open once, a title that fades on the way to the
- * menu: putting each in a definition somewhere else, to name it and then name
- * it again, is ceremony for a thing used in one place.
+ * A movement an actor's kind keeps, with a name, is an animation, played by
+ * `play animation` (specs/ANIMATION_EDITOR_PLAN.md, step 5). This is for
+ * the one whose destinations are worked out, or that is played on an actor
+ * of any kind.
  *
- * WHAT IS GIVEN UP IS THE END. `a tween finishes` carries the tween's name, so
- * a handler waiting for one of these cannot tell it from any other unnamed
- * tween. Anything that needs to hear about its own ending should be defined and
- * named; that is the trade, and it is the reason both blocks exist rather than
- * one.
+ * `a tween finishes` carries the tween's name, and every one of these has
+ * the same name: a handler cannot tell one from another.
  */
 const worldPlayTweenHere = defineBlock({
   type: PLAY_TWEEN_HERE,
@@ -9364,9 +9355,8 @@ const worldPlayTweenHere = defineBlock({
   extensions: [actorInputExtension, valueShadowExtension],
   style: 'behavior_blocks',
   tooltip:
-    'Move some properties over time, described right here. Use `define ' +
-    'tween` instead when several things play the same movement, or when ' +
-    'something has to hear that it finished.',
+    'Move some properties over time, described right here. An animation ' +
+    'of the actor is the way to give a movement a name and hear it end.',
   generator: {
     javascript(block, generator) {
       const seconds =
@@ -9379,10 +9369,8 @@ const worldPlayTweenHere = defineBlock({
       return forEachActor(
         actorTarget(block, generator),
         who =>
-          // Bound as `actor` around the destinations, exactly as a named
-          // tween's definition is — so `this actor` inside the mouth means the
-          // actor being tweened in both blocks, and not the enclosing handler's
-          // in one of them and the played one in the other.
+          // Bound as `actor` around the destinations, so `this actor` inside
+          // the mouth is the actor being tweened, not the handler's.
           `${who}.startTween(` +
           `WorldLab.beginTween(((actor) => (${plan}))(${who}), ${who}), ` +
           `WorldLab.tweenDisplaced)`,
@@ -9393,72 +9381,6 @@ const worldPlayTweenHere = defineBlock({
 registerValueShadows(PLAY_TWEEN_HERE, [
   {name: 'SECONDS', shadow: {type: 'math_number', fields: {NUM: 1}}},
 ]);
-
-/**
- * `play tween ⟨…⟩ on ⟨…⟩` — start one running.
- *
- * The definition says what the movement IS; this says when and to whom. It
- * returns at once and the movement continues on its own, which is the whole
- * reason a tween is runtime state (`engine/core/tween`).
- */
-const worldPlayTween = defineBlock({
-  type: 'world_play_tween',
-  message0: 'play tween %1 on %2',
-  args0: [
-    {type: 'field_dropdown', name: 'TWEEN', options: tweenOptions},
-    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
-  ],
-  inputsInline: true,
-  previousStatement: true,
-  nextStatement: true,
-  extensions: [actorInputExtension, tweenOptionsExtension],
-  style: 'behavior_blocks',
-  tooltip:
-    'Start a movement an actor describes. It carries on by itself; a ' +
-    '“tween finishes” handler is how to hear about the end.',
-  generator: {
-    javascript(block, generator) {
-      const chosen = String(block.getFieldValue('TWEEN') ?? '');
-      if (!chosen) {
-        // No tween defined yet, so nothing to play — the bargain `use trait`
-        // makes with "(none)", and for the same reason: half a block should
-        // generate nothing rather than a name with nothing behind it.
-        return '';
-      }
-      const tween = projectTween(chosen);
-      if (!tween) {
-        // The tween, or the actor that held it, was deleted and this still
-        // names it.
-        return '';
-      }
-      // The actor's own, by its exported name; another's, imported under its
-      // actor's slug, as a member's call is (`refCode`).
-      const exported = tweenExport(tween.id);
-      const own =
-        tween.module === (generator as {__ruleModule?: string}).__ruleModule;
-      const local = own ? exported : `${pathSlug(tween.module)}_${exported}`;
-      if (!own) {
-        addImport(
-          generator,
-          `named:${tween.module}:${exported}`,
-          `import {${exported} as ${local}} from ${str(tween.module)};`,
-        );
-      }
-      // CALLED with the actor, because the tween is a function of one —
-      // that is what lets a `set` row inside it say `this actor`.
-      //
-      // `from` is read HERE, not in the tween: a destination is a fact
-      // about where to go, and where you started is a fact about the moment
-      // you set off.
-      return forEachActor(
-        actorTarget(block, generator),
-        who =>
-          `${who}.startTween(WorldLab.beginTween(${local}(${who}), ${who}), ` +
-          `WorldLab.tweenDisplaced)`,
-      );
-    },
-  },
-});
 
 const worldAddTrait = traitMutation({
   type: 'world_add_trait',
@@ -9517,7 +9439,6 @@ export const DOMAIN_BLOCKS = [
   worldType,
   worldPressKey,
   worldKeyboardArrived,
-  worldPlayTween,
   worldPlayTweenHere,
   worldAddTrait,
   worldAddCameraTrait,
@@ -9625,7 +9546,6 @@ export const DOMAIN_BLOCKS = [
   memberHead,
   stepHead,
   drawingHead,
-  tweenHead,
   worldDoc,
   worldReturn,
   worldCountWith,
@@ -9879,10 +9799,7 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       'world_pause_game',
       'world_resume_game',
       'world_game_is_paused',
-      // Movement over time: an actor's, played wherever.
-      'world_play_tween',
-      // …and the same movement written where it is used, for the one that is
-      // not shared and has nobody waiting to hear it end.
+      // Movement over time, written where it is used.
       'world_play_tween_here',
       // …and how a world types without a keyboard, which is what an app on a
       // touch screen has to do. A map of Buttons calls these, and whatever is
@@ -10644,7 +10561,6 @@ export const ESTABLISHED_ELSEWHERE: ReadonlySet<string> = new Set([
   MEMBER_HEAD,
   STEP_HEAD,
   DRAWING_HEAD,
-  TWEEN_HEAD,
 ]);
 
 /**

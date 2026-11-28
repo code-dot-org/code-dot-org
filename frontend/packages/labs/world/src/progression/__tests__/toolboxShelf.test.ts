@@ -51,11 +51,7 @@ const ASKS_FOR: Partial<Record<TileId, readonly string[]>> = {
   'motion/force': [],
   'motion/units': [],
   'motion/drag': [],
-  'motion/tween': [
-    'world_play_tween_here',
-    'world_set_position',
-    'world_play_tween',
-  ],
+  'motion/tween': ['world_play_tween_here', 'world_set_position'],
   'logic/if': [
     'controls_if',
     'logic_compare',

@@ -92,10 +92,10 @@ const say = (words: string, who: object = box()) => ({
  */
 const TITLE = 'The Hall. Press SPACE to begin.';
 
-/** One of the Portrait's own tweens, played on it: its entrance or exit. */
-const portraitTween = (id: 'enters' | 'leaves') => ({
-  type: 'world_play_tween',
-  fields: {TWEEN: `actors/portrait#${id}`},
+/** One of the Portrait's own animations, played on it: its entrance or exit. */
+const portraitPlays = (name: 'Enters' | 'Leaves') => ({
+  type: 'world_play_animation',
+  fields: {ANIMATION: name},
   inputs: {ACTOR: portrait()},
 });
 
@@ -106,10 +106,10 @@ const scriptFor = (): object => {
     if (at === 0) {
       // The portrait arrives with the first line, and not before: it starts
       // invisible so that its own entrance can be seen.
-      body.push(portraitTween('enters'));
+      body.push(portraitPlays('Enters'));
     }
     if (at === LINES.length - 1) {
-      body.push(portraitTween('leaves'));
+      body.push(portraitPlays('Leaves'));
     }
     return {test: isLine(at + 1), body};
   });

@@ -12,14 +12,13 @@
 import {stockAnimation} from '../../appearance/stock';
 import {pascal, STARTS_EMPTY} from '../../blockly/ruleMeta';
 import {pathSlug} from '../../blockly/ruleRegistry';
-import type {Timeline} from '../../engine/core/keyframes';
+import type {Ease, Timeline} from '../../engine/core/keyframes';
 import {MAIN_SCREEN_PATH} from '../../mainWorld';
 import {
   type ActorDrawing,
   type ActorLiteral,
   type ActorMember,
   type ActorStep,
-  type ActorTween,
   type ActorProperty,
   type ActorValue,
   type Block,
@@ -212,19 +211,44 @@ export const opacityTo = (value: number) => ({
   inputs: {ACTOR: me(), VALUE: num(value)},
 });
 
-/** A movement a kind can be given, as data: its destinations are `set` rows. */
-export const tween = (
-  id: string,
-  name: string,
+/**
+ * A fade a kind can be given, as an animation: from however solid the actor
+ * is when it is played to `opacity`, which it then keeps.
+ */
+export const fadeTo = (
+  opacity: number,
   seconds: number,
-  curve: string,
+  ease: Ease = 'linear',
+): Timeline => ({
+  ends: 'stay',
+  tracks: {
+    opacity: [
+      {at: 0, value: 1, current: true, ...(ease === 'linear' ? {} : {ease})},
+      {at: seconds, value: opacity},
+    ],
+  },
+});
+
+/** `play animation ⟨name⟩ on ⟨who⟩`; `this actor` where nobody is named. */
+export const playAnimation = (name: string, who: object = me()) => ({
+  type: 'world_play_animation',
+  fields: {ANIMATION: name},
+  inputs: {ACTOR: who},
+});
+
+/** `play a tween on ⟨who⟩`, a socket's contents, to the destinations given. */
+export const tweenOn = (
+  who: object,
+  seconds: number,
   destinations: object[],
-): ActorTween => ({
-  id,
-  name,
-  seconds: num(seconds) as Socket,
-  curve,
-  ...(destinations.length ? {body: chain(destinations) as Block} : {}),
+) => ({
+  type: 'world_play_tween_here',
+  fields: {CURVE: 'linear'},
+  inputs: {
+    ACTOR: who,
+    SECONDS: num(seconds),
+    DO: {block: chain(destinations)},
+  },
 });
 
 /** What a kind does every frame, in the moment named, as data. */

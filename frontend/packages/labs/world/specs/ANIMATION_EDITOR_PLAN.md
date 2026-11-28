@@ -1,8 +1,7 @@
 # Plan: animations that play over the look, and move any property
 
-STATUS: steps 1 to 4 BUILT, November 2026, and the engine and editor halves
-of step 5; the rest of step 5 and steps 6 to 9 PROPOSED. Follows specs/ANIMATION_PLAN.md, and takes up the PROPOSED line
-in specs/TWEENS_AS_DATA_PLAN.md that an actor's tweens become animations.
+STATUS: steps 1 to 5 BUILT, November 2026; steps 6 to 9 PROPOSED. Follows
+specs/ANIMATION_PLAN.md, and supersedes specs/TWEENS_AS_DATA_PLAN.md.
 
 An actor's animations are named, made in the Actor Editor and played from
 code (`play animation ⟨Damage⟩ on ⟨…⟩`). Today an actor plays one at a
@@ -197,14 +196,30 @@ BUILT, in the engine and the editor:
   empties and disables the value's field. Setting a key's value keeps its
   ease and clears `current`.
 
-PROPOSED, the rest:
+BUILT, the rest:
 
-- The Portrait's enters and leaves, the Ledge's give way and come back
-  become animations, played by `play animation`.
-- The Pad's fades are played on the traveler, which is another kind, and
-  an animation is its kind's own. They become `play a tween on ⟨…⟩`.
-- `ActorData.tweens`, the tween page, the Tweens list and `play tween`
-  are deleted.
+- **The stock fades are animations.** The Portrait's Enters and Leaves
+  and the Ledge's Give way and Come back: each a staying animation with
+  one opacity track, its first key the opacity as it is. The Novel and
+  the Ledge play them with `play animation`.
+- **The Pad's fades are `play a tween on ⟨object actor⟩`.** They run on
+  the traveler, which is another kind, and an animation is its kind's
+  own.
+- **`play animation` offers other kinds' names** after the file's own, so
+  a screen can name a Portrait's Enters. The value is the name alone: the
+  engine finds it on the kind of whichever actor it is played on, and
+  does nothing for a kind without one. Step 8 narrows this to the target
+  kind's names.
+- **Deleted**: `ActorData.tweens`, the tween page and its head block, the
+  Tweens list, `play tween` and the project's tween registry. The
+  engine's tween runtime and `tween finishes` stay, for `play a tween
+on`.
+- **Given up.** A named tween's destinations were code and could read the
+  actor; a key's value is a constant. A named tween could be played on
+  any kind; an animation is its kind's. `play a tween on` does both.
+
+In the browser: the Novel's Portrait is unseen until Space and fades in;
+Jetpack loads and runs with no page errors.
 
 ### 6. A live preview
 

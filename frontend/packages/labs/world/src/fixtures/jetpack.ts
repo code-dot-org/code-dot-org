@@ -105,7 +105,9 @@ import {
   rectangle,
   setText,
   stockAnimations,
-  tween,
+  fadeTo,
+  playAnimation as playAnimationOn,
+  tweenOn,
 } from '../actors/stock/workspace';
 import {
   gameScreen,
@@ -881,30 +883,22 @@ const diggableLedgeActor = (name: string, sprite: string) =>
     // read as a bug. Faded rather than switched, because the moment a
     // block gives way is the moment worth seeing — and the two events the
     // rule already raises are exactly the two ends of it.
-    tweens: [
-      tween('give-way', 'give way', 0.25, 'linear', [opacityTo(0.25)]),
-      tween('come-back', 'come back', 0.25, 'linear', [opacityTo(1)]),
-    ],
+    animations: {
+      'Give way': fadeTo(0.25, 0.25),
+      'Come back': fadeTo(1, 0.25),
+    },
     code: [
       {
         type: 'world_on_Digging_IsDugEvent',
         next: {
-          block: {
-            type: 'world_play_tween',
-            fields: {TWEEN: 'actors/ledge#give-way'},
-            inputs: {ACTOR: me()},
-          },
+          block: playAnimationOn('Give way'),
         },
       },
       {
         type: 'world_on_Digging_FillsInEvent',
         next: {
           block: stack([
-            {
-              type: 'world_play_tween',
-              fields: {TWEEN: 'actors/ledge#come-back'},
-              inputs: {ACTOR: me()},
-            },
+            playAnimationOn('Come back'),
             onlyIf(
               // COUNTED rather than asked of one actor. `⟨x⟩ is a ⟨Pilot⟩`
               // reads the kind off the actor it is given, and the first
@@ -1204,7 +1198,7 @@ const switchActor = (name: string, color: string) =>
  *
  * AND IT PERFORMS THE FADE, on whatever steps on it. What a trip looks like is
  * the pad's business — it is the thing doing something to the traveler — and
- * writing it here is what stops the same two tweens and two handlers being
+ * writing it here is what stops the same two fades and two handlers being
  * copied into every kind that teleports. They were in five actor files before
  * this: the Pilot, the Robot, the Ball, the Rocket and the Bat, five copies of
  * one idea, and a sixth traveler would have arrived with no fade and nothing
@@ -1214,9 +1208,9 @@ const switchActor = (name: string, color: string) =>
  * beside the traveler's `starts traveling` and `arrives`. The traveler
  * reaches this handler as `object actor`.
  *
- * A TWEEN IS A FUNCTION OF ONE ACTOR, called with whoever it is played on —
- * so the pad's `fade out` runs on the traveler without the traveler holding
- * anything.
+ * A TWEEN, AND NOT AN ANIMATION: an animation is its kind's own, and the
+ * traveler is whatever kind stepped on. `play a tween on ⟨object actor⟩`
+ * fades the traveler without the traveler holding anything.
  */
 const padActor = (seconds: number) =>
   actorDocument({
@@ -1235,29 +1229,21 @@ const padActor = (seconds: number) =>
         rectangle(0, 22, 32, 10),
       ]) as Block,
     },
-    tweens: [
-      tween('fade-out', 'fade out', seconds, 'linear', [opacityTo(0)]),
-      tween('fade-in', 'fade in', seconds, 'linear', [opacityTo(1)]),
-    ],
     code: [
       {
         type: 'world_on_Teleport_SendsEvent',
         next: {
-          block: {
-            type: 'world_play_tween',
-            fields: {TWEEN: 'actors/pad#fade-out'},
-            inputs: {ACTOR: {block: {type: 'world_object_actor'}}},
-          },
+          block: tweenOn({block: {type: 'world_object_actor'}}, seconds, [
+            opacityTo(0),
+          ]),
         },
       },
       {
         type: 'world_on_Teleport_ReceivesEvent',
         next: {
-          block: {
-            type: 'world_play_tween',
-            fields: {TWEEN: 'actors/pad#fade-in'},
-            inputs: {ACTOR: {block: {type: 'world_object_actor'}}},
-          },
+          block: tweenOn({block: {type: 'world_object_actor'}}, seconds, [
+            opacityTo(1),
+          ]),
         },
       },
     ],

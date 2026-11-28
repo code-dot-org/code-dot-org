@@ -88,12 +88,6 @@ import {
   setActorStep,
   withActorStepDocument,
 } from '../actorSteps';
-import {
-  actorTweenAt,
-  addActorTween,
-  removeActorTween,
-  tweenUses,
-} from '../actorTweens';
 import {requestActorEnhance} from '../enhance/actorEnhance';
 import {ActorHeading} from '../switch/ActorHeading';
 
@@ -142,7 +136,6 @@ import {renameProblem} from './selfProperties';
 import {PropertyForm, SelfProperty} from './SelfProperty';
 import {TimelineStrip} from './TimelineStrip';
 import {TrackList} from './TrackList';
-import {TweenPage} from './TweenPage';
 import {ValueField} from './ValueField';
 
 const parse = (contents: string): ActorData | undefined => {
@@ -626,31 +619,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
     return true;
   };
 
-  const deleteTween = async (id: string): Promise<boolean> => {
-    const found = data && actorTweenAt(data, id);
-    if (!data || !found) {
-      return false;
-    }
-    const uses = tweenUses(currentSources.source, modulePath, id).map(one =>
-      fileLabel(currentSources.source.files[one]),
-    );
-    if (
-      !(await confirm({
-        title: 'Delete tween',
-        message: uses.length
-          ? `Delete “${found.tween.name}”? The code in ${uses.join(', ')} ` +
-            'plays it, and will play nothing where it does.'
-          : `Delete “${found.tween.name}”? No code plays it.`,
-      }))
-    ) {
-      return false;
-    }
-    const left = (data.tweens ?? []).filter(one => one.id !== id);
-    edit(removeActorTween(data, id));
-    const next = left[Math.min(found.at, left.length - 1)];
-    setReturnTo(next ? `tween-${next.id}` : 'new-tween');
-    return true;
-  };
   /** Deleted from its own page: back to the Blocks tab, on what took its row. */
   const deleteFromPage = async (deleted: Promise<boolean>) => {
     if (await deleted) {
@@ -894,26 +862,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
           fileId={fileId}
           isReadOnly={isReadOnly}
           onUpdate={update}
-        />
-      </div>
-    );
-  }
-
-  const tweenOpen =
-    data && script?.kind === 'tween'
-      ? actorTweenAt(data, script.id)
-      : undefined;
-  if (data && tweenOpen) {
-    return (
-      <div className={styles.code}>
-        {backToActor}
-        <TweenPage
-          data={data}
-          tween={tweenOpen.tween}
-          fileId={fileId}
-          isReadOnly={isReadOnly}
-          onUpdate={update}
-          onDelete={() => void deleteFromPage(deleteTween(tweenOpen.tween.id))}
         />
       </div>
     );
@@ -1505,17 +1453,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
                   setScript({kind: 'step', id: actorStepId(at)});
                 }}
                 onDeleteStep={at => void deleteStep(at)}
-                onEditTween={id => {
-                  setReturnTo(`tween-${id}`);
-                  setScript({kind: 'tween', id});
-                }}
-                onDeleteTween={id => void deleteTween(id)}
-                onNewTween={() => {
-                  const made = addActorTween(data);
-                  edit(made.data);
-                  setReturnTo(`tween-${made.id}`);
-                  setScript({kind: 'tween', id: made.id});
-                }}
                 onNewStep={() => {
                   const made = addActorStep(data);
                   edit(made.data);

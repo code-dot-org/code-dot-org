@@ -527,18 +527,12 @@ below, and are listed last.
 
 ### An actor's tweens on pages (TWEENS_AS_DATA_PLAN.md)
 
-- **Tweens is a headed list on the Blocks tab**, after Every frame and in
-  the same component: each tween's name and how long it takes in words
-  ("fade away", "over 1 second"), Edit and Delete named for it. Back from
-  its page puts focus on its Edit; a delete asks first, names the files
-  that play it, and puts focus on the tween that took its place, else New
-  tween.
-- **A tween's page takes focus on its heading** ("Tween: fade away"); its
-  name is a labelled field, Enter saving and Escape not. How long and the
-  curve are on the head, a socket and a Blockly dropdown, reached as any
-  block's are.
-- **`play tween` names another actor's tween by actor and name** ("Pad:
-  fade out"), so two tweens of one name on two actors read apart.
+- **Named tweens are gone** (specs/ANIMATION_EDITOR_PLAN.md, step 5), and
+  with them the Tweens list, a tween's page and `play tween`. A fade an
+  actor keeps is one of its animations.
+- **`play animation` lists other kinds' animations by name alone**, after
+  the file's own: nothing says whose "Enters" a row is, and a name two
+  kinds share is one row.
 - **Untested**: no screen reader; the keys only by tests and a headless
   browser.
 

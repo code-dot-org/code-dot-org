@@ -30,12 +30,21 @@ describe('animationOptions', () => {
     ]);
   });
 
-  it('offers nobody else’s', () => {
-    // A Coin's Main is the Coin's, and a block in another file is not
-    // offered it.
-    setKindAnimations({'actors/coin': ['Main', 'Spin']});
+  it('offers the other kinds’ after its own, one row to a name', () => {
+    // The block plays on any actor: a screen plays a Portrait's Enters.
+    setKindAnimations({
+      'actors/coin': ['Main', 'Spin'],
+      'actors/gem': ['Main', 'Glint'],
+    });
     expect(animationOptions('actors/gem')).toEqual([
-      ['(no animations yet)', ''],
+      ['Main', 'Main'],
+      ['Glint', 'Glint'],
+      ['Spin', 'Spin'],
+    ]);
+    expect(animationOptions()).toEqual([
+      ['Glint', 'Glint'],
+      ['Main', 'Main'],
+      ['Spin', 'Spin'],
     ]);
   });
 

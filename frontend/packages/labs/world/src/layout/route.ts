@@ -65,8 +65,6 @@ const scriptSegments = (script: ScriptStep): string[] => {
       return ['steps', script.id];
     case 'drawing':
       return ['drawing'];
-    case 'tween':
-      return ['tweens', script.id];
   }
 };
 
@@ -126,9 +124,6 @@ function scriptAt(
   }
   if (extension === 'rule' && first === 'traits') {
     return [{kind: 'trait', id: second}, 2];
-  }
-  if (extension === 'actor' && first === 'tweens') {
-    return [{kind: 'tween', id: second}, 2];
   }
   if (
     (extension === 'actor' || extension === 'rule') &&
