@@ -33,6 +33,7 @@ import {
   setAnimationKey,
   setAnimationLength,
   setAnimationLoop,
+  setAnimationStays,
   setPropertyDefault,
   setValue,
   placeEffect,
@@ -421,6 +422,15 @@ describe('its animations', () => {
       setAnimationLoop(BOBBER, 'Main', false).animations!.Main,
     ).not.toHaveProperty('loop');
     expect(setAnimationLoop(BOBBER, 'Main', true)).toBe(BOBBER);
+  });
+
+  it('stay when they end, or do not, which is said only when they do', () => {
+    const stays = setAnimationStays(BOBBER, 'Hop', true);
+    expect(stays.animations!.Hop.ends).toBe('stay');
+    expect(setAnimationStays(stays, 'Hop', false).animations!.Hop).toEqual(
+      BOBBER.animations!.Hop,
+    );
+    expect(setAnimationStays(BOBBER, 'Hop', false)).toBe(BOBBER);
   });
 
   it('are keyed at a time, and the key moved and taken away', () => {

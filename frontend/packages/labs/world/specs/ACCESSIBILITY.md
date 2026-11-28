@@ -775,6 +775,10 @@ themes. Not seen with a screen reader.
   are not menu items and are skipped by the arrow keys.
 - **Removing a track moves focus nowhere**: the row and its buttons are
   gone, and focus falls to the page.
+- **Stays when it ends is a checkbox**, disabled while Loop is ticked. The
+  line that says why, and what playing the animation will do, is text
+  after the row and is not tied to the box (`aria-describedby`), nor
+  announced when it changes.
 - **Untested**: no screen reader; seen by mouse, unit tests and a headless
   browser.
 

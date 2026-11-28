@@ -1,6 +1,6 @@
 # Plan: animations that play over the look, and move any property
 
-STATUS: steps 1 to 3 BUILT, November 2026; steps 4 to 9 PROPOSED. Follows specs/ANIMATION_PLAN.md, and takes up the PROPOSED line
+STATUS: steps 1 to 4 BUILT, November 2026; steps 5 to 9 PROPOSED. Follows specs/ANIMATION_PLAN.md, and takes up the PROPOSED line
 in specs/TWEENS_AS_DATA_PLAN.md that an actor's tweens become animations.
 
 An actor's animations are named, made in the Actor Editor and played from
@@ -146,6 +146,15 @@ added from the menu; the Player's menu listing its traits' numbers.
 A box on each animation but Main: "Stays when it ends". Unticked, it is a
 moment and goes back; ticked, it is a look and holds. The engine's half is
 step 1's.
+
+BUILT (`AnimationRow`, `setAnimationStays`). The box writes `ends: 'stay'`
+on the timeline and takes it off again. A line under it says what playing
+the animation will do: play over the look and go back, become the look
+and hold, or become the look until another is played. A loop has no end,
+so the box is greyed and unticked while Loop is ticked; the timeline
+keeps what it said, and the box shows it again when Loop is cleared.
+
+In the browser: a new Hit on the Coin, ticked, then looped.
 
 ### 5. Tweens become animations
 

@@ -440,6 +440,28 @@ export function setAnimationLoop(
   return {...data, animations: {...data.animations, [name]: next}};
 }
 
+/**
+ * The data with an animation holding its last key as the actor's look when
+ * it ends, or going back as a moment does.
+ */
+export function setAnimationStays(
+  data: ActorData,
+  name: string,
+  stays: boolean,
+): ActorData {
+  const timeline = data.animations?.[name];
+  if (!timeline || (timeline.ends === 'stay') === stays) {
+    return data;
+  }
+  const next = {...timeline};
+  if (stays) {
+    next.ends = 'stay';
+  } else {
+    delete next.ends;
+  }
+  return {...data, animations: {...data.animations, [name]: next}};
+}
+
 /** The data acting like `path`, another actor's module, or like nothing. */
 export const setActsLike = (
   data: ActorData,

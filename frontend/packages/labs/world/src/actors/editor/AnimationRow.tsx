@@ -4,8 +4,13 @@
 // Main first, and said to be the one it plays when it is made; then the
 // rest, in the order the actor keeps them. Choosing one shows it in the
 // picture above. Under the row, what can be done to the chosen one — loop
-// it, rename it, delete it — and Add New Animation, which makes one that does
-// nothing yet: a timeline to set its pictures and tweens on.
+// it, say what it does at its end, rename it, delete it — and Add New
+// Animation, which makes one that does nothing yet.
+//
+// What an animation does at its end decides what playing it means
+// (specs/ANIMATION_EDITOR_PLAN.md, steps 1 and 4): one that loops or stays
+// becomes the actor's look; any other plays over the look and goes back.
+// Main is the look by its name, so it is not asked.
 //
 // A ROW THAT WRAPS, where the spec has a row that gives way to a dropdown
 // and a modal once there is no room. An actor with more animations than a
@@ -29,11 +34,14 @@ export interface AnimationRowProps {
   selected: string | undefined;
   /** Whether the chosen one loops. */
   loop: boolean;
+  /** Whether the chosen one holds its last key when it ends. */
+  stays: boolean;
   onSelect: (name: string) => void;
   onAdd: () => void;
   onRename: (name: string) => void;
   onRemove: (name: string) => void;
   onLoop: (name: string, loop: boolean) => void;
+  onStays: (name: string, stays: boolean) => void;
   isReadOnly: boolean;
 }
 
@@ -41,11 +49,13 @@ export const AnimationRow = ({
   names,
   selected,
   loop,
+  stays,
   onSelect,
   onAdd,
   onRename,
   onRemove,
   onLoop,
+  onStays,
   isReadOnly,
 }: AnimationRowProps) => (
   <section className={styles.animations} aria-label="Animations">
@@ -88,6 +98,18 @@ export const AnimationRow = ({
             onLoop(selected, event.target.checked)
           }
         />
+        {selected !== MAIN_ANIMATION && (
+          <Checkbox
+            name={`animation-${selected}-stays`}
+            label="Stays when it ends"
+            // A loop has no end.
+            checked={stays && !loop}
+            disabled={isReadOnly || loop}
+            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+              onStays(selected, event.target.checked)
+            }
+          />
+        )}
         {/* Main is what it plays when it is made, by that name: it is not
             renamed, and it goes by Looks like's "(drawn by its code)". */}
         {selected !== MAIN_ANIMATION && !isReadOnly && (
@@ -109,6 +131,15 @@ export const AnimationRow = ({
           </>
         )}
       </div>
+    )}
+    {selected && selected !== MAIN_ANIMATION && (
+      <Typography variant="body4" component="p" className={styles.note}>
+        {loop
+          ? `Playing ${selected} makes it what the actor looks like, until another is played.`
+          : stays
+            ? `Playing ${selected} makes it what the actor looks like, held where it ends.`
+            : `${selected} plays over what the actor looks like, then puts back what it moved.`}
+      </Typography>
     )}
     {!isReadOnly && (
       <Button

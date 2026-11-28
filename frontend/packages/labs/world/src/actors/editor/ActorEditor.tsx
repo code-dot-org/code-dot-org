@@ -117,6 +117,7 @@ import {
   setAnimationKey,
   setAnimationLength,
   setAnimationLoop,
+  setAnimationStays,
   setLook,
   withEffects,
   setValue,
@@ -1354,12 +1355,18 @@ export const ActorEditor = (props: CustomEditorProps) => {
                     loop={Boolean(
                       selected && data.animations?.[selected]?.loop,
                     )}
+                    stays={Boolean(
+                      selected && data.animations?.[selected]?.ends === 'stay',
+                    )}
                     onSelect={setChosen}
                     onAdd={() => void newAnimation()}
                     onRename={name => void renameOne(name)}
                     onRemove={name => void removeOne(name)}
                     onLoop={(name, loop) =>
                       edit(setAnimationLoop(data, name, loop))
+                    }
+                    onStays={(name, stays) =>
+                      edit(setAnimationStays(data, name, stays))
                     }
                     isReadOnly={isReadOnly}
                   />
