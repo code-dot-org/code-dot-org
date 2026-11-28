@@ -12,8 +12,9 @@
 
 import {Blockly, defineExtension, type Extension} from '@code-dot-org/blockly';
 
+import {actorAbout} from './actorAbout';
 import {editingActorModule} from './editingRule';
-import {bindLiveOptions, orNone} from './moduleOptions';
+import {actorParentOf, bindLiveOptions, orNone} from './moduleOptions';
 
 /** Each kind's own animations, by its module path. */
 let kindAnimations: Readonly<Record<string, readonly string[]>> = {};
@@ -52,6 +53,67 @@ export function animationOptions(kind?: string): Array<[string, string]> {
   );
 }
 
+/** The blocks that stand for an actor whose kind is read from where they sit. */
+const STANDS_FOR: Record<string, 'this' | 'subject' | 'object'> = {
+  world_this_actor: 'this',
+  world_subject_actor: 'subject',
+  world_object_actor: 'object',
+};
+
+/**
+ * The kind of the actor a block's ACTOR socket holds, where the blocks say:
+ * `this actor` and its two cousins by where they sit (`actorAbout`), and a
+ * block that names a kind in a field of its own, such as `the ⟨Portrait⟩`.
+ */
+export function targetKind(block: Blockly.Block): string | undefined {
+  const target = block.getInputTargetBlock('ACTOR');
+  if (!target) {
+    return undefined;
+  }
+  const which = STANDS_FOR[target.type];
+  if (which) {
+    return actorAbout(target as never, which)?.type;
+  }
+  const named = target.getFieldValue('ACTOR');
+  return typeof named === 'string' && named.includes('/') ? named : undefined;
+}
+
+/** A kind's animations and those of what it acts like, its own first. */
+function inheritedAnimations(kind: string): string[] {
+  const names: string[] = [];
+  const seen = new Set<string>();
+  for (
+    let at: string | undefined = kind;
+    at && !seen.has(at);
+    at = actorParentOf(at)
+  ) {
+    seen.add(at);
+    names.push(...(kindAnimations[at] ?? []));
+  }
+  return [...new Set(names)];
+}
+
+/**
+ * What a `play animation` block offers (specs/ANIMATION_EDITOR_PLAN.md,
+ * step 8): the animations of the kind it plays on, where the blocks say
+ * which kind that is and it has any; every kind's otherwise.
+ *
+ * `chosen` is kept in the list: a block that names an animation its target
+ * no longer has still shows the name, and playing it does nothing.
+ */
+export function playAnimationOptions(
+  block: Blockly.Block | null | undefined,
+  chosen?: string | null,
+): Array<[string, string]> {
+  const kind = block ? targetKind(block) : undefined;
+  const own = kind ? inheritedAnimations(kind) : [];
+  if (!own.length) {
+    return animationOptions(block ? editingActorModule(block) : undefined);
+  }
+  const names = chosen && !own.includes(chosen) ? [...own, chosen] : own;
+  return names.map((name): [string, string] => [name, name]);
+}
+
 export const ANIMATION_OPTIONS_EXTENSION = 'world_animation_options';
 
 /** Make a block's `ANIMATION` dropdown reflect the live animation registry. */
@@ -69,7 +131,9 @@ export const animationOptionsExtension: Extension = defineExtension(
       // miss, so a block loaded before its animation was registered kept
       // whatever name it had (blockly/moduleOptions).
       // …and this actor's own first, when the block is in an actor's file.
-      bindLiveOptions(field, () => animationOptions(editingActorModule(this)));
+      bindLiveOptions(field, () =>
+        playAnimationOptions(this, field.getValue()),
+      );
     },
   },
 );

@@ -124,6 +124,7 @@ import {
 } from './actorEdits';
 import {ActorIconPicker} from './ActorIconPicker';
 import {AddFramesDialog} from './AddFramesDialog';
+import {AnimationBlocks} from './AnimationBlocks';
 import {AnimationRow} from './AnimationRow';
 import {
   ANIMATION_TEMPLATES,
@@ -1545,6 +1546,10 @@ export const ActorEditor = (props: CustomEditorProps) => {
                           run. Run the game to see what the rule does with it.
                         </Typography>
                       )}
+                      <AnimationBlocks
+                        name={selected}
+                        loop={Boolean(chosenTimeline.loop)}
+                      />
                     </>
                   )}
                 </>

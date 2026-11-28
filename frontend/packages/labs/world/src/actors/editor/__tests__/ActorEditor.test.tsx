@@ -268,6 +268,16 @@ describe('the Actor Editor', () => {
     expect(written().animations.Main.loop).toBeUndefined();
   });
 
+  it('shows the blocks that play the chosen animation', () => {
+    // specs/ANIMATION_EDITOR_PLAN.md, step 8.
+    open();
+    fireEvent.click(screen.getByRole('tab', {name: 'Animations'}));
+    const blocks = screen.getByRole('region', {name: 'Main in code'});
+    expect(blocks).toHaveTextContent('play animation ⟨Main⟩ on ⟨this actor⟩');
+    // Main loops, so there is no end to hear.
+    expect(blocks).not.toHaveTextContent('animation ends');
+  });
+
   it('opens what it looks like, as a step on the trail', () => {
     const acts = vi.fn(async () => undefined);
     setFileActHandler(acts);

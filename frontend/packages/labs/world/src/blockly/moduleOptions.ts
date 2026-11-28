@@ -75,6 +75,10 @@ export function setActorParents(edges: Record<string, string>): void {
   actsLikeEdges = edges;
 }
 
+/** The actor `kind` acts like, by module path, if it acts like one. */
+export const actorParentOf = (kind: string): string | undefined =>
+  actsLikeEdges[kind];
+
 /**
  * Actors this one may act LIKE: the project's `.actor` files, less itself and
  * less anything that already acts like it.

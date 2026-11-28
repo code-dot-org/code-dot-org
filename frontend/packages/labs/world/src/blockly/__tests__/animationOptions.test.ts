@@ -7,7 +7,12 @@
 
 import {afterEach, describe, expect, it} from 'vitest';
 
-import {animationOptions, setKindAnimations} from '../animationOptions';
+import {
+  animationOptions,
+  playAnimationOptions,
+  setKindAnimations,
+} from '../animationOptions';
+import {setActorParents} from '../moduleOptions';
 
 // Registry is module state; reset it between cases.
 afterEach(() => setKindAnimations({}));
@@ -53,5 +58,69 @@ describe('animationOptions', () => {
     expect(animationOptions('actors/coin').map(([text]) => text)).not.toContain(
       '(import…)',
     );
+  });
+});
+
+describe('what `play animation` offers', () => {
+  // specs/ANIMATION_EDITOR_PLAN.md, step 8.
+  afterEach(() => setActorParents({}));
+
+  /** A `play animation` whose ACTOR socket holds `target`. */
+  const playing = (target: object | null) =>
+    ({
+      getInputTargetBlock: (name: string) => (name === 'ACTOR' ? target : null),
+    }) as never;
+
+  /** `the ⟨kind⟩`, which names its kind in a field. */
+  const the = (kind: string) => ({
+    type: 'world_actor_kind',
+    getFieldValue: (name: string) => (name === 'ACTOR' ? kind : null),
+  });
+
+  it('is the target kind’s own, where the blocks say which kind', () => {
+    setKindAnimations({
+      'actors/coin': ['Main', 'Spin'],
+      'actors/portrait': ['Enters', 'Leaves'],
+    });
+    expect(playAnimationOptions(playing(the('actors/portrait')))).toEqual([
+      ['Enters', 'Enters'],
+      ['Leaves', 'Leaves'],
+    ]);
+  });
+
+  it('has what the kind acts like has, after its own', () => {
+    setKindAnimations({
+      'actors/gem': ['Shine'],
+      'actors/coin': ['Main', 'Spin'],
+    });
+    setActorParents({'actors/gem': 'actors/coin'});
+    expect(
+      playAnimationOptions(playing(the('actors/gem'))).map(([name]) => name),
+    ).toEqual(['Shine', 'Main', 'Spin']);
+  });
+
+  it('keeps showing the one chosen, though the kind has lost it', () => {
+    setKindAnimations({'actors/coin': ['Main']});
+    expect(
+      playAnimationOptions(playing(the('actors/coin')), 'Spin').map(
+        ([name]) => name,
+      ),
+    ).toEqual(['Main', 'Spin']);
+  });
+
+  it('is every kind’s where nothing says, or the kind has none', () => {
+    setKindAnimations({'actors/coin': ['Main', 'Spin']});
+    const all = [
+      ['Main', 'Main'],
+      ['Spin', 'Spin'],
+    ];
+    expect(playAnimationOptions(playing(null))).toEqual(all);
+    expect(playAnimationOptions(playing(the('actors/rock')))).toEqual(all);
+    // A value that is not a kind: a variable, a list's first.
+    expect(
+      playAnimationOptions(
+        playing({type: 'variables_get', getFieldValue: () => 'shot'}),
+      ),
+    ).toEqual(all);
   });
 });

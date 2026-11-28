@@ -1,6 +1,7 @@
 # Plan: animations that play over the look, and move any property
 
-STATUS: steps 1 to 7 and 9 BUILT, November 2026; step 8 PROPOSED. Follows
+STATUS: BUILT, November 2026, all nine steps; what each left unbuilt is
+said under it. Follows
 specs/ANIMATION_PLAN.md, and supersedes specs/TWEENS_AS_DATA_PLAN.md.
 
 An actor's animations are named, made in the Actor Editor and played from
@@ -288,6 +289,27 @@ Opacity tracks and Stays ticked.
 Beside each animation: its `play animation` block, and `when animation
 ⟨name⟩ ends`. `play animation` in another file offers the target kind's
 names.
+
+BUILT (`AnimationBlocks`, `playAnimationOptions`).
+
+- **Under the chosen animation**, the two blocks as their words: `play
+animation ⟨name⟩ on ⟨this actor⟩`, and, for one that does not loop,
+  `when ⟨this actor⟩ animation ends`, with a line saying its event value
+  is the name of the animation that ended.
+- **Words, not pictures.** The lab's inline block picture
+  (`progression/BlockPreview`) was tried and measures its labels wrongly
+  in this pane, so the labels overlap. They are read, not dragged, either
+  way.
+- **There is no `when animation ⟨name⟩ ends` block.** `animation ends` is
+  one event for every animation, and a handler compares its value.
+- **`play animation` offers the target kind's animations** where the
+  blocks say which kind the ACTOR socket holds: `this actor`, `subject
+actor` and `object actor` by where they sit (`actorAbout`), and a block
+  that names a kind in a field, such as `the ⟨Portrait⟩`. What the kind
+  acts like has is offered after its own. Where nothing says, or the kind
+  has none, every kind's are offered, as since step 5.
+- **A name the target has lost is still shown** on the block that chose
+  it, and playing it does nothing.
 
 ### 9. Units, and one bug
 

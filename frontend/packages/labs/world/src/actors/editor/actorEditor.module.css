@@ -274,6 +274,25 @@
   gap: 0.5rem;
 }
 
+/* The blocks that play an animation, under its tracks (`AnimationBlocks`). */
+.animationBlocks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  align-self: stretch;
+  padding-top: 0.75rem;
+  border-top: var(--lab-border-default);
+}
+
+/* A block, as its words. */
+.blockWords {
+  padding: 0.25rem 0.5rem;
+  border: var(--lab-border-default);
+  border-radius: 0.25rem;
+  font-size: 0.8125rem;
+}
+
 /* An animation's timeline (`TimelineStrip`): the track names down the
    left, and the strip — ruler, a row per track, a playhead — beside them. */
 .timeline {
