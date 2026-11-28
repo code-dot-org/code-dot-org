@@ -19,7 +19,8 @@
   border-bottom: var(--lab-border-default);
 }
 
-/* Two to a row; the actor in hand takes the whole row, for its acts. */
+/* Two to a row, the actor in hand among them at the same size; what can be
+   done with it is at the foot. */
 .actors {
   flex: 1;
   min-height: 0;
@@ -50,7 +51,6 @@
 
 /* The ring around the actor in hand and its acts, as one region. */
 .inHand {
-  grid-column: 1 / -1;
   border-color: var(--borders-active, #1a73e8);
   background: var(--background-neutral-secondary);
 }
@@ -102,9 +102,9 @@
 
 .acts {
   display: flex;
-  justify-content: center;
-  gap: 0.25rem;
-  padding: 0 0.25rem 0.25rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
 .foot {

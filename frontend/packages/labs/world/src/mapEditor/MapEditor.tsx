@@ -813,6 +813,8 @@ export const MapEditor = ({
     setPage(chosen);
     pageChosen.current = true;
     setSide('properties');
+    // A page's properties are not the actor in hand's: it is put down.
+    setSelected(null);
     if (selection) {
       setLetGoAsked(asked => asked + 1);
     }

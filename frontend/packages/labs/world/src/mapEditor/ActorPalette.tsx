@@ -102,6 +102,8 @@ export const ActorPalette = ({
   const withheldSentence = useWithheldSentence();
   const {explain, popover} = useWithheldPopover();
   const shown = actors.filter(actor => isUnder(actor.purpose, tab));
+  /** The actor in hand, whichever tab it is under. */
+  const inHandActor = actors.find(actor => actor.path === selected);
   const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
     if (focusTile) {
@@ -241,49 +243,55 @@ export const ActorPalette = ({
                 </span>
                 <span className={styles.name}>{actor.name}</span>
               </button>
-              {inHand && (
-                <div className={styles.acts}>
-                  <Button
-                    variant="text"
-                    size="extraSmall"
-                    startIcon={
-                      <FontAwesomeV6Icon
-                        iconName="up-right-from-square"
-                        iconStyle="solid"
-                      />
-                    }
-                    onClick={() => onOpen(actor.path)}
-                  >
-                    Open
-                  </Button>
-                  {!isReadOnly && (
-                    <Button
-                      variant="text"
-                      size="extraSmall"
-                      startIcon={
-                        <FontAwesomeV6Icon iconName="trash" iconStyle="solid" />
-                      }
-                      onClick={() => onDelete(actor.path)}
-                    >
-                      Delete
-                    </Button>
-                  )}
-                </div>
-              )}
             </li>
           );
         })}
       </ul>
-      {!isReadOnly && (
+      {(inHandActor || !isReadOnly) && (
         <div className={styles.foot}>
-          {newWithheld ? (
+          {/* What can be done with the actor in hand, by name, here rather
+              than in its tile, so a tile is the same size held or not. */}
+          {inHandActor && (
+            <div className={styles.acts}>
+              <Button
+                variant="outlined"
+                color="secondary"
+                size="small"
+                fullWidth
+                startIcon={
+                  <FontAwesomeV6Icon
+                    iconName="up-right-from-square"
+                    iconStyle="solid"
+                  />
+                }
+                onClick={() => onOpen(inHandActor.path)}
+              >
+                Open {inHandActor.name}
+              </Button>
+              {!isReadOnly && (
+                <Button
+                  variant="outlined"
+                  color="secondary"
+                  size="small"
+                  fullWidth
+                  startIcon={
+                    <FontAwesomeV6Icon iconName="trash" iconStyle="solid" />
+                  }
+                  onClick={() => onDelete(inHandActor.path)}
+                >
+                  Delete {inHandActor.name}
+                </Button>
+              )}
+            </div>
+          )}
+          {isReadOnly ? null : newWithheld ? (
             <Tooltip title={withheldSentence('map-new-actor')}>
               {newButton}
             </Tooltip>
           ) : (
             newButton
           )}
-          {newWithheld && (
+          {!isReadOnly && newWithheld && (
             <WithheldNote
               affordance="map-new-actor"
               id="withheld-map-new-actor"

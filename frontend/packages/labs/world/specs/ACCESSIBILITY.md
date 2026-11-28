@@ -183,6 +183,10 @@ below, and are listed last.
   tile with the actor still in hand, so Open and Delete are the next Tab
   stops, and says "Coin still in hand. Escape again puts it down."; Escape
   on the tile puts it down. Taken by a click, one Escape puts it down.
+  REOPENED IN PART (November 2026): Open and Delete moved from under the
+  tile to the palette's foot, named "Open ⟨actor⟩" and "Delete ⟨actor⟩",
+  so a held tile is the size the others are. From the tile they are past
+  the tiles after it by Tab, ahead of Add New Actor.
 
 ### Finishing the shell (SHELL_FINISH_PLAN.md)
 

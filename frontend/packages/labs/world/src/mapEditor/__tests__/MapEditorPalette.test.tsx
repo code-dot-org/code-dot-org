@@ -6,7 +6,7 @@
 // Label" without drawing one (specs/UI_ACTORS.md), and every other picker
 // already asked it first; this one drew the thumbnail regardless.
 
-import {render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
@@ -96,5 +96,22 @@ describe('the map editor’s palette', () => {
     );
     const coin = screen.getByRole('button', {name: /coin/i});
     expect(coin.querySelector('img')).toBeNull();
+  });
+
+  it('puts the actor in hand down when a page’s properties are opened', () => {
+    render(
+      <MapEditor
+        fileId="1"
+        initialContents={EMPTY_MAP}
+        language="map"
+        isReadOnly={false}
+        onChange={vi.fn()}
+      />,
+    );
+    const coin = screen.getByRole('button', {name: /coin/i});
+    fireEvent.click(coin);
+    expect(coin).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', {name: 'Map'}));
+    expect(coin).toHaveAttribute('aria-pressed', 'false');
   });
 });

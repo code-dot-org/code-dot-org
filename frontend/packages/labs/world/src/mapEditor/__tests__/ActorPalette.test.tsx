@@ -71,7 +71,7 @@ describe('the Actor Palette', () => {
     expect(screen.getByRole('button', {name: 'Player'})).toHaveFocus();
   });
 
-  it('puts it down on a second press, and offers Open and Delete under it', () => {
+  it('puts it down on a second press, and offers Open and Delete by name at the foot', () => {
     const props = renderPalette({selected: 'actors/player'});
     const inHand = screen.getByRole('button', {name: 'Player'});
     expect(inHand).toHaveAttribute('aria-pressed', 'true');
@@ -79,12 +79,17 @@ describe('the Actor Palette', () => {
     fireEvent.click(inHand);
     expect(props.onSelect).toHaveBeenLastCalledWith(null);
 
-    fireEvent.click(screen.getByRole('button', {name: 'Open'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Open Player'}));
     expect(props.onOpen).toHaveBeenCalledWith('actors/player');
-    fireEvent.click(screen.getByRole('button', {name: 'Delete'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Delete Player'}));
     expect(props.onDelete).toHaveBeenCalledWith('actors/player');
-    // Only under the one in hand.
-    expect(screen.getAllByRole('button', {name: 'Open'})).toHaveLength(1);
+    // In the foot, not in the tile, which stays the size the others are.
+    expect(inHand.closest('li')!.querySelectorAll('button')).toHaveLength(1);
+  });
+
+  it('offers nothing to do with an actor while none is in hand', () => {
+    renderPalette();
+    expect(screen.queryByRole('button', {name: /^Open /})).toBeNull();
   });
 
   it('puts it down on Escape', () => {
@@ -103,8 +108,10 @@ describe('the Actor Palette', () => {
 
   it('offers neither Delete nor Add New Actor to a project that is read only', () => {
     renderPalette({selected: 'actors/player', isReadOnly: true});
-    expect(screen.getByRole('button', {name: 'Open'})).toBeInTheDocument();
-    expect(screen.queryByRole('button', {name: 'Delete'})).toBeNull();
+    expect(
+      screen.getByRole('button', {name: 'Open Player'}),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: 'Delete Player'})).toBeNull();
     expect(screen.queryByRole('button', {name: 'Add New Actor'})).toBeNull();
   });
 });
