@@ -543,6 +543,15 @@ export const ActorEditor = (props: CustomEditorProps) => {
     size?: {width: number; height: number};
   }>();
   const poseAsk = useRef<{busy: boolean; next?: () => void}>({busy: false});
+  // What the preview is of. An answer is kept while it is still of this,
+  // though the playhead has moved on: while playing it always has.
+  const poseOf = useRef<string>();
+  useEffect(
+    () => () => {
+      poseOf.current = undefined;
+    },
+    [],
+  );
   // Another file may change while this editor is shut, so each opening
   // compiles for itself.
   const poseNonce = useRef(Math.random());
@@ -554,9 +563,12 @@ export const ActorEditor = (props: CustomEditorProps) => {
       !worldPath ||
       !selected
     ) {
+      poseOf.current = undefined;
       setPose(undefined);
       return undefined;
     }
+    const of = `${modulePath}\n${selected}`;
+    poseOf.current = of;
     // The timelines go with the question, so an edit to one needs nothing
     // compiled. An effect a track names is imported by the compiled actor,
     // so those are part of what was compiled.
@@ -575,7 +587,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
         ),
       ].sort(),
     ]);
-    let alive = true;
     const ask = () => {
       poseAsk.current.busy = true;
       void infoFn
@@ -595,7 +606,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
         .then(info => {
           const picture = info.placements[POSE_KEY];
           const look = info.looks?.[POSE_KEY];
-          if (alive) {
+          if (poseOf.current === of) {
             setPose(
               picture && look
                 ? {picture, look, size: info.placementSizes[POSE_KEY]}
@@ -603,7 +614,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
             );
           }
         })
-        .catch(() => alive && setPose(undefined))
+        .catch(() => poseOf.current === of && setPose(undefined))
         .finally(() => {
           poseAsk.current.busy = false;
           const next = poseAsk.current.next;
@@ -617,7 +628,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
       ask();
     }
     return () => {
-      alive = false;
       if (poseAsk.current.next === ask) {
         poseAsk.current.next = undefined;
       }

@@ -249,7 +249,9 @@ back.
   the editor opens, and again when something other than a timeline
   changes or a track names another effect.
 - **One question at a time.** While one is out only the newest playhead
-  is kept, so playing does not queue a request a frame.
+  is kept, so playing does not queue a request a frame. An answer is
+  drawn though the playhead has moved on since it was asked, so the
+  preview follows a playing animation a few times a second.
 - **Before the project has compiled**, and for an actor the sandbox
   cannot pose, the painted still is shown as before.
 - **Not shown.** What a rule does with a trait's value, since no rule
