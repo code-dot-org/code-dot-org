@@ -110,14 +110,14 @@ export const SpriteCellSizeProperty = AppearanceTrait.addProperty(
  * in world pixels, which an animation moves (a bob, a shake) while the rule
  * that moves the actor goes on moving it (specs/ANIMATION_PLAN.md).
  *
- * `readonly`, as the frame is: the animation's to set, and not a field the
- * map editor's inspector offers on every drawn actor.
+ * A block may set it too. A moment that moves it puts back what it found
+ * when it began, so a value set while the moment plays is lost.
  */
 export const DrawnOffsetProperty = AppearanceTrait.addProperty(
   APPEARANCE.drawnOffset,
   'vector',
   new Vector(0, 0),
-  {name: 'drawn offset', readonly: true},
+  {name: 'drawn offset'},
 );
 
 /** …how much bigger the picture is drawn than the actor's own scale says. */
@@ -125,7 +125,7 @@ export const DrawnScaleProperty = AppearanceTrait.addProperty(
   APPEARANCE.drawnScale,
   'number',
   1,
-  {name: 'drawn scale', readonly: true},
+  {name: 'drawn scale'},
 );
 
 /** …and how far it is turned past the actor's own turn, in degrees. */
@@ -133,7 +133,7 @@ export const DrawnTurnProperty = AppearanceTrait.addProperty(
   APPEARANCE.drawnTurn,
   'number',
   0,
-  {name: 'drawn turn', readonly: true},
+  {name: 'drawn turn'},
 );
 
 /** The animation to play — an id known to the world (empty = none). */

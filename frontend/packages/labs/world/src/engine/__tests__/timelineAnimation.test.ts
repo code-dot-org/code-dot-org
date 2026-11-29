@@ -10,6 +10,7 @@ import {
   AnimationRule,
   AppearanceTrait,
   DrawnOffsetProperty,
+  DrawnScaleProperty,
   DrawnTurnProperty,
   FrameChangedEvent,
   FrameProperty,
@@ -347,6 +348,25 @@ describe('a look, played while another is playing', () => {
     world.tick(0.3);
     expect(actor.get(SpriteProperty)).toBe('gem.png');
     expect(actor.get(OpacityProperty)).toBeCloseTo(0.75);
+  });
+});
+
+describe('the drawn offset, scale and turn', () => {
+  // specs/ANIMATION_EDITOR_PLAN.md, step 11.
+  it('are a block’s to set as they are an animation’s', () => {
+    const {world, actor} = coinWorld('');
+    for (const property of [
+      DrawnOffsetProperty,
+      DrawnScaleProperty,
+      DrawnTurnProperty,
+    ]) {
+      expect(property.readonly).toBe(false);
+    }
+    actor.set(DrawnScaleProperty, 1.5);
+    actor.set(DrawnTurnProperty, 90);
+    world.tick(0.05);
+    const state = world.renderSnapshot().find(one => one.actor === actor);
+    expect(state?.drawn).toMatchObject({scale: 1.5, turn: 90});
   });
 });
 

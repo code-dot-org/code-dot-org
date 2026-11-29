@@ -157,8 +157,9 @@ changes` when the sprite track reaches a new key and `animation ends`
 once. A sprite key is a file or `{sprite, cell}` — a rectangle, as the
 engine is only ever told; the generator resolves a sheet's cell, as it
 does for `set sprite`. The drawn offset, scale and turn are new
-Appearance properties, `readonly` as the frame is, so the map editor does
-not offer them as fields; `renderSnapshot` reports them as `drawn`, and
+Appearance properties. They were `readonly` as the frame is; a block may
+now set them, and an actor or a placement may start with them
+(specs/ANIMATION_EDITOR_PLAN.md, step 11). `renderSnapshot` reports them as `drawn`, and
 the driver moves, scales and turns the actor's own image by them and not
 its children. A project-wide flipbook still plays where the kind has no
 timeline of that name, until step 4 retires them. Their getter blocks
