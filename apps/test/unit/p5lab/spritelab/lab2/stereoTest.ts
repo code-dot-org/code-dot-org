@@ -1,5 +1,8 @@
 import {
+  cameraEyeSpan,
+  DEFAULT_CAMERA_EYE_PX,
   DEFAULT_EYE_PX,
+  drawCameraPair,
   drawMono,
   drawStereoPair,
   layerShifts,
@@ -17,12 +20,50 @@ describe('stereoFromQuery', () => {
   });
 
   it('takes the default eye offset for a bare switch', () => {
-    expect(stereoFromQuery('1')).toEqual({eye: DEFAULT_EYE_PX});
-    expect(stereoFromQuery('true')).toEqual({eye: DEFAULT_EYE_PX});
+    expect(stereoFromQuery('1')).toEqual({
+      eye: DEFAULT_EYE_PX,
+      mode: 'layers',
+    });
+    expect(stereoFromQuery('true')).toEqual({
+      eye: DEFAULT_EYE_PX,
+      mode: 'layers',
+    });
   });
 
   it('takes a larger number as the eye offset in px', () => {
-    expect(stereoFromQuery('10')).toEqual({eye: 10});
+    expect(stereoFromQuery('10')).toEqual({eye: 10, mode: 'layers'});
+  });
+
+  it("moves the camera for each eye on 'camera', by its own default or the px named", () => {
+    expect(stereoFromQuery('camera')).toEqual({
+      eye: DEFAULT_CAMERA_EYE_PX,
+      mode: 'camera',
+    });
+    expect(stereoFromQuery('camera,8')).toEqual({eye: 8, mode: 'camera'});
+    expect(stereoFromQuery('camera,x')).toEqual({
+      eye: DEFAULT_CAMERA_EYE_PX,
+      mode: 'camera',
+    });
+  });
+});
+
+describe('cameraEyeSpan', () => {
+  it('is the whole picture when the view has room on both sides', () => {
+    // At zoom 2 the view is 200 world px wide; looking at 203 it shows 103
+    // to 303 of a world that runs 0 to 400.
+    expect(cameraEyeSpan(2, 203)).toEqual({left: 0, right: 400});
+  });
+
+  it('stops where the world ends', () => {
+    // Looking at 97 the view starts 3 world px left of the world: 6 px on
+    // the screen at zoom 2.
+    expect(cameraEyeSpan(2, 97)).toEqual({left: 6, right: 400});
+    expect(cameraEyeSpan(2, 303)).toEqual({left: 0, right: 394});
+  });
+
+  it('loses a strip on one side at zoom 1, where the view is the whole world', () => {
+    expect(cameraEyeSpan(1, 197)).toEqual({left: 3, right: 400});
+    expect(cameraEyeSpan(1, 203)).toEqual({left: 0, right: 397});
   });
 });
 
@@ -135,6 +176,40 @@ describe('drawStereoPair with a gap', () => {
     ]);
     expect(out.calls.filter(([name]) => name === 'clearRect')).toEqual([
       ['clearRect', 0, 0, 808, 400],
+    ]);
+  });
+});
+
+describe('drawCameraPair', () => {
+  it("draws each eye's own picture in its half, the overlay over both, each clipped to its span", () => {
+    const out = painter();
+    const left = {} as CanvasImageSource;
+    const right = {} as CanvasImageSource;
+    const overlay = {} as CanvasImageSource;
+    drawCameraPair(
+      out,
+      [left, right],
+      overlay,
+      [
+        {left: 6.5, right: 800},
+        {left: 0, right: 793.5},
+      ],
+      800,
+      800,
+      16
+    );
+    expect(out.calls.filter(call => call[0] === 'clearRect')).toEqual([
+      ['clearRect', 0, 0, 1616, 800],
+    ]);
+    expect(out.calls.filter(call => call[0] === 'rect')).toEqual([
+      ['rect', 7, 0, 793, 800],
+      ['rect', 816, 0, 793, 800],
+    ]);
+    expect(out.calls.filter(call => call[0] === 'drawImage')).toEqual([
+      ['drawImage', left, 0, 0, 800, 800],
+      ['drawImage', overlay, 0, 0, 800, 800],
+      ['drawImage', right, 816, 0, 800, 800],
+      ['drawImage', overlay, 816, 0, 800, 800],
     ]);
   });
 });

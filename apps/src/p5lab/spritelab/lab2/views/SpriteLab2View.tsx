@@ -517,7 +517,11 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const stereoCanvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (engineReady && stereo) {
-      engineRef.current?.setStereoOutput(stereoCanvasRef.current, stereo.eye);
+      engineRef.current?.setStereoOutput(
+        stereoCanvasRef.current,
+        stereo.eye,
+        stereo.mode
+      );
     }
   }, [engineReady, stereo]);
   const [animationsSeeded, setAnimationsSeeded] = useState(false);

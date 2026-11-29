@@ -3,25 +3,43 @@
 // the background and everything over it, and each eye gets the layers
 // shifted against each other: the background sits behind the screen, the
 // sprite plane sits on the screen at zoom 1 and comes forward as the
-// camera zooms in. Pure functions; the engine owns the layers.
+// camera zooms in. On ?stereo=camera a platform scene's world is drawn
+// once per eye instead (see StereoMode). Pure functions; the engine owns
+// the layers and the eyes' pictures.
 
 import {queryParams} from '@cdo/apps/code-studio/utils';
+import {APP_WIDTH} from '@cdo/apps/p5lab/constants';
+
+import {backgroundFrame} from './camera';
 
 export const DEFAULT_EYE_PX = 6;
+/** How far each eye's camera sits from the middle in 'camera' mode, in
+    world px. */
+export const DEFAULT_CAMERA_EYE_PX = 3;
 /** The space between the two eyes' pictures, in canvas px. */
 export const STEREO_GAP_PX = 8;
 // How far the sprite plane comes forward per unit of zoom, as a share of
 // the eye offset.
 const ZOOM_POP_RATE = 0.5;
 
+/** How each eye's picture is made. 'layers' draws the frame once and
+    shifts its two layers against each other. 'camera' draws a platform
+    scene's world once per eye, with the camera moved to that eye; a scene
+    drawn without the camera is drawn as 'layers', at the default
+    offset. */
+export type StereoMode = 'layers' | 'camera';
+
 export interface StereoSettings {
-  /** Half the background's disparity, in canvas px at zoom 1. */
+  /** 'layers': half the background's disparity, in canvas px at zoom 1.
+      'camera': each eye's camera offset, in world px. */
   eye: number;
+  mode: StereoMode;
 }
 
-/** The stereo settings the page asks for, or null. A bare `1` (or any
-    non-number) takes the default eye offset; a larger number is the
-    offset in px. */
+/** The stereo settings the page asks for, or null. `camera` or
+    `camera,<px>` takes 'camera' mode. Otherwise the mode is 'layers': a
+    bare `1` (or any non-number) takes the default eye offset; a larger
+    number is the offset in px. */
 export function stereoFromQuery(
   value: unknown = queryParams('stereo')
 ): StereoSettings | null {
@@ -33,8 +51,19 @@ export function stereoFromQuery(
   ) {
     return null;
   }
+  const [first, second] = String(value).split(',');
+  if (first === 'camera') {
+    const px = Number(second);
+    return {
+      eye: Number.isFinite(px) && px > 0 ? px : DEFAULT_CAMERA_EYE_PX,
+      mode: 'camera',
+    };
+  }
   const px = Number(value);
-  return {eye: Number.isFinite(px) && px > 1 ? px : DEFAULT_EYE_PX};
+  return {
+    eye: Number.isFinite(px) && px > 1 ? px : DEFAULT_EYE_PX,
+    mode: 'layers',
+  };
 }
 
 export interface LayerShifts {
@@ -109,6 +138,56 @@ export function drawStereoPair(
       height + 2 * over
     );
     out.drawImage(layers.foreground, foregroundLeft, 0, width, height);
+    out.restore();
+  });
+  out.restore();
+}
+
+/** The part of one eye's picture that both the world and the background
+    cover when that eye's camera looks at `focusX`, in canvas px from the
+    picture's left edge. An eye's camera can look past the edge of the
+    world or of the background, which leaves a strip at one side with
+    nothing to show. */
+export function cameraEyeSpan(
+  zoom: number,
+  focusX: number
+): {left: number; right: number} {
+  const half = APP_WIDTH / 2;
+  const worldLeft = half - focusX * zoom;
+  const worldRight = half + (APP_WIDTH - focusX) * zoom;
+  const background = backgroundFrame(zoom, {x: focusX, y: half});
+  return {
+    left: Math.max(0, worldLeft, background.x),
+    right: Math.min(APP_WIDTH, worldRight, background.x + background.size),
+  };
+}
+
+/** Draw each eye's own picture of the world side by side onto `out`, left
+    then right, with `overlay` (what is drawn without the camera) over
+    both. Each picture is clipped to its entry in `spans`, rounded inward
+    to whole px. Sizes and spans are in device px. */
+export function drawCameraPair(
+  out: Painter,
+  eyes: CanvasImageSource[],
+  overlay: CanvasImageSource,
+  spans: {left: number; right: number}[],
+  width: number,
+  height: number,
+  gap = 0
+): void {
+  out.save();
+  out.setTransform(1, 0, 0, 1, 0, 0);
+  out.clearRect(0, 0, 2 * width + gap, height);
+  eyes.forEach((eye, index) => {
+    const left = index * (width + gap);
+    const clipLeft = Math.ceil(left + spans[index].left);
+    const clipRight = Math.floor(left + spans[index].right);
+    out.save();
+    out.beginPath();
+    out.rect(clipLeft, 0, clipRight - clipLeft, height);
+    out.clip();
+    out.drawImage(eye, left, 0, width, height);
+    out.drawImage(overlay, left, 0, width, height);
     out.restore();
   });
   out.restore();
