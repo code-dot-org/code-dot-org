@@ -147,6 +147,44 @@ describe('workspace.md: Agent', () => {
     }
   });
 
+  it('WS-10: an inline load measures its fields as a workspace in the document does', () => {
+    const textWidth = (workspace: Blockly.WorkspaceSvg | undefined) =>
+      workspace
+        ?.getAllBlocks(false)
+        .find(block => block.type === 'text')
+        ?.getField('TEXT')
+        ?.getSize().width;
+    const program: BlocklySerialization = {
+      blocks: {
+        blocks: [
+          {
+            type: 'text',
+            fields: {TEXT: 'a label long enough to measure wrongly'},
+          },
+        ],
+      },
+    };
+    agent.setContainer(container);
+    agent.load(program);
+    // A canvas keeps its last font when given one it cannot parse.
+    document
+      .querySelector<HTMLCanvasElement>('canvas.blocklyComputeCanvas')!
+      .getContext('2d')!.font = '4px serif';
+
+    const span = document.createElement('span');
+    document.body.appendChild(span);
+    const inline = new Agent(driver, {}, true, false, false);
+    try {
+      inline.setContainer(span);
+      inline.load(program);
+
+      expect(textWidth(inline.workspace)).toBe(textWidth(agent.workspace));
+    } finally {
+      inline.deconstruct();
+      span.remove();
+    }
+  });
+
   it('WS-8, WS-11: disposes the workspace on deconstruct', () => {
     agent.setContainer(container);
     expect(agent.workspace).toBeDefined();

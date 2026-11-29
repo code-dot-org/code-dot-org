@@ -102,9 +102,11 @@ package's own arrangement, `serialization.positionBlocksOnWorkspace`
 WS-10. For an inline Agent, `load` turns the workspace into a picture in the
 container:
 
-1. it moves every top block to (0, 0);
-2. it appends the workspace's injection `div` to `document.body` and
-   resizes the workspace, so that Blockly can measure it;
+1. it appends the workspace's injection `div` to `document.body` before
+   loading the blocks: Blockly measures a field by its text's computed
+   style, and an element outside the document has none, so every label
+   would be measured in the canvas's default 10px font;
+2. it moves every top block to (0, 0) and resizes the workspace;
 3. it copies the workspace's `svg` element into the container, replacing the
    container's contents; the copy has no background, border or main
    background rectangle, and is drawn `inline-block` and `relative`;
@@ -250,6 +252,9 @@ does not call it.
 WS-V3 (WS-10). An inline load of one `text_print` block leaves the
 container holding one `svg` whose width and height are those of the block,
 and at least 30 pixels.
+
+WS-V3a (WS-10). The `text` block in an inline load of that program is
+as wide as the same block loaded into a workspace in the document.
 
 WS-V4 (WS-6). Switching from the default theme to one whose font size is 16
 rather than 11 makes a loaded `text_print` block taller.

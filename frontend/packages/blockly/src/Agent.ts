@@ -337,6 +337,15 @@ class Agent<T extends Environment = Environment>
       );
     }
 
+    // Blockly measures a field by its text's computed style, which an element
+    // outside the document does not have.
+    const injectionDiv = this._inline
+      ? this._workspace.getInjectionDiv()
+      : null;
+    if (injectionDiv) {
+      document.body.appendChild(injectionDiv);
+    }
+
     Blockly.serialization.workspaces.load(blocks, this._workspace);
 
     if (!this._inline) {
@@ -356,7 +365,6 @@ class Agent<T extends Environment = Environment>
       }
 
       // Copy over SVG rendered blocks to the span in our anchor
-      document.body.appendChild(container);
       if (this._workspace) {
         Blockly.svgResize(this._workspace);
       }
