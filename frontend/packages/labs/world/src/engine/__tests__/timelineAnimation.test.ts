@@ -449,6 +449,23 @@ describe('a moment, played over the look', () => {
     expect(actor.get(SpriteProperty)).toBe('gem.png');
   });
 
+  it('puts back the picture `set sprite` gave while it moved the picture', () => {
+    // An actor with a still picture and no look: nothing stops, so only the
+    // picture can say that `set sprite` ran.
+    const {world, actor} = coinWorld('');
+    actor.set(SpriteProperty, 'coin.png');
+    playAnimation(actor, 'Flash');
+    world.tick(0.05);
+    expect(actor.get(SpriteProperty)).toBe('flash.png');
+    actor.set(SpriteProperty, 'gem.png');
+    world.tick(0.05);
+    // Still flashing…
+    expect(actor.get(SpriteProperty)).toBe('flash.png');
+    world.tick(0.3);
+    // …and then the picture it was last given, not the one it had.
+    expect(actor.get(SpriteProperty)).toBe('gem.png');
+  });
+
   it('is nobody else’s: a kind without one of that name plays nothing', () => {
     const builder = new WorldBuilder({id: 'w', name: 'W'}).useRules([
       AnimationRule,

@@ -64,8 +64,11 @@ flashes.
   tracks; the moments still playing set theirs, in the order they were
   played, so the later one wins a property two of them move.
 - **Played again.** A moment already playing starts over.
-- **`set sprite`** stops the look, as it does now, and a moment that was
-  moving the picture does not put the old one back.
+- **`set sprite`** stops the look, as it does now. A moment that was
+  moving the picture goes on drawing its own, and when it ends puts back
+  the picture `set sprite` gave rather than the one it found. The engine
+  tells a `set sprite` by the picture differing from the one the moments
+  last drew, so giving the picture a moment is showing is not seen.
 - **State.** What is playing over the look, and what goes back, is one
   Appearance property, so it is in the actor's state with the rest.
 - **Not in this step.** `animation frame changes` is the look's only; the
@@ -83,9 +86,6 @@ Found while building:
   outright, so the first snapshot still draws its first picture.
 - **No stock animation changed.** Every one loops, and Jetpack's Fly and
   Climb loop, so they are looks as before.
-- **Known gap.** An actor with a still picture and no look playing, given
-  `set sprite` while a moment is moving its picture, gets the old picture
-  back when the moment ends: nothing says the look was stopped.
 
 In the browser: the starter's coins spin and Jetpack plays, with no page
 errors. A moment over a look is seen in tests, a compiled project among

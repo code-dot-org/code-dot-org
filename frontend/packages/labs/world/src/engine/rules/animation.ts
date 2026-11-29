@@ -341,6 +341,8 @@ interface Over {
   moments: Array<{name: string; t: number; from?: Starts}>;
   /** What each property a moment moves was before the first one moved it. */
   rest: Record<string, unknown>;
+  /** The picture the moments last drew, while one of them moves it. */
+  drew?: unknown;
 }
 
 const readOver = (actor: Actor): Over => {
@@ -458,16 +460,11 @@ export const AdvanceAnimationStep = rule.addStepIn(
         id = look;
         timeline = id ? world.timelineOf(actor, id) : undefined;
       }
-      // `set sprite` stopped the look, every layer of it: a moment moving
-      // the picture does not put the old one back.
+      // `set sprite` stopped the look, every layer of it.
       if (!id && look) {
         actor.set(UnderProperty, '');
-        if (actor.get(OverProperty)) {
-          const over = readOver(actor);
-          delete over.rest.sprite;
-          writeOver(actor, over);
-        }
       }
+      keepSetPicture(world, actor);
       // Before the look sets its tracks, so a look still moving a property
       // a moment gave back has the last word on it.
       const moments = advanceMoments(world, actor, delta);
@@ -508,9 +505,44 @@ export const AdvanceAnimationStep = rule.addStepIn(
           moment.from,
         );
       }
+      if (moments.length) {
+        noteDrawnPicture(world, actor);
+      }
     }
   },
 );
+
+/**
+ * A picture given while a moment moves the picture, by `set sprite`, is
+ * what the moment puts back. It is told by the picture differing from the
+ * one the moments last drew, so giving the picture they are showing is
+ * not seen.
+ */
+function keepSetPicture(world: World, actor: Actor): void {
+  if (!actor.get(OverProperty)) {
+    return;
+  }
+  const over = readOver(actor);
+  if (!('sprite' in over.rest) || over.drew === undefined) {
+    return;
+  }
+  const now = readTrack(world, actor, 'sprite');
+  if (JSON.stringify(now) !== JSON.stringify(over.drew)) {
+    over.rest.sprite = now;
+    writeOver(actor, over);
+  }
+}
+
+/** Remember the picture the moments drew, for {@link keepSetPicture}. */
+function noteDrawnPicture(world: World, actor: Actor): void {
+  const over = readOver(actor);
+  if ('sprite' in over.rest) {
+    over.drew = readTrack(world, actor, 'sprite');
+  } else {
+    delete over.drew;
+  }
+  writeOver(actor, over);
+}
 
 /** A look playing under a newer one: where it is, and its picture's count. */
 interface UnderLook {
