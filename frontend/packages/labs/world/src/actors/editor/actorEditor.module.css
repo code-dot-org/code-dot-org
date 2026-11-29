@@ -192,10 +192,9 @@
 
 .picture {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: 12rem;
-  height: 12rem;
   border-radius: 4px;
 }
 
@@ -286,11 +285,8 @@
 }
 
 /* A block, as its words. */
-.blockWords {
-  padding: 0.25rem 0.5rem;
-  border: var(--lab-border-default);
-  border-radius: 0.25rem;
-  font-size: 0.8125rem;
+.animationBlock {
+  max-width: 100%;
 }
 
 /* An animation's timeline (`TimelineStrip`): the track names down the

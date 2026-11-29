@@ -775,9 +775,10 @@ themes. Not seen with a screen reader.
   it closes** (`labs/base`, `useKeyboardTrap`). Before, confirming a name
   with Enter opened Add New Animation again.
 - **A percent is said in the field's label**, not beside the number.
-- **The blocks that play an animation are text**, in a region named for
-  the animation ("Flash in code"). The angle brackets around a socket's
-  contents are read as characters.
+- **The blocks that play an animation are drawn**, in a region named for
+  the animation ("Flash in code"). Each picture is one image named by its
+  words ("play animation Flash on this actor"); the copy inside it does
+  not respond to input and cannot be focused.
 - **The preview is one image**, named for the actor, the animation and
   the playhead ("Coin, Main at 0.5 seconds"). An effect in it is drawn
   once and does not move for a reader who asked for reduced motion. What

@@ -75,6 +75,11 @@ vi.mock('../../../blockly/BlocklyFileEditor', () => ({
 }));
 // A member's picture is a Blockly workspace, which jsdom cannot lay out; what
 // it is called is what is asked about.
+// Blockly does not inject in jsdom; the drawing is checked in the browser.
+vi.mock('../../../progression/BlockPreview', () => ({
+  BlockPreview: () => null,
+}));
+
 vi.mock('../MemberPicture', () => ({
   MemberPicture: ({label}: {label: string}) => (
     <span role="img" aria-label={label} />
@@ -272,10 +277,13 @@ describe('the Actor Editor', () => {
     // specs/ANIMATION_EDITOR_PLAN.md, step 8.
     open();
     fireEvent.click(screen.getByRole('tab', {name: 'Animations'}));
-    const blocks = screen.getByRole('region', {name: 'Main in code'});
-    expect(blocks).toHaveTextContent('play animation ⟨Main⟩ on ⟨this actor⟩');
-    // Main loops, so there is no end to hear.
-    expect(blocks).not.toHaveTextContent('animation ends');
+    const blocks = within(
+      screen.getByRole('region', {name: 'Main in code'}),
+    ).getAllByRole('img');
+    expect(blocks.map(block => block.getAttribute('aria-label'))).toEqual([
+      // Main loops, so there is no end to hear.
+      'play animation Main on this actor',
+    ]);
   });
 
   it('opens what it looks like, as a step on the trail', () => {

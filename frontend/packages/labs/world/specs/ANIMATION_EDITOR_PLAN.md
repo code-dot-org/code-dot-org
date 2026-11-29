@@ -100,8 +100,8 @@ picture; Main is edited on the new tab with the rest.
 
 BUILT. The tab holds the preview at the playhead, the animations' row,
 the timeline and the tracks. The Look tab keeps the actor's picture (Main
-at its start), Looks like and the way to its pictures. The preview is the
-size it was; a larger one comes with step 6, which changes what draws it.
+at its start), Looks like and the way to its pictures. The Animations
+tab's preview is 288 pixels across, half as wide again as the Look tab's 192.
 
 ### 3. Tracks, added by name
 
@@ -256,7 +256,8 @@ back.
   runs; the tab says so under a trait track. A picture parameter of an
   effect reads its test picture. An effect is run over the whole box
   after the picture is placed, where the game runs it on the picture.
-- **Not built.** The box is the size it was.
+- **The box is 288 pixels across**, where the Look tab's is 192; the
+  actor at rest fills the same share of it.
 
 In the browser: the Coin's Main with Turn 45 and Opacity 0.5 keyed is
 drawn turned and half solid; given the Ripple effect, it ripples.
@@ -292,14 +293,11 @@ names.
 
 BUILT (`AnimationBlocks`, `playAnimationOptions`).
 
-- **Under the chosen animation**, the two blocks as their words: `play
-animation ⟨name⟩ on ⟨this actor⟩`, and, for one that does not loop,
-  `when ⟨this actor⟩ animation ends`, with a line saying its event value
-  is the name of the animation that ended.
-- **Words, not pictures.** The lab's inline block picture
-  (`progression/BlockPreview`) was tried and measures its labels wrongly
-  in this pane, so the labels overlap. They are read, not dragged, either
-  way.
+- **Under the chosen animation**, the two blocks drawn by
+  `progression/BlockPreview`: `play animation ⟨name⟩ on ⟨this actor⟩`,
+  and, for one that does not loop, `when ⟨this actor⟩ animation ends`,
+  with a line saying its event value is the name of the animation that
+  ended. They are pictures, read and not dragged.
 - **There is no `when animation ⟨name⟩ ends` block.** `animation ends` is
   one event for every animation, and a handler compares its value.
 - **`play animation` offers the target kind's animations** where the

@@ -157,8 +157,11 @@ const parse = (contents: string): ActorData | undefined => {
   }
 };
 
-/** How big the actor's picture is drawn, in CSS pixels: the 12rem box. */
+/** How big the actor's picture is drawn on the Look tab, in CSS pixels. */
 const PREVIEW_SIZE = 192;
+
+/** How big the Animations tab draws it, with room for a move or a turn. */
+const ANIMATION_PREVIEW_SIZE = 288;
 
 /** The one placement the preview asks the sandbox to pose. */
 const POSE_KEY = 'animation-pose';
@@ -615,10 +618,11 @@ export const ActorEditor = (props: CustomEditorProps) => {
     name: string,
     at: number,
     posed?: typeof pose,
+    box = PREVIEW_SIZE,
   ) => (
     <div
       className={styles.picture}
-      style={{background: DEFAULT_BACKDROP_COLOR}}
+      style={{background: DEFAULT_BACKDROP_COLOR, width: box, height: box}}
     >
       {/* Painted here from the project's pictures; the sandbox's picture of
           the actor when there is none to paint (`TimelineThumb`). */}
@@ -627,7 +631,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
           picture={posed.picture}
           look={posed.look}
           size={posed.size}
-          box={PREVIEW_SIZE}
+          box={box}
           label={`${data.name}, ${name} at ${Math.round(at * 10) / 10} seconds`}
         />
       ) : timeline && data ? (
@@ -640,7 +644,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
           <TimelineThumb
             timeline={timeline}
             imageFor={imageFor}
-            size={PREVIEW_SIZE}
+            size={box}
             playing={false}
             at={at}
           />
@@ -1412,7 +1416,13 @@ export const ActorEditor = (props: CustomEditorProps) => {
                 </Typography>
               ) : (
                 <>
-                  {pictureBox(shown, selected ?? MAIN_ANIMATION, time, pose)}
+                  {pictureBox(
+                    shown,
+                    selected ?? MAIN_ANIMATION,
+                    time,
+                    pose,
+                    ANIMATION_PREVIEW_SIZE,
+                  )}
                   <AnimationRow
                     names={names}
                     selected={selected}

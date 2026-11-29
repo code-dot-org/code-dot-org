@@ -1,12 +1,9 @@
-// How an animation is played from code and heard to end, said under the
+// How an animation is played from code and heard to end, shown under the
 // animation it is for (specs/ANIMATION_EDITOR_PLAN.md, step 8).
-//
-// An animation is made here and played from code, and nothing here said
-// how. The blocks are written as their words, with this animation's name
-// in place: the lab's inline block pictures measure their labels wrongly in
-// this pane, and overlap.
 
 import {Typography} from '@mui/material';
+
+import {BlockPreview, type PreviewBlock} from '../../progression/BlockPreview';
 
 import styles from './actorEditor.module.css';
 
@@ -17,23 +14,32 @@ export interface AnimationBlocksProps {
   loop: boolean;
 }
 
+/** A drawn block, named by its words for a screen reader. */
+const Block = ({block, words}: {block: PreviewBlock; words: string}) => (
+  <span role="img" aria-label={words} className={styles.animationBlock}>
+    <BlockPreview block={block} />
+  </span>
+);
+
 export const AnimationBlocks = ({name, loop}: AnimationBlocksProps) => (
   <section className={styles.animationBlocks} aria-label={`${name} in code`}>
     <Typography variant="body3" component="p" className={styles.note}>
       To play {name} from code, use this block:
     </Typography>
-    <code className={styles.blockWords}>
-      play animation ⟨{name}⟩ on ⟨this actor⟩
-    </code>
+    <Block
+      block={{type: 'world_play_animation', fields: {ANIMATION: name}}}
+      words={`play animation ${name} on this actor`}
+    />
     {!loop && (
       <>
         <Typography variant="body3" component="p" className={styles.note}>
           To do something when it ends, use this one. Its event value is the
           name of the animation that ended:
         </Typography>
-        <code className={styles.blockWords}>
-          when ⟨this actor⟩ animation ends
-        </code>
+        <Block
+          block={{type: 'world_on_Appearance_AnimationEndedEvent'}}
+          words="when this actor's animation ends"
+        />
       </>
     )}
   </section>
