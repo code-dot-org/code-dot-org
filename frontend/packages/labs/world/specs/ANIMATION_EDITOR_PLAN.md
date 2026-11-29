@@ -1,6 +1,6 @@
 # Plan: animations that play over the look, and move any property
 
-STATUS: BUILT, November 2026, all nine steps; what each left unbuilt is
+STATUS: BUILT, November 2026, all ten steps; what each left unbuilt is
 said under it. Follows
 specs/ANIMATION_PLAN.md, and supersedes specs/TWEENS_AS_DATA_PLAN.md.
 
@@ -317,8 +317,8 @@ are. Confirming a new animation's name with Enter opens the dialog again.
 BUILT.
 
 - **Units.** A track says its unit (`AnimationTrack.unit`). Scale and
-  Opacity are shown and typed as percents, "Scale (%)" and "Opacity (0 to
-  100%)"; the timeline still holds a share of one. Turn, a knob of type
+  Opacity are shown and typed as percents, "Scale (%)" and "Opacity
+  (%)"; the timeline still holds a share of one. Turn, a knob of type
   `angle` and a trait's `angle` are labelled "(°)".
 - **The bug.** The lab's dialogs confirm on Enter from a listener on the
   document, which let the key's own action through. The dialog closed,
@@ -326,6 +326,43 @@ BUILT.
   listener now prevents the key's action (`labs/base`,
   `useKeyboardTrap`), for every dialog of the lab.
 
+### 10. One field for a property, and the panel knows its tracks
+
+The panel's field for a property and a track's field for it are the same
+control. The panel says which animations move a property, and adds a
+track for one.
+
+BUILT (`TrackList`, `TrackLink`).
+
+- **Two meanings, two places.** The panel's field is what the actor
+  starts with. A track's field is what the property is at the playhead
+  while the animation plays. Neither changes meaning with the tab that
+  is open.
+- **One control.** A track's value is edited by `ValueField`, the
+  panel's: a slider and a number for one with bounds, the dial for a
+  trait's angle or vector, two numbers for a point and for Offset. Turn
+  stays a number, since a turn may pass 360 degrees. A dial holds 0 to
+  360, so a keyed angle turns the way the numbers run.
+- **Named as the panel names it.** A track's field has the property's
+  name, with the effect or trait it is a part of over it. Add track
+  lists each effect and trait under its own heading. A timeline lane
+  has the short name; an effect's on and off has the effect's.
+- **A first key starts at what the actor starts with**: the value its
+  panel shows, where the actor sets one, and not the trait's or the
+  effect's own.
+- **"From wherever it is"** shows the value the actor starts with,
+  greyed, and says so under it.
+- **Under a panel field**, for a trait's property, an effect's Enabled
+  and an effect's number: a button for each animation that has a track
+  for it ("Fade out moves this"), which opens that animation and puts
+  focus on the track. Where Main is one, a line says Main plays from the
+  start and its value replaces the panel's.
+- **Animate in ⟨name⟩**, under the same fields while an animation is open
+  on the Animations tab: adds the track with a key at the playhead.
+- **Not built.** A track for an actor's own property (Self), which the
+  engine has no name for. The Look tracks have no field in the panel.
+  The track rows are as tall as before.
+
 ## Order
 
-1, then 2 and 3 together, then 4, then 5. Steps 6 to 9 stand alone.
+1, then 2 and 3 together, then 4, then 5. Steps 6 to 10 stand alone.

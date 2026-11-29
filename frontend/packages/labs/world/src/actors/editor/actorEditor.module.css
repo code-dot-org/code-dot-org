@@ -477,6 +477,12 @@
   min-width: 0;
 }
 
+/* The effect or trait a track's property is a part of, over its field. */
+.trackOwner {
+  margin: 0 0 0.125rem;
+  color: var(--text-neutral-secondary, var(--text-neutral-primary));
+}
+
 .trackActs {
   display: flex;
   flex: none;
@@ -733,4 +739,13 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.125rem;
+}
+
+/* Under a panel field: the animations that move it, and adding it to one
+   (`TrackLink`). */
+.trackLink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.25rem;
 }

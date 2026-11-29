@@ -758,15 +758,27 @@ themes. Not seen with a screen reader.
 
 - **Animations is a tab**, between Look and Blocks, in the tab list they
   were already in.
-- **Each track's field is named for the track** ("Scale", "Offset X",
-  "Glow on"), and says under it when its value is between keys, held from
-  the last, or before the first; the name and that are one accessible
-  name. A number with bounds says them in its label.
+- **Each track's row is a group named for the track** ("Scale", "Glow:
+  strength"). Its field is the panel's field for the same property, named
+  as the panel names it ("Strength", "Enabled", "Offset X"). What is said
+  under it, that its value is between keys, held from the last, or before
+  the first, is the group's description and not the field's. A number
+  with bounds has a slider and a number box of one name.
+- **A trait's angle or vector is a dial**, as in the panel; the dial
+  holds an angle from 0 to 360 degrees.
 - **Key here and Remove are icons**, named for their track ("Key Scale
   here", "Remove the Scale track"). Key here is disabled where a key
   already is.
-- **Add track is a menu button** with three group headings. The headings
-  are not menu items and are skipped by the arrow keys.
+- **Add track is a menu button** with a heading for the look and one for
+  each effect and trait. The headings are not menu items and are skipped
+  by the arrow keys, so each item's accessible name says its owner too
+  ("Glow: strength") where its text does not ("Strength").
+- **A panel field says which animations move it**, as a button for each
+  under the field ("Fade out moves this", named "Show Jumps: jump
+  strength in the Fade out animation"). It opens the Animations tab on
+  that animation and moves focus to the track's field. With an animation
+  open, a field it may move has a button, "Animate in Fade out", which
+  adds the track and moves focus to it. Neither is announced.
 - **Removing a track moves focus nowhere**: the row and its buttons are
   gone, and focus falls to the page.
 - **Add New Animation is a menu button**; each item's name is what it
@@ -786,7 +798,8 @@ themes. Not seen with a screen reader.
 - **A key's ease is a select and its start a checkbox**, each named for
   its track ("From here Scale moves", "Start Scale from wherever it is").
   They appear and go as the playhead moves on and off a key, with nothing
-  announced. A field disabled by the checkbox does not say why.
+  announced. A field disabled by the checkbox shows what the actor starts
+  with, and its row's description says why.
 - **Stays when it ends is a checkbox**, disabled while Loop is ticked. The
   line that says why, and what playing the animation will do, is text
   after the row and is not tied to the box (`aria-describedby`), nor

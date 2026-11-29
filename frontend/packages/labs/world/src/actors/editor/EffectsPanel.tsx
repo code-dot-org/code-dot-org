@@ -26,6 +26,7 @@ import {EffectThumb} from '../../effect/EffectThumb';
 import {parseEffectDocument} from '../../effect/model/schema';
 import type {EffectDocument} from '../../effect/model/types';
 import {useEffectPreviews} from '../../effect/useEffectPreviews';
+import {effectTrack, knobTrack} from '../../engine/core/keyframes';
 import {requestFileAct} from '../../files/fileActs';
 import {fileLabel} from '../../files/fileLabel';
 import {IconAction} from '../../mapEditor/IconAction';
@@ -36,6 +37,7 @@ import type {ActorEffect, Block} from '../actorData';
 import styles from './actorEditor.module.css';
 import {
   addEffect,
+  effectParamId,
   effectPictures,
   effectSettings,
   effectValues,
@@ -48,6 +50,7 @@ import {
 } from './actorEdits';
 import {useAnnouncer} from './MemberParts';
 import {SortableEffect} from './SortableEffect';
+import {TrackLink} from './TrackLink';
 import {ValueField} from './ValueField';
 
 const effectDocumentOf = (contents: string): EffectDocument | null => {
@@ -378,6 +381,10 @@ export function useEffectsPanel({
                       edit(switchEffect(holder, effect.effect, text === 'true'))
                     }
                   />
+                  <TrackLink
+                    property={effectTrack(effect.effect)}
+                    label={effectNamed(effect.effect)}
+                  />
                   {backgroundOption && (
                     <ValueField
                       name={`effect-${effect.effect}-background`}
@@ -393,27 +400,38 @@ export function useEffectsPanel({
                     />
                   )}
                   {effectSettings(effect).map(setting => (
-                    <ValueField
+                    <div
                       key={`${setting.param}-${setting.socket}`}
-                      name={`effect-${effect.effect}-${setting.param}-${setting.socket}`}
-                      label={capitalize(setting.label)}
-                      type={setting.type}
-                      value={setting.value}
-                      range={setting.range}
-                      alpha={setting.alpha}
-                      pictures={effectPictureNames}
-                      isReadOnly={isReadOnly}
-                      onValue={text =>
-                        edit(
-                          setEffectSetting(
-                            holder,
-                            effect.effect,
-                            setting,
-                            text,
-                          ),
-                        )
-                      }
-                    />
+                      className={styles.property}
+                    >
+                      <ValueField
+                        name={`effect-${effect.effect}-${setting.param}-${setting.socket}`}
+                        label={capitalize(setting.label)}
+                        type={setting.type}
+                        value={setting.value}
+                        range={setting.range}
+                        alpha={setting.alpha}
+                        pictures={effectPictureNames}
+                        isReadOnly={isReadOnly}
+                        onValue={text =>
+                          edit(
+                            setEffectSetting(
+                              holder,
+                              effect.effect,
+                              setting,
+                              text,
+                            ),
+                          )
+                        }
+                      />
+                      <TrackLink
+                        property={knobTrack(
+                          effect.effect,
+                          effectParamId(effect, setting.param),
+                        )}
+                        label={`${effectNamed(effect.effect)}: ${setting.label}`}
+                      />
+                    </div>
                   ))}
                 </>
               )}

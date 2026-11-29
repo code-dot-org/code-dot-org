@@ -93,6 +93,8 @@ export interface TimelineStripProps {
    * effect's knob, a trait's property (`animationTracks`).
    */
   nameOf?: (property: string) => string | undefined;
+  /** What a track's lane is called, where that is shorter than its name. */
+  laneOf?: (property: string) => string | undefined;
   /** The key chosen, if one is: its track and its time. */
   selectedKey?: {property: string; at: number};
   onSelectKey?: (key: {property: string; at: number} | undefined) => void;
@@ -112,6 +114,7 @@ export const TimelineStrip = ({
   onTime,
   effectName,
   nameOf,
+  laneOf,
   selectedKey,
   onSelectKey,
   onMoveKey,
@@ -327,7 +330,9 @@ export const TimelineStrip = ({
       <div className={styles.timelineBody}>
         <ul className={styles.trackNames} aria-hidden="true">
           {tracks.map(([property]) => (
-            <li key={property}>{labelOf(property, effectName, nameOf)}</li>
+            <li key={property} title={labelOf(property, effectName, nameOf)}>
+              {laneOf?.(property) ?? labelOf(property, effectName, nameOf)}
+            </li>
           ))}
         </ul>
         <div

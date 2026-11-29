@@ -51,7 +51,11 @@ import {
 } from '../../blockly/projectModules';
 import {JavaScriptButton} from '../../debug/JavaScriptButton';
 import {DEFAULT_BACKDROP_COLOR} from '../../engine';
-import {parseTrack, type Timeline} from '../../engine/core/keyframes';
+import {
+  parseTrack,
+  traitTrack,
+  type Timeline,
+} from '../../engine/core/keyframes';
 import {requestFileAct} from '../../files/fileActs';
 import {fileLabel} from '../../files/fileLabel';
 import {useScriptStep} from '../../layout/TrailContext';
@@ -109,6 +113,7 @@ import {
   removeAnimationTrack,
   renameAnimation,
   removeTrait,
+  effectValues,
   setAnimationKey,
   setAnimationLength,
   setAnimationFromCurrent,
@@ -133,7 +138,7 @@ import {
   templateName,
   type AnimationTemplate,
 } from './animationTemplates';
-import {animationTracks} from './animationTracks';
+import {animationTracks, splitKey} from './animationTracks';
 import {DrawingPage} from './DrawingPage';
 import {useEffectsPanel} from './EffectsPanel';
 import {LivePreview} from './LivePreview';
@@ -145,6 +150,7 @@ import {MembersTab} from './MembersTab';
 import {renameProblem} from './selfProperties';
 import {PropertyForm, SelfProperty} from './SelfProperty';
 import {TimelineStrip} from './TimelineStrip';
+import {TrackLink, TrackLinksProvider, type TrackLinks} from './TrackLink';
 import {TrackList} from './TrackList';
 import {ValueField} from './ValueField';
 
@@ -828,17 +834,72 @@ export const ActorEditor = (props: CustomEditorProps) => {
   // What an animation of this actor may move (`animationTracks`).
   const tracks = useMemo(() => {
     const parameters = projectEffectParameters(files);
+    // Each starts a first key at what this actor starts with, as its panel
+    // says, and not at the effect's or the trait's own value.
     return animationTracks({
       pictures: isInterface ? undefined : pictureNames,
-      effects: (data?.effects ?? []).map(effect => ({
-        path: effect.effect,
-        name: effectsPanel.effectNamed(effect.effect),
-        parameters: parameters[effect.effect] ?? [],
+      effects: (data?.effects ?? []).map(effect => {
+        const set = effectValues(effect);
+        return {
+          path: effect.effect,
+          name: effectsPanel.effectNamed(effect.effect),
+          parameters: (parameters[effect.effect] ?? []).map(parameter => ({
+            ...parameter,
+            defaultValue: set.get(parameter.id) ?? parameter.defaultValue,
+          })),
+        };
+      }),
+      traits: taken.map(trait => ({
+        ...trait,
+        properties: trait.properties.map(property => ({
+          ...property,
+          default:
+            valueText(
+              (data?.values ?? []).find(
+                value => value.setter === property.setter,
+              ),
+            ) ?? property.default,
+        })),
       })),
-      traits: taken,
     });
     // `taken` and the panel are made each render, from `contents` and `files`.
   }, [files, contents, isInterface, pictureNames]);
+  // The panel's fields and the animations' tracks, each knowing the other
+  // (`TrackLink`): focus goes to a track's field once it is drawn.
+  const mainPane = useRef<HTMLDivElement>(null);
+  const [trackFocus, setTrackFocus] = useState<string>();
+  useEffect(() => {
+    if (!trackFocus || section !== 'animations') {
+      return;
+    }
+    const target = mainPane.current?.querySelector<HTMLElement>(
+      `[name^="track-${CSS.escape(trackFocus)}"]`,
+    );
+    target?.scrollIntoView?.({block: 'nearest'});
+    target?.focus();
+    setTrackFocus(undefined);
+  }, [trackFocus, section, contents, selected]);
+  const trackLinks: TrackLinks = {
+    movers: property =>
+      names.filter(name => data?.animations?.[name]?.tracks[property]),
+    addTo:
+      section === 'animations' && !isReadOnly && !data?.isData
+        ? selected
+        : undefined,
+    canAdd: property => tracks.some(track => track.property === property),
+    onAdd: property => {
+      const track = tracks.find(one => one.property === property);
+      if (data && selected && track) {
+        edit(setAnimationKey(data, selected, property, time, track.rest));
+        setTrackFocus(property);
+      }
+    },
+    onShow: (animation, property) => {
+      setSection('animations');
+      setChosen(animation);
+      setTrackFocus(property);
+    },
+  };
   // What it may act like: the project's other actors of its own purpose. A
   // game actor acting like an interface one, or the other way, would take
   // traits and a drawing made for the other place.
@@ -1100,288 +1161,307 @@ export const ActorEditor = (props: CustomEditorProps) => {
     <div className={styles.editor} data-testid="actor-editor">
       {head}
       <div className={styles.body}>
-        <div className={styles.panel}>
-          <div className={styles.tabs}>
-            <SegmentedButtons
-              size="xs"
-              selectedButtonValue={tab}
-              onChange={value => setTab(value as 'traits' | 'effects')}
-              buttons={[
-                {value: 'traits', label: 'Properties'},
-                {value: 'effects', label: 'Effects'},
-              ]}
-            />
-          </div>
-          {tab === 'effects' ? (
-            effectsPanel.list
-          ) : (
-            <div className={styles.groups}>
-              {/* What kind of thing it is, beyond its traits. */}
-              <section className={styles.group} aria-label="What it is">
-                <SimpleDropdown
-                  name="actor-acts-like"
-                  labelText="Acts like"
-                  size="s"
-                  disabled={isReadOnly}
-                  selectedValue={data.actsLike ?? ''}
-                  items={[
-                    {value: '', text: '(nothing else)'},
-                    ...others.map(([name, path]) => ({
-                      value: path,
-                      text: name,
-                    })),
-                    // Named even when it is not in the project, so the field
-                    // never says otherwise.
-                    ...(data.actsLike &&
-                    !others.some(([, path]) => path === data.actsLike)
-                      ? [{value: data.actsLike, text: data.actsLike}]
-                      : []),
-                  ]}
-                  onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                    edit(setActsLike(data, event.target.value || undefined))
-                  }
-                />
-              </section>
-              {/* The actor's own properties, closed until asked for as a
+        <TrackLinksProvider value={trackLinks}>
+          <div className={styles.panel}>
+            <div className={styles.tabs}>
+              <SegmentedButtons
+                size="xs"
+                selectedButtonValue={tab}
+                onChange={value => setTab(value as 'traits' | 'effects')}
+                buttons={[
+                  {value: 'traits', label: 'Properties'},
+                  {value: 'effects', label: 'Effects'},
+                ]}
+              />
+            </div>
+            {tab === 'effects' ? (
+              effectsPanel.list
+            ) : (
+              <div className={styles.groups}>
+                {/* What kind of thing it is, beyond its traits. */}
+                <section className={styles.group} aria-label="What it is">
+                  <SimpleDropdown
+                    name="actor-acts-like"
+                    labelText="Acts like"
+                    size="s"
+                    disabled={isReadOnly}
+                    selectedValue={data.actsLike ?? ''}
+                    items={[
+                      {value: '', text: '(nothing else)'},
+                      ...others.map(([name, path]) => ({
+                        value: path,
+                        text: name,
+                      })),
+                      // Named even when it is not in the project, so the field
+                      // never says otherwise.
+                      ...(data.actsLike &&
+                      !others.some(([, path]) => path === data.actsLike)
+                        ? [{value: data.actsLike, text: data.actsLike}]
+                        : []),
+                    ]}
+                    onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+                      edit(setActsLike(data, event.target.value || undefined))
+                    }
+                  />
+                </section>
+                {/* The actor's own properties, closed until asked for as a
                   trait is, and each with its starting value. */}
-              <section
-                ref={selfGroup}
-                className={styles.traits}
-                aria-label="Self"
-              >
-                <Accordion
-                  className={mapStyles.inspectorAccordion}
-                  items={[
-                    {
-                      id: 'self',
-                      label: (
-                        <Typography variant="body2" component="span">
-                          <strong>Self</strong>
-                        </Typography>
-                      ),
-                      content: (
-                        <div className={mapStyles.inspectorGroup}>
-                          {(data.properties ?? []).map(property => (
-                            <SelfProperty
-                              key={property.name}
-                              property={property}
-                              pictures={pictureNames}
-                              data={data}
-                              fileId={fileId}
-                              modulePath={modulePath}
-                              source={currentSources.source}
-                              onEdit={edit}
-                              // An edit reaches other files, so the project
-                              // is replaced, and the editors open on them
-                              // read it again.
-                              onProject={source =>
-                                replaceSources({...currentSources, source})
-                              }
-                              isReadOnly={isReadOnly}
-                              onGone={renamedTo =>
-                                setSelfFocus({renamedTo, on: contents})
-                              }
-                            />
-                          ))}
-                          {!isReadOnly &&
-                            (adding ? (
-                              <PropertyForm
-                                name="self-new"
-                                label="New property"
-                                initialName=""
-                                initialType="number"
-                                submit="Add"
-                                problem={name => renameProblem(data, '', name)}
-                                onSubmit={(name, type) => {
-                                  edit(addProperty(data, name, type));
-                                  setAdding(false);
-                                  setSelfNext(
-                                    `[name^="self-${CSS.escape(name)}"]`,
-                                  );
-                                }}
-                                onCancel={() => {
-                                  setAdding(false);
-                                  setSelfNext('[data-add-property]');
-                                }}
-                              />
-                            ) : (
-                              <div className={styles.acts}>
-                                <Button
-                                  variant="outlined"
-                                  color="secondary"
-                                  size="small"
-                                  data-add-property
-                                  onClick={() => {
-                                    setAdding(true);
-                                    setSelfNext('input[name="self-new-name"]');
-                                  }}
-                                >
-                                  Add property
-                                </Button>
-                              </div>
-                            ))}
-                        </div>
-                      ),
-                    },
-                  ]}
-                />
-              </section>
-              {taken.length > 0 && (
-                // The Map Editor's inspector, so a trait reads the same in
-                // both: closed until asked for, its description first and its
-                // values in the same controls (`ValueField`).
-                <div ref={traitList} className={styles.traits}>
-                  <Typography
-                    variant="body2"
-                    component="h3"
-                    className={styles.traitsHead}
-                  >
-                    Traits
-                  </Typography>
+                <section
+                  ref={selfGroup}
+                  className={styles.traits}
+                  aria-label="Self"
+                >
                   <Accordion
                     className={mapStyles.inspectorAccordion}
-                    items={taken.map(trait => ({
-                      id: trait.value,
-                      label: (
-                        <Typography
-                          variant="body2"
-                          component="span"
-                          data-trait={trait.value}
-                        >
-                          <strong>{trait.name}</strong>
-                        </Typography>
-                      ),
-                      content: (
-                        <div className={mapStyles.inspectorGroup}>
-                          {trait.description && (
-                            <Typography
-                              variant="body3"
-                              component="p"
-                              className={styles.note}
-                            >
-                              {trait.description}
-                            </Typography>
-                          )}
-                          {trait.properties
-                            .filter(property => takesValue(property.type))
-                            .map(property => (
-                              <ValueField
-                                key={property.setter}
-                                name={`trait-${property.setter}`}
-                                label={capitalize(property.name)}
-                                type={property.type}
+                    items={[
+                      {
+                        id: 'self',
+                        label: (
+                          <Typography variant="body2" component="span">
+                            <strong>Self</strong>
+                          </Typography>
+                        ),
+                        content: (
+                          <div className={mapStyles.inspectorGroup}>
+                            {(data.properties ?? []).map(property => (
+                              <SelfProperty
+                                key={property.name}
+                                property={property}
                                 pictures={pictureNames}
-                                value={
-                                  valueText(
-                                    (data.values ?? []).find(
-                                      value => value.setter === property.setter,
-                                    ),
-                                  ) ?? property.default
+                                data={data}
+                                fileId={fileId}
+                                modulePath={modulePath}
+                                source={currentSources.source}
+                                onEdit={edit}
+                                // An edit reaches other files, so the project
+                                // is replaced, and the editors open on them
+                                // read it again.
+                                onProject={source =>
+                                  replaceSources({...currentSources, source})
                                 }
                                 isReadOnly={isReadOnly}
-                                onValue={text =>
-                                  edit(setValue(data, property, text))
+                                onGone={renamedTo =>
+                                  setSelfFocus({renamedTo, on: contents})
                                 }
                               />
                             ))}
-                          <div className={styles.traitActions}>
-                            {/* Where the trait is written: its rule, opened
+                            {!isReadOnly &&
+                              (adding ? (
+                                <PropertyForm
+                                  name="self-new"
+                                  label="New property"
+                                  initialName=""
+                                  initialType="number"
+                                  submit="Add"
+                                  problem={name =>
+                                    renameProblem(data, '', name)
+                                  }
+                                  onSubmit={(name, type) => {
+                                    edit(addProperty(data, name, type));
+                                    setAdding(false);
+                                    setSelfNext(
+                                      `[name^="self-${CSS.escape(name)}"]`,
+                                    );
+                                  }}
+                                  onCancel={() => {
+                                    setAdding(false);
+                                    setSelfNext('[data-add-property]');
+                                  }}
+                                />
+                              ) : (
+                                <div className={styles.acts}>
+                                  <Button
+                                    variant="outlined"
+                                    color="secondary"
+                                    size="small"
+                                    data-add-property
+                                    onClick={() => {
+                                      setAdding(true);
+                                      setSelfNext(
+                                        'input[name="self-new-name"]',
+                                      );
+                                    }}
+                                  >
+                                    Add property
+                                  </Button>
+                                </div>
+                              ))}
+                          </div>
+                        ),
+                      },
+                    ]}
+                  />
+                </section>
+                {taken.length > 0 && (
+                  // The Map Editor's inspector, so a trait reads the same in
+                  // both: closed until asked for, its description first and its
+                  // values in the same controls (`ValueField`).
+                  <div ref={traitList} className={styles.traits}>
+                    <Typography
+                      variant="body2"
+                      component="h3"
+                      className={styles.traitsHead}
+                    >
+                      Traits
+                    </Typography>
+                    <Accordion
+                      className={mapStyles.inspectorAccordion}
+                      items={taken.map(trait => ({
+                        id: trait.value,
+                        label: (
+                          <Typography
+                            variant="body2"
+                            component="span"
+                            data-trait={trait.value}
+                          >
+                            <strong>{trait.name}</strong>
+                          </Typography>
+                        ),
+                        content: (
+                          <div className={mapStyles.inspectorGroup}>
+                            {trait.description && (
+                              <Typography
+                                variant="body3"
+                                component="p"
+                                className={styles.note}
+                              >
+                                {trait.description}
+                              </Typography>
+                            )}
+                            {trait.properties
+                              .filter(property => takesValue(property.type))
+                              .map(property => (
+                                <div
+                                  key={property.setter}
+                                  className={styles.property}
+                                >
+                                  <ValueField
+                                    name={`trait-${property.setter}`}
+                                    label={capitalize(property.name)}
+                                    type={property.type}
+                                    pictures={pictureNames}
+                                    value={
+                                      valueText(
+                                        (data.values ?? []).find(
+                                          value =>
+                                            value.setter === property.setter,
+                                        ),
+                                      ) ?? property.default
+                                    }
+                                    isReadOnly={isReadOnly}
+                                    onValue={text =>
+                                      edit(setValue(data, property, text))
+                                    }
+                                  />
+                                  {property.key && (
+                                    <TrackLink
+                                      property={traitTrack(
+                                        ...splitKey(property.key),
+                                      )}
+                                      label={`${trait.name}: ${property.name}`}
+                                    />
+                                  )}
+                                </div>
+                              ))}
+                            <div className={styles.traitActions}>
+                              {/* Where the trait is written: its rule, opened
                                 as a step on the trail, which is how a learner
                                 reads what a trait does and changes it
                                 (specs/ACTORS_AS_DATA_PLAN.md, step 7). */}
-                            {ruleSource && trait.rulePath && (
-                              <Button
-                                variant="text"
-                                size="extraSmall"
-                                aria-label={`Open the ${trait.rule} rule`}
-                                onClick={() =>
-                                  void requestFileAct({
-                                    act: 'open',
-                                    path: `${trait.rulePath}.rule`,
-                                  })
-                                }
-                              >
-                                Rule
-                              </Button>
-                            )}
-                            {!isReadOnly && (
-                              <Button
-                                variant="text"
-                                size="extraSmall"
-                                aria-label={`Remove ${trait.name}`}
-                                onClick={() => edit(removeTrait(data, trait))}
-                              >
-                                Remove
-                              </Button>
-                            )}
+                              {ruleSource && trait.rulePath && (
+                                <Button
+                                  variant="text"
+                                  size="extraSmall"
+                                  aria-label={`Open the ${trait.rule} rule`}
+                                  onClick={() =>
+                                    void requestFileAct({
+                                      act: 'open',
+                                      path: `${trait.rulePath}.rule`,
+                                    })
+                                  }
+                                >
+                                  Rule
+                                </Button>
+                              )}
+                              {!isReadOnly && (
+                                <Button
+                                  variant="text"
+                                  size="extraSmall"
+                                  aria-label={`Remove ${trait.name}`}
+                                  onClick={() => edit(removeTrait(data, trait))}
+                                >
+                                  Remove
+                                </Button>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      ),
-                    }))}
-                  />
-                </div>
-              )}
-            </div>
-          )}
-          {!isReadOnly && tab === 'effects' && (
-            <div className={styles.foot}>{effectsPanel.foot}</div>
-          )}
-          {!isReadOnly && tab === 'traits' && (
-            <div className={styles.foot}>
-              <Button
-                variant="outlined"
-                color="secondary"
-                size="small"
-                fullWidth
-                aria-haspopup="menu"
-                startIcon={
-                  <FontAwesomeV6Icon
-                    iconName="wand-magic-sparkles"
-                    iconStyle="solid"
-                  />
-                }
-                onClick={event => setEnhanceAt(event.currentTarget)}
-              >
-                Enhance Actor
-              </Button>
-              <Menu
-                open={Boolean(enhanceAt)}
-                anchorEl={enhanceAt}
-                onClose={() => setEnhanceAt(null)}
-              >
-                {untaken.map(choice => (
+                        ),
+                      }))}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+            {!isReadOnly && tab === 'effects' && (
+              <div className={styles.foot}>{effectsPanel.foot}</div>
+            )}
+            {!isReadOnly && tab === 'traits' && (
+              <div className={styles.foot}>
+                <Button
+                  variant="outlined"
+                  color="secondary"
+                  size="small"
+                  fullWidth
+                  aria-haspopup="menu"
+                  startIcon={
+                    <FontAwesomeV6Icon
+                      iconName="wand-magic-sparkles"
+                      iconStyle="solid"
+                    />
+                  }
+                  onClick={event => setEnhanceAt(event.currentTarget)}
+                >
+                  Enhance Actor
+                </Button>
+                <Menu
+                  open={Boolean(enhanceAt)}
+                  anchorEl={enhanceAt}
+                  onClose={() => setEnhanceAt(null)}
+                >
+                  {untaken.map(choice => (
+                    <MenuItem
+                      key={choice.value}
+                      onClick={() => {
+                        setEnhanceAt(null);
+                        setJustAdded(choice.value);
+                        edit(addTrait(data, choice.value));
+                      }}
+                    >
+                      <ListItemText
+                        primary={choice.name}
+                        secondary={choice.rule}
+                      />
+                    </MenuItem>
+                  ))}
+                  {untaken.length > 0 && <Divider />}
                   <MenuItem
-                    key={choice.value}
                     onClick={() => {
                       setEnhanceAt(null);
-                      setJustAdded(choice.value);
-                      edit(addTrait(data, choice.value));
+                      void requestActorEnhance({
+                        kind: 'actor',
+                        path: modulePath,
+                        name: data.name,
+                      });
                     }}
                   >
-                    <ListItemText
-                      primary={choice.name}
-                      secondary={choice.rule}
-                    />
+                    <ListItemText>Enhancements…</ListItemText>
                   </MenuItem>
-                ))}
-                {untaken.length > 0 && <Divider />}
-                <MenuItem
-                  onClick={() => {
-                    setEnhanceAt(null);
-                    void requestActorEnhance({
-                      kind: 'actor',
-                      path: modulePath,
-                      name: data.name,
-                    });
-                  }}
-                >
-                  <ListItemText>Enhancements…</ListItemText>
-                </MenuItem>
-              </Menu>
-            </div>
-          )}
-        </div>
-        <div className={styles.main}>
+                </Menu>
+              </div>
+            )}
+          </div>
+        </TrackLinksProvider>
+        <div ref={mainPane} className={styles.main}>
           {/* WHAT IT LOOKS LIKE AND WHAT IT ADDS TO THE LANGUAGE, the two
               things about an actor that need room (specs/ACTOR_BLOCKS_PLAN.md,
               step 2). The panel stays what it is. */}
@@ -1459,6 +1539,15 @@ export const ActorEditor = (props: CustomEditorProps) => {
                           tracks.find(track => track.property === property)
                             ?.name
                         }
+                        laneOf={property => {
+                          const track = tracks.find(
+                            one => one.property === property,
+                          );
+                          // An effect's own lane says which effect.
+                          return track?.type === 'boolean' && track.owner
+                            ? track.owner
+                            : track?.label;
+                        }}
                         selectedKey={selectedKey}
                         onSelectKey={setSelectedKey}
                         onMoveKey={

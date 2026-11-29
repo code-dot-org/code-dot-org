@@ -96,9 +96,14 @@ const show = (
   return {onSet, onRemove, onEase, onFromCurrent};
 };
 
-// A value between keys is named so: "Scale Between keys".
+/** A track's number box; a bounded one has a slider of the same name. */
 const field = (name: string) =>
-  screen.getByLabelText(new RegExp(`^${name}`)) as HTMLInputElement;
+  screen.getByRole('spinbutton', {
+    name: new RegExp(`^${name}`),
+  }) as HTMLInputElement;
+
+/** A track's row: its field, and what is said of its value. */
+const row = (name: string) => screen.getByRole('group', {name});
 
 describe('what an animation may move', () => {
   it('is the look, each effect and its number knobs, and each trait’s plain values', () => {
@@ -113,6 +118,17 @@ describe('what an animation may move', () => {
       ['Effects', 'Glow: strength'],
       // …nor is a trait's words.
       ['Traits', 'Has Health: amount'],
+    ]);
+    // Each is labelled as the panel labels it, under what it is a part of.
+    expect(
+      AVAILABLE.filter(track => track.owner).map(track => [
+        track.owner,
+        track.label,
+      ]),
+    ).toEqual([
+      ['Glow', 'Enabled'],
+      ['Glow', 'Strength'],
+      ['Has Health', 'Amount'],
     ]);
     const knob = AVAILABLE.find(track => track.name === 'Glow: strength')!;
     expect(knob).toMatchObject({
@@ -138,8 +154,8 @@ describe('an animation’s tracks at the playhead', () => {
   it('lists the tracks it has, and no others', () => {
     show(0);
     expect(field('Scale')).toBeInTheDocument();
-    expect(screen.queryByLabelText(/^Turn/)).toBeNull();
-    expect(screen.queryByLabelText(/^Offset X/)).toBeNull();
+    expect(screen.queryByRole('group', {name: 'Turn'})).toBeNull();
+    expect(screen.queryByRole('group', {name: 'Offset'})).toBeNull();
   });
 
   it('shows a key’s value plainly, and one between keys as such', () => {
@@ -149,14 +165,12 @@ describe('an animation’s tracks at the playhead', () => {
     expect(field('Scale').value).toBe('150');
     expect(field('Scale').closest('[class*="interpolated"]')).not.toBeNull();
     expect(field('Opacity').closest('[class*="interpolated"]')).toBeNull();
-    expect(field('Scale')).toHaveAccessibleName('Scale (%) Between keys');
+    expect(row('Scale')).toHaveAccessibleDescription('Between keys');
   });
 
   it('says a value after the last key is held, and one before the first is not said yet', () => {
     show(1.5);
-    expect(field('Scale')).toHaveAccessibleName(
-      'Scale (%) Held from the last key',
-    );
+    expect(row('Scale')).toHaveAccessibleDescription('Held from the last key');
   });
 
   it('writes a key when a value is changed, on leaving the field', () => {
@@ -186,11 +200,12 @@ describe('an animation’s tracks at the playhead', () => {
 
   it('keys the picture, and an effect on or off', () => {
     const {onSet} = show(0);
-    fireEvent.change(screen.getByLabelText('Picture'), {
+    fireEvent.change(screen.getByRole('combobox', {name: 'Picture'}), {
       target: {value: 'b.png'},
     });
     expect(onSet).toHaveBeenCalledWith('sprite', 'b.png');
-    const glow = screen.getByRole('checkbox', {name: 'Glow on'});
+    // Named as the panel names it, under the effect it is a part of.
+    const glow = within(row('Glow')).getByRole('checkbox', {name: 'Enabled'});
     expect(glow).toBeChecked();
     fireEvent.click(glow);
     expect(onSet).toHaveBeenCalledWith('effect:effects/glow', false);
@@ -204,7 +219,7 @@ describe('an animation’s tracks at the playhead', () => {
     expect(onRemove).toHaveBeenCalledWith('drawnScale');
   });
 
-  it('adds one from a menu in three groups, without those it has, at its resting value', () => {
+  it('adds one from a menu under what it is a part of, without those it has, at its resting value', () => {
     const {onSet} = show(0.5);
     fireEvent.click(screen.getByRole('button', {name: 'Add track'}));
     const menu = screen.getByRole('menu');
@@ -212,8 +227,10 @@ describe('an animation’s tracks at the playhead', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map(item => item.textContent),
-    ).toEqual(['Offset', 'Turn', 'Glow: strength', 'Has Health: amount']);
-    expect(within(menu).getByText('Traits')).toBeInTheDocument();
+    ).toEqual(['Offset', 'Turn', 'Strength', 'Amount']);
+    expect(within(menu).getByText('Look')).toBeInTheDocument();
+    expect(within(menu).getByText('Effect: Glow')).toBeInTheDocument();
+    expect(within(menu).getByText('Trait: Has Health')).toBeInTheDocument();
     fireEvent.click(
       within(menu).getByRole('menuitem', {name: 'Glow: strength'}),
     );
@@ -278,7 +295,7 @@ describe('a moving track’s key', () => {
     ).toBeNull();
   });
 
-  it('shows no value of its own while it starts from wherever it is', () => {
+  it('shows what the actor starts with while it starts from wherever it is', () => {
     show(0, {
       timeline: {
         tracks: {
@@ -290,7 +307,10 @@ describe('a moving track’s key', () => {
       },
     });
     expect(field('Opacity').disabled).toBe(true);
-    expect(field('Opacity').value).toBe('');
+    expect(field('Opacity').value).toBe('100');
+    expect(row('Opacity')).toHaveAccessibleDescription(
+      'Starts from wherever it is. Shown is what the actor starts with.',
+    );
     expect(
       (
         screen.getByLabelText(
@@ -303,7 +323,7 @@ describe('a moving track’s key', () => {
 
 describe('a track’s unit', () => {
   // specs/ANIMATION_EDITOR_PLAN.md, step 9.
-  it('is said in its label: a percent with its bounds, a turn in degrees', () => {
+  it('is said in its label: a percent, a turn in degrees', () => {
     show(0.5, {
       timeline: {
         tracks: {
@@ -312,8 +332,10 @@ describe('a track’s unit', () => {
         },
       },
     });
-    expect(screen.getByLabelText('Opacity (0 to 100%)')).toHaveValue(25);
-    expect(screen.getByLabelText('Turn (°)')).toHaveValue(90);
+    expect(field('Opacity \\(%\\)')).toHaveValue(25);
+    // Its bounds are its slider's.
+    expect(screen.getByRole('slider', {name: 'Opacity (%)'})).toHaveValue('25');
+    expect(field('Turn \\(°\\)')).toHaveValue(90);
   });
 
   it('is typed as shown and kept as a share of one', () => {

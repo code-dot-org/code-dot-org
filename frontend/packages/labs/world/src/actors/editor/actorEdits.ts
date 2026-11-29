@@ -725,6 +725,12 @@ export function effectSettings(effect: ActorEffect): EffectSetting[] {
   );
 }
 
+/** The id of an effect's parameter, by where `effectSettings` counts it. */
+export const effectParamId = (effect: ActorEffect, index: number): string =>
+  ((effect.row?.extraState as {params?: EffectParamState[]})?.params ?? [])[
+    index
+  ]?.id ?? '';
+
 /**
  * An effect's settings as the values its shader takes, by parameter id: what
  * the `add effect` row's call passes (`effectParamValuesCode`), a color as

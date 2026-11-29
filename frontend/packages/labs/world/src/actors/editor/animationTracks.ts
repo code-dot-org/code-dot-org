@@ -25,10 +25,16 @@ export type TrackValueType = 'number' | 'vector' | 'boolean' | 'picture';
 export interface AnimationTrack {
   /** The track's key in the timeline: `opacity`, `effect:…`, `trait:…`. */
   property: string;
-  /** What its row is called. */
+  /** What it is called where it stands alone: `Has Health: amount`. */
   name: string;
+  /** What its field is called under its owner, as the panel's is: `Amount`. */
+  label: string;
+  /** The effect or trait it is a part of; none for the look. */
+  owner?: string;
   group: 'Look' | 'Effects' | 'Traits';
   type: TrackValueType;
+  /** The panel's control for it, where a number or vector has one of its own. */
+  field?: 'angle' | 'vector' | 'point';
   /** What a first key holds: the property with nothing moving it. */
   rest: unknown;
   /** A number's bounds, where it has them: a knob's. */
@@ -47,13 +53,16 @@ const LOOK: AnimationTrack[] = [
   {
     property: 'drawnOffset',
     name: 'Offset',
+    label: 'Offset',
     group: 'Look',
     type: 'vector',
+    field: 'point',
     rest: {x: 0, y: 0},
   },
   {
     property: 'drawnScale',
     name: 'Scale',
+    label: 'Scale',
     group: 'Look',
     type: 'number',
     rest: 1,
@@ -62,6 +71,7 @@ const LOOK: AnimationTrack[] = [
   {
     property: 'drawnTurn',
     name: 'Turn',
+    label: 'Turn',
     group: 'Look',
     type: 'number',
     rest: 0,
@@ -70,6 +80,7 @@ const LOOK: AnimationTrack[] = [
   {
     property: 'opacity',
     name: 'Opacity',
+    label: 'Opacity',
     group: 'Look',
     type: 'number',
     rest: 1,
@@ -125,6 +136,7 @@ export function animationTracks({
           {
             property: 'sprite',
             name: 'Picture',
+            label: 'Picture',
             group: 'Look' as const,
             type: 'picture' as const,
             rest: pictures[0],
@@ -136,6 +148,8 @@ export function animationTracks({
       {
         property: effectTrack(effect.path),
         name: effect.name,
+        label: 'Enabled',
+        owner: effect.name,
         group: 'Effects' as const,
         type: 'boolean' as const,
         rest: true,
@@ -150,13 +164,17 @@ export function animationTracks({
         .map(parameter => ({
           property: knobTrack(effect.path, parameter.id),
           name: `${effect.name}: ${parameter.name}`,
+          label: capitalize(parameter.name),
+          owner: effect.name,
           group: 'Effects' as const,
           type: 'number' as const,
           rest: Number(parameter.defaultValue) || 0,
           ...(parameter.min !== undefined ? {min: parameter.min} : {}),
           ...(parameter.max !== undefined ? {max: parameter.max} : {}),
           ...(parameter.type === 'int' ? {whole: true} : {}),
-          ...(parameter.type === 'angle' ? {unit: 'degrees' as const} : {}),
+          ...(parameter.type === 'angle'
+            ? {unit: 'degrees' as const, field: 'angle' as const}
+            : {}),
         })),
     ]),
     ...traits.flatMap(trait =>
@@ -167,11 +185,16 @@ export function animationTracks({
               {
                 property: traitTrack(...splitKey(property.key)),
                 name: `${trait.name}: ${property.name}`,
+                label: capitalize(property.name),
+                owner: trait.name,
                 group: 'Traits' as const,
                 type,
                 rest: restOf(type, property.default),
                 ...(property.type === 'angle'
-                  ? {unit: 'degrees' as const}
+                  ? {unit: 'degrees' as const, field: 'angle' as const}
+                  : {}),
+                ...(property.type === 'vector' || property.type === 'point'
+                  ? {field: property.type as 'vector' | 'point'}
                   : {}),
               },
             ]
@@ -181,7 +204,11 @@ export function animationTracks({
   ];
 }
 
-const splitKey = (key: string): [string, string] => {
+const capitalize = (text: string) =>
+  text ? text[0].toUpperCase() + text.slice(1) : text;
+
+/** A trait property's key, `<trait id>.<property id>`, as its two halves. */
+export const splitKey = (key: string): [string, string] => {
   const at = key.indexOf('.');
   return [key.slice(0, at), key.slice(at + 1)];
 };
@@ -203,6 +230,7 @@ export function strayTrack(property: string): AnimationTrack {
   return {
     property,
     name,
+    label: name,
     group:
       ref.kind === 'trait'
         ? 'Traits'

@@ -4,7 +4,8 @@
 // A track is one property the animation moves. Its row holds the value at
 // the playhead — a key's as it was set; one worked out between two keys, or
 // held from the last, in italics with which it is under it — and changing it
-// writes a key there. Add track offers what this actor's animations may
+// writes a key there. The field is the one the panel edits the same property
+// with (`ValueField`), under the effect or trait it is a part of. Add track offers what this actor's animations may
 // move, in three groups (`animationTracks`); a track is removed with every
 // key it has.
 //
@@ -26,15 +27,15 @@ import {
   MenuItem,
   Typography,
 } from '@mui/material';
-import type {ChangeEvent, KeyboardEvent} from 'react';
+import type {ChangeEvent} from 'react';
 import {useState} from 'react';
 
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import TextField from '@code-dot-org/component-library/textField';
 
 import {spriteOf} from '../../appearance/paintTimeline';
+import {alignedStep} from '../../blockly/fields/FieldSlider';
 import {
   isKeyAt,
   keyAt,
@@ -44,9 +45,11 @@ import {
 } from '../../engine/core/keyframes';
 import fields from '../../formFields.module.css';
 import {IconAction} from '../../mapEditor/IconAction';
+import {parseVectorText, vectorText} from '../../mapEditor/worldProperties';
 
 import styles from './actorEditor.module.css';
 import {strayTrack, type AnimationTrack} from './animationTracks';
+import {ValueField} from './ValueField';
 
 export interface TrackListProps {
   timeline: Timeline;
@@ -67,11 +70,11 @@ export interface TrackListProps {
   isReadOnly: boolean;
 }
 
-/** What a number field shows for a value: itself, rounded, or nothing. */
-const shown = (value: number | undefined) =>
-  value === undefined ? '' : String(Math.round(value * 100) / 100);
+const KINDS = {Look: 'Look', Effects: 'Effect', Traits: 'Trait'} as const;
 
-const GROUPS = ['Look', 'Effects', 'Traits'] as const;
+/** What a track is offered under: the look, or the effect or trait it is of. */
+const heading = (track: AnimationTrack) =>
+  track.owner ? `${KINDS[track.group]}: ${track.owner}` : 'Look';
 
 /** What a track's number is multiplied by to be shown: 100 for a percent. */
 const per = (track: AnimationTrack): number =>
@@ -98,13 +101,8 @@ export const TrackList = ({
   isReadOnly,
 }: TrackListProps) => {
   const [addAt, setAddAt] = useState<HTMLElement | null>(null);
-  // What is being typed, committed on Enter or on leaving the field.
-  const [draft, setDraft] = useState<Record<string, string>>({});
-  const blurOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') {
-      (event.target as HTMLInputElement).blur();
-    }
-  };
+  // Counts what was typed and not kept, so its field shows the value again.
+  const [refused, setRefused] = useState(0);
 
   const has = Object.keys(timeline.tracks);
   // In the order offered, then any the actor can no longer be offered.
@@ -115,6 +113,10 @@ export const TrackList = ({
       .map(strayTrack),
   ];
   const offered = available.filter(track => !has.includes(track.property));
+  // The panel's own groups: each effect and each trait, under its name.
+  const sections = [...new Set(offered.map(heading))].map(
+    name => [name, offered.filter(track => heading(track) === name)] as const,
+  );
   const at = (property: string) =>
     valueAt(timeline.tracks[property] ?? [], time);
   /**
@@ -141,72 +143,39 @@ export const TrackList = ({
     return Boolean(track[0]?.current && keyAt(track, time) === track[0]);
   };
 
-  const number = (
-    track: AnimationTrack,
-    id: string,
-    label: string,
-    held: number | undefined,
-    commit: (value: number) => void,
-  ) => (
-    <TextField
-      key={id}
-      name={`track-${id}`}
-      label={label}
-      inputType="number"
-      size="s"
-      className={unkeyed(track.property) ? styles.interpolated : undefined}
-      helperMessage={unkeyed(track.property)}
-      value={
-        fromCurrent(track.property)
-          ? ''
-          : (draft[id] ?? shown(held === undefined ? held : held * per(track)))
-      }
-      disabled={isReadOnly || fromCurrent(track.property)}
-      onChange={(event: ChangeEvent<HTMLInputElement>) =>
-        setDraft(was => ({...was, [id]: event.target.value}))
-      }
-      onBlur={() => {
-        const typed = draft[id];
-        setDraft(was => {
-          const rest = {...was};
-          delete rest[id];
-          return rest;
-        });
-        if (typed === undefined || typed.trim() === '') {
-          return;
-        }
-        let value = Number(typed) / per(track);
-        if (!Number.isFinite(value)) {
-          return;
-        }
-        value = Math.max(track.min ?? -Infinity, value);
-        value = Math.min(track.max ?? Infinity, value);
-        if (track.whole) {
-          value = Math.round(value);
-        }
-        if (value !== held) {
-          commit(value);
-        }
-      }}
-      onKeyDown={blurOnEnter}
-    />
-  );
+  /** A number as its field shows it: in its unit, to two places. */
+  const numberText = (track: AnimationTrack, value: unknown) =>
+    typeof value === 'number'
+      ? String(Math.round(value * per(track) * 100) / 100)
+      : '';
+  const vectorOf = (track: AnimationTrack, value: unknown) => {
+    const held = (value ?? track.rest) as {x: number; y: number};
+    return vectorText({
+      x: Math.round(held.x * 100) / 100,
+      y: Math.round(held.y * 100) / 100,
+    });
+  };
+
+  /** What was typed for a number, as the timeline holds it, or nothing. */
+  const typedNumber = (track: AnimationTrack, text: string) => {
+    if (text.trim() === '') {
+      return undefined;
+    }
+    let value = Number(text) / per(track);
+    if (!Number.isFinite(value)) {
+      return undefined;
+    }
+    value = Math.max(track.min ?? -Infinity, value);
+    value = Math.min(track.max ?? Infinity, value);
+    return track.whole ? Math.round(value) : value;
+  };
 
   const field = (track: AnimationTrack) => {
-    const value = at(track.property);
-    if (track.type === 'boolean') {
-      return (
-        <Checkbox
-          name={`track-${track.property}`}
-          label={`${track.name} on`}
-          checked={value === true}
-          disabled={isReadOnly}
-          onChange={(event: ChangeEvent<HTMLInputElement>) =>
-            onSet(track.property, event.target.checked)
-          }
-        />
-      );
-    }
+    // The first key says "as it is": what the actor starts with is shown.
+    const current = fromCurrent(track.property);
+    const value = current ? track.rest : at(track.property);
+    const name = `track-${track.property}`;
+    const locked = isReadOnly || current;
     if (track.type === 'picture') {
       const picture = spriteOf(value);
       const held = picture
@@ -216,8 +185,8 @@ export const TrackList = ({
         : '';
       return (
         <SimpleDropdown
-          name={`track-${track.property}`}
-          labelText={track.name}
+          name={name}
+          labelText={track.label}
           size="s"
           disabled={isReadOnly}
           selectedValue={held}
@@ -237,34 +206,80 @@ export const TrackList = ({
         />
       );
     }
-    if (track.type === 'vector') {
-      const held = value as {x: number; y: number} | undefined;
-      const rest = track.rest as {x: number; y: number};
+    if (track.type === 'boolean') {
       return (
-        <div className={styles.momentPair}>
-          {number(track, `${track.property}-x`, `${track.name} X`, held?.x, x =>
-            onSet(track.property, {x, y: held?.y ?? rest.y}),
-          )}
-          {number(track, `${track.property}-y`, `${track.name} Y`, held?.y, y =>
-            onSet(track.property, {x: held?.x ?? rest.x, y}),
-          )}
-        </div>
+        <ValueField
+          name={name}
+          label={track.label}
+          type="boolean"
+          value={String(value === true)}
+          isReadOnly={locked}
+          onValue={text => onSet(track.property, text === 'true')}
+        />
+      );
+    }
+    if (track.type === 'vector') {
+      return (
+        <ValueField
+          // Drawn anew when what was typed is not kept.
+          key={`${name}-${refused}`}
+          name={name}
+          label={track.label}
+          type={track.field === 'vector' ? 'vector' : 'point'}
+          value={vectorOf(track, value)}
+          isReadOnly={locked}
+          onValue={text => {
+            const next = parseVectorText(text);
+            if (next) {
+              onSet(track.property, next);
+            } else {
+              setRefused(count => count + 1);
+            }
+          }}
+        />
       );
     }
     const unit =
       track.unit === 'percent' ? '%' : track.unit === 'degrees' ? '°' : '';
-    return number(
-      track,
-      track.property,
-      track.min !== undefined && track.max !== undefined
-        ? `${track.name} (${track.min * per(track)} to ${
-            track.max * per(track)
-          }${unit})`
-        : unit
-          ? `${track.name} (${unit})`
-          : track.name,
-      value as number | undefined,
-      next => onSet(track.property, next),
+    const bounded = track.min !== undefined && track.max !== undefined;
+    return (
+      <ValueField
+        key={`${name}-${refused}`}
+        name={name}
+        // The dial says its own degrees.
+        label={
+          unit && track.field !== 'angle'
+            ? `${track.label} (${unit})`
+            : track.label
+        }
+        type={track.field === 'angle' ? 'angle' : 'number'}
+        value={
+          track.field === 'angle' && value === undefined
+            ? '0'
+            : numberText(track, value)
+        }
+        range={
+          bounded
+            ? {
+                min: track.min! * per(track),
+                max: track.max! * per(track),
+                step:
+                  track.whole || track.unit === 'percent'
+                    ? 1
+                    : alignedStep(track.min!, track.max!),
+              }
+            : undefined
+        }
+        isReadOnly={locked}
+        onValue={text => {
+          const next = typedNumber(track, text);
+          if (next === undefined) {
+            setRefused(count => count + 1);
+          } else if (next !== value) {
+            onSet(track.property, next);
+          }
+        }}
+      />
     );
   };
 
@@ -281,7 +296,7 @@ export const TrackList = ({
         {key === keys[0] && (
           <Checkbox
             name={`track-${track.property}-current`}
-            label={`Start ${track.name} from wherever it is`}
+            label={`Start ${track.label} from wherever it is`}
             checked={Boolean(key.current)}
             disabled={isReadOnly}
             onChange={(event: ChangeEvent<HTMLInputElement>) =>
@@ -292,7 +307,7 @@ export const TrackList = ({
         {!last && (
           <SimpleDropdown
             name={`track-${track.property}-ease`}
-            labelText={`From here ${track.name} moves`}
+            labelText={`From here ${track.label} moves`}
             size="s"
             disabled={isReadOnly}
             selectedValue={key.ease ?? 'linear'}
@@ -319,16 +334,34 @@ export const TrackList = ({
       )}
       <ul className={styles.trackRows}>
         {rows.map(track => {
-          const note = unkeyed(track.property);
+          const note = fromCurrent(track.property)
+            ? `Starts from wherever it is. Shown is what ${track.owner ?? 'the actor'} starts with.`
+            : unkeyed(track.property);
           const value = at(track.property);
+          const noteId = `track-${track.property}-note`;
           return (
             <li key={track.property} className={styles.trackRow}>
-              <div className={styles.trackField}>
-                {field(track)}
-                {keyed(track)}
-                {/* A number's own field says this under it. */}
-                {note && track.type !== 'number' && track.type !== 'vector' && (
+              <div
+                className={`${styles.trackField} ${
+                  unkeyed(track.property) ? styles.interpolated : ''
+                }`}
+                role="group"
+                aria-label={track.name}
+                aria-describedby={note ? noteId : undefined}
+              >
+                {track.owner && (
                   <Typography
+                    variant="body4"
+                    component="p"
+                    className={styles.trackOwner}
+                  >
+                    {track.owner}
+                  </Typography>
+                )}
+                {field(track)}
+                {note && (
+                  <Typography
+                    id={noteId}
                     variant="body4"
                     component="p"
                     className={styles.note}
@@ -336,6 +369,7 @@ export const TrackList = ({
                     {note}
                   </Typography>
                 )}
+                {keyed(track)}
               </div>
               {!isReadOnly && (
                 <div className={styles.trackActs}>
@@ -343,7 +377,7 @@ export const TrackList = ({
                     label={`Key ${track.name} here`}
                     icon="diamond"
                     // A key here already says its value.
-                    disabled={!note}
+                    disabled={!unkeyed(track.property)}
                     onClick={() => onSet(track.property, value ?? track.rest)}
                   />
                   <IconAction
@@ -373,24 +407,21 @@ export const TrackList = ({
       )}
       {addAt && (
         <Menu open anchorEl={addAt} onClose={() => setAddAt(null)}>
-          {GROUPS.filter(group =>
-            offered.some(track => track.group === group),
-          ).flatMap((group, index) => [
-            ...(index > 0 ? [<Divider key={`${group}-rule`} />] : []),
-            <ListSubheader key={group}>{group}</ListSubheader>,
-            ...offered
-              .filter(track => track.group === group)
-              .map(track => (
-                <MenuItem
-                  key={track.property}
-                  onClick={() => {
-                    setAddAt(null);
-                    onSet(track.property, track.rest);
-                  }}
-                >
-                  <ListItemText>{track.name}</ListItemText>
-                </MenuItem>
-              )),
+          {sections.flatMap(([heading, group], index) => [
+            ...(index > 0 ? [<Divider key={`${heading}-rule`} />] : []),
+            <ListSubheader key={heading}>{heading}</ListSubheader>,
+            ...group.map(track => (
+              <MenuItem
+                key={track.property}
+                aria-label={track.name}
+                onClick={() => {
+                  setAddAt(null);
+                  onSet(track.property, track.rest);
+                }}
+              >
+                <ListItemText>{track.label}</ListItemText>
+              </MenuItem>
+            )),
           ])}
         </Menu>
       )}
