@@ -35,9 +35,9 @@ const toTick = (t: number): number =>
 /** What each track is called on its row. */
 const TRACK_NAMES: Record<string, string> = {
   sprite: 'Picture',
-  drawnOffset: 'Offset',
-  drawnScale: 'Scale',
-  drawnTurn: 'Turn',
+  drawnOffset: 'Drawn offset',
+  drawnScale: 'Drawn scale',
+  drawnTurn: 'Drawn turn',
   opacity: 'Opacity',
 };
 

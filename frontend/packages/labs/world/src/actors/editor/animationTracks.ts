@@ -1,5 +1,5 @@
-// What an animation of this actor may move: the tracks Add track offers
-// (specs/ANIMATION_EDITOR_PLAN.md, step 3).
+// What an animation of this actor may move: the tracks the panel offers
+// (specs/ANIMATION_EDITOR_PLAN.md, steps 3 and 11).
 //
 // Three groups. The LOOK is the drawing: its picture, where it is drawn
 // against the actor, how big, turned how far, how solid. An EFFECT the actor
@@ -52,8 +52,8 @@ export interface AnimationTrack {
 const LOOK: AnimationTrack[] = [
   {
     property: 'drawnOffset',
-    name: 'Offset',
-    label: 'Offset',
+    name: 'Drawn offset',
+    label: 'Drawn offset',
     group: 'Look',
     type: 'vector',
     field: 'point',
@@ -61,8 +61,8 @@ const LOOK: AnimationTrack[] = [
   },
   {
     property: 'drawnScale',
-    name: 'Scale',
-    label: 'Scale',
+    name: 'Drawn scale',
+    label: 'Drawn scale',
     group: 'Look',
     type: 'number',
     rest: 1,
@@ -70,8 +70,8 @@ const LOOK: AnimationTrack[] = [
   },
   {
     property: 'drawnTurn',
-    name: 'Turn',
-    label: 'Turn',
+    name: 'Drawn turn',
+    label: 'Drawn turn',
     group: 'Look',
     type: 'number',
     rest: 0,
@@ -124,7 +124,7 @@ export interface TrackSources {
   traits: readonly TraitChoice[];
 }
 
-/** Every track an animation of this actor may have, in the order offered. */
+/** Every track an animation of this actor may have, in the order listed. */
 export function animationTracks({
   pictures,
   effects,

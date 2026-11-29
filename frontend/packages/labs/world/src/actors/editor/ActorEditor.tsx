@@ -63,6 +63,7 @@ import {showsRuleSource, type WorldLevelProperties} from '../../levelData';
 import {gameModuleOf} from '../../mainWorld';
 import mapStyles from '../../mapEditor/mapEditor.module.css';
 import {useAfterImport} from '../../mapEditor/useAfterImport';
+import {parseVectorText} from '../../mapEditor/worldProperties';
 import {StepPageView} from '../../rules/editor/StepPage';
 import type {PlacementLook} from '../../runtime/messages';
 import {
@@ -138,10 +139,15 @@ import {
   templateName,
   type AnimationTemplate,
 } from './animationTemplates';
-import {animationTracks, splitKey} from './animationTracks';
+import {
+  animationTracks,
+  splitKey,
+  type AnimationTrack,
+} from './animationTracks';
 import {DrawingPage} from './DrawingPage';
 import {useEffectsPanel} from './EffectsPanel';
 import {LivePreview} from './LivePreview';
+import {LOOK_PROPERTIES, LookGroup, lookText} from './LookGroup';
 import {addMember, newMember, removeMember} from './memberEdits';
 import {MemberPage} from './MemberPage';
 import {memberReading} from './memberPalette';
@@ -836,6 +842,22 @@ export const ActorEditor = (props: CustomEditorProps) => {
     const parameters = projectEffectParameters(files);
     // Each starts a first key at what this actor starts with, as its panel
     // says, and not at the effect's or the trait's own value.
+    const look = (track: AnimationTrack): AnimationTrack => {
+      const property = LOOK_PROPERTIES.find(
+        one => one.track === track.property,
+      );
+      const text = property && data ? lookText(data, property) : undefined;
+      if (text === undefined) {
+        return track;
+      }
+      return {
+        ...track,
+        rest:
+          track.type === 'vector'
+            ? (parseVectorText(text) ?? track.rest)
+            : Number(text),
+      };
+    };
     return animationTracks({
       pictures: isInterface ? undefined : pictureNames,
       effects: (data?.effects ?? []).map(effect => {
@@ -861,7 +883,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
             ) ?? property.default,
         })),
       })),
-    });
+    }).map(look);
     // `taken` and the panel are made each render, from `contents` and `files`.
   }, [files, contents, isInterface, pictureNames]);
   // The panel's fields and the animations' tracks, each knowing the other
@@ -1204,6 +1226,36 @@ export const ActorEditor = (props: CustomEditorProps) => {
                     }
                   />
                 </section>
+                {/* How it is drawn, which every actor that is drawn has. */}
+                {!data.isData && (
+                  <section className={styles.traits} aria-label="Look">
+                    <Accordion
+                      className={mapStyles.inspectorAccordion}
+                      items={[
+                        {
+                          id: 'look',
+                          label: (
+                            <Typography variant="body2" component="span">
+                              <strong>Look</strong>
+                            </Typography>
+                          ),
+                          content: (
+                            <div className={mapStyles.inspectorGroup}>
+                              <LookGroup
+                                data={data}
+                                onEdit={edit}
+                                isReadOnly={isReadOnly}
+                                hasPicture={tracks.some(
+                                  track => track.property === 'sprite',
+                                )}
+                              />
+                            </div>
+                          ),
+                        },
+                      ]}
+                    />
+                  </section>
+                )}
                 {/* The actor's own properties, closed until asked for as a
                   trait is, and each with its starting value. */}
                 <section

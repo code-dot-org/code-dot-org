@@ -1,5 +1,5 @@
-// An animation's tracks at the playhead, and adding and removing them
-// (specs/ANIMATION_EDITOR_PLAN.md, step 3).
+// An animation's tracks at the playhead, and removing them
+// (specs/ANIMATION_EDITOR_PLAN.md, steps 3 and 11).
 
 import {
   cleanup,
@@ -109,9 +109,9 @@ describe('what an animation may move', () => {
   it('is the look, each effect and its number knobs, and each trait’s plain values', () => {
     expect(AVAILABLE.map(track => [track.group, track.name])).toEqual([
       ['Look', 'Picture'],
-      ['Look', 'Offset'],
-      ['Look', 'Scale'],
-      ['Look', 'Turn'],
+      ['Look', 'Drawn offset'],
+      ['Look', 'Drawn scale'],
+      ['Look', 'Drawn turn'],
       ['Look', 'Opacity'],
       ['Effects', 'Glow'],
       // A color knob is not a number, and is not offered.
@@ -153,31 +153,35 @@ describe('what an animation may move', () => {
 describe('an animation’s tracks at the playhead', () => {
   it('lists the tracks it has, and no others', () => {
     show(0);
-    expect(field('Scale')).toBeInTheDocument();
-    expect(screen.queryByRole('group', {name: 'Turn'})).toBeNull();
-    expect(screen.queryByRole('group', {name: 'Offset'})).toBeNull();
+    expect(field('Drawn scale')).toBeInTheDocument();
+    expect(screen.queryByRole('group', {name: 'Drawn turn'})).toBeNull();
+    expect(screen.queryByRole('group', {name: 'Drawn offset'})).toBeNull();
   });
 
   it('shows a key’s value plainly, and one between keys as such', () => {
     show(0.5);
     // Shares of one, shown as percents (step 9).
     expect(field('Opacity').value).toBe('50');
-    expect(field('Scale').value).toBe('150');
-    expect(field('Scale').closest('[class*="interpolated"]')).not.toBeNull();
+    expect(field('Drawn scale').value).toBe('150');
+    expect(
+      field('Drawn scale').closest('[class*="interpolated"]'),
+    ).not.toBeNull();
     expect(field('Opacity').closest('[class*="interpolated"]')).toBeNull();
-    expect(row('Scale')).toHaveAccessibleDescription('Between keys');
+    expect(row('Drawn scale')).toHaveAccessibleDescription('Between keys');
   });
 
   it('says a value after the last key is held, and one before the first is not said yet', () => {
     show(1.5);
-    expect(row('Scale')).toHaveAccessibleDescription('Held from the last key');
+    expect(row('Drawn scale')).toHaveAccessibleDescription(
+      'Held from the last key',
+    );
   });
 
   it('writes a key when a value is changed, on leaving the field', () => {
     const {onSet} = show(0.5);
-    fireEvent.change(field('Scale'), {target: {value: '300'}});
+    fireEvent.change(field('Drawn scale'), {target: {value: '300'}});
     expect(onSet).not.toHaveBeenCalled();
-    fireEvent.blur(field('Scale'));
+    fireEvent.blur(field('Drawn scale'));
     expect(onSet).toHaveBeenCalledWith('drawnScale', 3);
   });
 
@@ -190,7 +194,7 @@ describe('an animation’s tracks at the playhead', () => {
 
   it('keys the value it is between keys at, from its Key button', () => {
     const {onSet} = show(0.5);
-    fireEvent.click(screen.getByRole('button', {name: 'Key Scale here'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Key Drawn scale here'}));
     expect(onSet).toHaveBeenCalledWith('drawnScale', 1.5);
     // One keyed here already has nothing to add.
     expect(
@@ -214,27 +218,14 @@ describe('an animation’s tracks at the playhead', () => {
   it('removes a track', () => {
     const {onRemove} = show(0);
     fireEvent.click(
-      screen.getByRole('button', {name: 'Remove the Scale track'}),
+      screen.getByRole('button', {name: 'Remove the Drawn scale track'}),
     );
     expect(onRemove).toHaveBeenCalledWith('drawnScale');
   });
 
-  it('adds one from a menu under what it is a part of, without those it has, at its resting value', () => {
-    const {onSet} = show(0.5);
-    fireEvent.click(screen.getByRole('button', {name: 'Add track'}));
-    const menu = screen.getByRole('menu');
-    expect(
-      within(menu)
-        .getAllByRole('menuitem')
-        .map(item => item.textContent),
-    ).toEqual(['Offset', 'Turn', 'Strength', 'Amount']);
-    expect(within(menu).getByText('Look')).toBeInTheDocument();
-    expect(within(menu).getByText('Effect: Glow')).toBeInTheDocument();
-    expect(within(menu).getByText('Trait: Has Health')).toBeInTheDocument();
-    fireEvent.click(
-      within(menu).getByRole('menuitem', {name: 'Glow: strength'}),
-    );
-    expect(onSet).toHaveBeenCalledWith('effect:effects/glow#strength', 150);
+  it('has no way of its own to add one: the panel adds them', () => {
+    show(0.5);
+    expect(screen.queryByRole('button', {name: 'Add track'})).toBeNull();
   });
 
   it('shows a track the actor can no longer be offered, so it can be removed', () => {
@@ -256,10 +247,9 @@ describe('an animation’s tracks at the playhead', () => {
 
   it('changes nothing read only', () => {
     show(0, {isReadOnly: true});
-    expect(field('Scale')).toBeDisabled();
-    expect(screen.queryByRole('button', {name: 'Add track'})).toBeNull();
+    expect(field('Drawn scale')).toBeDisabled();
     expect(
-      screen.queryByRole('button', {name: 'Remove the Scale track'}),
+      screen.queryByRole('button', {name: 'Remove the Drawn scale track'}),
     ).toBeNull();
   });
 });
@@ -268,7 +258,7 @@ describe('a moving track’s key', () => {
   // specs/ANIMATION_EDITOR_PLAN.md, step 5.
   it('says how it is left for the next key, where there is one', () => {
     const {onEase} = show(0);
-    fireEvent.change(screen.getByLabelText('From here Scale moves'), {
+    fireEvent.change(screen.getByLabelText('From here Drawn scale moves'), {
       target: {value: 'ease-out'},
     });
     expect(onEase).toHaveBeenCalledWith('drawnScale', 'ease-out');
@@ -278,20 +268,22 @@ describe('a moving track’s key', () => {
 
   it('is not asked at the last key, nor between keys', () => {
     show(1);
-    expect(screen.queryByLabelText('From here Scale moves')).toBeNull();
+    expect(screen.queryByLabelText('From here Drawn scale moves')).toBeNull();
     cleanup();
     show(0.5);
-    expect(screen.queryByLabelText('From here Scale moves')).toBeNull();
+    expect(screen.queryByLabelText('From here Drawn scale moves')).toBeNull();
   });
 
   it('may start from wherever the property is, at its first key only', () => {
     const {onFromCurrent} = show(0);
-    fireEvent.click(screen.getByLabelText('Start Scale from wherever it is'));
+    fireEvent.click(
+      screen.getByLabelText('Start Drawn scale from wherever it is'),
+    );
     expect(onFromCurrent).toHaveBeenCalledWith('drawnScale', true);
     cleanup();
     show(1);
     expect(
-      screen.queryByLabelText('Start Scale from wherever it is'),
+      screen.queryByLabelText('Start Drawn scale from wherever it is'),
     ).toBeNull();
   });
 
@@ -335,13 +327,13 @@ describe('a track’s unit', () => {
     expect(field('Opacity \\(%\\)')).toHaveValue(25);
     // Its bounds are its slider's.
     expect(screen.getByRole('slider', {name: 'Opacity (%)'})).toHaveValue('25');
-    expect(field('Turn \\(°\\)')).toHaveValue(90);
+    expect(field('Drawn turn \\(°\\)')).toHaveValue(90);
   });
 
   it('is typed as shown and kept as a share of one', () => {
     const {onSet} = show(0);
-    fireEvent.change(field('Scale'), {target: {value: '125'}});
-    fireEvent.blur(field('Scale'));
+    fireEvent.change(field('Drawn scale'), {target: {value: '125'}});
+    fireEvent.blur(field('Drawn scale'));
     expect(onSet).toHaveBeenCalledWith('drawnScale', 1.25);
   });
 });

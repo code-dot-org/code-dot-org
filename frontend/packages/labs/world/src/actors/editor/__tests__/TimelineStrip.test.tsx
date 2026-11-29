@@ -66,7 +66,7 @@ describe('the timeline', () => {
     const {container} = show();
     expect(
       [...container.querySelectorAll('ul li')].map(li => li.textContent),
-    ).toEqual(['Offset', 'Glow']);
+    ).toEqual(['Drawn offset', 'Glow']);
     expect(container.querySelectorAll('[class*="key"]')).toHaveLength(4);
   });
 
@@ -98,7 +98,7 @@ describe('the timeline', () => {
 
   it('chooses a key when it is pressed, and moves the playhead to it', () => {
     const {onSelectKey, onTime, onMoveKey} = show();
-    const key = screen.getByRole('button', {name: 'Offset key at 0.5 s'});
+    const key = screen.getByRole('button', {name: 'Drawn offset key at 0.5 s'});
     fireEvent(key, pointer('pointerdown', 0));
     fireEvent(key, pointer('pointerup', 0));
     expect(onSelectKey).toHaveBeenLastCalledWith({
@@ -124,7 +124,7 @@ describe('the timeline', () => {
 
   it('moves a key a tick with Alt and an arrow, and deletes it', () => {
     const {onMoveKey, onDeleteKey} = show();
-    const key = screen.getByRole('button', {name: 'Offset key at 0.5 s'});
+    const key = screen.getByRole('button', {name: 'Drawn offset key at 0.5 s'});
     fireEvent.keyDown(key, {key: 'ArrowRight', altKey: true});
     expect(onMoveKey).toHaveBeenLastCalledWith('drawnOffset', 0.5, 0.6);
     // Without Alt an arrow is not a move.
@@ -136,9 +136,9 @@ describe('the timeline', () => {
 
   it('keeps focus on a key it moves, and says so', () => {
     const view = show();
-    screen.getByRole('button', {name: 'Offset key at 0.5 s'}).focus();
+    screen.getByRole('button', {name: 'Drawn offset key at 0.5 s'}).focus();
     fireEvent.keyDown(
-      screen.getByRole('button', {name: 'Offset key at 0.5 s'}),
+      screen.getByRole('button', {name: 'Drawn offset key at 0.5 s'}),
       {
         key: 'ArrowRight',
         altKey: true,
@@ -163,17 +163,17 @@ describe('the timeline', () => {
       />,
     );
     expect(
-      screen.getByRole('button', {name: 'Offset key at 0.6 s'}),
+      screen.getByRole('button', {name: 'Drawn offset key at 0.6 s'}),
     ).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Offset key moved to 0.6 s',
+      'Drawn offset key moved to 0.6 s',
     );
   });
 
   it('gives focus to the next key after a delete, or to the ruler', () => {
     const view = show();
     fireEvent.keyDown(
-      screen.getByRole('button', {name: 'Offset key at 0.5 s'}),
+      screen.getByRole('button', {name: 'Drawn offset key at 0.5 s'}),
       {
         key: 'Delete',
       },
@@ -199,10 +199,10 @@ describe('the timeline', () => {
       />,
     );
     expect(
-      screen.getByRole('button', {name: 'Offset key at 1 s'}),
+      screen.getByRole('button', {name: 'Drawn offset key at 1 s'}),
     ).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Offset key at 0.5 s deleted',
+      'Drawn offset key at 0.5 s deleted',
     );
 
     const glow = screen.getAllByRole('button', {name: /key at 0.5 s$/})[0];
@@ -257,7 +257,7 @@ describe('the timeline', () => {
 
   it('names its tracks', () => {
     expect(trackName('sprite')).toBe('Picture');
-    expect(trackName('drawnTurn')).toBe('Turn');
+    expect(trackName('drawnTurn')).toBe('Drawn turn');
     expect(trackName('effect:effects/glow', () => 'Glow')).toBe('Glow');
   });
 });

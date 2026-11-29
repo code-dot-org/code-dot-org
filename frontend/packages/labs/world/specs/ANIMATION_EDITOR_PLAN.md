@@ -1,6 +1,6 @@
 # Plan: animations that play over the look, and move any property
 
-STATUS: BUILT, November 2026, all ten steps; what each left unbuilt is
+STATUS: BUILT, November 2026, all eleven steps; what each left unbuilt is
 said under it. Follows
 specs/ANIMATION_PLAN.md, and supersedes specs/TWEENS_AS_DATA_PLAN.md.
 
@@ -360,9 +360,36 @@ BUILT (`TrackList`, `TrackLink`).
 - **Animate in ⟨name⟩**, under the same fields while an animation is open
   on the Animations tab: adds the track with a key at the playhead.
 - **Not built.** A track for an actor's own property (Self), which the
-  engine has no name for. The Look tracks have no field in the panel.
-  The track rows are as tall as before.
+  engine has no name for. The track rows are as tall as before.
+
+### 11. Tracks are added from the panel
+
+Add track and its menu go. Every property an animation may move has a
+field in the panel, and the panel is where a track is added.
+
+BUILT (`LookGroup`, `rules/animation`).
+
+- **A Look group** heads the panel's Properties, for every actor that is
+  drawn: Opacity, Drawn offset, Drawn scale and Drawn turn, each a field
+  for what the actor starts with, and Picture, which is chosen on the
+  Look tab and has no field. Each has Animate under it while an animation
+  is open, and names the animations that move it.
+- **Drawn, by name.** The tracks Offset, Scale and Turn are called Drawn
+  offset, Drawn scale and Drawn turn, as their properties are. They move
+  the picture against the actor; the actor's own position, scale and
+  turn, which rules move and collisions read, are other properties.
+- **A block may set them.** The drawn offset, scale and turn were for an
+  animation alone to set. They now have `set` blocks beside their `get`
+  blocks, an actor may start with them, and the Map Editor offers them
+  for a placement, as it offers opacity.
+- **Set while a moment plays, a value is lost.** A moment puts back what
+  it found when it began. Only the picture is kept (`keepSetPicture`).
+- **A starting point does not read them.** Pop keys Drawn scale from 100
+  percent whatever the actor starts with.
+- **Add track is gone.** An animation with no tracks says to find the
+  property in the panel. An effect's tracks are under the panel's
+  Effects; an effect the actor does not wear is added there first.
 
 ## Order
 
-1, then 2 and 3 together, then 4, then 5. Steps 6 to 10 stand alone.
+1, then 2 and 3 together, then 4, then 5. Steps 6 to 11 stand alone.

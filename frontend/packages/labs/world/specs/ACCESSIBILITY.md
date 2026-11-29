@@ -758,21 +758,24 @@ themes. Not seen with a screen reader.
 
 - **Animations is a tab**, between Look and Blocks, in the tab list they
   were already in.
-- **Each track's row is a group named for the track** ("Scale", "Glow:
-  strength"). Its field is the panel's field for the same property, named
+- **Each track's row is a group named for the track** ("Drawn scale",
+  "Glow: strength"). Its field is the panel's field for the same property, named
   as the panel names it ("Strength", "Enabled", "Offset X"). What is said
   under it, that its value is between keys, held from the last, or before
   the first, is the group's description and not the field's. A number
   with bounds has a slider and a number box of one name.
 - **A trait's angle or vector is a dial**, as in the panel; the dial
   holds an angle from 0 to 360 degrees.
-- **Key here and Remove are icons**, named for their track ("Key Scale
-  here", "Remove the Scale track"). Key here is disabled where a key
+- **Key here and Remove are icons**, named for their track ("Key Drawn
+  scale here", "Remove the Drawn scale track"). Key here is disabled where a key
   already is.
-- **Add track is a menu button** with a heading for the look and one for
-  each effect and trait. The headings are not menu items and are skipped
-  by the arrow keys, so each item's accessible name says its owner too
-  ("Glow: strength") where its text does not ("Strength").
+- **A track is added from the panel alone** (step 11): there is no Add
+  track button. The panel comes before the tracks in reading order, so
+  the way back from an empty animation to Animate is backwards through
+  the page; the empty animation's text says where to look. Animate
+  appears and goes with the tab and the chosen animation, unannounced.
+- **The Look group** is an accordion like Self. Picture is text and a
+  button, with no field.
 - **A panel field says which animations move it**, as a button for each
   under the field ("Fade out moves this", named "Show Jumps: jump
   strength in the Fade out animation"). It opens the Animations tab on
@@ -796,7 +799,8 @@ themes. Not seen with a screen reader.
   once and does not move for a reader who asked for reduced motion. What
   the picture shows is not said in words.
 - **A key's ease is a select and its start a checkbox**, each named for
-  its track ("From here Scale moves", "Start Scale from wherever it is").
+  its track ("From here Drawn scale moves", "Start Drawn scale from
+  wherever it is").
   They appear and go as the playhead moves on and off a key, with nothing
   announced. A field disabled by the checkbox shows what the actor starts
   with, and its row's description says why.

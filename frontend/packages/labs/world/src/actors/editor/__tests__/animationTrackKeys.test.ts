@@ -1,5 +1,5 @@
 // A trait track's key is the engine's own name for the property, so every
-// one Add track offers on the starter's Player is a property the running
+// one offered to the starter's Player is a property the running
 // Player has (specs/ANIMATION_EDITOR_PLAN.md, step 3).
 
 import {describe, expect, it} from 'vitest';

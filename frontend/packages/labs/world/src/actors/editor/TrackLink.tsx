@@ -37,9 +37,11 @@ export interface TrackLinkProps {
   property: string;
   /** What the property is called where it stands alone: `Glow: strength`. */
   label: string;
+  /** Main's value is the field's own, as its picture is: nothing to warn of. */
+  mainIsOwn?: boolean;
 }
 
-export const TrackLink = ({property, label}: TrackLinkProps) => {
+export const TrackLink = ({property, label, mainIsOwn}: TrackLinkProps) => {
   const links = useContext(Links);
   if (!links) {
     return null;
@@ -65,7 +67,7 @@ export const TrackLink = ({property, label}: TrackLinkProps) => {
           {name} moves this
         </Button>
       ))}
-      {movers.includes(MAIN_ANIMATION) && (
+      {movers.includes(MAIN_ANIMATION) && !mainIsOwn && (
         <Typography variant="body4" component="p" className={styles.note}>
           {MAIN_ANIMATION} plays from the start, and its value replaces this
           one.
