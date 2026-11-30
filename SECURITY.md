@@ -5,9 +5,8 @@ believe you have found a vulnerability, a privacy issue, exposed data or
 another security problem in this repository or the sites it runs, we want
 to hear from you.
 
-This file summarizes our Vulnerability Disclosure Policy. The policy itself,
-including the current status of our bug bounty program, is published at
-https://code.org/security and governs where the two differ.
+This file summarizes our Vulnerability Disclosure Policy. The policy itself
+is published at https://code.org/security and governs where the two differ.
 
 ## Reporting a vulnerability
 
@@ -27,16 +26,13 @@ The more detail you give, the faster we can triage and fix the issue. If
 you are unsure whether your research is within this policy, email
 security@code.org before going further.
 
-Bounty eligibility, if the paid program is open, is decided under the
-program's own terms; see https://code.org/security.
-
 ## Scope
 
 You may report a suspected vulnerability in any asset owned or operated by
-CodeAI. You may actively test only the targets listed as in scope in our
-Bugcrowd engagement brief, https://bugcrowd.com/engagements/codeorg, and
-only under the testing rules published there. Testing any other asset
-requires our prior written authorization.
+CodeAI. Active testing is limited to the targets and rules in our published
+policy, https://code.org/security; testing any other asset requires our
+prior written authorization. To run this code without touching our
+services, set up a local copy of this repository (see SETUP.md).
 
 This policy does not cover assets that CodeAI does not own. Report
 vulnerabilities in third-party systems to their owners.
