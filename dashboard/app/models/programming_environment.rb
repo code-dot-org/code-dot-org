@@ -23,10 +23,11 @@ class ProgrammingEnvironment < ApplicationRecord
 
   validates_uniqueness_of :name, case_sensitive: false
 
-  alias_method :categories, :programming_environment_categories
   has_many :programming_environment_categories, -> {order(:position)}, dependent: :destroy
   has_many :programming_classes, dependent: :destroy
   has_many :programming_expressions, dependent: :destroy
+
+  alias_method :categories, :programming_environment_categories
 
   after_destroy :remove_serialization
 
