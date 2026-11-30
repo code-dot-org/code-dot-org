@@ -6,20 +6,20 @@ import {queryParams} from '@cdo/apps/code-studio/utils';
 
 import {
   bodyBox,
-  boxesOverlap,
+  bodiesTouch,
   CollisionBox,
+  CONTACT_EPSILON,
   PhysicsBox,
   PLATFORM_GRAVITY,
-  TOUCH_SLACK,
   touchesWall,
   wallBox,
 } from './platformPhysics';
 
 export interface OverlayBox extends CollisionBox {
   kind: 'wall' | 'body';
-  /** Two bodies touch when they overlap. A body and a block touch when
-      touchesWall holds, unless the sprite only rests on the block and
-      `ignoresFooting` is true for it. */
+  /** Two sprites touch when bodiesTouch holds for their `spriteTouchBody`
+      boxes. A body and a block touch when touchesWall holds, unless the
+      sprite only rests on the block and `ignoresFooting` is true for it. */
   touching: boolean;
 }
 
@@ -33,15 +33,23 @@ export function collisionOverlayBoxes<Sprite extends PhysicsBox>(
   sprites: Sprite[],
   walls: PhysicsBox[],
   gravityOf: (sprite: Sprite) => number = () => PLATFORM_GRAVITY,
-  ignoresFooting: (sprite: Sprite) => boolean = () => false
+  ignoresFooting: (sprite: Sprite) => boolean = () => false,
+  spriteTouchBody: (sprite: Sprite) => CollisionBox = sprite =>
+    bodyBox(sprite, gravityOf(sprite))
 ): OverlayBox[] {
   const bodies = sprites.map(sprite => bodyBox(sprite, gravityOf(sprite)));
+  const touchBodies = sprites.map(spriteTouchBody);
   const restsOn = (body: CollisionBox, wall: PhysicsBox) => {
     const box = wallBox(wall);
-    return Math.abs(body.y + body.halfH - (box.y - box.halfH)) <= TOUCH_SLACK;
+    return (
+      Math.abs(body.y + body.halfH - (box.y - box.halfH)) <= CONTACT_EPSILON
+    );
   };
   const touchesBlock = (sprite: Sprite, wall: PhysicsBox) =>
-    touchesWall(sprite, wall, gravityOf(sprite)) &&
+    touchesWall(sprite, wall, gravityOf(sprite), () => [
+      ...walls.filter(other => other !== wall).map(wallBox),
+      ...touchBodies.filter((_, i) => sprites[i] !== sprite),
+    ]) &&
     !(ignoresFooting(sprite) && restsOn(bodies[sprites.indexOf(sprite)], wall));
   return [
     ...walls.map(wall => ({
@@ -54,7 +62,9 @@ export function collisionOverlayBoxes<Sprite extends PhysicsBox>(
       kind: 'body' as const,
       touching:
         walls.some(wall => touchesBlock(sprite, wall)) ||
-        bodies.some((other, j) => j !== i && boxesOverlap(bodies[i], other)),
+        touchBodies.some(
+          (other, j) => j !== i && bodiesTouch(touchBodies[i], other)
+        ),
     })),
   ];
 }

@@ -63,7 +63,7 @@ import {
   PATROLLER_WEIGHTLESS_GRAVITY,
   PLATFORM_GRAVITY,
   bodyBox,
-  boxesOverlap,
+  bodiesTouch,
   canStartJump,
   jumpSpeedFromBelow,
   MAX_GRACE_DROP,
@@ -1549,10 +1549,28 @@ export default class SpriteLab2Engine extends SpriteLab {
     if (spriteIsWall !== targetIsWall) {
       const wall = spriteIsWall ? sprite : target;
       const other = spriteIsWall ? target : sprite;
+      // The boxes besides this wall that `other`'s body could rest against.
+      const otherBoxes = () => [
+        ...this.wallsThisFrame_(this.library)
+          .filter(each => each !== wall)
+          .map(wallBox),
+        ...Object.values(this.library.nativeSpriteMap)
+          .filter(
+            each => each !== other && each.group !== 'walls' && !each.removed
+          )
+          .map(each => this.spriteTouchBody_(each)),
+      ];
       // The stock test counts any overlap of the whole picture, which is
       // wider than the body, so it counts a corner brush. It misses a body
       // that rests on a block without overlapping it.
-      if (touchesWall(this.measuredBox_(other), wall, this.gravityOf_(other))) {
+      if (
+        touchesWall(
+          this.measuredBox_(other),
+          wall,
+          this.gravityOf_(other),
+          this.usesPlatformPhysics_ ? otherBoxes : undefined
+        )
+      ) {
         return true;
       }
       // In a platform scene sprites are stopped where their bodies meet a
@@ -1564,9 +1582,20 @@ export default class SpriteLab2Engine extends SpriteLab {
     if (spriteIsWall || !this.usesPlatformPhysics_) {
       return undefined;
     }
-    return boxesOverlap(
-      bodyBox(this.measuredBox_(sprite), this.gravityOf_(sprite)),
-      bodyBox(this.measuredBox_(target), this.gravityOf_(target))
+    return bodiesTouch(
+      this.spriteTouchBody_(sprite),
+      this.spriteTouchBody_(target)
+    );
+  }
+
+  // The sprite's body for a touch with another sprite: anchored at the
+  // bottom of its picture, or at the top under upward gravity. A sprite the
+  // physics does not move is measured the same way, though against blocks
+  // its body stays at the bottom of its picture (see gravityOf_).
+  spriteTouchBody_(sprite) {
+    return bodyBox(
+      this.measuredBox_(sprite),
+      isPlayerGroup(sprite.group) ? this.platformGravity_ : this.bodyGravity_()
     );
   }
 
@@ -1614,7 +1643,8 @@ export default class SpriteLab2Engine extends SpriteLab {
       sprites,
       this.wallsThisFrame_(library),
       sprite => this.gravityOf_(sprite),
-      sprite => !this.resolvesMovement_(sprite)
+      sprite => !this.resolvesMovement_(sprite),
+      sprite => this.spriteTouchBody_(sprite)
     ).forEach(box => {
       p5.fill(...COLLISION_BOX_FILLS[box.kind][box.touching ? 1 : 0]);
       p5.rect(box.x, box.y, box.halfW * 2, box.halfH * 2);
