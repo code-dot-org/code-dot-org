@@ -4,6 +4,8 @@ import I18n from './i18n';
 export interface Dataset {
   id: string;
   name: string;
+  path: string;
+  metadataPath: string;
   isToy?: boolean;
   imagePath?: string;
   rowCount: number;
@@ -13,8 +15,11 @@ export interface Dataset {
 // Cached copy of the localized datasets manifest.
 let allDatasets: Dataset[] | undefined;
 
-export function getAvailableDatasets(specificDatasets?: string[]): Dataset[] {
-  const datasets = getDatasets();
+export function getAvailableDatasets(
+  specificDatasets?: string[],
+  storedDatasets: Dataset[] = []
+): Dataset[] {
+  const datasets = getDatasets(storedDatasets);
   // Filter datasets by a specified array (in Levelbuilder) or filter out toy datasets.
   const availableDatasets =
     specificDatasets && specificDatasets.length > 1
@@ -26,15 +31,19 @@ export function getAvailableDatasets(specificDatasets?: string[]): Dataset[] {
 }
 
 /**
- * Returns all the dataset information stored in the datasets manifest.
- * @returns {Object[]}
+ * Returns the bundled datasets and the datasets that levelbuilders saved. A
+ * saved dataset replaces the bundled dataset with its ID.
  */
-export function getDatasets(): Dataset[] {
+export function getDatasets(storedDatasets: Dataset[] = []): Dataset[] {
   // Cache the localization since this shouldn't change.
   if (!allDatasets) {
     allDatasets = localizeDatasets(datasetsManifest.datasets);
   }
-  return allDatasets;
+  const storedIds = new Set(storedDatasets.map(dataset => dataset.id));
+  return [
+    ...allDatasets.filter(dataset => !storedIds.has(dataset.id)),
+    ...storedDatasets,
+  ];
 }
 
 /**

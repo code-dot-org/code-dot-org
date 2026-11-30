@@ -5,7 +5,7 @@ import {Button, Divider, Typography} from '@mui/material';
 import classNames from 'classnames';
 import React, {useRef, useState} from 'react';
 
-import {getAssetPath} from '../assetPath';
+import {datasetFileUrl, getAssetPath} from '../assetPath';
 import {MIN_CSV_ROWS, MIN_CSV_COLUMNS} from '../csvReaderWrapper';
 import {invalidatePendingDatasetLoads} from '../datasetLoad';
 import {getDatasets, getAvailableDatasets} from '../datasetManifest';
@@ -27,6 +27,7 @@ import styles from './selectDataset.module.scss';
 const SelectDataset = () => {
   const dispatch = useAppDispatch();
   const specifiedDatasets = useAppSelector(getSpecifiedDatasets);
+  const storedDatasets = useAppSelector(state => state.storedDatasets);
   const name = useAppSelector(state => state.name);
   const csvfile = useAppSelector(state => state.csvfile);
   const invalidData = useAppSelector(state => state.invalidData);
@@ -48,14 +49,15 @@ const SelectDataset = () => {
     dispatch(setSelectedCSVAction(csvfilePath));
 
   const handleDatasetClick = (id: string) => {
-    const assetPath = getAssetPath();
-    const dataset = getDatasets().find(dataset => dataset.id === id);
+    const dataset = getDatasets(storedDatasets).find(
+      dataset => dataset.id === id
+    );
 
     // Don't process the click if we're just clicking the current
     // dataset again.
     if (dataset && dataset.name !== name) {
-      const csvPath = assetPath + dataset.path;
-      const jsonPath = assetPath + dataset.metadataPath;
+      const csvPath = datasetFileUrl(dataset.path);
+      const jsonPath = datasetFileUrl(dataset.metadataPath);
 
       if (isUploadRejected) {
         setUploadedFile(undefined);
@@ -118,7 +120,7 @@ const SelectDataset = () => {
   };
 
   const invalidDataMessage = getInvalidDataMessage();
-  const datasets = getAvailableDatasets(specifiedDatasets);
+  const datasets = getAvailableDatasets(specifiedDatasets, storedDatasets);
 
   const assetPath = getAssetPath();
 
