@@ -43,7 +43,6 @@ import {projectInfoFromChannel} from '../../project/projectInfo';
 import {LevelStep as LevelStepContent} from '../../types';
 import {usePathwayContext} from '../PathwayContext';
 
-import GeneratingProject from './GeneratingProject';
 import {useGenerateProject} from './useGenerateProject';
 import {useStepInstructions} from './useStepInstructions';
 import {useStepValidation} from './useStepValidation';
@@ -142,6 +141,7 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
     checkpoint,
     statusMap,
     progress,
+    isReadonly,
     saveGeneratedInstructions,
     recordValidation,
     aiContext,
@@ -158,8 +158,6 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
   useEffect(() => {
     if (buildProject) setBuildRequested(false);
   }, [buildProject, setBuildRequested]);
-  const [settled, setSettled] = useState(false);
-  const settle = useCallback(() => setSettled(true), []);
   // Keyed on the project's strings, not the channel, which changes on every save.
   const {name: projectName, description: projectDescription} =
     projectInfoFromChannel(step.project ? channel : undefined);
@@ -208,15 +206,16 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
     saveGeneratedInstructions,
     aichatContext: aiContext,
   });
-  // The lab's own Continue button advances the step. A step whose work is
-  // checked waits for work that passes, for enough failed checks that the
-  // judge may be at fault, or for the chat to reach its reply limit, unless no
-  // judge can run: the shell makes no AI calls, or the lab takes no part in
-  // checking.
+  // The lab's Continue button advances the step (always while read-only,
+  // where no check can open it). A step whose work is checked waits for work
+  // that passes, for enough failed checks that the judge may be at fault, or
+  // for the chat to reach its reply limit, unless no judge can run: the shell
+  // makes no AI calls, or the lab takes no part in checking.
   const entry = progress.steps[step.id];
   const unlockReason = continueUnlockReason(entry);
   const aiAvailable = isAdaptiveAiAvailable();
   const continueEnabled =
+    isReadonly ||
     !step.validation ||
     !aiAvailable ||
     !workAdapterFor(levelProperties.appName) ||
@@ -226,7 +225,17 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
   // handle the lab's chat hands back. The chat's replies open Continue on
   // the reply limit alone.
   const [chat, setChat] = useState<ChatHandle>();
-  const chatHost = useMemo(() => ({onChatReady: setChat}), []);
+  const chatHost = useMemo(
+    () => ({
+      onChatReady: setChat,
+      analyticsProperties: {
+        pathwayId: pathway.id,
+        checkpointId: checkpoint.id,
+        stepId: step.id,
+      },
+    }),
+    [pathway.id, checkpoint.id, step.id]
+  );
   const latestValidationAttempt = latestValidation(entry);
   const checkedBuilds = workAttempts(entry).length;
   const recordStepValidation = useCallback(
@@ -351,7 +360,7 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
       : undefined;
   return (
     <div className={styles.levelHost}>
-      {ready && (!buildProject || settled) ? (
+      {ready ? (
         <ExternalNavigationContext.Provider value={navigation}>
           <ChatHostContext.Provider value={chatHost}>
             <Suspense fallback={<Loading isLoading />}>
@@ -363,8 +372,6 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
             </Suspense>
           </ChatHostContext.Provider>
         </ExternalNavigationContext.Provider>
-      ) : buildProject ? (
-        <GeneratingProject ready={ready} onSettled={settle} />
       ) : (
         <Loading isLoading loadingText={loadingText} />
       )}
