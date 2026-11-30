@@ -565,6 +565,30 @@ class ProjectsControllerTest < ActionController::TestCase
     end
   end
 
+  test 'submission status is project_type_not_allowed for a legacy project type' do
+    sign_in_with_request @project_owner
+    Project.stubs(:find_by).returns(@test_project)
+    @controller.stubs(:get_storage_id_and_project_id).returns([123, 456])
+    @test_project.stubs(:project_type).returns('artist')
+    get :submission_status, params: {project_type: 'artist', channel_id: '123456'}
+    assert_response :success
+    assert_equal SharedConstants::PROJECT_SUBMISSION_STATUS[:PROJECT_TYPE_NOT_ALLOWED], JSON.parse(@response.body)["status"]
+  end
+
+  test 'submission status is sharing_disabled for every publishable type when owner has sharing disabled' do
+    sign_in_with_request @project_owner
+    Project.stubs(:find_by).returns(@test_project)
+    @controller.stubs(:get_storage_id_and_project_id).returns([123, 456])
+    @test_project.stubs(:owner).returns(@project_owner)
+    @project_owner.stubs(:sharing_disabled?).returns(true)
+    SharedConstants::ALL_PUBLISHABLE_PROJECT_TYPES.each do |project_type|
+      @test_project.stubs(:project_type).returns(project_type)
+      get :submission_status, params: {project_type: project_type, channel_id: '123456'}
+      assert_response :success
+      assert_equal SharedConstants::PROJECT_SUBMISSION_STATUS[:SHARING_DISABLED], JSON.parse(@response.body)["status"], project_type
+    end
+  end
+
   test 'submission status returns forbidden for non-project owner' do
     sign_in_with_request @non_project_owner
     Project.stubs(:find_by).returns(@test_project)
