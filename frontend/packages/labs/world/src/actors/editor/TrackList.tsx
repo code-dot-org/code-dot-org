@@ -1,17 +1,20 @@
 // An animation's tracks, each with its value at the playhead
 // (specs/ANIMATION_EDITOR_PLAN.md, steps 3 and 11).
 //
-// A track is one property the animation moves. Its row holds the value at
-// the playhead — a key's as it was set; one worked out between two keys, or
-// held from the last, in italics with which it is under it — and changing it
-// writes a key there. The field is the one the panel edits the same property
-// with (`ValueField`), under the effect or trait it is a part of. A track is
+// A track is one property the animation moves. Its row is one line: its
+// name, over the effect or trait it is a part of; the value at the playhead —
+// a key's as it was set; one worked out between two keys, or held from the
+// last, in italics with which it is under the name — and the buttons that key
+// and remove it. Changing the value writes a key there. The field is the one
+// the panel edits the same property with (`ValueField`), its label unseen
+// beside the name. A track is
 // added from the panel, under the property it moves (`TrackLink`), and is
 // removed with every key it has.
 //
 // A number or a vector moves between its keys, so a key of one says more
-// (step 5): how it is left for the next key, and, for the first, whether it
-// is the property as it is when the animation starts. That is what makes a
+// (step 5), on a second line while the playhead is on it: how it is left for
+// the next key, and, for the first, whether it is the property as it is when
+// the animation starts. That is what makes a
 // fade a fade from wherever the actor is.
 //
 // Only the tracks the animation HAS are listed. A property it does not
@@ -64,6 +67,14 @@ export interface TrackListProps {
 /** What a track's number is multiplied by to be shown: 100 for a percent. */
 const per = (track: AnimationTrack): number =>
   track.unit === 'percent' ? 100 : 1;
+
+/** The unit a number's name says; the dial says its own degrees. */
+const unit = (track: AnimationTrack): string =>
+  track.unit === 'percent'
+    ? '%'
+    : track.unit === 'degrees' && track.field !== 'angle'
+      ? '°'
+      : '';
 
 /** How a key is left for the next, as a tween's curve is worded. */
 const EASE_NAMES: Array<{value: Ease; text: string}> = [
@@ -166,6 +177,7 @@ export const TrackList = ({
         <SimpleDropdown
           name={name}
           labelText={track.label}
+          isLabelVisible={false}
           size="s"
           disabled={isReadOnly}
           selectedValue={held}
@@ -189,7 +201,8 @@ export const TrackList = ({
       return (
         <ValueField
           name={name}
-          label={track.label}
+          // The name is beside it.
+          label="On"
           type="boolean"
           value={String(value === true)}
           isReadOnly={locked}
@@ -218,19 +231,12 @@ export const TrackList = ({
         />
       );
     }
-    const unit =
-      track.unit === 'percent' ? '%' : track.unit === 'degrees' ? '°' : '';
     const bounded = track.min !== undefined && track.max !== undefined;
     return (
       <ValueField
         key={`${name}-${refused}`}
         name={name}
-        // The dial says its own degrees.
-        label={
-          unit && track.field !== 'angle'
-            ? `${track.label} (${unit})`
-            : track.label
-        }
+        label={unit(track) ? `${track.label} (${unit(track)})` : track.label}
         type={track.field === 'angle' ? 'angle' : 'number'}
         value={
           track.field === 'angle' && value === undefined
@@ -270,12 +276,16 @@ export const TrackList = ({
       return null;
     }
     const last = key === keys[keys.length - 1];
+    if (last && key !== keys[0]) {
+      return null;
+    }
     return (
       <>
         {key === keys[0] && (
           <Checkbox
             name={`track-${track.property}-current`}
-            label={`Start ${track.label} from wherever it is`}
+            label="From wherever it is"
+            size="s"
             checked={Boolean(key.current)}
             disabled={isReadOnly}
             onChange={(event: ChangeEvent<HTMLInputElement>) =>
@@ -286,7 +296,7 @@ export const TrackList = ({
         {!last && (
           <SimpleDropdown
             name={`track-${track.property}-ease`}
-            labelText={`From here ${track.label} moves`}
+            labelText="Then moves"
             size="s"
             disabled={isReadOnly}
             selectedValue={key.ease ?? 'linear'}
@@ -315,42 +325,38 @@ export const TrackList = ({
       <ul className={styles.trackRows}>
         {rows.map(track => {
           const note = fromCurrent(track.property)
-            ? `Starts from wherever it is. Shown is what ${track.owner ?? 'the actor'} starts with.`
+            ? `Shown is what ${track.owner ?? 'the actor'} starts with.`
             : unkeyed(track.property);
           const value = at(track.property);
           const noteId = `track-${track.property}-note`;
+          const options = keyed(track);
           return (
-            <li key={track.property} className={styles.trackRow}>
-              <div
-                className={`${styles.trackField} ${
-                  unkeyed(track.property) ? styles.interpolated : ''
-                }`}
-                role="group"
-                aria-label={track.name}
-                aria-describedby={note ? noteId : undefined}
-              >
+            <li
+              key={track.property}
+              className={`${styles.trackRow} ${
+                unkeyed(track.property) ? styles.interpolated : ''
+              }`}
+              role="group"
+              aria-label={track.name}
+              aria-describedby={note ? noteId : undefined}
+            >
+              <div className={styles.trackName}>
+                <Typography variant="body3" component="p">
+                  {track.label}
+                  {unit(track) && ` (${unit(track)})`}
+                </Typography>
                 {track.owner && (
-                  <Typography
-                    variant="body4"
-                    component="p"
-                    className={styles.trackOwner}
-                  >
+                  <Typography variant="body4" component="p">
                     {track.owner}
                   </Typography>
                 )}
-                {field(track)}
                 {note && (
-                  <Typography
-                    id={noteId}
-                    variant="body4"
-                    component="p"
-                    className={styles.note}
-                  >
+                  <Typography id={noteId} variant="body4" component="p">
                     {note}
                   </Typography>
                 )}
-                {keyed(track)}
               </div>
+              <div className={styles.trackValue}>{field(track)}</div>
               {!isReadOnly && (
                 <div className={styles.trackActs}>
                   <IconAction
@@ -367,6 +373,7 @@ export const TrackList = ({
                   />
                 </div>
               )}
+              {options && <div className={styles.trackKey}>{options}</div>}
             </li>
           );
         })}

@@ -4,8 +4,12 @@
 // animation like any other, and nothing remembers what it started as. The
 // ones that leave the actor changed (a fade, a teleport) stay when they
 // end; the rest are moments and put back what they moved.
+//
+// Each is written for an actor drawn plainly: solid, at its own size, where
+// it stands, unturned. `templateTimeline` makes it for the actor it is added
+// to, so Pop on an actor drawn at 150 percent swells from 150.
 
-import type {Timeline} from '../../engine/core/keyframes';
+import type {Key, Timeline} from '../../engine/core/keyframes';
 
 export interface AnimationTemplate {
   id: string;
@@ -165,4 +169,50 @@ export function templateName(
     name = `${template.name} ${count}`;
   }
   return name;
+}
+
+/** What an actor starts with, for each look property it does not leave plain. */
+export type LookStarts = Readonly<Record<string, unknown>>;
+
+/**
+ * A template's timeline for an actor that starts with `starts`: opacity and
+ * drawn scale as shares of the actor's, drawn offset and turn from the
+ * actor's.
+ */
+export function templateTimeline(
+  template: AnimationTemplate,
+  starts: LookStarts,
+): Timeline {
+  const share = (property: string) => {
+    const held = starts[property];
+    return typeof held === 'number' && Number.isFinite(held) ? held : 1;
+  };
+  const turn = starts.drawnTurn;
+  const offset = starts.drawnOffset as {x: number; y: number} | undefined;
+  // To four places: 1.3 of 1.5 is not 1.9500000000000002.
+  const tidy = (value: number) => Math.round(value * 1e4) / 1e4;
+  const made: Record<string, (value: unknown) => unknown> = {
+    opacity: value => tidy((value as number) * share('opacity')),
+    drawnScale: value => tidy((value as number) * share('drawnScale')),
+    drawnTurn: value =>
+      tidy((value as number) + (typeof turn === 'number' ? turn : 0)),
+    drawnOffset: value => {
+      const at = value as {x: number; y: number};
+      return {
+        x: tidy(at.x + (offset?.x ?? 0)),
+        y: tidy(at.y + (offset?.y ?? 0)),
+      };
+    },
+  };
+  return {
+    ...template.timeline,
+    tracks: Object.fromEntries(
+      Object.entries(template.timeline.tracks).map(([property, keys]) => [
+        property,
+        made[property]
+          ? keys.map((key: Key) => ({...key, value: made[property](key.value)}))
+          : keys,
+      ]),
+    ),
+  };
 }

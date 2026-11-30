@@ -1,6 +1,6 @@
 # Plan: animations that play over the look, and move any property
 
-STATUS: BUILT, November 2026, all eleven steps; what each left unbuilt is
+STATUS: BUILT, November 2026, all twelve steps; what each left unbuilt is
 said under it. Follows
 specs/ANIMATION_PLAN.md, and supersedes specs/TWEENS_AS_DATA_PLAN.md.
 
@@ -192,9 +192,9 @@ BUILT, in the engine and the editor:
   back. The key still holds a value, which is what the editor's preview
   uses.
 - **In the editor.** With the playhead on a key of a number or a vector,
-  the track's row has "From here ⟨track⟩ moves", unless the key is the
-  last, and on the first key "Start ⟨track⟩ from wherever it is", which
-  empties and disables the value's field. Setting a key's value keeps its
+  the track's row has a second line: "Then moves", unless the key is the
+  last, and on the first key "From wherever it is", which disables the
+  value's field. Setting a key's value keeps its
   ease and clears `current`.
 
 BUILT, the rest:
@@ -346,14 +346,13 @@ BUILT (`TrackList`, `TrackLink`).
   stays a number, since a turn may pass 360 degrees. A dial holds 0 to
   360, so a keyed angle turns the way the numbers run.
 - **Named as the panel names it.** A track's field has the property's
-  name, with the effect or trait it is a part of over it. Add track
-  lists each effect and trait under its own heading. A timeline lane
+  name, with the effect or trait it is a part of. A timeline lane
   has the short name; an effect's on and off has the effect's.
 - **A first key starts at what the actor starts with**: the value its
   panel shows, where the actor sets one, and not the trait's or the
   effect's own.
 - **"From wherever it is"** shows the value the actor starts with,
-  greyed, and says so under it.
+  greyed, and says so under the name.
 - **Under a panel field**, for a trait's property, an effect's Enabled
   and an effect's number: a button for each animation that has a track
   for it ("Fade out moves this"), which opens that animation and puts
@@ -362,7 +361,7 @@ BUILT (`TrackList`, `TrackLink`).
 - **Animate in ⟨name⟩**, under the same fields while an animation is open
   on the Animations tab: adds the track with a key at the playhead.
 - **Not built.** A track for an actor's own property (Self), which the
-  engine has no name for. The track rows are as tall as before.
+  engine has no name for.
 
 ### 11. Tracks are added from the panel
 
@@ -384,14 +383,37 @@ BUILT (`LookGroup`, `rules/animation`).
   animation alone to set. They now have `set` blocks beside their `get`
   blocks, an actor may start with them, and the Map Editor offers them
   for a placement, as it offers opacity.
-- **Set while a moment plays, a value is lost.** A moment puts back what
-  it found when it began. Only the picture is kept (`keepSetPicture`).
-- **A starting point does not read them.** Pop keys Drawn scale from 100
-  percent whatever the actor starts with.
 - **Add track is gone.** An animation with no tracks says to find the
   property in the panel. An effect's tracks are under the panel's
   Effects; an effect the actor does not wear is added there first.
 
+### 12. A track is one line, and the actor's values are kept
+
+BUILT (`TrackList`, `animationTemplates`, `rules/animation`).
+
+- **One line a track.** A track's row is its name, its value and its two
+  buttons, with a rule between rows and no box. The effect or trait it is
+  a part of is under the name, and so is what is said of a value that is
+  not keyed here. The field has no label of its own to see. The list is
+  as wide as the timeline.
+- **A key's options are a second line**, while the playhead is on a key
+  of a number or a vector: "From wherever it is" on the first key, "Then
+  moves" on any key but the last.
+- **A starting point is made for the actor.** Each is written for an
+  actor drawn plainly. Added to an actor, its opacity and drawn scale
+  are taken as shares of what the actor starts with, and its drawn
+  offset and turn are counted from the actor's. Pop on an actor drawn at
+  150 percent swells from 150 to 195.
+- **A value set while a moment plays is kept.** A moment puts back what
+  it found when it began. Where a `set` block gives one of its
+  properties another value meanwhile, that value is what it puts back.
+  This was so for the picture alone. It is told by the property no
+  longer holding what the moments last left there, so a rule that moves
+  the property every tick is taken for a `set`, and the moment ends at
+  the rule's value.
+- **Not built.** The name column does not line up with the timeline's
+  lane names above it.
+
 ## Order
 
-1, then 2 and 3 together, then 4, then 5. Steps 6 to 11 stand alone.
+1, then 2 and 3 together, then 4, then 5. Steps 6 to 12 stand alone.

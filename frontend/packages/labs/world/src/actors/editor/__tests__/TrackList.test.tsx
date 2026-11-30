@@ -209,7 +209,7 @@ describe('an animation’s tracks at the playhead', () => {
     });
     expect(onSet).toHaveBeenCalledWith('sprite', 'b.png');
     // Named as the panel names it, under the effect it is a part of.
-    const glow = within(row('Glow')).getByRole('checkbox', {name: 'Enabled'});
+    const glow = within(row('Glow')).getByRole('checkbox', {name: 'On'});
     expect(glow).toBeChecked();
     fireEvent.click(glow);
     expect(onSet).toHaveBeenCalledWith('effect:effects/glow', false);
@@ -258,32 +258,36 @@ describe('a moving track’s key', () => {
   // specs/ANIMATION_EDITOR_PLAN.md, step 5.
   it('says how it is left for the next key, where there is one', () => {
     const {onEase} = show(0);
-    fireEvent.change(screen.getByLabelText('From here Drawn scale moves'), {
+    fireEvent.change(within(row('Drawn scale')).getByLabelText('Then moves'), {
       target: {value: 'ease-out'},
     });
     expect(onEase).toHaveBeenCalledWith('drawnScale', 'ease-out');
     // The glow is on or off, and has no way of moving.
-    expect(screen.queryByLabelText('From here Glow moves')).toBeNull();
+    expect(within(row('Glow')).queryByLabelText('Then moves')).toBeNull();
   });
 
   it('is not asked at the last key, nor between keys', () => {
     show(1);
-    expect(screen.queryByLabelText('From here Drawn scale moves')).toBeNull();
+    expect(
+      within(row('Drawn scale')).queryByLabelText('Then moves'),
+    ).toBeNull();
     cleanup();
     show(0.5);
-    expect(screen.queryByLabelText('From here Drawn scale moves')).toBeNull();
+    expect(
+      within(row('Drawn scale')).queryByLabelText('Then moves'),
+    ).toBeNull();
   });
 
   it('may start from wherever the property is, at its first key only', () => {
     const {onFromCurrent} = show(0);
     fireEvent.click(
-      screen.getByLabelText('Start Drawn scale from wherever it is'),
+      within(row('Drawn scale')).getByLabelText('From wherever it is'),
     );
     expect(onFromCurrent).toHaveBeenCalledWith('drawnScale', true);
     cleanup();
     show(1);
     expect(
-      screen.queryByLabelText('Start Drawn scale from wherever it is'),
+      within(row('Drawn scale')).queryByLabelText('From wherever it is'),
     ).toBeNull();
   });
 
@@ -301,12 +305,12 @@ describe('a moving track’s key', () => {
     expect(field('Opacity').disabled).toBe(true);
     expect(field('Opacity').value).toBe('100');
     expect(row('Opacity')).toHaveAccessibleDescription(
-      'Starts from wherever it is. Shown is what the actor starts with.',
+      'Shown is what the actor starts with.',
     );
     expect(
       (
-        screen.getByLabelText(
-          'Start Opacity from wherever it is',
+        within(row('Opacity')).getByLabelText(
+          'From wherever it is',
         ) as HTMLInputElement
       ).checked,
     ).toBe(true);

@@ -5,7 +5,11 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
 import {AnimationRow, type AnimationRowProps} from '../AnimationRow';
-import {ANIMATION_TEMPLATES, templateName} from '../animationTemplates';
+import {
+  ANIMATION_TEMPLATES,
+  templateName,
+  templateTimeline,
+} from '../animationTemplates';
 
 const row = (props: Partial<AnimationRowProps> = {}) => {
   const onStays = vi.fn();
@@ -88,6 +92,29 @@ describe('what a new animation starts as', () => {
     expect(templateName(flash, ['Main', 'Flash', 'Flash 2'])).toBe('Flash 3');
     // Blank has no name to offer.
     expect(templateName(ANIMATION_TEMPLATES[0], [])).toBe('');
+  });
+
+  it('is made for the actor: from what it starts with', () => {
+    // specs/ANIMATION_EDITOR_PLAN.md, step 12.
+    const one = (id: string) => ANIMATION_TEMPLATES.find(it => it.id === id)!;
+    const pop = templateTimeline(one('pop'), {drawnScale: 1.5});
+    expect(pop.tracks.drawnScale.map(key => key.value)).toEqual([
+      1.5, 1.95, 1.5,
+    ]);
+    // What a key says besides its value is kept.
+    expect(pop.tracks.drawnScale[0].ease).toBe('ease-out');
+    const shake = templateTimeline(one('shake'), {drawnOffset: {x: 2, y: -4}});
+    expect(shake.tracks.drawnOffset.slice(0, 2).map(key => key.value)).toEqual([
+      {x: 2, y: -4},
+      {x: -1, y: -4},
+    ]);
+    const fade = templateTimeline(one('fade-in'), {opacity: 0.5});
+    expect(fade.tracks.opacity.map(key => key.value)).toEqual([0, 0.5]);
+    expect(fade.ends).toBe('stay');
+    // A plain actor has the template as written.
+    expect(templateTimeline(one('flash'), {opacity: 1, drawnScale: 1})).toEqual(
+      one('flash').timeline,
+    );
   });
 
   it('leaves the actor changed only where it stays', () => {

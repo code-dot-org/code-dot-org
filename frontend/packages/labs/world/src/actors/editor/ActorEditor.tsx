@@ -137,6 +137,7 @@ import {
   BLANK,
   FROM_SHEET,
   templateName,
+  templateTimeline,
   type AnimationTemplate,
 } from './animationTemplates';
 import {
@@ -691,7 +692,20 @@ export const ActorEditor = (props: CustomEditorProps) => {
       validateInput: value => animationNameProblem(data, value),
     });
     if (name) {
-      edit(addAnimation(data, name, template.timeline));
+      edit(
+        addAnimation(
+          data,
+          name,
+          templateTimeline(
+            template,
+            Object.fromEntries(
+              tracks
+                .filter(track => track.group === 'Look')
+                .map(track => [track.property, track.rest]),
+            ),
+          ),
+        ),
+      );
       setChosen(name.trim());
       // Its pictures are chosen next, where they always are.
       setAddingFrames(template.id === FROM_SHEET);
