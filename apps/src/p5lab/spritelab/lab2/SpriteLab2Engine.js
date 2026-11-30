@@ -304,6 +304,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     p5.textSize(TITLE_TEXT_PX);
     p5.stroke('white');
     p5.strokeWeight(TITLE_STROKE_PX);
+    p5.strokeJoin(p5.ROUND);
     p5.fill('black');
     p5.text(
       title.text,
