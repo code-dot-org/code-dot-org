@@ -93,29 +93,46 @@ function kitVersion(kitRoot) {
   throw new Error('could not read the Font Awesome version from js/fontawesome.js or css/fontawesome.css');
 }
 
+async function fetchOk(url) {
+  let res;
+  try {
+    res = await fetch(url, {signal: AbortSignal.timeout(60_000)});
+  } catch (err) {
+    throw new Error(`${url}: ${err.cause?.code ?? err.name ?? err.message}`);
+  }
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res;
+}
+
 async function addV4Files(css, webfonts, version) {
+  const dest = rel => path.join(rel.startsWith('css/') ? css : webfonts, path.basename(rel));
   if (fs.existsSync(path.join(css, 'v4-shims.min.css'))) {
     console.log('v4 compatibility: already in the kit');
-    return;
-  }
-  for (const rel of V4_FILES) {
-    const url = `${FREE_RELEASE}/${version}/${rel}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`${url}: ${res.status}`);
-    const dest = path.join(rel.startsWith('css/') ? css : webfonts, path.basename(rel));
-    if (rel.endsWith('.css')) {
-      let text = await res.text();
-      // Free names its family "Font Awesome 7 Free"; the Pro kit defines "Font Awesome 7 Pro".
-      if (rel.includes('v4-shims')) text = text.replaceAll(/Font Awesome (\d+) Free/g, 'Font Awesome $1 Pro');
-      fs.writeFileSync(dest, text);
-    } else {
-      fs.writeFileSync(dest, new Uint8Array(await res.arrayBuffer()));
+  } else {
+    for (const rel of V4_FILES) {
+      const res = await fetchOk(`${FREE_RELEASE}/${version}/${rel}`);
+      if (rel.endsWith('.css')) {
+        let text = await res.text();
+        // Free names its family "Font Awesome 7 Free"; the Pro kit defines "Font Awesome 7 Pro".
+        if (rel.includes('v4-shims')) text = text.replaceAll(/Font Awesome (\d+) Free/g, 'Font Awesome $1 Pro');
+        fs.writeFileSync(dest(rel), text);
+      } else {
+        fs.writeFileSync(dest(rel), new Uint8Array(await res.arrayBuffer()));
+      }
     }
+    console.log(`v4 compatibility: added from Font Awesome Free ${version}`);
   }
-  const shims = fs.readFileSync(path.join(css, 'v4-shims.min.css'), 'utf8');
-  if (/font-family:\s*"?Font Awesome \d+ Free/.test(shims)) throw new Error('v4-shims.min.css still names the Free family');
-  if (!/\.fa\.fa-[a-z]/.test(shims)) throw new Error('v4-shims.min.css has no .fa.fa-* rules');
-  console.log(`v4 compatibility: added from Font Awesome Free ${version}`);
+  const missing = V4_FILES.filter(rel => !fs.existsSync(dest(rel)));
+  if (missing.length) throw new Error(`v4 compatibility files missing: ${missing.join(', ')}`);
+  for (const rel of V4_FILES.filter(r => r.includes('v4-shims'))) {
+    const shims = fs.readFileSync(dest(rel), 'utf8');
+    if (/Font Awesome \d+ Free"/.test(shims)) throw new Error(`${rel} still names the Free family`);
+    if (!/\.fa\.fa-[a-z]/.test(shims)) throw new Error(`${rel} has no .fa.fa-* rules`);
+  }
+  const woff2 = V4_FILES.find(r => r.endsWith('.woff2'));
+  if (fs.readFileSync(dest(woff2)).subarray(0, 4).toString('latin1') !== 'wOF2') {
+    throw new Error(`${woff2} is not a WOFF2 font`);
+  }
 }
 
 async function main() {

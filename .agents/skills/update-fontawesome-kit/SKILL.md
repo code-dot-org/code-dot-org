@@ -55,7 +55,8 @@ missing (CLI install, credentials, role).
 
 `node .agents/skills/update-fontawesome-kit/update.mjs <kit.zip> --dry-run` prints the kit version, the
 timestamp, where the v4 compatibility files came from, and the added/removed icon names; it changes nothing (the
-real run picks its own, later timestamp). It fails if the kit lacks a stylesheet the repo loads. Show the operator
+real run picks its own, later timestamp). It needs network access to GitHub for the v4 files. It fails if the kit
+lacks a stylesheet the repo loads or a v4 file, or if the v4 shims still name the Free family. Show the operator
 the added and removed lists. The icon names come from `.fa-kit.fa-NAME` in `custom-icons.css`; if the lists look
 absurd, check that regex first. The usage search can take a minute or more, so run it in the background.
 
