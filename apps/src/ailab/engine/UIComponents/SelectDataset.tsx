@@ -8,7 +8,11 @@ import React, {useRef, useState} from 'react';
 import {datasetFileUrl, getAssetPath} from '../assetPath';
 import {MIN_CSV_ROWS, MIN_CSV_COLUMNS} from '../csvReaderWrapper';
 import {invalidatePendingDatasetLoads} from '../datasetLoad';
-import {getDatasets, getAvailableDatasets} from '../datasetManifest';
+import {
+  type Dataset,
+  getDatasets,
+  getAvailableDatasets,
+} from '../datasetManifest';
 import {useAppDispatch, useAppSelector} from '../hooks';
 import I18n from '../i18n';
 import {loadDataset, loadUploadedDataset} from '../loadDataset';
@@ -28,7 +32,6 @@ const SelectDataset = () => {
   const dispatch = useAppDispatch();
   const specifiedDatasets = useAppSelector(getSpecifiedDatasets);
   const storedDatasets = useAppSelector(state => state.storedDatasets);
-  const name = useAppSelector(state => state.name);
   const csvfile = useAppSelector(state => state.csvfile);
   const invalidData = useAppSelector(state => state.invalidData);
   // Held only while the picker is open, so moving on with one of our datasets
@@ -48,6 +51,9 @@ const SelectDataset = () => {
   const setSelectedCSV = (csvfilePath: string | File) =>
     dispatch(setSelectedCSVAction(csvfilePath));
 
+  const isSelected = (dataset: Dataset) =>
+    csvfile === datasetFileUrl(dataset.path);
+
   const handleDatasetClick = (id: string) => {
     const dataset = getDatasets(storedDatasets).find(
       dataset => dataset.id === id
@@ -55,7 +61,7 @@ const SelectDataset = () => {
 
     // Don't process the click if we're just clicking the current
     // dataset again.
-    if (dataset && dataset.name !== name) {
+    if (dataset && !isSelected(dataset)) {
       const csvPath = datasetFileUrl(dataset.path);
       const jsonPath = datasetFileUrl(dataset.metadataPath);
 
@@ -138,7 +144,7 @@ const SelectDataset = () => {
             name={dataset.name}
             imageSrc={dataset.imagePath && assetPath + dataset.imagePath}
             rowCount={dataset.rowCount}
-            isSelected={name === dataset.name}
+            isSelected={isSelected(dataset)}
             onClick={() => handleDatasetClick(dataset.id)}
           />
         ))}

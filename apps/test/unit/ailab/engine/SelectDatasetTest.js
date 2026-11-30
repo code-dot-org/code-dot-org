@@ -1,7 +1,8 @@
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, fireEvent, screen, within} from '@testing-library/react';
 import {createElement} from 'react';
 import {createStore} from 'redux';
 
+import {getAssetPath} from '@cdo/apps/ailab/engine/assetPath';
 import {getAvailableDatasets} from '@cdo/apps/ailab/engine/datasetManifest';
 import I18n from '@cdo/apps/ailab/engine/i18n';
 import {
@@ -156,6 +157,28 @@ describe('SelectDataset', () => {
       `/ailab_datasets/${bundled.id}/csv?v=1`,
       `/ailab_datasets/${bundled.id}/metadata?v=1`
     );
+  });
+
+  test('keeps the image of the bundled dataset that a saved dataset replaces', () => {
+    const bundled = getAvailableDatasets().find(dataset => dataset.imagePath);
+    renderPicker(undefined, undefined, [savedDataset(bundled.id)]);
+    expect(within(savedTile()).getByRole('img').getAttribute('src')).toBe(
+      getAssetPath() + bundled.imagePath
+    );
+  });
+
+  test('selects only the chosen one of two saved datasets with the same name', () => {
+    const birds = savedDataset('birds');
+    const robins = savedDataset('robins');
+    renderPicker(birds.path, undefined, [birds, robins]);
+    const [birdsTile, robinsTile] = screen
+      .getAllByText(SAVED_NAME)
+      .map(name => name.closest('button'));
+    expect(birdsTile.getAttribute('aria-pressed')).toBe('true');
+    expect(robinsTile.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(robinsTile);
+    expect(loadDataset).toHaveBeenCalledWith(robins.path, robins.metadataPath);
   });
 
   test('keeps a valid upload when one of our datasets fails', () => {
