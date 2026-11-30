@@ -240,14 +240,15 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
     assert_response :success
     put_validation 'try', {'pass' => true, 'evidenceLevel' => 2, 'reason' => 'Heading added.'}
     put_validation 'try', {'pass' => false, 'evidenceLevel' => 1, 'reason' => 'Not quite.'}
+    put_validation 'try', {'pass' => true, 'evidenceLevel' => 0, 'reason' => 'Go on.', 'skipReason' => 'effortDemonstrated', 'replies' => 4}
 
     history = steps['try']['validationHistory']
     assert_equal(
       {'at' => '2026-11-16T17:00:00Z', 'pass' => true, 'evidenceLevel' => 0, 'reason' => 'Go on.', 'skipReason' => 'limitReached', 'replies' => 8, 'traceId' => 'trace-1'},
       history[0]
     )
-    assert_equal ['limitReached', nil, nil], history.pluck('skipReason')
-    assert_equal [8, nil, nil], history.pluck('replies')
+    assert_equal ['limitReached', nil, nil, 'effortDemonstrated'], history.pluck('skipReason')
+    assert_equal [8, nil, nil, 4], history.pluck('replies')
   end
 
   test "refuses a chat entry with an unknown pass reason, that fails, with evidence, or without its reply count" do
@@ -364,6 +365,92 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
     sign_in create(:student)
 
     assert_empty steps
+  end
+
+  test "a teacher reads their student's progress, level steps included" do
+    put_step 'read', started: true
+    create(:user_level, user: @student, level: @sandbox, script: @unit, best_result: ActivityConstants::BEST_PASS_RESULT)
+    teacher = create(:teacher)
+    create(:follower, section: create(:section, user: teacher), student_user: @student)
+    sign_out @student
+    sign_in teacher
+
+    get :show, params: {**params, user_id: @student.id}
+
+    assert_response :success
+    entries = JSON.parse(response.body)['steps']
+    assert_equal 'started', entries['read']['status']
+    assert_equal 'complete', entries['retry']['status']
+  end
+
+  test "a teacher cannot read the progress of someone who is not their student" do
+    put_step 'read', started: true
+    sign_out @student
+    sign_in create(:teacher)
+
+    get :show, params: {**params, user_id: @student.id}
+
+    assert_response :forbidden
+  end
+
+  test "a student cannot read another student's progress by id" do
+    other = create(:student)
+    sign_out @student
+    sign_in other
+    put_step 'read', started: true
+    sign_out other
+    sign_in @student
+
+    get :show, params: {**params, user_id: other.id}
+
+    assert_response :forbidden
+  end
+
+  test "ai metrics are zero for a student with no chat" do
+    get :ai_metrics, params: params
+
+    assert_response :success
+    assert_equal({'accepted' => 0, 'rejected' => 0}, JSON.parse(response.body))
+  end
+
+  test "ai metrics count the student's decisions in this pathway's level steps and unit" do
+    log_chat_event @sandbox, 'aiTutorVersionActionAccept'
+    log_chat_event @sandbox, 'aiTutorVersionActionAccept'
+    log_chat_event @template, 'aiTutorVersionActionReject'
+    log_chat_event @sandbox, 'success'
+    log_chat_event create(:weblab2), 'aiTutorVersionActionAccept'
+    log_chat_event @sandbox, 'aiTutorVersionActionReject', script_id: create(:unit).id
+    log_chat_event @sandbox, 'aiTutorVersionActionReject', user: create(:student)
+
+    get :ai_metrics, params: params
+
+    assert_equal({'accepted' => 2, 'rejected' => 1}, JSON.parse(response.body))
+  end
+
+  test "a teacher reads their student's ai metrics, and no one else's" do
+    log_chat_event @sandbox, 'aiTutorVersionActionAccept'
+    teacher = create(:teacher)
+    create(:follower, section: create(:section, user: teacher), student_user: @student)
+    sign_out @student
+    sign_in teacher
+
+    get :ai_metrics, params: {**params, user_id: @student.id}
+    assert_equal({'accepted' => 1, 'rejected' => 0}, JSON.parse(response.body))
+
+    get :ai_metrics, params: {**params, user_id: create(:student).id}
+    assert_response :forbidden
+  end
+
+  test "ai metrics refuse an adaptive level that is not in the unit" do
+    get :ai_metrics, params: {scriptId: create(:unit).id, levelId: @level.id}
+
+    assert_response :not_found
+  end
+
+  private def log_chat_event(level, notification_type, user: @student, script_id: @unit.id)
+    create(:aichat_event, user: user, level_id: level.id, script_id: script_id,
+      aichat_event: {'notificationType' => notification_type, 'text' => 'Done.', 'timestamp' => 1}
+    )
   end
 
   private def params

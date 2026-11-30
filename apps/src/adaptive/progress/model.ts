@@ -4,7 +4,7 @@
 
 import {hashString} from '@cdo/apps/utils';
 
-import {Checkpoint} from '../types';
+import {Checkpoint, Step} from '../types';
 
 export type CheckpointStatus =
   | 'locked'
@@ -58,8 +58,10 @@ export function generateInputsHash(prompt: string): string {
 
 /** Why the chat alone opened Continue on a checked step. */
 export type SkipReason =
+  /** A judge read the chat and found the student genuinely trying. */
+  | 'effortDemonstrated'
   /** The chat reached the reply limit, which opens Continue regardless. */
-  'limitReached';
+  | 'limitReached';
 
 /**
  * One entry in a step's validation history: a check of the student's work,
@@ -160,6 +162,19 @@ export function visibleSteps(checkpoint: Checkpoint, progress: Progress) {
     const latest = progress.steps[stepId]?.answers?.[questionId]?.at(-1);
     return latest?.answerId === choiceId;
   });
+}
+
+const STUDENT_STEP_KINDS: ReadonlySet<Step['kind']> = new Set([
+  'level',
+  'questions',
+  'review',
+  'stats',
+]);
+
+export function studentWorkSteps(checkpoint: Checkpoint, progress: Progress) {
+  const steps = visibleSteps(checkpoint, progress);
+  const withWork = steps.filter(step => STUDENT_STEP_KINDS.has(step.kind));
+  return withWork.length > 0 ? withWork : steps;
 }
 
 /**
