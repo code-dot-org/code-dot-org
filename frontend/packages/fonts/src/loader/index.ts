@@ -47,6 +47,11 @@ export function setFontAwesomeStylesheets(hrefs: readonly string[]): void {
   stylesheets = [...hrefs];
 }
 
+/** The sheets as set: the CDN's until a host names others. */
+export function fontAwesomeStylesheets(): readonly string[] {
+  return stylesheets;
+}
+
 /** Sheets already added, by href, so a second call adds nothing. */
 const injected = new Set<string>();
 
