@@ -6,7 +6,9 @@ import {ChannelsStore} from '@cdo/apps/lab2/projects/ChannelsStore';
 import ProjectManager from '@cdo/apps/lab2/projects/ProjectManager';
 import {SourcesStore} from '@cdo/apps/lab2/projects/SourcesStore';
 import {ProjectSources} from '@cdo/apps/lab2/types';
-import useDeleteAssetWhenUnreferenced from '@cdo/apps/p5lab/spritelab/lab2/views/useDeleteAssetWhenUnreferenced';
+import useDeleteAssetWhenUnreferenced, {
+  DELETE_RETRY_MS,
+} from '@cdo/apps/p5lab/spritelab/lab2/views/useDeleteAssetWhenUnreferenced';
 
 jest.mock('@cdo/apps/redux', () => {
   const propsByKey: Record<string, Record<string, unknown>> = {};
@@ -174,9 +176,75 @@ describe('useDeleteAssetWhenUnreferenced', () => {
     await expect(second).resolves.toBe(true);
   });
 
-  it('resolves false when the delete fails', async () => {
-    httpDelete.mockRejectedValueOnce(new Error('503'));
-    await expect(deleter()(FILE)).resolves.toBe(false);
+  describe('when a delete fails', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it('tries again when the next save finishes', async () => {
+      httpDelete.mockRejectedValueOnce(new Error('503'));
+      const deleted = deleter()(FILE);
+      await jest.advanceTimersByTimeAsync(0);
+      expect(httpDelete).toHaveBeenCalledTimes(1);
+      manager.settle({});
+      await expect(deleted).resolves.toBe(true);
+      expect(httpDelete).toHaveBeenCalledTimes(2);
+    });
+
+    it('tries again after a wait when no save finishes', async () => {
+      httpDelete.mockRejectedValueOnce(new Error('503'));
+      const deleted = deleter()(FILE);
+      await jest.advanceTimersByTimeAsync(DELETE_RETRY_MS - 1);
+      expect(httpDelete).toHaveBeenCalledTimes(1);
+      await jest.advanceTimersByTimeAsync(1);
+      await expect(deleted).resolves.toBe(true);
+      expect(httpDelete).toHaveBeenCalledTimes(2);
+    });
+
+    it('resolves false after the third failed try', async () => {
+      httpDelete.mockRejectedValue(new Error('503'));
+      const deleted = deleter()(FILE);
+      let answer: boolean | undefined;
+      void deleted.then(value => (answer = value));
+      await jest.advanceTimersByTimeAsync(DELETE_RETRY_MS);
+      expect(httpDelete).toHaveBeenCalledTimes(2);
+      expect(answer).toBeUndefined();
+      await jest.advanceTimersByTimeAsync(DELETE_RETRY_MS);
+      expect(httpDelete).toHaveBeenCalledTimes(3);
+      expect(answer).toBe(false);
+      await jest.advanceTimersByTimeAsync(DELETE_RETRY_MS);
+      expect(httpDelete).toHaveBeenCalledTimes(3);
+      httpDelete.mockImplementation(() => Promise.resolve());
+    });
+
+    it('gives a request that began waiting while the delete ran the same answer', async () => {
+      let failDelete: (error: Error) => void = () => undefined;
+      httpDelete.mockImplementationOnce(
+        () => new Promise<void>((_resolve, reject) => (failDelete = reject))
+      );
+      const deleteAsset = deleter();
+      const first = deleteAsset(FILE);
+      await jest.advanceTimersByTimeAsync(0);
+      // The saved sources name the file, so the second request waits.
+      manager.saved = naming(FILE);
+      const second = deleteAsset(`${FILE}?t=2`);
+      failDelete(new Error('503'));
+      await jest.advanceTimersByTimeAsync(0);
+      expect(httpDelete).toHaveBeenCalledTimes(1);
+      manager.settle({});
+      await expect(first).resolves.toBe(true);
+      await expect(second).resolves.toBe(true);
+      expect(httpDelete).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives up when an image uses the file again by the next try', async () => {
+      httpDelete.mockRejectedValueOnce(new Error('503'));
+      const deleted = deleter()(FILE);
+      await jest.advanceTimersByTimeAsync(0);
+      propsByKey.k1 = {sourceUrl: FILE};
+      manager.settle({});
+      await expect(deleted).resolves.toBe(false);
+      expect(httpDelete).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('counts a picture with no file as gone', async () => {
