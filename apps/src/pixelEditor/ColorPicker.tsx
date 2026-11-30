@@ -160,8 +160,6 @@ const ColorPicker: React.FunctionComponent<ColorPickerProps> = ({
       ) {
         return;
       }
-      // The letter acts only with focus in the editor or on nothing, so a
-      // host's other controls keep their keys.
       if (!isShortcutTarget(e.target)) {
         return;
       }

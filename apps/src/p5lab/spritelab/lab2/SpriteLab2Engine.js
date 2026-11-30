@@ -1622,14 +1622,6 @@ export default class SpriteLab2Engine extends SpriteLab {
     p5.pop();
   }
 
-  setGameKey(keyCode, down) {
-    if (down) {
-      this.p5Wrapper?.notifyKeyCodeDown(keyCode);
-    } else {
-      this.p5Wrapper?.notifyKeyCodeUp(keyCode);
-    }
-  }
-
   /**
    * Calls back with the canvas while the first frame of the next run is
    * being drawn, or with null if the engine is torn down first. The callback

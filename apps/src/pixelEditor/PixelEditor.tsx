@@ -635,8 +635,6 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
       if (e.metaKey || e.ctrlKey || e.altKey) {
         return;
       }
-      // Letters and digits act only with focus in the editor or on nothing,
-      // so a host's other controls keep their keys.
       if (!isShortcutTarget(e.target)) {
         return;
       }

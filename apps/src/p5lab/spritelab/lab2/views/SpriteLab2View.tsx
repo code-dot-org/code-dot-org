@@ -184,8 +184,8 @@ import {
   ArrowSet,
   arrowSetFor,
   ControlsState,
-  GAME_KEY_CODES,
   GameKeyHandler,
+  sendGameKey,
 } from './playBar';
 import Playspace, {PlayspaceMode} from './Playspace';
 import ScenesDialog from './ScenesDialog';
@@ -1733,7 +1733,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const {reportButtonPress} = levelAnalytics;
   const handleGameKey = useCallback<GameKeyHandler>(
     (key, down) => {
-      engineRef.current?.setGameKey(GAME_KEY_CODES[key], down);
+      sendGameKey(engineRef.current?.p5Wrapper, key, down);
       if (down) {
         reportButtonPress();
       }

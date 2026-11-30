@@ -46,3 +46,22 @@ export const GAME_KEY_CODES: Record<GameKey, number> = {
 };
 
 export type GameKeyHandler = (key: GameKey, down: boolean) => void;
+
+/** The two P5Wrapper methods that pass a key press or release to p5. */
+export interface GameKeySink {
+  notifyKeyCodeDown(keyCode: number): void;
+  notifyKeyCodeUp(keyCode: number): void;
+}
+
+export function sendGameKey(
+  sink: GameKeySink | null | undefined,
+  key: GameKey,
+  down: boolean
+) {
+  const keyCode = GAME_KEY_CODES[key];
+  if (down) {
+    sink?.notifyKeyCodeDown(keyCode);
+  } else {
+    sink?.notifyKeyCodeUp(keyCode);
+  }
+}
