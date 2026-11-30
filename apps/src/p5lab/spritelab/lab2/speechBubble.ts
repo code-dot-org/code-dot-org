@@ -1,7 +1,8 @@
-// The say and think bubbles over a sprite, drawn for this lab in place of
+// The say and think bubbles for a sprite, drawn for this lab in place of
 // the shared library's: the page's font, one ink for the border and the
-// text, room around the text, the bubble kept inside the view, and the
-// tail one path with the bubble, leaning toward the speaker.
+// text, room around the text, the bubble kept inside the view, the tail
+// drawn as one path with the bubble, and bubbles on screen at the same
+// time kept from overlapping.
 
 import {ellipsify} from '@cdo/apps/utils';
 
@@ -68,11 +69,23 @@ export interface TextLayout {
   height: number;
 }
 
+/** The sprite a bubble belongs to: `x` is its horizontal center, `top`
+    and `bottom` are its edges, all in world coordinates. */
+export interface Speaker {
+  x: number;
+  top: number;
+  bottom: number;
+}
+
 export interface BubbleLayout extends TextLayout {
   /** The bubble's box. */
   x: number;
   y: number;
-  /** The say tail: its base along the bubble's bottom edge, and its tip. */
+  /** True when the bubble is under its speaker, with the tail on the
+      bubble's top edge. */
+  below: boolean;
+  /** The say tail: its base along the edge that faces the speaker, and
+      its tip. */
   tail: {baseLeft: number; baseRight: number; tipX: number; tipY: number};
 }
 
@@ -101,6 +114,8 @@ export const STROKE = 2;
 // The bubble keeps this far in from the view's edges, so its border is
 // never cut off.
 export const MARGIN = 4;
+// The room kept between two bubbles.
+export const GAP = 4;
 export const TAIL_HEIGHT = 12;
 const TAIL_BASE = 14;
 // The tail's tip stands this far from the speaker's center, on the side the
@@ -265,58 +280,158 @@ export function layoutBubbleText(
   return layout;
 }
 
-/**
- * Where a bubble for `text` goes, spoken by a sprite whose top center is
- * (spriteX, spriteY): above the sprite, centered on it as far as the view
- * allows, the tail's tip at the sprite and its base leaning from the
- * bubble's center toward the tip. Whole pixels, so the stroke is crisp.
- */
-export function layoutSpeechBubble(
-  measure: MeasureText,
-  text: string,
-  spriteX: number,
-  spriteY: number,
-  view: BubbleView = WORLD_VIEW
-): BubbleLayout {
-  const textLayout = layoutBubbleText(measure, text);
-  const {width, height} = textLayout;
-  const centered = spriteX - width / 2;
+// A bubble's box while bubbles are being kept apart. `minX` and `maxX` are
+// as far as it may slide with its tail still reaching the speaker.
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  below: boolean;
+  speakerX: number;
+  minX: number;
+  maxX: number;
+}
+
+// Where a bubble goes before other bubbles are considered: above the
+// speaker and centered on it as far as the view allows. It goes under the
+// speaker instead when it does not fit above and the speaker has more
+// room below it than above it.
+function homeBox(text: TextLayout, speaker: Speaker, view: BubbleView): Box {
+  const {width, height} = text;
+  const leftmost = view.x + MARGIN;
   const rightmost = view.x + view.width - MARGIN - width;
-  const x = Math.round(clamp(centered, view.x + MARGIN, rightmost));
-  // Bumped against the view's right edge, the bubble sits left of the
-  // speaker, and the tail takes its mirror shape.
-  const pushedLeft = centered > rightmost;
-  const y = Math.round(
-    clamp(
-      spriteY - TAIL_HEIGHT - height,
-      view.y + MARGIN,
-      view.y + view.height - MARGIN - height
-    )
+  const x = clamp(speaker.x - width / 2, leftmost, rightmost);
+  const highest = view.y + MARGIN;
+  const lowest = view.y + view.height - MARGIN - height;
+  const above = speaker.top - TAIL_HEIGHT - height;
+  const below =
+    above < highest &&
+    view.y + view.height - speaker.bottom > speaker.top - view.y;
+  const y = clamp(
+    below ? speaker.bottom + TAIL_HEIGHT : above,
+    highest,
+    lowest
   );
-  const bottom = y + height;
-  // The tail reaches the sprite, or only just past the bubble when the
-  // sprite has come up into it, and no further than the view's bottom edge
-  // when the sprite has gone below it.
-  const tipY = Math.round(
-    clamp(
-      spriteY,
-      bottom + 1,
-      Math.max(bottom + 1, view.y + view.height - MARGIN)
-    )
+  return {
+    x,
+    y,
+    width,
+    height,
+    below,
+    speakerX: speaker.x,
+    // The limit each way leaves the tail's tip at one end of the straight
+    // part of the bubble's edge: the right end when the bubble slides left,
+    // the left end when it slides right.
+    minX: Math.max(
+      leftmost,
+      Math.min(x, speaker.x - TAIL_LEAD + RADIUS - width)
+    ),
+    maxX: Math.min(rightmost, Math.max(x, speaker.x + TAIL_LEAD - RADIUS)),
+  };
+}
+
+const tooClose = (a: Box, b: Box) =>
+  a.x < b.x + b.width + GAP &&
+  b.x < a.x + a.width + GAP &&
+  a.y < b.y + b.height + GAP &&
+  b.y < a.y + a.height + GAP;
+
+// Slides two bubbles apart sideways: the one whose speaker is further left
+// moves left, the other moves right. Each moves half the distance, or
+// more when the other cannot move its half, and neither passes its `minX`
+// or `maxX`.
+function slideApart(first: Box, second: Box): void {
+  const [left, right] =
+    first.speakerX <= second.speakerX ? [first, second] : [second, first];
+  const need = left.x + left.width + GAP - right.x;
+  if (need <= 0) {
+    return;
+  }
+  const leftRoom = left.x - left.minX;
+  const rightRoom = right.maxX - right.x;
+  const rightMove = Math.min(rightRoom, Math.max(need / 2, need - leftRoom));
+  const leftMove = Math.min(leftRoom, need - rightMove);
+  left.x -= leftMove;
+  right.x += rightMove;
+}
+
+// Sliding one pair apart can push a bubble into a third, so the pairs are
+// gone over a few times.
+const SLIDE_PASSES = 4;
+
+// Moves apart the boxes that are too close. They slide sideways first,
+// because that does not move a bubble further above or below its
+// speaker. A pair still too close after that is stacked: one of the two
+// moves up or down, away from its speaker, until it clears the other.
+function keepApart(boxes: Box[], view: BubbleView): void {
+  for (let pass = 0; pass < SLIDE_PASSES; pass++) {
+    let moved = false;
+    boxes.forEach((a, i) =>
+      boxes.slice(i + 1).forEach(b => {
+        if (tooClose(a, b)) {
+          slideApart(a, b);
+          moved = true;
+        }
+      })
+    );
+    if (!moved) {
+      break;
+    }
+  }
+  const highest = view.y + MARGIN;
+  const placed: Box[] = [];
+  // Bubbles are placed one at a time, and a placed bubble does not move
+  // again. Those above their speakers go first, lowest first, so each
+  // stack builds upward; then those under their speakers, highest first,
+  // so each stack builds downward.
+  const order = [...boxes].sort(
+    (a, b) =>
+      Number(a.below) - Number(b.below) || (a.below ? a.y - b.y : b.y - a.y)
   );
-  // Along the straight run of the bottom edge, inside the corners.
-  const runLeft = x + RADIUS;
-  const runRight = x + width - RADIUS;
-  // The tail's near edge stands straight down from the base to the tip and
-  // its far edge leans: the left edge straight and the base right of the
-  // tip, as a speaker at the left of a bubble reads, or the mirror of that
-  // when the bubble has been pushed left of the speaker. The tip slides
-  // along the run with the speaker.
+  order.forEach(box => {
+    const lowest = view.y + view.height - MARGIN - box.height;
+    for (let tries = 0; tries < placed.length; tries++) {
+      const other = placed.find(fixed => tooClose(box, fixed));
+      if (!other) {
+        break;
+      }
+      const y = box.below
+        ? other.y + other.height + GAP
+        : other.y - GAP - box.height;
+      if (y < highest || y > lowest) {
+        break;
+      }
+      box.y = y;
+    }
+    placed.push(box);
+  });
+}
+
+// The tail from a box in its final place to its speaker. The base is on
+// the straight part of the bubble's edge, between the rounded corners.
+// The tip is at the speaker, or as near to it as the ends of that
+// straight part allow.
+function tailFor(
+  box: Box,
+  speaker: Speaker,
+  view: BubbleView
+): BubbleLayout['tail'] {
+  const {x, y, width, height, below} = box;
+  // One side of the tail is vertical and the other slants. The left side is
+  // the vertical one, with the base to the right of the tip, unless the
+  // bubble's center is left of the speaker: then the tail is mirrored. The
+  // half pixel keeps a rounding error from mirroring a centered bubble.
+  const mirrored = x + width / 2 < speaker.x - 0.5;
+  const left = Math.round(x);
+  const top = Math.round(y);
+  const runLeft = left + RADIUS;
+  const runRight = left + width - RADIUS;
   const tipX = Math.round(
-    clamp(spriteX + (pushedLeft ? -TAIL_LEAD : TAIL_LEAD), runLeft, runRight)
+    clamp(speaker.x + (mirrored ? -TAIL_LEAD : TAIL_LEAD), runLeft, runRight)
   );
-  let baseLeft = pushedLeft ? tipX - TAIL_BASE : tipX;
-  let baseRight = pushedLeft ? tipX : tipX + TAIL_BASE;
+  let baseLeft = mirrored ? tipX - TAIL_BASE : tipX;
+  let baseRight = mirrored ? tipX : tipX + TAIL_BASE;
   if (baseLeft < runLeft) {
     baseRight += runLeft - baseLeft;
     baseLeft = runLeft;
@@ -324,7 +439,45 @@ export function layoutSpeechBubble(
     baseLeft -= baseRight - runRight;
     baseRight = runRight;
   }
-  return {...textLayout, x, y, tail: {baseLeft, baseRight, tipX, tipY}};
+  const bottom = top + height;
+  // The tip is at the speaker's edge. When the speaker overlaps the bubble
+  // the tip stays one pixel outside the bubble, and when the speaker is
+  // outside the view the tip stops MARGIN inside the view's edge.
+  const tipY = Math.round(
+    below
+      ? clamp(speaker.bottom, Math.min(top - 1, view.y + MARGIN), top - 1)
+      : clamp(
+          speaker.top,
+          bottom + 1,
+          Math.max(bottom + 1, view.y + view.height - MARGIN)
+        )
+  );
+  return {baseLeft, baseRight, tipX, tipY};
+}
+
+/**
+ * Where the bubbles shown together go. Each sits above its speaker and
+ * centered on it as far as the view allows, or under a speaker with no
+ * room above. Bubbles that would touch slide apart sideways, and stack
+ * where sliding is not enough. Whole pixels, so the stroke is crisp.
+ */
+export function layoutSpeechBubbles(
+  measure: MeasureText,
+  bubbles: readonly {text: string; speaker: Speaker}[],
+  view: BubbleView = WORLD_VIEW
+): BubbleLayout[] {
+  const texts = bubbles.map(({text}) => layoutBubbleText(measure, text));
+  const boxes = bubbles.map(({speaker}, i) => homeBox(texts[i], speaker, view));
+  if (boxes.length > 1) {
+    keepApart(boxes, view);
+  }
+  return boxes.map((box, i) => ({
+    ...texts[i],
+    x: Math.round(box.x),
+    y: Math.round(box.y),
+    below: box.below,
+    tail: tailFor(box, bubbles[i].speaker, view),
+  }));
 }
 
 // A quarter circle as a cubic curve.
@@ -333,13 +486,18 @@ const KAPPA = 0.5523;
 // The bubble and its tail as one closed path, so the stroke runs unbroken
 // where the tail meets the edge.
 function sayPath(p5: BubbleCanvas, layout: BubbleLayout): void {
-  const {x, y, width, height, tail} = layout;
+  const {x, y, width, height, tail, below} = layout;
   const r = RADIUS;
   const k = r * KAPPA;
   const right = x + width;
   const bottom = y + height;
   p5.beginShape();
   p5.vertex(x + r, y);
+  if (below) {
+    p5.vertex(tail.baseLeft, y);
+    p5.vertex(tail.tipX, tail.tipY);
+    p5.vertex(tail.baseRight, y);
+  }
   p5.vertex(right - r, y);
   p5.bezierVertex(right - r + k, y, right, y + r - k, right, y + r);
   p5.vertex(right, bottom - r);
@@ -351,9 +509,11 @@ function sayPath(p5: BubbleCanvas, layout: BubbleLayout): void {
     right - r,
     bottom
   );
-  p5.vertex(tail.baseRight, bottom);
-  p5.vertex(tail.tipX, tail.tipY);
-  p5.vertex(tail.baseLeft, bottom);
+  if (!below) {
+    p5.vertex(tail.baseRight, bottom);
+    p5.vertex(tail.tipX, tail.tipY);
+    p5.vertex(tail.baseLeft, bottom);
+  }
   p5.vertex(x + r, bottom);
   p5.bezierVertex(x + r - k, bottom, x, bottom - r + k, x, bottom - r);
   p5.vertex(x, y + r);
@@ -363,38 +523,35 @@ function sayPath(p5: BubbleCanvas, layout: BubbleLayout): void {
 
 // A thought bubble: a rounder box and two circles trailing to the sprite.
 function thinkShapes(p5: BubbleCanvas, layout: BubbleLayout): void {
-  const {x, y, width, height, tail} = layout;
+  const {x, y, width, height, tail, below} = layout;
   p5.rect(x, y, width, height, RADIUS * 2);
   const centerX = x + width / 2;
-  const topX = (tail.tipX + centerX) / 2;
-  const bottomX = (tail.tipX + topX) / 2;
-  const bottom = y + height;
-  const reach = Math.max(1, tail.tipY - bottom);
+  const nearX = (tail.tipX + centerX) / 2;
+  const farX = (tail.tipX + nearX) / 2;
+  const edge = below ? y : y + height;
+  const toward = below ? -1 : 1;
+  const reach = Math.max(1, Math.abs(tail.tipY - edge));
   const size = Math.min(TAIL_HEIGHT, reach);
-  // The top circle hangs from the edge, never up into the box.
-  p5.ellipse(topX, bottom + Math.max(reach * 0.35, size / 2), size);
-  p5.ellipse(bottomX, bottom + reach * 0.85, size / 2);
+  // The circle nearer the bubble stays at least its radius from the
+  // bubble's edge, so it does not overlap the box.
+  p5.ellipse(nearX, edge + toward * Math.max(reach * 0.35, size / 2), size);
+  p5.ellipse(farX, edge + toward * reach * 0.85, size / 2);
 }
 
-/**
- * Draws a bubble for `text` over a sprite whose top center is (spriteX,
- * spriteY), kept inside `view`; `bubbleType` 'think' trails circles instead
- * of a tail.
- */
-export function drawSpeechBubble(
+export interface SpokenBubble {
+  text: unknown;
+  speaker: Speaker;
+  /** 'think' trails circles instead of a tail. */
+  bubbleType?: string;
+}
+
+/** Draws the bubbles shown together, kept inside `view` and apart from
+    each other. */
+export function drawSpeechBubbles(
   p5: BubbleCanvas,
-  text: unknown,
-  spriteX: number,
-  spriteY: number,
-  bubbleType?: string,
+  bubbles: readonly SpokenBubble[],
   view?: BubbleView
-): BubbleLayout {
-  const shown =
-    typeof text === 'string'
-      ? text
-      : typeof text === 'number'
-      ? String(text)
-      : '';
+): BubbleLayout[] {
   const font = pageFont();
   p5.push();
   p5.textFont(font);
@@ -402,30 +559,51 @@ export function drawSpeechBubble(
     p5.textSize(size);
     return p5.textWidth(s);
   };
-  const layout = layoutSpeechBubble(measure, shown, spriteX, spriteY, view);
-  p5.stroke(INK);
-  p5.strokeWeight(STROKE);
-  p5.strokeJoin(p5.ROUND);
-  p5.fill(FILL);
-  if (bubbleType === 'think') {
-    thinkShapes(p5, layout);
-  } else {
-    sayPath(p5, layout);
-  }
-  p5.noStroke();
-  p5.fill(INK);
-  p5.textSize(layout.textSize);
-  p5.textAlign(p5.CENTER, p5.BASELINE);
-  // Each line's capitals centered in its own line box.
-  const baseline =
-    (layout.lineHeight + capHeight(p5, font, layout.textSize)) / 2;
-  layout.lines.forEach((line, i) =>
-    p5.text(
-      line,
-      layout.x + layout.width / 2,
-      layout.y + layout.paddingY + baseline + i * layout.lineHeight
-    )
+  const layouts = layoutSpeechBubbles(
+    measure,
+    bubbles.map(({text, speaker}) => ({
+      text:
+        typeof text === 'string'
+          ? text
+          : typeof text === 'number'
+          ? String(text)
+          : '',
+      speaker,
+    })),
+    view
   );
+  const tailLength = ({y, height, below, tail}: BubbleLayout) =>
+    below ? y - tail.tipY : tail.tipY - (y + height);
+  // Drawn longest tail first, so that the long tail of a stacked bubble is
+  // covered by any bubble between it and its speaker.
+  const order = layouts
+    .map((layout, i) => ({layout, type: bubbles[i].bubbleType}))
+    .sort((a, b) => tailLength(b.layout) - tailLength(a.layout));
+  p5.strokeJoin(p5.ROUND);
+  order.forEach(({layout, type}) => {
+    p5.stroke(INK);
+    p5.strokeWeight(STROKE);
+    p5.fill(FILL);
+    if (type === 'think') {
+      thinkShapes(p5, layout);
+    } else {
+      sayPath(p5, layout);
+    }
+    p5.noStroke();
+    p5.fill(INK);
+    p5.textSize(layout.textSize);
+    p5.textAlign(p5.CENTER, p5.BASELINE);
+    // Each line's capitals centered in its own line box.
+    const baseline =
+      (layout.lineHeight + capHeight(p5, font, layout.textSize)) / 2;
+    layout.lines.forEach((line, i) =>
+      p5.text(
+        line,
+        layout.x + layout.width / 2,
+        layout.y + layout.paddingY + baseline + i * layout.lineHeight
+      )
+    );
+  });
   p5.pop();
-  return layout;
+  return layouts;
 }
