@@ -148,4 +148,19 @@ describe('shareEvents', () => {
     reportViewPageRemixClicked();
     expect(sendEvent).not.toHaveBeenCalled();
   });
+
+  it('warns instead of throwing when reporting a press fails', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    pageShows({...project, id: 'abc', isOwner: false});
+    sendEvent.mockImplementationOnce(() => {
+      throw new Error('reporter down');
+    });
+    expect(() => reportShareViewCodeClicked()).not.toThrow();
+    mockGetStore.mockImplementationOnce(() => {
+      throw new Error('no store');
+    });
+    expect(() => reportShareMakeMyOwnClicked('new')).not.toThrow();
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
 });

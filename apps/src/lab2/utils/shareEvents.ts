@@ -63,27 +63,32 @@ function projectOnPage() {
   };
 }
 
-export function reportShareViewCodeClicked() {
-  const project = projectOnPage();
-  if (project) {
-    sendLab2AnalyticsEvent(EVENTS.LAB2_SHARE_VIEW_CODE_CLICKED, project);
+// Reports a press of a button on a project's share page or view page.
+// The button opens another page right after this call, so an error from
+// reporting must not reach the caller.
+function reportPress(
+  eventName: string,
+  details?: Record<string, string | number | boolean>
+) {
+  try {
+    const project = projectOnPage();
+    if (project) {
+      sendLab2AnalyticsEvent(eventName, {...project, ...details});
+    }
+  } catch (error) {
+    console.warn(`Could not report ${eventName}:`, error);
   }
 }
 
+export function reportShareViewCodeClicked() {
+  reportPress(EVENTS.LAB2_SHARE_VIEW_CODE_CLICKED);
+}
+
 export function reportShareMakeMyOwnClicked(opens: MakeMyOwnOpens) {
-  const project = projectOnPage();
-  if (project) {
-    sendLab2AnalyticsEvent(EVENTS.LAB2_SHARE_MAKE_MY_OWN_CLICKED, {
-      ...project,
-      opens,
-    });
-  }
+  reportPress(EVENTS.LAB2_SHARE_MAKE_MY_OWN_CLICKED, {opens});
 }
 
 /** Reports a press of Remix on a project's view page (`/view`). */
 export function reportViewPageRemixClicked() {
-  const project = projectOnPage();
-  if (project) {
-    sendLab2AnalyticsEvent(EVENTS.LAB2_VIEW_PAGE_REMIX_CLICKED, project);
-  }
+  reportPress(EVENTS.LAB2_VIEW_PAGE_REMIX_CLICKED);
 }
