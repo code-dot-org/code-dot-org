@@ -112,60 +112,16 @@ module SharedConstants
     {ABUSE_THRESHOLD: 15}
   )
 
-  # This list of project types can be shared by anyone regardless of their age or sharing setting.
-  ALWAYS_PUBLISHABLE_PROJECT_TYPES = %w(
-    artist
-    frozen
-    playlab
-    gumball
-    iceage
-    infinity
-    minecraft_adventurer
-    minecraft_designer
-    minecraft_hero
-    minecraft_aquatic
-    starwars
-    starwarsblocks
-    starwarsblocks_hour
-    flappy
-    bounce
-    sports
-    basketball
-    artist_k1
-    playlab_k1
-    dance
-    poetry
-    poetry_hoc
-    thebadguys
+  # Project types that can be submitted to the featured project gallery.
+  ALL_PUBLISHABLE_PROJECT_TYPES = %w(
     music
     pythonlab
     quest_builder
   ).freeze
 
-  # For privacy reasons, App Lab and Game Lab can only be shared if certain conditions are met.
-  # These project types can be shared if: the user is >= 13 years old and their teacher has NOT
-  # disabled sharing OR the user is < 13 and their teacher has enabled sharing.
-  CONDITIONALLY_PUBLISHABLE_PROJECT_TYPES = %w(
-    applab
-    gamelab
-  ).freeze
-
-  # For privacy reasons, sprite lab projects can only be published if they are not in "restricted share mode".
-  # This mode is triggered if the user is a student and has uploaded an image to their project.
+  # Project types that cannot be remixed while in "restricted share mode", which is
+  # triggered when a student uploads an image to their project.
   RESTRICTED_PUBLISH_PROJECT_TYPES = %w(spritelab).freeze
-
-  UNPUBLISHABLE_PROJECT_TYPES = %w(
-    algebra_game
-    calc
-    eval
-    minecraft_codebuilder
-    weblab
-  )
-
-  ALL_PUBLISHABLE_PROJECT_TYPES =
-    ALWAYS_PUBLISHABLE_PROJECT_TYPES + CONDITIONALLY_PUBLISHABLE_PROJECT_TYPES + RESTRICTED_PUBLISH_PROJECT_TYPES
-
-  ALL_PROJECT_TYPES = ALL_PUBLISHABLE_PROJECT_TYPES + UNPUBLISHABLE_PROJECT_TYPES
 
   # The status of a featured project based on it's `featured_at` and `unfeatured_at` properties.
   FEATURED_PROJECT_STATUS = OpenStruct.new(

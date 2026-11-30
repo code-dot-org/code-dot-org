@@ -2,7 +2,6 @@ import React from 'react';
 import {Provider} from 'react-redux';
 
 import {createReactRoot} from '@cdo/apps/util/createReactRoot';
-import {AllPublishableProjectTypes} from '@cdo/generated-scripts/sharedConstants';
 
 import {getStore} from '../redux';
 
@@ -34,13 +33,6 @@ export function shareProject(shareUrl) {
       canShareSocial = pageConstants.is13Plus || !pageConstants.isSignedIn;
     }
 
-    // Allow publishing for any project type that students can publish.
-    // Younger students can now get to the share dialog if their teacher allows
-    // it. ShareAllowedDialog will disable publishing, even if canPublish is true,
-    // if the project is in restricted share mode.
-    const canPublish =
-      !!appOptions.isSignedIn && AllPublishableProjectTypes.includes(appType);
-
     createReactRoot(
       <Provider store={getStore()}>
         <ShareDialog
@@ -51,7 +43,6 @@ export function shareProject(shareUrl) {
           thumbnailUrl={dashboard.project.getThumbnailUrl()}
           isAbusive={dashboard.project.exceedsAbuseThreshold()}
           canPrint={appType === 'artist'}
-          canPublish={canPublish}
           channelId={dashboard.project.getCurrentId()}
           appType={appType}
           onClickPopup={popupWindow}
