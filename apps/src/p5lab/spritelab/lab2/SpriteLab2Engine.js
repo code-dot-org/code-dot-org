@@ -106,6 +106,10 @@ const JUMP_CLEARANCE_SQUARES = 0.3;
 const TITLE_SECONDS = 4;
 const TITLE_TEXT_PX = 48;
 const TITLE_STROKE_PX = 6;
+// The outline keeps a pointed corner where the angle is about 39 degrees
+// or wider. A sharper corner is cut flat, because its point would extend
+// far past the letter.
+const TITLE_MITER_LIMIT = 3;
 const TITLE_MARGIN_PX = 16;
 
 const NOOP = () => {};
@@ -304,7 +308,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     p5.textSize(TITLE_TEXT_PX);
     p5.stroke('white');
     p5.strokeWeight(TITLE_STROKE_PX);
-    p5.strokeJoin(p5.ROUND);
+    p5.drawingContext.miterLimit = TITLE_MITER_LIMIT;
     p5.fill('black');
     p5.text(
       title.text,
