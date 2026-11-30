@@ -7,6 +7,7 @@
   "include": [
     "vite.config.ts",
     "vitest.config.ts",
-    "src/appearance/generate/dev/**/*.ts"
+    "src/appearance/generate/dev/**/*.ts",
+    "src/dev/**/*.ts"
   ]
 }

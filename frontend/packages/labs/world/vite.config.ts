@@ -10,6 +10,7 @@ import {tutorKeyProxy} from '@code-dot-org/aitutor/dev';
 
 import {bundleEngine} from './scripts/bundleEngine.mjs';
 import {imageKeyProxy} from './src/appearance/generate/dev/imageProxy';
+import {iconProxy} from './src/dev/iconProxy';
 
 /**
  * Rename emitted CSS-module assets from `*.module.css` to plain `*.css` (and
@@ -102,6 +103,9 @@ export default defineConfig(({command, mode}) => {
       // situation from no dev server, and the wizard tells them apart
       // (specs/IMAGE_GENERATION.md).
       imageKeyProxy(),
+      // The design system's icons, same-origin, for a dev server opened by
+      // its LAN address, whose webfonts the CDN refuses (src/dev/iconProxy.ts).
+      iconProxy(),
       // Re-bundle the engine when `src/engine` changes.
       //
       // The sandbox does not import `src/engine`; it loads

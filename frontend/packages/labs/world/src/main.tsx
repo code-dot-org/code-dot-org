@@ -36,6 +36,7 @@ import {
 import {localizationPlugin} from '@code-dot-org/core/plugins/localization';
 import {RootStateProvider} from '@code-dot-org/core/redux';
 import {
+  fontAwesomeStylesheets,
   injectFontAwesome,
   setFontAwesomeStylesheets,
 } from '@code-dot-org/fonts';
@@ -44,6 +45,7 @@ import {LabHost} from '@code-dot-org/lab/host';
 import App from './App';
 import {useFreeIcons} from './blockly/extensions/glyphIcon';
 import {mountBootBadge} from './demoBootBadge';
+import {needsIconProxy, proxiedIconSheet} from './dev/iconProxyRoute';
 import {
   DEFAULT_SCENARIO_TAG,
   fixtureLabel,
@@ -94,6 +96,15 @@ if (import.meta.env.VITE_WORLD_ICONS === 'free') {
   // And what no CSS can reach: a Pro-only codepoint drawn straight into a
   // block (`blockly/extensions/glyphIcon`).
   useFreeIcons();
+}
+// A dev server opened by its LAN address: the CDN's icons through this
+// server, since the CDN refuses that origin its webfonts (src/dev/iconProxy.ts).
+if (
+  import.meta.env.DEV &&
+  import.meta.env.VITE_WORLD_ICONS !== 'free' &&
+  needsIconProxy(window.location.hostname)
+) {
+  setFontAwesomeStylesheets(fontAwesomeStylesheets().map(proxiedIconSheet));
 }
 injectFontAwesome();
 
