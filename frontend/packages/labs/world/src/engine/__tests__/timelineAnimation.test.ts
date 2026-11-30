@@ -486,6 +486,21 @@ describe('a moment, played over the look', () => {
     expect(actor.get(SpriteProperty)).toBe('gem.png');
   });
 
+  it('puts back any value a `set` gave while it moved that property', () => {
+    const {world, actor} = playing();
+    actor.set(OpacityProperty, 0.5);
+    playAnimation(actor, 'Glow');
+    world.tick(0.15);
+    expect(actor.get(OpacityProperty)).toBeCloseTo(0.7);
+    actor.set(OpacityProperty, 0.25);
+    world.tick(0.05);
+    // Still glowing…
+    expect(actor.get(OpacityProperty)).not.toBe(0.25);
+    world.tick(0.3);
+    // …and then what it was last given, not what it had.
+    expect(actor.get(OpacityProperty)).toBe(0.25);
+  });
+
   it('is nobody else’s: a kind without one of that name plays nothing', () => {
     const builder = new WorldBuilder({id: 'w', name: 'W'}).useRules([
       AnimationRule,

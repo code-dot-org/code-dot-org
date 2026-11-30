@@ -341,8 +341,8 @@ interface Over {
   moments: Array<{name: string; t: number; from?: Starts}>;
   /** What each property a moment moves was before the first one moved it. */
   rest: Record<string, unknown>;
-  /** The picture the moments last drew, while one of them moves it. */
-  drew?: unknown;
+  /** What the moments last left each property they move at. */
+  drew?: Record<string, unknown>;
 }
 
 const readOver = (actor: Actor): Over => {
@@ -464,7 +464,7 @@ export const AdvanceAnimationStep = rule.addStepIn(
       if (!id && look) {
         actor.set(UnderProperty, '');
       }
-      keepSetPicture(world, actor);
+      keepSetValues(world, actor);
       // Before the look sets its tracks, so a look still moving a property
       // a moment gave back has the last word on it.
       const moments = advanceMoments(world, actor, delta);
@@ -506,41 +506,47 @@ export const AdvanceAnimationStep = rule.addStepIn(
         );
       }
       if (moments.length) {
-        noteDrawnPicture(world, actor);
+        noteDrawn(world, actor);
       }
     }
   },
 );
 
 /**
- * A picture given while a moment moves the picture, by `set sprite`, is
- * what the moment puts back. It is told by the picture differing from the
- * one the moments last drew, so giving the picture they are showing is
- * not seen.
+ * A value given while a moment moves its property, by a `set` block, is
+ * what the moment puts back. It is told by the value differing from the one
+ * the moments last left, so giving the value they are showing is not seen.
  */
-function keepSetPicture(world: World, actor: Actor): void {
+function keepSetValues(world: World, actor: Actor): void {
   if (!actor.get(OverProperty)) {
     return;
   }
   const over = readOver(actor);
-  if (!('sprite' in over.rest) || over.drew === undefined) {
-    return;
+  let kept = false;
+  for (const property of Object.keys(over.drew ?? {})) {
+    if (!(property in over.rest)) {
+      continue;
+    }
+    const now = readTrack(world, actor, property);
+    if (JSON.stringify(now) !== JSON.stringify(over.drew?.[property])) {
+      over.rest[property] = now;
+      kept = true;
+    }
   }
-  const now = readTrack(world, actor, 'sprite');
-  if (JSON.stringify(now) !== JSON.stringify(over.drew)) {
-    over.rest.sprite = now;
+  if (kept) {
     writeOver(actor, over);
   }
 }
 
-/** Remember the picture the moments drew, for {@link keepSetPicture}. */
-function noteDrawnPicture(world: World, actor: Actor): void {
+/** Remember what the moments left, for {@link keepSetValues}. */
+function noteDrawn(world: World, actor: Actor): void {
   const over = readOver(actor);
-  if ('sprite' in over.rest) {
-    over.drew = readTrack(world, actor, 'sprite');
-  } else {
-    delete over.drew;
-  }
+  over.drew = Object.fromEntries(
+    Object.keys(over.rest).map(property => [
+      property,
+      readTrack(world, actor, property),
+    ]),
+  );
   writeOver(actor, over);
 }
 
