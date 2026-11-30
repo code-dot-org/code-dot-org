@@ -2,6 +2,7 @@ import {
   AUTHENTICITY_TOKEN_HEADER,
   getAuthenticityToken,
 } from './AuthenticityTokenStore';
+import {fetchWithTimeout} from './fetchWithTimeout';
 
 export type ResponseValidator<ResponseType> = (
   bodyJson: Record<string, unknown> | unknown[]
@@ -87,17 +88,17 @@ async function sendRequest(
   endpoint: string,
   body?: BodyInit,
   useAuthenticityToken = false,
-  headers: Record<string, string> = {}
+  headers: Record<string, string> = {},
+  timeoutMs?: number
 ): Promise<Response> {
   if (useAuthenticityToken) {
     const token = await getAuthenticityToken();
     headers[AUTHENTICITY_TOKEN_HEADER] = token;
   }
-  const response = await fetch(endpoint, {
-    method,
-    body,
-    headers,
-  });
+  const init = {method, body, headers};
+  const response = await (timeoutMs
+    ? fetchWithTimeout(endpoint, init, timeoutMs)
+    : fetch(endpoint, init));
   if (!response.ok) {
     throw new NetworkError(
       response.status + ' ' + response.statusText,
@@ -124,18 +125,34 @@ async function put(
   endpoint: string,
   body?: BodyInit,
   useAuthenticityToken = false,
-  headers: Record<string, string> = {}
+  headers: Record<string, string> = {},
+  timeoutMs?: number
 ): Promise<Response> {
-  return sendRequest('PUT', endpoint, body, useAuthenticityToken, headers);
+  return sendRequest(
+    'PUT',
+    endpoint,
+    body,
+    useAuthenticityToken,
+    headers,
+    timeoutMs
+  );
 }
 
 async function post(
   endpoint: string,
   body?: BodyInit,
   useAuthenticityToken = false,
-  headers: Record<string, string> = {}
+  headers: Record<string, string> = {},
+  timeoutMs?: number
 ): Promise<Response> {
-  return sendRequest('POST', endpoint, body, useAuthenticityToken, headers);
+  return sendRequest(
+    'POST',
+    endpoint,
+    body,
+    useAuthenticityToken,
+    headers,
+    timeoutMs
+  );
 }
 
 async function deleteRequest(

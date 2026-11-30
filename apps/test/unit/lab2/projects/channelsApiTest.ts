@@ -1,6 +1,8 @@
 import {expect} from 'chai'; // eslint-disable-line no-restricted-imports
 
-import {fetchShareFailure} from '@cdo/apps/lab2/projects/channelsApi';
+import {SAVE_REQUEST_TIMEOUT_MS} from '@cdo/apps/lab2/constants';
+import {fetchShareFailure, update} from '@cdo/apps/lab2/projects/channelsApi';
+import {Channel} from '@cdo/apps/lab2/types';
 import HttpClient from '@cdo/apps/util/HttpClient';
 
 describe('channelsApi fetchShareFailure', () => {
@@ -73,5 +75,17 @@ describe('channelsApi fetchShareFailure', () => {
     const result = await fetchShareFailure('abc123');
 
     expect(result).to.be.null;
+  });
+});
+
+describe('channelsApi update', () => {
+  it('gives the channel save the time limit of a save request', async () => {
+    const postSpy = jest
+      .spyOn(HttpClient, 'post')
+      .mockResolvedValue({ok: true} as Response);
+    await update({id: 'abc123'} as Channel);
+    expect(postSpy.mock.calls[0][0]).to.equal('/v3/channels/abc123');
+    expect(postSpy.mock.calls[0][4]).to.equal(SAVE_REQUEST_TIMEOUT_MS);
+    postSpy.mockRestore();
   });
 });

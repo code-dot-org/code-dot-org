@@ -3,12 +3,13 @@
  * A source is the code of a project.
  */
 
+import {fetchWithTimeout} from '@cdo/apps/util/fetchWithTimeout';
 import HttpClient, {
   GetResponse,
   ResponseValidator,
 } from '@cdo/apps/util/HttpClient';
 
-import {SOURCE_FILE} from '../constants';
+import {SAVE_REQUEST_TIMEOUT_MS, SOURCE_FILE} from '../constants';
 import {ProjectSources, ProjectVersion, SaveSourceOptions} from '../types';
 
 const {stringifyQueryParams} = require('@cdo/apps/utils');
@@ -34,10 +35,11 @@ export async function update(
   options?: SaveSourceOptions
 ): Promise<Response> {
   const url = rootUrl(channelId) + stringifyQueryParams(options);
-  return fetch(url, {
-    method: 'PUT',
-    body: JSON.stringify(sources),
-  });
+  return fetchWithTimeout(
+    url,
+    {method: 'PUT', body: JSON.stringify(sources)},
+    SAVE_REQUEST_TIMEOUT_MS
+  );
 }
 
 export async function getVersionList(
