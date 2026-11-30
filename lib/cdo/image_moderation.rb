@@ -1,7 +1,10 @@
 require 'cdo/azure_ai_content_safety'
 require 'cdo/imagemagick_guard'
+require 'cdo/shared_cache'
 require 'cdo/shared_constants'
 
+require 'active_support/core_ext/integer/time'
+require 'digest'
 require 'honeybadger/ruby'
 require 'mini_magick'
 require 'stringio'
@@ -19,6 +22,10 @@ module ImageModeration
   MAX_SIZE_SCALE_ATTEMPTS = 5
   # JPEG/WebP re-encode quality when shrinking to fit MAX_MODERATION_SIZE.
   SIZE_SCALE_QUALITY = 70
+  # Results are keyed by image bytes; bump the version if Azure's model or request shape changes.
+  CACHE_PREFIX = 'image_moderation/v1'
+  # Identical bytes never change; the TTL only bounds how long an old Azure verdict is trusted.
+  CACHE_TTL = 30.days
 
   # @param [IO] image_data - binary image data to be rated
   # @param [String] content_type - image/gif, image/jpeg, image/png, etc
@@ -26,19 +33,26 @@ module ImageModeration
   # @raise [AzureAiContentSafety::UnsupportedContentType] when magic-byte sniffing
   #   determines the image format is not supported; callers should map this to a 400.
   def self.moderate_image(image_data, content_type)
+    raw_data = image_data.read
+    cache_key = "#{CACHE_PREFIX}/#{Digest::SHA256.hexdigest(raw_data)}"
+    cached = CDO.shared_cache.read(cache_key)
+    return cached if cached
+
     # Validate and prepare the image before checking the API key so that
     # UnsupportedContentType is always raised for bad formats.
-    moderation_io, moderation_type = scale_image_for_moderation_if_needed(image_data, content_type)
+    moderation_io, moderation_type = scale_image_for_moderation_if_needed(StringIO.new(raw_data), content_type)
 
     unless CDO.azure_ai_content_safety_key
       Observability::Errors.report("Azure AI Content Safety API key is missing", context: {endpoint: CDO.azure_ai_content_safety_endpoint})
       return nil
     end
 
-    AzureAiContentSafety.new(
+    result = AzureAiContentSafety.new(
       endpoint: CDO.azure_ai_content_safety_endpoint,
       api_key: CDO.azure_ai_content_safety_key
     ).moderate_image(moderation_io)
+    CDO.shared_cache.write(cache_key, result, expires_in: CACHE_TTL) if result
+    result
   rescue AzureAiContentSafety::UnsupportedContentType
     raise # This is a client error, not a service failure — let callers map to 400.
   rescue AzureAiContentSafety::AzureError => exception

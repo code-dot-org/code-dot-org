@@ -12,6 +12,36 @@ class ImageModerationTest < Minitest::Test
       azure_ai_content_safety_key: 'fakekey',
       azure_ai_content_safety_endpoint: 'https://fake.endpoint'
     )
+    @cache = ActiveSupport::Cache::MemoryStore.new
+    CDO.stubs(:shared_cache).returns(@cache)
+  end
+
+  def test_second_moderation_of_same_bytes_uses_cache
+    blob = tiny_png_blob(100, 100)
+    sample = {'categoriesAnalysis' => [{'category' => 'Sexual', 'severity' => 2}]}
+    AzureAiContentSafety.any_instance.expects(:moderate_image).returns(sample).once
+
+    assert_equal sample, ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
+    assert_equal sample, ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
+  end
+
+  def test_different_bytes_are_cached_separately
+    sample = {'categoriesAnalysis' => []}
+    AzureAiContentSafety.any_instance.expects(:moderate_image).returns(sample).twice
+
+    ImageModeration.moderate_image(StringIO.new(tiny_png_blob(100, 100)), 'image/png')
+    ImageModeration.moderate_image(StringIO.new(tiny_png_blob(100, 101)), 'image/png')
+  end
+
+  def test_failed_moderation_is_not_cached
+    blob = tiny_png_blob(100, 100)
+    sample = {'categoriesAnalysis' => []}
+    Honeybadger.stubs(:notify)
+    AzureAiContentSafety.any_instance.expects(:moderate_image).twice.
+      raises(AzureAiContentSafety::RequestFailed.new('Test error')).then.returns(sample)
+
+    assert_nil ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
+    assert_equal sample, ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
   end
 
   def test_returns_nil_when_missing_api_key
