@@ -112,7 +112,7 @@ export const ValueField = ({
           <TextField
             key={axis}
             name={`${name}-${axis}`}
-            label={`${label} ${axis.toUpperCase()}`}
+            label={`${label} ${axis.toUpperCase()}`.trim()}
             inputType="number"
             size="s"
             value={String(at[axis])}

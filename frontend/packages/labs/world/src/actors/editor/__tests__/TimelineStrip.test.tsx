@@ -30,7 +30,9 @@ const show = (time = 0, timeline = HOP) => {
       timeline={timeline}
       time={time}
       onTime={onTime}
-      effectName={path => (path === 'effects/glow' ? 'Glow' : path)}
+      nameOf={property =>
+        property === 'effect:effects/glow' ? 'Glow' : undefined
+      }
       onSelectKey={onSelectKey}
       onMoveKey={onMoveKey}
       onDeleteKey={onDeleteKey}
@@ -258,6 +260,5 @@ describe('the timeline', () => {
   it('names its tracks', () => {
     expect(trackName('sprite')).toBe('Picture');
     expect(trackName('drawnTurn')).toBe('Drawn turn');
-    expect(trackName('effect:effects/glow', () => 'Glow')).toBe('Glow');
   });
 });

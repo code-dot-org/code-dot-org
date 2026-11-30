@@ -289,6 +289,12 @@
   max-width: 100%;
 }
 
+/* A track's name is as wide on its lane as on its row under the strip. */
+.timeline,
+.tracks {
+  --track-name-width: 7rem;
+}
+
 /* An animation's timeline (`TimelineStrip`): the track names down the
    left, and the strip — ruler, a row per track, a playhead — beside them. */
 .timeline {
@@ -314,7 +320,7 @@
   display: flex;
   flex-direction: column;
   flex: none;
-  width: 5rem;
+  width: var(--track-name-width);
   margin: 0;
   padding: 1.25rem 0 0;
   list-style: none;
@@ -450,6 +456,7 @@
   flex-direction: column;
   gap: 0.75rem;
   width: 100%;
+  max-width: 32rem;
   margin-top: 0.75rem;
 }
 
@@ -464,7 +471,7 @@
 /* One line: the name, the value, the buttons. A key's options go under. */
 .trackRow {
   display: grid;
-  grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) auto;
+  grid-template-columns: var(--track-name-width) minmax(0, 1fr) auto;
   gap: 0.25rem 0.5rem;
   align-items: center;
   padding: 0.375rem 0;
@@ -494,7 +501,7 @@
   min-width: 0;
 }
 
-.trackValue label > span:first-child,
+.trackValue > label > span:first-child,
 .trackValue [id$='-label'] {
   position: absolute;
   width: 1px;
@@ -502,6 +509,13 @@
   overflow: hidden;
   white-space: nowrap;
   clip-path: inset(50%);
+}
+
+/* A point's X and Y, each beside its box. */
+.trackValue .pair label {
+  flex-direction: row;
+  gap: 0.25rem;
+  align-items: center;
 }
 
 .trackActs {
@@ -525,6 +539,12 @@
   align-items: center;
   width: auto;
   white-space: nowrap;
+}
+
+/* Said as the checkbox beside it is. */
+.trackRow .trackKey label > span:first-child {
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 
 /* Wide enough for all but the longest choice, which the open list says whole. */

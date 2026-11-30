@@ -43,6 +43,7 @@ import {parseVectorText, vectorText} from '../../mapEditor/worldProperties';
 
 import styles from './actorEditor.module.css';
 import {strayTrack, type AnimationTrack} from './animationTracks';
+import {shownNumber, unitScale, withUnit} from './lookProperties';
 import {ValueField} from './ValueField';
 
 export interface TrackListProps {
@@ -65,16 +66,11 @@ export interface TrackListProps {
 }
 
 /** What a track's number is multiplied by to be shown: 100 for a percent. */
-const per = (track: AnimationTrack): number =>
-  track.unit === 'percent' ? 100 : 1;
+const per = (track: AnimationTrack): number => unitScale(track.unit);
 
-/** The unit a number's name says; the dial says its own degrees. */
-const unit = (track: AnimationTrack): string =>
-  track.unit === 'percent'
-    ? '%'
-    : track.unit === 'degrees' && track.field !== 'angle'
-      ? '°'
-      : '';
+/** A track's name with its unit; the dial says its own degrees. */
+const named = (track: AnimationTrack): string =>
+  withUnit(track.label, track.field === 'angle' ? undefined : track.unit);
 
 /** How a key is left for the next, as a tween's curve is worded. */
 const EASE_NAMES: Array<{value: Ease; text: string}> = [
@@ -135,9 +131,7 @@ export const TrackList = ({
 
   /** A number as its field shows it: in its unit, to two places. */
   const numberText = (track: AnimationTrack, value: unknown) =>
-    typeof value === 'number'
-      ? String(Math.round(value * per(track) * 100) / 100)
-      : '';
+    typeof value === 'number' ? shownNumber(value, track.unit) : '';
   const vectorOf = (track: AnimationTrack, value: unknown) => {
     const held = (value ?? track.rest) as {x: number; y: number};
     return vectorText({
@@ -216,7 +210,8 @@ export const TrackList = ({
           // Drawn anew when what was typed is not kept.
           key={`${name}-${refused}`}
           name={name}
-          label={track.label}
+          // A point's two boxes are marked X and Y; the name is beside them.
+          label={track.field === 'vector' ? track.label : ''}
           type={track.field === 'vector' ? 'vector' : 'point'}
           value={vectorOf(track, value)}
           isReadOnly={locked}
@@ -236,7 +231,7 @@ export const TrackList = ({
       <ValueField
         key={`${name}-${refused}`}
         name={name}
-        label={unit(track) ? `${track.label} (${unit(track)})` : track.label}
+        label={named(track)}
         type={track.field === 'angle' ? 'angle' : 'number'}
         value={
           track.field === 'angle' && value === undefined
@@ -342,8 +337,7 @@ export const TrackList = ({
             >
               <div className={styles.trackName}>
                 <Typography variant="body3" component="p">
-                  {track.label}
-                  {unit(track) && ` (${unit(track)})`}
+                  {named(track)}
                 </Typography>
                 {track.owner && (
                   <Typography variant="body4" component="p">

@@ -24,6 +24,7 @@ import {
 } from '../../engine/core/keyframes';
 
 import styles from './actorEditor.module.css';
+import {LOOK_TRACK_NAMES} from './lookProperties';
 
 /** How far an arrow moves the playhead, in seconds. */
 export const TICK = 0.1;
@@ -32,30 +33,15 @@ export const TICK = 0.1;
 const toTick = (t: number): number =>
   Math.round(Math.round(t / TICK) * TICK * 1000) / 1000;
 
-/** What each track is called on its row. */
-const TRACK_NAMES: Record<string, string> = {
-  sprite: 'Picture',
-  drawnOffset: 'Drawn offset',
-  drawnScale: 'Drawn scale',
-  drawnTurn: 'Drawn turn',
-  opacity: 'Opacity',
-};
-
-/** A track's name for its row: its property, or the effect it switches. */
-export const trackName = (
-  property: string,
-  effectName: (path: string) => string = path => path,
-): string =>
-  property.startsWith('effect:')
-    ? effectName(property.slice('effect:'.length))
-    : (TRACK_NAMES[property] ?? property);
+/** A track's name where the caller gives none: a Look track's, or its key. */
+export const trackName = (property: string): string =>
+  LOOK_TRACK_NAMES[property] ?? property;
 
 /** `trackName`, or what the caller calls the track where it says. */
 const labelOf = (
   property: string,
-  effectName: ((path: string) => string) | undefined,
   nameOf: ((property: string) => string | undefined) | undefined,
-): string => nameOf?.(property) ?? trackName(property, effectName);
+): string => nameOf?.(property) ?? trackName(property);
 
 /**
  * How long the strip is drawn, in seconds: what the animation says, else
@@ -86,8 +72,6 @@ export interface TimelineStripProps {
   /** Where the playhead is, in seconds. */
   time: number;
   onTime: (t: number) => void;
-  /** What an effect track's effect is called. */
-  effectName?: (path: string) => string;
   /**
    * What a track is called, where the caller knows better than its key: an
    * effect's knob, a trait's property (`animationTracks`).
@@ -112,7 +96,6 @@ export const TimelineStrip = ({
   timeline,
   time,
   onTime,
-  effectName,
   nameOf,
   laneOf,
   selectedKey,
@@ -234,9 +217,7 @@ export const TimelineStrip = ({
     onMoveKey?.(property, from, to);
     onSelectKey?.({property, at: to});
     onTime(to);
-    setSaid(
-      `${labelOf(property, effectName, nameOf)} key moved to ${seconds(to)}`,
-    );
+    setSaid(`${labelOf(property, nameOf)} key moved to ${seconds(to)}`);
   };
   const keyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
@@ -252,9 +233,7 @@ export const TimelineStrip = ({
         .filter(t => t !== at);
       const next = rest.find(t => t > at) ?? rest.at(-1);
       focusAfter(next === undefined ? 'ruler' : {property, at: next});
-      setSaid(
-        `${labelOf(property, effectName, nameOf)} key at ${seconds(at)} deleted`,
-      );
+      setSaid(`${labelOf(property, nameOf)} key at ${seconds(at)} deleted`);
       return;
     }
     const by =
@@ -330,8 +309,8 @@ export const TimelineStrip = ({
       <div className={styles.timelineBody}>
         <ul className={styles.trackNames} aria-hidden="true">
           {tracks.map(([property]) => (
-            <li key={property} title={labelOf(property, effectName, nameOf)}>
-              {laneOf?.(property) ?? labelOf(property, effectName, nameOf)}
+            <li key={property} title={labelOf(property, nameOf)}>
+              {laneOf?.(property) ?? labelOf(property, nameOf)}
             </li>
           ))}
         </ul>
@@ -386,7 +365,7 @@ export const TimelineStrip = ({
                       chosen ? `${styles.key} ${styles.keyChosen}` : styles.key
                     }
                     style={{left: place(shownAt)}}
-                    aria-label={`${labelOf(property, effectName, nameOf)} key at ${seconds(one.at)}`}
+                    aria-label={`${labelOf(property, nameOf)} key at ${seconds(one.at)}`}
                     aria-pressed={chosen}
                     data-track={property}
                     data-at={one.at}

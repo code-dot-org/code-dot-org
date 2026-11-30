@@ -389,7 +389,8 @@ BUILT (`LookGroup`, `rules/animation`).
 
 ### 12. A track is one line, and the actor's values are kept
 
-BUILT (`TrackList`, `animationTemplates`, `rules/animation`).
+BUILT (`TrackList`, `AnimationTimeline`, `lookProperties`,
+`animationTemplates`, `rules/animation`).
 
 - **One line a track.** A track's row is its name, its value and its two
   buttons, with a rule between rows and no box. The effect or trait it is
@@ -411,8 +412,22 @@ BUILT (`TrackList`, `animationTemplates`, `rules/animation`).
   longer holding what the moments last left there, so a rule that moves
   the property every tick is taken for a `set`, and the moment ends at
   the rule's value.
-- **Not built.** The name column does not line up with the timeline's
-  lane names above it.
+- **The names line up.** A track's name is one width on its lane and on
+  its row, so a row reads on from its lane.
+- **A point's boxes are marked X and Y** in a row, beside each box.
+- **Add New Animation ends the list** of animations, so the chosen
+  animation's settings, timeline and tracks follow one another.
+- **A percent is the property's own unit.** Opacity and drawn scale say
+  `unit: 'percent'` where they are declared (`rules/animation`), and the
+  Map Editor shows and takes them as a percent, as the Actor Editor
+  does. A block still takes and gives the number: 1 is 100 percent.
+- **Drawn offset is a point**, not a vector: two numbers in the Map
+  Editor, as in the Actor Editor, and no dial.
+- **One list of the look's properties** (`lookProperties`) is what the
+  panel's Look group, the Look tracks and the lane names are made from.
+- **Not built.** The preview is as tall as before. Not seen in a
+  browser: the lined-up names, the X and Y marks, where Add New
+  Animation sits, and the Map Editor's percent fields.
 
 ## Order
 

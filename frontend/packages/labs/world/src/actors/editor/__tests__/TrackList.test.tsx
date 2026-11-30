@@ -109,10 +109,10 @@ describe('what an animation may move', () => {
   it('is the look, each effect and its number knobs, and each trait’s plain values', () => {
     expect(AVAILABLE.map(track => [track.group, track.name])).toEqual([
       ['Look', 'Picture'],
+      ['Look', 'Opacity'],
       ['Look', 'Drawn offset'],
       ['Look', 'Drawn scale'],
       ['Look', 'Drawn turn'],
-      ['Look', 'Opacity'],
       ['Effects', 'Glow'],
       // A color knob is not a number, and is not offered.
       ['Effects', 'Glow: strength'],

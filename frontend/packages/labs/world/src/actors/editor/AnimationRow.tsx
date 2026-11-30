@@ -65,6 +65,20 @@ export const AnimationRow = ({
   isReadOnly,
 }: AnimationRowProps) => {
   const [addAt, setAddAt] = useState<HTMLElement | null>(null);
+  // After the animations it adds to, or alone where there are none.
+  const add = !isReadOnly && (
+    <Button
+      variant="outlined"
+      color="secondary"
+      size="small"
+      aria-haspopup="menu"
+      aria-expanded={addAt !== null}
+      startIcon={<FontAwesomeV6Icon iconName="plus" iconStyle="solid" />}
+      onClick={event => setAddAt(event.currentTarget)}
+    >
+      Add New Animation
+    </Button>
+  );
   return (
     <section className={styles.animations} aria-label="Animations">
       <Typography variant="body2" component="h3">
@@ -74,6 +88,9 @@ export const AnimationRow = ({
         <Typography variant="body3" component="p" className={styles.note}>
           None yet. An animation is a picture that changes, or moves, over time.
         </Typography>
+      ) : null}
+      {names.length === 0 ? (
+        add
       ) : (
         <ul className={styles.animationList}>
           {names.map(name => (
@@ -93,6 +110,7 @@ export const AnimationRow = ({
               </Button>
             </li>
           ))}
+          {add && <li>{add}</li>}
         </ul>
       )}
       {selected && (
@@ -148,19 +166,6 @@ export const AnimationRow = ({
               ? `Playing ${selected} takes over what it moves, and is held where it ends.`
               : `${selected} plays over what the actor looks like, then puts back what it moved.`}
         </Typography>
-      )}
-      {!isReadOnly && (
-        <Button
-          variant="outlined"
-          color="secondary"
-          size="small"
-          aria-haspopup="menu"
-          aria-expanded={addAt !== null}
-          startIcon={<FontAwesomeV6Icon iconName="plus" iconStyle="solid" />}
-          onClick={event => setAddAt(event.currentTarget)}
-        >
-          Add New Animation
-        </Button>
       )}
       {addAt && (
         <Menu open anchorEl={addAt} onClose={() => setAddAt(null)}>

@@ -18,6 +18,7 @@ import {
 import {parseVectorText} from '../../mapEditor/worldProperties';
 
 import type {TraitChoice} from './actorEdits';
+import {LOOK_PROPERTIES, lookStarts} from './lookProperties';
 
 /** The kinds of value a track's field edits. */
 export type TrackValueType = 'number' | 'vector' | 'boolean' | 'picture';
@@ -49,46 +50,20 @@ export interface AnimationTrack {
   unit?: 'percent' | 'degrees';
 }
 
-const LOOK: AnimationTrack[] = [
-  {
-    property: 'drawnOffset',
-    name: 'Drawn offset',
-    label: 'Drawn offset',
-    group: 'Look',
-    type: 'vector',
-    field: 'point',
-    rest: {x: 0, y: 0},
-  },
-  {
-    property: 'drawnScale',
-    name: 'Drawn scale',
-    label: 'Drawn scale',
-    group: 'Look',
-    type: 'number',
-    rest: 1,
-    unit: 'percent',
-  },
-  {
-    property: 'drawnTurn',
-    name: 'Drawn turn',
-    label: 'Drawn turn',
-    group: 'Look',
-    type: 'number',
-    rest: 0,
-    unit: 'degrees',
-  },
-  {
-    property: 'opacity',
-    name: 'Opacity',
-    label: 'Opacity',
-    group: 'Look',
-    type: 'number',
-    rest: 1,
-    min: 0,
-    max: 1,
-    unit: 'percent',
-  },
-];
+/** The Look tracks, each starting at `starts`' value for it. */
+const lookTracks = (starts: Record<string, unknown>): AnimationTrack[] =>
+  LOOK_PROPERTIES.map(property => ({
+    property: property.track,
+    name: property.label,
+    label: property.label,
+    group: 'Look' as const,
+    type: property.type === 'point' ? ('vector' as const) : ('number' as const),
+    ...(property.type === 'point' ? {field: 'point' as const} : {}),
+    rest: starts[property.track],
+    ...(property.min !== undefined ? {min: property.min} : {}),
+    ...(property.max !== undefined ? {max: property.max} : {}),
+    ...(property.unit ? {unit: property.unit} : {}),
+  }));
 
 /** The trait property types an animation can move, and how each is edited. */
 const TRAIT_TYPES: Record<string, TrackValueType> = {
@@ -122,6 +97,8 @@ export interface TrackSources {
   }>;
   /** The traits the actor has, with the properties a value means something for. */
   traits: readonly TraitChoice[];
+  /** What the actor starts each Look property at (`lookStarts`). */
+  look?: Record<string, unknown>;
 }
 
 /** Every track an animation of this actor may have, in the order listed. */
@@ -129,6 +106,7 @@ export function animationTracks({
   pictures,
   effects,
   traits,
+  look = lookStarts(undefined),
 }: TrackSources): AnimationTrack[] {
   return [
     ...(pictures?.length
@@ -143,7 +121,7 @@ export function animationTracks({
           },
         ]
       : []),
-    ...LOOK,
+    ...lookTracks(look),
     ...effects.flatMap(effect => [
       {
         property: effectTrack(effect.path),

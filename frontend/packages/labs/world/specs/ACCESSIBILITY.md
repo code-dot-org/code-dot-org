@@ -760,7 +760,8 @@ themes. Not seen with a screen reader.
   were already in.
 - **Each track's row is a group named for the track** ("Drawn scale",
   "Glow: strength"). Its field is the panel's field for the same property, named
-  as the panel names it ("Strength", "Drawn offset X"). The name is drawn
+  as the panel names it ("Strength"); a point's two boxes are named "X"
+  and "Y", in sight, and the group says which point. The name is drawn
   once, beside the field; the field's own label is kept for a reader and
   clipped from sight. An on/off track's box is named "On". What is said
   under the name, that its value is between keys, held from the last, or

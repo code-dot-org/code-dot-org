@@ -12,67 +12,14 @@ import {Typography} from '@mui/material';
 import type {ActorData} from '../actorData';
 
 import styles from './actorEditor.module.css';
-import {setValue, valueText, type TraitProperty} from './actorEdits';
+import {setValue} from './actorEdits';
+import {LOOK_PROPERTIES, lookText, unitScale, withUnit} from './lookProperties';
 import {TrackLink} from './TrackLink';
 import {ValueField} from './ValueField';
 
-interface LookProperty extends TraitProperty {
-  /** The track that moves it (`animationTracks`). */
-  track: string;
-  label: string;
-  /** Shown and typed as a percent of one. */
-  percent?: boolean;
-  /** A percent's bounds, where it has them. */
-  bounded?: boolean;
-}
-
-export const LOOK_PROPERTIES: readonly LookProperty[] = [
-  {
-    setter: 'world_set_Appearance_OpacityProperty',
-    name: 'opacity',
-    type: 'number',
-    default: '1',
-    track: 'opacity',
-    label: 'Opacity (%)',
-    percent: true,
-    bounded: true,
-  },
-  {
-    setter: 'world_set_Appearance_DrawnOffsetProperty',
-    name: 'drawn offset',
-    type: 'point',
-    default: '0,0',
-    track: 'drawnOffset',
-    label: 'Drawn offset',
-  },
-  {
-    setter: 'world_set_Appearance_DrawnScaleProperty',
-    name: 'drawn scale',
-    type: 'number',
-    default: '1',
-    track: 'drawnScale',
-    label: 'Drawn scale (%)',
-    percent: true,
-  },
-  {
-    setter: 'world_set_Appearance_DrawnTurnProperty',
-    name: 'drawn turn',
-    type: 'number',
-    default: '0',
-    track: 'drawnTurn',
-    label: 'Drawn turn (°)',
-  },
-];
-
-/** What the actor starts a Look property at, as its field's text. */
-export const lookText = (data: ActorData, property: TraitProperty): string =>
-  valueText(
-    (data.values ?? []).find(value => value.setter === property.setter),
-  ) ?? property.default;
-
+/** A field's text by `by`, to a millionth: 0.07 by 100 is 7. */
 const times = (text: string, by: number): string => {
   const number = Number(text);
-  // To the hundredth of a percent, so 0.07 is 7 and not 7.000000000000001.
   return Number.isFinite(number) && text.trim() !== ''
     ? String(Math.round(number * by * 1e6) / 1e6)
     : text;
@@ -108,34 +55,34 @@ export const LookGroup = ({
         <TrackLink property="sprite" label="Picture" mainIsOwn />
       </div>
     )}
-    {LOOK_PROPERTIES.map(property => (
-      <div key={property.setter} className={styles.property}>
-        <ValueField
-          name={`look-${property.track}`}
-          label={property.label}
-          type={property.type}
-          value={
-            property.percent
-              ? times(lookText(data, property), 100)
-              : lookText(data, property)
-          }
-          range={property.bounded ? {min: 0, max: 100, step: 1} : undefined}
-          isReadOnly={isReadOnly}
-          onValue={text =>
-            onEdit(
-              setValue(
-                data,
-                property,
-                property.percent ? times(text, 0.01) : text,
-              ),
-            )
-          }
-        />
-        <TrackLink
-          property={property.track}
-          label={property.label.replace(/ \(.*\)$/, '')}
-        />
-      </div>
-    ))}
+    {LOOK_PROPERTIES.map(property => {
+      const by = unitScale(property.unit);
+      return (
+        <div key={property.setter} className={styles.property}>
+          <ValueField
+            name={`look-${property.track}`}
+            label={withUnit(property.label, property.unit)}
+            type={property.type}
+            value={times(lookText(data, property), by)}
+            range={
+              property.min !== undefined && property.max !== undefined
+                ? {min: property.min * by, max: property.max * by, step: 1}
+                : undefined
+            }
+            isReadOnly={isReadOnly}
+            onValue={text =>
+              onEdit(
+                setValue(
+                  data,
+                  {...property, name: property.label},
+                  times(text, 1 / by),
+                ),
+              )
+            }
+          />
+          <TrackLink property={property.track} label={property.label} />
+        </div>
+      );
+    })}
   </>
 );

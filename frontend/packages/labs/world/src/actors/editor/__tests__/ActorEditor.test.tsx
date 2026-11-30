@@ -228,6 +228,51 @@ describe('the Actor Editor', () => {
     );
   });
 
+  it('adds a track from the panel, and goes from the panel to a track', () => {
+    // specs/ANIMATION_EDITOR_PLAN.md, steps 10 and 11.
+    const view = open();
+    const look = openTrait('Look');
+    // Nothing is offered until an animation is open to add to.
+    expect(
+      within(look).queryByRole('button', {name: 'Animate Opacity in Main'}),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole('tab', {name: 'Animations'}));
+    fireEvent.click(
+      within(look).getByRole('button', {name: 'Animate Opacity in Main'}),
+    );
+    // A key at the playhead, at what the actor starts with.
+    expect(written().animations.Main.tracks.opacity).toEqual([
+      {at: 0, value: 1},
+    ]);
+
+    view.rerender(
+      <ActorFileEditor
+        fileId={PLAYER_ID}
+        initialContents={onChange.mock.calls.at(-1)![0] as string}
+        language="actor"
+        isReadOnly={false}
+        onChange={onChange}
+      />,
+    );
+    // Its row is there, and the panel now says Main moves it.
+    expect(screen.getByRole('group', {name: 'Opacity'})).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', {name: 'Look'}));
+    expect(screen.queryByRole('group', {name: 'Opacity'})).toBeNull();
+    fireEvent.click(
+      within(openTrait('Look')).getByRole('button', {
+        name: 'Show Opacity in the Main animation',
+      }),
+    );
+    expect(screen.getByRole('tab', {name: 'Animations'})).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    // Focus is on the track's field.
+    expect(document.activeElement?.getAttribute('name')).toMatch(
+      /^track-opacity/,
+    );
+  });
+
   it('asks the sandbox for the actor at the playhead, timelines and all', async () => {
     // specs/ANIMATION_EDITOR_PLAN.md, step 6.
     const getActorInfo = vi.fn().mockResolvedValue({

@@ -51,11 +51,7 @@ import {
 } from '../../blockly/projectModules';
 import {JavaScriptButton} from '../../debug/JavaScriptButton';
 import {DEFAULT_BACKDROP_COLOR} from '../../engine';
-import {
-  parseTrack,
-  traitTrack,
-  type Timeline,
-} from '../../engine/core/keyframes';
+import {traitTrack, type Timeline} from '../../engine/core/keyframes';
 import {requestFileAct} from '../../files/fileActs';
 import {fileLabel} from '../../files/fileLabel';
 import {useScriptStep} from '../../layout/TrailContext';
@@ -63,7 +59,6 @@ import {showsRuleSource, type WorldLevelProperties} from '../../levelData';
 import {gameModuleOf} from '../../mainWorld';
 import mapStyles from '../../mapEditor/mapEditor.module.css';
 import {useAfterImport} from '../../mapEditor/useAfterImport';
-import {parseVectorText} from '../../mapEditor/worldProperties';
 import {StepPageView} from '../../rules/editor/StepPage';
 import type {PlacementLook} from '../../runtime/messages';
 import {
@@ -109,16 +104,10 @@ import {
   animationNameProblem,
   animationNames,
   removeAnimation,
-  moveAnimationKey,
-  removeAnimationKey,
-  removeAnimationTrack,
   renameAnimation,
   removeTrait,
   effectValues,
   setAnimationKey,
-  setAnimationLength,
-  setAnimationFromCurrent,
-  setAnimationKeyEase,
   setAnimationLoop,
   setAnimationStays,
   setLook,
@@ -130,7 +119,6 @@ import {
 } from './actorEdits';
 import {ActorIconPicker} from './ActorIconPicker';
 import {AddFramesDialog} from './AddFramesDialog';
-import {AnimationBlocks} from './AnimationBlocks';
 import {AnimationRow} from './AnimationRow';
 import {
   ANIMATION_TEMPLATES,
@@ -140,15 +128,13 @@ import {
   templateTimeline,
   type AnimationTemplate,
 } from './animationTemplates';
-import {
-  animationTracks,
-  splitKey,
-  type AnimationTrack,
-} from './animationTracks';
+import {AnimationTimeline} from './AnimationTimeline';
+import {animationTracks, splitKey} from './animationTracks';
 import {DrawingPage} from './DrawingPage';
 import {useEffectsPanel} from './EffectsPanel';
 import {LivePreview} from './LivePreview';
-import {LOOK_PROPERTIES, LookGroup, lookText} from './LookGroup';
+import {LookGroup} from './LookGroup';
+import {lookStarts} from './lookProperties';
 import {addMember, newMember, removeMember} from './memberEdits';
 import {MemberPage} from './MemberPage';
 import {memberReading} from './memberPalette';
@@ -156,9 +142,7 @@ import {actorSlug, memberUses, renameMember} from './memberRename';
 import {MembersTab} from './MembersTab';
 import {renameProblem} from './selfProperties';
 import {PropertyForm, SelfProperty} from './SelfProperty';
-import {TimelineStrip} from './TimelineStrip';
 import {TrackLink, TrackLinksProvider, type TrackLinks} from './TrackLink';
-import {TrackList} from './TrackList';
 import {ValueField} from './ValueField';
 
 const parse = (contents: string): ActorData | undefined => {
@@ -528,12 +512,8 @@ export const ActorEditor = (props: CustomEditorProps) => {
   // Adding frames from a sheet: the dialog, and the sheets it offers.
   const [addingFrames, setAddingFrames] = useState(false);
   const sheets = useMemo(() => projectSheets(files), [files]);
-  const [selectedKey, setSelectedKey] = useState<
-    {property: string; at: number} | undefined
-  >();
   useEffect(() => {
     setTime(0);
-    setSelectedKey(undefined);
   }, [selected]);
   // The actor as the engine has it at the playhead, asked of the sandbox
   // (step 6). One question at a time: while one is out, only the newest
@@ -693,18 +673,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
     });
     if (name) {
       edit(
-        addAnimation(
-          data,
-          name,
-          templateTimeline(
-            template,
-            Object.fromEntries(
-              tracks
-                .filter(track => track.group === 'Look')
-                .map(track => [track.property, track.rest]),
-            ),
-          ),
-        ),
+        addAnimation(data, name, templateTimeline(template, lookStarts(data))),
       );
       setChosen(name.trim());
       // Its pictures are chosen next, where they always are.
@@ -866,24 +835,9 @@ export const ActorEditor = (props: CustomEditorProps) => {
     const parameters = projectEffectParameters(files);
     // Each starts a first key at what this actor starts with, as its panel
     // says, and not at the effect's or the trait's own value.
-    const look = (track: AnimationTrack): AnimationTrack => {
-      const property = LOOK_PROPERTIES.find(
-        one => one.track === track.property,
-      );
-      const text = property && data ? lookText(data, property) : undefined;
-      if (text === undefined) {
-        return track;
-      }
-      return {
-        ...track,
-        rest:
-          track.type === 'vector'
-            ? (parseVectorText(text) ?? track.rest)
-            : Number(text),
-      };
-    };
     return animationTracks({
       pictures: isInterface ? undefined : pictureNames,
+      look: lookStarts(data),
       effects: (data?.effects ?? []).map(effect => {
         const set = effectValues(effect);
         return {
@@ -907,7 +861,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
             ) ?? property.default,
         })),
       })),
-    }).map(look);
+    });
     // `taken` and the panel are made each render, from `contents` and `files`.
   }, [files, contents, isInterface, pictureNames]);
   // The panel's fields and the animations' tracks, each knowing the other
@@ -1604,128 +1558,23 @@ export const ActorEditor = (props: CustomEditorProps) => {
                     isReadOnly={isReadOnly}
                   />
                   {selected && chosenTimeline && (
-                    <>
-                      <TimelineStrip
-                        name={selected}
-                        timeline={chosenTimeline}
-                        time={time}
-                        onTime={setTime}
-                        effectName={path => effectsPanel.effectNamed(path)}
-                        nameOf={property =>
-                          tracks.find(track => track.property === property)
-                            ?.name
-                        }
-                        laneOf={property => {
-                          const track = tracks.find(
-                            one => one.property === property,
-                          );
-                          // An effect's own lane says which effect.
-                          return track?.type === 'boolean' && track.owner
-                            ? track.owner
-                            : track?.label;
-                        }}
-                        selectedKey={selectedKey}
-                        onSelectKey={setSelectedKey}
-                        onMoveKey={
-                          isReadOnly
-                            ? undefined
-                            : (property, from, to) => {
-                                edit(
-                                  moveAnimationKey(
-                                    data,
-                                    selected,
-                                    property,
-                                    from,
-                                    to,
-                                  ),
-                                );
-                                setSelectedKey({property, at: to});
-                              }
-                        }
-                        onDeleteKey={
-                          isReadOnly
-                            ? undefined
-                            : (property, at) => {
-                                edit(
-                                  removeAnimationKey(
-                                    data,
-                                    selected,
-                                    property,
-                                    at,
-                                  ),
-                                );
-                                setSelectedKey(undefined);
-                              }
-                        }
-                        onAddFrames={
-                          isReadOnly || isInterface
-                            ? undefined
-                            : () => setAddingFrames(true)
-                        }
-                        onLength={
-                          isReadOnly
-                            ? undefined
-                            : length =>
-                                edit(setAnimationLength(data, selected, length))
-                        }
-                      />
-                      <TrackList
-                        timeline={chosenTimeline}
-                        time={time}
-                        available={tracks}
-                        pictures={isInterface ? undefined : pictureNames}
-                        onSet={(property, value) =>
-                          edit(
-                            setAnimationKey(
-                              data,
-                              selected,
-                              property,
-                              time,
-                              value,
-                            ),
-                          )
-                        }
-                        onEase={(property, ease) =>
-                          edit(
-                            setAnimationKeyEase(
-                              data,
-                              selected,
-                              property,
-                              time,
-                              ease,
-                            ),
-                          )
-                        }
-                        onFromCurrent={(property, current) =>
-                          edit(
-                            setAnimationFromCurrent(
-                              data,
-                              selected,
-                              property,
-                              current,
-                            ),
-                          )
-                        }
-                        onRemove={property => {
-                          edit(removeAnimationTrack(data, selected, property));
-                          setSelectedKey(undefined);
-                        }}
-                        isReadOnly={isReadOnly}
-                      />
-                      {Object.keys(chosenTimeline.tracks).some(
-                        track => parseTrack(track).kind === 'trait',
-                      ) && (
-                        // The preview sets the property and runs no rule.
-                        <Typography variant="body3" className={styles.note}>
-                          A trait’s value is set here, but its rule does not
-                          run. Run the game to see what the rule does with it.
-                        </Typography>
-                      )}
-                      <AnimationBlocks
-                        name={selected}
-                        loop={Boolean(chosenTimeline.loop)}
-                      />
-                    </>
+                    <AnimationTimeline
+                      // Another animation's keys are not this one's.
+                      key={selected}
+                      data={data}
+                      name={selected}
+                      timeline={chosenTimeline}
+                      time={time}
+                      onTime={setTime}
+                      tracks={tracks}
+                      pictures={isInterface ? undefined : pictureNames}
+                      effectNamed={path => effectsPanel.effectNamed(path)}
+                      onEdit={edit}
+                      onAddFrames={
+                        isInterface ? undefined : () => setAddingFrames(true)
+                      }
+                      isReadOnly={isReadOnly}
+                    />
                   )}
                 </>
               )
