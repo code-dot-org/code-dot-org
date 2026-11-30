@@ -484,6 +484,7 @@ const EVENTS = {
   HOAI2026_IMAGE_VERDICT: 'hoai2026-image-verdict',
   HOAI2026_IMAGE_VERDICT_REASON: 'hoai2026-image-verdict-reason',
   HOAI2026_IMAGE_DRAW: 'hoai2026-image-draw',
+  HOAI2026_IMAGE_UPLOAD_FAILED: 'hoai2026-image-upload-failed',
   HOAI2026_LEVEL_COMPLETE: 'hoai2026-level-complete',
   HOAI2026_LEVEL_SESSION_END: 'hoai2026-level-session-end',
   HOAI2026_FINISH_DIALOG: 'hoai2026-finish-dialog',
@@ -493,6 +494,7 @@ const EVENTS = {
   HOAI2026_IMAGE_REPLACE_CONFIRM: 'hoai2026-image-replace-confirm',
   HOAI2026_GENERATION_LIMIT_REACHED: 'hoai2026-generation-limit-reached',
   HOAI2026_START_OVER: 'hoai2026-start-over',
+  HOAI2026_IMAGE_LOAD_FAILED: 'hoai2026-image-load-failed',
 
   // Moderate model output image
   MODEL_OUTPUT_IMAGE_CREATED: 'Model output image created',
