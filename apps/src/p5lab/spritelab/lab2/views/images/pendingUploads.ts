@@ -10,7 +10,7 @@ import {getSerializedAnimationList} from '@cdo/apps/p5lab/shapes';
 import {dataURIToBytes} from '@cdo/apps/p5lab/spritelab/lab2/ai/images/encoding';
 import {UploadImageFunction} from '@cdo/apps/p5lab/spritelab/lab2/ai/images/imageGeneration';
 import {SerializedAnimationList} from '@cdo/apps/p5lab/spritelab/lab2/types';
-import {urlWithoutQuery} from '@cdo/apps/p5lab/spritelab/lab2/views/useReclaimAsset';
+import {urlWithoutQuery} from '@cdo/apps/p5lab/spritelab/lab2/views/useDeleteAssetWhenUnreferenced';
 
 interface HeldPixels {
   dataURI: string;

@@ -14,7 +14,7 @@ import {
 import SpriteLab2Engine from '../SpriteLab2Engine';
 import {Scene, Sources} from '../types';
 
-import useReclaimAsset from './useReclaimAsset';
+import useDeleteAssetWhenUnreferenced from './useDeleteAssetWhenUnreferenced';
 
 interface SceneThumbnailsOptions {
   engineRef: React.RefObject<SpriteLab2Engine | null>;
@@ -59,7 +59,7 @@ export default function useSceneThumbnails({
   // scene's picture.
   const capturingSceneRef = useRef<string | null>(null);
   const active = enabled && !!channelId && !!uploadImage;
-  const reclaimAsset = useReclaimAsset();
+  const deleteAssetWhenUnreferenced = useDeleteAssetWhenUnreferenced();
 
   const commit = useCallback(async () => {
     const capture = pending.current;
@@ -94,13 +94,19 @@ export default function useSceneThumbnails({
         ),
       }));
       if (previous !== url) {
-        void reclaimAsset(previous);
+        void deleteAssetWhenUnreferenced(previous);
       }
     } catch (e) {
       // Best effort; the next quiet moment tries again.
       console.warn('Scene thumbnail not saved', e);
     }
-  }, [channelId, uploadImage, updateSources, getScenes, reclaimAsset]);
+  }, [
+    channelId,
+    uploadImage,
+    updateSources,
+    getScenes,
+    deleteAssetWhenUnreferenced,
+  ]);
 
   const requestThumbnail = useCallback(
     (sceneId: string) => {

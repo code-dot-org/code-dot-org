@@ -42,12 +42,17 @@ const repointAnimation = jest.fn();
 jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/imageSave', () => ({
   repointAnimation: (...args: unknown[]) => repointAnimation(...args),
 }));
-const reclaim = jest.fn();
-jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/useReclaimAsset', () => ({
-  __esModule: true,
-  ...jest.requireActual('@cdo/apps/p5lab/spritelab/lab2/views/useReclaimAsset'),
-  default: () => (url?: string) => reclaim(url),
-}));
+const deleteAsset = jest.fn();
+jest.mock(
+  '@cdo/apps/p5lab/spritelab/lab2/views/useDeleteAssetWhenUnreferenced',
+  () => ({
+    __esModule: true,
+    ...jest.requireActual(
+      '@cdo/apps/p5lab/spritelab/lab2/views/useDeleteAssetWhenUnreferenced'
+    ),
+    default: () => (url?: string) => deleteAsset(url),
+  })
+);
 jest.mock('@cdo/apps/util/reduxHooks', () => ({
   useAppDispatch: () => jest.fn(),
   useAppSelector: () => undefined,
@@ -90,14 +95,14 @@ describe('useUploadDrawingsOnSave', () => {
   beforeEach(() => {
     resetHeldPixels();
     repointAnimation.mockClear();
-    reclaim.mockClear();
+    deleteAsset.mockClear();
     sendEvent.mockClear();
     state.animationList.propsByKey.k1 = {
       sourceUrl: '/v3/assets/chan/generated-1.png',
     };
   });
 
-  it('points the image at its uploaded file and releases the file it replaced', async () => {
+  it('points the image at its uploaded file and asks to delete the file it replaced', async () => {
     const prepare = setup(async name => `/v3/assets/chan/${name}`);
     holdPixels('chan', 'k1', 'data:image/png;base64,AA');
     await prepare(marked('/v3/assets/chan/generated-1.png'));
@@ -106,10 +111,10 @@ describe('useUploadDrawingsOnSave', () => {
       sourceUrl: expect.stringMatching(/^\/v3\/assets\/chan\/sprite_1_/),
       pendingUpload: undefined,
     });
-    expect(reclaim).toHaveBeenCalledWith('/v3/assets/chan/generated-1.png');
+    expect(deleteAsset).toHaveBeenCalledWith('/v3/assets/chan/generated-1.png');
   });
 
-  it('leaves an image alone that another picture replaced while the upload ran, and releases the uploaded file', async () => {
+  it('leaves an image alone that another picture replaced while the upload ran, and asks to delete the uploaded file', async () => {
     const prepare = setup(async name => {
       state.animationList.propsByKey.k1 = {
         sourceUrl: '/v3/assets/chan/generated-2.png',
@@ -119,12 +124,12 @@ describe('useUploadDrawingsOnSave', () => {
     holdPixels('chan', 'k1', 'data:image/png;base64,AA');
     await prepare(marked('/v3/assets/chan/generated-1.png'));
     expect(repointAnimation).not.toHaveBeenCalled();
-    expect(reclaim.mock.calls).toEqual([
+    expect(deleteAsset.mock.calls).toEqual([
       [expect.stringMatching(/^\/v3\/assets\/chan\/sprite_1_\d+\.png\?t=/)],
     ]);
   });
 
-  it('releases the file of a new image deleted while its first upload ran', async () => {
+  it('asks to delete the file of a new image deleted while its first upload ran', async () => {
     state.animationList.propsByKey.k1 = {};
     const prepare = setup(async name => {
       delete state.animationList.propsByKey.k1;
@@ -139,12 +144,12 @@ describe('useUploadDrawingsOnSave', () => {
     ).animations.propsByKey.k1.sourceUrl;
     await prepare(sources);
     expect(repointAnimation).not.toHaveBeenCalled();
-    expect(reclaim.mock.calls).toEqual([
+    expect(deleteAsset.mock.calls).toEqual([
       [expect.stringMatching(/^\/v3\/assets\/chan\/sprite_1_\d+\.png\?t=/)],
     ]);
   });
 
-  it('releases nothing once the level has changed to another project', async () => {
+  it('asks to delete nothing once the level has changed to another project', async () => {
     const prepare = setup(async name => {
       (state as unknown as {lab: {channel: {id: string}}}).lab.channel.id =
         'other';
@@ -154,7 +159,7 @@ describe('useUploadDrawingsOnSave', () => {
     try {
       await prepare(marked('/v3/assets/chan/generated-1.png'));
       expect(repointAnimation).not.toHaveBeenCalled();
-      expect(reclaim).not.toHaveBeenCalled();
+      expect(deleteAsset).not.toHaveBeenCalled();
     } finally {
       (state as unknown as {lab: {channel: {id: string}}}).lab.channel.id =
         'chan';

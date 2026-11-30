@@ -5,9 +5,9 @@ import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import {UploadImageFunction} from '@cdo/apps/p5lab/spritelab/lab2/ai/images/imageGeneration';
 import {repointAnimation} from '@cdo/apps/p5lab/spritelab/lab2/views/imageSave';
-import useReclaimAsset, {
+import useDeleteAssetWhenUnreferenced, {
   urlWithoutQuery,
-} from '@cdo/apps/p5lab/spritelab/lab2/views/useReclaimAsset';
+} from '@cdo/apps/p5lab/spritelab/lab2/views/useDeleteAssetWhenUnreferenced';
 import {getStore} from '@cdo/apps/redux';
 import {useAppDispatch} from '@cdo/apps/util/reduxHooks';
 
@@ -22,7 +22,7 @@ export default function useUploadDrawingsOnSave(
   uploadImage: UploadImageFunction | undefined
 ) {
   const dispatch = useAppDispatch();
-  const reclaimAsset = useReclaimAsset();
+  const deleteAssetWhenUnreferenced = useDeleteAssetWhenUnreferenced();
   // Images whose failed upload has been reported on this visit.
   const reportedFailuresRef = useRef(new Set<string>());
   useEffect(() => {
@@ -47,7 +47,7 @@ export default function useUploadDrawingsOnSave(
             // The image was deleted, or another picture replaced it, while
             // the upload ran, so no image in the store points at the uploaded
             // file.
-            void reclaimAsset(sourceUrl);
+            void deleteAssetWhenUnreferenced(sourceUrl);
             return;
           }
           repointAnimation(dispatch, key, {
@@ -62,7 +62,7 @@ export default function useUploadDrawingsOnSave(
             previousUrl &&
             urlWithoutQuery(previousUrl) !== urlWithoutQuery(sourceUrl)
           ) {
-            void reclaimAsset(previousUrl);
+            void deleteAssetWhenUnreferenced(previousUrl);
           }
         },
         onUploadFailed: (key, error, hadFile) => {
@@ -85,5 +85,5 @@ export default function useUploadDrawingsOnSave(
         },
       })
     );
-  }, [channelId, uploadImage, dispatch, reclaimAsset]);
+  }, [channelId, uploadImage, dispatch, deleteAssetWhenUnreferenced]);
 }

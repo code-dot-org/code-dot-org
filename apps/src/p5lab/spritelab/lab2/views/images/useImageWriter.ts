@@ -32,8 +32,8 @@ import {
   repointAnimation,
 } from '@cdo/apps/p5lab/spritelab/lab2/views/imageSave';
 import {Verdict} from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/verdict';
-import useReclaimAsset from '@cdo/apps/p5lab/spritelab/lab2/views/useReclaimAsset';
-import useReleaseRemovedImages from '@cdo/apps/p5lab/spritelab/lab2/views/useReleaseRemovedImages';
+import useCleanUpRemovedImages from '@cdo/apps/p5lab/spritelab/lab2/views/useCleanUpRemovedImages';
+import useDeleteAssetWhenUnreferenced from '@cdo/apps/p5lab/spritelab/lab2/views/useDeleteAssetWhenUnreferenced';
 import {PixelEditorSaveMeta} from '@cdo/apps/pixelEditor/PixelEditor';
 import {getStore} from '@cdo/apps/redux';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
@@ -133,8 +133,8 @@ export default function useImageWriter({
 }: WriterOptions): ImageWriter {
   const dispatch = useAppDispatch();
   const channelId = useAppSelector(state => state.lab.channel?.id);
-  const reclaimAsset = useReclaimAsset();
-  const releaseRemovedImages = useReleaseRemovedImages();
+  const deleteAssetWhenUnreferenced = useDeleteAssetWhenUnreferenced();
+  const cleanUpRemovedImages = useCleanUpRemovedImages();
   // Uploads keyed by the result's filename, so choosing an earlier picture
   // of the session again reuses its upload.
   const uploadsRef = useRef(new Map<string, Upload>());
@@ -157,13 +157,13 @@ export default function useImageWriter({
     [uploadImage]
   );
 
-  const releaseSessionFiles = useCallback(() => {
-    sessionUrlsRef.current.forEach(url => reclaimAsset(url));
+  const deleteSessionFiles = useCallback(() => {
+    sessionUrlsRef.current.forEach(url => deleteAssetWhenUnreferenced(url));
     sessionUrlsRef.current = new Set();
     uploadsRef.current = new Map();
-  }, [reclaimAsset]);
-  const endSession = releaseSessionFiles;
-  useEffect(() => releaseSessionFiles, [releaseSessionFiles]);
+  }, [deleteAssetWhenUnreferenced]);
+  const endSession = deleteSessionFiles;
+  useEffect(() => deleteSessionFiles, [deleteSessionFiles]);
 
   const write = useCallback(
     (target: ImageTarget, patch: AnimationPatch, drawn = false): string => {
@@ -354,12 +354,12 @@ export default function useImageWriter({
         // deleteAnimation is an untyped JS thunk; cast for dispatch.
         deleteAnimation(key, true /* isSpriteLab */) as unknown as AnyAction
       );
-      releaseRemovedImages([removed]);
+      cleanUpRemovedImages([removed]);
       if (removed?.name) {
         onDeleteImage(removed.name);
       }
     },
-    [dispatch, releaseRemovedImages, onDeleteImage, channelId]
+    [dispatch, cleanUpRemovedImages, onDeleteImage, channelId]
   );
 
   return {

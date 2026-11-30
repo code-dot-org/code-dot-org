@@ -26,8 +26,8 @@ const textNamesFile = (text: string, file: string) => {
 };
 
 // Files waiting to be deleted, by URL without query, each with the resolver
-// of its reclaim promise. Kept per project manager, since a manager's
-// sources cover only its own project.
+// of the promise returned for it. Kept per project manager, since a
+// manager's sources cover only its own project.
 const waitingFiles = new WeakMap<
   ProjectManager,
   Map<string, (deleted: boolean) => void>
@@ -97,7 +97,9 @@ function deleteOnceUnnamed(
  * It stays unresolved while the file waits, and a file still waiting when
  * the level or the page closes is left on the server.
  */
-export default function useReclaimAsset(): (url?: string) => Promise<boolean> {
+export default function useDeleteAssetWhenUnreferenced(): (
+  url?: string
+) => Promise<boolean> {
   return useCallback(async (url?: string) => {
     if (!url) {
       return true;
