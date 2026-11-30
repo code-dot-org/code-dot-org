@@ -24,7 +24,7 @@
   outline: none;
 
   &:focus-visible {
-    outline: 2px solid var(--borders-brand-teal-primary);
+    outline: 2px solid var(--border-focused-primary);
     outline-offset: 2px;
   }
 
@@ -109,7 +109,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--borders-brand-teal-primary);
+      outline: 2px solid var(--border-focused-primary);
       outline-offset: 2px;
     }
   }
@@ -122,6 +122,10 @@
     padding: 0;
     margin-bottom: 16px;
     color: var(--text-neutral-tertiary);
+
+    p {
+      font-size: inherit;
+    }
   }
 
   .shepherd-footer {
@@ -144,7 +148,7 @@
   }
 
   .shepherd-button:focus-visible {
-    outline: 2px solid var(--borders-brand-teal-primary);
+    outline: 2px solid var(--border-focused-primary);
     outline-offset: 2px;
   }
 
