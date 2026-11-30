@@ -91,7 +91,7 @@ spec:
         command: {{ (.command | default .Values.command) | toJson }}
         args: {{ (.args | default .Values.args) | toJson }}
         # Dashboard stdout logging assumes a tty. Application log lines
-        # (Rails.logger is a syslog logger) reach `kubectl logs` only through the
+        # (Rails.logger is a syslog logger) reach kubectl logs only through the
         # syslog console fallback this enables, so keep it until the app logs to
         # stdout directly.
         tty: true

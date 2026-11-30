@@ -194,9 +194,9 @@ AutoscalingTestJob.perform_later(run_id: 'smoke-failure', duration_seconds: 0, f
 ```
 
 Each should add one to the `PerformCount` metric in the `code-dot-org/ActiveJob`
-CloudWatch namespace, with `Outcome` of `success` or `failure` and the
-`Platform` of the worker that ran it. The failing job also leaves one failed
-`delayed_jobs` row, one Honeybadger notice and one Sentry event.
+CloudWatch namespace, with `Outcome` of `success` or `failure`, and the `Host`
+and `Platform` of the worker that ran it. The failing job also leaves one failed
+`delayed_jobs` row and one error report.
 
 ## Non-local clusters
 

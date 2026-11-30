@@ -379,7 +379,8 @@ class ApplicationJobTest < ActiveJob::TestCase
   end
 
   # PerformCount: one datum per perform attempt run by an ActiveJob worker
-  # process, labelled with its outcome and the platform that ran it.
+  # process, labelled with its outcome and the deployment and platform that ran
+  # it.
 
   def stub_worker_process
     CDO.stubs(:running_active_job_worker?).returns(true)
@@ -395,7 +396,7 @@ class ApplicationJobTest < ActiveJob::TestCase
     perform_counts
   end
 
-  def expect_perform_count(job_class, outcome:, platform: 'ec2')
+  def expect_perform_count(job_class, outcome:, platform: 'ec2', host: CDO.dashboard_hostname)
     Cdo::Metrics.stubs(:push)
     Cdo::Metrics.expects(:push).with(
       ApplicationJob::METRICS_NAMESPACE,
@@ -404,6 +405,7 @@ class ApplicationJobTest < ActiveJob::TestCase
         includes_dimensions(
           :PerformCount,
           Environment: CDO.rack_env,
+          Host: host,
           JobName: job_class.name,
           Outcome: outcome,
           Platform: platform
@@ -427,7 +429,7 @@ class ApplicationJobTest < ActiveJob::TestCase
     TestableJob.perform_now
   end
 
-  test 'PerformCount carries exactly four dimensions, a count of one and no failure datum' do
+  test 'PerformCount carries exactly five dimensions, a count of one and no failure datum' do
     stub_worker_process
     perform_counts = capture_perform_counts
 
@@ -441,6 +443,7 @@ class ApplicationJobTest < ActiveJob::TestCase
     assert_equal(
       [
         {name: 'Environment', value: CDO.rack_env},
+        {name: 'Host', value: CDO.dashboard_hostname},
         {name: 'JobName', value: 'ApplicationJobTest::TestableJob'},
         {name: 'Outcome', value: 'success'},
         {name: 'Platform', value: 'ec2'},
@@ -496,8 +499,16 @@ class ApplicationJobTest < ActiveJob::TestCase
 
   test 'PerformCount takes its platform from CDO.compute_platform' do
     stub_worker_process
-    CDO.stubs(:compute_platform).returns('k8s')
-    expect_perform_count(TestableJob, outcome: 'success', platform: 'k8s')
+    CDO.stubs(:compute_platform).returns('eks')
+    expect_perform_count(TestableJob, outcome: 'success', platform: 'eks')
+
+    TestableJob.perform_now
+  end
+
+  test 'PerformCount takes its host from CDO.dashboard_hostname' do
+    stub_worker_process
+    CDO.stubs(:dashboard_hostname).returns('studio.example.k8s.code.org')
+    expect_perform_count(TestableJob, outcome: 'success', host: 'studio.example.k8s.code.org')
 
     TestableJob.perform_now
   end

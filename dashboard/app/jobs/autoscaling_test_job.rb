@@ -5,9 +5,9 @@ class AutoscalingTestJob < ApplicationJob
 
   queue_as CDO.active_job_queues[:low_priority]
 
-  # With `fail: true` the job raises after the sleep, in place of logging
-  # `completed`. That gives a controlled failure for checking metrics, logs and
-  # error reports. The `started` event is still logged, so a failing job records
+  # With fail: true the job raises after the sleep, in place of logging
+  # "completed". That gives a controlled failure for checking metrics, logs and
+  # error reports. The "started" event is still logged, so a failing job records
   # which worker took it.
   def perform(run_id:, duration_seconds:, fail: false)
     unless run_id.is_a?(String) && !run_id.strip.empty?
