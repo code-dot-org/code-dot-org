@@ -108,9 +108,15 @@ describe('layoutSpeechBubbles, one bubble', () => {
     expect(b.y).toBe(10 + 40 + TAIL_HEIGHT);
     expect(b.tail.tipY).toBe(10 + 40);
     expect(alone('Hi', at(200, 300)).below).toBe(false);
+    // With the camera zoomed in, the room above a speaker is measured from
+    // the top of the view.
+    const view = {x: 200, y: 200, width: 200, height: 200};
+    const zoomed = alone('Hi', at(300, 205), view);
+    expect(zoomed.below).toBe(true);
+    expect(zoomed.y).toBe(205 + 40 + TAIL_HEIGHT);
   });
 
-  it('stays above a speaker that has no more room below than above', () => {
+  it('stays above a speaker when the room below it is no bigger than the room above', () => {
     const tall = {x: 200, top: 30, bottom: 380};
     const b = alone('Hi', tall);
     expect(b.below).toBe(false);
@@ -206,7 +212,32 @@ describe('layoutSpeechBubbles, several bubbles', () => {
     expect(b.tail.tipY).toBe(10 + 40);
   });
 
-  it('keeps the bubbles of three speakers in a row apart', () => {
+  it('puts a bubble under its speaker when a stack has no room to grow', () => {
+    const [a, b] = layoutSpeechBubbles(measure, [
+      {text: 'We did it!', speaker: at(200, 80)},
+      {text: 'What next?', speaker: at(204, 80)},
+    ]);
+    expect(apart(a, b)).toBe(true);
+    expect(a.below).toBe(false);
+    expect(b.below).toBe(true);
+    expect(b.y).toBe(80 + 40 + TAIL_HEIGHT);
+    expect(b.tail.tipY).toBe(80 + 40);
+  });
+
+  it('leaves a bubble wider than the view at the view edge when another touches it', () => {
+    const view = {x: 100, y: 100, width: 134, height: 134};
+    const wide = {text: 'A fairly long line of talk', speaker: at(160, 200)};
+    const [a] = layoutSpeechBubbles(
+      measure,
+      [wide, {text: 'Hi', speaker: at(120, 200)}],
+      view
+    );
+    expect(a.width).toBeGreaterThan(view.width);
+    expect(a.x).toBe(view.x + MARGIN);
+    expect(a.x).toBe(alone(wide.text, wide.speaker, view).x);
+  });
+
+  it('keeps apart the bubbles of three speakers side by side', () => {
     const layouts = layoutSpeechBubbles(measure, [
       {text: 'One', speaker: at(160, 300)},
       {text: 'Two', speaker: at(200, 300)},

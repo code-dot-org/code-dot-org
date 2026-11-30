@@ -288,7 +288,7 @@ interface Box {
   width: number;
   height: number;
   below: boolean;
-  speakerX: number;
+  speaker: Speaker;
   minX: number;
   maxX: number;
 }
@@ -319,15 +319,16 @@ function homeBox(text: TextLayout, speaker: Speaker, view: BubbleView): Box {
     width,
     height,
     below,
-    speakerX: speaker.x,
-    // The limit each way leaves the tail's tip at one end of the straight
-    // part of the bubble's edge: the right end when the bubble slides left,
-    // the left end when it slides right.
-    minX: Math.max(
-      leftmost,
-      Math.min(x, speaker.x - TAIL_LEAD + RADIUS - width)
+    speaker,
+    // Each limit is where the tail's tip is at one end of the straight part
+    // of the bubble's edge (the right end when the bubble slides left, the
+    // left end when it slides right), or the view's edge when that is
+    // nearer. A bubble too wide for the view cannot slide either way.
+    minX: Math.min(
+      x,
+      Math.max(leftmost, speaker.x - TAIL_LEAD + RADIUS - width)
     ),
-    maxX: Math.min(rightmost, Math.max(x, speaker.x + TAIL_LEAD - RADIUS)),
+    maxX: Math.max(x, Math.min(rightmost, speaker.x + TAIL_LEAD - RADIUS)),
   };
 }
 
@@ -343,7 +344,7 @@ const tooClose = (a: Box, b: Box) =>
 // or `maxX`.
 function slideApart(first: Box, second: Box): void {
   const [left, right] =
-    first.speakerX <= second.speakerX ? [first, second] : [second, first];
+    first.speaker.x <= second.speaker.x ? [first, second] : [second, first];
   const need = left.x + left.width + GAP - right.x;
   if (need <= 0) {
     return;
@@ -356,8 +357,8 @@ function slideApart(first: Box, second: Box): void {
   right.x += rightMove;
 }
 
-// Sliding one pair apart can push a bubble into a third, so the pairs are
-// gone over a few times.
+// Sliding two bubbles apart can move one of them too close to a third
+// bubble, so every pair is checked again, up to this many times.
 const SLIDE_PASSES = 4;
 
 // Moves apart the boxes that are too close. They slide sideways first,
@@ -399,10 +400,30 @@ function keepApart(boxes: Box[], view: BubbleView): void {
       const y = box.below
         ? other.y + other.height + GAP
         : other.y - GAP - box.height;
-      if (y < highest || y > lowest) {
-        break;
+      if (y >= highest && y <= lowest) {
+        box.y = y;
+        continue;
       }
-      box.y = y;
+      // The next place in the stack is outside the view. The bubble goes to
+      // the other side of its speaker if it is inside the view there and not
+      // too close to a placed bubble. Otherwise it stays where it is, too
+      // close to one.
+      const flipped = {
+        ...box,
+        below: !box.below,
+        y: box.below
+          ? box.speaker.top - TAIL_HEIGHT - box.height
+          : box.speaker.bottom + TAIL_HEIGHT,
+      };
+      if (
+        flipped.y >= highest &&
+        flipped.y <= lowest &&
+        !placed.some(fixed => tooClose(flipped, fixed))
+      ) {
+        box.y = flipped.y;
+        box.below = flipped.below;
+      }
+      break;
     }
     placed.push(box);
   });
@@ -421,7 +442,8 @@ function tailFor(
   // One side of the tail is vertical and the other slants. The left side is
   // the vertical one, with the base to the right of the tip, unless the
   // bubble's center is left of the speaker: then the tail is mirrored. The
-  // half pixel keeps a rounding error from mirroring a centered bubble.
+  // half pixel of slack keeps floating-point error from mirroring the tail
+  // of a bubble that is centered on its speaker.
   const mirrored = x + width / 2 < speaker.x - 0.5;
   const left = Math.round(x);
   const top = Math.round(y);
