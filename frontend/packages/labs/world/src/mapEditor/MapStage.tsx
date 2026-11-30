@@ -1422,6 +1422,9 @@ export const MapStage = ({
           listItems(value).forEach((item, index) => {
             next[itemKey(prop, index)] = String(item ?? '');
           });
+        } else if (prop.unit === 'percent' && typeof value === 'number') {
+          // To the hundredth of a percent: 0.07 is 7, not 7.000000000000001.
+          next[fieldKey(prop)] = String(Math.round(value * 1e4) / 100);
         } else if (prop.type !== 'boolean') {
           next[fieldKey(prop)] = String(value ?? '');
         }
@@ -1452,7 +1455,12 @@ export const MapStage = ({
       if (value.trim() === '' || !Number.isFinite(n)) {
         return;
       }
-      setProperty(selectedActor.id, prop.ownerId, prop.propId, n);
+      setProperty(
+        selectedActor.id,
+        prop.ownerId,
+        prop.propId,
+        prop.unit === 'percent' ? n / 100 : n,
+      );
     } else {
       setProperty(selectedActor.id, prop.ownerId, prop.propId, value);
     }
@@ -2022,7 +2030,11 @@ export const MapStage = ({
       <TextField
         key={fieldKey(prop)}
         name={`prop-${fieldKey(prop)}`}
-        label={capitalize(prop.name)}
+        label={
+          prop.unit === 'percent'
+            ? `${capitalize(prop.name)} (%)`
+            : capitalize(prop.name)
+        }
         inputType={prop.type === 'number' ? 'number' : 'text'}
         size="s"
         value={draft[fieldKey(prop)] ?? ''}

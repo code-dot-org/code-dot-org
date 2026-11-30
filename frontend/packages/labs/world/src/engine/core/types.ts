@@ -184,6 +184,8 @@ export interface Property<T = unknown> {
   readonly readonly: boolean;
   /** Localizable label for the Blockly surface; falls back to `id`. */
   readonly name?: string;
+  /** A number an editor shows and takes as a percent: 1 is 100. */
+  readonly unit?: 'percent';
   readonly scope: 'world' | 'actor';
   /**
    * Rule id (world-scoped), Trait id (actor-scoped), or the id of the actor

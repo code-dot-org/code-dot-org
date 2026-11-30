@@ -132,6 +132,7 @@ function describeActor(
               ? {x: (base as {x: number}).x, y: (base as {y: number}).y}
               : base,
           ...(options ? {options} : {}),
+          ...(property.unit ? {unit: property.unit} : {}),
         };
       });
   // Every elected trait, even one with nothing to set: the map editor knows a

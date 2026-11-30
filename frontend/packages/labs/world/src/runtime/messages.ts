@@ -322,6 +322,8 @@ export interface PropertySchema {
      */
     | 'numbers'
     | 'words';
+  /** A number shown and typed as a percent: 1 is 100. */
+  unit?: 'percent';
   /** Default value; a vector/point is `{x, y}`. */
   default: unknown;
   /**

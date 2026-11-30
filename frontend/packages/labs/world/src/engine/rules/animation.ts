@@ -74,7 +74,7 @@ export const OpacityProperty = AppearanceTrait.addProperty(
   APPEARANCE.opacity,
   'number',
   1,
-  {name: 'opacity'},
+  {name: 'opacity', unit: 'percent'},
 );
 
 /**
@@ -115,7 +115,7 @@ export const SpriteCellSizeProperty = AppearanceTrait.addProperty(
  */
 export const DrawnOffsetProperty = AppearanceTrait.addProperty(
   APPEARANCE.drawnOffset,
-  'vector',
+  'point',
   new Vector(0, 0),
   {name: 'drawn offset'},
 );
@@ -125,7 +125,7 @@ export const DrawnScaleProperty = AppearanceTrait.addProperty(
   APPEARANCE.drawnScale,
   'number',
   1,
-  {name: 'drawn scale'},
+  {name: 'drawn scale', unit: 'percent'},
 );
 
 /** …and how far it is turned past the actor's own turn, in degrees. */
