@@ -53,9 +53,7 @@ class AilabDatasetsTest < ActiveSupport::TestCase
 
   test "a stored dataset has URLs that change when its files change" do
     save_dataset('birds')
-    time = Time.at(1_700_000_000)
-    File.utime(time, time, AilabDatasets.csv_file('birds'))
-    File.utime(time, time, AilabDatasets.metadata_file('birds'))
+    set_file_times('birds', Time.at(1_700_000_000))
 
     assert_equal(
       {
@@ -70,10 +68,11 @@ class AilabDatasetsTest < ActiveSupport::TestCase
     assert_equal %w[zoo pets_toy birds], AilabDatasets.all.pluck('id')
   end
 
-  test "a dataset saved twice in one second gets new URLs" do
+  test "a dataset whose files change twice in one second gets new URLs" do
     save_dataset('birds')
+    set_file_times('birds', Time.at(1_700_000_000, 1, :millisecond))
     first = AilabDatasets.stored('birds')
-    save_dataset('birds')
+    set_file_times('birds', Time.at(1_700_000_000, 2, :millisecond))
     second = AilabDatasets.stored('birds')
 
     refute_equal first['path'], second['path']
@@ -108,6 +107,11 @@ class AilabDatasetsTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) {AilabDatasets.metadata_file('zoo toy')}
     assert_raises(ArgumentError) {AilabDatasets.csv_file(nil)}
     assert_raises(ArgumentError) {AilabDatasets.metadata_file('Manifest')}
+  end
+
+  # Linux file times advance every few milliseconds, so back-to-back saves can share one.
+  private def set_file_times(id, time)
+    File.utime(time, time, AilabDatasets.csv_file(id), AilabDatasets.metadata_file(id))
   end
 
   private def save_dataset(id, name: 'Birds', is_toy: false)
