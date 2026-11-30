@@ -95,7 +95,7 @@ Resources:
               - Effect: Allow
                 Action: secretsmanager:*
                 Resource: '*'
-        # CloudWatch creates this role the first time an Alarm uses DB_PERF_INSIGHTS.
+        # CloudWatch creates a Service Linked Role the first time an Alarm uses DB_PERF_INSIGHTS.
         - PolicyName: ServiceLinkedRoles
           PolicyDocument:
             Version: 2012-10-17
