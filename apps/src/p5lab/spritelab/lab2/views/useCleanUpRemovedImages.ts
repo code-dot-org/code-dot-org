@@ -19,7 +19,7 @@ export default function useCleanUpRemovedImages(): (
 
   return useCallback(
     (removed: (ImageProps | undefined)[]) => {
-      const deleted = removed.map(props =>
+      const deletions = removed.map(props =>
         deleteAssetWhenUnreferenced(props?.sourceUrl)
       );
       if (!isBlockedAbuse || !channelId) {
@@ -27,7 +27,7 @@ export default function useCleanUpRemovedImages(): (
       }
       void (async () => {
         for (let i = 0; i < removed.length; i++) {
-          if (!removed[i]?.flagged || !(await deleted[i])) {
+          if (!removed[i]?.flagged || !(await deletions[i])) {
             continue;
           }
           await unflagProjectChannel(channelId, dispatch);
