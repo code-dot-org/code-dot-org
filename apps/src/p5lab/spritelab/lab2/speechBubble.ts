@@ -116,6 +116,16 @@ export const STROKE = 2;
 export const MARGIN = 4;
 // The room kept between two bubbles.
 export const GAP = 4;
+// A bubble under its speaker goes back above only once it fits there with
+// this much room to spare, so a speaker moving a pixel up and down at the
+// height where the bubble only just fits does not flip its bubble on every
+// frame.
+export const FLIP_SLACK = 8;
+// A bubble glides to a new place instead of jumping: each frame it covers
+// this share of the distance left, and at least this many pixels. A place
+// that moves less than that per frame is followed exactly.
+const GLIDE_SHARE = 0.3;
+export const GLIDE_MIN_STEP = 4;
 export const TAIL_HEIGHT = 12;
 const TAIL_BASE = 14;
 // The tail's tip stands this far from the speaker's center, on the side the
@@ -296,8 +306,14 @@ interface Box {
 // Where a bubble goes before other bubbles are considered: above the
 // speaker and centered on it as far as the view allows. It goes under the
 // speaker instead when it does not fit above and the speaker has more
-// room below it than above it.
-function homeBox(text: TextLayout, speaker: Speaker, view: BubbleView): Box {
+// room below it than above it. A bubble that was under its speaker on the
+// last frame stays there until it fits above with FLIP_SLACK to spare.
+function homeBox(
+  text: TextLayout,
+  speaker: Speaker,
+  view: BubbleView,
+  wasBelow = false
+): Box {
   const {width, height} = text;
   const leftmost = view.x + MARGIN;
   const rightmost = view.x + view.width - MARGIN - width;
@@ -305,9 +321,10 @@ function homeBox(text: TextLayout, speaker: Speaker, view: BubbleView): Box {
   const highest = view.y + MARGIN;
   const lowest = view.y + view.height - MARGIN - height;
   const above = speaker.top - TAIL_HEIGHT - height;
+  const slack = wasBelow ? FLIP_SLACK : 0;
   const below =
-    above < highest &&
-    view.y + view.height - speaker.bottom > speaker.top - view.y;
+    above < highest + slack &&
+    view.y + view.height - speaker.bottom + slack > speaker.top - view.y;
   const y = clamp(
     below ? speaker.bottom + TAIL_HEIGHT : above,
     highest,
@@ -477,21 +494,104 @@ function tailFor(
   return {baseLeft, baseRight, tipX, tipY};
 }
 
+// Where a bubble is, measured from its speaker: `dx` from the speaker's
+// center to the bubble's, and `dy` from the speaker's edge to the bubble
+// edge that faces it.
+interface Place {
+  below: boolean;
+  dx: number;
+  dy: number;
+}
+
+/** Where each speaker's bubble was on the last frame, kept between frames
+    so bubbles can glide; `key` on a bubble names its speaker. */
+export interface BubbleMotion {
+  places: Map<unknown, Place>;
+}
+
+export const newBubbleMotion = (): BubbleMotion => ({places: new Map()});
+
+const placeOf = (box: Box): Place => ({
+  below: box.below,
+  dx: box.x + box.width / 2 - box.speaker.x,
+  dy: box.below
+    ? box.y - box.speaker.bottom
+    : box.y + box.height - box.speaker.top,
+});
+
+const stepToward = (from: number, to: number) => {
+  const left = to - from;
+  const step = Math.max(GLIDE_MIN_STEP, Math.abs(left) * GLIDE_SHARE);
+  return Math.abs(left) <= step ? to : from + Math.sign(left) * step;
+};
+
+// Moves each box from where its bubble was on the last frame toward where
+// it belongs, and records where it got to. A bubble that was not showing
+// on the last frame, or has changed sides of its speaker, goes straight to
+// its place.
+function glide(
+  boxes: Box[],
+  keys: readonly unknown[],
+  view: BubbleView,
+  motion: BubbleMotion
+): void {
+  const places = new Map<unknown, Place>();
+  boxes.forEach((box, i) => {
+    if (keys[i] === undefined) {
+      return;
+    }
+    const target = placeOf(box);
+    const last = motion.places.get(keys[i]);
+    const place =
+      last && last.below === target.below
+        ? {
+            below: target.below,
+            dx: stepToward(last.dx, target.dx),
+            dy: stepToward(last.dy, target.dy),
+          }
+        : target;
+    places.set(keys[i], place);
+    const {speaker, width, height} = box;
+    // The speaker may have moved since the last frame, so a bubble partway
+    // to its place can fall outside the view.
+    box.x = clamp(
+      speaker.x + place.dx - width / 2,
+      view.x + MARGIN,
+      view.x + view.width - MARGIN - width
+    );
+    box.y = clamp(
+      place.below ? speaker.bottom + place.dy : speaker.top + place.dy - height,
+      view.y + MARGIN,
+      view.y + view.height - MARGIN - height
+    );
+  });
+  motion.places = places;
+}
+
 /**
  * Where the bubbles shown together go. Each sits above its speaker and
  * centered on it as far as the view allows, or under a speaker with no
  * room above. Bubbles that would touch slide apart sideways, and stack
  * where sliding is not enough. Whole pixels, so the stroke is crisp.
+ * When the same `motion` is passed on every frame, a bubble whose place
+ * changes suddenly glides there over the following frames.
  */
 export function layoutSpeechBubbles(
   measure: MeasureText,
-  bubbles: readonly {text: string; speaker: Speaker}[],
-  view: BubbleView = WORLD_VIEW
+  bubbles: readonly {text: string; speaker: Speaker; key?: unknown}[],
+  view: BubbleView = WORLD_VIEW,
+  motion?: BubbleMotion
 ): BubbleLayout[] {
   const texts = bubbles.map(({text}) => layoutBubbleText(measure, text));
-  const boxes = bubbles.map(({speaker}, i) => homeBox(texts[i], speaker, view));
+  const keys = bubbles.map(({key}) => key);
+  const boxes = bubbles.map(({speaker}, i) =>
+    homeBox(texts[i], speaker, view, motion?.places.get(keys[i])?.below)
+  );
   if (boxes.length > 1) {
     keepApart(boxes, view);
+  }
+  if (motion) {
+    glide(boxes, keys, view, motion);
   }
   return boxes.map((box, i) => ({
     ...texts[i],
@@ -563,6 +663,8 @@ function thinkShapes(p5: BubbleCanvas, layout: BubbleLayout): void {
 export interface SpokenBubble {
   text: unknown;
   speaker: Speaker;
+  /** The same value on every frame for the same speaker. */
+  key?: unknown;
   /** 'think' trails circles instead of a tail. */
   bubbleType?: string;
 }
@@ -572,7 +674,8 @@ export interface SpokenBubble {
 export function drawSpeechBubbles(
   p5: BubbleCanvas,
   bubbles: readonly SpokenBubble[],
-  view?: BubbleView
+  view?: BubbleView,
+  motion?: BubbleMotion
 ): BubbleLayout[] {
   const font = pageFont();
   p5.push();
@@ -583,7 +686,7 @@ export function drawSpeechBubbles(
   };
   const layouts = layoutSpeechBubbles(
     measure,
-    bubbles.map(({text, speaker}) => ({
+    bubbles.map(({text, speaker, key}) => ({
       text:
         typeof text === 'string'
           ? text
@@ -591,8 +694,10 @@ export function drawSpeechBubbles(
           ? String(text)
           : '',
       speaker,
+      key,
     })),
-    view
+    view,
+    motion
   );
   const tailLength = ({y, height, below, tail}: BubbleLayout) =>
     below ? y - tail.tipY : tail.tipY - (y + height);

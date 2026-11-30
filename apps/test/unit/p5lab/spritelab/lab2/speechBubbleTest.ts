@@ -1,10 +1,13 @@
 import {
   BubbleView,
   capHeight,
+  FLIP_SLACK,
   GAP,
+  GLIDE_MIN_STEP,
   layoutSpeechBubbles,
   MARGIN,
   MAX_TEXT_LENGTH,
+  newBubbleMotion,
   RADIUS,
   Speaker,
   TAIL_HEIGHT,
@@ -246,6 +249,154 @@ describe('layoutSpeechBubbles, several bubbles', () => {
     layouts.forEach((a, i) =>
       layouts.slice(i + 1).forEach(b => expect(apart(a, b)).toBe(true))
     );
+  });
+});
+
+describe('layoutSpeechBubbles with motion', () => {
+  const pair = (top: number) => [
+    {text: 'We did it!', speaker: at(200, 300), key: 'a'},
+    {text: 'What next?', speaker: at(200, top), key: 'b'},
+  ];
+
+  it('puts a bubble straight in its place on the first frame it shows', () => {
+    const motion = newBubbleMotion();
+    expect(layoutSpeechBubbles(measure, pair(251), undefined, motion)).toEqual(
+      layoutSpeechBubbles(measure, pair(251))
+    );
+  });
+
+  it('glides to a place that changes suddenly, and arrives', () => {
+    const motion = newBubbleMotion();
+    const start = layoutSpeechBubbles(measure, pair(251), undefined, motion);
+    // One pixel lower, the two bubbles are too close and slide far apart.
+    const target = layoutSpeechBubbles(measure, pair(252));
+    expect(start[0].x - target[0].x).toBeGreaterThan(40);
+    const frames = Array.from(
+      {length: 12},
+      () => layoutSpeechBubbles(measure, pair(252), undefined, motion)[0].x
+    );
+    expect(frames[0]).toBeLessThan(start[0].x);
+    expect(frames[0]).toBeGreaterThan(target[0].x);
+    frames.slice(1).forEach((x, i) => expect(x).toBeLessThanOrEqual(frames[i]));
+    expect(frames[11]).toBe(target[0].x);
+    expect(layoutSpeechBubbles(measure, pair(252), undefined, motion)).toEqual(
+      target
+    );
+  });
+
+  it('follows exactly a place that moves a few pixels per frame', () => {
+    const motion = newBubbleMotion();
+    const side = (gap: number) => [
+      {text: 'We did it!', speaker: at(200 - gap / 2, 300), key: 'a'},
+      {text: 'What next?', speaker: at(200 + gap / 2, 300), key: 'b'},
+    ];
+    for (let gap = 160; gap >= 40; gap -= 2 * (GLIDE_MIN_STEP - 1)) {
+      expect(
+        layoutSpeechBubbles(measure, side(gap), undefined, motion)
+      ).toEqual(layoutSpeechBubbles(measure, side(gap)));
+    }
+  });
+
+  it('keeps a bubble under its speaker until it fits above with room to spare', () => {
+    const motion = newBubbleMotion();
+    const hi = (top: number) =>
+      layoutSpeechBubbles(
+        measure,
+        [{text: 'Hi', speaker: at(200, top), key: 'a'}],
+        undefined,
+        motion
+      )[0];
+    const height = alone('Hi', at(200, 300)).height;
+    // The smallest speaker top at which the bubble still fits above.
+    const line = MARGIN + height + TAIL_HEIGHT;
+    expect(hi(line).below).toBe(false);
+    expect(hi(line - 1).below).toBe(true);
+    expect(hi(line).below).toBe(true);
+    expect(hi(line + FLIP_SLACK - 1).below).toBe(true);
+    expect(hi(line + FLIP_SLACK).below).toBe(false);
+    // Changing sides is not a glide.
+    expect(hi(line - 1)).toEqual(alone('Hi', at(200, line - 1)));
+  });
+
+  it('glides up into a stack', () => {
+    const motion = newBubbleMotion();
+    const side = [
+      {text: 'We did it!', speaker: at(180, 300), key: 'a'},
+      {text: 'What next?', speaker: at(224, 300), key: 'b'},
+    ];
+    const onTop = [
+      {text: 'We did it!', speaker: at(200, 300), key: 'a'},
+      {text: 'What next?', speaker: at(204, 300), key: 'b'},
+    ];
+    const [, start] = layoutSpeechBubbles(measure, side, undefined, motion);
+    const [, target] = layoutSpeechBubbles(measure, onTop);
+    expect(start.y - target.y).toBeGreaterThan(40);
+    const frames = Array.from(
+      {length: 12},
+      () => layoutSpeechBubbles(measure, onTop, undefined, motion)[1].y
+    );
+    expect(frames[0]).toBeLessThan(start.y);
+    expect(frames[0]).toBeGreaterThan(target.y);
+    expect(frames[11]).toBe(target.y);
+  });
+
+  it('places bubbles in a zoomed view as it does without motion', () => {
+    const motion = newBubbleMotion();
+    const view = {x: 200, y: 200, width: 200, height: 200};
+    const bubbles = [
+      {text: 'Hi', speaker: at(300, 205), key: 'a'},
+      {text: 'We did it!', speaker: at(215, 300), key: 'b'},
+    ];
+    const still = layoutSpeechBubbles(measure, bubbles, view);
+    expect(layoutSpeechBubbles(measure, bubbles, view, motion)).toEqual(still);
+    expect(layoutSpeechBubbles(measure, bubbles, view, motion)).toEqual(still);
+  });
+
+  it('does not glide a bubble that has no key', () => {
+    const motion = newBubbleMotion();
+    const keyless = (top: number) =>
+      pair(top).map(({text, speaker}) => ({text, speaker}));
+    layoutSpeechBubbles(measure, keyless(251), undefined, motion);
+    expect(
+      layoutSpeechBubbles(measure, keyless(252), undefined, motion)
+    ).toEqual(layoutSpeechBubbles(measure, keyless(252)));
+  });
+
+  it("keeps a tall speaker's bubble under it until there is clearly more room above", () => {
+    const motion = newBubbleMotion();
+    const tall = (top: number) =>
+      layoutSpeechBubbles(
+        measure,
+        [{text: 'Hi', speaker: {x: 200, top, bottom: top + 340}, key: 'a'}],
+        undefined,
+        motion
+      )[0];
+    // Room above and below is equal at top 30.
+    expect(tall(30).below).toBe(false);
+    expect(tall(29).below).toBe(true);
+    expect(tall(30).below).toBe(true);
+    expect(tall(30 + FLIP_SLACK / 2 - 1).below).toBe(true);
+    expect(tall(30 + FLIP_SLACK / 2).below).toBe(false);
+  });
+
+  it('forgets a bubble that stops showing', () => {
+    const motion = newBubbleMotion();
+    layoutSpeechBubbles(measure, pair(251), undefined, motion);
+    const onlyA = [pair(251)[0]];
+    layoutSpeechBubbles(measure, onlyA, undefined, motion);
+    expect(
+      layoutSpeechBubbles(measure, pair(252), undefined, motion)[1]
+    ).toEqual(layoutSpeechBubbles(measure, pair(252))[1]);
+  });
+
+  it('keeps a gliding bubble inside the view', () => {
+    const motion = newBubbleMotion();
+    const near = (x: number) => [
+      {text: 'We did it!', speaker: at(x, 300), key: 'a'},
+    ];
+    layoutSpeechBubbles(measure, near(200), undefined, motion);
+    const [b] = layoutSpeechBubbles(measure, near(390), undefined, motion);
+    expect(b.x + b.width).toBeLessThanOrEqual(400 - MARGIN);
   });
 });
 
