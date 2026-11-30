@@ -4,6 +4,7 @@ import {
   FLIP_SLACK,
   GAP,
   GLIDE_MIN_STEP,
+  HOLD_SLACK,
   layoutSpeechBubbles,
   MARGIN,
   MAX_TEXT_LENGTH,
@@ -377,6 +378,194 @@ describe('layoutSpeechBubbles with motion', () => {
     expect(tall(30).below).toBe(true);
     expect(tall(30 + FLIP_SLACK / 2 - 1).below).toBe(true);
     expect(tall(30 + FLIP_SLACK / 2).below).toBe(false);
+  });
+
+  it('keeps two bubbles slid apart while a speaker moves a pixel back and forth where they only just clear each other', () => {
+    const motion = newBubbleMotion();
+    const frame = (top: number) =>
+      layoutSpeechBubbles(measure, pair(top), undefined, motion);
+    // At 251 the bubbles just clear each other; at 252 they are too close.
+    expect(layoutSpeechBubbles(measure, pair(251))[0].x).not.toBe(
+      layoutSpeechBubbles(measure, pair(252))[0].x
+    );
+    frame(252);
+    const slid = layoutSpeechBubbles(measure, pair(252)).map(b => b.x);
+    for (let i = 0; i < 6; i++) {
+      expect(frame(251).map(b => b.x)).toEqual(slid);
+      expect(frame(252).map(b => b.x)).toEqual(slid);
+    }
+  });
+
+  it('moves two slid-apart bubbles back over their speakers once they clear each other with room to spare', () => {
+    const motion = newBubbleMotion();
+    const frame = (top: number) =>
+      layoutSpeechBubbles(measure, pair(top), undefined, motion);
+    frame(252);
+    const slid = layoutSpeechBubbles(measure, pair(252)).map(b => b.x);
+    // At 251 - HOLD_SLACK the bubbles clear each other by HOLD_SLACK more
+    // than at 251. One pixel short of that, they stay slid apart.
+    expect(frame(251 - HOLD_SLACK + 1).map(b => b.x)).toEqual(slid);
+    let layout = frame(251 - HOLD_SLACK);
+    for (let i = 0; i < 12; i++) {
+      layout = frame(251 - HOLD_SLACK);
+    }
+    expect(layout).toEqual(
+      layoutSpeechBubbles(measure, pair(251 - HOLD_SLACK))
+    );
+  });
+
+  it('keeps two bubbles stacked until sliding clears them with room to spare', () => {
+    const motion = newBubbleMotion();
+    const sideBySide = (apart: number) => [
+      {text: 'We did it!', speaker: at(200, 300), key: 'a'},
+      {text: 'What next?', speaker: at(200 + apart, 300), key: 'b'},
+    ];
+    const frame = (apart: number) =>
+      layoutSpeechBubbles(measure, sideBySide(apart), undefined, motion);
+    const stacked = ([a, b]: {y: number}[]) => b.y < a.y;
+    // Without `motion`, the bubbles stack when the speakers are less than
+    // 14 apart.
+    expect(stacked(layoutSpeechBubbles(measure, sideBySide(13)))).toBe(true);
+    expect(stacked(layoutSpeechBubbles(measure, sideBySide(14)))).toBe(false);
+    expect(stacked(frame(13))).toBe(true);
+    for (let i = 0; i < 4; i++) {
+      expect(stacked(frame(15))).toBe(true);
+      expect(stacked(frame(13))).toBe(true);
+    }
+    expect(stacked(frame(14 + HOLD_SLACK - 1))).toBe(true);
+    let layout = frame(14 + HOLD_SLACK);
+    for (let i = 0; i < 12; i++) {
+      layout = frame(14 + HOLD_SLACK);
+    }
+    expect(stacked(layout)).toBe(false);
+    expect(layout).toEqual(
+      layoutSpeechBubbles(measure, sideBySide(14 + HOLD_SLACK))
+    );
+  });
+
+  describe('with three bubbles', () => {
+    const say = (text: string, x: number, top: number, key: string) => ({
+      text,
+      speaker: at(x, top),
+      key,
+    });
+    const strictlyApart = (
+      a: {x: number; y: number; width: number; height: number},
+      b: {x: number; y: number; width: number; height: number}
+    ) =>
+      a.x + a.width <= b.x ||
+      b.x + b.width <= a.x ||
+      a.y + a.height <= b.y ||
+      b.y + b.height <= a.y;
+
+    it('does not rearrange every frame when one speaker moves a pixel back and forth', () => {
+      const motion = newBubbleMotion();
+      const frame = (top: number) =>
+        layoutSpeechBubbles(
+          measure,
+          [
+            say('This is a longer thing to say out loud', 176, top, 'a'),
+            say('Hello there friend', 82, 234, 'b'),
+            say('Hi', 96, 211, 'c'),
+          ],
+          undefined,
+          motion
+        );
+      for (let i = 0; i < 12; i++) {
+        frame(154 + (i % 2));
+      }
+      const xs = Array.from({length: 8}, (_, i) => frame(154 + (i % 2))[0].x);
+      xs.slice(1).forEach((x, i) =>
+        expect(Math.abs(x - xs[i])).toBeLessThanOrEqual(1)
+      );
+    });
+
+    it('settles on one arrangement while the speakers stand still', () => {
+      const motion = newBubbleMotion();
+      const frame = () =>
+        layoutSpeechBubbles(
+          measure,
+          [
+            say('This is a longer thing to say out loud', 135, 197, 'a'),
+            say('Hi', 60, 136, 'b'),
+            say(
+              'one two three four five six seven eight nine ten eleven twelve',
+              34,
+              99,
+              'c'
+            ),
+          ],
+          undefined,
+          motion
+        );
+      for (let i = 0; i < 12; i++) {
+        frame();
+      }
+      const settled = frame();
+      for (let i = 0; i < 6; i++) {
+        expect(frame()).toEqual(settled);
+      }
+    });
+
+    it('does not hold bubbles slid apart where that covers another bubble', () => {
+      const motion = newBubbleMotion();
+      const frame = (top: number) =>
+        layoutSpeechBubbles(
+          measure,
+          [
+            say('ok', 209, top, 'a'),
+            say('What next?', 187, 118, 'b'),
+            say(
+              'one two three four five six seven eight nine ten eleven twelve',
+              417,
+              172,
+              'c'
+            ),
+          ],
+          undefined,
+          motion
+        );
+      frame(94);
+      let layout = frame(86);
+      for (let i = 0; i < 12; i++) {
+        layout = frame(86);
+      }
+      layout.forEach((a, i) =>
+        layout.slice(i + 1).forEach(b => expect(strictlyApart(a, b)).toBe(true))
+      );
+    });
+
+    it('does not hold a stack that would cover a third bubble', () => {
+      const motion = newBubbleMotion();
+      const frame = (x: number) =>
+        layoutSpeechBubbles(
+          measure,
+          [
+            say('Hi', 196, 178, 'a'),
+            say('We did it!', x, 189, 'b'),
+            say(
+              'one two three four five six seven eight nine ten eleven twelve',
+              77,
+              121,
+              'c'
+            ),
+          ],
+          undefined,
+          motion
+        );
+      // The first two speakers start close enough to stack, then part a
+      // little: inside the range where a stack is held.
+      for (let i = 0; i < 12; i++) {
+        frame(205);
+      }
+      let layout = frame(213);
+      for (let i = 0; i < 12; i++) {
+        layout = frame(213);
+      }
+      layout.forEach((a, i) =>
+        layout.slice(i + 1).forEach(b => expect(strictlyApart(a, b)).toBe(true))
+      );
+    });
   });
 
   it('forgets a bubble that stops showing', () => {

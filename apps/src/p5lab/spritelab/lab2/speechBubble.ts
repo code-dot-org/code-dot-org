@@ -121,6 +121,12 @@ export const GAP = 4;
 // height where the bubble only just fits does not flip its bubble on every
 // frame.
 export const FLIP_SLACK = 8;
+// Two bubbles that were slid apart or stacked on the last frame stay that
+// way until they would clear each other by this much more than GAP, so
+// speakers moving a pixel back and forth at the distance where their
+// bubbles only just clear each other do not rearrange their bubbles on
+// every frame.
+export const HOLD_SLACK = 8;
 // A bubble glides to a new place instead of jumping: each frame it covers
 // this share of the distance left, and at least this many pixels. A place
 // that moves less than that per frame is followed exactly.
@@ -349,22 +355,57 @@ function homeBox(
   };
 }
 
-const tooClose = (a: Box, b: Box) =>
-  a.x < b.x + b.width + GAP &&
-  b.x < a.x + a.width + GAP &&
-  a.y < b.y + b.height + GAP &&
-  b.y < a.y + a.height + GAP;
+const tooClose = (a: Box, b: Box, gap = GAP) =>
+  a.x < b.x + b.width + gap &&
+  b.x < a.x + a.width + gap &&
+  a.y < b.y + b.height + gap &&
+  b.y < a.y + a.height + gap;
+
+// A set of pairs of speakers. Each speaker is named by the `key` of its
+// bubble, and a pair is found whichever of the two is given first.
+class Pairs {
+  private readonly others = new Map<unknown, Set<unknown>>();
+
+  add(a: unknown, b: unknown): void {
+    if (a === undefined || b === undefined) {
+      return;
+    }
+    [
+      [a, b],
+      [b, a],
+    ].forEach(([one, other]) => {
+      const set = this.others.get(one) ?? new Set();
+      set.add(other);
+      this.others.set(one, set);
+    });
+  }
+
+  has(a: unknown, b: unknown): boolean {
+    return !!this.others.get(a)?.has(b);
+  }
+}
+
+// The pairs whose bubbles were slid apart, and those stacked, on a frame.
+interface Arrangement {
+  slid: Pairs;
+  stacked: Pairs;
+}
+
+const newArrangement = (): Arrangement => ({
+  slid: new Pairs(),
+  stacked: new Pairs(),
+});
 
 // Slides two bubbles apart sideways: the one whose speaker is further left
 // moves left, the other moves right. Each moves half the distance, or
 // more when the other cannot move its half, and neither passes its `minX`
-// or `maxX`.
-function slideApart(first: Box, second: Box): void {
+// or `maxX`. Returns whether either moved.
+function slideApart(first: Box, second: Box, gap: number): boolean {
   const [left, right] =
     first.speaker.x <= second.speaker.x ? [first, second] : [second, first];
-  const need = left.x + left.width + GAP - right.x;
+  const need = left.x + left.width + gap - right.x;
   if (need <= 0) {
-    return;
+    return false;
   }
   const leftRoom = left.x - left.minX;
   const rightRoom = right.maxX - right.x;
@@ -372,6 +413,7 @@ function slideApart(first: Box, second: Box): void {
   const leftMove = Math.min(leftRoom, need - rightMove);
   left.x -= leftMove;
   right.x += rightMove;
+  return leftMove > 0 || rightMove > 0;
 }
 
 // Sliding two bubbles apart can move one of them too close to a third
@@ -382,14 +424,30 @@ const SLIDE_PASSES = 4;
 // because that does not move a bubble further above or below its
 // speaker. A pair still too close after that is stacked: one of the two
 // moves up or down, away from its speaker, until it clears the other.
-function keepApart(boxes: Box[], view: BubbleView): void {
+// With `last`, a pair slid apart or stacked on the last frame stays that
+// way until its bubbles would clear each other by HOLD_SLACK more than GAP.
+function arrange(
+  boxes: Box[],
+  keys: readonly unknown[],
+  view: BubbleView,
+  last?: Arrangement
+): Arrangement {
+  const now = newArrangement();
+  const keyOf = new Map(boxes.map((box, i) => [box, keys[i]]));
+  const slack = (pairs: Pairs | undefined, a: Box, b: Box) =>
+    pairs?.has(keyOf.get(a), keyOf.get(b)) ? HOLD_SLACK : 0;
   for (let pass = 0; pass < SLIDE_PASSES; pass++) {
     let moved = false;
     boxes.forEach((a, i) =>
       boxes.slice(i + 1).forEach(b => {
-        if (tooClose(a, b)) {
-          slideApart(a, b);
-          moved = true;
+        // A pair that was slid and still had to be stacked stays stacked
+        // until sliding alone leaves HOLD_SLACK more than GAP between the
+        // two, so sliding aims for that much.
+        const slidSlack = slack(last?.slid, a, b);
+        const stackedSlack = slidSlack && slack(last?.stacked, a, b);
+        if (tooClose(a, b, GAP + slidSlack)) {
+          now.slid.add(keyOf.get(a), keyOf.get(b));
+          moved = slideApart(a, b, GAP + stackedSlack) || moved;
         }
       })
     );
@@ -398,7 +456,6 @@ function keepApart(boxes: Box[], view: BubbleView): void {
     }
   }
   const highest = view.y + MARGIN;
-  const placed: Box[] = [];
   // Bubbles are placed one at a time, and a placed bubble does not move
   // again. Those above their speakers go first, lowest first, so each
   // stack builds upward; then those under their speakers, highest first,
@@ -407,18 +464,34 @@ function keepApart(boxes: Box[], view: BubbleView): void {
     (a, b) =>
       Number(a.below) - Number(b.below) || (a.below ? a.y - b.y : b.y - a.y)
   );
-  order.forEach(box => {
+  // Where `box` goes among the placed boxes, and which of them it had to
+  // clear.
+  const stack = (box: Box, placed: Box[]) => {
     const lowest = view.y + view.height - MARGIN - box.height;
+    const moved = {...box};
+    const against: Box[] = [];
+    // The placed bubbles this one has already moved clear of. Each is
+    // checked only once, because a pair kept stacked by HOLD_SLACK still
+    // counts as too close when it is GAP apart.
+    const cleared = new Set<Box>();
     for (let tries = 0; tries < placed.length; tries++) {
-      const other = placed.find(fixed => tooClose(box, fixed));
+      const other = placed.find(
+        fixed =>
+          !cleared.has(fixed) &&
+          tooClose(moved, fixed, GAP + slack(last?.stacked, box, fixed))
+      );
       if (!other) {
         break;
       }
-      const y = box.below
-        ? other.y + other.height + GAP
-        : other.y - GAP - box.height;
+      against.push(other);
+      cleared.add(other);
+      // A bubble only moves further from its speaker, never back toward a
+      // bubble it has cleared.
+      const y = moved.below
+        ? Math.max(moved.y, other.y + other.height + GAP)
+        : Math.min(moved.y, other.y - GAP - moved.height);
       if (y >= highest && y <= lowest) {
-        box.y = y;
+        moved.y = y;
         continue;
       }
       // The next place in the stack is outside the view. The bubble goes to
@@ -426,24 +499,57 @@ function keepApart(boxes: Box[], view: BubbleView): void {
       // too close to a placed bubble. Otherwise it stays where it is, too
       // close to one.
       const flipped = {
-        ...box,
-        below: !box.below,
-        y: box.below
-          ? box.speaker.top - TAIL_HEIGHT - box.height
-          : box.speaker.bottom + TAIL_HEIGHT,
+        ...moved,
+        below: !moved.below,
+        y: moved.below
+          ? moved.speaker.top - TAIL_HEIGHT - moved.height
+          : moved.speaker.bottom + TAIL_HEIGHT,
       };
       if (
         flipped.y >= highest &&
         flipped.y <= lowest &&
         !placed.some(fixed => tooClose(flipped, fixed))
       ) {
-        box.y = flipped.y;
-        box.below = flipped.below;
+        moved.y = flipped.y;
+        moved.below = flipped.below;
       }
       break;
     }
+    return {moved, against};
+  };
+  const placed: Box[] = [];
+  order.forEach(box => {
+    const {moved, against} = stack(box, placed);
+    box.y = moved.y;
+    box.below = moved.below;
+    against.forEach(other => now.stacked.add(keyOf.get(box), keyOf.get(other)));
     placed.push(box);
   });
+  return now;
+}
+
+// Moves apart the boxes that are too close (see arrange). With `last`, the
+// pairs slid apart or stacked on the last frame are held that way, unless
+// that leaves any two bubbles too close: then the boxes are arranged from
+// where they started with nothing held.
+function keepApart(
+  boxes: Box[],
+  keys: readonly unknown[],
+  view: BubbleView,
+  last?: Arrangement
+): Arrangement {
+  if (last) {
+    const held = boxes.map(box => ({...box}));
+    const arrangement = arrange(held, keys, view, last);
+    const clear = held.every((a, i) =>
+      held.slice(i + 1).every(b => !tooClose(a, b))
+    );
+    if (clear) {
+      held.forEach((box, i) => Object.assign(boxes[i], box));
+      return arrangement;
+    }
+  }
+  return arrange(boxes, keys, view);
 }
 
 // The tail from a box in its final place to its speaker. The base is on
@@ -503,13 +609,19 @@ interface Place {
   dy: number;
 }
 
-/** Where each speaker's bubble was on the last frame, kept between frames
-    so bubbles can glide; `key` on a bubble names its speaker. */
+/** What is kept about the bubbles between frames: where each speaker's
+    bubble was, so bubbles can glide, and which pairs were slid apart or
+    stacked, so they stay that way (see HOLD_SLACK). `key` on a bubble names
+    its speaker. */
 export interface BubbleMotion {
   places: Map<unknown, Place>;
+  arrangement: Arrangement;
 }
 
-export const newBubbleMotion = (): BubbleMotion => ({places: new Map()});
+export const newBubbleMotion = (): BubbleMotion => ({
+  places: new Map(),
+  arrangement: newArrangement(),
+});
 
 const placeOf = (box: Box): Place => ({
   below: box.below,
@@ -574,7 +686,9 @@ function glide(
  * room above. Bubbles that would touch slide apart sideways, and stack
  * where sliding is not enough. Whole pixels, so the stroke is crisp.
  * When the same `motion` is passed on every frame, a bubble whose place
- * changes suddenly glides there over the following frames.
+ * changes suddenly glides there over the following frames, and two bubbles
+ * slid apart or stacked stay that way until they would clear each other by
+ * HOLD_SLACK more than GAP.
  */
 export function layoutSpeechBubbles(
   measure: MeasureText,
@@ -587,10 +701,12 @@ export function layoutSpeechBubbles(
   const boxes = bubbles.map(({speaker}, i) =>
     homeBox(texts[i], speaker, view, motion?.places.get(keys[i])?.below)
   );
-  if (boxes.length > 1) {
-    keepApart(boxes, view);
-  }
+  const arrangement =
+    boxes.length > 1
+      ? keepApart(boxes, keys, view, motion?.arrangement)
+      : newArrangement();
   if (motion) {
+    motion.arrangement = arrangement;
     glide(boxes, keys, view, motion);
   }
   return boxes.map((box, i) => ({

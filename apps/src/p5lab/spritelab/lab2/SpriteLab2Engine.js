@@ -560,8 +560,8 @@ export default class SpriteLab2Engine extends SpriteLab {
     // The world the camera shows, set by each zoomed frame; null until then,
     // for a scene drawn without the camera.
     this.bubbleView_ = null;
-    // Where each speech bubble was on the last frame, so that it can glide
-    // to a new place (see speechBubble.ts).
+    // What the speech bubbles keep between frames (see BubbleMotion in
+    // speechBubble.ts).
     this.bubbleMotion_ = newBubbleMotion();
     // Not reset per run: a restart re-runs the program, and zeroing this here
     // would let the next frame restart again immediately.
@@ -778,7 +778,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     library.drawSpeechBubbles = () => {
       library.removeExpiredSpeechBubbles();
       if (library.speechBubbles.length === 0 || library.isPreviewFrame()) {
-        this.bubbleMotion_.places.clear();
+        this.bubbleMotion_ = newBubbleMotion();
         return;
       }
       drawSpeechBubbles(
