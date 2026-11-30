@@ -85,6 +85,51 @@ describe('useCleanUpRemovedImages', () => {
     expect(unflag).toHaveBeenCalledTimes(1);
   });
 
+  it('asks to unblock for an image whose file is deleted while an earlier one waits', async () => {
+    deleteAsset.mockImplementation(url =>
+      url === 'a.png'
+        ? new Promise<boolean>(() => undefined)
+        : Promise.resolve(true)
+    );
+    cleaner()([
+      image({sourceUrl: 'a.png', flagged: true}),
+      image({sourceUrl: 'b.png', flagged: true}),
+    ]);
+    await settle();
+    expect(unflag).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks to unblock for one image at a time', async () => {
+    let finishUnflag: () => void = () => undefined;
+    unflag.mockImplementationOnce(
+      () => new Promise<void>(resolve => (finishUnflag = resolve))
+    );
+    cleaner()([
+      image({sourceUrl: 'a.png', flagged: true}),
+      image({sourceUrl: 'b.png', flagged: true}),
+    ]);
+    await settle();
+    expect(unflag).toHaveBeenCalledTimes(1);
+    finishUnflag();
+    await settle();
+    expect(unflag).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks to unblock one at a time across separate removals', async () => {
+    let finishUnflag: () => void = () => undefined;
+    unflag.mockImplementationOnce(
+      () => new Promise<void>(resolve => (finishUnflag = resolve))
+    );
+    const cleanUp = cleaner();
+    cleanUp([image({sourceUrl: 'a.png', flagged: true})]);
+    cleanUp([image({sourceUrl: 'b.png', flagged: true})]);
+    await settle();
+    expect(unflag).toHaveBeenCalledTimes(1);
+    finishUnflag();
+    await settle();
+    expect(unflag).toHaveBeenCalledTimes(2);
+  });
+
   it('asks for nothing when the file could not be deleted', async () => {
     deleteAsset.mockImplementation(() => Promise.resolve(false));
     cleaner()([image({sourceUrl: 'b.png', flagged: true})]);
