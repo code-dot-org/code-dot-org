@@ -1623,6 +1623,18 @@ export default class SpriteLab2Engine extends SpriteLab {
   }
 
   /**
+   * Presses (`down` true) or releases a key in the game, by its legacy key
+   * code. No key event is sent, so key listeners on the page do not see it.
+   */
+  setGameKey(keyCode, down) {
+    if (down) {
+      this.p5Wrapper?.notifyKeyCodeDown(keyCode);
+    } else {
+      this.p5Wrapper?.notifyKeyCodeUp(keyCode);
+    }
+  }
+
+  /**
    * Calls back with the canvas while the first frame of the next run is
    * being drawn, or with null if the engine is torn down first. The callback
    * must copy what it wants at once: the canvas is repainted right after.

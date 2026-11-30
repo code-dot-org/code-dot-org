@@ -178,10 +178,12 @@ import FreeplayIntroDialog from './FreeplayIntroDialog';
 import ImagesTab, {UploadWarningSettings} from './images/ImagesTab';
 import {createNamedAnimation} from './imageSave';
 import {
+  ARROW_AND_SPACE_KEYS,
   ArrowSet,
   arrowSetFor,
   ControlsState,
-  ARROW_AND_SPACE_KEYS,
+  GAME_KEY_CODES,
+  GameKeyHandler,
 } from './playBar';
 import Playspace, {PlayspaceMode} from './Playspace';
 import ScenesDialog from './ScenesDialog';
@@ -1722,6 +1724,16 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // The arrow buttons the running scene wants, as the engine reports it.
   // No controls until the engine says which the running scene wants.
   const [arrowSet, setArrowSet] = useState<ArrowSet>('none');
+  const {reportButtonPress} = levelAnalytics;
+  const handleGameKey = useCallback<GameKeyHandler>(
+    (key, down) => {
+      engineRef.current?.setGameKey(GAME_KEY_CODES[key], down);
+      if (down) {
+        reportButtonPress();
+      }
+    },
+    [reportButtonPress]
+  );
 
   // p5 listens for keys on window, so a game reading arrows/space would eat
   // them while the student edits blocks. Give the game the keyboard only in
@@ -2756,7 +2768,11 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
               </>
             }
             arrows={
-              <ArrowCross arrows={arrowSet} disabled={activeTab !== 'Play'} />
+              <ArrowCross
+                arrows={arrowSet}
+                onGameKey={handleGameKey}
+                disabled={activeTab !== 'Play'}
+              />
             }
             speakRef={speakRef}
             fadeTrigger={fadeTrigger}

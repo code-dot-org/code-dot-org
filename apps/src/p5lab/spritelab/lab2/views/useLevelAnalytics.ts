@@ -6,7 +6,7 @@ import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
-import {ARROW_AND_SPACE_KEYS, isOnScreenGameKey} from './playBar';
+import {ARROW_AND_SPACE_KEYS} from './playBar';
 
 /** Where the student is: a unit level, the unit's free play level, or a
     standalone project. */
@@ -14,6 +14,8 @@ export type LabContext = 'progression' | 'freeplay' | 'standalone';
 
 export interface LevelAnalytics {
   reportActivity: () => void;
+  /** Counts a press of an on-screen game key. */
+  reportButtonPress: () => void;
   /** Sends the level-complete event with `details`, once per visit. */
   reportCompleted: (details: Record<string, unknown>) => void;
   /** Sends an event about something the student did, in a standalone
@@ -61,8 +63,20 @@ export default function useLevelAnalytics(
   // Read through a ref so that `send` never changes. The effect that ends
   // the visit depends on it, and its cleanup would end the visit early if it
   // did.
-  const latest = useRef({logLevelActivity, levelProperties, unitName, enabled});
-  latest.current = {logLevelActivity, levelProperties, unitName, enabled};
+  const latest = useRef({
+    logLevelActivity,
+    levelProperties,
+    unitName,
+    enabled,
+    playing,
+  });
+  latest.current = {
+    logLevelActivity,
+    levelProperties,
+    unitName,
+    enabled,
+    playing,
+  };
 
   useEffect(() => {
     analyticsReporter.setProjectProperty('labContext', labContext);
@@ -131,16 +145,20 @@ export default function useLevelAnalytics(
       if (!ARROW_AND_SPACE_KEYS.has(event.key) || event.repeat) {
         return;
       }
-      if (isOnScreenGameKey(event)) {
-        visit.current.buttonPressesWhilePlaying++;
-      } else {
-        visit.current.keyboardPressesWhilePlaying++;
-      }
+      visit.current.keyboardPressesWhilePlaying++;
       reportActivity();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [playing, reportActivity]);
+
+  const reportButtonPress = useCallback(() => {
+    if (!latest.current.playing) {
+      return;
+    }
+    visit.current.buttonPressesWhilePlaying++;
+    reportActivity();
+  }, [reportActivity]);
 
   useEffect(() => {
     const end = () => {
@@ -165,5 +183,5 @@ export default function useLevelAnalytics(
     };
   }, [send]);
 
-  return {reportActivity, reportCompleted, reportEvent};
+  return {reportActivity, reportButtonPress, reportCompleted, reportEvent};
 }

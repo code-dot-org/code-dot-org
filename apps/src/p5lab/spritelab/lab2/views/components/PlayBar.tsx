@@ -6,12 +6,13 @@ import React, {useCallback, useEffect, useRef} from 'react';
 import {useSetupBlockColor} from '@cdo/apps/blockly/utils/useSetupBlockColor';
 import {getRunButtonSx} from '@cdo/apps/templates/runButtonSx';
 
-import {ArrowSet, dispatchGameKey, GameKey} from '../playBar';
+import {ArrowSet, GameKey, GameKeyHandler} from '../playBar';
 
 import moduleStyles from '../sprite-lab2-view.module.scss';
 
 interface HoldKeyProps {
   gameKey: GameKey;
+  onGameKey: GameKeyHandler;
   label: string;
   disabled?: boolean;
   className?: string;
@@ -40,6 +41,7 @@ const afterFrames = (count: number, fn: () => void): void => {
  */
 const HoldKey: React.FunctionComponent<HoldKeyProps> = ({
   gameKey,
+  onGameKey,
   label,
   disabled,
   className,
@@ -53,17 +55,21 @@ const HoldKey: React.FunctionComponent<HoldKeyProps> = ({
   // Counts presses, so a tap's timed release leaves a key that a later press
   // holds.
   const presses = useRef(0);
+  // Read through a ref so that `release` does not change when `onGameKey`
+  // does: the cleanup effect on `release` would release a held key.
+  const onGameKeyRef = useRef(onGameKey);
+  onGameKeyRef.current = onGameKey;
   const press = useCallback(() => {
     presses.current++;
     if (!held.current) {
       held.current = true;
-      dispatchGameKey('keydown', gameKey);
+      onGameKeyRef.current(gameKey, true);
     }
   }, [gameKey]);
   const release = useCallback(() => {
     if (held.current) {
       held.current = false;
-      dispatchGameKey('keyup', gameKey);
+      onGameKeyRef.current(gameKey, false);
     }
   }, [gameKey]);
   useEffect(() => release, [release]);
@@ -131,6 +137,7 @@ const HoldKey: React.FunctionComponent<HoldKeyProps> = ({
 
 interface ArrowCrossProps {
   arrows: ArrowSet;
+  onGameKey: GameKeyHandler;
   /** Shown but inert, under a preview that is not being played. */
   disabled?: boolean;
 }
@@ -142,6 +149,7 @@ interface ArrowCrossProps {
  */
 export const ArrowCross: React.FunctionComponent<ArrowCrossProps> = ({
   arrows,
+  onGameKey,
   disabled = false,
 }) => {
   if (arrows === 'none') {
@@ -169,6 +177,7 @@ export const ArrowCross: React.FunctionComponent<ArrowCrossProps> = ({
         <HoldKey
           key={gameKey}
           gameKey={gameKey}
+          onGameKey={onGameKey}
           label={label}
           disabled={disabled}
           className={className}

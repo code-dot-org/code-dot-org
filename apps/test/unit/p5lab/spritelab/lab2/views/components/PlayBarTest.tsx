@@ -61,23 +61,25 @@ describe('RunButtons', () => {
 
 describe('ArrowCross', () => {
   it('shows four arrows, the one that jumps against gravity named Jump', () => {
-    const {rerender} = render(<ArrowCross arrows="jump" />);
+    const {rerender} = render(
+      <ArrowCross arrows="jump" onGameKey={jest.fn()} />
+    );
     expect(names()).toEqual(['Jump', 'Left', 'Right', 'Down']);
     // Gravity pulling up: the player stands on the ceiling and the down
     // arrow jumps.
-    rerender(<ArrowCross arrows="jumpDown" />);
+    rerender(<ArrowCross arrows="jumpDown" onGameKey={jest.fn()} />);
     expect(names()).toEqual(['Up', 'Left', 'Right', 'Jump']);
-    rerender(<ArrowCross arrows="steer" />);
+    rerender(<ArrowCross arrows="steer" onGameKey={jest.fn()} />);
     expect(names()).toEqual(['Up', 'Left', 'Right', 'Down']);
   });
 
   it('shows nothing for a scene with nothing to steer', () => {
-    render(<ArrowCross arrows="none" />);
+    render(<ArrowCross arrows="none" onGameKey={jest.fn()} />);
     expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('can stand under a preview, disabled', () => {
-    render(<ArrowCross arrows="jump" disabled />);
+    render(<ArrowCross arrows="jump" onGameKey={jest.fn()} disabled />);
     const buttons = screen.getAllByRole('button');
     expect(buttons).toHaveLength(4);
     buttons.forEach(button => expect(button).toBeDisabled());

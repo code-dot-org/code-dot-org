@@ -4,6 +4,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import PaletteSwatches from './PaletteSwatches';
 import {PaletteColor} from './PixelEditor';
 import PixelTooltip from './PixelTooltip';
+import {isShortcutTarget} from './shortcutTarget';
 import {RGBA, TRANSPARENT} from './tools';
 
 import moduleStyles from './pixel-editor.module.scss';
@@ -161,11 +162,7 @@ const ColorPicker: React.FunctionComponent<ColorPickerProps> = ({
       }
       // The letter acts only with focus in the editor or on nothing, so a
       // host's other controls keep their keys.
-      if (
-        target &&
-        target !== document.body &&
-        !target.closest('[data-pixel-editor]')
-      ) {
+      if (!isShortcutTarget(e.target)) {
         return;
       }
       if (e.key.toLowerCase() === OPEN_SHORTCUT) {

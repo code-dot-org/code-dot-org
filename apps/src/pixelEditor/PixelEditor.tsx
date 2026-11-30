@@ -16,6 +16,7 @@ import ColorPicker from './ColorPicker';
 import {checkerCellSize, displayScale, pixelGridFor} from './displayGrid';
 import {NATIVE_PIXEL_GRID, downsampleToGrid} from './pixelArt';
 import PixelTooltip from './PixelTooltip';
+import {isShortcutTarget} from './shortcutTarget';
 import {
   PixelTool,
   TOOLS,
@@ -636,12 +637,7 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
       }
       // Letters and digits act only with focus in the editor or on nothing,
       // so a host's other controls keep their keys.
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        target !== document.body &&
-        !target.closest('[data-pixel-editor]')
-      ) {
+      if (!isShortcutTarget(e.target)) {
         return;
       }
       // Shape solids share their outline's letter with Shift held, so the

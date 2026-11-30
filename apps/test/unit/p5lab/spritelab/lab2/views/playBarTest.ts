@@ -1,7 +1,6 @@
 import {
   arrowSetFor,
-  dispatchGameKey,
-  isOnScreenGameKey,
+  GAME_KEY_CODES,
 } from '@cdo/apps/p5lab/spritelab/lab2/views/playBar';
 
 describe('arrowSetFor', () => {
@@ -19,35 +18,8 @@ describe('arrowSetFor', () => {
   });
 });
 
-describe('dispatchGameKey', () => {
-  it('fires a window key event carrying the legacy code p5 reads', () => {
-    const seen: KeyboardEvent[] = [];
-    const record = (e: Event) => seen.push(e as KeyboardEvent);
-    window.addEventListener('keydown', record);
-    window.addEventListener('keyup', record);
-    try {
-      dispatchGameKey('keydown', 'left');
-      dispatchGameKey('keyup', 'up');
-    } finally {
-      window.removeEventListener('keydown', record);
-      window.removeEventListener('keyup', record);
-    }
-    expect(seen.map(e => [e.type, e.keyCode, e.which, e.key])).toEqual([
-      ['keydown', 37, 37, 'ArrowLeft'],
-      ['keyup', 38, 38, 'ArrowUp'],
-    ]);
-  });
-
-  it('marks its events, so they can be told from the keyboard', () => {
-    const seen: Event[] = [];
-    const record = (e: Event) => seen.push(e);
-    window.addEventListener('keydown', record);
-    try {
-      dispatchGameKey('keydown', 'left');
-      window.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowLeft'}));
-    } finally {
-      window.removeEventListener('keydown', record);
-    }
-    expect(seen.map(isOnScreenGameKey)).toEqual([true, false]);
+describe('GAME_KEY_CODES', () => {
+  it('names each game key by the legacy code p5 reads', () => {
+    expect(GAME_KEY_CODES).toEqual({left: 37, up: 38, right: 39, down: 40});
   });
 });

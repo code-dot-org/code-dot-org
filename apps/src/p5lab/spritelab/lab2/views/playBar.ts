@@ -1,5 +1,5 @@
 // The on-screen game controls under the playspace: which set a scene wants,
-// and how a button press reaches the game.
+// and the game keys its buttons press.
 
 import {KeyCodes} from '@cdo/apps/constants';
 
@@ -37,31 +37,12 @@ export const ARROW_AND_SPACE_KEYS = new Set([
 
 export type GameKey = 'left' | 'right' | 'up' | 'down';
 
-const KEY_EVENT_INIT: Record<GameKey, KeyboardEventInit> = {
-  left: {keyCode: KeyCodes.LEFT, key: 'ArrowLeft', code: 'ArrowLeft'},
-  right: {keyCode: KeyCodes.RIGHT, key: 'ArrowRight', code: 'ArrowRight'},
-  up: {keyCode: KeyCodes.UP, key: 'ArrowUp', code: 'ArrowUp'},
-  down: {keyCode: KeyCodes.DOWN, key: 'ArrowDown', code: 'ArrowDown'},
+/** The legacy key code p5 knows each game key by. */
+export const GAME_KEY_CODES: Record<GameKey, number> = {
+  left: KeyCodes.LEFT,
+  right: KeyCodes.RIGHT,
+  up: KeyCodes.UP,
+  down: KeyCodes.DOWN,
 };
 
-/**
- * Press or release a game key as if from the keyboard. p5 listens on window
- * and reads the legacy keyCode (as `which`), so the event carries it as well
- * as the modern key names.
- */
-export function dispatchGameKey(type: 'keydown' | 'keyup', key: GameKey) {
-  const init = KEY_EVENT_INIT[key];
-  const event = new KeyboardEvent(type, {
-    ...init,
-    which: init.keyCode,
-    bubbles: true,
-  });
-  onScreenKeyEvents.add(event);
-  window.dispatchEvent(event);
-}
-
-const onScreenKeyEvents = new WeakSet<Event>();
-
-export function isOnScreenGameKey(event: Event): boolean {
-  return onScreenKeyEvents.has(event);
-}
+export type GameKeyHandler = (key: GameKey, down: boolean) => void;
