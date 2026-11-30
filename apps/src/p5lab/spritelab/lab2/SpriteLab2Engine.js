@@ -1622,10 +1622,6 @@ export default class SpriteLab2Engine extends SpriteLab {
     p5.pop();
   }
 
-  /**
-   * Presses (`down` true) or releases a key in the game, by its legacy key
-   * code. No key event is sent, so key listeners on the page do not see it.
-   */
   setGameKey(keyCode, down) {
     if (down) {
       this.p5Wrapper?.notifyKeyCodeDown(keyCode);
