@@ -514,3 +514,75 @@ Migrate (only when all 87 consumer files are moved):
   "`styleOverrides/formControl.ts` et al." so the table keeps its widths. Its
   Style Overrides Reference block now lists every entry in `index.ts`,
   `MuiDivider` and `MuiFooter` included.
+
+## Outcome
+
+This section records the whole stack: this PR and the five consumer PRs
+stacked on it. On this PR alone no consumer has moved, and the status row
+reads In Progress.
+
+Consumers: all moved, none left on the legacy export. That is 79 source
+files (the two `form` stories, 67 in `apps/src` and 10 in
+`frontend/packages/users`) and the 8 enzyme tests that find the component by
+reference. After the sweep no file in `apps/` or `frontend/` imports the
+default export or `TextFieldProps` from the entry point. The legacy source
+and exports still ship, `@deprecated`, until step 4 deletes them.
+
+The chunks ran in a different order from the table above. The two form
+stories went first, on their own; the rest were split by path order, not by
+the scopes in the table:
+
+| PR  | Scope                                                                                                                                                                          | Files |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| 1   | `component-library/src/form/stories` (Field, Form)                                                                                                                             | 2     |
+| 2   | `apps/src/accounts`, `aiDifferentiation`, `ailab`, `applab`, `code-studio/components`, and their tests                                                                         | 23    |
+| 3   | `apps/src/code-studio/pd`, `lab2`, `levelbuilder`, `lib`, `p5lab`, `quiz`, `signIn`                                                                                            | 31    |
+| 4   | `apps/src/signUpFlow`, `sketchlab`, `storage`, `templates` (autocompleteInput, certificates, codeReviewGroups, manageStudents, sectionProgressV2, sections, the school inputs) | 29    |
+| 5   | `apps/src/templates/sectionsRefresh`, `studentSnapshot`, `studioHomepages`, `frontend/packages/users`, and their tests                                                         | 18    |
+
+Codemod: it rewrote the 79 source files and nothing else; each diff changes
+only the import line. It left the test files untouched. "No test edits
+expected" was wrong: the 8 enzyme tests that import the default export and
+call `find(TextField)` (LibraryIdCopier, LibraryPublisher, AddKeyRow,
+AddTableListRow, AddTableRow, AddCoteacher, SingleSectionSetUp, JoinSection)
+found nothing until their import became `{MuiTextField as TextField}`.
+
+Hand residue:
+
+- In apps, emotion injects the `MuiFormControl-root` rule last, and it sets
+  `min-width`, `margin`, `display` and `position`. A one-class consumer rule
+  on the field's `className` that sets one of those now loses. Twelve
+  stylesheets raise the rule to `label.x`, or, where a non-TextField element
+  shares the class (`builder-common`'s `.fullWidthField`), add a rule scoped
+  to `:global(.MuiFormControl-root)`.
+- `WorkshopForm.module.scss` `.row > * > input` gains a branch through
+  `.MuiInputBase-root`, so the registration link input keeps its 2rem
+  height. `.row > * input` was not used: it would reach Checkbox inputs in
+  the same rows.
+- `CreatePersonalLoginTest` cleared `document.head` around each test, which
+  deleted emotion's style tags and made its next insert throw. It now adds
+  and removes only its own csrf meta tags.
+- Dead `& > label` blocks in sketchlab's `.smallInput` and `.altTextField`
+  were deleted; the legacy DOM never had that child.
+- No snapshot needed updating. Ids used by UI tests (`section_code`, the
+  sign-in fields, `uitest-*`) still land on the input, and
+  `uitest-add-table-input` stays on the label, which `data_tab.feature`
+  reaches with a descendant selector.
+
+Verify: green; no consumer left on legacy and no legacy import found. Every
+touched jest and vitest file passes except four that fail for local
+environment reasons, the same before and after the change:
+`LibraryPublisherTest` (stale generated `sharedConstants`),
+`UsersTypeModal.test.tsx` (2 of 14, `email_preference_opt_in`, fails on the
+legacy import too), and `UpdateSchoolModal.test.tsx` and
+`SchoolInformation.test.tsx` (stale `@code-dot-org/core` dist).
+
+Parity: the thirteen twins are covered by the Execute PR. The two form
+stories were checked through their Storybook Vitest play functions and axe,
+not by a pixel capture.
+
+Apps parity: not checked. No local studio was reachable during the sweep, so
+none of the four samples was captured. A reviewer should look at sign-in,
+manage students, the Python Lab new-file prompt, the workshop catalog, and
+the restyled fields named above (workshop form rows, move-enrollment dialog,
+TutorVideoDialog, spritelab scene name, quiz builder fields).
