@@ -1,18 +1,14 @@
-# Seeds Build Your Own workshops for trying the workshop catalog
-# (/professional-learning/workshops) locally. Rerunning replaces the
-# workshops from the previous run.
+# Sample Build Your Own workshops for the PL workshop catalog
+# (/professional-learning/workshops). seed:default creates them in development,
+# adhoc and test, under a regional partner serving ZIP 98101. Their dates are
+# relative to the day they were seeded.
 #
-#   ZIP=16502 bin/rake seed:sample_workshops
-#
-# or from dashboard-console:
-#
-#   require Rails.root.join('lib/devtools/sample_workshops').to_s
-#   SampleWorkshops.seed(zip: '16502')
-#   SampleWorkshops.clean
+#   bin/rake seed:clean_sample_workshops   # remove them, to see the empty states
+#   bin/rake seed:sample_workshops         # put them back
 class SampleWorkshops
   extend FactoryBot::Syntax::Methods
 
-  DEFAULT_ZIP = '98101'.freeze
+  ZIP = '98101'.freeze
   NAME_PREFIX = '[sample]'.freeze
   PARTNER_NAME = 'Sample Regional Partner'.freeze
   PROGRAM_MANAGER_EMAIL = 'sample_workshops_pm@example.com'.freeze
@@ -20,17 +16,21 @@ class SampleWorkshops
   COURSE_OFFERING_KEY = 'sample-workshops-offering'.freeze
 
   def self.environment_check!
-    raise "Should not be run outside of adhoc or development" unless [:adhoc, :development].include?(CDO.rack_env)
+    raise "Should not be run outside of development, adhoc or test" unless [:development, :adhoc, :test].include?(CDO.rack_env)
   end
 
-  def self.seed(zip: DEFAULT_ZIP)
+  def self.seed
     environment_check!
-    zip = zip.to_s.strip
-    raise ArgumentError, "Not a 5-digit US ZIP code: #{zip.inspect}" unless /\A\d{5}\z/.match?(zip)
+    owner = RegionalPartner.find_by_region(ZIP, nil)
+    if owner && owner.name != PARTNER_NAME
+      # Runs in seed:default, so a conflict must not fail the build.
+      puts "Skipping sample workshops: ZIP #{ZIP} belongs to regional partner #{owner.name.inspect} (id #{owner.id})."
+      return
+    end
 
     ActiveRecord::Base.transaction do
       clean
-      partner = find_or_create_partner(zip)
+      partner = find_or_create_partner
       program_manager = User.find_by(email: PROGRAM_MANAGER_EMAIL) ||
         create(:program_manager, regional_partner: partner, email: PROGRAM_MANAGER_EMAIL, name: 'Sample Program Manager')
       organizer = User.find_by(email: ORGANIZER_EMAIL) ||
@@ -73,7 +73,7 @@ class SampleWorkshops
         days_from_now: -3, virtual: true
       )
 
-      puts "#{partner.name} (id #{partner.id}) serves ZIP #{zip}"
+      puts "#{partner.name} (id #{partner.id}) serves ZIP #{ZIP}"
       workshops.includes(:sessions).sort_by {|ws| ws.sessions.first.start}.each do |ws|
         puts "  #{ws.id.to_s.ljust(6)} #{ws.participant_group_type.ljust(9)} #{ws.name.ljust(60)} #{ws.sessions.first.start.to_date}"
       end
@@ -91,15 +91,11 @@ class SampleWorkshops
     Pd::Workshop.where('name LIKE ?', "#{NAME_PREFIX}%")
   end
 
-  def self.find_or_create_partner(zip)
+  def self.find_or_create_partner
     partner = RegionalPartner.find_by(name: PARTNER_NAME) ||
-      create(:regional_partner, name: PARTNER_NAME, additional_program_information: 'Seeded locally by SampleWorkshops.')
-    owner = RegionalPartner.find_by_region(zip, nil)
-    if owner && owner != partner
-      raise ArgumentError, "ZIP #{zip} already belongs to regional partner #{owner.name.inspect} (id #{owner.id}); choose another ZIP."
-    end
-    partner.mappings.where.not(zip_code: zip).destroy_all
-    partner.mappings.find_or_create_by!(zip_code: zip)
+      create(:regional_partner, name: PARTNER_NAME, additional_program_information: 'Seeded by SampleWorkshops.')
+    partner.mappings.where.not(zip_code: ZIP).destroy_all
+    partner.mappings.find_or_create_by!(zip_code: ZIP)
     partner
   end
 
