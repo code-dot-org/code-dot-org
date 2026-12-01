@@ -64,46 +64,21 @@ class QuizAttemptsController < ApplicationController
     render status: :bad_request, json: {error: exception.message}
   end
 
-  # P0: finalizes the attempt - one submit for the whole quiz, not per
-  # question. score/max_score only sum auto-graded responses.
+  # P0: finalizes the attempt - see QuizResponseGrading#finalize_attempt!.
   def update
     attempt = QuizAttempt.find(params[:id])
     raise ActiveRecord::RecordNotFound unless attempt.user_id == current_user.id
-    return render_locked if attempt.level&.locked_for?(current_user, attempt.unit_id)
 
-    # The client's current answer for each question it's answered - this
-    # wins over what was autosaved.
-    submitted_responses = params[:responses].is_a?(ActionController::Parameters) ? params[:responses].permit!.to_h : {}
-
-    # Locks the same quiz_attempts row QuizQuestionResponsesController#create locks.
-    attempt.with_lock do
-      if attempt.submitted_at.nil?
-        # Only questions on this quiz count.
-        in_quiz_question_ids = attempt.level&.question_ids || []
-        stored_responses_by_question_id = attempt.quiz_question_responses.
-          where(quiz_question_id: in_quiz_question_ids).
-          index_by(&:quiz_question_id)
-
-        # Re-save every response, not just missing ones - submit is the
-        # authoritative grade regardless of any earlier per-question write.
-        QuizQuestion.where(id: in_quiz_question_ids).find_each do |question|
-          submitted = submitted_responses[question.id.to_s]
-          # Non-Hash data is ignored, as in QuizQuestionResponsesController#create.
-          response_data = (submitted.is_a?(Hash) ? submitted : nil) ||
-            stored_responses_by_question_id[question.id]&.response_data || {}
-          grade_and_save_response!(attempt, question, response_data)
-        end
-
-        auto_graded = attempt.quiz_question_responses.
-          where(grading_status: 'auto_graded', quiz_question_id: in_quiz_question_ids)
-        attempt.update!(
-          submitted_at: Time.now,
-          score: auto_graded.sum(:score),
-          max_score: auto_graded.sum(:max_score)
-        )
-      end
+    # Once locked or past the deadline, only already-saved answers are submitted.
+    accepts_answers = !attempt.response_deadline_passed? &&
+      !attempt.level&.locked_for?(current_user, attempt.unit_id)
+    # The client's current answer for each question it's answered.
+    submitted_responses = {}
+    if accepts_answers && params[:responses].is_a?(ActionController::Parameters)
+      submitted_responses = params[:responses].permit!.to_h
     end
 
+    finalize_attempt!(attempt, submitted_responses)
     render status: :ok, json: quiz_attempt_json(attempt)
   rescue StandardError => exception
     render status: :bad_request, json: {error: exception.message}

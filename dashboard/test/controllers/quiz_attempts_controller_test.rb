@@ -491,15 +491,79 @@ class QuizAttemptsControllerTest < ActionController::TestCase
     assert_response :created
   end
 
-  test "update does not submit an attempt while the Quiz's lockable lesson is locked" do
+  test "update submits only the saved answers while the Quiz's lockable lesson is locked" do
     unit = create_unit_with_lock_quiz(@quiz)
+    attempt = create(:quiz_attempt, user: @student, level: @quiz, unit: unit)
+    create(
+      :quiz_question_response,
+      quiz_attempt: attempt,
+      quiz_question: @question,
+      response_data: {'selectedChoiceId' => 'b'},
+      score: 0,
+      max_score: 1,
+      grading_status: 'auto_graded'
+    )
+    sign_in @student
+
+    put :update, params: {id: attempt.id, responses: {@question.id => {selectedChoiceId: 'a'}}}
+
+    assert_response :success
+    attempt.reload
+    refute_nil attempt.submitted_at
+    assert_equal 1, attempt.score
+    response = attempt.quiz_question_responses.find_by!(quiz_question_id: @question.id)
+    assert_equal 'b', response.response_data['selectedChoiceId']
+  end
+
+  test "update leaves an already-submitted attempt alone while the lesson is locked" do
+    unit = create_unit_with_lock_quiz(@quiz)
+    submitted_at = 1.hour.ago.change(usec: 0)
+    attempt = create(:quiz_attempt, user: @student, level: @quiz, unit: unit, submitted_at: submitted_at, score: 1, max_score: 1)
+    sign_in @student
+
+    put :update, params: {id: attempt.id, responses: {@question.id => {selectedChoiceId: 'a'}}}
+
+    assert_response :success
+    attempt.reload
+    assert_equal submitted_at, attempt.submitted_at
+    assert_equal 1, attempt.score
+    assert_empty attempt.quiz_question_responses
+  end
+
+  test "update still takes the submitted answers once the lesson is unlocked" do
+    unit = create_unit_with_lock_quiz(@quiz)
+    UserLevel.update_lockable_state(@student.id, @quiz.id, unit.id, false, false)
     attempt = create(:quiz_attempt, user: @student, level: @quiz, unit: unit)
     sign_in @student
 
-    put :update, params: {id: attempt.id}
+    put :update, params: {id: attempt.id, responses: {@question.id => {selectedChoiceId: 'b'}}}
 
-    assert_response :forbidden
-    assert_nil attempt.reload.submitted_at
+    assert_response :success
+    response = attempt.reload.quiz_question_responses.find_by!(quiz_question_id: @question.id)
+    assert_equal 'b', response.response_data['selectedChoiceId']
+  end
+
+  test "update submits only the saved answers once the time limit has passed" do
+    @quiz.update!(time_limit_minutes: 10, show_intro_screen: true)
+    @attempt.update!(started_at: 1.hour.ago)
+    create(
+      :quiz_question_response,
+      quiz_attempt: @attempt,
+      quiz_question: @question,
+      response_data: {'selectedChoiceId' => 'a'},
+      score: 0,
+      max_score: 1,
+      grading_status: 'auto_graded'
+    )
+    sign_in @student
+
+    put :update, params: {id: @attempt.id, responses: {@question.id => {selectedChoiceId: 'b'}}}
+
+    assert_response :success
+    @attempt.reload
+    refute_nil @attempt.submitted_at
+    response = @attempt.quiz_question_responses.find_by!(quiz_question_id: @question.id)
+    assert_equal 'a', response.response_data['selectedChoiceId']
   end
 
   private def create_unit_with_quiz(quiz)
