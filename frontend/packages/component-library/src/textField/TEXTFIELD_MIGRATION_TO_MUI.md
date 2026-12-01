@@ -104,7 +104,12 @@ also hides the asterisk slot for later consumers.
 Precedence. apps/ injects emotion after the bundled CSS, so an override wins
 every tie the legacy module rule lost by load order. Each input rule is
 written at the legacy specificity less its trailing type selector, which
-turns those ties into losses and keeps every win:
+turns those ties into losses. A tie the legacy rule won by load order, against
+a consumer sheet loaded before the library CSS, becomes a loss as well; no
+such rule at (0,1,1) or (0,2,1) reaches a TextField today. Every selector
+below also carries `:where(.MuiInputBase-formControl)` after `&`, which adds
+nothing to its specificity, and `:read-only` is written
+`:where(input, textarea):read-only`:
 
 | Legacy rule                                                    | Legacy  | Override selector (on InputBase root)                               | Override |
 | -------------------------------------------------------------- | ------- | ------------------------------------------------------------------- | -------- |
@@ -116,8 +121,10 @@ turns those ties into losses and keeps every win:
 Consumer `.x input {…}` (0,1,1) rules therefore beat the base and size rules
 and lose to the colour and state rules, exactly as today. Label and helper
 text use `&&` (0,2,0); consumers have no class hook on them. The FormControl
-root puts `align-items` and `gap`, which MUI's root does not set, under
-`:where(&)`, so consumer rules on the `className` still win. The properties
+root puts `align-items` and `gap`, which MUI's root does not set, in
+`@layer cdo-field`. A layered rule loses to every unlayered one, so consumer
+rules on the `className` still win. (`:where(&)` would not do: emotion emits
+it as `.css-x:where(.css-x)`, one class.) The properties
 MUI's root itself sets (`display`, `flex-direction`, `margin`, `min-width`,
 `position`, `vertical-align`) beat any one-class consumer rule in apps whatever
 the override does; those consumer rules are codemod residue.
@@ -246,8 +253,9 @@ Transforms:
    modifiers are kept.
 3. Package-internal `import L from '@/textField'` (the two form stories)
    becomes `import {MuiTextField as L} from '@/textField'`.
-4. `jest.mock('@code-dot-org/component-library/textField', factory)` with an
-   object-literal factory gains a `MuiTextField` key with the `default`
+4. `jest.mock`, `jest.doMock`, `vi.mock` or `vi.doMock` of
+   `'@code-dot-org/component-library/textField'` with an object-literal
+   factory gains a `MuiTextField` key with the `default`
    value. None exists today.
 5. Local names, JSX and identifier references (`find(TextField)`) are left as
    written. Files without the source, and specifiers already on `Mui` names,
@@ -467,10 +475,15 @@ Migrate (only when all 87 consumer files are moved):
   studio build injects it first. The specificity table targets apps, where 67
   of the consumers live. A rule that loses to emotion only in apps passes the
   gate; the per-chunk apps sample is the check.
-- The overrides are global. No MUI input, label or form control renders in
-  `apps/` or `frontend/` today (grep), so nothing else changes now. The
-  dropdown run must check Select against them: `min-width: 18.75rem` on
-  FormControl and the `.MuiInputBase-input` box rules will reach its parts.
+- The overrides are global. The one other MUI form part in `apps/` or
+  `frontend/` is `TablePagination`'s rows-per-page select in
+  `WorkshopEnrollments.tsx`: an InputBase with no FormControl, which the
+  `:where(.MuiInputBase-formControl)` prefix leaves alone (a test pins it).
+  The dropdown run must check Select inside a FormControl against them:
+  `min-width: 18.75rem` and `position: static` on FormControl (a floating
+  InputLabel needs `relative`) and the `.MuiInputBase-input` box rules will
+  reach its parts. FormLabel and FormHelperText outside a FormControl read
+  undefined `--cdo-field-*` properties and inherit size and colour.
   `footer.ts` still styles `.MuiInputBase-root` under the locale slot, which
   now renders SimpleDropdown; those rules match nothing.
 - `slots.input` must stay the host `'input'`. MUI's styled input brings
@@ -514,6 +527,14 @@ Migrate (only when all 87 consumer files are moved):
   "`styleOverrides/formControl.ts` et al." so the table keeps its widths. Its
   Style Overrides Reference block now lists every entry in `index.ts`,
   `MuiDivider` and `MuiFooter` included.
+- Review fixes. The InputBase rules matched every InputBase, and
+  `:read-only` matches a `<div>`: `TablePagination`'s select drew the field
+  border, the read-only fill and a not-allowed cursor. Every rule now needs
+  `.MuiInputBase-formControl`, and `:read-only` applies to `input` and
+  `textarea` only, both inside `:where()`. FormControl's `align-items` and
+  `gap` moved from `:where(&)`, which emotion emits at one class, to
+  `@layer cdo-field`. The codemod also rewrites `vi.mock` and `doMock`
+  factories.
 
 ## Outcome
 
