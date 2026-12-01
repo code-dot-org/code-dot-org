@@ -36,7 +36,8 @@ p.noMarginBottomParagraph {
   display: block;
 }
 
-.sectionNameTextField {
+// The element outranks MuiFormControl-root's margin: 0.
+label.sectionNameTextField {
   width: 100%;
   margin-bottom: 1rem;
 

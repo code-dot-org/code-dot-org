@@ -2,7 +2,7 @@ import {Button} from '@mui/material';
 import {useState} from 'react';
 
 import {FormError} from '@code-dot-org/component-library/form';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {useToast} from '@code-dot-org/component-library/toast';
 import {DashboardApiClient, useUpdatePassword} from '@code-dot-org/core/api';
 

@@ -5,7 +5,7 @@ import Alert from '@code-dot-org/component-library/alert';
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import {FormError} from '@code-dot-org/component-library/form';
 import Link from '@code-dot-org/component-library/link';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {
   DashboardApiClient,
   useDeleteUser,
