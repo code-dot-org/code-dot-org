@@ -16,18 +16,23 @@ import {
 } from './platformPhysics';
 
 export interface OverlayBox extends CollisionBox {
-  kind: 'wall' | 'body';
+  /** A `spriteTouchBody` box is a sprite's box for touches with other
+      sprites, given only when it differs from the sprite's body. */
+  kind: 'wall' | 'body' | 'spriteTouchBody';
   /** Two sprites touch when bodiesTouch holds for their `spriteTouchBody`
       boxes. A body and a block touch when touchesWall holds, unless the
-      sprite only rests on the block and `ignoresFooting` is true for it. */
+      sprite only rests on the block and `ignoresFooting` is true for it.
+      When a sprite's `spriteTouchBody` box differs from its body, the body
+      is marked only when it touches a block. */
   touching: boolean;
 }
 
 /**
- * Each block's cell and each sprite's body, each marked with whether it
- * touches anything. A sprite for which `ignoresFooting` is true is not
- * marked for the block it rests on, nor that block for it: an object placed
- * on a block would keep both marked the whole game.
+ * Each block's cell, then each sprite's body, then the `spriteTouchBody`
+ * box of each sprite for which it differs from the body, each marked with
+ * whether it touches anything. A sprite for which `ignoresFooting` is true
+ * is not marked for the block it rests on, nor that block for it: an object
+ * placed on a block would keep both marked the whole game.
  */
 export function collisionOverlayBoxes<Sprite extends PhysicsBox>(
   sprites: Sprite[],
@@ -51,6 +56,17 @@ export function collisionOverlayBoxes<Sprite extends PhysicsBox>(
       ...touchBodies.filter((_, i) => sprites[i] !== sprite),
     ]) &&
     !(ignoresFooting(sprite) && restsOn(bodies[sprites.indexOf(sprite)], wall));
+  const touchesSprite = (i: number) =>
+    touchBodies.some(
+      (other, j) => j !== i && bodiesTouch(touchBodies[i], other)
+    );
+  const hasTwoBoxes = sprites.map(
+    (_, i) =>
+      bodies[i].x !== touchBodies[i].x ||
+      bodies[i].y !== touchBodies[i].y ||
+      bodies[i].halfW !== touchBodies[i].halfW ||
+      bodies[i].halfH !== touchBodies[i].halfH
+  );
   return [
     ...walls.map(wall => ({
       ...wallBox(wall),
@@ -62,10 +78,19 @@ export function collisionOverlayBoxes<Sprite extends PhysicsBox>(
       kind: 'body' as const,
       touching:
         walls.some(wall => touchesBlock(sprite, wall)) ||
-        touchBodies.some(
-          (other, j) => j !== i && bodiesTouch(touchBodies[i], other)
-        ),
+        (!hasTwoBoxes[i] && touchesSprite(i)),
     })),
+    ...sprites.flatMap((_, i) =>
+      hasTwoBoxes[i]
+        ? [
+            {
+              ...touchBodies[i],
+              kind: 'spriteTouchBody' as const,
+              touching: touchesSprite(i),
+            },
+          ]
+        : []
+    ),
   ];
 }
 

@@ -68,7 +68,35 @@ describe('collisionOverlay', () => {
         spriteTouchBody
       ).map(b => b.touching);
     expect(marks()).toEqual([false, false]);
-    expect(marks(sprite => bodyBox(sprite, -0.75))).toEqual([true, true]);
+    // The first sprite's body, the second's body, then the second's
+    // spriteTouchBody box.
+    expect(marks(sprite => bodyBox(sprite, -0.75))).toEqual([
+      true,
+      false,
+      true,
+    ]);
+  });
+
+  it("gives a spriteTouchBody box only when it differs from the sprite's body", () => {
+    // A 25x50 sprite whose body is at the bottom of its picture, from y 185
+    // to 225, and whose spriteTouchBody box is at the top, from y 175 to 215.
+    const sprite = box(100, 200, 25, 50);
+    expect(
+      collisionOverlayBoxes([sprite], [], undefined, undefined, each =>
+        bodyBox(each, -0.75)
+      )
+    ).toEqual([
+      {kind: 'body', touching: false, x: 100, y: 205, halfW: 10, halfH: 20},
+      {
+        kind: 'spriteTouchBody',
+        touching: false,
+        x: 100,
+        y: 195,
+        halfW: 10,
+        halfH: 20,
+      },
+    ]);
+    expect(collisionOverlayBoxes([sprite], [])).toHaveLength(1);
   });
 
   it("leaves a block unmarked for a sprite with 3px over it when another sprite's spriteTouchBody box is firmly under that sprite, and ignores the sprite's own spriteTouchBody box", () => {
@@ -89,9 +117,11 @@ describe('collisionOverlay', () => {
         spriteTouchBody
       ).map(b => b.touching);
     expect(marks()).toEqual([true, true, false]);
+    // The block, the first sprite's body, the second's body, then the
+    // second's spriteTouchBody box.
     expect(
       marks(sprite => bodyBox(sprite, sprite === sprites[1] ? -0.75 : 0.75))
-    ).toEqual([false, true, true]);
+    ).toEqual([false, true, false, true]);
     // A sprite with 3px of its body under the block, whose spriteTouchBody
     // box extends 10px above its body.
     expect(
@@ -102,7 +132,7 @@ describe('collisionOverlay', () => {
         undefined,
         sprite => bodyBox(sprite, -0.75)
       ).map(b => b.touching)
-    ).toEqual([true, true]);
+    ).toEqual([true, true, false]);
   });
 
   it('leaves a block unmarked for a sprite with 3px over it and most of its body over the block beside it', () => {

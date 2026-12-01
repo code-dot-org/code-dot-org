@@ -131,8 +131,9 @@ const CANVAS_DENSITY_FACTOR = 2;
 const RESTART_QUIET_MS = 1000;
 // The inputEvents type a when-player hat registers.
 const PLAYER_ACTION_EVENT = 'playerAction';
-// The collision boxes overlay's fills, as [apart, touching] for each kind.
-const COLLISION_BOX_FILLS = {
+// The collision boxes overlay's colors, as [apart, touching] for each kind.
+// A spriteTouchBody box is drawn as an outline, the others filled.
+const COLLISION_BOX_COLORS = {
   wall: [
     [60, 140, 255, 90],
     [255, 60, 60, 150],
@@ -140,6 +141,10 @@ const COLLISION_BOX_FILLS = {
   body: [
     [60, 220, 120, 110],
     [255, 60, 60, 170],
+  ],
+  spriteTouchBody: [
+    [60, 220, 120, 255],
+    [255, 60, 60, 255],
   ],
 };
 // How much a platform scene dims its background, so the blocks and the
@@ -1638,7 +1643,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     );
     p5.push();
     p5.rectMode(p5.CENTER);
-    p5.noStroke();
+    p5.strokeWeight(1);
     collisionOverlayBoxes(
       sprites,
       this.wallsThisFrame_(library),
@@ -1646,7 +1651,14 @@ export default class SpriteLab2Engine extends SpriteLab {
       sprite => !this.resolvesMovement_(sprite),
       sprite => this.spriteTouchBody_(sprite)
     ).forEach(box => {
-      p5.fill(...COLLISION_BOX_FILLS[box.kind][box.touching ? 1 : 0]);
+      const color = COLLISION_BOX_COLORS[box.kind][box.touching ? 1 : 0];
+      if (box.kind === 'spriteTouchBody') {
+        p5.noFill();
+        p5.stroke(...color);
+      } else {
+        p5.noStroke();
+        p5.fill(...color);
+      }
       p5.rect(box.x, box.y, box.halfW * 2, box.halfH * 2);
     });
     p5.pop();
