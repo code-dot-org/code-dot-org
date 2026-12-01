@@ -428,6 +428,10 @@ export interface WorldSnapshot {
    * one of them was edited.
    */
   ruleCode: Record<string, string>;
+  /**
+   * In draw order rather than sorted: a reorder is a change, and the running
+   * world cannot be patched into it.
+   */
   actorIds: string[];
   /**
    * The layers, in stack order (core/Layer).
@@ -5485,7 +5489,7 @@ export class World {
       ruleCode: Object.fromEntries(
         rules.map(rule => [rule.id, ruleContentHash(rule)]),
       ),
-      actorIds: this.actorList.map(actor => actor.id).sort(),
+      actorIds: this.actorList.map(actor => actor.id),
       cameras: this.cameraList.map(camera => camera.id),
       cameraPositions: Object.fromEntries(
         this.cameraList.map(camera => [

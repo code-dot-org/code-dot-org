@@ -283,6 +283,15 @@ map … into ⟨Game⟩`, is now a correct answer, and its test says so.
   World's window are the first Viewport outside the World. One in a map
   used to floor the World at its own window while the map loaded, which
   fenced every edge rule into the inset's corner.
+- **A Viewport in the World is drawn at its place in the World's order.**
+  It was drawn over everything, the screen's actors included: the screen
+  is cut into bands at each of its Viewports, and one in the World cut
+  nothing. Now the first Viewport on the screen onto the World is cut at
+  each inset the same way, and the inset is placed where that view shows
+  it rather than at its map position read as canvas pixels. OPEN: only
+  that first view is cut, so a second Viewport onto the World still draws
+  an inset over everything; what is in front of an inset is drawn without
+  the World's effects; and an inset is not clipped to the outer view.
 - **The camera rule demos look through a Viewport** the size of their frame,
   since a camera that follows something in the World is a Viewport's. The
   recorder films only the World where a demo has one. The actor demo

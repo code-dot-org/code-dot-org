@@ -357,6 +357,9 @@ import {PhaserBinding} from '../PhaserBinding';
 const WINDOW = {id: 'win'};
 /** A second Viewport onto the same World. */
 const MINI = {id: 'mini'};
+/** A Viewport placed in the World, between the coin and the gem. */
+const INSET = {id: 'inset'};
+const GEM = {id: 'gem'};
 const COIN = {id: 'a'};
 /** Root actors either side of the Viewport in the draw order. */
 const FLOOR = {id: 'floor'};
@@ -429,6 +432,8 @@ const world = (held: {
   screen?: boolean;
   /** Effects on the Viewport actor itself. */
   windowEffects?: unknown[];
+  /** A Viewport in the World after the coin, and a gem after it. */
+  inset?: boolean;
 }) => {
   const shown = () => held.window !== false;
   const camera = () => ({x: 320, y: 160, zoom: held.zoom ?? 1});
@@ -470,6 +475,12 @@ const world = (held: {
         : []),
       ...(held.mini ? [state(MINI, 60, 60)] : []),
       ...(held.spaces ? [state(COIN, 48, 48, {space: 'world', layer: 1})] : []),
+      ...(held.inset
+        ? [
+            state(INSET, 300, 150, {space: 'world', layer: 1}),
+            state(GEM, 310, 155, {space: 'world', layer: 1}),
+          ]
+        : []),
       ...(held.around ? [state(SCORE, 160, 20)] : []),
       ...(held.carried
         ? [
@@ -500,6 +511,19 @@ const world = (held: {
                     mirrors: 'world',
                     camera: camera(),
                     view: {x: 100, y: 80},
+                    bounds: {x: 640, y: 320},
+                    layers: [],
+                  },
+                ]
+              : []),
+            ...(held.inset
+              ? [
+                  {
+                    id: 'main/inset',
+                    owner: 'inset',
+                    mirrors: 'world',
+                    camera: {x: 50, y: 40, zoom: 1},
+                    view: {x: 40, y: 30},
                     bounds: {x: 640, y: 320},
                     layers: [],
                   },
@@ -869,5 +893,98 @@ describe('two Viewports onto one World', () => {
     expect(mini.viewport).toEqual([10 * 3, 20 * 3, 100 * 3, 80 * 3]);
     expect(mini.center).toEqual([50, 40]);
     expect(box.center).toEqual([320, 160]);
+  });
+});
+
+describe('a Viewport placed in the World', () => {
+  // Drawn where it is in the World's order, as one on the screen is where
+  // it is in the root's: the outer view is cut at it, and what the World
+  // holds after it is drawn again over it.
+  beforeEach(() => {
+    nodes = [];
+    cameras = [];
+    mainIgnored = [];
+    drawOrder = [];
+    document.body.innerHTML = '';
+    HTMLCanvasElement.prototype.getContext = (() => ({
+      getExtension: () => ({loseContext: () => {}}),
+    })) as never;
+  });
+
+  /** The World's actors on its `main` layer, in the order they are drawn. */
+  const worldMain = () => {
+    const [, main] = mainIgnored[0].children;
+    return main.children.filter(
+      child => child.kind !== 'graphics' && !child.destroyed,
+    );
+  };
+
+  it('is drawn where the outer view shows it, not at its place on the map', () => {
+    new PhaserBinding(world({spaces: true, inset: true}), pane());
+    runFrame();
+
+    const [, , outer, , inset] = cameras;
+    const group = worldMain().find(child => child.kind === 'container')!;
+    let tx = 0;
+    let ty = 0;
+    for (let at: FakeNode | null = group; at; at = at.parent) {
+      tx += at.x;
+      ty += at.y;
+    }
+    // The outer view: its middle at (160,160) times 3, showing (320,160).
+    const middle = [480 + (tx - 320) * 3, 480 + (ty - 160) * 3];
+    expect(outer.zoom).toBe(3);
+    expect(inset.viewport).toEqual([
+      middle[0] - 60,
+      middle[1] - 45,
+      40 * 3,
+      30 * 3,
+    ]);
+  });
+
+  it('cuts the outer view: what is behind it is the outer camera’s, what is in front its `after` camera’s', () => {
+    new PhaserBinding(world({spaces: true, inset: true}), pane());
+    runFrame();
+
+    const [, , outer, , , , after] = cameras;
+    const [coin, group, gem] = worldMain();
+    expect(group.kind).toBe('container');
+    expect(coin.filter).toBe(after.id);
+    expect(group.filter).toBe(after.id);
+    expect(gem.filter).toBe(outer.id);
+    // The outer view again: the same rectangle, zoom and point.
+    expect(after.viewport).toEqual(outer.viewport);
+    expect(after.zoom).toBe(outer.zoom);
+    expect(after.center).toEqual(outer.center);
+    expect(after.visible).toBe(true);
+  });
+
+  it('draws the cameras in that order, before the screen’s `over`', () => {
+    new PhaserBinding(world({spaces: true, inset: true}), pane());
+    runFrame();
+
+    const [worldCamera, worldOver, outer, outerOver, inset, insetOver, after] =
+      cameras;
+    expect(drawOrder.map(camera => camera.id)).toEqual([
+      MAIN_ID,
+      outer.id,
+      inset.id,
+      after.id,
+      outerOver.id,
+      worldCamera.id,
+      worldOver.id,
+      insetOver.id,
+    ]);
+  });
+
+  it('hands the World back to the outer camera once it is gone', () => {
+    const held = {spaces: true, inset: true};
+    new PhaserBinding(world(held), pane());
+    runFrame();
+    held.inset = false;
+    runFrame();
+
+    expect(worldMain().map(child => child.filter)).toEqual([0]);
+    expect(cameras[6].removed).toBe(true);
   });
 });

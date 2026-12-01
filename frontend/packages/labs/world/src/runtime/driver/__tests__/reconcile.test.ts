@@ -209,6 +209,22 @@ describe('reconcile', () => {
     expect(mode).toBe('restarted');
   });
 
+  it('restarts when the actors are drawn in another order, whatever else changed', () => {
+    // A world-only change patches the running game, which keeps the order
+    // it was built with; brought to the front in the same edit, the actor
+    // stayed where it was.
+    const extra = (id: string) =>
+      new ActorBuilder({id, name: id}).useTraits([GroundTrait]).instantiate(id);
+    const running = makeWorld(900);
+    running.addActor(extra('back'));
+    running.addActor(extra('front'));
+    const baseline = running.snapshot();
+    const incoming = makeWorld(950);
+    incoming.addActor(extra('front'));
+    incoming.addActor(extra('back'));
+    expect(reconcile(running, incoming, baseline).mode).toBe('restarted');
+  });
+
   it('restarts when nothing changed (a pure code-body edit is not patchable)', () => {
     const running = makeWorld(900);
     const baseline = running.snapshot();

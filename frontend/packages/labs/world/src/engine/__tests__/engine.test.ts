@@ -732,7 +732,8 @@ describe('snapshot + setWorldProperty (hot-reload support)', () => {
       'styled',
       'viewport',
     ]);
-    expect(snap.actorIds).toEqual(['ground', 'player']);
+    // In the order they were placed, which is the order they are drawn.
+    expect(snap.actorIds).toEqual(['player', 'ground']);
     expect(snap.world['gravity.strength']).toBe(9);
     // Actor property values are captured per actor, by trait.prop path.
     expect(snap.actors.player['positional.position']).toMatchObject({

@@ -225,6 +225,21 @@ const buttonsDown = (pointer: Phaser.Input.Pointer): string[] => {
   return held;
 };
 
+/** A camera's viewport on the canvas: left, top, width, height. */
+type Rect = [number, number, number, number];
+
+/** A Viewport on the screen onto the World, as an inset is placed through it. */
+interface OuterView {
+  /** Its space. */
+  id: string;
+  /** Its middle on the canvas. */
+  middle: {x: number; y: number};
+  /** The point on the map it shows at its middle. */
+  looks: {x: number; y: number};
+  zoom: number;
+  viewport: Rect;
+}
+
 export class PhaserBinding {
   private readonly game: Phaser.Game;
   private readonly parent: HTMLElement;
@@ -316,6 +331,12 @@ export class PhaserBinding {
     let worldSpace: string | undefined;
     /** The map's size, which a world effect's UV spans. */
     let worldBounds: {x: number; y: number} | undefined;
+    /**
+     * This frame's first Viewport on the screen onto the World: its space,
+     * its middle on the canvas, the point it shows there, its zoom and its
+     * viewport. A Viewport in the World is placed through it.
+     */
+    let outerView: OuterView | undefined;
     /**
      * Each Viewport's own effects, by its space, as last frame's snapshot
      * gave them: worn by its camera, which draws the view, rather than by
@@ -434,6 +455,12 @@ export class PhaserBinding {
          */
         over: Phaser.Cameras.Scene2D.Camera;
         /**
+         * For a Viewport placed in the World: the outer Viewport's view
+         * again, drawing what the World holds in front of this one after
+         * this one's camera has drawn. Made when first needed. See `band`.
+         */
+        after?: Phaser.Cameras.Scene2D.Camera;
+        /**
          * The space this box shows, by id — the World's, for a Viewport —
          * or undefined for the World. A Viewport's `camera` draws the
          * World's display list rather than `inner`, which stays empty; the
@@ -484,6 +511,7 @@ export class PhaserBinding {
         // A layer is the main camera's; every space camera looks past it.
         for (const host of spaceHosts.values()) {
           host.camera.ignore(container);
+          host.after?.ignore(container);
         }
       }
       return container;
@@ -497,6 +525,22 @@ export class PhaserBinding {
       const container = containerFor(scene, index);
       container.add(child);
       unsorted.add(container);
+    };
+
+    /** A camera that sees the World's container and nothing else. */
+    const afterCamera = (scene: Phaser.Scene) => {
+      const camera = scene.cameras.add(0, 0, 1, 1);
+      for (const container of containers) {
+        if (container) {
+          camera.ignore(container);
+        }
+      }
+      for (const [id, host] of spaceHosts) {
+        if (id !== worldSpace) {
+          camera.ignore(host.inner);
+        }
+      }
+      return camera;
     };
 
     const backdrops: Array<SlotObject | undefined> = [];
@@ -989,8 +1033,13 @@ export class PhaserBinding {
      * child's `cameraFilter` is the set of cameras it will not.
      *
      * A Viewport carried by a parent cuts the root where the parent's group
-     * is; what the group holds stays under the space. A Viewport inside
-     * another space cuts nothing, since it is not in the root.
+     * is; what the group holds stays under the space.
+     *
+     * A Viewport placed in the World cuts the World the same way, in the
+     * outer view (`outerView`): what the World holds up to it is the outer
+     * camera's, and what comes after is its `after` camera's, which is the
+     * outer camera again, drawn after the inset's. Only the outer view is
+     * cut; another Viewport onto the World draws the inset under everything.
      *
      * Run while any space lives, and once more after the last one goes, so
      * that what an `over` camera drew goes back to the main one.
@@ -1027,6 +1076,46 @@ export class PhaserBinding {
           every |= host.over.id;
         }
       }
+      // The World, cut at each Viewport in it, as the root is below.
+      const worldHost = worldSpace ? spaceHosts.get(worldSpace) : undefined;
+      const outer = outerView && spaceHosts.get(outerView.id);
+      const worldCuts = new Map<unknown, string[]>();
+      for (const space of spaces) {
+        let top = byId.get(space.owner);
+        while (top?.parent && stateOf.get(top.parent)) {
+          top = stateOf.get(top.parent);
+        }
+        const inset = spaceHosts.get(space.id);
+        if (!outer || !top || top.space !== worldSpace || !inset?.after) {
+          continue;
+        }
+        const marker = groups.get(top.actor) ?? objects.get(top.actor);
+        worldCuts.set(marker, [...(worldCuts.get(marker) ?? []), space.id]);
+      }
+      const insets: string[] = [];
+      if (worldHost) {
+        let cutters = worldCuts.size && outer ? outer.camera.id : 0;
+        for (const ids of worldCuts.values()) {
+          for (const id of ids) {
+            cutters |= spaceHosts.get(id)!.after!.id;
+          }
+        }
+        let worldDrawnBy = outer?.camera.id ?? 0;
+        const layers = new Set<unknown>(worldHost.layers);
+        const leaves = worldHost.inner.list.flatMap(child =>
+          layers.has(child)
+            ? (child as Phaser.GameObjects.Container).list
+            : [child],
+        );
+        for (const child of leaves) {
+          (child as {cameraFilter: number}).cameraFilter =
+            cutters & ~worldDrawnBy;
+          for (const id of worldCuts.get(child) ?? []) {
+            insets.push(id);
+            worldDrawnBy = spaceHosts.get(id)!.after!.id;
+          }
+        }
+      }
       const ordered: string[] = [];
       let drawnBy = main;
       for (const container of containers) {
@@ -1046,8 +1135,17 @@ export class PhaserBinding {
         const next: unknown[] = [main];
         for (const id of ordered) {
           const host = spaceHosts.get(id)!;
-          next.push(host.camera, host.over);
-          placed.add(host.camera).add(host.over);
+          next.push(host.camera);
+          placed.add(host.camera);
+          if (id === outerView?.id) {
+            for (const inset of insets) {
+              const {camera, after} = spaceHosts.get(inset)!;
+              next.push(camera, after!);
+              placed.add(camera).add(after);
+            }
+          }
+          next.push(host.over);
+          placed.add(host.over);
         }
         next.push(...list.filter(camera => !placed.has(camera)));
         list.length = 0;
@@ -1358,6 +1456,9 @@ export class PhaserBinding {
         if (host && host.mirrors !== space.mirrors) {
           scene.cameras.remove(host.camera);
           scene.cameras.remove(host.over);
+          if (host.after) {
+            scene.cameras.remove(host.after);
+          }
           host.inner.destroy();
           spaceHosts.delete(space.id);
           host = undefined;
@@ -1403,6 +1504,9 @@ export class PhaserBinding {
               other.camera.ignore(inner);
             }
             other.over.ignore(inner);
+            if (!world) {
+              other.after?.ignore(inner);
+            }
           }
           host = {
             inner,
@@ -1492,6 +1596,9 @@ export class PhaserBinding {
         if (!liveSpaces.has(id)) {
           scene.cameras.remove(host.camera);
           scene.cameras.remove(host.over);
+          if (host.after) {
+            scene.cameras.remove(host.after);
+          }
           host.inner.destroy();
           spaceHosts.delete(id);
         }
@@ -1619,7 +1726,17 @@ export class PhaserBinding {
       // (`fitCamera`) — so a Viewport carried by a parent, or on a scrolled
       // layer, is still drawn where it is. The camera is then pointed at
       // the space's own camera, which the engine keeps inside the map.
-      for (const space of spaces) {
+      //
+      // A Viewport placed IN the World is drawn where the outer view shows
+      // it: its group's transform is a place on the map, not on the canvas.
+      // So the screen's Viewports go first, and the first onto the World is
+      // the view an inset is placed through and cut into (`band`).
+      const inWorld = (space: {owner: string}) =>
+        worldSpace !== undefined && byId.get(space.owner)?.space === worldSpace;
+      outerView = undefined;
+      for (const space of [...spaces].sort(
+        (a, b) => Number(inWorld(a)) - Number(inWorld(b)),
+      )) {
         const host = spaceHosts.get(space.id);
         const owner = byId.get(space.owner);
         const group = owner && groups.get(owner.actor);
@@ -1627,9 +1744,20 @@ export class PhaserBinding {
           continue;
         }
         const matrix = group.getWorldTransformMatrix();
+        const through: OuterView | undefined = inWorld(space)
+          ? outerView
+          : undefined;
+        const scale: number = through ? through.zoom : RENDER_SCALE;
+        const middle: {x: number; y: number} = through
+          ? {
+              x: through.middle.x + (matrix.tx - through.looks.x) * scale,
+              y: through.middle.y + (matrix.ty - through.looks.y) * scale,
+            }
+          : {x: matrix.tx * RENDER_SCALE, y: matrix.ty * RENDER_SCALE};
         const width = space.view.x * Math.abs(matrix.scaleX);
         const height = space.view.y * Math.abs(matrix.scaleY);
-        const zoom = RENDER_SCALE * Math.abs(matrix.scaleX) * space.camera.zoom;
+        const zoom: number =
+          scale * Math.abs(matrix.scaleX) * space.camera.zoom;
         // A camera wearing effects draws a margin past the Viewport, so a
         // filter reading just off-screen finds the map there; its last
         // filter crops the margin away again.
@@ -1644,14 +1772,34 @@ export class PhaserBinding {
               ) * zoom,
             )
           : 0;
-        host.camera.setViewport(
-          (matrix.tx - width / 2) * RENDER_SCALE - margin,
-          (matrix.ty - height / 2) * RENDER_SCALE - margin,
-          width * RENDER_SCALE + margin * 2,
-          height * RENDER_SCALE + margin * 2,
-        );
+        const viewport: Rect = [
+          middle.x - (width * scale) / 2 - margin,
+          middle.y - (height * scale) / 2 - margin,
+          width * scale + margin * 2,
+          height * scale + margin * 2,
+        ];
+        host.camera.setViewport(...viewport);
         host.camera.setZoom(zoom);
         host.camera.centerOn(space.camera.x, space.camera.y);
+        if (!through && !outerView && space.mirrors === worldSpace) {
+          outerView = {
+            id: space.id,
+            middle,
+            looks: {x: space.camera.x, y: space.camera.y},
+            zoom,
+            viewport,
+          };
+        }
+        // The outer view again, for what the World holds in front of this.
+        if (through) {
+          host.after ??= afterCamera(scene);
+          host.after.setVisible(true);
+          host.after.setViewport(...through.viewport);
+          host.after.setZoom(through.zoom);
+          host.after.centerOn(through.looks.x, through.looks.y);
+        } else {
+          host.after?.setVisible(false);
+        }
         if (wearing) {
           frameCameraEffects(
             host.camera,
