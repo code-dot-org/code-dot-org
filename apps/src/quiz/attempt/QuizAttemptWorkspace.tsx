@@ -595,6 +595,15 @@ const QuizAttemptWorkspace: React.FunctionComponent<
           type={attempt && !attempt.submittedAt ? 'warning' : 'info'}
         />
       )}
+      {toBool(readOnly) && !isViewingStudent && (
+        <Alert
+          className={styles.readOnlyBanner}
+          type="info"
+          size="xs"
+          isImmediateImportance={false}
+          text="Your teacher has shared the answers. This quiz is read-only."
+        />
+      )}
       <div
         className={styles.attemptBody}
         ref={attemptBodyRef}
@@ -606,14 +615,6 @@ const QuizAttemptWorkspace: React.FunctionComponent<
           'aria-label': isViewingStudent ? 'Student answers' : 'Your answers',
         })}
       >
-        {toBool(readOnly) && !isViewingStudent && (
-          <Alert
-            type="info"
-            size="s"
-            isImmediateImportance={false}
-            text="Your teacher has shared the answers. This quiz is read-only."
-          />
-        )}
         {error && (
           <Typography variant="body3" color="error" role="alert">
             {error}
