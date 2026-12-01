@@ -3,9 +3,8 @@ import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React, {FC, useRef, useState} from 'react';
 
+import {whiteboardWithStarter} from '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/whiteboardCanvas';
 import WhiteboardChallenge from '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/WhiteboardChallenge';
-import {ReactFlowSketchLabSources} from '@cdo/apps/sketchlab/reactFlow/types';
-import {createSketchSnapshotBlob} from '@cdo/apps/sketchlab/reactFlow/utils/createSketchSnapshotBlob';
 import HttpClient from '@cdo/apps/util/HttpClient';
 import {moderateImage} from '@cdo/apps/util/moderateImage';
 
@@ -25,57 +24,71 @@ jest.mock('@cdo/apps/aichat/api/client', () => ({
   getClientApi: jest.fn(async () => ({transcribeAudio: mockTranscribeAudio})),
 }));
 
+// jsdom has no 2D canvas, so the board images are stand-ins.
 jest.mock(
-  '@cdo/apps/sketchlab/reactFlow/utils/createSketchSnapshotBlob',
+  '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/whiteboardCanvas',
   () => ({
-    createSketchSnapshotBlob: jest.fn(),
+    ...jest.requireActual(
+      '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/whiteboardCanvas'
+    ),
+    blankWhiteboard: () => 'data:image/png;base64,Ymxhbms=',
+    whiteboardWithStarter: jest.fn(),
   })
 );
 
-// React Flow does not render in jsdom. The stub exposes a button that reports
-// one node through updateSources (simulating the student drawing), mirrors the
-// real toolbar by rendering an "Add image" button only when uploads are
-// allowed, and renders each seeded image node as an <img> so tests can assert
-// the starter image via its alt text.
-jest.mock('@cdo/apps/sketchlab/reactFlow/components/ReactFlowCanvas', () => {
+// What the stub editor's save hands back: "png-bytes", base64 encoded.
+const SAVED_PNG = 'data:image/png;base64,cG5nLWJ5dGVz';
+let mockCanSave = true;
+
+// The pixel editor draws on a canvas, which jsdom lacks. The stub keeps the
+// host contract: it lays out its parts through children, reports strokes and
+// undo through onHistoryChange, and its save calls onSave synchronously.
+jest.mock('@cdo/apps/pixelEditor/PixelEditor', () => {
   const React = require('react');
   return {
     __esModule: true,
     default: (props: {
-      updateSources: (sources: ReactFlowSketchLabSources) => void;
-      allowImageUpload?: boolean;
-      initialNodes: {
-        type: string;
-        data: {src?: string; altText?: string; locked?: boolean};
-      }[];
-    }) =>
-      React.createElement(
+      imageUrl: string;
+      readOnly?: boolean;
+      onSave: (dataUri: string, meta: object) => void;
+      onHistoryChange?: (history: object) => void;
+      children: (parts: object) => React.ReactNode;
+    }) => {
+      const history = (canUndo: boolean) =>
+        props.onHistoryChange?.({
+          canUndo,
+          canRedo: false,
+          undo: () => {},
+          redo: () => {},
+        });
+      return React.createElement(
         'div',
         null,
-        React.createElement(
-          'button',
-          {
-            type: 'button',
-            onClick: () =>
-              props.updateSources({
-                source: {nodes: [{id: 'n1'}], edges: []},
-              } as unknown as ReactFlowSketchLabSources),
-          },
-          'Draw something'
-        ),
-        props.allowImageUpload &&
-          React.createElement('button', {type: 'button'}, 'Add image'),
-        props.initialNodes
-          .filter(node => node.type === 'image')
-          .map((node, index) =>
-            React.createElement('img', {
-              key: index,
-              alt: node.data.altText,
-              src: node.data.src,
-              'data-locked': String(node.data.locked),
-            })
-          )
-      ),
+        React.createElement('img', {
+          alt: props.readOnly ? 'Board, read-only' : 'Board',
+          src: props.imageUrl,
+        }),
+        props.children({
+          ready: true,
+          loadError: false,
+          themeMode: 'dark',
+          toolbar: React.createElement(
+            'button',
+            {type: 'button', onClick: () => history(true)},
+            'Draw something'
+          ),
+          canvas: React.createElement(
+            'button',
+            {type: 'button', onClick: () => history(false)},
+            'Undo everything'
+          ),
+          save: () => props.onSave(SAVED_PNG, {}),
+          canSave: mockCanSave,
+          edited: false,
+          snapshot: () => null,
+        })
+      );
+    },
   };
 });
 
@@ -130,10 +143,15 @@ jest.mock('@code-dot-org/lesson-deep-dive', () => {
 
 const post = HttpClient.post as jest.Mock;
 const put = HttpClient.put as jest.Mock;
-const snapshot = createSketchSnapshotBlob as jest.Mock;
 const moderate = moderateImage as jest.Mock;
+const withStarter = whiteboardWithStarter as jest.Mock;
 
-const fakeBlob = new Blob(['png-bytes'], {type: 'image/png'});
+const blobText = (blob: Blob): Promise<string> =>
+  new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.readAsText(blob);
+  });
 const createdResponse = {
   id: 7,
   assets: [{id: 9, asset_type: 'whiteboard_image'}],
@@ -198,6 +216,9 @@ const Harness: FC<{
       >
         Submit
       </button>
+      <button type="button" onClick={() => resetRef.current?.()}>
+        Start over
+      </button>
     </>
   );
 };
@@ -209,24 +230,15 @@ const recordAudio = () => {
 };
 
 describe('WhiteboardChallenge', () => {
-  let originalFetch: typeof globalThis.fetch | undefined;
-  let fetchMock: jest.Mock;
-
   beforeEach(() => {
     post.mockReset();
     put.mockReset();
-    snapshot.mockReset();
     moderate.mockReset();
     moderate.mockResolvedValue('safe');
+    withStarter.mockReset();
+    mockCanSave = true;
     mockTranscribeAudio.mockReset();
     mockTranscribeAudio.mockResolvedValue('Hello this is a recording');
-    originalFetch = (globalThis as {fetch?: typeof originalFetch}).fetch;
-    fetchMock = jest.fn();
-    (globalThis as unknown as {fetch?: jest.Mock}).fetch = fetchMock;
-  });
-
-  afterEach(() => {
-    (globalThis as {fetch?: typeof originalFetch}).fetch = originalFetch;
   });
 
   it('disables submit until something is drawn', () => {
@@ -280,7 +292,25 @@ describe('WhiteboardChallenge', () => {
     expect(screen.getByRole('button', {name: 'Submit'})).toBeEnabled();
   });
 
-  it('hides the image upload tool from the canvas', () => {
+  it('disables submit again when every stroke is undone', () => {
+    render(
+      <Harness
+        challengeId={5}
+        submitted={false}
+        submitCallback={jest.fn()}
+        explanationType={ExplanationTypes.TEXT}
+        textExplanation="My explanation"
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', {name: 'Draw something'}));
+    expect(screen.getByRole('button', {name: 'Submit'})).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Undo everything'}));
+    expect(screen.getByRole('button', {name: 'Submit'})).toBeDisabled();
+  });
+
+  it('opens the editor on a blank board without a starter image', () => {
     render(
       <Harness
         challengeId={5}
@@ -290,55 +320,89 @@ describe('WhiteboardChallenge', () => {
       />
     );
 
-    expect(
-      screen.queryByRole('button', {name: 'Add image'})
-    ).not.toBeInTheDocument();
+    expect(screen.getByAltText('Board')).toHaveAttribute(
+      'src',
+      'data:image/png;base64,Ymxhbms='
+    );
+    expect(withStarter).not.toHaveBeenCalled();
   });
 
-  it('seeds the canvas with the starter image as a locked node', async () => {
-    // jsdom never fires <img> load events, so stub Image to resolve
-    // measureImage synchronously with a fixed natural size.
-    const originalImage = globalThis.Image;
-    class FakeImage {
-      naturalWidth = 100;
-      naturalHeight = 50;
-      onload: (() => void) | null = null;
-      onerror: (() => void) | null = null;
-      set src(_value: string) {
-        this.onload?.();
-      }
-    }
-    (globalThis as unknown as {Image: unknown}).Image = FakeImage;
+  it('opens the editor on the board with the starter image drawn on it', async () => {
+    withStarter.mockResolvedValue('data:image/png;base64,c3RhcnRlcg==');
 
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      blob: async () => new Blob(['png-bytes'], {type: 'image/png'}),
-    });
+    render(
+      <Harness
+        challengeId={5}
+        submitted={false}
+        submitCallback={jest.fn()}
+        explanationType={ExplanationTypes.TEXT}
+        textExplanation="My explanation"
+        starterImageUrl="/challenges/5/starter_image"
+        starterImageAltText="a blank grid"
+      />
+    );
 
-    try {
-      render(
-        <Harness
-          challengeId={5}
-          submitted={false}
-          submitCallback={jest.fn()}
-          explanationType={null}
-          starterImageUrl="/challenges/5/starter_image"
-          starterImageAltText="a blank grid"
-        />
-      );
+    expect(screen.getByText('Loading starter image…')).toBeInTheDocument();
+    expect(withStarter).toHaveBeenCalledWith('/challenges/5/starter_image');
+    expect(await screen.findByAltText('Board')).toHaveAttribute(
+      'src',
+      'data:image/png;base64,c3RhcnRlcg=='
+    );
+    expect(screen.getByText('Starter image: a blank grid')).toBeInTheDocument();
+    // The starter alone is not a drawing.
+    expect(screen.getByRole('button', {name: 'Submit'})).toBeDisabled();
+  });
 
-      expect(fetchMock).toHaveBeenCalledWith('/challenges/5/starter_image', {
-        credentials: 'same-origin',
-      });
+  it('falls back to a blank board when the starter image fails', async () => {
+    withStarter.mockRejectedValue(new Error('404'));
 
-      const starterImage = await screen.findByAltText('a blank grid');
-      // Locked so the student draws over the prompt, not moves/deletes it.
-      expect(starterImage).toHaveAttribute('data-locked', 'true');
-      // Inlined as a data URL so the submission snapshot captures it.
-      expect(starterImage.getAttribute('src')).toMatch(/^data:/);
-    } finally {
-      globalThis.Image = originalImage;
-    }
+    render(
+      <Harness
+        challengeId={5}
+        submitted={false}
+        submitCallback={jest.fn()}
+        explanationType={null}
+        starterImageUrl="/challenges/5/starter_image"
+        starterImageAltText="a blank grid"
+      />
+    );
+
+    expect(await screen.findByAltText('Board')).toHaveAttribute(
+      'src',
+      'data:image/png;base64,Ymxhbms='
+    );
+  });
+
+  it('makes the board read-only once submitted', () => {
+    render(
+      <Harness
+        challengeId={5}
+        submitted={true}
+        submitCallback={jest.fn()}
+        explanationType={null}
+      />
+    );
+
+    expect(screen.getByAltText('Board, read-only')).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Draw something'})).toBeDisabled();
+  });
+
+  it('clears the drawing on start over', () => {
+    render(
+      <Harness
+        challengeId={5}
+        submitted={false}
+        submitCallback={jest.fn()}
+        explanationType={ExplanationTypes.TEXT}
+        textExplanation="My explanation"
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', {name: 'Draw something'}));
+    expect(screen.getByRole('button', {name: 'Submit'})).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Start over'}));
+    expect(screen.getByRole('button', {name: 'Submit'})).toBeDisabled();
   });
 
   it('disables submit while the challenge is still loading', () => {
@@ -356,8 +420,7 @@ describe('WhiteboardChallenge', () => {
     expect(screen.getByRole('button', {name: 'Submit'})).toBeDisabled();
   });
 
-  it('snapshots the canvas, creates a response, and uploads the image', async () => {
-    snapshot.mockResolvedValue({blob: fakeBlob});
+  it('saves the board, creates a response, and uploads the image', async () => {
     post.mockResolvedValue({json: async () => createdResponse});
     put.mockResolvedValue({});
     const submitCallback = jest.fn();
@@ -396,10 +459,13 @@ describe('WhiteboardChallenge', () => {
     );
     expect(put).toHaveBeenCalledWith(
       '/challenge_response_assets/9/upload',
-      fakeBlob,
+      expect.any(Blob),
       true,
       {'Content-Type': 'image/png'}
     );
+    const uploaded: Blob = put.mock.calls[0][1];
+    expect(uploaded.type).toBe('image/png');
+    expect(await blobText(uploaded)).toBe('png-bytes');
     // Kicks off AI evaluation after the upload, fire-and-forget.
     expect(post).toHaveBeenCalledWith(
       '/challenge_responses/7/evaluate',
@@ -409,7 +475,7 @@ describe('WhiteboardChallenge', () => {
   });
 
   it('shows an error and stays submittable when the capture fails', async () => {
-    snapshot.mockResolvedValue({error: 'Could not capture your drawing.'});
+    mockCanSave = false;
     const submitCallback = jest.fn();
 
     render(
@@ -436,7 +502,6 @@ describe('WhiteboardChallenge', () => {
   });
 
   it('blocks the submission when moderation flags the drawing', async () => {
-    snapshot.mockResolvedValue({blob: fakeBlob});
     moderate.mockResolvedValue('flagged');
     const submitCallback = jest.fn();
 
@@ -467,7 +532,6 @@ describe('WhiteboardChallenge', () => {
   });
 
   it('submits anyway when moderation is unavailable', async () => {
-    snapshot.mockResolvedValue({blob: fakeBlob});
     moderate.mockResolvedValue('error');
     post.mockResolvedValue({json: async () => createdResponse});
     put.mockResolvedValue({});
@@ -490,7 +554,6 @@ describe('WhiteboardChallenge', () => {
   });
 
   it('submits the typed explanation as student_text in text mode', async () => {
-    snapshot.mockResolvedValue({blob: fakeBlob});
     post.mockResolvedValue({json: async () => createdResponse});
     put.mockResolvedValue({});
     const submitCallback = jest.fn();
@@ -526,7 +589,6 @@ describe('WhiteboardChallenge', () => {
   });
 
   it('transcribes the recording and submits it as transcript in audio mode', async () => {
-    snapshot.mockResolvedValue({blob: fakeBlob});
     post.mockResolvedValue({json: async () => createdResponse});
     put.mockResolvedValue({});
     const submitCallback = jest.fn();

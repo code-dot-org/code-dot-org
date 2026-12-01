@@ -6,8 +6,6 @@ import React from 'react';
 import ChallengeBox from '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/ChallengeBox';
 import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
-import {ReactFlowSketchLabSources} from '@cdo/apps/sketchlab/reactFlow/types';
-import {createSketchSnapshotBlob} from '@cdo/apps/sketchlab/reactFlow/utils/createSketchSnapshotBlob';
 import HttpClient from '@cdo/apps/util/HttpClient';
 import {ChallengeTypes} from '@cdo/generated-scripts/sharedConstants';
 
@@ -25,13 +23,6 @@ jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: () => jest.fn(),
 }));
-
-jest.mock(
-  '@cdo/apps/sketchlab/reactFlow/utils/createSketchSnapshotBlob',
-  () => ({
-    createSketchSnapshotBlob: jest.fn(),
-  })
-);
 
 jest.mock('@cdo/apps/aichat/api/client', () => ({
   __esModule: true,
@@ -51,39 +42,61 @@ jest.mock(
   () => jest.requireActual('../../../../util/stubVideoCanvas')
 );
 
-// React Flow does not render in jsdom; the whiteboard canvas is stubbed out.
-// The stub's button reports one node through updateSources, simulating the
-// student drawing (which enables the submit button).
-jest.mock('@cdo/apps/sketchlab/reactFlow/components/ReactFlowCanvas', () => {
+// jsdom has no 2D canvas, so the board image is a stand-in.
+jest.mock(
+  '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/whiteboardCanvas',
+  () => ({
+    ...jest.requireActual(
+      '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/whiteboardCanvas'
+    ),
+    blankWhiteboard: () => 'data:image/png;base64,Ymxhbms=',
+  })
+);
+
+let mockCanSave = true;
+
+// The pixel editor draws on a canvas, which jsdom lacks. The stub's button
+// reports a stroke through onHistoryChange (which enables the submit
+// button), and its save hands back a PNG synchronously, as the real one does.
+jest.mock('@cdo/apps/pixelEditor/PixelEditor', () => {
   const React = require('react');
   return {
     __esModule: true,
     default: (props: {
-      updateSources: (sources: ReactFlowSketchLabSources) => void;
+      onSave: (dataUri: string, meta: object) => void;
+      onHistoryChange?: (history: object) => void;
+      children: (parts: object) => React.ReactNode;
     }) =>
-      React.createElement(
-        'div',
-        null,
-        'Whiteboard canvas stub',
-        React.createElement(
+      props.children({
+        ready: true,
+        loadError: false,
+        themeMode: 'dark',
+        toolbar: React.createElement(
           'button',
           {
             type: 'button',
             onClick: () =>
-              props.updateSources({
-                source: {nodes: [{id: 'n1'}], edges: []},
-              } as unknown as ReactFlowSketchLabSources),
+              props.onHistoryChange?.({
+                canUndo: true,
+                canRedo: false,
+                undo: () => {},
+                redo: () => {},
+              }),
           },
           'Draw something'
-        )
-      ),
+        ),
+        canvas: null,
+        save: () => props.onSave('data:image/png;base64,cG5nLWJ5dGVz', {}),
+        canSave: mockCanSave,
+        edited: false,
+        snapshot: () => null,
+      }),
   };
 });
 
 const fetchJson = HttpClient.fetchJson as jest.Mock;
 const post = HttpClient.post as jest.Mock;
 const put = HttpClient.put as jest.Mock;
-const snapshot = createSketchSnapshotBlob as jest.Mock;
 const sendEventMock = analyticsReporter.sendEvent as jest.Mock;
 
 const fakeChallenge: Challenge = {
@@ -176,15 +189,12 @@ describe('ChallengeBox', () => {
     fetchJson.mockReset();
     post.mockReset();
     put.mockReset();
-    snapshot.mockReset();
+    mockCanSave = true;
     sendEventMock.mockReset();
   });
 
   it('shows the waiting-for-feedback text and image once the response is submitted', async () => {
     fetchJson.mockResolvedValue({value: fakeChallengeResponse()});
-    snapshot.mockResolvedValue({
-      blob: new Blob(['png-bytes'], {type: 'image/png'}),
-    });
     post.mockResolvedValue({ok: true, json: async () => createdResponse});
     put.mockResolvedValue({});
 
@@ -206,7 +216,7 @@ describe('ChallengeBox', () => {
   });
 
   it('returns to composing when the submit fails', async () => {
-    snapshot.mockResolvedValue({error: 'Could not capture your drawing.'});
+    mockCanSave = false;
 
     render(
       <ChallengeBox
@@ -235,9 +245,6 @@ describe('ChallengeBox', () => {
     jest.useFakeTimers();
     fetchJson.mockResolvedValue({
       value: fakeChallengeResponse({evaluation_status: 'feedback_violation'}),
-    });
-    snapshot.mockResolvedValue({
-      blob: new Blob(['png-bytes'], {type: 'image/png'}),
     });
     post.mockResolvedValue({ok: true, json: async () => createdResponse});
     put.mockResolvedValue({});
@@ -279,9 +286,6 @@ describe('ChallengeBox', () => {
         evaluation_status: 'success',
         student_feedback: 'Great job explaining the flowchart!',
       }),
-    });
-    snapshot.mockResolvedValue({
-      blob: new Blob(['png-bytes'], {type: 'image/png'}),
     });
     post.mockResolvedValue({ok: true, json: async () => createdResponse});
     put.mockResolvedValue({});
@@ -343,9 +347,6 @@ describe('ChallengeBox', () => {
         evaluation_status: 'success',
         student_feedback: 'Great job explaining the flowchart!',
       }),
-    });
-    snapshot.mockResolvedValue({
-      blob: new Blob(['png-bytes'], {type: 'image/png'}),
     });
     post.mockResolvedValue({ok: true, json: async () => createdResponse});
     put.mockResolvedValue({});
@@ -412,9 +413,6 @@ describe('ChallengeBox', () => {
       const next =
         pollResponses.length > 1 ? pollResponses.shift()! : pollResponses[0];
       return Promise.resolve({value: next});
-    });
-    snapshot.mockResolvedValue({
-      blob: new Blob(['png-bytes'], {type: 'image/png'}),
     });
     post.mockResolvedValue({ok: true, json: async () => createdResponse});
     put.mockResolvedValue({});
@@ -630,9 +628,6 @@ describe('ChallengeBox', () => {
 
     it("reports a successful submit with the server's attempt number", async () => {
       fetchJson.mockResolvedValue({value: fakeChallengeResponse()});
-      snapshot.mockResolvedValue({
-        blob: new Blob(['png-bytes'], {type: 'image/png'}),
-      });
       post.mockResolvedValue({
         ok: true,
         json: async () => ({...createdResponse, attempt_number: 3}),
@@ -657,7 +652,7 @@ describe('ChallengeBox', () => {
     });
 
     it('does not report a submit that fails', async () => {
-      snapshot.mockResolvedValue({error: 'Could not capture your drawing.'});
+      mockCanSave = false;
 
       renderWhiteboardChallenge();
       await submitWhiteboardChallenge();

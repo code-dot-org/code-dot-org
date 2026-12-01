@@ -193,6 +193,9 @@ export interface PixelEditorProps {
   // brush sizes) and 'color' (the color square and its popover), a divider
   // between groups. Absent, the toolbar is the editor's own arrangement.
   toolbarGroups?: readonly (readonly ToolbarItem[])[];
+  // The picture is shown but takes no strokes, shortcuts or undo; the host
+  // disables its toolbar itself.
+  readOnly?: boolean;
   // The host lays the parts out, inside the editor's theme host.
   children: (parts: PixelEditorParts) => React.ReactNode;
 }
@@ -224,6 +227,7 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
   startColor,
   brushSizes,
   toolbarGroups,
+  readOnly = false,
   children,
 }) => {
   const themeMode = useThemeMode();
@@ -234,6 +238,8 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
   // For the window keydown listener, which is bound once.
   const shownToolsRef = useRef(shownTools);
   shownToolsRef.current = shownTools;
+  const readOnlyRef = useRef(readOnly);
+  readOnlyRef.current = readOnly;
   const column = toolbarLayout === 'column';
   const [tool, setTool] = useState<PixelTool>('pen');
   // The last non-eyedropper tool, so the eyedropper returns you to what you
@@ -617,6 +623,17 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
   // other modifier combos pass through so browser shortcuts keep working.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (readOnlyRef.current) {
+        return;
+      }
+      // A text field's own keys, Ctrl+Z included, belong to the field.
+      const focused = e.target as HTMLElement | null;
+      if (
+        focused?.isContentEditable ||
+        (focused && ['INPUT', 'TEXTAREA', 'SELECT'].includes(focused.tagName))
+      ) {
+        return;
+      }
       const key = e.key.toLowerCase();
       if (
         (e.metaKey || e.ctrlKey) &&
@@ -1357,6 +1374,12 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
     abortKeyboardShape();
   }, [tool, abortKeyboardShape]);
 
+  useEffect(() => {
+    if (readOnly) {
+      dismissKeyboardCursor();
+    }
+  }, [readOnly, dismissKeyboardCursor]);
+
   // Losing the window mid-interaction dismisses the cursor, like the
   // pointer path's cancelInteraction.
   useEffect(() => {
@@ -1617,18 +1640,29 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
               // Hide the OS pointer while the keyboard cursor is shown, so
               // its crosshair doesn't sit next to the drawn one; moving
               // the mouse dismisses the keyboard cursor and brings it back.
-              style={kbCursor ? {cursor: 'none'} : undefined}
-              tabIndex={0}
+              style={
+                readOnly
+                  ? {cursor: 'default'}
+                  : kbCursor
+                  ? {cursor: 'none'}
+                  : undefined
+              }
+              tabIndex={readOnly ? -1 : 0}
               role="application"
               aria-label="Drawing canvas"
               aria-describedby="pixel-canvas-keyboard-help"
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerUp}
-              onKeyDown={handleCanvasKeyDown}
-              onKeyUp={handleCanvasKeyUp}
-              onFocus={handleCanvasFocus}
+              aria-disabled={readOnly || undefined}
+              {...(readOnly
+                ? {}
+                : {
+                    onPointerDown: handlePointerDown,
+                    onPointerMove: handlePointerMove,
+                    onPointerUp: handlePointerUp,
+                    onPointerCancel: handlePointerUp,
+                    onKeyDown: handleCanvasKeyDown,
+                    onKeyUp: handleCanvasKeyUp,
+                    onFocus: handleCanvasFocus,
+                  })}
               onBlur={dismissKeyboardCursor}
             />
             {/* eslint-enable jsx-a11y/no-interactive-element-to-noninteractive-role */}
