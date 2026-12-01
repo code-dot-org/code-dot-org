@@ -29,6 +29,7 @@ const DEFAULT_PROPS = {
   assetUrl: () => {},
   isK1: true,
   locale: 'it_it',
+  displayedLocale: 'it-IT',
   src: 'test_source',
   textToSpeechEnabled: true,
   style: {
@@ -453,6 +454,63 @@ describe('InlineAudio', function () {
       fireEvent.click(screen.getByRole('button', {name: 'Pause audio'}));
       fireUtterance('start');
       expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
+    });
+  });
+
+  describe('when the recording loads', () => {
+    let speak;
+
+    beforeEach(() => {
+      speak = sinon.stub().returns(new EventTarget());
+    });
+
+    function playLoadedRecording(props) {
+      render(
+        <AudioQueue>
+          <InlineAudio
+            {...DEFAULT_PROPS}
+            contentRef={renderedContent('Arrastra un bloque.')}
+            speechFallbackEnabled
+            speak={speak}
+            cancelSpeech={() => {}}
+            {...props}
+          />
+        </AudioQueue>
+      );
+      act(() => {
+        fakeAudios[0].dispatchEvent(new Event('canplay'));
+      });
+      fireEvent.click(screen.getByRole('button', {name: 'Play audio'}));
+    }
+
+    async function expectRecordingPlayed() {
+      await waitFor(
+        () => expect(screen.getByRole('button', {name: 'Pause audio'})).to.exist
+      );
+      expect(speak).not.to.have.been.called;
+    }
+
+    it('speaks a LocalizeJS translation instead of the recording', () => {
+      playLoadedRecording({displayedLocale: 'es-MX'});
+      expect(speak).to.have.been.calledOnceWith('Arrastra un bloque.');
+    });
+
+    it("plays the recording when the page shows the recording's language", async () => {
+      playLoadedRecording({displayedLocale: 'it-IT'});
+      await expectRecordingPlayed();
+    });
+
+    it('plays the recording when LocalizeJS shows the untranslated source', async () => {
+      playLoadedRecording({displayedLocale: 'source'});
+      await expectRecordingPlayed();
+    });
+
+    it('plays the recording when the translation has no browser speech', async () => {
+      playLoadedRecording({
+        displayedLocale: 'es-MX',
+        speechFallbackEnabled: false,
+      });
+      await expectRecordingPlayed();
     });
   });
 

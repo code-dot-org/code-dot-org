@@ -14,6 +14,7 @@ import {AudioQueueContext} from './AudioQueue';
 import moduleStyles from './inline-audio.module.scss';
 
 const TTS_URL = 'https://tts.code.org';
+const LOCALIZE_SOURCE_LANGUAGE = 'source';
 // Another speech control took over; the student chose that audio instead.
 const SPEECH_INTERRUPTIONS = ['interrupted', 'canceled'];
 
@@ -30,6 +31,10 @@ const AUDIO_ENABLING_DOM_EVENTS = [
   'keydown',
   'keyup',
 ];
+
+function languageOf(locale) {
+  return locale.split(/[-_]/)[0].toLowerCase();
+}
 
 class InlineAudio extends React.Component {
   static propTypes = {
@@ -58,8 +63,9 @@ class InlineAudio extends React.Component {
     userId: PropTypes.number,
     isOnCSFPuzzle: PropTypes.bool,
 
-    // Provided by useBrowserTextToSpeech
+    // Provided by useBrowserTextToSpeech and useLocalization
     speechFallbackEnabled: PropTypes.bool,
+    displayedLocale: PropTypes.string,
     speak: PropTypes.func,
     cancelSpeech: PropTypes.func,
   };
@@ -190,8 +196,21 @@ class InlineAudio extends React.Component {
     return this.props.speechFallbackEnabled && !!this.getSpeechText();
   }
 
+  // Recordings are in the page's language; LocalizeJS may display another.
+  isPageTranslated() {
+    const {locale, displayedLocale} = this.props;
+    return (
+      displayedLocale !== LOCALIZE_SOURCE_LANGUAGE &&
+      languageOf(displayedLocale) !== languageOf(locale)
+    );
+  }
+
   speechReplacesMp3() {
-    return this.state.error && this.canSpeak();
+    return this.canSpeak() && (this.state.error || this.isPageTranslated());
+  }
+
+  isPlayable() {
+    return this.speechReplacesMp3() || (!this.state.error && this.state.loaded);
   }
 
   speakText() {
@@ -326,13 +345,12 @@ class InlineAudio extends React.Component {
 
   render() {
     const {isRoundedVolumeIcon, isLegacyStyles} = this.props;
-    const isPlayable = this.state.error ? this.canSpeak() : this.state.loaded;
 
     if (
       this.props.textToSpeechEnabled &&
-      isPlayable &&
       this.isLocaleSupported() &&
-      this.getAudioSrc()
+      this.getAudioSrc() &&
+      this.isPlayable()
     ) {
       return (
         <button
@@ -420,6 +438,7 @@ function InlineAudioWithBrowserSpeech(props) {
       speechFallbackEnabled={
         isTtsAvailable && isBrowserTtsEnabledForLocale(locale)
       }
+      displayedLocale={locale}
       speak={speak}
       cancelSpeech={cancel}
     />
