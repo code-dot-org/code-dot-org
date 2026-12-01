@@ -1,5 +1,6 @@
 <Music>
   <config><![CDATA[{
+  "published": true,
   "game_id": 70,
   "created_at": "2026-05-06T17:04:17.000Z",
   "level_num": "custom",
@@ -13,13 +14,13 @@
     "hide_share_and_remix": "true",
     "level_data": {
       "library": "launch2024",
-      "packId": "shakira_maluma_chantaje",
+      "packId": "will_i_am_i_like_to_move_it",
       "sounds": {
         "pop": [
           "blip"
         ],
-        "shakira_maluma_chantaje": [
-          "drums_intro"
+        "will_i_am_i_like_to_move_it": [
+          "drums_kick_perc_snare"
         ]
       },
       "allowChangeStartingPlayheadPosition": true,
@@ -71,7 +72,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "shakira_maluma_chantaje/drums_intro"
+                                "sound": "will_i_am_i_like_to_move_it/drums_kick_perc_snare"
                               }
                             }
                           }
@@ -175,10 +176,12 @@
     },
     "name_suffix": "_2026",
     "ai_tutor_available": "true",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-05-06T17:04:17.953+00:00\",\"changed\":[\"cloned from \\\"test-music-lab-loops-practice-offbeat-2_v2_2025-v2\\\"\"],\"cloned_from\":\"test-music-lab-loops-practice-offbeat-2_v2_2025-v2\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-05-06T17:04:17.953+00:00\",\"changed\":[\"cloned from \\\"test-music-lab-loops-practice-offbeat-2_v2_2025-v2\\\"\"],\"cloned_from\":\"test-music-lab-loops-practice-offbeat-2_v2_2025-v2\"},{\"changed_at\":\"2026-12-01 00:42:00 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>

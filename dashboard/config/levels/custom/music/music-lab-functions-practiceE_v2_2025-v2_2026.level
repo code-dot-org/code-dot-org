@@ -48,7 +48,7 @@
                     "disableNextConnection": false
                   },
                   "fields": {
-                    "sound": "shakira_whenever_wherever/drum_fill_1"
+                    "sound": "chainsmokers_coldplay_something_just_like_this/drums_fill"
                   },
                   "next": {
                     "shadow": {
@@ -97,7 +97,7 @@
                                           "disableNextConnection": false
                                         },
                                         "fields": {
-                                          "sound": "shakira_whenever_wherever/drum_beat_chorus"
+                                          "sound": "chainsmokers_coldplay_something_just_like_this/drums_drop_beat"
                                         },
                                         "next": {
                                           "shadow": {
@@ -110,7 +110,7 @@
                                               "disableNextConnection": false
                                             },
                                             "fields": {
-                                              "sound": "shakira_whenever_wherever/bass_chorus_1"
+                                              "sound": "chainsmokers_coldplay_something_just_like_this/bass_sub"
                                             },
                                             "next": {
                                               "shadow": {
@@ -123,7 +123,7 @@
                                                   "disableNextConnection": true
                                                 },
                                                 "fields": {
-                                                  "sound": "shakira_whenever_wherever/guitar_chorus_1"
+                                                  "sound": "chainsmokers_coldplay_something_just_like_this/guitar_acoustic"
                                                 }
                                               }
                                             }
@@ -157,7 +157,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "shakira_whenever_wherever/vocals_chorus_1"
+                                        "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_low"
                                       },
                                       "next": {
                                         "shadow": {
@@ -170,7 +170,7 @@
                                             "disableNextConnection": true
                                           },
                                           "fields": {
-                                            "sound": "shakira_whenever_wherever/vocals_chorus_2"
+                                            "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_high"
                                           }
                                         }
                                       }
@@ -199,7 +199,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "shakira_whenever_wherever/vocals_chorus_backups_1"
+                                            "sound": "chainsmokers_coldplay_something_just_like_this/vocals_hook_high"
                                           },
                                           "next": {
                                             "shadow": {
@@ -212,7 +212,7 @@
                                                 "disableNextConnection": true
                                               },
                                               "fields": {
-                                                "sound": "shakira_whenever_wherever/vocals_chorus_backups_2"
+                                                "sound": "chainsmokers_coldplay_something_just_like_this/vocals_hook_low"
                                               }
                                             }
                                           }
@@ -267,7 +267,7 @@
                             "disableNextConnection": false
                           },
                           "fields": {
-                            "sound": "shakira_whenever_wherever/drum_beat_chorus"
+                            "sound": "chainsmokers_coldplay_something_just_like_this/drums_drop_beat"
                           },
                           "next": {
                             "block": {
@@ -279,7 +279,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "shakira_whenever_wherever/bass_chorus_1"
+                                "sound": "chainsmokers_coldplay_something_just_like_this/bass_sub"
                               },
                               "next": {
                                 "block": {
@@ -291,7 +291,7 @@
                                     "disableNextConnection": true
                                   },
                                   "fields": {
-                                    "sound": "shakira_whenever_wherever/guitar_chorus_1"
+                                    "sound": "chainsmokers_coldplay_something_just_like_this/guitar_acoustic"
                                   }
                                 }
                               }
@@ -331,7 +331,7 @@
                       "disableNextConnection": false
                     },
                     "fields": {
-                      "sound": "shakira_whenever_wherever/vocals_chorus_1"
+                      "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_low"
                     },
                     "next": {
                       "block": {
@@ -343,7 +343,7 @@
                           "disableNextConnection": true
                         },
                         "fields": {
-                          "sound": "shakira_whenever_wherever/vocals_chorus_2"
+                          "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_high"
                         }
                       }
                     }
@@ -378,7 +378,7 @@
                       "disableNextConnection": false
                     },
                     "fields": {
-                      "sound": "shakira_whenever_wherever/vocals_chorus_backups_1"
+                      "sound": "chainsmokers_coldplay_something_just_like_this/vocals_hook_high"
                     },
                     "next": {
                       "block": {
@@ -390,7 +390,7 @@
                           "disableNextConnection": true
                         },
                         "fields": {
-                          "sound": "shakira_whenever_wherever/vocals_chorus_backups_2"
+                          "sound": "chainsmokers_coldplay_something_just_like_this/vocals_hook_low"
                         }
                       }
                     }
@@ -413,7 +413,7 @@
                 "disableNextConnection": false
               },
               "fields": {
-                "sound": "shakira_whenever_wherever/drum_fill_1"
+                "sound": "chainsmokers_coldplay_something_just_like_this/drums_fill"
               },
               "next": {
                 "block": {
@@ -477,7 +477,106 @@
       },
       "allowChangeStartingPlayheadPosition": true,
       "showSoundFilters": true,
-      "packId": "shakira_whenever_wherever"
+      "packId": "chainsmokers_coldplay_something_just_like_this",
+      "sounds": {
+        "chainsmokers_coldplay_something_just_like_this": [
+          "vocals_do_do_do_low",
+          "vocals_do_do_do_high",
+          "vocals_hook_high",
+          "vocals_hook_low",
+          "vocals_prechorus_1",
+          "vocals_prechorus_2",
+          "vocals_prechorus_3",
+          "vocals_prechorus_4",
+          "vocals_verse_1",
+          "vocals_verse_2",
+          "vocals_verse_3",
+          "vocals_verse_4",
+          "drums_drop_beat",
+          "drums_fill",
+          "drums_live_beat",
+          "drums_live_build",
+          "drums_perc_build",
+          "drums_riser",
+          "drums_tom_build",
+          "drums_verse_beat",
+          "bass_live_1",
+          "bass_live_2",
+          "bass_live_3",
+          "bass_sub",
+          "bass_synth",
+          "guitar_acoustic",
+          "guitar_chime",
+          "guitar_intro",
+          "guitar_lead_1",
+          "guitar_lead_2",
+          "guitar_muted_1",
+          "guitar_muted_2",
+          "guitar_verse_1",
+          "guitar_verse_2",
+          "piano_build",
+          "piano_full_1",
+          "piano_full_2",
+          "piano_melody",
+          "wurly",
+          "synth_arp",
+          "synth_drop_1",
+          "synth_drop_2",
+          "synth_lead",
+          "vocals_glitch",
+          "drums_crash",
+          "drums_vibraslap",
+          "vocals_ahh_swell",
+          "vocals_ohahh"
+        ]
+      },
+      "toolboxDefinition": {
+        "contents": [
+          {
+            "kind": "block",
+            "type": "play_sounds_together",
+            "id": "play_sounds_together",
+            "extraState": {
+              "disableNextConnection": false
+            },
+            "enabled": true
+          },
+          {
+            "kind": "block",
+            "type": "play_sounds_sequential",
+            "id": "play_sounds_sequential",
+            "extraState": {
+              "disableNextConnection": false
+            },
+            "enabled": true
+          },
+          {
+            "kind": "block",
+            "type": "repeat_simple2",
+            "id": "repeat_simple2",
+            "extraState": {
+              "disableNextConnection": false
+            },
+            "fields": {
+              "times": 1
+            },
+            "enabled": true
+          },
+          {
+            "kind": "block",
+            "type": "play_sound_at_current_location_simple2",
+            "id": "play_sound_at_current_location_simple2",
+            "extraState": {
+              "disableNextConnection": false
+            },
+            "fields": {
+              "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_low"
+            },
+            "enabled": true
+          }
+        ],
+        "kind": "flyoutToolbox"
+      }
     },
     "exemplar_settings": {
       "playerEnabled": true,
@@ -486,7 +585,7 @@
       "validationSuccessMessage": "You did it! The song matches the example!",
       "validationFailureMessage": "Something's not quite right! Try listening to the example again!"
     },
-    "encrypted_exemplar_sources": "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\no26vpzgr1N5gkNVlVZOvKuDRywQ=\n",
+    "encrypted_exemplar_sources": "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\n",
     "long_instructions": "Abel took a song that he made earlier and tried to create functions out of it. \r\n\r\n- Abel's original code appears as a shadow in the workspace [<i class=\"fa-solid fa-lightbulb\"></i> <i class=\"fa-solid fa-square-right\"></i>](#clickable=id:when-run-block)\r\n- Abel's updated code with functions is off to the side in the workspace [<i class=\"fa-solid fa-lightbulb\"></i> <i class=\"fa-solid fa-square-right\"></i>](#clickable=id:play_workspace)\r\n\r\nWhen Abel goes to update his old code with his new functions, something isn't right - the timeline is all messed up. Can you help Abel fix his song? All of the blocks you'll need are in the workspace.\r\n\r\nHint: Abel made 2 key mistakes - one when he's **calling** his functions, and another when he **defined** one of his functions.",
     "bubble_choice_description": "Help Abel debug his song so it sounds better!",
     "display_name": "Abel Needs Aid",
@@ -504,12 +603,15 @@
       "isPredictLevel": false
     },
     "name_suffix": "_2026",
-    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/shakira_amarillo/shakira_amarillo.jpg",
+    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/chainsmokers_coldplay_something_just_like_this/chainsmokers_coldplay_something_just_like_this.jpg",
     "ai_tutor_available": "true",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_version_history": "false",
     "preload_asset_list": null
   },
   "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-05-06T17:04:52.133+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-practiceE_v2_2025-v2\\\"\"],\"cloned_from\":\"music-lab-functions-practiceE_v2_2025-v2\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-05-06T17:04:52.133+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-practiceE_v2_2025-v2\\\"\"],\"cloned_from\":\"music-lab-functions-practiceE_v2_2025-v2\"},{\"changed_at\":\"2026-11-30 23:47:56 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:52:52 +0000\",\"changed\":[\"predict_settings\",\"thumbnail_url\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:54:37 +0000\",\"changed\":[\"level_data\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:56:58 +0000\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>
