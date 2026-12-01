@@ -1,0 +1,49 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-01T02:44:56.000Z",
+  "level_num": "custom",
+  "user_id": 22366,
+  "properties": {
+    "encrypted": "false",
+    "long_instructions": "## Plan Your Recommender\r\n\r\nYou've been building the pieces of a decision-making program all unit: conditionals, nested decisions, and loops. Now you'll put them together in a Recommender, a program that asks someone two questions, recommends something just for them, and shows it on a card. Over the next three days you will plan it, build it, and test it. Today is the plan.\r\n\r\nYour Task: Plan a Recommender for your partner. Work only in `recommender_plan.txt` for now.\r\n\r\nDo This:\r\n\r\n1. Use your interview notes to fill out **MY PARTNER AND TOPIC** in `recommender_plan.txt`.\r\n2. Fill out **MY QUESTIONS** and **MY RECOMMENDATIONS**. Write a word question, a number question, and 4 to 6 recommendations that fit your partner.\r\n3. Fill out **MY TREE IN WORDS**. Your program makes two decisions: the word picks the branch, and then the number picks the recommendation at the end of that branch.\r\n4. Fill out **MY VALIDATION LOOP**.\r\n5. In **MY AI PLAN**, plan how your card will look: your title, footer, colors, and feel. Leave the prompt and the last question for later.\r\n6. Save your plan. You will use it in the next levels.\r\n\r\n::: details [Need an idea for your topic?]\r\n\r\n- A show or movie for a movie night\r\n- A snack for after school\r\n- A place to study or hang out\r\n- A game to play with friends\r\n:::",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "from theater import *\n\ncart_total = float(input(\"What is your cart total? \"))\nfree_shipping = cart_total >= 35\n\nset_text_color(\"white\")\nclear(\"navy\")\ndraw_text(\"Cart total: \" + str(cart_total), 20, 150)\ndraw_text(\"Free shipping: \" + str(free_shipping), 20, 200)\nplay()",
+          "folderId": "0",
+          "active": true
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "teacher_markdown": "## For Teachers Only\r\n- Students interview their partner before this level, off the platform. The partner answers as themself.\r\n- Steer students toward low-stakes recommendations (a show, a snack, a place, a game) and away from advice about health, money, safety, or relationships.\r\n- Suggested size: 2 or 3 word answers, 2 or 3 number ranges, and 4 to 6 recommendations in all. The Weekend Recommender from Lesson 14 is the model: the word picks the branch, the number picks the leaf.\r\n- Word answers must be single lowercase words, so the program can compare them exactly. The number must be a whole number. Good number questions: minutes available, a mood or energy rating from 1 to 5, or how many people are coming.\r\n- Check **MY TREE IN WORDS**: every branch ends in a recommendation from **MY RECOMMENDATIONS**, and every valid number in the range lands on one.\r\n- Check **MY VALIDATION LOOP**: the word rule uses `not` with `and`, and the number rule uses `or`, the same logic as the Guard the Gate Make. Students need one rule for each answer.\r\n- **MY AI PLAN**: students plan how their card will look, with a title, footer, colors, and a feel that fit their partner. They write the prompt later, when they add the card.- - If a student's recommendations could fit anyone, ask: What did your partner say that made you pick this one?\r\n- This level has no Validate. The plan carries over to the next levels in `recommender_plan.txt`.\r\n- Use this level to check whether students can pull a need out of an interview, split a decision into a word question and a number question, and say a validation rule in words.",
+    "project_template_level_name": "csp-unit2-lesson28-recommender-template_27_28"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01T02:44:56.352+00:00\",\"changed\":[\"cloned from \\\"csp-unit2-lesson4-investigate_27_28\\\"\"],\"cloned_from\":\"csp-unit2-lesson4-investigate_27_28\"},{\"changed_at\":\"2026-12-01 02:56:52 +0000\",\"changed\":[\"long_instructions\",\"mini_app\",\"predict_settings\",\"ai_tutor_prompt_settings\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 03:16:21 +0000\",\"changed\":[\"predict_settings\",\"ai_tutor_prompt_settings\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 04:58:11 +0000\",\"changed\":[\"predict_settings\",\"teacher_markdown\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 06:35:42 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\",\"teacher_markdown\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"}]"
+}]]></config>
+</Pythonlab>
