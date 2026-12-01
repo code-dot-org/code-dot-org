@@ -14,6 +14,13 @@ export const toJsLocale = (locale: string) =>
 
 export const JS_DEFAULT_LOCALE = toJsLocale(DefaultLocale);
 
+/**
+ * @param locale any of our locale spellings: en-US, en_us, en
+ * @returns the lowercase language, e.g. 'en'
+ */
+export const languageOf = (locale: string) =>
+  locale.split(/[-_]/)[0].toLowerCase();
+
 const JS_LOCALE_FALLBACKS: Record<string, string> = Object.fromEntries(
   Object.entries(LocaleFallbacks).map(([locale, fallback]) => [
     toJsLocale(locale),
