@@ -29,7 +29,9 @@ if [ "$(wc -w <<<"$pid")" -gt 1 ]; then
   exit 1
 fi
 socket="webview_devtools_remote_$pid"
-if ! "${adb[@]}" shell cat /proc/net/unix | grep -q "$socket"; then
+sockets=$("${adb[@]}" shell cat /proc/net/unix | tr -d '\r')
+# The whole name, so process 12 does not find process 123's socket.
+if ! awk -v name="@$socket" '$NF == name {found = 1} END {exit !found}' <<<"$sockets"; then
   echo "no $socket: a release build, or the WebView has not started yet" >&2
   exit 1
 fi

@@ -7,7 +7,8 @@ description: Test the CodeAI Android app (frontend/apps/mobile) on Fire tablets 
 
 The app is `org.codeai`, one activity (`org.codeai/.MainActivity`) with one
 WebView. Read `frontend/apps/mobile/README.md` first; its "Testing" section
-lists what to check for a change. This skill is how to check it.
+lists what to check for a change. This skill is how to check it. Run the
+commands below from the repository root.
 
 Scripts in `scripts/`:
 
@@ -64,9 +65,8 @@ is an Appstore or Live App Testing install, signed by Amazon.
 ## Install and launch
 
 ```bash
-cd frontend/apps/mobile/android
-./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/codeai-1.0.0-debug.apk
+(cd frontend/apps/mobile/android && ./gradlew assembleDebug)
+adb install -r frontend/apps/mobile/android/app/build/outputs/apk/debug/codeai-1.0.0-debug.apk
 adb shell am force-stop org.codeai
 adb shell am start -n org.codeai/.MainActivity
 ```
@@ -79,8 +79,14 @@ studio.code.org page the app showed (it resumes it). Wait until the
 DevTools socket exists before driving the page:
 
 ```bash
-until .agents/skills/mobile-device-testing/scripts/forward.sh; do sleep 1; done
+for i in $(seq 30); do
+  .agents/skills/mobile-device-testing/scripts/forward.sh && break
+  sleep 1
+done
 ```
+
+It prints why it is not ready yet each second, and gives up after 30
+tries.
 
 Avoid `adb shell pidof org.codeai` for this: with a child profile in use,
 the app runs once per profile and `pidof` prints every process.
