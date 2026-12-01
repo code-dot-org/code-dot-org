@@ -82,7 +82,8 @@ Give an actor **Turns When It Hits Something**.`,
 // leaves the part across it alone. A ball rolling sideways keeps whatever
 // gravity has given it downwards and lands; a rocket with no gravity has
 // nothing across its heading to keep and flies straight. Neither had to be
-// told which it is.
+// told which it is. A mirror is the exception and keeps nothing across: see
+// \`bounces off what stops it\`.
 //
 // THE HEADING IS SETTABLE, because which way an enemy starts is a fact about
 // where a level put it, and a room full of these all setting off rightwards is
@@ -190,22 +191,40 @@ turns.step('go the way it is facing', 'decide', [
   doc(
     'ALONG the heading only, leaving the speed across it alone — see the header. Whatever gravity has built up downwards is not this rule’s to throw away, and throwing it away is a fall of a quarter of a pixel a frame that reads as a slow leak rather than as a bug. The part of the current speed that is along the heading…',
   ),
-  alongNow.let(
-    add(
-      times(axisOf('x', velocity.of(thisActor())), axisOf('x', facing())),
-      times(axisOf('y', velocity.of(thisActor())), axisOf('y', facing())),
-    ),
-  ),
-  note('…taken out of it, and the asked-for speed put in its place.'),
-  velocity.set(
-    thisActor(),
-    vectorPlus(
-      vectorMinus(
-        velocity.of(thisActor()),
-        vectorTimes(facing(), alongNow.get()),
+  when(
+    [
+      [
+        mirrors.of(thisActor()),
+        [
+          doc(
+            'A MIRROR KEEPS NOTHING ACROSS. A wall stops one axis of a slanted move, and what it leaves is speed across the heading; kept, it bent the path toward the wall at every bounce until the shuriken ran flat along the ceiling. So a mirror’s heading is the whole of its velocity, and one that should also fall is not a mirror.',
+          ),
+          velocity.set(
+            thisActor(),
+            vectorTimes(facing(), speed.of(thisActor())),
+          ),
+        ],
+      ],
+    ],
+    [
+      alongNow.let(
+        add(
+          times(axisOf('x', velocity.of(thisActor())), axisOf('x', facing())),
+          times(axisOf('y', velocity.of(thisActor())), axisOf('y', facing())),
+        ),
       ),
-      vectorTimes(facing(), speed.of(thisActor())),
-    ),
+      note('…taken out of it, and the asked-for speed put in its place.'),
+      velocity.set(
+        thisActor(),
+        vectorPlus(
+          vectorMinus(
+            velocity.of(thisActor()),
+            vectorTimes(facing(), alongNow.get()),
+          ),
+          vectorTimes(facing(), speed.of(thisActor())),
+        ),
+      ),
+    ],
   ),
   doc(
     'The drawing, if it was asked for. Here rather than after the turn so that the picture and the movement are the same frame’s: a nose that points where the actor went LAST frame is a nose that lags visibly at every corner.',

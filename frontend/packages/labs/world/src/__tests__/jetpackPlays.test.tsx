@@ -676,6 +676,7 @@ describe('the jetpack level', () => {
     const eyeStart = eyeball.get(PositionProperty).x;
     const spinFirst = shuriken.get(heading) as unknown as number;
     const spins: number[] = [];
+    let diagonal = 0;
     const velocity = (
       project.modules['rules/motion'] as Record<string, unknown>
     ).VelocityProperty as never;
@@ -684,6 +685,10 @@ describe('the jetpack level', () => {
       springY.push(spring.get(PositionProperty).y);
       blobX.push(Math.round((blob.get(velocity) as unknown as Vector).x * 10));
       spins.push(shuriken.get(heading) as unknown as number);
+      const flight = shuriken.get(velocity) as unknown as Vector;
+      if (Math.abs(Math.abs(flight.x) - Math.abs(flight.y)) < 0.01) {
+        diagonal++;
+      }
     }
 
     // THE SPRING goes up and comes back: `Turning` aimed up with a half
@@ -701,6 +706,9 @@ describe('the jetpack level', () => {
     expect(spins.some(spin => spin !== spinFirst && spin !== reversed)).toBe(
       true,
     );
+    // …and goes on flying at forty-five degrees, rather than bending flat
+    // against whatever it last hit. A sample may fall on a bounce's frame.
+    expect(diagonal).toBeGreaterThan(35);
 
     // THE EYEBALL closed on the Pilot, which is bottom-left of it, across a
     // room full of walls it is not stopped by.
@@ -716,6 +724,27 @@ describe('the jetpack level', () => {
     // an assertion that would cry wolf roughly every twelfth run. All of them
     // coming up the same is a fifteen-thousandth, and says the same thing.
     expect(new Set(blobX).size).toBeGreaterThan(1);
+  });
+
+  it('slips the spring past the low ledge’s corner when it is nudged into it', () => {
+    // Its column is flush with the ledge's end. Two pixels into it, the
+    // spring met the corner on every rise and bounced under it for good.
+    const {world} = project;
+    play(world, 0.5);
+    const spring = named(world, 'Enemy4');
+    spring.set(
+      PositionProperty,
+      new Vector(spring.get(PositionProperty).x - 2, 14 * TILE_SIZE),
+    );
+
+    const springY: number[] = [];
+    for (let tick = 0; tick < 60; tick++) {
+      play(world, 0.1);
+      springY.push(spring.get(PositionProperty).y);
+    }
+
+    // Row 11 is the ledge, so above it is past it.
+    expect(Math.min(...springY)).toBeLessThan(10 * TILE_SIZE);
   });
 
   it('keeps every enemy in the room', () => {

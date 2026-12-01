@@ -1375,6 +1375,13 @@ const springActor = () =>
         type: 'number',
         value: 2.4,
       },
+      // Its column is flush with the low ledge's end, so a pixel of
+      // nudge catches that corner on every rise unless it can slip it.
+      {
+        setter: 'world_set_Physics_CornerReachProperty',
+        type: 'number',
+        value: 6,
+      },
     ],
   });
 
@@ -1389,10 +1396,9 @@ const shurikenActor = () =>
       'Boundaries#StaysDownTrait',
     ],
     values: [
-      // Off the diagonal, so that its first bounce is a reflection
-      // rather than a reversal — aimed along an axis it would come
-      // straight back and never show what it is.
-      {setter: 'world_set_Turning_HeadingProperty', type: 'number', value: 35},
+      // On the diagonal, so every bounce is a right angle. Aimed along
+      // an axis it would come straight back and never show what it is.
+      {setter: 'world_set_Turning_HeadingProperty', type: 'number', value: 45},
       {
         setter: 'world_set_Turning_BouncesOffWhatStopsItProperty',
         type: 'boolean',

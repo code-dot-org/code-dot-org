@@ -3266,6 +3266,27 @@ describe('Turning', () => {
     expect(heading(mover)).toBe(315);
   });
 
+  it('comes off the floor at the angle it arrived, with nothing left across', () => {
+    // The floor stopped the downward half of its speed, and the across part
+    // that left was kept, bending each bounce toward the floor until the
+    // shuriken ran flat along it.
+    const {world, mover} = corridor([], {
+      HeadingProperty: 45,
+      BouncesOffWhatStopsItProperty: true as never,
+      TravelSpeedProperty: 3,
+    });
+
+    run(world, 0.2);
+
+    const velocity = mover.get(of('rules/motion', 'VelocityProperty')) as {
+      x: number;
+      y: number;
+    };
+    expect(heading(mover)).toBe(315);
+    expect(velocity.x).toBeCloseTo(3 / Math.SQRT2);
+    expect(velocity.y).toBeCloseTo(-3 / Math.SQRT2);
+  });
+
   it('reverses in a corner, which is what a fixed turn would have said', () => {
     const {world, mover} = corridor([], {
       HeadingProperty: 0,
