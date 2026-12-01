@@ -1,5 +1,6 @@
 <Music>
   <config><![CDATA[{
+  "published": true,
   "game_id": 70,
   "created_at": "2026-05-06T17:05:09.000Z",
   "level_num": "custom",
@@ -77,7 +78,7 @@
                                       "disableNextConnection": false
                                     },
                                     "fields": {
-                                      "sound": "dove_cameron_boyfriend/main_beat"
+                                      "sound": "i_need_a_dollar_aloe_blacc/drums_1"
                                     },
                                     "next": {
                                       "block": {
@@ -88,7 +89,7 @@
                                           "disableNextConnection": false
                                         },
                                         "fields": {
-                                          "sound": "dove_cameron_boyfriend/bass_upright"
+                                          "sound": "i_need_a_dollar_aloe_blacc/bass_1"
                                         }
                                       }
                                     }
@@ -114,83 +115,28 @@
                             "inputs": {
                               "code": {
                                 "block": {
-                                  "type": "play_rest_at_current_location_simple2",
-                                  "id": "s`UK9v_Ax=F$rYM}y=TT",
+                                  "type": "play_sound_at_current_location_simple2",
+                                  "id": "IU0t1(WfZ`b[[eoQ4eJP",
                                   "deletable": false,
-                                  "movable": false,
-                                  "editable": false,
-                                  "fields": {
-                                    "rest_duration": "<field name=\"rest_duration\">2</field>"
+                                  "extraState": {
+                                    "disableNextConnection": false
                                   },
-                                  "next": {
-                                    "block": {
-                                      "type": "play_sound_at_current_location_simple2",
-                                      "id": "IU0t1(WfZ`b[[eoQ4eJP",
-                                      "deletable": false,
-                                      "extraState": {
-                                        "disableNextConnection": false
-                                      },
-                                      "fields": {
-                                        "sound": "dove_cameron_boyfriend/brass"
-                                      }
-                                    }
+                                  "fields": {
+                                    "sound": "i_need_a_dollar_aloe_blacc/organ_1"
                                   }
                                 }
                               }
                             },
                             "next": {
                               "block": {
-                                "type": "play_sounds_sequential",
-                                "id": "o/nyo4tB)[_fST=BK3!5",
+                                "type": "play_sound_at_current_location_simple2",
+                                "id": "g~zj,DXUV?KEGo%`j]A6",
                                 "deletable": false,
-                                "movable": false,
-                                "editable": false,
                                 "extraState": {
-                                  "disableNextConnection": true
+                                  "disableNextConnection": false
                                 },
-                                "inputs": {
-                                  "code": {
-                                    "block": {
-                                      "type": "repeat_simple2",
-                                      "id": ":G,H;zc]FpLoB!`OlB*s",
-                                      "deletable": false,
-                                      "movable": false,
-                                      "editable": false,
-                                      "extraState": {
-                                        "disableNextConnection": false
-                                      },
-                                      "fields": {
-                                        "times": 6
-                                      },
-                                      "inputs": {
-                                        "code": {
-                                          "block": {
-                                            "type": "play_rest_at_current_location_simple2",
-                                            "id": "ug)_C+]fd[}-s:rPoN]@",
-                                            "deletable": false,
-                                            "movable": false,
-                                            "editable": false,
-                                            "fields": {
-                                              "rest_duration": "<field name=\"rest_duration\">1</field>"
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "next": {
-                                        "block": {
-                                          "type": "play_sound_at_current_location_simple2",
-                                          "id": "g~zj,DXUV?KEGo%`j]A6",
-                                          "deletable": false,
-                                          "extraState": {
-                                            "disableNextConnection": false
-                                          },
-                                          "fields": {
-                                            "sound": "dove_cameron_boyfriend/vocals_ooh"
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
+                                "fields": {
+                                  "sound": "i_need_a_dollar_aloe_blacc/i_need_a_dollar_1"
                                 }
                               }
                             }
@@ -207,13 +153,43 @@
       },
       "allowChangeStartingPlayheadPosition": true,
       "showSoundFilters": true,
-      "packId": "dove_cameron_boyfriend",
+      "packId": "i_need_a_dollar_aloe_blacc",
       "sounds": {
         "dove_cameron_boyfriend": [
           "vocals_ooh",
           "main_beat",
           "bass_upright",
           "brass"
+        ],
+        "i_need_a_dollar_aloe_blacc": [
+          "i_need_a_dollar_1",
+          "i_need_a_dollar_2",
+          "i_need_a_dollar_3",
+          "share_with_you",
+          "share_your_dollar",
+          "help_me",
+          "drums_1",
+          "drums_2",
+          "drums_3",
+          "bass_1",
+          "bass_2",
+          "bass_3",
+          "bass_4",
+          "bass_5",
+          "organ_1",
+          "piano_1",
+          "horns_1",
+          "horns_2",
+          "horns_3",
+          "horns_4",
+          "horns_5",
+          "horns_6",
+          "horns_7",
+          "horns_8",
+          "organ_2",
+          "piano_2",
+          "hey_hey",
+          "horns_hit"
         ]
       }
     },
@@ -222,9 +198,10 @@
       "validationEnabled": true,
       "playerTitle": "Example",
       "validationSuccessMessage": "You did it! The song matches the example!",
-      "validationFailureMessage": "Something's not quite right! Try listening to the example again!"
+      "validationFailureMessage": "Something's not quite right! Try listening to the example again!",
+      "validationMode": "type"
     },
-    "encrypted_exemplar_sources": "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\n",
+    "encrypted_exemplar_sources": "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\noYmBkDk6j2odihnF27lmn0Fm\n",
     "long_instructions": "### Remixes\r\n\r\nMost songs have beats and bass as the consistent, repeating part of the song and then lead and vocal tracks are layered on top.\r\n\r\nLet's try changing this up and seeing how it sounds!\r\n\r\n**Do This:**\r\n- Press the \"Run\" button to hear the song as it originally sounds\r\n- Edit the song so the Vocal and Lead parts are played throughout, the beat is played twice, and the bass is played once\r\n\r\n**Listen to your Song!** Does it sound? Does it _feel_ different?",
     "validations": [
       {
@@ -241,10 +218,12 @@
     },
     "name_suffix": "_2026",
     "ai_tutor_available": "true",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-05-06T17:05:09.598+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-synthesis-rearrange1_v2_2025-v2\\\"\"],\"cloned_from\":\"music-lab-functions-synthesis-rearrange1_v2_2025-v2\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-05-06T17:05:09.598+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-synthesis-rearrange1_v2_2025-v2\\\"\"],\"cloned_from\":\"music-lab-functions-synthesis-rearrange1_v2_2025-v2\"},{\"changed_at\":\"2026-11-30 23:27:24 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:28:36 +0000\",\"changed\":[\"exemplar_settings\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:30:43 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:31:12 +0000\",\"changed\":[\"exemplar_settings\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:31:47 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:32:59 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:36:58 +0000\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:40:16 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>

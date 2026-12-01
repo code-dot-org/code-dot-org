@@ -9,7 +9,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-11-19 22:13:38 UTC",
+    "serialized_at": "2026-12-01 06:47:48 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -404,6 +404,21 @@
       },
       "seeding_key": {
         "lesson.key": "lesson-25",
+        "lesson_group.key": "",
+        "script.name": "csp-unit2-dev-27-28"
+      }
+    },
+    {
+      "key": "lesson-26",
+      "name": "Lesson 29: Project - The Recommender",
+      "absolute_position": 26,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 26,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28"
       }
@@ -948,6 +963,18 @@
       "seeding_key": {
         "lesson_activity.key": "7bc43609-789a-4968-aedf-c942d578e306",
         "lesson.key": "lesson-25",
+        "lesson_group.key": "",
+        "script.name": "csp-unit2-dev-27-28"
+      }
+    },
+    {
+      "key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b",
+        "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28"
       }
@@ -1774,6 +1801,39 @@
       "seeding_key": {
         "activity_section.key": "e1cdbb21-599f-4256-8afc-71e0447aff3f",
         "lesson_activity.key": "7bc43609-789a-4968-aedf-c942d578e306"
+      }
+    },
+    {
+      "key": "a6ea5cd0-b5b9-424c-afea-81183301ea74",
+      "position": 1,
+      "properties": {
+        "progression_name": "Plan"
+      },
+      "seeding_key": {
+        "activity_section.key": "a6ea5cd0-b5b9-424c-afea-81183301ea74",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "b4b79498-c75e-42a3-8008-25dd97791dee",
+      "position": 2,
+      "properties": {
+        "description": "placeholder for sketchlab"
+      },
+      "seeding_key": {
+        "activity_section.key": "b4b79498-c75e-42a3-8008-25dd97791dee",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04",
+      "position": 3,
+      "properties": {
+        "progression_name": "Make"
+      },
+      "seeding_key": {
+        "activity_section.key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
       }
     }
   ],
@@ -3449,6 +3509,72 @@
       "level_keys": [
         "csp-unit2-lesson26-level2_27_28"
       ]
+    },
+    {
+      "chapter": 77,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Plan"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp-unit2-lesson28-plan-recommender_27_28"
+        ],
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "csp-unit2-dev-27-28",
+        "activity_section.key": "a6ea5cd0-b5b9-424c-afea-81183301ea74"
+      },
+      "level_keys": [
+        "csp-unit2-lesson28-plan-recommender_27_28"
+      ]
+    },
+    {
+      "chapter": 78,
+      "position": 2,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Make"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp-unit2-lesson28-make-recommender_27_28"
+        ],
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "csp-unit2-dev-27-28",
+        "activity_section.key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04"
+      },
+      "level_keys": [
+        "csp-unit2-lesson28-make-recommender_27_28"
+      ]
+    },
+    {
+      "chapter": 79,
+      "position": 3,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Make"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp-unit2-lesson28-make-recommender-card_27_28"
+        ],
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "csp-unit2-dev-27-28",
+        "activity_section.key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04"
+      },
+      "level_keys": [
+        "csp-unit2-lesson28-make-recommender-card_27_28"
+      ]
     }
   ],
   "levels_script_levels": [
@@ -4362,6 +4488,42 @@
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28",
         "activity_section.key": "e1cdbb21-599f-4256-8afc-71e0447aff3f"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "csp-unit2-lesson28-plan-recommender_27_28",
+        "script_level.level_keys": [
+          "csp-unit2-lesson28-plan-recommender_27_28"
+        ],
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "csp-unit2-dev-27-28",
+        "activity_section.key": "a6ea5cd0-b5b9-424c-afea-81183301ea74"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "csp-unit2-lesson28-make-recommender_27_28",
+        "script_level.level_keys": [
+          "csp-unit2-lesson28-make-recommender_27_28"
+        ],
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "csp-unit2-dev-27-28",
+        "activity_section.key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "csp-unit2-lesson28-make-recommender-card_27_28",
+        "script_level.level_keys": [
+          "csp-unit2-lesson28-make-recommender-card_27_28"
+        ],
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "csp-unit2-dev-27-28",
+        "activity_section.key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04"
       }
     }
   ],

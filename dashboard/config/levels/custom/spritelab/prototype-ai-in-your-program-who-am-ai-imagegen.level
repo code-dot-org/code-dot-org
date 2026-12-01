@@ -1,6 +1,5 @@
 <GamelabJr>
   <config><![CDATA[{
-  "published": true,
   "game_id": 64,
   "created_at": "2026-11-24T04:18:04.000Z",
   "level_num": "custom",
@@ -570,7 +569,7 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "Ev(.i2S`t*rK[l!`*XGm",
-                  "x": 662,
+                  "x": 663,
                   "y": 560,
                   "extraState": {
                     "procedureId": "qvL6LR}[pTefa1^@:91$",
@@ -1955,16 +1954,3276 @@
               }
             ]
           }
+        },
+        {
+          "id": "3409f4de-1838-4adc-94a8-56549aac2a38",
+          "name": "Workaround test",
+          "source": {
+            "variables": [
+              {
+                "name": "persona",
+                "id": "g/xFxkO1uy/7I]dfkq~9"
+              },
+              {
+                "name": "facts",
+                "id": "kyYT[/84T}z4te}|K2~H"
+              },
+              {
+                "name": "format",
+                "id": "$A}w)lq0Ksw87O.bgQvd"
+              },
+              {
+                "name": "rule",
+                "id": "-3{t.Z6+Pax{)Rs+84`|"
+              },
+              {
+                "name": "chat_log",
+                "id": ":_f}EMtHLD2%HB@v7L()"
+              },
+              {
+                "name": "aiAnswer",
+                "id": "2q;(-$#n(,1n[fuXRT]*"
+              },
+              {
+                "name": "question",
+                "id": "[9Q2ybE{jjR]$:$$B;qf"
+              },
+              {
+                "name": "ai_answer",
+                "id": "lDTQmd/Esj[pzgF_6Ean"
+              },
+              {
+                "name": "my_prompt",
+                "id": "Wl+`]|T.d0^qg36nNT7b"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "e@jpy*tsS?PCLE_/E~pD",
+                  "x": 520,
+                  "y": 20,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "description": "Puts the prompt variables together into the system prompt. Locked.",
+                    "procedureId": "wB,4Xq/En3skr}BmPMq@",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false,
+                    "userCreated": false,
+                    "invisible": false
+                  },
+                  "fields": {
+                    "NAME": "build_prompt"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "pLAmu#mA=wQ6ed]/goeA",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "Wl+`]|T.d0^qg36nNT7b"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "text_join_simple",
+                              "id": "G43S7gzyrB0k{tQ*Y9A{",
+                              "extraState": {
+                                "itemCount": 8
+                              },
+                              "inputs": {
+                                "ADD0": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "|^}0t=U=UnogmO,1vQA-",
+                                    "fields": {
+                                      "TEXT": "PERSONA: "
+                                    }
+                                  }
+                                },
+                                "ADD1": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "Vpl/:t,ya1AK?5:~S+Oo",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "g/xFxkO1uy/7I]dfkq~9"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD2": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "{|2kAAo^APa09%RO}Ep$",
+                                    "fields": {
+                                      "TEXT": " CONTEXT: "
+                                    }
+                                  }
+                                },
+                                "ADD3": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "@%fPJ]9nK8mUi;nv|_@O",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "kyYT[/84T}z4te}|K2~H"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD4": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "JmhOls!0~s{2|`{V,gCX",
+                                    "fields": {
+                                      "TEXT": " FORMAT: "
+                                    }
+                                  }
+                                },
+                                "ADD5": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "3RvCC7AV]y^`E-E}F21_",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "$A}w)lq0Ksw87O.bgQvd"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD6": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "gsQPSq[wQbua=C2mgGB*",
+                                    "fields": {
+                                      "TEXT": " CONSTRAINT: "
+                                    }
+                                  }
+                                },
+                                "ADD7": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "f%CMhcq6GA=zK!e3xm7]",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "-3{t.Z6+Pax{)Rs+84`|"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "spritelab2_setSystemPrompt",
+                            "id": "4P(LW1wBIl=vTh];Ycli",
+                            "inputs": {
+                              "PROMPT": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "c!hY9rEwTjp(_UA~06dW",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "Wl+`]|T.d0^qg36nNT7b"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "cw=B5ow9(blRQf!_R,n9",
+                  "x": 520,
+                  "y": 120,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "description": "Adds the last question and answer to chat_log, newest first. Locked.",
+                    "procedureId": "t?sYJEf]J]~aff3GpoYa",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false,
+                    "userCreated": false,
+                    "invisible": false
+                  },
+                  "fields": {
+                    "NAME": "remember"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "OJ!(CcNp3?TZ`]Jq;BA~",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": ":_f}EMtHLD2%HB@v7L()"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "text_join_simple",
+                              "id": "moVM4DSewWMoY)m8ci:H",
+                              "extraState": {
+                                "itemCount": 6
+                              },
+                              "inputs": {
+                                "ADD0": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "af00mO@bFHwN?!~-1rqy",
+                                    "fields": {
+                                      "TEXT": "User: "
+                                    }
+                                  }
+                                },
+                                "ADD1": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "V@,{)nJl$qno~@C,UsHR",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "[9Q2ybE{jjR]$:$$B;qf"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD2": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "8#W]_-4ZG$kG+L3|m*iV",
+                                    "fields": {
+                                      "TEXT": " AI: "
+                                    }
+                                  }
+                                },
+                                "ADD3": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "DWzeggG4qyBSiyq)37?F",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "lDTQmd/Esj[pzgF_6Ean"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD4": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "[[1be:$6uUrg#4;mxy]Y",
+                                    "fields": {
+                                      "TEXT": " | "
+                                    }
+                                  }
+                                },
+                                "ADD5": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "5;xszTEcl/G;GP+dq?,|",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": ":_f}EMtHLD2%HB@v7L()"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "lbs3EwP5O/D!YS9uBzoT",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_makeNewSpriteAnon",
+                      "id": "gW=QlkWsr8kwhs9h!nCX",
+                      "fields": {
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>"
+                      },
+                      "inputs": {
+                        "LOCATION": {
+                          "block": {
+                            "type": "gamelab_location_picker",
+                            "id": "*mk!:]_bUBSaChr_p)~c",
+                            "fields": {
+                              "LOCATION": null
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "variables_set",
+                          "id": "D+|47KLk:8~oEKy12Ju/",
+                          "extraState": {
+                          },
+                          "fields": {
+                            "VAR": {
+                              "id": "g/xFxkO1uy/7I]dfkq~9"
+                            }
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "text",
+                                "id": "TeP@u|b~Qh_WidGuf9,e",
+                                "fields": {
+                                  "TEXT": "You are a friendly zookeeper."
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "variables_set",
+                              "id": "%)}8UBDWDz-fCw0F7IL2",
+                              "extraState": {
+                              },
+                              "fields": {
+                                "VAR": {
+                                  "id": "kyYT[/84T}z4te}|K2~H"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "w,DT%|`Ep%Wdie6~.i?+",
+                                    "fields": {
+                                      "TEXT": "You work at a city zoo. You feed the giraffes every morning."
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "variables_set",
+                                  "id": "tJ%(=Ns@GX_Qf8bNHPBp",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "$A}w)lq0Ksw87O.bgQvd"
+                                    }
+                                  },
+                                  "inputs": {
+                                    "VALUE": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "gGEJ=_tuhTSb(cYmQ7k~",
+                                        "fields": {
+                                          "TEXT": "Answer in one short sentence."
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "variables_set",
+                                      "id": "hPu;8[df57@a].9ZF|U`",
+                                      "extraState": {
+                                      },
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "-3{t.Z6+Pax{)Rs+84`|"
+                                        }
+                                      },
+                                      "inputs": {
+                                        "VALUE": {
+                                          "block": {
+                                            "type": "text",
+                                            "id": "WE=4pvtk!FK=qX-hc*h@",
+                                            "fields": {
+                                              "TEXT": "Never say the word zookeeper. If asked your job, give a clue instead."
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "procedures_callnoreturn",
+                                          "id": "Z{H=wSv,Bwqfmh5[f@Qz",
+                                          "extraState": {
+                                            "name": "build_prompt"
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "variables_set",
+                                              "id": "7P@~34ho8_bE$c4.PtS4",
+                                              "extraState": {
+                                              },
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": ":_f}EMtHLD2%HB@v7L()"
+                                                }
+                                              },
+                                              "inputs": {
+                                                "VALUE": {
+                                                  "block": {
+                                                    "type": "text",
+                                                    "id": "0;`KeQT!,%Ok,^gul,c7",
+                                                    "fields": {
+                                                      "TEXT": ""
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "next": {
+                                                "block": {
+                                                  "type": "spritelab2_askAI",
+                                                  "id": "9fy:4,)IC$qGR62}Gi(E",
+                                                  "inputs": {
+                                                    "PROMPT": {
+                                                      "block": {
+                                                        "type": "text",
+                                                        "id": "*QS!rHKCo|;~?XJqAT]K",
+                                                        "fields": {
+                                                          "TEXT": "Say hello to the player in one short sentence."
+                                                        }
+                                                      }
+                                                    },
+                                                    "VAR": {
+                                                      "block": {
+                                                        "type": "variables_get",
+                                                        "id": "d[evN{DD4JD}kRaHeU?H",
+                                                        "extraState": {
+                                                        },
+                                                        "fields": {
+                                                          "VAR": {
+                                                            "id": "2q;(-$#n(,1n[fuXRT]*"
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "next": {
+                                                    "block": {
+                                                      "type": "gamelab_setPrompt",
+                                                      "id": "aXFtrD5PtJ~VrYjs$$e~",
+                                                      "inputs": {
+                                                        "QUESTION": {
+                                                          "block": {
+                                                            "type": "text",
+                                                            "id": "71Hut3fJE@24;K5=:G)~",
+                                                            "fields": {
+                                                              "TEXT": "Ask me a yes-or-no question!"
+                                                            }
+                                                          }
+                                                        },
+                                                        "VAR": {
+                                                          "block": {
+                                                            "type": "variables_get",
+                                                            "id": ".E42Cjlg5GB#MS#lb+s7",
+                                                            "extraState": {
+                                                            },
+                                                            "fields": {
+                                                              "VAR": {
+                                                                "id": "[9Q2ybE{jjR]$:$$B;qf"
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "Rt?C|k5lq?TR*r.exof{",
+                  "x": 20,
+                  "y": 520,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "UmP?vvZO-vU#Zf``/w-B",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "2q;(-$#n(,1n[fuXRT]*"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "gamelab_spriteSayTime",
+                      "id": "o.ShqoodRkTsm%Ib^[ta",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "PAcI=M_#E,l+Kx*E-iKm",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                            }
+                          }
+                        },
+                        "TEXT1": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "%o;1QN][y~(|^Qwb?2dF",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "2q;(-$#n(,1n[fuXRT]*"
+                              }
+                            }
+                          }
+                        },
+                        "NUM": {
+                          "block": {
+                            "type": "math_number",
+                            "id": ".]y*q$op3mq`B%OzGxYW",
+                            "fields": {
+                              "NUM": 4
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "0l_suxe~kYWt+;|V9S@[",
+                  "x": 20,
+                  "y": 660,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "X(70#}ZF?K447sSNh%H~",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "[9Q2ybE{jjR]$:$$B;qf"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_askAI",
+                      "id": "^N$,@7xpOJOJh/MJK!+2",
+                      "inputs": {
+                        "PROMPT": {
+                          "block": {
+                            "type": "text_join_simple",
+                            "id": "sZ#z{6!o%dag7fJI#VHe",
+                            "extraState": {
+                              "itemCount": 4
+                            },
+                            "inputs": {
+                              "ADD0": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "diTHf8UM[a]dNcN2FP@:",
+                                  "fields": {
+                                    "TEXT": "New message: "
+                                  }
+                                }
+                              },
+                              "ADD1": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "/l,+Q6FS[N$Q=!PjsQ0Z",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "[9Q2ybE{jjR]$:$$B;qf"
+                                    }
+                                  }
+                                }
+                              },
+                              "ADD2": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "#!xyqk)0k2OxcygyT:I#",
+                                  "fields": {
+                                    "TEXT": " Earlier messages (newest first): "
+                                  }
+                                }
+                              },
+                              "ADD3": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "yFfh#qT~(bHi=%Y[-hSJ",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": ":_f}EMtHLD2%HB@v7L()"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "VAR": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "9S:)U92jf2moobcw1Kw(",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "lDTQmd/Esj[pzgF_6Ean"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "t7?d9`dVsEvzB1K[3_Nx",
+                  "x": 20,
+                  "y": 858,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "3Q.N.-UG.(Qh{bUrkA}I",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "lDTQmd/Esj[pzgF_6Ean"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "gamelab_spriteSayTime",
+                      "id": "+GglW}U78E~[DxJ.H0@{",
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "Hi8P-/OtttXH_Y$2Qn~*",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                            }
+                          }
+                        },
+                        "TEXT1": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "S-Uaw?9u7ukYw[1pk*wb",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "lDTQmd/Esj[pzgF_6Ean"
+                              }
+                            }
+                          }
+                        },
+                        "NUM": {
+                          "block": {
+                            "type": "math_number",
+                            "id": "U0SLmp|[*#!eK0mI.[_5",
+                            "fields": {
+                              "NUM": 6
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "procedures_callnoreturn",
+                          "id": "j/$nt906b$l4]gf$v3:o",
+                          "extraState": {
+                            "name": "remember"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_setPrompt",
+                              "id": "are]A6;CODga7O`-GQkF",
+                              "inputs": {
+                                "QUESTION": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "|`TQxyT}8PgLE,9zaZZq",
+                                    "fields": {
+                                      "TEXT": "Ask another question:"
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "V-*uZJS/jw*9627.^pW5",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "[9Q2ybE{jjR]$:$$B;qf"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "procedures": [
+              {
+                "id": "wB,4Xq/En3skr}BmPMq@",
+                "name": "build_prompt",
+                "returnTypes": null
+              },
+              {
+                "id": "t?sYJEf]J]~aff3GpoYa",
+                "name": "remember",
+                "returnTypes": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "24251c2e-7052-4723-8ec7-33b4eaa9d5fc",
+          "name": "Project (workaround)",
+          "source": {
+            "variables": [
+              {
+                "name": "question",
+                "id": "P^o!!jv/_LRYY+7Set[h"
+              },
+              {
+                "name": "questions_left",
+                "id": "?*0=x++dWup~KpjqFJVV"
+              },
+              {
+                "name": "next_step",
+                "id": "d;!4~O6.pjOgVylIef]y"
+              },
+              {
+                "name": "secret",
+                "id": "}kLcUH{GFYcT~$H@$Zd!"
+              },
+              {
+                "name": "ai_answer",
+                "id": "w6Jh$xs_ICIWfHC~E!Yn"
+              },
+              {
+                "name": "ai_hint",
+                "id": "[fDUUz+#v+/0?]@3o8J-"
+              },
+              {
+                "name": "guess",
+                "id": "Dtx_O*z@0bGIP0Oau8Vu"
+              },
+              {
+                "name": "typed_guess",
+                "id": "mz]89pciP:8kpVf;vifo"
+              },
+              {
+                "name": "ai_check",
+                "id": "W.OCjS[h2wS4i1=c~p%-"
+              },
+              {
+                "name": "persona",
+                "id": "6uMi:ZN]Y~/dXB_vU/^E"
+              },
+              {
+                "name": "facts",
+                "id": "P~c|_/c!c@d8q`sP-P=S"
+              },
+              {
+                "name": "rule",
+                "id": "-,IdoaEk2}_Vz)Yr?}j9"
+              },
+              {
+                "name": "chat_log",
+                "id": "jAu+JsNhyFTB$9V)*q|C"
+              },
+              {
+                "name": "guess_check",
+                "id": "Xhca@=4j9MEEi3]n/U.4"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": ".0dCfyW8RkA+IsvYd2kt",
+                  "x": 760,
+                  "y": 1089,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "procedureId": "Ix};:t=it]GV)q;u$HWn",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false
+                  },
+                  "fields": {
+                    "NAME": "ask_a_question"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "gamelab_setPrompt",
+                        "id": "P/@yo5ff;}v*(.})|a);",
+                        "inputs": {
+                          "QUESTION": {
+                            "block": {
+                              "type": "text",
+                              "id": "eKs_/R0E/0/dUobx2UAA",
+                              "fields": {
+                                "TEXT": "Ask me a yes-or-no question!"
+                              }
+                            }
+                          },
+                          "VAR": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "`dh[]WX//U$KUS+yOk3G",
+                              "extraState": {
+                              },
+                              "fields": {
+                                "VAR": {
+                                  "id": "P^o!!jv/_LRYY+7Set[h"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "Z2xI{}M{j[6}V:Fl+c8{",
+                  "x": 760,
+                  "y": 1150,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "procedureId": "]l$egxD|eVL}?/g^1R_=",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false
+                  },
+                  "fields": {
+                    "NAME": "show_choices"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "gamelab_setPromptWithChoices",
+                        "id": "^)UT*s[(`Voq{HNra/j}",
+                        "inputs": {
+                          "QUESTION": {
+                            "block": {
+                              "type": "text_join_simple",
+                              "id": "H%8+0D7yUfhb(f#8whn7",
+                              "extraState": {
+                                "itemCount": 2
+                              },
+                              "inputs": {
+                                "ADD0": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "uGi78a~Ku6C~Vr!bOX$t",
+                                    "fields": {
+                                      "TEXT": "What next? Questions left: "
+                                    }
+                                  }
+                                },
+                                "ADD1": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "^_UXH#Au|u3vA(_sAzRZ",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "?*0=x++dWup~KpjqFJVV"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "VAR": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "Sn~anV`1/rQJwwIU%Rz[",
+                              "extraState": {
+                              },
+                              "fields": {
+                                "VAR": {
+                                  "id": "d;!4~O6.pjOgVylIef]y"
+                                }
+                              }
+                            }
+                          },
+                          "A": {
+                            "block": {
+                              "type": "text",
+                              "id": "UAcJtxk*02UDX7N7J_@J",
+                              "fields": {
+                                "TEXT": "Ask again"
+                              }
+                            }
+                          },
+                          "B": {
+                            "block": {
+                              "type": "text",
+                              "id": "Jc)LOh:9C?HtGKV{s!tB",
+                              "fields": {
+                                "TEXT": "Get a hint"
+                              }
+                            }
+                          },
+                          "C": {
+                            "block": {
+                              "type": "text",
+                              "id": "2(MRK*T?Nt_Bp%U#6!?F",
+                              "fields": {
+                                "TEXT": "Guess"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "]7--%#6=8:6c16qGQCwP",
+                  "x": 760,
+                  "y": 1211,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "procedureId": "-`O`SeG]LYl+e^2g($JY",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false
+                  },
+                  "fields": {
+                    "NAME": "win"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "spritelab2_burst",
+                        "id": "=Uiflz9h$[hju6ZVdnyu",
+                        "fields": {
+                          "COUNT": 20,
+                          "LOOK": "<field name=\"LOOK\">sparks</field>"
+                        },
+                        "inputs": {
+                          "ORIGIN": {
+                            "shadow": {
+                              "type": "gamelab_allSpritesWithAnimation",
+                              "id": "v2fV$v152@rulVMdCgc@",
+                              "fields": {
+                                "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "gamelab_spriteSayTime",
+                            "id": "!vIf+7g,3IL,`tElCfBW",
+                            "inputs": {
+                              "SPRITE": {
+                                "block": {
+                                  "type": "gamelab_allSpritesWithAnimation",
+                                  "id": "/h.S-w;OezaxFsdq4h2L",
+                                  "fields": {
+                                    "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                                  }
+                                }
+                              },
+                              "TEXT1": {
+                                "block": {
+                                  "type": "text_join_simple",
+                                  "id": "62y^BivCKNSR2o*A(s#u",
+                                  "extraState": {
+                                    "itemCount": 3
+                                  },
+                                  "inputs": {
+                                    "ADD0": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "$8M4MfO`]tu5GDC(}oeI",
+                                        "fields": {
+                                          "TEXT": "You got it! I'm a "
+                                        }
+                                      }
+                                    },
+                                    "ADD1": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "}`F)VSX+j_[g)Dp.[Pjy",
+                                        "extraState": {
+                                        },
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "}kLcUH{GFYcT~$H@$Zd!"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "ADD2": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "nzbU_`P0~9H9LNrhD8%V",
+                                        "fields": {
+                                          "TEXT": "!"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "NUM": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "y!+;W[J$6%h]6ak?~jyr",
+                                  "fields": {
+                                    "NUM": 10
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "m(:dw8XiEs7mtq1HG@2L",
+                  "x": 760,
+                  "y": 1333,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "procedureId": ")f=;wyS{8|/YAqt+s_*Z",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false
+                  },
+                  "fields": {
+                    "NAME": "answer_question"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "spritelab2_askAI",
+                        "id": "|y0S,~J=lnQMr1P+9Ezz",
+                        "inputs": {
+                          "PROMPT": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "kfw@J#9K.%a,BpP0G,QE",
+                              "extraState": {
+                              },
+                              "fields": {
+                                "VAR": {
+                                  "id": "P^o!!jv/_LRYY+7Set[h"
+                                }
+                              }
+                            }
+                          },
+                          "VAR": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "87}YSB6mUx3yJk9+~oXO",
+                              "extraState": {
+                              },
+                              "fields": {
+                                "VAR": {
+                                  "id": "w6Jh$xs_ICIWfHC~E!Yn"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "e2-.{w~3{,;]?p_LR8Z;",
+                  "x": 760,
+                  "y": 20,
+                  "extraState": {
+                    "procedureId": "kon%H+T}86-d4(8c$]Lc",
+                    "initialDeleteConfig": true,
+                    "initialEditConfig": true,
+                    "initialMoveConfig": true
+                  },
+                  "fields": {
+                    "NAME": "hint_by_rule"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "gamelab_spriteSayTime",
+                        "id": "nsyEuBHnz:~j#j%RKHDX",
+                        "inputs": {
+                          "SPRITE": {
+                            "block": {
+                              "type": "gamelab_allSpritesWithAnimation",
+                              "id": "Sgj,j68giPS]bJQLFnoP",
+                              "fields": {
+                                "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                              }
+                            }
+                          },
+                          "TEXT1": {
+                            "block": {
+                              "type": "text",
+                              "id": "(Ex.?2mRDj0^ag=ED{x9",
+                              "fields": {
+                                "TEXT": "Hint: I keep animals safe and healthy every day."
+                              }
+                            }
+                          },
+                          "NUM": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "kPo|qlnaq9.d9iuXENDv",
+                              "fields": {
+                                "NUM": 6
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "procedures_callnoreturn",
+                            "id": "faX=lFHvfTzy|b5B~4i{",
+                            "extraState": {
+                              "name": "show_choices"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "y_U2lP!Get`MjTSQZEOS",
+                  "x": 760,
+                  "y": 185,
+                  "extraState": {
+                    "procedureId": "g+i2iCW^;T?,d|8c[BJF",
+                    "initialDeleteConfig": true,
+                    "initialEditConfig": true,
+                    "initialMoveConfig": true
+                  },
+                  "fields": {
+                    "NAME": "hint_by_AI"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "spritelab2_askAI",
+                        "id": "tov.o66R:S.)tk@JO/O4",
+                        "inputs": {
+                          "PROMPT": {
+                            "block": {
+                              "type": "text",
+                              "id": "!BH`jDg+7Tch|cQq9Vc4",
+                              "fields": {
+                                "TEXT": "Give the player one new hint about how you solve problems at work. Do not say your secret."
+                              }
+                            }
+                          },
+                          "VAR": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "L@JU2peX.+^{q`Kthcvy",
+                              "extraState": {
+                              },
+                              "fields": {
+                                "VAR": {
+                                  "id": "[fDUUz+#v+/0?]@3o8J-"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "n!p-OU!-e`_Aw9%g@k.-",
+                  "x": 760,
+                  "y": 317,
+                  "extraState": {
+                    "procedureId": "U/)ZrPMY^n,ayMKimY87",
+                    "initialDeleteConfig": true,
+                    "initialEditConfig": true,
+                    "initialMoveConfig": true
+                  },
+                  "fields": {
+                    "NAME": "guess_by_rule"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "gamelab_setPromptWithChoices",
+                        "id": ":hS!H$/)``%[D;x@l?}z",
+                        "inputs": {
+                          "QUESTION": {
+                            "block": {
+                              "type": "text",
+                              "id": "Cd:3I[-_wyp:#=v$Ift1",
+                              "fields": {
+                                "TEXT": "Who am I?"
+                              }
+                            }
+                          },
+                          "VAR": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "DG^E}`tdCW{`X88*J[dJ",
+                              "extraState": {
+                              },
+                              "fields": {
+                                "VAR": {
+                                  "id": "Dtx_O*z@0bGIP0Oau8Vu"
+                                }
+                              }
+                            }
+                          },
+                          "A": {
+                            "block": {
+                              "type": "text",
+                              "id": "%F+vfE/hi^No-4q~n+)7",
+                              "fields": {
+                                "TEXT": "chef"
+                              }
+                            }
+                          },
+                          "B": {
+                            "block": {
+                              "type": "text",
+                              "id": "PPIQ|C@Du]hqzept(DOt",
+                              "fields": {
+                                "TEXT": "zookeeper"
+                              }
+                            }
+                          },
+                          "C": {
+                            "block": {
+                              "type": "text",
+                              "id": ",cuJX~swDybU}@[ufDRI",
+                              "fields": {
+                                "TEXT": "firefighter"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "Ja,x_nL@gUXt7yARz.1/",
+                  "x": 760,
+                  "y": 1455,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "procedureId": "Zg^hXmN-,M~7DC(u~UcX",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false
+                  },
+                  "fields": {
+                    "NAME": "guess_by_AI"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "gamelab_setPrompt",
+                        "id": "]@]9K9}}QwNvUOCD.[!X",
+                        "inputs": {
+                          "QUESTION": {
+                            "block": {
+                              "type": "text",
+                              "id": "pt+_)R~L=r-D$xD{)kDc",
+                              "fields": {
+                                "TEXT": "Who am I? Type your guess."
+                              }
+                            }
+                          },
+                          "VAR": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "Y|GRf0?H6x{KyRcX%W5x",
+                              "extraState": {
+                              },
+                              "fields": {
+                                "VAR": {
+                                  "id": "mz]89pciP:8kpVf;vifo"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "iG2v@(^=M89qQ[)49Zud",
+                  "x": 760,
+                  "y": 536,
+                  "extraState": {
+                    "procedureId": "#Z]B~BP!EP5*#(:rY|Oi",
+                    "initialDeleteConfig": true,
+                    "initialEditConfig": true,
+                    "initialMoveConfig": true
+                  },
+                  "fields": {
+                    "NAME": "check_question"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "procedures_callnoreturn",
+                        "id": ";3y5R9tykFSS6s:%tXUd",
+                        "extraState": {
+                          "name": "answer_question"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "SmVmi-r@WvT(,)NR8`^g",
+                  "x": 760,
+                  "y": 639,
+                  "extraState": {
+                    "procedureId": "R*#[hPA`2]rnJ,nej|Y5",
+                    "initialDeleteConfig": true,
+                    "initialEditConfig": true,
+                    "initialMoveConfig": true
+                  },
+                  "fields": {
+                    "NAME": "give_hint"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "procedures_callnoreturn",
+                        "id": "3I-KxmNatIGkv(/kYt1)",
+                        "extraState": {
+                          "name": "hint_by_AI"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "$bHpVT{(TXxsMH9LCnWL",
+                  "x": 760,
+                  "y": 742,
+                  "extraState": {
+                    "procedureId": "K$=_b/0pp,|o}i0y.LNf",
+                    "initialDeleteConfig": true,
+                    "initialEditConfig": true,
+                    "initialMoveConfig": true
+                  },
+                  "fields": {
+                    "NAME": "make_a_guess"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "procedures_callnoreturn",
+                        "id": "M+!XJ+^1-X6.#wsiUfXF",
+                        "extraState": {
+                          "name": "guess_by_rule"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "?ir(KE@bib%{*]X.nR7y",
+                  "x": 760,
+                  "y": 906,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "description": "Builds the system prompt from the prompt variables and the chat memory. Locked.",
+                    "procedureId": "q_{nPp}/;uI32)h[gFg6",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false,
+                    "userCreated": false,
+                    "invisible": false
+                  },
+                  "fields": {
+                    "NAME": "update_prompt"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "spritelab2_setSystemPrompt",
+                        "id": "S55mXo9VquXVD/FqxwjK",
+                        "inputs": {
+                          "PROMPT": {
+                            "block": {
+                              "type": "text_join_simple",
+                              "id": "YYTD!KhW3[q_IrfGCk-|",
+                              "extraState": {
+                                "itemCount": 8
+                              },
+                              "inputs": {
+                                "ADD0": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": ".%PqOwd{.JIdDLBDCD[h",
+                                    "fields": {
+                                      "TEXT": "PERSONA: "
+                                    }
+                                  }
+                                },
+                                "ADD1": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "7`-A#/g5NDaAg{5mo;!Y",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "6uMi:ZN]Y~/dXB_vU/^E"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD2": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "?|(xgwuBN(l;1Q2YOJR~",
+                                    "fields": {
+                                      "TEXT": " CONTEXT: Facts about you: "
+                                    }
+                                  }
+                                },
+                                "ADD3": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "Z3|+f~MCHvlf9=D=cahm",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "P~c|_/c!c@d8q`sP-P=S"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD4": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "Zg3*us7HcSFPIUM0G@4b",
+                                    "fields": {
+                                      "TEXT": " CONSTRAINT: "
+                                    }
+                                  }
+                                },
+                                "ADD5": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "3vX/PlOt]h.}u*e8C3sM",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "-,IdoaEk2}_Vz)Yr?}j9"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD6": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "9ULz*Z9ShsfMh+U^%@D=",
+                                    "fields": {
+                                      "TEXT": " GAME: You are playing a guessing game. FORMAT: Answer each question in one short sentence. EARLIER MESSAGES (newest first): "
+                                    }
+                                  }
+                                },
+                                "ADD7": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "@cqrsib36I}Z7,P6WXk|",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "jAu+JsNhyFTB$9V)*q|C"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": ":-Ru0D:r6I(X|d)`m:E$",
+                  "x": 760,
+                  "y": 967,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "description": "Adds the last question and answer to chat_log, newest first. Locked.",
+                    "procedureId": "w=q~an4^i`ni1XTQT}7v",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false,
+                    "userCreated": false,
+                    "invisible": false
+                  },
+                  "fields": {
+                    "NAME": "remember_answer"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "%:AUI3s#G9|gR=`S}sd.",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "jAu+JsNhyFTB$9V)*q|C"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "text_join_simple",
+                              "id": "^)G:_8M(w;!csA^%BNwT",
+                              "extraState": {
+                                "itemCount": 6
+                              },
+                              "inputs": {
+                                "ADD0": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "^2PRx@%|J[f^lV]AMb5.",
+                                    "fields": {
+                                      "TEXT": "User: "
+                                    }
+                                  }
+                                },
+                                "ADD1": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "yz^,c?=rxD}k}G%,F8iw",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "P^o!!jv/_LRYY+7Set[h"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD2": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "Z2)^XdfxgSdzPYbp1.0b",
+                                    "fields": {
+                                      "TEXT": " AI: "
+                                    }
+                                  }
+                                },
+                                "ADD3": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "-8`}Gv5a;3_dU8An;yo?",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "w6Jh$xs_ICIWfHC~E!Yn"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD4": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "S7{v9gZ9Wu_V;(;Zha_Y",
+                                    "fields": {
+                                      "TEXT": " | "
+                                    }
+                                  }
+                                },
+                                "ADD5": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "h4r{9_15JG[U50$Tg4(o",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "jAu+JsNhyFTB$9V)*q|C"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "procedures_callnoreturn",
+                            "id": ";#$CH-pybAqM}JNB{fl5",
+                            "extraState": {
+                              "name": "update_prompt"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "(I#9D01u2I#W;B5b)_r=",
+                  "x": 760,
+                  "y": 1394,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "procedureId": "Ipx^Tein`5yz,Mzss)F@",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false
+                  },
+                  "fields": {
+                    "NAME": "count_question"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "procedures_callnoreturn",
+                        "id": "!|D}#?.;u:1euvl%1-K4",
+                        "extraState": {
+                          "name": "remember_answer"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "math_change",
+                            "id": "sKGBJ1ZVv2.|*vzWTu[S",
+                            "fields": {
+                              "VAR": {
+                                "id": "?*0=x++dWup~KpjqFJVV"
+                              }
+                            },
+                            "inputs": {
+                              "DELTA": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "id": "n+@7N,D=f-;#RJ@si/Q^",
+                                  "fields": {
+                                    "NUM": -1
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "controls_if",
+                                "id": "Tz+Flzh5Q8/buVk+d]R~",
+                                "extraState": {
+                                  "hasElse": true
+                                },
+                                "inputs": {
+                                  "IF0": {
+                                    "block": {
+                                      "type": "logic_compare",
+                                      "id": "9NKBkGz$OMgQ%wd,M:ya",
+                                      "fields": {
+                                        "OP": "<field name=\"OP\">EQ</field>"
+                                      },
+                                      "inputs": {
+                                        "A": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "id": "RQE;`Jz6tQ}w2!8r#gaI",
+                                            "extraState": {
+                                            },
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "?*0=x++dWup~KpjqFJVV"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "B": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "id": "%9/@sS.OXoH14O0j}HLC",
+                                            "fields": {
+                                              "NUM": 0
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "DO0": {
+                                    "block": {
+                                      "type": "procedures_callnoreturn",
+                                      "id": "Di#q)/y%AH,jWk!zgCyt",
+                                      "extraState": {
+                                        "name": "make_a_guess"
+                                      }
+                                    }
+                                  },
+                                  "ELSE": {
+                                    "block": {
+                                      "type": "procedures_callnoreturn",
+                                      "id": "vwSnE%{Njd{Lhkv;Gtdx",
+                                      "extraState": {
+                                        "name": "show_choices"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "nEW.|gyCY.elUVT,p%-V",
+                  "x": 760,
+                  "y": 1272,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "description": "Sets the game rules. Locked.",
+                    "procedureId": "HH]5M,!vC{(ea%UfHmBf",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false,
+                    "userCreated": false,
+                    "invisible": false
+                  },
+                  "fields": {
+                    "NAME": "start_game"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "IuW+]@?lFeY@^*`=3bh1",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "jAu+JsNhyFTB$9V)*q|C"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "text",
+                              "id": "|)SK_jsY3ow[1U1NO]:d",
+                              "fields": {
+                                "TEXT": ""
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "procedures_callnoreturn",
+                            "id": "KgOUH[43GRNQcg,C(j5J",
+                            "extraState": {
+                              "name": "update_prompt"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "variables_set",
+                                "id": "{Q,NA({v~)=c?t!QOt8J",
+                                "extraState": {
+                                },
+                                "fields": {
+                                  "VAR": {
+                                    "id": "?*0=x++dWup~KpjqFJVV"
+                                  }
+                                },
+                                "inputs": {
+                                  "VALUE": {
+                                    "block": {
+                                      "type": "math_number",
+                                      "id": "q0ekfl7BiP]i|.)5U}Q=",
+                                      "fields": {
+                                        "NUM": 5
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "procedures_callnoreturn",
+                                    "id": "VpYMdl}CvcAnpbTHLEF=",
+                                    "extraState": {
+                                      "name": "ask_a_question"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "g`[qI/?[?Kc]z(OLUYqy",
+                  "x": 760,
+                  "y": 1028,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "description": "Adds the last AI hint to chat_log, newest first. Locked.",
+                    "procedureId": "tuP5qJF[@(mtnKZ~^Y[2",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false,
+                    "userCreated": false,
+                    "invisible": false
+                  },
+                  "fields": {
+                    "NAME": "remember_hint"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "8K}YMXtOffcm|#XB!_/X",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "jAu+JsNhyFTB$9V)*q|C"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "text_join_simple",
+                              "id": "p%Wr2.I5:x+tcmUwReb!",
+                              "extraState": {
+                                "itemCount": 4
+                              },
+                              "inputs": {
+                                "ADD0": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "x_sI#om$nR]`(Tj_ysW5",
+                                    "fields": {
+                                      "TEXT": "AI hint: "
+                                    }
+                                  }
+                                },
+                                "ADD1": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "Suy[b5yWS9{x^R_S_,vB",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "[fDUUz+#v+/0?]@3o8J-"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD2": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "-=N!*[g%!7=I-C|5OnlL",
+                                    "fields": {
+                                      "TEXT": " | "
+                                    }
+                                  }
+                                },
+                                "ADD3": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "*,5P5cD.Huamg!kBlkAL",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "jAu+JsNhyFTB$9V)*q|C"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "procedures_callnoreturn",
+                            "id": "vL767MK$+6+ah9SM@Q.A",
+                            "extraState": {
+                              "name": "update_prompt"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "%~nV*$-u8-}m2s+ojw-9",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_makeNewSpriteAnon",
+                      "id": "rO92bH?d5/6B_Y(wTOs)",
+                      "fields": {
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>"
+                      },
+                      "inputs": {
+                        "LOCATION": {
+                          "block": {
+                            "type": "gamelab_location_picker",
+                            "id": "/JtA/IuUI:ItMI{U4Ugo",
+                            "fields": {
+                              "LOCATION": null
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "variables_set",
+                          "id": "fky]6G|r:C8e${(`F1!@",
+                          "extraState": {
+                          },
+                          "fields": {
+                            "VAR": {
+                              "id": "}kLcUH{GFYcT~$H@$Zd!"
+                            }
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "text",
+                                "id": "C6Dld,rOa+cO#Q]xUxB_",
+                                "fields": {
+                                  "TEXT": "zookeeper"
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "variables_set",
+                              "id": "rzZ^#`5Ks$s1*A,P7rnV",
+                              "extraState": {
+                              },
+                              "fields": {
+                                "VAR": {
+                                  "id": "6uMi:ZN]Y~/dXB_vU/^E"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "guCOWUIl}$dfX4-sp(Ek",
+                                    "fields": {
+                                      "TEXT": "You are a friendly zookeeper. You love talking about your day at work."
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "variables_set",
+                                  "id": "Ib{_3_Z`p#~pEo8[,N$3",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "P~c|_/c!c@d8q`sP-P=S"
+                                    }
+                                  },
+                                  "inputs": {
+                                    "VALUE": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "2qM7:273Y8jUJCwx7~^r",
+                                        "fields": {
+                                          "TEXT": ""
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "variables_set",
+                                      "id": "oz$z6aG-RA^%LWh(CbdN",
+                                      "extraState": {
+                                      },
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "-,IdoaEk2}_Vz)Yr?}j9"
+                                        }
+                                      },
+                                      "inputs": {
+                                        "VALUE": {
+                                          "block": {
+                                            "type": "text",
+                                            "id": "k@IICYb#J@gxmbHXYJqX",
+                                            "fields": {
+                                              "TEXT": ""
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "procedures_callnoreturn",
+                                          "id": "#{pKK06X(i(1{RhvgQ8O",
+                                          "extraState": {
+                                            "name": "start_game"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "@GFc=?).B1COjFmi`0Ff",
+                  "x": 27,
+                  "y": 492,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "jdG0jjfs?W,y?MzuN:+d",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "P^o!!jv/_LRYY+7Set[h"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "procedures_callnoreturn",
+                      "id": "BY;#{kM^!.{mxUc,UOe:",
+                      "extraState": {
+                        "name": "check_question"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "d4-%Y14]66Bww%;!]sGz",
+                  "x": 20,
+                  "y": 581,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "t!])t*--=fkX.#kayc]]",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "w6Jh$xs_ICIWfHC~E!Yn"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "gamelab_spriteSayTime",
+                      "id": "YD$*.`o}Z+;o33lV#nch",
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "S((R.X[hpn9T@o[L]_2V",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                            }
+                          }
+                        },
+                        "TEXT1": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "{.c.90zn^OM;#)X+)wg.",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "w6Jh$xs_ICIWfHC~E!Yn"
+                              }
+                            }
+                          }
+                        },
+                        "NUM": {
+                          "block": {
+                            "type": "math_number",
+                            "id": "hza$CYq844iJ!!db)6E$",
+                            "fields": {
+                              "NUM": 6
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "procedures_callnoreturn",
+                          "id": "k(NyVVVBCK[{3b7;5sVd",
+                          "extraState": {
+                            "name": "count_question"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "50_AgY0.g@dAM{SG0MT-",
+                  "x": 20,
+                  "y": 1583,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "JmOgIY=;g*7nk]uysTc+",
+                        "deletable": false,
+                        "movable": false,
+                        "editable": false,
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "d;!4~O6.pjOgVylIef]y"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "id": "jA}DJZ(|`N{-TTlD#ib5",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "logic_compare",
+                            "id": "Xph*A7.ho{Pp5tcnJF~]",
+                            "deletable": false,
+                            "movable": false,
+                            "editable": false,
+                            "fields": {
+                              "OP": "<field name=\"OP\">EQ</field>"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": ".zs5%|h|bh0X.Y@j%bt@",
+                                  "deletable": false,
+                                  "movable": false,
+                                  "editable": false,
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "d;!4~O6.pjOgVylIef]y"
+                                    }
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "aI`LIZwVE2(l{LH=AhJb",
+                                  "deletable": false,
+                                  "movable": false,
+                                  "editable": false,
+                                  "fields": {
+                                    "TEXT": "Ask again"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "procedures_callnoreturn",
+                            "id": "=wPK}5$AHW@OGMF,^Ls/",
+                            "deletable": false,
+                            "movable": false,
+                            "editable": false,
+                            "extraState": {
+                              "name": "ask_a_question"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "controls_if",
+                          "id": "1R.oSMzkiBwdhza3`B|b",
+                          "deletable": false,
+                          "movable": false,
+                          "editable": false,
+                          "inputs": {
+                            "IF0": {
+                              "block": {
+                                "type": "logic_compare",
+                                "id": "~k[$ZBJvBm,OdBN0]hGl",
+                                "deletable": false,
+                                "movable": false,
+                                "editable": false,
+                                "fields": {
+                                  "OP": "<field name=\"OP\">EQ</field>"
+                                },
+                                "inputs": {
+                                  "A": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "}lB}c+0Ppwtoe}aY$JAP",
+                                      "deletable": false,
+                                      "movable": false,
+                                      "editable": false,
+                                      "extraState": {
+                                      },
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "d;!4~O6.pjOgVylIef]y"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "B": {
+                                    "block": {
+                                      "type": "text",
+                                      "id": "^llvV+s9t8ur%c++*w9}",
+                                      "deletable": false,
+                                      "movable": false,
+                                      "editable": false,
+                                      "fields": {
+                                        "TEXT": "Get a hint"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "DO0": {
+                              "block": {
+                                "type": "procedures_callnoreturn",
+                                "id": "d@IA|D}4`lKSVw!5/~Bl",
+                                "deletable": false,
+                                "movable": false,
+                                "editable": false,
+                                "extraState": {
+                                  "name": "give_hint"
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "controls_if",
+                              "id": "R8^kfu8A7Ouw++Ezo$DP",
+                              "deletable": false,
+                              "movable": false,
+                              "editable": false,
+                              "inputs": {
+                                "IF0": {
+                                  "block": {
+                                    "type": "logic_compare",
+                                    "id": "n;SiPB@3DUcC;b**%FrH",
+                                    "deletable": false,
+                                    "movable": false,
+                                    "editable": false,
+                                    "fields": {
+                                      "OP": "<field name=\"OP\">EQ</field>"
+                                    },
+                                    "inputs": {
+                                      "A": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "9LhKldFVl31qrQIcn@)j",
+                                          "deletable": false,
+                                          "movable": false,
+                                          "editable": false,
+                                          "extraState": {
+                                          },
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "d;!4~O6.pjOgVylIef]y"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "B": {
+                                        "block": {
+                                          "type": "text",
+                                          "id": "}NbF6ok(R8kw=.ACuHzr",
+                                          "deletable": false,
+                                          "movable": false,
+                                          "editable": false,
+                                          "fields": {
+                                            "TEXT": "Guess"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "DO0": {
+                                  "block": {
+                                    "type": "procedures_callnoreturn",
+                                    "id": "mLnAUeT4NG:3D.RI]^,Y",
+                                    "deletable": false,
+                                    "movable": false,
+                                    "editable": false,
+                                    "extraState": {
+                                      "name": "make_a_guess"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "xFDYF3{OK_SxXMt^PdBK",
+                  "x": 20,
+                  "y": 282,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "-=%!P+(gHi+xjGo=FR0f",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "[fDUUz+#v+/0?]@3o8J-"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "gamelab_spriteSayTime",
+                      "id": "aLqt$YRcLwt@qH4P*Rpk",
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "|q_yWJ5ih(TPM]s(g]i$",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                            }
+                          }
+                        },
+                        "TEXT1": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "o@q0sbpD+}g2ma`_s^s^",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "[fDUUz+#v+/0?]@3o8J-"
+                              }
+                            }
+                          }
+                        },
+                        "NUM": {
+                          "block": {
+                            "type": "math_number",
+                            "id": "b~s[j5ROV:w5;n*!bO`F",
+                            "fields": {
+                              "NUM": 6
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "procedures_callnoreturn",
+                          "id": "-r9pXcPfZy{|Gv9{WxID",
+                          "extraState": {
+                            "name": "remember_hint"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "procedures_callnoreturn",
+                              "id": "+xQ_,GDiC.If1{#*A8Ak",
+                              "extraState": {
+                                "name": "show_choices"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "3plr4Ao2NqBz[dCZ!9u(",
+                  "x": 20,
+                  "y": 747,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "qxpEQjmx6U9F78=]gAs%",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "Dtx_O*z@0bGIP0Oau8Vu"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "id": "-3kO(Fm/7XO~h|.k80Qg",
+                      "extraState": {
+                        "hasElse": true
+                      },
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "logic_compare",
+                            "id": "]1q~`|p@*M@#84Y`$Z/?",
+                            "fields": {
+                              "OP": "<field name=\"OP\">EQ</field>"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "m[!Qd+l?7.l0aYpK3XtV",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "Dtx_O*z@0bGIP0Oau8Vu"
+                                    }
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "_ANEZQw|)U-(.IJZv5*y",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "}kLcUH{GFYcT~$H@$Zd!"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "procedures_callnoreturn",
+                            "id": "BBBrpcZuEF30rvcdz0jj",
+                            "extraState": {
+                              "name": "win"
+                            }
+                          }
+                        },
+                        "ELSE": {
+                          "block": {
+                            "type": "gamelab_spriteSayTime",
+                            "id": "{XQ?cd(Z2_Ve!OI{SZc0",
+                            "inputs": {
+                              "SPRITE": {
+                                "block": {
+                                  "type": "gamelab_allSpritesWithAnimation",
+                                  "id": "T;{AO2#JJ%2%v(5@6PN-",
+                                  "fields": {
+                                    "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                                  }
+                                }
+                              },
+                              "TEXT1": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "Z`:YE?J$HngiPaDgKv$f",
+                                  "fields": {
+                                    "TEXT": "Not quite! Try again."
+                                  }
+                                }
+                              },
+                              "NUM": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "q*b|:XULBn/I?A`g6{~.",
+                                  "fields": {
+                                    "NUM": 4
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "procedures_callnoreturn",
+                                "id": "4B/%~M,OCQj6E/FwUlh5",
+                                "extraState": {
+                                  "name": "make_a_guess"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "1B$7P.$FXmKE*lLL@)Q+",
+                  "x": 20,
+                  "y": 1008,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "-~/=a,JR9.Y}wF6^3?mj",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "mz]89pciP:8kpVf;vifo"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "variables_set",
+                      "id": "uFV]./0h;zN71G{5I9Wf",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "Xhca@=4j9MEEi3]n/U.4"
+                        }
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "block": {
+                            "type": "text",
+                            "id": "[-)NRqg3T{5WpBehFkhz",
+                            "fields": {
+                              "TEXT": "Is the guess correct or very close?"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "procedures_callnoreturn",
+                          "id": "Yk:5|^k)x5hx._Rd=e;C",
+                          "extraState": {
+                            "name": "check_guess"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "yVq|d-1*6eP}FLB2]kl)",
+                  "x": 20,
+                  "y": 1141,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": ",0:FCLzZ5*}#9mB-WckY",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "W.OCjS[h2wS4i1=c~p%-"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "id": "e$xLF)oaU/QStWQp{hH=",
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "logic_compare",
+                            "id": "kZY/Kthgx5*;#^)/+:m/",
+                            "fields": {
+                              "OP": "<field name=\"OP\">EQ</field>"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "tK2HTc#`zJdK7Mwo?,Bc",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "W.OCjS[h2wS4i1=c~p%-"
+                                    }
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "Q$.+U4@@Qi+l{Vc3NP5Q",
+                                  "fields": {
+                                    "TEXT": "Yes"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "procedures_callnoreturn",
+                            "id": "Q}tUor]KUM`3`*wmTQz?",
+                            "extraState": {
+                              "name": "win"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "controls_if",
+                          "id": "?|27W67e9?S2J=O_x~K}",
+                          "inputs": {
+                            "IF0": {
+                              "block": {
+                                "type": "logic_compare",
+                                "id": "b95orNh{dJngEEYKz259",
+                                "fields": {
+                                  "OP": "<field name=\"OP\">EQ</field>"
+                                },
+                                "inputs": {
+                                  "A": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "?x9*Wy}j*]qn/6QhKos@",
+                                      "extraState": {
+                                      },
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "W.OCjS[h2wS4i1=c~p%-"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "B": {
+                                    "block": {
+                                      "type": "text",
+                                      "id": ",U]krdpASes8O13bgk-0",
+                                      "fields": {
+                                        "TEXT": "Not sure"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "DO0": {
+                              "block": {
+                                "type": "gamelab_spriteSayTime",
+                                "id": "CYeWD1PdEy`}m74E0ECJ",
+                                "inputs": {
+                                  "SPRITE": {
+                                    "block": {
+                                      "type": "gamelab_allSpritesWithAnimation",
+                                      "id": "Fj,1?G0,zqUPQc3ZpoQ0",
+                                      "fields": {
+                                        "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                                      }
+                                    }
+                                  },
+                                  "TEXT1": {
+                                    "block": {
+                                      "type": "text",
+                                      "id": "uUYsi(KZSI);BGSMI!ld",
+                                      "fields": {
+                                        "TEXT": "Hmm, I'm not sure what you mean. Try again."
+                                      }
+                                    }
+                                  },
+                                  "NUM": {
+                                    "block": {
+                                      "type": "math_number",
+                                      "id": "Dq|fRsPBp.jZ7.L2ctzz",
+                                      "fields": {
+                                        "NUM": 4
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "procedures_callnoreturn",
+                                    "id": "|E0D|;KFH{[CFB.cZl?H",
+                                    "extraState": {
+                                      "name": "make_a_guess"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "controls_if",
+                              "id": "eAA?-jg`4e%j*^tsM^Fd",
+                              "inputs": {
+                                "IF0": {
+                                  "block": {
+                                    "type": "logic_compare",
+                                    "id": ".S9=hX#Wo4LV]-Iemism",
+                                    "fields": {
+                                      "OP": "<field name=\"OP\">EQ</field>"
+                                    },
+                                    "inputs": {
+                                      "A": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": ")LGK1LMe(D|gErLiHamB",
+                                          "extraState": {
+                                          },
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "W.OCjS[h2wS4i1=c~p%-"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "B": {
+                                        "block": {
+                                          "type": "text",
+                                          "id": "0?AZ3Of;A.UuZ;*d)^l?",
+                                          "fields": {
+                                            "TEXT": "No"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "DO0": {
+                                  "block": {
+                                    "type": "gamelab_spriteSayTime",
+                                    "id": "o+^2cwL9UEo-|^Y5TK%c",
+                                    "inputs": {
+                                      "SPRITE": {
+                                        "block": {
+                                          "type": "gamelab_allSpritesWithAnimation",
+                                          "id": "i.4]eY)v1y[XRePVm_qQ",
+                                          "fields": {
+                                            "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                                          }
+                                        }
+                                      },
+                                      "TEXT1": {
+                                        "block": {
+                                          "type": "text",
+                                          "id": "91v6M2zON{4_JNsP~*mH",
+                                          "fields": {
+                                            "TEXT": "Not quite! Try again."
+                                          }
+                                        }
+                                      },
+                                      "NUM": {
+                                        "block": {
+                                          "type": "math_number",
+                                          "id": "gz/WI@+l[8Sn?mvXA=2Y",
+                                          "fields": {
+                                            "NUM": 4
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "procedures_callnoreturn",
+                                        "id": "|vl;68LAr2}nY:.w$;=k",
+                                        "extraState": {
+                                          "name": "make_a_guess"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "2^Iy4q}fA?HrW4PTNgA3",
+                  "x": 760,
+                  "y": 845,
+                  "collapsed": true,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "extraState": {
+                    "description": "Asks the AI to judge the typed guess, using guess_check. Locked.",
+                    "procedureId": "lw$6xX+bp?I*UJVb#n6|",
+                    "initialDeleteConfig": false,
+                    "initialEditConfig": false,
+                    "initialMoveConfig": false,
+                    "userCreated": false,
+                    "invisible": false
+                  },
+                  "fields": {
+                    "NAME": "check_guess"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "spritelab2_askAIWithChoices",
+                        "id": "opdbv}rx*+OZ246eVA%}",
+                        "inputs": {
+                          "PROMPT": {
+                            "block": {
+                              "type": "text_join_simple",
+                              "id": "LsCnf$WgUEu=t#HPjJuq",
+                              "extraState": {
+                                "itemCount": 6
+                              },
+                              "inputs": {
+                                "ADD0": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "V_T)-Q7#i+)UcaBeg1~K",
+                                    "fields": {
+                                      "TEXT": "My secret is "
+                                    }
+                                  }
+                                },
+                                "ADD1": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "-rii`0}|mV[LX9qb6`3J",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "}kLcUH{GFYcT~$H@$Zd!"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD2": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "OR+I:=bPw0MOqqKovW@G",
+                                    "fields": {
+                                      "TEXT": ". The player guessed: "
+                                    }
+                                  }
+                                },
+                                "ADD3": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "9,ZfM04zKaobk#1q|(0C",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "mz]89pciP:8kpVf;vifo"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ADD4": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "5C+UH^ZZ`Ujq6k[xTYbz",
+                                    "fields": {
+                                      "TEXT": ". "
+                                    }
+                                  }
+                                },
+                                "ADD5": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "#]t_LM1(2eF}1XG6g/Pg",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "Xhca@=4j9MEEi3]n/U.4"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "CHOICE1": {
+                            "block": {
+                              "type": "text",
+                              "id": "~a0Kn*Qv$60o0@iO`-42",
+                              "fields": {
+                                "TEXT": "Yes"
+                              }
+                            }
+                          },
+                          "CHOICE2": {
+                            "block": {
+                              "type": "text",
+                              "id": "-|k#=O#M.vxq6$.FCldt",
+                              "fields": {
+                                "TEXT": "No"
+                              }
+                            }
+                          },
+                          "CHOICE3": {
+                            "block": {
+                              "type": "text",
+                              "id": "]V/PY:WqS#tMLw!+eWWl",
+                              "fields": {
+                                "TEXT": "Not sure"
+                              }
+                            }
+                          },
+                          "VAR": {
+                            "block": {
+                              "type": "variables_get",
+                              "id": "A{=tSS|g-W[o3wFk+c;r",
+                              "extraState": {
+                              },
+                              "fields": {
+                                "VAR": {
+                                  "id": "W.OCjS[h2wS4i1=c~p%-"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "procedures": [
+              {
+                "id": "Ix};:t=it]GV)q;u$HWn",
+                "name": "ask_a_question",
+                "returnTypes": null
+              },
+              {
+                "id": "]l$egxD|eVL}?/g^1R_=",
+                "name": "show_choices",
+                "returnTypes": null
+              },
+              {
+                "id": "-`O`SeG]LYl+e^2g($JY",
+                "name": "win",
+                "returnTypes": null
+              },
+              {
+                "id": ")f=;wyS{8|/YAqt+s_*Z",
+                "name": "answer_question",
+                "returnTypes": null
+              },
+              {
+                "id": "kon%H+T}86-d4(8c$]Lc",
+                "name": "hint_by_rule",
+                "returnTypes": null
+              },
+              {
+                "id": "g+i2iCW^;T?,d|8c[BJF",
+                "name": "hint_by_AI",
+                "returnTypes": null
+              },
+              {
+                "id": "U/)ZrPMY^n,ayMKimY87",
+                "name": "guess_by_rule",
+                "returnTypes": null
+              },
+              {
+                "id": "Zg^hXmN-,M~7DC(u~UcX",
+                "name": "guess_by_AI",
+                "returnTypes": null
+              },
+              {
+                "id": "#Z]B~BP!EP5*#(:rY|Oi",
+                "name": "check_question",
+                "returnTypes": null
+              },
+              {
+                "id": "R*#[hPA`2]rnJ,nej|Y5",
+                "name": "give_hint",
+                "returnTypes": null
+              },
+              {
+                "id": "K$=_b/0pp,|o}i0y.LNf",
+                "name": "make_a_guess",
+                "returnTypes": null
+              },
+              {
+                "id": "q_{nPp}/;uI32)h[gFg6",
+                "name": "update_prompt",
+                "returnTypes": null
+              },
+              {
+                "id": "w=q~an4^i`ni1XTQT}7v",
+                "name": "remember_answer",
+                "returnTypes": null
+              },
+              {
+                "id": "Ipx^Tein`5yz,Mzss)F@",
+                "name": "count_question",
+                "returnTypes": null
+              },
+              {
+                "id": "HH]5M,!vC{(ea%UfHmBf",
+                "name": "start_game",
+                "returnTypes": null
+              },
+              {
+                "id": "tuP5qJF[@(mtnKZ~^Y[2",
+                "name": "remember_hint",
+                "returnTypes": null
+              },
+              {
+                "id": "lw$6xX+bp?I*UJVb#n6|",
+                "name": "check_guess",
+                "returnTypes": null
+              }
+            ]
+          }
         }
       ]
     },
-    "preload_asset_list": null,
-    "encrypted_examples": [
-
-    ],
-    "long_instructions": "##PROTOTYPE – SC2 AI in Your Program · Who Am AI? project\r\n###This version: Starter with image generation\r\n\r\nSame code as the default starter (104027). The only difference: the **Images tab is on**, so students can make their own mystery character with the image generator. Making a character is optional and not scored.\r\n\r\n- `start_game` is locked and collapsed and holds the game rules. Keeping the secret is the student's job in `my_prompt`.\r\n\r\n**All versions**\r\n- Starter, no image generation: [104027](https://levelbuilder-studio.code.org/levels/104027)\r\n- Starter with image generation (this level): [105336](https://levelbuilder-studio.code.org/levels/105336)\r\n- Finished sample (strong): [105337](https://levelbuilder-studio.code.org/levels/105337)\r\n- Calibration sample, middle: [105339](https://levelbuilder-studio.code.org/levels/105339)\r\n- Calibration sample, weak: [105340](https://levelbuilder-studio.code.org/levels/105340)\r\n- Prompt Helper (AI Chat level): [105338](https://levelbuilder-studio.code.org/levels/105338)\r\n\r\n**Open questions**\r\n- Is image generation funded at launch? If not, this version is cut.\r\n- Does making a character pull time away from the AI decisions the project assesses?\r\n- Should the Images tab let students make only a Character, not backgrounds or objects?"
+    "long_instructions": "##PROTOTYPE – SC2 AI in Your Program · Who Am AI? project\r\n###This version: Starter with image generation\r\n\r\nSame code as the default starter (104027). The only difference: the **Images tab is on**, so students can make their own mystery character with the image generator. Making a character is optional and not scored.\r\n\r\n- `start_game` is locked and collapsed and holds the game rules. Keeping the secret is the student's job in `my_prompt`.\r\n\r\n**All versions**\r\n- Starter, no image generation: [104027](https://levelbuilder-studio.code.org/levels/104027)\r\n- Starter with image generation (this level): [105336](https://levelbuilder-studio.code.org/levels/105336)\r\n- Finished sample (strong): [105337](https://levelbuilder-studio.code.org/levels/105337)\r\n- Calibration sample, middle: [105339](https://levelbuilder-studio.code.org/levels/105339)\r\n- Calibration sample, weak: [105340](https://levelbuilder-studio.code.org/levels/105340)\r\n- Prompt Helper (AI Chat level): [105338](https://levelbuilder-studio.code.org/levels/105338)\r\n\r\n**Open questions**\r\n- Is image generation funded at launch? If not, this version is cut.\r\n- Does making a character pull time away from the AI decisions the project assesses?\r\n- Should the Images tab let students make only a Character, not backgrounds or objects?",
+    "preload_asset_list": null
   },
-  "audit_log": "[{\"changed_at\":\"2026-11-24T04:18:04.561+00:00\",\"changed\":[\"cloned from \\\"prototype-ai-in-your-program-sprite-lab\\\"\"],\"cloned_from\":\"prototype-ai-in-your-program-sprite-lab\"},{\"changed_at\":\"2026-11-24 04:20:02 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:41:22 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 05:03:08 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 05:11:24 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 04:46:29 +0000\",\"changed\":[\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:34:56 +0000\",\"changed\":[\"preload_asset_list\",\"encrypted_examples\",\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-11-24T04:18:04.561+00:00\",\"changed\":[\"cloned from \\\"prototype-ai-in-your-program-sprite-lab\\\"\"],\"cloned_from\":\"prototype-ai-in-your-program-sprite-lab\"},{\"changed_at\":\"2026-11-24 04:20:02 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:41:22 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 05:03:08 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 05:11:24 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 04:46:29 +0000\",\"changed\":[\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:34:56 +0000\",\"changed\":[\"preload_asset_list\",\"encrypted_examples\",\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-30 23:03:16 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-30 23:14:15 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-30 23:25:39 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 00:42:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 00:58:25 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>

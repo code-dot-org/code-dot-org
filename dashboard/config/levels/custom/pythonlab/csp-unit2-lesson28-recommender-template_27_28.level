@@ -1,0 +1,62 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "game_id": 72,
+  "created_at": "2026-12-01T03:03:37.000Z",
+  "level_num": "custom",
+  "user_id": 22366,
+  "properties": {
+    "encrypted": "false",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# My Recommender\n# Plan: recommender_plan.txt\n# Keep your code in the same order as your plan.\n\nfrom theater import *\n\n# ----- ASK THE WORD QUESTION -----\n# YOUR CODE: Ask your word question with input() and store the answer in a variable.\n\n\n# ----- KEEP ASKING UNTIL THE WORD IS VALID -----\n# YOUR CODE: Use a while loop. Keep asking while the word is not one of your valid answers.\n# Print your \"not valid\" message each time, then ask again.\n\n\n# ----- ASK THE NUMBER QUESTION -----\n# YOUR CODE: Ask your number question with input(). Convert the answer to a whole number with int().\n\n\n# ----- KEEP ASKING UNTIL THE NUMBER IS VALID -----\n# YOUR CODE: Use a while loop. Keep asking while the number is outside your valid range.\n# Print your \"not valid\" message each time, then ask again and convert the answer with int().\n\n\n# ----- DECIDE -----\n# YOUR CODE: Use your MY TREE IN WORDS. The word picks the branch. Then the number picks the recommendation.\n# Store your recommendation in a variable.\n\n\n# ----- SHOW THE RECOMMENDATION -----\n# YOUR CODE: Print your recommendation.\n\n\n# ----- AI SLOT START -----\n# Level 4: AI Tutor works only inside this slot.\n# Your program will call draw_card() with your recommendation.\n\ncard_background = \"white\"\ncard_accent = \"gray\"\ncard_text_color = \"black\"\ncard_title = \"Try this:\"\ncard_footer = \"Enjoy!\"\n\n\ndef draw_card(recommendation):\n    # Background and color bands\n    clear(card_background)\n    remove_stroke_color()\n    set_fill_color(card_accent)\n    draw_rectangle(0, 0, 400, 70)\n    draw_rectangle(0, 330, 400, 70)\n\n    # Title in the top band\n    set_text_color(\"white\")\n    set_text_height(28)\n    draw_text(card_title, 30, 45)\n\n    # Footer in the bottom band\n    set_text_height(22)\n    draw_text(card_footer, 30, 375)\n\n    # Split a long recommendation into two lines at the space nearest the middle\n    line1 = recommendation\n    line2 = \"\"\n    if len(recommendation) > 14:\n        best = -1\n        middle = len(recommendation) // 2\n        for i in range(len(recommendation)):\n            if recommendation[i] == \" \":\n                if best == -1 or abs(i - middle) < abs(best - middle):\n                    best = i\n        if best != -1:\n            line1 = recommendation[:best]\n            line2 = recommendation[best + 1:]\n\n    # Size the text so the longest line fits (each letter is about half as wide as it is tall)\n    longest = max(len(line1), len(line2))\n    text_height = min(44, 680 // longest)\n    text_width = longest * text_height // 2\n    x = (400 - text_width) // 2\n\n    set_text_color(card_text_color)\n    set_text_height(text_height)\n    draw_text(line1, x, 185)\n    if line2 != \"\":\n        draw_text(line2, x, 185 + text_height + 10)\n\n    play()\n# ----- AI SLOT END -----\n\n\n# ----- SHOW YOUR CARD (Level 4) -----\n# YOUR CODE: call draw_card() with your recommendation variable.",
+          "folderId": "0",
+          "active": false
+        },
+        "1": {
+          "id": "1",
+          "name": "recommender_plan.txt",
+          "contents": "*** MY PLAN: ***\n\n\n*** MY PARTNER AND TOPIC: ***\n\nWho I interviewed:\nWhat my program will recommend (my topic):\nWhat my partner likes:\nWhat my partner needs help choosing:\nOne thing my partner said that I will use:\n\n\n*** MY QUESTIONS: ***\n\nWord question (what my program asks):\nValid word answers (2 or 3, one word each, all lowercase):\n\nNumber question (what my program asks):\nWhat the number means:\nLowest valid number:\nHighest valid number:\n\n\n*** MY RECOMMENDATIONS: ***\n\nList 4 to 6 things my program might recommend. For each one, say why it fits my partner.\n\n1.\nWhy it fits my partner:\n\n2.\nWhy it fits my partner:\n\n3.\nWhy it fits my partner:\n\n4.\nWhy it fits my partner:\n\n5. (optional)\nWhy it fits my partner:\n\n6. (optional)\nWhy it fits my partner:\n\n\n*** MY TREE IN WORDS: ***\n\nMy program makes two decisions. The word picks the branch, and then the number picks the recommendation at the end of that branch.\n\nIf the word is ___:\n    if the number is ___, I recommend ___.\n    otherwise, I recommend ___.\n\nIf the word is ___:\n    if the number is ___, I recommend ___.\n    otherwise, I recommend ___.\n\n(If I have a third word, or a third number range, I add lines for them here.)\n\n\n*** MY VALIDATION LOOP: ***\n\nMy program should never use an answer that is not valid. It keeps asking until it gets one.\n\nThe word:\nKeep asking while the word is not ___ and the word is not ___.\n(If I have a third word, I add \"and the word is not ___\".)\n\nThe number:\nKeep asking while the number is less than ___ or the number is greater than ___.\n\nWhat my program says when an answer is not valid:\n\nOne word answer I will use to test my loop (not valid):\nOne number I will use to test my loop (not valid):\n\n\n*** MY AI PLAN: ***\n\nWhen I add my card, AI Tutor will restyle a card that shows my recommendation. I write my program, and AI Tutor changes how the card looks.\n\nWhat my card shows: my recommendation, with a title and footer in my own words\nMy card title and footer:\nThe colors and feel that fit my partner:\n\nMy AI prompt (colors, one shape or pattern, and a feel that fit my partner. I write this when I add my card):\n\nWhat I kept, changed, or rejected from AI Tutor's code, and why (I fill this out when I add my card):",
+          "folderId": "0",
+          "active": true
+        },
+        "2": {
+          "id": "2",
+          "name": "recommender_review.txt",
+          "contents": "*** MY TESTING: ***\n\nTest every recommendation my program can give. Predict the result BEFORE you run your program. Then run it and record what it printed.\n\nWord | Number | Predicted recommendation | Actual recommendation\n-----|--------|--------------------------|----------------------\n     |        |                          |\n     |        |                          |\n     |        |                          |\n     |        |                          |\n\n(Add a row for every recommendation.)\n\nNow test my validation loop. Type answers that are not valid, and check that my program asks again.\n\nWhat I typed | What should happen | What happened\n-------------|--------------------|--------------\n(a word that is not valid) | |\n(a number that is not valid) | |\n(a number right at the edge of my range) | |\n\n\n*** MY PARTNER'S TEST: ***\n\nTrade seats with my partner. Try to get a wrong recommendation from my partner's program with a sneaky input, like a word that is almost valid or a number just outside the range. Skip typing letters for the number, because our programs can't handle that yet.\n\nWhat my partner tried:\nWhat happened:\nWhat I changed because of it (or why I did not change anything):\n\n\n*** MY REFLECTION: ***\n\nOne design decision I made while planning or building, and why I made it:\n\nHow testing went. What did a test show me, and what did I change because of it?\n\nHow I used AI Tutor. What did it give me or explain? What did I accept, change, or reject, and why?",
+          "folderId": "0",
+          "active": false
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "1",
+        "0",
+        "2"
+      ]
+    }
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-01T03:03:37.242+00:00\",\"changed\":[\"cloned from \\\"csp-unit2-lesson28-plan-recommender_27_28\\\"\"],\"cloned_from\":\"csp-unit2-lesson28-plan-recommender_27_28\"},{\"changed_at\":\"2026-12-01 03:03:54 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\",\"ai_tutor_prompt_settings\",\"teacher_markdown\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 03:06:06 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 03:12:56 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 03:16:03 +0000\",\"changed\":[],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 04:56:24 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 04:57:20 +0000\",\"changed\":[],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 05:25:56 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 06:25:02 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 06:25:05 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-01 06:25:07 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"}]"
+}]]></config>
+</Pythonlab>

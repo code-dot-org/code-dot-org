@@ -1,12 +1,13 @@
 <Music>
   <config><![CDATA[{
+  "published": true,
   "game_id": 70,
   "created_at": "2026-05-06T17:05:08.000Z",
   "level_num": "custom",
   "user_id": 14639,
   "properties": {
     "encrypted": "false",
-    "long_instructions": "#### Wherever, Whenever\r\n\r\nThis is an example of an \"Only What You Gave Me\" remix, where tracks from the original song are used in new and interesting ways to change how the song sounds and feels. As you listen, consider the following:\r\n\r\n- Notice how the song uses vocals as the \"background\" instead of more traditional instruments. How does this make the song \"feel\"?\r\n- Notice how the same chorus vocals are used as the song continues, but they overlap or the order changes. How does this change how the song \"feels\"?",
+    "long_instructions": "####Just Like This, Something\r\n\r\nThis is an example of an “Only What You Gave Me” remix, where tracks from the original song are used in new and interesting ways to change how the song sounds and feels. As you listen, consider the following:\r\n\r\n- Notice how the song uses vocals as the “background” instead of more traditional instruments. How does this make the song “feel”?\r\n- Notice how the same chorus vocals are used as the song continues, but they overlap or the order changes. How does this change how the song “feels”?",
     "offer_browser_tts": "true",
     "use_secondary_finish_button": "false",
     "hide_share_and_remix": "true",
@@ -15,7 +16,7 @@
     },
     "level_data": {
       "library": "launch2024",
-      "packId": "shakira_whenever_wherever",
+      "packId": "chainsmokers_coldplay_something_just_like_this",
       "toolbox": {
         "blocks": {
         }
@@ -227,7 +228,7 @@
                           "disableNextConnection": false
                         },
                         "fields": {
-                          "sound": "shakira_whenever_wherever/vocals_chorus_1"
+                          "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_low"
                         },
                         "next": {
                           "block": {
@@ -240,7 +241,7 @@
                               "disableNextConnection": false
                             },
                             "fields": {
-                              "sound": "shakira_whenever_wherever/vocals_chorus_4"
+                              "sound": "chainsmokers_coldplay_something_just_like_this/vocals_hook_low"
                             },
                             "next": {
                               "block": {
@@ -253,7 +254,7 @@
                                   "disableNextConnection": false
                                 },
                                 "fields": {
-                                  "sound": "shakira_whenever_wherever/vocals_chorus_2"
+                                  "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_high"
                                 },
                                 "next": {
                                   "block": {
@@ -266,7 +267,7 @@
                                       "disableNextConnection": false
                                     },
                                     "fields": {
-                                      "sound": "shakira_whenever_wherever/vocals_chorus_3"
+                                      "sound": "chainsmokers_coldplay_something_just_like_this/vocals_hook_high"
                                     },
                                     "next": {
                                       "block": {
@@ -290,7 +291,7 @@
                                                 "disableNextConnection": false
                                               },
                                               "fields": {
-                                                "sound": "shakira_whenever_wherever/vocals_chorus_1"
+                                                "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_low"
                                               },
                                               "next": {
                                                 "block": {
@@ -303,7 +304,7 @@
                                                     "disableNextConnection": false
                                                   },
                                                   "fields": {
-                                                    "sound": "shakira_whenever_wherever/vocals_chorus_4"
+                                                    "sound": "chainsmokers_coldplay_something_just_like_this/vocals_hook_low"
                                                   }
                                                 }
                                               }
@@ -332,7 +333,7 @@
                                                     "disableNextConnection": false
                                                   },
                                                   "fields": {
-                                                    "sound": "shakira_whenever_wherever/vocals_chorus_2"
+                                                    "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_high"
                                                   },
                                                   "next": {
                                                     "block": {
@@ -345,7 +346,7 @@
                                                         "disableNextConnection": false
                                                       },
                                                       "fields": {
-                                                        "sound": "shakira_whenever_wherever/vocals_chorus_3"
+                                                        "sound": "chainsmokers_coldplay_something_just_like_this/vocals_hook_high"
                                                       }
                                                     }
                                                   }
@@ -374,7 +375,7 @@
                                                         "disableNextConnection": false
                                                       },
                                                       "fields": {
-                                                        "sound": "shakira_whenever_wherever/vocals_chorus_1"
+                                                        "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_low"
                                                       },
                                                       "next": {
                                                         "block": {
@@ -387,7 +388,7 @@
                                                             "disableNextConnection": false
                                                           },
                                                           "fields": {
-                                                            "sound": "shakira_whenever_wherever/vocals_chorus_3"
+                                                            "sound": "chainsmokers_coldplay_something_just_like_this/vocals_hook_high"
                                                           }
                                                         }
                                                       }
@@ -416,7 +417,7 @@
                                                             "disableNextConnection": false
                                                           },
                                                           "fields": {
-                                                            "sound": "shakira_whenever_wherever/vocals_chorus_2"
+                                                            "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_high"
                                                           },
                                                           "next": {
                                                             "block": {
@@ -429,7 +430,7 @@
                                                                 "disableNextConnection": false
                                                               },
                                                               "fields": {
-                                                                "sound": "shakira_whenever_wherever/vocals_chorus_4"
+                                                                "sound": "chainsmokers_coldplay_something_just_like_this/vocals_hook_low"
                                                               }
                                                             }
                                                           }
@@ -480,7 +481,7 @@
                                                                         "disableNextConnection": false
                                                                       },
                                                                       "fields": {
-                                                                        "sound": "shakira_whenever_wherever/vocals_chorus_1"
+                                                                        "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_low"
                                                                       },
                                                                       "next": {
                                                                         "block": {
@@ -517,7 +518,7 @@
                                                                                       "disableNextConnection": false
                                                                                     },
                                                                                     "fields": {
-                                                                                      "sound": "shakira_whenever_wherever/vocals_chorus_1"
+                                                                                      "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_low"
                                                                                     }
                                                                                   }
                                                                                 }
@@ -559,7 +560,7 @@
                                                                                           "disableNextConnection": false
                                                                                         },
                                                                                         "fields": {
-                                                                                          "sound": "shakira_whenever_wherever/vocals_chorus_1"
+                                                                                          "sound": "chainsmokers_coldplay_something_just_like_this/vocals_do_do_do_low"
                                                                                         }
                                                                                       }
                                                                                     }
@@ -664,7 +665,7 @@
                                       "disableNextConnection": false
                                     },
                                     "fields": {
-                                      "sound": "shakira_whenever_wherever/synth_pad"
+                                      "sound": "chainsmokers_coldplay_something_just_like_this/piano_full_1"
                                     },
                                     "next": {
                                       "block": {
@@ -744,7 +745,7 @@
                                                     "disableNextConnection": false
                                                   },
                                                   "fields": {
-                                                    "sound": "shakira_whenever_wherever/synth_pad"
+                                                    "sound": "chainsmokers_coldplay_something_just_like_this/piano_full_1"
                                                   },
                                                   "next": {
                                                     "block": {
@@ -832,7 +833,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "shakira_whenever_wherever/drum_fill_1"
+                                "sound": "chainsmokers_coldplay_something_just_like_this/drums_fill"
                               },
                               "next": {
                                 "block": {
@@ -845,7 +846,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "shakira_whenever_wherever/drum_fill_2"
+                                    "sound": "chainsmokers_coldplay_something_just_like_this/drums_vibraslap"
                                   },
                                   "next": {
                                     "block": {
@@ -958,7 +959,7 @@
                                               "disableNextConnection": false
                                             },
                                             "fields": {
-                                              "sound": "shakira_whenever_wherever/vocals_chorus_backups_2"
+                                              "sound": "chainsmokers_coldplay_something_just_like_this/vocals_prechorus_2"
                                             }
                                           }
                                         }
@@ -1012,7 +1013,7 @@
                                                             "disableNextConnection": false
                                                           },
                                                           "fields": {
-                                                            "sound": "shakira_whenever_wherever/vocals_prechorus_1"
+                                                            "sound": "chainsmokers_coldplay_something_just_like_this/vocals_prechorus_1"
                                                           }
                                                         }
                                                       }
@@ -1102,14 +1103,66 @@
         ]
       },
       "allowChangeStartingPlayheadPosition": false,
-      "validationTimeout": 1
+      "validationTimeout": 1,
+      "sounds": {
+        "chainsmokers_coldplay_something_just_like_this": [
+          "vocals_do_do_do_low",
+          "vocals_do_do_do_high",
+          "vocals_hook_high",
+          "vocals_hook_low",
+          "vocals_prechorus_1",
+          "vocals_prechorus_2",
+          "vocals_prechorus_3",
+          "vocals_prechorus_4",
+          "vocals_verse_1",
+          "vocals_verse_2",
+          "vocals_verse_3",
+          "vocals_verse_4",
+          "drums_drop_beat",
+          "drums_fill",
+          "drums_live_beat",
+          "drums_live_build",
+          "drums_perc_build",
+          "drums_riser",
+          "drums_tom_build",
+          "drums_verse_beat",
+          "bass_live_1",
+          "bass_live_2",
+          "bass_live_3",
+          "bass_sub",
+          "bass_synth",
+          "guitar_acoustic",
+          "guitar_chime",
+          "guitar_intro",
+          "guitar_lead_1",
+          "guitar_lead_2",
+          "guitar_muted_1",
+          "guitar_muted_2",
+          "guitar_verse_1",
+          "guitar_verse_2",
+          "piano_build",
+          "piano_full_1",
+          "piano_full_2",
+          "piano_melody",
+          "wurly",
+          "synth_arp",
+          "synth_drop_1",
+          "synth_drop_2",
+          "synth_lead",
+          "vocals_glitch",
+          "drums_crash",
+          "drums_vibraslap",
+          "vocals_ahh_swell",
+          "vocals_ohahh"
+        ]
+      }
     },
     "exemplar_settings": {
       "playerEnabled": false,
       "validationEnabled": false
     },
-    "display_name": "Wherever, Whenever",
-    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/shakira_whenever_wherever/shakira_whenever_wherever.jpg",
+    "display_name": "Something Just Like This",
+    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/chainsmokers_coldplay_something_just_like_this/chainsmokers_coldplay_something_just_like_this.jpg",
     "submittable": "false",
     "validations": [
       {
@@ -1178,10 +1231,11 @@
     ],
     "ai_tutor_available": "true",
     "name_suffix": "_2026",
+    "disable_edit_run_for_submission": "false",
+    "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-05-06T17:05:08.950+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-synthesis-remix5_2025-v2\\\"\"],\"cloned_from\":\"music-lab-functions-synthesis-remix5_2025-v2\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-05-06T17:05:08.950+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-synthesis-remix5_2025-v2\\\"\"],\"cloned_from\":\"music-lab-functions-synthesis-remix5_2025-v2\"},{\"changed_at\":\"2026-12-01 00:03:33 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\",\"level_data\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-01 00:06:43 +0000\",\"changed\":[\"predict_settings\",\"display_name\",\"thumbnail_url\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>
