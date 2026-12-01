@@ -1,7 +1,7 @@
 /**
  * @overview Component for adding a new column to the specified table.
  */
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {Typography} from '@mui/material';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';

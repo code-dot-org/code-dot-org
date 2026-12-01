@@ -93,7 +93,8 @@ h1.mobileHeading {
   float: left;
 }
 
-.nameInput {
+// `label.` outranks the MuiFormControl-root min-width of 18.75rem.
+label.nameInput {
   flex: 2;
   min-width: 0;
 

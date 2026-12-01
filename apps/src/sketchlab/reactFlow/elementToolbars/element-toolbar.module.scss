@@ -44,18 +44,12 @@
   font-weight: 600;
 }
 
-// The DSCO TextField wrapper hard-codes min-width: 18.75rem on its <label>;
-// override the wrapper and the input so the field fits 3 digits plus the
-// native number spinner.
-.smallInput {
+// Fits 3 digits plus the native number spinner. `label.` outranks the
+// MuiFormControl-root min-width of 18.75rem.
+label.smallInput {
   flex: 0 0 auto;
   width: 68px;
   min-width: 0;
-
-  & > label {
-    min-width: 0;
-    width: 68px;
-  }
 
   input {
     width: 68px;

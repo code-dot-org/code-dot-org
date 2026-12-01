@@ -89,9 +89,8 @@ $max-cell-width: 350px;
   }
 }
 
-// DSCO TextField used inside compact data-table cells. FormFieldWrapper
-// defaults to min-width 18.75rem, which blows out the cells; the doubled
-// class beats the DS single-class rule so the field fills its cell instead.
+// Doubled to outrank the MuiFormControl-root min-width of 18.75rem, which
+// blows out the compact data-table cells.
 .dataField.dataField {
   min-width: 0;
   width: 100%;
