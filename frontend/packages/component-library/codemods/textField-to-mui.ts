@@ -254,6 +254,15 @@ function transformer(file: FileInfo, api: API) {
           );
           continue;
         }
+        // Copying an expression would build a second mock; a reference shares one.
+        const valueType = (property.value as {type?: string}).type;
+        if (valueType !== 'Identifier' && valueType !== 'MemberExpression') {
+          report(
+            property,
+            `Mock key '${key}' is not a plain reference; add '${MOCK_KEYS[key]}' by hand, sharing its value.`,
+          );
+          continue;
+        }
         properties.push(
           j.objectProperty(
             j.identifier(MOCK_KEYS[key]),
