@@ -63,7 +63,7 @@ import {
   PATROLLER_WEIGHTLESS_GRAVITY,
   PLATFORM_GRAVITY,
   bodyBox,
-  boxesOverlap,
+  bodiesTouch,
   canStartJump,
   jumpSpeedFromBelow,
   MAX_GRACE_DROP,
@@ -106,6 +106,10 @@ const JUMP_CLEARANCE_SQUARES = 0.3;
 const TITLE_SECONDS = 4;
 const TITLE_TEXT_PX = 48;
 const TITLE_STROKE_PX = 6;
+// The outline keeps a pointed corner where the angle is about 39 degrees
+// or wider. A sharper corner is cut flat, because its point would extend
+// far past the letter.
+const TITLE_MITER_LIMIT = 3;
 const TITLE_MARGIN_PX = 16;
 
 const NOOP = () => {};
@@ -131,8 +135,9 @@ const CANVAS_DENSITY_FACTOR = 2;
 const RESTART_QUIET_MS = 1000;
 // The inputEvents type a when-player hat registers.
 const PLAYER_ACTION_EVENT = 'playerAction';
-// The collision boxes overlay's fills, as [apart, touching] for each kind.
-const COLLISION_BOX_FILLS = {
+// The collision boxes overlay's colors, as [apart, touching] for each kind.
+// A spriteTouchBody box is drawn as an outline, the others filled.
+const COLLISION_BOX_COLORS = {
   wall: [
     [60, 140, 255, 90],
     [255, 60, 60, 150],
@@ -140,6 +145,10 @@ const COLLISION_BOX_FILLS = {
   body: [
     [60, 220, 120, 110],
     [255, 60, 60, 170],
+  ],
+  spriteTouchBody: [
+    [60, 220, 120, 255],
+    [255, 60, 60, 255],
   ],
 };
 // How much a platform scene dims its background, so the blocks and the
@@ -304,6 +313,8 @@ export default class SpriteLab2Engine extends SpriteLab {
     p5.textSize(TITLE_TEXT_PX);
     p5.stroke('white');
     p5.strokeWeight(TITLE_STROKE_PX);
+    p5.strokeJoin(p5.MITER);
+    p5.drawingContext.miterLimit = TITLE_MITER_LIMIT;
     p5.fill('black');
     p5.text(
       title.text,
@@ -1549,10 +1560,28 @@ export default class SpriteLab2Engine extends SpriteLab {
     if (spriteIsWall !== targetIsWall) {
       const wall = spriteIsWall ? sprite : target;
       const other = spriteIsWall ? target : sprite;
+      // The boxes besides this wall that `other`'s body could rest against.
+      const otherBoxes = () => [
+        ...this.wallsThisFrame_(this.library)
+          .filter(each => each !== wall)
+          .map(wallBox),
+        ...Object.values(this.library.nativeSpriteMap)
+          .filter(
+            each => each !== other && each.group !== 'walls' && !each.removed
+          )
+          .map(each => this.spriteTouchBody_(each)),
+      ];
       // The stock test counts any overlap of the whole picture, which is
       // wider than the body, so it counts a corner brush. It misses a body
       // that rests on a block without overlapping it.
-      if (touchesWall(this.measuredBox_(other), wall, this.gravityOf_(other))) {
+      if (
+        touchesWall(
+          this.measuredBox_(other),
+          wall,
+          this.gravityOf_(other),
+          this.usesPlatformPhysics_ ? otherBoxes : undefined
+        )
+      ) {
         return true;
       }
       // In a platform scene sprites are stopped where their bodies meet a
@@ -1564,9 +1593,20 @@ export default class SpriteLab2Engine extends SpriteLab {
     if (spriteIsWall || !this.usesPlatformPhysics_) {
       return undefined;
     }
-    return boxesOverlap(
-      bodyBox(this.measuredBox_(sprite), this.gravityOf_(sprite)),
-      bodyBox(this.measuredBox_(target), this.gravityOf_(target))
+    return bodiesTouch(
+      this.spriteTouchBody_(sprite),
+      this.spriteTouchBody_(target)
+    );
+  }
+
+  // The sprite's body for a touch with another sprite: anchored at the
+  // bottom of its picture, or at the top under upward gravity. A sprite the
+  // physics does not move is measured the same way, though against blocks
+  // its body stays at the bottom of its picture (see gravityOf_).
+  spriteTouchBody_(sprite) {
+    return bodyBox(
+      this.measuredBox_(sprite),
+      isPlayerGroup(sprite.group) ? this.platformGravity_ : this.bodyGravity_()
     );
   }
 
@@ -1609,14 +1649,22 @@ export default class SpriteLab2Engine extends SpriteLab {
     );
     p5.push();
     p5.rectMode(p5.CENTER);
-    p5.noStroke();
+    p5.strokeWeight(1);
     collisionOverlayBoxes(
       sprites,
       this.wallsThisFrame_(library),
       sprite => this.gravityOf_(sprite),
-      sprite => !this.resolvesMovement_(sprite)
+      sprite => !this.resolvesMovement_(sprite),
+      sprite => this.spriteTouchBody_(sprite)
     ).forEach(box => {
-      p5.fill(...COLLISION_BOX_FILLS[box.kind][box.touching ? 1 : 0]);
+      const color = COLLISION_BOX_COLORS[box.kind][box.touching ? 1 : 0];
+      if (box.kind === 'spriteTouchBody') {
+        p5.noFill();
+        p5.stroke(...color);
+      } else {
+        p5.noStroke();
+        p5.fill(...color);
+      }
       p5.rect(box.x, box.y, box.halfW * 2, box.halfH * 2);
     });
     p5.pop();

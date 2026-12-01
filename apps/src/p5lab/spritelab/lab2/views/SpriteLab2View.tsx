@@ -2558,7 +2558,6 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                   catalogOffered && (
                     <DiscoverBlocksButton
                       remaining={heldBackBlocks.size}
-                      className={moduleStyles.barButton}
                       onClick={openBlockCatalog}
                     />
                   )

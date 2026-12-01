@@ -34,10 +34,7 @@ export function getTables() {
     return [
       {
         text: msg.choosePrefix(),
-        display:
-          '<span class="chooseAssetDropdownOption">' +
-          msg.choosePrefix() +
-          '</a>',
+        display: msg.choosePrefix(),
         click: callback => openModal(ParamType.TABLE, callback),
       },
     ];
@@ -58,10 +55,7 @@ export function getColumns() {
     return [
       {
         text: msg.choosePrefix(),
-        display:
-          '<span class="chooseAssetDropdownOption">' +
-          msg.choosePrefix() +
-          '</a>',
+        display: msg.choosePrefix(),
         click: callback => openModal(ParamType.COLUMN, callback, tableName),
       },
     ];
