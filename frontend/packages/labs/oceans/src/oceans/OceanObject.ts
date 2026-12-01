@@ -3,6 +3,7 @@ import * as mobilenetModule from '@tensorflow-models/mobilenet';
 
 import {fishData, FishBodyPart, type FieldInfo} from '../utils/fishData';
 import {trashImagePaths, seaCreatureImagePaths} from '../utils/imagePaths';
+import {loadImage} from '../utils/loadImage';
 
 import constants from './constants';
 import {
@@ -31,6 +32,7 @@ let intermediateCanvas: HTMLCanvasElement;
 let evaluationCanvas: HTMLCanvasElement;
 let intermediateCtx: CanvasRenderingContext2D | null;
 let mobilenet: mobilenetModule.MobileNet | undefined;
+let mobilenetLoad: Promise<void> | undefined;
 
 /** Metadata attached to each image loaded via loadImage. */
 interface ImageLoadData {
@@ -46,17 +48,8 @@ interface ImageLoadResult {
   data: ImageLoadData;
 }
 
-// Load a single image.
-const loadImage = (data: ImageLoadData): Promise<ImageLoadResult> => {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.addEventListener('load', () => resolve({img, data}));
-    img.addEventListener('error', () => {
-      reject(new Error(`failed to load image at ${data.src}`));
-    });
-    img.src = data.src;
-  });
-};
+const loadImageData = (data: ImageLoadData): Promise<ImageLoadResult> =>
+  loadImage(data.src).then(img => ({img, data}));
 
 /** Load all fish part images and store them in the fishPartImages registry. */
 export const loadAllFishPartImages = (): Promise<void> => {
@@ -83,7 +76,7 @@ export const loadAllFishPartImages = (): Promise<void> => {
         fishPartImagesToLoad.push(partData);
       });
     });
-  return Promise.all(fishPartImagesToLoad.map(loadImage)).then(results => {
+  return Promise.all(fishPartImagesToLoad.map(loadImageData)).then(results => {
     results.forEach(result => {
       if (fishPartImages[result.data.partIndex!] === undefined) {
         fishPartImages[result.data.partIndex!] = {};
@@ -96,15 +89,29 @@ export const loadAllFishPartImages = (): Promise<void> => {
 
 /** Initialize the mobilenet model used for logit generation. */
 export const initMobilenet = (): Promise<void> => {
-  return mobilenetModule.load({version: 1, modelUrl: modelUrl}).then(res => {
-    mobilenet = res;
-  });
+  if (mobilenet) {
+    return Promise.resolve();
+  }
+  if (mobilenetLoad) {
+    return mobilenetLoad;
+  }
+
+  mobilenetLoad = mobilenetModule
+    .load({version: 1, modelUrl: modelUrl})
+    .then(res => {
+      mobilenet = res;
+    })
+    .catch(error => {
+      mobilenet = undefined;
+      console.warn('MobileNet unavailable; using local fish features.', error);
+    });
+  return mobilenetLoad;
 };
 
 /** Load all trash asset images and store them in the trashImages registry. */
 export const loadAllTrashImages = (): Promise<void> => {
   const loadImagePromises = trashImagePaths.map((src, idx) => {
-    return loadImage({src, idx});
+    return loadImage(src).then(img => ({img, data: {src, idx}}));
   });
   return Promise.all(loadImagePromises).then(results => {
     results.forEach(result => {
@@ -116,7 +123,7 @@ export const loadAllTrashImages = (): Promise<void> => {
 /** Load all sea-creature asset images and store them in the seaCreatureImages registry. */
 export const loadAllSeaCreatureImages = (): Promise<void> => {
   const loadImagePromises = seaCreatureImagePaths.map((src, idx) => {
-    return loadImage({src, idx});
+    return loadImage(src).then(img => ({img, data: {src, idx}}));
   });
   return Promise.all(loadImagePromises).then(results => {
     results.forEach(result => {

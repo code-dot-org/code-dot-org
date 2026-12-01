@@ -85,10 +85,10 @@ describe('fetchAuthOutcome', () => {
     expect(result.status).toBe('error');
   });
 
-  it('returns error on network failure', async () => {
+  it('returns offline on network failure', async () => {
     getCurrent.mockRejectedValue(new TypeError('Failed to fetch'));
     const result = await fetchAuthOutcome();
-    expect(result.status).toBe('error');
+    expect(result.status).toBe('offline');
   });
 
   it('returns error on schema mismatch (ZodError → parse_error)', async () => {

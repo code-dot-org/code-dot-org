@@ -26,7 +26,7 @@ function classifyError(err: Error): string {
 
 /**
  * Fetches `GET /api/v1/users/current` and maps the result to an {@link AuthOutcome}.
- * Never rejects — network and parse failures are caught and returned as `error` status.
+ * Never rejects — network, HTTP, and parse failures are mapped to an auth status.
  * Called from the root route's `beforeLoad` so auth is resolved before any render.
  *
  * @returns The resolved auth outcome.
@@ -45,6 +45,8 @@ export async function fetchAuthOutcome(): Promise<AuthOutcome> {
       error_kind: tag,
       event_id: observabilityEventId,
     });
-    return {status: 'error', observabilityEventId};
+    return tag === 'network_error'
+      ? {status: 'offline'}
+      : {status: 'error', observabilityEventId};
   }
 }

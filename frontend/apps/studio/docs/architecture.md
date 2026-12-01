@@ -21,6 +21,27 @@ In **standalone mode**, the Vite dev server runs independently of Rails at `http
 
 Deployed environments unpack a prebuilt tarball into `dashboard/public/studio-package` and point the `dashboard/public/frontend-studio` symlink at it, so `ActionDispatch::Static` serves the files. Rails reads the Vite manifest from that same served directory (`VITE_RUBY_PUBLIC_DIR` in `dashboard/config/application.rb`), so the asset tags it renders always name files that are on disk. See the [README](../README.md) for how the tarball is built and shipped.
 
+## Offline assets
+
+The Studio build uses Workbox InjectManifest to emit `/frontend-studio/sw.js`.
+The worker scope is `/frontend-studio/`; registration is deferred until the
+window load event and is disabled outside production builds. It precaches the
+Studio JavaScript, CSS, and emitted images, audio, JSON, and model files. This
+includes lazy lab chunks and the Oceans MobileNet model and weight shard. The
+Studio build emits the model pair beside the path resolved by the lab chunk.
+
+Same-origin images, audio, and fonts use the `oceans-assets-v1` CacheFirst cache
+with a 30-day expiration. Same-origin JSON uses the `studio-json-v1`
+StaleWhileRevalidate cache. Cross-origin requests are not handled by these
+routes. `/ping.txt` is excluded from precaching and runtime routes.
+
+The worker does not call `skipWaiting` or `clientsClaim`. An updated worker
+waits until pages controlled by the old worker close, so an update cannot reload
+an active lesson. It serves only explicitly downloaded Studio navigations from
+`course-pages-v1`; it does not cache navigations automatically or cache Rails
+API responses. The resulting offline limits and manual checks are in
+[offline support](./offline.md).
+
 The catch-all answers 404 for any path with a file extension. Only files carry one — a hashed bundle under `assets/`, or a file Vite copies to the root like `favicon.svg` — so a miss is a bad URL, never a client route. Serving the HTML shell instead would let the CDN cache a page under a `.js` address.
 
 > **Note:** In production the app answers only while the `frontend_studio_enabled` feature flag is on. It is a DCDO flag, off in production by default, so production returns 404 until someone turns it on. The same flag turns the app off again without a deploy.

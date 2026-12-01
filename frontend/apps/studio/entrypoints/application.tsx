@@ -10,6 +10,7 @@ import {observabilityPlugin} from '@code-dot-org/core/plugins/observability';
 import {injectFontAwesome} from '@code-dot-org/fonts';
 
 import {enableMocks} from '@/modules/mocks/enableMocks';
+import {registerStudioServiceWorkerOnLoad} from '@/modules/offline/registerServiceWorker';
 import router from '@/modules/router';
 import queryClient from '@/modules/router/queryClient';
 
@@ -17,6 +18,7 @@ import queryClient from '@/modules/router/queryClient';
 const mount = document.getElementById('vite-root');
 
 if (typeof window !== 'undefined') {
+  registerStudioServiceWorkerOnLoad();
   initializeCore({
     plugins: [localizationPlugin, observabilityPlugin, consentPlugin],
   });

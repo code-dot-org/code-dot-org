@@ -12,6 +12,7 @@
     "prettier:fix": "prettier --write .",
     "preview": "vite preview",
     "test": "vitest --run --passWithNoTests",
+    "test:offline:e2e": "playwright test --config playwright.offline.config.ts",
     "typecheck": "tsc -b --noEmit"
   },
   "prettier": "@code-dot-org/lint-config/prettier/index.mjs",
@@ -55,12 +56,20 @@
     "globals": "catalog:",
     "jsdom": "catalog:",
     "msw": "catalog:",
+    "playwright": "catalog:",
     "prettier": "catalog:",
     "typescript": "~5.9.3",
     "typescript-eslint": "catalog:",
     "vite": "catalog:",
+    "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-rails": "^0.5.0",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "workbox-cacheable-response": "^7.4.1",
+    "workbox-core": "^7.4.1",
+    "workbox-expiration": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1",
+    "workbox-strategies": "^7.4.1"
   },
   "msw": {
     "workerDirectory": [

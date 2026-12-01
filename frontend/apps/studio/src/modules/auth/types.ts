@@ -11,4 +11,5 @@ export type {CurrentUserResponseSignedIn};
 export type AuthOutcome =
   | ({status: 'signed-in'} & CurrentUserResponseSignedIn)
   | {status: 'signed-out'}
+  | {status: 'offline'}
   | {status: 'error'; observabilityEventId?: string};

@@ -45,7 +45,7 @@ export default function SiteHeader() {
       logoImageUrl={LOGO_IMAGE_URL}
       brandName={BRAND_NAME}
       menuItems={menuItems}
-      userAuth={auth}
+      userAuth={auth.status === 'offline' ? {status: 'signed-out'} : auth}
       createMenuItems={createMenuItems}
       globalNavItems={globalNavItems}
       supportLinks={supportLinks}

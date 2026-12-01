@@ -57,6 +57,7 @@ function renderRouteArea(
   switch (auth.status) {
     case 'signed-in':
     case 'signed-out':
+    case 'offline':
       return <Outlet />;
     case 'error':
       return (

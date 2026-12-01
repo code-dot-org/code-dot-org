@@ -1,6 +1,6 @@
 import {Typography} from '@mui/material';
 import {createFileRoute, notFound, useRouter} from '@tanstack/react-router';
-import {useCallback} from 'react';
+import {useCallback, useMemo, useState} from 'react';
 
 import {
   DashboardApiClient,
@@ -9,6 +9,7 @@ import {
 } from '@code-dot-org/core/api';
 import {Lab} from '@code-dot-org/lab/host';
 
+import {useAuth} from '@/modules/auth';
 import FullHeightLabFrame from '@/modules/labs/router/FullHeightLabFrame';
 import {getLabEntrypointByAppName} from '@/modules/labs/router/getLabEntrypointByAppName';
 import LevelNavigation from '@/modules/labs/router/LevelNavigation';
@@ -17,6 +18,9 @@ import {
   nextDestination,
   resolveCourseLevel,
 } from '@/modules/labs/router/resolveCourseLevel';
+import {cacheCourseResources} from '@/modules/offline/courseCache';
+import {getCourseResourceUrls} from '@/modules/offline/courseResources';
+import DownloadCourseButton from '@/modules/offline/DownloadCourseButton';
 import queryClient from '@/modules/router/queryClient';
 // Register fish/standalone_video level kinds before the loader fetches level
 // properties, so per-level fields (mode, displayName) survive the parse.
@@ -91,6 +95,25 @@ export const Route = createFileRoute(
         }),
     });
 
+    if (courseName === 'oceans') {
+      const lessonLevels = structure.lessons.find(
+        lesson => lesson.position === lessonPosition,
+      )?.levels;
+      if (lessonLevels) {
+        const resourceUrls = getCourseResourceUrls({
+          courseName,
+          unitPosition,
+          lessonPosition,
+          scriptName,
+          levels: lessonLevels,
+        });
+        await cacheCourseResources(resourceUrls, [
+          {url: resourceUrls[0], data: structure},
+          {url: resourceUrls[1], data: levelPropertiesMap},
+        ]).catch(() => undefined);
+      }
+    }
+
     const resolved = (() => {
       try {
         return resolveCourseLevel(
@@ -143,7 +166,27 @@ export const Route = createFileRoute(
 
 function CourseLevelRoute() {
   const {resolved, LabEntrypoint} = Route.useLoaderData();
+  const {courseName, unitPosition, lessonPosition} = Route.useParams();
   const router = useRouter();
+  const auth = useAuth();
+  const [completedOffline, setCompletedOffline] = useState(false);
+  const offlineUrls = useMemo(
+    () =>
+      getCourseResourceUrls({
+        courseName,
+        unitPosition: Number(unitPosition),
+        lessonPosition: Number(lessonPosition),
+        scriptName: resolved.scriptName,
+        levels: resolved.levels,
+      }),
+    [
+      courseName,
+      lessonPosition,
+      resolved.levels,
+      resolved.scriptName,
+      unitPosition,
+    ],
+  );
 
   const onContinue = useCallback(async () => {
     try {
@@ -165,13 +208,26 @@ function CourseLevelRoute() {
     const dest = nextDestination(resolved);
     if ('to' in dest) {
       router.navigate({to: dest.to});
+    } else if (auth.status === 'offline') {
+      setCompletedOffline(true);
     } else {
       window.location.href = dest.href;
     }
-  }, [resolved, router]);
+  }, [auth.status, resolved, router]);
 
   return (
     <FullHeightLabFrame>
+      {courseName === 'oceans' && (
+        <DownloadCourseButton
+          courseName={resolved.scriptTitle}
+          urls={offlineUrls}
+        />
+      )}
+      {completedOffline && (
+        <Typography role="status" sx={{px: 2, py: 1}}>
+          Lesson complete. Progress was not saved while offline.
+        </Typography>
+      )}
       <LevelNavigation
         currentPosition={resolved.position}
         levels={resolved.levels}

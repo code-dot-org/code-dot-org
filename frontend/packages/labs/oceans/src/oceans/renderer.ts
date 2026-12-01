@@ -19,6 +19,7 @@ import questionIcon from '@/assets/images/question-icon.png';
 import redPredictionFrame from '@/assets/images/red-prediction-frame.png';
 
 import {fishData} from '../utils/fishData';
+import {loadImage} from '../utils/loadImage';
 
 import CanvasCache from './canvasCache';
 import constants, {AppMode, Modes, ClassType} from './constants';
@@ -100,6 +101,16 @@ export const initRenderer = (): Promise<void[]> => {
     promises.push(loadAllTrashImages());
     promises.push(loadAllSeaCreatureImages());
     promises.push(initMobilenet());
+  }
+  promises.push(loadAllBotImages());
+  promises.push(loadAllPredictionImages());
+  const trainingBackground = backgroundPathForMode(Modes.Training);
+  const predictionBackground = backgroundPathForMode(Modes.Predicting);
+  if (trainingBackground) {
+    promises.push(loadImage(trainingBackground).then(() => undefined));
+  }
+  if (predictionBackground) {
+    promises.push(loadImage(predictionBackground).then(() => undefined));
   }
   return Promise.all(promises);
 };
@@ -259,17 +270,6 @@ export const drawBackground = (state: State): void => {
  * @param imgPath - URL of the image to load.
  * @returns Promise resolving to the loaded HTMLImageElement.
  */
-const loadImage = (imgPath: string): Promise<HTMLImageElement> => {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.addEventListener('load', () => resolve(img));
-    img.addEventListener('error', () => {
-      reject(new Error(`Failed to load image at #{imgPath}`));
-    });
-    img.src = imgPath;
-  });
-};
-
 /** Reload all bot and scanner images into the botImages cache. */
 const loadAllBotImages = async (): Promise<void> => {
   botImages = {};
