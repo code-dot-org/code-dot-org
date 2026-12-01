@@ -7,6 +7,7 @@ import {connect} from 'react-redux';
 import {useLocalization} from '@cdo/apps/localization';
 import {useBrowserTextToSpeech} from '@cdo/apps/sharedComponents/BrowserTextToSpeechWrapper';
 import {isBrowserTtsEnabledForLocale} from '@cdo/apps/util/BrowserTextToSpeech';
+import {languageOf} from '@cdo/apps/util/locale';
 import {Voices} from '@cdo/generated-scripts/sharedVoices';
 
 import {AudioQueueContext} from './AudioQueue';
@@ -15,7 +16,7 @@ import moduleStyles from './inline-audio.module.scss';
 
 const TTS_URL = 'https://tts.code.org';
 const LOCALIZE_SOURCE_LANGUAGE = 'source';
-// Another speech control took over; the student chose that audio instead.
+// Error codes a speech gets when another button's speech cancels it.
 const SPEECH_INTERRUPTIONS = ['interrupted', 'canceled'];
 
 // pulled from the example here https://developers.google.com/web/updates/2018/11/web-audio-autoplay
@@ -31,10 +32,6 @@ const AUDIO_ENABLING_DOM_EVENTS = [
   'keydown',
   'keyup',
 ];
-
-function languageOf(locale) {
-  return locale.split(/[-_]/)[0].toLowerCase();
-}
 
 class InlineAudio extends React.Component {
   static propTypes = {
