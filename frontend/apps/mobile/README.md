@@ -219,12 +219,16 @@ Appstore, a different WebView. They do not replace a real tablet.
 
 Debug builds allow WebView debugging. In desktop Chrome, open
 `chrome://inspect`, or forward the socket and use the DevTools protocol
-directly (`.agents/skills/mobile-device-testing` has scripts for this):
+directly with the scripts in `.agents/skills/mobile-device-testing`. From
+the repository root:
 
 ```bash
-adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof org.codeai)
+.agents/skills/mobile-device-testing/scripts/forward.sh   # prints 9222
 curl -s localhost:9222/json
 ```
+
+`forward.sh` picks the app process of the profile on screen; with a child
+profile in use, the app runs once per profile.
 
 Release builds do not allow it; inspect them with screenshots
 (`adb exec-out screencap -p > screen.png`) and the accessibility tree

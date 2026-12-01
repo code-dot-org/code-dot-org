@@ -37,29 +37,40 @@ async function connect() {
     socket.onerror = () => reject(new Error('cannot connect to the page'));
   });
   let nextId = 0;
+  // Commands awaiting an answer, by id: their answer handler and timeout.
   const pending = new Map();
   socket.onmessage = event => {
     const message = JSON.parse(event.data);
-    pending.get(message.id)?.(message);
-    pending.delete(message.id);
+    pending.get(message.id)?.answer(message);
   };
   return {
     send(method, params = {}) {
       const id = ++nextId;
       socket.send(JSON.stringify({id, method, params}));
       return new Promise((resolve, reject) => {
-        pending.set(id, message =>
-          message.error
-            ? reject(new Error(message.error.message))
-            : resolve(message.result),
-        );
-        setTimeout(
-          () => reject(new Error(`no answer to ${method}`)),
-          COMMAND_TIMEOUT_MS,
-        );
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          reject(new Error(`no answer to ${method}`));
+        }, COMMAND_TIMEOUT_MS);
+        pending.set(id, {
+          timer,
+          answer(message) {
+            clearTimeout(timer);
+            pending.delete(id);
+            if (message.error) {
+              reject(new Error(message.error.message));
+            } else {
+              resolve(message.result);
+            }
+          },
+        });
       });
     },
     close() {
+      for (const {timer} of pending.values()) {
+        clearTimeout(timer);
+      }
+      pending.clear();
       socket.close();
     },
   };
@@ -133,5 +144,3 @@ try {
   console.error(error.message);
   process.exitCode = 1;
 }
-// Pending command timers would otherwise keep the process alive.
-process.exit();

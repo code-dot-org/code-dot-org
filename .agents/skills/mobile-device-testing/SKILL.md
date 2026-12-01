@@ -11,8 +11,11 @@ lists what to check for a change. This skill is how to check it.
 
 Scripts in `scripts/`:
 
-- `forward.sh [serial] [port]`: forwards the app's WebView DevTools socket
-  to `localhost:<port>` (default 9222) and prints the port. Debug builds only.
+- `forward.sh [serial] [port]`: forwards the WebView DevTools socket of the
+  app process that belongs to the device's current user (the profile on
+  screen) to `localhost:<port>` (default 9222) and prints the port. Debug
+  builds only. Fails, saying why, when the app is not running or has no
+  socket yet.
 - `cdp.mjs <port> eval <expression>`, `cdp.mjs <port> eval-file <file>`,
   `cdp.mjs <port> goto <url>`: evaluates in, or navigates, the app's page
   through the DevTools protocol. Node 22, or Node 20 with
@@ -76,9 +79,11 @@ studio.code.org page the app showed (it resumes it). Wait until the
 DevTools socket exists before driving the page:
 
 ```bash
-pid=$(adb shell pidof org.codeai)
-adb shell cat /proc/net/unix | grep -c "webview_devtools_remote_$pid"
+until .agents/skills/mobile-device-testing/scripts/forward.sh; do sleep 1; done
 ```
+
+Avoid `adb shell pidof org.codeai` for this: with a child profile in use,
+the app runs once per profile and `pidof` prints every process.
 
 ## Drive and inspect the page (debug builds)
 

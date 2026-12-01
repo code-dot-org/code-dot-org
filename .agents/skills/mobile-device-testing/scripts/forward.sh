@@ -2,8 +2,11 @@
 # Usage: forward.sh [serial] [port]
 #
 # Forwards localhost:<port> (default 9222) to the DevTools socket of the
-# running org.codeai process and prints the port. Debug builds only. Without
-# a serial, adb picks the only attached device.
+# org.codeai process of the device's current user and prints the port. Debug
+# builds only. Without a serial, adb picks the only attached device.
+#
+# Each Amazon Kids child profile is an Android user with its own app
+# process, so the app can run once per profile.
 set -euo pipefail
 
 serial=${1:-}
@@ -13,9 +16,16 @@ if [ -n "$serial" ]; then
   adb+=(-s "$serial")
 fi
 
-pid=$("${adb[@]}" shell pidof org.codeai | tr -d '\r' || true)
+user=$("${adb[@]}" shell am get-current-user | tr -d '\r')
+# App processes run as u<user>_a<app id>.
+pid=$("${adb[@]}" shell ps -A -o PID,USER,NAME | tr -d '\r' |
+  awk -v owner="u${user}_" '$3 == "org.codeai" && index($2, owner) == 1 {print $1}')
 if [ -z "$pid" ]; then
-  echo "org.codeai is not running" >&2
+  echo "org.codeai is not running for user $user" >&2
+  exit 1
+fi
+if [ "$(wc -w <<<"$pid")" -gt 1 ]; then
+  echo "more than one org.codeai process for user $user: $pid" >&2
   exit 1
 fi
 socket="webview_devtools_remote_$pid"
