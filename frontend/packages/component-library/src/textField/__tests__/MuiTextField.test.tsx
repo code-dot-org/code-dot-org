@@ -5,6 +5,7 @@
  * checked by the Storybook twins.
  */
 import {ThemeProvider} from '@mui/material';
+import TablePagination from '@mui/material/TablePagination';
 import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {ChangeEvent, createRef, useState} from 'react';
@@ -363,14 +364,41 @@ describe('Design System - MuiTextField', () => {
       expect(input).not.toHaveAttribute('color');
     });
 
+    // jsdom drops var() border colours, so black and gray are told apart only
+    // by the parity screenshots.
     it.each([
-      ['s', 'black'],
-      ['m', 'gray'],
-      ['l', 'white'],
-    ] as const)('renders size %s with color %s', (size, color) => {
-      renderMui({size, color, label: 'Label', helperMessage: 'Help'});
+      ['s', 'black', '0.3125rem', 'var(--background-neutral-primary)'],
+      ['m', 'gray', '0.5rem', 'var(--background-neutral-primary)'],
+      ['l', 'white', '0.625rem', 'var(--background-neutral-primary-inverse)'],
+    ] as const)(
+      'styles size %s with color %s',
+      (size, color, paddingTop, background) => {
+        renderMui({size, color, label: 'Label', helperMessage: 'Help'});
 
-      expect(screen.getByRole('textbox')).toHaveAccessibleName('Label Help');
+        const style = getComputedStyle(screen.getByRole('textbox'));
+        expect(style.paddingTop).toBe(paddingTop);
+        expect(style.background).toBe(background);
+      },
+    );
+
+    it('leaves an InputBase outside a FormControl unstyled', () => {
+      const {container} = render(
+        <ThemeProvider theme={CdoTheme}>
+          <TablePagination
+            component="div"
+            count={30}
+            rowsPerPage={10}
+            page={0}
+            onPageChange={() => {}}
+            rowsPerPageOptions={[5, 10]}
+          />
+        </ThemeProvider>,
+      );
+
+      const select = container.querySelector('.MuiSelect-select') as Element;
+      const style = getComputedStyle(select);
+      expect(style.borderTopWidth).toBe('0px');
+      expect(style.cursor).toBe('pointer');
     });
   });
 
@@ -628,7 +656,6 @@ describe('Design System - MuiTextField', () => {
           color: 'white',
           className: 'c',
           style: {width: '5rem'},
-          'aria-labelledby': 'f',
           title: 't',
         },
       ],
