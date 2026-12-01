@@ -203,6 +203,12 @@ module.exports = {
             message:
               'DSCO Divider is deprecated. Import Divider from @mui/material; CdoTheme colors it. See frontend/packages/component-library/src/divider/README.md for the legacy color and margin props.',
           },
+          {
+            name: '@code-dot-org/component-library/textField',
+            importNames: ['default', 'TextFieldProps'],
+            message:
+              "DSCO TextField is deprecated. Use import {MuiTextField as TextField} from '@code-dot-org/component-library/textField'. To move a file, run the codemod frontend/packages/component-library/codemods/textField-to-mui.ts.",
+          },
         ],
         patterns: [
           {
