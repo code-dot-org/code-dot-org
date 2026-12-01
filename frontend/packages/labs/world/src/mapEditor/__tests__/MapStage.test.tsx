@@ -15,7 +15,7 @@
 // this pane — the same functions the stage uses, so a test and the stage
 // cannot disagree about where anything is.
 
-import {act, fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import {
   afterAll,
   afterEach,
@@ -347,6 +347,27 @@ describe('removing and placing', () => {
 
     expect(written().actors.map(actor => actor.id)).toEqual(['b']);
     expect(selectedId()).toBeNull();
+  });
+
+  it('changes what the selection is drawn in front of, by button and by key', () => {
+    const map = doc();
+    const {canvas, written, ...view} = mount(map);
+    fireEvent.keyDown(canvas, {key: 'ArrowRight'});
+    const order = within(view.getByRole('group', {name: 'Order'}));
+    expect(order.getByText('Behind the other actor')).toBeInTheDocument();
+
+    fireEvent.click(order.getByRole('button', {name: 'Bring to Front'}));
+
+    expect(written().actors.map(actor => actor.id)).toEqual(['b', 'a']);
+    expect(order.getByText('In front of the other actor')).toBeInTheDocument();
+    expect(order.getByRole('button', {name: 'Send to Back'})).toHaveAttribute(
+      'aria-keyshortcuts',
+      'End',
+    );
+
+    fireEvent.keyDown(canvas, {key: 'End'});
+
+    expect(written().actors.map(actor => actor.id)).toEqual(['a', 'b']);
   });
 
   it('asks for undo and redo by the usual keys, in either mode', () => {

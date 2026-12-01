@@ -365,6 +365,88 @@ export function drawOrder(
     .map(({actor}) => actor);
 }
 
+/** The four ways to change what a placement is drawn in front of. */
+export type DrawMove = 'front' | 'forward' | 'backward' | 'back';
+
+/**
+ * How many placements on the same layer are drawn before `id` (`below`, so
+ * behind it) and after it (`above`, in front of it); none if the map does
+ * not hold it.
+ */
+export function drawStanding(
+  doc: MapDoc,
+  id: string,
+): {below: number; above: number} | undefined {
+  const at = doc.actors.findIndex(actor => actor.id === id);
+  if (at < 0) {
+    return undefined;
+  }
+  const layer = layerOfPlacement(doc.actors[at]);
+  const peers = doc.actors
+    .map((actor, index) => ({actor, index}))
+    .filter(
+      ({actor, index}) => index !== at && layerOfPlacement(actor) === layer,
+    );
+  const below = peers.filter(({index}) => index < at).length;
+  return {below, above: peers.length - below};
+}
+
+/**
+ * Placement `id` moved in the drawing order of its own layer, which is its
+ * order in the document (`drawOrder`).
+ *
+ * Forward and backward step past the nearest placement that `overlaps` it,
+ * since stepping past one on the far side of the map changes nothing that
+ * is seen; with none overlapping, they go as far as front and back would.
+ * The same document when there is nowhere to go.
+ */
+export function withPlacementDrawn(
+  doc: MapDoc,
+  id: string,
+  move: DrawMove,
+  overlaps: (a: Placement, b: Placement) => boolean = () => true,
+): MapDoc {
+  const at = doc.actors.findIndex(actor => actor.id === id);
+  if (at < 0) {
+    return doc;
+  }
+  const self = doc.actors[at];
+  const layer = layerOfPlacement(self);
+  const peers = doc.actors
+    .map((actor, index) => ({actor, index}))
+    .filter(
+      ({actor, index}) => index !== at && layerOfPlacement(actor) === layer,
+    );
+  const ahead = peers.filter(({index}) => index > at);
+  const behind = peers.filter(({index}) => index < at);
+  const near = (list: typeof peers) =>
+    list.find(({actor}) => overlaps(self, actor))?.index;
+  // Where in the document it goes, as the index it is put after or before.
+  let after: number | undefined;
+  let before: number | undefined;
+  if (move === 'front' || move === 'forward') {
+    if (!ahead.length) {
+      return doc;
+    }
+    const last = ahead[ahead.length - 1].index;
+    after = move === 'front' ? last : (near(ahead) ?? last);
+  } else {
+    if (!behind.length) {
+      return doc;
+    }
+    const first = behind[0].index;
+    before = move === 'back' ? first : (near([...behind].reverse()) ?? first);
+  }
+  const rest = doc.actors.filter((_, index) => index !== at);
+  const target = after ?? before!;
+  const into =
+    (target > at ? target - 1 : target) + (after !== undefined ? 1 : 0);
+  return {
+    ...doc,
+    actors: [...rest.slice(0, into), self, ...rest.slice(into)],
+  };
+}
+
 /** A Blockly workspace as serialized — `{blocks: {blocks: […]}, …}`. */
 export type WorkspaceState = BlocklySerialization;
 

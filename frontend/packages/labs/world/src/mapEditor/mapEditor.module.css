@@ -391,6 +391,19 @@
   margin-left: 0.4rem;
 }
 
+/* What the selection is drawn in front of, and the four buttons that change it. */
+.orderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.orderWords {
+  min-width: 0;
+  color: var(--text-neutral-secondary, var(--text-neutral-primary));
+}
+
 /* The vector pairs (Pos X/Y, Scale X/Y) two-up, each half width. */
 .inspectorGrid {
   display: grid;

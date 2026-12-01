@@ -11,6 +11,8 @@ import {describe, expect, it} from 'vitest';
 import {placementKey} from '../../blockly/mapPlacements';
 import type {Placement, Transform, View} from '../mapModel';
 import {
+  boundsOf,
+  boundsOverlap,
   cellAt,
   cursorStep,
   drawnSize,
@@ -642,5 +644,44 @@ describe('the keyboard cursor, with an actor in hand', () => {
       column: 2,
       row: 2,
     });
+  });
+});
+
+describe('boundsOf', () => {
+  it('is the drawn box around the position, scaled', () => {
+    const actors = [at('a', 100, 50, {scale: {x: 2, y: 1}})];
+    expect(boundsOf(actors[0], actors, undefined)).toEqual({
+      left: 68,
+      top: 34,
+      right: 132,
+      bottom: 66,
+    });
+  });
+
+  it('grows to hold a turned box', () => {
+    const actors = [at('a', 0, 0, {rotation: 45})];
+    const bounds = boundsOf(actors[0], actors, undefined)!;
+    expect(bounds.right).toBeCloseTo(16 * Math.SQRT2);
+    expect(bounds.top).toBeCloseTo(-16 * Math.SQRT2);
+  });
+
+  it('is nothing for a placement with no position', () => {
+    const loose: Placement = {type: 'actors/coin', id: 'a'};
+    expect(boundsOf(loose, [loose], undefined)).toBeUndefined();
+  });
+});
+
+describe('boundsOverlap', () => {
+  const box = (left: number, top: number) => ({
+    left,
+    top,
+    right: left + 32,
+    bottom: top + 32,
+  });
+
+  it('is true for shared area and false for edges that only touch', () => {
+    expect(boundsOverlap(box(0, 0), box(16, 16))).toBe(true);
+    expect(boundsOverlap(box(0, 0), box(32, 0))).toBe(false);
+    expect(boundsOverlap(box(0, 0), box(0, 64))).toBe(false);
   });
 });

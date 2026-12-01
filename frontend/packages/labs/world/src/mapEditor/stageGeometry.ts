@@ -393,6 +393,61 @@ export function hitTest(
   return undefined;
 }
 
+/** A rectangle on the map, by its edges. */
+export interface Bounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * The upright rectangle around a placement as drawn, through its own
+ * transform; none for one with no position, which is not on the canvas.
+ */
+export function boundsOf(
+  actor: Placement,
+  actors: readonly Placement[],
+  sizes: KindSizes,
+  scales: KindScales = undefined,
+  placementSizes: PlacementSizes = undefined,
+): Bounds | undefined {
+  if (!positionOf(actor)) {
+    return undefined;
+  }
+  const t = worldTransformOf(actor, actors, scales);
+  const box = placementSize(actor, sizes, placementSizes);
+  const a = t.rotation * DEG2RAD;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const shear = Math.tan(t.skew * DEG2RAD);
+  // `toLocalFrame` run forwards: scale, rotate, shear, shift.
+  const corners = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([sx, sy]) => {
+    const x = ((sx * box.width) / 2) * t.scale.x;
+    const y = ((sy * box.height) / 2) * t.scale.y;
+    const rx = x * cos - y * sin;
+    const ry = x * sin + y * cos;
+    return {x: t.pos.x + rx, y: t.pos.y + ry + shear * rx};
+  });
+  const xs = corners.map(corner => corner.x);
+  const ys = corners.map(corner => corner.y);
+  return {
+    left: Math.min(...xs),
+    top: Math.min(...ys),
+    right: Math.max(...xs),
+    bottom: Math.max(...ys),
+  };
+}
+
+/** Whether two rectangles share any area; touching edges do not. */
+export const boundsOverlap = (a: Bounds, b: Bounds): boolean =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
 /**
  * The points a brush stroke passes through between two pointer samples,
  * `from` excluded and `to` included (specs/SHELL_PLAN.md, step 3).

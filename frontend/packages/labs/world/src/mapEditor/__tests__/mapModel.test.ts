@@ -14,6 +14,8 @@ import {
   addWorldLayer,
   clampTiles,
   drawOrder,
+  drawStanding,
+  type DrawMove,
   extentOf,
   hasScript,
   layerName,
@@ -29,6 +31,7 @@ import {
   worldLayersOf,
   type WorldLayerDoc,
   withPlacementLayer,
+  withPlacementDrawn,
   withBackground,
   withScreenBackground,
   renamePlacementReferences,
@@ -807,5 +810,64 @@ describe('withEventHandler', () => {
       'world_on_Space_CreatedEvent',
     );
     expect(added.blocks!.blocks!.blocks).toHaveLength(1);
+  });
+});
+
+describe('withPlacementDrawn', () => {
+  const placed = (id: string, layer?: string): Placement => ({
+    type: 'actors/coin',
+    id,
+    ...(layer ? {layer} : {}),
+  });
+  /** a b c d on the default layer, with x on another between them. */
+  const map: MapDoc = {
+    ...parseMap(doc({actors: []})),
+    actors: [
+      placed('a'),
+      placed('b'),
+      placed('x', 'sky'),
+      placed('c'),
+      placed('d'),
+    ],
+  };
+  const order = (next: MapDoc) => next.actors.map(actor => actor.id).join('');
+  const moved = (
+    id: string,
+    move: DrawMove,
+    overlaps?: (a: Placement, b: Placement) => boolean,
+  ) => order(withPlacementDrawn(map, id, move, overlaps));
+
+  it('brings to the front and sends to the back of its own layer', () => {
+    expect(moved('b', 'front')).toBe('axcdb');
+    expect(moved('c', 'back')).toBe('cabxd');
+    // The sky's one placement is the whole of its layer.
+    expect(withPlacementDrawn(map, 'x', 'front')).toBe(map);
+  });
+
+  it('steps one past its neighbor when everything overlaps', () => {
+    expect(moved('a', 'forward')).toBe('baxcd');
+    // Past c, the next on its layer, not past the sky's x.
+    expect(moved('b', 'forward')).toBe('axcbd');
+    expect(moved('d', 'backward')).toBe('abxdc');
+  });
+
+  it('steps past the nearest one it overlaps, not one it does not', () => {
+    const touches = (_: Placement, other: Placement) => other.id === 'd';
+    expect(moved('a', 'forward', touches)).toBe('bxcda');
+    const none = () => false;
+    expect(moved('b', 'forward', none)).toBe('axcdb');
+    expect(moved('c', 'backward', none)).toBe('cabxd');
+  });
+
+  it('is the same map where there is nowhere to go, or no such placement', () => {
+    expect(withPlacementDrawn(map, 'd', 'forward')).toBe(map);
+    expect(withPlacementDrawn(map, 'a', 'back')).toBe(map);
+    expect(withPlacementDrawn(map, 'nobody', 'front')).toBe(map);
+  });
+
+  it('says how many on its layer are behind it and in front', () => {
+    expect(drawStanding(map, 'b')).toEqual({below: 1, above: 2});
+    expect(drawStanding(map, 'x')).toEqual({below: 0, above: 0});
+    expect(drawStanding(map, 'nobody')).toBeUndefined();
   });
 });

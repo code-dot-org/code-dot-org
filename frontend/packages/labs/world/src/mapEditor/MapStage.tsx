@@ -130,6 +130,9 @@ import {
   withMapEffects,
   withPlacementEffects,
   withPlacementLayer,
+  withPlacementDrawn,
+  drawStanding,
+  type DrawMove,
   withBackground,
   withScreenBackground,
   withEventHandler,
@@ -162,6 +165,8 @@ import {
   drawnSize,
   fitView,
   hitTest,
+  boundsOf,
+  boundsOverlap,
   strokePoints,
   nextSelection,
   panIntoView,
@@ -205,6 +210,37 @@ const MIN_BOX = 8;
 /** How far a keyboard step resizes by, and turns by. */
 const RESIZE_STEP = 8;
 const TURN_STEP = 15;
+
+/** The keys that change what the selection is drawn in front of, as Inkscape's. */
+const ORDER_KEYS: Record<string, DrawMove> = {
+  Home: 'front',
+  PageUp: 'forward',
+  PageDown: 'backward',
+  End: 'back',
+};
+
+/** The four order actions, front first, with their icons and keys. */
+const ORDER_ACTIONS: ReadonlyArray<{
+  move: DrawMove;
+  label: string;
+  icon: string;
+  key: string;
+}> = [
+  {move: 'front', label: 'Bring to Front', icon: 'bring-front', key: 'Home'},
+  {
+    move: 'forward',
+    label: 'Bring Forward',
+    icon: 'bring-forward',
+    key: 'PageUp',
+  },
+  {
+    move: 'backward',
+    label: 'Send Backward',
+    icon: 'send-backward',
+    key: 'PageDown',
+  },
+  {move: 'back', label: 'Send to Back', icon: 'send-back', key: 'End'},
+];
 /** How big a grip is drawn and grabbed, in SCREEN pixels at any zoom. */
 const HANDLE_SIZE = 9;
 /**
@@ -1031,6 +1067,51 @@ export const MapStage = ({
   const deleteActor = (id: string) => {
     commit(withoutPlacement(mapRef.current, id));
     setSelectedId(null);
+  };
+
+  /** Whether two placements share any of the map, as drawn. */
+  const overlapsOnMap = (a: Placement, b: Placement): boolean => {
+    const actors = mapRef.current.actors;
+    const one = boundsOf(a, actors, sizes, scales, placementSizes);
+    const other = boundsOf(b, actors, sizes, scales, placementSizes);
+    // One that is not on the canvas may be anywhere, so it counts.
+    return !one || !other || boundsOverlap(one, other);
+  };
+
+  /** Move placement `id` in its layer's drawing order, and say where it is. */
+  const reorder = (id: string, move: DrawMove) => {
+    const next = withPlacementDrawn(mapRef.current, id, move, overlapsOnMap);
+    if (next !== mapRef.current) {
+      commit(next);
+    }
+    say(`${id}: ${standingWords(next, id)}`);
+  };
+
+  /** Where a placement is drawn among those on its layer, in words. */
+  const standingWords = (doc: MapDoc, id: string): string => {
+    const standing = drawStanding(doc, id);
+    if (!standing) {
+      return '';
+    }
+    const {below, above} = standing;
+    const others = below + above;
+    const theOthers = others === 1 ? 'the other actor' : `the other ${others}`;
+    const placement = doc.actors.find(actor => actor.id === id);
+    const layer =
+      layers.length > 1 && placement
+        ? layers.find(one => one.id === layerOfPlacement(placement))
+        : undefined;
+    const where = layer ? ` on the ${layerName(layer)} layer` : '';
+    if (!others) {
+      return `Nothing else is${where || ' on its layer'}`;
+    }
+    if (!below) {
+      return `Behind ${theOthers}${where}`;
+    }
+    if (!above) {
+      return `In front of ${theOthers}${where}`;
+    }
+    return `In front of ${below}, behind ${above}${where}`;
   };
 
   /** The map as it is mid-gesture, drawn and previewed, not yet written. */
@@ -2871,6 +2952,12 @@ export const MapStage = ({
       turnSelection(event.key === ']' ? TURN_STEP : -TURN_STEP);
       return;
     }
+    const move = ORDER_KEYS[event.key];
+    if (move && selectedId && !isReadOnly) {
+      event.preventDefault();
+      reorder(selectedId, move);
+      return;
+    }
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       event.preventDefault();
       cycleSelection(1);
@@ -4207,6 +4294,29 @@ export const MapStage = ({
               }
             />
           )}
+          {/* Not disabled at either end: a button that goes dead under the
+              press drops keyboard focus, and the words say it is there. */}
+          <div className={styles.orderRow} role="group" aria-label="Order">
+            <Typography
+              variant="body3"
+              component="span"
+              className={styles.orderWords}
+            >
+              {standingWords(map, selectedActor.id)}
+            </Typography>
+            <div className={styles.inspectorActions}>
+              {ORDER_ACTIONS.map(({move, label, icon, key}) => (
+                <IconAction
+                  key={move}
+                  label={label}
+                  icon={icon}
+                  aria-keyshortcuts={key}
+                  disabled={isReadOnly}
+                  onClick={() => reorder(selectedActor.id, move)}
+                />
+              ))}
+            </div>
+          </div>
           {cameraSection}
           {scrollSection}
           {traitsPending && (
