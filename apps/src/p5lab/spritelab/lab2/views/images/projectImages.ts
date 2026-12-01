@@ -15,6 +15,7 @@ import {
 } from '@cdo/apps/p5lab/spritelab/lab2/imageGallery';
 import {getImageThumbnail} from '@cdo/apps/p5lab/spritelab/lab2/imageTrim';
 import {RuntimeAnimationProps} from '@cdo/apps/p5lab/spritelab/lab2/types';
+import {displayTextFromImage} from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/sentenceLocalization';
 
 /** An animation's fields as the Images tab reads them: any may be missing
     on an image a project saved before the field existed. */
@@ -50,6 +51,18 @@ export interface ProjectImage {
     frameSize: {x: number; y: number};
     poses: AnimationPoses;
   };
+}
+
+/** Screen reader name: the words the image was made from, else its name. */
+export function imageSpokenName(props: ImageProps): string {
+  const generation = props.generation;
+  // Skip typed edits: "make it blue" describes a change, not the picture.
+  const describes =
+    generation && !(generation.editedPrevious && !generation.choices);
+  const description = describes
+    ? displayTextFromImage(generation).replace(/\.$/, '')
+    : '';
+  return description || props.name || 'image';
 }
 
 /** The project's images in gallery order. */

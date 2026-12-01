@@ -103,6 +103,24 @@ describe('WorldTab palette', () => {
     );
   });
 
+  it('reads a generated image by the words it was made from', () => {
+    const hero = animationList.propsByKey.k2;
+    Object.assign(animationList.propsByKey, {
+      k2: {...hero, generation: {imageType: 'sprite', prompt: 'A spooky cat.'}},
+    });
+    try {
+      renderTab({world: {grid: [[{image: 'Hero', kind: 'sprite'}]]}});
+      const radio = screen.getByRole('radio', {name: /^A spooky cat, sprite/});
+      expect(
+        screen.getByRole('gridcell', {name: /^A spooky cat, sprite/})
+      ).toBeTruthy();
+      fireEvent.click(radio);
+      expect(screen.getByText('A spooky cat chosen.')).toBeTruthy();
+    } finally {
+      animationList.propsByKey.k2 = hero;
+    }
+  });
+
   it('drops a dragged item onto the cell under the pointer', () => {
     const {onPaintCell, onSelect} = renderTab();
     const stone = screen.getByRole('radio', {name: /Stone, block/});

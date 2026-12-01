@@ -1,5 +1,12 @@
 import {CHARACTER_STRIP_BASE_FRAME} from '@cdo/apps/p5lab/spritelab/lab2/characterAnimations';
-import {listProjectImages} from '@cdo/apps/p5lab/spritelab/lab2/views/images/projectImages';
+import {
+  imageSpokenName,
+  listProjectImages,
+} from '@cdo/apps/p5lab/spritelab/lab2/views/images/projectImages';
+import {
+  promptText,
+  sentenceFor,
+} from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/sentences';
 
 const thumbs: Record<string, string> = {};
 jest.mock('@cdo/apps/p5lab/spritelab/lab2/imageTrim', () => ({
@@ -144,5 +151,56 @@ describe('listProjectImages', () => {
       expect(ready.tileFrame).toBeUndefined();
       expect(single.tileFrame).toBeUndefined();
     });
+  });
+});
+
+describe('imageSpokenName', () => {
+  it('reads the words a sentence-built image was made from', () => {
+    const sentence = sentenceFor('sprite', 'character');
+    const choices = {adjective: 'spooky', creature: 'cat'};
+    expect(
+      imageSpokenName({
+        name: 'Sprite 3',
+        generation: {
+          prompt: promptText(sentence, choices, {
+            useModelFacingTextVariant: true,
+          }),
+          imageType: 'sprite',
+          subject: 'character',
+          sentenceId: sentence.id,
+          choices,
+        } as never,
+      })
+    ).toBe(promptText(sentence, choices).replace(/\.$/, ''));
+  });
+
+  it('reads a typed prompt', () => {
+    expect(
+      imageSpokenName({
+        name: 'Sprite 4',
+        generation: {
+          prompt: 'a dragon made of cheese.',
+          imageType: 'sprite',
+        } as never,
+      })
+    ).toBe('a dragon made of cheese');
+  });
+
+  it('falls back to the name for a typed change to the previous picture', () => {
+    expect(
+      imageSpokenName({
+        name: 'Sprite 5',
+        generation: {
+          prompt: 'make it blue',
+          imageType: 'sprite',
+          editedPrevious: true,
+        } as never,
+      })
+    ).toBe('Sprite 5');
+  });
+
+  it('falls back to the name, then a generic word', () => {
+    expect(imageSpokenName({name: 'Stone'})).toBe('Stone');
+    expect(imageSpokenName({})).toBe('image');
   });
 });
