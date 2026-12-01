@@ -6,8 +6,6 @@ require 'tempfile'
 
 class ImageModerationTest < Minitest::Test
   def setup
-    @image_body = StringIO.new('fake-image-body')
-    @content_type = 'image/png'
     CDO.stubs(
       azure_ai_content_safety_key: 'fakekey',
       azure_ai_content_safety_endpoint: 'https://fake.endpoint'
@@ -21,16 +19,16 @@ class ImageModerationTest < Minitest::Test
     sample = {'categoriesAnalysis' => [{'category' => 'Sexual', 'severity' => 2}]}
     AzureAiContentSafety.any_instance.expects(:moderate_image).returns(sample).once
 
-    assert_equal sample, ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
-    assert_equal sample, ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
+    assert_equal sample, ImageModeration.moderate_image(blob, 'image/png')
+    assert_equal sample, ImageModeration.moderate_image(blob, 'image/png')
   end
 
   def test_different_bytes_are_cached_separately
     sample = {'categoriesAnalysis' => []}
     AzureAiContentSafety.any_instance.expects(:moderate_image).returns(sample).twice
 
-    ImageModeration.moderate_image(StringIO.new(tiny_png_blob(100, 100)), 'image/png')
-    ImageModeration.moderate_image(StringIO.new(tiny_png_blob(100, 101)), 'image/png')
+    ImageModeration.moderate_image(tiny_png_blob(100, 100), 'image/png')
+    ImageModeration.moderate_image(tiny_png_blob(100, 101), 'image/png')
   end
 
   def test_failed_moderation_is_not_cached
@@ -40,8 +38,8 @@ class ImageModerationTest < Minitest::Test
     AzureAiContentSafety.any_instance.expects(:moderate_image).twice.
       raises(AzureAiContentSafety::RequestFailed.new('Test error')).then.returns(sample)
 
-    assert_nil ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
-    assert_equal sample, ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
+    assert_nil ImageModeration.moderate_image(blob, 'image/png')
+    assert_equal sample, ImageModeration.moderate_image(blob, 'image/png')
   end
 
   def test_returns_nil_when_missing_api_key
@@ -52,28 +50,28 @@ class ImageModerationTest < Minitest::Test
       context: {endpoint: CDO.azure_ai_content_safety_endpoint}
     )
     blob = tiny_png_blob(100, 100)
-    assert_nil ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
+    assert_nil ImageModeration.moderate_image(blob, 'image/png')
   end
 
   def test_uses_azure_when_api_key_present
     blob = tiny_png_blob(100, 100)
     sample = {'categoriesAnalysis' => []}
-    AzureAiContentSafety.any_instance.expects(:moderate_image).with do |io|
-      io.read == blob
+    AzureAiContentSafety.any_instance.expects(:moderate_image).with do |bytes|
+      bytes == blob
     end.returns(sample).once
-    assert_equal sample, ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
+    assert_equal sample, ImageModeration.moderate_image(blob, 'image/png')
   end
 
   def test_scales_small_images_before_azure
     blob = tiny_png_blob(10, 10)
     sample = {'categoriesAnalysis' => []}
     captured_bytes = nil
-    AzureAiContentSafety.any_instance.expects(:moderate_image).with do |io|
-      captured_bytes = io.read
+    AzureAiContentSafety.any_instance.expects(:moderate_image).with do |bytes|
+      captured_bytes = bytes
       true
     end.returns(sample).once
 
-    assert_equal sample, ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
+    assert_equal sample, ImageModeration.moderate_image(blob, 'image/png')
 
     out = MiniMagick::Image.read(captured_bytes)
     assert_operator out.width, :>=, ImageModeration::MIN_MODERATION_DIMENSION
@@ -83,18 +81,18 @@ class ImageModerationTest < Minitest::Test
   def test_large_images_pass_through_unscaled
     blob = tiny_png_blob(100, 100)
     sample = {'categoriesAnalysis' => []}
-    AzureAiContentSafety.any_instance.expects(:moderate_image).with do |io|
-      io.read == blob
+    AzureAiContentSafety.any_instance.expects(:moderate_image).with do |bytes|
+      bytes == blob
     end.returns(sample).once
 
-    assert_equal sample, ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
+    assert_equal sample, ImageModeration.moderate_image(blob, 'image/png')
   end
 
   def test_scales_down_wide_images_exceeding_max_dimension
     blob = tiny_png_blob(7300, 100)
-    io, ct = ImageModeration.scale_image_for_moderation_if_needed(StringIO.new(blob), 'image/png')
+    bytes, ct = ImageModeration.scale_image_for_moderation_if_needed(blob, 'image/png')
     assert_equal 'image/png', ct
-    out = MiniMagick::Image.read(io.read)
+    out = MiniMagick::Image.read(bytes)
     assert_operator out.width, :<=, ImageModeration::MAX_MODERATION_DIMENSION
     assert_operator out.height, :<=, ImageModeration::MAX_MODERATION_DIMENSION
     assert_operator out.width, :>=, ImageModeration::MIN_MODERATION_DIMENSION
@@ -103,25 +101,25 @@ class ImageModerationTest < Minitest::Test
 
   def test_scales_down_tall_images_exceeding_max_dimension
     blob = tiny_png_blob(100, 7300)
-    io, ct = ImageModeration.scale_image_for_moderation_if_needed(StringIO.new(blob), 'image/png')
+    bytes, ct = ImageModeration.scale_image_for_moderation_if_needed(blob, 'image/png')
     assert_equal 'image/png', ct
-    out = MiniMagick::Image.read(io.read)
+    out = MiniMagick::Image.read(bytes)
     assert_operator out.width, :<=, ImageModeration::MAX_MODERATION_DIMENSION
     assert_operator out.height, :<=, ImageModeration::MAX_MODERATION_DIMENSION
   end
 
   def test_scales_down_large_real_image_exceeding_max_byte_size
     blob = large_png_blob_over_max_size
-    io, ct = ImageModeration.scale_image_for_moderation_if_needed(StringIO.new(blob), 'image/png')
-    assert_operator io.read.bytesize, :<=, ImageModeration::MAX_MODERATION_SIZE
+    bytes, ct = ImageModeration.scale_image_for_moderation_if_needed(blob, 'image/png')
+    assert_operator bytes.bytesize, :<=, ImageModeration::MAX_MODERATION_SIZE
     assert_equal 'image/png', ct
   end
 
   def test_scales_down_large_jpeg_exceeding_max_byte_size
     blob = large_jpeg_blob_over_max_size
     assert_operator blob.bytesize, :>, ImageModeration::MAX_MODERATION_SIZE
-    io, ct = ImageModeration.scale_image_for_moderation_if_needed(StringIO.new(blob), 'image/jpeg')
-    assert_operator io.read.bytesize, :<=, ImageModeration::MAX_MODERATION_SIZE
+    bytes, ct = ImageModeration.scale_image_for_moderation_if_needed(blob, 'image/jpeg')
+    assert_operator bytes.bytesize, :<=, ImageModeration::MAX_MODERATION_SIZE
     assert_equal 'image/jpeg', ct
   end
 
@@ -131,9 +129,9 @@ class ImageModerationTest < Minitest::Test
   # not achievable on the short side after the MAX downscale for such ratios.
   def test_extreme_ratio_image_satisfies_max_dimension_constraints
     blob = tiny_png_blob(8000, 40)
-    io, ct = ImageModeration.scale_image_for_moderation_if_needed(StringIO.new(blob), 'image/png')
+    bytes, ct = ImageModeration.scale_image_for_moderation_if_needed(blob, 'image/png')
     assert_equal 'image/png', ct
-    out = MiniMagick::Image.read(io.read)
+    out = MiniMagick::Image.read(bytes)
     assert_operator out.width, :<=, ImageModeration::MAX_MODERATION_DIMENSION
     assert_operator out.height, :<=, ImageModeration::MAX_MODERATION_DIMENSION
   end
@@ -142,9 +140,8 @@ class ImageModerationTest < Minitest::Test
   # Verifies both downscaling passes run sequentially and all constraints are met.
   def test_oversized_dimension_and_bytes_satisfies_all_constraints
     blob = large_png_blob_over_max_size_and_dimension
-    io, ct = ImageModeration.scale_image_for_moderation_if_needed(StringIO.new(blob), 'image/png')
+    bytes, ct = ImageModeration.scale_image_for_moderation_if_needed(blob, 'image/png')
     assert_equal 'image/png', ct
-    bytes = io.read
     out = MiniMagick::Image.read(bytes)
     assert_operator out.width, :<=, ImageModeration::MAX_MODERATION_DIMENSION
     assert_operator out.height, :<=, ImageModeration::MAX_MODERATION_DIMENSION
@@ -159,13 +156,13 @@ class ImageModerationTest < Minitest::Test
       test_err,
       context: {reported_content_type: 'image/png', actual_content_type: 'image/png'}
     )
-    assert_nil ImageModeration.moderate_image(StringIO.new(blob), 'image/png')
+    assert_nil ImageModeration.moderate_image(blob, 'image/png')
   end
 
   def test_raises_for_unrecognized_image_format
     AzureAiContentSafety.expects(:new).never
     assert_raises AzureAiContentSafety::UnsupportedContentType do
-      ImageModeration.moderate_image(StringIO.new('not-an-image'), 'any')
+      ImageModeration.moderate_image('not-an-image', 'any')
     end
   end
 
@@ -174,7 +171,7 @@ class ImageModerationTest < Minitest::Test
     sample = {'categoriesAnalysis' => []}
     AzureAiContentSafety.any_instance.expects(:moderate_image).returns(sample).once
 
-    result = ImageModeration.moderate_image(StringIO.new(blob), 'any')
+    result = ImageModeration.moderate_image(blob, 'any')
     assert_equal sample, result
   end
 
