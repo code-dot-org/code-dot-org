@@ -510,6 +510,8 @@ class TopInstructions extends Component {
     this.instructions = ref;
   };
 
+  longInstructionsRef = React.createRef();
+
   renderInstructions(isCSF) {
     const {
       longInstructions,
@@ -565,16 +567,18 @@ class TopInstructions extends Component {
         );
       } else {
         return (
-          <Instructions
-            ref={this.setInstructionsRef}
-            instructions={longInstructions}
-            onResize={this.adjustMaxNeededHeight}
-            inTopPane
-            isImmersiveButtonHasRoundBorders
-            isLegacyImmersiveStyles={isOldPurpleColorHeader}
-            isBlockly={isBlockly}
-            noInstructionsWhenCollapsed={noInstructionsWhenCollapsed}
-          />
+          <div ref={this.longInstructionsRef}>
+            <Instructions
+              ref={this.setInstructionsRef}
+              instructions={longInstructions}
+              onResize={this.adjustMaxNeededHeight}
+              inTopPane
+              isImmersiveButtonHasRoundBorders
+              isLegacyImmersiveStyles={isOldPurpleColorHeader}
+              isBlockly={isBlockly}
+              noInstructionsWhenCollapsed={noInstructionsWhenCollapsed}
+            />
+          </div>
         );
       }
     }
@@ -689,7 +693,6 @@ class TopInstructions extends Component {
     const passThroughHeaderProps = {
       isMinecraft,
       ttsLongInstructionsUrl,
-      longInstructions,
       hasContainedLevels,
       exampleSolutions,
       isViewingAsInstructorInTraining,
@@ -741,6 +744,7 @@ class TopInstructions extends Component {
               handleTeacherOnlyTabClick={this.handleTeacherOnlyTabClick}
               collapsible={this.props.collapsible}
               handleClickCollapser={this.handleClickCollapser}
+              longInstructionsRef={this.longInstructionsRef}
               {...passThroughHeaderProps}
             />
             <div

@@ -14,7 +14,8 @@ import {AudioQueueContext} from './AudioQueue';
 import moduleStyles from './inline-audio.module.scss';
 
 const TTS_URL = 'https://tts.code.org';
-const BLOCKLY_XML = /<xml[\s\S]*?<\/xml>/g;
+// Another speech control took over; the student chose that audio instead.
+const SPEECH_INTERRUPTIONS = ['interrupted', 'canceled'];
 
 // pulled from the example here https://developers.google.com/web/updates/2018/11/web-audio-autoplay
 const AUDIO_ENABLING_DOM_EVENTS = [
@@ -37,8 +38,8 @@ class InlineAudio extends React.Component {
     textToSpeechEnabled: PropTypes.bool,
     src: PropTypes.string,
     message: PropTypes.string,
-    // Markdown spoken by the browser when the MP3 fails to load.
-    text: PropTypes.string,
+    // Spoken when the MP3 fails to load; rendered text carries LocalizeJS translations.
+    contentRef: PropTypes.shape({current: PropTypes.instanceOf(Element)}),
     style: PropTypes.object,
     ttsAutoplayEnabled: PropTypes.bool,
     isRoundedVolumeIcon: PropTypes.bool,
@@ -180,11 +181,9 @@ class InlineAudio extends React.Component {
   }
 
   getSpeechText() {
-    const text = this.props.text ?? this.props.message;
-    return (
-      text &&
-      text.replaceAll('"???"', 'the question marks').replace(BLOCKLY_XML, '')
-    );
+    return this.props.contentRef?.current?.textContent
+      .trim()
+      .replaceAll('"???"', 'the question marks');
   }
 
   canSpeak() {
@@ -198,20 +197,32 @@ class InlineAudio extends React.Component {
   speakText() {
     const utterance = this.props.speak(this.getSpeechText());
     this.utterance = utterance;
-    const whileOwned = handler => () => {
-      if (this.utterance === utterance) handler();
+    const whileOwned = handler => event => {
+      if (this.utterance === utterance) handler(event);
     };
-    const finish = whileOwned(() => {
-      this.utterance = null;
-      this.playbackFinishedListener();
-    });
+    const release = handler =>
+      whileOwned(event => {
+        this.utterance = null;
+        handler(event);
+      });
     utterance.addEventListener(
       'start',
       whileOwned(() => this.setState({playing: true}))
     );
-    utterance.addEventListener('end', finish);
-    utterance.addEventListener('error', finish);
+    utterance.addEventListener('end', release(this.playbackFinishedListener));
+    utterance.addEventListener('error', release(this.speechErrorListener));
   }
+
+  speechErrorListener = event => {
+    if (SPEECH_INTERRUPTIONS.includes(event.error)) {
+      this.stopPlayback();
+    } else if (event.error === 'not-allowed' && this.shouldAutoPlay()) {
+      this.setState({playing: false});
+      this.addAudioAutoplayTrigger();
+    } else {
+      this.playbackFinishedListener();
+    }
+  };
 
   cancelOwnSpeech() {
     if (this.utterance) {
@@ -254,20 +265,21 @@ class InlineAudio extends React.Component {
         this.setState({playing: true});
       })
       .catch(err => {
-        const shouldAutoPlay =
-          this.props.ttsAutoplayEnabled && !this.state.autoplayed;
-
-        // there wasn't significant enough user interaction to play audio automatically
-        // for more information about this issue on Chrome, see
-        // https://developers.google.com/web/updates/2017/09/autoplay-policy-changes
-        if (err instanceof DOMException && shouldAutoPlay) {
-          this.addAudioAutoplayTrigger();
-        } else if (audio.error && this.canSpeak()) {
+        if (audio.error && this.canSpeak()) {
           this.speakText();
+        } else if (err instanceof DOMException && this.shouldAutoPlay()) {
+          // there wasn't significant enough user interaction to play audio automatically
+          // for more information about this issue on Chrome, see
+          // https://developers.google.com/web/updates/2017/09/autoplay-policy-changes
+          this.addAudioAutoplayTrigger();
         } else {
           throw err;
         }
       });
+  }
+
+  shouldAutoPlay() {
+    return this.props.ttsAutoplayEnabled && !this.state.autoplayed;
   }
 
   autoplayAudio() {
@@ -280,6 +292,10 @@ class InlineAudio extends React.Component {
     } else {
       this.getAudioElement().pause();
     }
+    this.stopPlayback();
+  }
+
+  stopPlayback() {
     this.setState({playing: false});
     if (this.props.ttsAutoplayEnabled) {
       const {clearQueue} = this.context;
