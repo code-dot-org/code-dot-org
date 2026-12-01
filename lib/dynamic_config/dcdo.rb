@@ -24,6 +24,8 @@ class DCDO < DynamicConfigBase
       'frontend-i18n-tracking': DCDO.get('frontend-i18n-tracking', false),
       'pl-teacher-application-off-season': DCDO.get('pl_teacher_application', false),
       'pl-launch-hero-banner': DCDO.get('pl-launch-hero-banner', false),
+      # Whether /professional-learning/workshops shows the single-list workshop catalog.
+      'unified-workshop-catalog': DCDO.get('unified-workshop-catalog', false),
       'curriculum-launch-2024': DCDO.get('curriculum-launch-2024', false),
       'csta-form-extension': DCDO.get('csta-form-extension', false),
       gender: DCDO.get('gender', false),
