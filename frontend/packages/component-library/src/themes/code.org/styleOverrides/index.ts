@@ -4,7 +4,11 @@ import {BREADCRUMBS_OVERRIDES} from './breadcrumbs';
 import {BUTTON_OVERRIDES} from './button';
 import {DIVIDER_OVERRIDES} from './divider';
 import {FOOTER_OVERRIDES} from './footer';
+import {FORM_CONTROL_OVERRIDES} from './formControl';
+import {FORM_HELPER_TEXT_OVERRIDES} from './formHelperText';
+import {FORM_LABEL_OVERRIDES} from './formLabel';
 import {ICON_BUTTON_OVERRIDES} from './iconButton';
+import {INPUT_BASE_OVERRIDES} from './inputBase';
 import {LINK_OVERRIDES} from './link';
 import {TOOLTIP_OVERRIDES} from './tooltip';
 import {TYPOGRAPHY_OVERRIDES} from './typography';
@@ -25,4 +29,8 @@ export const STYLE_OVERRIDES: Components<Theme> = {
   MuiDivider: DIVIDER_OVERRIDES,
   MuiFooter: FOOTER_OVERRIDES,
   MuiTooltip: TOOLTIP_OVERRIDES,
+  MuiFormControl: FORM_CONTROL_OVERRIDES,
+  MuiFormLabel: FORM_LABEL_OVERRIDES,
+  MuiFormHelperText: FORM_HELPER_TEXT_OVERRIDES,
+  MuiInputBase: INPUT_BASE_OVERRIDES,
 };

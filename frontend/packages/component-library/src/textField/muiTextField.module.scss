@@ -1,0 +1,4 @@
+// Leaves the bare input in the label, where the legacy TextField puts it.
+.inputRoot:global(.MuiInputBase-root) {
+  display: contents;
+}
