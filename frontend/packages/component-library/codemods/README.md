@@ -10,11 +10,11 @@ for it to rewrite.
 ### `textField-to-mui.ts`
 
 Moves `TextField` imports from `@code-dot-org/component-library/textField` to
-`MuiTextField`. The props are unchanged, so only imports and `jest.mock`
-factories change; see `src/textField/TEXTFIELD_MIGRATION_TO_MUI.md`.
+`MuiTextField`. The props are unchanged, so only imports and mock
+factories (`jest.mock`, `vi.mock`, `doMock`) change; see `src/textField/TEXTFIELD_MIGRATION_TO_MUI.md`.
 
 - Rewrites the default import and `TextFieldProps`, keeping local names
-- Adds the `MuiTextField` key to `jest.mock` factories
+- Adds the `MuiTextField` key to `jest.mock`, `vi.mock` and `doMock` factories
 - Reports Enzyme string selectors and import shapes it cannot rewrite
 
 ```bash
