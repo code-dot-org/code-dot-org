@@ -217,11 +217,11 @@ class Quiz < Level
     properties_camelized
   end
 
-  # delete_all/insert_all! skip the per-placement after_commit that rewrites the .level file.
   private def lockable_script_levels(unit_id)
     script_levels.where(script_id: unit_id).includes(lesson: :script_levels).select {|script_level| script_level.lesson&.lockable?}
   end
 
+  # delete_all/insert_all! skip the per-placement after_commit that rewrites the .level file.
   private def write_placement_rows!(rows)
     transaction do
       QuizQuestionPlacement.where(level_id: id).delete_all
