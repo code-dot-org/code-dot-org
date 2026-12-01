@@ -6,7 +6,8 @@
 // Talks to the app's WebView through the DevTools protocol on
 // localhost:<port> (see forward.sh). eval prints the expression's value as
 // JSON, awaiting it if it is a promise; goto navigates and returns once a
-// new document has loaded, at most 30 seconds. Needs Node 22, or Node 20
+// new document has loaded, at most 30 seconds, or at once for a navigation
+// within the page, such as to a #fragment. Needs Node 22, or Node 20
 // with --experimental-websocket.
 import {readFileSync} from 'node:fs';
 
@@ -100,11 +101,15 @@ const DOCUMENT_STATE =
 async function navigate(url) {
   const [before] = JSON.parse(await evaluate(DOCUMENT_STATE));
   const session = await connect();
+  let sameDocument = false;
   try {
     const result = await session.send('Page.navigate', {url});
     if (result.errorText) {
       throw new Error(result.errorText);
     }
+    // Omitted for a navigation within the page, such as to a #fragment,
+    // which loads no new document.
+    sameDocument = !result.loaderId;
   } catch (error) {
     // The session ends when the navigation replaces the target; the load
     // is checked below.
@@ -113,6 +118,9 @@ async function navigate(url) {
     }
   } finally {
     session.close();
+  }
+  if (sameDocument) {
+    return;
   }
   const deadline = Date.now() + LOAD_TIMEOUT_MS;
   while (Date.now() < deadline) {
