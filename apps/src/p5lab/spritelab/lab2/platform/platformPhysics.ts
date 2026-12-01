@@ -6,7 +6,7 @@
 // leftover thin overlap.
 
 // The name a level uses to ask for these physics; it loads no library.
-const PLATFORM_LIBRARY = 'zGameDev';
+export const PLATFORM_LIBRARY = 'zGameDev';
 
 export function usesPlatformPhysics(helperLibraries?: string[]): boolean {
   return !!helperLibraries?.includes(PLATFORM_LIBRARY);
