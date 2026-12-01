@@ -279,6 +279,10 @@ map … into ⟨Game⟩`, is now a correct answer, and its test says so.
 - **A size said before any Viewport is kept.** Placing the first Viewport
   floors an empty World at its window, unless `set map size` already said
   how big it is; the camera demos found that by being sized first.
+- **A Viewport placed in the World is not its window.** The floor and the
+  World's window are the first Viewport outside the World. One in a map
+  used to floor the World at its own window while the map loaded, which
+  fenced every edge rule into the inset's corner.
 - **The camera rule demos look through a Viewport** the size of their frame,
   since a camera that follows something in the World is a Viewport's. The
   recorder films only the World where a demo has one. The actor demo

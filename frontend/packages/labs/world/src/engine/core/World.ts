@@ -1503,7 +1503,8 @@ export class World {
       space.mirrorOf = this.worldSpace;
       this.viewportSpaces.push(space);
       if (this.worldSpace.loads.length === 0) {
-        if (!this.worldSized) {
+        // One in the World is part of a map still loading, whose size wins.
+        if (!this.worldSized && actor.space !== this.worldSpace) {
           this.worldSpace.bounds = this.worldFloor();
         }
       } else {
@@ -2511,15 +2512,25 @@ export class World {
    * nothing for a World no Viewport shows yet, which a map then sizes.
    */
   private worldFloor(): Vector {
-    const first = this.viewportSpaces.find(space => space.owner)?.owner;
+    const first = this.firstWindow();
     return first ? this.viewSizeOf(first) : new Vector(0, 0);
   }
 
   /** The window the World is seen through: the first Viewport's, or the screen's. */
   private worldWindow(): Vector {
-    const first = this.viewportSpaces.find(space => space.owner)?.owner;
+    const first = this.firstWindow();
     const view = first ? this.viewSizeOf(first) : this.view;
     return new Vector(view.x, view.y);
+  }
+
+  /**
+   * The first Viewport onto the World from outside it. One placed IN the
+   * World is a picture in the picture, not the window the World is sized by.
+   */
+  private firstWindow(): Actor | undefined {
+    return this.viewportSpaces.find(
+      space => space.owner && space.owner.space !== this.worldSpace,
+    )?.owner;
   }
 
   private unloadSpace(space: Space): void {

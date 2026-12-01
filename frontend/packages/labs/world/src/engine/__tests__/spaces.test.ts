@@ -233,6 +233,30 @@ describe('loading into a Viewport', () => {
     expect([...world.actors].map(actor => actor.id)).toEqual(['win']);
   });
 
+  it('is sized by its map and the screen’s window, not a Viewport placed in it', () => {
+    // A Viewport in the map took the World's size while the map loaded, so
+    // every edge rule fenced the level into the inset's corner.
+    const world = makeWorld();
+    world.loadWorldMap({
+      ...LEVEL,
+      actors: [
+        ...LEVEL.actors,
+        {
+          type: 'actors/window',
+          id: 'inset',
+          properties: {positional: {scale: {x: 2, y: 2}}},
+        },
+      ],
+    });
+    const window = placeWindow(world);
+    world.tick(0);
+    const coin = [...world.actors].find(actor => actor.id === 'a')!;
+
+    expect(world.mapBounds()).toEqual(new Vector(640, 320));
+    expect(world.viewportSpaceOf(window)!.bounds).toEqual(new Vector(640, 320));
+    expect(world.viewSize(coin)).toEqual(new Vector(100, 80));
+  });
+
   it('puts a Viewport added by code on the screen, and anything else in the World', () => {
     // A Viewport in the World would be a window onto the thing it is in.
     const world = makeWorld();
