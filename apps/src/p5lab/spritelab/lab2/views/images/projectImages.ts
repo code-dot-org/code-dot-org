@@ -53,16 +53,18 @@ export interface ProjectImage {
   };
 }
 
-/** Screen reader name: the words the image was made from, else its name. */
+/** Screen reader name: the words the image was made from, then its name,
+    which tells apart images made from the same words and matches its
+    Blockly label. */
 export function imageSpokenName(props: ImageProps): string {
+  const name = props.name || 'image';
   const generation = props.generation;
   // Skip typed edits: "make it blue" describes a change, not the picture.
   const describes =
     generation && !(generation.editedPrevious && !generation.choices);
-  const description = describes
-    ? displayTextFromImage(generation).replace(/\.$/, '')
-    : '';
-  return description || props.name || 'image';
+  return describes
+    ? `${displayTextFromImage(generation).replace(/\.$/, '')} (${name})`
+    : name;
 }
 
 /** The project's images in gallery order. */

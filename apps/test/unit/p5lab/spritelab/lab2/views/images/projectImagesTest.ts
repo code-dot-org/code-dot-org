@@ -171,7 +171,17 @@ describe('imageSpokenName', () => {
           choices,
         } as never,
       })
-    ).toBe(promptText(sentence, choices).replace(/\.$/, ''));
+    ).toBe(`${promptText(sentence, choices).replace(/\.$/, '')} (Sprite 3)`);
+  });
+
+  it('tells apart images made from the same words', () => {
+    const generation = {prompt: 'A cat', imageType: 'sprite'} as never;
+    expect(imageSpokenName({name: 'Sprite 1', generation})).toBe(
+      'A cat (Sprite 1)'
+    );
+    expect(imageSpokenName({name: 'Sprite 2', generation})).toBe(
+      'A cat (Sprite 2)'
+    );
   });
 
   it('reads a typed prompt', () => {
@@ -183,7 +193,7 @@ describe('imageSpokenName', () => {
           imageType: 'sprite',
         } as never,
       })
-    ).toBe('a dragon made of cheese');
+    ).toBe('a dragon made of cheese (Sprite 4)');
   });
 
   it('falls back to the name for a typed change to the previous picture', () => {

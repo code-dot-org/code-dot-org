@@ -110,12 +110,14 @@ describe('WorldTab palette', () => {
     });
     try {
       renderTab({world: {grid: [[{image: 'Hero', kind: 'sprite'}]]}});
-      const radio = screen.getByRole('radio', {name: /^A spooky cat, sprite/});
+      const radio = screen.getByRole('radio', {
+        name: /^A spooky cat \(Hero\), sprite/,
+      });
       expect(
-        screen.getByRole('gridcell', {name: /^A spooky cat, sprite/})
+        screen.getByRole('gridcell', {name: /^A spooky cat \(Hero\), sprite/})
       ).toBeTruthy();
       fireEvent.click(radio);
-      expect(screen.getByText('A spooky cat chosen.')).toBeTruthy();
+      expect(screen.getByText('A spooky cat (Hero) chosen.')).toBeTruthy();
     } finally {
       animationList.propsByKey.k2 = hero;
     }
