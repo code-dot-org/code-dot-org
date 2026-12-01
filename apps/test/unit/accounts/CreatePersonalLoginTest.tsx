@@ -52,13 +52,19 @@ describe('CreatePersonalLogin', () => {
   beforeEach(() => {
     // RailsAuthenticityToken reads these meta tags to emit the CSRF hidden
     // field; without them the token input silently renders nothing.
-    document.head.innerHTML =
+    // Emotion keeps its <style> tags in head, so the meta tags are added and
+    // removed alone; clearing head breaks its next insert.
+    document.head.insertAdjacentHTML(
+      'beforeend',
       '<meta name="csrf-param" content="authenticity_token">' +
-      '<meta name="csrf-token" content="test-csrf-token">';
+        '<meta name="csrf-token" content="test-csrf-token">'
+    );
   });
 
   afterEach(() => {
-    document.head.innerHTML = '';
+    document.head
+      .querySelectorAll('meta[name^="csrf-"]')
+      .forEach(meta => meta.remove());
   });
 
   it('POSTs to /users/upgrade with a CSRF token and preserved ids', () => {
