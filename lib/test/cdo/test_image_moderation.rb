@@ -14,7 +14,18 @@ class ImageModerationTest < Minitest::Test
     CDO.stubs(:shared_cache).returns(@cache)
   end
 
-  def test_second_moderation_of_same_bytes_uses_cache
+  def test_caches_by_image_hash_without_storing_failures
+    blob = tiny_png_blob(100, 100)
+    @cache.expects(:fetch).with(
+      "#{ImageModeration::CACHE_PREFIX}/#{Digest::SHA256.hexdigest(blob)}",
+      expires_in: ImageModeration::CACHE_TTL,
+      skip_nil: true
+    )
+
+    ImageModeration.moderate_image(blob, 'image/png')
+  end
+
+  def test_identical_bytes_call_azure_once
     blob = tiny_png_blob(100, 100)
     sample = {'categoriesAnalysis' => [{'category' => 'Sexual', 'severity' => 2}]}
     AzureAiContentSafety.any_instance.expects(:moderate_image).returns(sample).once
@@ -23,7 +34,7 @@ class ImageModerationTest < Minitest::Test
     assert_equal sample, ImageModeration.moderate_image(blob, 'image/png')
   end
 
-  def test_different_bytes_are_cached_separately
+  def test_different_bytes_each_call_azure
     sample = {'categoriesAnalysis' => []}
     AzureAiContentSafety.any_instance.expects(:moderate_image).returns(sample).twice
 
@@ -31,7 +42,7 @@ class ImageModerationTest < Minitest::Test
     ImageModeration.moderate_image(tiny_png_blob(100, 101), 'image/png')
   end
 
-  def test_failed_moderation_is_not_cached
+  def test_azure_failure_is_retried_on_next_call
     blob = tiny_png_blob(100, 100)
     sample = {'categoriesAnalysis' => []}
     Honeybadger.stubs(:notify)
