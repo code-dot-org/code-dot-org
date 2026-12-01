@@ -1434,6 +1434,36 @@ class ScriptLevelTest < ActiveSupport::TestCase
     assert_equal [ui_test_level], ui_test_script_level.levels.to_a
   end
 
+  test 'read_only? is true only while a lockable lesson is released read-only' do
+    unit = create(:unit)
+    lesson = create(:lesson, script: unit, lockable: true)
+    script_level = create(:script_level, script: unit, lesson: lesson, assessment: true)
+    student = create(:student)
+
+    refute script_level.read_only?(student), 'locked'
+
+    UserLevel.update_lockable_state(student.id, script_level.level.id, unit.id, false, false)
+    refute script_level.read_only?(student), 'editable'
+
+    UserLevel.update_lockable_state(student.id, script_level.level.id, unit.id, false, true)
+    assert script_level.read_only?(student)
+    refute script_level.locked?(student)
+
+    travel(UserLevel::AUTOLOCK_PERIOD + 1.minute) do
+      refute script_level.read_only?(student), 'relocked after the autolock period'
+      assert script_level.locked?(student)
+    end
+  end
+
+  test 'read_only? is false outside a lockable lesson' do
+    unit = create(:unit)
+    script_level = create(:script_level, script: unit, lesson: create(:lesson, script: unit))
+    student = create(:student)
+    create(:user_level, user: student, script: unit, level: script_level.level, readonly_answers: true, locked: false)
+
+    refute script_level.read_only?(student)
+  end
+
   private def create_fake_plc_data
     @plc_course_unit = create(:plc_course_unit)
     @plc_script = @plc_course_unit.script

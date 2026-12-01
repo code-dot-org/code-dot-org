@@ -333,19 +333,16 @@ class ScriptLevel < ApplicationRecord
     return false unless lesson.lockable?
     return false if user.verified_instructor?
 
-    # All levels in a lesson key their lock state off of the last script_level
-    # in the lesson, which is an assessment. Thus, to answer the question of
-    # whether the nth level is locked, we must look at the last level
-    last_script_level = lesson.script_levels.last
-    user_level = UserLevel.find_by(
-      user: user,
-      script: last_script_level.script,
-      level: last_script_level.oldest_active_level
-    )
+    user_level = lock_user_level(user)
     # There will initially be no user_level for the assessment level, at which
     # point it is considered locked. As soon as it gets unlocked, we will always
     # have a user_level
     user_level.nil? || user_level.show_as_locked?(lesson)
+  end
+
+  # True when the teacher has released this lockable lesson to user read-only ("Show answers").
+  def read_only?(user)
+    lesson.lockable? && !!lock_user_level(user)&.show_as_readonly?(lesson)
   end
 
   def previous_level
@@ -903,6 +900,17 @@ class ScriptLevel < ApplicationRecord
     else
       LEVEL_KIND.puzzle
     end
+  end
+
+  # All levels in a lesson key their lock state off of the last script_level
+  # in the lesson, which is an assessment.
+  private def lock_user_level(user)
+    last_script_level = lesson.script_levels.last
+    UserLevel.find_by(
+      user: user,
+      script: last_script_level.script,
+      level: last_script_level.oldest_active_level
+    )
   end
 
   private def build_exemplar_url(path)
