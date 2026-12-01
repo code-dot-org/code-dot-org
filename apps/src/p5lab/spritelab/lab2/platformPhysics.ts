@@ -172,20 +172,23 @@ export const FIRM_TOUCH_SHARE = 0.25;
 
 /** Whether a sprite's body touches a wall, from any side. They touch when
     they meet or overlap, within CONTACT_EPSILON, along a firm share of a
-    face (see FIRM_TOUCH_SHARE). With a smaller share, the wall is still
-    touched when the body's top or bottom edge rests against it, unless one
-    of `others` extends past that same edge and meets or overlaps the body
-    along a firm share of the edge. */
+    face (see FIRM_TOUCH_SHARE). When `others` is given, a smaller share is
+    also a touch if the body's top or bottom edge rests against the wall,
+    unless one of `others` extends past that same edge and meets or
+    overlaps the body along a firm share of the edge. */
 export function touchesWall(
   sprite: PhysicsBox,
   wall: PhysicsBox,
   gravity: number = PLATFORM_GRAVITY,
-  others: () => CollisionBox[] = () => []
+  others?: () => CollisionBox[]
 ): boolean {
   const body = bodyBox(sprite, gravity);
   const box = wallBox(wall);
   if (meetFirmly(body, box)) {
     return true;
+  }
+  if (!others) {
+    return false;
   }
   // A wall that the body's top or bottom edge rests against stops the
   // body's fall or jump, however little of that edge meets the wall.

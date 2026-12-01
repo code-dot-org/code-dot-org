@@ -425,7 +425,12 @@ describe('platformPhysics with custom gravity', () => {
 
   it('touchesWall counts a block under the body, however little of it, when nothing else is firmly under the body', () => {
     const wall = wallAt(1, 6);
-    expect(touchesWall(makeSprite(43, 275), wall)).toBe(true);
+    const alone = () => [];
+    expect(
+      touchesWall(makeSprite(43, 275), wall, PLATFORM_GRAVITY, alone)
+    ).toBe(true);
+    // Without `others`, the 3px of the block under the body is not a touch.
+    expect(touchesWall(makeSprite(43, 275), wall)).toBe(false);
     // A box that meets the top of the body is not under it.
     const overhead = () => [{x: 43, y: 235, halfW: 25, halfH: 25}];
     expect(
@@ -443,7 +448,9 @@ describe('platformPhysics with custom gravity', () => {
     // The block's underside is at y 350, and the body's top is there when
     // the sprite's center is at y 365.
     const wall = wallAt(1, 6);
-    expect(touchesWall(makeSprite(43, 365), wall)).toBe(true);
+    expect(
+      touchesWall(makeSprite(43, 365), wall, PLATFORM_GRAVITY, () => [])
+    ).toBe(true);
     const withCeiling = () => [wallBox(wallAt(0, 6))];
     expect(
       touchesWall(makeSprite(43, 365), wall, PLATFORM_GRAVITY, withCeiling)
@@ -499,7 +506,9 @@ describe('platformPhysics with custom gravity', () => {
 
   it('touchesWall is false for a corner that overlaps by rounding error alone', () => {
     const wall = wallAt(1, 6);
-    expect(touchesWall(makeSprite(40 + 1e-13, 275), wall)).toBe(false);
+    expect(
+      touchesWall(makeSprite(40 + 1e-13, 275), wall, PLATFORM_GRAVITY, () => [])
+    ).toBe(false);
   });
 
   it('touchesWall measures a body anchored at the top of the picture under upward gravity', () => {
