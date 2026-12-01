@@ -256,7 +256,8 @@ Transforms:
 4. `jest.mock`, `jest.doMock`, `vi.mock` or `vi.doMock` of
    `'@code-dot-org/component-library/textField'` with an object-literal
    factory gains a `MuiTextField` key with the `default`
-   value. None exists today.
+   value when that value is a plain reference, so both keys share one mock;
+   any other value is reported for hand work. None exists today.
 5. Local names, JSX and identifier references (`find(TextField)`) are left as
    written. Files without the source, and specifiers already on `Mui` names,
    are untouched. No prop is dropped, so no call site is skipped.
