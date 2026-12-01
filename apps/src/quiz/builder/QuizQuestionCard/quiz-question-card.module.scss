@@ -70,7 +70,8 @@
   }
 }
 
-.optionText {
+// Outranks the min-width on MuiFormControl-root.
+label.optionText {
   flex: 1 0 0;
   min-width: 0;
 }

@@ -89,7 +89,8 @@
   }
 }
 
-.workshopIdField {
+// Outranks the margin on MuiFormControl-root.
+label.workshopIdField {
   margin-top: 0.5rem;
 
   input {

@@ -21,7 +21,8 @@
   width: 100% !important;
 }
 
-.fullWidthField {
+// Outranks the min-width on MuiFormControl-root.
+label.fullWidthField {
   width: 100%;
   min-width: 0;
 

@@ -29,7 +29,8 @@
       display: flex;
       flex: 1 1 0;
       width: 100%;
-      > input {
+      > input,
+      > :global(.MuiInputBase-root) > input {
         height: 2rem;
       }
     }
