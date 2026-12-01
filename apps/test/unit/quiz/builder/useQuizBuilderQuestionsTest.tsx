@@ -1,10 +1,11 @@
 import {act, renderHook} from '@testing-library/react-hooks';
 
+import {QuizBuilderQuestion} from '@cdo/apps/quiz/builder/types';
 import useQuizBuilderQuestions from '@cdo/apps/quiz/builder/useQuizBuilderQuestions';
 import HttpClient, {NetworkError} from '@cdo/apps/util/HttpClient';
 
 // A question as the hook stores it.
-const STORED = {
+const STORED: QuizBuilderQuestion = {
   id: 7,
   type: 'MultipleChoiceQuestion',
   questionName: 'Existing question',
@@ -554,6 +555,62 @@ describe('useQuizBuilderQuestions', () => {
         result.current.deletePage(2);
       });
       expect(sizes(result.current.pages)).toEqual([1]);
+    });
+  });
+
+  describe('addBankQuestion', () => {
+    const BANK = {...STORED, id: 9, questionName: 'Bank question'};
+
+    it('adds the question to the end of the given page, locally', async () => {
+      const {result} = await renderLoaded();
+
+      act(() => result.current.addBankQuestion(BANK, 1));
+
+      expect(postSpy).not.toHaveBeenCalled();
+      expect(putSpy).not.toHaveBeenCalled();
+      expect(result.current.pages).toEqual([
+        {page: 1, questions: [STORED, BANK]},
+      ]);
+      expect(result.current.hasUnsavedLayout).toBe(true);
+    });
+
+    it('adds a new page for one page past the last', async () => {
+      const {result} = await renderLoaded();
+
+      act(() => result.current.addBankQuestion(BANK, 2));
+
+      expect(result.current.pages).toEqual([
+        {page: 1, questions: [STORED]},
+        {page: 2, questions: [BANK]},
+      ]);
+    });
+
+    it('ignores a question already on the quiz', async () => {
+      const {result} = await renderLoaded();
+
+      act(() => result.current.addBankQuestion(STORED, 1));
+
+      expect(result.current.questions).toEqual([STORED]);
+      expect(result.current.hasUnsavedLayout).toBe(false);
+    });
+
+    it('never deletes it from the bank when removed', async () => {
+      const putResponse = {
+        json: async () => ({version: 6, placements: []}),
+      } as Response;
+      putSpy.mockResolvedValue(putResponse);
+      const {result} = await renderLoaded();
+      act(() => result.current.addBankQuestion(BANK, 1));
+
+      await act(async () => {
+        await result.current.removeQuestion(9, {permanently: true});
+      });
+      await act(async () => {
+        await result.current.saveQuiz();
+      });
+
+      const body = JSON.parse(putSpy.mock.calls[0][1]);
+      expect(body.deleteQuestionIds).toEqual([]);
     });
   });
 

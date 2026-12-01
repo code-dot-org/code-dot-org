@@ -29,13 +29,17 @@ import {changedConfigFields, configError, timeLimitError} from './quizConfig';
 import QuizPageBlock from './QuizPageBlock';
 import QuizQuestionCard from './QuizQuestionCard';
 import QuestionMenu from './QuizQuestionCard/QuestionMenu';
-import {isPendingQuestionId, QuizConfigurationData} from './types';
-import useQuizBuilderQuestions from './useQuizBuilderQuestions';
+import {
+  isPendingQuestionId,
+  QuizBuilderQuestionsState,
+  QuizConfigurationData,
+} from './types';
 
 import styles from './quiz-builder-workspace.module.scss';
 
 interface QuizBuilderWorkspaceProps {
-  levelId: number;
+  // From useQuizBuilderQuestions, shared with the Question Bank tab.
+  questionsState: QuizBuilderQuestionsState;
   quizTitle: string;
   // The configuration as edited so far, and as last saved.
   config: QuizConfigurationData;
@@ -48,7 +52,7 @@ interface QuizBuilderWorkspaceProps {
 const QuizBuilderWorkspace: React.FunctionComponent<
   QuizBuilderWorkspaceProps
 > = ({
-  levelId,
+  questionsState,
   quizTitle,
   config,
   savedConfig,
@@ -73,7 +77,7 @@ const QuizBuilderWorkspace: React.FunctionComponent<
     saveQuestion,
     removeQuestion,
     saveQuiz,
-  } = useQuizBuilderQuestions(levelId);
+  } = questionsState;
   // Only one card is expanded at a time - opening one collapses whichever
   // was open before it. A create opens the just-created question straight
   // into editing.

@@ -8,6 +8,7 @@ import {toBool} from '../utils';
 import QuizBuilderWorkspace from './QuizBuilderWorkspace';
 import QuizConfigurationPanel from './QuizConfigurationPanel';
 import {QuizConfigurationData} from './types';
+import useQuizBuilderQuestions from './useQuizBuilderQuestions';
 
 export default function useQuizBuilderView({
   levelProperties,
@@ -25,6 +26,7 @@ export default function useQuizBuilderView({
   // The configuration as edited in the panel and the intro screen card,
   // saved with Save quiz.
   const [configDraft, setConfigDraft] = useState(savedConfig);
+  const questionsState = useQuizBuilderQuestions(levelId);
 
   const updateConfig = (fields: Partial<QuizConfigurationData>) =>
     setConfigDraft(prev => ({...prev, ...fields}));
@@ -47,7 +49,7 @@ export default function useQuizBuilderView({
     },
     workspaceContent: (
       <QuizBuilderWorkspace
-        levelId={levelId}
+        questionsState={questionsState}
         quizTitle={configDraft.displayName || levelProperties.name}
         config={configDraft}
         savedConfig={savedConfig}

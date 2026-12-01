@@ -73,6 +73,7 @@ const BASE_STATE: QuizBuilderQuestionsState = {
   moveQuestion: jest.fn(),
   moveQuestionToPage: jest.fn(),
   addPendingQuestion: jest.fn(),
+  addBankQuestion: jest.fn(),
   saveQuestion: jest.fn(),
   removeQuestion: jest.fn(),
   saveQuiz: jest.fn(),
@@ -104,11 +105,26 @@ const withConfig = (fields: Partial<QuizConfigurationData>) => ({
   savedConfig: {...CONFIG, ...fields},
 });
 
+// Calls the mocked hook on each render, as useQuizBuilderView does.
+function WorkspaceWithHook(
+  props: Omit<
+    React.ComponentProps<typeof QuizBuilderWorkspace>,
+    'questionsState'
+  >
+) {
+  return (
+    <QuizBuilderWorkspace
+      questionsState={useQuizBuilderQuestions(42)}
+      {...props}
+    />
+  );
+}
+
 function renderWorkspace(
   stateOverrides: Omit<Partial<QuizBuilderQuestionsState>, 'questions'> & {
     questions?: PlacedQuestion[];
   } = {},
-  propOverrides: Partial<React.ComponentProps<typeof QuizBuilderWorkspace>> = {}
+  propOverrides: Partial<React.ComponentProps<typeof WorkspaceWithHook>> = {}
 ) {
   // pages defaults to the questions grouped by their page, as the hook does.
   const questions = stateOverrides.questions ?? [];
@@ -118,8 +134,7 @@ function renderWorkspace(
     ...stateOverrides,
   });
   return render(
-    <QuizBuilderWorkspace
-      levelId={42}
+    <WorkspaceWithHook
       quizTitle="AI Foundations Certification Exam"
       config={CONFIG}
       savedConfig={CONFIG}
@@ -160,11 +175,6 @@ describe('QuizBuilderWorkspace', () => {
   it('hides the intro screen card when the intro screen is off', () => {
     renderWorkspace({}, withConfig({showIntroScreen: false}));
     expect(screen.queryByText('Intro Screen')).not.toBeInTheDocument();
-  });
-
-  it('fetches questions for the given level', () => {
-    renderWorkspace();
-    expect(mockUseQuizBuilderQuestions).toHaveBeenCalledWith(42);
   });
 
   it('shows a loading message while questions load', () => {
