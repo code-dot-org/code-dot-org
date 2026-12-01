@@ -56,7 +56,11 @@ export default function MyInformation({settings}: SectionProps) {
             tagsList={[
               {
                 label: 'Verified Teacher',
-                icon: {iconName: 'check', iconStyle: 'solid', placement: 'left'},
+                icon: {
+                  iconName: 'check',
+                  iconStyle: 'solid',
+                  placement: 'left',
+                },
               },
             ]}
           />
