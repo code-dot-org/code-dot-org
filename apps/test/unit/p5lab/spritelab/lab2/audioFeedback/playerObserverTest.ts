@@ -10,7 +10,7 @@ import {
   PhysicsBox,
   PhysicsSprite,
   PLATFORM_GRAVITY,
-} from '@cdo/apps/p5lab/spritelab/lab2/platformPhysics';
+} from '@cdo/apps/p5lab/spritelab/lab2/platform/platformPhysics';
 
 // The lab's real geometry: 400x400 view, 50px grid, 25x50 art at scale 1
 // standing on the floor at y=375 (see platformPhysicsTest).

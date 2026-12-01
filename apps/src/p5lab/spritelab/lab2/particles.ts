@@ -18,7 +18,7 @@ import {
   shareOut,
   stepBurst,
 } from './bursts';
-import {PhysicsBox} from './platformPhysics';
+import {PhysicsBox} from './platform/platformPhysics';
 import {
   createWeather,
   drawWeather,

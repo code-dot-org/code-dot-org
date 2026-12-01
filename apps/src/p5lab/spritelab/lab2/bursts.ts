@@ -4,7 +4,7 @@
 // is left to pick up. Several can be in flight. Particles are plain
 // records, not sprites.
 
-import {PhysicsBox, PLATFORM_GRAVITY} from './platformPhysics';
+import {PhysicsBox, PLATFORM_GRAVITY} from './platform/platformPhysics';
 import {Random, weatherGravity} from './weather';
 
 export const BURST_LOOKS = ['sparks', 'confetti', 'dust'] as const;

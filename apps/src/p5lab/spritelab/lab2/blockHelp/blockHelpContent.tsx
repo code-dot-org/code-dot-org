@@ -14,7 +14,7 @@ import animThePlayer from '@cdo/static/spritelab_lab2/block-help/the-player.gif'
 import animWhenClicked from '@cdo/static/spritelab_lab2/block-help/when-clicked.gif';
 import animWhenPlayer from '@cdo/static/spritelab_lab2/block-help/when-player.gif';
 
-import {MAX_ZOOM, MIN_ZOOM} from '../camera';
+import {MAX_ZOOM, MIN_ZOOM} from '../platform/camera';
 
 /**
  * What the new-block catalog says about a block: a `summary` sentence, then

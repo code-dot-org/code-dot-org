@@ -19,7 +19,7 @@ import {
   PhysicsSprite,
   TERMINAL_FALL_SPEED,
   PLATFORM_GRAVITY,
-} from '@cdo/apps/p5lab/spritelab/lab2/platformPhysics';
+} from '@cdo/apps/p5lab/spritelab/lab2/platform/platformPhysics';
 
 // One test per feel rule, on the lab's real geometry (400x400 view, 50px
 // grid).

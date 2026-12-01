@@ -1,8 +1,8 @@
 import {BlockStyles} from '@cdo/apps/blockly/constants';
 import {BlockJson, GeneratorFunction} from '@cdo/apps/blockly/types';
+import {PLAYER_2_GROUP} from '@cdo/apps/p5lab/spritelab/lab2/platform/playerGroups';
 
 import {noteImageFieldValue} from '../../imageReferences';
-import {PLAYER_2_GROUP} from '../../playerGroups';
 import {FIELD_COSTUME_TYPE} from '../imagePickerFields';
 
 import {platformControlsHelper} from './makePlatformPlayer';

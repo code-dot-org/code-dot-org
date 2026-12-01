@@ -2,8 +2,7 @@ import {Order} from 'blockly/javascript';
 
 import {BlockStyles} from '@cdo/apps/blockly/constants';
 import {BlockJson, GeneratorFunction} from '@cdo/apps/blockly/types';
-
-import {PLAYER_GROUP} from '../../playerGroups';
+import {PLAYER_GROUP} from '@cdo/apps/p5lab/spritelab/lab2/platform/playerGroups';
 
 export const THE_PLAYER_BLOCK_TYPE = 'spritelab2_thePlayer';
 

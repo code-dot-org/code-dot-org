@@ -1,4 +1,4 @@
-import {PLATFORM_GRAVITY} from '@cdo/apps/p5lab/spritelab/lab2/platformPhysics';
+import {PLATFORM_GRAVITY} from '@cdo/apps/p5lab/spritelab/lab2/platform/platformPhysics';
 import {
   bodyBox,
   createWeather,

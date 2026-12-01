@@ -1,7 +1,9 @@
 import {BlockStyles} from '@cdo/apps/blockly/constants';
 import {BlockJson, GeneratorFunction} from '@cdo/apps/blockly/types';
-
-import {MAX_ZOOM, MIN_ZOOM} from '../../camera';
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+} from '@cdo/apps/p5lab/spritelab/lab2/platform/camera';
 
 /**
  * Zoom the view in on the player (platform scenes). 1 is the whole world;

@@ -9,7 +9,7 @@ import {
   shareOut,
   stepBurst,
 } from '@cdo/apps/p5lab/spritelab/lab2/bursts';
-import {PLATFORM_GRAVITY} from '@cdo/apps/p5lab/spritelab/lab2/platformPhysics';
+import {PLATFORM_GRAVITY} from '@cdo/apps/p5lab/spritelab/lab2/platform/platformPhysics';
 
 const scene = (gravity = PLATFORM_GRAVITY) => ({
   width: 400,

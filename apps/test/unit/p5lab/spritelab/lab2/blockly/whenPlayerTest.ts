@@ -5,7 +5,7 @@ import whenPlayer, {
   eventHat,
   WHEN_PLAYER_OPTIONS,
 } from '@cdo/apps/p5lab/spritelab/lab2/blockly/blockDefinitions/whenPlayer';
-import {PLAYER_ACTIONS} from '@cdo/apps/p5lab/spritelab/lab2/playerActions';
+import {PLAYER_ACTIONS} from '@cdo/apps/p5lab/spritelab/lab2/platform/playerActions';
 
 const prefixLines = BlocklyCore.CodeGenerator.prototype.prefixLines;
 

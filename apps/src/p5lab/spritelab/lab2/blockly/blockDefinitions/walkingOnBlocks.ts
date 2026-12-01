@@ -1,6 +1,5 @@
 import {APP_WIDTH} from '@cdo/apps/p5lab/constants';
-
-import {PLAYER_GROUP} from '../../playerGroups';
+import {PLAYER_GROUP} from '@cdo/apps/p5lab/spritelab/lab2/platform/playerGroups';
 
 // The three walks on blocks, as interpreted source: not blocks themselves,
 // but what the begins block's dropdown names.

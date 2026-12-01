@@ -9,7 +9,7 @@ import {
   isSupported,
   PhysicsBox,
   PhysicsSprite,
-} from '../platformPhysics';
+} from '../platform/platformPhysics';
 
 import {PlayerHeight} from './heightTone';
 import {

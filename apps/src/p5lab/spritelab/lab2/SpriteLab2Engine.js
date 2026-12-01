@@ -23,13 +23,6 @@ import {
 import {SPRITELAB2_HELPER_CODE} from './blockly/blockDefinitions';
 import {burstBoxes} from './bursts';
 import {
-  backgroundFrame,
-  cameraFocus,
-  clampZoom,
-  stepZoom,
-  worldPoint,
-} from './camera';
-import {
   isMoving,
   jumpFrame,
   nextFacing,
@@ -40,18 +33,25 @@ import {
   teeterTicks,
 } from './characterAnimations';
 import {
-  collisionBoxesShown,
-  collisionOverlayBoxes,
-  isCollisionBoxesShortcut,
-  toggleCollisionBoxes,
-} from './collisionOverlay';
-import {
   animationNames,
   filterAnimationsToNames,
   loadedAnimations,
   trimAnimationListImages,
 } from './imageTrim';
 import {ParticleLayer} from './particles';
+import {
+  backgroundFrame,
+  cameraFocus,
+  clampZoom,
+  stepZoom,
+  worldPoint,
+} from './platform/camera';
+import {
+  collisionBoxesShown,
+  collisionOverlayBoxes,
+  isCollisionBoxesShortcut,
+  toggleCollisionBoxes,
+} from './platform/collisionOverlay';
 import {
   CONTACT_EPSILON,
   DEFAULT_JUMP_HEIGHT,
@@ -72,9 +72,12 @@ import {
   touchesWall,
   usesPlatformPhysics,
   wallBox,
-} from './platformPhysics';
-import {createPlayerActionTracker, isPlayerAction} from './playerActions';
-import {isPlayerGroup, PLAYER_GROUP} from './playerGroups';
+} from './platform/platformPhysics';
+import {
+  createPlayerActionTracker,
+  isPlayerAction,
+} from './platform/playerActions';
+import {isPlayerGroup, PLAYER_GROUP} from './platform/playerGroups';
 import {
   askAiAnswered,
   askAiFailed,

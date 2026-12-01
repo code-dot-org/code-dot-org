@@ -6,7 +6,7 @@ import thePlayer2 from '@cdo/apps/p5lab/spritelab/lab2/blockly/blockDefinitions/
 import {
   PLAYER_2_GROUP,
   PLAYER_GROUP,
-} from '@cdo/apps/p5lab/spritelab/lab2/playerGroups';
+} from '@cdo/apps/p5lab/spritelab/lab2/platform/playerGroups';
 
 describe('set as player 2', () => {
   it('promotes the costume to the second player group', () => {

@@ -4,7 +4,7 @@ import {
   PlayerAction,
   PlayerFrame,
   WALK_PERIOD_MS,
-} from '@cdo/apps/p5lab/spritelab/lab2/playerActions';
+} from '@cdo/apps/p5lab/spritelab/lab2/platform/playerActions';
 
 const VIEW = {width: 400, height: 400};
 const GRAVITY = 0.6;

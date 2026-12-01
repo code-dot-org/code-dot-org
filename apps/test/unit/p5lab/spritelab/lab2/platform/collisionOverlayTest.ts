@@ -2,7 +2,7 @@ import {queryParams} from '@cdo/apps/code-studio/utils';
 import {
   collisionOverlayBoxes,
   isCollisionBoxesShortcut,
-} from '@cdo/apps/p5lab/spritelab/lab2/collisionOverlay';
+} from '@cdo/apps/p5lab/spritelab/lab2/platform/collisionOverlay';
 
 jest.mock('@cdo/apps/code-studio/utils', () => ({queryParams: jest.fn()}));
 
@@ -91,9 +91,9 @@ describe('collisionOverlay', () => {
     (queryParams as jest.Mock).mockImplementation((name: string) =>
       name === 'collision-boxes' ? param : undefined
     );
-    let overlay!: typeof import('@cdo/apps/p5lab/spritelab/lab2/collisionOverlay');
+    let overlay!: typeof import('@cdo/apps/p5lab/spritelab/lab2/platform/collisionOverlay');
     jest.isolateModules(() => {
-      overlay = require('@cdo/apps/p5lab/spritelab/lab2/collisionOverlay');
+      overlay = require('@cdo/apps/p5lab/spritelab/lab2/platform/collisionOverlay');
     });
     return overlay;
   };

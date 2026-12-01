@@ -6,7 +6,7 @@ import {
   ParticleCanvas,
   ParticleLayer,
 } from '@cdo/apps/p5lab/spritelab/lab2/particles';
-import {PLATFORM_GRAVITY} from '@cdo/apps/p5lab/spritelab/lab2/platformPhysics';
+import {PLATFORM_GRAVITY} from '@cdo/apps/p5lab/spritelab/lab2/platform/platformPhysics';
 
 const VIEW = {width: 400, height: 400, gravity: PLATFORM_GRAVITY};
 const sceneFor = jest.fn((view: typeof VIEW) => ({

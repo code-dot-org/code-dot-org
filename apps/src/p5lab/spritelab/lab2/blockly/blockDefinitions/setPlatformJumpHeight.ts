@@ -1,11 +1,10 @@
 import {BlockStyles} from '@cdo/apps/blockly/constants';
 import {BlockJson, GeneratorFunction} from '@cdo/apps/blockly/types';
-
 import {
   DEFAULT_JUMP_HEIGHT,
   MAX_JUMP_HEIGHT,
   MIN_JUMP_HEIGHT,
-} from '../../platformPhysics';
+} from '@cdo/apps/p5lab/spritelab/lab2/platform/platformPhysics';
 
 /**
  * Set the platform player's jump height in playfield squares.

@@ -4,7 +4,11 @@
 // records stepped once a frame, not sprites: no block can name them and no
 // event sees them.
 
-import {bodyBox, CollisionBox, PLATFORM_GRAVITY} from './platformPhysics';
+import {
+  bodyBox,
+  CollisionBox,
+  PLATFORM_GRAVITY,
+} from './platform/platformPhysics';
 
 export {bodyBox};
 

@@ -2,9 +2,10 @@
 // a bump. The engine feeds one frame per tick; the tracker keeps the frame
 // before it.
 
-import {refused} from './audioFeedback/movementEvents';
-import {ObservedFrame} from './audioFeedback/playerObserver';
-import {isMoving} from './characterAnimations';
+import {refused} from '../audioFeedback/movementEvents';
+import {ObservedFrame} from '../audioFeedback/playerObserver';
+import {isMoving} from '../characterAnimations';
+
 import {isSupported} from './platformPhysics';
 
 export const PLAYER_ACTIONS = ['walk', 'jump', 'land', 'bump'] as const;

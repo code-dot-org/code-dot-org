@@ -7,7 +7,7 @@ import {
   MIN_ZOOM,
   stepZoom,
   worldPoint,
-} from '@cdo/apps/p5lab/spritelab/lab2/camera';
+} from '@cdo/apps/p5lab/spritelab/lab2/platform/camera';
 
 describe('camera', () => {
   it('clamps zoom to its range and rejects non-numbers', () => {
