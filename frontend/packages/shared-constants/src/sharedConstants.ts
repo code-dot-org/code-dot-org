@@ -65,6 +65,8 @@ export const StatsigStableIdKey = 'statsig_stable_id' as const;
 
 export const StatsigStableIdPattern = '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}' as const;
 
+export const MobileAppName = 'CodeAIMobileApp' as const;
+
 export const ArtistAutorunOptions = {
   "full_auto_run": "FULL_AUTO_RUN"
 } as const;
@@ -139,68 +141,10 @@ export const PostMilestoneMode = {
   "final_level_only": "final_level_only"
 } as const;
 
-export const AlwaysPublishableProjectTypes = [
-  "artist",
-  "frozen",
-  "playlab",
-  "gumball",
-  "iceage",
-  "infinity",
-  "minecraft_adventurer",
-  "minecraft_designer",
-  "minecraft_hero",
-  "minecraft_aquatic",
-  "starwars",
-  "starwarsblocks",
-  "starwarsblocks_hour",
-  "flappy",
-  "bounce",
-  "sports",
-  "basketball",
-  "artist_k1",
-  "playlab_k1",
-  "dance",
-  "poetry",
-  "poetry_hoc",
-  "thebadguys",
-  "music",
-  "pythonlab"
-] as const;
-
 export const AllPublishableProjectTypes = [
-  "artist",
-  "frozen",
-  "playlab",
-  "gumball",
-  "iceage",
-  "infinity",
-  "minecraft_adventurer",
-  "minecraft_designer",
-  "minecraft_hero",
-  "minecraft_aquatic",
-  "starwars",
-  "starwarsblocks",
-  "starwarsblocks_hour",
-  "flappy",
-  "bounce",
-  "sports",
-  "basketball",
-  "artist_k1",
-  "playlab_k1",
-  "dance",
-  "poetry",
-  "poetry_hoc",
-  "thebadguys",
   "music",
   "pythonlab",
-  "applab",
-  "gamelab",
-  "spritelab"
-] as const;
-
-export const ConditionallyPublishableProjectTypes = [
-  "applab",
-  "gamelab"
+  "quest_builder"
 ] as const;
 
 export const AbuseConstants = {
@@ -256,7 +200,7 @@ export const ChildAccountComplianceStates = {
   "PERMISSION_GRANTED": "g"
 } as const;
 
-export const DanceSongManifestFilename = 'songManifest2026.json' as const;
+export const DanceSongManifestFilename = 'songManifest2026_v2.json' as const;
 
 export const AiEvaluationTypes = {
   "SINGLE_STUDENT": "single_student",
@@ -340,7 +284,11 @@ export const AiChatModelIds = {
   "GEMINI_2_5_FLASH_LITE": "gemini-2.5-flash-lite",
   "GEMINI_2_5_PRO": "gemini-2.5-pro",
   "GEMINI_2_5_FLASH_IMAGE": "gemini-2.5-flash-image",
-  "GEMINI_3_1_FLASH_IMAGE": "gemini-3.1-flash-image"
+  "GEMINI_3_1_FLASH_IMAGE": "gemini-3.1-flash-image",
+  "GPT_5_6_LUNA": "gpt-5.6-luna",
+  "GPT_6_LUNA": "gpt-6-luna",
+  "GEMINI_3_1_FLASH_LITE": "gemini-3.1-flash-lite",
+  "GEMINI_3_5_FLASH_LITE": "gemini-3.5-flash-lite"
 } as const;
 
 export const AiChatGeminiModelIds = [
@@ -349,17 +297,34 @@ export const AiChatGeminiModelIds = [
   "gemini-2.5-flash-lite",
   "gemini-2.5-pro",
   "gemini-2.5-flash-image",
-  "gemini-3.1-flash-image"
+  "gemini-3.1-flash-image",
+  "gemini-3.1-flash-lite",
+  "gemini-3.5-flash-lite"
 ] as const;
 
-export const AiChatUsOnlyModelIds = [
-  "gemini-2.0-flash",
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-pro",
+export const AiChatGeminiImageModelIds = [
   "gemini-2.5-flash-image",
   "gemini-3.1-flash-image"
 ] as const;
+
+export const AiChatProviders = {
+  "GOOGLE": "google",
+  "OPENAI": "openai"
+} as const;
+
+export const AiChatProviderByModelId = {
+  "gemini-2.0-flash": "google",
+  "gemini-2.5-flash": "google",
+  "gemini-2.5-flash-lite": "google",
+  "gemini-2.5-pro": "google",
+  "gemini-2.5-flash-image": "google",
+  "gemini-3.1-flash-image": "google",
+  "gemini-3.1-flash-lite": "google",
+  "gemini-3.5-flash-lite": "google",
+  "gpt-4o-mini": "openai",
+  "gpt-5.6-luna": "openai",
+  "gpt-6-luna": "openai"
+} as const;
 
 export const AiChatClientTypes = {
   "AI_CHAT_LAB": "ai-chat-lab",
@@ -367,7 +332,9 @@ export const AiChatClientTypes = {
   "FLOW_LAB": "flow-lab",
   "LESSON_DEEP_DIVE": "lesson-deep-dive",
   "ADAPTIVE": "adaptive",
-  "THEATER_DESCRIPTION": "theater-description"
+  "THEATER_DESCRIPTION": "theater-description",
+  "CURRICULUM_GENERATOR": "curriculum-generator",
+  "SPRITELAB_ASK_AI": "spritelab-ask-ai"
 } as const;
 
 export const AiChatReadTimeouts = {
@@ -376,7 +343,9 @@ export const AiChatReadTimeouts = {
   "flow-lab": 60,
   "lesson-deep-dive": 60,
   "adaptive": 30,
-  "theater-description": 30
+  "theater-description": 30,
+  "curriculum-generator": 30,
+  "spritelab-ask-ai": 30
 } as const;
 
 export const AiChatTeacherFeedback = {
@@ -391,11 +360,25 @@ export const AiChatAccessLevels = {
   "ESSENTIAL_ONLY": "essential_only"
 } as const;
 
+export const SpritelabAskAiRefusals = {
+  "OFF": "off",
+  "NOT_IN_PILOT": "not_in_pilot",
+  "NO_ACCESS": "no_access",
+  "REGION_BLOCKED": "region_blocked"
+} as const;
+
 export const AiChatToolsDependency = {
   "ESSENTIAL": "essential",
   "AVAILABLE": "available",
   "NONE": "none"
 } as const;
+
+export const AiGatewayAccessTokenLifetimeSeconds = 60 as const;
+
+export const AiGatewayFallbackClientTypes = [
+  "adaptive",
+  "ai-tutor"
+] as const;
 
 export const FeaturedProjectStatus = {
   "active": "active",
@@ -656,6 +639,7 @@ export const AllowedHostnameSuffixes = [
   "api.waqi.info",
   "dataservice.accuweather.com",
   "data.weather.gov.hk",
+  "opendataapi.dmi.dk",
   "noaa.gov",
   "api.foursquare.com",
   "api.opencagedata.com",

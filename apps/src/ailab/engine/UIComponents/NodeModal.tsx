@@ -1,12 +1,13 @@
-import {MuiCustomDialog} from '@code-dot-org/component-library/dialog';
+import {CustomDialog} from '@code-dot-org/component-library/dialog';
 import Tabs from '@code-dot-org/component-library/tabs';
 import {Button, Typography} from '@mui/material';
-import React, {useId, useState} from 'react';
+import React, {useId, useMemo, useState} from 'react';
 
 import {getDisplayTreePath, type DisplayTreeNode} from '../helpers/displayTree';
 import {displayNodeLabel} from '../helpers/displayTreeNodeContent';
 import {useAppSelector} from '../hooks';
 import {useProject} from '../ProjectContext';
+import {getDatasetId} from '../selectors';
 import {getDisplayTreeRows} from '../selectors/visualizationSelectors';
 import {useTrainingData} from '../TrainingDataContext';
 
@@ -28,10 +29,11 @@ const NodeModal = ({tree, nodeId, onClose}: NodeModalProps) => {
   const titleId = useId();
   const {project} = useProject();
   const {trainedModel} = useTrainingData();
-  const datasetId = useAppSelector(state => state.metadata?.name || 'unknown');
-  const rows = useAppSelector(state =>
+  const datasetId = useAppSelector(state => getDatasetId(state) || 'unknown');
+  const rowsAt = useAppSelector(state =>
     getDisplayTreeRows(state, project, trainedModel)
-  )(nodeId);
+  );
+  const rows = useMemo(() => rowsAt(nodeId), [rowsAt, nodeId]);
   const [showAllColumns, setShowAllColumns] = useState(false);
 
   const path = getDisplayTreePath(tree, nodeId);
@@ -45,7 +47,7 @@ const NodeModal = ({tree, nodeId, onClose}: NodeModalProps) => {
   };
 
   return (
-    <MuiCustomDialog
+    <CustomDialog
       aria-labelledby={titleId}
       closeLabel="Close node details"
       className={styles.dialog}
@@ -113,7 +115,7 @@ const NodeModal = ({tree, nodeId, onClose}: NodeModalProps) => {
           Back to Testing
         </Button>
       </div>
-    </MuiCustomDialog>
+    </CustomDialog>
   );
 };
 

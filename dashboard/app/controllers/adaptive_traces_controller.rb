@@ -1,14 +1,16 @@
+require 'cdo/aws/metrics'
+
 # Relays one adaptive shell generation from the browser into Langfuse. The
 # browser calls the AI gateway directly, so Rails never sees the call; this
 # is where the user is established and the payload is bounded before export.
 class AdaptiveTracesController < ApplicationController
   before_action :authenticate_user!
 
-  TRACE_NAMES = %w[adaptive-instructions].freeze
+  TRACE_NAMES = %w[adaptive-instructions adaptive-validation adaptive-effort adaptive-project].freeze
   OUTCOMES = %w[success schema_mismatch error].freeze
   # Unknown metadata keys are dropped rather than refused, so a client ahead of
   # or behind this list still gets its trace recorded.
-  METADATA_KEYS = %w[pathwayId checkpointId stepId scriptId inputsHash promptVersion responseId].freeze
+  METADATA_KEYS = %w[pathwayId checkpointId stepId scriptId inputsHash promptVersion responseId workAt instructionsTraceId replies].freeze
   USAGE_KEYS = %w[input output total].freeze
   TRACE_ID_FORMAT = /\A\h{32}\z/
   # The prompt carries the student's project source; longer text is cut, not refused.
@@ -20,12 +22,14 @@ class AdaptiveTracesController < ApplicationController
     body = params.to_unsafe_h
     client_type = SharedConstants::AI_CHAT_CLIENT_TYPES[:ADAPTIVE]
     unless current_user.can_access_aichat_chat_completion?(client_type, body['levelId'])
+      count_forbidden
       return render status: :forbidden, json: {user_type: current_user.user_type}
     end
 
     error = validation_error(body)
     return render status: :bad_request, json: {error: error} if error
 
+    metadata = metadata_from(body['metadata'])
     LangfuseHelper.trace_adaptive_generation(
       trace_id: body['traceId'],
       trace_name: body['traceName'],
@@ -36,11 +40,31 @@ class AdaptiveTracesController < ApplicationController
       outcome: body['outcome'],
       error_message: body['errorMessage'].presence && truncate(body['errorMessage'].to_s, MAX_MESSAGE_LENGTH),
       usage: usage_from(body['usage']),
-      metadata: metadata_from(body['metadata']).merge(level_id: body['levelId']),
+      metadata: metadata.merge(level_id: body['levelId']),
+      session_id: session_id(metadata[:script_id], body['levelId']),
       start_time: Time.at(body['startedAt'] / 1000.0),
       end_time: Time.at(body['endedAt'] / 1000.0),
     )
     render json: {traceId: body['traceId']}
+  end
+
+  # A refusal means the student got the shell without its AI parts.
+  private def count_forbidden
+    Cdo::Metrics.push(
+      SharedConstants::AICHAT_METRICS_NAMESPACE,
+      [
+        {
+          metric_name: 'AdaptiveTraces.Forbidden',
+          value: 1,
+          unit: 'Count',
+          timestamp: Time.now,
+          dimensions: [
+            {name: 'Environment', value: CDO.rack_env},
+            {name: 'UserType', value: current_user.user_type.to_s},
+          ],
+        }
+      ]
+    )
   end
 
   private def validation_error(body)
@@ -58,6 +82,12 @@ class AdaptiveTracesController < ApplicationController
     metadata.slice(*METADATA_KEYS).to_h.
       select {|_, value| scalar?(value)}.
       transform_keys {|key| key.underscore.to_sym}
+  end
+
+  # One student's run through one pathway in one unit, the grain progress is kept at.
+  private def session_id(script_id, level_id)
+    return nil unless script_id.is_a?(Integer) && level_id.is_a?(Integer)
+    "adaptive-#{script_id}-#{level_id}-#{current_user.id}"
   end
 
   private def usage_from(usage)

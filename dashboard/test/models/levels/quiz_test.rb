@@ -5,6 +5,23 @@ class QuizTest < ActiveSupport::TestCase
     assert create(:quiz).uses_lab2?
   end
 
+  test "not used_in_published_unit? when its unit is still in development" do
+    quiz = create(:quiz)
+    unit = create(:unit, :in_single_unit_course)
+    create(:script_level, script: unit, levels: [quiz])
+
+    refute quiz.used_in_published_unit?
+  end
+
+  test "used_in_published_unit? when its unit is stable" do
+    quiz = create(:quiz)
+    unit = create(:unit)
+    create(:single_unit_course, unit: unit, published_state: Curriculum::SharedCourseConstants::PUBLISHED_STATE.stable)
+    create(:script_level, script: unit, levels: [quiz])
+
+    assert quiz.used_in_published_unit?
+  end
+
   test "purpose must be one of the known values" do
     quiz = create(:quiz)
     Quiz::PURPOSES.each do |purpose|
@@ -61,6 +78,17 @@ class QuizTest < ActiveSupport::TestCase
     assert quiz.valid?
   end
 
+  test "summarize_for_lab2_properties gives a multiple select question's choices but not its answer key" do
+    quiz = create(:quiz)
+    question = create(:multiple_select_question)
+    create(:quiz_question_placement, level: quiz, quiz_question: question)
+
+    quiz_question = quiz.summarize_for_lab2_properties(nil, nil, nil)[:quizQuestions].sole
+    assert_equal 'MultipleSelectQuestion', quiz_question[:type]
+    assert_equal %w(a b c), (quiz_question[:choices].map {|c| c['id']})
+    refute quiz_question.key?(:correctChoiceIds)
+  end
+
   test "questions come from placements" do
     quiz = create(:quiz)
     question = create(:quiz_question)
@@ -115,6 +143,21 @@ class QuizTest < ActiveSupport::TestCase
     assert_equal quiz.id, attempt.level_id
     assert_nil attempt.level
     assert QuizQuestionResponse.exists?(response.id)
+  end
+
+  test "clone_with_name copies placements and shares questions" do
+    quiz = create(:quiz)
+    first_question = create(:quiz_question)
+    second_question = create(:quiz_question)
+    create(:quiz_question_placement, level: quiz, quiz_question: first_question, page: 1, position: 1)
+    create(:quiz_question_placement, level: quiz, quiz_question: second_question, page: 2, position: 1)
+
+    copy = quiz.clone_with_name('Cloned quiz')
+
+    assert_equal 'Cloned quiz', copy.name
+    assert_equal [first_question, second_question], copy.questions
+    assert_equal [[1, 1], [2, 1]], (copy.placements.map {|p| [p.page, p.position]})
+    assert_equal 2, quiz.placements.count
   end
 
   test "clone_with_suffix copies placements and shares questions" do

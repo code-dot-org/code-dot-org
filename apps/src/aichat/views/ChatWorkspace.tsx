@@ -5,12 +5,14 @@ import markdownToTxt from 'markdown-to-txt';
 import React, {
   useCallback,
   useEffect,
+  useRef,
   useState,
   useMemo,
   forwardRef,
   useImperativeHandle,
 } from 'react';
 
+import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 import usePrevious from '@cdo/apps/util/usePrevious';
 import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
@@ -21,11 +23,19 @@ import {
   RESET_CONVERSATION_CUSTOMIZATION_UPDATES,
 } from '../constants';
 import {applySchemaDisplayTransform} from '../helpers/applySchemaDisplayTransform';
+import {acceptedBuilds} from '../host/acceptedBuilds';
+import {
+  AcceptedBuild,
+  ChatTranscript,
+  useChatHost,
+} from '../host/ChatHostContext';
+import {chatTranscript} from '../host/chatTranscript';
 import {
   addChatEvent,
   clearChatMessages,
   clearStagedFiles,
   fetchUserChatHistory,
+  removeUpdateMessage,
   selectAllVisibleMessages,
   setClientType,
   setNewChatSession,
@@ -323,6 +333,69 @@ const ChatWorkspace = forwardRef<ChatWorkspaceHandle, ChatWorkspaceProps>(
       });
     }, [dispatch, previousParameters, modelParameters]);
 
+    // Sets up the chat host's handle, if there is one. Posts get added as
+    // notifications, each build the student accepts and each reply the
+    // tutor finishes get emitted through their listeners, and the host can
+    // switch sending off and on.
+    const host = useChatHost();
+    const buildListeners = useRef(new Set<(build: AcceptedBuild) => void>());
+    const replyListeners = useRef(
+      new Set<(transcript: ChatTranscript) => void>()
+    );
+    const lastBuildAt = useRef(Date.now());
+    const lastReplyAt = useRef(Date.now());
+    const [hostDisabledSend, setHostDisabledSend] = useState(false);
+    useEffect(() => {
+      host?.onChatReady({
+        post: notification => {
+          const removeId = getNewRemoveId();
+          dispatch(
+            addChatEvent({...notification, timestamp: Date.now(), removeId})
+          );
+          return () => dispatch(removeUpdateMessage(removeId));
+        },
+        onBuildAccepted: listener => {
+          buildListeners.current.add(listener);
+          return () => {
+            buildListeners.current.delete(listener);
+          };
+        },
+        onReply: listener => {
+          replyListeners.current.add(listener);
+          return () => {
+            replyListeners.current.delete(listener);
+          };
+        },
+        disableSend: () => setHostDisabledSend(true),
+        enableSend: () => setHostDisabledSend(false),
+      });
+    }, [host, dispatch]);
+    useEffect(() => {
+      const properties = host?.analyticsProperties;
+      if (!properties) return;
+      for (const [key, value] of Object.entries(properties))
+        analyticsReporter.setProjectProperty(key, value);
+      return () => {
+        for (const key of Object.keys(properties))
+          analyticsReporter.setProjectProperty(key, undefined);
+      };
+    }, [host]);
+    useEffect(() => {
+      if (buildListeners.current.size === 0) return;
+      for (const build of acceptedBuilds(unfilteredVisibleItems)) {
+        if (build.at <= lastBuildAt.current) continue;
+        lastBuildAt.current = build.at;
+        buildListeners.current.forEach(listener => listener(build));
+      }
+    }, [unfilteredVisibleItems]);
+    useEffect(() => {
+      if (replyListeners.current.size === 0) return;
+      const transcript = chatTranscript(unfilteredVisibleItems);
+      if (!transcript || transcript.at <= lastReplyAt.current) return;
+      lastReplyAt.current = transcript.at;
+      replyListeners.current.forEach(listener => listener(transcript));
+    }, [unfilteredVisibleItems]);
+
     const [liveAnnouncement, setLiveAnnouncement] = useState('');
     const storedChatEvents = selectedStudent
       ? studentChatHistory
@@ -479,7 +552,7 @@ const ChatWorkspace = forwardRef<ChatWorkspaceHandle, ChatWorkspaceProps>(
               uploadDisabled={uploadDisabled}
               currentLevelId={levelId}
               chatDisabled={disabled || disableSendingMessages}
-              sendDisabled={sendDisabled}
+              sendDisabled={sendDisabled || hostDisabledSend}
               onMessageSent={onMessageSent}
               onSchemaResponse={onSchemaResponse}
               formatSchemaResponseForDisplay={formatSchemaResponseForDisplay}

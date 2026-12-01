@@ -33,6 +33,9 @@ class UserAdaptiveStep < ApplicationRecord
 
   validates :step_id, presence: true
 
+  # Checks of a step's work kept per student; the oldest go first.
+  MAX_VALIDATION_ATTEMPTS = 20
+
   def record_progress!(started: false, completed: false, seconds: nil, answers: nil)
     with_lock do
       merged = progress || {}
@@ -48,6 +51,23 @@ class UserAdaptiveStep < ApplicationRecord
       self.progress = merged if merged.any?
       save!
     end
+  end
+
+  def record_validation!(attempt)
+    with_lock do
+      history = (validation_history || []) + [attempt]
+      self.validation_history = history.last(MAX_VALIDATION_ATTEMPTS)
+      save!
+    end
+  end
+
+  # The step's entry in a student's pathway progress, or nil when the row holds nothing.
+  def step_json
+    return nil unless progress || generated_instructions || validation_history
+    entry = {'timeSpent' => 0}.merge(progress_json)
+    entry['generatedInstructions'] = generated_instructions if generated_instructions
+    entry['validationHistory'] = validation_history if validation_history
+    entry
   end
 
   def progress_json

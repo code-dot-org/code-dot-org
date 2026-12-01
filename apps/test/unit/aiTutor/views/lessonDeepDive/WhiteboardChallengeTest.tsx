@@ -89,47 +89,44 @@ const mockRecordedAudioBlob = new Blob(['audio-bytes'], {type: 'audio/webm'});
 // - "Start Recording" signals recording-in-progress via onIsRecordingChange(true)
 // - "Stop Recording" fires the same sequence as the real onstop handler:
 //   setRecordedBlob, onRecordingChange(true), onIsRecordingChange(false)
-jest.mock(
-  '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/AudioRecorder',
-  () => {
-    const React = require('react');
-    return {
-      __esModule: true,
-      default: (props: {
-        onRecordingChange: (hasRecording: boolean) => void;
-        onIsRecordingChange?: (isRecording: boolean) => void;
-        setRecordedBlob: (blob: Blob | null) => void;
-        disabled?: boolean;
-      }) =>
+jest.mock('@code-dot-org/lesson-deep-dive', () => {
+  const React = require('react');
+  return {
+    ...jest.requireActual('@code-dot-org/lesson-deep-dive'),
+    AudioRecorder: (props: {
+      onRecordingChange: (hasRecording: boolean) => void;
+      onIsRecordingChange?: (isRecording: boolean) => void;
+      setRecordedBlob: (blob: Blob | null) => void;
+      disabled?: boolean;
+    }) =>
+      React.createElement(
+        'div',
+        null,
         React.createElement(
-          'div',
-          null,
-          React.createElement(
-            'button',
-            {
-              type: 'button',
-              disabled: props.disabled,
-              onClick: () => props.onIsRecordingChange?.(true),
-            },
-            'Start Recording'
-          ),
-          React.createElement(
-            'button',
-            {
-              type: 'button',
-              disabled: props.disabled,
-              onClick: () => {
-                props.setRecordedBlob(mockRecordedAudioBlob);
-                props.onRecordingChange(true);
-                props.onIsRecordingChange?.(false);
-              },
-            },
-            'Stop Recording'
-          )
+          'button',
+          {
+            type: 'button',
+            disabled: props.disabled,
+            onClick: () => props.onIsRecordingChange?.(true),
+          },
+          'Start Recording'
         ),
-    };
-  }
-);
+        React.createElement(
+          'button',
+          {
+            type: 'button',
+            disabled: props.disabled,
+            onClick: () => {
+              props.setRecordedBlob(mockRecordedAudioBlob);
+              props.onRecordingChange(true);
+              props.onIsRecordingChange?.(false);
+            },
+          },
+          'Stop Recording'
+        )
+      ),
+  };
+});
 
 const post = HttpClient.post as jest.Mock;
 const put = HttpClient.put as jest.Mock;
@@ -140,6 +137,7 @@ const fakeBlob = new Blob(['png-bytes'], {type: 'image/png'});
 const createdResponse = {
   id: 7,
   assets: [{id: 9, asset_type: 'whiteboard_image'}],
+  attempt_number: 1,
 };
 
 // WhiteboardChallenge is a controlled component: the explanation-type
@@ -169,7 +167,7 @@ const Harness: FC<{
   const [, setChallengeResponseId] = useState(0);
   // Submit now lives in ChallengeBox's top bar; the harness stands in for it,
   // holding the submit ref and reflecting submittability on a "Submit" button.
-  const submitRef = useRef<(() => Promise<boolean>) | null>(null);
+  const submitRef = useRef<(() => Promise<number | null>) | null>(null);
   const resetRef = useRef<(() => void) | null>(null);
   const [canSubmit, setCanSubmit] = useState(false);
   return (

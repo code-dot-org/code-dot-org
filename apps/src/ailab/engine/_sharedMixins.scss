@@ -43,6 +43,26 @@
 
 $data-table-row-height: 28px;
 
+// The bar that marks a row the model is tested on.
+$test-row-marker-width: 3px;
+$test-row-marker-color: var(--background-neutral-septenary);
+$table-action-row-height: 33px;
+
+// For a table container that already draws the table's outer border.
+@mixin data-table-flush-edges {
+  thead tr:first-child > th {
+    border-top-width: 0;
+  }
+
+  tr > :first-child {
+    border-left-width: 0;
+  }
+
+  tr > :last-child {
+    border-right-width: 0;
+  }
+}
+
 @mixin data-table-empty-note {
   margin: 0;
   padding: 10px;
@@ -61,12 +81,6 @@ $data-table-row-height: 28px;
   line-height: 22px;
   white-space: nowrap;
   color: var(--text-neutral-primary);
-}
-
-@mixin summary-divider {
-  width: 1px;
-  height: 10px;
-  background-color: var(--border-neutral-primary);
 }
 
 $modal-max-width: 800px;

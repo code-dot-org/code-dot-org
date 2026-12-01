@@ -1,6 +1,9 @@
 import {
+  drawStripCell,
+  stripCellOrigin,
   AnimationPoses,
   CHARACTER_POSE_ORDER,
+  CHARACTER_STRIP_BASE_FRAME,
   CHARACTER_STRIP_FRAME_COUNT,
   CHARACTER_STRIP_POSES,
   jumpFrame,
@@ -11,6 +14,7 @@ import {
   poseStartTick,
   poseKey,
   posesByImageName,
+  sheetStillFrame,
   teeterTicks,
 } from '@cdo/apps/p5lab/spritelab/lab2/characterAnimations';
 
@@ -157,6 +161,23 @@ describe('SpriteLab2 characterAnimations', () => {
     expect(jumpFrame(-3, -0.75)).toBe(1);
   });
 
+  it('cuts one cell of a strip into a canvas of its size', () => {
+    const drawImage = jest.fn();
+    const getContext = (() =>
+      ({
+        drawImage,
+      } as unknown as CanvasRenderingContext2D)) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+    jest
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation(getContext);
+    const image = {naturalWidth: 96} as HTMLImageElement;
+    const cell = drawStripCell(image, {x: 32, y: 48}, 4);
+    expect([cell.width, cell.height]).toEqual([32, 48]);
+    // Index 4 of a three-column strip: second row, second column.
+    expect(drawImage).toHaveBeenCalledWith(image, 32, 48, 32, 48, 0, 0, 32, 48);
+    jest.restoreAllMocks();
+  });
+
   it('the strip: ranges fit, and the standing frame is shared', () => {
     Object.values(CHARACTER_STRIP_POSES).forEach(range => {
       expect(range.start + range.count).toBeLessThanOrEqual(
@@ -174,5 +195,40 @@ describe('SpriteLab2 characterAnimations', () => {
     expect(CHARACTER_STRIP_POSES['jump-right']!.start).toBe(
       walk.start + walk.count
     );
+  });
+});
+
+describe('sheetStillFrame', () => {
+  const frameSize = {x: 30, y: 30};
+  it("is a character set's standing frame", () => {
+    expect(
+      sheetStillFrame({frameCount: 5, frameSize, poses: CHARACTER_STRIP_POSES})
+    ).toEqual({frameSize, index: CHARACTER_STRIP_BASE_FRAME});
+  });
+  it("is any other sheet's first frame", () => {
+    expect(sheetStillFrame({frameCount: 5, frameSize})).toEqual({
+      frameSize,
+      index: 0,
+    });
+  });
+  it('is nothing for one frame, or for a sheet whose frame size is unknown', () => {
+    expect(sheetStillFrame({frameCount: 1, frameSize})).toBeUndefined();
+    expect(sheetStillFrame({frameSize})).toBeUndefined();
+    expect(sheetStillFrame({frameCount: 5})).toBeUndefined();
+  });
+});
+
+describe('stripCellOrigin', () => {
+  const frame = {x: 64, y: 64};
+  it('walks one row of cells left to right', () => {
+    expect(stripCellOrigin(320, frame, 0)).toEqual({x: 0, y: 0});
+    expect(stripCellOrigin(320, frame, 4)).toEqual({x: 256, y: 0});
+  });
+  it('wraps to the next row at the image width', () => {
+    expect(stripCellOrigin(128, frame, 2)).toEqual({x: 0, y: 64});
+    expect(stripCellOrigin(128, frame, 3)).toEqual({x: 64, y: 64});
+  });
+  it('treats an image narrower than a cell as one column', () => {
+    expect(stripCellOrigin(32, frame, 1)).toEqual({x: 0, y: 64});
   });
 });

@@ -71,10 +71,21 @@ class AilabTest < ActiveSupport::TestCase
   end
 
   test 'lab2 level without a dataset cannot set its columns' do
-    [{label: 'animal'}, {datasets: [], features: ['legs']}, {hideSelectLabel: true}, {lockFeatures: true}].each do |mode|
+    [{label: 'animal'}, {datasets: [], features: ['legs']}, {hideSelectLabel: true}, {lockFeatures: true}, {idColumn: 'name'}].each do |mode|
       level = build(:ailab, uses_lab2: 'true', mode: mode.to_json)
       refute level.valid?, "expected mode #{mode.inspect} to be invalid"
       assert_equal ['must select a dataset to choose, lock, or pretrain on its columns.'], level.errors[:mode]
+    end
+  end
+
+  test 'lab2 level keeps its id column out of the label and features' do
+    id_column_mode = {datasets: ['zoo'], idColumn: 'Animal Name'}
+    assert build(:ailab, uses_lab2: 'true', mode: id_column_mode.merge(label: 'Class', features: ['Legs']).to_json).valid?
+
+    [{label: 'Animal Name'}, {features: ['Legs', 'Animal Name']}].each do |change|
+      level = build(:ailab, uses_lab2: 'true', mode: id_column_mode.merge(change).to_json)
+      refute level.valid?, "expected #{change.inspect} with the id column to be invalid"
+      assert_equal ['cannot use the id column as the label or a feature.'], level.errors[:mode]
     end
   end
 
@@ -90,6 +101,21 @@ class AilabTest < ActiveSupport::TestCase
       level = build(:ailab, uses_lab2: 'true', mode: {datasets: ['zoo'], requireAccuracy: accuracy}.to_json)
       refute level.valid?, "expected requireAccuracy #{accuracy.inspect} to be invalid"
       assert_equal ['must have a required accuracy from 0 to 100.'], level.errors[:mode]
+    end
+  end
+
+  test 'lab2 level tests on a whole number of rows or a percentage of them' do
+    [{count: 1}, {count: 30}, {percent: 0.5}, {percent: 25}, {percent: 99.5}].each do |test_rows|
+      level = build(:ailab, uses_lab2: 'true', mode: {datasets: ['zoo'], testRows: test_rows}.to_json)
+      assert level.valid?, "expected testRows #{test_rows.inspect} to be valid: #{level.errors.full_messages.join(', ')}"
+    end
+  end
+
+  test 'lab2 level rejects test rows that are not one count or percentage in range' do
+    [{count: 0}, {count: 2.5}, {count: '5'}, {percent: 0}, {percent: 100}, {count: 5, percent: 10}, {}, {rows: 5}, 5, nil].each do |test_rows|
+      level = build(:ailab, uses_lab2: 'true', mode: {datasets: ['zoo'], testRows: test_rows}.to_json)
+      refute level.valid?, "expected testRows #{test_rows.inspect} to be invalid"
+      assert_equal ['must test on a whole number of rows of at least 1, or a percentage of rows above 0 and below 100.'], level.errors[:mode]
     end
   end
 

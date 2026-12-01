@@ -14,12 +14,10 @@ on:
       - 'docker/base/**'
       - 'docker/deps/**'
       - 'docker/build/**'
+      - 'docker/scripts/install-node.sh'
       - 'Gemfile'
       - 'Gemfile.lock'
       - '.ruby-version'
-      - '.python-version'
-      - 'pyproject.toml'
-      - 'uv.lock'
       - 'dashboard/engines/*/*.gemspec'
       - 'dashboard/engines/*/lib/*/version.rb'
       - '.github/workflows/cdo-deps-image.yml'
@@ -28,12 +26,10 @@ on:
     paths:
       - 'docker/deps/**'
       - 'docker/build/**'
+      - 'docker/scripts/install-node.sh'
       - 'Gemfile'
       - 'Gemfile.lock'
       - '.ruby-version'
-      - '.python-version'
-      - 'pyproject.toml'
-      - 'uv.lock'
       - 'dashboard/engines/*/*.gemspec'
       - 'dashboard/engines/*/lib/*/version.rb'
       - '.github/workflows/cdo-deps-image.yml'
@@ -121,8 +117,8 @@ jobs:
             docker/base
             docker/build
             docker/deps
+            docker/scripts
             dashboard/engines
-            python
 
       # podman reads ~/.docker/config.json as a credential fallback, so one
       # docker login serves both engines.
@@ -158,8 +154,9 @@ jobs:
           BASE_IMAGE: ${{ steps.base.outputs.image }}
         run: |
           ${{ matrix.engine }} build \
+            -f docker/build/Dockerfile \
             --build-arg BASE_IMAGE="$BASE_IMAGE" \
-            -t cdo-build:ci docker/build/
+            -t cdo-build:ci .
 
       # A broken builder otherwise surfaces as a bundle install failure.
       - name: Smoke test cdo-build
@@ -215,8 +212,8 @@ jobs:
             .github/actions/cdo-deps-key
             docker/build
             docker/deps
+            docker/scripts
             dashboard/engines
-            python
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
@@ -228,8 +225,9 @@ jobs:
       - name: Build cdo-build
         run: |
           docker build \
+            -f docker/build/Dockerfile \
             --build-arg BASE_IMAGE="$BASE_IMAGE" \
-            -t cdo-build:ci docker/build/
+            -t cdo-build:ci .
 
       # The one definition of the content key, shared with every consumer.
       - name: Compute the dependency-layer content key
@@ -291,8 +289,8 @@ jobs:
             .github/actions/cdo-deps-key
             docker/build
             docker/deps
+            docker/scripts
             dashboard/engines
-            python
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0

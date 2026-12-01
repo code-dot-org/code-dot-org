@@ -61,18 +61,20 @@ class ParentLevelsChildLevel < ApplicationRecord
     scope kind, -> {where(kind: kind)}
   end
 
-  # A parent level and its children must be on the same side of the
-  # "UI Test " partition; see dashboard/test/ui/config/README.md. Validating
-  # here covers every path that writes parent/child rows. Level's
-  # children_stay_within_ui_test_partition validation is the name-based
-  # complement, catching names which resolve to no level at all.
-  validate :validate_within_ui_test_partition
-  def validate_within_ui_test_partition
+  # A parent level and its children must be in the same partition; see
+  # dashboard/config/PARTITIONS.md. Validating here covers every path
+  # that writes parent/child rows. Level's children_stay_within_partition
+  # validation is the name-based complement, catching names which resolve to
+  # no level at all.
+  validate :validate_within_partition
+  def validate_within_partition
     return unless parent_level && child_level
-    return if parent_level.ui_test? == child_level.ui_test?
+    return if Policies::LevelFiles.same_partition?(parent_level.name, child_level.name)
     add_child_error(
-      "level #{parent_level.name.dump} and its child levels must be on the same side " \
-      "of the \"UI Test \" partition; offending child: #{child_level.name.dump}"
+      "#{child_level.name.dump} must be in the same partition as its parent #{parent_level.name.dump} " \
+      "(\"UI Test \", standalone project, or production); copy it " \
+      "#{Policies::LevelFiles.copy_into_partition_of(parent_level.name)}. Delete the old level and its file, " \
+      "unless they already exist outside of your development environment"
     )
   end
 
@@ -85,6 +87,14 @@ class ParentLevelsChildLevel < ApplicationRecord
     if kind == SUBLEVEL && parent_level.is_a?(BubbleChoice) && %w(BubbleChoice LevelGroup).include?(child_level.type)
       error_message = "BubbleChoice level #{parent_level.name.dump} cannot contain #{child_level.type} level #{child_level.name.dump}"
       add_child_error(error_message)
+    end
+    # An exam may only be the last level of a lockable lesson; see Quiz#exam_lesson_position_problems.
+    if child_level.is_a?(Quiz) && child_level.exam?
+      add_child_error("exam Quiz #{child_level.name.dump} cannot be a child of #{parent_level&.name.inspect}")
+    end
+    # The lesson lock doesn't reach a Quiz that is only a sublevel; see Quiz#locked_for?.
+    if kind == SUBLEVEL && child_level.is_a?(Quiz) && parent_level&.script_levels&.any? {|script_level| script_level.lesson&.lockable}
+      add_child_error("Quiz #{child_level.name.dump} cannot be a sublevel of #{parent_level.name.dump}, which is in a lockable lesson")
     end
     if kind == PROJECT_TEMPLATE
       add_child_error('level cannot be its own project template level') if child_level == parent_level

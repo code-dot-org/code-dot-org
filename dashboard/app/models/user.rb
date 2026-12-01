@@ -79,7 +79,6 @@ require 'state_abbr'
 require 'cdo/aws/metrics'
 require 'cdo/shared_constants'
 require_relative '../../legacy/middleware/helpers/user_helpers'
-require 'school_info_interstitial_helper'
 require_dependency 'queries/school_info'
 require_dependency 'queries/script_activity'
 require 'policies/child_account'
@@ -305,9 +304,10 @@ class User < ApplicationRecord
   has_many :ai_lesson_summaries, dependent: :destroy
   has_many :lesson_insights, foreign_key: 'student_id', dependent: :destroy
 
-  has_many :user_practice_problem_attempts, dependent: :destroy
+  # Deleted by Services::User::PiiScrubber, not on soft delete, so undestroy keeps them.
+  has_many :user_practice_problem_attempts, dependent: nil
 
-  has_many :challenge_responses, dependent: :destroy
+  has_many :challenge_responses, dependent: nil
 
   has_many :plc_enrollments, class_name: '::Plc::UserCourseEnrollment', dependent: :destroy
 
@@ -474,6 +474,8 @@ class User < ApplicationRecord
 
   before_save :remove_cleartext_emails, if: -> {student? && migrated? && user_type_changed?}
 
+  before_save :enable_sharing_for_teachers, if: :teacher?
+
   before_destroy :soft_delete_channels
 
   after_create :associate_with_potential_pd_enrollments
@@ -604,6 +606,11 @@ class User < ApplicationRecord
   def make_teachers_21
     return unless teacher?
     self.age = 21
+  end
+
+  def enable_sharing_for_teachers
+    return unless teacher?
+    self.sharing_disabled = false if sharing_disabled?
   end
 
   def normalize_email
@@ -1021,7 +1028,10 @@ class User < ApplicationRecord
   end
 
   def can_pair?
-    sections_as_student.any?(&:pairing_allowed)
+    # The header asks this on every page; section membership tolerates database replica lag.
+    ActiveRecord::Base.connected_to(role: :reading) do
+      sections_as_student.any?(&:pairing_allowed)
+    end
   end
 
   def can_pair_with?(other_user)

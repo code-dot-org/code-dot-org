@@ -5,6 +5,8 @@ import {
   fieldValue,
   ObjectiveCheck,
   ObjectiveInputs,
+  isCheckedOnce,
+  objectiveShown,
   realBlocks,
   runtimeNeeds,
 } from '@cdo/apps/p5lab/spritelab/lab2/objectives';
@@ -72,10 +74,11 @@ function inputs(over: Partial<ObjectiveInputs> = {}): ObjectiveInputs {
     images: {sprite: 0, background: 0, block: 0},
     grid: undefined,
     baselineGrid: undefined,
-    imageForRole: {hero: 'Sprite 1', treasure: 'Sprite 3'},
+    imagesForRole: {hero: ['Sprite 1'], treasure: ['Sprite 3']},
     source,
-    activeTab: 'Code',
     everPlayed: false,
+    generated: {sprite: 0, background: 0, block: 0},
+    rated: false,
     runtime: EMPTY_RUNTIME,
     ...over,
   };
@@ -114,9 +117,18 @@ describe('checkObjective', () => {
     expect(checkObjective({kind: 'image', imageType: 'background'}, made)).toBe(
       false
     );
+  });
+
+  it('counts images generated on the level, of a type or of any', () => {
+    const made = inputs({generated: {sprite: 0, background: 1, block: 0}});
+    expect(checkObjective({kind: 'generated'}, made)).toBe(true);
     expect(
-      checkObjective({kind: 'image', imageType: 'sprite', count: 2}, made)
-    ).toBe(false);
+      checkObjective({kind: 'generated', imageType: 'background'}, made)
+    ).toBe(true);
+    expect(checkObjective({kind: 'generated', imageType: 'sprite'}, made)).toBe(
+      false
+    );
+    expect(checkObjective({kind: 'generated'}, inputs())).toBe(false);
   });
 
   it('finds a real block under a hat, not a shadow or a stray', () => {
@@ -133,6 +145,30 @@ describe('checkObjective', () => {
     expect(checkObjective({...say, fields: {SPEECH: 'stray'}}, inputs())).toBe(
       false
     );
+  });
+
+  it('reads the named scene rather than the open one', () => {
+    const say = {kind: 'block', type: 'gamelab_spriteSay'} as const;
+    const empty = {blocks: {blocks: []}};
+    const scoped = inputs({
+      source: empty,
+      sceneSources: {'scene-1': source, 'second-scene': empty},
+    });
+    expect(checkObjective({...say, scene: 'scene-1'}, scoped)).toBe(true);
+    expect(checkObjective({...say, scene: 'second-scene'}, scoped)).toBe(false);
+    expect(checkObjective({...say, scene: 'missing'}, scoped)).toBe(false);
+    expect(checkObjective(say, scoped)).toBe(false);
+  });
+
+  it('reads which scene the editor is on', () => {
+    const editing = {kind: 'editing', id: 'second-scene'} as const;
+    expect(
+      checkObjective(editing, inputs({editingSceneId: 'second-scene'}))
+    ).toBe(true);
+    expect(checkObjective(editing, inputs({editingSceneId: 'scene-1'}))).toBe(
+      false
+    );
+    expect(checkObjective(editing, inputs())).toBe(false);
   });
 
   it('accepts any of several block types', () => {
@@ -162,23 +198,7 @@ describe('checkObjective', () => {
     ).toBe(false);
   });
 
-  it('requires a contained block when asked', () => {
-    const behavior = {
-      kind: 'block',
-      type: 'gamelab_addBehaviorSimple',
-    } as const;
-    expect(
-      checkObjective(
-        {...behavior, contains: 'spritelab2_patrollingOnBlocks'},
-        inputs()
-      )
-    ).toBe(true);
-    expect(
-      checkObjective({...behavior, contains: 'spritelab2_movingLeft'}, inputs())
-    ).toBe(false);
-  });
-
-  it('reads the world by role, by kind and count, and by change', () => {
+  it('reads the world by role, by any cell, and by change', () => {
     const placed = grid([
       [7, 4, hero],
       [8, 0, block],
@@ -187,12 +207,10 @@ describe('checkObjective', () => {
     const base = inputs({grid: placed, baselineGrid: placed});
     expect(checkObjective({kind: 'world', role: 'hero'}, base)).toBe(true);
     expect(checkObjective({kind: 'world', role: 'treasure'}, base)).toBe(false);
-    expect(
-      checkObjective({kind: 'world', cellKind: 'block', count: 2}, base)
-    ).toBe(true);
-    expect(
-      checkObjective({kind: 'world', cellKind: 'sprite', count: 2}, base)
-    ).toBe(false);
+    expect(checkObjective({kind: 'world'}, base)).toBe(true);
+    expect(checkObjective({kind: 'world'}, inputs({grid: grid([])}))).toBe(
+      false
+    );
     expect(checkObjective({kind: 'world', changed: true}, base)).toBe(false);
     const edited = inputs({
       grid: grid([[7, 4, hero]]),
@@ -204,36 +222,43 @@ describe('checkObjective', () => {
     expect(checkObjective({kind: 'world', changed: true}, fresh)).toBe(false);
   });
 
-  it('reads play, run length, touches, height, scenes and the tab', () => {
+  it('reads play, touches, moves and scenes', () => {
     const runtime = {
-      longestRunSeconds: 4,
       touched: new Set(['Sprite 3']),
-      highest: 0.8,
+      farthest: 50,
+      risen: 0,
       scenesLanded: new Set(['platform-scene']),
     };
-    const played = inputs({everPlayed: true, runtime, activeTab: 'Play'});
+    const played = inputs({everPlayed: true, runtime});
     expect(checkObjective({kind: 'play'}, played)).toBe(true);
     expect(checkObjective({kind: 'play'}, inputs())).toBe(false);
-    expect(checkObjective({kind: 'play', seconds: 3}, played)).toBe(true);
-    expect(checkObjective({kind: 'play', seconds: 6}, played)).toBe(false);
     expect(checkObjective({kind: 'reach', role: 'treasure'}, played)).toBe(
       true
     );
     expect(checkObjective({kind: 'reach', role: 'hero'}, played)).toBe(false);
-    expect(checkObjective({kind: 'reach', height: 0.75}, played)).toBe(true);
-    expect(checkObjective({kind: 'reach', height: 0.9}, played)).toBe(false);
+    expect(checkObjective({kind: 'reach', moved: true}, played)).toBe(true);
+    const jumped = inputs({
+      everPlayed: true,
+      runtime: {...runtime, farthest: 0, risen: 0.2},
+    });
+    expect(checkObjective({kind: 'reach', moved: true}, jumped)).toBe(true);
+    const still = inputs({
+      everPlayed: true,
+      runtime: {...runtime, farthest: 10, risen: 0.05},
+    });
+    expect(checkObjective({kind: 'reach', moved: true}, still)).toBe(false);
     expect(checkObjective({kind: 'scene', id: 'platform-scene'}, played)).toBe(
       true
     );
     expect(checkObjective({kind: 'scene', id: 'story-scene'}, played)).toBe(
       false
     );
-    expect(checkObjective({kind: 'tab', name: 'Play'}, played)).toBe(true);
-    expect(checkObjective({kind: 'tab', name: 'World'}, played)).toBe(false);
+    expect(checkObjective({kind: 'rated'}, played)).toBe(false);
+    expect(checkObjective({kind: 'rated'}, inputs({rated: true}))).toBe(true);
   });
 
   it('never matches a role the project has no image for', () => {
-    const none = inputs({imageForRole: {}, grid: grid([[7, 4, hero]])});
+    const none = inputs({imagesForRole: {}, grid: grid([[7, 4, hero]])});
     expect(checkObjective({kind: 'world', role: 'hero'}, none)).toBe(false);
     expect(checkObjective({kind: 'reach', role: 'hero'}, none)).toBe(false);
   });
@@ -241,11 +266,7 @@ describe('checkObjective', () => {
 
 describe('runtimeNeeds', () => {
   it('names the reports the checklist reads', () => {
-    expect(runtimeNeeds(undefined)).toEqual({
-      seconds: false,
-      touch: false,
-      height: false,
-    });
+    expect(runtimeNeeds(undefined)).toEqual({touch: false, move: false});
     expect(
       runtimeNeeds({
         items: [
@@ -253,14 +274,53 @@ describe('runtimeNeeds', () => {
           {text: '', check: {kind: 'reach', role: 'treasure'}},
         ],
       })
-    ).toEqual({seconds: false, touch: true, height: false});
+    ).toEqual({touch: true, move: false});
+    expect(
+      runtimeNeeds({items: [{text: '', check: {kind: 'reach', moved: true}}]})
+    ).toEqual({touch: false, move: true});
+    // A shownWhen check is read like the item's own.
     expect(
       runtimeNeeds({
         items: [
-          {text: '', check: {kind: 'play', seconds: 5}},
-          {text: '', check: {kind: 'reach', height: 0.7}},
+          {
+            text: '',
+            check: {kind: 'play'},
+            shownWhen: {kind: 'reach', role: 'treasure'},
+          },
         ],
       })
-    ).toEqual({seconds: true, touch: false, height: true});
+    ).toEqual({touch: true, move: false});
+  });
+});
+
+describe('objectiveShown', () => {
+  it('holds an item back until its shownWhen check does', () => {
+    const rate = {text: 'Rate it.', check: {kind: 'rated' as const}};
+    expect(objectiveShown(rate, inputs())).toBe(true);
+    const waits = {...rate, shownWhen: {kind: 'generated' as const}};
+    expect(objectiveShown(waits, inputs())).toBe(false);
+    expect(
+      objectiveShown(
+        waits,
+        inputs({generated: {sprite: 1, background: 0, block: 0}})
+      )
+    ).toBe(true);
+  });
+});
+
+describe('isCheckedOnce', () => {
+  it('is false for the checks that read work kept in the project', () => {
+    expect(isCheckedOnce({kind: 'block', type: 'any'})).toBe(false);
+    expect(isCheckedOnce({kind: 'world'})).toBe(false);
+    expect(isCheckedOnce({kind: 'image', imageType: 'sprite'})).toBe(false);
+  });
+
+  it('is true for things that happened, the open scene and the AI record', () => {
+    expect(isCheckedOnce({kind: 'play'})).toBe(true);
+    expect(isCheckedOnce({kind: 'reach', moved: true})).toBe(true);
+    expect(isCheckedOnce({kind: 'scene', id: 'scene-2'})).toBe(true);
+    expect(isCheckedOnce({kind: 'editing', id: 'scene-2'})).toBe(true);
+    expect(isCheckedOnce({kind: 'rated'})).toBe(true);
+    expect(isCheckedOnce({kind: 'generated'})).toBe(true);
   });
 });

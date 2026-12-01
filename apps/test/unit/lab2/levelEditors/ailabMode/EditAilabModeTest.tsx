@@ -121,6 +121,10 @@ function labelDropdown() {
   return screen.getByRole('combobox', {name: /^Label/});
 }
 
+function idColumnDropdown() {
+  return screen.getByRole('combobox', {name: /^ID column/});
+}
+
 function optionsOf(select: HTMLElement) {
   return Array.from((select as HTMLSelectElement).options).map(
     option => option.text
@@ -255,7 +259,7 @@ describe('EditAilabMode', () => {
 
   it('drops the training options saved with the testing view hidden', () => {
     const savedMode = renderEditor(
-      '{"hideTestingView": true, "requireAccuracy": 70, "hideSave": true}'
+      '{"hideTestingView": true, "requireAccuracy": 70, "hideSave": true, "hyperparameters": {"k": 5}, "testRows": {"count": 5}}'
     );
     expect(JSON.parse(savedMode())).toEqual({
       hideTestingView: true,
@@ -264,27 +268,56 @@ describe('EditAilabMode', () => {
   });
 
   it('clears and locks the training options while the testing view is hidden', () => {
-    const savedMode = renderEditor('{"requireAccuracy": 70, "hideSave": true}');
+    const savedMode = renderEditor(
+      '{"requireAccuracy": 70, "hideSave": true, "hyperparameters": {"k": 5}, "testRows": {"count": 5}}'
+    );
     const accuracy = screen.getByRole('spinbutton', {
       name: /Required accuracy/,
     });
     const hideSave = screen.getByRole('checkbox', {
       name: 'Hide the save model step',
     });
+    const k = () =>
+      screen.getByRole('spinbutton', {name: /Number of neighbors \(k\)/});
+    const testRowsUnit = () => screen.getByRole('combobox', {name: 'Test on'});
+    const testRows = () =>
+      screen.getByRole('spinbutton', {name: /rows to test on/});
     const hideTestingView = screen.getByRole('checkbox', {
       name: 'Hide training and testing so students only explore the dataset',
     });
 
     fireEvent.click(hideTestingView);
-    [accuracy, hideSave].forEach(field => expect(field).toBeDisabled());
-    expect(accuracy).toHaveValue(null);
+    [accuracy, hideSave, k(), testRowsUnit(), testRows()].forEach(field =>
+      expect(field).toBeDisabled()
+    );
+    [accuracy, k(), testRows()].forEach(field =>
+      expect(field).toHaveValue(null)
+    );
     expect(JSON.parse(savedMode())).toEqual({
       hideTestingView: true,
       trainer: 'knn',
     });
 
     fireEvent.click(hideTestingView);
-    [accuracy, hideSave].forEach(field => expect(field).toBeEnabled());
+    [accuracy, hideSave, k(), testRowsUnit(), testRows()].forEach(field =>
+      expect(field).toBeEnabled()
+    );
+    [k(), testRows()].forEach(field => expect(field).toHaveValue(null));
+    expect(JSON.parse(savedMode())).toEqual({trainer: 'knn'});
+  });
+
+  it('saves the default card view', () => {
+    const savedMode = renderEditor('{"defaultCardView": true}');
+    const cards = screen.getByRole('checkbox', {
+      name: 'Show the dataset as cards instead of a table by default',
+    });
+    expect(cards).toBeChecked();
+    expect(JSON.parse(savedMode())).toEqual({
+      defaultCardView: true,
+      trainer: 'knn',
+    });
+
+    fireEvent.click(cards);
     expect(JSON.parse(savedMode())).toEqual({trainer: 'knn'});
   });
 
@@ -336,6 +369,85 @@ describe('EditAilabMode', () => {
     expect(accuracy).toBeInvalid();
   });
 
+  it('sets the rows to test on as a percentage or a number of rows', () => {
+    const savedMode = renderEditor(null);
+    const unit = screen.getByRole('combobox', {name: 'Test on'});
+    expect(unit).toHaveValue('percent');
+
+    fireEvent.change(
+      screen.getByRole('spinbutton', {name: /Percentage of rows to test on/}),
+      {target: {value: '20'}}
+    );
+    expect(JSON.parse(savedMode())).toEqual({
+      trainer: 'knn',
+      testRows: {percent: 20},
+    });
+
+    fireEvent.change(unit, {target: {value: 'count'}});
+    const count = screen.getByRole('spinbutton', {
+      name: /Number of rows to test on/,
+    });
+    expect(count).toHaveValue(20);
+    expect(JSON.parse(savedMode())).toEqual({
+      trainer: 'knn',
+      testRows: {count: 20},
+    });
+
+    fireEvent.change(count, {target: {value: ''}});
+    expect(JSON.parse(savedMode())).toEqual({trainer: 'knn'});
+  });
+
+  it('does not save rows to test on outside the range of their unit, and blocks the form', () => {
+    const savedMode = renderEditor('{"testRows": {"count": 5}}');
+    const unit = screen.getByRole('combobox', {name: 'Test on'});
+    const amount = () =>
+      screen.getByRole<HTMLInputElement>('spinbutton', {
+        name: /rows to test on/,
+      });
+    expect(unit).toHaveValue('count');
+    expect(amount()).toHaveValue(5);
+
+    fireEvent.change(amount(), {target: {value: '2.5'}});
+    expect(
+      screen.getByText('Enter a whole number of at least 1.')
+    ).toBeInTheDocument();
+    expect(JSON.parse(savedMode())).toEqual({trainer: 'knn'});
+
+    expect(amount().checkValidity()).toBe(false);
+
+    fireEvent.change(unit, {target: {value: 'percent'}});
+    expect(amount().checkValidity()).toBe(true);
+    expect(JSON.parse(savedMode())).toEqual({
+      trainer: 'knn',
+      testRows: {percent: 2.5},
+    });
+
+    ['0', '100'].forEach(percent => {
+      fireEvent.change(amount(), {target: {value: percent}});
+      expect(
+        screen.getByText('Enter a number above 0 and below 100.')
+      ).toBeInTheDocument();
+      expect(amount().checkValidity()).toBe(false);
+      expect(JSON.parse(savedMode())).toEqual({trainer: 'knn'});
+    });
+  });
+
+  it('blocks the form when the rows to test on leave none in the dataset to train on', async () => {
+    serveFiles(FILES);
+    renderEditor('{"datasets": ["zoo"], "testRows": {"count": 2}}');
+    await columnsLoaded();
+    const count = screen.getByRole<HTMLInputElement>('spinbutton', {
+      name: /Number of rows to test on/,
+    });
+    expect(
+      screen.getByText('Enter fewer than 2, the number of rows in the dataset.')
+    ).toBeInTheDocument();
+    expect(count.checkValidity()).toBe(false);
+
+    fireEvent.change(count, {target: {value: '1'}});
+    expect(count.checkValidity()).toBe(true);
+  });
+
   it('saves k-nearest neighbors when no trainer is set', () => {
     const savedMode = renderEditor('{"datasets": ["zoo"]}');
     expect(screen.getByRole('combobox', {name: 'Trainer'})).toHaveValue('knn');
@@ -360,6 +472,59 @@ describe('EditAilabMode', () => {
       trainer: 'decisionTree',
       requireAccuracy: 90,
     });
+  });
+
+  it("sets the trainer's hyperparameter and clears it when the trainer changes", () => {
+    const savedMode = renderEditor(null);
+    fireEvent.change(
+      screen.getByRole('spinbutton', {name: /Number of neighbors \(k\)/}),
+      {target: {value: '5'}}
+    );
+    expect(JSON.parse(savedMode())).toEqual({
+      trainer: 'knn',
+      hyperparameters: {k: 5},
+    });
+
+    fireEvent.change(screen.getByRole('combobox', {name: 'Trainer'}), {
+      target: {value: 'decisionTree'},
+    });
+    const maxDepth = screen.getByRole('spinbutton', {
+      name: /Maximum tree depth/,
+    });
+    expect(maxDepth).toHaveValue(null);
+    expect(JSON.parse(savedMode())).toEqual({trainer: 'decisionTree'});
+
+    fireEvent.change(maxDepth, {target: {value: '3'}});
+    expect(JSON.parse(savedMode())).toEqual({
+      trainer: 'decisionTree',
+      hyperparameters: {maxDepth: 3},
+    });
+  });
+
+  it('shows a saved hyperparameter', () => {
+    renderEditor(
+      '{"trainer": "decisionTree", "hyperparameters": {"maxDepth": 4}}'
+    );
+    expect(
+      screen.getByRole('spinbutton', {name: /Maximum tree depth/})
+    ).toHaveValue(4);
+  });
+
+  it('does not save a hyperparameter that is not a whole number of at least 1', () => {
+    const savedMode = renderEditor('{"hyperparameters": {"k": 5}}');
+    const k = screen.getByRole('spinbutton', {
+      name: /Number of neighbors \(k\)/,
+    });
+    fireEvent.change(k, {target: {value: '0'}});
+    expect(
+      screen.getByText('Enter a whole number of at least 1.')
+    ).toBeInTheDocument();
+    expect(JSON.parse(savedMode())).toEqual({trainer: 'knn'});
+
+    fireEvent.change(k, {target: {value: ''}});
+    expect(
+      screen.queryByText('Enter a whole number of at least 1.')
+    ).not.toBeInTheDocument();
   });
 
   it('lets students choose a dataset when none is set', () => {
@@ -444,9 +609,10 @@ describe('EditAilabMode', () => {
       renderEditor(null);
       expect(labelDropdown()).toBeDisabled();
       expect(featuresDropdown()).toBeDisabled();
+      expect(idColumnDropdown()).toBeDisabled();
       expect(
         screen.getAllByText('Choose a dataset to set its columns.')
-      ).toHaveLength(2);
+      ).toHaveLength(3);
     });
 
     it('sets the label and the features', async () => {
@@ -507,7 +673,7 @@ describe('EditAilabMode', () => {
 
     it('clears them when the dataset changes', async () => {
       const savedMode = renderEditor(
-        '{"datasets": ["zoo"], "label": "animal", "features": ["legs"]}'
+        '{"datasets": ["zoo"], "label": "animal", "features": ["legs"], "idColumn": "name"}'
       );
       await columnsLoaded();
 
@@ -877,6 +1043,96 @@ describe('EditAilabMode', () => {
       ).toBeInTheDocument();
       expect(labelDropdown()).toBeDisabled();
       expect(featuresDropdown()).toBeDisabled();
+    });
+  });
+
+  describe('id column', () => {
+    beforeEach(() => serveFiles(FILES));
+
+    it('cannot be the label or a feature', async () => {
+      const savedMode = renderEditor(
+        '{"datasets": ["zoo"], "label": "legs", "features": ["wings"]}'
+      );
+      await columnsLoaded();
+      expect(optionsOf(idColumnDropdown())).toEqual([
+        'None: number the rows',
+        'name',
+        'legs (label)',
+        'wings (feature)',
+        'animal',
+      ]);
+
+      fireEvent.change(idColumnDropdown(), {target: {value: 'animal'}});
+      expect(JSON.parse(savedMode())).toEqual({
+        datasets: ['zoo'],
+        trainer: 'knn',
+        label: 'legs',
+        features: ['wings'],
+        idColumn: 'animal',
+      });
+      expect(optionsOf(labelDropdown())).toEqual(['None', 'legs', 'wings']);
+      expect(featureOptions()).toEqual(['wings']);
+
+      fireEvent.change(idColumnDropdown(), {target: {value: ''}});
+      expect(JSON.parse(savedMode())).not.toHaveProperty('idColumn');
+    });
+
+    it('cannot be the default label once it is locked', async () => {
+      renderEditor('{"datasets": ["zoo"], "hideSelectLabel": true}');
+      await columnsLoaded();
+      expect(optionsOf(idColumnDropdown())).toContain('animal (label)');
+    });
+
+    it('reports a saved id column the dataset does not have', async () => {
+      renderEditor('{"datasets": ["zoo"], "idColumn": "nope"}');
+      await columnsLoaded();
+      expect(idColumnDropdown()).toHaveValue('nope');
+      expect(
+        screen.getByText('This dataset has no column "nope".')
+      ).toBeInTheDocument();
+    });
+
+    describe('when the dataset names a default', () => {
+      beforeEach(() =>
+        serveFiles({
+          ...FILES,
+          'zoo.json': {
+            ...(FILES['zoo.json'] as object),
+            defaultIdColumn: 'name',
+          },
+        })
+      );
+
+      it('starts on the default and saves only a change from it', async () => {
+        const savedMode = renderEditor('{"datasets": ["zoo"]}');
+        await columnsLoaded();
+        expect(idColumnDropdown()).toHaveValue('name');
+        expect(optionsOf(idColumnDropdown())).toEqual([
+          'None: number the rows',
+          'name (default)',
+          'legs',
+          'wings',
+          'animal',
+        ]);
+
+        fireEvent.change(idColumnDropdown(), {target: {value: ''}});
+        expect(JSON.parse(savedMode())).toHaveProperty('idColumn', null);
+
+        fireEvent.change(idColumnDropdown(), {target: {value: 'legs'}});
+        expect(JSON.parse(savedMode())).toHaveProperty('idColumn', 'legs');
+
+        fireEvent.change(idColumnDropdown(), {target: {value: 'name'}});
+        expect(JSON.parse(savedMode())).not.toHaveProperty('idColumn');
+      });
+
+      it('keeps a saved None', async () => {
+        const savedMode = renderEditor(
+          '{"datasets": ["zoo"], "idColumn": null}'
+        );
+        await columnsLoaded();
+        expect(idColumnDropdown()).toHaveValue('');
+        expect(JSON.parse(savedMode())).toHaveProperty('idColumn', null);
+      });
     });
   });
 });

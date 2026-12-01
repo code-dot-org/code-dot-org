@@ -1,35 +1,39 @@
+import {Button as MuiButton} from '@mui/material';
 import React from 'react';
-
-import moduleStyles from '../sprite-lab2-view.module.scss';
 
 interface PlayControlsProps {
   /** Absent on a pinned-scene level, where the game is the one scene. */
   onRestartGame?: (event: React.MouseEvent<HTMLElement>) => void;
-  onRestartScene: (event: React.MouseEvent<HTMLElement>) => void;
+  /** Absent while the game is on the scene it starts on, where it would do
+      what Restart game does. */
+  onRestartScene?: (event: React.MouseEvent<HTMLElement>) => void;
 }
 
-/** The restart buttons shown over the play area while playing. */
 const PlayControls: React.FunctionComponent<PlayControlsProps> = ({
   onRestartGame,
   onRestartScene,
 }) => (
   <>
     {onRestartGame && (
-      <button
-        type="button"
-        className={moduleStyles.playControl}
+      <MuiButton
+        variant="outlined"
+        color="secondary"
+        size="small"
         onClick={onRestartGame}
       >
         Restart game
-      </button>
+      </MuiButton>
     )}
-    <button
-      type="button"
-      className={moduleStyles.playControl}
-      onClick={onRestartScene}
-    >
-      Restart scene
-    </button>
+    {onRestartScene && (
+      <MuiButton
+        variant="outlined"
+        color="secondary"
+        size="small"
+        onClick={onRestartScene}
+      >
+        Restart scene
+      </MuiButton>
+    )}
   </>
 );
 

@@ -48,6 +48,7 @@ const donor_prefixes = [
   '/courses/3-5gamedesign-2024',
   '/courses/elem-game-design-2024',
   '/courses/mix-move-ai-2025',
+  '/courses/quest-builder-2026',
 ];
 
 const aif_prefixes = [
@@ -83,7 +84,6 @@ const live = [
   '/courses/express-2024',
   '/courses/pre-express-2024',
   '/courses/k5-onlinepd-2024',
-  '/courses/teaching-csf-2025',
   '/courses/coursea-2024',
   '/courses/courseb-2024',
   '/courses/coursec-2024',
@@ -92,6 +92,7 @@ const live = [
   '/courses/coursef-2024',
   '/courses/customizing-llms-2024',
   '/courses/self-paced-pl-ai-101-2024',
+  '/courses/self-paced-pl-csd-2024',
   '/courses/foundations-gen-ai-2024',
   '/courses/foundations-gen-ai-2025',
   '/courses/foundations-generative-ai-unplugged',
@@ -101,7 +102,11 @@ const live = [
   '/courses/elem-game-design-2024',
   '/courses/artificial-intelligence-foundations-2025',
   '/courses/mix-move-ai-2025',
+  '/courses/quest-builder-2026',
   '/courses/teaching-ai-foundations-2025',
+  '/courses/teaching-csd-aiml-2025',
+  '/courses/teaching-csd-unit1-2025',
+  '/courses/teaching-csf-2025',
   '/courses/oceans',
   '/courses/how-ai-works-2023',
   '/courses/problem-solving-with-ai-2025',
@@ -172,6 +177,48 @@ function loadLocalize() {
     ),
   });
 
+  // Only the server-rendered footer select; React-rendered locale selects
+  // follow `localization` themselves and break if their options are replaced.
+  const findLocaleSelect = () => document.querySelector('select#locale');
+
+  const ensureSelector = cdoLanguage => {
+    const localeSelect = findLocaleSelect();
+    if (localeSelect) {
+      const optionIndex =
+        localeSelect.querySelector("option[value='" + cdoLanguage + "']")
+          ?.index || 0;
+      localeSelect.selectedIndex = optionIndex;
+    }
+  };
+
+  const toCdoLanguage = language => (language === 'source' ? 'en' : language);
+
+  const handleChange = event => {
+    event.stopPropagation();
+    event.preventDefault();
+    Localize.cdoSetLanguage(event.target.selectedOptions[0].value);
+  };
+
+  const onDOMLoad = () => {
+    const localeSelect = findLocaleSelect();
+    if (localeSelect) {
+      // Replace the server's locale list with the languages Localize serves
+      Localize.getAvailableLanguages((err, data) => {
+        localeSelect.innerHTML = '';
+        data.forEach(info => {
+          const option = document.createElement('option');
+          option.value = info.code;
+          option.textContent = info.name;
+          localeSelect.append(option);
+        });
+        ensureSelector(toCdoLanguage(Localize.getLanguage()));
+      });
+      localeSelect.removeAttribute('onchange');
+      localeSelect.addEventListener('change', handleChange);
+    }
+    ensureSelector(toCdoLanguage(Localize.getLanguage()));
+  };
+
   // Add a custom function to Localize:
   Localize.realSetLanguage = Localize.setLanguage;
   Localize.cdoCallbacks = [];
@@ -185,58 +232,7 @@ function loadLocalize() {
       .querySelector('html')
       .setAttribute('dir', ['fa'].includes(lang) ? 'rtl' : 'ltr');
 
-    const cdoLanguage = language === 'source' ? 'en' : language;
-
-    const ensureSelector = cdoLanguage => {
-      const localeSelect =
-        document.querySelector('#locale') ||
-        document.querySelector("select[name='locale']");
-      if (localeSelect) {
-        const optionIndex =
-          localeSelect.querySelector("option[value='" + cdoLanguage + "']")
-            ?.index || 0;
-        localeSelect.selectedIndex = optionIndex;
-      }
-    };
-
-    // This function ensures that the dropdowns show the requested language
-    const handleChange = event => {
-      event.stopPropagation();
-      event.preventDefault();
-      Localize.cdoSetLanguage(event.target.selectedOptions[0].value);
-    };
-
-    // When the site loads, ensure the language selector has the correct value
-    const onDOMLoad = () => {
-      const localeSelect =
-        document.querySelector('#locale') ||
-        document.querySelector("select[name='locale']");
-      if (localeSelect) {
-        // Remove all options and replace them with the LocalizeJS options we have
-        Localize.getAvailableLanguages((err, data) => {
-          localeSelect.innerHTML = '';
-          data.forEach(info => {
-            const option = document.createElement('option');
-            option.value = info.code;
-            option.textContent = info.name;
-            localeSelect.append(option);
-          });
-        });
-        localeSelect.removeAttribute('onchange');
-        localeSelect.addEventListener('change', handleChange);
-      }
-      ensureSelector(cdoLanguage);
-    };
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', onDOMLoad);
-    } else {
-      // 'interactive' or 'complete' — DOMContentLoaded has already fired
-      onDOMLoad();
-    }
-
-    // Translate everything in the Blockly message pool
-    ensureSelector(cdoLanguage);
+    ensureSelector(toCdoLanguage(language));
   };
 
   // Just in case... any other calls to the Localize setLanguage will also hit
@@ -245,6 +241,13 @@ function loadLocalize() {
 
   // Ensure we are setting the correct direction on our <html> tag
   Localize.cdoSetLanguage(Localize.getLanguage());
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onDOMLoad);
+  } else {
+    // 'interactive' or 'complete' — DOMContentLoaded has already fired
+    onDOMLoad();
+  }
 
   // Forcibly hide the widget for good measure
   Localize.hideWidget();

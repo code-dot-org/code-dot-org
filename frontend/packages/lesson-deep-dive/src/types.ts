@@ -1,3 +1,5 @@
+import type {LessonObjectiveReflectionValues} from '@code-dot-org/shared-constants';
+
 // Same shape as apps' HttpClient ResponseValidator; local so typecheck never crawls apps.
 export type ResponseValidator<ResponseType> = (
   bodyJson: Record<string, unknown> | unknown[],
@@ -13,6 +15,12 @@ export const EvaluationStatus = {
   ERROR: 'error',
   NONE: 'none',
   SUCCESS: 'success',
+};
+
+export type JsonVideoData = {
+  key: string;
+  url: string;
+  description: string;
 };
 
 export type ChallengeResponseAsset = {
@@ -179,4 +187,38 @@ export const challengeValidator: ResponseValidator<Challenge[]> = bodyJson => {
       c.whiteboard_starter_image_alt_text ?? null,
     whiteboard_starter_image_url: c.whiteboard_starter_image_url ?? null,
   }));
+};
+
+export type MultiSolution = {
+  option: string;
+  correct: boolean;
+};
+
+export type ScrambleSolution = {
+  option: string;
+  correct: number;
+};
+
+export type MatchSolution = {
+  option: string;
+  correct: string;
+};
+
+export type PracticeProblem = {
+  id: number;
+  type: string;
+  active: boolean;
+  problem_text: string;
+  solution: (MultiSolution | ScrambleSolution | MatchSolution)[];
+};
+
+export type LessonObjective = {id: string; description: string};
+
+export type ReflectionValue =
+  (typeof LessonObjectiveReflectionValues)[keyof typeof LessonObjectiveReflectionValues];
+
+export type ReflectionData = {
+  objectiveReflections: Record<string, ReflectionValue>;
+  success: string;
+  struggle: string;
 };

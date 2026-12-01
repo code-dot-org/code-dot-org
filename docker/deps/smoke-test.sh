@@ -7,8 +7,7 @@
 #   ./smoke-test.sh cdo-deps:test podman
 #
 # The base contract is covered by docker/base/smoke-test.sh; this asserts the
-# bundle resolves, the native gems load, the venv resolves offline, and no
-# toolchain came along — uv excepted, since boot resolves the venv through it.
+# bundle resolves, the native gems load, and no toolchain came along.
 
 # shellcheck disable=SC1091
 . "$(dirname "$0")/../smoke-harness.sh"
@@ -28,21 +27,13 @@ run "rmagick loads against libMagickWand" "rmagick-ok" -- \
 run "nokogiri loads" "nokogiri-ok" -- \
   bundle exec ruby -e 'require "nokogiri"; puts "nokogiri-ok"'
 
-# The python half: the venv resolves offline, exactly as boot uses it, and
-# UV_NO_SYNC is what keeps `uv run` from re-syncing an immutable image.
-run "venv imports pycdo without syncing" "pycdo-ok" -- \
-  uv run --no-sync python -c 'import pycdo; print("pycdo-ok")'
-# shellcheck disable=SC2016
-run "UV_NO_SYNC exported" "1" -- sh -c 'echo "$UV_NO_SYNC"'
+assert_no_toolchain cc gcc make node yarn pkg-config git uv
 
-# uv is the deliberate exception: boot resolves the venv through it.
-assert_no_toolchain cc gcc make node yarn pkg-config git
-
-# Asserted on disk, not by requiring: BUNDLE_WITHOUT keeps the group off the
-# load path, so a require raises whether or not the gem shipped.
-# shellcheck disable=SC2016
-fails_with "development group not installed" "No such file or directory" -- \
-  sh -c 'ls -d "$BUNDLE_PATH"/ruby/*/gems/web-console-*'
+# The boundary with the dev image, computed by Bundler instead of proxied
+# by a named gem: with BUNDLE_WITHOUT cleared, check must fail on the
+# missing dev and test groups. cdo-dev's smoke test asserts the inverse.
+fails_with "dev and test groups not installed" "missing" -- \
+  sh -c 'BUNDLE_WITHOUT= bundle check'
 
 # Checked over the whole tree, because there are two cache directories: a
 # self-installed bundler tarball lands in $GEM_HOME/cache, not the mounted one.

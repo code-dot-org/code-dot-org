@@ -69,6 +69,45 @@
   }
 }
 
+.header.headerWithControls:not(.clickable),
+.headerWithControls .headerButton {
+  padding-right: 28px;
+}
+
+// Column sizing reads min-width: 100% as 0, so this caps the ask, not the fill.
+.headerWithControls .cellText {
+  display: block;
+  min-width: 100%;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sortControl {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  opacity: 0;
+}
+
+.headerWithControls:hover .sortControl,
+.headerWithControls:focus-within .sortControl,
+.sortControl.sorted {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .sortControl {
+    opacity: 1;
+  }
+}
+
+.sortTooltip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .headerButton {
   display: block;
   width: 100%;
@@ -83,7 +122,7 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--border-brand-primary);
+    outline: 2px solid var(--border-focused-primary);
     outline-offset: -2px;
   }
 }
@@ -143,11 +182,72 @@
   border-color: var(--border-neutral-primary);
 }
 
+// Over the cell's bottom border, so adjacent test rows join into one bar.
+.indexCell.testRow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  left: 0;
+  width: mixins.$test-row-marker-width;
+  background-color: mixins.$test-row-marker-color;
+}
+
 .indexHeader {
   position: sticky;
   top: 0;
   z-index: 1;
   border-top-width: 1px;
+}
+
+// Fits a 5-digit row number, so the id column can freeze right beside it.
+$frozen-index-width: 56px;
+
+// Frozen, so each row keeps its number and name as the table scrolls sideways.
+.frozenIndex,
+.idHeader,
+.idCell {
+  position: sticky;
+}
+
+.frozenIndex {
+  left: 0;
+}
+
+.frozenIndex.besideIdColumn {
+  width: $frozen-index-width;
+  min-width: $frozen-index-width;
+}
+
+.idHeader,
+.idCell {
+  left: $frozen-index-width;
+}
+
+// The last frozen column draws the line beside it, since the next column's
+// left border scrolls away.
+.frozenIndex:not(.besideIdColumn),
+.header.idHeader,
+.indexCell.idCell {
+  border-right-width: 1px;
+}
+
+.frozenIndex:not(.besideIdColumn) + .header,
+.frozenIndex:not(.besideIdColumn) + .bodyCell,
+.header.idHeader + .header,
+.indexCell.idCell + .bodyCell {
+  border-left-width: 0;
+}
+
+// Above the other headers, which scroll under them.
+.indexHeader.frozenIndex,
+.idHeader {
+  z-index: 2;
+}
+
+.idCell {
+  text-align: left;
+  color: var(--text-neutral-primary);
 }
 
 .bodyCell {
@@ -186,4 +286,8 @@
   .bodyCellFeature {
     background-color: var(--background-info-light);
   }
+}
+
+.emptyNote {
+  @include mixins.data-table-empty-note;
 }

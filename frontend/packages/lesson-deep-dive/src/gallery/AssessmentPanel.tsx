@@ -4,7 +4,6 @@ import {FC} from 'react';
 
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 
-import aiTutorAvatar from './ai-tutor-avatar.png';
 import {type ChallengeResponseDetail} from './types';
 
 import styles from './project-view.module.scss';
@@ -12,6 +11,16 @@ import styles from './project-view.module.scss';
 interface AssessmentPanelProps {
   detail: ChallengeResponseDetail;
 }
+
+const EVALUATION_ERROR_MESSAGES: Record<string, string> = {
+  pii_violation:
+    'This challenge response was flagged for containing personal information.',
+  profanity_violation:
+    'This challenge response was flagged by our content moderation policy.',
+  feedback_violation:
+    'This feedback was flagged by our content moderation policy.',
+  failure: 'An error occurred during evaluation',
+};
 
 // "11:22AM Jun 22" — the timestamp on the feedback chat card.
 const formatTimestamp = (isoDate: string) => {
@@ -30,7 +39,12 @@ const FeedbackCard: FC<{detail: ChallengeResponseDetail}> = ({detail}) => (
   <div className={styles.chatCard}>
     <div className={styles.chatHeader}>
       <div className={styles.chatAvatar}>
-        <img src={aiTutorAvatar} alt="" />
+        <FontAwesomeV6Icon
+          iconFamily="kit"
+          iconStyle="solid"
+          iconName="tutor"
+          className={styles.chatAvatarIcon}
+        />
       </div>
       <div className={styles.chatMeta}>
         <Typography
@@ -51,7 +65,10 @@ const FeedbackCard: FC<{detail: ChallengeResponseDetail}> = ({detail}) => (
     </div>
     <div className={styles.chatBody}>
       <Typography variant="body4">
-        {detail.student_feedback || 'Feedback isn’t ready yet.'}
+        {(detail.evaluation_status &&
+          EVALUATION_ERROR_MESSAGES[detail.evaluation_status]) ||
+          detail.student_feedback ||
+          'Feedback isn’t ready yet.'}
       </Typography>
     </div>
   </div>

@@ -3,7 +3,10 @@ import React from 'react';
 import {Provider} from 'react-redux';
 
 import AiDiffFloatingActionButton from '@cdo/apps/aiDifferentiation/AiDiffFloatingActionButton';
-import {setHostedDrawerConfig} from '@cdo/apps/aiTeacherDrawer/redux';
+import {
+  setDrawerRubric,
+  setHostedDrawerConfig,
+} from '@cdo/apps/aiTeacherDrawer/redux';
 import ScriptLevelRedirectDialog from '@cdo/apps/code-studio/components/ScriptLevelRedirectDialog';
 import ShareLogo from '@cdo/apps/code-studio/components/shareLogo/ShareLogo';
 import {setIsMiniView} from '@cdo/apps/code-studio/progressRedux';
@@ -59,10 +62,7 @@ function initPage() {
         scriptName={config.script_name}
         courseName={config.course_name}
       />,
-      redirectDialogMountPoint,
-      {
-        legacyReactDomRender: true,
-      }
+      redirectDialogMountPoint
     );
   }
 
@@ -100,10 +100,7 @@ function initPage() {
       <Provider store={getStore()}>
         <AiDiffFloatingActionButton {...props} />
       </Provider>,
-      mountPoint,
-      {
-        legacyReactDomRender: true,
-      }
+      mountPoint
     );
   };
 
@@ -133,10 +130,7 @@ function initPage() {
       <Provider store={getStore()}>
         <ScrapbookButton />
       </Provider>,
-      scrapbookMountPoint,
-      {
-        legacyReactDomRender: true,
-      }
+      scrapbookMountPoint
     );
   }
 
@@ -156,6 +150,19 @@ function initPage() {
       levelName: config.level_name,
     };
     getStore().dispatch(setTaRubric(rubric));
+    if (rubric) {
+      getStore().dispatch(
+        setDrawerRubric({
+          rubric,
+          studentLevelInfo,
+          levelName: config.level_name,
+          parentLevelName,
+          levelType,
+          unitName: config.script_name,
+          courseName: config.course_name,
+        })
+      );
+    }
 
     const rubricFabMountPoint = document.getElementById(
       'rubric-fab-mount-point'
@@ -195,10 +202,7 @@ function initPage() {
               levelType={levelType}
             />
           </Provider>,
-          rubricFabMountPoint,
-          {
-            legacyReactDomRender: true,
-          }
+          rubricFabMountPoint
         );
         // The branch above doesn't mount the AI TA drawer (it renders the
         // legacy floating rubric panel instead), so on rubric levels

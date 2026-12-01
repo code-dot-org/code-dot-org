@@ -11,6 +11,7 @@ describe('ailabMode', () => {
     it('keeps valid values in their original order', () => {
       const mode = {
         trainer: 'decisionTree',
+        hyperparameters: {maxDepth: 3},
         datasets: ['zoo'],
         requireAccuracy: 80,
         hideSave: false,
@@ -54,8 +55,31 @@ describe('ailabMode', () => {
       expect(cleanMode({requireAccuracy: 101}, KNOWN).mode).toEqual({});
     });
 
-    it('checks only the shape of the label and features', () => {
-      const mode = {label: 'any column', features: ['a', 'b']};
+    it('keeps test rows that are one whole count or one percentage in range', () => {
+      [{count: 1}, {count: 30}, {percent: 0.5}, {percent: 99.5}].forEach(
+        testRows => {
+          expect(cleanMode({testRows}, KNOWN).mode).toEqual({testRows});
+        }
+      );
+      [
+        {count: 0},
+        {count: 2.5},
+        {count: '5'},
+        {percent: 0},
+        {percent: 100},
+        {count: 5, percent: 10},
+        {},
+        {rows: 5},
+        [5],
+        5,
+        null,
+      ].forEach(testRows => {
+        expect(cleanMode({testRows}, KNOWN).mode).toEqual({});
+      });
+    });
+
+    it('checks only the shape of the label, features, and id column', () => {
+      const mode = {label: 'any column', features: ['a', 'b'], idColumn: 'c'};
       expect(cleanMode(mode, KNOWN).mode).toEqual(mode);
       [
         {label: 3},
@@ -67,6 +91,25 @@ describe('ailabMode', () => {
         {features: ['a', 'a']},
       ].forEach(bad => {
         expect(cleanMode(bad, KNOWN).mode).toEqual({});
+      });
+    });
+
+    it("keeps only a whole-number hyperparameter of the mode's trainer", () => {
+      expect(cleanMode({hyperparameters: {k: 3}}, KNOWN).mode).toEqual({
+        hyperparameters: {k: 3},
+      });
+      [
+        {hyperparameters: {maxDepth: 3}},
+        {trainer: 'decisionTree', hyperparameters: {k: 3}},
+        {hyperparameters: {k: 0}},
+        {hyperparameters: {k: 2.5}},
+        {hyperparameters: {k: '3'}},
+        {hyperparameters: {k: 3, maxDepth: 3}},
+        {hyperparameters: [3]},
+        {hyperparameters: 3},
+        {hyperparameters: null},
+      ].forEach(bad => {
+        expect(cleanMode(bad, KNOWN).mode.hyperparameters).toBeUndefined();
       });
     });
   });

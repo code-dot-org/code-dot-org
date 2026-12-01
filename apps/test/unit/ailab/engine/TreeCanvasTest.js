@@ -1,11 +1,12 @@
-import {getMuiThemeForBrand} from '@code-dot-org/component-library/themes';
-import {ThemeProvider} from '@mui/material/styles';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {createElement} from 'react';
 
 import TreeCanvas from '@cdo/apps/ailab/engine/UIComponents/TreeCanvas';
 
+import {withTheme} from './renderWithProviders';
 import './stubPseudoClasses';
+
+import moduleStyles from '@cdo/apps/ailab/engine/UIComponents/treeCanvas.module.scss';
 
 const TOOLBAR_LEFT = 8;
 const TOOLBAR_WIDTH = 40;
@@ -32,9 +33,7 @@ function resizeViewport(width, height) {
 }
 
 function canvas(props = {}, children = 'tree') {
-  return createElement(
-    ThemeProvider,
-    {theme: getMuiThemeForBrand(undefined)},
+  return withTheme(
     createElement(
       TreeCanvas,
       {contentWidth: 752, contentHeight: 312, ...props},
@@ -140,12 +139,14 @@ describe('TreeCanvas', () => {
     jest
       .spyOn(HTMLElement.prototype, 'offsetLeft', 'get')
       .mockImplementation(function () {
-        return this.getAttribute('role') === 'group' ? TOOLBAR_LEFT : 0;
+        return this.classList.contains(moduleStyles.toolbar) ? TOOLBAR_LEFT : 0;
       });
     jest
       .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
       .mockImplementation(function () {
-        return this.getAttribute('role') === 'group' ? TOOLBAR_WIDTH : 0;
+        return this.classList.contains(moduleStyles.toolbar)
+          ? TOOLBAR_WIDTH
+          : 0;
       });
   });
   afterEach(() => jest.restoreAllMocks());

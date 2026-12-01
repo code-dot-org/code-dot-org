@@ -17,6 +17,7 @@ This directory uses [Turborepo](https://turbo.build/) to manage the monorepo and
 Open source Code.org applications:
 
 - [@code-dot-org/studio](apps/studio): An experimental Vite-based shell application for the learning platform.
+- [@code-dot-org/mobile](apps/mobile): The CodeAI Android app for Amazon Fire tablets, built with Capacitor.
 - [@code-dot-org/design-system-storybook](apps/design-system-storybook): A [Storybook](https://storybook.js.org/)
   instance for the Code.org design system (`@code-dot-org/component-library`). Publicly available at
   [https://code-dot-org.github.io/code-dot-org/component-library-storybook](https://code-dot-org.github.io/code-dot-org/component-library-storybook).
@@ -124,10 +125,21 @@ copy it from `frontend/.env.example`)
 To run the visual tests:
 
 ```bash
-yarn workspace @code-dot-org/design-system-storybook eyes-storybook
+yarn workspace @code-dot-org/design-system-storybook test:ui:ci
 ```
 
 If differences are detected, follow the [baseline update](https://applitools.com/docs/topics/overview/overview-reviewing-test-results.html) guide to resolve.
+
+### Github Actions
+
+Packages within the `frontend` directory uses Github Actions for CI as its primary CI gate. All packages are expected to implement:
+
+- `release:dryrun` - Lint, typecheck, unit tests, etc.
+
+The following are optional depending on the needs of the package.
+
+- `test:ui:ci` - UI integration tests local to the package, with `test:ui` as its local form. Expected of frontend packages.
+- `deploy` - If a package needs to be deployed (e.g. Github Pages, NPM, etc.)
 
 ## Cleaning
 

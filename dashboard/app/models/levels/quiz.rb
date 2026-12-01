@@ -25,9 +25,8 @@
 #  index_levels_on_type       (type)
 #
 class Quiz < Level
-  # custom_intro_text is the body of the pre-attempt intro screen, shown only
-  # while show_intro_screen is on; blank falls back to default text on the
-  # frontend. Unlike instructions, it isn't shown during the attempt.
+  # custom_intro_text is the intro screen's body; unlike instructions, it
+  # isn't shown during the attempt.
   serialized_attrs %w(
     time_limit_minutes
     show_correctness
@@ -85,11 +84,34 @@ class Quiz < Level
     existing = placements.map {|p| {quiz_question_id: p.quiz_question_id, page: p.page, position: p.position}}
     return if existing.sort_by {|h| h[:quiz_question_id]} == desired.sort_by {|h| h[:quiz_question_id]}
 
-    # insert_all!/delete_all bypass QuizQuestionPlacement's callbacks, avoiding
-    # the after commit hook that would otherwise circularly resave the quiz.
-    placements.delete_all
-    QuizQuestionPlacement.insert_all!(desired.map {|d| d.merge(level_id: id)}) if desired.any?
-    placements.reset
+    write_placement_rows!(desired)
+  end
+
+  # Sets this quiz's placements to the given questions, in the order given,
+  # with pages and positions renumbered from 1. Questions in delete_question_ids
+  # are deleted if nothing else uses them, including ones never placed here.
+  def replace_placements!(entries, delete_question_ids: [])
+    new_question_ids = entries.pluck(:quiz_question_id)
+    raise ArgumentError, 'a question is listed more than once' if new_question_ids.uniq.size != new_question_ids.size
+    valid_question_ids = QuizQuestion.where(type: QuizQuestion::TYPES, id: new_question_ids).pluck(:id)
+    raise ArgumentError, "unknown quiz question ids: #{(new_question_ids - valid_question_ids).sort.join(', ')}" if valid_question_ids.size != new_question_ids.size
+    raise ArgumentError, "a question can't be both kept and deleted" if delete_question_ids.intersect?(new_question_ids)
+
+    # Maps each page sent to 1..N in the same order, e.g. pages 4, 9 => {4 => 1, 9 => 2}.
+    page_numbers = entries.pluck(:page).uniq.sort.each_with_index.to_h {|page, i| [page, i + 1]}
+    # Counts positions per page.
+    last_position_by_page = Hash.new(0)
+    rows = entries.sort_by {|e| [e[:page], e[:position]]}.map do |entry|
+      page = page_numbers[entry[:page]]
+      {quiz_question_id: entry[:quiz_question_id], page: page, position: last_position_by_page[page] += 1}
+    end
+
+    transaction do
+      write_placement_rows!(rows)
+      QuizQuestion.where(id: delete_question_ids).find_each do |question|
+        question.destroy! unless question.referenced?
+      end
+    end
   end
 
   def self.create_from_level_builder(params, level_params)
@@ -106,30 +128,67 @@ class Quiz < Level
     true
   end
 
-  # Placements are quiz-owned join rows; questions stay shared bank content.
-  def clone_with_suffix(new_suffix, editor_experiment: nil, allow_existing: true)
-    suffix = new_suffix[0] == '_' ? new_suffix : "_#{new_suffix}"
-    max_index = 70 - suffix.length - 1
-    new_name = "#{base_name[0..max_index]}#{suffix}"
-    existing = Level.find_by_name(new_name)
-    return existing if existing && allow_existing
-
-    level = super(suffix, editor_experiment: editor_experiment, allow_existing: allow_existing)
-    placements.each do |placement|
-      level.placements.create!(quiz_question: placement.quiz_question, page: placement.page, position: placement.position)
-    end
-    level
+  def saved_version
+    updated_at.to_i
   end
 
-  # Adds quiz_questions into levelProperties so the frontend can render and
-  # answer them. Correct-answer and explanation fields (e.g. correct_choice_id)
-  # are deliberately excluded so grading stays server-side.
+  def advance_saved_version
+    self.updated_at = Time.current.change(usec: 0)
+  end
+
+  # Whether a unit using this quiz is launched or sunsetting.
+  def used_in_published_unit?
+    script_levels.any? do |sl|
+      unit = sl.script
+      unit && (unit.launched? || unit.sunsetting?)
+    end
+  end
+
+  def exam?
+    purpose == 'exam'
+  end
+
+  def lock_level?
+    script_levels.includes(lesson: :script_levels).any? do |script_level|
+      script_level.lesson&.lockable && script_level.lesson.script_levels.last == script_level
+    end
+  end
+
+  # An exam must be the last level of a lockable lesson, which is what makes
+  # it teacher-released, and never a sublevel. Returns one message for each
+  # lesson or parent level that uses this Quiz in a way that breaks this,
+  # whatever this Quiz's purpose.
+  def exam_lesson_position_problems
+    problems = script_levels.includes(:script, lesson: :script_levels).filter_map do |sl|
+      next unless sl.lesson
+      place = "lesson \"#{sl.lesson.key}\" of unit \"#{sl.script&.name}\""
+      if !sl.lesson.lockable
+        "#{place} is not lockable"
+      elsif sl.lesson.script_levels.last != sl
+        "it is not the last level in #{place}"
+      end
+    end
+    problems + parent_levels.map {|parent| "it is a sublevel of \"#{parent.name}\""}
+  end
+
+  # Placements are quiz-owned join rows; questions stay shared bank content.
+  def clone_with_name(new_name, editor_experiment: nil)
+    ActiveRecord::Base.transaction do
+      level = super(new_name, editor_experiment: editor_experiment)
+      placements.each do |placement|
+        level.placements.create!(quiz_question: placement.quiz_question, page: placement.page, position: placement.position)
+      end
+      level
+    end
+  end
+
+  # Adds quiz questions to levelProperties without answer keys or
+  # explanations, so grading stays server-side.
   def summarize_for_lab2_properties(script, script_level = nil, current_user = nil, unit_group_unit: nil)
     properties_camelized = super
     properties_camelized[:scriptId] = script&.id
-    # Iterates placements rather than questions directly so each question's
-    # page is available alongside it. Ordering matches
-    # QuizQuestionPlacement's own default_scope (page, then position).
+    # Placements, not questions, so each question carries its page; ordered
+    # by page, then position.
     properties_camelized[:quizQuestions] = placements.includes(:quiz_question).map do |placement|
       question = placement.quiz_question
       {
@@ -141,6 +200,15 @@ class Quiz < Level
       }
     end
     properties_camelized
+  end
+
+  # delete_all/insert_all! skip the per-placement after_commit that rewrites the .level file.
+  private def write_placement_rows!(rows)
+    transaction do
+      QuizQuestionPlacement.where(level_id: id).delete_all
+      QuizQuestionPlacement.insert_all!(rows.map {|row| row.merge(level_id: id)}) if rows.any?
+    end
+    placements.reset
   end
 
   private def reveal_answer_explanation_requires_show_correctness
@@ -155,10 +223,7 @@ class Quiz < Level
     errors.add(:reveal_answer_explanation, 'cannot be true unless show_questions_after_submit is also true')
   end
 
-  # A time limit with no intro screen means a student could start the timer
-  # without ever being told there is one - custom_intro_text has no such
-  # requirement, since the frontend falls back to default framing text when
-  # it's blank.
+  # The intro screen is where a student learns there is a time limit.
   private def show_intro_screen_required_when_time_limit
     return unless time_limit_minutes.present? && !show_intro_screen?
     errors.add(:show_intro_screen, 'cannot be false when time_limit_minutes is set')

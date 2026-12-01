@@ -27,7 +27,7 @@
     },
     "image_role_defaults": {
       "sprite": "hero",
-      "gamelab_addBehaviorSimple": [
+      "spritelab2_beginsBehavior": [
         "friend"
       ],
       "gamelab_checkTouching": [
@@ -68,7 +68,14 @@
             },
             {
               "kind": "block",
-              "type": "spritelab2_burst"
+              "type": "spritelab2_burst",
+              "inputs": {
+                "ORIGIN": {
+                  "shadow": {
+                    "type": "gamelab_allSpritesWithAnimation"
+                  }
+                }
+              }
             },
             {
               "kind": "block",
@@ -80,23 +87,18 @@
             },
             {
               "kind": "block",
-              "type": "gamelab_addBehaviorSimple",
-              "inputs": {
-                "SPRITE": {
-                  "shadow": {
-                    "type": "gamelab_allSpritesWithAnimation"
-                  }
-                },
-                "BEHAVIOR": {
-                  "block": {
-                    "type": "spritelab2_patrollingOnBlocks"
-                  }
-                }
+              "type": "spritelab2_beginsBehavior",
+              "fields": {
+                "BEHAVIOR": "patrollingOnBlocks"
               }
             },
             {
               "kind": "block",
-              "type": "spritelab2_setPlatformGravity"
+              "type": "spritelab2_setPlatformJumpHeight"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setPlatformGravityDirection"
             },
             {
               "kind": "block",
@@ -160,7 +162,14 @@
             },
             {
               "kind": "block",
-              "type": "spritelab2_burst"
+              "type": "spritelab2_burst",
+              "inputs": {
+                "ORIGIN": {
+                  "shadow": {
+                    "type": "gamelab_allSpritesWithAnimation"
+                  }
+                }
+              }
             },
             {
               "kind": "block",

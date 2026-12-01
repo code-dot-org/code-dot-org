@@ -15,16 +15,22 @@ import {QuizQuestionSummary} from '../types';
 import {groupByPage, toBool} from '../utils';
 
 import AttemptCard from './AttemptCard';
-import FreeResponseQuestionContainer from './FreeResponseQuestionContainer';
+import MultiChoiceQuestionContainer from './choice/MultiChoiceQuestionContainer';
+import MultipleSelectQuestionContainer from './choice/MultipleSelectQuestionContainer';
+import FreeResponseQuestionContainer from './freeResponse/FreeResponseQuestionContainer';
 import IntroCard from './IntroCard';
-import MultiChoiceQuestionContainer from './MultiChoiceQuestionContainer';
+import MatchQuestionContainer from './match/MatchQuestionContainer';
+import {MatchPairs} from './match/types';
 import PageDivider from './PageDivider';
-import QuestionResultCard from './QuestionResultCard';
 import QuizFooter from './QuizFooter';
-import ResultsCard from './ResultsCard';
+import BackToTop from './results/BackToTop';
+import QuestionResultCard from './results/QuestionResultCard';
+import ResultsCard from './results/ResultsCard';
 import {
   isFreeResponseResponse,
+  isMatchResponse,
   isMultipleChoiceResponse,
+  isMultipleSelectResponse,
   QuizAttemptData,
   QuizQuestionResponse,
   QuizQuestionResponseData,
@@ -145,6 +151,7 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   // The first card on the current page: the quiz title card or a question.
   const pageHeadingRef = useRef<HTMLHeadingElement>(null);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
+  const attemptBodyRef = useRef<HTMLDivElement>(null);
   // Quiz views stay mounted across same-lab navigation, so a begin/finish
   // request can resolve after a different level is already current.
   // Gate progress reporting on this level instead.
@@ -179,6 +186,11 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   const didInitialCheckForAttemptFail = !attempt && !!error;
   const hasNoAttemptYet = attempt === null;
   const hasTitleCard = currentPageNumber === 1 && !showIntroScreen;
+  const canShowBackToTop =
+    !isLoading &&
+    !!unitId &&
+    (isViewingStudent || (!!attempt?.submittedAt && !isIntroOpen));
+  const isTeacherViewingUnsubmitted = isViewingStudent && !attempt?.submittedAt;
 
   // Covers both the very first intro screen and Retake reopening it - either
   // way, the button that led here is gone, so hand focus to the heading.
@@ -289,12 +301,13 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     return thisWrite;
   };
 
-  const handleSelectChoice = (questionId: number, choiceId: string) => {
+  // Shows a choice-based answer at once and saves it; a failed save rolls
+  // back to the previous answer.
+  const saveChoiceResponse = (
+    questionId: number,
+    response: QuizQuestionResponse
+  ) => {
     const previousResponse = responsesByQuestionId[questionId];
-    const response: QuizQuestionResponse = {
-      questionType: 'MultipleChoiceQuestion',
-      responseData: {selectedChoiceId: choiceId},
-    };
     setResponsesByQuestionId(prev => ({...prev, [questionId]: response}));
 
     queueResponseWrite(questionId, response.responseData).catch(() => {
@@ -313,6 +326,29 @@ const QuizAttemptWorkspace: React.FunctionComponent<
         }
         return next;
       });
+    });
+  };
+
+  const handleSelectChoice = (questionId: number, choiceId: string) =>
+    saveChoiceResponse(questionId, {
+      questionType: 'MultipleChoiceQuestion',
+      responseData: {selectedChoiceId: choiceId},
+    });
+
+  const handleToggleChoice = (questionId: number, choiceId: string) => {
+    const previous = responsesByQuestionId[questionId];
+    const selectedChoiceIds =
+      (previous &&
+        isMultipleSelectResponse(previous) &&
+        previous.responseData.selectedChoiceIds) ||
+      [];
+    saveChoiceResponse(questionId, {
+      questionType: 'MultipleSelectQuestion',
+      responseData: {
+        selectedChoiceIds: selectedChoiceIds.includes(choiceId)
+          ? selectedChoiceIds.filter(id => id !== choiceId)
+          : [...selectedChoiceIds, choiceId],
+      },
     });
   };
 
@@ -348,6 +384,18 @@ const QuizAttemptWorkspace: React.FunctionComponent<
       () => saveAnswerText(questionId, answerText),
       ANSWER_AUTOSAVE_DELAY_MS
     );
+  };
+
+  // Do not rollback state update on failed save -- submit resends pairs.
+  const handleChangePairs = (questionId: number, pairs: MatchPairs) => {
+    const responseData = {pairs};
+    setResponsesByQuestionId(prev => ({
+      ...prev,
+      [questionId]: {questionType: 'MatchQuestion', responseData},
+    }));
+    queueResponseWrite(questionId, responseData).catch(() => {
+      // Already recorded as a user-facing error in useQuizAttempt.
+    });
   };
 
   const handleBlurAnswerText = (questionId: number) => {
@@ -437,6 +485,42 @@ const QuizAttemptWorkspace: React.FunctionComponent<
             disabled={isSubmitting}
           />
         );
+      case 'MultipleSelectQuestion':
+        return (
+          <MultipleSelectQuestionContainer
+            key={question.id}
+            headingRef={headingRef}
+            question={question}
+            questionLabel={questionLabel}
+            selectedChoiceIds={
+              (response &&
+                isMultipleSelectResponse(response) &&
+                response.responseData.selectedChoiceIds) ||
+              []
+            }
+            onToggleChoice={choiceId =>
+              handleToggleChoice(question.id, choiceId)
+            }
+            disabled={isSubmitting}
+          />
+        );
+      case 'MatchQuestion':
+        return (
+          <MatchQuestionContainer
+            key={question.id}
+            headingRef={headingRef}
+            question={question}
+            questionLabel={questionLabel}
+            pairs={
+              (response &&
+                isMatchResponse(response) &&
+                response.responseData.pairs) ||
+              []
+            }
+            onChangePairs={pairs => handleChangePairs(question.id, pairs)}
+            disabled={isSubmitting}
+          />
+        );
       default: {
         // A new question type fails to compile here until it gets a case.
         const unhandledType: never = question.type;
@@ -445,7 +529,10 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     }
   };
 
-  const renderQuestionResults = (results: QuizQuestionResult[]) =>
+  const renderQuestionResults = (
+    results: QuizQuestionResult[],
+    isSubmitted: boolean
+  ) =>
     resultPages.map(
       (
         {page, questions, firstQuestionNumber, lastQuestionNumber},
@@ -478,6 +565,8 @@ const QuizAttemptWorkspace: React.FunctionComponent<
                   revealAnswerExplanation={
                     isViewingStudent || toBool(revealAnswerExplanation)
                   }
+                  isSubmitted={isSubmitted}
+                  showCorrectness={isViewingStudent || toBool(showCorrectness)}
                   isViewingStudent={isViewingStudent}
                 />
               )
@@ -498,7 +587,17 @@ const QuizAttemptWorkspace: React.FunctionComponent<
           type={attempt && !attempt.submittedAt ? 'warning' : 'info'}
         />
       )}
-      <div className={styles.attemptBody}>
+      <div
+        className={styles.attemptBody}
+        ref={attemptBodyRef}
+        {...(isTeacherViewingUnsubmitted && {
+          // Nothing inside takes focus, so the region itself must: to stay
+          // keyboard-scrollable, and to receive focus from Back to top.
+          tabIndex: 0,
+          role: 'region',
+          'aria-label': 'Student answers',
+        })}
+      >
         {error && (
           <Typography variant="body3" color="error" role="alert">
             {error}
@@ -528,7 +627,8 @@ const QuizAttemptWorkspace: React.FunctionComponent<
                   correct: null,
                   explanation: null,
                   correctChoiceId: null,
-                }))
+                })),
+                false
               )}
           </div>
         ) : isIntroOpen ? (
@@ -575,7 +675,7 @@ const QuizAttemptWorkspace: React.FunctionComponent<
               onNextLevel={handleNextLevel}
             />
             {(isViewingStudent || toBool(showQuestionsAfterSubmit)) &&
-              renderQuestionResults(attempt.questionResults ?? [])}
+              renderQuestionResults(attempt.questionResults ?? [], true)}
           </div>
         ) : (
           <div className={styles.questions}>
@@ -593,6 +693,12 @@ const QuizAttemptWorkspace: React.FunctionComponent<
           </div>
         )}
       </div>
+      {canShowBackToTop && (
+        <BackToTop
+          scrollContainerRef={attemptBodyRef}
+          focusTargetRef={resultsHeadingRef}
+        />
+      )}
       {isAttemptInProgress && !isViewingStudent && (
         <QuizFooter
           currentPageNumber={currentPageNumber}

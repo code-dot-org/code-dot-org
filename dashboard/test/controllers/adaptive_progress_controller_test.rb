@@ -8,17 +8,22 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
     @dir.join('progress.json').write({
       'id' => 'progress',
       'project' => {'templateLevel' => 'adaptive-progress-template', 'description' => 'A site.'},
+      'skills' => {'build' => {'id' => 'build', 'evidenceLevels' => {'0' => 'Nothing yet', '1' => 'A start', '2' => 'Built'}}},
       'checkpoints' => [{
         'id' => 'basics',
+        'skillIds' => ['build'],
         'steps' => [
           {'id' => 'read', 'kind' => 'panels', 'panels' => []},
           {'id' => 'quiz', 'kind' => 'questions', 'questions' => [
             {'id' => 1, 'type' => 'MultipleChoiceQuestion', 'choices' => [{'id' => 'a'}, {'id' => 'b'}], 'correctChoiceId' => 'b'},
             {'id' => 2, 'type' => 'MultipleChoiceQuestion', 'choices' => [{'id' => 'a'}, {'id' => 'b'}]},
+            {'id' => 3, 'type' => 'MultipleChoiceQuestion', 'choices' => [{'id' => 'a'}, {'id' => 'b'}], 'allowOther' => {}},
             {'id' => 'why', 'type' => 'freeResponse', 'text' => 'Why?'},
             {'id' => 'how', 'type' => 'scale', 'text' => 'How much?', 'scale' => {'min' => 1, 'max' => 5}},
           ]},
-          {'id' => 'try', 'kind' => 'level', 'level' => 'adaptive-progress-sandbox', 'project' => true, 'instructionsPrompt' => 'Build on their page.'},
+          {'id' => 'review', 'kind' => 'review', 'questionId' => 4},
+          {'id' => 'try', 'kind' => 'level', 'level' => 'adaptive-progress-sandbox', 'project' => true, 'instructionsPrompt' => 'Build on their page.',
+           'validation' => {'condition' => 'Adds a heading.', 'measures' => {'skillId' => 'build'}}},
           {'id' => 'retry', 'kind' => 'level', 'level' => 'adaptive-progress-sandbox'},
         ],
       }],
@@ -119,6 +124,21 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
     assert entry['submitted']
   end
 
+  test "a review step's decision is stored like a picked answer" do
+    put_step 'review', answers: {questionId: 4, list: [{answerId: 'build', text: 'ignored'}]}
+
+    assert_response :success
+    assert_equal [{'answerId' => 'build'}], steps['review']['answers']['4']
+  end
+
+  test "a typed answer is stored with its text where the question allows one" do
+    put_step 'quiz', answers: {questionId: 3, list: [{answerId: 'other', text: 'Neither, really', isCorrect: true}]}
+    put_step 'quiz', answers: {questionId: 2, list: [{answerId: 'a', text: 'dropped'}]}
+
+    assert_equal [{'answerId' => 'other', 'text' => 'Neither, really'}], steps['quiz']['answers']['3']
+    assert_equal [{'answerId' => 'a'}], steps['quiz']['answers']['2']
+  end
+
   test "free response answers are stored as text without correctness" do
     put_step 'quiz', answers: {questionId: 'why', list: [{text: 'Because.', isCorrect: true}]}
 
@@ -135,6 +155,11 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
       ['quiz', {answers: {questionId: 'how', list: [{answerId: '3'}]}}],
       ['quiz', {answers: {questionId: 1, list: [{answerId: 'z'}]}}],
       ['quiz', {answers: {questionId: 1, list: [{text: 'a'}]}}],
+      ['quiz', {answers: {questionId: 2, list: [{answerId: 'other', text: 'no typing here'}]}}],
+      ['quiz', {answers: {questionId: 3, list: [{answerId: 'other'}]}}],
+      ['quiz', {answers: {questionId: 3, list: [{answerId: 'other', text: 'x' * 10_001}]}}],
+      ['review', {answers: {questionId: 4, list: [{answerId: 'maybe'}]}}],
+      ['review', {answers: {questionId: 1, list: [{answerId: 'build'}]}}],
       ['quiz', {answers: {questionId: 'why', list: [{text: 'x' * 10_001}]}}],
       ['read', {timeSinceLastSave: 'soon'}],
       ['try', {}],
@@ -174,12 +199,128 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
     end
   end
 
-  test "validation history is not implemented" do
-    assert_no_difference ['UserAdaptiveStep.count', 'UserLevel.count'] do
-      put :update_validation_history, params: {step_id: 'try', **params}, as: :json
+  test "show returns each step's completion status so the frontend can compute where to resume" do
+    put_step 'read', started: true, completed: true
+    put_step 'quiz', started: true
+
+    all = steps
+    assert_equal 'complete', all['read']['status']
+    assert_equal 'started',  all['quiz']['status']
+    # stepIdToResume on the frontend scans these statuses left-to-right for the
+    # first step that is not complete.  Both non-level and level steps must
+    # return a status field for that scan to work across sessions.
+  end
+
+  test "validation attempts are appended with the server's time and shown with the level's state" do
+    travel_to Time.utc(2026, 10, 21, 17) do
+      put_validation 'try', {'pass' => false, 'evidenceLevel' => 1, 'reason' => 'No heading yet.', 'at' => 'yesterday'}
     end
-    assert_response :not_implemented
-    assert JSON.parse(response.body)['error'].present?
+    assert_response :success
+    travel_to Time.utc(2026, 10, 21, 18) do
+      put_validation 'try', {'pass' => true, 'evidenceLevel' => 2, 'reason' => 'Heading added.', 'traceId' => 'trace-2'}
+    end
+    create(:user_level, user: @student, level: @sandbox, script: @unit, best_result: -150, time_spent: 12)
+
+    entry = steps['try']
+    assert_equal 'started', entry['status']
+    assert_equal(
+      [
+        {'at' => '2026-10-21T17:00:00Z', 'pass' => false, 'evidenceLevel' => 1, 'reason' => 'No heading yet.'},
+        {'at' => '2026-10-21T18:00:00Z', 'pass' => true, 'evidenceLevel' => 2, 'reason' => 'Heading added.', 'traceId' => 'trace-2'},
+      ],
+      entry['validationHistory']
+    )
+    assert_nil UserAdaptiveStep.find_by(step_id: 'try').progress
+  end
+
+  test "chat entries are appended to the validation history with their pass reason and reply count" do
+    travel_to Time.utc(2026, 11, 16, 17) do
+      put_validation 'try', {'pass' => true, 'evidenceLevel' => 0, 'reason' => 'Go on.', 'skipReason' => 'limitReached', 'replies' => 8, 'traceId' => 'trace-1'}
+    end
+    assert_response :success
+    put_validation 'try', {'pass' => true, 'evidenceLevel' => 2, 'reason' => 'Heading added.'}
+    put_validation 'try', {'pass' => false, 'evidenceLevel' => 1, 'reason' => 'Not quite.'}
+    put_validation 'try', {'pass' => true, 'evidenceLevel' => 0, 'reason' => 'Go on.', 'skipReason' => 'effortDemonstrated', 'replies' => 4}
+
+    history = steps['try']['validationHistory']
+    assert_equal(
+      {'at' => '2026-11-16T17:00:00Z', 'pass' => true, 'evidenceLevel' => 0, 'reason' => 'Go on.', 'skipReason' => 'limitReached', 'replies' => 8, 'traceId' => 'trace-1'},
+      history[0]
+    )
+    assert_equal ['limitReached', nil, nil, 'effortDemonstrated'], history.pluck('skipReason')
+    assert_equal [8, nil, nil, 4], history.pluck('replies')
+  end
+
+  test "refuses a chat entry with an unknown pass reason, that fails, with evidence, or without its reply count" do
+    chat = {'pass' => true, 'evidenceLevel' => 0, 'reason' => 'Go on.', 'skipReason' => 'limitReached', 'replies' => 8}
+    [
+      chat.merge('skipReason' => 'teacher'),
+      chat.merge('pass' => false),
+      chat.merge('evidenceLevel' => 1),
+      chat.except('replies'),
+      chat.merge('replies' => '5'),
+      chat.merge('replies' => -1),
+    ].each do |attempt|
+      assert_no_difference 'UserAdaptiveStep.count' do
+        put_validation 'try', attempt
+      end
+      assert_response :unprocessable_entity, attempt.to_s
+    end
+  end
+
+  test "only the last validation attempts are kept" do
+    25.times do |i|
+      put_validation 'try', {'pass' => false, 'evidenceLevel' => 0, 'reason' => "Try #{i}"}
+    end
+
+    history = steps['try']['validationHistory']
+    assert_equal UserAdaptiveStep::MAX_VALIDATION_ATTEMPTS, history.length
+    assert_equal 'Try 24', history.last['reason']
+  end
+
+  test "refuses invalid validation attempts and stores nothing" do
+    good = {'pass' => true, 'evidenceLevel' => 1, 'reason' => 'Fine.'}
+    [
+      ['nowhere', good],
+      ['read', good],
+      ['retry', good],
+      ['project', good],
+      ['try', nil],
+      ['try', 'text'],
+      ['try', good.merge('pass' => 'yes')],
+      ['try', good.merge('evidenceLevel' => 3)],
+      ['try', good.merge('evidenceLevel' => '1')],
+      ['try', good.merge('evidenceLevel' => -1)],
+      ['try', good.merge('reason' => 'x' * 10_001)],
+      ['try', good.except('reason')],
+      ['try', good.merge('traceId' => 7)],
+    ].each do |step_id, attempt|
+      assert_no_difference ['UserAdaptiveStep.count', 'UserLevel.count'] do
+        put_validation step_id, attempt
+      end
+      assert_response :unprocessable_entity, "#{step_id} #{attempt}"
+    end
+  end
+
+  test "a refused save is reported with its reason, step and level" do
+    Observability::Errors.expects(:report).with(
+      error_class: 'AdaptiveProgressRejected',
+      error_message: 'Adaptive progress save rejected: invalid_validation_attempt',
+      fingerprint: 'AdaptiveProgressRejected:invalid_validation_attempt',
+      context: {reason: 'invalid_validation_attempt', step_id: 'try', level_id: @level.id, script_id: @unit.id}
+    )
+
+    put_validation 'try', {'pass' => true, 'evidenceLevel' => 3, 'reason' => 'Fine.'}
+
+    assert_response :unprocessable_entity
+  end
+
+  test "an accepted save reports nothing" do
+    Observability::Errors.expects(:report).never
+
+    put_step 'read', started: true
+
+    assert_response :success
   end
 
   test "level steps take their state from the step level's user level" do
@@ -226,6 +367,92 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
     assert_empty steps
   end
 
+  test "a teacher reads their student's progress, level steps included" do
+    put_step 'read', started: true
+    create(:user_level, user: @student, level: @sandbox, script: @unit, best_result: ActivityConstants::BEST_PASS_RESULT)
+    teacher = create(:teacher)
+    create(:follower, section: create(:section, user: teacher), student_user: @student)
+    sign_out @student
+    sign_in teacher
+
+    get :show, params: {**params, user_id: @student.id}
+
+    assert_response :success
+    entries = JSON.parse(response.body)['steps']
+    assert_equal 'started', entries['read']['status']
+    assert_equal 'complete', entries['retry']['status']
+  end
+
+  test "a teacher cannot read the progress of someone who is not their student" do
+    put_step 'read', started: true
+    sign_out @student
+    sign_in create(:teacher)
+
+    get :show, params: {**params, user_id: @student.id}
+
+    assert_response :forbidden
+  end
+
+  test "a student cannot read another student's progress by id" do
+    other = create(:student)
+    sign_out @student
+    sign_in other
+    put_step 'read', started: true
+    sign_out other
+    sign_in @student
+
+    get :show, params: {**params, user_id: other.id}
+
+    assert_response :forbidden
+  end
+
+  test "ai metrics are zero for a student with no chat" do
+    get :ai_metrics, params: params
+
+    assert_response :success
+    assert_equal({'accepted' => 0, 'rejected' => 0}, JSON.parse(response.body))
+  end
+
+  test "ai metrics count the student's decisions in this pathway's level steps and unit" do
+    log_chat_event @sandbox, 'aiTutorVersionActionAccept'
+    log_chat_event @sandbox, 'aiTutorVersionActionAccept'
+    log_chat_event @template, 'aiTutorVersionActionReject'
+    log_chat_event @sandbox, 'success'
+    log_chat_event create(:weblab2), 'aiTutorVersionActionAccept'
+    log_chat_event @sandbox, 'aiTutorVersionActionReject', script_id: create(:unit).id
+    log_chat_event @sandbox, 'aiTutorVersionActionReject', user: create(:student)
+
+    get :ai_metrics, params: params
+
+    assert_equal({'accepted' => 2, 'rejected' => 1}, JSON.parse(response.body))
+  end
+
+  test "a teacher reads their student's ai metrics, and no one else's" do
+    log_chat_event @sandbox, 'aiTutorVersionActionAccept'
+    teacher = create(:teacher)
+    create(:follower, section: create(:section, user: teacher), student_user: @student)
+    sign_out @student
+    sign_in teacher
+
+    get :ai_metrics, params: {**params, user_id: @student.id}
+    assert_equal({'accepted' => 1, 'rejected' => 0}, JSON.parse(response.body))
+
+    get :ai_metrics, params: {**params, user_id: create(:student).id}
+    assert_response :forbidden
+  end
+
+  test "ai metrics refuse an adaptive level that is not in the unit" do
+    get :ai_metrics, params: {scriptId: create(:unit).id, levelId: @level.id}
+
+    assert_response :not_found
+  end
+
+  private def log_chat_event(level, notification_type, user: @student, script_id: @unit.id)
+    create(:aichat_event, user: user, level_id: level.id, script_id: script_id,
+      aichat_event: {'notificationType' => notification_type, 'text' => 'Done.', 'timestamp' => 1}
+    )
+  end
+
   private def params
     {scriptId: @unit.id, levelId: @level.id}
   end
@@ -236,6 +463,10 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
 
   private def put_instructions(step_id, generated)
     put :update_generated_instructions, params: {step_id: step_id, **params, generatedInstructions: generated}, as: :json
+  end
+
+  private def put_validation(step_id, attempt)
+    put :update_validation_history, params: {step_id: step_id, **params, attempt: attempt}, as: :json
   end
 
   private def steps

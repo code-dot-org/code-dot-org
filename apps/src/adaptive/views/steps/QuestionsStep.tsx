@@ -8,14 +8,16 @@ import {Button as MuiButton, Typography as MuiTypography} from '@mui/material';
 import React, {useEffect, useRef, useState} from 'react';
 
 import AttemptCard from '@cdo/apps/quiz/attempt/AttemptCard';
-import MultiChoiceQuestionContainer from '@cdo/apps/quiz/attempt/MultiChoiceQuestionContainer';
+import MultiChoiceQuestionContainer from '@cdo/apps/quiz/attempt/choice/MultiChoiceQuestionContainer';
 
 import {Answer, StepAnswers} from '../../progress';
+import {OTHER_CHOICE_ID} from '../../schema/question';
 import {
   FreeResponseQuestion,
   MultipleChoiceDiagnosticQuestion,
   QuestionsStep as QuestionsStepContent,
 } from '../../types';
+import {usePathwayContext} from '../PathwayContext';
 
 import styles from './stepPlayer.module.scss';
 
@@ -36,6 +38,7 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
   onSaveAnswers,
   onComplete,
 }) => {
+  const {isReadonly} = usePathwayContext();
   const {questions} = step;
   const [index, setIndex] = useState(0);
   const question = questions[index];
@@ -52,11 +55,11 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
     return restored;
   });
 
-  // FR state: text per question, restored from saved answers on mount.
+  // Text per question, free response or typed in place of a choice,
+  // restored from saved answers on mount.
   const [freeResponseTexts, setFreeResponseTexts] = useState(() => {
     const restored: {[questionId: number]: string} = {};
     for (const q of questions) {
-      if (q.type !== 'freeResponse') continue;
       const text = answers[q.id]?.at(-1)?.text;
       if (text) restored[q.id] = text;
     }
@@ -67,6 +70,11 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
     question?.type === 'MultipleChoiceQuestion'
       ? selectedChoiceIds[question.id] ?? null
       : null;
+  const otherText =
+    question?.type === 'MultipleChoiceQuestion' && question.allowOther
+      ? freeResponseTexts[question.id] ?? ''
+      : '';
+  const isOtherPicked = selectedChoiceId === OTHER_CHOICE_ID;
 
   const freeResponseText =
     question?.type === 'freeResponse'
@@ -106,20 +114,33 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
 
   const isAdvancing = feedback === 'correct';
 
+  const goBack = () => {
+    if (isAdvancing || completedRef.current || index === 0) return;
+    setFeedback(undefined);
+    setIndex(index - 1);
+  };
+
   const handleSubmit = () => {
+    if (isReadonly) return;
     if (isAdvancing || completedRef.current || !question) return;
 
     if (question.type === 'MultipleChoiceQuestion') {
       if (!selectedChoiceId) return;
+      if (isOtherPicked && !otherText.trim()) return;
       const correctChoiceId = question.correctChoiceId;
       const savedAnswers = answers[question.id] ?? [];
+      const last = savedAnswers.at(-1);
       // Resubmitting the last saved pick is not a new try.
-      if (savedAnswers.slice(-1)[0]?.answerId !== selectedChoiceId) {
+      const isNew =
+        last?.answerId !== selectedChoiceId ||
+        (isOtherPicked && last?.text !== otherText);
+      if (isNew) {
         const answer: Answer = {
           answerId: selectedChoiceId,
           isCorrect: correctChoiceId
             ? selectedChoiceId === correctChoiceId
             : undefined,
+          text: isOtherPicked ? otherText : undefined,
         };
         // Graded questions keep every try; survey questions only the last.
         onSaveAnswers(
@@ -141,12 +162,13 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
     }
   };
 
-  const isDisabled =
-    question?.type === 'MultipleChoiceQuestion'
-      ? !selectedChoiceId
-      : question?.type === 'freeResponse'
-      ? !freeResponseText.trim()
-      : true;
+  const isDisabled = isReadonly
+    ? true
+    : question?.type === 'MultipleChoiceQuestion'
+    ? !selectedChoiceId || (isOtherPicked && !otherText.trim())
+    : question?.type === 'freeResponse'
+    ? !freeResponseText.trim()
+    : true;
 
   const questionLabel =
     questions.length > 1
@@ -169,10 +191,20 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
             setSelectedChoiceIds(prev => ({...prev, [q.id]: choiceId}));
           }}
           selectedChoiceStatus={feedback}
+          other={
+            q.allowOther && {
+              id: OTHER_CHOICE_ID,
+              placeholder: q.allowOther.placeholder,
+              text: otherText,
+              onChangeText: text =>
+                setFreeResponseTexts(prev => ({...prev, [q.id]: text})),
+            }
+          }
         />
       );
     }
     if (q.type === 'freeResponse') {
+      const descriptionId = `free-response-description-${q.id}`;
       return (
         <AttemptCard
           key={q.id}
@@ -180,17 +212,30 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
           label={questionLabel}
           title={q.text}
         >
-          <textarea
-            className={styles.freeResponseTextarea}
-            value={freeResponseText}
-            onChange={e =>
-              setFreeResponseTexts(prev => ({
-                ...prev,
-                [q.id]: e.target.value,
-              }))
-            }
-            placeholder={q.placeholder}
-          />
+          <div className={styles.freeResponseField}>
+            {q.descriptionText && (
+              <MuiTypography
+                variant="body2"
+                fontStyle="italic"
+                id={descriptionId}
+              >
+                {q.descriptionText}
+              </MuiTypography>
+            )}
+            <textarea
+              className={styles.freeResponseTextarea}
+              value={freeResponseText}
+              aria-label={q.text}
+              aria-describedby={q.descriptionText ? descriptionId : undefined}
+              onChange={e =>
+                setFreeResponseTexts(prev => ({
+                  ...prev,
+                  [q.id]: e.target.value,
+                }))
+              }
+              placeholder={q.placeholder}
+            />
+          </div>
         </AttemptCard>
       );
     }
@@ -211,9 +256,25 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
           question as MultipleChoiceDiagnosticQuestion | FreeResponseQuestion
         )}
       <div className={styles.questionsActions}>
+        {index > 0 && (
+          <MuiButton
+            className={styles.questionsBack}
+            variant="outlined"
+            color="secondary"
+            size="medium"
+            type="button"
+            startIcon={<FontAwesomeV6Icon iconName="arrow-left" />}
+            aria-disabled={isAdvancing}
+            onClick={goBack}
+          >
+            Back
+          </MuiButton>
+        )}
         <MuiTypography
           variant="body2"
           role="status"
+          aria-live="polite"
+          aria-atomic="true"
           className={
             feedback === 'correct'
               ? styles.feedbackCorrect
@@ -238,6 +299,18 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
         >
           {isLastQuestion ? 'Submit' : 'Next'}
         </MuiButton>
+        {isReadonly && (
+          <MuiButton
+            variant="contained"
+            color="primary"
+            size="medium"
+            type="button"
+            endIcon={<FontAwesomeV6Icon iconName="arrow-right" />}
+            onClick={advance}
+          >
+            Continue
+          </MuiButton>
+        )}
       </div>
     </div>
   );

@@ -12,7 +12,7 @@ $border-subtle: chrome.$border-subtle;
 .dialogHost {
   display: contents;
 
-  // The host carries data-theme; the chrome colors follow it.
+  // The chrome's palette, on the page's tokens.
   @include chrome.theme;
 }
 
@@ -158,8 +158,16 @@ $border-subtle: chrome.$border-subtle;
     margin-top: 8px;
   }
 
+  // The color control in a host's group, beside the tools.
+  .colorInline {
+    display: flex;
+    align-items: center;
+    margin: 0 2px;
+  }
+
+  // A square, the height of the swatch inside it.
   .colorPicker {
-    width: 64px;
+    width: 30px;
   }
 
   .spectrumPopover {
@@ -264,9 +272,16 @@ $border-subtle: chrome.$border-subtle;
   }
 }
 
+// A host's panel may show a checkerboard behind the canvas area, so the
+// message brings its own background.
 .loadError {
-  padding: 40px;
-  color: var(--dialog-danger-text);
+  margin: 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--borders-neutral-primary);
+  border-radius: 8px;
+  background-color: var(--background-neutral-primary);
+  color: var(--text-neutral-primary);
+  text-align: center;
 }
 
 .footer {
@@ -281,21 +296,37 @@ $border-subtle: chrome.$border-subtle;
   @include chrome.primary-button;
 }
 
+$palette-swatch: 24px;
+$palette-gap: 8px;
+// Swatches on each row of the palette popover.
+$palette-columns: 5;
+
 .palette {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: $palette-gap;
+}
+
+// Wide enough for one row of swatches; any more wrap onto the next row.
+$palette-row: $palette-columns * $palette-swatch + ($palette-columns - 1) * $palette-gap;
+
+// Two classes, so its padding wins over the spectrum popover's own, which
+// is declared further down.
+.spectrumPopover.palettePopover {
+  box-sizing: content-box;
+  width: $palette-row;
+  padding: $palette-gap;
 }
 
 .paletteSwatch {
   box-sizing: border-box;
-  width: 24px;
-  height: 24px;
+  width: $palette-swatch;
+  height: $palette-swatch;
   margin: 0;
   padding: 0;
   border: 2px solid var(--dialog-control-border-strong);
-  border-radius: 50%;
+  border-radius: 4px;
   cursor: pointer;
 
   &:hover {

@@ -19,7 +19,7 @@ import {ChatButtonData, ResponseSchemaSettings} from '@cdo/apps/aichat/types';
 import {ChatAsset} from '@cdo/apps/aichat/types/assets';
 import AiChatHeaderButtons from '@cdo/apps/aichat/views/aiChatHeaderButtons/AiChatHeaderButtons';
 import type {JsonVideoFileMetadata} from '@cdo/apps/jsonVideo/jsonVideoPrompt';
-import {aiTutorModelId} from '@cdo/apps/lab2/ai/ai-tutor-model-id';
+import {aiTutorModelParametersFor} from '@cdo/apps/lab2/ai/ai-tutor-model-id';
 import usePanelPosition from '@cdo/apps/lab2/hooks/usePanelPosition';
 import {getLabShortcuts} from '@cdo/apps/lab2/keyboardShortcuts/shortcutsPerLab';
 import lab2I18n from '@cdo/apps/lab2/locale';
@@ -259,6 +259,8 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
   );
   const levelName = instructionsProps.levelProperties.name;
   const levelSystemPrompt = instructionsProps.levelProperties.levelSystemPrompt;
+  const aiTutorModelParameters =
+    instructionsProps.levelProperties.aiTutorModelParameters;
   const channelId = useAppSelector(state => state.lab.channel?.id);
   const appName = instructionsProps.levelProperties.appName;
   const isProjectLevel = instructionsProps.levelProperties.isProjectLevel;
@@ -284,15 +286,19 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
   );
   const hasAiTutorPromptSettings =
     (levelProperties.aiTutorPromptSettings?.answerTypes?.length ?? 0) > 0;
-  const aiTutorVisible = shouldShowAiTutor({
-    appName,
-    isTutorLevel: levelProperties.aiTutorAvailable || hasAiTutorPromptSettings,
-    aiChatAccessLevel: aiChatAccessLevel,
-  });
+  const aiTutorVisible =
+    !levelProperties.hideAiTutor &&
+    shouldShowAiTutor({
+      appName,
+      isTutorLevel:
+        levelProperties.aiTutorAvailable || hasAiTutorPromptSettings,
+      aiChatAccessLevel: aiChatAccessLevel,
+    });
   const aiChatDisabledState = useAiChatDisabledState({
     appName,
     clientType: AiChatClientTypes.AI_TUTOR,
-    selectedModelId: aiTutorModelId,
+    selectedModelId: aiTutorModelParametersFor(aiTutorModelParameters)
+      .selectedModelId,
     isPredictLevel: !!isPredictLevel,
     hasSubmittedPredictResponse,
   });
@@ -330,8 +336,8 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     !!hiddenContextCallback &&
     hasInstructions;
 
-  // The AI Tutor tab, with its instructions drawer open to begin with,
-  // stands in for the Instructions tab. Predict levels keep their own layout.
+  // The AI Tutor tab, with the instructions pinned above its chat, stands in
+  // for the Instructions tab. Predict levels keep their own layout.
   const instructionsInAiTutor =
     !!levelProperties.showInstructionsInAiTutor &&
     usesSharedInstructionsDrawer &&
@@ -345,6 +351,8 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
       return {};
     }
     const tabMap: Record<string, React.ReactNode> = {};
+    const hideNonInstructionTabs =
+      levelProperties.hideNonInstructionTabs ?? false;
 
     const instructionsContent = hasInstructions ? (
       <Instructions
@@ -357,11 +365,17 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
       tabMap[Tabs.Instructions] = instructionsContent;
     }
 
-    validExtraTabs.forEach(tab => {
-      tabMap[tab.id] = tab.content;
-    });
+    if (!hideNonInstructionTabs) {
+      validExtraTabs.forEach(tab => {
+        tabMap[tab.id] = tab.content;
+      });
+    }
 
-    if (validationSettings && hasValidationConditions) {
+    if (
+      !hideNonInstructionTabs &&
+      validationSettings &&
+      hasValidationConditions
+    ) {
       tabMap[Tabs.Validation] = <ValidationPanel {...validationSettings} />;
     }
 
@@ -375,12 +389,17 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
         channelId,
         aiTutorChatButtonData,
         aiTutorSystemPrompt,
+        aiTutorModelParameters,
         aiTutorResponseSchemaSettings,
         tutorVideos,
         disabledState: aiChatDisabledState,
         onAssetUploaded,
         onAssetRemoved,
-        initialWelcomeMessage,
+        initialWelcomeMessage: levelProperties.disableAiTutorWelcome
+          ? undefined
+          : initialWelcomeMessage,
+        disableCommitMessages:
+          levelProperties.aiTutorPromptSettings?.disableCommitMessages,
       };
       if (usesSharedInstructionsDrawer) {
         tabMap[Tabs.AiTutor] = (
@@ -389,7 +408,8 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
             instructionsContent={instructionsContent}
             isPredictLevel={isPredictLevel}
             aiTutorActive={currentTab === Tabs.AiTutor}
-            instructionsInitiallyOpen={instructionsInAiTutor}
+            instructionsPinned={instructionsInAiTutor}
+            spotlightInstructions={!!levelProperties.spotlightInstructions}
           />
         );
       } else {
@@ -397,68 +417,70 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
       }
     }
 
-    // The version history tab is hidden in permanently read-only mode with the following exception:
-    // - if a teacher is viewing a student's project (in which case they can view old versions, but not restore them).
-    // Version history is also hidden on predict levels and widget view.
-    const versionHistoryHidden =
-      (isPermanentlyReadOnly && !viewAsUserId) ||
-      isWidgetView ||
-      isReadOnlyPredict ||
-      levelProperties.hideVersionHistory;
-    if (versionHistoryProps && !versionHistoryHidden) {
-      tabMap[Tabs.VersionHistory] = (
-        <VersionHistoryPanel
-          selectedVersion={selectedVersion}
-          setSelectedVersion={setSelectedVersion}
-          startSources={versionHistoryProps.startSources}
-          levelId={levelId}
-          disabled={isTemporarilyReadOnly && !isViewingOldVersion}
-          isOpen={currentTab === Tabs.VersionHistory}
-          alwaysShowAutoSaves={versionHistoryProps.alwaysShowAutoSaves}
-          onLoadVersion={versionHistoryProps.onLoadVersion}
-        />
-      );
-    }
+    if (!hideNonInstructionTabs) {
+      // The version history tab is hidden in permanently read-only mode with the following exception:
+      // - if a teacher is viewing a student's project (in which case they can view old versions, but not restore them).
+      // Version history is also hidden on predict levels and widget view.
+      const versionHistoryHidden =
+        (isPermanentlyReadOnly && !viewAsUserId) ||
+        isWidgetView ||
+        isReadOnlyPredict ||
+        levelProperties.hideVersionHistory;
+      if (versionHistoryProps && !versionHistoryHidden) {
+        tabMap[Tabs.VersionHistory] = (
+          <VersionHistoryPanel
+            selectedVersion={selectedVersion}
+            setSelectedVersion={setSelectedVersion}
+            startSources={versionHistoryProps.startSources}
+            levelId={levelId}
+            disabled={isTemporarilyReadOnly && !isViewingOldVersion}
+            isOpen={currentTab === Tabs.VersionHistory}
+            alwaysShowAutoSaves={versionHistoryProps.alwaysShowAutoSaves}
+            onLoadVersion={versionHistoryProps.onLoadVersion}
+          />
+        );
+      }
 
-    if (showRubric) {
-      tabMap[Tabs.StudentRubric] = <StudentRubricView />;
-    }
+      if (showRubric) {
+        tabMap[Tabs.StudentRubric] = <StudentRubricView />;
+      }
 
-    if (showBackpack) {
-      tabMap[Tabs.Backpack] = (
-        <UnifiedBackpackPanel
-          {...backpackProps}
-          backpackRefreshKey={backpackRefreshKey}
-        />
-      );
-    }
+      if (showBackpack) {
+        tabMap[Tabs.Backpack] = (
+          <UnifiedBackpackPanel
+            {...backpackProps}
+            backpackRefreshKey={backpackRefreshKey}
+          />
+        );
+      }
 
-    if (
-      isUserTeacher &&
-      (levelProperties.teacherMarkdown ||
-        levelProperties.predictSettings?.solution)
-    ) {
-      tabMap[Tabs.TeachersOnly] = (
-        <ForTeachersOnly
-          levelProperties={levelProperties}
-          className={classNames(styles.panelContent, styles.teachersOnlyTab)}
-        />
-      );
-    }
+      if (
+        isUserTeacher &&
+        (levelProperties.teacherMarkdown ||
+          levelProperties.predictSettings?.solution)
+      ) {
+        tabMap[Tabs.TeachersOnly] = (
+          <ForTeachersOnly
+            levelProperties={levelProperties}
+            className={classNames(styles.panelContent, styles.teachersOnlyTab)}
+          />
+        );
+      }
 
-    const shortcuts = getLabShortcuts(levelProperties.appName as AppName);
-    if (
-      levelTours.length > 0 ||
-      otherAvailableTours.length > 0 ||
-      !!shortcuts
-    ) {
-      tabMap[Tabs.StudentResources] = (
-        <StudentResourcesPanel
-          levelTours={levelTours}
-          otherAvailableTours={otherAvailableTours}
-          shortcuts={shortcuts}
-        />
-      );
+      const shortcuts = getLabShortcuts(levelProperties.appName as AppName);
+      if (
+        levelTours.length > 0 ||
+        otherAvailableTours.length > 0 ||
+        !!shortcuts
+      ) {
+        tabMap[Tabs.StudentResources] = (
+          <StudentResourcesPanel
+            levelTours={levelTours}
+            otherAvailableTours={otherAvailableTours}
+            shortcuts={shortcuts}
+          />
+        );
+      }
     }
 
     return tabMap;
@@ -859,6 +881,10 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
                 !isProjectLevel && (
                   <NavigationArea
                     {...instructionsProps}
+                    objectivesDone={
+                      instructionsProps.objectives &&
+                      instructionsProps.objectives.allDone
+                    }
                     styleAsBubble={styleNavigationAsBubble}
                     className={styles.navigationFooter}
                   />

@@ -2,14 +2,12 @@
 // scene's most recent run, kept as a project asset. Captured cheaply on every
 // run, but persisted only when the scene has changed in a way that could
 // change the picture, and only once the student has paused editing. Also
-// the scene list those pictures decorate, and the removal of a superseded
-// picture's asset.
+// the scene list those pictures decorate.
 
-import HttpClient from '@cdo/apps/util/HttpClient';
 import {hashString} from '@cdo/apps/utils';
 
 import {SceneMetadata} from './redux/spriteLab2Redux';
-import {forEachSavedBlock} from './scenesApi';
+import {forEachSavedBlock} from './savedBlocks';
 import {RuntimeAnimationList, Scene} from './types';
 
 /** Thumbnails are square, like the stage. */
@@ -49,21 +47,30 @@ function namesImage(body: string, name: string): boolean {
   return body.includes(plain) || body.includes(literal);
 }
 
-/** The asset a thumbnail is stored under; the fingerprint keeps a stale
-    browser cache from showing an old picture under a reused name. */
-export function thumbnailFileName(sceneId: string, fingerprint: string) {
-  return `scene-thumb-${sceneId}-${fingerprint.slice(0, 8)}.png`;
+/** The asset a thumbnail is stored under. The time makes each upload's
+    name new, so an upload never overwrites an older file that a saved
+    project may still name, and the browser never shows a cached old
+    picture under a reused name. */
+export function thumbnailFileName(
+  sceneId: string,
+  fingerprint: string,
+  time: number = Date.now()
+) {
+  return `scene-thumb-${sceneId}-${fingerprint.slice(0, 8)}-${time}.png`;
 }
 
-/** A square copy of the stage, THUMBNAIL_PX on a side. Synchronous, so the
+/** A square copy of the stage, `size` pixels on a side. Synchronous, so the
     frame is the one on screen when it is called. */
-export function copyFrame(stage: HTMLCanvasElement): HTMLCanvasElement {
+export function copyFrame(
+  stage: HTMLCanvasElement,
+  size = THUMBNAIL_PX
+): HTMLCanvasElement {
   const copy = document.createElement('canvas');
-  copy.width = THUMBNAIL_PX;
-  copy.height = THUMBNAIL_PX;
+  copy.width = size;
+  copy.height = size;
   const ctx = copy.getContext('2d')!;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(stage, 0, 0, THUMBNAIL_PX, THUMBNAIL_PX);
+  ctx.drawImage(stage, 0, 0, size, size);
   return copy;
 }
 
@@ -124,14 +131,4 @@ export function sceneMetadataFor(
     }
     return {id: scene.id, name: scene.name, thumbnail};
   });
-}
-
-/** Best-effort removal of one of this project's own uploads. */
-export function deleteProjectAsset(
-  channelId: string | undefined,
-  url: string | undefined
-): void {
-  if (url && channelId && url.startsWith(`/v3/assets/${channelId}/`)) {
-    HttpClient.delete(url, true).catch(() => undefined);
-  }
 }

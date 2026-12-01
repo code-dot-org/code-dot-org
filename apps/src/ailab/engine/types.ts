@@ -4,14 +4,37 @@ export type TrainerFamily = 'knn' | 'decisionTree';
 
 export type Hyperparameters = {k: number} | {maxDepth: number};
 
+export type DatasetError = 'tooFewRows' | 'tooFewColumns' | 'loadFailed';
+
+export interface Dataset {
+  rows: DataRow[];
+  metadata: Metadata;
+  columnsByDataType: Record<string, string>;
+  removedRowsCount: number;
+}
+
+export type TestRows = {count: number} | {percent: number};
+
+export function describeTestRows(testRows: TestRows): {
+  unit: 'count' | 'percent';
+  amount: number;
+} {
+  return 'count' in testRows
+    ? {unit: 'count', amount: testRows.count}
+    : {unit: 'percent', amount: testRows.percent};
+}
+
 export interface Mode {
   datasets?: string[];
   trainer?: TrainerFamily;
+  hyperparameters?: Hyperparameters;
   label?: string;
   features?: string[];
   // Locks the label: `label` if set, else the dataset's default label.
   hideSelectLabel?: boolean;
   lockFeatures?: boolean;
+  // Column that names each row. Default to the dataset's 'defaultIdColumn'; null for none.
+  idColumn?: string | null;
   // Trains on `label` and `features` when the level loads. Requires both locks and `reserveLastRows`.
   pretrained?: boolean;
   // Opens on the results once pretrained, with no way back. Requires `pretrained`.
@@ -22,7 +45,10 @@ export interface Mode {
   requireAccuracy?: number;
   hideInstructionsOverlay?: boolean;
   reserveLastRows?: boolean;
+  // Capped to leave at least one row to train on.
+  testRows?: TestRows;
   hideColumnClicking?: boolean;
+  defaultCardView?: boolean;
 }
 
 export interface ResultsData {
@@ -30,6 +56,34 @@ export interface ResultsData {
   labels: (string | number)[];
   predictedLabels: (string | number)[];
   rowIndices: number[];
+}
+
+export type SortDirection = 'ascending' | 'descending';
+
+export type ColumnId = string | symbol;
+
+export interface ColumnFilter {
+  column: ColumnId;
+  values: string[];
+}
+
+export interface TableView {
+  rows: number[];
+  totalRowCount: number;
+  columns: ColumnId[];
+  shownFilterableColumns: ColumnId[];
+  filter: ColumnFilter | undefined;
+  valueAt(row: number, column: ColumnId): string | number;
+  isNumerical(column: ColumnId): boolean;
+  sortDirection(column: ColumnId): SortDirection | undefined;
+  toggleSort(column: ColumnId): void;
+  filterOptions(column: ColumnId): string[];
+  filterBy(column: ColumnId, values: string[]): void;
+  clearFilter(): void;
+}
+
+export interface DatasetTableView extends TableView {
+  columns: string[];
 }
 
 export interface CategoricalColumnDetails {
@@ -99,6 +153,7 @@ export interface Metadata {
   name?: string;
   card: MetadataCard;
   defaultLabelColumn?: string;
+  defaultIdColumn?: string;
   fields?: MetadataField[];
 }
 
@@ -175,7 +230,7 @@ export interface AilabProject {
   historicResults: HistoricResult[];
 }
 
-export const initialProject: AilabProject = {
+export const defaultProject: AilabProject = {
   labelColumn: undefined,
   selectedFeatures: [],
   hyperparameters: undefined,

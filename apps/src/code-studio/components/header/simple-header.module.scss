@@ -8,25 +8,32 @@
   }
 }
 
+// Share and Remix sit at the row's start, as in HeaderMiddle, at their full
+// width. The widget is centred in the row when there is room, and otherwise
+// starts after the buttons; it shrinks before they do.
 .row {
   width: 100%;
   min-width: 0;
-  display: flex;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) 1fr;
   align-items: center;
-  justify-content: center;
   animation: fadein 0.4s;
 }
 
-// The project buttons cannot shrink, and their container clips, so the
-// project info keeps its width and the names give way instead.
-.projectInfo {
-  flex: none;
+// Lets the widget's lesson name shrink before the row overflows the header.
+.widget {
+  grid-column: 2;
+  display: flex;
+  min-width: 0;
+
+  > * {
+    min-width: 0;
+  }
 }
 
-// Each name may shrink below its content; what it holds ellipsizes.
-.unitName,
-.progress {
-  flex: 0 1 auto;
-  min-width: 0;
-  margin: 0 5px;
+// As wide as its buttons, not the whole first column.
+.projectInfo {
+  justify-self: start;
+  margin-inline-end: 5px;
 }

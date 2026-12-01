@@ -4,16 +4,14 @@ import {ColumnTypes, TestDataLocations} from '@cdo/apps/ailab/engine/constants';
 import {getConvertedPredictedLabel} from '@cdo/apps/ailab/engine/helpers/valueConversion';
 import rootReducer, {
   getTrainingResults,
-  setImportedData,
-  setColumnsByDataType,
   setMode,
   setReserveLocation,
   setTestData,
 } from '@cdo/apps/ailab/engine/redux';
 import train from '@cdo/apps/ailab/engine/train';
-import {initialProject} from '@cdo/apps/ailab/engine/types';
+import {defaultProject} from '@cdo/apps/ailab/engine/types';
 
-import {levelProject, levelStore} from './levelStore';
+import {levelProject, levelStore, seedDataset} from './levelStore';
 
 describe('train functions', () => {
   test('train and predict with numerical data', async () => {
@@ -26,12 +24,13 @@ describe('train functions', () => {
       {temperature: '150', cost: '35', rain: '1030'},
     ];
 
-    store.dispatch(setImportedData(data, false));
-    store.dispatch(setColumnsByDataType('cost', ColumnTypes.NUMERICAL));
-    store.dispatch(setColumnsByDataType('rain', ColumnTypes.NUMERICAL));
-    store.dispatch(setColumnsByDataType('temperature', ColumnTypes.NUMERICAL));
+    seedDataset(store, data, {
+      cost: ColumnTypes.NUMERICAL,
+      rain: ColumnTypes.NUMERICAL,
+      temperature: ColumnTypes.NUMERICAL,
+    });
     const project = {
-      ...initialProject,
+      ...defaultProject,
       labelColumn: 'cost',
       selectedFeatures: ['temperature', 'rain'],
     };
@@ -63,12 +62,13 @@ describe('train functions', () => {
       {color: 'blue', flavor: 'sweet', texture: 'soft'},
     ];
 
-    store.dispatch(setImportedData(data, false));
-    store.dispatch(setColumnsByDataType('color', ColumnTypes.CATEGORICAL));
-    store.dispatch(setColumnsByDataType('flavor', ColumnTypes.CATEGORICAL));
-    store.dispatch(setColumnsByDataType('texture', ColumnTypes.CATEGORICAL));
+    seedDataset(store, data, {
+      color: ColumnTypes.CATEGORICAL,
+      flavor: ColumnTypes.CATEGORICAL,
+      texture: ColumnTypes.CATEGORICAL,
+    });
     const project = {
-      ...initialProject,
+      ...defaultProject,
       labelColumn: 'color',
       selectedFeatures: ['flavor', 'texture'],
     };
@@ -124,13 +124,14 @@ describe('train.cancel', () => {
       {animal: 'dog', legs: '4', tail: 'no'},
       {animal: 'snake', legs: '0', tail: 'yes'},
     ];
-    store.dispatch(setImportedData(data, false));
-    store.dispatch(setColumnsByDataType('animal', ColumnTypes.CATEGORICAL));
-    store.dispatch(setColumnsByDataType('legs', ColumnTypes.NUMERICAL));
-    store.dispatch(setColumnsByDataType('tail', ColumnTypes.CATEGORICAL));
+    seedDataset(store, data, {
+      animal: ColumnTypes.CATEGORICAL,
+      legs: ColumnTypes.NUMERICAL,
+      tail: ColumnTypes.CATEGORICAL,
+    });
 
     const onLegs = {
-      ...initialProject,
+      ...defaultProject,
       labelColumn: 'animal',
       selectedFeatures: ['legs'],
     };
@@ -157,18 +158,21 @@ describe('train.cancel', () => {
 
 describe('the accuracy-check split', () => {
   // How train.init divides a dataset of this many rows.
-  const splitOf = rowCount => {
+  const splitOf = (rowCount, mode, reserveLocation = TestDataLocations.END) => {
     const store = createStore(rootReducer);
+    store.dispatch(setMode(mode));
+    store.dispatch(setReserveLocation(reserveLocation));
     const rows = Array.from({length: rowCount}, (_unused, index) => ({
       animal: index % 2 ? 'bird' : 'dog',
       legs: String(index),
     }));
 
-    store.dispatch(setImportedData(rows, false));
-    store.dispatch(setColumnsByDataType('animal', ColumnTypes.CATEGORICAL));
-    store.dispatch(setColumnsByDataType('legs', ColumnTypes.NUMERICAL));
+    seedDataset(store, rows, {
+      animal: ColumnTypes.CATEGORICAL,
+      legs: ColumnTypes.NUMERICAL,
+    });
     train.init(store, {
-      ...initialProject,
+      ...defaultProject,
       labelColumn: 'animal',
       selectedFeatures: ['legs'],
     });
@@ -187,6 +191,37 @@ describe('the accuracy-check split', () => {
   // Rounding to nearest would leave a small dataset nothing to grade against.
   test('holds a row back even when a tenth of the dataset is under one', () => {
     expect(splitOf(4)).toEqual({heldBack: 1, trainedOn: 3});
+  });
+
+  test('holds back the percentage of rows the level sets', () => {
+    expect(splitOf(21, {testRows: {percent: 25}})).toEqual({
+      heldBack: 6,
+      trainedOn: 15,
+    });
+  });
+
+  test('holds back the number of rows the level sets', () => {
+    expect(splitOf(21, {testRows: {count: 5}})).toEqual({
+      heldBack: 5,
+      trainedOn: 16,
+    });
+  });
+
+  test('holds back the number of rows the level sets from random rows', () => {
+    expect(
+      splitOf(21, {testRows: {count: 20}}, TestDataLocations.RANDOM)
+    ).toEqual({heldBack: 20, trainedOn: 1});
+  });
+
+  test('leaves a row to train on however many the level asks for', () => {
+    expect(splitOf(4, {testRows: {count: 10}})).toEqual({
+      heldBack: 3,
+      trainedOn: 1,
+    });
+    expect(splitOf(4, {testRows: {percent: 99}})).toEqual({
+      heldBack: 3,
+      trainedOn: 1,
+    });
   });
 });
 
@@ -225,7 +260,7 @@ const COLUMNS = {
 };
 
 const PROJECT = {
-  ...initialProject,
+  ...defaultProject,
   labelColumn: 'animal',
   selectedFeatures: ['legs', 'tail'],
 };
@@ -233,10 +268,7 @@ const PROJECT = {
 function loadedStore(mode, reserveLocation) {
   const store = createStore(rootReducer);
   store.dispatch(setMode(mode));
-  store.dispatch(setImportedData(ROWS, false));
-  Object.entries(COLUMNS).forEach(([column, type]) =>
-    store.dispatch(setColumnsByDataType(column, type))
-  );
+  seedDataset(store, ROWS, COLUMNS);
   store.dispatch(setReserveLocation(reserveLocation));
   return store;
 }
@@ -267,6 +299,32 @@ const splits = [
   ['the last rows', TestDataLocations.END],
   ['a random selection of rows', TestDataLocations.RANDOM],
 ];
+
+describe('train.init', () => {
+  const runFrom = (project, reserveLocation = TestDataLocations.RANDOM) => {
+    train.reset();
+    train.init(loadedStore(undefined, reserveLocation), project);
+    return train.onClickTrain();
+  };
+
+  test('holds back the rows the project already holds back', () => {
+    const run = runFrom({...PROJECT, accuracyCheckRowIndices: [3, 7]});
+    expect(run.accuracyCheckRowIndices).toEqual([3, 7]);
+  });
+
+  test('repeats a run exactly when nothing else changes', () => {
+    const {run, saved} = trainAndSave(undefined, TestDataLocations.RANDOM);
+    expect(runFrom(saved).historicResult).toEqual(run.historicResult);
+  });
+
+  test('draws a new split when the saved one no longer fits the dataset', () => {
+    const run = runFrom(
+      {...PROJECT, accuracyCheckRowIndices: [18, ROWS.length]},
+      TestDataLocations.END
+    );
+    expect(run.accuracyCheckRowIndices).toEqual([18, 19]);
+  });
+});
 
 /*
   A saved project carries no model. It is rebuilt from the dataset, the columns,

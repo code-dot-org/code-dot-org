@@ -63,8 +63,8 @@ class Policies::DemoSectionsTest < ActiveSupport::TestCase
     assert_equal 'email', preset[:login_type]
     assert_equal 'student', preset[:participant_type]
     assert_equal %w[9 10 11 12], preset[:grades]
-    assert_equal 'aif2-v2-2025', preset[:unit_name]
-    assert_equal 'artificial-intelligence-foundations-2026', preset[:unit_group_name]
+    assert_equal 'ai-and-algorithmic-decisions-2026', preset[:unit_name]
+    assert_equal 'ai-foundations-year1-2026', preset[:unit_group_name]
   end
 
   test 'get_preset uses ui test curriculum names in test' do
@@ -118,8 +118,8 @@ class Policies::DemoSectionsTest < ActiveSupport::TestCase
 
     preset = Policies::DemoSections.get_preset(:high)
 
-    assert_equal 'aif2-v2-2025', preset[:unit_name]
-    assert_equal 'artificial-intelligence-foundations-2026', preset[:unit_group_name]
+    assert_equal 'ai-and-algorithmic-decisions-2026', preset[:unit_name]
+    assert_equal 'ai-foundations-year1-2026', preset[:unit_group_name]
   end
 
   test 'get_preset returns preset for each demo type' do
@@ -246,5 +246,23 @@ class Policies::DemoSectionsTest < ActiveSupport::TestCase
     DemoStudent.create!(user: student, demo_type: 'high')
 
     assert Policies::DemoSections.demo_student_durable?(student.id.to_s)
+  end
+
+  # any_demo_student_durable?
+
+  test 'any_demo_student_durable? returns true if any id is a demo student, without caching' do
+    student = create(:student, :in_email_section)
+    demo_student = create(:student, :in_email_section)
+    DemoStudent.create!(user: demo_student, demo_type: 'high')
+    Policies::DemoSections.instance_variable_set(:@all_demo_student_ids, Set.new)
+
+    assert Policies::DemoSections.any_demo_student_durable?([student.id, demo_student.id])
+  end
+
+  test 'any_demo_student_durable? returns false if no id is a demo student' do
+    student = create(:student, :in_email_section)
+
+    refute Policies::DemoSections.any_demo_student_durable?([student.id])
+    refute Policies::DemoSections.any_demo_student_durable?([])
   end
 end

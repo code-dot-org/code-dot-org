@@ -7,6 +7,7 @@ import React, {useCallback, useMemo} from 'react';
 
 import {
   AiChatDisabledState,
+  AiTutorModelParameters,
   ChatButtonClickHandler,
   ChatButtonData,
   ResponseSchemaSettings,
@@ -39,6 +40,7 @@ export interface AiTutorChatProps {
   channelId?: string;
   aiTutorChatButtonData?: ChatButtonData[];
   aiTutorSystemPrompt?: string;
+  aiTutorModelParameters?: AiTutorModelParameters;
   aiTutorResponseSchemaSettings?: ResponseSchemaSettings;
   hasInstructionsDrawer?: boolean;
   tutorVideos?: JsonVideoFileMetadata[];
@@ -48,6 +50,7 @@ export interface AiTutorChatProps {
   onAssetUploaded?: (asset: ChatAsset, assetUrl: string) => void;
   onAssetRemoved?: (asset: ChatAsset) => void;
   initialWelcomeMessage?: string;
+  disableCommitMessages?: boolean;
 }
 
 // A free chat with lab-supplied context added to each question.
@@ -60,6 +63,7 @@ const AiTutorChat: React.FunctionComponent<AiTutorChatProps> = ({
   channelId,
   aiTutorChatButtonData,
   aiTutorSystemPrompt,
+  aiTutorModelParameters,
   aiTutorResponseSchemaSettings,
   hasInstructionsDrawer,
   tutorVideos,
@@ -69,6 +73,7 @@ const AiTutorChat: React.FunctionComponent<AiTutorChatProps> = ({
   onAssetUploaded,
   onAssetRemoved,
   initialWelcomeMessage,
+  disableCommitMessages,
 }) => {
   const viewingAiTutorVersionFileUpdates = useAppSelector(
     isViewingAiTutorVersionFileUpdates
@@ -82,6 +87,7 @@ const AiTutorChat: React.FunctionComponent<AiTutorChatProps> = ({
 
   const {modelParameters, loading} = useAiTutorModelParameters({
     aiTutorSystemPrompt,
+    aiTutorModelParameters,
     aiTutorJsonSchema: aiTutorResponseSchemaSettings?.jsonSchema,
     tutorVideos,
   });
@@ -129,9 +135,10 @@ const AiTutorChat: React.FunctionComponent<AiTutorChatProps> = ({
       <AiTutorVersionActions
         files={versionFiles!}
         onRequestScrollToBottom={onRequestScrollToBottom}
+        disableCommitMessages={disableCommitMessages}
       />
     ),
-    [versionFiles]
+    [versionFiles, disableCommitMessages]
   );
 
   const renderLastMessagePostText =

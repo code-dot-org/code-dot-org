@@ -2,7 +2,7 @@ import {
   useTheme,
   ThemeProvider,
 } from '@code-dot-org/component-library/common/contexts';
-import {ExplanationTypes} from '@code-dot-org/lesson-deep-dive';
+import {AudioRecorder, ExplanationTypes} from '@code-dot-org/lesson-deep-dive';
 import {createTheme, ThemeProvider as MuiThemeProvider} from '@mui/material';
 import {ReactFlowProvider, useReactFlow} from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -19,7 +19,6 @@ import {moderateImage} from '@cdo/apps/util/moderateImage';
 import {createUuid} from '@cdo/apps/utils';
 import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
-import AudioRecorder from './AudioRecorder';
 import {requestEvaluation} from './requestEvaluation';
 
 import styles from './whiteboard-challenge.module.scss';
@@ -31,6 +30,9 @@ const DEFAULT_SOURCES: ReactFlowSketchLabSources = {
 // Cap the longer side of the starter image node so a large teacher-provided
 // image lands at a workable size; fitView then frames it.
 const STARTER_IMAGE_MAX_DIMENSION_PX = 600;
+
+// Draws the starter image beneath every node and edge; group nodes use -1.
+const STARTER_IMAGE_Z_INDEX = -1000;
 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -76,6 +78,7 @@ async function buildStarterImageNode(
     position: {x: 0, y: 0},
     width: Math.round(width * scale),
     height: Math.round(height * scale),
+    zIndex: STARTER_IMAGE_Z_INDEX,
     data: {
       src: dataUrl,
       altText: altText ?? 'Starter image',
@@ -85,10 +88,12 @@ async function buildStarterImageNode(
 }
 
 // The subset of ChallengeResponse#summarize(assets_for_upload: true) we
-// consume: the asset id to PUT the whiteboard image bytes to.
+// consume: the asset id to PUT the whiteboard image bytes to, and the
+// attempt number create adds.
 interface CreatedChallengeResponse {
   id: number;
   assets: {id: number; asset_type: string}[];
+  attempt_number: number;
 }
 
 const darkTheme = createTheme({
@@ -133,7 +138,7 @@ interface WhiteboardChallengeProps {
   // top-bar "Submit for feedback" / "Start over" buttons this modality's
   // submit and reset handlers.
   onSubmittableChange: (canSubmit: boolean) => void;
-  submitRef: React.MutableRefObject<(() => Promise<boolean>) | null>;
+  submitRef: React.MutableRefObject<(() => Promise<number | null>) | null>;
   resetRef: React.MutableRefObject<(() => void) | null>;
 }
 
@@ -242,9 +247,9 @@ const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
   // Snapshot the canvas as a PNG, create the challenge response, and PUT
   // the image bytes to the asset upload endpoint (which stores them in S3
   // server-side; the bucket has no CORS rules for direct browser PUTs).
-  const handleSubmit = async (): Promise<boolean> => {
+  const handleSubmit = async (): Promise<number | null> => {
     if (challengeId === null) {
-      return false;
+      return null;
     }
     setSubmitting(true);
     setSubmitError(null);
@@ -308,14 +313,14 @@ const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
       setChallengeResponseId(created.id);
       setEvaluationStatus(status);
       submitCallback(true);
-      return true;
+      return created.attempt_number;
     } catch (error) {
       setSubmitError(
         error instanceof Error
           ? error.message
           : 'Something went wrong. Please try again.'
       );
-      return false;
+      return null;
     } finally {
       setSubmitting(false);
     }

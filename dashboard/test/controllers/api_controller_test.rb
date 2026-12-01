@@ -1348,6 +1348,72 @@ class ApiControllerTest < ActionController::TestCase
     assert_response :forbidden
   end
 
+  test "mass_progress_reset deletes progress for students in the teacher's section" do
+    UserLevel.create!(user: @student_1, script: @script, level: @level, best_result: 100)
+    UserLevel.create!(user: @student_2, script: @script, level: @level, best_result: 100)
+
+    post :mass_progress_reset, params: {unit_ids: [@script.id], student_ids: [@student_1.id, @student_2.id]}
+
+    assert_response :success
+    assert_equal({success: true}, JSON.parse(response.body).symbolize_keys)
+    assert_equal 0, UserLevel.where(user_id: [@student_1.id, @student_2.id], script_id: @script.id).count
+  end
+
+  test "mass_progress_reset leaves progress for students not in the teacher's section" do
+    outside_student = create(:student)
+    UserLevel.create!(user: outside_student, script: @script, level: @level, best_result: 100)
+
+    post :mass_progress_reset, params: {unit_ids: [@script.id], student_ids: [outside_student.id]}
+
+    assert_response :forbidden
+    assert_equal 1, UserLevel.where(user_id: outside_student.id, script_id: @script.id).count
+  end
+
+  test "mass_progress_reset rejects the whole request if any student is not in the teacher's sections" do
+    outside_student = create(:student)
+    UserLevel.create!(user: @student_1, script: @script, level: @level, best_result: 100)
+    UserLevel.create!(user: outside_student, script: @script, level: @level, best_result: 100)
+
+    post :mass_progress_reset, params: {unit_ids: [@script.id], student_ids: [@student_1.id, outside_student.id]}
+
+    assert_response :forbidden
+    assert_equal 1, UserLevel.where(user_id: @student_1.id, script_id: @script.id).count
+    assert_equal 1, UserLevel.where(user_id: outside_student.id, script_id: @script.id).count
+  end
+
+  test "mass_progress_reset rejects the whole request if any student is a demo student" do
+    demo_student = create(:student, :in_email_section)
+    DemoStudent.create!(user: demo_student, demo_type: 'high')
+    Policies::DemoSections.reset_cache!
+    demo_section = create(:section, user: @teacher, login_type: 'email', demo_type: 'high')
+    demo_section.add_student(demo_student)
+    UserLevel.create!(user: @student_1, script: @script, level: @level, best_result: 100)
+    UserLevel.create!(user: demo_student, script: @script, level: @level, best_result: 100)
+
+    post :mass_progress_reset, params: {unit_ids: [@script.id], student_ids: [@student_1.id, demo_student.id]}
+
+    assert_response :forbidden
+    assert_equal 'Cannot reset progress for demo students', JSON.parse(response.body)['error']
+    assert_equal 1, UserLevel.where(user_id: @student_1.id, script_id: @script.id).count
+    assert_equal 1, UserLevel.where(user_id: demo_student.id, script_id: @script.id).count
+  end
+
+  test "mass_progress_reset returns forbidden if not signed in" do
+    sign_out @teacher
+
+    post :mass_progress_reset, params: {unit_ids: [@script.id], student_ids: [@student_1.id]}
+
+    assert_response :forbidden
+  end
+
+  test "mass_progress_reset returns bad_request for empty unit_ids or student_ids" do
+    post :mass_progress_reset, params: {unit_ids: [], student_ids: [@student_1.id]}
+    assert_response :bad_request
+
+    post :mass_progress_reset, params: {unit_ids: [@script.id], student_ids: []}
+    assert_response :bad_request
+  end
+
   test "teacher_panel_section returns summarized section when passed section id owned by logged in teacher" do
     get :teacher_panel_section, params: {
       section_id: @section.id
@@ -1377,6 +1443,46 @@ class ApiControllerTest < ActionController::TestCase
     assert_equal section.id, response["id"]
     assert_equal teacher.name, response["teacherName"]
     assert_equal 0, response["students"].length
+  end
+
+  test "teacher_panel_section returns archived section when passed its section id" do
+    teacher = create(:teacher)
+    sign_in teacher
+    create(:section, user: teacher, login_type: 'word')
+    archived_section = create(:section, user: teacher, login_type: 'word', hidden: true)
+    create(:follower, section: archived_section)
+
+    get :teacher_panel_section, params: {
+      section_id: archived_section.id
+    }
+
+    assert_response :success
+    response = JSON.parse(@response.body)
+    assert_equal archived_section.id, response["id"]
+    assert_equal 1, response["students"].length
+  end
+
+  test "teacher_panel_section returns archived section when it is the teacher's only section and its id is passed" do
+    teacher = create(:teacher)
+    sign_in teacher
+    archived_section = create(:section, user: teacher, login_type: 'word', hidden: true)
+
+    get :teacher_panel_section, params: {
+      section_id: archived_section.id
+    }
+
+    assert_response :success
+    assert_equal archived_section.id, JSON.parse(@response.body)["id"]
+  end
+
+  test "teacher_panel_section returns no_content when no section id is passed and teacher's only section is archived" do
+    teacher = create(:teacher)
+    sign_in teacher
+    create(:section, user: teacher, login_type: 'word', hidden: true)
+
+    get :teacher_panel_section
+
+    assert_response :no_content
   end
 
   test "teacher_panel_section returns no_content when passed section id not owned by logged in teacher" do

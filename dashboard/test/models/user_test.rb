@@ -2802,6 +2802,21 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  test 'soft delete keeps challenge responses and practice problem attempts for undestroy' do
+    student = create(:student)
+    response = create(:challenge_response, user: student)
+    asset = create(:challenge_response_asset, challenge_response: response)
+    attempt = create(:user_practice_problem_attempt, user: student)
+    AWS::S3.expects(:delete_from_bucket).never
+
+    student.destroy!
+    student.undestroy
+
+    assert ChallengeResponse.exists?(response.id)
+    assert ChallengeResponseAsset.exists?(asset.id)
+    assert UserPracticeProblemAttempt.exists?(attempt.id)
+  end
+
   test 'undestroy raises for a purged user' do
     user = create(:user)
     user.clear_user_and_mark_purged
@@ -3015,6 +3030,14 @@ class UserTest < ActiveSupport::TestCase
   test 'over 13 students have sharing on by default' do
     student = create(:user, age: 14)
     refute student.reload.sharing_disabled
+  end
+
+  test 'teachers cannot have sharing disabled' do
+    teacher = create(:teacher, sharing_disabled: true)
+    refute teacher.reload.sharing_disabled
+
+    teacher.update!(sharing_disabled: true)
+    refute teacher.reload.sharing_disabled
   end
 
   test 'students share setting updates after turning 13 if they are in no sections' do

@@ -3,6 +3,12 @@
   keeps only the keys and values Lab 2 AI Lab understands; anything else is
   dropped when the level is next saved.
 */
+import {
+  describeTestRows,
+  isValidHyperparameter,
+  type TestRows,
+} from '@cdo/apps/ailab/engine';
+
 import {setJsonObjectValue} from '../jsonUtils';
 
 export type ModeObject = Record<string, unknown>;
@@ -16,7 +22,8 @@ export type BooleanModeKey =
   | 'hideTestingView'
   | 'hideSave'
   | 'reserveLastRows'
-  | 'hideColumnClicking';
+  | 'hideColumnClicking'
+  | 'defaultCardView';
 
 export const BOOLEAN_MODE_KEYS: BooleanModeKey[] = [
   'hideSelectLabel',
@@ -27,10 +34,16 @@ export const BOOLEAN_MODE_KEYS: BooleanModeKey[] = [
   'hideSave',
   'hideColumnClicking',
   'reserveLastRows',
+  'defaultCardView',
 ];
 
 export const TRAINER_FAMILIES = ['knn', 'decisionTree'];
 export const DEFAULT_TRAINER = 'knn';
+
+const HYPERPARAMETER_KEYS: Record<string, string> = {
+  knn: 'k',
+  decisionTree: 'maxDepth',
+};
 
 export const MIN_ACCURACY = 0;
 export const MAX_ACCURACY = 100;
@@ -44,9 +57,93 @@ export function isValidAccuracy(value: unknown): boolean {
   );
 }
 
+export const TEST_ROWS_UNITS = ['percent', 'count'] as const;
+export type TestRowsUnit = (typeof TEST_ROWS_UNITS)[number];
+
+export function isValidTestRowsAmount(
+  unit: TestRowsUnit,
+  amount: number
+): boolean {
+  return unit === 'count'
+    ? Number.isInteger(amount) && amount >= 1
+    : amount > 0 && amount < 100;
+}
+
+function isValidTestRows(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const entries = Object.entries(value);
+  if (entries.length !== 1) {
+    return false;
+  }
+  const [unit, amount] = entries[0];
+  return (
+    (TEST_ROWS_UNITS as readonly string[]).includes(unit) &&
+    typeof amount === 'number' &&
+    isValidTestRowsAmount(unit as TestRowsUnit, amount)
+  );
+}
+
+const getTestRows = (mode: ModeObject) => mode.testRows as TestRows | undefined;
+
+export function getTestRowsUnit(mode: ModeObject): TestRowsUnit {
+  const testRows = getTestRows(mode);
+  return testRows ? describeTestRows(testRows).unit : 'percent';
+}
+
+export function getTestRowsAmount(mode: ModeObject): number | undefined {
+  const testRows = getTestRows(mode);
+  return testRows && describeTestRows(testRows).amount;
+}
+
+export function setTestRows(
+  mode: ModeObject,
+  unit: TestRowsUnit,
+  amount: number | undefined
+): ModeObject {
+  return setJsonObjectValue(
+    mode,
+    'testRows',
+    amount === undefined ? undefined : {[unit]: amount}
+  );
+}
+
+export function getHyperparameterKey(mode: ModeObject): string {
+  return HYPERPARAMETER_KEYS[
+    (mode.trainer as string | undefined) ?? DEFAULT_TRAINER
+  ];
+}
+
+export function getHyperparameter(mode: ModeObject): number | undefined {
+  const hyperparameters = mode.hyperparameters as
+    | Record<string, number>
+    | undefined;
+  return hyperparameters?.[getHyperparameterKey(mode)];
+}
+
+export function setHyperparameter(
+  mode: ModeObject,
+  value: number | undefined
+): ModeObject {
+  return setJsonObjectValue(
+    mode,
+    'hyperparameters',
+    value === undefined ? undefined : {[getHyperparameterKey(mode)]: value}
+  );
+}
+
+export function setTrainer(mode: ModeObject, trainer: string): ModeObject {
+  return setHyperparameter(
+    setJsonObjectValue(mode, 'trainer', trainer),
+    undefined
+  );
+}
+
 function isValidModeValue(
   key: string,
   value: unknown,
+  mode: ModeObject,
   knownDatasetIds: string[]
 ): boolean {
   if (key === 'datasets') {
@@ -59,10 +156,24 @@ function isValidModeValue(
   if (key === 'trainer') {
     return typeof value === 'string' && TRAINER_FAMILIES.includes(value);
   }
+  if (key === 'hyperparameters') {
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      Object.keys(value).length === 1 &&
+      isValidHyperparameter(getHyperparameter(mode))
+    );
+  }
   if (key === 'requireAccuracy') {
     return isValidAccuracy(value);
   }
-  if (key === 'label') {
+  if (key === 'testRows') {
+    return isValidTestRows(value);
+  }
+  if (key === 'idColumn' && value === null) {
+    return true;
+  }
+  if (key === 'label' || key === 'idColumn') {
     return typeof value === 'string' && value !== '';
   }
   if (key === 'features') {
@@ -87,7 +198,7 @@ export function cleanMode(
   const cleaned: ModeObject = {};
   const removed: string[] = [];
   Object.entries(mode).forEach(([key, value]) => {
-    if (isValidModeValue(key, value, knownDatasetIds)) {
+    if (isValidModeValue(key, value, mode, knownDatasetIds)) {
       cleaned[key] = value;
     } else {
       removed.push(`${key}: ${JSON.stringify(value)}`);
@@ -104,12 +215,14 @@ export function setDataset(mode: ModeObject, datasetId: string): ModeObject {
   const newMode = setJsonObjectValue(mode, 'datasets', [datasetId]);
   delete newMode.label;
   delete newMode.features;
+  delete newMode.idColumn;
   return newMode;
 }
 
 const SET_BY_DATASET = [
   'label',
   'features',
+  'idColumn',
   'hideSelectLabel',
   'lockFeatures',
   'pretrained',
@@ -139,6 +252,16 @@ export function getStartingLabel(
     (mode.label as string | undefined) ??
     (mode.hideSelectLabel === true ? defaultLabel : undefined)
   );
+}
+
+// null turns off the dataset's default id column.
+export function getLevelIdColumn(
+  mode: ModeObject,
+  defaultIdColumn: string | undefined
+): string | undefined {
+  return mode.idColumn === null
+    ? undefined
+    : (mode.idColumn as string | undefined) ?? defaultIdColumn;
 }
 
 export function setFeatures(mode: ModeObject, features: string[]): ModeObject {
@@ -195,6 +318,8 @@ export function setPretrained(
 const SET_BY_HIDDEN_TESTING: ModeObject = {
   requireAccuracy: undefined,
   hideSave: undefined,
+  hyperparameters: undefined,
+  testRows: undefined,
 };
 
 export function isSetByHiddenTesting(mode: ModeObject, key: string): boolean {

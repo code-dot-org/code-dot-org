@@ -23,6 +23,11 @@ class AiGatewayAuthController < ApplicationController
   TURNSTILE_ENFORCEMENT_MODES = %w[disabled monitor enforce].freeze
   TURNSTILE_ENFORCEMENT_MODE_DEFAULT = 'disabled'.freeze
 
+  # Whether the browser may reuse a token for later gateway requests until it
+  # expires. Off, every gateway request fetches a fresh token.
+  ACCESS_TOKEN_REUSE_DCDO_KEY = 'ai-gateway-access-token-reuse-enabled'.freeze
+  ACCESS_TOKEN_REUSE_DEFAULT = true
+
   rescue_from CanCan::AccessDenied do
     render status: :forbidden, json: {user_type: current_user&.user_type || 'signed_out'}
   end
@@ -37,11 +42,10 @@ class AiGatewayAuthController < ApplicationController
       return render status: :forbidden, json: {user_type: current_user.user_type}
     end
 
-    # The gateway serves Gemini for generation (see shouldUseAiGateway), and the
-    # token it mints is not bound to a model, so a token issued for one model can
-    # be replayed against another. Refuse to mint at all when Gemini is blocked
-    # rather than trusting a client-supplied model id we cannot enforce later.
-    if current_user.us_only_aichat_models_disabled?
+    blocked_providers = current_user.blocked_aichat_providers
+
+    # A token is not tied to a model, so the gateway itself refuses models with no fallback.
+    if blocked_providers.any? && !current_user.ai_gateway_fallback_allowed?(aichat_context[:clientType])
       return render status: :forbidden, json: {user_type: current_user.user_type, error: AichatRequestsController::MODEL_REGION_BLOCKED_ERROR}
     end
 
@@ -49,14 +53,30 @@ class AiGatewayAuthController < ApplicationController
     # below come from this single value.
     enforcement_mode = turnstile_enforcement_mode
 
+    use_environment_key = DCDO.get('ai-gateway-environment-key-enabled', false) == true
+
+    begin
+      if use_environment_key
+        signing_key_name = 'environment_key'
+        private_key = OpenSSL::PKey::RSA.new(CDO.ai_gateway_jwt_auth_key, CDO.ai_gateway_jwt_auth_key_passphrase)
+        jwt_headers = {kid: CDO.rack_env.to_s}
+      else
+        signing_key_name = 'legacy_shared_key'
+        private_key = OpenSSL::PKey::RSA.new(PRIVATE_KEY, PASSPHRASE)
+        jwt_headers = {}
+      end
+    rescue => exception
+      Observability::Errors.report(exception, error_message: 'AI Gateway signing key could not be loaded', context: {signing_key_name: signing_key_name, rack_env: CDO.rack_env.to_s})
+      return render status: :internal_server_error, json: {error: 'AI Gateway signing key unavailable'}
+    end
+
     token_id = SecureRandom.uuid
     hostname = CDO.dashboard_hostname
     user_log_token = current_user.log_token(destination: User::LogToken::SENTRY)
 
     # Set a little in the past to account for time drift
     issued_at_time = (Time.now - 5.seconds).to_i
-    # expire token in 1 minute
-    expiration_time = (Time.now + 1.minute).to_i
+    expiration_time = (Time.now + SharedConstants::AI_GATEWAY_ACCESS_TOKEN_LIFETIME_SECONDS.seconds).to_i
 
     token = JWT.encode(
       {
@@ -71,11 +91,14 @@ class AiGatewayAuthController < ApplicationController
         channel_id: aichat_context[:channelId],
         lesson_id: aichat_context[:lessonId],
         turnstile_enforcement_mode: enforcement_mode,
+        # Omitted when nothing is blocked. Absent and empty both mean "unrestricted".
+        **(blocked_providers.any? ? {blocked_providers: blocked_providers} : {}),
       },
-      OpenSSL::PKey::RSA.new(PRIVATE_KEY, PASSPHRASE),
-      'RS256'
+      private_key,
+      'RS256',
+      jwt_headers
     )
-    render json: {token: token, turnstileEnforcementMode: enforcement_mode}
+    render json: {token: token, turnstileEnforcementMode: enforcement_mode, signingKey: signing_key_name, reusable: access_token_reusable?}
   end
 
   # DCDO stores arbitrary JSON, so the value here may be any type. A YAML-loaded
@@ -85,5 +108,9 @@ class AiGatewayAuthController < ApplicationController
   private def turnstile_enforcement_mode
     mode = DCDO.get(TURNSTILE_ENFORCEMENT_MODE_DCDO_KEY, TURNSTILE_ENFORCEMENT_MODE_DEFAULT)
     TURNSTILE_ENFORCEMENT_MODES.include?(mode) ? mode : TURNSTILE_ENFORCEMENT_MODE_DEFAULT
+  end
+
+  private def access_token_reusable?
+    DCDO.get(ACCESS_TOKEN_REUSE_DCDO_KEY, ACCESS_TOKEN_REUSE_DEFAULT) == true
   end
 end

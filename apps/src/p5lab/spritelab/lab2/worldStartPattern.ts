@@ -1,22 +1,24 @@
 // The premade world a level can hand a student, painted into its pinned scene.
 
-import {useEffect, useRef} from 'react';
+import {useEffect, useState} from 'react';
 
 import {imageTypeFromCategories} from './imageGallery';
 import {imageNamedForRole} from './imageRoleDefaults';
 import {countWorldCells} from './projectCounts';
-import {RuntimeAnimationList, Scene, Sources} from './types';
+import {RuntimeAnimationList, Scene, Sources, WorldStartRoles} from './types';
 import {createEmptyWorld, sceneGridSize, World, WorldCell} from './world';
 
 /**
  * Which image each pattern character draws: 'B' the block the student made
  * most recently, 'S' the sprite carrying spriteRole (the level's default
- * sprite), else their first character. orderedKeys is newest-first,
- * because Sprite Lab prepends new animations.
+ * sprite), else their first character; and each other character of `roles`
+ * the newest sprite carrying its role, when the student has made one.
+ * orderedKeys is newest-first, because Sprite Lab prepends new animations.
  */
 export function patternCells(
   animations: RuntimeAnimationList,
-  spriteRole?: string
+  spriteRole?: string,
+  roles?: WorldStartRoles
 ): {[char: string]: WorldCell} {
   const {orderedKeys, propsByKey} = animations;
   const typeOf = (key: string) =>
@@ -34,35 +36,17 @@ export function patternCells(
   if (spriteName) {
     cells.S = {image: spriteName, kind: 'sprite'};
   }
+  Object.entries(roles ?? {}).forEach(([char, role]) => {
+    if (char === 'S' || char === 'B') {
+      console.warn(`world_start_roles cannot redefine '${char}'`);
+      return;
+    }
+    const name = imageNamedForRole(animations, 'sprite', role);
+    if (name) {
+      cells[char] = {image: name, kind: 'sprite'};
+    }
+  });
   return cells;
-}
-
-// The pick is not stored: the grid keeps it, since a later level seeds only
-// the kinds the grid still lacks.
-export function chooseStartPattern(
-  pattern: string[] | string[][] | undefined,
-  {
-    hasProject,
-    roll,
-    override,
-  }: {hasProject: boolean; roll: number; override?: number}
-): string[] | undefined {
-  if (!pattern?.length) {
-    return undefined;
-  }
-  if (!Array.isArray(pattern[0])) {
-    return pattern as string[];
-  }
-  const layouts = pattern as string[][];
-  if (override !== undefined && layouts[override]) {
-    return layouts[override];
-  }
-  if (!hasProject) {
-    return layouts[0];
-  }
-  return layouts[
-    Math.min(layouts.length - 1, Math.floor(roll * layouts.length))
-  ];
 }
 
 /**
@@ -133,36 +117,30 @@ function soleCellOf(
 /** Seeds the pattern whenever the image list changes. A trigger keyed on
     Start Over itself would fire with the pre-reset list. */
 export function useWorldStartPattern({
-  pattern: patternOrLayouts,
-  channelId,
-  layoutOverride,
+  pattern,
   pinnedSceneId,
   enabled,
   animations,
   spriteRole,
+  roles,
   updateSources,
 }: {
-  pattern: string[] | string[][] | undefined;
-  channelId: string | undefined;
-  layoutOverride?: number;
+  pattern: string[] | undefined;
   pinnedSceneId: string | undefined;
   enabled: boolean;
   animations: RuntimeAnimationList;
   spriteRole?: string;
+  roles?: WorldStartRoles;
   updateSources: (updater: (prev: Sources) => Sources) => void;
-}): void {
-  // The effect runs again on every animation change and must not reroll.
-  const roll = useRef(Math.random());
+}): World | null {
+  // The world as the pattern painted it: the baseline a level's "changed"
+  // check compares the student's edits against.
+  const [painted, setPainted] = useState<World | null>(null);
   useEffect(() => {
-    const pattern = chooseStartPattern(patternOrLayouts, {
-      hasProject: !!channelId,
-      roll: roll.current,
-      override: layoutOverride,
-    });
-    if (!pattern || !pinnedSceneId || !enabled) {
+    if (!pattern?.length || !pinnedSceneId || !enabled) {
       return;
     }
-    const cellFor = patternCells(animations, spriteRole);
+    const cellFor = patternCells(animations, spriteRole, roles);
     updateSources(prev => {
       const scenes: Scene[] = prev.scenes ?? [];
       const index = scenes.findIndex(scene => scene.id === pinnedSceneId);
@@ -175,16 +153,17 @@ export function useWorldStartPattern({
       }
       const next = [...scenes];
       next[index] = {...scenes[index], world};
+      setPainted(world);
       return {...prev, scenes: next};
     });
   }, [
-    patternOrLayouts,
-    channelId,
-    layoutOverride,
+    pattern,
     pinnedSceneId,
     enabled,
     animations,
     spriteRole,
+    roles,
     updateSources,
   ]);
+  return painted;
 }

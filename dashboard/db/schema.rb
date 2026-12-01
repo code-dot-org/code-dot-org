@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_10_09_170000) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_18_120000) do
   create_table "activities", id: :integer, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.integer "user_id"
     t.integer "level_id"
@@ -194,6 +194,15 @@ ActiveRecord::Schema[7.0].define(version: 2026_10_09_170000) do
     t.integer "level_id"
     t.string "context_type"
     t.index ["user_id"], name: "index_aidiff_threads_on_user_id"
+  end
+
+  create_table "anonymous_level_clients", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "anon_user_id", limit: 36, null: false
+    t.string "name"
+    t.string "install_source"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["anon_user_id"], name: "index_anonymous_level_clients_on_anon_user_id", unique: true
   end
 
   create_table "anonymous_level_geos", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -440,6 +449,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_10_09_170000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.json "rubric"
+    t.string "key"
+    t.string "whiteboard_starter_image_key"
+    t.index ["key"], name: "index_challenges_on_key", unique: true
     t.index ["lesson_id"], name: "index_challenges_on_lesson_id"
   end
 
@@ -709,7 +721,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_10_09_170000) do
     t.string "queue"
     t.datetime "created_at"
     t.datetime "updated_at"
-    t.index ["priority", "run_at"], name: "delayed_jobs_priority"
+    t.index ["failed_at", "priority", "run_at"], name: "index_delayed_jobs_on_failed_at_and_priority_and_run_at"
   end
 
   create_table "demo_students", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -1365,6 +1377,13 @@ ActiveRecord::Schema[7.0].define(version: 2026_10_09_170000) do
     t.index ["practice_problem_id", "objective_id"], name: "index_practice_prob_objectives_on_prob_and_objective_ids", unique: true
   end
 
+  create_table "objectives_script_levels", id: false, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.integer "script_level_id", null: false
+    t.integer "objective_id", null: false
+    t.index ["objective_id"], name: "index_objectives_script_levels_on_objective_id"
+    t.index ["script_level_id", "objective_id"], name: "index_objectives_script_levels_on_sl_and_objective_ids", unique: true
+  end
+
   create_table "paired_user_levels", id: :integer, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.bigint "driver_user_level_id", unsigned: true
     t.bigint "navigator_user_level_id", unsigned: true
@@ -1956,6 +1975,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_10_09_170000) do
     t.json "solution"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_practice_problems_on_key", unique: true
   end
 
   create_table "programming_classes", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
@@ -2487,7 +2507,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_10_09_170000) do
     t.integer "avatar_emoji"
     t.string "ai_chat_access_level", default: "disabled"
     t.string "demo_type"
-    t.boolean "ai_tutor_enabled", default: false, null: false
+    t.boolean "ai_challenge_enabled", default: false, null: false
     t.index ["code"], name: "index_sections_on_code", unique: true
     t.index ["course_id"], name: "fk_rails_20b1e5de46"
     t.index ["lti_integration_id"], name: "fk_rails_f0d4df9901"

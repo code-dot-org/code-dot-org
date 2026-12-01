@@ -1,12 +1,13 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {Button as MuiButton} from '@mui/material';
 import classNames from 'classnames';
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 
 import AiTutorChat, {
   AiTutorChatProps,
 } from '@cdo/apps/lab2/views/components/AiTutorChat';
 import ResizeBar from '@cdo/apps/lab2/views/components/layout/ResizeBar';
+import Spotlight from '@cdo/apps/lab2/views/components/Spotlight';
 
 import {useInstructionsDrawer} from './useInstructionsDrawer';
 
@@ -22,8 +23,11 @@ type AiTutorChatWithInstructionDrawerProps = Omit<
   // Instructions tab (where it renders instructions only); the chat and the
   // Hide/Show Instructions toggle fade in only when the AI Tutor tab is active.
   aiTutorActive: boolean;
-  // The instructions drawer starts open rather than collapsed.
-  instructionsInitiallyOpen?: boolean;
+  // The instructions stay open above the chat, with no Show/Hide toggle and
+  // no resize bar.
+  instructionsPinned?: boolean;
+  // Spotlight the pinned instructions once, when the drawer mounts.
+  spotlightInstructions?: boolean;
 };
 
 const AiTutorChatWithInstructionDrawer: React.FunctionComponent<
@@ -32,9 +36,13 @@ const AiTutorChatWithInstructionDrawer: React.FunctionComponent<
   instructionsContent,
   isPredictLevel,
   aiTutorActive,
-  instructionsInitiallyOpen = false,
+  instructionsPinned = false,
+  spotlightInstructions = false,
   ...aiTutorChatProps
 }) => {
+  const [spotlightDone, setSpotlightDone] = useState(false);
+  const endSpotlight = useCallback(() => setSpotlightDone(true), []);
+  const spotlit = spotlightInstructions && instructionsPinned && !spotlightDone;
   const {
     containerRef,
     instructionsScrollAreaRef,
@@ -50,7 +58,7 @@ const AiTutorChatWithInstructionDrawer: React.FunctionComponent<
   } = useInstructionsDrawer({
     isPredictLevel,
     aiTutorActive,
-    initiallyOpen: instructionsInitiallyOpen,
+    pinned: instructionsPinned,
   });
 
   // Keep the chat mounted across tab switches (so its state persists) but inert
@@ -138,40 +146,46 @@ const AiTutorChatWithInstructionDrawer: React.FunctionComponent<
         >
           <div ref={instructionsContentRef}>{instructionsContent}</div>
         </div>
-        {showInstructions && showScrollFade && (
+        {showInstructions && showScrollFade && !instructionsPinned && (
           <div className={styles.scrollFade} aria-hidden />
         )}
       </div>
-      <div
-        className={classNames(
-          styles.toggleButtonContainer,
-          !aiTutorActive && styles.fadeHidden
-        )}
-        style={{top: drawerHeight}}
-        aria-hidden={!aiTutorActive}
-      >
-        <MuiButton
-          variant="text"
-          color="secondary"
-          size="extraSmall"
-          className={styles.toggleButton}
-          onClick={toggleInstructions}
-          type="button"
-          tabIndex={aiTutorActive ? undefined : -1}
-          startIcon={
-            <FontAwesomeV6Icon iconName="info-circle" iconStyle="solid" />
-          }
-          endIcon={
-            <FontAwesomeV6Icon
-              iconName={isCollapsed ? 'chevron-down' : 'chevron-up'}
-              iconStyle="solid"
-            />
-          }
+      {spotlit && (
+        <Spotlight target={instructionsDrawerRef} onDone={endSpotlight} />
+      )}
+      {!instructionsPinned && (
+        <div
+          className={classNames(
+            styles.toggleButtonContainer,
+            !aiTutorActive && styles.fadeHidden
+          )}
+          style={{top: drawerHeight}}
+          aria-hidden={!aiTutorActive}
         >
-          {isCollapsed ? 'Show Instructions' : 'Hide Instructions'}
-        </MuiButton>
-      </div>
-      {aiTutorActive && !isCollapsed && (
+          <MuiButton
+            variant="text"
+            color="secondary"
+            size="extraSmall"
+            className={styles.toggleButton}
+            onClick={toggleInstructions}
+            type="button"
+            tabIndex={aiTutorActive ? undefined : -1}
+            startIcon={
+              <FontAwesomeV6Icon iconName="info-circle" iconStyle="solid" />
+            }
+            endIcon={
+              <FontAwesomeV6Icon
+                iconName={isCollapsed ? 'chevron-down' : 'chevron-up'}
+                iconStyle="solid"
+              />
+            }
+          >
+            {isCollapsed ? 'Show Instructions' : 'Hide Instructions'}
+          </MuiButton>
+        </div>
+      )}
+      {instructionsPinned && <div className={styles.divider} aria-hidden />}
+      {aiTutorActive && !isCollapsed && !instructionsPinned && (
         <ResizeBar
           className={classNames(
             styles.resizeBar,
@@ -190,7 +204,10 @@ const AiTutorChatWithInstructionDrawer: React.FunctionComponent<
         )}
       >
         <div className={styles.chatContent} style={{height: chatContentHeight}}>
-          <AiTutorChat {...aiTutorChatProps} hasInstructionsDrawer={true} />
+          <AiTutorChat
+            {...aiTutorChatProps}
+            hasInstructionsDrawer={!instructionsPinned}
+          />
         </div>
       </div>
     </div>

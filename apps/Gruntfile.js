@@ -142,6 +142,12 @@ module.exports = function (grunt) {
           src: ['assets/**'],
           dest: 'build/package/media/skins/fish',
         },
+        {
+          expand: true,
+          cwd: 'node_modules/jquery-ui/themes/base',
+          src: ['images/**'],
+          dest: 'build/package/media/jquery-ui',
+        },
 
         // We have to do some weird stuff to get our fallback video player working.
         // video.js expects some of its own files to be served by the application, so
@@ -473,9 +479,8 @@ module.exports = function (grunt) {
     generateRegionConfigurations:
       'bundle exec ./script/generateRegionConfigurations.rb',
     generateStudioRoutes: 'bundle exec ./script/generateStudioRoutes.rb',
-    buildFrontendDependencies: './script/build-frontend-dependencies.sh',
-    watchFrontendDependencies:
-      './script/build-frontend-dependencies.sh --watch',
+    buildFrontendDependencies: './script/frontend-dependencies.sh',
+    watchFrontendDependencies: './script/frontend-dependencies.sh --watch',
   };
 
   grunt.registerTask('karma', ['preconcatForKarma', 'karma start']);

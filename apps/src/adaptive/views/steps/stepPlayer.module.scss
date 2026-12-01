@@ -4,47 +4,6 @@
   height: 100%;
 }
 
-.playerBar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  padding: 4px 12px;
-  border-bottom: 1px solid var(--borders-neutral-primary);
-  background: var(--background-neutral-secondary);
-}
-
-.playerBarTitle {
-  display: flex;
-  flex: 1;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.dots {
-  display: flex;
-  gap: 6px;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--borders-neutral-primary);
-}
-
-.dotDone {
-  background: var(--background-brand-purple-primary);
-}
-
-.dotCurrent {
-  background: var(--background-brand-purple-primary);
-  box-shadow: 0 0 0 3px var(--background-brand-purple-light);
-}
-
 .playerBody {
   display: flex;
   flex: 1;
@@ -80,7 +39,7 @@
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  padding: 24px;
+  padding: 40px;
   background: var(--background-neutral-secondary);
 }
 
@@ -108,6 +67,10 @@
   max-width: 800px;
 }
 
+.questionsBack {
+  margin-right: auto;
+}
+
 .feedbackCorrect {
   color: var(--text-success-primary);
 }
@@ -116,7 +79,31 @@
   color: var(--text-error-primary);
 }
 
+.videoHost {
+  display: flex;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+// Video fills its nearest positioned ancestor. The cap matches the
+// maximum width of a standalone video level.
+.videoFrame {
+  position: relative;
+  width: 100%;
+  max-width: 1280px;
+}
+
 // Free response textarea (used by freeResponse questions inside the questions step)
+
+.freeResponseField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  // Pulls the field closer to the heading than the card's 24px body gap.
+  margin-top: -0.5rem;
+}
 
 .freeResponseTextarea {
   width: 100%;
@@ -132,13 +119,13 @@
   caret-color: var(--borders-brand-teal-primary);
 
   &::placeholder {
-    color: var(--text-neutral-placeholder);
+    color: var(--text-neutral-tertiary);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--borders-brand-teal-primary);
+    outline: 2px solid var(--border-focused-primary);
     outline-offset: -2px;
-    border-color: var(--borders-brand-teal-primary);
+    border-color: var(--border-focused-primary);
   }
 }
 
@@ -156,4 +143,177 @@
   position: relative;
   flex: 1;
   min-height: 0;
+}
+
+// Review step
+
+// AttemptCard's shell, holding two titled sections instead of one.
+.reviewCard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 800px;
+  padding: 24px;
+  background: var(--background-neutral-primary);
+  border: 1px solid var(--border-neutral-primary);
+  border-radius: var(--shape-lg);
+}
+
+.reviewSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reviewAnswers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.reviewAnswer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  dt {
+    color: var(--text-neutral-tertiary);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+// Brand purple ties the prompt to the Build with AI button.
+.reviewPlan {
+  padding: 16px;
+  border: 1px solid var(--border-brand-mid);
+  border-radius: var(--shape-md);
+  background: var(--background-brand-light);
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+// Markdown step: a panel-sized canvas with the text centered vertically,
+// and the button row under it, like the panels view.
+
+// The design's card: 800 wide, at least 400 tall, its text starting at the
+// top under the logo, with the buttons 20px beneath it.
+.markdownCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+  max-width: 800px;
+  min-height: 400px;
+  padding: 24px;
+  border: 1px solid var(--borders-neutral-primary);
+  border-radius: var(--shape-lg);
+  background: var(--background-neutral-primary);
+  text-align: center;
+
+  // This hides the pulsing outline when JS moves focus automatically,
+  // but keeps it when a user navigates with a keyboard.
+  &:focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+.cardLogo {
+  height: 40px;
+  max-width: 100%;
+}
+
+.markdownBody {
+  width: 100%;
+
+  // The markdown's own wrapper holds the paragraphs.
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+    color: var(--text-neutral-primary);
+  }
+
+  // The design's H2: the heading-xl style, in the heading font.
+  h1,
+  h2 {
+    font-family: var(--font-family-heading);
+    font-size: 2.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+
+  p {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  // An image shows whole at its own size, centered, no wider than the
+  // card. A width or height written on an <img> tag is kept, and an image
+  // given both is cropped to that box rather than stretched.
+  img {
+    display: block;
+    max-width: 100%;
+    margin: 0 auto;
+    border-radius: var(--shape-sm);
+    object-fit: cover;
+  }
+}
+
+.markdownActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  max-width: 800px;
+  // 20px under the card, against the step's 24px gap.
+  margin-top: -4px;
+}
+
+// Stats step
+
+.statsCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 800px;
+  padding: 24px;
+  border: 1px solid var(--borders-neutral-primary);
+  border-radius: var(--shape-lg);
+  background: var(--background-neutral-primary);
+  text-align: center;
+
+  h1:focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+.statsLogo {
+  height: 40px;
+  max-width: 100%;
+}
+
+.statsHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
 }

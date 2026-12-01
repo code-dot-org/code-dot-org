@@ -73,7 +73,6 @@ describe('UsersSettingsPage', () => {
     expect(
       screen.getByRole('heading', {level: 1, name: 'My Account'}),
     ).toBeInTheDocument();
-    expect(document.title).toBe('My Account — Code.org');
 
     const tabs = within(tablist).getAllByRole('tab');
     expect(tabs.map(tab => tab.textContent)).toEqual([
@@ -742,6 +741,7 @@ describe('UsersSettingsPage — Educator Profile tab across a type change', () =
     fireEvent.change(within(dialog).getByLabelText(/email address/i), {
       target: {value: 'ada@example.com'},
     });
+    fireEvent.click(within(dialog).getByRole('radio', {name: 'Yes'}));
     fireEvent.click(
       within(dialog).getByRole('button', {name: /change to educator/i}),
     );

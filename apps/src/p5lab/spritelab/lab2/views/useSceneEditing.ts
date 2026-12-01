@@ -6,31 +6,30 @@ import {createUuid} from '@cdo/apps/utils';
 
 import defaultSources from '../defaultSources.json';
 import {setActiveTab, Tab} from '../redux/spriteLab2Redux';
-import {deleteProjectAsset} from '../sceneThumbnails';
-import {Scene, SceneType, Sources} from '../types';
+import {Scene, Sources} from '../types';
+
+import useReclaimAsset from './useReclaimAsset';
 
 interface SceneEditingOptions {
   scenes: Scene[];
   activeSceneId: string | null;
   setActiveSceneId: Dispatch<SetStateAction<string | null>>;
   activeTab: Tab;
-  channelId: string | undefined;
   updateSources: UseSourcesOutput<Sources>['updateSources'];
   getScenes: (sources: Sources) => Scene[];
 }
 
 export interface SceneEditing {
   /** Make the scene current; from outside the scene tabs, also return to
-      the scene tab last edited in (World only if the scene has one). */
+      the scene tab last edited in. */
   selectScene: (sceneId: string) => void;
-  createScene: (name: string, type: SceneType) => void;
+  createScene: (name: string) => void;
   renameScene: (sceneId: string, name: string) => void;
-  /** Never the last scene (the gallery offers no delete for it). */
+  /** Never the last scene (the dialog offers no delete for it). */
   deleteScene: (sceneId: string) => void;
   /** Move the scene to index 0, where Play and other projects' jumps
       start. */
   makeStartScene: (sceneId: string) => void;
-  openGallery: () => void;
 }
 
 /** The scene list's edits: select, create, rename, delete, reorder. */
@@ -39,11 +38,11 @@ export default function useSceneEditing({
   activeSceneId,
   setActiveSceneId,
   activeTab,
-  channelId,
   updateSources,
   getScenes,
 }: SceneEditingOptions): SceneEditing {
   const dispatch = useAppDispatch();
+  const reclaimAsset = useReclaimAsset();
 
   const lastSceneTabRef = useRef<Tab>('Code');
   useEffect(() => {
@@ -60,22 +59,19 @@ export default function useSceneEditing({
       }
       setActiveSceneId(sceneId);
       if (activeTab !== 'Code' && activeTab !== 'World') {
-        const target =
-          lastSceneTabRef.current === 'World' && scene.type !== 'story'
-            ? 'World'
-            : 'Code';
-        dispatch(setActiveTab(target));
+        dispatch(
+          setActiveTab(lastSceneTabRef.current === 'World' ? 'World' : 'Code')
+        );
       }
     },
     [scenes, activeTab, setActiveSceneId, dispatch]
   );
 
   const createScene = useCallback(
-    (name: string, type: SceneType) => {
+    (name: string) => {
       const scene: Scene = {
         id: createUuid(),
         name,
-        type,
         source: defaultSources.source,
       };
       updateSources(prev => ({...prev, scenes: [...getScenes(prev), scene]}));
@@ -112,7 +108,7 @@ export default function useSceneEditing({
         ...prev,
         scenes: getScenes(prev).filter(s => s.id !== sceneId),
       }));
-      deleteProjectAsset(channelId, doomed.thumbnail?.url);
+      void reclaimAsset(doomed.thumbnail?.url);
     },
     [
       scenes,
@@ -120,7 +116,7 @@ export default function useSceneEditing({
       setActiveSceneId,
       updateSources,
       getScenes,
-      channelId,
+      reclaimAsset,
     ]
   );
 
@@ -137,16 +133,11 @@ export default function useSceneEditing({
     [updateSources, getScenes]
   );
 
-  const openGallery = useCallback(() => {
-    dispatch(setActiveTab('Scenes'));
-  }, [dispatch]);
-
   return {
     selectScene,
     createScene,
     renameScene,
     deleteScene,
     makeStartScene,
-    openGallery,
   };
 }

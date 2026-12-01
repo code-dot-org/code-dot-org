@@ -5,7 +5,6 @@ import {
   WorldCell,
 } from '@cdo/apps/p5lab/spritelab/lab2/world';
 import {
-  chooseStartPattern,
   paintPattern,
   patternCells,
 } from '@cdo/apps/p5lab/spritelab/lab2/worldStartPattern';
@@ -67,6 +66,38 @@ describe('patternCells', () => {
       image: 'firstCharacter',
       kind: 'sprite',
     });
+  });
+
+  it('draws a further character for each role the level names', () => {
+    const list = animations([
+      ['k2', 'secondCharacter', []],
+      ['k1', 'firstCharacter', []],
+    ]);
+    list.propsByKey.k2.role = 'friend';
+    list.propsByKey.k1.role = 'hero';
+    const cells = patternCells(list, 'hero', {F: 'friend', T: 'treasure'});
+    expect(cells.S).toEqual({image: 'firstCharacter', kind: 'sprite'});
+    expect(cells.F).toEqual({image: 'secondCharacter', kind: 'sprite'});
+    // No image carries the role yet: nothing to draw for its character.
+    expect(cells.T).toBeUndefined();
+  });
+
+  it("ignores a level's roles for 'S' and 'B', which are built in", () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const list = animations([
+      ['k2', 'secondCharacter', []],
+      ['k1', 'firstCharacter', []],
+    ]);
+    list.propsByKey.k2.role = 'friend';
+    // The level tries to point both letters at the friend.
+    const cells = patternCells(list, undefined, {S: 'friend', B: 'friend'});
+    // 'S' still draws the default sprite, the oldest one, not the friend.
+    expect(cells.S).toEqual({image: 'firstCharacter', kind: 'sprite'});
+    // 'B' still means the newest block, and there is no block here.
+    expect(cells.B).toBeUndefined();
+    // One warning per letter the level tried to redefine.
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
   });
 
   it('offers only the characters it has images for', () => {
@@ -175,45 +206,5 @@ describe('paintPattern', () => {
     const rows = painted.grid.filter(cells => cells.some(Boolean)).length;
     expect(rows).toBe(10);
     expect(painted.grid[0].filter(Boolean)).toHaveLength(10);
-  });
-});
-
-describe('chooseStartPattern', () => {
-  const one = ['..S.', 'BBBB'];
-  const layouts = [
-    ['A...', 'BBBB'],
-    ['.B..', 'BBBB'],
-    ['..C.', 'BBBB'],
-  ];
-  const inProject = {hasProject: true, roll: 0.5};
-
-  it('passes a single pattern through', () => {
-    expect(chooseStartPattern(one, inProject)).toBe(one);
-    expect(chooseStartPattern(undefined, inProject)).toBeUndefined();
-    expect(chooseStartPattern([], inProject)).toBeUndefined();
-  });
-
-  it('picks the layout the roll lands on', () => {
-    const pick = (roll: number) =>
-      chooseStartPattern(layouts, {hasProject: true, roll});
-    expect(pick(0)).toBe(layouts[0]);
-    expect(pick(0.34)).toBe(layouts[1]);
-    expect(pick(0.99)).toBe(layouts[2]);
-    expect(pick(1)).toBe(layouts[2]);
-  });
-
-  it('takes a named layout over the roll, within range', () => {
-    expect(chooseStartPattern(layouts, {...inProject, override: 2})).toBe(
-      layouts[2]
-    );
-    expect(chooseStartPattern(layouts, {...inProject, override: 7})).toBe(
-      layouts[1]
-    );
-  });
-
-  it('takes the first layout with no project', () => {
-    expect(chooseStartPattern(layouts, {hasProject: false, roll: 0.9})).toBe(
-      layouts[0]
-    );
   });
 });

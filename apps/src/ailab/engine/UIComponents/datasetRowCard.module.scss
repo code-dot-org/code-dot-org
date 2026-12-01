@@ -12,11 +12,38 @@
   box-shadow: var(--shadow-lg);
 }
 
-.card .title {
+.heading {
   flex-shrink: 0;
-  margin: 0;
   padding: 0 20px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card .title {
+  margin: 0;
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.card .rowNumber {
+  margin: 0;
+  color: var(--text-neutral-tertiary);
+}
+
+.testRowMark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.card .testRowText {
+  color: var(--text-neutral-secondary);
 }
 
 .list {
@@ -65,7 +92,7 @@
 
   // The card clips anything drawn outside the list.
   &:focus-visible {
-    outline: 2px solid var(--border-brand-primary);
+    outline: 2px solid var(--border-focused-primary);
     outline-offset: -2px;
   }
 }
