@@ -1,14 +1,12 @@
 import {QuizPage, QuizQuestionItem, QuizQuestionType} from '../types';
 
-// A subset of the Ruby Standard#summarize_for_lesson_edit payload - the
-// fields the builder reads today. The rest ride along untyped.
+// The fields read from Standard#summarize_for_lesson_edit.
 export interface StandardSummary {
   frameworkShortcode: string;
   shortcode: string;
   description: string;
 }
 
-// The fields every question type shares, editable in any question's card.
 interface QuizQuestionSharedFields {
   questionName: string;
   questionTitle: string;
@@ -16,8 +14,7 @@ interface QuizQuestionSharedFields {
   explanation: string | null;
 }
 
-// The server's shapes for the choice types; a card edits either as a
-// ChoiceQuestionDraft.
+// A card edits either choice type as a ChoiceQuestionDraft.
 export interface MultipleChoiceFields extends QuizQuestionSharedFields {
   type: 'MultipleChoiceQuestion';
   choices: QuizQuestionItem[];
@@ -30,8 +27,7 @@ export interface MultipleSelectFields extends QuizQuestionSharedFields {
   correctChoiceIds: string[];
 }
 
-// Both choice types keep their correct ids in one list, so switching type
-// only changes `type`. Multiple choice holds at most one id.
+// Multiple choice holds at most one correct id.
 export interface ChoiceQuestionDraft extends QuizQuestionSharedFields {
   type: 'MultipleChoiceQuestion' | 'MultipleSelectQuestion';
   choices: QuizQuestionItem[];
@@ -52,14 +48,12 @@ export interface MatchDraft extends QuizQuestionSharedFields {
   pairs: MatchPair[];
 }
 
-// A question's type-specific fields as the server sends and receives them.
 export type QuizQuestionPayload =
   | MultipleChoiceFields
   | MultipleSelectFields
   | FreeResponseDraft
   | MatchDraft;
 
-// A question card's unsaved working copy.
 export type QuizQuestionDraft =
   | ChoiceQuestionDraft
   | FreeResponseDraft
@@ -82,38 +76,30 @@ export function isMatchDraft(draft: QuizQuestionDraft): draft is MatchDraft {
   return draft.type === 'MatchQuestion';
 }
 
-// A question as QuizQuestionSerialization#quiz_question_json returns it,
-// without its page.
+// QuizQuestionSerialization#quiz_question_json, without page.
 export type QuizBuilderQuestion = QuizQuestionPayload & {
   id: number;
   // TODO: move to QuizQuestionSharedFields when we allow editing standards.
   standards: StandardSummary[];
   attachedToOtherQuizzes: boolean;
-  // No other quiz uses it and no student has answered it, so removing it
-  // from this quiz may delete it.
+  // Unused by other quizzes and unanswered.
   deletable: boolean;
   usedInPublishedUnit: boolean;
 };
 
-// A negative id marks a question that has been added locally
-// and hasn't posted to the server yet - real ids are
-// database-assigned and always positive.
+// Unsaved local questions have negative ids.
 export function isPendingQuestionId(id: number): boolean {
   return id < 0;
 }
 
-// One question's spot on the quiz, as PUT quiz_configuration takes and returns it.
 export interface QuizPlacement {
   quizQuestionId: number;
   page: number;
   position: number;
 }
 
-// A page of the quiz being built, {page, questions}, with its list of questions
-// in order; empty until a question is added.
 export type QuizBuilderPage = QuizPage<QuizBuilderQuestion>;
 
-// A quiz's configuration, as the builder edits it and Save quiz sends it.
 export interface QuizConfigurationData {
   displayName?: string;
   customIntroText?: string;
@@ -126,56 +112,41 @@ export interface QuizConfigurationData {
   showQuestionsAfterSubmit: boolean;
 }
 
-// What useQuizBuilderQuestions exposes.
 export interface QuizBuilderQuestionsState {
-  // Every question on the quiz, in page order.
+  // In page order.
   questions: QuizBuilderQuestion[];
   pages: QuizBuilderPage[];
   isLoading: boolean;
-  // Whether the questions and layout have loaded; until then there is
-  // nothing for Save quiz to save against.
   hasLoaded: boolean;
   isSavingQuiz: boolean;
   error: string | null;
-  // The question `error` is about, or null for a general error (a failed
-  // load or quiz save). A caller uses this to show the error on that
-  // question's card instead of globally.
+  // The question `error` belongs to, or null for a general error.
   errorQuestionId: number | null;
-  // Whether the quiz's questions, pages or order differ from the last save.
   hasUnsavedLayout: boolean;
-  // Adds an empty page that becomes page atPage, or at the end.
+  // Inserts an empty page at atPage, or at the end.
   addPage: (atPage?: number) => void;
-  // Moves a page one place up (-1) or down (1).
   movePage: (page: number, offset: -1 | 1) => void;
-  // Deletes an empty page; a page with questions is left alone.
+  // Only deletes an empty page.
   deletePage: (page: number) => void;
-  // Moves a question one place up (-1) or down (1) on its page.
+  // Moves within its page.
   moveQuestion: (id: number, offset: -1 | 1) => void;
-  // Moves a question to the bottom of another page.
+  // Appends to the other page.
   moveQuestionToPage: (id: number, page: number) => void;
-  // Adds a placeholder question to local state only, on the given page.
+  // Adds an unsaved question locally and returns its id.
   addPendingQuestion: (page: number, type: QuizQuestionType) => number;
-  // Resolves with the saved question's id on success. For a pending
-  // question this is its first save, which creates it server-side and
-  // replaces the negative id with the real one; otherwise it's a normal
-  // update, which may itself resolve with a different id (see
-  // useQuizBuilderQuestions for why). On failure, resolves undefined (with
-  // `error` set) and leaves `questions` untouched, so a caller can keep
-  // showing the user's unsaved edits.
+  // Adds a bank question to the end of a page, locally.
+  addBankQuestion: (question: QuizBuilderQuestion, page: number) => void;
+  // Resolves with the saved id (new on create or fork), or undefined.
   saveQuestion: (
     id: number,
     payload: QuizQuestionPayload
   ) => Promise<number | undefined>;
-  // Takes the question off the quiz in local state. On the next saveQuiz it
-  // comes off the quiz but stays in the question bank, or with permanently,
-  // is deleted unless another quiz uses it or a student has answered it.
+  // permanently deletes on saveQuiz, unless from the bank or not deletable.
   removeQuestion: (
     id: number,
     options: {permanently: boolean}
   ) => Promise<boolean>;
-  // Saves the quiz's questions, pages and order, with the given configuration
-  // fields. Resolves false on failure, with `error` set, including when the
-  // quiz changed since it loaded.
+  // Resolves false on failure, including a stale quiz version.
   saveQuiz: (config?: Partial<QuizConfigurationData>) => Promise<boolean>;
   load: () => Promise<void>;
 }
