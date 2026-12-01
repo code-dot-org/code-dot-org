@@ -8,21 +8,24 @@ import currentLocale from './currentLocale';
  * Manages native Browser Text to Speech functionality.
  */
 
-let ttsAvailable = speechSynthesis.getVoices().length > 0;
+// Absent in Android WebView and in Firefox with media.webspeech.synth disabled.
+const synth: SpeechSynthesis | undefined = window.speechSynthesis;
+
+let ttsAvailable = !!synth && synth.getVoices().length > 0;
 
 // Add a listener to update the ttsAvailable flag when voices are loaded.
 onTtsAvailable(isAvailable => (ttsAvailable = isAvailable));
 
 // Stop any speech when the page is changed or refreshed.
-addEventListener('beforeunload', () => speechSynthesis.cancel());
+addEventListener('beforeunload', () => synth?.cancel());
 
 function onTtsAvailable(callback: (isAvailable: boolean) => void) {
   if (ttsAvailable) {
     callback(true);
-  } else {
+  } else if (synth) {
     // On some old browsers (e.g. Safari <16), the voiceschanged event is not implemented.
-    speechSynthesis.addEventListener?.('voiceschanged', () => {
-      callback(speechSynthesis.getVoices().length > 0);
+    synth.addEventListener?.('voiceschanged', () => {
+      callback(synth.getVoices().length > 0);
     });
   }
 }

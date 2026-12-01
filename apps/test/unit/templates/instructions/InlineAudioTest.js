@@ -43,6 +43,12 @@ function getComponent(element) {
   return wrapper.at(0).find(InlineAudio);
 }
 
+function renderedContent(text) {
+  const element = document.createElement('div');
+  element.textContent = text;
+  return {current: element};
+}
+
 function failMp3() {
   act(() => {
     fakeAudios[fakeAudios.length - 1].dispatchEvent(new Event('error'));
@@ -242,8 +248,7 @@ describe('InlineAudio', function () {
   });
 
   describe('when the MP3 fails to load', () => {
-    const TEXT =
-      'Drag a block.<xml><block type="move"><title name="DIR">north</title></block></xml>';
+    const CONTENT = renderedContent('Arrastra un bloque.');
     let utterance, speak, cancelSpeech;
 
     beforeEach(() => {
@@ -257,7 +262,7 @@ describe('InlineAudio', function () {
         <AudioQueue>
           <InlineAudio
             {...DEFAULT_PROPS}
-            text={TEXT}
+            contentRef={CONTENT}
             speechFallbackEnabled
             speak={speak}
             cancelSpeech={cancelSpeech}
@@ -271,9 +276,11 @@ describe('InlineAudio', function () {
       fireEvent.click(screen.getByRole('button', {name: 'Play audio'}));
     }
 
-    function fireUtterance(type) {
+    function fireUtterance(type, error) {
+      const event = new Event(type);
+      event.error = error;
       act(() => {
-        utterance.dispatchEvent(new Event(type));
+        utterance.dispatchEvent(event);
       });
     }
 
@@ -283,30 +290,23 @@ describe('InlineAudio', function () {
       expect(screen.queryByRole('button')).to.be.null;
     });
 
-    it('hides controls when there is no text to speak', () => {
-      renderWithSpeech({text: undefined});
+    it('hides controls when there is no content to speak', () => {
+      renderWithSpeech({contentRef: undefined});
       failMp3();
       expect(screen.queryByRole('button')).to.be.null;
     });
 
-    it('speaks the text without its Blockly XML', () => {
+    it('hides controls when the content is not on the page', () => {
+      renderWithSpeech({contentRef: {current: null}});
+      failMp3();
+      expect(screen.queryByRole('button')).to.be.null;
+    });
+
+    it('speaks the rendered content, as LocalizeJS translated it', () => {
       renderWithSpeech();
       failMp3();
       clickPlay();
-      expect(speak).to.have.been.calledOnceWith('Drag a block.');
-    });
-
-    it('speaks the message when no text is given', () => {
-      renderWithSpeech({
-        src: undefined,
-        text: undefined,
-        message: 'Try replacing "???" with a value.',
-      });
-      failMp3();
-      clickPlay();
-      expect(speak).to.have.been.calledOnceWith(
-        'Try replacing the question marks with a value.'
-      );
+      expect(speak).to.have.been.calledOnceWith('Arrastra un bloque.');
     });
 
     it('shows the pause control while speaking and cancels speech when toggled', () => {
@@ -328,19 +328,19 @@ describe('InlineAudio', function () {
       expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
     });
 
-    function renderAutoplayedSpeech(playNextAudio) {
+    function renderAutoplayed({playNextAudio, clearQueue = () => {}}) {
       render(
         <AudioQueueContext.Provider
           value={{
             addToQueue: () => {},
             playNextAudio,
-            clearQueue: () => {},
+            clearQueue,
             isPlaying: {current: false},
           }}
         >
           <InlineAudio
             {...DEFAULT_PROPS}
-            text={TEXT}
+            contentRef={CONTENT}
             ttsAutoplayEnabled
             speechFallbackEnabled
             speak={speak}
@@ -348,6 +348,10 @@ describe('InlineAudio', function () {
           />
         </AudioQueueContext.Provider>
       );
+    }
+
+    function renderAutoplayedSpeech(queue) {
+      renderAutoplayed(queue);
       failMp3();
       clickPlay();
       fireUtterance('start');
@@ -355,21 +359,55 @@ describe('InlineAudio', function () {
 
     it('plays the next queued audio when autoplayed speech ends', () => {
       const playNextAudio = sinon.spy();
-      renderAutoplayedSpeech(playNextAudio);
+      renderAutoplayedSpeech({playNextAudio});
       fireUtterance('end');
       expect(playNextAudio).to.have.been.calledOnce;
     });
 
     it('plays the next queued audio when autoplayed speech fails', () => {
       const playNextAudio = sinon.spy();
-      renderAutoplayedSpeech(playNextAudio);
-      fireUtterance('error');
+      renderAutoplayedSpeech({playNextAudio});
+      fireUtterance('error', 'synthesis-failed');
       expect(playNextAudio).to.have.been.calledOnce;
       expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
     });
 
+    it('clears the autoplay queue when another control interrupts its speech', () => {
+      const playNextAudio = sinon.spy();
+      const clearQueue = sinon.spy();
+      renderAutoplayedSpeech({playNextAudio, clearQueue});
+      fireUtterance('error', 'interrupted');
+      expect(playNextAudio).not.to.have.been.called;
+      expect(clearQueue).to.have.been.calledOnce;
+      expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
+    });
+
+    it('retries autoplayed speech after a gesture when the browser blocks it', () => {
+      const playNextAudio = sinon.spy();
+      renderAutoplayedSpeech({playNextAudio});
+      fireUtterance('error', 'not-allowed');
+      fireEvent.keyDown(document);
+      expect(speak).to.have.been.calledTwice;
+      expect(playNextAudio).not.to.have.been.called;
+    });
+
+    it('speaks an autoplayed item whose MP3 turns out missing', async () => {
+      renderAutoplayed({playNextAudio: () => {}});
+      const audio = fakeAudios[0];
+      act(() => {
+        audio.dispatchEvent(new Event('canplay'));
+      });
+      audio.error = {code: 4};
+      audio.play = () =>
+        Promise.reject(new DOMException('No source', 'NotSupportedError'));
+      clickPlay();
+      await waitFor(() => expect(speak).to.have.been.calledOnce);
+    });
+
     it('spells out every "???" it speaks', () => {
-      renderWithSpeech({text: 'Replace "???" and "???".'});
+      renderWithSpeech({
+        contentRef: renderedContent('Replace "???" and "???".'),
+      });
       failMp3();
       clickPlay();
       expect(speak).to.have.been.calledOnceWith(
@@ -441,7 +479,10 @@ describe('InlineAudio', function () {
       render(
         <Provider store={store}>
           <AudioQueue>
-            <ConnectedInlineAudio src="test_source" text="Drag a block." />
+            <ConnectedInlineAudio
+              src="test_source"
+              contentRef={renderedContent('Drag a block.')}
+            />
           </AudioQueue>
         </Provider>
       );
