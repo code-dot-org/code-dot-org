@@ -136,7 +136,6 @@ pages:
   # Home dashboards
   - path: /home
     components:
-      MarketingAnnouncementBanner: false
       TeacherResources: false
       IncubatorBanner: false
   # Account Settings
