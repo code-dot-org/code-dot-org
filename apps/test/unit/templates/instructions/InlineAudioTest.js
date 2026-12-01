@@ -328,8 +328,7 @@ describe('InlineAudio', function () {
       expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
     });
 
-    it('plays the next queued audio when autoplayed speech ends', () => {
-      const playNextAudio = sinon.spy();
+    function renderAutoplayedSpeech(playNextAudio) {
       render(
         <AudioQueueContext.Provider
           value={{
@@ -352,8 +351,30 @@ describe('InlineAudio', function () {
       failMp3();
       clickPlay();
       fireUtterance('start');
+    }
+
+    it('plays the next queued audio when autoplayed speech ends', () => {
+      const playNextAudio = sinon.spy();
+      renderAutoplayedSpeech(playNextAudio);
       fireUtterance('end');
       expect(playNextAudio).to.have.been.calledOnce;
+    });
+
+    it('plays the next queued audio when autoplayed speech fails', () => {
+      const playNextAudio = sinon.spy();
+      renderAutoplayedSpeech(playNextAudio);
+      fireUtterance('error');
+      expect(playNextAudio).to.have.been.calledOnce;
+      expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
+    });
+
+    it('spells out every "???" it speaks', () => {
+      renderWithSpeech({text: 'Replace "???" and "???".'});
+      failMp3();
+      clickPlay();
+      expect(speak).to.have.been.calledOnceWith(
+        'Replace the question marks and the question marks.'
+      );
     });
 
     it('speaks when playing finds the MP3 missing', async () => {
@@ -376,6 +397,24 @@ describe('InlineAudio', function () {
       fireUtterance('start');
       unmount();
       expect(cancelSpeech).to.have.been.calledOnce;
+    });
+
+    it('cancels speech that has not started yet when unmounted', () => {
+      const {unmount} = renderWithSpeech();
+      failMp3();
+      clickPlay();
+      unmount();
+      expect(cancelSpeech).to.have.been.calledOnce;
+    });
+
+    it('ignores events from speech it cancelled', () => {
+      renderWithSpeech();
+      failMp3();
+      clickPlay();
+      fireUtterance('start');
+      fireEvent.click(screen.getByRole('button', {name: 'Pause audio'}));
+      fireUtterance('start');
+      expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
     });
   });
 

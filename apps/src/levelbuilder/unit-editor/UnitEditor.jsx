@@ -473,8 +473,9 @@ class UnitEditor extends React.Component {
             />
             <HelpTip>
               <p>
-                Check to enable text-to-speech for this unit. This only plays
-                audio that already exists; no new audio is generated.
+                Check to enable text-to-speech for this unit. No new recordings
+                are made; text without one is read by the browser&apos;s voice
+                in supported locales.
               </p>
             </HelpTip>
           </label>
