@@ -6,15 +6,22 @@ import type {Components, CSSObject, Theme} from '@mui/material/styles';
  * slot is a host `<input>` that theme overrides cannot reach, so every rule
  * is written on the InputBase root at the legacy specificity less its
  * trailing type selector; see "Precedence" in
- * src/textField/TEXTFIELD_MIGRATION_TO_MUI.md.
+ * src/textField/TEXTFIELD_MIGRATION_TO_MUI.md. Every rule needs a FormControl
+ * ancestor, so an InputBase outside one (TablePagination's select) keeps
+ * MUI's look.
  */
 
+// Zero specificity: the class InputBase gets inside a FormControl.
+const IN_FIELD = ':where(.MuiInputBase-formControl)';
+// Zero specificity: a `<div>` select value also matches `:read-only`.
+const READ_ONLY = ':where(input, textarea):read-only';
+
 // (0,1,0): the legacy `.textField input` and `.textField-size-* input`.
-const INPUT = '& :where(.MuiInputBase-input)';
+const INPUT = `&${IN_FIELD} :where(.MuiInputBase-input)`;
 // (0,2,0): the legacy `.textField.textField-color-* input`.
-const COLOR_INPUT = '& .MuiInputBase-input';
+const COLOR_INPUT = `&${IN_FIELD} .MuiInputBase-input`;
 // (0,3,0): the legacy `.textField.textField-color-* input.hasError`.
-const ERROR_INPUT = '&.Mui-error .MuiInputBase-input';
+const ERROR_INPUT = `&.Mui-error${IN_FIELD} .MuiInputBase-input`;
 
 const NEUTRAL_INPUT: CSSObject = {
   [COLOR_INPUT]: {
@@ -34,7 +41,7 @@ const NEUTRAL_INPUT: CSSObject = {
     borderColor: 'var(--borders-neutral-disabled)',
     color: 'var(--text-neutral-disabled)',
   },
-  [`${COLOR_INPUT}:read-only`]: {
+  [`${COLOR_INPUT}${READ_ONLY}`]: {
     borderColor: 'var(--borders-neutral-disabled)',
     backgroundColor: 'var(--background-neutral-secondary)',
   },
@@ -71,7 +78,7 @@ const WHITE_INPUT: CSSObject = {
     borderColor: 'var(--neutral-gray-80)',
     color: 'var(--text-neutral-tertiary)',
   },
-  [`${COLOR_INPUT}:read-only`]: {
+  [`${COLOR_INPUT}${READ_ONLY}`]: {
     borderColor: 'var(--neutral-gray-70)',
     backgroundColor: 'var(--neutral-gray-90)',
   },
@@ -113,7 +120,7 @@ export const INPUT_BASE_OVERRIDES: Components<Theme>['MuiInputBase'] = {
         height: 'unset',
       },
       // `:read-only` also matches a disabled input, as in the legacy sheet.
-      [`${INPUT}:disabled, ${INPUT}:read-only`]: {
+      [`${INPUT}:disabled, ${INPUT}${READ_ONLY}`]: {
         cursor: 'not-allowed',
       },
       [`${INPUT}:focus-visible`]: {
