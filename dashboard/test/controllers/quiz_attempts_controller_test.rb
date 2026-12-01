@@ -502,7 +502,7 @@ class QuizAttemptsControllerTest < ActionController::TestCase
     assert_nil attempt.reload.submitted_at
   end
 
-  test "index shows a student released read-only the score, correctness, and explanation, whatever the Quiz's settings" do
+  test "index shows a student released read-only the score, correctness, and explanation" do
     quiz = create(:quiz, show_correctness: false, reveal_answer_explanation: false)
     question = create(:multiple_choice_question, explanation: 'because math')
     create(:quiz_question_placement, level: quiz, quiz_question: question)

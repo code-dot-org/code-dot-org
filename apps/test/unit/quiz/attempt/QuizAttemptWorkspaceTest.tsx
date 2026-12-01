@@ -1041,7 +1041,7 @@ describe('QuizAttemptWorkspace', () => {
     const NOTICE =
       'Your teacher has shared the answers. This quiz is read-only.';
 
-    it('shows score, results and the explanation even when the quiz hides them, without Try again', () => {
+    it('shows score, results and the explanation, without Try again', () => {
       renderWorkspace({
         hookState: {attempt: SUBMITTED},
         quizQuestions: [question({id: 1})],
