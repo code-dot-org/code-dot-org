@@ -77,6 +77,9 @@ export default function useQuizBuilderQuestions(
   // isPendingQuestionId. Decrementing keeps them distinct from each other
   // and from any real (positive) server id.
   const nextPendingId = useRef(-1);
+  // Questions added with addBankQuestion, which removeQuestion must not
+  // delete from the bank.
+  const bankQuestionIds = useRef(new Set<number>());
   // A caller uses this to tell a general error (null) from
   // one that belongs on a specific question's card.
   const [errorQuestionId, setErrorQuestionId] = useState<number | null>(null);
@@ -101,6 +104,7 @@ export default function useQuizBuilderQuestions(
       setLayout(loadedLayout);
       setSavedPlacements(placementsFromLayout(loadedLayout));
       setDeleteQuestionIds([]);
+      bankQuestionIds.current = new Set();
       setHasLoaded(true);
     } catch (e) {
       setError(await networkErrorMessage(e));
@@ -251,6 +255,25 @@ export default function useQuizBuilderQuestions(
     []
   );
 
+  const addBankQuestion = useCallback(
+    (question: QuizBuilderQuestion, page: number) => {
+      if (layout.some(questionIds => questionIds.includes(question.id))) {
+        return;
+      }
+      bankQuestionIds.current.add(question.id);
+      setQuestionsById(prev => ({...prev, [question.id]: question}));
+      setLayout(prev => {
+        const next = prev.map(questionIds => [...questionIds]);
+        if (page > next.length) {
+          next.push([]);
+        }
+        next[page - 1].push(question.id);
+        return next;
+      });
+    },
+    [layout]
+  );
+
   // Resolves with the saved question's id, which may differ from the one
   // passed in: a pending question (see isPendingQuestionId) is created
   // server-side on its first save, and QuizQuestionsController#update
@@ -327,7 +350,11 @@ export default function useQuizBuilderQuestions(
         delete rest[id];
         return rest;
       });
-      if (permanently && !isPendingQuestionId(id)) {
+      if (
+        permanently &&
+        !isPendingQuestionId(id) &&
+        !bankQuestionIds.current.has(id)
+      ) {
         setDeleteQuestionIds(prev => [...prev, id]);
       }
       return true;
@@ -408,6 +435,7 @@ export default function useQuizBuilderQuestions(
     moveQuestion,
     moveQuestionToPage,
     addPendingQuestion,
+    addBankQuestion,
     saveQuestion,
     removeQuestion,
     saveQuiz,
