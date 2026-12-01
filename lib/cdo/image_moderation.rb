@@ -34,10 +34,17 @@ module ImageModeration
   #   determines the image format is not supported; callers should map this to a 400.
   def self.moderate_image(image_data, content_type)
     raw_data = image_data.read
-    cache_key = "#{CACHE_PREFIX}/#{Digest::SHA256.hexdigest(raw_data)}"
-    cached = CDO.shared_cache.read(cache_key)
-    return cached if cached
+    # nil means moderation failed; skip_nil keeps it out of the cache.
+    CDO.shared_cache.fetch(
+      "#{CACHE_PREFIX}/#{Digest::SHA256.hexdigest(raw_data)}",
+      expires_in: CACHE_TTL,
+      skip_nil: true
+    ) do
+      moderate_image_uncached(raw_data, content_type)
+    end
+  end
 
+  def self.moderate_image_uncached(raw_data, content_type)
     # Validate and prepare the image before checking the API key so that
     # UnsupportedContentType is always raised for bad formats.
     moderation_io, moderation_type = scale_image_for_moderation_if_needed(StringIO.new(raw_data), content_type)
@@ -47,12 +54,10 @@ module ImageModeration
       return nil
     end
 
-    result = AzureAiContentSafety.new(
+    AzureAiContentSafety.new(
       endpoint: CDO.azure_ai_content_safety_endpoint,
       api_key: CDO.azure_ai_content_safety_key
     ).moderate_image(moderation_io)
-    CDO.shared_cache.write(cache_key, result, expires_in: CACHE_TTL) if result
-    result
   rescue AzureAiContentSafety::UnsupportedContentType
     raise # This is a client error, not a service failure — let callers map to 400.
   rescue AzureAiContentSafety::AzureError => exception
