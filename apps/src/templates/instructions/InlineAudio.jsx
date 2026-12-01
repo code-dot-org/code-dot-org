@@ -4,9 +4,9 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {connect} from 'react-redux';
 
-import DCDO from '@cdo/apps/dcdo';
 import {useLocalization} from '@cdo/apps/localization';
 import {useBrowserTextToSpeech} from '@cdo/apps/sharedComponents/BrowserTextToSpeechWrapper';
+import {isBrowserTtsEnabledForLocale} from '@cdo/apps/util/BrowserTextToSpeech';
 import {Voices} from '@cdo/generated-scripts/sharedVoices';
 
 import {AudioQueueContext} from './AudioQueue';
@@ -29,18 +29,6 @@ const AUDIO_ENABLING_DOM_EVENTS = [
   'keydown',
   'keyup',
 ];
-
-function spellOutQuestionMarks(text) {
-  return text.replace('"???"', 'the question marks');
-}
-
-function isBrowserSpeechEnabledFor(locale) {
-  const enabledLocales = DCDO.get('browser-tts-button-enabled-locales', []);
-  return (
-    enabledLocales === true ||
-    (Array.isArray(enabledLocales) && enabledLocales.includes(locale))
-  );
-}
 
 class InlineAudio extends React.Component {
   static propTypes = {
@@ -182,7 +170,8 @@ class InlineAudio extends React.Component {
       const voice = Voices[this.props.locale];
       const voicePath = `${voice.VOICE}/${voice.SPEED}/${voice.SHAPE}`;
 
-      const message = spellOutQuestionMarks(this.props.message);
+      // Recorded MP3 paths hash this string, so only the first "???" is replaced.
+      const message = this.props.message.replace('"???"', 'the question marks');
       const hash = md5(message).toString();
       const contentPath = `${hash}/${encodeURIComponent(message)}.mp3`;
 
@@ -192,7 +181,10 @@ class InlineAudio extends React.Component {
 
   getSpeechText() {
     const text = this.props.text ?? this.props.message;
-    return text && spellOutQuestionMarks(text).replace(BLOCKLY_XML, '');
+    return (
+      text &&
+      text.replaceAll('"???"', 'the question marks').replace(BLOCKLY_XML, '')
+    );
   }
 
   canSpeak() {
@@ -205,13 +197,25 @@ class InlineAudio extends React.Component {
 
   speakText() {
     const utterance = this.props.speak(this.getSpeechText());
-    utterance.addEventListener('start', () => this.setState({playing: true}));
-    utterance.addEventListener('end', this.playbackFinishedListener);
-    utterance.addEventListener('error', () => this.setState({playing: false}));
+    this.utterance = utterance;
+    const whileOwned = handler => () => {
+      if (this.utterance === utterance) handler();
+    };
+    const finish = whileOwned(() => {
+      this.utterance = null;
+      this.playbackFinishedListener();
+    });
+    utterance.addEventListener(
+      'start',
+      whileOwned(() => this.setState({playing: true}))
+    );
+    utterance.addEventListener('end', finish);
+    utterance.addEventListener('error', finish);
   }
 
   cancelOwnSpeech() {
-    if (this.state.playing && this.speechReplacesMp3()) {
+    if (this.utterance) {
+      this.utterance = null;
       this.props.cancelSpeech();
     }
   }
@@ -271,8 +275,8 @@ class InlineAudio extends React.Component {
   }
 
   pauseAudio() {
-    if (this.speechReplacesMp3()) {
-      this.props.cancelSpeech();
+    if (this.utterance) {
+      this.cancelOwnSpeech();
     } else {
       this.getAudioElement().pause();
     }
@@ -398,7 +402,7 @@ function InlineAudioWithBrowserSpeech(props) {
     <InlineAudio
       {...props}
       speechFallbackEnabled={
-        isTtsAvailable && isBrowserSpeechEnabledFor(locale)
+        isTtsAvailable && isBrowserTtsEnabledForLocale(locale)
       }
       speak={speak}
       cancelSpeech={cancel}

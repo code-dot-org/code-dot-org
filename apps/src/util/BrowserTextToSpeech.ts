@@ -1,5 +1,7 @@
 import markdownToTxt from 'markdown-to-txt';
 
+import DCDO from '@cdo/apps/dcdo';
+
 import currentLocale from './currentLocale';
 
 /**
@@ -29,6 +31,17 @@ function isTtsAvailable() {
   return ttsAvailable;
 }
 
+function isBrowserTtsEnabledForLocale(locale: string) {
+  // true enables every locale.
+  const enabledLocales = DCDO.get('browser-tts-button-enabled-locales', []) as
+    | string[]
+    | boolean;
+  return (
+    enabledLocales === true ||
+    (Array.isArray(enabledLocales) && enabledLocales.includes(locale))
+  );
+}
+
 function speak(text: string) {
   if (!ttsAvailable) {
     console.log('TextToSpeech: not ready or no voices available to play.');
@@ -42,4 +55,4 @@ function speak(text: string) {
   return utterance;
 }
 
-export {onTtsAvailable, isTtsAvailable, speak};
+export {onTtsAvailable, isTtsAvailable, isBrowserTtsEnabledForLocale, speak};
