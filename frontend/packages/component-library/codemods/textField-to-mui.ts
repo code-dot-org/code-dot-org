@@ -3,8 +3,8 @@
  * `MuiTextField`.
  *
  * The wrapper takes the legacy props unchanged, so only imports and
- * `jest.mock` factories are rewritten; local names, JSX and references such
- * as `find(TextField)` stay as written. Idempotent. Enzyme string selectors
+ * `jest.mock`, `vi.mock` and `doMock` factories are rewritten; local names,
+ * JSX and references such as `find(TextField)` stay as written. Idempotent. Enzyme string selectors
  * and module shapes it cannot rewrite are reported per file for hand work.
  *
  * Import shapes:
@@ -196,14 +196,20 @@ function transformer(file: FileInfo, api: API) {
     j(path).remove();
   });
 
-  // Transform 4: jest.mock factories that return an object literal.
+  // Transform 4: jest and vitest mock factories that return an object literal.
   root
-    .find(j.CallExpression, {
-      callee: {
-        type: 'MemberExpression',
-        object: {name: 'jest'},
-        property: {name: 'mock'},
-      },
+    .find(j.CallExpression, {callee: {type: 'MemberExpression'}})
+    .filter((path: ASTPath<CallExpression>) => {
+      const callee = path.value.callee as {
+        object?: {type?: string; name?: string};
+        property?: {type?: string; name?: string};
+      };
+      return (
+        callee.object?.type === 'Identifier' &&
+        ['jest', 'vi'].includes(callee.object.name ?? '') &&
+        callee.property?.type === 'Identifier' &&
+        ['mock', 'doMock'].includes(callee.property.name ?? '')
+      );
     })
     .forEach((path: ASTPath<CallExpression>) => {
       const [moduleName, factory] = path.value.arguments;
@@ -227,7 +233,7 @@ function transformer(file: FileInfo, api: API) {
       if ((returned as {type?: string})?.type !== 'ObjectExpression') {
         report(
           path.value,
-          'jest.mock factory does not return an object literal; add the MuiTextField key by hand.',
+          'Mock factory does not return an object literal; add the MuiTextField key by hand.',
         );
         return;
       }
@@ -244,7 +250,7 @@ function transformer(file: FileInfo, api: API) {
         ) {
           report(
             property,
-            `jest.mock key '${key}' is a method; add '${MOCK_KEYS[key]}' by hand.`,
+            `Mock key '${key}' is a method; add '${MOCK_KEYS[key]}' by hand.`,
           );
           continue;
         }

@@ -19,9 +19,9 @@ export const FORM_CONTROL_OVERRIDES: Components<Theme>['MuiFormControl'] = {
       margin: 0,
       position: 'static',
       verticalAlign: 'baseline',
-      // MUI's root leaves these unset; zero specificity keeps a consumer
-      // `className` rule winning, as it did on the legacy label.
-      ':where(&)': {
+      // MUI's root leaves these unset. Layered rules lose to every unlayered
+      // one, so a consumer `className` rule wins, as it did on the legacy label.
+      '@layer cdo-field': {
         alignItems: 'flex-start',
         gap: '0.125rem',
       },
