@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 
 import SimpleDropdown from '@/dropdown/simpleDropdown';
-import TextField from '@/textField';
+import {MuiTextField as TextField} from '@/textField';
 
 import Field from '../Field';
 import FormError from '../FormError';
