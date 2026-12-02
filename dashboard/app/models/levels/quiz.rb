@@ -171,14 +171,18 @@ class Quiz < Level
     problems + parent_levels.map {|parent| "it is a sublevel of \"#{parent.name}\""}
   end
 
-  # True when user may not start, answer, or submit an attempt: a lockable
-  # lesson holding this Quiz is locked, or released read-only, for user.
+  # True when a lockable lesson holding this Quiz is locked or read-only for user; see ScriptLevel#locked?.
   def attempts_closed_for?(user, unit_id)
-    unit_script_levels(unit_id).any? {|script_level| script_level.locked?(user) || script_level.read_only?(user)}
+    lockable_script_levels(unit_id).any? {|script_level| script_level.locked?(user)} || read_only_for?(user, unit_id)
   end
 
+  # True when the teacher has released a lockable lesson holding this Quiz to user read-only ("Show answers").
   def read_only_for?(user, unit_id)
-    unit_script_levels(unit_id).any? {|script_level| script_level.read_only?(user)}
+    lockable_script_levels(unit_id).any? do |script_level|
+      next false if script_level.locked?(user)
+      lock_level = script_level.lesson.script_levels.last
+      UserLevel.find_by(user: user, script_id: unit_id, level: lock_level.oldest_active_level)&.readonly_answers?
+    end
   end
 
   # Placements are quiz-owned join rows; questions stay shared bank content.
@@ -213,8 +217,8 @@ class Quiz < Level
     properties_camelized
   end
 
-  private def unit_script_levels(unit_id)
-    script_levels.where(script_id: unit_id).includes(lesson: :script_levels)
+  private def lockable_script_levels(unit_id)
+    script_levels.where(script_id: unit_id).includes(lesson: :script_levels).select {|script_level| script_level.lesson&.lockable?}
   end
 
   # delete_all/insert_all! skip the per-placement after_commit that rewrites the .level file.
