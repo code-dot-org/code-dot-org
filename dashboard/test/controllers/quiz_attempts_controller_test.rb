@@ -520,7 +520,7 @@ class QuizAttemptsControllerTest < ActionController::TestCase
     sign_in @student
 
     get :index, params: {levelId: quiz.id, unitId: unit.id}
-    assert_nil JSON.parse(response.body)['score'], 'before release, the Quiz settings apply'
+    assert_nil JSON.parse(response.body)['score'], 'the score is hidden until the teacher releases the answers'
 
     UserLevel.update_lockable_state(@student.id, quiz.id, unit.id, false, true)
     get :index, params: {levelId: quiz.id, unitId: unit.id}
