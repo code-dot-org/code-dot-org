@@ -45,14 +45,14 @@ function isBrowserTtsEnabledForLocale(locale: string) {
   );
 }
 
-function speak(text: string) {
+function speak(text: string, locale = currentLocale()) {
   if (!ttsAvailable) {
     console.log('TextToSpeech: not ready or no voices available to play.');
     return;
   }
   const plainText = markdownToTxt(text);
   const utterance = new SpeechSynthesisUtterance(plainText);
-  utterance.lang = currentLocale();
+  utterance.lang = locale;
   speechSynthesis.cancel();
   speechSynthesis.speak(utterance);
   return utterance;

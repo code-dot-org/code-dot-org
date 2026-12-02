@@ -7,6 +7,7 @@ import {createStore} from 'redux';
 import sinon from 'sinon'; // eslint-disable-line no-restricted-imports
 
 import DCDO from '@cdo/apps/dcdo';
+import localization from '@cdo/apps/localization/Localization';
 import {
   AudioQueue,
   AudioQueueContext,
@@ -29,7 +30,7 @@ const DEFAULT_PROPS = {
   assetUrl: () => {},
   isK1: true,
   locale: 'it_it',
-  displayedLocale: 'it-IT',
+  speechLocale: 'it-IT',
   src: 'test_source',
   textToSpeechEnabled: true,
   style: {
@@ -536,24 +537,19 @@ describe('InlineAudio', function () {
       expect(speak).not.to.have.been.called;
     }
 
-    it('speaks a LocalizeJS translation instead of the recording', () => {
-      playLoadedRecording({displayedLocale: 'es-MX'});
-      expect(speak).to.have.been.calledOnceWith('Arrastra un bloque.');
+    it('speaks text in another language than the recording instead of playing it', () => {
+      playLoadedRecording({speechLocale: 'es-MX'});
+      expect(speak).to.have.been.calledOnceWith('Arrastra un bloque.', 'es-MX');
     });
 
-    it("plays the recording when the page shows the recording's language", async () => {
-      playLoadedRecording({displayedLocale: 'it-IT'});
+    it("plays the recording when the text is in the recording's language", async () => {
+      playLoadedRecording({speechLocale: 'it-IT'});
       await expectRecordingPlayed();
     });
 
-    it('plays the recording when LocalizeJS shows the untranslated source', async () => {
-      playLoadedRecording({displayedLocale: 'source'});
-      await expectRecordingPlayed();
-    });
-
-    it('plays the recording when the translation has no browser speech', async () => {
+    it('plays the recording when the other language has no browser speech', async () => {
       playLoadedRecording({
-        displayedLocale: 'es-MX',
+        speechLocale: 'es-MX',
         speechFallbackEnabled: false,
       });
       await expectRecordingPlayed();
@@ -566,9 +562,10 @@ describe('InlineAudio', function () {
     afterEach(() => {
       DCDO.reset();
       mockBrowserTts.isTtsAvailable = true;
+      jest.restoreAllMocks();
     });
 
-    function renderConnected() {
+    function renderConnected(props = {}) {
       const store = createStore(() => ({
         pageConstants: {
           assetUrl: () => {},
@@ -586,6 +583,7 @@ describe('InlineAudio', function () {
             <ConnectedInlineAudio
               src="test_source"
               contentRef={renderedContent('Drag a block.')}
+              {...props}
             />
           </AudioQueue>
         </Provider>
@@ -609,6 +607,35 @@ describe('InlineAudio', function () {
       DCDO.set(KEY, ['es-MX']);
       renderConnected();
       expect(screen.queryByRole('button')).to.be.null;
+    });
+
+    function showLocale(locale) {
+      jest.spyOn(localization, 'locale', 'get').mockReturnValue(locale);
+    }
+
+    function expectSpokenIn(locale, props) {
+      const speak = sinon
+        .stub(mockBrowserTts, 'speak')
+        .returns(new EventTarget());
+      try {
+        renderConnected(props);
+        fireEvent.click(screen.getByRole('button', {name: 'Play audio'}));
+        expect(speak).to.have.been.calledOnceWith('Drag a block.', locale);
+      } finally {
+        speak.restore();
+      }
+    }
+
+    it('speaks untranslated text in English on a page in another language', () => {
+      DCDO.set(KEY, ['en-US']);
+      showLocale('es-MX');
+      expectSpokenIn('en-US', {untranslated: true});
+    });
+
+    it('speaks the untranslated LocalizeJS source in English', () => {
+      DCDO.set(KEY, ['en-US']);
+      showLocale('source');
+      expectSpokenIn('en-US');
     });
 
     it('withholds speech when the browser has no voices', () => {

@@ -33,6 +33,7 @@ const ChatBubble = ({
   isDashed,
   ttsUrl,
   ttsMessage,
+  ttsUntranslated,
   textToSpeechEnabled,
 }) => {
   const contentRef = useRef(null);
@@ -73,6 +74,7 @@ const ChatBubble = ({
           <InlineAudio
             src={ttsUrl}
             message={ttsMessage}
+            untranslated={ttsUntranslated}
             contentRef={contentRef}
             style={audioStyle}
           />
@@ -91,6 +93,7 @@ ChatBubble.propTypes = {
   skinId: PropTypes.string,
   ttsUrl: PropTypes.string,
   ttsMessage: PropTypes.string,
+  ttsUntranslated: PropTypes.bool,
   textToSpeechEnabled: PropTypes.bool,
 };
 

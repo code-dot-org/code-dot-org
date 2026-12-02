@@ -330,6 +330,8 @@ class Blockly < Level
         set_unless_nil(level_options, 'sharedFunctions', localized_shared_functions(level_options['sharedFunctions']))
 
         set_unless_nil(level_options, 'longInstructions', localized_long_instructions)
+        mark_untranslated(level_options, 'shortInstructions')
+        mark_untranslated(level_options, 'longInstructions')
         set_unless_nil(level_options, 'failureMessageOverride', localized_failure_message_override)
         set_unless_nil(level_options, 'startLibraries', localized_start_libraries(level_options['startLibraries']))
 
@@ -543,6 +545,8 @@ class Blockly < Level
         if !translated_text.nil? && translated_text != original_text
           hint['hint_markdown'] = translated_text
           hint["tts_url"] = tts_url(TextToSpeech.sanitize(translated_text))
+        else
+          hint['untranslated'] = true
         end
 
         hint
@@ -1032,6 +1036,12 @@ class Blockly < Level
         skin: skin
       }
     )
+  end
+
+  # Read-aloud speaks untranslated text with an English voice, not the page language's.
+  private def mark_untranslated(level_options, key)
+    text = level_options[key]
+    level_options["#{key}Untranslated"] = true if text.present? && text == blockly_level_options[key]
   end
 
   # Unescapes the backticks used to format codeblocks in the given text.
