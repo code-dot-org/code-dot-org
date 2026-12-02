@@ -5,11 +5,9 @@
   "workspaceFolder": "/code-dot-org",
   "remoteUser": "cdo",
 
-  // This runs once per container. A Codespaces prebuild caches the
-  // result.
-  "onCreateCommand": "cd /code-dot-org/apps && yarn install && cd /code-dot-org/frontend && yarn install && cd /code-dot-org && bundle exec rake install:hooks",
+  "onCreateCommand": ".devcontainer/on-create.sh",
 
-  // This runs on every start, including a bare `docker compose start`.
+  // This runs on every start through a Dev Containers client.
   "postStartCommand": ".devcontainer/post-start.sh",
 
   // Memory and storage cover the apps webpack dev server, Rails, MySQL,
@@ -39,7 +37,8 @@
       "extensions": [
         "Shopify.ruby-lsp",
         "dbaeumer.vscode-eslint",
-        "esbenp.prettier-vscode"
+        "esbenp.prettier-vscode",
+        "anthropic.claude-code"
       ]
     }
   }
