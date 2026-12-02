@@ -1104,7 +1104,18 @@ describe('evidence fields', () => {
     expect(problemsOf(raw)).toEqual([]);
   });
 
-  it('flags validation on a sandbox step, on a skill the checkpoint lacks, and on a skill with no evidence levels', () => {
+  it('accepts validation on a practice step', () => {
+    const raw = withEvidence();
+    Object.assign(raw.checkpoints[1].steps[1], {
+      validation: {
+        condition: 'Adds a heading.',
+        measures: {skillId: 'prompting'},
+      },
+    });
+    expect(problemsOf(raw)).toEqual([]);
+  });
+
+  it('flags validation on a skill the checkpoint lacks, and on a skill with no evidence levels', () => {
     const raw = withEvidence();
     const validation = {
       condition: 'Adds a heading.',
@@ -1112,7 +1123,6 @@ describe('evidence fields', () => {
     };
     Object.assign(raw.checkpoints[1].steps[1], {validation});
     expect(problemsOf(raw)).toEqual([
-      "checkpoints.basics.steps.practice: validation judges the student's project, so the step must be marked project",
       "checkpoints.basics.steps.practice.validation.measures: 'css' is not in skillIds",
     ]);
     delete raw.skills.prompting.evidenceLevels;
