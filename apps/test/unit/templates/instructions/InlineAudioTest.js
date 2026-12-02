@@ -356,6 +356,16 @@ describe('InlineAudio', function () {
       expect(screen.getByRole('button', {name: 'Play audio'})).to.exist;
     });
 
+    it('keeps speaking when the MP3 fails after speech started', () => {
+      renderWithSpeech({displayedLocale: 'es-MX'});
+      clickPlay();
+      fireUtterance('start');
+      failMp3();
+      fireEvent.click(screen.getByRole('button', {name: 'Pause audio'}));
+      expect(cancelSpeech).to.have.been.calledOnce;
+      expect(speak).to.have.been.calledOnce;
+    });
+
     it('shows the play control again when speech ends', () => {
       renderWithSpeech();
       failMp3();

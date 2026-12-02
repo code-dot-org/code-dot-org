@@ -327,6 +327,10 @@ class InlineAudio extends React.Component {
   };
 
   audioEndedListener = () => {
+    if (this.utterance) {
+      this.setState({error: true});
+      return;
+    }
     this.setState({
       playing: false,
       error: true,
