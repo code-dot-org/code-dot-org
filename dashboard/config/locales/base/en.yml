@@ -1522,6 +1522,8 @@ en:
       integration_exists: "Lti Integration already exists for this Client ID"
       missing_params: "Missing required param(s): School/District name, Client ID, LMS, Email"
       missing_email: "Email is required"
+      missing_user_id: "We couldn't tell who you are"
+      missing_user_id_desc: "Your learning management system (LMS) opened CodeAI without your account information. This usually means you are not signed in to your LMS. Please sign in to your LMS, then launch CodeAI again."
       unsupported_lms_type: "Unsupported LMS platform type"
       unsupported_message_type: Unsupported LTI message type
       unsupported_message_type_desc: |

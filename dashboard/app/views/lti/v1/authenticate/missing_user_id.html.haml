@@ -1,0 +1,8 @@
+#lti-missing-user-id.error-page
+  .error-parent
+    .error-child
+      = image_tag '/shared/images/sad-bee-avatar.png'
+      %br
+      .error-message
+        %h1= t('lti.error.missing_user_id')
+        %p= t('lti.error.missing_user_id_desc')
