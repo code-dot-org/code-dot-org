@@ -78,6 +78,31 @@ class QuizTest < ActiveSupport::TestCase
     assert quiz.valid?
   end
 
+  test "an exam cannot show any feedback" do
+    quiz = create(:quiz, purpose: 'exam', show_correctness: false, show_questions_after_submit: false, reveal_answer_explanation: false)
+    assert quiz.valid?
+
+    quiz.show_correctness = true
+    refute quiz.valid?
+    assert_includes quiz.errors[:show_correctness].join, 'exam'
+
+    quiz.show_correctness = false
+    quiz.show_questions_after_submit = true
+    refute quiz.valid?
+    assert_includes quiz.errors[:show_questions_after_submit].join, 'exam'
+
+    # reveal needs the other two on to be set at all, so flip them with it.
+    quiz.show_correctness = true
+    quiz.reveal_answer_explanation = true
+    refute quiz.valid?
+    assert_includes quiz.errors[:reveal_answer_explanation].join, 'exam'
+  end
+
+  test "a non-exam quiz may show feedback" do
+    quiz = create(:quiz, purpose: 'practice', show_correctness: true, show_questions_after_submit: true, reveal_answer_explanation: true)
+    assert quiz.valid?
+  end
+
   test "summarize_for_lab2_properties gives a multiple select question's choices but not its answer key" do
     quiz = create(:quiz)
     question = create(:multiple_select_question)

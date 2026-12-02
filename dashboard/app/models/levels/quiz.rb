@@ -51,6 +51,7 @@ class Quiz < Level
   validate :reveal_answer_explanation_requires_questions_shown
   validate :max_attempts_requires_allow_multiple_attempts
   validate :show_intro_screen_required_when_time_limit
+  validate :exam_hides_all_feedback
 
   # The dependent: :destroy clause ensures associated join models are deleted but note that bank questions are shared and stay.
   has_many :placements, -> {order(:page, :position)}, class_name: 'QuizQuestionPlacement', foreign_key: :level_id, inverse_of: :level, dependent: :destroy
@@ -242,6 +243,16 @@ class Quiz < Level
   private def reveal_answer_explanation_requires_questions_shown
     return unless reveal_answer_explanation? && !show_questions_after_submit?
     errors.add(:reveal_answer_explanation, 'cannot be true unless show_questions_after_submit is also true')
+  end
+
+  # An exam withholds every in-quiz feedback signal until a teacher releases
+  # the lesson read-only, so none of these may be on while purpose is exam.
+  # The builder disables them, but a direct API write would otherwise slip past.
+  private def exam_hides_all_feedback
+    return unless purpose == 'exam'
+    errors.add(:show_correctness, 'cannot be true for an exam') if show_correctness?
+    errors.add(:show_questions_after_submit, 'cannot be true for an exam') if show_questions_after_submit?
+    errors.add(:reveal_answer_explanation, 'cannot be true for an exam') if reveal_answer_explanation?
   end
 
   # The intro screen is where a student learns there is a time limit.
