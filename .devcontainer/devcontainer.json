@@ -7,7 +7,7 @@
 
   "onCreateCommand": ".devcontainer/on-create.sh",
 
-  // This runs on every start through a Dev Containers client.
+  // This runs on every start from VS Code, a Codespace, or the devcontainer CLI.
   "postStartCommand": ".devcontainer/post-start.sh",
 
   // Port 9000 is the apps dev server: it proxies pages to Rails on 3000
