@@ -292,27 +292,4 @@ describe('QuizConfigurationPanel', () => {
     });
     expect(isChecked('Show correctness')).toBe(false);
   });
-
-  it('keeps feedback off when switching away from exam, not just hidden', () => {
-    // A quiz loaded as an exam still carrying feedback on: the exam view
-    // normalizes the draft off, so switching purpose does not resurrect it.
-    const {onChange} = renderPanel({
-      purpose: 'exam',
-      showCorrectness: true,
-      showQuestionsAfterSubmit: true,
-      revealAnswerExplanation: true,
-    });
-    expect(onChange).toHaveBeenCalledWith({
-      showCorrectness: false,
-      revealAnswerExplanation: false,
-      showQuestionsAfterSubmit: false,
-    });
-
-    fireEvent.change(screen.getByLabelText('Purpose'), {
-      target: {value: 'exam_simulation'},
-    });
-
-    expect(isChecked('Show correctness')).toBe(false);
-    expect(isChecked('Show questions after submit')).toBe(false);
-  });
 });

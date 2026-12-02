@@ -30,7 +30,6 @@ const PURPOSE_OPTIONS = [
     text: 'Exam simulation',
     chooserDescription: 'Cert-style timed exam practice.',
   },
-  // Last, so a hurried author does not pick it.
   {
     value: 'exam',
     text: 'Exam',
@@ -144,25 +143,6 @@ const QuizConfigurationPanel: React.FunctionComponent<
   const isFeedbackLocked = purpose === 'exam';
   const error = configError(values);
   const fieldTimeLimitError = timeLimitError(values);
-
-  // The feedback toggles show off and disabled for an exam, but the draft
-  // itself must be off too: a quiz loaded as an exam (or last edited under
-  // another purpose) can still carry a feedback flag on, which would reappear
-  // the moment the purpose changed away from exam. Keep the draft in step.
-  useEffect(() => {
-    if (
-      isFeedbackLocked &&
-      (showCorrectness || showQuestionsAfterSubmit || revealAnswerExplanation)
-    ) {
-      onChange(EXAM_LOCKED_FEEDBACK);
-    }
-  }, [
-    isFeedbackLocked,
-    showCorrectness,
-    showQuestionsAfterSubmit,
-    revealAnswerExplanation,
-    onChange,
-  ]);
 
   const handleChoosePurpose = (purposeValue: string) => {
     const {timeLimitMinutes, ...defaults} = PURPOSE_DEFAULTS[purposeValue];
@@ -368,9 +348,14 @@ const QuizConfigurationPanel: React.FunctionComponent<
           </ConfigCard>
           <ConfigCard label="feedback">
             {isFeedbackLocked && (
-              <p id={feedbackLockedMessageId} className={styles.cardNote}>
-                {EXAM_FEEDBACK_LOCKED_REASON}
-              </p>
+              <div className={styles.cardRow}>
+                <p
+                  id={feedbackLockedMessageId}
+                  className={styles.cardHelperText}
+                >
+                  {EXAM_FEEDBACK_LOCKED_REASON}
+                </p>
+              </div>
             )}
             <div className={styles.cardRow}>
               <div className={styles.toggleRow}>

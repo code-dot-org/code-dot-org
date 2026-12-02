@@ -198,15 +198,6 @@
   color: var(--text-neutral-tertiary, #4b5258);
 }
 
-// A note spanning the top of a card, above its rows.
-.cardNote {
-  margin: 0;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border-neutral-primary, #d3d6da);
-  font-size: var(--font-size-body-xs, 12px);
-  color: var(--text-neutral-tertiary, #4b5258);
-}
-
 .textarea {
   box-sizing: border-box;
   width: 100%;
