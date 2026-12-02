@@ -1,5 +1,4 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import Tags from '@code-dot-org/component-library/tags';
 import TextField from '@code-dot-org/component-library/textField';
 import {Alert, IconButton, Tooltip, Typography} from '@mui/material';
 import React, {useEffect, useState} from 'react';
@@ -7,22 +6,15 @@ import React, {useEffect, useState} from 'react';
 import {networkErrorMessage} from '@cdo/apps/quiz/networkError';
 import HttpClient from '@cdo/apps/util/HttpClient';
 
-import {pluralize} from '../utils';
+import {pluralize} from '../../utils';
+import {BankQuestion, QuizBuilderQuestion} from '../types';
 
-import BuilderMenu, {BuilderMenuEntry} from './BuilderMenu';
-import {QUESTION_TYPE_LABELS_ICONS} from './constants';
-import {QuizBuilderQuestion} from './types';
+import QuestionBankCard from './QuestionBankCard';
 
 import styles from './question-bank-panel.module.scss';
 
 const SEARCH_DELAY_MS = 300;
 const MAX_RESULTS = 80;
-const MAX_STANDARD_TAGS = 2;
-
-type BankQuestion = QuizBuilderQuestion & {
-  page: number | null;
-  attached: boolean;
-};
 
 interface QuestionBankPanelProps {
   levelId: number;
@@ -126,7 +118,7 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
         <ul className={styles.list} aria-busy={isLoading}>
           {results.map(question => (
             <li key={question.id}>
-              <BankQuestionCard
+              <QuestionBankCard
                 question={question}
                 isInQuiz={quizQuestionIds.has(question.id)}
                 pageCount={pageCount}
@@ -173,110 +165,6 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
       </div>
       {content}
     </div>
-  );
-};
-
-interface BankQuestionCardProps {
-  question: BankQuestion;
-  isInQuiz: boolean;
-  pageCount: number;
-  onAddToPage: (page: number) => void;
-}
-
-const BankQuestionCard: React.FunctionComponent<BankQuestionCardProps> = ({
-  question,
-  isInQuiz,
-  pageCount,
-  onAddToPage,
-}) => {
-  const {label: typeLabel, iconName: typeIcon} =
-    QUESTION_TYPE_LABELS_ICONS[question.type];
-  const shownStandards = question.standards.slice(0, MAX_STANDARD_TAGS);
-  const hiddenStandardCount = question.standards.length - shownStandards.length;
-
-  const pageEntries: BuilderMenuEntry[] = Array.from(
-    {length: pageCount},
-    (_, index) => ({
-      label: `Page ${index + 1}`,
-      ariaLabel: `Add to page ${index + 1}`,
-      onClick: () => onAddToPage(index + 1),
-    })
-  );
-  const menuEntries: BuilderMenuEntry[] = [
-    ...pageEntries,
-    ...(pageEntries.length > 0 ? ['separator' as const] : []),
-    {
-      label: 'New page',
-      ariaLabel: 'Add to a new page',
-      iconName: 'plus',
-      onClick: () => onAddToPage(pageCount + 1),
-    },
-  ];
-
-  return (
-    <article className={styles.card} aria-label={question.questionName}>
-      <div className={styles.cardHeader}>
-        <div className={styles.cardText}>
-          <Typography variant="body2" component="h3" className={styles.name}>
-            {question.questionName}
-          </Typography>
-          <Typography variant="body3" component="p" className={styles.title}>
-            {question.questionTitle}
-          </Typography>
-        </div>
-        {isInQuiz ? (
-          <Tooltip title="Already in this quiz">
-            <span>
-              <IconButton
-                aria-label={`${question.questionName} is in this quiz`}
-                color="primary"
-                size="small"
-                disabled
-              >
-                <FontAwesomeV6Icon iconName="check" />
-              </IconButton>
-            </span>
-          </Tooltip>
-        ) : (
-          <BuilderMenu
-            name={`bank-add-${question.id}`}
-            label={`Add ${question.questionName} to quiz`}
-            entries={menuEntries}
-            isAddMenu
-          />
-        )}
-      </div>
-      <Tags
-        size="s"
-        tagsList={[
-          {
-            label: typeLabel,
-            icon: {iconName: typeIcon, placement: 'left'},
-            tooltipContent: null,
-          },
-          ...shownStandards.map(standard => ({
-            label: standard.shortcode,
-            color: 'pink' as const,
-            tooltipContent: standard.description,
-            tooltipId: `bank-${question.id}-${standard.frameworkShortcode}-${standard.shortcode}`,
-          })),
-          ...(hiddenStandardCount > 0
-            ? [
-                {
-                  label: `+${hiddenStandardCount}`,
-                  ariaLabel: pluralize(hiddenStandardCount, 'more standard'),
-                  color: 'pink' as const,
-                  tooltipContent: question.standards
-                    .slice(MAX_STANDARD_TAGS)
-                    .map(standard => standard.shortcode)
-                    .join(', '),
-                  tooltipId: `bank-${question.id}-more-standards`,
-                },
-              ]
-            : []),
-        ]}
-      />
-    </article>
   );
 };
 

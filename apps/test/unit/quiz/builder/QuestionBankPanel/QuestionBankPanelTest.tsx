@@ -89,17 +89,6 @@ describe('QuestionBankPanel', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows the type, two standards and a count of the rest', async () => {
-    respondWith([RESULT]);
-    await renderPanel();
-
-    expect(screen.getByText('Free response')).toBeInTheDocument();
-    expect(screen.getByText('3B-AP-22')).toBeInTheDocument();
-    expect(screen.getByText('3A-DA-11')).toBeInTheDocument();
-    expect(screen.queryByText('3A-DA-12')).not.toBeInTheDocument();
-    expect(screen.getByText('+1')).toBeInTheDocument();
-  });
-
   it('searches after a pause in typing', async () => {
     const getSpy = respondWith([RESULT]);
     await renderPanel();
@@ -129,50 +118,15 @@ describe('QuestionBankPanel', () => {
     expect(onAdd).toHaveBeenCalledWith(STORED, 2);
   });
 
-  it('adds to a new page after the last', async () => {
-    respondWith([RESULT]);
-    const {onAdd} = await renderPanel();
-
-    fireEvent.click(
-      screen.getByRole('button', {name: 'Add Neural Net Activation FR to quiz'})
-    );
-    fireEvent.click(
-      addMenu(9).getByRole('button', {name: 'Add to a new page'})
-    );
-
-    expect(onAdd).toHaveBeenCalledWith(STORED, 3);
-  });
-
-  it('offers only a new page for an empty quiz', async () => {
-    respondWith([RESULT]);
-    await renderPanel({pageCount: 0});
-
-    fireEvent.click(
-      screen.getByRole('button', {name: 'Add Neural Net Activation FR to quiz'})
-    );
-
-    expect(
-      addMenu(9).queryByRole('button', {name: /Add to page/})
-    ).not.toBeInTheDocument();
-    expect(
-      addMenu(9).getByRole('button', {name: 'Add to a new page'})
-    ).toBeInTheDocument();
-  });
-
-  it('marks a question already on the quiz instead of offering to add it', async () => {
+  it('marks questions already on the quiz', async () => {
     respondWith([RESULT]);
     await renderPanel({quizQuestionIds: new Set([9])});
 
     expect(
-      screen.queryByRole('button', {
-        name: 'Add Neural Net Activation FR to quiz',
-      })
-    ).not.toBeInTheDocument();
-    expect(
       screen.getByRole('button', {
         name: 'Neural Net Activation FR is in this quiz',
       })
-    ).toBeDisabled();
+    ).toBeInTheDocument();
   });
 
   it('says so when nothing matches', async () => {

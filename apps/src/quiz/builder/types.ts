@@ -87,6 +87,12 @@ export type QuizBuilderQuestion = QuizQuestionPayload & {
   usedInPublishedUnit: boolean;
 };
 
+// As GET /quiz_questions returns it.
+export type BankQuestion = QuizBuilderQuestion & {
+  page: number | null;
+  attached: boolean;
+};
+
 // Unsaved local questions have negative ids.
 export function isPendingQuestionId(id: number): boolean {
   return id < 0;
