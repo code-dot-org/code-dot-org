@@ -17,8 +17,7 @@
     "apps": "cd apps && yarn start"
   },
 
-  // The smallest machine Codespaces will offer. The devcontainer CLI does
-  // not check it.
+  // Minimum requirements for CodeAI on Codespaces.
   "hostRequirements": {
     "cpus": 4,
     "memory": "16gb",
