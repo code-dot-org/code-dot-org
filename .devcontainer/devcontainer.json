@@ -14,7 +14,7 @@
   "hostRequirements": {
     "cpus": 4,
     "memory": "16gb",
-    "storage": "64gb"
+    "storage": "32gb"
   },
 
   "forwardPorts": [3000, 9000, 3036, 9001, 6006, "mysql:3306"],
