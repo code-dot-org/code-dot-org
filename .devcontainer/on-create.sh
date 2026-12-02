@@ -9,4 +9,7 @@ yarn install
 cd ../frontend
 yarn install
 cd ..
-bundle exec rake install:hooks
+# A linked worktree has no .git directory to install the hooks into.
+if [ -d .git ]; then
+  bundle exec rake install:hooks
+fi
