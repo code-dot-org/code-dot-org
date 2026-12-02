@@ -133,7 +133,7 @@ function renderWorkspace(
     pages: groupByPage(questions),
     ...stateOverrides,
   });
-  return render(
+  const workspace = (
     <WorkspaceWithHook
       quizTitle="AI Foundations Certification Exam"
       config={CONFIG}
@@ -143,6 +143,11 @@ function renderWorkspace(
       {...propOverrides}
     />
   );
+  const result = render(workspace);
+  // Stands in for the re-render a real hook state change causes. A new
+  // element, since React skips re-rendering an identical one.
+  const rerenderWithHook = () => result.rerender(React.cloneElement(workspace));
+  return {...result, rerenderWithHook};
 }
 
 describe('QuizBuilderWorkspace', () => {
@@ -258,9 +263,13 @@ describe('QuizBuilderWorkspace', () => {
       });
       return -1;
     });
-    renderWorkspace({questions: [question()], addPendingQuestion});
+    const {rerenderWithHook} = renderWorkspace({
+      questions: [question()],
+      addPendingQuestion,
+    });
 
     createFromDropdown(0, 'Multiple choice');
+    rerenderWithHook();
     expect(screen.getByRole('tab', {name: 'Question'})).toBeInTheDocument();
   });
 

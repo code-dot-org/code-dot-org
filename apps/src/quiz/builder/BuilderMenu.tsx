@@ -35,6 +35,8 @@ interface BuilderMenuProps {
   disabled?: boolean;
   // Keeps the menu shut but its trigger focusable, to show this in a tooltip.
   disabledReason?: string;
+  // A filled "+" trigger instead of "…".
+  isAddMenu?: boolean;
 }
 
 // Must render inside CustomDropdown to reach the context that closes it.
@@ -79,14 +81,15 @@ const MenuItem: React.FunctionComponent<BuilderMenuItem> = ({
   );
 };
 
-// A "…" menu for a page or question header. Built on CustomDropdown because
-// ActionDropdown has no separators or group labels.
+// A "…" menu for a page or question header, or a "+" menu. Built on
+// CustomDropdown because ActionDropdown has no separators or group labels.
 const BuilderMenu: React.FunctionComponent<BuilderMenuProps> = ({
   name,
   label,
   entries,
   disabled = false,
   disabledReason,
+  isAddMenu = false,
 }) => (
   <DisabledReason reason={disabledReason}>
     <CustomDropdown
@@ -97,9 +100,13 @@ const BuilderMenu: React.FunctionComponent<BuilderMenuProps> = ({
       size="xs"
       useMuiIconButtonAsTrigger
       triggerButtonProps={{
-        children: <FontAwesomeV6Icon iconName="ellipsis-vertical" />,
-        color: 'tertiary',
-        variant: 'outlined',
+        children: (
+          <FontAwesomeV6Icon
+            iconName={isAddMenu ? 'plus' : 'ellipsis-vertical'}
+          />
+        ),
+        color: isAddMenu ? 'primary' : 'tertiary',
+        variant: isAddMenu ? 'contained' : 'outlined',
         size: 'extraSmall',
         'aria-label': label,
         ...ariaDisabledProps(disabledReason),

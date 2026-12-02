@@ -5,6 +5,7 @@ import {LabProps} from '@cdo/apps/lab2/types';
 import {QuizLevelProperties, QuizViewContent} from '../types';
 import {toBool} from '../utils';
 
+import QuestionBankPanel from './QuestionBankPanel';
 import QuizBuilderWorkspace from './QuizBuilderWorkspace';
 import QuizConfigurationPanel from './QuizConfigurationPanel';
 import {QuizConfigurationData} from './types';
@@ -27,6 +28,9 @@ export default function useQuizBuilderView({
   // saved with Save quiz.
   const [configDraft, setConfigDraft] = useState(savedConfig);
   const questionsState = useQuizBuilderQuestions(levelId);
+  const quizQuestionIds = new Set(
+    questionsState.questions.map(question => question.id)
+  );
 
   const updateConfig = (fields: Partial<QuizConfigurationData>) =>
     setConfigDraft(prev => ({...prev, ...fields}));
@@ -34,6 +38,19 @@ export default function useQuizBuilderView({
   return {
     resourcePanelProps: {
       extraTabs: [
+        {
+          id: 'questionBank',
+          title: 'Question Bank',
+          icon: 'clipboard-question',
+          content: (
+            <QuestionBankPanel
+              levelId={levelId}
+              quizQuestionIds={quizQuestionIds}
+              pageCount={questionsState.pages.length}
+              onAdd={questionsState.addBankQuestion}
+            />
+          ),
+        },
         {
           id: 'configuration',
           title: 'Configuration',

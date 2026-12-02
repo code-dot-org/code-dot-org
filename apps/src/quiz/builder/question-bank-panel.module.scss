@@ -1,0 +1,120 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-p-xs);
+  padding: 10px;
+  height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-p-xs);
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--text-neutral-tertiary);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.searchField {
+  width: 100%;
+  min-width: 0;
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    padding-left: 36px;
+  }
+}
+
+.count {
+  margin: 0;
+  color: var(--text-neutral-secondary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-p-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-p-xs);
+  padding: 12px;
+  border: 1px solid var(--border-neutral-primary);
+  border-radius: var(--shape-lg);
+  background: var(--background-neutral-primary);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-p-xs);
+}
+
+.cardText {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-neutral-primary);
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-neutral-secondary);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-p-xxs);
+  margin: auto 0;
+  padding: var(--spacing-p-l);
+  text-align: center;
+  color: var(--text-neutral-secondary);
+}
+
+.emptyIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 24px;
+  background: var(--background-neutral-quaternary);
+  color: var(--text-neutral-inverse);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-neutral-primary);
+}
