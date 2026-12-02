@@ -1,60 +1,114 @@
+import {Chip as MuiChip, FormGroup as MuiFormGroup} from '@mui/material';
 import classNames from 'classnames';
 import uniq from 'lodash/uniq';
-import {useEffect} from 'react';
+import {useEffect, useId, useRef} from 'react';
 
 import {ComponentSizeXSToL} from '@/common/types';
 
-import Chip from './_Chip';
+import moduleStyles from './chips.module.scss';
 
-import moduleStyles from './chip.module.scss';
-
-/**
- * @deprecated Use `MuiChipsProps` from `@code-dot-org/component-library/chips`.
- * Codemod: `codemods/chips-to-mui-chips.ts` in `frontend/packages/component-library`.
- */
 export interface ChipsProps {
-  /** Chips group label */
+  /** Group heading; also the fieldset's accessible name */
   label?: string;
-  /** Chips group name */
+  /** Group name: each checkbox posts as `<name>[]`, and the root gets `data-testid="chips-<name>"` */
   name: string;
-  /** Chips required state */
+  /** At least one option must be checked before the host form submits */
   required?: boolean;
-  /** Error to display if selection required and none made */
+  /** Validation message shown when `required` blocks submission */
   requiredMessageText?: string;
-  /** Chips disabled state */
+  /** Disables every checkbox */
   disabled?: boolean;
-  /** Chips text type (thickness) */
+  /** Chip text weight */
   textThickness?: 'thick' | 'thin';
-  /** List of chips to render */
+  /** Chips to render, in order */
   options: {value: string; label: string}[];
-  /** List of selected chips values */
+  /** Values of the checked chips */
   values: string[];
-  /** Callback to update selected chips values */
+  /** Called with the next `values`: a checked value is appended, an unchecked one removed */
   setValues: (values: string[]) => void;
-  /** Chips color */
+  /** Chip border color */
   color?: 'black' | 'gray';
-  /** Size of chips */
+  /** Chip and heading size */
   size?: ComponentSizeXSToL;
-  /** Custom className */
+  /** Custom class name, applied to the root div */
   className?: string;
 }
 
+interface ChipOptionProps {
+  label: string;
+  name: string;
+  value: string;
+  checked: boolean;
+  textThickness: 'thick' | 'thin';
+  required: boolean;
+  requiredMessageText?: string;
+  disabled?: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
+
+const ChipOption: React.FunctionComponent<ChipOptionProps> = ({
+  label,
+  name,
+  value,
+  checked,
+  textThickness,
+  required,
+  requiredMessageText,
+  disabled,
+  onCheckedChange,
+}) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // A message set by an earlier invalid event keeps the input invalid after `required` goes false.
+  useEffect(() => {
+    inputRef.current?.setCustomValidity('');
+  });
+
+  return (
+    <div>
+      {/* No onClick, clickable, onDelete or disabled: each turns the root into ButtonBase or applies MUI's disabled look. */}
+      <MuiChip
+        component="label"
+        variant="outlined"
+        className={classNames(
+          moduleStyles.chip,
+          moduleStyles[`chip-${textThickness}`],
+        )}
+        slotProps={{label: {className: moduleStyles.chipLabel}}}
+        label={
+          <>
+            <input
+              ref={inputRef}
+              type="checkbox"
+              name={name}
+              value={value}
+              checked={checked}
+              required={required}
+              disabled={disabled}
+              onChange={e => {
+                onCheckedChange(e.target.checked);
+                e.target.setCustomValidity('');
+              }}
+              // Native bubble, not FormHelperText; see "Deferred changes" in CHIPS_MIGRATION_TO_MUI.md.
+              onInvalid={e => {
+                (e.target as HTMLInputElement).setCustomValidity(
+                  requiredMessageText || 'Please choose at least one option',
+                );
+              }}
+            />
+            {label}
+          </>
+        }
+      />
+    </div>
+  );
+};
+
 /**
- * ### Production-ready Checklist:
- * * (✔) implementation of component approved by design team;
- * * (✔) has storybook, covered with stories and documentation;
- * * (✔) has tests: test every prop, every state and every interaction that's js related;
- * * (see ./__tests__/Chips.test.tsx)
- * * (?) passes accessibility checks;
- *
  * ###  Status: ```Ready for dev```
  *
- * Design System: Chips Component.
- * Can be used to render chips or as a part of bigger/more complex components (e.g. forms).
- *
- * @deprecated Use `MuiChips` from `@code-dot-org/component-library/chips`; it takes the same props.
- * Codemod: `codemods/chips-to-mui-chips.ts` in `frontend/packages/component-library`.
- * See `src/chips/CHIPS_MIGRATION_TO_MUI.md`.
+ * Design System: Chips on MUI `Chip` and `FormGroup`. A group of checkboxes,
+ * each drawn as a chip, that posts as `<name>[]` in its host form.
  */
 const Chips: React.FunctionComponent<ChipsProps> = ({
   label,
@@ -70,11 +124,7 @@ const Chips: React.FunctionComponent<ChipsProps> = ({
   size = 'm',
   className,
 }) => {
-  // NOTE: The `name` will show up in the DOM with an appended `[]`, so Rails
-  // natively understands it as an array. Set `required` to `true` if you want
-  // the user to have to select at least one of the options to proceed.
-  // You probably want `values` to start out as an empty array.
-  const inputName = `${name}[]`;
+  const labelId = useId();
 
   useEffect(() => {
     if (required && !requiredMessageText) {
@@ -94,40 +144,37 @@ const Chips: React.FunctionComponent<ChipsProps> = ({
       )}
       data-testid={`chips-${name}`}
     >
-      <fieldset>
-        {label && <label className={moduleStyles.groupLabel}>{label}</label>}
+      {/* Plain fieldset and <label>, not FormControl and FormLabel; see "Deferred changes" in CHIPS_MIGRATION_TO_MUI.md. */}
+      <fieldset aria-labelledby={label ? labelId : undefined}>
+        {label && (
+          <label id={labelId} className={moduleStyles.groupLabel}>
+            {label}
+          </label>
+        )}
 
-        <div className={moduleStyles.chipsContainer}>
+        <MuiFormGroup row className={moduleStyles.chipsContainer}>
           {options.map(option => (
-            <Chip
-              label={option.label}
-              name={inputName}
-              value={option.value}
+            <ChipOption
               key={option.value}
+              label={option.label}
+              name={`${name}[]`}
+              value={option.value}
               textThickness={textThickness}
               checked={values.includes(option.value)}
-              // The `required` prop for each individual _Chip (option) is determined based on the `required` prop
-              // of the Chips (group):
-              // - If the Chips (group) `required` prop is `false`, all _Chip (option) `required` props will also
-              // be `false`.
-              // - If the Chips (group) `required` prop is `true`, the _Chip (option) `required` prop will be:
-              //    - `true` if none of the _Chip (options) are `checked`.
-              //    - `false` if at least one of the _Chip (options) is `checked`.
+              // Every option is required until one is checked, so the browser blocks an empty submit.
               required={required ? values.length === 0 : false}
               requiredMessageText={requiredMessageText}
               disabled={disabled}
-              onCheckedChange={checked => {
-                if (checked) {
-                  // Add this value to the `values` array.
-                  setValues(uniq([...values, option.value]));
-                } else {
-                  // Remove this value from the `values` array.
-                  setValues(values.filter(v => v !== option.value));
-                }
-              }}
+              onCheckedChange={checked =>
+                setValues(
+                  checked
+                    ? uniq([...values, option.value])
+                    : values.filter(v => v !== option.value),
+                )
+              }
             />
           ))}
-        </div>
+        </MuiFormGroup>
       </fieldset>
     </div>
   );

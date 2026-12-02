@@ -329,18 +329,6 @@ row waits on it, and the After column orders the rest.
 | Required error display     | Native validation: each unchecked input is `required` while none is checked; `onInvalid` sets the custom message (English fallback); the browser bubble shows on the first chip                                                     | `FormControl error` + `FormHelperText`: an inline, persistent message tied to the group by `aria-describedby`; the wrapper sets it on `invalid` and keeps native `required` so submit still blocks                                 | `apps/test/unit/templates/sectionsRefresh/SingleSectionSetUpTest.jsx:97` (stub `setCustomValidity` target)                                                                                                                                                                           | Group container and legend | yes       | RE-226 |
 | Hidden input hit target    | The checkbox is `position: absolute; opacity: 0` at its static spot, at its UA size, with no positioned ancestor in the chip; it can poke out of the chip and add scroll in a positioned scroller                                   | MUI's SwitchBase input: root `position: relative`, input `inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; z-index: 1`, so the whole chip is the input's box                                           | WebDriver native clicks on `input[name='grades[]']`, whose box moves: `sign_up.feature:24`, `section_management_steps.rb:19`, `section_management_steps.rb:82`, `course_overview.feature:21`, `assessment_feedback_download.feature:32`, `teacher_dashboard_local_nav_v2.feature:23` |                            | yes       | RE-223 |
 
-## Story gaps
-
-These states render in no DSCO story, so they have no twin. The finish
-workflow adds each as an MUI story when it deletes the legacy source.
-
-| State                                                                  | Why                                                                                                                                                                                              |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Checked, and disabled + checked, in the default and codeai-next brands | The teal fill, the white-fixed text, the codeai-next `--background-selected-*` tokens and the disabled + checked inverse label render nowhere; a lost `:has(input:checked)` rule passes the gate |
-| Focus-visible (Tab onto a chip in a play function)                     | MUI's root sets `outline: 0`; the ring comes only from the module's `:has(input:focus-visible)` rule, and a specificity slip removes it unseen                                                   |
-| Hover and pressed, unchecked and checked                               | MUI's root `transition` and `background-color` sit under these rules; needs a pseudo-state tool or an interaction test                                                                           |
-| A chip wider than its row (long label, narrow container)               | Shows the wrapping fix; the legacy chip overflows the row, so no DSCO twin can exist                                                                                                             |
-
 ## Follow-ups
 
 New features, not part of the migration. They do not gate **Migrated**.
@@ -507,3 +495,34 @@ import and reports `find('Chips')`, which was changed by hand to
 
 Queued for the finish workflow: the Story gaps stories (step 4) and the
 four Deferred changes rows (step 5).
+
+Legacy source deleted (RE-221, lifecycle step 4): the DSCO `Chips.tsx`,
+`_Chip.tsx`, `chip.module.scss`, their test and stories are gone, and the
+wrapper files took the plain names (`MuiChips.tsx` is now `Chips.tsx`,
+`muiChips.module.scss` is now `chips.module.scss`, and the same for the test
+and stories; the per-option `MuiChipOption` is now `ChipOption`). `index.ts`
+exports `Chips`, `ChipsProps` and `default` (`Chips`), and nothing else; a
+test pins that list. The plan kept the `Mui` names as aliases until consumers
+dropped them. They dropped them in the same change, so the aliases went too;
+`default` stays, as the policy says. The codemod now moves `MuiChips` and
+`MuiChipsProps` to the plain names; its forward transforms are gone, since
+`Chips` and the default export already resolve to the wrapper. One run over
+the six consumer files rewrote each import to `{Chips}`, reported nothing, and
+needed no hand edits; a second run rewrote none. `apps/.eslintrc.js` no
+longer restricts imports from the entry point. Behavior is unchanged: the DOM,
+the label slot override, the `data-testid` and `name[]` hooks and the four
+Deferred changes rows are as they were, and the built CSS is byte for byte the
+same (`_chip_1iv8r_387` before and after). The display name is `Chips` again,
+so Enzyme `find('Chips')` matches the wrapper; `SingleSectionSetUpTest` passes
+the component and is unaffected. The twins keep the legacy story ids
+(`designsystem-chips--default-chips` and the rest). The Story gaps rows are
+stories beside them: `CheckedChips` (brand `code`, whose `:root` tokens give
+the teal fill) and `CheckedChipsCodeaiNext`, two stories for one row because
+the brand is a page-level global; `FocusVisibleChip`, which tabs onto the
+first chip; `HoveredAndPressedChips`; and `ChipWiderThanItsRow`, in a 12rem
+row. A play function on each asserts what its row names: the computed
+colors, the ring, the transition, or the chips' bounds. Synthetic pointer events do not set `:hover` or
+`:active`, and Storybook here has no pseudo-states addon, so
+`stories/forcePseudoStates.ts` copies the module's `:hover` and `:active`
+rules onto `data-pseudo-*` attributes at equal specificity, and the story
+pins those attributes.

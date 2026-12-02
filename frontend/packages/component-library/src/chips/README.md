@@ -1,16 +1,15 @@
 # `componentLibrary/chips`
 
-A group of checkboxes, each drawn as a chip. [MuiChips](MuiChips.tsx) is the
-MUI version of the deprecated DSCO [Chips](Chips.tsx). It takes the same
-props, so moving a call site over changes only its import.
+A group of checkboxes, each drawn as a chip. [Chips](Chips.tsx) is built on
+MUI's `Chip` and `FormGroup`. It replaced the DSCO component of the same name
+and takes the same props.
 
 ```javascript
-import {MuiChips} from '@code-dot-org/component-library/chips';
+import {Chips} from '@code-dot-org/component-library/chips';
 ```
 
-To move a legacy call site, use the
-[codemod](../../codemods/README.md#chips-to-mui-chipsts). The plan, its
-deferred changes and its deviations are in
+Import `Chips` from this package, not `Chip` from `@mui/material`, for a
+checkbox group. The plan, its deferred changes and its deviations are in
 [CHIPS_MIGRATION_TO_MUI.md](CHIPS_MIGRATION_TO_MUI.md).
 
 ## Form contract
@@ -32,6 +31,18 @@ choose at least one option".
 
 `label` renders a heading above the chips and names the group: the
 `fieldset` points at it through `aria-labelledby`.
+
+## DOM
+
+`div.chips[data-testid="chips-<name>"]` > `fieldset[aria-labelledby]` >
+(`label.groupLabel[id]`)? + `div.chipsContainer.MuiFormGroup-root` > `div` >
+`label.chip.MuiChip-root` > `span.MuiChip-label` >
+`input[type=checkbox][name="<name>[]"][value]` + text.
+
+The class names other than the `Mui` ones are CSS module classes, hashed at
+build time; select on `data-testid`, the input's `name`, or the `Mui`
+classes. Enzyme finds the component by its display name, `Chips`, or by the
+imported component.
 
 ## Why the MUI `Chip` is never clickable
 
@@ -60,37 +71,10 @@ chip, Space toggles, and the focus ring is drawn on the chip.
 | `className`           | string                      | none      | Added to the root `div`                                                   |
 
 Checked chips fill with the brand teal (CADS selected tokens under
-`[data-brand='codeai-next']`). The thin text style carries a 1em bottom
-margin (0.5rem for thick) from the type mixins; cancel it from a parent class
-when chips sit in a tight layout.
+`[data-brand='codeai-next']`). A chip wider than its row wraps its text
+instead of overflowing. The thin text style carries a 1em bottom margin
+(0.5rem for thick) from the type mixins; cancel it from a parent class when
+chips sit in a tight layout.
 
-## Prop map: `Chips` to `MuiChips`
-
-Every prop keeps its name and value. What changes under it:
-
-| `Chips`                 | `MuiChips`                                                                       |
-| ----------------------- | -------------------------------------------------------------------------------- |
-| chip `<label>`          | MUI `Chip` root (`component="label"`, `variant="outlined"`), same local classes  |
-| input directly in label | Input inside `span.MuiChip-label`                                                |
-| `div.chipsContainer`    | MUI `FormGroup row` with the same class                                          |
-| heading `<label>`       | Same element, plus an id; the `fieldset` gains `aria-labelledby`                 |
-| `white-space: nowrap`   | A chip wider than its row wraps instead of overflowing                           |
-| `size`, `color`         | Module classes on the root; MUI `Chip` `size` and `color` stay at their defaults |
-| `disabled`              | On the inputs only; the MUI `Chip` never gets `disabled`                         |
-| display name `Chips`    | `MuiChips`: Enzyme `find('Chips')` matches nothing; pass the component instead   |
-
-For live examples, see DesignSystem / Chips / MuiChips in Storybook.
-
-## Deprecated: `Chips`
-
-```javascript
-import {Chips} from '@code-dot-org/component-library/chips';
-// OR
-import Chips from '@code-dot-org/component-library/chips';
-```
-
-Same props and behavior as above, without the group name and with
-`nowrap` chips. Do not add new call sites; run
-`codemods/chips-to-mui-chips.ts` on existing ones. These names resolve
-until the legacy source is deleted, at which point they re-export
-`MuiChips`.
+For live examples, including the checked, focused, hovered and pressed
+states, see DesignSystem / Chips in Storybook.

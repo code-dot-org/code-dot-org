@@ -1,11 +1,14 @@
 /**
- * Codemod: move `@code-dot-org/component-library/chips` consumers onto
- * `MuiChips`.
+ * Codemod: move `@code-dot-org/component-library/chips` consumers off the
+ * `MuiChips` / `MuiChipsProps` names onto `Chips` / `ChipsProps`.
  *
- * The wrapper takes the legacy props unchanged, so only imports and
- * `jest.mock` factories are rewritten; local names, JSX and references stay
- * as written. Idempotent. Enzyme string selectors and module shapes it cannot
- * rewrite are reported per file for hand work. See codemods/README.md.
+ * The `Mui` names were the MUI wrapper's while the DSCO chips shipped beside
+ * it. The DSCO source is deleted and the wrapper ships under the plain names
+ * only, so only imports and `jest.mock` factories are rewritten; local names,
+ * JSX and references stay as written. Default imports already resolve to the
+ * wrapper and are left alone. Idempotent. Enzyme string selectors and module
+ * shapes it cannot rewrite are reported per file for hand work. See
+ * codemods/README.md.
  *
  *   cd frontend/packages/component-library
  *   TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/chips-to-mui-chips.ts \
@@ -25,27 +28,18 @@ import type {
 const SOURCE = '@code-dot-org/component-library/chips';
 
 const RENAMES: Record<string, string> = {
-  default: 'MuiChips',
-  Chips: 'MuiChips',
-  ChipsProps: 'MuiChipsProps',
+  MuiChips: 'Chips',
+  MuiChipsProps: 'ChipsProps',
 };
 
 const MOCK_KEYS: Record<string, string> = {
-  default: 'MuiChips',
-  Chips: 'MuiChips',
+  MuiChips: 'Chips',
 };
 
 const MOCKERS = new Set(['jest.mock', 'jest.doMock', 'vi.mock', 'vi.doMock']);
 
-// Mock values that can be written twice: evaluating them again has no effect and records no calls.
-const COPYABLE = new Set([
-  'Identifier',
-  'ArrowFunctionExpression',
-  'FunctionExpression',
-]);
-
 const DISPLAY_NAMES: Record<string, string> = {
-  Chips: 'MuiChips',
+  MuiChips: 'Chips',
 };
 
 // Enzyme wrapper methods that take a selector as their first argument.
@@ -83,9 +77,6 @@ const keyOf = (property: Property): string | undefined => {
   return computed ? undefined : nameOf(key);
 };
 
-const isValueImport = (decl: ImportDeclaration) =>
-  !decl.importKind || decl.importKind === 'value';
-
 // A new node, not an edited one: recast patches a shorthand specifier's shared source span and drops the alias.
 function renameSpecifiers(j: JSCodeshift, decl: ImportDeclaration): boolean {
   let renamed = false;
@@ -113,9 +104,11 @@ function transformer(file: FileInfo, api: API) {
   const root = j(file.source);
   const report = (node: Located, message: string) =>
     api.report(`line ${node.loc?.start.line ?? '?'}: ${message}`);
+  const sourceOf = (node: unknown) =>
+    j(node as Parameters<typeof j>[0]).toSource();
   let changed = false;
 
-  // Enzyme matches a selector's type part against the display name, which becomes MuiChips.
+  // Enzyme matches a selector's type part against the display name, which is Chips again.
   const reportSelector = (node: CallExpression) => {
     const {callee, arguments: args} = node;
     if (
@@ -126,76 +119,32 @@ function transformer(file: FileInfo, api: API) {
     }
     const method = nameOf(callee.property);
     const selector = stringOf(args[0]);
-    const legacy = Object.keys(DISPLAY_NAMES).find(name =>
+    const stale = Object.keys(DISPLAY_NAMES).find(name =>
       new RegExp(`(^|[\\s>+~,(])${name}(?![\\w-])`).test(selector ?? ''),
     );
-    if (method && ENZYME_SELECTOR_METHODS.has(method) && legacy) {
+    if (method && ENZYME_SELECTOR_METHODS.has(method) && stale) {
       report(
         node,
-        `.${method}('${selector}'): the display name is now ${DISPLAY_NAMES[legacy]}; pass the imported component instead of the string.`,
+        `.${method}('${selector}') matches a display name that no longer exists; pass the imported component, or use '${DISPLAY_NAMES[stale]}'.`,
       );
     }
   };
   // Also visits optional calls (`w?.find(...)`): ast-types makes them CallExpression subtypes.
   root.find(j.CallExpression).forEach(path => reportSelector(path.value));
 
-  const sourceImports = root.find(j.ImportDeclaration, {
-    source: {value: SOURCE},
-  });
-
-  // Transforms 1-3: imports from the public entry point.
-  sourceImports.forEach(path => {
+  // Transform 1: named imports from the entry point, values and types.
+  root.find(j.ImportDeclaration, {source: {value: SOURCE}}).forEach(path => {
     const decl = path.value;
     if (
       (decl.specifiers ?? []).some(s => s.type === 'ImportNamespaceSpecifier')
     ) {
-      report(decl, 'namespace import; switch its members by hand.');
+      report(decl, 'namespace import; check it for Mui members by hand.');
       return;
     }
     if (renameSpecifiers(j, decl)) changed = true;
-
-    const specifiers = decl.specifiers ?? [];
-    const defaultSpec = specifiers.find(
-      s => s.type === 'ImportDefaultSpecifier',
-    );
-    if (!defaultSpec) return;
-    const named = j.importSpecifier(
-      j.identifier('MuiChips'),
-      j.identifier(defaultSpec.local?.name ?? 'Chips'),
-    );
-    const rest = specifiers.filter(s => s !== defaultSpec);
-    changed = true;
-
-    // A default-only import merges into another named import of the same kind, if one exists.
-    const target =
-      rest.length === 0
-        ? sourceImports
-            .filter(
-              // An import merged and removed earlier in this loop has no value.
-              other =>
-                other !== path &&
-                !!other.value &&
-                isValueImport(other.value) === isValueImport(decl) &&
-                (other.value.specifiers ?? []).some(
-                  s => s.type === 'ImportSpecifier',
-                ),
-            )
-            .paths()[0]
-        : undefined;
-    if (!target) {
-      decl.specifiers = [named, ...rest];
-      return;
-    }
-    target.value.specifiers = [named, ...(target.value.specifiers ?? [])];
-    const comments = (decl as {comments?: unknown[]}).comments;
-    if (comments?.length) {
-      const targetNode = target.value as {comments?: unknown[]};
-      targetNode.comments = [...comments, ...(targetNode.comments ?? [])];
-    }
-    j(path).remove();
   });
 
-  // Transform 4: jest.mock, jest.doMock, vi.mock and vi.doMock factories that return an object literal.
+  // Transform 2: jest.mock, jest.doMock, vi.mock and vi.doMock factories that return an object literal.
   const mockerOf = ({callee}: CallExpression) =>
     callee.type === 'MemberExpression'
       ? `${nameOf(callee.object)}.${nameOf(callee.property)}`
@@ -238,64 +187,65 @@ function transformer(file: FileInfo, api: API) {
       if ((returned as {type?: string})?.type !== 'ObjectExpression') {
         report(
           path.value,
-          `${mocker} factory does not return one object literal; add the MuiChips key by hand.`,
+          `${mocker} factory does not return one object literal; move its Mui keys by hand.`,
         );
         return;
       }
       const object = returned as ObjectExpression;
-      const keys = new Set(object.properties.map(keyOf));
-      // Both keys map to MuiChips, and only the file's own import says which value to keep.
-      if (keys.has('default') && keys.has('Chips') && !keys.has('MuiChips')) {
-        report(
-          path.value,
-          `${mocker} has both 'default' and 'Chips'; add 'MuiChips' by hand with the value this file imports.`,
-        );
-        return;
-      }
+      const byKey = new Map<string, Property>();
+      object.properties.forEach(property => {
+        const key = keyOf(property);
+        if (key) byKey.set(key, property);
+      });
       const properties: Property[] = [];
       for (const property of object.properties) {
-        properties.push(property);
         const key = keyOf(property);
-        if (!key || !(key in MOCK_KEYS) || keys.has(MOCK_KEYS[key])) continue;
-        if (
-          property.type !== 'ObjectProperty' &&
-          property.type !== 'Property'
+        if (!key || !(key in MOCK_KEYS)) {
+          properties.push(property);
+          continue;
+        }
+        const plain = MOCK_KEYS[key];
+        const existing = byKey.get(plain);
+        if (!existing) {
+          Object.assign(property, {key: j.identifier(plain), shorthand: false});
+          properties.push(property);
+          changed = true;
+        } else if (
+          (property.type === 'ObjectProperty' ||
+            property.type === 'Property') &&
+          (existing.type === 'ObjectProperty' ||
+            existing.type === 'Property') &&
+          sourceOf(property.value) === sourceOf(existing.value)
         ) {
+          // The plain key already holds the same value; the Mui key goes.
+          changed = true;
+        } else {
           report(
             property,
-            `${mocker} key '${key}' is a method; add '${MOCK_KEYS[key]}' by hand.`,
+            `${mocker} key '${key}' differs from its '${plain}' key; merge them by hand.`,
           );
-          continue;
+          properties.push(property);
         }
-        // A copied `jest.fn()` would be a second mock that sees none of the first one's calls.
-        if (!COPYABLE.has(property.value.type)) {
-          report(
-            property,
-            `${mocker} key '${key}' is neither a name nor a function; bind its value to a const in the factory and give '${key}' and '${MOCK_KEYS[key]}' that const by hand.`,
-          );
-          continue;
-        }
-        properties.push(
-          j.objectProperty(
-            j.identifier(MOCK_KEYS[key]),
-            property.value as Parameters<typeof j.objectProperty>[1],
-          ),
-        );
-        keys.add(MOCK_KEYS[key]);
-        changed = true;
       }
       object.properties = properties;
     });
 
   // Report only: shapes the transforms above do not reach.
-  for (const type of [j.ExportNamedDeclaration, j.ExportAllDeclaration]) {
-    root
-      .find(type)
-      .filter(path => stringOf(path.value.source) === SOURCE)
-      .forEach(path =>
-        report(path.value, 're-export; point it at the Mui names by hand.'),
-      );
-  }
+  root
+    .find(j.ExportNamedDeclaration)
+    .filter(
+      path =>
+        stringOf(path.value.source) === SOURCE &&
+        (path.value.specifiers ?? []).some(
+          spec => (nameOf(spec.local) ?? '') in RENAMES,
+        ),
+    )
+    .forEach(path =>
+      report(
+        path.value,
+        're-export of a Mui name; point it at the plain name by hand.',
+      ),
+    );
   root
     .find(j.CallExpression)
     .filter(path => {
@@ -308,7 +258,7 @@ function transformer(file: FileInfo, api: API) {
     .forEach(path =>
       report(
         path.value,
-        'require() or import() of the entry point; switch its members by hand.',
+        'require() or import() of the entry point; check it for Mui members by hand.',
       ),
     );
 
