@@ -203,6 +203,7 @@ import useSceneEditing from './useSceneEditing';
 import useSceneMusic from './useSceneMusic';
 import useSceneThumbnails from './useSceneThumbnails';
 import useTabFade from './useTabFade';
+import whenProjectSaved from './whenProjectSaved';
 import WorldTab from './WorldTab';
 
 import moduleStyles from './sprite-lab2-view.module.scss';
@@ -305,6 +306,9 @@ const START_OVER_RETURNS_MESSAGE = `${START_OVER_MESSAGE} You'll start again fro
 const START_OVER_RESETS_LEVEL_MESSAGE =
   'This puts the level back the way it started.';
 const START_OVER_LEAVES_MESSAGE = "You'll start again from the first level.";
+// How long Start Over in a lesson waits for its reset to save before it
+// goes to the first level anyway.
+const START_OVER_SAVE_WAIT_MS = 5000;
 
 interface SpriteLab2ViewProps {
   levelProperties: SpriteLab2LevelProperties;
@@ -2454,7 +2458,13 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
             sceneThumbnailUrls.forEach(url => void reclaimAsset(url));
             setShowStartOver(false);
             if (leaving) {
-              dispatch(navigateToLevelId(firstLevelId));
+              // Wait for the reset to save before leaving the level. The
+              // files it drops are deleted when that save finishes, and only
+              // if this level's project manager still exists then.
+              void whenProjectSaved(
+                Lab2Registry.getInstance().getProjectManager(),
+                START_OVER_SAVE_WAIT_MS
+              ).then(() => dispatch(navigateToLevelId(firstLevelId)));
             }
           }}
           onCancel={() => {
