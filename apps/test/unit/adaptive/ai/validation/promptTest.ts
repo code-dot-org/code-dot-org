@@ -92,6 +92,16 @@ describe('buildValidationPrompt', () => {
     expect(text).toContain('"Not quite!" when the condition is not met and');
   });
 
+  it('judges a practice step as its own code, not the student project', () => {
+    const text = prompt({step: {...step, project: undefined}});
+    expect(text).toContain('on a practice level');
+    expect(text).toContain(
+      'All the code on this level right now:\n<h1>Bakery</h1>'
+    );
+    expect(text).not.toContain("The student's project is called");
+    expect(text).not.toContain('Their whole project right now');
+  });
+
   it('says so when nothing was recorded and nothing changed', () => {
     const text = prompt({work: {at: 1700, change: ''}});
     expect(text).toContain('Nothing was recorded.');
