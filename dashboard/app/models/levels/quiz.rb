@@ -245,9 +245,8 @@ class Quiz < Level
     errors.add(:reveal_answer_explanation, 'cannot be true unless show_questions_after_submit is also true')
   end
 
-  # An exam withholds every in-quiz feedback signal until a teacher releases
-  # the lesson read-only, so none of these may be on while purpose is exam.
-  # The builder disables them, but a direct API write would otherwise slip past.
+  # Enforces that feedback settings are off for exams,
+  # which is also enforced in the builder UI.
   private def exam_hides_all_feedback
     return unless purpose == 'exam'
     errors.add(:show_correctness, 'cannot be true for an exam') if show_correctness?
