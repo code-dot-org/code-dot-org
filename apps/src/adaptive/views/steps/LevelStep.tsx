@@ -123,6 +123,14 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
   onComplete,
 }) => {
   const {levelProperties} = step;
+  // If the lab manages its own project via useSources, we don't need to
+  // register the manager here.
+  const managesOwnProject =
+    !!lab2EntryPoints[levelProperties.appName]?.managesOwnProject;
+  // We load the lab's project via useSources here for the work that happens
+  // before the lab is mounted (generating instructions and project code);
+  // only code generation writes back to the project. After the lab is up,
+  // nothing here should write to the project, as the lab manages its own.
   const {
     currentSources,
     channel,
@@ -134,6 +142,7 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
   } = useSources({
     levelProperties,
     defaultSources: EMPTY_SOURCES,
+    registerProjectManager: !managesOwnProject,
   });
 
   const {
@@ -206,20 +215,22 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
     saveGeneratedInstructions,
     aichatContext: aiContext,
   });
-  // The lab's Continue button advances the step (always while read-only,
-  // where no check can open it). A step whose work is checked waits for work
-  // that passes, for enough failed checks that the judge may be at fault, or
-  // for the chat to reach its reply limit, unless no judge can run: the shell
-  // makes no AI calls, or the lab takes no part in checking.
+  // The lab's Continue button advances the step. A step whose work is
+  // checked is locked until work passes, enough checks fail that the judge
+  // may be at fault, or the chat reaches its reply limit, unless no judge
+  // can run: the shell makes no AI calls, or the lab takes no part in
+  // checking. Read-only views are never locked. Otherwise the lab's own
+  // rules decide, so a checklist or edit requirement still holds.
   const entry = progress.steps[step.id];
   const unlockReason = continueUnlockReason(entry);
   const aiAvailable = isAdaptiveAiAvailable();
-  const continueEnabled =
-    isReadonly ||
-    !step.validation ||
-    !aiAvailable ||
-    !workAdapterFor(levelProperties.appName) ||
-    unlockReason !== undefined;
+  const continueLocked =
+    !isReadonly &&
+    !!step.validation &&
+    aiAvailable &&
+    !!workAdapterFor(levelProperties.appName) &&
+    unlockReason === undefined;
+  const continueEnabled = !continueLocked;
   // Each build the student accepts is checked against the step's condition,
   // the verdict recorded on the step and told in the chat, through the
   // handle the lab's chat hands back. The chat's replies open Continue on
@@ -315,18 +326,23 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
     aiAvailable,
   ]);
 
+  const completedBefore = entry?.status === 'complete';
   const navigation = useMemo(
     () => ({
       label: continueLabel,
-      enabled: continueEnabled,
-      tooltip: continueEnabled
-        ? undefined
-        : 'Continue unlocks once your work on this step meets its goal.',
+      // Override enabled if we've locked it or are read-only; otherwise defer to the lab.
+      enabled: continueLocked ? false : isReadonly ? true : undefined,
+      tooltip: continueLocked
+        ? 'Continue unlocks once your work on this step meets its goal.'
+        : undefined,
+      completedBefore,
+      // A step always leads on, to the next step or back to the map.
+      hasNextLevel: true,
       endIcon: <FontAwesomeV6Icon iconName="arrow-right" iconStyle="solid" />,
       onContinue: onComplete,
       callout: undefined,
     }),
-    [continueLabel, continueEnabled, onComplete]
+    [continueLabel, continueLocked, isReadonly, completedBefore, onComplete]
   );
 
   // Stands in for ProjectContainer's level-change reset, which steps bypass.
@@ -350,12 +366,14 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
   const initialSources =
     currentSources === EMPTY_SOURCES ? undefined : currentSources;
 
-  const ready =
-    currentSources !== undefined && projectReady && instructionsReady;
+  // A level that uses no project loads none; the lab seeds its own sources.
+  const sourcesReady =
+    levelProperties.usesProjects === false || currentSources !== undefined;
+  const ready = sourcesReady && projectReady && instructionsReady;
   // The project and the instructions can each take a model call; say so
   // instead of "slow".
   const loadingText =
-    currentSources !== undefined && !(projectReady && instructionsReady)
+    sourcesReady && !(projectReady && instructionsReady)
       ? 'Preparing your workspace...'
       : undefined;
   return (

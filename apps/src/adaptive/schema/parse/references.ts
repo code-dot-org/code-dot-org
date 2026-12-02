@@ -246,9 +246,11 @@ function findLevelReuseProblems(pathway: Pathway): string[] {
 
 /**
  * Detects level steps whose `project` flag disagrees with their level: a
- * project step's level must share the pathway's project template, and a
- * sandbox step's must not (skipped when the level did not resolve), and
- * sandbox steps that ask for generated instructions or a generated project.
+ * project step's level must share the pathway's project template and use a
+ * project, and a sandbox step's must not share it (skipped when the level
+ * did not resolve); sandbox steps that ask for generated instructions or a
+ * generated project; and levels that do not run on Lab2, which only the
+ * classic page can play.
  */
 function findLevelStepProblems(pathway: Pathway): string[] {
   const problems: string[] = [];
@@ -268,6 +270,16 @@ function findLevelStepProblems(pathway: Pathway): string[] {
         );
       }
       if (!('levelProperties' in step) || !step.levelProperties) continue;
+      if (!step.levelProperties.usesLab2) {
+        problems.push(
+          `${where}: level '${step.level}' does not run on Lab2, which the step player requires`
+        );
+      }
+      if (step.project && step.levelProperties.usesProjects === false) {
+        problems.push(
+          `${where}: marked project but level '${step.level}' uses no project (no_project)`
+        );
+      }
       const sharesProject =
         step.level === template ||
         step.levelProperties.projectTemplateLevelName === template;

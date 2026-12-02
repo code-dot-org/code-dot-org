@@ -306,6 +306,8 @@ export interface LevelProperties {
   isProjectLevel?: boolean;
   hideShareAndRemix?: boolean;
   usesProjects?: boolean;
+  /** Whether the level runs on Lab2; a classic level does not. */
+  usesLab2?: boolean;
   levelData?: LevelData;
   appName: AppName;
   longInstructions?: string;

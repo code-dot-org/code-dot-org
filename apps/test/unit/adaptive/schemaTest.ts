@@ -11,6 +11,7 @@ import {
   findReferenceProblems,
   referencedSkillIds,
 } from '@cdo/apps/adaptive/schema';
+import {LevelProperties} from '@cdo/apps/lab2/types';
 
 const resolvedStandard = {
   framework: 'csta2026',
@@ -26,12 +27,19 @@ type RawSource = z.input<typeof pathwaySourceSchema>;
 type Step = Raw['checkpoints'][number]['steps'][number];
 
 // What the server inlines for a level it found.
-const levelProperties = (id: number, name: string, template?: string) => ({
+const levelProperties = (
+  id: number,
+  name: string,
+  template?: string,
+  extra: Partial<LevelProperties> = {}
+) => ({
   id,
   name,
   appName: 'weblab2' as const,
+  usesLab2: true,
   longInstructions: `Instructions for ${name}.`,
   projectTemplateLevelName: template,
+  ...extra,
 });
 
 const panels = (id: string): Step => ({
@@ -841,6 +849,36 @@ describe('findReferenceProblems', () => {
     );
     expect(problemsOf(raw)).toEqual([
       "checkpoints.basics.steps.practice: level 'web-sandbox-basics' uses the project template but the step is not marked project",
+    ]);
+  });
+
+  it('flags a level that does not run on Lab2', () => {
+    const raw = served();
+    const practice = raw.checkpoints[1].steps[1];
+    if (practice.kind !== 'level') throw new Error('fixture changed');
+    practice.levelProperties = levelProperties(
+      3,
+      'web-sandbox-basics',
+      undefined,
+      {usesLab2: false}
+    );
+    expect(problemsOf(raw)).toEqual([
+      "checkpoints.basics.steps.practice: level 'web-sandbox-basics' does not run on Lab2, which the step player requires",
+    ]);
+  });
+
+  it('flags a project step whose level uses no project', () => {
+    const raw = served();
+    const build = raw.checkpoints[1].steps[0];
+    if (build.kind !== 'level') throw new Error('fixture changed');
+    build.levelProperties = levelProperties(
+      2,
+      'web-project-basics',
+      'web-template',
+      {usesProjects: false}
+    );
+    expect(problemsOf(raw)).toEqual([
+      "checkpoints.basics.steps.build: marked project but level 'web-project-basics' uses no project (no_project)",
     ]);
   });
 

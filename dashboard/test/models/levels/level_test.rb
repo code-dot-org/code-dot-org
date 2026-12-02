@@ -1491,6 +1491,7 @@ class LevelTest < ActiveSupport::TestCase
     assert_equal "Music", properties["type"]
     assert_equal "music", properties["appName"]
     assert_equal true, properties["usesProjects"]
+    assert_equal true, properties["usesLab2"]
     assert_equal true, properties["offerBrowserTts"]
     assert_match Regexp.new("^/s/bogus-script-[0-9]+"), properties["finishUrl"]
     assert_nil properties["showRubric"]
