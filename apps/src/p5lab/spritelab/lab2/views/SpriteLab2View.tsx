@@ -2457,8 +2457,8 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
             setShowStartOver(false);
             if (leaving) {
               // Leaving the level destroys its project manager, and the files
-              // the reset no longer uses are deleted only when that manager
-              // finishes saving the reset.
+              // Start Over leaves unused are deleted only when that manager
+              // finishes saving the project.
               void whenProjectSaved(
                 Lab2Registry.getInstance().getProjectManager(),
                 START_OVER_SAVE_TIMEOUT_MS
