@@ -802,6 +802,21 @@ class Pd::ProfessionalLearningControllerTest < ActionController::TestCase
     assert_equal [national_ws.id, regional_ws.id], JSON.parse(response.body)['workshops'].pluck('id')
   end
 
+  test 'workshop_catalog_data skips workshops with no sessions' do
+    rp = create(:regional_partner)
+    rp.mappings.find_or_create_by!(zip_code: '11111')
+    pm = create(:program_manager, regional_partner: rp)
+    regional_ws = create(:byo_workshop, sessions: [session_on_day(1)], participant_group_type: 'Regional', organizer: pm)
+    create(:byo_workshop, num_sessions: 0, participant_group_type: 'Regional', organizer: pm)
+    national_ws = create(:byo_workshop, sessions: [session_on_day(2)], participant_group_type: 'National')
+    create(:byo_workshop, num_sessions: 0, participant_group_type: 'National')
+
+    get :workshop_catalog_data, params: {zip: '11111'}
+    assert_response :success
+
+    assert_equal [regional_ws.id, national_ws.id], JSON.parse(response.body)['workshops'].pluck('id')
+  end
+
   test 'workshop_catalog_data only returns workshops that are not hidden' do
     rp = create(:regional_partner)
     rp.mappings.find_or_create_by!(zip_code: '11111')
