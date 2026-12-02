@@ -1,113 +1,68 @@
 # Devcontainer
 
-This is a container to develop this repo in, in a codespace or on your own
-machine. It is the [docker/dev](../docker/dev/README.md) harness with two
-additions, layered on by `docker-compose.yml`:
-
-| | |
-|---|---|
-| `mysql` | [cdo-devdb](../.github/workflows/cdo-devdb-image.yml) in place of stock `mysql:8.0`. It carries `dashboard_development` seeded with the production curriculum, and `dashboard_test` prepared and seeded. |
-| `silo` | S3, emulated, with the buckets Rails expects. |
-
-Configuration is [docker/dev/dev.env](../docker/dev/dev.env). A `CDO_*`
-variable outranks `locals.yml`, so the container needs no `locals.yml` and
-ignores the database settings of one a native install left behind.
+This configuration runs the checkout in the `cdo-dev` image as user `cdo`,
+with MySQL, Redis, and a local S3 emulator. It layers
+[`docker-compose.yml`](docker-compose.yml) over
+[`docker/dev/compose.yaml`](../docker/dev/compose.yaml) and mounts the
+checkout at `/code-dot-org`. The configuration declares host requirements
+of 8 CPUs, 32 GB of memory, and 64 GB of storage.
 
 ## Start
 
-In a codespace, create one on your branch. On your own machine, give the
-container a clone of its own, then use VS Code's "Reopen in Container" or:
+Open the checkout in a Dev Containers client. On container creation,
+`on-create.sh` installs the `apps` and `frontend` Yarn dependencies and the
+repository's Git hooks. On each start through that client, `post-start.sh`
+updates the apps package for this checkout, downloading it from S3 when
+needed. If the update fails, it builds and unpacks the package locally.
+It then runs `rake build` with database seeding and the apps and studio
+builds disabled. The build still updates packages and migrates the
+database. The hook fails if a command fails. Its local package fallback
+covers apps only, not studio. A direct `docker compose start` does not run
+the Dev Containers hook.
 
-```shell
-devcontainer up --workspace-folder <clone>
-devcontainer exec --workspace-folder <clone> bash
+The app service runs `sleep infinity`, so start Rails in the container:
+
+```sh
+cd /code-dot-org
+bin/dashboard-server
 ```
 
-The first start runs both `yarn install`s. Every start runs `rake build`
-with seeding and the apps build off. That downloads the prebuilt apps
-package and applies the migrations newer than the database image. S3 holds
-a package only for a tree the staging server has built; on a branch that
-changes `apps/` or `frontend/`, the start builds the package instead, which
-takes far longer.
+Open <http://localhost:3000>. The configuration also forwards ports 9000
+(apps), 3036 (Vite), 9001 and 6006 (Storybook), and MySQL port 3306. It
+does not start those development servers. Compose publishes 3000, 9000,
+and 3036 on the host loopback address.
 
-```shell
-bin/dashboard-server        # then open the forwarded port 3000
-```
+The devcontainer serves an optimized apps package by default. Edits in
+`apps/src` therefore do not reach Rails through the apps dev server until
+the app service uses a local apps build. See
+[`docker/dev/README.md`](../docker/dev/README.md) and
+[`apps/README.md`](../apps/README.md) for the local build and dev server
+commands. The devcontainer's `CDO_USE_MY_APPS=false` and
+`CDO_OPTIMIZE_WEBPACK_ASSETS=true` settings override `docker/dev/dev.env`.
 
-`hostRequirements` asks for 8 cores, 32 GB of memory, and 64 GB of storage:
-the apps dev server, Rails, MySQL, and a test worker run at once.
+## Data and images
 
-To run images you built yourself, set `IMAGE` and `CDO_DEV_DB_IMAGE` in the
-environment that starts the container:
+By default, MySQL uses `ghcr.io/code-dot-org/cdo-devdb:latest`. Its data
+includes seeded dashboard development and test databases and a Pegasus
+development database. The default time zone is UTC. On first use, Compose
+copies the data into the `devdb-data` volume. Later starts use that volume,
+including after the image changes. `post-start.sh` skips seeding, so it
+does not refresh curriculum content in an existing volume.
 
-```shell
-docker build -f docker/dev/Dockerfile -t cdo-dev:local .
-.devcontainer/preseed-db.sh                  # seeds a database, about 40 minutes
-docker build -f .devcontainer/Dockerfile.db -t cdo-devdb:local .devcontainer
-```
+The `silo` service supplies local S3; `silo-buckets` creates its buckets
+before the app starts. The inherited `docker/dev/dev.env` supplies local
+database, Redis, AWS, and placeholder secret settings. This configuration
+does not require a `locals.yml` for those settings.
 
-## Daily work
+The [cdo-dev image workflow](../.github/workflows/cdo-dev-image.yml)
+publishes the development image from `staging`. The
+[cdo-devdb image workflow](../.github/workflows/cdo-devdb-image.yml)
+preseeds, smoke-tests, and publishes the MySQL image from `staging`; it
+also runs daily. Both default image references use the `latest` tag.
 
-```shell
-bin/dashboard-server                         # Rails on 3000
-bundle exec rails console
-./bin/mysql-client-dashboard-writer "SELECT COUNT(*) FROM levels"
-mysql -h mysql -uroot
-redis-cli -h redis ping
+## Linked worktrees
 
-cd frontend && yarn dev                      # Vite on 3036
-cd apps && yarn storybook                    # port 9001
-```
-
-```shell
-bundle exec spring testunit test/models/concept_test.rb   # dashboard
-cd apps     && yarn test:unit test/unit/gridUtilsTest.js  # apps
-cd frontend && yarn workspace @code-dot-org/e2e-tests test:ui:local
-./tools/hooks/pre-commit                                  # staged files only
-```
-
-- Dashboard controller tests need
-  `RAILS_ENV=test bundle exec rake assets:precompile`, then
-  `bundle exec spring stop`: Spring caches the asset manifest it saw at boot.
-- `yarn test:unit` needs `yarn build` to have run once.
-- If a Spring-backed command dies on a `mutex_m` conflict, run it with
-  `DISABLE_SPRING=1`.
-
-### Developing in apps/
-
-The container serves the prebuilt apps package, so an edit under `apps/src`
-does not reach the browser. To serve your own build, set
-`CDO_USE_MY_APPS=true` in each shell, then follow
-[docker/dev](../docker/dev/README.md#start-the-environment) from "Build the
-apps files" and browse port 9000.
-
-## The database outlives the container
-
-The first start copies the image's datadir into the `devdb-data` volume.
-`down` and rebuilding the container keep your writes, and each start
-applies the migrations newer than the volume. To start over from the
-latest pre-seed, delete the Codespace or run `docker compose down -v`.
-
-## Known limitations
-
-- Encrypted levels render hollow: `properties_encryption_key` is empty.
-- The S3 buckets start empty. Reads populate a few of them
-  (`lib/cdo/local_development/s3_emulation/`).
-- A branch that changes `apps/` and has not been through CI has no apps
-  package to download. The start command fails until you use the flow in
-  "Developing in apps/".
-- `better_errors` and `web-console` answer only 127.0.0.1, so the REPL on an
-  error page does not render. The stack trace does.
-- Do not run `bundle exec rake install`. It writes `.bundle/config` into the
-  checkout.
-- Only Playwright's chromium is in the image.
-- A checkout you also build natively shares `apps/build`, `node_modules`,
-  `dashboard/public` and `dashboard/tmp` with the container. Run one or the
-  other.
-- Not supported: curriculum PDFs, pegasus, Selenium UI tests, Karma.
-
-## Related docs
-
-- [SETUP.md](../SETUP.md): native install
-- [docker/README.md](../docker/README.md): the image family
-- [frontend/packages/e2e-tests/README.md](../frontend/packages/e2e-tests/README.md): the Playwright suite
+The linked-worktree Git mount described in `docker/dev/README.md` is not
+loaded here: `devcontainer.json` lists two Compose files explicitly, so
+`docker/dev/compose.override.yaml` is ignored. A linked worktree needs
+its Git common directory mounted through a listed Compose file.
