@@ -2445,10 +2445,13 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                 reinitBefore: sourcesReinitializedCount,
               };
             }
-            // After Start Over the project names none of these pictures.
-            const scenePictures = scenes.map(scene => scene.thumbnail?.url);
+            // Start Over replaces every scene, so the scenes' thumbnail files
+            // are unused afterwards and can be deleted.
+            const sceneThumbnailUrls = scenes.map(
+              scene => scene.thumbnail?.url
+            );
             startOver();
-            scenePictures.forEach(url => void reclaimAsset(url));
+            sceneThumbnailUrls.forEach(url => void reclaimAsset(url));
             setShowStartOver(false);
             if (leaving) {
               dispatch(navigateToLevelId(firstLevelId));
