@@ -1,7 +1,7 @@
 # Devcontainer
 
-Open this checkout in VS Code or Codespaces, or run `devcontainer up` from
-the checkout root. Open <http://localhost:9000> when the apps server starts.
+Open the repository in VS Code or Codespaces, or run `devcontainer up` from
+the repository root. Open <http://localhost:9000> when the apps server starts.
 It proxies pages to Rails on port 3000 and hot reloads edits under `apps/src`.
 
 Host requirements: 4 CPUs, 16 GB of memory, 64 GB of storage.
