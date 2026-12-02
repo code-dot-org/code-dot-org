@@ -58,4 +58,16 @@ function speak(text: string) {
   return utterance;
 }
 
-export {onTtsAvailable, isTtsAvailable, isBrowserTtsEnabledForLocale, speak};
+const cancel = () => synth?.cancel();
+const pause = () => synth?.pause();
+const resume = () => synth?.resume();
+
+export {
+  onTtsAvailable,
+  isTtsAvailable,
+  isBrowserTtsEnabledForLocale,
+  speak,
+  cancel,
+  pause,
+  resume,
+};
