@@ -17,10 +17,14 @@ jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
 
 // Mock CSRF token
 const mockCSRFToken = 'mock-csrf-token';
+const realQuerySelector = document.querySelector.bind(document);
+// Emotion looks up its <style> tags through querySelector too.
 Object.defineProperty(document, 'querySelector', {
-  value: jest.fn().mockReturnValue({
-    getAttribute: jest.fn().mockReturnValue(mockCSRFToken),
-  }),
+  value: jest.fn(selector =>
+    selector === 'meta[name="csrf-token"]'
+      ? {getAttribute: jest.fn().mockReturnValue(mockCSRFToken)}
+      : realQuerySelector(selector)
+  ),
   writable: true,
 });
 
