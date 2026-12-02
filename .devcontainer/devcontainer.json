@@ -10,13 +10,6 @@
   // This runs on every start from VS Code, a Codespace, or the devcontainer CLI.
   "postStartCommand": ".devcontainer/post-start.sh",
 
-  // Port 9000 is the apps dev server: it proxies pages to Rails on 3000
-  // and hot-reloads an edit under apps/src.
-  "postAttachCommand": {
-    "rails": "bin/dashboard-server",
-    "apps": "cd apps && yarn start --rspack"
-  },
-
   // Minimum requirements for CodeAI on Codespaces.
   "hostRequirements": {
     "cpus": 4,
