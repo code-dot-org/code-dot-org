@@ -4,6 +4,7 @@ import {
   MARGIN,
   MAX_TEXT_LENGTH,
   RADIUS,
+  spokenBubble,
   TAIL_HEIGHT,
   TAIL_LEAD,
   wrapText,
@@ -137,5 +138,16 @@ describe('capHeight', () => {
     const p5 = {drawingContext: {measureText: () => ({})}};
     expect(capHeight(p5, 'Nothing', 20)).toBe(14);
     expect(capHeight({}, 'Nothing', 10)).toBe(7);
+  });
+});
+
+describe('spokenBubble', () => {
+  it('names the speaker, and says when it thinks', () => {
+    expect(spokenBubble('Hero', 'Hi!')).toBe('Hero says: Hi!');
+    expect(spokenBubble('Hero', 'Hmm.', 'think')).toBe('Hero thinks: Hmm.');
+  });
+
+  it('reads the words alone with no speaker', () => {
+    expect(spokenBubble(undefined, 'Hi!')).toBe('Hi!');
   });
 });
