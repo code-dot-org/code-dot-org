@@ -148,6 +148,7 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
             onChange={event => setSearch(event.target.value)}
             className={styles.searchField}
             size="s"
+            color="gray"
           />
         </div>
       </div>

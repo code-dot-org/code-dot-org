@@ -30,7 +30,8 @@
   z-index: 1;
 }
 
-.searchField {
+// Under .search to outrank TextField's own input rules.
+.search .searchField {
   width: 100%;
   min-width: 0;
 
@@ -38,6 +39,7 @@
     box-sizing: border-box;
     width: 100%;
     padding-left: 36px;
+    border-radius: var(--shape-sm);
   }
 }
 
