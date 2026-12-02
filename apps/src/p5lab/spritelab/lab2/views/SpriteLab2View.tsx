@@ -196,6 +196,7 @@ import {useObjectives, usePlayProgress} from './useObjectives';
 import usePicturesSheet from './usePicturesSheet';
 import usePreviewRefresh from './usePreviewRefresh';
 import useProjectPicture from './useProjectPicture';
+import useReclaimAsset from './useReclaimAsset';
 import useReleaseRemovedImages from './useReleaseRemovedImages';
 import useReportImageLoadFailures from './useReportImageLoadFailures';
 import useSceneEditing from './useSceneEditing';
@@ -421,6 +422,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const isRunning = useAppSelector(state => state.runState.isRunning);
   const isBlockedAbuse = useAppSelector(state => state.lab.isBlockedAbuse);
   const releaseRemovedImages = useReleaseRemovedImages();
+  const reclaimAsset = useReclaimAsset();
   const hasRun = useAppSelector(state => state.spriteLab2.hasRun);
   // Analytics only for a student working on their own level: not for someone
   // playing or viewing another person's project, nor in level edit mode.
@@ -2443,7 +2445,10 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                 reinitBefore: sourcesReinitializedCount,
               };
             }
+            // After Start Over the project names none of these pictures.
+            const scenePictures = scenes.map(scene => scene.thumbnail?.url);
             startOver();
+            scenePictures.forEach(url => void reclaimAsset(url));
             setShowStartOver(false);
             if (leaving) {
               dispatch(navigateToLevelId(firstLevelId));
