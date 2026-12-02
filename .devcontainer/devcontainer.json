@@ -10,6 +10,13 @@
   // This runs on every start through a Dev Containers client.
   "postStartCommand": ".devcontainer/post-start.sh",
 
+  // Port 9000 is the apps dev server: it proxies pages to Rails on 3000
+  // and hot-reloads an edit under apps/src.
+  "postAttachCommand": {
+    "rails": "bin/dashboard-server",
+    "apps": "cd apps && yarn start"
+  },
+
   // Memory and storage cover the apps webpack dev server, Rails, MySQL,
   // and a jest worker running at once, plus node_modules and the built
   // apps packages. More CPUs make yarn install faster.

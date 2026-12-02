@@ -10,35 +10,26 @@ of 8 CPUs, 32 GB of memory, and 64 GB of storage.
 ## Start
 
 Open the checkout in a Dev Containers client. On container creation,
-`on-create.sh` installs the `apps` and `frontend` Yarn dependencies and the
-repository's Git hooks. On each start through that client, `post-start.sh`
-updates the apps package for this checkout, downloading it from S3 when
-needed. If the update fails, it builds and unpacks the package locally.
-It then runs `rake build` with database seeding and the apps and studio
-builds disabled. The build still updates packages and migrates the
-database. The hook fails if a command fails. Its local package fallback
-covers apps only, not studio. A direct `docker compose start` does not run
-the Dev Containers hook.
+`onCreateCommand` runs `on-create.sh` to install the `apps` and `frontend`
+Yarn dependencies and the repository's Git hooks. On each start through
+that client, `postStartCommand` runs `post-start.sh`. It runs `rake build`
+with database seeding and the apps and studio builds disabled. The build
+still runs the package tasks and migrates the database. The hook fails if
+the build fails. A direct `docker compose start` does not run these hooks.
 
-The app service runs `sleep infinity`, so start Rails in the container:
+The app service runs `sleep infinity`. When a client attaches,
+`postAttachCommand` starts Rails with `bin/dashboard-server` and the apps
+dev server with `yarn start` in `apps/`. Open <http://localhost:9000>. The
+apps server proxies page requests to Rails on port 3000 and hot-reloads
+edits under `apps/src`. Port 3000 reaches Rails directly.
 
-```sh
-cd /code-dot-org
-bin/dashboard-server
-```
-
-Open <http://localhost:3000>. The configuration also forwards ports 9000
-(apps), 3036 (Vite), 9001 and 6006 (Storybook), and MySQL port 3306. It
-does not start those development servers. Compose publishes 3000, 9000,
-and 3036 on the host loopback address.
-
-The devcontainer serves an optimized apps package by default. Edits in
-`apps/src` therefore do not reach Rails through the apps dev server until
-the app service uses a local apps build. See
-[`docker/dev/README.md`](../docker/dev/README.md) and
-[`apps/README.md`](../apps/README.md) for the local build and dev server
-commands. The devcontainer's `CDO_USE_MY_APPS=false` and
-`CDO_OPTIMIZE_WEBPACK_ASSETS=true` settings override `docker/dev/dev.env`.
+The app service inherits `CDO_USE_MY_APPS=true` and
+`CDO_OPTIMIZE_WEBPACK_ASSETS=false` from `docker/dev/dev.env`, so Dashboard
+uses the local, unoptimized apps build. The configuration also forwards
+ports 3036 (Vite), 9001 and 6006 (Storybook), and MySQL port 3306. It does
+not start Vite or Storybook. Compose publishes 3000, 9000, and 3036 on the
+host loopback address. See [`docker/dev/README.md`](../docker/dev/README.md)
+and [`apps/README.md`](../apps/README.md) for manual server commands.
 
 ## Data and images
 

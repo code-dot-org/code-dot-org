@@ -46,10 +46,6 @@ services:
   app:
     image: ${IMAGE:-ghcr.io/code-dot-org/cdo-dev:latest}
     environment:
-      # Serve the prebuilt apps package `rake build` downloads.
-      CDO_USE_MY_APPS: "false"
-      # The prebuilt package is an optimized build; its pages need the split chunks.
-      CDO_OPTIMIZE_WEBPACK_ASSETS: "true"
       CDO_AWS_S3_EMULATED: "true"
       CDO_AWS_S3_ENDPOINT: http://silo:9002
       # Keeps the apps dev server inside a laptop's memory (apps/README.md).
