@@ -215,6 +215,87 @@ class AichatAiHelperTest < ActionView::TestCase
     end
   end
 
+  describe '.any_assets?' do
+    let(:with_assets) {{'chatMessageText' => 'look', 'assets' => [{'filename' => 'a.png', 'source' => 'project'}]}}
+    let(:without_assets) {{'chatMessageText' => 'hi'}}
+
+    it 'is true when the new message has assets' do
+      _(AichatAiHelper.any_assets?([without_assets], with_assets)).must_equal true
+    end
+
+    it 'is true when a stored message has assets' do
+      _(AichatAiHelper.any_assets?([without_assets, with_assets], without_assets)).must_equal true
+    end
+
+    it 'is false for text-only messages, empty asset lists and nil history' do
+      _(AichatAiHelper.any_assets?([without_assets], without_assets.merge('assets' => []))).must_equal false
+      _(AichatAiHelper.any_assets?(nil, without_assets)).must_equal false
+    end
+  end
+
+  describe '.project_channel_id' do
+    let(:user) {create(:user)}
+    let(:project_storage) {create(:project_storage, user_id: user.id)}
+    let(:project) {create(:project, storage_id: project_storage.id)}
+
+    it 'encrypts the storage id of the user and the project id' do
+      channel_id = AichatAiHelper.project_channel_id(user.id, project.id)
+
+      _(storage_decrypt_channel_id(channel_id)).must_equal [project_storage.id, project.id]
+    end
+
+    it 'returns the project uuid when project-uuid-in-url is on' do
+      project_id = project.id
+      DCDO.stubs(:get).with('project-uuid-in-url', false).returns(true)
+
+      _(AichatAiHelper.project_channel_id(user.id, project_id)).must_equal project.uuid
+    end
+
+    it 'raises when the user has no project storage' do
+      _(-> {AichatAiHelper.project_channel_id(user.id, 1)}).must_raise ArgumentError
+    end
+  end
+
+  describe '.get_openai_assistant_response' do
+    let(:customizations) {{'selectedModelId' => SharedConstants::AI_CHAT_MODEL_IDS[:CHATGPT], 'temperature' => 0.5}}
+    let(:text_message) {{'chatMessageText' => 'hi'}}
+    let(:asset_message) {{'chatMessageText' => 'look', 'assets' => [{'filename' => 'a.png', 'source' => 'project'}]}}
+
+    before do
+      client = mock('client')
+      client.stubs(:get_response).returns('response')
+      AichatAiHelper.stubs(:create_ai_client_instance).returns(client)
+      AichatAiHelper.stubs(:create_ai_client_instance_legacy).returns(client)
+    end
+
+    def expect_channel_id(channel_id)
+      AichatAiHelper.expects(:get_config_request_context).
+        with {|*args| args[7] == channel_id}.
+        returns([nil, nil, nil])
+    end
+
+    it 'skips the channel id lookup for text-only chats' do
+      AichatAiHelper.expects(:project_channel_id).never
+      expect_channel_id(nil)
+
+      AichatAiHelper.get_openai_assistant_response(customizations, [text_message], text_message, 1, 2, 3)
+    end
+
+    it 'looks up the channel id when a message has assets' do
+      AichatAiHelper.expects(:project_channel_id).with(3, 2).returns('channel')
+      expect_channel_id('channel')
+
+      AichatAiHelper.get_openai_assistant_response(customizations, [text_message], asset_message, 1, 2, 3)
+    end
+
+    it 'skips the channel id lookup without a project' do
+      AichatAiHelper.expects(:project_channel_id).never
+      expect_channel_id(nil)
+
+      AichatAiHelper.get_openai_assistant_response(customizations, [], asset_message, 1, nil, 3)
+    end
+  end
+
   describe '.build_request_attributes' do
     let(:stored_messages) do
       [
