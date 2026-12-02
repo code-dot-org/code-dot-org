@@ -9,7 +9,14 @@ class AiPromptManagementController < ApplicationController
     return render(status: response[:status], json: response[:json])
   end
 
+  def get_arize_prompt
+    prompt_name = prompt_params[:name]
+    tag = prompt_params[:tag].presence || "production"
+    response = ArizeHelper.fetch_prompt(prompt_name, tag: tag)
+    render(status: response[:status], json: response[:json])
+  end
+
   private def prompt_params
-    params.permit(:name)
+    params.permit(:name, :tag)
   end
 end
