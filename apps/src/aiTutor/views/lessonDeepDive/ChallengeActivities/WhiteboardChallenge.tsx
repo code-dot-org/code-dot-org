@@ -9,7 +9,6 @@ import React, {FC, useCallback, useEffect, useRef, useState} from 'react';
 import AichatContextManager from '@cdo/apps/aichat/aichatContextManager';
 import {getClientApi} from '@cdo/apps/aichat/api/client';
 import PixelEditor, {
-  PixelEditorHistory,
   PixelEditorParts,
   ToolbarItem,
 } from '@cdo/apps/pixelEditor/PixelEditor';
@@ -177,11 +176,6 @@ const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
     };
   }, [starterImageUrl]);
 
-  const handleHistoryChange = useCallback(
-    (history: PixelEditorHistory) => setEdited(history.canUndo),
-    []
-  );
-
   const handleEditorSave = useCallback((dataUri: string) => {
     saveReceiverRef.current?.(dataUri);
   }, []);
@@ -341,7 +335,7 @@ const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
             fit="container"
             toolbarLayout="row"
             readOnly={submitted}
-            onHistoryChange={handleHistoryChange}
+            onEditedChange={setEdited}
             onSave={handleEditorSave}
             canvasClassName={styles.board}
           >

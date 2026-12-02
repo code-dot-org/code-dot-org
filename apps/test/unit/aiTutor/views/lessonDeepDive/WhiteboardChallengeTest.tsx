@@ -41,8 +41,9 @@ const SAVED_PNG = 'data:image/png;base64,cG5nLWJ5dGVz';
 let mockCanSave = true;
 
 // The pixel editor draws on a canvas, which jsdom lacks. The stub keeps the
-// host contract: it lays out its parts through children, reports strokes and
-// undo through onHistoryChange, and its save calls onSave synchronously.
+// host contract: it lays out its parts through children, reports undo
+// through onHistoryChange and edits through onEditedChange, and its save
+// calls onSave synchronously.
 jest.mock('@cdo/apps/pixelEditor/PixelEditor', () => {
   const React = require('react');
   return {
@@ -52,15 +53,18 @@ jest.mock('@cdo/apps/pixelEditor/PixelEditor', () => {
       readOnly?: boolean;
       onSave: (dataUri: string, meta: object) => void;
       onHistoryChange?: (history: object) => void;
+      onEditedChange?: (edited: boolean) => void;
       children: (parts: object) => React.ReactNode;
     }) => {
-      const history = (canUndo: boolean) =>
+      const history = (canUndo: boolean, edited: boolean) => {
         props.onHistoryChange?.({
           canUndo,
           canRedo: false,
           undo: () => {},
           redo: () => {},
         });
+        props.onEditedChange?.(edited);
+      };
       return React.createElement(
         'div',
         null,
@@ -74,13 +78,24 @@ jest.mock('@cdo/apps/pixelEditor/PixelEditor', () => {
           themeMode: 'dark',
           toolbar: React.createElement(
             'button',
-            {type: 'button', onClick: () => history(true)},
+            {type: 'button', onClick: () => history(true, true)},
             'Draw something'
           ),
           canvas: React.createElement(
-            'button',
-            {type: 'button', onClick: () => history(false)},
-            'Undo everything'
+            'div',
+            null,
+            React.createElement(
+              'button',
+              {type: 'button', onClick: () => history(false, false)},
+              'Undo everything'
+            ),
+            // The undo history is trimmed, so it can run out while the
+            // oldest strokes remain on the board.
+            React.createElement(
+              'button',
+              {type: 'button', onClick: () => history(false, true)},
+              'Exhaust undo history'
+            )
           ),
           save: () => props.onSave(SAVED_PNG, {}),
           canSave: mockCanSave,
@@ -308,6 +323,22 @@ describe('WhiteboardChallenge', () => {
 
     fireEvent.click(screen.getByRole('button', {name: 'Undo everything'}));
     expect(screen.getByRole('button', {name: 'Submit'})).toBeDisabled();
+  });
+
+  it('stays submittable when the undo history runs out with strokes left', () => {
+    render(
+      <Harness
+        challengeId={5}
+        submitted={false}
+        submitCallback={jest.fn()}
+        explanationType={ExplanationTypes.TEXT}
+        textExplanation="My explanation"
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', {name: 'Draw something'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Exhaust undo history'}));
+    expect(screen.getByRole('button', {name: 'Submit'})).toBeEnabled();
   });
 
   it('opens the editor on a blank board without a starter image', () => {

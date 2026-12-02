@@ -56,15 +56,15 @@ jest.mock(
 let mockCanSave = true;
 
 // The pixel editor draws on a canvas, which jsdom lacks. The stub's button
-// reports a stroke through onHistoryChange (which enables the submit
-// button), and its save hands back a PNG synchronously, as the real one does.
+// reports a stroke through onEditedChange (which enables the submit button),
+// and its save hands back a PNG synchronously, as the real one does.
 jest.mock('@cdo/apps/pixelEditor/PixelEditor', () => {
   const React = require('react');
   return {
     __esModule: true,
     default: (props: {
       onSave: (dataUri: string, meta: object) => void;
-      onHistoryChange?: (history: object) => void;
+      onEditedChange?: (edited: boolean) => void;
       children: (parts: object) => React.ReactNode;
     }) =>
       props.children({
@@ -75,13 +75,7 @@ jest.mock('@cdo/apps/pixelEditor/PixelEditor', () => {
           'button',
           {
             type: 'button',
-            onClick: () =>
-              props.onHistoryChange?.({
-                canUndo: true,
-                canRedo: false,
-                undo: () => {},
-                redo: () => {},
-              }),
+            onClick: () => props.onEditedChange?.(true),
           },
           'Draw something'
         ),

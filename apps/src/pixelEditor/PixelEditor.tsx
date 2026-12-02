@@ -178,6 +178,8 @@ export interface PixelEditorProps {
   // Fires with undo and redo whenever what they can do changes, for a host
   // drawing its own buttons.
   onHistoryChange?: (history: PixelEditorHistory) => void;
+  // Fires with PixelEditorParts.edited whenever it changes.
+  onEditedChange?: (edited: boolean) => void;
   // Added to the canvas box, e.g. to drop its border inside a host's frame.
   canvasClassName?: string;
   // The only colors offered: the color square opens these as square
@@ -222,6 +224,7 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
   toolbarLayout = 'column',
   hostUndoRedo = false,
   onHistoryChange,
+  onEditedChange,
   canvasClassName,
   palette,
   startColor,
@@ -337,6 +340,10 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
   const undoStackRef = useRef<Uint8ClampedArray[]>([]);
   const redoStackRef = useRef<Uint8ClampedArray[]>([]);
   const [historyVersion, setHistoryVersion] = useState(0);
+  // Operations applied since the image opened, net of undo and redo. The
+  // undo stack is trimmed to a byte budget, so its length can reach zero
+  // while trimmed operations still mark the picture.
+  const editDepthRef = useRef(0);
   const onEditRef = useRef(onEdit);
   onEditRef.current = onEdit;
 
@@ -386,6 +393,7 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
       stack.shift();
     }
     redoStackRef.current = [];
+    editDepthRef.current += 1;
     setHistoryVersion(v => v + 1);
   }, []);
 
@@ -501,6 +509,7 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
     if (current) {
       redoStackRef.current.push(current);
     }
+    editDepthRef.current -= 1;
     restoreSnapshot(previous);
     repaint();
     setHistoryVersion(v => v + 1);
@@ -515,6 +524,7 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
     if (current) {
       undoStackRef.current.push(current);
     }
+    editDepthRef.current += 1;
     restoreSnapshot(next);
     repaint();
     setHistoryVersion(v => v + 1);
@@ -586,6 +596,7 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
       // A new picture is a new history.
       undoStackRef.current = [];
       redoStackRef.current = [];
+      editDepthRef.current = 0;
       setHistoryVersion(v => v + 1);
       setLoadVersion(v => v + 1);
       setLoaded(true);
@@ -1421,9 +1432,13 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
   // stacks themselves live in refs.
   const canUndo = historyVersion >= 0 && undoStackRef.current.length > 0;
   const canRedo = historyVersion >= 0 && redoStackRef.current.length > 0;
+  const edited = historyVersion >= 0 && editDepthRef.current > 0;
   useEffect(() => {
     onHistoryChange?.({canUndo, canRedo, undo, redo});
   }, [onHistoryChange, canUndo, canRedo, undo, redo]);
+  useEffect(() => {
+    onEditedChange?.(edited);
+  }, [onEditedChange, edited]);
 
   // A color chosen with the eyedropper in hand is for the tool the student
   // was using before it. The eyedropper would only pick another color over
@@ -1460,6 +1475,7 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
       onCancel={putToolBack}
       recentColors={recentColors}
       palette={palette}
+      disabled={readOnly}
     />
   );
 
@@ -1520,7 +1536,7 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
     ready: loaded || loadError,
     loadError,
     canSave: loaded,
-    edited: canUndo,
+    edited,
     save: handleSave,
     snapshot: () => {
       const display = displayRef.current;
