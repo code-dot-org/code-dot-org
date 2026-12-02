@@ -150,4 +150,9 @@ describe('spokenBubble', () => {
   it('reads the words alone with no speaker', () => {
     expect(spokenBubble(undefined, 'Hi!')).toBe('Hi!');
   });
+
+  it('keeps blank words blank, so nothing is read', () => {
+    expect(spokenBubble('Hero', '')).toBe('');
+    expect(spokenBubble('Hero', '  ', 'think')).toBe('  ');
+  });
 });

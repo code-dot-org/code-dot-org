@@ -436,7 +436,7 @@ export function spokenBubble(
   text: string,
   bubbleType?: string
 ): string {
-  if (!speaker) {
+  if (!speaker || !text.trim()) {
     return text;
   }
   return `${speaker} ${bubbleType === 'think' ? 'thinks' : 'says'}: ${text}`;

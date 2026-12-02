@@ -801,8 +801,12 @@ export default class SpriteLab2Engine extends SpriteLab {
     };
     const addSpeechBubble = library.addSpeechBubble;
     library.addSpeechBubble = function (sprite, text, seconds, bubbleType) {
+      const type = bubbleType || 'say';
       const repeated = this.speechBubbles.some(
-        bubble => bubble.sprite === sprite && bubble.text === text
+        bubble =>
+          bubble.sprite === sprite &&
+          bubble.text === text &&
+          (bubble.bubbleType || 'say') === type
       );
       const id = addSpeechBubble.apply(this, arguments);
       if (!repeated && engine.onSpeech) {
