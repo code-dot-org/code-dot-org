@@ -272,7 +272,8 @@ class Pd::ProfessionalLearningController < ApplicationController
 
   # Whether the workshop's first session starts after today in the workshop's time zone.
   private def upcoming?(workshop)
-    start = workshop.sessions.first.try(:start)
+    start = workshop.sessions.first&.start
+    return false unless start
     start_date = workshop.time_zone ? start.in_time_zone(workshop.time_zone).to_date : start.to_date
     start_date > Time.now.in_time_zone(workshop.time_zone || 'America/Chicago').to_date
   end

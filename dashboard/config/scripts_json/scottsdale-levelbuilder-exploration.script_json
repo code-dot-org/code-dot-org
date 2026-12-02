@@ -9,7 +9,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-11-24 02:52:42 UTC",
+    "serialized_at": "2026-11-30 01:11:48 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -1009,6 +1009,8 @@
       "position": 2,
       "properties": {
         "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Direct students to Step 1 on their activity guide. Have students work with their partner to decide what a correct answer needs to include, what would make an answer unacceptable, and write their team’s accuracy criteria — the standard they use to score the chatbot’s responses later in Step 3.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Listen for criteria that are too vague to actually score against later, like “it should be good” or “it should make sense.” Push pairs toward something specific and checkable — does it need to match a fact exactly? Does it need to admit when it’s not sure? If a pair is stuck, ask: “If the chatbot gave a confident-sounding answer that was wrong, how would you even know?”",
+        "duration": "8",
+        "name": "Test and Reflect",
         "tips": [
           {
             "type": "teachingTip",
@@ -1081,7 +1083,7 @@
       "key": "8d25f062-317a-4a5f-b727-6feb28fe8999",
       "position": 1,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Question of the Day and give students a moment to think about what they learned today. Facilitate a whole-class discussion — invite a few students to share the pattern their team found in Step 4, and a few others to share their answer from Level 3 about who would be affected. Tie the discussion back to today’s lesson objectives. Listen for students connecting specific chatbot behavior to real consequences, not just general statements about AI being risky."
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the lesson objectives."
       },
       "seeding_key": {
         "activity_section.key": "8d25f062-317a-4a5f-b727-6feb28fe8999",
@@ -1092,10 +1094,21 @@
       "key": "1d5b291e-c274-46c3-ad7b-bdd17d5c5496",
       "position": 2,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Teachers and students should complete the end of lesson survey."
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Question of the Day and give students a moment to think about what they learned today. Facilitate a whole-class discussion — invite a few students to share the pattern their team found in Step 4, and a few others to share their answer from Level 3 about who would be affected. Tie the discussion back to today’s lesson objectives. Listen for students connecting specific chatbot behavior to real consequences, not just general statements about AI being risky."
       },
       "seeding_key": {
         "activity_section.key": "1d5b291e-c274-46c3-ad7b-bdd17d5c5496",
+        "lesson_activity.key": "52c84f54-0bf6-434e-8671-95b37b37a86a"
+      }
+    },
+    {
+      "key": "70133d2d-5d7c-4664-9e55-f47a022995cf",
+      "position": 3,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Teachers and students should complete the end of lesson survey."
+      },
+      "seeding_key": {
+        "activity_section.key": "70133d2d-5d7c-4664-9e55-f47a022995cf",
         "lesson_activity.key": "52c84f54-0bf6-434e-8671-95b37b37a86a"
       }
     },
