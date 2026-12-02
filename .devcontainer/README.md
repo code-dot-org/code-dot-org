@@ -5,7 +5,7 @@ with MySQL, Redis, and a local S3 emulator. It layers
 [`docker-compose.yml`](docker-compose.yml) over
 [`docker/dev/compose.yaml`](../docker/dev/compose.yaml) and mounts the
 checkout at `/code-dot-org`. The configuration declares host requirements
-of 8 CPUs, 32 GB of memory, and 64 GB of storage.
+of 4 CPUs, 16 GB of memory, and 64 GB of storage.
 
 ## Start
 
