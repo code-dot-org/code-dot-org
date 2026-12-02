@@ -49,7 +49,6 @@ services:
       CDO_AWS_S3_EMULATED: "true"
       CDO_AWS_S3_ENDPOINT: http://silo:9002
       # Keeps the apps dev server inside a laptop's memory (apps/README.md).
-      APPS_DEVTOOL: eval
       SKIP_TYPECHECK: "1"
       NODE_OPTIONS: --max-old-space-size=8192
     volumes:

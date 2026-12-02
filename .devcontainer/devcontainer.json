@@ -14,7 +14,7 @@
   // and hot-reloads an edit under apps/src.
   "postAttachCommand": {
     "rails": "bin/dashboard-server",
-    "apps": "cd apps && yarn start"
+    "apps": "cd apps && yarn start --rspack"
   },
 
   // Minimum requirements for CodeAI on Codespaces.

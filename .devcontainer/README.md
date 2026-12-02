@@ -10,7 +10,7 @@ Host requirements: 4 CPUs, 16 GB of memory, 64 GB of storage.
 | --- | --- |
 | Container creation | `on-create.sh` installs Yarn dependencies in `apps/` and `frontend/`, then installs Git hooks. |
 | Each devcontainer start | `post-start.sh` runs `rake build` with seeding and the apps and studio builds disabled. |
-| Each attach | `postAttachCommand` starts Rails with `bin/dashboard-server` and the apps server with `yarn start` in `apps/`. |
+| Each attach | `postAttachCommand` starts Rails with `bin/dashboard-server` and the apps server with `yarn start --rspack` in `apps/`. |
 
 Compose starts MySQL, Redis, and local S3 (`silo`). MySQL defaults to
 `ghcr.io/code-dot-org/cdo-devdb:latest`. On first use, its data is copied
