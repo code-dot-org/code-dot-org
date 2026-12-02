@@ -46,6 +46,9 @@ words="$(q 'SELECT COUNT(*) FROM dashboard_test.secret_words')"
 test "$words" -gt 0 \
   || { echo "test database is unseeded: secret_words is empty" >&2; exit 1; }
 
+test "$(q "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'pegasus_development'")" -gt 0 \
+  || { echo "the pegasus_development database is missing or empty" >&2; exit 1; }
+
 # SETUP.md wants +00:00 globally. It comes from the image's CMD, so it
 # survives a container recreate where SET PERSIST would not.
 tz="$(q 'SELECT @@global.time_zone')"

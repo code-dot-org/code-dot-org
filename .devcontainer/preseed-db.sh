@@ -12,9 +12,11 @@ docker compose up -d --wait mysql
 # seed:production checks rubrics against S3 unless S3 is emulated.
 docker compose run --rm -e CDO_AWS_S3_EMULATED=true app bash -ec '
   cd dashboard
-  bundle exec rake db:provision_sql_users
   bundle exec rake dashboard:setup_db seed:production
-  RAILS_ENV=test bundle exec rake db:create db:test:prepare'
+  RAILS_ENV=test bundle exec rake db:create db:test:prepare
+  # In development, db:migrate reads Pegasus tables.
+  cd ../pegasus
+  bundle exec rake pegasus:setup_db'
 docker compose stop mysql
 
 db="$(docker compose ps -aq mysql)"
