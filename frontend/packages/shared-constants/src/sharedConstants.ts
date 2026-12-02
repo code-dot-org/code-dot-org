@@ -372,6 +372,10 @@ export const AiChatProviders = {
   "OPENAI": "openai"
 } as const;
 
+export const AiChatRateLimitReasons = {
+  "DAILY_LIMIT": "daily_limit"
+} as const;
+
 export const AiChatProviderByModelId = {
   "gemini-2.0-flash": "google",
   "gemini-2.5-flash": "google",

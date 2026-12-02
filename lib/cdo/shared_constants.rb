@@ -903,6 +903,11 @@ module SharedConstants
     OPENAI: "openai",
   }
 
+  # The `reason` field of a 429 body from Rails or the AI gateway.
+  AI_CHAT_RATE_LIMIT_REASONS = {
+    DAILY_LIMIT: "daily_limit",
+  }
+
   # Models absent here (Mistral, served from SageMaker) are never blocked.
   AI_CHAT_PROVIDER_BY_MODEL_ID = AI_CHAT_GEMINI_MODEL_IDS.to_h {|id| [id, AI_CHAT_PROVIDERS[:GOOGLE]]}.
     merge(

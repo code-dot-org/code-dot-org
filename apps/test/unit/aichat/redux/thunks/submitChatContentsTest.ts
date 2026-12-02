@@ -17,9 +17,11 @@ import {
 } from '@cdo/apps/aichat/types';
 import {Role} from '@cdo/apps/aiComponentLibrary/chatMessage/types';
 import {sendProgressReport} from '@cdo/apps/code-studio/progressRedux';
+import {NetworkError} from '@cdo/apps/util/HttpClient';
 import {
   AiChatClientTypes,
   AiChatModelIds,
+  AiChatRateLimitReasons,
   AiInteractionStatus as Status,
 } from '@cdo/generated-scripts/sharedConstants';
 
@@ -301,6 +303,60 @@ describe('submitChatContents', () => {
           role: Role.ASSISTANT,
           status: Status.ERROR,
           chatMessageText: 'Error: service account missing',
+        }),
+      ])
+    );
+  });
+
+  it('tells the student when they have hit the daily limit', async () => {
+    mockPostAichatCompletionMessage.mockRejectedValue(
+      new NetworkError(
+        '429',
+        new Response(
+          JSON.stringify({reason: AiChatRateLimitReasons.DAILY_LIMIT}),
+          {status: 429}
+        )
+      )
+    );
+    const store = makeStore();
+
+    await store.dispatch(
+      submitChatContents({
+        text: 'Hello',
+        modelParameters,
+        clientType: AiChatClientTypes.AI_TUTOR,
+      })
+    );
+
+    expect(store.getState().aichat.chatEventsCurrent).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          notificationType: 'error',
+          text: expect.stringContaining("today's limit"),
+        }),
+      ])
+    );
+  });
+
+  it('shows the per-minute message for a 429 without a reason', async () => {
+    mockPostAichatCompletionMessage.mockRejectedValue(
+      new NetworkError('429', new Response(null, {status: 429}))
+    );
+    const store = makeStore();
+
+    await store.dispatch(
+      submitChatContents({
+        text: 'Hello',
+        modelParameters,
+        clientType: AiChatClientTypes.AI_TUTOR,
+      })
+    );
+
+    expect(store.getState().aichat.chatEventsCurrent).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          notificationType: 'error',
+          text: expect.stringContaining('in the last minute'),
         }),
       ])
     );
