@@ -179,6 +179,8 @@ class Quiz < Level
   # True when the teacher has released a lockable lesson holding this Quiz to user read-only ("Show answers").
   def read_only_for?(user, unit_id)
     lockable_script_levels(unit_id).any? do |script_level|
+      # The read-only flag is never cleared, so it is still set after the lesson
+      # automatically relocks. When the lesson is locked, locked takes precedence.
       next false if script_level.locked?(user)
       lock_level = script_level.lesson.script_levels.last
       UserLevel.find_by(user: user, script_id: unit_id, level: lock_level.oldest_active_level)&.readonly_answers?
