@@ -261,6 +261,8 @@ export default function useQuizBuilderQuestions(
         return;
       }
       bankQuestionIds.current.add(question.id);
+      // A removed question re-added before Save quiz must not still be deleted.
+      setDeleteQuestionIds(prev => prev.filter(id => id !== question.id));
       setQuestionsById(prev => ({...prev, [question.id]: question}));
       setLayout(prev => {
         const next = prev.map(questionIds => [...questionIds]);

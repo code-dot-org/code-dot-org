@@ -612,6 +612,27 @@ describe('useQuizBuilderQuestions', () => {
       const body = JSON.parse(putSpy.mock.calls[0][1]);
       expect(body.deleteQuestionIds).toEqual([]);
     });
+
+    it('cancels the deletion of a removed question added back before saving', async () => {
+      putSpy.mockResolvedValue({
+        json: async () => ({version: 6, placements: []}),
+      } as Response);
+      const {result} = await renderLoaded();
+
+      await act(async () => {
+        await result.current.removeQuestion(7, {permanently: true});
+      });
+      act(() => result.current.addBankQuestion(STORED, 1));
+      await act(async () => {
+        await result.current.saveQuiz();
+      });
+
+      const body = JSON.parse(putSpy.mock.calls[0][1]);
+      expect(body.deleteQuestionIds).toEqual([]);
+      expect(body.placements).toEqual([
+        {quizQuestionId: 7, page: 1, position: 1},
+      ]);
+    });
   });
 
   describe('removeQuestion', () => {
