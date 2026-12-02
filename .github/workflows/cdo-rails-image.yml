@@ -2,9 +2,9 @@
 # boots Rails from it against MySQL and Redis on both architectures, and
 # publishes it as an OCI image index annotated with the commit it was built
 # from. Each architecture builds natively on its own runner; a merge job puts
-# the two images under the final tags, the same pattern as cdo-base. Not
-# triggered by source PRs — the slice is validated at publish time. See
-# docker/rails/README.md.
+# the two images under the final tags, the same pattern as cdo-base. Source
+# PRs trigger it only through the rake loader paths — the rest of the slice is
+# validated at publish time. See docker/rails/README.md.
 #
 # Publishing is where this workflow stops. The tag contract it publishes under
 # is in docker/rails/README.md.
@@ -17,6 +17,10 @@ on:
       - 'docker/rails/**'
       - '.github/actions/cdo-deps-key/**'
       - '.github/workflows/cdo-rails-image.yml'
+      # Every bin/rails task in the image loads these.
+      - 'dashboard/Rakefile'
+      - 'dashboard/lib/tasks/**'
+      - 'lib/rake/**'
   push:
     branches: [staging]
   # Chained off cdo-deps rather than scheduled, so the source layer
