@@ -534,6 +534,22 @@ class QuizAttemptsControllerTest < ActionController::TestCase
     assert_equal 'b', result['correctChoiceId']
   end
 
+  test "index stops showing results once a read-only release relocks" do
+    quiz = create(:quiz, show_correctness: false, reveal_answer_explanation: false)
+    unit = create_unit_with_lock_quiz(quiz)
+    create(:quiz_attempt, user: @student, level: quiz, unit: unit, submitted_at: Time.now, score: 1, max_score: 1)
+    UserLevel.update_lockable_state(@student.id, quiz.id, unit.id, false, true)
+    sign_in @student
+
+    get :index, params: {levelId: quiz.id, unitId: unit.id}
+    assert_equal 1, JSON.parse(response.body)['score']
+
+    travel(UserLevel::AUTOLOCK_PERIOD + 1.minute) do
+      get :index, params: {levelId: quiz.id, unitId: unit.id}
+      assert_nil JSON.parse(response.body)['score']
+    end
+  end
+
   private def create_unit_with_quiz(quiz)
     unit = create(:unit)
     lesson = create(:lesson, script: unit)
