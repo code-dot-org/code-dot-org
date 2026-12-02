@@ -8,16 +8,32 @@ const load = () => {
 };
 
 describe('BrowserTextToSpeech', () => {
-  it('loads, unavailable, in a browser without the Web Speech API', () => {
-    const synth = window.speechSynthesis;
-    Reflect.deleteProperty(window, 'speechSynthesis');
-    try {
+  describe('in a browser without the Web Speech API', () => {
+    let synth: SpeechSynthesis;
+
+    beforeEach(() => {
+      synth = window.speechSynthesis;
+      Reflect.deleteProperty(window, 'speechSynthesis');
+    });
+
+    afterEach(() => {
+      window.speechSynthesis = synth;
+    });
+
+    it('loads, unavailable', () => {
       expect(load().isTtsAvailable()).toBe(false);
       expect(() =>
         window.dispatchEvent(new Event('beforeunload'))
       ).not.toThrow();
-    } finally {
-      window.speechSynthesis = synth;
-    }
+    });
+
+    it('ignores cancel, pause and resume, as lab2 calls them on level load', () => {
+      const tts = load();
+      expect(() => {
+        tts.cancel();
+        tts.pause();
+        tts.resume();
+      }).not.toThrow();
+    });
   });
 });
