@@ -1,6 +1,8 @@
 # devcontainer.json layers this over docker/dev/compose.yaml: the same
 # harness, with a seeded database and S3.
 
+name: codeai-dev
+
 services:
   mysql:
     image: ${CDO_DEV_DB_IMAGE:-ghcr.io/code-dot-org/cdo-devdb:latest}
