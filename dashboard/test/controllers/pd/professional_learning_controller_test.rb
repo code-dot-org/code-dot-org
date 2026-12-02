@@ -705,9 +705,21 @@ class Pd::ProfessionalLearningControllerTest < ActionController::TestCase
     assert_equal [non_hidden_workshop.id], Pd::ProfessionalLearningController.national_workshop_data.pluck(:id)
   end
 
-  test 'workshop_catalog_data returns only national workshops when no zip is given' do
-    national_ws = create(:byo_workshop, sessions: [session_on_day(1)], participant_group_type: 'National')
+  test 'workshop_catalog_data returns empty results if there are no workshops' do
+    get :workshop_catalog_data
+    assert_response :success
+    response_data = JSON.parse(response.body)
+
+    assert_nil response_data['regional_partner']['name']
+    assert_equal [], response_data['workshops']
+  end
+
+  test 'workshop_catalog_data returns only national Build Your Own workshops when no zip is given' do
+    national_byo_ws = create(:byo_workshop, sessions: [session_on_day(1)], participant_group_type: 'National')
     create(:byo_workshop, sessions: [session_on_day(1)], participant_group_type: 'Regional')
+    create(:workshop, course: Pd::Workshop::COURSE_CSD, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)])
+    create(:workshop, course: Pd::Workshop::COURSE_CSP, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)])
+    create(:workshop, course: Pd::Workshop::COURSE_CSA, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)])
     RegionalPartner.expects(:find_by_zip).never
 
     get :workshop_catalog_data
@@ -715,7 +727,7 @@ class Pd::ProfessionalLearningControllerTest < ActionController::TestCase
     response_data = JSON.parse(response.body)
 
     assert_nil response_data['regional_partner']['name']
-    assert_equal [national_ws.id], response_data['workshops'].pluck('id')
+    assert_equal [national_byo_ws.id], response_data['workshops'].pluck('id')
     assert response_data['workshops'].first['national']
   end
 
@@ -756,6 +768,120 @@ class Pd::ProfessionalLearningControllerTest < ActionController::TestCase
     assert_equal [national_ws.id, rp_national_ws.id, regional_ws.id], response_workshops.pluck('id')
     assert_equal [true, true, false], response_workshops.pluck('national')
     assert_equal 1, response_workshops.last['num_enrollments']
+  end
+
+  test 'workshop_catalog_data only returns workshops that have not been started' do
+    rp = create(:regional_partner)
+    rp.mappings.find_or_create_by!(zip_code: '11111')
+    pm = create(:program_manager, regional_partner: rp)
+    regional_ws = create(:byo_workshop, sessions: [session_on_day(1)], participant_group_type: 'Regional', organizer: pm)
+    create(:byo_workshop, :in_progress, sessions: [session_on_day(1)], participant_group_type: 'Regional', organizer: pm)
+    create(:byo_workshop, :ended, sessions: [session_on_day(1)], participant_group_type: 'Regional', organizer: pm)
+    national_ws = create(:byo_workshop, sessions: [session_on_day(2)], participant_group_type: 'National')
+    create(:byo_workshop, :in_progress, sessions: [session_on_day(2)], participant_group_type: 'National')
+    create(:byo_workshop, :ended, sessions: [session_on_day(2)], participant_group_type: 'National')
+
+    get :workshop_catalog_data, params: {zip: '11111'}
+    assert_response :success
+
+    assert_equal [regional_ws.id, national_ws.id], JSON.parse(response.body)['workshops'].pluck('id')
+  end
+
+  test 'workshop_catalog_data only returns workshops that start after today' do
+    rp = create(:regional_partner)
+    rp.mappings.find_or_create_by!(zip_code: '11111')
+    pm = create(:program_manager, regional_partner: rp)
+    regional_ws = create(:byo_workshop, participant_group_type: 'Regional', organizer: pm, sessions: [create(:pd_session, start: DateTime.now.beginning_of_day + 1.month, end: DateTime.now.beginning_of_day + 1.month + 1.hour)])
+    create(:byo_workshop, participant_group_type: 'Regional', organizer: pm, sessions: [create(:pd_session, start: DateTime.now.beginning_of_day - 1.month, end: DateTime.now.beginning_of_day - 1.month + 1.hour)])
+    national_ws = create(:byo_workshop, sessions: [session_on_day(1)], participant_group_type: 'National')
+    create(:byo_workshop, sessions: [create(:pd_session, start: Time.zone.today - 5.days + 9.hours, end: Time.zone.today - 5.days + 17.hours)], participant_group_type: 'National')
+
+    get :workshop_catalog_data, params: {zip: '11111'}
+    assert_response :success
+
+    assert_equal [national_ws.id, regional_ws.id], JSON.parse(response.body)['workshops'].pluck('id')
+  end
+
+  test 'workshop_catalog_data only returns workshops that are not hidden' do
+    rp = create(:regional_partner)
+    rp.mappings.find_or_create_by!(zip_code: '11111')
+    pm = create(:program_manager, regional_partner: rp)
+    regional_hidden_nil_ws = create(:byo_workshop, sessions: [session_on_day(1)], participant_group_type: 'Regional', organizer: pm)
+    regional_hidden_false_ws = create(:byo_workshop, sessions: [session_on_day(2)], participant_group_type: 'Regional', organizer: pm, hidden: false)
+    create(:byo_workshop, sessions: [session_on_day(1)], participant_group_type: 'Regional', organizer: pm, hidden: true)
+    national_ws = create(:byo_workshop, sessions: [session_on_day(3)], participant_group_type: 'National')
+    create(:byo_workshop, sessions: [session_on_day(3)], participant_group_type: 'National', hidden: true)
+
+    get :workshop_catalog_data, params: {zip: '11111'}
+    assert_response :success
+
+    assert_equal [regional_hidden_nil_ws.id, regional_hidden_false_ws.id, national_ws.id], JSON.parse(response.body)['workshops'].pluck('id')
+  end
+
+  test 'workshop_catalog_data returns CSF workshops of the regional partner' do
+    rp = create(:regional_partner)
+    rp.mappings.find_or_create_by!(zip_code: '11111')
+    pm = create(:program_manager, regional_partner: rp)
+    csf_workshop = build(:workshop, course: Pd::Workshop::COURSE_CSF, subject: Pd::Workshop::SUBJECT_CSF_101, sessions: [session_on_day(1)], organizer: pm)
+    csf_workshop.save(validate: false)
+
+    get :workshop_catalog_data, params: {zip: '11111'}
+    assert_response :success
+
+    assert_equal [csf_workshop.id], JSON.parse(response.body)['workshops'].pluck('id')
+  end
+
+  test 'workshop_catalog_data does not return CSD, CSP, or CSA workshops when applications are closed' do
+    rp = create(:regional_partner)
+    rp.mappings.find_or_create_by!(zip_code: '11111')
+    pm = create(:program_manager, regional_partner: rp)
+    create(:workshop, course: Pd::Workshop::COURSE_CSD, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)], organizer: pm)
+    create(:workshop, course: Pd::Workshop::COURSE_CSP, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)], organizer: pm)
+    create(:workshop, course: Pd::Workshop::COURSE_CSA, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)], organizer: pm)
+    byow = create(:byo_workshop, sessions: [session_on_day(1)], participant_group_type: 'Regional', organizer: pm)
+
+    DCDO.stubs(:get).with('brand-router-enabled', false).returns(false)
+    DCDO.stubs(:get).with('pl-teacher-application-off-season', false).returns(true)
+
+    get :workshop_catalog_data, params: {zip: '11111'}
+    assert_response :success
+
+    assert_equal [byow.id], JSON.parse(response.body)['workshops'].pluck('id')
+
+    DCDO.unstub(:get)
+  end
+
+  test 'workshop_catalog_data only returns summer CSD, CSP, and CSA workshops of the regional partner when applications are open' do
+    rp = create(:regional_partner)
+    rp.mappings.find_or_create_by!(zip_code: '11111')
+    pm = create(:program_manager, regional_partner: rp)
+    distant_rp = create(:regional_partner)
+    distant_rp.mappings.find_or_create_by!(zip_code: '99999')
+    distant_pm = create(:program_manager, regional_partner: distant_rp)
+
+    summer_csd = create(:workshop, course: Pd::Workshop::COURSE_CSD, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)], organizer: pm)
+    summer_csp = create(:workshop, course: Pd::Workshop::COURSE_CSP, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)], organizer: pm)
+    summer_csa = create(:workshop, course: Pd::Workshop::COURSE_CSA, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)], organizer: pm)
+
+    create(:workshop, course: Pd::Workshop::COURSE_CSD, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)], organizer: distant_pm)
+    create(:workshop, course: Pd::Workshop::COURSE_CSP, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)], organizer: distant_pm)
+    create(:workshop, course: Pd::Workshop::COURSE_CSA, subject: Pd::Workshop::SUBJECT_SUMMER_WORKSHOP, sessions: [session_on_day(1)], organizer: distant_pm)
+
+    create(:workshop, course: Pd::Workshop::COURSE_CSD, subject: Pd::Workshop::SUBJECT_WORKSHOP_1, sessions: [session_on_day(1)], organizer: pm)
+    create(:workshop, course: Pd::Workshop::COURSE_CSP, subject: Pd::Workshop::SUBJECT_WORKSHOP_1, sessions: [session_on_day(1)], organizer: pm)
+    create(:workshop, course: Pd::Workshop::COURSE_CSA, subject: Pd::Workshop::SUBJECT_WORKSHOP_1, sessions: [session_on_day(1)], organizer: pm)
+
+    byow = create(:byo_workshop, sessions: [session_on_day(1)], participant_group_type: 'Regional', organizer: pm)
+
+    DCDO.stubs(:get).with('brand-router-enabled', false).returns(false)
+    DCDO.stubs(:get).with('pl-teacher-application-off-season', false).returns(false)
+
+    get :workshop_catalog_data, params: {zip: '11111'}
+    assert_response :success
+
+    assert_equal [summer_csd.id, summer_csp.id, summer_csa.id, byow.id], JSON.parse(response.body)['workshops'].pluck('id')
+
+    DCDO.unstub(:get)
   end
 
   test 'logged-out users can view workshop marketing page' do
