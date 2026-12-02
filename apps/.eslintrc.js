@@ -199,29 +199,6 @@ module.exports = {
               'DSCO Typography is deprecated. Use MUI Typography from @mui/material instead. From the apps directory (cd apps), run: npx jscodeshift -t ./tools/codemod/typography-to-mui.js "src" --parser=tsx --extensions=tsx,ts,jsx,js',
           },
           {
-            name: '@code-dot-org/component-library/accordion',
-            importNames: [
-              'default',
-              'Accordion',
-              'AccordionProps',
-              'FAQAccordion',
-              'FAQAccordionProps',
-            ],
-            message:
-              'DSCO Accordion and FAQAccordion are deprecated. Import MuiAccordion / MuiFAQAccordion (and MuiAccordionProps / MuiAccordionItem / MuiFAQAccordionProps) from the same path instead.',
-          },
-          {
-            name: '@code-dot-org/component-library/accordion/faqAccordion',
-            importNames: [
-              'default',
-              'FAQAccordion',
-              'FAQAccordionProps',
-              'FAQAccordionItem',
-            ],
-            message:
-              'DSCO FAQAccordion is deprecated. Import MuiFAQAccordion (and MuiFAQAccordionProps / MuiFAQAccordionItem) from the same path instead.',
-          },
-          {
             name: '@code-dot-org/component-library/chips',
             importNames: ['Chips', 'ChipsProps', 'default'],
             message:
@@ -234,6 +211,15 @@ module.exports = {
             message: 'Use jest matchers instead of chai',
           },
         ],
+      },
+    ],
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector:
+          "ImportDeclaration:matches([source.value='@code-dot-org/component-library/accordion'], [source.value='@code-dot-org/component-library/accordion/faqAccordion']) > :matches(ImportSpecifier[imported.name=/^Mui/], ImportSpecifier[local.name=/^Mui/], ImportDefaultSpecifier[local.name=/^Mui/])",
+        message:
+          "The package's accordion wrappers keep their plain names: Accordion, FAQAccordion, AccordionProps, AccordionItem, FAQAccordionProps, FAQAccordionItem. MuiAccordion names MUI's own part: import {Accordion as MuiAccordion} from '@mui/material'.",
       },
     ],
     'react/forbid-dom-props': [
