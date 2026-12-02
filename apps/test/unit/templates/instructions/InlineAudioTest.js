@@ -285,6 +285,42 @@ describe('InlineAudio', function () {
       });
     }
 
+    function renderSource(src, rerender = render) {
+      return rerender(
+        <AudioQueue>
+          <InlineAudio
+            {...DEFAULT_PROPS}
+            src={src}
+            contentRef={CONTENT}
+            speechFallbackEnabled
+            speak={speak}
+            cancelSpeech={cancelSpeech}
+          />
+        </AudioQueue>
+      );
+    }
+
+    it('offers speech again when a new source fails to load too', () => {
+      const {rerender} = renderSource('long_instructions');
+      failMp3();
+      renderSource('short_instructions', rerender);
+      expect(fakeAudios).to.have.length(2);
+      failMp3();
+      clickPlay();
+      expect(speak).to.have.been.calledOnce;
+    });
+
+    it('plays a new source that loads after an earlier one failed', () => {
+      const {rerender} = renderSource('long_instructions');
+      failMp3();
+      renderSource('short_instructions', rerender);
+      act(() => {
+        fakeAudios[1].dispatchEvent(new Event('canplay'));
+      });
+      clickPlay();
+      expect(speak).not.to.have.been.called;
+    });
+
     it('hides controls when browser speech is off', () => {
       renderWithSpeech({speechFallbackEnabled: false});
       failMp3();

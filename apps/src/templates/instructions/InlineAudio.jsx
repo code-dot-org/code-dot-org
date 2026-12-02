@@ -115,13 +115,12 @@ class InlineAudio extends React.Component {
     if (this.state.playing) isPlaying.current = false;
   }
 
-  UNSAFE_componentWillUpdate(nextProps) {
-    const audioTargetWillChange =
-      this.props.src !== nextProps.src ||
-      this.props.message !== nextProps.message;
+  componentDidUpdate(prevProps) {
+    const audioTargetChanged =
+      prevProps.src !== this.props.src ||
+      prevProps.message !== this.props.message;
 
-    if (audioTargetWillChange) {
-      // unload current Audio object
+    if (audioTargetChanged) {
       const audio = this.state.audio;
       if (audio) {
         audio.pause();
@@ -130,14 +129,10 @@ class InlineAudio extends React.Component {
       }
       this.cancelOwnSpeech();
 
-      // remove reference to existing Audio object, so a new one will be
-      // created next time we try to play. Also clear the playing and error
-      // states, since we are essentially starting fresh.
-      this.setState({
-        audio: undefined,
-        playing: false,
-        error: false,
-      });
+      this.setState(
+        {audio: undefined, playing: false, error: false, loaded: false},
+        () => this.getAudioElement()
+      );
     }
   }
 
