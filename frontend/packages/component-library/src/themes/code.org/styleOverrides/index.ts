@@ -1,5 +1,10 @@
 import {Components, Theme} from '@mui/material/styles';
 
+import {
+  ACCORDION_DETAILS_OVERRIDES,
+  ACCORDION_OVERRIDES,
+  ACCORDION_SUMMARY_OVERRIDES,
+} from './accordion';
 import {BREADCRUMBS_OVERRIDES} from './breadcrumbs';
 import {BUTTON_OVERRIDES} from './button';
 import {DIVIDER_OVERRIDES} from './divider';
@@ -29,6 +34,9 @@ export const STYLE_OVERRIDES: Components<Theme> = {
   MuiDivider: DIVIDER_OVERRIDES,
   MuiFooter: FOOTER_OVERRIDES,
   MuiTooltip: TOOLTIP_OVERRIDES,
+  MuiAccordion: ACCORDION_OVERRIDES,
+  MuiAccordionSummary: ACCORDION_SUMMARY_OVERRIDES,
+  MuiAccordionDetails: ACCORDION_DETAILS_OVERRIDES,
   MuiFormControl: FORM_CONTROL_OVERRIDES,
   MuiFormLabel: FORM_LABEL_OVERRIDES,
   MuiFormHelperText: FORM_HELPER_TEXT_OVERRIDES,
