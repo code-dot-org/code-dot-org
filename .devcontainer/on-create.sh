@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-(cd apps && yarn install)
-(cd frontend && yarn install)
+cd apps
+yarn install
+cd ../frontend
+yarn install
+cd ..
 bundle exec rake install:hooks

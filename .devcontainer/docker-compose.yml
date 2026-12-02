@@ -11,6 +11,7 @@ services:
       # Empty on first start, so docker fills it from the image's datadir.
       - devdb-data:/opt/mysql-data
 
+  # Emulates AWS S3.
   silo:
     image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z # docker/developers/.env
     command: server --address ":9002" /data
