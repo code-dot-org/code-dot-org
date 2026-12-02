@@ -25,7 +25,10 @@ devcontainer exec --workspace-folder <clone> bash
 
 The first start runs both `yarn install`s. Every start runs `rake build`
 with seeding and the apps build off. That downloads the prebuilt apps
-package and applies the migrations newer than the database image.
+package and applies the migrations newer than the database image. S3 holds
+a package only for a tree the staging server has built; on a branch that
+changes `apps/` or `frontend/`, the start builds the package instead, which
+takes far longer.
 
 ```shell
 bin/dashboard-server        # then open the forwarded port 3000
