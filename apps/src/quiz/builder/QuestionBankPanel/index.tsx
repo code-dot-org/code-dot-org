@@ -1,6 +1,6 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import TextField from '@code-dot-org/component-library/textField';
-import {Alert, IconButton, Tooltip, Typography} from '@mui/material';
+import {Alert, Typography} from '@mui/material';
 import React, {useEffect, useState} from 'react';
 
 import {networkErrorMessage} from '@cdo/apps/quiz/networkError';
@@ -147,21 +147,9 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
             value={search}
             onChange={event => setSearch(event.target.value)}
             className={styles.searchField}
+            size="s"
           />
         </div>
-        {/* TODO: open the filter popover. */}
-        <Tooltip title="Filters coming soon">
-          <span>
-            <IconButton
-              aria-label="Filter questions"
-              color="tertiary"
-              size="small"
-              disabled
-            >
-              <FontAwesomeV6Icon iconName="bars-filter" />
-            </IconButton>
-          </span>
-        </Tooltip>
       </div>
       {content}
     </div>

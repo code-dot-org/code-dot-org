@@ -1,8 +1,8 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-p-xs);
-  padding: 12px;
+  gap: 10px;
+  padding: 10px 10px 12px 12px;
   border: 1px solid var(--border-neutral-primary);
   border-radius: var(--shape-lg);
   background: var(--background-neutral-primary);
@@ -11,7 +11,7 @@
 .header {
   display: flex;
   align-items: flex-start;
-  gap: var(--spacing-p-xs);
+  gap: 12px;
 }
 
 .text {
@@ -30,5 +30,5 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--text-neutral-secondary);
+  color: var(--text-neutral-tertiary);
 }

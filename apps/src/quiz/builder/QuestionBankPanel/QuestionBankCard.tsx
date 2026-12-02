@@ -53,10 +53,10 @@ const QuestionBankCard: React.FunctionComponent<QuestionBankCardProps> = ({
     <article className={styles.card} aria-label={question.questionName}>
       <div className={styles.header}>
         <div className={styles.text}>
-          <Typography variant="body2" component="h3" className={styles.name}>
+          <Typography variant="body3" component="h3" className={styles.name}>
             {question.questionName}
           </Typography>
-          <Typography variant="body3" component="p" className={styles.title}>
+          <Typography variant="body4" component="p" className={styles.title}>
             {question.questionTitle}
           </Typography>
         </div>
@@ -65,8 +65,9 @@ const QuestionBankCard: React.FunctionComponent<QuestionBankCardProps> = ({
             <span>
               <IconButton
                 aria-label={`${question.questionName} is in this quiz`}
+                variant="contained"
                 color="primary"
-                size="small"
+                size="extraSmall"
                 disabled
               >
                 <FontAwesomeV6Icon iconName="check" />
