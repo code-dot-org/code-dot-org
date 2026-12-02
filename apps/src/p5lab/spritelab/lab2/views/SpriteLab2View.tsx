@@ -306,9 +306,7 @@ const START_OVER_RETURNS_MESSAGE = `${START_OVER_MESSAGE} You'll start again fro
 const START_OVER_RESETS_LEVEL_MESSAGE =
   'This puts the level back the way it started.';
 const START_OVER_LEAVES_MESSAGE = "You'll start again from the first level.";
-// How long Start Over in a lesson waits for its reset to save before it
-// goes to the first level anyway.
-const START_OVER_SAVE_WAIT_MS = 5000;
+const START_OVER_SAVE_TIMEOUT_MS = 5000;
 
 interface SpriteLab2ViewProps {
   levelProperties: SpriteLab2LevelProperties;
@@ -2458,12 +2456,12 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
             sceneThumbnailUrls.forEach(url => void reclaimAsset(url));
             setShowStartOver(false);
             if (leaving) {
-              // Wait for the reset to save before leaving the level. The
-              // files it drops are deleted when that save finishes, and only
-              // if this level's project manager still exists then.
+              // Leaving the level destroys its project manager, and the files
+              // the reset no longer uses are deleted only when that manager
+              // finishes saving the reset.
               void whenProjectSaved(
                 Lab2Registry.getInstance().getProjectManager(),
-                START_OVER_SAVE_WAIT_MS
+                START_OVER_SAVE_TIMEOUT_MS
               ).then(() => dispatch(navigateToLevelId(firstLevelId)));
             }
           }}
