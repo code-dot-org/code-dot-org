@@ -55,7 +55,7 @@ import {notifyErrorUnauthorized} from './helpers/notifyErrorUnauthorized';
 import {sendAnalytics} from './sendAnalytics';
 
 const DAILY_LIMIT_MESSAGE =
-  "You've reached today's limit for AI chat messages. Please try again tomorrow.";
+  "You've reached today's message limit. Please wait until tomorrow to send more messages.";
 
 // This thunk's callback function submits a user's chat content and AI customizations to
 // the chat completion endpoint, then waits for a chat completion response, and updates
