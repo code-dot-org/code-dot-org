@@ -330,8 +330,8 @@ class Blockly < Level
         set_unless_nil(level_options, 'sharedFunctions', localized_shared_functions(level_options['sharedFunctions']))
 
         set_unless_nil(level_options, 'longInstructions', localized_long_instructions)
-        mark_untranslated(level_options, 'shortInstructions')
-        mark_untranslated(level_options, 'longInstructions')
+        mark_untranslated(level_options, 'shortInstructions', 'short_instructions')
+        mark_untranslated(level_options, 'longInstructions', 'long_instructions')
         set_unless_nil(level_options, 'failureMessageOverride', localized_failure_message_override)
         set_unless_nil(level_options, 'startLibraries', localized_start_libraries(level_options['startLibraries']))
 
@@ -537,17 +537,16 @@ class Blockly < Level
         # Skip empty hints, or hints with videos (these aren't translated).
         next if hint['hint_markdown'].nil? || hint['hint_id'].nil? || hint['hint_video'].present?
 
-        translated_text = hint['hint_id'].empty? ? nil :
+        translation = hint['hint_id'].empty? ? nil :
           I18n.t(hint['hint_id'], scope: scope, default: nil, smart: true)
-        translated_text = localized_blockly_in_text(translated_text)
+        translated_text = localized_blockly_in_text(translation)
         original_text = hint['hint_markdown']
 
         if !translated_text.nil? && translated_text != original_text
           hint['hint_markdown'] = translated_text
           hint["tts_url"] = tts_url(TextToSpeech.sanitize(translated_text))
-        else
-          hint['untranslated'] = true
         end
+        hint['untranslated'] = true if translation.nil? || translation == original_text
 
         hint
       end
@@ -1039,9 +1038,11 @@ class Blockly < Level
   end
 
   # Read-aloud speaks untranslated text with an English voice, not the page language's.
-  private def mark_untranslated(level_options, key)
-    text = level_options[key]
-    level_options["#{key}Untranslated"] = true if text.present? && text == blockly_level_options[key]
+  # Compares the raw translation: localized_blockly_in_text rewrites embedded block XML.
+  private def mark_untranslated(level_options, key, property)
+    original = blockly_level_options[key]
+    translation = unescape_codeblocks(get_localized_property(property))
+    level_options["#{key}Untranslated"] = true if original.present? && (translation.nil? || translation == original)
   end
 
   # Unescapes the backticks used to format codeblocks in the given text.
