@@ -151,8 +151,6 @@ describe('useSources', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(setChannel(OWNED_CHANNEL));
     });
 
-    // The hook publishes what the load returned; lab2ReduxTest covers how the
-    // reducer turns that into the blocked flags.
     it("publishes the load's sharing metadata", async () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       mockGetProjectManagerForLevel.mockResolvedValueOnce(
@@ -207,8 +205,6 @@ describe('useSources', () => {
       );
     });
 
-    // The metadata outlives the lab's own state, so stale answers would let
-    // the next project be read with the previous project's permissions.
     it('clears the previous level’s metadata before loading the next', async () => {
       mockGetProjectManagerForLevel.mockResolvedValueOnce(
         createFakeProjectManager({

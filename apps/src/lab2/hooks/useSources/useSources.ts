@@ -264,8 +264,6 @@ export default function useSources<T extends ProjectSources>({
       // Some components (including non-Lab2 areas like the header) read state.lab.channel directly
       // so we need to set it here. Prefer to read channel from this hook via the consuming lab within lab components.
       dispatch(setChannelAction(projectAndSources?.channel));
-      // setUpWithLevel reaches onLevelChange without this project's data, so
-      // the load's own answers are published here.
       dispatch(
         setProjectSharingMetadata({
           appName: levelProperties.appName,

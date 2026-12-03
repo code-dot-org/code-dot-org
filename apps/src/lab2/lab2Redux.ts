@@ -276,9 +276,6 @@ export const setUpWithLevel = createAsyncThunk<
   }
 });
 
-// The server's answers about who may see a project. They are assigned
-// together so one project's answers can never outlive it: an absent field
-// clears the previous project's value rather than keeping it.
 interface ProjectSharingMetadata {
   appName: LevelProperties['appName'];
   abuseScore?: number;

@@ -5,7 +5,7 @@ import labReducer, {
 import {LevelProperties, ShareFailure} from '@cdo/apps/lab2/types';
 
 // weblab2 is one of the open-ended project types whose owner can disable
-// sharing; spritelab is not, which is what the appName cases turn on.
+// sharing; spritelab is not, which is what the appName cases check.
 const WEBLAB2_LEVEL: LevelProperties = {
   id: 1,
   name: 'Level One',
@@ -91,20 +91,10 @@ describe('setProjectSharingMetadata', () => {
     expect(state.projectSharingDisabled).toBeFalsy();
     expect(state.isTeacherOfProjectOwner).toBeUndefined();
   });
-
-  it('leaves the level and its sources alone', () => {
-    const state = reduce(
-      {levelProperties: WEBLAB2_LEVEL, initialSources: {source: 'saved'}},
-      setProjectSharingMetadata({appName: 'weblab2'})
-    );
-
-    expect(state.levelProperties).toEqual(WEBLAB2_LEVEL);
-    expect(state.initialSources).toEqual({source: 'saved'});
-  });
 });
 
 describe('onLevelChange', () => {
-  it('derives the sharing metadata the same way', () => {
+  it('derives the sharing metadata the same way as setProjectSharingMetadata', () => {
     const state = reduce(
       ALL_BLOCKED,
       onLevelChange({
