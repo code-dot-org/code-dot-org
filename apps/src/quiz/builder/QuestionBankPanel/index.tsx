@@ -21,6 +21,8 @@ interface QuestionBankPanelProps {
   // Ids of the questions on the quiz, including unsaved additions.
   quizQuestionIds: ReadonlySet<number>;
   pageCount: number;
+  // Keeps the add menus shut, showing this in a tooltip.
+  addDisabledReason?: string;
   // Refetches the results when changed, e.g. after a save.
   refreshKey?: number;
   onAdd: (question: QuizBuilderQuestion, page: number) => void;
@@ -30,6 +32,7 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
   levelId,
   quizQuestionIds,
   pageCount,
+  addDisabledReason,
   refreshKey,
   onAdd,
 }) => {
@@ -125,6 +128,7 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
                 question={question}
                 isInQuiz={quizQuestionIds.has(question.id)}
                 pageCount={pageCount}
+                addDisabledReason={addDisabledReason}
                 onAddToPage={addToPage(question)}
               />
             </li>

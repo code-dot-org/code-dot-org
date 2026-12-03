@@ -18,6 +18,8 @@ interface QuestionBankCardProps {
   question: BankQuestion;
   isInQuiz: boolean;
   pageCount: number;
+  // Keeps the add menu shut, showing this in a tooltip.
+  addDisabledReason?: string;
   onAddToPage: (page: number) => void;
 }
 
@@ -25,6 +27,7 @@ const QuestionBankCard: React.FunctionComponent<QuestionBankCardProps> = ({
   question,
   isInQuiz,
   pageCount,
+  addDisabledReason,
   onAddToPage,
 }) => {
   const {label: typeLabel, iconName: typeIcon} =
@@ -94,6 +97,7 @@ const QuestionBankCard: React.FunctionComponent<QuestionBankCardProps> = ({
             name={`bank-add-${question.id}`}
             label={`Add ${question.questionName} to quiz`}
             entries={menuEntries}
+            disabledReason={addDisabledReason}
             isAddMenu
           />
         )}

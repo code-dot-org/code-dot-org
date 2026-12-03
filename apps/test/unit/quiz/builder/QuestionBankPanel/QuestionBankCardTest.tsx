@@ -117,6 +117,17 @@ describe('QuestionBankCard', () => {
     ).toHaveAttribute('aria-disabled', 'true');
   });
 
+  it('turns off the add menu with a reason', () => {
+    renderCard({addDisabledReason: 'The quiz is still loading.'});
+
+    const trigger = screen.getByRole('button', ADD_BUTTON);
+    expect(trigger).toHaveAttribute('aria-disabled', 'true');
+    expect(trigger).toHaveAttribute(
+      'aria-description',
+      'The quiz is still loading.'
+    );
+  });
+
   it('moves focus to the check after adding', () => {
     const {rerenderInQuiz} = renderCard();
     fireEvent.click(openAddMenu().getByRole('button', {name: 'Add to page 1'}));
