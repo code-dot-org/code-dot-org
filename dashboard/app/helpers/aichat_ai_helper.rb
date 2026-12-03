@@ -198,7 +198,7 @@ module AichatAiHelper
   end
 
   # Equivalent to get_project_channel_id(storage_id_for_user_id(user_id), project_id),
-  # but through ActiveRecord: Sequel queries from job workers time out (DASHBOARD-1J7).
+  # but through ActiveRecord. This avoids Sequel query timeouts from job workers.
   def self.project_channel_id(user_id, project_id)
     storage_id = ProjectStorage.find_by(user_id: user_id)&.id
     raise ArgumentError, "no project storage for user #{user_id}" unless storage_id
