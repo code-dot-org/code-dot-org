@@ -1,6 +1,6 @@
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import Link from '@code-dot-org/component-library/link';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {Typography as MuiTypography} from '@mui/material';
 import PropTypes from 'prop-types';
 import React from 'react';

@@ -1,4 +1,4 @@
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {Button as MuiButton, Typography as MuiTypography} from '@mui/material';
 import classNames from 'classnames';
 import React, {useRef} from 'react';
@@ -123,7 +123,7 @@ export default function CreatePersonalLogin({
     }
   };
 
-  // TextField types `label` as string, but FormFieldWrapper (and the DOM)
+  // TextField types `label` as string, but its label element (and the DOM)
   // accept a ReactNode; the email label is inline markdown containing a link.
   // Render the node and cast to satisfy the narrower-than-runtime prop type.
   // (Widening TextField's label to ReactNode in the component library would be
