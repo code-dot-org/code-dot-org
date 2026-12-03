@@ -1,7 +1,7 @@
 <Quiz>
   <config><![CDATA[{
   "game_id": 76,
-  "created_at": "2026-09-02T20:17:07.000Z",
+  "created_at": "2026-09-07T09:38:47.000Z",
   "level_num": "custom",
   "user_id": 1,
   "properties": {
@@ -29,13 +29,8 @@
       "question_key": "f70fbd21-8459-4655-88ee-731c78acc9dc"
     },
     {
-      "page": 1,
-      "position": 3,
-      "question_key": "3e16f020-b980-48dc-b755-6ed2836b308f"
-    },
-    {
       "page": 2,
-      "position": 1,
+      "position": 4,
       "question_key": "b91ddfcf-5136-46e8-893a-fb59e178951a"
     }
   ]
