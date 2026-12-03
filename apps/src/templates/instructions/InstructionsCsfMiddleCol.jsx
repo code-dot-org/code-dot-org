@@ -52,6 +52,8 @@ class InstructionsCsfMiddleCol extends React.Component {
     ttsLongInstructionsUrl: PropTypes.string,
     shortInstructionsUntranslated: PropTypes.bool,
     longInstructionsUntranslated: PropTypes.bool,
+    ttsShortInstructionsOverride: PropTypes.string,
+    ttsLongInstructionsOverride: PropTypes.string,
     textToSpeechEnabled: PropTypes.bool,
     shortInstructions: PropTypes.string,
     shortInstructions2: PropTypes.string,
@@ -132,6 +134,9 @@ class InstructionsCsfMiddleCol extends React.Component {
     const ttsUntranslated = this.shouldDisplayShortInstructions()
       ? this.props.shortInstructionsUntranslated
       : this.props.longInstructionsUntranslated;
+    const ttsOverride = this.shouldDisplayShortInstructions()
+      ? this.props.ttsShortInstructionsOverride
+      : this.props.ttsLongInstructionsOverride;
 
     const tipsStyle = shouldDisplayChatTips(this.props.skinId)
       ? this.props.isRtl
@@ -150,6 +155,7 @@ class InstructionsCsfMiddleCol extends React.Component {
         <ChatBubble
           ttsUrl={ttsUrl}
           ttsUntranslated={ttsUntranslated}
+          ttsOverride={ttsOverride}
           textToSpeechEnabled={this.props.textToSpeechEnabled}
           isMinecraft={this.props.isMinecraft}
           skinId={this.props.skinId}
@@ -279,6 +285,10 @@ export default connect(
         state.pageConstants.shortInstructionsUntranslated,
       longInstructionsUntranslated:
         state.pageConstants.longInstructionsUntranslated,
+      ttsShortInstructionsOverride:
+        state.pageConstants.ttsShortInstructionsOverride,
+      ttsLongInstructionsOverride:
+        state.pageConstants.ttsLongInstructionsOverride,
       textToSpeechEnabled:
         state.pageConstants.textToSpeechEnabled || state.pageConstants.isK1,
       shortInstructions: state.instructions.shortInstructions,

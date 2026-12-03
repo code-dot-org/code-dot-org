@@ -3578,6 +3578,8 @@ StudioApp.prototype.setPageConstants = function (config, appSpecificConstants) {
       ttsLongInstructionsUrl: level.ttsLongInstructionsUrl,
       shortInstructionsUntranslated: level.shortInstructionsUntranslated,
       longInstructionsUntranslated: level.longInstructionsUntranslated,
+      ttsShortInstructionsOverride: level.ttsShortInstructionsOverride,
+      ttsLongInstructionsOverride: level.ttsLongInstructionsOverride,
       skinId: config.skinId,
       showNextHint: this.showNextHint.bind(this),
       locale: config.locale,

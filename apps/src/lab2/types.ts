@@ -341,6 +341,7 @@ export interface LevelProperties {
   finishUrl?: string;
   finishDialog?: ShareDialogId;
   offerBrowserTts?: boolean;
+  ttsLongInstructionsOverride?: string;
   useSecondaryFinishButton?: boolean;
   // Python Lab/Codebridge specific properties
   validationFile?: ProjectFile;
