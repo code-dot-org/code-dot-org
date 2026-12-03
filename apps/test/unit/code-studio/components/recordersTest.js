@@ -77,8 +77,12 @@ describe('Mp3Recorder encoder failure', () => {
 
   it('fails on an encoder error message from the worker', () => {
     const message = {type: 'error', data: 'vmsg_encode'};
-    vmsgRecorder.worker.dispatchEvent(new MessageEvent('message', {data: message}));
-    vmsgRecorder.worker.dispatchEvent(new MessageEvent('message', {data: message}));
+    vmsgRecorder.worker.dispatchEvent(
+      new MessageEvent('message', {data: message})
+    );
+    vmsgRecorder.worker.dispatchEvent(
+      new MessageEvent('message', {data: message})
+    );
 
     expect(onError).toHaveBeenCalledTimes(1);
     expect(Observability.recordError).toHaveBeenCalledTimes(1);
