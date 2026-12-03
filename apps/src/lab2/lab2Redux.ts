@@ -373,9 +373,6 @@ const labSlice = createSlice({
     setPermissions(state, action: PayloadAction<string[]>) {
       state.permissions = action.payload;
     },
-    setIsTeacherOfProjectOwner(state, action: PayloadAction<boolean>) {
-      state.isTeacherOfProjectOwner = action.payload;
-    },
     setIsBlockedAbuse(state, action: PayloadAction<boolean>) {
       state.isBlockedAbuse = action.payload;
     },
@@ -593,7 +590,6 @@ export const {
   onLevelChange,
   setPermissions,
   setChannel,
-  setIsTeacherOfProjectOwner,
   setIsBlockedAbuse,
   setProjectSharingMetadata,
   setShareFailure,
