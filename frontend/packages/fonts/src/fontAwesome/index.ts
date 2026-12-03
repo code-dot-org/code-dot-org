@@ -1,12 +1,12 @@
 const FONT_AWESOME_STYLESHEETS = [
-  'https://dsco.code.org/assets/font-awesome-pro/1794524361/css/fontawesome.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1794524361/css/brands.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1794524361/css/solid.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1794524361/css/regular.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1794524361/css/v4-font-face.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1794524361/css/v4-shims.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1794524361/css/duotone.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1794524361/css/custom-icons.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1796169597/css/fontawesome.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1796169597/css/brands.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1796169597/css/solid.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1796169597/css/regular.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1796169597/css/v4-font-face.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1796169597/css/v4-shims.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1796169597/css/duotone.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1796169597/css/custom-icons.min.css',
 ];
 
 /**
