@@ -4,11 +4,7 @@ import {Provider} from 'react-redux';
 import {Store} from 'redux';
 
 import useSources from '@cdo/apps/lab2/hooks/useSources';
-import {
-  setChannel,
-  setIsBlockedAbuse,
-  setIsTeacherOfProjectOwner,
-} from '@cdo/apps/lab2/lab2Redux';
+import {setChannel, setProjectSharingMetadata} from '@cdo/apps/lab2/lab2Redux';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import ProjectManager from '@cdo/apps/lab2/projects/ProjectManager';
 import ProjectManagerFactory from '@cdo/apps/lab2/projects/ProjectManagerFactory';
@@ -155,8 +151,65 @@ describe('useSources', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(setChannel(OWNED_CHANNEL));
     });
 
-    it("publishes that the viewer is the owner's teacher", async () => {
+    // The hook publishes what the load returned; lab2ReduxTest covers how the
+    // reducer turns that into the blocked flags.
+    it("publishes the load's sharing metadata", async () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
+      mockGetProjectManagerForLevel.mockResolvedValueOnce(
+        createFakeProjectManager({
+          load: jest.fn().mockResolvedValue({
+            sources: SAVED_SOURCES,
+            channel: OWNED_CHANNEL,
+            abuseScore: 15,
+            sharingDisabled: true,
+            shareFailure: null,
+            isTeacherOfProjectOwner: true,
+          }),
+        })
+      );
+      renderUseSources();
+      await flush();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        setProjectSharingMetadata({
+          appName: LEVEL_ONE.appName,
+          abuseScore: 15,
+          sharingDisabled: true,
+          shareFailure: null,
+          isTeacherOfProjectOwner: true,
+        })
+      );
+    });
+
+    it('publishes empty metadata when the load answered nothing', async () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      renderUseSources();
+      await flush();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        setProjectSharingMetadata({
+          appName: LEVEL_ONE.appName,
+          abuseScore: undefined,
+          sharingDisabled: undefined,
+          shareFailure: undefined,
+          isTeacherOfProjectOwner: undefined,
+        })
+      );
+    });
+
+    it('publishes empty metadata for a level without a project', async () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      renderUseSources({...LEVEL_ONE, usesProjects: false});
+      await flush();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        setProjectSharingMetadata({appName: LEVEL_ONE.appName})
+      );
+    });
+
+    // The metadata outlives the lab's own state, so stale answers would let
+    // the next project be read with the previous project's permissions.
+    it('clears the previous level’s metadata before loading the next', async () => {
       mockGetProjectManagerForLevel.mockResolvedValueOnce(
         createFakeProjectManager({
           load: jest.fn().mockResolvedValue({
@@ -166,67 +219,22 @@ describe('useSources', () => {
           }),
         })
       );
-      renderUseSources();
+      const {rerender} = renderUseSources();
+      await flush();
+
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      // A load that never settles, so only the reset can have cleared it.
+      mockGetProjectManagerForLevel.mockResolvedValueOnce(
+        createFakeProjectManager({
+          load: jest.fn().mockReturnValue(new Promise(() => {})),
+        })
+      );
+      rerender({levelProperties: LEVEL_TWO});
       await flush();
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        setIsTeacherOfProjectOwner(true)
+        setProjectSharingMetadata({appName: LEVEL_TWO.appName})
       );
-    });
-
-    it('publishes no teacher when the load did not say', async () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      renderUseSources();
-      await flush();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        setIsTeacherOfProjectOwner(false)
-      );
-    });
-
-    it('leaves the teacher alone for a level without a project', async () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      renderUseSources({...LEVEL_ONE, usesProjects: false});
-      await flush();
-
-      expect(dispatchSpy).not.toHaveBeenCalledWith(
-        setIsTeacherOfProjectOwner(false)
-      );
-      expect(dispatchSpy).not.toHaveBeenCalledWith(
-        setIsTeacherOfProjectOwner(true)
-      );
-    });
-
-    it.each([
-      [15, true],
-      [14, false],
-    ])(
-      'publishes an abuse score of %i as blocked=%s',
-      async (score, blocked) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
-        mockGetProjectManagerForLevel.mockResolvedValueOnce(
-          createFakeProjectManager({
-            load: jest.fn().mockResolvedValue({
-              sources: SAVED_SOURCES,
-              channel: OWNED_CHANNEL,
-              abuseScore: score,
-            }),
-          })
-        );
-        renderUseSources();
-        await flush();
-
-        expect(dispatchSpy).toHaveBeenCalledWith(setIsBlockedAbuse(blocked));
-      }
-    );
-
-    it('leaves the block alone when no score came back', async () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      renderUseSources();
-      await flush();
-
-      expect(dispatchSpy).not.toHaveBeenCalledWith(setIsBlockedAbuse(false));
-      expect(dispatchSpy).not.toHaveBeenCalledWith(setIsBlockedAbuse(true));
     });
 
     it('refreshes the channel when a save changes it', async () => {

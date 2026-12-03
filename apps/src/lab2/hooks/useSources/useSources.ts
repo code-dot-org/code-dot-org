@@ -2,15 +2,11 @@ import {isEqual} from 'lodash';
 import {useCallback, useEffect, useRef, useState} from 'react';
 
 import {clearHeader} from '@cdo/apps/code-studio/headerRedux';
-import {
-  ABUSE_SCORE_BLOCK_THRESHOLD,
-  INITIAL_VERSION_ID,
-} from '@cdo/apps/lab2/constants';
+import {INITIAL_VERSION_ID} from '@cdo/apps/lab2/constants';
 import useLifecycleNotifier from '@cdo/apps/lab2/hooks/useLifecycleNotifier';
 import {
   setChannel as setChannelAction,
-  setIsBlockedAbuse,
-  setIsTeacherOfProjectOwner,
+  setProjectSharingMetadata,
 } from '@cdo/apps/lab2/lab2Redux';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import ProjectManager from '@cdo/apps/lab2/projects/ProjectManager';
@@ -211,6 +207,7 @@ export default function useSources<T extends ProjectSources>({
       setHasEdited(false);
       setLoadError(undefined);
       setChannel(undefined);
+      dispatch(setProjectSharingMetadata({appName: levelProperties.appName}));
       const previousManager = projectManagerRef.current;
       await previousManager?.cleanUp();
       if (registerProjectManager && previousManager) {
@@ -267,20 +264,17 @@ export default function useSources<T extends ProjectSources>({
       // Some components (including non-Lab2 areas like the header) read state.lab.channel directly
       // so we need to set it here. Prefer to read channel from this hook via the consuming lab within lab components.
       dispatch(setChannelAction(projectAndSources?.channel));
+      // setUpWithLevel reaches onLevelChange without this project's data, so
+      // the load's own answers are published here.
       dispatch(
-        setIsTeacherOfProjectOwner(
-          projectAndSources?.isTeacherOfProjectOwner || false
-        )
+        setProjectSharingMetadata({
+          appName: levelProperties.appName,
+          abuseScore: projectAndSources?.abuseScore,
+          sharingDisabled: projectAndSources?.sharingDisabled,
+          shareFailure: projectAndSources?.shareFailure,
+          isTeacherOfProjectOwner: projectAndSources?.isTeacherOfProjectOwner,
+        })
       );
-      // A lab that loads its own project skips the branch of setUpWithLevel
-      // that reads the abuse score, read it here.
-      if (typeof projectAndSources?.abuseScore === 'number') {
-        dispatch(
-          setIsBlockedAbuse(
-            projectAndSources.abuseScore >= ABUSE_SCORE_BLOCK_THRESHOLD
-          )
-        );
-      }
       setSources(
         getInitialSources(
           levelProperties,
