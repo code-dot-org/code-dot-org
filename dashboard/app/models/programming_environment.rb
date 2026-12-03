@@ -23,7 +23,6 @@ class ProgrammingEnvironment < ApplicationRecord
 
   validates_uniqueness_of :name, case_sensitive: false
 
-  alias_attribute :categories, :programming_environment_categories
   has_many :programming_environment_categories, -> {order(:position)}, dependent: :destroy
   has_many :programming_classes, dependent: :destroy
   has_many :programming_expressions, dependent: :destroy
@@ -57,7 +56,7 @@ class ProgrammingEnvironment < ApplicationRecord
     properties = properties_from_file(File.read(file_path))
     environment = ProgrammingEnvironment.find_or_initialize_by(name: properties[:name])
     environment.update! properties.except(:categories)
-    environment.categories = properties[:categories].map do |category_config|
+    environment.programming_environment_categories = properties[:categories].map do |category_config|
       category = ProgrammingEnvironmentCategory.find_or_initialize_by(programming_environment_id: environment.id, key: category_config['key'])
       category.update! category_config
       category
@@ -104,7 +103,7 @@ class ProgrammingEnvironment < ApplicationRecord
       description: description,
       editorLanguage: editor_language,
       blockPoolName: block_pool_name,
-      categories: categories.map(&:serialize_for_edit),
+      categories: programming_environment_categories.map(&:serialize_for_edit),
       showPath: programming_environment_path(name)
     }
   end
@@ -144,14 +143,18 @@ class ProgrammingEnvironment < ApplicationRecord
 
   def categories_for_navigation
     Rails.cache.fetch("programming_environment/#{name}/categories_for_navigation/#{I18n.locale}", force: !Unit.should_cache?) do
-      categories.select(&:should_be_in_navigation?).map(&:summarize_for_navigation)
+      programming_environment_categories.select(&:should_be_in_navigation?).map(&:summarize_for_navigation)
     end
   end
 
   def categories_for_get
     Rails.cache.fetch("programming_environment/#{name}/categories_for_get/#{I18n.locale}", force: !Unit.should_cache?) do
-      categories.select(&:should_be_in_navigation?).map(&:summarize_for_get)
+      programming_environment_categories.select(&:should_be_in_navigation?).map(&:summarize_for_get)
     end
+  end
+
+  def category_by_key(key)
+    programming_environment_categories.find_by_key(key)
   end
 
   def self.get_published_environments_from_cache
