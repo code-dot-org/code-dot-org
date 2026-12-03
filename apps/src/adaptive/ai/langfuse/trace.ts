@@ -35,6 +35,12 @@ export interface TraceUsage {
   total?: number;
 }
 
+/** A Langfuse prompt version, which links the generation that compiled it. */
+export interface LangfusePromptRef {
+  name: string;
+  version: number;
+}
+
 export interface TraceStart {
   name: TraceName;
   /** The adaptive level, which Rails checks access against. */
@@ -42,6 +48,7 @@ export interface TraceStart {
   model: string;
   prompt: string;
   metadata: TraceMetadata;
+  langfusePrompt?: LangfusePromptRef;
 }
 
 export interface TraceEnd {
@@ -71,6 +78,7 @@ interface TracePayload extends Omit<TraceEnd, 'responseId'> {
   startedAt: number;
   endedAt: number;
   metadata: TraceMetadata;
+  langfusePrompt?: LangfusePromptRef;
 }
 
 /** Starts timing a generation under a fresh trace id. */
@@ -93,6 +101,7 @@ export function startTrace(start: TraceStart): Trace {
         startedAt,
         endedAt: Date.now(),
         metadata: {...start.metadata, responseId},
+        langfusePrompt: start.langfusePrompt,
       });
     },
   };

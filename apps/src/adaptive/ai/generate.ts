@@ -26,6 +26,7 @@ import {
 
 import {isAdaptiveAiAvailable} from './access';
 import {
+  LangfusePromptRef,
   TraceMetadata,
   TraceName,
   TraceUsage,
@@ -50,6 +51,8 @@ export interface GenerateOptions<T> {
   context: AichatContext;
   /** How the call is recorded in Langfuse. */
   trace: {name: TraceName; metadata: TraceMetadata};
+  /** The Langfuse prompt version `prompt` was compiled from, if any. */
+  langfusePrompt?: LangfusePromptRef;
 }
 
 export interface GenerateResult<T> {
@@ -76,6 +79,7 @@ export async function generate<T>({
   prompt,
   context,
   trace: traceOptions,
+  langfusePrompt,
 }: GenerateOptions<T>): Promise<GenerateResult<T>> {
   if (!isAdaptiveAiAvailable()) return {};
   const trace = startTrace({
@@ -87,6 +91,7 @@ export async function generate<T>({
       ...traceOptions.metadata,
       scriptId: context.scriptId ?? undefined,
     },
+    langfusePrompt,
   });
   const {traceId} = trace;
   const startedAt = Date.now();
