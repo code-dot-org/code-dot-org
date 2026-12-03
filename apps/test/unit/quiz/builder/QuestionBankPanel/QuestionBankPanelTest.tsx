@@ -11,7 +11,7 @@ import React from 'react';
 
 import QuestionBankPanel from '@cdo/apps/quiz/builder/QuestionBankPanel';
 import {QuizBuilderQuestion} from '@cdo/apps/quiz/builder/types';
-import HttpClient from '@cdo/apps/util/HttpClient';
+import HttpClient, {NetworkError} from '@cdo/apps/util/HttpClient';
 
 const STORED: QuizBuilderQuestion = {
   id: 9,
@@ -171,5 +171,40 @@ describe('QuestionBankPanel', () => {
     await renderPanel();
 
     expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
+  it('drops the error of a search replaced while its message was read', async () => {
+    const getSpy = respondWith([RESULT]);
+    await renderPanel();
+    let finishReading: (body: object) => void = () => {};
+    getSpy.mockRejectedValueOnce(
+      new NetworkError('500 Internal Server Error', {
+        json: () =>
+          new Promise(resolve => {
+            finishReading = resolve;
+          }),
+      } as Response)
+    );
+    const search = (value: string) => {
+      fireEvent.change(screen.getByLabelText('Search for a question'), {
+        target: {value},
+      });
+      act(() => {
+        jest.advanceTimersByTime(300);
+      });
+    };
+
+    search('neu');
+    await waitFor(() => expect(getSpy).toHaveBeenCalledTimes(2));
+    await act(async () => {});
+    search('neural');
+    await waitFor(() => expect(getSpy).toHaveBeenCalledTimes(3));
+    await waitFor(() =>
+      expect(screen.getByText('1 result')).toBeInTheDocument()
+    );
+    await act(async () => finishReading({error: 'Old failure'}));
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('1 result')).toBeInTheDocument();
   });
 });

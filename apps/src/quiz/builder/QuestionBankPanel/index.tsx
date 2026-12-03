@@ -63,8 +63,10 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
             setResults(body);
           }
         } catch (e) {
+          // Read first: a newer search can finish while this awaits.
+          const message = await networkErrorMessage(e);
           if (!isStale) {
-            setError(await networkErrorMessage(e));
+            setError(message);
           }
         } finally {
           if (!isStale) {
