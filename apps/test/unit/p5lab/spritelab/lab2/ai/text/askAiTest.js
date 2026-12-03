@@ -74,7 +74,7 @@ describe('askAiText', () => {
     expect(extra.aichatContext.currentLevelId).toBe(7);
   });
 
-  // Left out, each judge falls back to the lab's ambient FLOW_LAB context,
+  // Left out, each judge falls back to the lab's ambient EXPERIMENTAL context,
   // which the server trusts — bypassing the levelbuilder gate.
   it('gives both safety judges the same client type', async () => {
     await askAiText('hello');

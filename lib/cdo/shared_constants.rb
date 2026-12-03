@@ -931,7 +931,8 @@ module SharedConstants
     AI_CHAT_LAB: "ai-chat-lab",
     # AI Tutor in levels and on standalone projects.
     AI_TUTOR: "ai-tutor",
-    FLOW_LAB: "flow-lab",
+    # For features being tried out. A request with this client type is allowed whatever the user's AI chat access level.
+    EXPERIMENTAL: "experimental",
     LESSON_DEEP_DIVE: "lesson-deep-dive",
     # The adaptive pathway shell's own generation calls (instructions, validation, routing).
     ADAPTIVE: "adaptive",
@@ -946,7 +947,7 @@ module SharedConstants
   AI_CHAT_READ_TIMEOUTS = {
     AI_CHAT_CLIENT_TYPES[:AI_CHAT_LAB] => 30,
     AI_CHAT_CLIENT_TYPES[:AI_TUTOR] => 30,
-    AI_CHAT_CLIENT_TYPES[:FLOW_LAB] => 60,
+    AI_CHAT_CLIENT_TYPES[:EXPERIMENTAL] => 60,
     AI_CHAT_CLIENT_TYPES[:LESSON_DEEP_DIVE] => 60,
     AI_CHAT_CLIENT_TYPES[:ADAPTIVE] => 30,
     AI_CHAT_CLIENT_TYPES[:THEATER_DESCRIPTION] => 30,
