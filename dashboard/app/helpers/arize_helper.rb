@@ -4,12 +4,20 @@ module ArizeHelper
   # Prompt names are immutable in Arize AX, so a name never maps to a new ID.
   PROMPT_ID_CACHE_TTL = 1.day
 
+  # Arize allows 100 requests per minute per endpoint, so templates cannot be fetched per page load.
+  # A moved label takes up to this long to reach students.
+  PROMPT_CACHE_TTL = 5.minutes
+
   # Fetches the text of the prompt version a label points to.
   # Returns {status:, json: {prompt:, version:}} or {status:, json: {error:}}.
   def self.fetch_prompt(prompt_name, label: "production")
     unless CDO.arize_api_key.present? && CDO.arize_space_id.present?
       return {status: 503, json: {error: "Arize API key or space ID not configured"}}
     end
+
+    cache_key = "arize_prompt/#{CDO.arize_space_id}/#{prompt_name}/#{label}"
+    cached = Rails.cache.read(cache_key)
+    return {status: :ok, json: cached} if cached
 
     prompt_id = find_prompt_id(prompt_name)
     return {status: 404, json: {error: "Arize prompt not found: #{prompt_name}"}} unless prompt_id
@@ -22,7 +30,9 @@ module ArizeHelper
 
     version = JSON.parse(response.body)["version"]
     # A prompt version is a list of chat messages; each template is stored as one message.
-    {status: :ok, json: {prompt: version["messages"].first["content"], version: version["id"]}}
+    json = {prompt: version["messages"].first["content"], version: version["id"]}
+    Rails.cache.write(cache_key, json, expires_in: PROMPT_CACHE_TTL)
+    {status: :ok, json: json}
   rescue => exception
     Rails.logger.error("ArizeHelper.fetch_prompt error: #{exception.message}")
     {status: 500, json: {error: exception.message}}

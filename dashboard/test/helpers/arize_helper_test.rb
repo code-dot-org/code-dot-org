@@ -33,6 +33,17 @@ class ArizeHelperTest < ActiveSupport::TestCase
     assert_equal({prompt: 'You are a tutor.', version: 'version-9'}, result[:json])
   end
 
+  test 'serves a repeat request from the cache' do
+    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+    stub_list([{id: 'prompt-1', name: 'ai-tutor-persona'}])
+    stub_get({version: {id: 'v', messages: [{content: 'x'}]}})
+
+    first = ArizeHelper.fetch_prompt('ai-tutor-persona')
+    second = ArizeHelper.fetch_prompt('ai-tutor-persona')
+
+    assert_equal first, second
+  end
+
   test 'passes the requested label through' do
     stub_list([{id: 'prompt-1', name: 'ai-tutor-persona'}])
     stub_get({version: {id: 'v', messages: [{content: 'x'}]}}, label: 'staging')
