@@ -10,6 +10,7 @@ import useLifecycleNotifier from '@cdo/apps/lab2/hooks/useLifecycleNotifier';
 import {
   setChannel as setChannelAction,
   setIsBlockedAbuse,
+  setIsTeacherOfProjectOwner,
 } from '@cdo/apps/lab2/lab2Redux';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import ProjectManager from '@cdo/apps/lab2/projects/ProjectManager';
@@ -27,6 +28,8 @@ import getInitialSources, {
 } from '@cdo/apps/lab2/utils/getInitialSources';
 import {LifecycleEvent} from '@cdo/apps/lab2/utils/LifecycleNotifier';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
+
+import {fetchIsTeacherOfProjectOwner} from '../../projects/channelsApi';
 
 import configureHeader from './configureHeader';
 import setProjectCallbacks from './setProjectCallbacks';
@@ -266,6 +269,12 @@ export default function useSources<T extends ProjectSources>({
       // Some components (including non-Lab2 areas like the header) read state.lab.channel directly
       // so we need to set it here. Prefer to read channel from this hook via the consuming lab within lab components.
       dispatch(setChannelAction(projectAndSources?.channel));
+      if (projectAndSources?.channel) {
+        const isTeacher = await fetchIsTeacherOfProjectOwner(
+          projectAndSources.channel.id
+        ).catch(() => false);
+        dispatch(setIsTeacherOfProjectOwner(isTeacher));
+      }
       // A lab that loads its own project skips the branch of setUpWithLevel
       // that reads the abuse score, read it here.
       if (typeof projectAndSources?.abuseScore === 'number') {
