@@ -10,7 +10,6 @@ import {
   setIsTeacherOfProjectOwner,
 } from '@cdo/apps/lab2/lab2Redux';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
-import {fetchIsTeacherOfProjectOwner} from '@cdo/apps/lab2/projects/channelsApi';
 import ProjectManager from '@cdo/apps/lab2/projects/ProjectManager';
 import ProjectManagerFactory from '@cdo/apps/lab2/projects/ProjectManagerFactory';
 import {Channel, LevelProperties, ProjectSources} from '@cdo/apps/lab2/types';
@@ -36,14 +35,8 @@ jest.mock('@cdo/apps/lab2/hooks/useSources/configureHeader', () => ({
   default: jest.fn(),
 }));
 
-jest.mock('@cdo/apps/lab2/projects/channelsApi', () => ({
-  ...jest.requireActual('@cdo/apps/lab2/projects/channelsApi'),
-  fetchIsTeacherOfProjectOwner: jest.fn(),
-}));
-
 const mockGetProjectManagerForLevel =
   ProjectManagerFactory.getProjectManagerForLevel as jest.Mock;
-const mockFetchIsTeacher = fetchIsTeacherOfProjectOwner as jest.Mock;
 
 interface TestSources extends ProjectSources {
   source: string;
@@ -62,7 +55,7 @@ const LEVEL_TWO: LevelProperties = {...LEVEL_ONE, id: 2, name: 'Level Two'};
 
 const DEFAULT_SOURCES: TestSources = {source: 'default'};
 const SAVED_SOURCES: TestSources = {source: 'saved'};
-const OWNED_CHANNEL = {id: 'channel-one', isOwner: true} as Channel;
+const OWNED_CHANNEL = {isOwner: true} as Channel;
 
 function createFakeProjectManager(
   overrides: {[key: string]: jest.Mock} = {}
@@ -104,7 +97,6 @@ describe('useSources', () => {
     jest.clearAllMocks();
     fakeManager = createFakeProjectManager();
     mockGetProjectManagerForLevel.mockResolvedValue(fakeManager);
-    mockFetchIsTeacher.mockResolvedValue(false);
   });
 
   afterEach(() => {
@@ -163,35 +155,46 @@ describe('useSources', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(setChannel(OWNED_CHANNEL));
     });
 
-    it("publishes whether the viewer is the owner's teacher", async () => {
-      mockFetchIsTeacher.mockResolvedValue(true);
+    it("publishes that the viewer is the owner's teacher", async () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
+      mockGetProjectManagerForLevel.mockResolvedValueOnce(
+        createFakeProjectManager({
+          load: jest.fn().mockResolvedValue({
+            sources: SAVED_SOURCES,
+            channel: OWNED_CHANNEL,
+            isTeacherOfProjectOwner: true,
+          }),
+        })
+      );
       renderUseSources();
       await flush();
 
-      expect(mockFetchIsTeacher).toHaveBeenCalledWith('channel-one');
       expect(dispatchSpy).toHaveBeenCalledWith(
         setIsTeacherOfProjectOwner(true)
       );
     });
 
-    it('loads the project when the teacher lookup cannot be made', async () => {
-      mockFetchIsTeacher.mockRejectedValue(new Error('offline'));
+    it('publishes no teacher when the load did not say', async () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const {result} = renderUseSources();
+      renderUseSources();
       await flush();
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         setIsTeacherOfProjectOwner(false)
       );
-      expect(result.current.currentSources).toEqual(SAVED_SOURCES);
     });
 
-    it('does not ask about the teacher for a level without a project', async () => {
+    it('leaves the teacher alone for a level without a project', async () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       renderUseSources({...LEVEL_ONE, usesProjects: false});
       await flush();
 
-      expect(mockFetchIsTeacher).not.toHaveBeenCalled();
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        setIsTeacherOfProjectOwner(false)
+      );
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        setIsTeacherOfProjectOwner(true)
+      );
     });
 
     it.each([
