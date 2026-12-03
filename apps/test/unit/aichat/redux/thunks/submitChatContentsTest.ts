@@ -332,7 +332,7 @@ describe('submitChatContents', () => {
       expect.arrayContaining([
         expect.objectContaining({
           notificationType: 'error',
-          text: expect.stringContaining("today's limit"),
+          text: expect.stringContaining("today's message limit"),
         }),
       ])
     );
