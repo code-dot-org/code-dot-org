@@ -47,6 +47,7 @@ export default function useQuizBuilderView({
               levelId={levelId}
               quizQuestionIds={quizQuestionIds}
               pageCount={questionsState.pages.length}
+              refreshKey={questionsState.saveCount}
               onAdd={questionsState.addBankQuestion}
             />
           ),

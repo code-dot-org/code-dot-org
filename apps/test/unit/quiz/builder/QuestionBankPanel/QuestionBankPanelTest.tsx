@@ -42,19 +42,21 @@ async function renderPanel(
   props: Partial<React.ComponentProps<typeof QuestionBankPanel>> = {}
 ) {
   const onAdd = jest.fn();
-  render(
+  const panel = (refreshKey?: number) => (
     <QuestionBankPanel
       levelId={42}
       quizQuestionIds={new Set()}
       pageCount={2}
       onAdd={onAdd}
       {...props}
+      refreshKey={refreshKey ?? props.refreshKey}
     />
   );
+  const {rerender} = render(panel());
   await waitFor(() =>
     expect(screen.queryByText('Loading questions…')).not.toBeInTheDocument()
   );
-  return {onAdd};
+  return {onAdd, setRefreshKey: (key: number) => rerender(panel(key))};
 }
 
 const addMenu = (id: number) =>
@@ -116,6 +118,19 @@ describe('QuestionBankPanel', () => {
     fireEvent.click(addMenu(9).getByRole('button', {name: 'Add to page 2'}));
 
     expect(onAdd).toHaveBeenCalledWith(STORED, 2);
+  });
+
+  it('refetches when the refresh key changes', async () => {
+    const getSpy = respondWith([RESULT]);
+    const {setRefreshKey} = await renderPanel({refreshKey: 0});
+    getSpy.mockResolvedValue({json: async () => []} as Response);
+
+    setRefreshKey(1);
+    await waitFor(() =>
+      expect(screen.getByText('No results')).toBeInTheDocument()
+    );
+
+    expect(getSpy).toHaveBeenCalledTimes(2);
   });
 
   it('marks questions already on the quiz', async () => {

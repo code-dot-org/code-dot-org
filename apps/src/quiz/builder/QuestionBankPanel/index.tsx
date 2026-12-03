@@ -21,6 +21,8 @@ interface QuestionBankPanelProps {
   // Ids of the questions on the quiz, including unsaved additions.
   quizQuestionIds: ReadonlySet<number>;
   pageCount: number;
+  // Refetches the results when changed, e.g. after a save.
+  refreshKey?: number;
   onAdd: (question: QuizBuilderQuestion, page: number) => void;
 }
 
@@ -28,6 +30,7 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
   levelId,
   quizQuestionIds,
   pageCount,
+  refreshKey,
   onAdd,
 }) => {
   const [search, setSearch] = useState('');
@@ -70,7 +73,7 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
       isStale = true;
       clearTimeout(timeout);
     };
-  }, [levelId, search]);
+  }, [levelId, search, refreshKey]);
 
   const addToPage =
     ({page, attached, ...question}: BankQuestion) =>

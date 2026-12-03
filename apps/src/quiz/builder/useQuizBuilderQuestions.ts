@@ -83,6 +83,7 @@ export default function useQuizBuilderQuestions(
   // A caller uses this to tell a general error (null) from
   // one that belongs on a specific question's card.
   const [errorQuestionId, setErrorQuestionId] = useState<number | null>(null);
+  const [saveCount, setSaveCount] = useState(0);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -324,6 +325,7 @@ export default function useQuizBuilderQuestions(
             questionIds.map(qid => (qid === id ? saved.id : qid))
           )
         );
+        setSaveCount(prev => prev + 1);
         // A type change replaces a placed question, so the original is deleted
         // on Save quiz unless something else uses it.
         const wasPlaced = savedPlacements.some(p => p.quizQuestionId === id);
@@ -411,6 +413,7 @@ export default function useQuizBuilderQuestions(
         setDeleteQuestionIds(prev =>
           prev.filter(id => !sentDeleteQuestionIds.includes(id))
         );
+        setSaveCount(prev => prev + 1);
         return true;
       } catch (e) {
         setError(await networkErrorMessage(e));
@@ -431,6 +434,7 @@ export default function useQuizBuilderQuestions(
     error,
     errorQuestionId,
     hasUnsavedLayout,
+    saveCount,
     addPage,
     movePage,
     deletePage,

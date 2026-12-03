@@ -67,6 +67,7 @@ const BASE_STATE: QuizBuilderQuestionsState = {
   error: null,
   errorQuestionId: null,
   hasUnsavedLayout: false,
+  saveCount: 0,
   addPage: jest.fn(),
   movePage: jest.fn(),
   deletePage: jest.fn(),

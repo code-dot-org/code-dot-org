@@ -129,6 +129,8 @@ export interface QuizBuilderQuestionsState {
   // The question `error` belongs to, or null for a general error.
   errorQuestionId: number | null;
   hasUnsavedLayout: boolean;
+  // Bumped by each successful save; the question bank refetches on it.
+  saveCount: number;
   // Inserts an empty page at atPage, or at the end.
   addPage: (atPage?: number) => void;
   movePage: (page: number, offset: -1 | 1) => void;
