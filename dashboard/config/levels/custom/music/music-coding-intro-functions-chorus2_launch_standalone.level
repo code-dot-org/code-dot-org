@@ -1,5 +1,6 @@
 <Music>
   <config><![CDATA[{
+  "published": true,
   "game_id": 70,
   "created_at": "2025-05-19T21:15:03.000Z",
   "level_num": "custom",
@@ -69,7 +70,7 @@
     "level_data": {
       "validationTimeout": 2,
       "library": "launch2024",
-      "packId": "dove_cameron_boyfriend",
+      "packId": "i_need_a_dollar_aloe_blacc",
       "startSources": {
         "blocks": {
           "languageVersion": 0,
@@ -101,7 +102,7 @@
                           "disableNextConnection": false
                         },
                         "fields": {
-                          "sound": "dove_cameron_boyfriend/vocals_chorus_1"
+                          "sound": "i_need_a_dollar_aloe_blacc/i_need_a_dollar_1"
                         }
                       }
                     }
@@ -126,7 +127,7 @@
                               "disableNextConnection": false
                             },
                             "fields": {
-                              "sound": "dove_cameron_boyfriend/vocals_chorus_2"
+                              "sound": "i_need_a_dollar_aloe_blacc/i_need_a_dollar_2"
                             }
                           }
                         }
@@ -151,7 +152,7 @@
                                   "disableNextConnection": false
                                 },
                                 "fields": {
-                                  "sound": "dove_cameron_boyfriend/vocals_ooh"
+                                  "sound": "i_need_a_dollar_aloe_blacc/i_need_a_dollar_3"
                                 }
                               }
                             }
@@ -202,7 +203,7 @@
                             "disableNextConnection": false
                           },
                           "fields": {
-                            "sound": "dove_cameron_boyfriend/main_beat"
+                            "sound": "i_need_a_dollar_aloe_blacc/drums_1"
                           },
                           "next": {
                             "block": {
@@ -215,7 +216,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "dove_cameron_boyfriend/hat_beat"
+                                "sound": "i_need_a_dollar_aloe_blacc/drums_2"
                               },
                               "next": {
                                 "block": {
@@ -228,7 +229,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "dove_cameron_boyfriend/bass_electric"
+                                    "sound": "i_need_a_dollar_aloe_blacc/bass_1"
                                   },
                                   "next": {
                                     "block": {
@@ -241,7 +242,7 @@
                                         "disableNextConnection": true
                                       },
                                       "fields": {
-                                        "sound": "dove_cameron_boyfriend/strings_small"
+                                        "sound": "i_need_a_dollar_aloe_blacc/organ_1"
                                       }
                                     }
                                   }
@@ -288,35 +289,31 @@
         "play_sound_at_current_location_simple2"
       ],
       "sounds": {
-        "dove_cameron_boyfriend": [
-          "vocals_verse",
-          "vocals_prechorus",
-          "vocals_chorus_1",
-          "vocals_chorus_2",
-          "vocals_chorus_tag",
-          "vocals_ooh",
-          "snaps",
-          "ride",
-          "main_beat",
-          "hat_beat",
-          "bass_electric",
-          "bass_synth_growl",
-          "bass_synth_long",
-          "bass_upright",
-          "brass",
-          "guitar_hit",
-          "guitar_heavy",
-          "keys_1",
-          "keys_2",
-          "plucks",
-          "horn",
-          "vocal_chop",
-          "strings_small",
-          "strings_big",
-          "roll",
-          "hits",
-          "riser",
-          "reverse"
+        "i_need_a_dollar_aloe_blacc": [
+          "share_with_you",
+          "share_your_dollar",
+          "i_need_a_dollar_1",
+          "i_need_a_dollar_2",
+          "help_me",
+          "i_need_a_dollar_3",
+          "drums_3",
+          "drums_1",
+          "drums_2",
+          "bass_1",
+          "bass_2",
+          "bass_3",
+          "bass_4",
+          "piano_1",
+          "horns_2",
+          "horns_1",
+          "horns_3",
+          "horns_4",
+          "horns_5",
+          "hey_hey",
+          "horns_6",
+          "organ_1",
+          "horns_7",
+          "horns_hit"
         ]
       },
       "toolboxDefinition": {
@@ -328,7 +325,7 @@
               "disableNextConnection": false
             },
             "fields": {
-              "sound": "dove_cameron_boyfriend/main_beat"
+              "sound": "i_need_a_dollar_aloe_blacc/drums_1"
             },
             "enabled": true
           },
@@ -355,10 +352,12 @@
       "playerEnabled": false,
       "validationEnabled": false
     },
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2025-05-19T21:15:03.218+00:00\",\"changed\":[\"cloned from \\\"music-coding-intro-functions-chorus2_launch\\\"\"],\"cloned_from\":\"music-coding-intro-functions-chorus2_launch\"}]"
+  "audit_log": "[{\"changed_at\":\"2025-05-19T21:15:03.218+00:00\",\"changed\":[\"cloned from \\\"music-coding-intro-functions-chorus2_launch\\\"\"],\"cloned_from\":\"music-coding-intro-functions-chorus2_launch\"},{\"changed_at\":\"2026-12-01 00:48:25 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>
