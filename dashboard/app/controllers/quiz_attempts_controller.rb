@@ -22,7 +22,7 @@ class QuizAttemptsController < ApplicationController
         # Only a verified instructor also sees the correct answer and its explanation.
         reveal_answer_explanation: can?(:reveal_quiz_attempt_answers, :quiz_attempt)
       )
-    elsif attempt&.level&.read_only_for?(current_user, attempt.unit_id)
+    elsif attempt&.level&.lesson_lock_readonly_for?(current_user, attempt.unit_id)
       # The teacher has released the lesson read-only ("Show answers").
       render json: quiz_attempt_json(attempt, show_correctness: true, reveal_answer_explanation: true)
     else
@@ -39,7 +39,7 @@ class QuizAttemptsController < ApplicationController
     level = Quiz.find(params[:levelId])
     unit = Unit.find(params[:unitId])
     raise ActiveRecord::RecordNotFound unless level.script_levels.exists?(script_id: unit.id)
-    return render_locked if level.attempts_closed_for?(current_user, unit.id)
+    return render_locked if level.lesson_lock_closes_attempts_for?(current_user, unit.id)
 
     # Unique index is the integrity guarantee; retry so a concurrent create
     # resumes the "winner"'s row instead of 400ing.
@@ -72,7 +72,7 @@ class QuizAttemptsController < ApplicationController
   def update
     attempt = QuizAttempt.find(params[:id])
     raise ActiveRecord::RecordNotFound unless attempt.user_id == current_user.id
-    return render_locked if attempt.level&.attempts_closed_for?(current_user, attempt.unit_id)
+    return render_locked if attempt.level&.lesson_lock_closes_attempts_for?(current_user, attempt.unit_id)
 
     # The client's current answer for each question it's answered - this
     # wins over what was autosaved.

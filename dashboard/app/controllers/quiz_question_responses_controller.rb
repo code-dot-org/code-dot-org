@@ -8,7 +8,7 @@ class QuizQuestionResponsesController < ApplicationController
   def create
     attempt = QuizAttempt.find(params[:quizAttemptId])
     raise ActiveRecord::RecordNotFound unless attempt.user_id == current_user.id
-    if attempt.level&.attempts_closed_for?(current_user, attempt.unit_id)
+    if attempt.level&.lesson_lock_closes_attempts_for?(current_user, attempt.unit_id)
       return render status: :forbidden, json: {error: 'lesson is locked'}
     end
 

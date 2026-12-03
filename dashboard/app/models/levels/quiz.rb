@@ -172,12 +172,12 @@ class Quiz < Level
   end
 
   # True when a lockable lesson holding this Quiz is locked or read-only for user; see ScriptLevel#locked?.
-  def attempts_closed_for?(user, unit_id)
-    lockable_script_levels(unit_id).any? {|script_level| script_level.locked?(user)} || read_only_for?(user, unit_id)
+  def lesson_lock_closes_attempts_for?(user, unit_id)
+    lockable_script_levels(unit_id).any? {|script_level| script_level.locked?(user)} || lesson_lock_readonly_for?(user, unit_id)
   end
 
   # True when the teacher has released a lockable lesson holding this Quiz to user read-only ("Show answers").
-  def read_only_for?(user, unit_id)
+  def lesson_lock_readonly_for?(user, unit_id)
     lockable_script_levels(unit_id).any? do |script_level|
       # The read-only flag is never cleared, so it is still set after the lesson
       # automatically relocks. When the lesson is locked, locked takes precedence.
@@ -215,7 +215,7 @@ class Quiz < Level
         page: placement.page,
       }
     end
-    properties_camelized[:readOnly] = !!(script && current_user && read_only_for?(current_user, script.id))
+    properties_camelized[:readOnly] = !!(script && current_user && lesson_lock_readonly_for?(current_user, script.id))
     properties_camelized
   end
 
