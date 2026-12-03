@@ -84,7 +84,7 @@ describe('QuestionBankPanel', () => {
       sort: 'name',
       limit: '80',
     });
-    expect(screen.getByText('1 result')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('1 result');
     expect(screen.getByText('Neural Net Activation FR')).toBeInTheDocument();
     expect(
       screen.getByText('Explain the role of an activation function.')
@@ -127,7 +127,9 @@ describe('QuestionBankPanel', () => {
 
     setRefreshKey(1);
     await waitFor(() =>
-      expect(screen.getByText('No results')).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', {name: 'No results'})
+      ).toBeInTheDocument()
     );
 
     expect(getSpy).toHaveBeenCalledTimes(2);
@@ -163,7 +165,17 @@ describe('QuestionBankPanel', () => {
     respondWith([]);
     await renderPanel();
 
-    expect(screen.getByText('No results')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {name: 'No results'})
+    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('No results');
+  });
+
+  it('announces the result count', async () => {
+    respondWith([RESULT]);
+    await renderPanel();
+
+    expect(screen.getByRole('status')).toHaveTextContent('1 result');
   });
 
   it('shows an error when the search fails', async () => {
@@ -200,11 +212,11 @@ describe('QuestionBankPanel', () => {
     search('neural');
     await waitFor(() => expect(getSpy).toHaveBeenCalledTimes(3));
     await waitFor(() =>
-      expect(screen.getByText('1 result')).toBeInTheDocument()
+      expect(screen.getByRole('status')).toHaveTextContent('1 result')
     );
     await act(async () => finishReading({error: 'Old failure'}));
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByText('1 result')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('1 result');
   });
 });

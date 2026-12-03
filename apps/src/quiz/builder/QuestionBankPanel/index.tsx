@@ -1,6 +1,7 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import TextField from '@code-dot-org/component-library/textField';
 import {Alert, Typography} from '@mui/material';
+import {visuallyHidden} from '@mui/utils';
 import React, {useEffect, useState} from 'react';
 
 import {networkErrorMessage} from '@cdo/apps/quiz/networkError';
@@ -87,6 +88,14 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
     (toPage: number) =>
       onAdd(question, toPage);
 
+  // Cleared while loading, so the same text is announced again after a search.
+  const status =
+    isLoading || error
+      ? ''
+      : results.length === 0
+      ? 'No results'
+      : pluralize(results.length, 'result');
+
   let content: React.ReactNode;
   if (error) {
     content = (
@@ -117,12 +126,7 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
   } else {
     content = (
       <>
-        <Typography
-          variant="overline3"
-          component="p"
-          className={styles.count}
-          aria-live="polite"
-        >
+        <Typography variant="overline3" component="p" className={styles.count}>
           {pluralize(results.length, 'result')}
         </Typography>
         <ul className={styles.list} aria-busy={isLoading}>
@@ -166,6 +170,9 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
           />
         </div>
       </div>
+      <span role="status" style={visuallyHidden}>
+        {status}
+      </span>
       {content}
     </div>
   );
