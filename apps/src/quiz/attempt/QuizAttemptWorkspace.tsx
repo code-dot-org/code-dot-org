@@ -601,7 +601,7 @@ const QuizAttemptWorkspace: React.FunctionComponent<
           type="info"
           size="xs"
           isImmediateImportance={false}
-          text="Your teacher has shared the answers. This quiz is read-only."
+          text="This quiz is read-only."
         />
       )}
       <div
