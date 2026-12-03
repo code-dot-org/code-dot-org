@@ -1,5 +1,6 @@
 import animAtATime from '@cdo/static/spritelab_lab2/block-help/at-a-time.gif';
 import animBurst from '@cdo/static/spritelab_lab2/block-help/burst.gif';
+import animPlaySoundEffect from '@cdo/static/spritelab_lab2/block-help/play-sound-effect.gif';
 import animPlaySound from '@cdo/static/spritelab_lab2/block-help/play-sound.gif';
 import animPlayer2 from '@cdo/static/spritelab_lab2/block-help/player-2.gif';
 import animRestartScene from '@cdo/static/spritelab_lab2/block-help/restart-scene.gif';
@@ -111,6 +112,15 @@ export const BLOCK_HELP: Record<string, BlockHelp> = {
     animation: {src: animPlaySound, alt: 'The play sound block in action.'},
     summary: 'Plays one short sound, once.',
     body: 'Put it under an event, such as a touch or a click.',
+  },
+  spritelab2_playSoundEffect: {
+    title: 'Play sound effect',
+    animation: {
+      src: animPlaySoundEffect,
+      alt: 'The play sound effect block in action.',
+    },
+    summary: 'Plays a short sound that you make up.',
+    body: 'Pick the wave, how high, how long, and how it moves.',
   },
   spritelab2_setWeather: {
     title: 'Set weather',
