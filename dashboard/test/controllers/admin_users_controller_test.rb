@@ -726,6 +726,10 @@ class AdminUsersControllerTest < ActionController::TestCase
     assert_select "table:nth-of-type(1) tbody tr", 1
     assert_select "table:nth-of-type(2) tbody tr", 1
     assert_select "table:nth-of-type(3) tbody tr", 1
+
+    # Both project tables link each row to the project, built from its type and channel.
+    assert_select "table:nth-of-type(2) tbody tr a[href$=?]", "/projects/artist/CcBZUYYB_u4BP3kXOpfWow/", 1
+    assert_select "table:nth-of-type(3) tbody tr a[href$=?]", "/projects/artist/CcBZUYYB_u4BP3kXOpfWow/", 1
   end
 
   generate_admin_only_tests_for :user_sections_form
