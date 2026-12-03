@@ -4,7 +4,8 @@ import {MuiTextField, MuiTextFieldProps} from '../index';
 
 /**
  * Twins of the DesignSystem/TextField stories: same export names, args and
- * templates, on the MUI wrapper.
+ * templates, on the MUI wrapper, except that the white field sits on a dark
+ * surface.
  */
 export default {
   title: 'DesignSystem/TextField/MuiTextField',
@@ -24,6 +25,30 @@ const MultipleTemplate: StoryFn<{
     {args.components?.map(componentArg => (
       <MuiTextField key={componentArg.name} {...componentArg} />
     ))}
+  </>
+);
+
+// The white field is drawn for dark surfaces; on the page background its
+// label fails contrast.
+const ColorsTemplate: StoryFn<{
+  components: MuiTextFieldProps[];
+}> = args => (
+  <>
+    {args.components?.map(componentArg =>
+      componentArg.color === 'white' ? (
+        <div
+          key={componentArg.name}
+          style={{
+            padding: '1rem',
+            background: 'var(--background-neutral-primary-inverse)',
+          }}
+        >
+          <MuiTextField {...componentArg} />
+        </div>
+      ) : (
+        <MuiTextField key={componentArg.name} {...componentArg} />
+      ),
+    )}
   </>
 );
 
@@ -121,7 +146,7 @@ ReadOnlyTextField.args = {
   readOnly: true,
 };
 
-export const GroupOfTextFieldColors = MultipleTemplate.bind({});
+export const GroupOfTextFieldColors = ColorsTemplate.bind({});
 GroupOfTextFieldColors.args = {
   components: [
     {
