@@ -780,6 +780,7 @@ function createRspackConfig({
       ? {
           allowedHosts: [
             'localhost-studio.code.org',
+            '.app.github.dev', // Codespaces port forwarding
             'localhost.code.org',
             'localhost.hourofcode.com',
             '.preview.localhost.codeprojects.org',

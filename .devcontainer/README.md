@@ -10,6 +10,10 @@ apps server starts. Edits under `apps/src` hot reload. The studio app in
 `frontend/` is at <http://localhost-studio.code.org:3000/frontend-studio>
 and hot reloads too.
 
+In a Codespace, open forwarded port 9000 from the Ports panel instead.
+`post-start.sh` sets the studio hostname to that port's address, so links
+and redirects stay on it.
+
 | When | What runs |
 | --- | --- |
 | Container creation | `on-create.sh` installs Yarn dependencies in `apps/` and `frontend/`, then installs Git hooks. |

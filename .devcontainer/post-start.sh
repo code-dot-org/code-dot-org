@@ -5,6 +5,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Codespaces serves the apps dev server over HTTPS at its own hostname.
+if [ "${CODESPACES:-}" = true ]; then
+  export CDO_OVERRIDE_DASHBOARD="$CODESPACE_NAME-9000.$GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"
+  export CDO_HTTPS_DEVELOPMENT=true
+  # Quoted: a CDO_* value is parsed as YAML, where a bare https: is a mapping.
+  export CDO_DEFAULT_SCHEME="'https:'"
+fi
+
 CDO_SKIP_SEED=true CDO_BUILD_APPS=false CDO_BUILD_STUDIO=false bundle exec rake build
 
 # Detached, so the hook returns. The logs are in /tmp.
