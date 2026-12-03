@@ -15,6 +15,7 @@ import {
   questionSchema,
   questionsStepSchema,
   reviewStepSchema,
+  scaleQuestionSchema,
   skillSchema,
   statsStepSchema,
   stepSchema,
@@ -39,6 +40,7 @@ export type MultipleChoiceDiagnosticQuestion = z.infer<
   typeof multipleChoiceDiagnosticQuestionSchema
 >;
 export type FreeResponseQuestion = z.infer<typeof freeResponseQuestionSchema>;
+export type ScaleQuestion = z.infer<typeof scaleQuestionSchema>;
 
 /** What a student has said about their project, as every adaptive surface reads it. */
 export interface PathwayProjectInfo {

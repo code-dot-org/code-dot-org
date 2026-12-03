@@ -243,6 +243,14 @@ const StepPlayer: React.FunctionComponent<StepPlayerProps> = ({
         isCorrect: answer.isCorrect,
         attemptNumber: list.length,
       });
+    } else if (question.type === 'scale') {
+      sendAdaptiveEvent(EVENTS.ADAPTIVE_SCALE_QUESTION_ANSWERED, {
+        ...base,
+        value: answer.value,
+        min: question.min,
+        max: question.max,
+        start: question.start ?? 'none',
+      });
     } else {
       sendAdaptiveEvent(EVENTS.ADAPTIVE_FREE_RESPONSE_ANSWERED, {
         ...base,

@@ -1,4 +1,4 @@
-import {act, fireEvent, render, screen} from '@testing-library/react';
+import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React, {useState} from 'react';
 
@@ -7,6 +7,7 @@ import {
   FreeResponseQuestion,
   MultipleChoiceDiagnosticQuestion,
   QuestionsStep as Step,
+  ScaleQuestion,
 } from '@cdo/apps/adaptive/types';
 import QuestionsStep from '@cdo/apps/adaptive/views/steps/QuestionsStep';
 
@@ -67,6 +68,24 @@ const freeResponseStep: Step = {
   kind: 'questions',
   questions: [frQuestion(1, 'What did you learn?', 'Type here...')],
 };
+
+const scaleStep = (fields: Partial<ScaleQuestion> = {}): Step => ({
+  id: 'rate',
+  title: 'Rate yourself',
+  kind: 'questions',
+  questions: [
+    {
+      id: 1,
+      type: 'scale',
+      text: 'How sure are you?',
+      min: 1,
+      max: 5,
+      lowLabel: 'Not sure',
+      highLabel: 'Very sure',
+      ...fields,
+    },
+  ],
+});
 
 const mixedStep: Step = {
   ...step,
@@ -428,6 +447,86 @@ describe('QuestionsStep', () => {
     it('shows no question count for a lone free response question', () => {
       renderStep({}, freeResponseStep);
       expect(screen.queryByText(/\d+\/\d+ questions/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('with a scale question', () => {
+    const slider = () =>
+      screen.getByRole('slider', {name: 'How sure are you?'});
+    const submit = () => screen.getByRole('button', {name: 'Submit'});
+
+    it('describes the slider with the description and both end labels', () => {
+      renderStep({}, scaleStep({descriptionText: 'No wrong answer.'}));
+      expect(slider()).toHaveAccessibleDescription(
+        /No wrong answer\..*Not sure.*Very sure/
+      );
+    });
+
+    it('starts with no value and Submit disabled', () => {
+      renderStep({}, scaleStep());
+      expect(slider()).toHaveAttribute('aria-valuetext', 'No value chosen');
+      expect(submit()).toBeDisabled();
+    });
+
+    it('saves the chosen value and completes the step on submit', () => {
+      const {onComplete, saved} = renderStep({}, scaleStep());
+      fireEvent.change(slider(), {target: {value: '4'}});
+      expect(slider()).toHaveAttribute('aria-valuetext', '4');
+      fireEvent.click(submit());
+      expect(saved).toEqual([[1, [{answerId: '', value: 4}]]]);
+      expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it('chooses the shown value on a key that moves the slider, not on Tab', () => {
+      renderStep({}, scaleStep());
+      fireEvent.keyUp(slider(), {key: 'Tab'});
+      expect(submit()).toBeDisabled();
+      fireEvent.keyUp(slider(), {key: 'Home'});
+      expect(slider()).toHaveAttribute('aria-valuetext', '1, Not sure');
+      expect(submit()).toBeEnabled();
+    });
+
+    it('starts where the author says, and submits that value untouched', () => {
+      const {saved} = renderStep({}, scaleStep({start: 'high'}));
+      expect(slider()).toHaveAttribute('aria-valuetext', '5, Very sure');
+      fireEvent.click(submit());
+      expect(saved).toEqual([[1, [{answerId: '', value: 5}]]]);
+    });
+
+    it('starts mid-scale on the lower middle position when there are two', () => {
+      renderStep({}, scaleStep({max: 4, start: 'mid'}));
+      expect(slider()).toHaveAttribute('aria-valuetext', '2');
+    });
+
+    it('restores a saved value over the authored start', () => {
+      renderStep({1: [{answerId: '', value: 2}]}, scaleStep({start: 'high'}));
+      expect(slider()).toHaveAttribute('aria-valuetext', '2');
+      expect(submit()).toBeEnabled();
+    });
+
+    it("disables the slider while a teacher views the student's answer", () => {
+      const {saved} = renderStep(
+        {1: [{answerId: '', value: 3}]},
+        scaleStep(),
+        true
+      );
+      expect(slider()).toBeDisabled();
+      expect(slider()).toHaveAttribute('aria-valuetext', '3');
+      expect(submit()).toBeDisabled();
+      expect(saved).toEqual([]);
+    });
+
+    it('shows numbers above the track as numberLabels says, none by default', () => {
+      const numbers = () =>
+        ['1', '2', '3', '4', '5'].filter(n => screen.queryByText(n));
+      renderStep({}, scaleStep());
+      expect(numbers()).toEqual([]);
+      cleanup();
+      renderStep({}, scaleStep({numberLabels: 'ends'}));
+      expect(numbers()).toEqual(['1', '5']);
+      cleanup();
+      renderStep({}, scaleStep({numberLabels: 'all'}));
+      expect(numbers()).toEqual(['1', '2', '3', '4', '5']);
     });
   });
 
