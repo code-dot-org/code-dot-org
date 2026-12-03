@@ -45,6 +45,10 @@ const QuestionBankCard: React.FunctionComponent<QuestionBankCardProps> = ({
     }
   }, [isInQuiz]);
   const addToPage = (page: number) => {
+    // A menu opened before adding was turned off stays open.
+    if (addDisabledReason) {
+      return;
+    }
     wasAdded.current = true;
     onAddToPage(page);
   };

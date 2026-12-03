@@ -5,7 +5,11 @@ import {LabProps} from '@cdo/apps/lab2/types';
 import {QuizLevelProperties, QuizViewContent} from '../types';
 import {toBool} from '../utils';
 
-import {QUIZ_LOAD_FAILED_REASON, QUIZ_LOADING_REASON} from './constants';
+import {
+  QUIZ_LOAD_FAILED_REASON,
+  QUIZ_LOADING_REASON,
+  QUIZ_SAVING_REASON,
+} from './constants';
 import QuestionBankPanel from './QuestionBankPanel';
 import QuizBuilderWorkspace from './QuizBuilderWorkspace';
 import QuizConfigurationPanel from './QuizConfigurationPanel';
@@ -33,11 +37,14 @@ export default function useQuizBuilderView({
     questionsState.questions.map(question => question.id)
   );
 
-  // A load replaces the layout, dropping any question added before it ends.
+  // A load replaces the layout, and a save may delete a question re-added
+  // during it, so adding waits for both.
   const addDisabledReason = questionsState.isLoading
     ? QUIZ_LOADING_REASON
     : !questionsState.hasLoaded
     ? QUIZ_LOAD_FAILED_REASON
+    : questionsState.isSavingQuiz
+    ? QUIZ_SAVING_REASON
     : undefined;
 
   const updateConfig = (fields: Partial<QuizConfigurationData>) =>

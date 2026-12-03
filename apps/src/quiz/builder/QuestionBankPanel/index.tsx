@@ -7,6 +7,7 @@ import {networkErrorMessage} from '@cdo/apps/quiz/networkError';
 import HttpClient from '@cdo/apps/util/HttpClient';
 
 import {pluralize} from '../../utils';
+import {BANK_LOADING_REASON} from '../constants';
 import {BankQuestion, QuizBuilderQuestion} from '../types';
 
 import QuestionBankCard from './QuestionBankCard';
@@ -44,9 +45,10 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
   useEffect(() => {
     // Set when a newer search replaces this one, so its response is dropped.
     let isStale = false;
+    // Now, not after the search delay, so stale results can't be added.
+    setIsLoading(true);
     const timeout = setTimeout(
       async () => {
-        setIsLoading(true);
         setError(null);
         const params = new URLSearchParams({
           quizLevelId: String(levelId),
@@ -128,7 +130,10 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
                 question={question}
                 isInQuiz={quizQuestionIds.has(question.id)}
                 pageCount={pageCount}
-                addDisabledReason={addDisabledReason}
+                addDisabledReason={
+                  addDisabledReason ??
+                  (isLoading ? BANK_LOADING_REASON : undefined)
+                }
                 onAddToPage={addToPage(question)}
               />
             </li>

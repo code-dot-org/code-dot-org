@@ -133,6 +133,21 @@ describe('QuestionBankPanel', () => {
     expect(getSpy).toHaveBeenCalledTimes(2);
   });
 
+  it('turns off adding while the results reload', async () => {
+    const getSpy = respondWith([RESULT]);
+    const {setRefreshKey} = await renderPanel({refreshKey: 0});
+    getSpy.mockReturnValue(new Promise(() => {}));
+
+    setRefreshKey(1);
+
+    expect(
+      screen.getByRole('button', {name: 'Add Neural Net Activation FR to quiz'})
+    ).toHaveAttribute(
+      'aria-description',
+      'The question bank is still loading.'
+    );
+  });
+
   it('marks questions already on the quiz', async () => {
     respondWith([RESULT]);
     await renderPanel({quizQuestionIds: new Set([9])});

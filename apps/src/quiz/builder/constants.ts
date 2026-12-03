@@ -17,6 +17,8 @@ export const UNSAVED_QUESTION_REASON =
 export const NO_CHANGES_REASON = 'No changes to save.';
 export const QUIZ_LOADING_REASON = 'The quiz is still loading.';
 export const QUIZ_LOAD_FAILED_REASON = 'Reload the page to load the quiz.';
+export const QUIZ_SAVING_REASON = 'The quiz is still saving.';
+export const BANK_LOADING_REASON = 'The question bank is still loading.';
 export const INVALID_CONFIG_REASON = 'Fix the errors in Configuration first.';
 export const editedQuestionsReason = (count: number) =>
   `Save or discard changes to ${pluralize(count, 'question')} first.`;

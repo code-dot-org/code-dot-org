@@ -30,17 +30,21 @@ function renderCard(
   props: Partial<React.ComponentProps<typeof QuestionBankCard>> = {}
 ) {
   const onAddToPage = jest.fn();
-  const card = (isInQuiz: boolean) => (
+  const card = (overrides: typeof props = {}) => (
     <QuestionBankCard
       question={QUESTION}
+      isInQuiz={false}
       pageCount={2}
       onAddToPage={onAddToPage}
       {...props}
-      isInQuiz={isInQuiz}
+      {...overrides}
     />
   );
-  const {rerender} = render(card(props.isInQuiz ?? false));
-  return {onAddToPage, rerenderInQuiz: () => rerender(card(true))};
+  const {rerender} = render(card());
+  return {
+    onAddToPage,
+    rerenderWith: (overrides: typeof props) => rerender(card(overrides)),
+  };
 }
 
 const openAddMenu = () => {
@@ -128,10 +132,20 @@ describe('QuestionBankCard', () => {
     );
   });
 
+  it('ignores a pick from a menu left open after adding was turned off', () => {
+    const {onAddToPage, rerenderWith} = renderCard();
+    const menu = openAddMenu();
+    rerenderWith({addDisabledReason: 'The quiz is still saving.'});
+
+    fireEvent.click(menu.getByRole('button', {name: 'Add to page 1'}));
+
+    expect(onAddToPage).not.toHaveBeenCalled();
+  });
+
   it('moves focus to the check after adding', () => {
-    const {rerenderInQuiz} = renderCard();
+    const {rerenderWith} = renderCard();
     fireEvent.click(openAddMenu().getByRole('button', {name: 'Add to page 1'}));
-    rerenderInQuiz();
+    rerenderWith({isInQuiz: true});
 
     expect(
       screen.getByRole('button', {
