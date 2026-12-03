@@ -5,6 +5,8 @@
   "workspaceFolder": "/code-dot-org",
   "remoteUser": "cdo",
 
+  "initializeCommand": ".devcontainer/initialize.sh",
+
   "onCreateCommand": ".devcontainer/on-create.sh",
 
   // This runs on every start from VS Code, a Codespace, or the devcontainer CLI.
