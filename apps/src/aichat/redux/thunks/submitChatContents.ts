@@ -336,9 +336,6 @@ async function handleChatCompletionError(
     incrementCounter('Aichat.ChatCompletionErrorRateLimited', dimensions);
     const isDailyLimit =
       (await rateLimitReason(error)) === AiChatRateLimitReasons.DAILY_LIMIT;
-    if (isDailyLimit) {
-      incrementCounter('Aichat.ChatCompletionErrorDailyLimit', dimensions);
-    }
     dispatch(
       addChatEvent({
         removeId: getNewRemoveId(),
