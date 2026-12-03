@@ -23,7 +23,7 @@ import AnimatedSheetPreview from '@cdo/apps/p5lab/spritelab/lab2/views/AnimatedS
 import StripFrame from '@cdo/apps/p5lab/spritelab/lab2/views/StripFrame';
 
 import ImageKindMenu, {NewImageKind} from './ImageKindMenu';
-import {ProjectImage} from './projectImages';
+import {ProjectImage, imageSpokenName} from './projectImages';
 
 import styles from './images-tab.module.scss';
 
@@ -287,7 +287,7 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
                       type="button"
                       className={styles.tile}
                       aria-pressed={chosen}
-                      aria-label={image.name}
+                      aria-label={imageSpokenName(image.props)}
                       disabled={disabled || choiceLocked}
                       onClick={() => onChoose(image.key)}
                     >
@@ -355,7 +355,7 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
               {chosenImage.thumb && (
                 <img
                   src={chosenImage.thumb}
-                  alt={chosenImage.name}
+                  alt={imageSpokenName(chosenImage.props)}
                   className={classNames(
                     styles.deleteThumb,
                     chosenImage.pixelated && styles.pixelArt
