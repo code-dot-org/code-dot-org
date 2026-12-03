@@ -273,6 +273,7 @@ export default function useSources<T extends ProjectSources>({
         const isTeacher = await fetchIsTeacherOfProjectOwner(
           projectAndSources.channel.id
         ).catch(() => false);
+        if (isCancelled()) return;
         dispatch(setIsTeacherOfProjectOwner(isTeacher));
       }
       // A lab that loads its own project skips the branch of setUpWithLevel
