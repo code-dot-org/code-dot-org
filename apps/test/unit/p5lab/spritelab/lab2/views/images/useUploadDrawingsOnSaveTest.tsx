@@ -52,11 +52,14 @@ jest.mock('@cdo/apps/util/reduxHooks', () => ({
   useAppDispatch: () => jest.fn(),
   useAppSelector: () => undefined,
 }));
-const sendEvent = jest.fn();
-jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
-  __esModule: true,
-  default: {sendEvent: (...args: unknown[]) => sendEvent(...args)},
-}));
+const reportUploadFailure = jest.fn();
+jest.mock(
+  '@cdo/apps/p5lab/spritelab/lab2/views/images/reportUploadFailure',
+  () => ({
+    __esModule: true,
+    default: (...args: unknown[]) => reportUploadFailure(...args),
+  })
+);
 
 const marked = (sourceUrl: string) =>
   ({
@@ -91,7 +94,7 @@ describe('useUploadDrawingsOnSave', () => {
     resetHeldPixels();
     repointAnimation.mockClear();
     reclaim.mockClear();
-    sendEvent.mockClear();
+    reportUploadFailure.mockClear();
     state.animationList.propsByKey.k1 = {
       sourceUrl: '/v3/assets/chan/generated-1.png',
     };
@@ -177,7 +180,7 @@ describe('useUploadDrawingsOnSave', () => {
     await prepare(marked('/v3/assets/chan/generated-1.png'));
     fail = true;
     await failOnce();
-    expect(sendEvent).toHaveBeenCalledTimes(2);
+    expect(reportUploadFailure).toHaveBeenCalledTimes(2);
   });
 
   it("reports an image's failed upload once, though every save tries again", async () => {
@@ -185,11 +188,11 @@ describe('useUploadDrawingsOnSave', () => {
     holdPixels('chan', 'k1', 'data:image/png;base64,AA');
     await prepare(marked('/v3/assets/chan/generated-1.png'));
     await prepare(marked('/v3/assets/chan/generated-1.png'));
-    expect(sendEvent).toHaveBeenCalledTimes(1);
-    expect(sendEvent.mock.calls[0][1]).toEqual({
+    expect(reportUploadFailure).toHaveBeenCalledTimes(1);
+    expect(reportUploadFailure).toHaveBeenCalledWith({
       picture: 'drawn',
       reason: 'uploadFailed',
-      detail: '500',
+      error: new Error('500'),
       hadFile: true,
     });
   });

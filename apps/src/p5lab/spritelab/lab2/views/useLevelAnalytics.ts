@@ -6,6 +6,7 @@ import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
+import {rememberProjectCookie} from './images/reportUploadFailure';
 import {ARROW_AND_SPACE_KEYS, isOnScreenGameKey} from './playBar';
 
 /** Where the student is: a unit level, the unit's free play level, or a
@@ -68,6 +69,15 @@ export default function useLevelAnalytics(
     analyticsReporter.setProjectProperty('labContext', labContext);
     return () => analyticsReporter.setProjectProperty('labContext', undefined);
   }, [labContext]);
+
+  // Moving to another level of the same lab changes the URL path without
+  // loading a page, and Lab2 sets `levelPath` only when the lab changes.
+  useEffect(() => {
+    analyticsReporter.setProjectProperty('levelPath', window.location.pathname);
+  }, [levelProperties.id]);
+
+  // This hook mounts after the level's project has loaded.
+  useEffect(rememberProjectCookie, [levelProperties.id]);
 
   const send = useCallback(
     (eventName: string, payload: Record<string, unknown>, value?: string) => {

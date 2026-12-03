@@ -14,6 +14,11 @@ jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
   __esModule: true,
   default: {sendEvent: jest.fn(), setProjectProperty: jest.fn()},
 }));
+const rememberProjectCookie = jest.fn();
+jest.mock(
+  '@cdo/apps/p5lab/spritelab/lab2/views/images/reportUploadFailure',
+  () => ({rememberProjectCookie: () => rememberProjectCookie()})
+);
 jest.mock('@cdo/apps/util/reduxHooks', () => ({
   useAppSelector: () => 'quest-builder-2026',
 }));
@@ -175,6 +180,37 @@ describe('useLevelAnalytics', () => {
       'labContext',
       undefined
     );
+  });
+
+  it('sets the level path from the URL path, again when the level changes without a page load', () => {
+    window.history.pushState({}, '', '/s/unit/lessons/1/levels/2');
+    const view = visit();
+    expect(setProjectProperty).toHaveBeenCalledWith(
+      'levelPath',
+      '/s/unit/lessons/1/levels/2'
+    );
+    window.history.pushState({}, '', '/s/unit/lessons/1/levels/3');
+    view.rerender({
+      playing: false,
+      enabled: true,
+      level: {...level, id: 8} as LevelProperties,
+    });
+    expect(setProjectProperty).toHaveBeenCalledWith(
+      'levelPath',
+      '/s/unit/lessons/1/levels/3'
+    );
+  });
+
+  it('remembers the project cookie for each level', () => {
+    rememberProjectCookie.mockClear();
+    const view = visit();
+    expect(rememberProjectCookie).toHaveBeenCalledTimes(1);
+    view.rerender({
+      playing: false,
+      enabled: true,
+      level: {...level, id: 8} as LevelProperties,
+    });
+    expect(rememberProjectCookie).toHaveBeenCalledTimes(2);
   });
 
   it('sends a reported event with the level and the value', () => {
