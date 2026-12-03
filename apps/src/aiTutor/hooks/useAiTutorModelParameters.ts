@@ -112,11 +112,18 @@ export const useAiTutorModelParameters = (
       try {
         const templates = await fetchArizeTemplates();
         if (!mounted) return;
-        // Render videoPrompt with the video files as Mustache variables.
-        const renderedVideoPrompt = renderTemplate(templates.videoPrompt, {
-          videoFiles: options?.tutorVideos ?? [],
-        });
-        setSystemPrompt(templates.persona + renderedVideoPrompt);
+        const videoFiles = options?.tutorVideos ?? [];
+        const renderedVideoPrompt =
+          videoFiles.length > 0
+            ? renderTemplate(templates.videoPrompt, {videoFiles})
+            : '';
+        // Templates edited in Arize cannot be relied on for separating whitespace.
+        setSystemPrompt(
+          [templates.persona, renderedVideoPrompt]
+            .map(part => part.trim())
+            .filter(Boolean)
+            .join('\n\n')
+        );
         // Store the editorContext template on the window for AiTutorContextHelper to pick up.
         // This avoids prop-drilling through the lab view hierarchy.
         (
