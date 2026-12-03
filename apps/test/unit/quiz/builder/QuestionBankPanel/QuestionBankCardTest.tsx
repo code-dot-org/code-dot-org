@@ -30,16 +30,17 @@ function renderCard(
   props: Partial<React.ComponentProps<typeof QuestionBankCard>> = {}
 ) {
   const onAddToPage = jest.fn();
-  render(
+  const card = (isInQuiz: boolean) => (
     <QuestionBankCard
       question={QUESTION}
-      isInQuiz={false}
       pageCount={2}
       onAddToPage={onAddToPage}
       {...props}
+      isInQuiz={isInQuiz}
     />
   );
-  return {onAddToPage};
+  const {rerender} = render(card(props.isInQuiz ?? false));
+  return {onAddToPage, rerenderInQuiz: () => rerender(card(true))};
 }
 
 const openAddMenu = () => {
@@ -113,6 +114,28 @@ describe('QuestionBankCard', () => {
       screen.getByRole('button', {
         name: 'Neural Net Activation FR is in this quiz',
       })
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('moves focus to the check after adding', () => {
+    const {rerenderInQuiz} = renderCard();
+    fireEvent.click(openAddMenu().getByRole('button', {name: 'Add to page 1'}));
+    rerenderInQuiz();
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Neural Net Activation FR is in this quiz',
+      })
+    ).toHaveFocus();
+  });
+
+  it('leaves focus alone when the card starts in the quiz', () => {
+    renderCard({isInQuiz: true});
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Neural Net Activation FR is in this quiz',
+      })
+    ).not.toHaveFocus();
   });
 });

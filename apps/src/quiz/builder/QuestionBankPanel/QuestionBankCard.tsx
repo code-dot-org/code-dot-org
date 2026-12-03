@@ -1,16 +1,18 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import Tags from '@code-dot-org/component-library/tags';
-import {IconButton, Tooltip, Typography} from '@mui/material';
-import React from 'react';
+import {IconButton, Typography} from '@mui/material';
+import React, {useEffect, useRef} from 'react';
 
 import {pluralize} from '../../utils';
 import BuilderMenu, {BuilderMenuEntry} from '../BuilderMenu';
 import {QUESTION_TYPE_LABELS_ICONS} from '../constants';
+import DisabledReason, {ariaDisabledProps} from '../DisabledReason';
 import {BankQuestion} from '../types';
 
 import styles from './question-bank-card.module.scss';
 
 const MAX_STANDARD_TAGS = 2;
+const IN_QUIZ_REASON = 'Already in this quiz';
 
 interface QuestionBankCardProps {
   question: BankQuestion;
@@ -30,12 +32,26 @@ const QuestionBankCard: React.FunctionComponent<QuestionBankCardProps> = ({
   const shownStandards = question.standards.slice(0, MAX_STANDARD_TAGS);
   const hiddenStandards = question.standards.slice(MAX_STANDARD_TAGS);
 
+  // Adding unmounts the focused menu; move focus to the check that replaces it.
+  const wasAdded = useRef(false);
+  const inQuizButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (isInQuiz && wasAdded.current) {
+      wasAdded.current = false;
+      inQuizButton.current?.focus();
+    }
+  }, [isInQuiz]);
+  const addToPage = (page: number) => {
+    wasAdded.current = true;
+    onAddToPage(page);
+  };
+
   const pageEntries: BuilderMenuEntry[] = Array.from(
     {length: pageCount},
     (_, index) => ({
       label: `Page ${index + 1}`,
       ariaLabel: `Add to page ${index + 1}`,
-      onClick: () => onAddToPage(index + 1),
+      onClick: () => addToPage(index + 1),
     })
   );
   const menuEntries: BuilderMenuEntry[] = [
@@ -45,7 +61,7 @@ const QuestionBankCard: React.FunctionComponent<QuestionBankCardProps> = ({
       label: 'New page',
       ariaLabel: 'Add to a new page',
       iconName: 'plus',
-      onClick: () => onAddToPage(pageCount + 1),
+      onClick: () => addToPage(pageCount + 1),
     },
   ];
 
@@ -61,19 +77,18 @@ const QuestionBankCard: React.FunctionComponent<QuestionBankCardProps> = ({
           </Typography>
         </div>
         {isInQuiz ? (
-          <Tooltip title="Already in this quiz">
-            <span>
-              <IconButton
-                aria-label={`${question.questionName} is in this quiz`}
-                variant="contained"
-                color="primary"
-                size="extraSmall"
-                disabled
-              >
-                <FontAwesomeV6Icon iconName="check" />
-              </IconButton>
-            </span>
-          </Tooltip>
+          <DisabledReason reason={IN_QUIZ_REASON}>
+            <IconButton
+              ref={inQuizButton}
+              aria-label={`${question.questionName} is in this quiz`}
+              variant="contained"
+              color="primary"
+              size="extraSmall"
+              {...ariaDisabledProps(IN_QUIZ_REASON)}
+            >
+              <FontAwesomeV6Icon iconName="check" />
+            </IconButton>
+          </DisabledReason>
         ) : (
           <BuilderMenu
             name={`bank-add-${question.id}`}
