@@ -362,6 +362,49 @@ describe('visibleSteps', () => {
     ]);
   });
 
+  it('shows a branch while the latest scale value lies in its range', () => {
+    const rate: Step = {
+      id: 'rate',
+      title: 'Rate',
+      kind: 'questions',
+      questions: [
+        {
+          id: 2,
+          type: 'scale',
+          text: 'How sure are you?',
+          min: 1,
+          max: 5,
+          lowLabel: 'Not sure',
+          highLabel: 'Very sure',
+        },
+      ],
+    };
+    const ranged = (id: string, from?: number, to?: number): Step => ({
+      ...panels(id),
+      showIf: {stepId: 'rate', questionId: 2, from, to},
+    });
+    const scaled = checkpoint('scaled', undefined, [
+      rate,
+      ranged('low', undefined, 2),
+      ranged('middle', 3, 3),
+      ranged('high', 4),
+    ]);
+    const rated = (...values: number[]): Progress => ({
+      steps: {
+        rate: {
+          timeSpent: 0,
+          answers: {2: values.map(value => ({answerId: '', value}))},
+        },
+      },
+    });
+    const shown = (progress: Progress) =>
+      visibleSteps(scaled, progress).map(s => s.id);
+    expect(shown(EMPTY_PROGRESS)).toEqual(['rate']);
+    expect(shown(rated(2))).toEqual(['rate', 'low']);
+    expect(shown(rated(3))).toEqual(['rate', 'middle']);
+    expect(shown(rated(2, 5))).toEqual(['rate', 'high']);
+  });
+
   it('resumes and completes over visible steps only', () => {
     const done = {status: 'complete' as const, timeSpent: 1};
     expect(

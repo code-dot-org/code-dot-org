@@ -126,7 +126,8 @@ class AdaptiveSnapshotContextTest < ActiveSupport::TestCase
     refute_includes build_context, 'Why that one?'
   end
 
-  test 'build reports a scale answer with the ends of its scale' do
+  test 'build reports a scale answer, the evidence its range shows, and only the steps its range opens' do
+    free_response = ->(id, text) {{'id' => id, 'type' => 'freeResponse', 'text' => text}}
     @dir.join('scaled.json').write(
       {
         'id' => 'scaled', 'title' => 'Rate it', 'skills' => PATHWAY['skills'],
@@ -136,7 +137,12 @@ class AdaptiveSnapshotContextTest < ActiveSupport::TestCase
             {'id' => 'rate-check', 'title' => 'Check', 'kind' => 'questions', 'questions' => [{
               'id' => 5, 'type' => 'scale', 'text' => 'How sure are you?', 'min' => 1, 'max' => 5,
               'lowLabel' => 'Not sure', 'highLabel' => 'Very sure',
+              'measures' => {'skillId' => 'build', 'ranges' => [{'from' => 1, 'to' => 2, 'evidenceLevel' => 0}, {'from' => 4, 'to' => 5, 'evidenceLevel' => 2}]},
             }]},
+            {'id' => 'rate-low', 'title' => 'Low', 'kind' => 'questions', 'showIf' => {'stepId' => 'rate-check', 'questionId' => 5, 'to' => 2},
+             'questions' => [free_response.call(6, 'What would help?')]},
+            {'id' => 'rate-high', 'title' => 'High', 'kind' => 'questions', 'showIf' => {'stepId' => 'rate-check', 'questionId' => 5, 'from' => 4},
+             'questions' => [free_response.call(7, 'What will you try next?')]},
           ],
         }],
       }.to_json
@@ -144,11 +150,16 @@ class AdaptiveSnapshotContextTest < ActiveSupport::TestCase
     AdaptiveContent.reset_cache!
     level = create(:adaptive, adaptive_id: 'scaled')
     user_level = create(:user_level, user: @student, level: level, script: @unit)
-    UserAdaptiveStep.create!(user_level: user_level, step_id: 'rate-check', progress: {'answers' => {'5' => [{'value' => 4}]}})
+    {'rate-check' => {'5' => [{'value' => 4}]}, 'rate-low' => {'6' => [{'text' => 'Help'}]}, 'rate-high' => {'7' => [{'text' => 'Forms'}]}}.each do |step_id, answers|
+      UserAdaptiveStep.create!(user_level: user_level, step_id: step_id, progress: {'answers' => answers})
+    end
 
     text = AiSystemPrompts::AdaptiveSnapshotContext.build(level, @student.id, @unit.id)
 
     assert_includes text, 'Q: How sure are you? A: 4 on a scale from 1 (Not sure) to 5 (Very sure)'
+    assert_includes text, 'Highest evidence level shown so far: build 2 of 2'
+    assert_includes text, 'What will you try next?'
+    refute_includes text, 'What would help?'
   end
 
   test 'build keeps only the last few checks of a step' do

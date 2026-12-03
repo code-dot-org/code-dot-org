@@ -96,6 +96,12 @@ const MAX_SCALE_POSITIONS = 100;
 
 const scaleIntSchema = z.number().int({error: 'must be a whole number'});
 
+/** Bounds included; a missing one is open. */
+export interface ScaleRange {
+  from?: number;
+  to?: number;
+}
+
 export function scaleValues({
   min,
   max,
@@ -108,6 +114,26 @@ export function scaleValues({
   const count = (max - min) / step + 1;
   return Array.from({length: count}, (_, i) => min + i * step);
 }
+
+export function isInScaleRange(value: number, {from, to}: ScaleRange) {
+  return (
+    (from === undefined || value >= from) && (to === undefined || value <= to)
+  );
+}
+
+/** A value in no range measures nothing. */
+export const scaleMeasuresSchema = z.strictObject({
+  skillId: z.string().min(1),
+  ranges: z
+    .array(
+      z.strictObject({
+        from: scaleIntSchema,
+        to: scaleIntSchema,
+        evidenceLevel: z.number().int().min(0),
+      })
+    )
+    .min(1),
+});
 
 export const scaleQuestionSchema = z
   .strictObject({
@@ -127,6 +153,7 @@ export const scaleQuestionSchema = z
     showTicks: z.boolean().optional(),
     /** Defaults to `none`. */
     numberLabels: z.enum(SCALE_NUMBER_LABELS).optional(),
+    measures: scaleMeasuresSchema.optional(),
   })
   .superRefine((question, ctx) => {
     const {min, max} = question;

@@ -156,11 +156,16 @@ module AiSystemPrompts::AdaptiveSnapshotContext
       hashes(step['questions']).filter_map do |question|
         measures = question['measures']
         first = entry.dig('answers', question['id'].to_s)&.first
-        next unless question['type'] == 'MultipleChoiceQuestion' && measures.is_a?(Hash) && first
-        level = if measures.key?('evidenceLevel')
-                  measures['evidenceLevel'] if first['answerId'] == question['correctChoiceId']
-                else
-                  measures.dig('evidenceLevels', first['answerId'])
+        next unless measures.is_a?(Hash) && first
+        level = case question['type']
+                when 'MultipleChoiceQuestion'
+                  if measures.key?('evidenceLevel')
+                    measures['evidenceLevel'] if first['answerId'] == question['correctChoiceId']
+                  else
+                    measures.dig('evidenceLevels', first['answerId'])
+                  end
+                when 'scale'
+                  hashes(measures['ranges']).find {|range| in_scale_range?(first['value'], range)}&.dig('evidenceLevel')
                 end
         [measures['skillId'], level] if level
       end
@@ -204,8 +209,20 @@ module AiSystemPrompts::AdaptiveSnapshotContext
       condition = step['showIf']
       next true unless condition.is_a?(Hash)
       latest = progress.dig(condition['stepId'], 'answers', condition['questionId'].to_s)&.last
-      latest&.dig('answerId') == condition['choiceId']
+      if condition.key?('choiceId')
+        latest&.dig('answerId') == condition['choiceId']
+      else
+        in_scale_range?(latest&.dig('value'), condition)
+      end
     end
+  end
+
+  # isInScaleRange in apps/src/adaptive/schema/question.ts; a missing bound is open.
+  def self.in_scale_range?(value, range)
+    return false unless value.is_a?(Numeric)
+    from = range['from']
+    to = range['to']
+    (!from.is_a?(Numeric) || value >= from) && (!to.is_a?(Numeric) || value <= to)
   end
 
   def self.skills(pathway)
@@ -219,5 +236,5 @@ module AiSystemPrompts::AdaptiveSnapshotContext
 
   private_class_method :skills_section, :checkpoints_section, :checkpoint_skills, :checkpoint_status,
     :step_lines, :answer_line, :student_text, :validation_lines, :evidence_section, :step_evidence, :project_section,
-    :checkpoints, :visible_steps, :skills, :hashes
+    :checkpoints, :visible_steps, :in_scale_range?, :skills, :hashes
 end

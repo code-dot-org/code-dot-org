@@ -210,6 +210,50 @@ describe('computeEvidence', () => {
     ]);
   });
 
+  it('reads a scale question from the range holding its value, and nothing from a value in no range', () => {
+    const scaled = {
+      checkpoints: [
+        checkpoint('rate', [
+          questionsStep('rate-check', [
+            {
+              id: 5,
+              type: 'scale',
+              text: 'How sure are you?',
+              min: 1,
+              max: 5,
+              lowLabel: 'Not sure',
+              highLabel: 'Very sure',
+              measures: {
+                skillId: 'debug',
+                ranges: [
+                  {from: 1, to: 2, evidenceLevel: 0},
+                  {from: 4, to: 5, evidenceLevel: 1},
+                ],
+              },
+            },
+          ]),
+        ]),
+      ],
+    } as unknown as Pathway;
+    const rated = (value: number): Progress => ({
+      steps: {
+        'rate-check': {
+          status: 'started',
+          timeSpent: 0,
+          answers: {5: [{answerId: '', value}]},
+        },
+      },
+    });
+    expect(computeEvidence(scaled, rated(4))).toEqual({
+      debug: {
+        skillId: 'debug',
+        evidenceLevel: 1,
+        from: [question('rate-check', 5)],
+      },
+    });
+    expect(computeEvidence(scaled, rated(3))).toEqual({});
+  });
+
   it('lets a survey choice at 0 count as answered without lowering the skill', () => {
     const withCheck = computeEvidence(
       pathway,

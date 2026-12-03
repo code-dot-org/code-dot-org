@@ -9,7 +9,13 @@ import {PROJECT_STEP_ID} from '../../progress/model';
 import {allCheckpoints} from '../helpers';
 import {pathwaySchema, pathwaySourceSchema} from '../pathway';
 import {planTemplateSlots} from '../planTemplate';
-import {OTHER_CHOICE_ID} from '../question';
+import {
+  OTHER_CHOICE_ID,
+  ScaleRange,
+  isInScaleRange,
+  scaleQuestionSchema,
+  scaleValues,
+} from '../question';
 import {REVIEW_DECISIONS} from '../steps/review';
 
 // A source has no resolved levels, so its project flags go unchecked.
@@ -100,8 +106,9 @@ function findQuestionProblems(pathway: Pathway): string[] {
  * Detects branch conditions that can never be met: `showIf` must name an
  * earlier questions step in the same checkpoint, a multiple choice question
  * in it, and one of that question's choices, or the typed answer where the
- * question allows one; or an earlier review step, its question id and one
- * of its decisions.
+ * question allows one; or a scale question in it and a range that overlaps
+ * the scale; or an earlier review step, its question id and one of its
+ * decisions.
  */
 function findBranchProblems(pathway: Pathway): string[] {
   const problems: string[] = [];
@@ -109,7 +116,9 @@ function findBranchProblems(pathway: Pathway): string[] {
     checkpoint.steps.forEach((step, index) => {
       if (!step.showIf) return;
       const where = `${at(pathway, checkpoint)}.steps.${step.id}.showIf`;
-      const {stepId, questionId, choiceId} = step.showIf;
+      const {stepId, questionId} = step.showIf;
+      const choiceId =
+        'choiceId' in step.showIf ? step.showIf.choiceId : undefined;
       const target = checkpoint.steps
         .slice(0, index)
         .find(earlier => earlier.id === stepId);
@@ -120,7 +129,9 @@ function findBranchProblems(pathway: Pathway): string[] {
         return;
       }
       if (target.kind === 'review') {
-        if (target.questionId !== questionId) {
+        if (choiceId === undefined) {
+          problems.push(`${where}: a review step's decision needs a choiceId`);
+        } else if (target.questionId !== questionId) {
           problems.push(
             `${where}: '${stepId}' saves its decision under question ${target.questionId}, not ${questionId}`
           );
@@ -140,6 +151,16 @@ function findBranchProblems(pathway: Pathway): string[] {
         return;
       }
       const question = target.questions.find(q => q.id === questionId);
+      if (!('choiceId' in step.showIf)) {
+        if (!question || question.type !== 'scale') {
+          problems.push(
+            `${where}: '${stepId}' has no scale question ${questionId}`
+          );
+        } else {
+          problems.push(...scaleRangeProblems(where, question, step.showIf));
+        }
+        return;
+      }
       if (!question || question.type !== 'MultipleChoiceQuestion') {
         problems.push(
           `${where}: '${stepId}' has no multiple choice question ${questionId}`
@@ -497,16 +518,39 @@ function findEvidenceProblems(pathway: Pathway): string[] {
       }
       if (step.kind !== 'questions') continue;
       step.questions.forEach((question, index) => {
-        if (question.type !== 'MultipleChoiceQuestion' || !question.measures) {
-          return;
-        }
-        const {measures} = question;
+        if (question.type === 'freeResponse' || !question.measures) return;
         const where = `${at(pathway, checkpoint)}.steps.${
           step.id
         }.questions.${index}.measures`;
-        if (!pathway.skills[measures.skillId]) {
-          problems.push(`${where}: unknown skill '${measures.skillId}'`);
+        const {skillId} = question.measures;
+        if (!pathway.skills[skillId]) {
+          problems.push(`${where}: unknown skill '${skillId}'`);
         }
+        if (question.type === 'scale') {
+          const {ranges} = question.measures;
+          ranges.forEach((range, ri) => {
+            problems.push(
+              ...scaleRangeProblems(`${where}.ranges.${ri}`, question, range)
+            );
+            checkEvidenceLevel(
+              `${where}.ranges.${ri}`,
+              skillId,
+              range.evidenceLevel
+            );
+          });
+          const sorted = [...ranges].sort((a, b) => a.from - b.from);
+          for (let i = 1; i < sorted.length; i++) {
+            if (sorted[i].from <= sorted[i - 1].to) {
+              problems.push(
+                `${where}: ranges ${sorted[i - 1].from}-${
+                  sorted[i - 1].to
+                } and ${sorted[i].from}-${sorted[i].to} overlap`
+              );
+            }
+          }
+          return;
+        }
+        const {measures} = question;
         const graded = question.correctChoiceId !== undefined;
         if ('evidenceLevel' in measures) {
           if (!graded) {
@@ -540,4 +584,26 @@ function findEvidenceProblems(pathway: Pathway): string[] {
     }
   }
   return problems;
+}
+
+/** Detects a scale range no answer can fall in. */
+function scaleRangeProblems(
+  where: string,
+  question: z.infer<typeof scaleQuestionSchema>,
+  range: ScaleRange
+): string[] {
+  const {from, to} = range;
+  const fractional = [from, to].find(
+    bound => bound !== undefined && !Number.isInteger(bound)
+  );
+  if (fractional !== undefined) {
+    return [`${where}: ${fractional} must be a whole number`];
+  }
+  if (from !== undefined && to !== undefined && from > to) {
+    return [`${where}: from ${from} exceeds to ${to}`];
+  }
+  if (scaleValues(question).some(value => isInScaleRange(value, range))) {
+    return [];
+  }
+  return [`${where}: no value of question ${question.id}'s scale lies in it`];
 }
