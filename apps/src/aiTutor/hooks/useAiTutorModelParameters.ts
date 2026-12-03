@@ -1,11 +1,11 @@
 import {useEffect, useMemo, useState} from 'react';
 
 import {AiTutorModelParameters, ModelParameters} from '@cdo/apps/aichat/types';
-import {queryParams} from '@cdo/apps/code-studio/utils';
 import {
   fetchArizeTemplates,
   renderTemplate,
 } from '@cdo/apps/aiTutor/arize/arizePromptClient';
+import {queryParams} from '@cdo/apps/code-studio/utils';
 import {
   getJsonVideoPrompt,
   type JsonVideoFileMetadata,
@@ -119,8 +119,9 @@ export const useAiTutorModelParameters = (
         setSystemPrompt(templates.persona + renderedVideoPrompt);
         // Store the editorContext template on the window for AiTutorContextHelper to pick up.
         // This avoids prop-drilling through the lab view hierarchy.
-        (window as Window & {__arizeEditorContextTemplate?: string}).__arizeEditorContextTemplate =
-          templates.editorContext;
+        (
+          window as Window & {__arizeEditorContextTemplate?: string}
+        ).__arizeEditorContextTemplate = templates.editorContext;
       } catch (error) {
         console.error('Error fetching Arize prompt templates:', error);
         if (mounted) {
@@ -129,7 +130,9 @@ export const useAiTutorModelParameters = (
       }
     };
 
-    if (experiments.isEnabledAllowingQueryString(experiments.USE_ARIZE_PROMPT)) {
+    if (
+      experiments.isEnabledAllowingQueryString(experiments.USE_ARIZE_PROMPT)
+    ) {
       fetchArizePromptAndSet();
     } else if (
       experiments.isEnabledAllowingQueryString(experiments.USE_LANGFUSE_PROMPT)
