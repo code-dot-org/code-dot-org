@@ -25,6 +25,10 @@ Dashboard::Application.configure do
   config.hosts << "localhost.codeaiprojects.org"
   config.hosts << /[^.]+\.preview\.localhost\.codeaiprojects\.org/
 
+  # Codespaces rewrites the Origin header to localhost, which never matches
+  # the forwarded host. The authenticity token is still checked.
+  config.action_controller.forgery_protection_origin_check = false if ENV['CODESPACES']
+
   # Do not eager load code on boot.
   config.eager_load = false
 

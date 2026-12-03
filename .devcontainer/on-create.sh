@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Codespaces clones without Git LFS, which leaves pointer files.
+git lfs pull
+
 cd apps
 yarn install
 cd ../frontend

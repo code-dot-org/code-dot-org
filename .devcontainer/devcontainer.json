@@ -5,8 +5,6 @@
   "workspaceFolder": "/code-dot-org",
   "remoteUser": "cdo",
 
-  "features": {"ghcr.io/devcontainers/features/sshd:1": {}},
-
   "initializeCommand": ".devcontainer/initialize.sh",
 
   "onCreateCommand": ".devcontainer/on-create.sh",

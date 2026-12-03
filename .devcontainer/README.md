@@ -17,7 +17,7 @@ and redirects stay on it.
 | When | What runs |
 | --- | --- |
 | Before container creation, on the host | `initialize.sh` removes unused images in a Codespace, whose host preloads more than its disk can spare. It does nothing elsewhere. |
-| Container creation | `on-create.sh` installs Yarn dependencies in `apps/` and `frontend/`, then installs Git hooks. |
+| Container creation | `on-create.sh` pulls the Git LFS files, installs Yarn dependencies in `apps/` and `frontend/`, then installs Git hooks. |
 | Each devcontainer start | `post-start.sh` runs `rake build` with seeding and the apps and studio builds disabled. It then starts Rails (`bin/dashboard-server`), the apps server (`yarn start --rspack` in `apps/`), and Vite (`yarn dev` in `frontend/`) in the background. Their logs are in `/tmp`. |
 
 Compose starts MySQL, Redis, and Silo. Silo emulates AWS S3 since
