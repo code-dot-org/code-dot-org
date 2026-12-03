@@ -172,7 +172,7 @@ class Quiz < Level
   end
 
   # True when a lockable lesson holding this Quiz is locked or read-only for user; see ScriptLevel#locked?.
-  def lesson_lock_closes_attempts_for?(user, unit_id)
+  def lesson_lock_closed_attempts_for?(user, unit_id)
     lockable_script_levels(unit_id).any? {|script_level| script_level.locked?(user)} || lesson_lock_readonly_for?(user, unit_id)
   end
 
