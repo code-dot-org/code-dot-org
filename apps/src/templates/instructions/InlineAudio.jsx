@@ -113,7 +113,8 @@ class InlineAudio extends React.Component {
     });
     audio.removeEventListener('ended', this.audioEndedListener);
 
-    const {clearQueue, isPlaying} = this.context;
+    const {clearQueue, isPlaying, releasePlayback} = this.context;
+    releasePlayback(this.yieldPlayback);
     clearQueue();
     if (this.state.playing) isPlaying.current = false;
   }
@@ -131,6 +132,7 @@ class InlineAudio extends React.Component {
         audio.load();
       }
       this.cancelOwnSpeech();
+      this.context.releasePlayback(this.yieldPlayback);
 
       this.setState(
         {audio: undefined, playing: false, error: false, loaded: false},
@@ -269,6 +271,7 @@ class InlineAudio extends React.Component {
   }
 
   playAudio() {
+    this.context.claimPlayback(this.yieldPlayback);
     if (this.speechReplacesMp3()) {
       this.speakText();
       return Promise.resolve();
@@ -311,7 +314,10 @@ class InlineAudio extends React.Component {
     this.stopPlayback();
   }
 
+  yieldPlayback = () => this.pauseAudio();
+
   stopPlayback() {
+    this.context.releasePlayback(this.yieldPlayback);
     this.setState({playing: false});
     if (this.props.ttsAutoplayEnabled) {
       const {clearQueue} = this.context;
@@ -320,6 +326,7 @@ class InlineAudio extends React.Component {
   }
 
   playbackFinishedListener = () => {
+    this.context.releasePlayback(this.yieldPlayback);
     this.setState({
       playing: false,
       autoplayed: this.props.ttsAutoplayEnabled,
@@ -336,6 +343,7 @@ class InlineAudio extends React.Component {
       this.setState({error: true});
       return;
     }
+    this.context.releasePlayback(this.yieldPlayback);
     this.setState({
       playing: false,
       error: true,

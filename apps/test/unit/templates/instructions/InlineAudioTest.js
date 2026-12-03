@@ -223,6 +223,8 @@ describe('InlineAudio', function () {
           playNextAudio: () => {},
           clearQueue: () => {},
           isPlaying: {current: false},
+          claimPlayback: () => {},
+          releasePlayback: () => {},
         }}
       >
         <InlineAudio {...DEFAULT_PROPS} ttsAutoplayEnabled={true} />
@@ -241,6 +243,8 @@ describe('InlineAudio', function () {
           playNextAudio: () => {},
           clearQueue: () => {},
           isPlaying: {current: false},
+          claimPlayback: () => {},
+          releasePlayback: () => {},
         }}
       >
         <InlineAudio {...DEFAULT_PROPS} />
@@ -384,6 +388,8 @@ describe('InlineAudio', function () {
             playNextAudio,
             clearQueue,
             isPlaying: {current: false},
+            claimPlayback: () => {},
+            releasePlayback: () => {},
           }}
         >
           <InlineAudio
@@ -665,6 +671,85 @@ describe('InlineAudio', function () {
       mockBrowserTts.isTtsAvailable = false;
       renderConnected();
       expect(screen.queryByRole('button')).to.be.null;
+    });
+  });
+
+  describe('with several controls on the page', () => {
+    const SPEECH = {speechLocale: 'en-US'};
+    const RECORDING = {};
+    let utterance, speak, cancelSpeech;
+
+    beforeEach(() => {
+      utterance = new EventTarget();
+      speak = sinon.stub().returns(utterance);
+      cancelSpeech = sinon.spy();
+    });
+
+    function renderControls(...controls) {
+      render(
+        <AudioQueue>
+          {controls.map((props, index) => (
+            <InlineAudio
+              key={index}
+              {...DEFAULT_PROPS}
+              contentRef={renderedContent('Drag a block.')}
+              speechFallbackEnabled
+              speak={speak}
+              cancelSpeech={cancelSpeech}
+              {...props}
+            />
+          ))}
+        </AudioQueue>
+      );
+      fakeAudios.forEach(audio =>
+        act(() => {
+          audio.dispatchEvent(new Event('canplay'));
+        })
+      );
+    }
+
+    function press(index) {
+      fireEvent.click(screen.getAllByRole('button')[index]);
+    }
+
+    function labelOf(index) {
+      return screen.getAllByRole('button')[index].getAttribute('aria-label');
+    }
+
+    async function expectPlaying(index) {
+      await waitFor(() => expect(labelOf(index)).to.equal('Pause audio'));
+    }
+
+    it('stops speech when another control plays its recording', async () => {
+      renderControls(SPEECH, RECORDING);
+      press(0);
+      act(() => {
+        utterance.dispatchEvent(new Event('start'));
+      });
+      press(1);
+      await expectPlaying(1);
+      expect(cancelSpeech).to.have.been.calledOnce;
+      expect(labelOf(0)).to.equal('Play audio');
+    });
+
+    it('pauses a recording when another control speaks', async () => {
+      renderControls(RECORDING, SPEECH);
+      const pause = sinon.spy(fakeAudios[0], 'pause');
+      press(0);
+      await expectPlaying(0);
+      press(1);
+      expect(pause).to.have.been.calledOnce;
+      expect(speak).to.have.been.calledOnce;
+    });
+
+    it('pauses a recording when another control plays its own', async () => {
+      renderControls(RECORDING, RECORDING);
+      const pause = sinon.spy(fakeAudios[0], 'pause');
+      press(0);
+      await expectPlaying(0);
+      press(1);
+      await expectPlaying(1);
+      expect(pause).to.have.been.calledOnce;
     });
   });
 });
