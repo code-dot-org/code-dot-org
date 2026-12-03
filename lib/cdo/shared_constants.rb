@@ -903,7 +903,7 @@ module SharedConstants
     OPENAI: "openai",
   }
 
-  # The `reason` field of a 429 body from Rails or the AI gateway.
+  # The `reason` field of a 429 body from Rails.
   AI_CHAT_RATE_LIMIT_REASONS = {
     DAILY_LIMIT: "daily_limit",
   }
