@@ -77,9 +77,8 @@ export default function useQuizBuilderQuestions(
   // isPendingQuestionId. Decrementing keeps them distinct from each other
   // and from any real (positive) server id.
   const nextPendingId = useRef(-1);
-  // Questions added with addBankQuestion, which removeQuestion must not
-  // delete from the bank.
-  const bankQuestionIds = useRef(new Set<number>());
+  // Questions created (or forked) since the load; removing one deletes it.
+  const createdQuestionIds = useRef(new Set<number>());
   // A caller uses this to tell a general error (null) from
   // one that belongs on a specific question's card.
   const [errorQuestionId, setErrorQuestionId] = useState<number | null>(null);
@@ -105,7 +104,7 @@ export default function useQuizBuilderQuestions(
       setLayout(loadedLayout);
       setSavedPlacements(placementsFromLayout(loadedLayout));
       setDeleteQuestionIds([]);
-      bankQuestionIds.current = new Set();
+      createdQuestionIds.current = new Set();
       setHasLoaded(true);
     } catch (e) {
       setError(await networkErrorMessage(e));
@@ -261,7 +260,6 @@ export default function useQuizBuilderQuestions(
       if (layout.some(questionIds => questionIds.includes(question.id))) {
         return;
       }
-      bankQuestionIds.current.add(question.id);
       // A removed question re-added before Save quiz must not still be deleted.
       setDeleteQuestionIds(prev => prev.filter(id => id !== question.id));
       setQuestionsById(prev => ({...prev, [question.id]: question}));
@@ -326,10 +324,18 @@ export default function useQuizBuilderQuestions(
           )
         );
         setSaveCount(prev => prev + 1);
-        // A type change replaces a placed question, so the original is deleted
-        // on Save quiz unless something else uses it.
+        const wasCreated = createdQuestionIds.current.has(id);
+        if (isPendingQuestionId(id) || isFork) {
+          createdQuestionIds.current.add(saved.id);
+        }
+        // A type change replaces a placed or new question, so the original is
+        // deleted on Save quiz unless something else uses it.
         const wasPlaced = savedPlacements.some(p => p.quizQuestionId === id);
-        if (isFork && wasPlaced && saved.type !== previous.type) {
+        if (
+          isFork &&
+          (wasPlaced || wasCreated) &&
+          saved.type !== previous.type
+        ) {
           setDeleteQuestionIds(prev => [...prev, id]);
         }
         return saved.id;
@@ -355,9 +361,8 @@ export default function useQuizBuilderQuestions(
         return rest;
       });
       if (
-        permanently &&
         !isPendingQuestionId(id) &&
-        !bankQuestionIds.current.has(id)
+        (permanently || createdQuestionIds.current.has(id))
       ) {
         setDeleteQuestionIds(prev => [...prev, id]);
       }

@@ -149,7 +149,8 @@ export interface QuizBuilderQuestionsState {
     id: number,
     payload: QuizQuestionPayload
   ) => Promise<number | undefined>;
-  // permanently deletes on saveQuiz, unless from the bank or not deletable.
+  // Removes question from the quiz. Save quiz also deletes it if
+  // `permanently` is set or the question was created since the load.
   removeQuestion: (
     id: number,
     options: {permanently: boolean}

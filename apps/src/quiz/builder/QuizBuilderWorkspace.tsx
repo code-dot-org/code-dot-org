@@ -250,9 +250,8 @@ const QuizBuilderWorkspace: React.FunctionComponent<
                   }
                   error={question.id === errorQuestionId ? error : null}
                   onSave={saveQuestion}
-                  // Until removal offers Remove from quiz or Delete, it deletes
-                  // if unused.
-                  onRemove={id => removeQuestion(id, {permanently: true})}
+                  // Deletes only a question created since the load.
+                  onRemove={id => removeQuestion(id, {permanently: false})}
                   onDirtyChange={setQuestionDirty}
                   menu={isBusy => (
                     <QuestionMenu
@@ -277,7 +276,7 @@ const QuizBuilderWorkspace: React.FunctionComponent<
                         moveQuestionToPage(question.id, toPage)
                       }
                       onRemove={() =>
-                        removeQuestion(question.id, {permanently: true})
+                        removeQuestion(question.id, {permanently: false})
                       }
                     />
                   )}

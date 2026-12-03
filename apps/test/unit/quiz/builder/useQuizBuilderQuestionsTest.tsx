@@ -596,25 +596,6 @@ describe('useQuizBuilderQuestions', () => {
       expect(result.current.hasUnsavedLayout).toBe(false);
     });
 
-    it('never deletes it from the bank when removed', async () => {
-      const putResponse = {
-        json: async () => ({version: 6, placements: []}),
-      } as Response;
-      putSpy.mockResolvedValue(putResponse);
-      const {result} = await renderLoaded();
-      act(() => result.current.addBankQuestion(BANK, 1));
-
-      await act(async () => {
-        await result.current.removeQuestion(9, {permanently: true});
-      });
-      await act(async () => {
-        await result.current.saveQuiz();
-      });
-
-      const body = JSON.parse(putSpy.mock.calls[0][1]);
-      expect(body.deleteQuestionIds).toEqual([]);
-    });
-
     it('cancels the deletion of a removed question added back before saving', async () => {
       putSpy.mockResolvedValue({
         json: async () => ({version: 6, placements: []}),
@@ -654,6 +635,68 @@ describe('useQuizBuilderQuestions', () => {
 
       expect(result.current.questions.map(q => q.id)).toEqual([7]);
       expect(result.current.hasUnsavedLayout).toBe(false);
+    });
+
+    // Saves a new question as id 99 and returns the hook.
+    const renderWithCreated = async () => {
+      const hook = await renderLoaded();
+      let pendingId: number | undefined;
+      act(() => {
+        pendingId = hook.result.current.addPendingQuestion(
+          1,
+          'MultipleChoiceQuestion'
+        );
+      });
+      postSpy.mockResolvedValue({
+        json: async () => ({...QUESTION, ...PAYLOAD, id: 99}),
+      } as Response);
+      await act(async () => {
+        await hook.result.current.saveQuestion(pendingId!, PAYLOAD);
+      });
+      putSpy.mockResolvedValue({
+        json: async () => ({version: 6, placements: []}),
+      } as Response);
+      return hook;
+    };
+
+    it('deletes a question created since the load on Save quiz', async () => {
+      const {result} = await renderWithCreated();
+
+      await act(async () => {
+        await result.current.removeQuestion(99, {permanently: false});
+      });
+      await act(async () => {
+        await result.current.saveQuiz();
+      });
+
+      expect(JSON.parse(putSpy.mock.calls[0][1])).toMatchObject({
+        deleteQuestionIds: [99],
+      });
+    });
+
+    it('deletes a new question replaced by a type change, though never placed', async () => {
+      const {result} = await renderWithCreated();
+      const {correctChoiceId, ...rest} = PAYLOAD;
+      void correctChoiceId;
+      const switched = {
+        ...rest,
+        type: 'MultipleSelectQuestion' as const,
+        correctChoiceIds: ['b'],
+      };
+      putSpy.mockResolvedValueOnce({
+        json: async () => ({...QUESTION, ...switched, id: 123}),
+      } as Response);
+
+      await act(async () => {
+        await result.current.saveQuestion(99, switched);
+      });
+      await act(async () => {
+        await result.current.saveQuiz();
+      });
+
+      expect(JSON.parse(putSpy.mock.calls[1][1])).toMatchObject({
+        deleteQuestionIds: [99],
+      });
     });
 
     it('takes a question off the quiz locally, with no network call', async () => {

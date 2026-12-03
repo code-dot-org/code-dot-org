@@ -610,7 +610,7 @@ describe('QuizBuilderWorkspace', () => {
         menuOf(3).getByRole('button', {name: 'Remove from quiz'})
       );
 
-      expect(removeQuestion).toHaveBeenCalledWith(3, {permanently: true});
+      expect(removeQuestion).toHaveBeenCalledWith(3, {permanently: false});
     });
   });
 
