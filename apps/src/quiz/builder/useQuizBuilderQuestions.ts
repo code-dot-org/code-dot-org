@@ -77,9 +77,12 @@ export default function useQuizBuilderQuestions(
   // isPendingQuestionId. Decrementing keeps them distinct from each other
   // and from any real (positive) server id.
   const nextPendingId = useRef(-1);
+  // Questions created (or forked) since the load; removing one deletes it.
+  const createdQuestionIds = useRef(new Set<number>());
   // A caller uses this to tell a general error (null) from
   // one that belongs on a specific question's card.
   const [errorQuestionId, setErrorQuestionId] = useState<number | null>(null);
+  const [saveCount, setSaveCount] = useState(0);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -101,6 +104,7 @@ export default function useQuizBuilderQuestions(
       setLayout(loadedLayout);
       setSavedPlacements(placementsFromLayout(loadedLayout));
       setDeleteQuestionIds([]);
+      createdQuestionIds.current = new Set();
       setHasLoaded(true);
     } catch (e) {
       setError(await networkErrorMessage(e));
@@ -251,6 +255,26 @@ export default function useQuizBuilderQuestions(
     []
   );
 
+  const addBankQuestion = useCallback(
+    (question: QuizBuilderQuestion, page: number) => {
+      if (layout.some(questionIds => questionIds.includes(question.id))) {
+        return;
+      }
+      // A removed question re-added before Save quiz must not still be deleted.
+      setDeleteQuestionIds(prev => prev.filter(id => id !== question.id));
+      setQuestionsById(prev => ({...prev, [question.id]: question}));
+      setLayout(prev => {
+        const next = prev.map(questionIds => [...questionIds]);
+        if (page > next.length) {
+          next.push([]);
+        }
+        next[page - 1].push(question.id);
+        return next;
+      });
+    },
+    [layout]
+  );
+
   // Resolves with the saved question's id, which may differ from the one
   // passed in: a pending question (see isPendingQuestionId) is created
   // server-side on its first save, and QuizQuestionsController#update
@@ -299,10 +323,19 @@ export default function useQuizBuilderQuestions(
             questionIds.map(qid => (qid === id ? saved.id : qid))
           )
         );
-        // A type change replaces a placed question, so the original is deleted
-        // on Save quiz unless something else uses it.
+        setSaveCount(prev => prev + 1);
+        const wasCreated = createdQuestionIds.current.has(id);
+        if (isPendingQuestionId(id) || isFork) {
+          createdQuestionIds.current.add(saved.id);
+        }
+        // A type change replaces a placed or new question, so the original is
+        // deleted on Save quiz unless something else uses it.
         const wasPlaced = savedPlacements.some(p => p.quizQuestionId === id);
-        if (isFork && wasPlaced && saved.type !== previous.type) {
+        if (
+          isFork &&
+          (wasPlaced || wasCreated) &&
+          saved.type !== previous.type
+        ) {
           setDeleteQuestionIds(prev => [...prev, id]);
         }
         return saved.id;
@@ -327,7 +360,10 @@ export default function useQuizBuilderQuestions(
         delete rest[id];
         return rest;
       });
-      if (permanently && !isPendingQuestionId(id)) {
+      if (
+        !isPendingQuestionId(id) &&
+        (permanently || createdQuestionIds.current.has(id))
+      ) {
         setDeleteQuestionIds(prev => [...prev, id]);
       }
       return true;
@@ -382,6 +418,7 @@ export default function useQuizBuilderQuestions(
         setDeleteQuestionIds(prev =>
           prev.filter(id => !sentDeleteQuestionIds.includes(id))
         );
+        setSaveCount(prev => prev + 1);
         return true;
       } catch (e) {
         setError(await networkErrorMessage(e));
@@ -402,12 +439,14 @@ export default function useQuizBuilderQuestions(
     error,
     errorQuestionId,
     hasUnsavedLayout,
+    saveCount,
     addPage,
     movePage,
     deletePage,
     moveQuestion,
     moveQuestionToPage,
     addPendingQuestion,
+    addBankQuestion,
     saveQuestion,
     removeQuestion,
     saveQuiz,

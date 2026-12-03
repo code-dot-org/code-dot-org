@@ -10,24 +10,43 @@ import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
 import useQuizAttemptView from './attempt/useQuizAttemptView';
 import useQuizBuilderView from './builder/useQuizBuilderView';
+import {QuizViewContent} from './types';
 
 import styles from './quiz-view.module.scss';
 
 const RESOURCE_PANEL_MIN_WIDTH = 350;
 const CONTENT_MIN_WIDTH = 300;
 
-// Shared shell for both quiz modes - build and attempt.
-const QuizView: React.FunctionComponent<LabProps> = props => {
-  const isBuilderMode = !!getAppOptionsIsBuildingQuizQuestions();
-  // isBuilderMode comes from a static script tag, not state, so it can't
-  // change across renders of a mounted Quiz - call both to keep the hooks
-  // unconditional, and use whichever one applies.
-  const builderView = useQuizBuilderView(props);
-  const attemptView = useQuizAttemptView(props);
-  const {resourcePanelProps, workspaceContent} = isBuilderMode
-    ? builderView
-    : attemptView;
+// Renders one mode's component, so only that mode's hooks ever run.
+const QuizView: React.FunctionComponent<LabProps> = props =>
+  getAppOptionsIsBuildingQuizQuestions() ? (
+    <QuizBuilderView {...props} />
+  ) : (
+    <QuizAttemptView {...props} />
+  );
 
+const QuizBuilderView: React.FunctionComponent<LabProps> = props => (
+  <QuizLayout
+    levelProperties={props.levelProperties}
+    {...useQuizBuilderView(props)}
+  />
+);
+
+const QuizAttemptView: React.FunctionComponent<LabProps> = props => (
+  <QuizLayout
+    levelProperties={props.levelProperties}
+    {...useQuizAttemptView(props)}
+  />
+);
+
+type QuizLayoutProps = Pick<LabProps, 'levelProperties'> & QuizViewContent;
+
+// Shared shell for both quiz modes - build and attempt.
+const QuizLayout: React.FunctionComponent<QuizLayoutProps> = ({
+  levelProperties,
+  resourcePanelProps,
+  workspaceContent,
+}) => {
   const [hasResourcePanelTabs, setHasResourcePanelTabs] = useState(false);
   const isResourcePanelCollapsed = useAppSelector(
     state => state.lab2View.isStandaloneCollapsed
@@ -63,7 +82,7 @@ const QuizView: React.FunctionComponent<LabProps> = props => {
         style={isResourcePanelExpanded ? {width: sidebarWidth} : undefined}
       >
         <ResourcePanel
-          levelProperties={props.levelProperties}
+          levelProperties={levelProperties}
           isRunning={false}
           hasRun={false}
           hasEdited={false}

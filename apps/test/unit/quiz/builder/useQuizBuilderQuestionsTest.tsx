@@ -1,10 +1,11 @@
 import {act, renderHook} from '@testing-library/react-hooks';
 
+import {QuizBuilderQuestion} from '@cdo/apps/quiz/builder/types';
 import useQuizBuilderQuestions from '@cdo/apps/quiz/builder/useQuizBuilderQuestions';
 import HttpClient, {NetworkError} from '@cdo/apps/util/HttpClient';
 
 // A question as the hook stores it.
-const STORED = {
+const STORED: QuizBuilderQuestion = {
   id: 7,
   type: 'MultipleChoiceQuestion',
   questionName: 'Existing question',
@@ -286,6 +287,7 @@ describe('useQuizBuilderQuestions', () => {
       expect(updatedId).toBe(QUESTION.id);
       expect(result.current.questions).toEqual([{...STORED, ...PAYLOAD}]);
       expect(result.current.hasUnsavedLayout).toBe(false);
+      expect(result.current.saveCount).toBe(1);
     });
 
     it("keeps the load's attachedToOtherQuizzes and deletable, which the response can't know", async () => {
@@ -374,6 +376,7 @@ describe('useQuizBuilderQuestions', () => {
       expect(result.current.error).toBe('question title cannot be blank');
       expect(result.current.questions).toEqual([STORED]);
       expect(result.current.errorQuestionId).toBe(7);
+      expect(result.current.saveCount).toBe(0);
     });
 
     it("POSTs a pending question's first save to /quiz_questions, keeping it on its page", async () => {
@@ -557,6 +560,64 @@ describe('useQuizBuilderQuestions', () => {
     });
   });
 
+  describe('addBankQuestion', () => {
+    const BANK = {...STORED, id: 9, questionName: 'Bank question'};
+
+    it('adds the question to the end of the given page, locally', async () => {
+      const {result} = await renderLoaded();
+
+      act(() => result.current.addBankQuestion(BANK, 1));
+
+      expect(postSpy).not.toHaveBeenCalled();
+      expect(putSpy).not.toHaveBeenCalled();
+      expect(result.current.pages).toEqual([
+        {page: 1, questions: [STORED, BANK]},
+      ]);
+      expect(result.current.hasUnsavedLayout).toBe(true);
+    });
+
+    it('adds a new page for one page past the last', async () => {
+      const {result} = await renderLoaded();
+
+      act(() => result.current.addBankQuestion(BANK, 2));
+
+      expect(result.current.pages).toEqual([
+        {page: 1, questions: [STORED]},
+        {page: 2, questions: [BANK]},
+      ]);
+    });
+
+    it('ignores a question already on the quiz', async () => {
+      const {result} = await renderLoaded();
+
+      act(() => result.current.addBankQuestion(STORED, 1));
+
+      expect(result.current.questions).toEqual([STORED]);
+      expect(result.current.hasUnsavedLayout).toBe(false);
+    });
+
+    it('cancels the deletion of a removed question added back before saving', async () => {
+      putSpy.mockResolvedValue({
+        json: async () => ({version: 6, placements: []}),
+      } as Response);
+      const {result} = await renderLoaded();
+
+      await act(async () => {
+        await result.current.removeQuestion(7, {permanently: true});
+      });
+      act(() => result.current.addBankQuestion(STORED, 1));
+      await act(async () => {
+        await result.current.saveQuiz();
+      });
+
+      const body = JSON.parse(putSpy.mock.calls[0][1]);
+      expect(body.deleteQuestionIds).toEqual([]);
+      expect(body.placements).toEqual([
+        {quizQuestionId: 7, page: 1, position: 1},
+      ]);
+    });
+  });
+
   describe('removeQuestion', () => {
     it('drops a pending question locally, leaving nothing to save', async () => {
       const {result} = await renderLoaded();
@@ -574,6 +635,68 @@ describe('useQuizBuilderQuestions', () => {
 
       expect(result.current.questions.map(q => q.id)).toEqual([7]);
       expect(result.current.hasUnsavedLayout).toBe(false);
+    });
+
+    // Saves a new question as id 99 and returns the hook.
+    const renderWithCreated = async () => {
+      const hook = await renderLoaded();
+      let pendingId: number | undefined;
+      act(() => {
+        pendingId = hook.result.current.addPendingQuestion(
+          1,
+          'MultipleChoiceQuestion'
+        );
+      });
+      postSpy.mockResolvedValue({
+        json: async () => ({...QUESTION, ...PAYLOAD, id: 99}),
+      } as Response);
+      await act(async () => {
+        await hook.result.current.saveQuestion(pendingId!, PAYLOAD);
+      });
+      putSpy.mockResolvedValue({
+        json: async () => ({version: 6, placements: []}),
+      } as Response);
+      return hook;
+    };
+
+    it('deletes a question created since the load on Save quiz', async () => {
+      const {result} = await renderWithCreated();
+
+      await act(async () => {
+        await result.current.removeQuestion(99, {permanently: false});
+      });
+      await act(async () => {
+        await result.current.saveQuiz();
+      });
+
+      expect(JSON.parse(putSpy.mock.calls[0][1])).toMatchObject({
+        deleteQuestionIds: [99],
+      });
+    });
+
+    it('deletes a new question replaced by a type change, though never placed', async () => {
+      const {result} = await renderWithCreated();
+      const {correctChoiceId, ...rest} = PAYLOAD;
+      void correctChoiceId;
+      const switched = {
+        ...rest,
+        type: 'MultipleSelectQuestion' as const,
+        correctChoiceIds: ['b'],
+      };
+      putSpy.mockResolvedValueOnce({
+        json: async () => ({...QUESTION, ...switched, id: 123}),
+      } as Response);
+
+      await act(async () => {
+        await result.current.saveQuestion(99, switched);
+      });
+      await act(async () => {
+        await result.current.saveQuiz();
+      });
+
+      expect(JSON.parse(putSpy.mock.calls[1][1])).toMatchObject({
+        deleteQuestionIds: [99],
+      });
     });
 
     it('takes a question off the quiz locally, with no network call', async () => {
@@ -614,6 +737,7 @@ describe('useQuizBuilderQuestions', () => {
       );
       expect(saved).toBe(true);
       expect(result.current.hasUnsavedLayout).toBe(false);
+      expect(result.current.saveCount).toBe(1);
     });
 
     it('sends configuration fields with the layout, an unset one as null', async () => {
