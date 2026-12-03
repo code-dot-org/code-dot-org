@@ -309,6 +309,7 @@ export interface LevelProperties {
   levelData?: LevelData;
   appName: AppName;
   longInstructions?: string;
+  longInstructionsUntranslated?: boolean;
   freePlay?: boolean;
   edit_blocks?: string;
   isK1?: boolean;

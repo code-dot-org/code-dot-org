@@ -1037,19 +1037,7 @@ class Blockly < Level
     )
   end
 
-  # Read-aloud speaks untranslated text with an English voice, not the page language's.
-  # Compares the raw translation: localized_blockly_in_text rewrites embedded block XML.
   private def mark_untranslated(level_options, key, property)
-    original = blockly_level_options[key]
-    translation = unescape_codeblocks(get_localized_property(property))
-    level_options["#{key}Untranslated"] = true if original.present? && (translation.nil? || translation == original)
-  end
-
-  # Unescapes the backticks used to format codeblocks in the given text.
-  # @param text [String] the text to unescape.
-  # @return [String] the text with unescaped backticks. If the text is nil or empty, it will be returned as is.
-  private def unescape_codeblocks(text)
-    return text if text.blank?
-    text.gsub('\\`', '`')
+    level_options["#{key}Untranslated"] = true if untranslated?(property)
   end
 end
