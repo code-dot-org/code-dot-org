@@ -349,7 +349,7 @@ class InlineAudio extends React.Component {
 
     if (
       this.props.textToSpeechEnabled &&
-      this.isLocaleSupported() &&
+      (this.isLocaleSupported() || this.canSpeak()) &&
       this.getAudioSrc() &&
       this.isPlayable()
     ) {

@@ -358,7 +358,7 @@ describe('InlineAudio', function () {
     });
 
     it('keeps speaking when the MP3 fails after speech started', () => {
-      renderWithSpeech({displayedLocale: 'es-MX'});
+      renderWithSpeech({speechLocale: 'es-MX'});
       clickPlay();
       fireUtterance('start');
       failMp3();
@@ -545,6 +545,28 @@ describe('InlineAudio', function () {
     it("plays the recording when the text is in the recording's language", async () => {
       playLoadedRecording({speechLocale: 'it-IT'});
       await expectRecordingPlayed();
+    });
+
+    it('speaks on a page whose locale has no recorded voice', () => {
+      playLoadedRecording({locale: 'uk_ua', speechLocale: 'en-US'});
+      expect(speak).to.have.been.calledOnceWith('Arrastra un bloque.', 'en-US');
+    });
+
+    it('hides controls on a page whose locale has no recorded voice when speech is off', () => {
+      render(
+        <AudioQueue>
+          <InlineAudio
+            {...DEFAULT_PROPS}
+            locale="uk_ua"
+            contentRef={renderedContent('Arrastra un bloque.')}
+            speechFallbackEnabled={false}
+          />
+        </AudioQueue>
+      );
+      act(() => {
+        fakeAudios[0].dispatchEvent(new Event('canplay'));
+      });
+      expect(screen.queryByRole('button')).to.be.null;
     });
 
     it('plays the recording when the other language has no browser speech', async () => {
