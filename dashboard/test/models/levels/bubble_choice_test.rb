@@ -449,7 +449,7 @@ class BubbleChoiceTest < ActiveSupport::TestCase
   test 'get_sublevel_for_progress returns sublevel where the latest feedback has keepWorking review state' do
     teacher = create(:teacher)
     student = create(:student)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << student # we query for feedback where student is currently in section
 
     script = @script_level.script

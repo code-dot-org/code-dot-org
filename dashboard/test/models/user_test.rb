@@ -2758,7 +2758,7 @@ class UserTest < ActiveSupport::TestCase
 
   test 'undestroy restores recent dependents only' do
     teacher = create(:teacher)
-    old_section = create(:section, teacher: teacher)
+    old_section = create(:section, user: teacher)
     Timecop.freeze 1.hour.ago do
       old_section.destroy!
     end
@@ -3954,14 +3954,14 @@ class UserTest < ActiveSupport::TestCase
 
   test 'last section id' do
     teacher = create(:teacher)
-    section1 = create(:section, teacher: teacher)
+    section1 = create(:section, user: teacher)
     assert_equal section1.id, teacher.last_section_id
 
     create(:follower, section: section1)
     assert_nil section1.students.first.last_section_id
 
     # selects the most recently created section
-    section2 = create(:section, teacher: teacher)
+    section2 = create(:section, user: teacher)
     assert_equal section2.id, teacher.last_section_id
 
     # ignores hidden sections
@@ -3970,7 +3970,7 @@ class UserTest < ActiveSupport::TestCase
     assert_equal section1.id, teacher.last_section_id
 
     # ignores deleted sections
-    section3 = create(:section, teacher: teacher)
+    section3 = create(:section, user: teacher)
     assert_equal section3.id, teacher.last_section_id
     section3.delete
     assert_equal section1.id, teacher.last_section_id
@@ -4282,7 +4282,7 @@ class UserTest < ActiveSupport::TestCase
   test "does not return deleted followers from the followers helper" do
     student = create(:student)
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     follower = create(:follower, section: section, user: student)
     follower.destroy
     assert_empty teacher.reload.followers
@@ -4291,7 +4291,7 @@ class UserTest < ActiveSupport::TestCase
   test 'does not return followers from formerly-instructed sections with deleted SectionInstructor in active status' do
     student = create(:student)
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     SectionInstructor.where(section: section).destroy_all
     create(:follower, section: section, user: student)
     assert_empty teacher.reload.followers
@@ -4508,7 +4508,7 @@ class UserTest < ActiveSupport::TestCase
 
     context 'when user is a student with verified teacher in a section with ESSENTIAL_ONLY access' do
       let(:teacher) {create(:authorized_teacher)}
-      let(:section) {create(:section, teacher: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ESSENTIAL_ONLY])}
+      let(:section) {create(:section, user: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ESSENTIAL_ONLY])}
       let(:student) {create(:student)}
       let!(:follower) {create(:follower, section: section, student_user: student, user: teacher)}
 
@@ -4519,7 +4519,7 @@ class UserTest < ActiveSupport::TestCase
 
     context 'when user is a student with verified teacher in a section with ENABLED access' do
       let(:teacher) {create(:authorized_teacher)}
-      let(:section) {create(:section, teacher: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ENABLED])}
+      let(:section) {create(:section, user: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ENABLED])}
       let(:student) {create(:student)}
       let!(:follower) {create(:follower, section: section, student_user: student, user: teacher)}
 
@@ -4530,7 +4530,7 @@ class UserTest < ActiveSupport::TestCase
 
     context 'when user is a student with verified teacher in a section with DISABLED access' do
       let(:teacher) {create(:authorized_teacher)}
-      let(:section) {create(:section, teacher: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:DISABLED])}
+      let(:section) {create(:section, user: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:DISABLED])}
       let(:student) {create(:student)}
       let!(:follower) {create(:follower, section: section, student_user: student, user: teacher)}
 
@@ -4541,7 +4541,7 @@ class UserTest < ActiveSupport::TestCase
 
     context 'when user is a student with verified teacher but no section configured' do
       let(:teacher) {create(:authorized_teacher)}
-      let(:section) {create(:section, teacher: teacher)}
+      let(:section) {create(:section, user: teacher)}
       let(:student) {create(:student)}
       let!(:follower) {create(:follower, section: section, student_user: student, user: teacher)}
 
@@ -4552,7 +4552,7 @@ class UserTest < ActiveSupport::TestCase
 
     context 'when user is a student with regular teacher' do
       let(:teacher) {create(:teacher)}
-      let(:section) {create(:section, teacher: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ENABLED])}
+      let(:section) {create(:section, user: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ENABLED])}
       let(:student) {create(:student)}
       let!(:follower) {create(:follower, section: section, student_user: student, user: teacher)}
 
@@ -4573,7 +4573,7 @@ class UserTest < ActiveSupport::TestCase
 
     context 'when user is a student in a section with ENABLED access' do
       let(:teacher) {create(:authorized_teacher)}
-      let(:section) {create(:section, teacher: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ENABLED])}
+      let(:section) {create(:section, user: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ENABLED])}
       let(:student) {create(:student)}
       let!(:follower) {create(:follower, section: section, student_user: student, user: teacher)}
 
@@ -4584,7 +4584,7 @@ class UserTest < ActiveSupport::TestCase
 
     context 'when user is a student in a section with ESSENTIAL_ONLY access' do
       let(:teacher) {create(:authorized_teacher)}
-      let(:section) {create(:section, teacher: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ESSENTIAL_ONLY])}
+      let(:section) {create(:section, user: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ESSENTIAL_ONLY])}
       let(:student) {create(:student)}
       let!(:follower) {create(:follower, section: section, student_user: student, user: teacher)}
 
@@ -4595,7 +4595,7 @@ class UserTest < ActiveSupport::TestCase
 
     context 'when user is a student in a section with DISABLED access' do
       let(:teacher) {create(:authorized_teacher)}
-      let(:section) {create(:section, teacher: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:DISABLED])}
+      let(:section) {create(:section, user: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:DISABLED])}
       let(:student) {create(:student)}
       let!(:follower) {create(:follower, section: section, student_user: student, user: teacher)}
 
@@ -4614,8 +4614,8 @@ class UserTest < ActiveSupport::TestCase
 
     context 'when student is in multiple sections and one has ENABLED access' do
       let(:teacher) {create(:authorized_teacher)}
-      let(:section_disabled) {create(:section, teacher: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:DISABLED])}
-      let(:section_enabled) {create(:section, teacher: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ENABLED])}
+      let(:section_disabled) {create(:section, user: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:DISABLED])}
+      let(:section_enabled) {create(:section, user: teacher, ai_chat_access_level: Section::AI_CHAT_ACCESS_LEVELS[:ENABLED])}
       let(:student) {create(:student)}
       let!(:follower_disabled) {create(:follower, section: section_disabled, student_user: student, user: teacher)}
       let!(:follower_enabled) {create(:follower, section: section_enabled, student_user: student, user: teacher)}

@@ -1445,7 +1445,7 @@ class OmniauthCallbacksControllerTest < ActionController::TestCase
     #   and has no activity
     other_user = create(:teacher)
     credential = create(:google_authentication_option, user: other_user)
-    section = create(:section, teacher: other_user)
+    section = create(:section, user: other_user)
     refute other_user.has_activity?
 
     # When I add credential X

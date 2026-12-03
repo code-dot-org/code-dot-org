@@ -69,12 +69,12 @@ class ExperimentTest < ActiveSupport::TestCase
     experiment = create(:teacher_based_experiment, percentage: 50, script: @script)
     student_on = create(:student)
     teacher_on = create(:teacher, id: next_round_user_id + 25 + experiment.min_user_id)
-    section_on = create(:section, teacher: teacher_on)
+    section_on = create(:section, user: teacher_on)
     create(:follower, section: section_on, student_user: student_on)
 
     student_off = create(:student)
     teacher_off = create(:teacher, id: next_round_user_id + 75 + experiment.min_user_id)
-    section_off = create(:section, teacher: teacher_off)
+    section_off = create(:section, user: teacher_off)
     create(:follower, section: section_off, student_user: student_off)
 
     assert_equal [experiment], Experiment.get_all_enabled(user: student_on, script: @script)

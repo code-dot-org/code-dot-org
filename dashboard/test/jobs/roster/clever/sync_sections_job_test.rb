@@ -14,7 +14,7 @@ class Roster::Clever::SyncSectionsJobTest < ActiveJob::TestCase
     let(:teacher) {create(:teacher, :with_clever_authentication_option)}
     let(:clever_section) {create(:section, :from_clever, teacher:)}
     let(:archived_clever_section) {create(:section, :from_clever, :archived, teacher:)}
-    let(:email_section) {create(:section, teacher:)}
+    let(:email_section) {create(:section, user:)}
 
     before do
       Services::Roster::Clever::SectionSyncer.stubs(:call)

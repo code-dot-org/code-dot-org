@@ -996,7 +996,7 @@ class AbilityTest < ActiveSupport::TestCase
     student_not_in_group = create(:student)
 
     # Create a section that's led by the teacher and has all 3 students.
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     followers = []
     followers[0] = create :follower, section: section, student_user: project_owner
     followers[1] = create :follower, section: section, student_user: student_in_group

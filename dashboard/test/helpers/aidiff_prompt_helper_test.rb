@@ -84,7 +84,7 @@ class AidiffPromptHelperTest < ActionView::TestCase
     user_3 = create(:user, name: 'ghi')
 
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << user_1 # we query for feedback where student is currently in section
     section.students << user_2
     section.students << user_3
