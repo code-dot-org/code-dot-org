@@ -18,14 +18,10 @@ export interface MuiTextFieldProps
    * is generated for it.
    */
   id?: string;
-  /**
-   * `type` of the `<input>`.
-   * @default 'text'
-   */
+  /** @default 'text' */
   inputType?: 'text' | 'email' | 'password' | 'number' | 'date';
-  /** `name` of the `<input>`; a submitted form sends the value under it. */
   name: string;
-  /** Value of the `<input>`. Leave it out for an uncontrolled field. */
+  /** Leave it out for an uncontrolled field. */
   value?: string | number;
   /**
    * Text above the input, inside the wrapping `<label>`. Nothing is drawn when
@@ -42,7 +38,7 @@ export interface MuiTextFieldProps
    * technology unless these props set `aria-hidden` themselves.
    */
   helperIcon?: FontAwesomeV6IconProps;
-  /** Placeholder of the `<input>`. Not a substitute for `label`. */
+  /** Not a substitute for `label`. */
   placeholder?: string;
   /**
    * Makes the `<input>` read-only: shaded, with a `not-allowed` cursor, but
@@ -73,18 +69,12 @@ export interface MuiTextFieldProps
    * @default 'black'
    */
   color?: 'black' | 'gray' | 'white';
-  /**
-   * Type size and padding of the label, input and helper text.
-   * @default 'm'
-   */
+  /** @default 'm' */
   size?: Exclude<ComponentSizeXSToL, 'xs'>;
-  /** `maxlength` of the `<input>`. */
   maxLength?: number;
-  /** `minlength` of the `<input>`. */
   minLength?: number;
-  /** `autocomplete` of the `<input>`. */
   autoComplete?: string;
-  /** Native `required` of the `<input>`. No marker is drawn. */
+  /** No required marker is drawn. */
   required?: boolean;
 }
 
