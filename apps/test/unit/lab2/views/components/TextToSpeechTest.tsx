@@ -12,7 +12,6 @@ jest.mock('@cdo/apps/sharedComponents/BrowserTextToSpeechWrapper', () => ({
 
 describe('TextToSpeech', () => {
   beforeEach(() => {
-    jest.spyOn(localization, 'locale', 'get').mockReturnValue('es-MX');
     mockSpeak.mockClear();
   });
 
@@ -21,17 +20,58 @@ describe('TextToSpeech', () => {
     jest.restoreAllMocks();
   });
 
+  function playOnPageIn(locale: string, element: React.ReactElement) {
+    jest.spyOn(localization, 'locale', 'get').mockReturnValue(locale);
+    render(element);
+    fireEvent.click(screen.getByRole('button'));
+  }
+
   it('reads untranslated text with an English voice', () => {
     DCDO.set('browser-tts-button-enabled-locales', ['en-US']);
-    render(<TextToSpeech text="Drag a block." untranslated />);
-    fireEvent.click(screen.getByRole('button'));
+    playOnPageIn('es-MX', <TextToSpeech text="Drag a block." untranslated />);
     expect(mockSpeak).toHaveBeenCalledWith('Drag a block.', 'en-US');
   });
 
   it('reads translated text in the page language', () => {
     DCDO.set('browser-tts-button-enabled-locales', ['es-MX']);
-    render(<TextToSpeech text="Arrastra un bloque." />);
-    fireEvent.click(screen.getByRole('button'));
+    playOnPageIn('es-MX', <TextToSpeech text="Arrastra un bloque." />);
     expect(mockSpeak).toHaveBeenCalledWith('Arrastra un bloque.', 'es-MX');
+  });
+
+  describe('with an override', () => {
+    beforeEach(() => {
+      DCDO.set('browser-tts-button-enabled-locales', true);
+    });
+
+    it('reads the override in place of the text on an English page', () => {
+      playOnPageIn(
+        'en-US',
+        <TextToSpeech text="Drag a block." ttsOverride="Drag one block." />
+      );
+      expect(mockSpeak).toHaveBeenCalledWith('Drag one block.', 'en-US');
+    });
+
+    it('reads the override for untranslated text on a page in another language', () => {
+      playOnPageIn(
+        'es-MX',
+        <TextToSpeech
+          text="Drag a block."
+          ttsOverride="Drag one block."
+          untranslated
+        />
+      );
+      expect(mockSpeak).toHaveBeenCalledWith('Drag one block.', 'en-US');
+    });
+
+    it('reads translated text on a page in another language', () => {
+      playOnPageIn(
+        'es-MX',
+        <TextToSpeech
+          text="Arrastra un bloque."
+          ttsOverride="Drag one block."
+        />
+      );
+      expect(mockSpeak).toHaveBeenCalledWith('Arrastra un bloque.', 'es-MX');
+    });
   });
 });

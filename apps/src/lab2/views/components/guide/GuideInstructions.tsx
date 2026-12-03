@@ -23,8 +23,12 @@ const GuideInstructions: React.FunctionComponent<GuideInstructionsProps> = ({
   hasRun,
   hasEdited,
 }) => {
-  const {longInstructions, longInstructionsUntranslated, offerBrowserTts} =
-    levelProperties;
+  const {
+    longInstructions,
+    longInstructionsUntranslated,
+    offerBrowserTts,
+    ttsLongInstructionsOverride,
+  } = levelProperties;
   const showTts = offerBrowserTts || queryParams('show-tts') === 'true';
 
   const levelSpecificId = `guide-instructions-${levelProperties.id}`;
@@ -42,6 +46,7 @@ const GuideInstructions: React.FunctionComponent<GuideInstructionsProps> = ({
           markdownClassName={styles.markdown}
           showTts={showTts}
           untranslated={longInstructionsUntranslated}
+          ttsOverride={ttsLongInstructionsOverride}
         />
       )}
 

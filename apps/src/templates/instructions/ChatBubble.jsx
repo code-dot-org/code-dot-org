@@ -34,6 +34,7 @@ const ChatBubble = ({
   ttsUrl,
   ttsMessage,
   ttsUntranslated,
+  ttsOverride,
   textToSpeechEnabled,
 }) => {
   const contentRef = useRef(null);
@@ -75,6 +76,7 @@ const ChatBubble = ({
             src={ttsUrl}
             message={ttsMessage}
             untranslated={ttsUntranslated}
+            ttsOverride={ttsOverride}
             contentRef={contentRef}
             style={audioStyle}
           />
@@ -94,6 +96,7 @@ ChatBubble.propTypes = {
   ttsUrl: PropTypes.string,
   ttsMessage: PropTypes.string,
   ttsUntranslated: PropTypes.bool,
+  ttsOverride: PropTypes.string,
   textToSpeechEnabled: PropTypes.bool,
 };
 

@@ -393,6 +393,7 @@ const GenerateDancer: React.FunctionComponent<DancerGenerateProps> = ({
               markdownClassName={moduleStyles.markdown}
               showTts={showTts}
               untranslated={levelProperties.longInstructionsUntranslated}
+              ttsOverride={levelProperties.ttsLongInstructionsOverride}
             />
           )}
 

@@ -39,6 +39,7 @@ function TopInstructionsHeader(props) {
     dynamicInstructions,
     ttsLongInstructionsUrl,
     longInstructionsUntranslated,
+    ttsLongInstructionsOverride,
     longInstructionsRef,
     hasContainedLevels,
     isRtl,
@@ -196,6 +197,7 @@ function TopInstructionsHeader(props) {
             src={ttsLongInstructionsUrl}
             contentRef={longInstructionsRef}
             untranslated={longInstructionsUntranslated}
+            ttsOverride={ttsLongInstructionsOverride}
             style={{
               ...styles.audio,
               ...(isRtl ? styles.audioRTL : styles.audioLTR),
@@ -279,6 +281,7 @@ TopInstructionsHeader.propTypes = {
   dynamicInstructions: PropTypes.object,
   ttsLongInstructionsUrl: PropTypes.string,
   longInstructionsUntranslated: PropTypes.bool,
+  ttsLongInstructionsOverride: PropTypes.string,
   longInstructionsRef: PropTypes.shape({
     current: PropTypes.instanceOf(Element),
   }),

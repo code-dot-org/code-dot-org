@@ -15,6 +15,8 @@ interface BaseMainInstructionsContentProps {
   showTts?: boolean;
   /** The text is in English on a page in another language. */
   untranslated?: boolean;
+  /** The level's TTS override, read in place of the text */
+  ttsOverride?: string;
 }
 
 interface MainInstructionsContentWithMarkdown
@@ -74,6 +76,7 @@ const MainInstructionsContent = forwardRef<
       handleInstructionsTextClick,
       showTts,
       untranslated,
+      ttsOverride,
     },
     ref
   ) => {
@@ -103,6 +106,7 @@ const MainInstructionsContent = forwardRef<
                 (ref || contentRef) as MutableRefObject<HTMLDivElement | null>
               }
               untranslated={untranslated}
+              ttsOverride={ttsOverride}
             />
           </div>
         )}
