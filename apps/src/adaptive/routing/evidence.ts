@@ -10,7 +10,7 @@ import {
   visibleSteps,
   workAttempts,
 } from '../progress/model';
-import {Measures} from '../schema/question';
+import {Measures, isInScaleRange} from '../schema/question';
 import {Checkpoint, LevelStep, Pathway, QuestionsStep, Step} from '../types';
 
 /** What made an observation: answered questions, or a check of the student's work on a project step. */
@@ -121,7 +121,8 @@ function levelStepEvidence(
  * Observations from a questions step's measured questions. Each is read from
  * its first answer: a graded one shows its evidence level only when that
  * answer was right, since a student retries until correct; a survey one shows
- * the evidence level listed for the chosen choice.
+ * the evidence level listed for the chosen choice; a scale one shows the
+ * evidence level of the range holding the value.
  */
 function questionsStepEvidence(
   step: QuestionsStep,
@@ -129,14 +130,20 @@ function questionsStepEvidence(
 ): EvidenceObservation[] {
   const observations: EvidenceObservation[] = [];
   for (const question of step.questions) {
-    if (question.type !== 'MultipleChoiceQuestion' || !question.measures) {
-      continue;
-    }
-    const evidenceLevel = measuredEvidenceLevel(
-      question.measures,
-      question.correctChoiceId,
-      entry?.answers?.[question.id]?.[0]
-    );
+    if (question.type === 'freeResponse' || !question.measures) continue;
+    const first = entry?.answers?.[question.id]?.[0];
+    const evidenceLevel =
+      question.type === 'scale'
+        ? question.measures.ranges.find(
+            range =>
+              typeof first?.value === 'number' &&
+              isInScaleRange(first.value, range)
+          )?.evidenceLevel
+        : measuredEvidenceLevel(
+            question.measures,
+            question.correctChoiceId,
+            first
+          );
     if (evidenceLevel === undefined) continue;
     observations.push({
       skillId: question.measures.skillId,

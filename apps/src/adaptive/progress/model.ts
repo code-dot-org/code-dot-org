@@ -4,6 +4,7 @@
 
 import {hashString} from '@cdo/apps/utils';
 
+import {isInScaleRange} from '../schema/question';
 import {Checkpoint, Step} from '../types';
 
 export type CheckpointStatus =
@@ -155,14 +156,19 @@ export const EMPTY_PROGRESS: Progress = {steps: {}};
 
 /**
  * The checkpoint's steps the student plays: every step without a showIf,
- * and a step with one only while its choice is the latest answer.
+ * and a step with one only while the latest answer is its choice or lies in
+ * its range.
  */
 export function visibleSteps(checkpoint: Checkpoint, progress: Progress) {
   return checkpoint.steps.filter(step => {
-    if (!step.showIf) return true;
-    const {stepId, questionId, choiceId} = step.showIf;
-    const latest = progress.steps[stepId]?.answers?.[questionId]?.at(-1);
-    return latest?.answerId === choiceId;
+    const {showIf} = step;
+    if (!showIf) return true;
+    const latest =
+      progress.steps[showIf.stepId]?.answers?.[showIf.questionId]?.at(-1);
+    if ('choiceId' in showIf) return latest?.answerId === showIf.choiceId;
+    return (
+      typeof latest?.value === 'number' && isInScaleRange(latest.value, showIf)
+    );
   });
 }
 

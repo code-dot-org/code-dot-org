@@ -1134,7 +1134,8 @@ describe('evidence fields', () => {
 });
 
 describe('scale questions', () => {
-  // The fixture's quiz with a scale question after its graded one.
+  // The fixture's quiz with a scale question after its graded one, and a
+  // panels step after the quiz.
   const scale = (fields: object) =>
     Object.assign(
       {
@@ -1150,11 +1151,25 @@ describe('scale questions', () => {
     );
   const withScale = (fields: object = {}): Raw => {
     const raw = served();
+    raw.skills.css.evidenceLevels = {
+      0: 'Has not styled yet',
+      1: 'Spots a rule',
+    };
     const quiz = raw.checkpoints[0].steps[1];
     if (quiz.kind !== 'questions') throw new Error('fixture has no quiz');
     quiz.questions.push(scale(fields));
     return raw;
   };
+  const branched = (showIf: object, fields: object = {}): Raw => {
+    const raw = withScale(fields);
+    raw.checkpoints[0].steps.push(
+      Object.assign(panels('branch'), {showIf}) as Step
+    );
+    return raw;
+  };
+  const measured = (ranges: object[]) =>
+    withScale({measures: {skillId: 'css', ranges}});
+  const where = 'checkpoints.intro.steps';
 
   it('accepts a scale with its optional fields, served or authored', () => {
     const fields = {
@@ -1190,16 +1205,118 @@ describe('scale questions', () => {
     expect(problemsOf(withScale({min: 0, max: 10, step: 2}))).toEqual([]);
   });
 
-  it('rejects a min, max or step that is not a whole number', () => {
+  it('rejects a min, max, step or range bound that is not a whole number', () => {
     const whole = expect.stringContaining('must be a whole number');
     expect(problemsOf(withScale({step: 0.5}))).toEqual([whole]);
     expect(problemsOf(withScale({min: 0.5}))).toEqual([whole]);
+    expect(
+      problemsOf(branched({stepId: 'quiz', questionId: 3, from: 2.5}))
+    ).toEqual([whole]);
+    expect(
+      problemsOf(
+        withScale({
+          measures: {
+            skillId: 'css',
+            ranges: [{from: 1, to: 2.5, evidenceLevel: 1}],
+          },
+        })
+      )
+    ).toEqual([whole]);
   });
 
   it('rejects an unknown start or numberLabels, and a plan slot', () => {
     expect(problemsOf(withScale({start: 'max'}))).toHaveLength(1);
     expect(problemsOf(withScale({numberLabels: 'some'}))).toHaveLength(1);
     expect(problemsOf(withScale({plan: 'confidence'}))).toHaveLength(1);
+  });
+
+  describe('showIf', () => {
+    it('accepts a range on an earlier scale question, open at either end', () => {
+      expect(
+        problemsOf(branched({stepId: 'quiz', questionId: 3, from: 4}))
+      ).toEqual([]);
+      expect(
+        problemsOf(branched({stepId: 'quiz', questionId: 3, from: 2, to: 3}))
+      ).toEqual([]);
+    });
+
+    it('rejects a range with neither bound', () => {
+      expect(
+        problemsOf(branched({stepId: 'quiz', questionId: 3}))
+      ).toHaveLength(1);
+    });
+
+    it('flags a range on a question that is not a scale, and a choice on one that is', () => {
+      expect(
+        problemsOf(branched({stepId: 'quiz', questionId: 1, from: 2}))
+      ).toEqual([`${where}.branch.showIf: 'quiz' has no scale question 1`]);
+      expect(
+        problemsOf(branched({stepId: 'quiz', questionId: 3, choiceId: 'a'}))
+      ).toEqual([
+        `${where}.branch.showIf: 'quiz' has no multiple choice question 3`,
+      ]);
+    });
+
+    it('flags reversed bounds and a range no position of the scale lies in', () => {
+      expect(
+        problemsOf(branched({stepId: 'quiz', questionId: 3, from: 4, to: 2}))
+      ).toEqual([`${where}.branch.showIf: from 4 exceeds to 2`]);
+      expect(
+        problemsOf(
+          branched({stepId: 'quiz', questionId: 3, from: 2, to: 2}, {step: 2})
+        )
+      ).toEqual([
+        `${where}.branch.showIf: no value of question 3's scale lies in it`,
+      ]);
+    });
+  });
+
+  describe('measures', () => {
+    const at = `${where}.quiz.questions.1.measures`;
+
+    it('accepts ranges at evidence levels the skill describes, with gaps between', () => {
+      expect(
+        problemsOf(
+          measured([
+            {from: 1, to: 2, evidenceLevel: 0},
+            {from: 4, to: 5, evidenceLevel: 1},
+          ])
+        )
+      ).toEqual([]);
+    });
+
+    it('flags overlapping ranges', () => {
+      expect(
+        problemsOf(
+          measured([
+            {from: 3, to: 5, evidenceLevel: 1},
+            {from: 1, to: 3, evidenceLevel: 0},
+          ])
+        )
+      ).toEqual([`${at}: ranges 1-3 and 3-5 overlap`]);
+    });
+
+    it('flags an undescribed evidence level and a range outside the scale', () => {
+      expect(
+        problemsOf(measured([{from: 1, to: 5, evidenceLevel: 2}]))
+      ).toEqual([`${at}.ranges.0: skill 'css' describes no evidence level 2`]);
+      expect(
+        problemsOf(measured([{from: 6, to: 9, evidenceLevel: 1}]))
+      ).toEqual([`${at}.ranges.0: no value of question 3's scale lies in it`]);
+    });
+
+    it('flags an unknown skill', () => {
+      expect(
+        problemsOf(
+          withScale({
+            measures: {
+              skillId: 'html',
+              ranges: [{from: 1, to: 5, evidenceLevel: 1}],
+            },
+          })
+        )
+      ).toEqual([`${at}: unknown skill 'html'`]);
+    });
   });
 });
 
