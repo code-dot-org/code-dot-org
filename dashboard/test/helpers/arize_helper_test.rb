@@ -12,6 +12,7 @@ class ArizeHelperTest < ActiveSupport::TestCase
       'https://api.arize.com/v2/prompts',
       headers: {'Authorization' => 'Bearer ak-test'},
       query: {space_id: 'space-1', name: 'ai-tutor-persona', limit: 100},
+      timeout: 5,
     ).returns(stub(code: code, body: {prompts: prompts}.to_json))
   end
 
@@ -20,6 +21,7 @@ class ArizeHelperTest < ActiveSupport::TestCase
       'https://api.arize.com/v2/prompts/prompt-1',
       headers: {'Authorization' => 'Bearer ak-test'},
       query: {label: label},
+      timeout: 5,
     ).returns(stub(code: code, body: body.to_json))
   end
 

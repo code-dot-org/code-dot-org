@@ -8,6 +8,9 @@ module ArizeHelper
   # A moved label takes up to this long to reach students.
   PROMPT_CACHE_TTL = 5.minutes
 
+  # A student's page load waits on this request when the cache is cold.
+  REQUEST_TIMEOUT_SECONDS = 5
+
   # Fetches the text of the prompt version a label points to.
   # Returns {status:, json: {prompt:, version:}} or {status:, json: {error:}}.
   def self.fetch_prompt(prompt_name, label: "production")
@@ -52,6 +55,7 @@ module ArizeHelper
       "#{API_BASE_URL}#{path}",
       headers: {"Authorization" => "Bearer #{CDO.arize_api_key}"},
       query: query,
+      timeout: REQUEST_TIMEOUT_SECONDS,
     )
   end
 end
