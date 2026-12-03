@@ -596,6 +596,19 @@ describe('useQuizBuilderQuestions', () => {
       expect(result.current.hasUnsavedLayout).toBe(false);
     });
 
+    it('adds a question once when added twice before a render', async () => {
+      const {result} = await renderLoaded();
+
+      act(() => {
+        result.current.addBankQuestion(BANK, 1);
+        result.current.addBankQuestion(BANK, 1);
+      });
+
+      expect(result.current.pages).toEqual([
+        {page: 1, questions: [STORED, BANK]},
+      ]);
+    });
+
     it('cancels the deletion of a removed question added back before saving', async () => {
       putSpy.mockResolvedValue({
         json: async () => ({version: 6, placements: []}),

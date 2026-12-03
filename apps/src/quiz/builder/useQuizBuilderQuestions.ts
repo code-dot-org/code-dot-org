@@ -257,13 +257,17 @@ export default function useQuizBuilderQuestions(
 
   const addBankQuestion = useCallback(
     (question: QuizBuilderQuestion, page: number) => {
-      if (layout.some(questionIds => questionIds.includes(question.id))) {
-        return;
-      }
       // A removed question re-added before Save quiz must not still be deleted.
       setDeleteQuestionIds(prev => prev.filter(id => id !== question.id));
-      setQuestionsById(prev => ({...prev, [question.id]: question}));
+      // Keeps the quiz's copy of a question already on it.
+      setQuestionsById(prev =>
+        prev[question.id] ? prev : {...prev, [question.id]: question}
+      );
       setLayout(prev => {
+        // Checked here, not on a captured layout, so a repeated add is a no-op.
+        if (prev.some(questionIds => questionIds.includes(question.id))) {
+          return prev;
+        }
         const next = prev.map(questionIds => [...questionIds]);
         if (page > next.length) {
           next.push([]);
@@ -272,7 +276,7 @@ export default function useQuizBuilderQuestions(
         return next;
       });
     },
-    [layout]
+    []
   );
 
   // Resolves with the saved question's id, which may differ from the one
