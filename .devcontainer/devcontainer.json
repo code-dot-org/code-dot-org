@@ -5,6 +5,9 @@
   "workspaceFolder": "/code-dot-org",
   "remoteUser": "cdo",
 
+  // For `gh codespace ssh`: the image has no SSH server.
+  "features": {"ghcr.io/devcontainers/features/sshd:1": {}},
+
   "initializeCommand": ".devcontainer/initialize.sh",
 
   "onCreateCommand": ".devcontainer/on-create.sh",
