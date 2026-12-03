@@ -89,8 +89,13 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
   continueButtonColor,
   ...feedbackProps
 }) => {
-  const {longInstructions, predictSettings, offerBrowserTts, appName} =
-    levelProperties;
+  const {
+    longInstructions,
+    longInstructionsUntranslated,
+    predictSettings,
+    offerBrowserTts,
+    appName,
+  } = levelProperties;
   const isPredictLevel = predictSettings?.isPredictLevel;
   const showTts = offerBrowserTts || queryParams('show-tts') === 'true';
   const {theme: defaultTheme} = useTheme();
@@ -170,7 +175,13 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
           </div>
           {showTts && (
             <div className={moduleStyles.ttsContainer}>
-              <TextToSpeech contentRef={ref} />
+              <TextToSpeech
+                contentRef={ref}
+                untranslated={
+                  displayInstructions === longInstructions &&
+                  longInstructionsUntranslated
+                }
+              />
             </div>
           )}
           {bottomComponent && (

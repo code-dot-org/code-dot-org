@@ -6,9 +6,11 @@ import {connect} from 'react-redux';
 
 import {useLocalization} from '@cdo/apps/localization';
 import {useBrowserTextToSpeech} from '@cdo/apps/sharedComponents/BrowserTextToSpeechWrapper';
-import {isBrowserTtsEnabledForLocale} from '@cdo/apps/util/BrowserTextToSpeech';
+import {
+  isBrowserTtsEnabledForLocale,
+  speechLocaleFor,
+} from '@cdo/apps/util/BrowserTextToSpeech';
 import {languageOf} from '@cdo/apps/util/locale';
-import {DefaultLocale} from '@cdo/generated-scripts/sharedConstants';
 import {Voices} from '@cdo/generated-scripts/sharedVoices';
 
 import {AudioQueueContext} from './AudioQueue';
@@ -16,7 +18,6 @@ import {AudioQueueContext} from './AudioQueue';
 import moduleStyles from './inline-audio.module.scss';
 
 const TTS_URL = 'https://tts.code.org';
-const LOCALIZE_SOURCE_LANGUAGE = 'source';
 // Error codes a speech gets when another button's speech cancels it.
 const SPEECH_INTERRUPTIONS = ['interrupted', 'canceled'];
 
@@ -439,11 +440,7 @@ InlineAudio.contextType = AudioQueueContext;
 
 function InlineAudioWithBrowserSpeech(props) {
   const {isTtsAvailable, speak, cancel} = useBrowserTextToSpeech();
-  const displayedLocale = useLocalization();
-  const speechLocale =
-    props.untranslated || displayedLocale === LOCALIZE_SOURCE_LANGUAGE
-      ? DefaultLocale
-      : displayedLocale;
+  const speechLocale = speechLocaleFor(useLocalization(), props.untranslated);
 
   return (
     <InlineAudio
