@@ -197,7 +197,9 @@ function TopInstructionsHeader(props) {
             src={ttsLongInstructionsUrl}
             contentRef={longInstructionsRef}
             untranslated={longInstructionsUntranslated}
-            ttsOverride={ttsLongInstructionsOverride}
+            ttsOverride={
+              dynamicInstructions ? undefined : ttsLongInstructionsOverride
+            }
             style={{
               ...styles.audio,
               ...(isRtl ? styles.audioRTL : styles.audioLTR),
