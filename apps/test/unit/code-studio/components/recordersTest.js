@@ -111,3 +111,37 @@ describe('Mp3Recorder encoder failure', () => {
     expect(track.stop).toHaveBeenCalled();
   });
 });
+
+describe('getRecorder', () => {
+  const originalAudioContext = window.AudioContext;
+
+  beforeAll(() => {
+    window.AudioContext = jest.fn();
+  });
+
+  afterAll(() => {
+    window.AudioContext = originalAudioContext;
+  });
+
+  for (const fileType of [
+    ...Object.values(RecordingFileType),
+    undefined,
+    null,
+  ]) {
+    it(`creates a recorder for file type ${fileType}`, () => {
+      const recorder = getRecorder(fileType);
+
+      for (const method of [
+        'init',
+        'startRecording',
+        'stopRecording',
+        'isRecording',
+        'close',
+        'getExtension',
+      ]) {
+        expect(typeof recorder[method]).toBe('function');
+      }
+      expect(recorder.getExtension()).toBe(fileType || RecordingFileType.MP3);
+    });
+  }
+});
