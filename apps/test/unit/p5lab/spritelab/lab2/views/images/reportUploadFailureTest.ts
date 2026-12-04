@@ -1,7 +1,6 @@
-import reportUploadFailure, {
-  rememberProjectCookie,
-} from '@cdo/apps/p5lab/spritelab/lab2/views/images/reportUploadFailure';
-import {NetworkError} from '@cdo/apps/util/HttpClient';
+type ReportModule =
+  typeof import('@cdo/apps/p5lab/spritelab/lab2/views/images/reportUploadFailure');
+type HttpClientModule = typeof import('@cdo/apps/util/HttpClient');
 
 const sendEvent = jest.fn();
 jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
@@ -28,6 +27,10 @@ jest.mock('@cdo/apps/redux', () => ({
   getStore: () => ({getState: () => state}),
 }));
 
+let reportUploadFailure: ReportModule['default'];
+let rememberProjectCookie: ReportModule['rememberProjectCookie'];
+let NetworkError: HttpClientModule['NetworkError'];
+
 const unauthorized = () => new NetworkError('401 ', {status: 401} as Response);
 const recordedTags = () => recordError.mock.calls[0][2];
 const setCookie = (value: string | undefined) => {
@@ -46,6 +49,17 @@ describe('reportUploadFailure', () => {
     } as Response);
 
   beforeEach(() => {
+    // The server's answer about who is signed in is module state, so each
+    // case loads the module afresh. `NetworkError` is loaded with it so that
+    // the module's `instanceof NetworkError` check matches the errors made
+    // here.
+    jest.isolateModules(() => {
+      ({
+        default: reportUploadFailure,
+        rememberProjectCookie,
+      } = require('@cdo/apps/p5lab/spritelab/lab2/views/images/reportUploadFailure'));
+      ({NetworkError} = require('@cdo/apps/util/HttpClient'));
+    });
     sendEvent.mockClear();
     recordError.mockClear();
     fetchMock = jest.spyOn(window, 'fetch');
@@ -238,6 +252,86 @@ describe('reportUploadFailure', () => {
     expect(recordedTags()).toMatchObject({
       'upload.projectCookie': 'same',
       'upload.signInChange': 'unchanged',
+    });
+  });
+
+  it('asks the server once for several 401s, and records its answer on each', async () => {
+    serverUser({is_signed_in: false});
+    await reportUploadFailure({
+      picture: 'generated',
+      reason: 'saveFailed',
+      error: unauthorized(),
+    });
+    await reportUploadFailure({
+      picture: 'drawn',
+      reason: 'uploadFailed',
+      error: unauthorized(),
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(recordError).toHaveBeenCalledTimes(2);
+    expect(recordError.mock.calls[1][2]).toMatchObject({
+      'upload.picture': 'drawn',
+      'upload.signInChange': 'signedOut',
+    });
+  });
+
+  it('asks the server once for two 401s that arrive before it answers', async () => {
+    serverUser({is_signed_in: true, id: 8});
+    await Promise.all([
+      reportUploadFailure({
+        picture: 'generated',
+        reason: 'saveFailed',
+        error: unauthorized(),
+      }),
+      reportUploadFailure({
+        picture: 'uploaded',
+        reason: 'failed',
+        error: unauthorized(),
+      }),
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(recordError.mock.calls.map(call => call[2])).toEqual([
+      expect.objectContaining({'upload.signInChange': 'otherAccount'}),
+      expect.objectContaining({'upload.signInChange': 'otherAccount'}),
+    ]);
+  });
+
+  it("compares the server's one answer with the page's sign-in at each 401", async () => {
+    serverUser({is_signed_in: true, id: 7});
+    state.currentUser = {signInState: 'SignedIn', userId: null};
+    await reportUploadFailure({
+      picture: 'generated',
+      reason: 'saveFailed',
+      error: unauthorized(),
+    });
+    state.currentUser = {signInState: 'SignedIn', userId: 7};
+    await reportUploadFailure({
+      picture: 'generated',
+      reason: 'saveFailed',
+      error: unauthorized(),
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(
+      recordError.mock.calls.map(call => call[2]['upload.signInChange'])
+    ).toEqual(['unknown', 'unchanged']);
+  });
+
+  it('does not ask the server again after it could not be asked', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+    await reportUploadFailure({
+      picture: 'generated',
+      reason: 'saveFailed',
+      error: unauthorized(),
+    });
+    serverUser({is_signed_in: true, id: 7});
+    await reportUploadFailure({
+      picture: 'generated',
+      reason: 'saveFailed',
+      error: unauthorized(),
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(recordError.mock.calls[1][2]).toMatchObject({
+      'upload.signInChange': 'unknown',
     });
   });
 

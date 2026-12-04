@@ -58,38 +58,56 @@ function projectCookieChange(): ProjectCookieChange {
   return cookie === cookieAtLevelLoad ? 'same' : 'changed';
 }
 
+interface ServerUser {
+  is_signed_in: boolean;
+  id?: number;
+}
+
+let serverUserRequest: Promise<ServerUser | undefined> | undefined;
+
+/** Who the server said was signed in the first time it was asked, or
+    undefined if that request failed. It is asked once per page load, to
+    limit the requests from a page that keeps failing, so the answer can be
+    out of date. */
+function serverUser(): Promise<ServerUser | undefined> {
+  serverUserRequest ??= (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CURRENT_USER_TIMEOUT_MS);
+    try {
+      const response = await fetch('/api/v1/users/current', {
+        signal: controller.signal,
+      });
+      return response.ok ? await response.json() : undefined;
+    } catch (e) {
+      return undefined;
+    } finally {
+      clearTimeout(timer);
+    }
+  })();
+  return serverUserRequest;
+}
+
 async function signInChange(): Promise<SignInChange> {
   const {signInState, userId} = getStore().getState().currentUser;
   if (signInState === SignInState.Unknown) {
     return 'unknown';
   }
   const wasSignedIn = signInState === SignInState.SignedIn;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), CURRENT_USER_TIMEOUT_MS);
-  try {
-    const response = await fetch('/api/v1/users/current', {
-      signal: controller.signal,
-    });
-    if (!response.ok) {
-      return 'unknown';
-    }
-    const user = await response.json();
-    if (!user.is_signed_in) {
-      return wasSignedIn ? 'signedOut' : 'unchanged';
-    }
-    if (!wasSignedIn) {
-      return 'signedIn';
-    }
-    // `signInState` can be `SignedIn` while `userId` is still unset.
-    if (!userId) {
-      return 'unknown';
-    }
-    return user.id === userId ? 'unchanged' : 'otherAccount';
-  } catch (e) {
+  const user = await serverUser();
+  if (!user) {
     return 'unknown';
-  } finally {
-    clearTimeout(timer);
   }
+  if (!user.is_signed_in) {
+    return wasSignedIn ? 'signedOut' : 'unchanged';
+  }
+  if (!wasSignedIn) {
+    return 'signedIn';
+  }
+  // `signInState` can be `SignedIn` while `userId` is still unset.
+  if (!userId) {
+    return 'unknown';
+  }
+  return user.id === userId ? 'unchanged' : 'otherAccount';
 }
 
 export default async function reportUploadFailure({
