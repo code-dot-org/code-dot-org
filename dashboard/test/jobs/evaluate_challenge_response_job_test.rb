@@ -41,6 +41,54 @@ class EvaluateChallengeResponseJobTest < ActiveJob::TestCase
     _(challenge_response.evaluated_at).wont_be_nil
   end
 
+  describe 'with a whiteboard image' do
+    ALT_TEXT = 'Three boxes joined by arrows, labeled "start", "loop", and "end".'
+
+    let!(:image) {create(:challenge_response_asset, challenge_response:)}
+
+    before do
+      ChallengeResponseAsset.any_instance.stubs(:uploaded?).returns(true)
+      ChallengeResponseAsset.any_instance.stubs(:download_bytes).returns('png-bytes')
+    end
+
+    it 'stores the alt text on the image, not in the evaluation' do
+      stub_filters_pass
+      stub_openai(content: EVALUATION.merge('image_alt_text' => ALT_TEXT).to_json)
+
+      EvaluateChallengeResponseJob.perform_now(challenge_response_id: challenge_response.id)
+
+      _(image.reload.ai_alt_text).must_equal ALT_TEXT
+      challenge_response.reload
+      _(challenge_response.evaluation_result).must_equal EVALUATION
+      _(challenge_response.evaluation_status).must_equal 'success'
+    end
+
+    it 'asks the model for alt text' do
+      stub_filters_pass
+      stub_openai(content: EVALUATION.merge('image_alt_text' => ALT_TEXT).to_json)
+      format = ChallengeEvaluationPromptHelper.response_format(challenge, describe_image: true)
+      ChallengeEvaluationPromptHelper.expects(:response_format).
+        with(challenge, describe_image: true).
+        returns(format)
+
+      EvaluateChallengeResponseJob.perform_now(challenge_response_id: challenge_response.id)
+    end
+
+    it 'drops flagged alt text but keeps the evaluation' do
+      stub_filters_pass
+      failure = ShareFailure.new(ShareFiltering::FailureType::EMAIL, 'kid@example.com')
+      ShareFiltering.stubs(:find_pii_failure).with(ALT_TEXT).returns(failure)
+      stub_openai(content: EVALUATION.merge('image_alt_text' => ALT_TEXT).to_json)
+
+      EvaluateChallengeResponseJob.perform_now(challenge_response_id: challenge_response.id)
+
+      _(image.reload.ai_alt_text).must_be_nil
+      challenge_response.reload
+      _(challenge_response.evaluation_status).must_equal 'success'
+      _(challenge_response.student_feedback).must_equal EVALUATION['student_feedback']
+    end
+  end
+
   it 'sets queued status on enqueue' do
     EvaluateChallengeResponseJob.perform_later(challenge_response_id: challenge_response.id)
 

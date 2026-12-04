@@ -29,12 +29,16 @@ export type ChallengeResponseAsset = {
   // Presigned S3 URL. Absent right after create, when the bytes have not
   // been uploaded yet.
   download_url: string | null;
+  // Whiteboard images only: written by the AI evaluation, so null until it
+  // succeeds or when the text was filtered out.
+  ai_alt_text?: string | null;
 };
 
 type ServerChallengeResponseAsset = {
   id: number;
   asset_type: string;
   download_url?: string;
+  ai_alt_text?: string | null;
 };
 
 // An emoji reaction tally on a response: the emoji name (mapped to a glyph
@@ -127,6 +131,7 @@ export const challengeResponseValidator: ResponseValidator<
       id: a.id,
       asset_type: a.asset_type as ChallengeResponseAsset['asset_type'],
       download_url: a.download_url ?? null,
+      ai_alt_text: a.ai_alt_text ?? null,
     })),
     reactions: parseReactions(r.reactions),
   };

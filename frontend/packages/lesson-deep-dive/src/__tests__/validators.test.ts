@@ -31,3 +31,25 @@ describe('challengeResponseValidator — approved field', () => {
     );
   });
 });
+
+describe('challengeResponseValidator — asset alt text', () => {
+  const withImage = (asset: object) => ({
+    ...base,
+    assets: [{id: 4, asset_type: 'whiteboard_image', ...asset}],
+  });
+
+  it("carries a whiteboard image's AI alt text", () => {
+    const response = challengeResponseValidator(
+      withImage({ai_alt_text: 'Three boxes joined by arrows.'}),
+    );
+    expect(response.assets[0].ai_alt_text).toBe(
+      'Three boxes joined by arrows.',
+    );
+  });
+
+  it('is null when the server sends none', () => {
+    expect(
+      challengeResponseValidator(withImage({})).assets[0].ai_alt_text,
+    ).toBeNull();
+  });
+});

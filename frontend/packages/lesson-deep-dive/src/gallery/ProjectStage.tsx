@@ -1,7 +1,7 @@
 import {Typography} from '@mui/material';
 import {FC} from 'react';
 
-import {assetWithUrl} from './assetUtils';
+import {assetWithUrl, whiteboardAltText} from './assetUtils';
 import {type ChallengeResponseDetail} from './types';
 
 import styles from './project-view.module.scss';
@@ -37,7 +37,7 @@ const ProjectStage: FC<ProjectStageProps> = ({detail}) => {
         <img
           className={styles.whiteboardImage}
           src={whiteboard.download_url}
-          alt={`${detail.user_name}'s whiteboard project`}
+          alt={whiteboardAltText(detail.user_name, whiteboard)}
         />
       );
     }

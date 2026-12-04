@@ -13,6 +13,10 @@ require 'cdo/share_filtering'
 # score-free feedback is copied to student_feedback for the student. Neither
 # is displayed at submit time — teacher view and student gallery are future
 # work — so nothing here notifies the client.
+#
+# For a whiteboard response the model also writes alt text for the image,
+# stored on the image asset's ai_alt_text for the gallery. Alt text that trips
+# a filter is dropped without failing the evaluation.
 class EvaluateChallengeResponseJob < ApplicationJob
   MODEL = SharedConstants::LESSON_DEEP_DIVE_MODEL_VERSION
 
@@ -67,11 +71,12 @@ class EvaluateChallengeResponseJob < ApplicationJob
     challenge = challenge_response.challenge
     filter_student_content!
 
+    describe_image = ChallengeEvaluationPromptHelper.describe_image?(challenge_response)
     response = ChallengeEvaluationOpenaiHelper::Client.new(
       CDO.openai_lesson_deep_dive_api_key, MODEL
     ).request_evaluation(
       ChallengeEvaluationPromptHelper.messages(challenge_response),
-      ChallengeEvaluationPromptHelper.response_format(challenge)
+      ChallengeEvaluationPromptHelper.response_format(challenge, describe_image:)
     )
     raise OpenaiRequestError.new(response) unless response.code == 200
 
@@ -79,9 +84,11 @@ class EvaluateChallengeResponseJob < ApplicationJob
     raise "OpenAI response had no message content for challenge_response #{challenge_response.id}" if content.blank?
 
     evaluation = JSON.parse(content)
-    if flagged_feedback?(evaluation['student_feedback'])
+    image_alt_text = evaluation.delete('image_alt_text')
+    if flagged_model_text?(evaluation['student_feedback'])
       return challenge_response.update!(evaluation_status: :feedback_violation)
     end
+    store_image_alt_text(image_alt_text)
     challenge_response.update!(
       evaluation_result: evaluation,
       student_feedback: evaluation['student_feedback'],
@@ -107,9 +114,16 @@ class EvaluateChallengeResponseJob < ApplicationJob
 
   # Without exceptions: the filter exceptions record a violation against the
   # student, but this text was written by the model.
-  private def flagged_feedback?(feedback)
-    return false if feedback.blank?
-    ShareFiltering.find_pii_failure(feedback).present? ||
-      ShareFiltering.find_profanity_failure(feedback, 'en').present?
+  private def flagged_model_text?(text)
+    return false if text.blank?
+    ShareFiltering.find_pii_failure(text).present? ||
+      ShareFiltering.find_profanity_failure(text, 'en').present?
+  end
+
+  private def store_image_alt_text(alt_text)
+    return if alt_text.blank? || flagged_model_text?(alt_text)
+    challenge_response.challenge_response_assets.select(&:asset_whiteboard_image?).each do |asset|
+      asset.update!(ai_alt_text: alt_text)
+    end
   end
 end

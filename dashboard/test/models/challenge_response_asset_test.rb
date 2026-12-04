@@ -24,6 +24,20 @@ class ChallengeResponseAssetTest < ActiveSupport::TestCase
     end
   end
 
+  describe '#summarize' do
+    it "includes a whiteboard image's AI alt text" do
+      asset = create(:challenge_response_asset, ai_alt_text: 'Three boxes joined by arrows.')
+
+      _(asset.summarize(upload: true)[:ai_alt_text]).must_equal 'Three boxes joined by arrows.'
+    end
+
+    it 'omits alt text for other asset types' do
+      asset = create(:challenge_response_asset, asset_type: 'video')
+
+      _(asset.summarize(upload: true)).wont_include :ai_alt_text
+    end
+  end
+
   describe '#destroy' do
     before do
       AWS::S3.stubs(:user_content_bucket).returns('test-user-content')

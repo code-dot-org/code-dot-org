@@ -5,6 +5,7 @@ import Toggle from '@code-dot-org/component-library/toggle';
 
 import {type ChallengeResponse, type ChallengeResponseAsset} from '../types';
 
+import {whiteboardAltText} from './assetUtils';
 import ReactionChips from './ReactionChips';
 
 import styles from './challenge-gallery.module.scss';
@@ -108,7 +109,7 @@ const ProjectCard: FC<ProjectCardProps> = ({
             <img
               className={styles.media}
               src={image.download_url}
-              alt={`${response.user_name}'s whiteboard project`}
+              alt={whiteboardAltText(response.user_name, image)}
             />
           </a>
         );

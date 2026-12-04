@@ -107,6 +107,7 @@ class ChallengeResponseAsset < ApplicationRecord
   def summarize(upload: false)
     summary = {id: id, asset_type: asset_type}
     summary[:download_url] = presigned_download_url unless upload
+    summary[:ai_alt_text] = ai_alt_text if asset_whiteboard_image?
     summary
   end
 end

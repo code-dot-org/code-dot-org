@@ -27,6 +27,30 @@ const baseDetail: ChallengeResponseDetail = {
 };
 
 describe('ProjectStage', () => {
+  it("adds the AI's description of the drawing to the image's alt text", () => {
+    render(
+      <ProjectStage
+        detail={{
+          ...baseDetail,
+          assets: [
+            {
+              id: 3,
+              asset_type: 'whiteboard_image',
+              download_url: 'https://s3.example/board.png',
+              ai_alt_text: 'Three boxes joined by arrows.',
+            },
+          ],
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByAltText(
+        "Grace Hopper's whiteboard project: Three boxes joined by arrows.",
+      ),
+    ).toHaveAttribute('src', 'https://s3.example/board.png');
+  });
+
   it('shows a whiteboard image with its audio narration and explanation', () => {
     render(
       <ProjectStage

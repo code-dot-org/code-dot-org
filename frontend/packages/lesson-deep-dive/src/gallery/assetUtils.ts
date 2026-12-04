@@ -9,3 +9,11 @@ export const assetWithUrl = (
   response.assets.find(
     asset => asset.asset_type === assetType && asset.download_url,
   ) || null;
+
+export const whiteboardAltText = (
+  userName: string,
+  image: ChallengeResponseAsset,
+): string =>
+  image.ai_alt_text
+    ? `${userName}'s whiteboard project: ${image.ai_alt_text}`
+    : `${userName}'s whiteboard project`;

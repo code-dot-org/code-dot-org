@@ -36,6 +36,40 @@ class ChallengeEvaluationPromptHelperTest < ActiveSupport::TestCase
       # Placed after the rubric so it reads as an override of the rubric's own wording.
       _(prompt.index('Never choose a lower level')).must_be :>, prompt.index('Level 3:')
     end
+
+    it 'asks for alt text only when describing an image' do
+      _(ChallengeEvaluationPromptHelper.system_prompt(challenge)).wont_include 'alt text'
+
+      prompt = ChallengeEvaluationPromptHelper.system_prompt(challenge, describe_image: true)
+      _(prompt).must_include "write alt text for the student's whiteboard drawing"
+      _(prompt).must_include 'do not judge its quality or correctness'
+      _(prompt).wont_include 'starter image'
+    end
+
+    it "gives the model the starter image's alt text" do
+      challenge.update_columns(
+        whiteboard_starter_image_key: 'starter',
+        whiteboard_starter_image_alt_text: 'A flowchart with three empty boxes'
+      )
+
+      prompt = ChallengeEvaluationPromptHelper.system_prompt(challenge, describe_image: true)
+
+      _(prompt).must_include 'described as: A flowchart with three empty boxes'
+    end
+  end
+
+  describe '.describe_image?' do
+    it 'is true when the response has a whiteboard image' do
+      create(:challenge_response_asset, challenge_response:)
+
+      _(ChallengeEvaluationPromptHelper.describe_image?(challenge_response)).must_equal true
+    end
+
+    it 'is false for a response with no whiteboard image' do
+      create(:challenge_response_asset, challenge_response:, asset_type: 'video')
+
+      _(ChallengeEvaluationPromptHelper.describe_image?(challenge_response)).must_equal false
+    end
   end
 
   describe '.user_content' do
@@ -94,6 +128,13 @@ class ChallengeEvaluationPromptHelperTest < ActiveSupport::TestCase
 
       _(schema[:properties]).must_include :student_feedback
       _(schema[:required]).must_equal %w[level reasoning evidence student_feedback]
+    end
+
+    it 'requires image_alt_text when describing an image' do
+      schema = ChallengeEvaluationPromptHelper.response_format(challenge, describe_image: true).dig(:json_schema, :schema)
+
+      _(schema[:properties][:image_alt_text]).must_equal({type: 'string'})
+      _(schema[:required]).must_equal %w[level reasoning evidence student_feedback image_alt_text]
     end
 
     it 'raises when the challenge has no rubric levels' do
