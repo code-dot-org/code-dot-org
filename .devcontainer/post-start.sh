@@ -7,15 +7,14 @@ cd "$(dirname "$0")/.."
 
 dashboard_server=(bin/dashboard-server)
 
-# Codespaces serves the apps dev server over HTTPS at its own hostname.
 if [ "${CODESPACES:-}" = true ]; then
-  # bin/dashboard-server serves TLS itself under https_development, but
-  # Codespaces ends TLS at its proxy.
-  dashboard_server=(env --chdir=dashboard bin/rails server --binding 0.0.0.0)
+  # Codespaces serves port 9000 over HTTPS at its own hostname.
   export CDO_OVERRIDE_DASHBOARD="$CODESPACE_NAME-9000.$GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"
   export CDO_HTTPS_DEVELOPMENT=true
-  # Quoted: a CDO_* value is parsed as YAML, where a bare https: is a mapping.
+  # A CDO_* value is parsed as YAML, where a bare https: is a mapping.
   export CDO_DEFAULT_SCHEME="'https:'"
+  # bin/dashboard-server would serve TLS itself; the Codespaces proxy does.
+  dashboard_server=(env --chdir=dashboard bin/rails server --binding 0.0.0.0)
 fi
 
 CDO_SKIP_SEED=true CDO_BUILD_APPS=false CDO_BUILD_STUDIO=false bundle exec rake build
