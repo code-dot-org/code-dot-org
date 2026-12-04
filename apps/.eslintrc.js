@@ -221,12 +221,6 @@ module.exports = {
             message:
               'DSCO FAQAccordion is deprecated. Import MuiFAQAccordion (and MuiFAQAccordionProps / MuiFAQAccordionItem) from the same path instead.',
           },
-          {
-            name: '@code-dot-org/component-library/chips',
-            importNames: ['Chips', 'ChipsProps', 'default'],
-            message:
-              'DSCO Chips is deprecated. Import MuiChips (and MuiChipsProps) from the same path instead. Codemod available: frontend/packages/component-library/codemods/chips-to-mui-chips.ts; see codemods/README.md there',
-          },
         ],
         patterns: [
           {
