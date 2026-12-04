@@ -71,6 +71,7 @@ interface ImageListProps {
       other kind. */
   newKind?: NewImageKind;
   onUpload?: (kind: NewImageKind, trigger: HTMLElement | null) => void;
+  onUploadBlocked?: () => void;
   /** Why the last upload was refused. */
   notice?: string;
   onNoticeClose?: () => void;
@@ -98,6 +99,7 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
   onNew,
   newKind,
   onUpload,
+  onUploadBlocked,
   notice,
   onNoticeClose,
   onDelete,
@@ -156,6 +158,7 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
   }, [draft]);
   const chosenImage = images.find(image => image.key === chosenId);
   const deletable = !!onDelete && !!chosenImage;
+  const uploadMenuOffered = !!onUpload && !onUploadBlocked && !newKind;
   return (
     <section className={styles.list} aria-label={heading}>
       <div className={styles.listHeader}>
@@ -199,7 +202,7 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
             />
           </>
         )}
-        {onUpload && (
+        {(onUpload || onUploadBlocked) && (
           <>
             <MuiButton
               variant="outlined"
@@ -207,24 +210,36 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
               className={styles.newButton}
               aria-label="Upload image"
               disabled={disabled}
-              aria-haspopup={newKind ? undefined : 'menu'}
-              aria-expanded={newKind ? undefined : !!uploadMenuButton}
-              aria-controls={uploadMenuButton ? uploadMenuId : undefined}
-              onClick={event =>
-                newKind
-                  ? onUpload(newKind, event.currentTarget)
-                  : setUploadMenuButton(event.currentTarget)
+              aria-haspopup={
+                uploadMenuOffered
+                  ? 'menu'
+                  : onUploadBlocked
+                  ? 'dialog'
+                  : undefined
               }
+              aria-expanded={uploadMenuOffered ? !!uploadMenuButton : undefined}
+              aria-controls={uploadMenuButton ? uploadMenuId : undefined}
+              onClick={event => {
+                if (onUploadBlocked) {
+                  onUploadBlocked();
+                } else if (newKind) {
+                  onUpload?.(newKind, event.currentTarget);
+                } else {
+                  setUploadMenuButton(event.currentTarget);
+                }
+              }}
             >
               <FontAwesomeV6Icon iconName="arrow-up-from-bracket" aria-hidden />
             </MuiButton>
-            <ImageKindMenu
-              id={uploadMenuId}
-              anchorEl={uploadMenuButton}
-              onClose={() => setUploadMenuButton(null)}
-              onPick={kind => onUpload(kind, uploadMenuButton)}
-              action="Upload"
-            />
+            {uploadMenuOffered && (
+              <ImageKindMenu
+                id={uploadMenuId}
+                anchorEl={uploadMenuButton}
+                onClose={() => setUploadMenuButton(null)}
+                onPick={kind => onUpload?.(kind, uploadMenuButton)}
+                action="Upload"
+              />
+            )}
           </>
         )}
       </div>

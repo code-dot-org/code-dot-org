@@ -46,6 +46,7 @@ import {Verdict} from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/verdict';
 import {readWordLayout} from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/wordLayout';
 import PixelEditor from '@cdo/apps/pixelEditor/PixelEditor';
 import FlaggedImageModal from '@cdo/apps/sharedComponents/FlaggedImageModal';
+import UploadsDisabledModal from '@cdo/apps/sharedComponents/UploadsDisabledModal';
 import ImageUploadModal from '@cdo/apps/templates/imageUploadWarning/ImageUploadModal';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
@@ -120,6 +121,8 @@ interface ImagesTabProps {
   imageKinds?: ImageType[];
   /** Enable the user to upload their own images. */
   enableImageUpload?: boolean;
+  /** Uploads are blocked: the button stays visible but explains why when pressed. */
+  uploadsBlocked?: boolean;
   uploadWarningSettings?: UploadWarningSettings;
   /** Any image can be chosen and looked at; nothing can be changed. */
   viewOnly?: boolean;
@@ -177,6 +180,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
   limitedPaintTools,
   imageKinds,
   enableImageUpload,
+  uploadsBlocked,
   uploadWarningSettings,
   viewOnly,
   paneWidth,
@@ -390,6 +394,8 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
     trigger: HTMLElement | null;
   } | null>(null);
 
+  const [uploadsBlockedShown, setUploadsBlockedShown] = useState(false);
+
   const handleUpload = useCallback(
     (kind: ImageKind, trigger: HTMLElement | null) => {
       setUploadError(null);
@@ -595,6 +601,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
   const newOffered =
     !viewOnly && !noNewImages && (!!editingOffered || !ownImageMade);
   const chooseOffered = !!editingOffered;
+  const uploadOffered = !!enableImageUpload && newOffered;
 
   return (
     <div className={styles.tab}>
@@ -655,7 +662,12 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
         chooseOffered={chooseOffered}
         heading={viewOnly ? 'Images' : undefined}
         newKind={lockedKind}
-        onUpload={enableImageUpload && newOffered ? handleUpload : undefined}
+        onUpload={uploadOffered && !uploadsBlocked ? handleUpload : undefined}
+        onUploadBlocked={
+          uploadOffered && uploadsBlocked
+            ? () => setUploadsBlockedShown(true)
+            : undefined
+        }
         notice={uploadError?.text}
         onNoticeClose={() => setUploadError(null)}
         onDelete={deleteOffered ? handleDelete : undefined}
@@ -995,6 +1007,9 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
           confirmUploadWarning={confirmPendingUpload}
           hasVersionHistory={false}
         />
+      )}
+      {uploadsBlockedShown && (
+        <UploadsDisabledModal onClose={() => setUploadsBlockedShown(false)} />
       )}
       <upload.FileInput />
       {upload.flaggedImage && (
