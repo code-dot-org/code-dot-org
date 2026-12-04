@@ -7,12 +7,14 @@ import React, {useState, useEffect, useCallback} from 'react';
 import AssigningAvailableAiChatToolsAlert from '@cdo/apps/aiComponentLibrary/aiChatToolsDependencyAlerts/AssigningAvailableAiChatToolsAlert';
 import AssigningEssentialAiChatToolsAlert from '@cdo/apps/aiComponentLibrary/aiChatToolsDependencyAlerts/AssigningEssentialAiChatToolsAlert';
 import {queryParams} from '@cdo/apps/code-studio/utils';
+import DCDO from '@cdo/apps/dcdo';
 import {
   CourseOfferingCurriculumTypes as curriculumTypes,
   ParticipantAudience,
 } from '@cdo/apps/generated/curriculum/sharedCourseConstants';
 import {useLocalization} from '@cdo/apps/localization';
 import Spinner from '@cdo/apps/sharedComponents/Spinner';
+import experiments from '@cdo/apps/util/experiments';
 import {
   AiChatToolsDependency,
   LocalizeToI18nLocales,
@@ -78,6 +80,10 @@ export default function CurriculumQuickAssign({
     : initialParticipantType;
 
   const showPlOfferings = participantType !== ParticipantAudience.student;
+
+  const showAiAssignRecommendations =
+    DCDO.get('curriculum-quick-assign-recs-enabled', false) &&
+    experiments.isEnabled('show-curriculum-recs');
 
   const updateCourse = useCallback(
     course => updateSection('course', course),
@@ -367,6 +373,9 @@ export default function CurriculumQuickAssign({
             <Typography variant="h3" gutterBottom>
               {i18n.assignCurriculum()}
             </Typography>
+            {showAiAssignRecommendations && (
+              <div>We recommend assigning curriculum focused on AI.</div>
+            )}
             <Typography variant="body2" gutterBottom>
               {i18n.useDropdownMessage()}
             </Typography>
