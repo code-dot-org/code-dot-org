@@ -1,6 +1,6 @@
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import {MuiChips as Chips} from '@code-dot-org/component-library/chips';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {Typography as MuiTypography, Button as MuiButton} from '@mui/material';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';

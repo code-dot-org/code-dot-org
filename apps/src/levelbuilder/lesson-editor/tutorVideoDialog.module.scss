@@ -2,7 +2,8 @@
   margin-top: 10px;
 }
 
-.field {
+// Outranks the display and margin on MuiFormControl-root.
+label.field {
   display: block;
   margin: 12px 0;
 }

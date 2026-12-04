@@ -119,7 +119,8 @@
   font-size: 12px;
 }
 
-.nameField {
+// Outranks the min-width on MuiFormControl-root.
+label.nameField {
   min-width: 0;
   flex: 1 1 auto;
 
