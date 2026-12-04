@@ -11,6 +11,7 @@ vi.mock('../../../src/utils/loadImage', () => ({
 import {AppMode, Modes} from '../../../src/oceans/constants';
 import {backgroundPathForMode} from '../../../src/oceans/helpers';
 import I18n from '../../../src/oceans/i18n';
+import guidesHoc from '../../../src/oceans/models/guidesHoc';
 import {
   FishOceanObject,
   loadAllSeaCreatureImages,
@@ -100,5 +101,43 @@ describe('theme images', () => {
 
     I18n.initI18n({}, {});
     expect(I18n.t('isThisAFish')).toBe('Is this a fish?');
+  });
+
+  it('uses the theme classroom for training', () => {
+    useTheme('forests');
+    expect(backgroundPathForMode(Modes.Training)).toBe(
+      resolveTheme('forests').images.classroom,
+    );
+    useTheme('oceans');
+    expect(backgroundPathForMode(Modes.Training)).toBeTruthy();
+    expect(backgroundPathForMode(Modes.Training)).not.toBe(
+      resolveTheme('forests').images.classroom,
+    );
+  });
+
+  it('gives every guide picture role a theme can swap', () => {
+    const roles = guidesHoc
+      .map(entry => entry.imageRole)
+      .filter((role): role is NonNullable<typeof role> => !!role);
+    expect(new Set(roles)).toEqual(
+      new Set(['bottle', 'can', 'seahorse', 'turtle']),
+    );
+    expect(resolveTheme('forests').images.guide?.seahorse).toBeTruthy();
+    expect(resolveTheme('oceans').images.guide).toBeUndefined();
+  });
+
+  it('replaces the ocean facts for Forests and Rivers', () => {
+    for (const id of ['forests', 'rivers']) {
+      const text = resolveTheme(id).text?.en ?? {};
+      for (const key of [
+        'fishvtrash-training-pause1',
+        'fishvtrash-training-pause3',
+        'creaturesvtrash-training-init2',
+        'creaturesvtrash-training-init4',
+      ]) {
+        expect(text[key]).toBeTruthy();
+        expect(text[key]).not.toMatch(/\bocean\b(?! *\.)/i);
+      }
+    }
   });
 });

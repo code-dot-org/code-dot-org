@@ -32,7 +32,7 @@ export const backgroundPathForMode = (mode: number): string | null => {
   ) {
     img = getState().theme?.images?.background || waterBackground;
   } else if (mode === Modes.Training) {
-    img = labBackground;
+    img = getState().theme?.images?.classroom || labBackground;
   }
   return img ?? null;
 };

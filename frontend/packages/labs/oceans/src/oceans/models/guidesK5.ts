@@ -237,6 +237,7 @@ const guidesK5: GuideEntry[] = [
     },
     style: 'Info',
     image: seahorseImage,
+    imageRole: 'seahorse',
     imageStyle: imageStyleOverrides.seahorse,
   },
   {

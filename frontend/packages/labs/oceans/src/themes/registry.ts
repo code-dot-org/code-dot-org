@@ -2,6 +2,7 @@ import messages from '../../i18n/oceans.json';
 import type {AppModeValue} from '../oceans/constants';
 
 import {forestImages, riverImages} from './images';
+import {forestText, riverText} from './text';
 import type {OceansTheme, ResolvedOceansTheme} from './types';
 
 const appModes = new Set<AppModeValue>([
@@ -44,7 +45,7 @@ const themes: OceansTheme[] = [
     },
     ...riverImages,
     terms: {yesLabel: 'fish', noLabel: 'not fish', place: 'the river'},
-    text: {en: {doesThisBelongInWater: 'Does this belong in the river?'}},
+    text: {en: riverText},
   },
   {
     id: 'forests',
@@ -62,14 +63,7 @@ const themes: OceansTheme[] = [
     },
     ...forestImages,
     terms: {yesLabel: 'bird', noLabel: 'not a bird', place: 'the forest'},
-    text: {
-      en: {
-        fish: 'Bird',
-        isThisAFish: 'Is this a bird?',
-        waterCreature: 'Forest life',
-        doesThisBelongInWater: 'Does this belong in the forest?',
-      },
-    },
+    text: {en: forestText},
   },
 ];
 

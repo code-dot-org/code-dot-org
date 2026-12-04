@@ -66,6 +66,7 @@ const guidesHoc: GuideEntry[] = [
     },
     style: 'Info',
     image: trashBottleImage,
+    imageRole: 'bottle',
     imageStyle: imageStyleOverrides.bottle,
   },
   {
@@ -91,6 +92,7 @@ const guidesHoc: GuideEntry[] = [
     },
     style: 'Info',
     image: trashCanImage,
+    imageRole: 'can',
     imageStyle: imageStyleOverrides.can,
   },
   {
@@ -254,6 +256,7 @@ const guidesHoc: GuideEntry[] = [
     },
     style: 'Info',
     image: seahorseImage,
+    imageRole: 'seahorse',
     imageStyle: imageStyleOverrides.seahorse,
   },
   {
@@ -279,6 +282,7 @@ const guidesHoc: GuideEntry[] = [
     },
     style: 'Info',
     image: turtleImage,
+    imageRole: 'turtle',
     imageStyle: imageStyleOverrides.turtle,
   },
   {

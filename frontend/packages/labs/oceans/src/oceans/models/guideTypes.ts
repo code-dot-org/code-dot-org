@@ -1,3 +1,4 @@
+import type {GuideImageRole} from '../../themes/types';
 import type {State} from '../state';
 
 /**
@@ -31,6 +32,9 @@ export interface GuideEntry {
 
   /** Optional image URL to display alongside the guide text. */
   image?: string;
+
+  /** Which picture this is, so a theme can swap it (see theme `images.guide`). */
+  imageRole?: GuideImageRole;
 
   /** Optional CSS overrides for positioning the image. */
   imageStyle?: Record<string, string>;

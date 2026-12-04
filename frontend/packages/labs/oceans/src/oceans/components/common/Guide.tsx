@@ -157,11 +157,7 @@ class Guide extends React.Component<Record<string, never>> {
 
   syncTypingSound(currentGuide: GuideEntry | null) {
     const state = getState();
-    if (
-      state.textToSpeechEnabled ||
-      state.guideShowing ||
-      !currentGuide
-    ) {
+    if (state.textToSpeechEnabled || state.guideShowing || !currentGuide) {
       this.stopTypingSound();
       return;
     }
@@ -432,7 +428,11 @@ class Guide extends React.Component<Record<string, never>> {
       <div>
         {currentGuide && currentGuide.image && (
           <img
-            src={currentGuide.image}
+            src={
+              (currentGuide.imageRole &&
+                getState().theme?.images?.guide?.[currentGuide.imageRole]) ||
+              currentGuide.image
+            }
             className="ocean-guide__image"
             style={imageStyle}
             alt=""
