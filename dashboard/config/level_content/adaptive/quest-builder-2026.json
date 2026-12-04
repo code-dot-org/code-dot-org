@@ -1,0 +1,266 @@
+{
+  "formatVersion": 4,
+  "id": "quest-builder-2026",
+  "title": "Quest Builder",
+  "objective": "Build a quest, a game with a goal, one part at a time. Use AI to make the art and judge each image against your own vision. Use blocks to decide what happens when the player reaches an object, when characters meet, and when the quest moves to a new scene.",
+  "project": {
+    "templateLevel": "hoai2026-dev-revised-template_final_2026",
+    "description": "Your quest. Everything you build in the checkpoints lands here, and you can keep building between them."
+  },
+  "map": {
+    "layout": "destinations"
+  },
+  "destinations": {
+    "platform": {
+      "title": "Platformer",
+      "icon": "gamepad",
+      "color": "green"
+    },
+    "story": {
+      "title": "Story",
+      "icon": "book",
+      "color": "blue"
+    }
+  },
+  "skills": {
+    "world": {
+      "id": "world",
+      "title": "Build the world",
+      "description": "Making images with AI, placing them in the world, and giving the player a world to move through.",
+      "evidenceLevels": {
+        "0": "Accepts the first image AI makes and places nothing, or places images where the player cannot reach them.",
+        "1": "Makes an image that fits the quest, places it in the world, and checks by playing that the player can reach it.",
+        "2": "Revises an image until it matches their own idea, builds a world the player can move through with a purpose, and places each object where it makes the quest better."
+      }
+    },
+    "events": {
+      "id": "events",
+      "title": "Make things happen",
+      "description": "Events, behaviors and scenes: deciding what happens when sprites meet and when the quest moves on.",
+      "evidenceLevels": {
+        "0": "Adds the block the instructions name without playing to see what it does.",
+        "1": "Adds an event or behavior, plays the quest, and can say what triggers it.",
+        "2": "Chooses what an event does to fit the quest, uses more than one event or scene together, and checks each by playing."
+      }
+    }
+  },
+  "checkpoints": [
+    {
+      "id": "intro",
+      "title": "Intro",
+      "description": "Watch the intro and play a finished quest to see what you are building toward.",
+      "icon": "location-dot",
+      "steps": [
+        {
+          "id": "intro-video",
+          "title": "Getting started",
+          "kind": "video",
+          "videoKey": "hoai2026_intro"
+        },
+        {
+          "id": "intro-demo",
+          "title": "Try the demo",
+          "kind": "level",
+          "level": "hoai2026-dev-try-the-demo_final_2026"
+        }
+      ]
+    },
+    {
+      "id": "hero",
+      "title": "Your hero",
+      "description": "Make a character with AI, then make it the player you control.",
+      "icon": "user",
+      "requires": [
+        "intro"
+      ],
+      "skillIds": [
+        "world"
+      ],
+      "steps": [
+        {
+          "id": "hero-character",
+          "title": "Make a character",
+          "kind": "level",
+          "level": "hoai2026-dev-make-a-character_final_2026",
+          "project": true
+        },
+        {
+          "id": "hero-player",
+          "title": "Set as player",
+          "kind": "level",
+          "level": "hoai2026-dev-set-as-player_final_2026",
+          "project": true
+        }
+      ]
+    },
+    {
+      "id": "treasure",
+      "title": "Treasure",
+      "description": "Make something for your player to find, and build a world where they can reach it.",
+      "icon": "gem",
+      "requires": [
+        "hero"
+      ],
+      "skillIds": [
+        "world"
+      ],
+      "steps": [
+        {
+          "id": "treasure-object",
+          "title": "Treasure",
+          "kind": "level",
+          "level": "hoai2026-dev-treasure_final_2026",
+          "project": true
+        },
+        {
+          "id": "treasure-world",
+          "title": "Make your world",
+          "kind": "level",
+          "level": "hoai2026-dev-make-your-world_final_2026",
+          "project": true
+        }
+      ]
+    },
+    {
+      "id": "collect",
+      "title": "Collect it",
+      "description": "Decide what happens when your player touches the treasure.",
+      "icon": "hand-sparkles",
+      "requires": [
+        "treasure"
+      ],
+      "destination": "platform",
+      "skillIds": [
+        "events"
+      ],
+      "steps": [
+        {
+          "id": "collect-touch",
+          "title": "Touch event",
+          "kind": "level",
+          "level": "hoai2026-dev-what-happens-when-collected_final_2026",
+          "project": true
+        }
+      ]
+    },
+    {
+      "id": "scene",
+      "title": "Set the scene",
+      "description": "Give your world a background and add another character to meet.",
+      "icon": "image",
+      "requires": [
+        "hero"
+      ],
+      "skillIds": [
+        "world"
+      ],
+      "steps": [
+        {
+          "id": "scene-background",
+          "title": "Set the scene",
+          "kind": "level",
+          "level": "hoai2026-dev-set-the-scene_final_2026",
+          "project": true
+        },
+        {
+          "id": "scene-friend",
+          "title": "Friend or foe?",
+          "kind": "level",
+          "level": "hoai2026-dev-friend-or-foe_final_2026",
+          "project": true
+        }
+      ]
+    },
+    {
+      "id": "meet",
+      "title": "When you meet",
+      "description": "Give the other character a behavior, and decide what happens when the two meet.",
+      "icon": "comments",
+      "requires": [
+        "scene"
+      ],
+      "skillIds": [
+        "events"
+      ],
+      "steps": [
+        {
+          "id": "meet-behavior",
+          "title": "What are they doing?",
+          "kind": "level",
+          "level": "hoai2026-dev-what-are-they-doing_final_2026",
+          "project": true
+        },
+        {
+          "id": "meet-touch",
+          "title": "When you meet",
+          "kind": "level",
+          "level": "hoai2026-dev-when-you-meet_final_2026",
+          "project": true
+        }
+      ]
+    },
+    {
+      "id": "new-scene",
+      "title": "A new scene",
+      "description": "Send the quest to a second scene, then build what happens there.",
+      "icon": "map",
+      "requires": [
+        "meet"
+      ],
+      "destination": "story",
+      "skillIds": [
+        "events"
+      ],
+      "steps": [
+        {
+          "id": "new-scene-link",
+          "title": "A new scene",
+          "kind": "level",
+          "level": "hoai2026-dev-a-whole-new-scene_final_2026",
+          "project": true
+        },
+        {
+          "id": "new-scene-continue",
+          "title": "Continue the quest!",
+          "kind": "level",
+          "level": "hoai2026-dev-continue-the-quest_final_2026",
+          "project": true
+        }
+      ]
+    }
+  ],
+  "finish": {
+    "requiredCheckpoints": 3,
+    "dialog": {
+      "title": "Ready to wrap up?",
+      "body": "If you are done, click Finish to see everything you built. Or use Keep Working to keep building your quest.",
+      "finishLabel": "Finish",
+      "cancelLabel": "Keep Working"
+    },
+    "checkpoint": {
+      "id": "wrap-up",
+      "title": "Wrap up",
+      "description": "See what you built.",
+      "steps": [
+        {
+          "id": "wrap-up-stats",
+          "title": "Your quest so far",
+          "kind": "stats",
+          "heading": "Your quest so far",
+          "stats": [
+            "checkpoints",
+            "skills",
+            "destinations"
+          ]
+        },
+        {
+          "id": "wrap-up-congrats",
+          "title": "You built a quest!",
+          "kind": "markdown",
+          "markdown": "# You built a quest!\n\nYou made the art with AI, built a world for your player, and used events to decide what happens when sprites meet. Open **My Project** any time to keep building.",
+          "continueLabel": "Finish"
+        }
+      ]
+    }
+  }
+}
