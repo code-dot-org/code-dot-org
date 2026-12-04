@@ -63,7 +63,12 @@ $(document).ready(function () {
     max: 1000,
     min: 0,
     value: 500,
-    change: setTimerFromSlider
+    change: function () {
+      // The slider re-times a running animation; it must not start a paused one.
+      if (!paused) {
+        setTimerFromSlider();
+      }
+    }
   });
 
   $("#finished").click(function () {
