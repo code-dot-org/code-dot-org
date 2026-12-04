@@ -38,6 +38,7 @@ import {stockMapById} from '../maps/stock';
 
 import {notesApp} from './app';
 import {BREAKOUT_SPEC} from './breakout';
+import {DEPTHS_SPEC} from './depths';
 import {FLAPPY_SPEC} from './flappy';
 import {interfaceKit} from './interfaceKit';
 import {JETPACK_SPEC} from './jetpack';
@@ -62,6 +63,7 @@ export const WORLD_SCENARIO_TAGS = [
   'meteors',
   'flappy',
   'jetpack',
+  'depths',
   'tapper',
   'sokoban',
   'novel',
@@ -265,6 +267,25 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'you fly on — there is no restart yet\n' +
       '- Try a wider gap, a heavier bird (`amount of gravity`), or a look ' +
       'offset on the camera so it shows more of what is coming',
+  },
+  depths: {
+    name: 'Depths',
+    description:
+      'A platformer with a second level behind the first, drawn smaller and ' +
+      'slower because its layer is further away, and a door between them.',
+    source: withViewport(buildProject(DEPTHS_SPEC).source),
+    instructions:
+      '## Depths\n\nArrows to walk, space to jump, up at a door to go ' +
+      'through it.\n\n' +
+      '- The map has two layers. **Back** is at depth 2: twice as far away ' +
+      'as the game, so it is drawn half the size and scrolls half as fast\n' +
+      '- The door in the middle is on both layers. Up while touching it runs ' +
+      '`move ⟨this actor⟩ to layer ⟨…⟩` in `player.actor`\n' +
+      '- The player stands only on the floor of its own layer, and walks ' +
+      'through everything on the other\n' +
+      '- The coins are up a staircase on Back, which the front has not got\n' +
+      '- The camera follows the player whichever layer it is on. Select the ' +
+      'Back layer in the map’s Layers list and try another **Depth**',
   },
   jetpack: {
     name: 'Jetpack',

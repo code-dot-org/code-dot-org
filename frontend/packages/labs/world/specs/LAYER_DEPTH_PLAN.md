@@ -1,4 +1,4 @@
-# Plan: a layer's depth (PROPOSED)
+# Plan: a layer's depth (BUILT)
 
 A platformer whose player walks through a door in the foreground and comes
 out on a level behind it, drawn smaller and scrolling slower, in the same
@@ -100,3 +100,39 @@ the middle of the view when the camera is at `p`, whatever its depth, so
 Accessibility: the inspector's Depth field is an ordinary labelled number
 field. Which layer an actor is on, and that it moved, is not yet said to a
 screen reader while the game runs (ACCESSIBILITY.md, to be noted in step 3).
+
+## As built
+
+All five steps, Dec 2026, with the three decisions as proposed: the Map
+Editor draws layers flat, nothing collides across layers, and Confined to
+the Map keeps to the default layer's view of the map.
+
+- A layer's depth is drawn by `runtime/driver/backdropPlacement`, which
+  gives a layer's container its scale and origin (`layerTransform`) and
+  places its background slot in the layer's own coordinates. The screen's
+  containers take the camera's whole travel; a space's are given none,
+  since its camera scrolls.
+- Collision within a layer is a filter in `World.actorsNear`, beside the
+  one for spaces: the actor in hand's layer, or any layer with nothing in
+  hand. Collisions finds its candidates there, and so does `within`.
+- `World.moveToLayer` moves an actor and what it carries. The driver
+  already puts each drawn object in its layer's container every frame, so
+  the actor is drawn at its new depth with no restart, in front of what is
+  on that layer.
+- `mousePosition` scales the pointer's distance from the middle of the
+  view by the depth of its subject's layer.
+- The Depths scenario (`fixtures/depths.ts`) is the door, played in
+  `__tests__/depthsPlays.test.tsx`.
+
+OPEN:
+
+- With the camera stopped at the map's edge, an actor is not in the middle
+  of the view, so going through a door moves it on screen: toward the middle
+  going back, away from it coming forward. In Depths this reads as stepping
+  back toward the horizon; a game that wants no jump keeps its doors where
+  the camera can centre on them.
+- A layer at depth 2 shows its map's edge before the camera stops, as
+  "Confined to the Map" above says.
+- Only the first Viewport onto the World draws its layers at depth about
+  its own camera; a second Viewport onto the same World, a minimap, shows
+  them about the first's.
