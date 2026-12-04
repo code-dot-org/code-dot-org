@@ -287,7 +287,7 @@ describe('useQuizBuilderQuestions', () => {
       expect(updatedId).toBe(QUESTION.id);
       expect(result.current.questions).toEqual([{...STORED, ...PAYLOAD}]);
       expect(result.current.hasUnsavedLayout).toBe(false);
-      expect(result.current.saveCount).toBe(1);
+      expect(result.current.bankRefreshKey).toBe(1);
     });
 
     it("keeps the load's attachedToOtherQuizzes and deletable, which the response can't know", async () => {
@@ -376,7 +376,7 @@ describe('useQuizBuilderQuestions', () => {
       expect(result.current.error).toBe('question title cannot be blank');
       expect(result.current.questions).toEqual([STORED]);
       expect(result.current.errorQuestionId).toBe(7);
-      expect(result.current.saveCount).toBe(0);
+      expect(result.current.bankRefreshKey).toBe(0);
     });
 
     it("POSTs a pending question's first save to /quiz_questions, keeping it on its page", async () => {
@@ -750,7 +750,7 @@ describe('useQuizBuilderQuestions', () => {
       );
       expect(saved).toBe(true);
       expect(result.current.hasUnsavedLayout).toBe(false);
-      expect(result.current.saveCount).toBe(1);
+      expect(result.current.bankRefreshKey).toBe(1);
     });
 
     it('sends configuration fields with the layout, an unset one as null', async () => {
