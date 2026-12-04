@@ -7,7 +7,7 @@ class CodeReviewCommentsControllerTest < ActionController::TestCase
     @student_3 = create(:student)
     @teacher = create(:teacher)
 
-    @section = create(:section, code_review_expires_at: Time.now.utc + 1.day, teacher: @teacher)
+    @section = create(:section, code_review_expires_at: Time.now.utc + 1.day, user: @teacher)
     student_1_follower = create(:follower, section: @section, student_user: @student_1)
     student_2_follower = create(:follower, section: @section, student_user: @student_2)
     create(:follower, section: @section, student_user: @student_3)

@@ -3,7 +3,7 @@ require 'test_helper'
 class ExperimentTest < ActiveSupport::TestCase
   setup_all do
     @teacher = create(:teacher)
-    @section = create(:section, first_activity_at: DateTime.now, teacher: @teacher)
+    @section = create(:section, first_activity_at: DateTime.now, user: @teacher)
     @student = create(:student)
     create(:follower, section: @section, student_user: @student)
     @script = create(:script, :in_single_unit_course)
