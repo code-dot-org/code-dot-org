@@ -1,3 +1,5 @@
+@use '@cdo/apps/lab2/views/components/layout/variables.scss' as variables;
+
 .attemptWorkspace {
   // Anchors the back-to-top tab, and clips it while it slides in from below.
   position: relative;
@@ -7,6 +9,15 @@
   height: 100%;
   min-height: 0;
   background: var(--background-neutral-secondary);
+}
+
+// Matches TeacherViewingStudentProjectAlert's inWorkspaceContainer banner.
+.readOnlyBanner {
+  border-bottom: variables.$default-border;
+  border-radius: 0;
+  padding-block: 0;
+  height: 39px;
+  flex-shrink: 0;
 }
 
 .attemptBody {

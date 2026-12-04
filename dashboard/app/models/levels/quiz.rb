@@ -172,12 +172,17 @@ class Quiz < Level
   end
 
   # True when a lockable lesson holding this Quiz is locked or read-only for user; see ScriptLevel#locked?.
-  def locked_for?(user, unit_id)
-    script_levels.where(script_id: unit_id).includes(lesson: :script_levels).any? do |script_level|
-      lesson = script_level.lesson
-      next false unless lesson&.lockable?
-      next true if script_level.locked?(user)
-      lock_level = lesson.script_levels.last
+  def lesson_lock_closed_attempts_for?(user, unit_id)
+    lockable_script_levels(unit_id).any? {|script_level| script_level.locked?(user)} || lesson_lock_readonly_for?(user, unit_id)
+  end
+
+  # True when the teacher has released a lockable lesson holding this Quiz to user read-only ("Show answers").
+  def lesson_lock_readonly_for?(user, unit_id)
+    lockable_script_levels(unit_id).any? do |script_level|
+      # The read-only flag is never cleared, so it is still set after the lesson
+      # automatically relocks. When the lesson is locked, locked takes precedence.
+      next false if script_level.locked?(user)
+      lock_level = script_level.lesson.script_levels.last
       UserLevel.find_by(user: user, script_id: unit_id, level: lock_level.oldest_active_level)&.readonly_answers?
     end
   end
@@ -210,7 +215,12 @@ class Quiz < Level
         page: placement.page,
       }
     end
+    properties_camelized[:readOnly] = !!(script && current_user && lesson_lock_readonly_for?(current_user, script.id))
     properties_camelized
+  end
+
+  private def lockable_script_levels(unit_id)
+    script_levels.where(script_id: unit_id).includes(lesson: :script_levels).select {|script_level| script_level.lesson&.lockable?}
   end
 
   # delete_all/insert_all! skip the per-placement after_commit that rewrites the .level file.
