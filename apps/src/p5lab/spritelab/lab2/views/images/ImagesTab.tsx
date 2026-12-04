@@ -219,6 +219,8 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
   // A session is one image's run of generations and drawings. The sentence
   // scene is remounted, and its state reset, when this number changes.
   const [session, setSession] = useState(0);
+  // The session the student opened from +, whose scene takes focus.
+  const [focusedSession, setFocusedSession] = useState<number | null>(null);
   const startSession = useCallback(
     (id: string | null) => {
       writer.endSession();
@@ -649,6 +651,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
                   leaveDrawing();
                 }
                 startDraft(kind.imageType, kind.subject);
+                setFocusedSession(session + 1);
               }
             : undefined
         }
@@ -683,6 +686,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
           onRate={handleRate}
           wordLayout={wordLayout}
           compactBehindTheScenes
+          focusOnOpen={focusedSession === session}
           onTellStory={tellStory}
           imageSource={imageSource}
           imageCacheUrl={imageCacheUrl}
@@ -767,6 +771,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
                   <>
                     {parts.rating.offered && !sceneCopyStale && (
                       <RatingBar
+                        groupRef={parts.rating.ref}
                         verdict={parts.rating.verdict}
                         onJudge={parts.rating.judge}
                         onReasons={parts.rating.explain}
