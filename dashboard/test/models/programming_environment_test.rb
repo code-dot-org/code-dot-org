@@ -47,7 +47,7 @@ class ProgrammingEnvironmentTest < ActiveSupport::TestCase
     new_env_name = ProgrammingEnvironment.seed_record("config/programming_environments/ide.json")
     new_env = ProgrammingEnvironment.find_by_name(new_env_name)
     assert_equal previous_env.attributes.except('id', 'created_at', 'updated_at'), new_env.attributes.except('id', 'created_at', 'updated_at')
-    assert_equal 2, new_env.categories.count
+    assert_equal 2, new_env.programming_environment_categories.count
   end
 
   test "can remove categories when serializings and seeding programming environment with categories" do
@@ -56,12 +56,12 @@ class ProgrammingEnvironmentTest < ActiveSupport::TestCase
     serialization = env.serialize
     # Category not included in the serialization should be deleted on seed
     create(:programming_environment_category, programming_environment: env)
-    assert_equal 2, env.categories.count
+    assert_equal 2, env.programming_environment_categories.count
 
     File.stubs(:read).returns(serialization.to_json)
 
     ProgrammingEnvironment.seed_record("config/programming_environments/ide.json")
-    env.categories.reload
-    assert_equal 1, env.categories.count
+    env.programming_environment_categories.reload
+    assert_equal 1, env.programming_environment_categories.count
   end
 end

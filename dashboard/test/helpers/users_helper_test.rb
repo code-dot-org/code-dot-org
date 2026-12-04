@@ -381,7 +381,7 @@ class UsersHelperTest < ActionView::TestCase
     user_3 = create(:user)
 
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << user_1 # we query for feedback where student is currently in section
     section.students << user_2
     section.students << user_3
@@ -506,7 +506,7 @@ class UsersHelperTest < ActionView::TestCase
   def test_teacher_feedback_not_new_after_student_resubmits_and_views_it
     student = create(:user)
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << student
 
     script = create(:script)

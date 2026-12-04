@@ -329,7 +329,7 @@ class ScriptLevelTest < ActiveSupport::TestCase
 
     student = create(:student)
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << student # we query for feedback where student is currently in section
 
     create(:user_level, user: student, level: sl.level)
@@ -348,7 +348,7 @@ class ScriptLevelTest < ActiveSupport::TestCase
   test 'teacher panel summarize reads legacy contained progress for a migrated predict level' do
     student = create(:student)
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << student
 
     contained = create(:multi, name: 'teacher panel legacy contained')
@@ -368,7 +368,7 @@ class ScriptLevelTest < ActiveSupport::TestCase
   test 'teacher panel summarize with progress on this level in another script' do
     student = create(:student)
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << student # we query for feedback where student is currently in section
 
     sl = create_script_level_with_ancestors({assessment: false})
@@ -396,7 +396,7 @@ class ScriptLevelTest < ActiveSupport::TestCase
   test 'teacher panel summarize for BubbleChoice level' do
     student = create(:student)
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << student # we query for feedback where student is currently in section
 
     sublevel1 = create(:level, name: 'choice_1')
@@ -458,7 +458,7 @@ class ScriptLevelTest < ActiveSupport::TestCase
   test 'teacher panel summarize for contained level' do
     student = create(:student)
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << student # we query for feedback where student is currently in section
 
     contained_level_1 = create(:level, name: 'contained level 1', type: 'FreeResponse')
@@ -483,7 +483,7 @@ class ScriptLevelTest < ActiveSupport::TestCase
     student = create(:student)
     student2 = create(:student)
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << student # we query for feedback where student is currently in section
 
     sl = create_script_level_with_ancestors

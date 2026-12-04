@@ -56,7 +56,7 @@ class ScriptsTest < ActionDispatch::IntegrationTest
     CourseOffering.add_course_offering(single_unit_course)
 
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher, script: unit)
+    section = create(:section, user: teacher, script: unit)
     student = create(:student)
     create(:follower, section: section, student_user: student)
 

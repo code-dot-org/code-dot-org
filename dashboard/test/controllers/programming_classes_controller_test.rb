@@ -237,7 +237,11 @@ class ProgrammingClassesControllerTest < ActionController::TestCase
     test 'get_filtered_results only returns expressions in category if specified' do
       sign_in @levelbuilder
 
-      get :get_filtered_results, params: {programmingEnvironmentId: @programming_environment2.id, categoryId: @programming_environment2.categories.first.id, page: 1}
+      get :get_filtered_results, params: {
+        programmingEnvironmentId: @programming_environment2.id,
+        categoryId: @programming_environment2.programming_environment_categories.first.id,
+        page: 1
+      }
       assert_response :ok
       response = JSON.parse(@response.body)
       assert_equal 1, response['numPages']

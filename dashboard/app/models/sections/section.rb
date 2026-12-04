@@ -102,7 +102,6 @@ class Section < ApplicationRecord
   acts_as_paranoid
 
   belongs_to :user, optional: true
-  alias_attribute :teacher, :user
 
   has_many :section_instructors, dependent: :destroy
   has_many :active_section_instructors, -> {where(status: :active)}, class_name: 'SectionInstructor'
@@ -386,11 +385,18 @@ class Section < ApplicationRecord
     [LOGIN_TYPE_EMAIL, LOGIN_TYPE_PICTURE, LOGIN_TYPE_WORD].exclude? login_type
   end
 
+  # Section owners are always teachers.
   validates :user, presence: {unless: -> {deleted?}}
   def user_must_be_teacher
     errors.add(:user_id, 'must be a teacher') unless user.try(:teacher?)
   end
   validate :user_must_be_teacher, unless: -> {deleted?}
+
+  # Getter helper. Since section owners are always teachers, referring to them
+  # as such helps with readability.
+  def teacher
+    user
+  end
 
   # Demo sections have a fixed roster of pre-enrolled demo students and no
   # join code; rosters and join codes are managed only at creation.
