@@ -3,6 +3,8 @@ import '@testing-library/jest-dom';
 import React, {useState} from 'react';
 
 import {
+  EXAM_FEEDBACK_LOCKED_REASON,
+  EXAM_REQUIREMENT_REASON,
   INTRO_SCREEN_LOCKED_REASON,
   INTRO_SCREEN_REQUIRED_ERROR,
   TIME_LIMIT_ERROR,
@@ -220,5 +222,74 @@ describe('QuizConfigurationPanel', () => {
     expect(
       screen.queryByLabelText('Reveal answer and explanation')
     ).not.toBeInTheDocument();
+  });
+
+  it('lists exam last, in the chooser and the dropdown', () => {
+    renderPanel({purpose: undefined});
+    const names = screen
+      .getAllByRole('button')
+      .map(button => button.textContent ?? '');
+    expect(names[names.length - 1]).toMatch(/^Exam(?! simulation)/);
+  });
+
+  it('warns that an exam needs a lockable lesson only while exam is selected', () => {
+    renderPanel({purpose: 'exam'});
+    const options = Array.from(
+      (screen.getByLabelText('Purpose') as HTMLSelectElement).options
+    ).map(option => option.value);
+    expect(options[options.length - 1]).toBe('exam');
+    expect(screen.getByText(EXAM_REQUIREMENT_REASON)).toBeVisible();
+  });
+
+  it('does not show the exam warning for other purposes', () => {
+    renderPanel();
+    expect(screen.queryByText(EXAM_REQUIREMENT_REASON)).toBeNull();
+  });
+
+  it('locks the feedback toggles off while exam is the purpose, leaving attempts editable', () => {
+    // Even if a stored exam somehow carries feedback on, the builder shows it
+    // off and uneditable.
+    renderPanel({
+      purpose: 'exam',
+      showCorrectness: true,
+      showQuestionsAfterSubmit: true,
+      revealAnswerExplanation: true,
+    });
+
+    const showCorrectness = screen.getByLabelText('Show correctness');
+    const showQuestions = screen.getByLabelText('Show questions after submit');
+    expect(isChecked('Show correctness')).toBe(false);
+    expect(showCorrectness).toBeDisabled();
+    expect(showCorrectness).toHaveAccessibleDescription(
+      EXAM_FEEDBACK_LOCKED_REASON
+    );
+    expect(isChecked('Show questions after submit')).toBe(false);
+    expect(showQuestions).toBeDisabled();
+    // Both parents forced off, so the reveal toggle never renders.
+    expect(
+      screen.queryByLabelText('Reveal answer and explanation')
+    ).not.toBeInTheDocument();
+    // Multiple attempts stays togglable for an exam.
+    expect(screen.getByLabelText('Allow multiple attempts')).not.toBeDisabled();
+  });
+
+  it('pins the feedback settings off when switching to exam via the dropdown', () => {
+    const {onChange} = renderPanel({
+      showCorrectness: true,
+      showQuestionsAfterSubmit: true,
+      revealAnswerExplanation: true,
+    });
+
+    fireEvent.change(screen.getByLabelText('Purpose'), {
+      target: {value: 'exam'},
+    });
+
+    expect(onChange).toHaveBeenCalledWith({
+      purpose: 'exam',
+      showCorrectness: false,
+      revealAnswerExplanation: false,
+      showQuestionsAfterSubmit: false,
+    });
+    expect(isChecked('Show correctness')).toBe(false);
   });
 });
