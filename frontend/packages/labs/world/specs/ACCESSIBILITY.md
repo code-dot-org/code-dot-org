@@ -486,17 +486,17 @@ below, and are listed last.
   buttons or a drag ("Glow moved to 1 of 2."); dnd-kit's own announcements
   are silenced.
 
-### Ordering a placement on its layer (the actor inspector's Order row)
+### Ordering a placement on its layer (the stage's Order bar)
 
-- **What it is in front of is said in words** beside the four buttons
-  ("In front of 2, behind 4"), since which is on top is otherwise only
-  seen. Every move is said through the stage's polite region, by button
-  or key.
+- **What it is in front of is said, not shown.** The bar at the stage's
+  top-left, present while something is selected, holds the words for a
+  screen reader only ("Of the 3 it overlaps, in front of 2, behind 1"),
+  counting only placements on its layer that it overlaps, which are the
+  ones a step moves it past. Every move is said through the stage's
+  polite region, by button or key.
 - **Home, Page Up, Page Down and End** on the map do what the buttons do,
   and each button names its key (`aria-keyshortcuts`). The buttons are
   never disabled at an end, which would drop the focus.
-- OPEN: the words count every placement on the layer, not only those the
-  selection overlaps, so "behind 4" may name four that cover none of it.
 
 ### A hat's menus as chips (EVENTS.md, "Whose event")
 

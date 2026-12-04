@@ -351,15 +351,22 @@ describe('removing and placing', () => {
 
   it('changes what the selection is drawn in front of, by button and by key', () => {
     const map = doc();
+    // b laid over a, so each is drawn in front of or behind the other.
+    map.actors[1].properties = {positional: {position: {x: 56, y: 48}}};
     const {canvas, written, ...view} = mount(map);
     fireEvent.keyDown(canvas, {key: 'ArrowRight'});
     const order = within(view.getByRole('group', {name: 'Order'}));
-    expect(order.getByText('Behind the other actor')).toBeInTheDocument();
+    expect(order.getByText('Behind the one it overlaps')).toBeInTheDocument();
 
     fireEvent.click(order.getByRole('button', {name: 'Bring to Front'}));
 
     expect(written().actors.map(actor => actor.id)).toEqual(['b', 'a']);
-    expect(order.getByText('In front of the other actor')).toBeInTheDocument();
+    expect(
+      order.getByText('In front of the one it overlaps'),
+    ).toBeInTheDocument();
+    expect(view.getByTestId('stage-announcer')).toHaveTextContent(
+      'a: In front of the one it overlaps',
+    );
     expect(order.getByRole('button', {name: 'Send to Back'})).toHaveAttribute(
       'aria-keyshortcuts',
       'End',
@@ -368,6 +375,16 @@ describe('removing and placing', () => {
     fireEvent.keyDown(canvas, {key: 'End'});
 
     expect(written().actors.map(actor => actor.id)).toEqual(['a', 'b']);
+  });
+
+  it('says a selection overlapping nothing on its layer has nothing to be ordered against', () => {
+    const {canvas, ...view} = mount(doc());
+    expect(view.queryByRole('group', {name: 'Order'})).toBeNull();
+    fireEvent.keyDown(canvas, {key: 'ArrowRight'});
+    const order = within(view.getByRole('group', {name: 'Order'}));
+    expect(
+      order.getByText('Overlaps nothing on its layer'),
+    ).toBeInTheDocument();
   });
 
   it('asks for undo and redo by the usual keys, in either mode', () => {

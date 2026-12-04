@@ -870,4 +870,10 @@ describe('withPlacementDrawn', () => {
     expect(drawStanding(map, 'x')).toEqual({below: 0, above: 0});
     expect(drawStanding(map, 'nobody')).toBeUndefined();
   });
+
+  it('counts only those it overlaps', () => {
+    const touches = (_: Placement, other: Placement) => other.id !== 'c';
+    expect(drawStanding(map, 'b', touches)).toEqual({below: 1, above: 1});
+    expect(drawStanding(map, 'b', () => false)).toEqual({below: 0, above: 0});
+  });
 });

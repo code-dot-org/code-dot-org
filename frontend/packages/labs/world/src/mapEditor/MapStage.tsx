@@ -592,6 +592,7 @@ const ToolbarIcon = ({
   lockedBy?: string;
   'aria-disabled'?: true;
   'aria-describedby'?: string;
+  'aria-keyshortcuts'?: string;
   /** Where "Show me" finds it (`callouts/places`). */
   'data-callout'?: string;
 }) => (
@@ -1087,31 +1088,31 @@ export const MapStage = ({
     say(`${id}: ${standingWords(next, id)}`);
   };
 
-  /** Where a placement is drawn among those on its layer, in words. */
+  /** Where a placement is drawn among those it overlaps on its layer, in words. */
   const standingWords = (doc: MapDoc, id: string): string => {
-    const standing = drawStanding(doc, id);
+    const standing = drawStanding(doc, id, overlapsOnMap);
     if (!standing) {
       return '';
     }
     const {below, above} = standing;
-    const others = below + above;
-    const theOthers = others === 1 ? 'the other actor' : `the other ${others}`;
     const placement = doc.actors.find(actor => actor.id === id);
     const layer =
       layers.length > 1 && placement
         ? layers.find(one => one.id === layerOfPlacement(placement))
         : undefined;
     const where = layer ? ` on the ${layerName(layer)} layer` : '';
-    if (!others) {
-      return `Nothing else is${where || ' on its layer'}`;
+    const those = (count: number) =>
+      count === 1 ? 'the one it overlaps' : `all ${count} it overlaps`;
+    if (!below && !above) {
+      return `Overlaps nothing${where || ' on its layer'}`;
     }
     if (!below) {
-      return `Behind ${theOthers}${where}`;
+      return `Behind ${those(above)}${where}`;
     }
     if (!above) {
-      return `In front of ${theOthers}${where}`;
+      return `In front of ${those(below)}${where}`;
     }
-    return `In front of ${below}, behind ${above}${where}`;
+    return `Of the ${below + above} it overlaps${where}, in front of ${below}, behind ${above}`;
   };
 
   /** The map as it is mid-gesture, drawn and previewed, not yet written. */
@@ -4294,29 +4295,6 @@ export const MapStage = ({
               }
             />
           )}
-          {/* Not disabled at either end: a button that goes dead under the
-              press drops keyboard focus, and the words say it is there. */}
-          <div className={styles.orderRow} role="group" aria-label="Order">
-            <Typography
-              variant="body3"
-              component="span"
-              className={styles.orderWords}
-            >
-              {standingWords(map, selectedActor.id)}
-            </Typography>
-            <div className={styles.inspectorActions}>
-              {ORDER_ACTIONS.map(({move, label, icon, key}) => (
-                <IconAction
-                  key={move}
-                  label={label}
-                  icon={icon}
-                  aria-keyshortcuts={key}
-                  disabled={isReadOnly}
-                  onClick={() => reorder(selectedActor.id, move)}
-                />
-              ))}
-            </div>
-          </div>
           {cameraSection}
           {scrollSection}
           {traitsPending && (
@@ -4597,6 +4575,29 @@ export const MapStage = ({
           leave. Positioned apart, a tall inspector ran up over the camera
           list and took its clicks. */}
       <div className={styles.leftColumn}>
+        {selectedActor && (
+          // Not disabled at either end: a button that goes dead under the
+          // press drops keyboard focus, and the words say it is there.
+          <div className={styles.orderBar} role="group" aria-label="Order">
+            <span className={styles.visuallyHidden}>
+              {standingWords(map, selectedActor.id)}
+            </span>
+            {ORDER_ACTIONS.map(({move, label, icon, key}) => (
+              <ToolbarIcon
+                key={move}
+                label={label}
+                icon={icon}
+                aria-keyshortcuts={key}
+                aria-disabled={isReadOnly || undefined}
+                onClick={() => {
+                  if (!isReadOnly) {
+                    reorder(selectedActor.id, move);
+                  }
+                }}
+              />
+            ))}
+          </div>
+        )}
         <div className={styles.panels}>
           {!appBuilder &&
             !canDock &&

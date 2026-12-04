@@ -369,23 +369,28 @@ export function drawOrder(
 export type DrawMove = 'front' | 'forward' | 'backward' | 'back';
 
 /**
- * How many placements on the same layer are drawn before `id` (`below`, so
- * behind it) and after it (`above`, in front of it); none if the map does
- * not hold it.
+ * How many placements on the same layer that `overlaps` it are drawn before
+ * `id` (`below`, so behind it) and after it (`above`, in front of it); none
+ * if the map does not hold it.
  */
 export function drawStanding(
   doc: MapDoc,
   id: string,
+  overlaps: (a: Placement, b: Placement) => boolean = () => true,
 ): {below: number; above: number} | undefined {
   const at = doc.actors.findIndex(actor => actor.id === id);
   if (at < 0) {
     return undefined;
   }
-  const layer = layerOfPlacement(doc.actors[at]);
+  const self = doc.actors[at];
+  const layer = layerOfPlacement(self);
   const peers = doc.actors
     .map((actor, index) => ({actor, index}))
     .filter(
-      ({actor, index}) => index !== at && layerOfPlacement(actor) === layer,
+      ({actor, index}) =>
+        index !== at &&
+        layerOfPlacement(actor) === layer &&
+        overlaps(self, actor),
     );
   const below = peers.filter(({index}) => index < at).length;
   return {below, above: peers.length - below};

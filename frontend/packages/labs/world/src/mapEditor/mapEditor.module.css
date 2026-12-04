@@ -391,17 +391,22 @@
   margin-left: 0.4rem;
 }
 
-/* What the selection is drawn in front of, and the four buttons that change it. */
-.orderRow {
+/* The selection's order buttons, at the head of the left column, dressed
+   as the toolbar opposite. */
+.orderBar {
   display: flex;
+  align-self: flex-start;
   align-items: center;
-  justify-content: space-between;
   gap: 0.5rem;
-}
-
-.orderWords {
-  min-width: 0;
-  color: var(--text-neutral-secondary, var(--text-neutral-primary));
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  pointer-events: auto;
+  background: color-mix(
+    in srgb,
+    var(--background-neutral-primary) 80%,
+    transparent
+  );
+  border: var(--lab-border-default);
 }
 
 /* The vector pairs (Pos X/Y, Scale X/Y) two-up, each half width. */
