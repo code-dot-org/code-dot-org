@@ -8,6 +8,7 @@ import {levelScreen} from '../../__tests__/support/levelScreen';
 import type {ActorData} from '../../actors/actorData';
 import {actorDocument} from '../../actors/actorDocument';
 import {WORLD_SCENARIOS} from '../../fixtures/scenarios';
+import {pathAt} from '../../runtime/projectFiles';
 import {renameThing} from '../renameThing';
 
 const file = (over: Partial<ProjectFile> & {id: string}): ProjectFile => ({
@@ -18,7 +19,10 @@ const file = (over: Partial<ProjectFile> & {id: string}): ProjectFile => ({
   ...over,
 });
 
-/** `player.actor`, the Main Screen placing it, and a map that puts one down. */
+/**
+ * `player.actor`, the Main Screen placing it, and a map that puts one down,
+ * each naming the actor by its file's id, `a`.
+ */
 const project = (): MultiFileSource => ({
   folders: {
     actors: {id: 'actors', name: 'actors', parentId: '0', open: true},
@@ -44,7 +48,7 @@ const project = (): MultiFileSource => ({
               next: {
                 block: {
                   type: 'world_add_actor',
-                  fields: {ACTOR: 'actors/player'},
+                  fields: {ACTOR: 'a'},
                   next: {
                     block: {
                       // Prose that happens to say the same words.
@@ -64,8 +68,8 @@ const project = (): MultiFileSource => ({
             },
             {
               // A property the actor declares, whose block type is minted from
-              // the actor's PATH.
-              type: 'world_get_ActorsPlayer_IdProperty',
+              // the actor's id.
+              type: 'world_get_A_IdProperty',
               fields: {},
             },
           ],
@@ -79,7 +83,7 @@ const project = (): MultiFileSource => ({
       folderId: 'maps',
       contents: JSON.stringify({
         type: 'map',
-        actors: [{type: 'actors/player', id: 'Player'}],
+        actors: [{type: 'a', id: 'Player'}],
       }),
     }),
   },
@@ -99,21 +103,20 @@ describe('renaming an actor', () => {
     expect(JSON.parse(read(next, 'a')).name).toBe('Hero');
   });
 
-  it('carries every reference to where the file went', () => {
+  it('leaves every reference by id, which names the moved file', () => {
     const source = project();
 
     const {source: next} = renameThing(source, source.files.a, 'Hero');
     const screen = JSON.parse(read(next, 's'));
 
-    // The placement, by module path.
-    expect(screen.blocks.blocks.blocks[0].next.block.fields.ACTOR).toBe(
-      'actors/hero',
-    );
+    expect(screen.blocks.blocks.blocks[0].next.block.fields.ACTOR).toBe('a');
     // …and the map, which is a document rather than a workspace.
-    expect(JSON.parse(read(next, 'm')).actors[0].type).toBe('actors/hero');
+    expect(JSON.parse(read(next, 'm')).actors[0].type).toBe('a');
+    expect(read(next, 'm')).toBe(read(source, 'm'));
+    expect(pathAt(next, 'a')).toBe('actors/hero');
   });
 
-  it('carries it onto a screen, and into code kept in a map', () => {
+  it('leaves it on a screen, and in code kept in a map', () => {
     // A screen places actors as a map does, and a map's own code and each
     // placement's are workspaces inside the document.
     const source = project();
@@ -124,7 +127,7 @@ describe('renaming an actor', () => {
       folderId: 'screens',
       contents: JSON.stringify({
         type: 'map',
-        actors: [{type: 'actors/player', id: 'Player'}],
+        actors: [{type: 'a', id: 'Player'}],
       }),
     });
     source.files.m = {
@@ -139,8 +142,8 @@ describe('renaming an actor', () => {
               blocks: {
                 blocks: [
                   {
-                    type: 'world_get_ActorsPlayer_IdProperty',
-                    fields: {KIND: 'actors/player'},
+                    type: 'world_get_A_IdProperty',
+                    fields: {KIND: 'a'},
                   },
                 ],
               },
@@ -152,25 +155,24 @@ describe('renaming an actor', () => {
 
     const {source: next} = renameThing(source, source.files.a, 'Hero');
 
-    expect(JSON.parse(read(next, 's')).actors[0].type).toBe('actors/hero');
+    expect(JSON.parse(read(next, 's')).actors[0].type).toBe('a');
     const coin = JSON.parse(read(next, 'm')).actors[0];
     expect(coin.type).toBe('actors/coin');
     expect(coin.blocks.blocks.blocks[0]).toEqual({
-      type: 'world_get_ActorsHero_IdProperty',
-      fields: {KIND: 'actors/hero'},
+      type: 'world_get_A_IdProperty',
+      fields: {KIND: 'a'},
     });
   });
 
-  it('carries the block types minted from its path', () => {
+  it('leaves the block types minted from its id', () => {
     // An actor's own properties and blocks are keyed by `pathSlug` of the
-    // file's path, so a moved file leaves every saved `get id of` block naming
-    // a type nothing mints — which is a stand-in block that generates nothing.
+    // file's id, which a rename does not change.
     const source = project();
 
     const {source: next} = renameThing(source, source.files.a, 'Hero');
 
     expect(JSON.parse(read(next, 's')).blocks.blocks.blocks[1].type).toBe(
-      'world_get_ActorsHero_IdProperty',
+      'world_get_A_IdProperty',
     );
   });
 
@@ -186,7 +188,7 @@ describe('renaming an actor', () => {
     expect(said).toBe('actors/player');
   });
 
-  it('carries a data-shaped actor’s own setters, and keeps it data', () => {
+  it('leaves a data-shaped actor’s own setters, and keeps it data', () => {
     // specs/ACTOR_EDITOR_PLAN.md, step 3: the data keeps a setter under a key
     // of its own, which the walk reaches through the actor's view.
     const source = project();
@@ -198,7 +200,7 @@ describe('renaming an actor', () => {
         properties: [{name: 'lives', type: 'number', access: 'writable'}],
         values: [
           {
-            setter: 'world_set_ActorsPlayer_LivesProperty',
+            setter: 'world_set_A_LivesProperty',
             type: 'number',
             value: 3,
           },
@@ -212,7 +214,7 @@ describe('renaming an actor', () => {
     expect(next.files.a.name).toBe('hero.actor');
     expect(data.type).toBe('actor');
     expect(data.name).toBe('Hero');
-    expect(data.values[0].setter).toBe('world_set_ActorsHero_LivesProperty');
+    expect(data.values[0].setter).toBe('world_set_A_LivesProperty');
   });
 
   it('refuses a name whose file is already taken', () => {
@@ -227,7 +229,7 @@ describe('renaming an actor', () => {
 });
 
 describe('renaming the Depths player', () => {
-  it('leaves nothing in the project naming the old path', () => {
+  it('leaves nothing naming either path, and the screen naming its id', () => {
     const source = WORLD_SCENARIOS.depths.source;
     const player = Object.values(source.files).find(
       each => each.name === 'player.actor',
@@ -236,13 +238,14 @@ describe('renaming the Depths player', () => {
     const {source: next} = renameThing(source, player, 'Hero');
 
     const left = Object.values(next.files)
-      .filter(each => (each.contents ?? '').includes('"actors/player"'))
+      .filter(each => /"actors\/(player|hero)"/.test(each.contents ?? ''))
       .map(each => each.name);
     expect(left).toEqual([]);
     const screen = Object.values(next.files).find(
       each => each.name === 'main.screen',
     )!;
-    expect(screen.contents).toContain('"value": "actors/hero"');
+    expect(screen.contents).toContain(`"value": "${player.id}"`);
+    expect(pathAt(next, player.id)).toBe('actors/hero');
   });
 });
 

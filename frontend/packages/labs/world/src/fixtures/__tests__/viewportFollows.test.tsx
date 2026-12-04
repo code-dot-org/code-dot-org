@@ -14,11 +14,12 @@ import {describe, expect, it} from 'vitest';
 import {compileProject} from '../../__tests__/support/compileProject';
 import {PositionProperty} from '../../engine/rules/spatial';
 import {STOCK_RULES} from '../../rules/stock';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {WORLD_SCENARIOS} from '../scenarios';
 
 /** The one row: `set actor to follow of ⟨camera of ⟨this actor⟩⟩ to ⟨any Pilot⟩`, under `on create`. */
-const FOLLOW_THE_PILOT = {
+const followThe = (pilot: string) => ({
   blocks: {
     languageVersion: 0,
     blocks: [
@@ -37,7 +38,7 @@ const FOLLOW_THE_PILOT = {
               VALUE: {
                 block: {
                   type: 'world_actor_kind',
-                  fields: {ACTOR: 'actors/pilot'},
+                  fields: {ACTOR: pilot},
                 },
               },
             },
@@ -46,7 +47,7 @@ const FOLLOW_THE_PILOT = {
       },
     ],
   },
-};
+});
 
 /**
  * Jetpack with a second Viewport on its Main Screen, which names no map: it
@@ -60,10 +61,10 @@ const withMinimap = (): Record<string, string> => {
     actors: object[];
   };
   screen.actors.push({
-    type: 'actors/viewport',
+    type: refFor(files, 'actors/viewport'),
     id: 'Mini',
     properties: {positional: {position: {x: 80, y: 60}}},
-    blocks: FOLLOW_THE_PILOT,
+    blocks: followThe(refFor(files, 'actors/pilot')),
     camera: {
       traits: [
         'Camera Follow#FollowsTrait',
@@ -82,10 +83,11 @@ const withMinimap = (): Record<string, string> => {
 
 describe('a minimap of Jetpack that follows the Pilot', () => {
   it('follows the Pilot from one row in `on create`, confined to the level', async () => {
-    const {world} = await compileProject(withMinimap());
+    const files = withMinimap();
+    const {world} = await compileProject(files);
     const mini = [...world.actors].find(actor => actor.id === 'Mini')!;
     const pilot = [...world.actors].find(
-      actor => actor.type === 'actors/pilot',
+      actor => actor.type === refFor(files, 'actors/pilot'),
     )!;
     const space = world.viewportSpaceOf(mini)!;
     expect(space.mirrorOf?.id).toBe('world');

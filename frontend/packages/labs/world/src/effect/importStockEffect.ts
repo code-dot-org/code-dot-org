@@ -5,8 +5,10 @@
 // right — when they can be tested without a React tree or a Blockly workspace.
 // The dialog and the dropdown are thin wrappers around this.
 
-import {createNewFolder, getNextFileId} from '@code-dot-org/codebridge';
+import {createNewFolder} from '@code-dot-org/codebridge';
 import type {MultiFileSource} from '@code-dot-org/core/api';
+
+import {newFileId} from '../runtime/fileIds';
 
 import {serializeEffectDocument} from './model';
 import type {StockEffect} from './stock';
@@ -88,7 +90,7 @@ export function importStockEffect(
 ): ImportedEffect {
   const placed = effectsFolder(source);
   const stem = freeStem(placed.source, placed.folderId, effect.id);
-  const fileId = getNextFileId(Object.values(placed.source.files));
+  const fileId = newFileId(placed.source);
 
   return {
     source: {

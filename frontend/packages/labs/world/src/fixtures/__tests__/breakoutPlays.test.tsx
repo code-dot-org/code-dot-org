@@ -9,14 +9,16 @@ import {describe, expect, it} from 'vitest';
 
 import {compileProject} from '../../__tests__/support/compileProject';
 import type {Actor, World} from '../../engine';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {WORLD_SCENARIOS} from '../scenarios';
 
-const compiled = () =>
-  compileProject(projectFiles(WORLD_SCENARIOS.breakout.source));
+const FILES = projectFiles(WORLD_SCENARIOS.breakout.source);
+
+const compiled = () => compileProject(FILES);
 
 const ofKind = (world: World, kind: string): Actor[] =>
-  [...world.actors].filter(actor => actor.type === kind);
+  [...world.actors].filter(actor => actor.type === refFor(FILES, kind));
 
 describe('breakout, in a Viewport', () => {
   it('plays its level in the World the Viewport shows, and nothing in the root', async () => {

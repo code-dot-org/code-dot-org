@@ -13,21 +13,34 @@ import {getNextFileId, getNextFolderId} from '@code-dot-org/codebridge';
 
 import {DEFAULT_PROJECT, starterFile} from '../constants';
 import {dockedIds} from '../engine/core/layout';
+import {refAt} from '../runtime/projectFiles';
 
 const source = DEFAULT_PROJECT.source;
 const files = Object.values(source.files);
 const folders = Object.values(source.folders);
 
-/** A stringified non-negative integer, which is what an id is. */
+/** A stringified non-negative integer, which is what `buildProject` numbers. */
 const isId = (id: string) => /^\d+$/.test(id);
 
+/** What `newFileId` draws for a file the lab writes itself. */
+const isDrawnId = (id: string) => /^f[0-9a-f]{12}$/.test(id);
+
 describe('the starter project', () => {
-  it('numbers every file and folder', () => {
+  it('numbers every file it builds, and draws ids for the stock Viewport', () => {
     expect(files.length).toBeGreaterThan(0);
-    expect(files.map(file => file.id).filter(id => !isId(id))).toEqual([]);
     expect(folders.map(folder => folder.id).filter(id => !isId(id))).toEqual(
       [],
     );
+    // The Viewport and its rules are imported after `buildProject`, as a
+    // student's import is.
+    const drawn = files.filter(file => !isId(file.id));
+    expect(drawn.map(file => file.id).filter(id => !isDrawnId(id))).toEqual([]);
+    expect(drawn.map(file => file.name).sort()).toEqual([
+      'camera.rule',
+      'cameraConfined.rule',
+      'cameraFollow.rule',
+      'viewport.actor',
+    ]);
   });
 
   it('keys each file and folder by its own id', () => {
@@ -123,7 +136,8 @@ describe('the starter project', () => {
       actors: Array<{id?: string; type?: string; blocks?: unknown}>;
     };
     const bar = screen.actors.find(actor => actor.id === 'HealthBar');
-    expect(bar?.type).toBe('actors/progressBar');
+    expect(bar?.type).toBe(refAt(source, 'actors/progressBar'));
+    expect(bar?.type).not.toBe('actors/progressBar');
     expect(bar?.blocks).toBeUndefined();
     // Docked in the HUD bar over the Viewport (specs/DOCKING_PLAN.md, step 6).
     expect(dockedIds(screen.layout as never)).toEqual([
@@ -140,7 +154,7 @@ describe('the starter project', () => {
       'world_on_Health_IsHealedEvent',
     ]);
     for (const hat of hats) {
-      expect(hat.fields).toEqual({SUBJECT: 'actors/player'});
+      expect(hat.fields).toEqual({SUBJECT: refAt(source, 'actors/player')});
     }
   });
 
@@ -176,12 +190,14 @@ describe('the starter project', () => {
     const map = JSON.parse(starterFile('level').contents) as {
       actors: Array<{type: string}>;
     };
-    const coins = map.actors.filter(actor => actor.type === 'actors/coin');
+    const coin = refAt(source, 'actors/coin');
+    expect(coin).not.toBe('actors/coin');
+    const coins = map.actors.filter(actor => actor.type === coin);
     expect(coins.length).toBeGreaterThan(1);
 
-    // And what it counts is the kind, by the module path a placed actor
-    // carries — the same string the map places them under.
-    expect(starterFile('player').contents).toContain('"TYPE": "actors/coin"');
+    // And what it counts is the kind, by the id a placed actor carries — the
+    // same string the map places them under.
+    expect(starterFile('player').contents).toContain(`"TYPE": "${coin}"`);
   });
 });
 

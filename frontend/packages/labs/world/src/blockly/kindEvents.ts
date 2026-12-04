@@ -40,7 +40,7 @@ export function eventsNarrowerFor(
     ...BUILTIN_RULE_META,
     ...projectRuleMetas(files as Record<string, string>),
   ];
-  const declared = kindDeclaredEvents(owns as never);
+  const declared = kindDeclaredEvents(files, owns as never);
   return (choices, kind) =>
     eventChoicesForKind(
       choices,

@@ -252,12 +252,15 @@ export function ruleSlug(name: string): string {
  * read a block type back still work: `standInBlocks` splits the segment on case
  * to put words on a dead block's face, and "Actors Player" is what it reads as.
  */
-export const pathSlug = (modulePath: string): string =>
-  modulePath
+export const pathSlug = (modulePath: string): string => {
+  const slug = modulePath
     .split(/[^A-Za-z0-9]+/)
     .filter(Boolean)
     .map(part => part[0].toUpperCase() + part.slice(1))
     .join('');
+  // A numbered file id (`buildProject`'s) must still begin an identifier.
+  return /^[0-9]/.test(slug) ? `F${slug}` : slug;
+};
 
 /**
  * What a member is called where it is USED — in a block type, and as the local

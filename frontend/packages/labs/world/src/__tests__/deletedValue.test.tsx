@@ -9,6 +9,7 @@ import {describe, expect, it} from 'vitest';
 import {PositionProperty} from '../engine/rules/spatial';
 import {WORLD_SCENARIOS} from '../fixtures/scenarios';
 import {removeScreenProperty} from '../mapEditor/screenProperties';
+import {refFor} from '../runtime/fileIds';
 import {projectFiles} from '../runtime/projectFiles';
 
 import {compileProject} from './support/compileProject';
@@ -36,10 +37,13 @@ describe('a deleted game-wide value', () => {
   // that was gone, which threw on the first click.
   it('generates nothing in the session that deleted it either', async () => {
     await compileProject(projectFiles(WORLD_SCENARIOS.tapper.source));
-    const {code, world} = await compileProject(withoutScore());
+    const files = withoutScore();
+    const {code, world} = await compileProject(files);
     expect(mainCode(code)).not.toMatch(/\bScoreProperty\b/);
     world.tick(1 / 60);
-    const coin = [...world.actors].find(actor => actor.type === 'actors/coin')!;
+    const coin = [...world.actors].find(
+      actor => actor.type === refFor(files, 'actors/coin'),
+    )!;
     const at = coin.get(PositionProperty);
     world.setPointer(at, ['left']);
     expect(() => world.tick(1 / 60)).not.toThrow();

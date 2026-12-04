@@ -15,7 +15,9 @@ import {
   RotationProperty,
 } from '../../engine';
 import {HeightProperty} from '../../engine/rules/boxed';
+import {referByIds} from '../../files/referByIds';
 import {EMPTY_APP_PROJECT} from '../../fixtures/scenarios';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {importStockActor} from '../importStockActor';
 import {stockActorById} from '../stock';
@@ -87,18 +89,23 @@ const project = (): MultiFileSource => {
       ],
     },
   });
-  return {
+  return referByIds({
     ...source,
     files: {...source.files, [main.id]: {...main, contents: world}},
-  };
+  });
 };
 
 describe('a Dropdown', () => {
   const open = async () => {
-    const {world, modules} = await compileProject(projectFiles(project()));
+    const files = projectFiles(project());
+    const {world, modules} = await compileProject(files);
     const actors = [...world.actors] as Actor[];
-    const menu = actors.find(actor => actor.type === 'actors/dropdown')!;
-    const label = actors.find(actor => actor.type === 'actors/label')!;
+    const menu = actors.find(
+      actor => actor.type === refFor(files, 'actors/dropdown'),
+    )!;
+    const label = actors.find(
+      actor => actor.type === refFor(files, 'actors/label'),
+    )!;
     const text = modules['actors/label'].TextProperty as Property<string>;
     // The box is the `Has a Box` trait's, not the Label's — a foundation rule
     // in every world, so it comes from the engine (specs/BOXES_PLAN.md).

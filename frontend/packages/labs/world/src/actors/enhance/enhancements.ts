@@ -61,6 +61,7 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
+import {referByIds} from '../../files/referByIds';
 import type {OfferedTo} from '../actorPurpose';
 
 import {cameraFollowEnhancement} from './cameraFollow';
@@ -404,10 +405,13 @@ export const enhanceWith = (
   {picked, answers}: Picks,
 ): MultiFileSource => {
   const offered = enhancementsFor(target);
-  return picked.reduce((current, id) => {
-    const one = offered.find(each => each.id === id);
-    return one ? one.apply(current, target, answers[id]) : current;
-  }, source);
+  // An enhancement names actors by path, as a person would (`referByIds`).
+  return referByIds(
+    picked.reduce((current, id) => {
+      const one = offered.find(each => each.id === id);
+      return one ? one.apply(current, target, answers[id]) : current;
+    }, source),
+  );
 };
 
 /** The ones on offer for a thing of this kind. */

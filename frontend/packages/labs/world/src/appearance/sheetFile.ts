@@ -12,8 +12,9 @@
 // instead of inside it — and why a learner can change it without breaking
 // animations that were already written against it.
 
-import {getNextFileId} from '@code-dot-org/codebridge';
 import type {MultiFileSource} from '@code-dot-org/core/api';
+
+import {newFileId} from '../runtime/fileIds';
 
 /**
  * The on-disk shape of a `.sheet` file.
@@ -171,7 +172,7 @@ export function setImageSheet(
     files[existing.id] = {...existing, contents: contents as string};
     return {...source, files};
   }
-  const id = getNextFileId(Object.values(source.files));
+  const id = newFileId(source);
   files[id] = {
     id,
     name,

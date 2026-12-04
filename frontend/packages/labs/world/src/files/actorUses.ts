@@ -11,6 +11,7 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 import {pathSlug} from '../blockly/domainBlocks';
 import {rewriteWorkspace, WORKSPACE_FILE} from '../blockly/rewriteWorkspaces';
 import {resolveRuleContents} from '../rules/ruleReference';
+import {refAt} from '../runtime/projectFiles';
 
 import {MEMBER_TYPE, SAYS_WORDS} from './renameThing';
 
@@ -39,18 +40,19 @@ export interface ActorUses {
 
 /** Where the actor at module path `path` (`actors/player`) is used. */
 export function actorUses(source: MultiFileSource, path: string): ActorUses {
-  const slug = pathSlug(path);
-  const own = `${path.split('/').pop()}.actor`;
+  // What the project calls it: its file's id (`runtime/fileIds`).
+  const ref = refAt(source, path);
+  const slug = pathSlug(ref);
   const placedIn: string[] = [];
   const namedIn: string[] = [];
   for (const [id, file] of Object.entries(source.files)) {
     if (
       PLACES.test(file.name) &&
-      parsePlaces(file.contents)?.actors?.some(actor => actor.type === path)
+      parsePlaces(file.contents)?.actors?.some(actor => actor.type === ref)
     ) {
       placedIn.push(id);
     }
-    if (!WORKSPACE_FILE.test(file.name) || file.name === own) {
+    if (!WORKSPACE_FILE.test(file.name) || id === ref) {
       continue;
     }
     let names = false;
@@ -63,7 +65,7 @@ export function actorUses(source: MultiFileSource, path: string): ActorUses {
       },
       fields(fields, blockType) {
         if (!blockType || !SAYS_WORDS.has(blockType)) {
-          names ||= Object.values(fields).includes(path);
+          names ||= Object.values(fields).includes(ref);
         }
       },
     });
@@ -83,6 +85,7 @@ export function withoutPlacementsOf(
   source: MultiFileSource,
   path: string,
 ): MultiFileSource {
+  const ref = refAt(source, path);
   const files = {...source.files};
   let changed = false;
   for (const [id, file] of Object.entries(source.files)) {
@@ -90,10 +93,10 @@ export function withoutPlacementsOf(
       continue;
     }
     const doc = parsePlaces(file.contents);
-    if (!doc?.actors?.some(actor => actor.type === path)) {
+    if (!doc?.actors?.some(actor => actor.type === ref)) {
       continue;
     }
-    doc.actors = doc.actors.filter(actor => actor.type !== path);
+    doc.actors = doc.actors.filter(actor => actor.type !== ref);
     files[id] = {...file, contents: JSON.stringify(doc, null, 2)};
     changed = true;
   }

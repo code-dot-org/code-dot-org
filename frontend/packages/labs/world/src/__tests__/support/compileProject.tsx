@@ -37,6 +37,7 @@ import {
   evaluate,
   type RuleModule,
 } from '../../rules/__tests__/support/compileStockRules';
+import {pathFor, refFor} from '../../runtime/fileIds';
 
 /** `actors/player.actor` → `actors/player`, which is how imports name it. */
 const modulePath = (path: string) => path.replace(/\.[^./]+$/, '');
@@ -54,7 +55,10 @@ const importsOf = (js: string): string[] =>
  * generator emits imports from a file's own references, and a project with a
  * circular reference does not compile in the sandbox either.
  */
-function inDependencyOrder(code: Record<string, string>): string[] {
+function inDependencyOrder(
+  code: Record<string, string>,
+  files: Record<string, string>,
+): string[] {
   const done = new Set<string>();
   const order: string[] = [];
   const visit = (path: string) => {
@@ -62,7 +66,7 @@ function inDependencyOrder(code: Record<string, string>): string[] {
       return;
     }
     done.add(path);
-    importsOf(code[path]).forEach(visit);
+    importsOf(code[path]).forEach(spec => visit(pathFor(files, spec)));
     order.push(path);
   };
   Object.keys(code).forEach(visit);
@@ -148,7 +152,14 @@ export async function compileProject(
   for (const path of Object.keys(code)) {
     modules[path] = {};
   }
-  for (const path of inDependencyOrder(code)) {
+  // A module imported by its file's id is the one at its path (`fileIds`).
+  for (const path of Object.keys(modules)) {
+    const ref = refFor(files, path);
+    if (ref !== path) {
+      modules[ref] = modules[path];
+    }
+  }
+  for (const path of inDependencyOrder(code, files)) {
     evaluate(code[path], modules, modules[path]);
   }
 

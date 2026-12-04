@@ -4,6 +4,7 @@
 // unlike a thumbnail an icon is there the first time a dropdown is drawn.
 
 import {actorDataOf} from '../actors/actorData';
+import {refFor} from '../runtime/fileIds';
 
 /**
  * `{key: icon}` for every actor in the project that elected one, keyed by the
@@ -19,7 +20,7 @@ export function projectActorIcons(
     }
     const icon = actorDataOf(contents)?.icon;
     if (icon) {
-      icons[path.replace(/\.actor$/, '')] = icon;
+      icons[refFor(files, path.replace(/\.actor$/, ''))] = icon;
     }
   }
   return icons;

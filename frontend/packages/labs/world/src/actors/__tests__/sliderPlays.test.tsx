@@ -13,7 +13,9 @@ import {
   IntrinsicSizeProperty,
   RotationProperty,
 } from '../../engine/rules/spatial';
+import {referByIds} from '../../files/referByIds';
 import {EMPTY_APP_PROJECT} from '../../fixtures/scenarios';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {importStockActor} from '../importStockActor';
 import {stockActorById} from '../stock';
@@ -86,18 +88,23 @@ const project = (): MultiFileSource => {
       ],
     },
   });
-  return {
+  return referByIds({
     ...source,
     files: {...source.files, [main.id]: {...main, contents: world}},
-  };
+  });
 };
 
 describe('a Slider', () => {
   const open = async () => {
-    const {world, modules} = await compileProject(projectFiles(project()));
+    const files = projectFiles(project());
+    const {world, modules} = await compileProject(files);
     const actors = [...world.actors] as Actor[];
-    const slider = actors.find(actor => actor.type === 'actors/slider')!;
-    const label = actors.find(actor => actor.type === 'actors/label')!;
+    const slider = actors.find(
+      actor => actor.type === refFor(files, 'actors/slider'),
+    )!;
+    const label = actors.find(
+      actor => actor.type === refFor(files, 'actors/label'),
+    )!;
     const fraction = modules['actors/progressBar']
       .FractionProperty as Property<number>;
     const text = modules['actors/label'].TextProperty as Property<string>;
@@ -187,9 +194,10 @@ describe('a Slider that has been turned', () => {
   const MIDDLE = {x: 100, y: 100};
 
   const upright = async (degrees: number) => {
-    const {world, modules} = await compileProject(projectFiles(project()));
+    const files = projectFiles(project());
+    const {world, modules} = await compileProject(files);
     const slider = [...world.actors].find(
-      actor => actor.type === 'actors/slider',
+      actor => actor.type === refFor(files, 'actors/slider'),
     )!;
     const fraction = modules['actors/progressBar']
       .FractionProperty as Property<number>;

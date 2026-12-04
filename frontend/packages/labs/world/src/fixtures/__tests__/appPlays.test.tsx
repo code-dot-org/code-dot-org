@@ -11,6 +11,7 @@ import {compileProject} from '../../__tests__/support/compileProject';
 import type {Actor, World} from '../../engine';
 import {NO_CLOCK} from '../../engine/core/clock';
 import {PositionProperty} from '../../engine/rules/spatial';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {WORLD_SCENARIOS} from '../scenarios';
 
@@ -25,8 +26,12 @@ const memory = () => {
   };
 };
 
-const ofKind = (world: World, kind: string): Actor[] =>
-  [...world.actors].filter(actor => actor.type === kind);
+const ofKind = (
+  world: World,
+  files: Readonly<Record<string, string>>,
+  kind: string,
+): Actor[] =>
+  [...world.actors].filter(actor => actor.type === refFor(files, kind));
 
 /**
  * Start the app, with a storage lent as a driver lends one.
@@ -41,9 +46,8 @@ const play = async (held?: Map<string, string>) => {
       store.held.set(key, value);
     }
   }
-  const {world, modules} = await compileProject(
-    projectFiles(WORLD_SCENARIOS.app.source),
-  );
+  const files = projectFiles(WORLD_SCENARIOS.app.source);
+  const {world, modules} = await compileProject(files);
   world.useStorage(store);
   world.tick(1 / 60);
 
@@ -68,16 +72,18 @@ const play = async (held?: Map<string, string>) => {
     store,
     at,
     tap,
+    /** What an actor's `type` holds for the kind at `path`. */
+    ref: (path: string) => refFor(files, path),
     /** A placement by the id its map gave it. */
     named: (id: string) => [...world.actors].find(actor => actor.id === id),
-    field: () => ofKind(world, 'actors/textInput')[0],
+    field: () => ofKind(world, files, 'actors/textInput')[0],
     /** Every form on screen — one, unless a screen behind opened another. */
-    fields: () => ofKind(world, 'actors/textInput'),
-    list: () => ofKind(world, 'actors/list')[0],
+    fields: () => ofKind(world, files, 'actors/textInput'),
+    list: () => ofKind(world, files, 'actors/list')[0],
     says: (actor: Actor) => actor.get(text as never) as unknown as string,
     listed: () => (
       world.actors,
-      ofKind(world, 'actors/list')[0]?.get(items as never) as unknown
+      ofKind(world, files, 'actors/list')[0]?.get(items as never) as unknown
     ),
     /** Type a run of letters, as the real keyboard does. */
     typeIn: (letters: string) => {
@@ -181,13 +187,15 @@ describe('Notes, the app', () => {
     // VIEW: the date is a number on the record and the words are a field
     // beside it, joined at the moment the list is built. Before records there
     // was one string doing both jobs (specs/RECORDS_PLAN.md).
-    const {world, named, tap, field, typeIn} = await play();
+    const {world, ref, named, tap, field, typeIn} = await play();
     tap(named('New')!);
     tap(field());
     typeIn('milk');
     tap(named('Save')!);
 
-    const notes = [...world.actors].filter(one => one.type === 'actors/note');
+    const notes = [...world.actors].filter(
+      one => one.type === ref('actors/note'),
+    );
     expect(notes).toHaveLength(1);
     const kept = Object.fromEntries(
       notes[0].ownProperties().map(one => [one.id, notes[0].get(one)]),
@@ -198,15 +206,15 @@ describe('Notes, the app', () => {
   it('keeps its records nowhere, so they are not on the screen', async () => {
     // `is data`: a record has fields and no place. Fifty notes are not fifty
     // things drawn behind the list showing them.
-    const {world, named, tap, field, typeIn} = await play();
+    const {world, ref, named, tap, field, typeIn} = await play();
     tap(named('New')!);
     tap(field());
     typeIn('milk');
     tap(named('Save')!);
 
     const drawn = world.renderSnapshot().map(state => state.actor.type);
-    expect(drawn).not.toContain('actors/note');
-    expect([...world.actors].some(one => one.type === 'actors/note')).toBe(
+    expect(drawn).not.toContain(ref('actors/note'));
+    expect([...world.actors].some(one => one.type === ref('actors/note'))).toBe(
       true,
     );
   });

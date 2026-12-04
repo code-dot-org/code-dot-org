@@ -13,6 +13,7 @@
 import type {Toolbox, ToolboxCategory} from '@code-dot-org/blockly';
 
 import {isActorData} from '../actors/actorData';
+import {pathFor} from '../runtime/fileIds';
 
 import {THIS_FIELD} from './eventSubject';
 import {EVENT_LOCAL_FIELD} from './fields/eventLocal';
@@ -256,11 +257,12 @@ export function traitValuesIn(contents: string): string[] {
  * events no other kind can hear (`eventChoicesForKind`).
  */
 export function kindDeclaredEvents(
+  files: Readonly<Record<string, string>>,
   owns: ReadonlyArray<{modulePath: string; events: readonly EventMeta[]}>,
 ): Set<string> {
   return new Set(
     owns
-      .filter(meta => meta.modulePath.startsWith('actors/'))
+      .filter(meta => pathFor(files, meta.modulePath).startsWith('actors/'))
       .flatMap(meta =>
         meta.events.filter(event => event.scope !== 'world').map(hatTypeOf),
       ),
@@ -281,7 +283,7 @@ export function kindFactsFrom(
 ): (module: string) => KindFacts | undefined {
   const byModule = new Map(owns.map(meta => [meta.modulePath, meta]));
   return module => {
-    const contents = files[`${module}.actor`];
+    const contents = files[`${pathFor(files, module)}.actor`];
     const meta = byModule.get(module);
     if (contents === undefined && !meta) {
       return undefined;

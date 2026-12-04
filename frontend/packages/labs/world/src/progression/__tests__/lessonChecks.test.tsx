@@ -15,6 +15,7 @@ import {describe, expect, it} from 'vitest';
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
+import {byPaths} from '../../__tests__/support/byPaths';
 import {compileProject} from '../../__tests__/support/compileProject';
 import {
   CREATED_HAT,
@@ -44,6 +45,7 @@ import type {ScreenProperty} from '../../blockly/screenData';
 import {importStockEffect} from '../../effect/importStockEffect';
 import {stockEffect} from '../../effect/stock';
 import {seedFor} from '../../files/newThing';
+import {referByIds} from '../../files/referByIds';
 import {importStockRule} from '../../rules/importStockRule';
 import {isRuleData, type RuleData} from '../../rules/ruleData';
 import {ruleDataOf, setPropertyDefault} from '../../rules/ruleEdits';
@@ -68,7 +70,8 @@ const check = async (id: TileId, source: MultiFileSource) => {
   if (!spec.run || !spec.passes) {
     throw new Error(`${id} has no check written`);
   }
-  const files = projectFiles(source);
+  // A solution here is written by path, as a fixture is (`referByIds`).
+  const files = projectFiles(referByIds(source));
   if (spec.inspect && !spec.inspect(files)) {
     return {passes: false, result: {samples: {}, console: []}};
   }
@@ -95,10 +98,12 @@ const check = async (id: TileId, source: MultiFileSource) => {
 const GAME = 'the game';
 
 const editing = (
-  source: MultiFileSource,
+  named: MultiFileSource,
   name: string,
   edit: (contents: string) => string,
 ): MultiFileSource => {
+  // Edited as written, by path; `check` names them by id again.
+  const source = byPaths(named);
   // An edit that changes nothing has missed what it was written against, and
   // a check that refuses the lesson unedited passes it anyway.
   const change = (contents: string) => {
@@ -1870,7 +1875,7 @@ const THIS_ACTOR = {block: {type: 'world_this_actor'}};
  */
 const playedOf = async (id: TileId, source: MultiFileSource) => {
   const {check: spec} = tile(id);
-  const {world} = await compileProject(projectFiles(source));
+  const {world} = await compileProject(projectFiles(referByIds(source)));
   return playCheck(world, spec.run!);
 };
 
@@ -2772,7 +2777,7 @@ describe('the placement-script lesson’s check', () => {
    * is shown to WORK before it is shown to be refused.
    */
   const signAfter = async (source: MultiFileSource) => {
-    const {world} = await compileProject(projectFiles(source));
+    const {world} = await compileProject(projectFiles(referByIds(source)));
     const {samples} = playCheck(world, tile('place/script').check.run!);
     return ((samples.said ?? []).at(-1) as unknown[] | undefined)?.[0];
   };

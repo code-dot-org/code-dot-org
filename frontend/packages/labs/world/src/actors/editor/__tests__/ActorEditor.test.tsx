@@ -12,7 +12,9 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {levelScreen} from '../../../__tests__/support/levelScreen';
+import {pathSlug} from '../../../blockly/ruleRegistry';
 import {WORLD_SCENARIOS} from '../../../fixtures/scenarios';
+import {refAt} from '../../../runtime/projectFiles';
 
 // The starter's project and its Player.
 const STARTER = WORLD_SCENARIOS.simple.source;
@@ -20,6 +22,8 @@ const PLAYER_ID = Object.values(STARTER.files).find(
   file => file.name === 'player.actor',
 )!.id;
 const PLAYER = STARTER.files[PLAYER_ID].contents;
+/** What the Player's own member block types are minted from: its id. */
+const PLAYER_SLUG = pathSlug(PLAYER_ID);
 let SOURCE: MultiFileSource = {
   ...STARTER,
   files: {
@@ -783,7 +787,7 @@ describe('what it is for (specs/ACTORS_AS_DATA_PLAN.md, step 3)', () => {
     const field = screen.getByLabelText('Acts like');
     const paths = [...field.querySelectorAll('option')].map(one => one.value);
     // Not itself.
-    expect(paths).not.toContain('actors/player');
+    expect(paths).not.toContain(PLAYER_ID);
     const other = paths.find(path => path !== '')!;
     fireEvent.change(field, {target: {value: other}});
     expect(written().actsLike).toBe(other);
@@ -796,12 +800,16 @@ describe('what it is for (specs/ACTORS_AS_DATA_PLAN.md, step 3)', () => {
           .getByLabelText('Acts like')
           .querySelectorAll('option'),
       ].map(one => one.value);
+    const coin = refAt(STARTER, 'actors/coin');
+    const scoreboard = refAt(STARTER, 'actors/scoreboard');
+    expect(coin).not.toBe('actors/coin');
+    expect(scoreboard).not.toBe('actors/scoreboard');
     const game = offered(open());
-    expect(game).toContain('actors/coin');
-    expect(game).not.toContain('actors/scoreboard');
+    expect(game).toContain(coin);
+    expect(game).not.toContain(scoreboard);
     const ui = offered(open(as({for: 'interface'})));
-    expect(ui).toContain('actors/scoreboard');
-    expect(ui).not.toContain('actors/coin');
+    expect(ui).toContain(scoreboard);
+    expect(ui).not.toContain(coin);
   });
 
   it('is a record, which has no look at all', () => {
@@ -1016,7 +1024,7 @@ describe('an event or block of its own (specs/ACTOR_BLOCKS_PLAN.md, step 3)', ()
           contents: levelScreen({
             blocks: {
               languageVersion: 0,
-              blocks: [{type: 'world_on_ActorsPlayer_HappensEvent'}],
+              blocks: [{type: `world_on_${PLAYER_SLUG}_HappensEvent`}],
             },
           }),
         },
@@ -1028,7 +1036,7 @@ describe('an event or block of its own (specs/ACTOR_BLOCKS_PLAN.md, step 3)', ()
       fireEvent.click(screen.getByRole('button', {name: 'Actor'}));
       const renamed = replaceSources.mock.calls[0][0].source.files[screenId];
       expect(JSON.parse(renamed.contents).blocks.blocks.blocks[0].type).toBe(
-        'world_on_ActorsPlayer_IsHurtEvent',
+        `world_on_${PLAYER_SLUG}_IsHurtEvent`,
       );
     } finally {
       SOURCE = before;

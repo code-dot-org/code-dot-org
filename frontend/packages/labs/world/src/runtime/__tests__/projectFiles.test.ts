@@ -3,12 +3,14 @@ import {describe, expect, it} from 'vitest';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {DEFAULT_PROJECT} from '../../constants';
-import {fileIdAt, projectFiles} from '../projectFiles';
+import {FILE_IDS} from '../fileIds';
+import {fileIdAt, projectFiles, refAt} from '../projectFiles';
 
 describe('projectFiles', () => {
   it('flattens the default project to folder-prefixed paths', () => {
     const files = projectFiles(DEFAULT_PROJECT.source);
     expect(Object.keys(files).sort()).toEqual([
+      FILE_IDS,
       'actors/ball.actor',
       'actors/coin.actor',
       'actors/crawler.actor',
@@ -40,9 +42,14 @@ describe('projectFiles', () => {
       'sprites/coinSpin.sheet',
     ]);
     // The Main Screen is a map document holding the Viewport, and the level
-    // it shows is a map of its own.
-    expect(files['screens/main.screen']).toContain('actors/viewport');
-    expect(files['maps/main.map']).toContain('actors/player');
+    // it shows is a map of its own; each names the kind by its file's id.
+    const source = DEFAULT_PROJECT.source;
+    const viewport = refAt(source, 'actors/viewport');
+    const player = refAt(source, 'actors/player');
+    expect(source.files[viewport]?.name).toBe('viewport.actor');
+    expect(source.files[player]?.name).toBe('player.actor');
+    expect(files['screens/main.screen']).toContain(`"${viewport}"`);
+    expect(files['maps/main.map']).toContain(`"${player}"`);
   });
 
   it('nests through multiple folder levels', () => {
@@ -62,7 +69,10 @@ describe('projectFiles', () => {
       },
       openFiles: [],
     };
-    expect(projectFiles(source)).toEqual({'a/b/deep.js': 'x'});
+    expect(projectFiles(source)).toEqual({
+      'a/b/deep.js': 'x',
+      [FILE_IDS]: JSON.stringify({f: 'a/b/deep.js'}),
+    });
   });
 
   it('returns an empty map for undefined source', () => {

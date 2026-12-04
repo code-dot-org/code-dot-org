@@ -72,8 +72,10 @@ export function rewriteWorkspace(
   // stand for (`actorData.keyRows`), and so do a rule's, whose bodies are
   // among them (`ruleData.ruleKeyRows`).
   if (isActorData(parsed)) {
+    // Its blocks and every body its keys hold (a drawing, a step), then the
+    // keys a row stands for.
+    walk(parsed);
     const rows = keyRows(parsed);
-    walk(parsed.blocks);
     walk(rows);
     parsed = withKeyRows(parsed, rows);
   } else if (isRuleData(parsed)) {

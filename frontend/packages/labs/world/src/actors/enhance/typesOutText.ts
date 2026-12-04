@@ -40,6 +40,7 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
+import {pathAt} from '../../runtime/projectFiles';
 import type {ActorData} from '../actorData';
 import {typewriterFor, TYPEWRITER_TRAITS} from '../typewriter';
 
@@ -65,8 +66,13 @@ const LABEL = 'actors/label';
  * `acts like` is where a Button and a Speech Box get their `text` from, and
  * an actor that neither is nor acts like a Label has no `text` to reveal.
  */
-const hasWords = (data: ActorData | undefined, path: string): boolean =>
-  path === LABEL || data?.actsLike === LABEL;
+const hasWords = (
+  source: MultiFileSource,
+  data: ActorData | undefined,
+  path: string,
+): boolean =>
+  path === LABEL ||
+  (data?.actsLike !== undefined && pathAt(source, data.actsLike) === LABEL);
 
 /**
  * Whether this actor already has a typewriter.
@@ -93,7 +99,7 @@ export const typesOutTextEnhancement: Enhancement = {
     // acts like one has no `text`, and the typewriter would name a setter for
     // a property it has not got.
     const actor = actorAt(source, target);
-    if (actor && !hasWords(actor, target.path)) {
+    if (actor && !hasWords(source, actor, target.path)) {
       return 'This actor has no words to type out. A Label, a Button or a Speech Box has, and so does anything that acts like a Label.';
     }
     return undefined;

@@ -43,6 +43,7 @@ import {
 } from '../../engine/core/theme';
 import {STYLED} from '../../engine/rules/styled';
 import {MAIN_SCREEN_PATH} from '../../mainWorld';
+import {pathFor, refFor} from '../../runtime/fileIds';
 import {
   isActorData,
   writeValue,
@@ -114,7 +115,8 @@ export function declarationsOf(files: Files): Declarations {
   const blockKeyOf = new Map<string, string>();
   for (const [path, contents] of Object.entries(files)) {
     if (path.endsWith('.actor')) {
-      const modulePath = path.replace(/\.actor$/, '');
+      // By its id, which its member block types are minted from (`fileIds`).
+      const modulePath = refFor(files, path.replace(/\.actor$/, ''));
       const meta = parseActorOwnMeta(modulePath, contents);
       for (const property of meta?.properties ?? []) {
         const key = `${pathSlug(modulePath)}_${property.ref.exportName}`;
@@ -209,7 +211,7 @@ export function ancestry(files: Files, actorPath: string): string[] {
     }
     seen.add(at);
     line.push(at);
-    at = actorIn(files[`${at}.actor`])?.actsLike;
+    at = actorIn(files[`${pathFor(files, at)}.actor`])?.actsLike;
   }
   return line;
 }
@@ -217,7 +219,8 @@ export function ancestry(files: Files, actorPath: string): string[] {
 /** Whether an actor file, or one it acts like, declares a drawing. */
 export function declaresDrawing(files: Files, actorPath: string): boolean {
   return ancestry(files, actorPath).some(
-    one => drawingOf(actorIn(files[`${one}.actor`])) !== undefined,
+    one =>
+      drawingOf(actorIn(files[`${pathFor(files, one)}.actor`])) !== undefined,
   );
 }
 
@@ -533,7 +536,7 @@ export function readDrawing(
   // this file's own rows alone would draw nothing (`ActorBuilder.actsLike`).
   const lineage = ancestry(files, actorPath);
   const actors = lineage
-    .map(one => actorIn(files[`${one}.actor`]))
+    .map(one => actorIn(files[`${pathFor(files, one)}.actor`]))
     .filter((data): data is ActorData => data !== undefined);
   // The NEAREST drawing wins, which is what the builder does: a child's own
   // drawing replaces an inherited picture, and one that says nothing keeps

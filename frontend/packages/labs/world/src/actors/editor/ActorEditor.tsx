@@ -60,6 +60,7 @@ import {gameModuleOf} from '../../mainWorld';
 import mapStyles from '../../mapEditor/mapEditor.module.css';
 import {useAfterImport} from '../../mapEditor/useAfterImport';
 import {StepPageView} from '../../rules/editor/StepPage';
+import {pathFor, refFor} from '../../runtime/fileIds';
 import type {PlacementLook} from '../../runtime/messages';
 import {
   filePath,
@@ -215,7 +216,8 @@ export const ActorEditor = (props: CustomEditorProps) => {
     [currentSources],
   );
   const path = filePath(currentSources.source, fileId) ?? '';
-  const modulePath = path.replace(/\.actor$/, '');
+  // The actor as everything names it: by its file's id (`fileIds`).
+  const modulePath = refFor(files, path.replace(/\.actor$/, ''));
 
   // The file as last written here, and as the project holds it: a change
   // from outside (an enhancement, a rename) is taken up, and an echo of a
@@ -908,7 +910,8 @@ export const ActorEditor = (props: CustomEditorProps) => {
     () =>
       projectActorOptions(files).filter(
         ([, path]) =>
-          path !== modulePath && purposeOf(files[`${path}.actor`]) === purpose,
+          path !== modulePath &&
+          purposeOf(files[`${pathFor(files, path)}.actor`]) === purpose,
       ),
     [files, modulePath, purpose],
   );
@@ -1479,7 +1482,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                       setEnhanceAt(null);
                       void requestActorEnhance({
                         kind: 'actor',
-                        path: modulePath,
+                        path: path.replace(/\.actor$/, ''),
                         name: data.name,
                       });
                     }}

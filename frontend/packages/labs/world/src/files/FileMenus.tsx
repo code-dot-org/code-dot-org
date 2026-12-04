@@ -78,7 +78,13 @@ import {layerName} from '../mapEditor/mapModel';
 import {projectWorldLayers} from '../mapEditor/worldLayers';
 import {folderIn} from '../projectWrite';
 import {resolveRuleContents} from '../rules/ruleReference';
-import {fileIdAt, filePath, projectFiles} from '../runtime/projectFiles';
+import {modulePathOf} from '../runtime/fileIds';
+import {
+  fileIdAt,
+  filePath,
+  pathAt,
+  projectFiles,
+} from '../runtime/projectFiles';
 
 import {actorUses, withoutPlacementsOf} from './actorUses';
 import {DrawPictureDialog} from './DrawPictureDialog';
@@ -514,8 +520,7 @@ export const FileMenus = () => {
         // file was there BEFORE decides which act this is.
         const had = fileIdAt(from, `${ACTORS_FOLDER}/${stock.id}.actor`);
         const imported = importStockActor(from, stock);
-        const id = fileIdAt(imported.source, `${imported.path}.actor`);
-        const file = id ? imported.source.files[id] : undefined;
+        const file = imported.source.files[imported.ref];
         if (!file) {
           return undefined;
         }
@@ -553,7 +558,7 @@ export const FileMenus = () => {
         const where =
           had !== undefined
             ? `${ACTORS_FOLDER}/${stemOf(fileName)}`
-            : imported.path;
+            : modulePathOf(filePath(next, file.id) ?? '');
         return {source: dressed(next, fileName, draft), path: where};
       }
 
@@ -852,15 +857,17 @@ export const FileMenus = () => {
    * is left as it is.
    */
   useEffect(() => {
-    setActorDeleteHandler(async path => {
+    setActorDeleteHandler(async named => {
       const source = live.current;
+      // Asked by id, as the palette names an actor, or by path (`fileIds`).
+      const path = pathAt(source, named);
       const fileId = fileIdAt(source, `${path}.actor`);
       const file = fileId ? source.files[fileId] : undefined;
       if (isReadOnly || !fileId || !file) {
         return undefined;
       }
       await thenAsk();
-      const named = (ids: string[]) =>
+      const listed = (ids: string[]) =>
         ids
           .map(
             id => config.fileLabel?.(source.files[id]) ?? source.files[id].name,
@@ -870,10 +877,10 @@ export const FileMenus = () => {
       const message = [
         `Delete ${config.fileLabel?.(file) ?? file.name}? This cannot be undone.`,
         placedIn.length
-          ? `It goes from where it is placed: ${named(placedIn)}.`
+          ? `It goes from where it is placed: ${listed(placedIn)}.`
           : '',
         namedIn.length
-          ? `Code in ${named(namedIn)} names it, and will stop working where it does.`
+          ? `Code in ${listed(namedIn)} names it, and will stop working where it does.`
           : '',
       ]
         .filter(Boolean)
@@ -888,7 +895,7 @@ export const FileMenus = () => {
         ...currentSources,
         source: deleteFile(withoutPlacementsOf(live.current, path), fileId),
       });
-      return path;
+      return named;
     });
     return () => setActorDeleteHandler(null);
   }, [isReadOnly, thenAsk, config, confirm, replaceSources, currentSources]);

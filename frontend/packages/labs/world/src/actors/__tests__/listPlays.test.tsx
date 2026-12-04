@@ -14,7 +14,9 @@ import {compileProject} from '../../__tests__/support/compileProject';
 import {levelScreen} from '../../__tests__/support/levelScreen';
 import {RotationProperty, type Actor, type Property} from '../../engine';
 import {KEY_REPEAT_DELAY, KEY_REPEAT_INTERVAL} from '../../engine/core/keys';
+import {referByIds} from '../../files/referByIds';
 import {EMPTY_APP_PROJECT} from '../../fixtures/scenarios';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {importStockActor} from '../importStockActor';
 import {stockActorById} from '../stock';
@@ -175,10 +177,10 @@ const project = (
       {id: 'listPlace', name: 'place', type: 'Number'},
     ],
   });
-  return {
+  return referByIds({
     ...source,
     files: {...source.files, [main.id]: {...main, contents: world}},
-  };
+  });
 };
 
 describe('a List', () => {
@@ -189,14 +191,17 @@ describe('a List', () => {
       words?: readonly string[];
     } = {},
   ) => {
-    const {world, modules} = await compileProject(
-      projectFiles(
-        project(options.canRemove ?? true, options.boxHeight, options.words),
-      ),
+    const files = projectFiles(
+      project(options.canRemove ?? true, options.boxHeight, options.words),
     );
+    const {world, modules} = await compileProject(files);
     const actors = [...world.actors] as Actor[];
-    const list = actors.find(actor => actor.type === 'actors/list')!;
-    const label = actors.find(actor => actor.type === 'actors/label')!;
+    const list = actors.find(
+      actor => actor.type === refFor(files, 'actors/list'),
+    )!;
+    const label = actors.find(
+      actor => actor.type === refFor(files, 'actors/label'),
+    )!;
     const scroll = modules['actors/list'].ScrollProperty as Property<number>;
     const rows = modules['actors/list'].ItemsProperty as Property<string[]>;
     const highlighted = modules['actors/list']

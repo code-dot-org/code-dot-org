@@ -41,11 +41,12 @@ const named = (source: MultiFileSource, name: string) =>
 
 describe('importStockActor', () => {
   it('writes the actor into actors/, where the dropdown looks', () => {
-    const {source, path} = importStockActor(project(), label);
+    const {source, ref} = importStockActor(project(), label);
 
     expect(named(source, 'label.actor')?.folderId).toBe('actors');
     expect(named(source, 'label.actor')?.language).toBe('actor');
-    expect(path).toBe('actors/label');
+    expect(ref).toBe(named(source, 'label.actor')?.id);
+    expect(ref).toMatch(/^f[0-9a-f]{12}$/);
   });
 
   it('writes a workspace that parses back', () => {
@@ -91,10 +92,10 @@ describe('importStockActor', () => {
     // the stock one, silently. Importing twice is a no-op that hands back what
     // is already in the project.
     const mine = project({f1: {name: 'label.actor', folderId: 'actors'}});
-    const {source, path} = importStockActor(mine, label);
+    const {source, ref} = importStockActor(mine, label);
 
     expect(named(source, 'label.actor')?.contents).toBe('{}');
-    expect(path).toBe('actors/label');
+    expect(ref).toBe('f1');
     expect(
       Object.values(source.files).filter(file => file.name === 'label.actor'),
     ).toHaveLength(1);

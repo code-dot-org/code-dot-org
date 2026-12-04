@@ -10,10 +10,10 @@ import {describe, expect, it} from 'vitest';
 
 import {compileProject} from '../../../__tests__/support/compileProject';
 import {WORLD_SCENARIOS} from '../../../fixtures/scenarios';
-import {fileIdAt, projectFiles} from '../../../runtime/projectFiles';
+import {fileIdAt, projectFiles, refAt} from '../../../runtime/projectFiles';
 import {importStockActor} from '../../importStockActor';
 import {stockActorById} from '../../stock';
-import {collectsEnhancement} from '../collects';
+import {enhanceWith, type EnhanceTarget} from '../enhancements';
 import {boardPath, scoreboardEnhancement} from '../scoreboard';
 
 const GAME = {kind: 'game' as const, path: 'screens/main', name: 'My Game'};
@@ -31,6 +31,13 @@ const withActors = () => {
   }
   return source;
 };
+
+/** One row as the shelf applies it, its paths turned to ids. */
+const enhance = (
+  source: ReturnType<typeof withActors>,
+  target: EnhanceTarget,
+  row: string,
+) => enhanceWith(source, target, {picked: [row], answers: {}});
 
 const at = (source: ReturnType<typeof withActors>, path: string) => {
   const id = fileIdAt(source, path);
@@ -89,10 +96,10 @@ describe('the scoreboard enhancement, as edits', () => {
   });
 
   it('does nothing the second time', () => {
-    const once = scoreboardEnhancement.apply(withActors(), GAME);
+    const once = enhance(withActors(), GAME, 'scoreboard');
     expect(scoreboardEnhancement.applied(once, GAME)).toBe(true);
 
-    const twice = scoreboardEnhancement.apply(once, GAME);
+    const twice = enhance(once, GAME, 'scoreboard');
     expect(at(twice, 'screens/main.screen')).toBe(
       at(once, 'screens/main.screen'),
     );
@@ -111,15 +118,16 @@ describe('the pair, played', () => {
 
   /** A player standing on a coin, on the map, with a scoreboard watching. */
   const game = () => {
-    let source = collectsEnhancement.apply(withActors(), PLAYER);
-    source = scoreboardEnhancement.apply(source, GAME);
+    let source = enhance(withActors(), PLAYER, 'collects');
+    source = enhance(source, GAME, 'scoreboard');
     const mapId = fileIdAt(source, 'maps/main.map')!;
     const map = JSON.parse(source.files[mapId].contents);
+    const ref = (path: string) => refAt(source, path);
     map.actors = [
       ...map.actors,
-      place('actors/ground', 'Ground', 100, 200),
-      place('actors/coin', 'Coin', 100, 100),
-      place('actors/player', 'Player', 100, 100),
+      place(ref('actors/ground'), 'Ground', 100, 200),
+      place(ref('actors/coin'), 'Coin', 100, 100),
+      place(ref('actors/player'), 'Player', 100, 100),
     ];
     return {
       ...source,

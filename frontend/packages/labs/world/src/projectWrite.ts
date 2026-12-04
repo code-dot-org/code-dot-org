@@ -12,8 +12,10 @@
 // renamed would leave two files with one name for the blocks that reference it
 // to fail to tell apart.
 
-import {createNewFolder, getNextFileId} from '@code-dot-org/codebridge';
+import {createNewFolder} from '@code-dot-org/codebridge';
 import type {MultiFileSource} from '@code-dot-org/core/api';
+
+import {newFileId} from './runtime/fileIds';
 
 /** A folder id by name, creating a top-level folder if the project lacks one. */
 export function folderIn(
@@ -69,7 +71,7 @@ export function writeFile(
   if (hasFile(source, folderId, file.name)) {
     return source;
   }
-  const id = getNextFileId(Object.values(source.files));
+  const id = newFileId(source);
   return {
     ...source,
     files: {

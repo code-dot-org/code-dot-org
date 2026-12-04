@@ -8,8 +8,10 @@
 // never writes over a theme the project already has. A learner who has been
 // editing `modern.style` and clicks Modern again keeps their edits.
 
-import {createNewFolder, getNextFileId} from '@code-dot-org/codebridge';
+import {createNewFolder} from '@code-dot-org/codebridge';
 import type {MultiFileSource} from '@code-dot-org/core/api';
+
+import {newFileId} from '../runtime/fileIds';
 
 import {STOCK_STYLES, type StockStyle} from './stock';
 
@@ -52,7 +54,7 @@ export function importStockStyle(
   if (alreadyImported(current, style.id)) {
     return {source: current, path};
   }
-  const fileId = getNextFileId(Object.values(current.files));
+  const fileId = newFileId(current);
   return {
     source: {
       ...current,

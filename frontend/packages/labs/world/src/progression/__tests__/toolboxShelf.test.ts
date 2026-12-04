@@ -12,9 +12,10 @@
 import {describe, expect, it} from 'vitest';
 
 import type {ActorData} from '../../actors/actorData';
-import {buildDomainPalette} from '../../blockly/domainBlocks';
+import {buildDomainPalette, pathSlug} from '../../blockly/domainBlocks';
 import {projectOwnMetas, projectRuleMetas} from '../../blockly/projectModules';
 import {clickableNames, placeNamed} from '../../callouts/places';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {TILES} from '../catalogue';
 import {GRANTED_BY, tile} from '../index';
@@ -432,7 +433,7 @@ describe('the earned set', () => {
 });
 
 describe('a property the learner just declared', () => {
-  // Its get and set are minted from the declaring file's path and the name
+  // Its get and set are minted from the declaring file and the name
   // typed into the block, so no tile can grant them and nothing knows them
   // ahead of time — and they land in the Actor drawer, which IS earned. Gated
   // by the ordinary rule they would be hidden the moment they appeared, which
@@ -525,6 +526,13 @@ describe('a property the learner just declared', () => {
       'actors/lamp.actor',
       'world_actor',
     );
-    expect(offered.has('world_get_ActorsLamp_LivesProperty')).toBe(true);
+    // Minted from the Lamp's file id, as everything names it (`fileIds`).
+    const lamp = pathSlug(
+      refFor(
+        projectFiles(LESSONS['memory/actor-state']!.source),
+        'actors/lamp',
+      ),
+    );
+    expect(offered.has(`world_get_${lamp}_LivesProperty`)).toBe(true);
   });
 });

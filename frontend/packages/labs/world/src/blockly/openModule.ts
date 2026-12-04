@@ -115,6 +115,10 @@ export function fileIdForModule(
   source: MultiFileSource,
   modulePath: string,
 ): string | undefined {
+  // A reference to an actor is its file's id already (`runtime/fileIds`).
+  if (source.files[modulePath]) {
+    return modulePath;
+  }
   for (const extension of OPENABLE_EXTENSIONS.map(kind => `.${kind}`)) {
     const wanted = `${modulePath}${extension}`;
     const found = Object.keys(source.files).find(

@@ -5,23 +5,23 @@
 // inside the file, and the file's own stem, because a file whose name has
 // nothing to do with the thing in it is a confusion nothing should start.
 //
-// WHAT THAT COSTS is every reference. Nothing in this lab records where a
-// reference lives, so a rename has to go and find them:
+// AN ACTOR COSTS NOTHING MORE. It is named by its file's id, and its member
+// block types are minted from that id, so nothing that names it changes
+// (specs/KIND_IDS_PLAN.md).
 //
-//   a MODULE PATH   `actors/player`, on the fields that place an actor, filter
-//                   an event, count a kind, load a map, add an effect. Also in
-//                   a `.map`, which is not a workspace and needs its own pass.
+// Anything else costs every reference. Nothing in this lab records where one
+// lives, so a rename has to go and find them:
+//
+//   a MODULE PATH   `maps/level1`, `effects/ripple`, on the fields that load a
+//                   map or add an effect. Also in a `.map` or `.screen`, which
+//                   is not a workspace and needs its own pass.
 //   a FILE NAME     `ball.png`, `coin.mp3` — an asset is named by its file, and
 //                   a spritesheet cell carries `#3` on the end of it.
-//   a BLOCK TYPE    an actor's own properties and blocks are minted from its
-//                   path (`pathSlug`), so `world_get_ActorsPlayer_IdProperty`
-//                   becomes `world_get_ActorsHero_IdProperty` and every saved
-//                   block holding the old one would be a stand-in.
 //   a RULE's NAME   which is a reference in itself, and already has a rename
 //                   that carries (`blockly/renameRule`).
 //
 // TEXT IS LEFT ALONE. The walk touches fields, and a `text` block's field is
-// prose: a `log` that says "actors/player" is a sentence about the project, not
+// prose: a `log` that says "maps/level1" is a sentence about the project, not
 // a reference to it.
 
 import type {MultiFileSource, ProjectFile} from '@code-dot-org/core/api';
@@ -30,7 +30,7 @@ import {pathSlug} from '../blockly/domainBlocks';
 import {renameRuleInSource} from '../blockly/renameRule';
 import {mapWorkspaces, rewriteWorkspace} from '../blockly/rewriteWorkspaces';
 import {namedRootOf} from '../blockly/topBlocks';
-import {ENTRY_FILE} from '../constants';
+import {entryFileOf} from '../mainWorld';
 import {writeScreenName} from '../mapEditor/screenProperties';
 import {resolveRuleContents} from '../rules/ruleReference';
 
@@ -41,7 +41,7 @@ export const SAYS_WORDS = new Set(['text', 'world_print']);
 
 /** Member block types: `world_get_<owner>_<member>` (`renameRule`). */
 export const MEMBER_TYPE =
-  /^(world_(?:get|set|do|query|on|push|drop))_([A-Za-z0-9]+)_(.+)$/;
+  /^(world_(?:get|set|do|query|on|push|drop|emit|cut|add|remove|clear))_([A-Za-z0-9]+)_(.+)$/;
 
 /** The extension a file's name ends with, without the dot. */
 const extensionOf = (name: string): string => name.split('.').pop() ?? '';
@@ -192,7 +192,7 @@ export function renameThing(
   }
   // The game's own file keeps its name (`entryFileOf`).
   const at = `${source.folders[file.folderId]?.name}/${file.name}`;
-  const entry = at === ENTRY_FILE;
+  const entry = at === entryFileOf();
   const toFileName = entry ? file.name : `${stem}.${extension}`;
 
   const clash = Object.values(source.files).find(
@@ -243,7 +243,12 @@ export function renameThing(
     files: {...next.files, [file.id]: {...current, name: toFileName, contents}},
   };
 
-  if (toFileName !== file.name) {
+  // An actor is named by its file's id, which a rename leaves alone, so
+  // nothing that names it changes (`runtime/fileIds`).
+  const isActor =
+    file.name.endsWith('.actor') &&
+    source.folders[file.folderId]?.name === 'actors';
+  if (toFileName !== file.name && !isActor) {
     const references = referencesOf(source, file, toFileName);
     if (references) {
       next = renameReferences(next, references);

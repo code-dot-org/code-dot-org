@@ -5,6 +5,7 @@ import {describe, expect, it} from 'vitest';
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
+import {FILE_IDS} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {followPlaces, placePicture, withPlacePicture} from '../placePicture';
 
@@ -42,7 +43,12 @@ describe('a place’s picture', () => {
 
   it('is no part of the program, so drawing one does not recompile', () => {
     const pictured = withPlacePicture(project(), '1', PICTURE);
-    expect(Object.keys(projectFiles(pictured))).toEqual(['maps/main.map']);
+    const files = projectFiles(pictured);
+    expect(Object.keys(files).filter(key => key !== FILE_IDS)).toEqual([
+      'maps/main.map',
+    ]);
+    // Nor is it in the id table, which changes when a file is added.
+    expect(files[FILE_IDS]).toBe(projectFiles(project())[FILE_IDS]);
   });
 
   it('goes where its place goes, and with it', () => {

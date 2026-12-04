@@ -38,6 +38,7 @@ import {importStockActor} from '../../importStockActor';
 import {stockActorById} from '../../stock';
 import {
   ENHANCEMENTS,
+  enhanceWith,
   type Enhancement,
   type EnhanceTarget,
 } from '../enhancements';
@@ -97,6 +98,18 @@ const wroteSomething = (before: Source, after: Source): boolean => {
   );
 };
 
+/** One row applied as the wizard applies it, its paths turned to ids. */
+const applyRow = (
+  row: Enhancement,
+  source: Source,
+  target: EnhanceTarget,
+  answer: string | undefined,
+): Source =>
+  enhanceWith(source, target, {
+    picked: [row.id],
+    answers: answer === undefined ? {} : {[row.id]: answer},
+  });
+
 /** The first answer a row's question offers, when it asks one. */
 const answerFor = (
   row: Enhancement,
@@ -124,7 +137,7 @@ const unlocked = (base: Source, target: EnhanceTarget): Source => {
     ) {
       continue;
     }
-    source = row.apply(source, target, answerFor(row, source, target));
+    source = applyRow(row, source, target, answerFor(row, source, target));
   }
   return source;
 };
@@ -166,7 +179,7 @@ const checkShelf = (
       continue;
     }
 
-    const after = row.apply(source, target, answer);
+    const after = applyRow(row, source, target, answer);
     if (!wroteSomething(source, after)) {
       wroteNothing.push(row.id);
       continue;

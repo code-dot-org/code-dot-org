@@ -15,11 +15,16 @@ import {describe, expect, it} from 'vitest';
 import {compileProject} from '../../__tests__/support/compileProject';
 import type {Actor, World} from '../../engine';
 import {ContentProperty, ScrollProperty} from '../../engine';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {WORLD_SCENARIOS} from '../scenarios';
 
-const ofKind = (world: World, kind: string): Actor[] =>
-  [...world.actors].filter(actor => actor.type === kind);
+const ofKind = (
+  world: World,
+  files: Readonly<Record<string, string>>,
+  kind: string,
+): Actor[] =>
+  [...world.actors].filter(actor => actor.type === refFor(files, kind));
 
 /**
  * A tape where BOLD IS TWICE AS WIDE, so a measurement that forgot the weight
@@ -32,9 +37,8 @@ const boldIsWider = (words: string, size: number, weight?: 'bold') =>
   words.length * (size / 2) * (weight === 'bold' ? 2 : 1);
 
 const play = async (measure?: typeof boldIsWider) => {
-  const {world, modules} = await compileProject(
-    projectFiles(WORLD_SCENARIOS.interface.source),
-  );
+  const files = projectFiles(WORLD_SCENARIOS.interface.source);
+  const {world, modules} = await compileProject(files);
   if (measure) {
     world.useTextMetrics(measure);
   }
@@ -47,6 +51,8 @@ const play = async (measure?: typeof boldIsWider) => {
   return {
     world,
     modules,
+    /** The actors of the kind at module path `kind`. */
+    ofKind: (kind: string) => ofKind(world, files, kind),
     named: (id: string) => [...world.actors].find(actor => actor.id === id),
     says: (actor: Actor) => actor.get(text as never) as unknown as string,
     at,
@@ -82,7 +88,7 @@ const play = async (measure?: typeof boldIsWider) => {
 
 describe('the Interface Kit', () => {
   it('places every control it means to, and they all come up', async () => {
-    const {world} = await play();
+    const {ofKind} = await play();
     for (const kind of [
       'actors/panel',
       'actors/label',
@@ -96,7 +102,7 @@ describe('the Interface Kit', () => {
       'actors/scrollView',
       'actors/speechBox',
     ]) {
-      expect(ofKind(world, kind).length, kind).toBeGreaterThan(0);
+      expect(ofKind(kind).length, kind).toBeGreaterThan(0);
     }
   }, 60000);
 
@@ -180,7 +186,7 @@ describe('the Interface Kit', () => {
 
   it('puts real actors in the Scroll View, not rows of words', async () => {
     // The case a List cannot answer: each row is a Label and a Toggle.
-    const {world} = await play();
-    expect(ofKind(world, 'actors/toggle').length).toBeGreaterThan(1);
+    const {ofKind} = await play();
+    expect(ofKind('actors/toggle').length).toBeGreaterThan(1);
   }, 60000);
 });

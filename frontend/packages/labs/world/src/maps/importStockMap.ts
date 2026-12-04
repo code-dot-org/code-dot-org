@@ -13,12 +13,14 @@
 // even for a map the project already holds, because the reason to run the
 // import again is that something is missing (specs/MAP_EVENTS_PLAN.md).
 
-import {createNewFolder, getNextFileId} from '@code-dot-org/codebridge';
+import {createNewFolder} from '@code-dot-org/codebridge';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {importStockActor} from '../actors/importStockActor';
 import {stockActorById} from '../actors/stock';
+import {referByIds} from '../files/referByIds';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
+import {newFileId} from '../runtime/fileIds';
 import {fileIdAt} from '../runtime/projectFiles';
 
 import {declareScreenEvents} from './declareEvents';
@@ -115,9 +117,10 @@ export function importStockMap(
   if (alreadyImported(current, placed.folderId, `${map.id}.${extension}`)) {
     return {source: current, path};
   }
-  const fileId = getNextFileId(Object.values(current.files));
+  const fileId = newFileId(current);
   return {
-    source: {
+    // Its placements name the stock actors by path (`referByIds`).
+    source: referByIds({
       ...current,
       files: {
         ...current.files,
@@ -129,7 +132,7 @@ export function importStockMap(
           folderId: placed.folderId,
         },
       },
-    },
+    }),
     path,
   };
 }

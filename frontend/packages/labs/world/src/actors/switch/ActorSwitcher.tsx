@@ -25,6 +25,7 @@ import {projectActorOptions} from '../../blockly/projectModules';
 import {requestFileAct} from '../../files/fileActs';
 import {Switcher, type SwitcherItem} from '../../layout/Switcher';
 import {gameModuleOf} from '../../mainWorld';
+import {pathFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {useWorldRuntime} from '../../runtime/WorldRuntimeContext';
 import {purposeOf, type ActorPurpose} from '../actorPurpose';
@@ -69,7 +70,9 @@ export const ActorSwitcher = ({
     // shared registry holds are set by a code editor, and none may be open.
     const icons = projectActorIcons(files);
     const all = options.flatMap(([name, path]) => {
-      const fileId = fileIdForModule(source, path);
+      // An option's value is the file's id (`fileIds`); a path, in a map of
+      // files written by hand.
+      const fileId = source.files[path] ? path : fileIdForModule(source, path);
       return fileId
         ? [
             {
@@ -80,7 +83,7 @@ export const ActorSwitcher = ({
                 picture:
                   actorIconImage(icons[path] ?? '') ?? actorPicture(path),
               },
-              purpose: purposeOf(files[`${path}.actor`]),
+              purpose: purposeOf(files[`${pathFor(files, path)}.actor`]),
             },
           ]
         : [];

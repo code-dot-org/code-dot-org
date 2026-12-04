@@ -34,6 +34,7 @@ import {parseTrack, type Timeline} from '../engine/core/keyframes';
 import {DEFAULT_LAYER_ID} from '../engine/core/Layer';
 import {FILE_ICONS} from '../fileIcons';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
+import {projectPath} from '../runtime/fileIds';
 import {VIEWPORT_TILES} from '../runtime/viewport';
 import {IMPORT_SOUND_VALUE} from '../sound/soundImport';
 
@@ -1675,7 +1676,11 @@ const defineEventBlock = (event: EventMeta) => {
         const self = (generator as {__ruleModule?: string}).__ruleModule;
         // An actor's code hears only that actor (specs/ACTOR_SUBJECT_PLAN.md);
         // a kind here is misplaced, and nothing hears it.
-        if (kind && (inPlacement(generator) || self?.startsWith('actors/'))) {
+        if (
+          kind &&
+          (inPlacement(generator) ||
+            (self !== undefined && projectPath(self).startsWith('actors/')))
+        ) {
           return '';
         }
         if (kind && inMap) {

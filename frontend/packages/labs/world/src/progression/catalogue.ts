@@ -51,10 +51,12 @@
 // is reachable from Origin, and that a region's tiles touch each other.
 
 import {actorDataOf, type ActorStep} from '../actors/actorData';
+import {pathSlug} from '../blockly/ruleRegistry';
 import {projectWorldLayers} from '../mapEditor/worldLayers';
 import {isRuleData, type RuleData} from '../rules/ruleData';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {stockRule} from '../rules/stock';
+import {refFor} from '../runtime/fileIds';
 
 import {sectorCell, type Axial} from './hex';
 import {FOUNDATIONS, GENRES} from './regions';
@@ -810,7 +812,9 @@ export const TILES: readonly Tile[] = [
       },
       inspect: files =>
         Boolean(actorDataOf(files['actors/lamp.actor'] ?? '')?.properties) &&
-        gameText(files).includes('world_get_ActorsLamp_'),
+        gameText(files).includes(
+          `world_get_${pathSlug(refFor(files, 'actors/lamp'))}_`,
+        ),
       passes: ({samples}) => {
         const said = lastList<string>(samples.said);
         return said.length === 2 && said[0] !== said[1];
@@ -1232,13 +1236,13 @@ export const TILES: readonly Tile[] = [
       run: {probes: {view: {kind: 'cameras'}}, trace: [{seconds: 0.1}]},
       inspect: files => {
         const layers = mainMapLayers(files);
-        const score = 'actors/score';
+        const score = refFor(files, 'actors/score');
+        const hill = refFor(files, 'actors/hill');
         return (
           screenPlacementKinds(files).includes(score) &&
           !layers.some(layer => layer.holds.includes(score)) &&
           layers.some(
-            layer =>
-              (layer.depth ?? 1) > 1 && layer.holds.includes('actors/hill'),
+            layer => (layer.depth ?? 1) > 1 && layer.holds.includes(hill),
           )
         );
       },

@@ -14,7 +14,7 @@ import {PositionProperty} from '../../engine/rules/spatial';
 import {entryFileOf} from '../../mainWorld';
 import {lessonChannel} from '../../progression/lessonRoute';
 import {LESSONS} from '../../progression/lessons';
-import {projectFiles} from '../../runtime/projectFiles';
+import {projectFiles, refAt} from '../../runtime/projectFiles';
 import {VIEWPORT_TILES} from '../../runtime/viewport';
 import {
   WORLD_SCENARIOS,
@@ -171,7 +171,8 @@ describe('the scenario catalogue', () => {
     const text = modules['actors/label'].TextProperty as never;
     const label = [...world.actors].find(actor => actor.id === 'Score')!;
     world.tick(1 / 60);
-    const coin = [...world.actors].find(actor => actor.type === 'actors/coin')!;
+    const coinKind = refAt(WORLD_SCENARIOS.tapper.source, 'actors/coin');
+    const coin = [...world.actors].find(actor => actor.type === coinKind)!;
     // The level is the screen's size, so a point in it is a point on screen.
     const at = coin.get(PositionProperty);
 
@@ -375,7 +376,7 @@ describe('the scenario catalogue', () => {
         'Camera Follow#FollowsTrait',
         'Camera Confined#ConfinedToTheMapTrait',
       ],
-      values: [{value: 'actors/bird'}],
+      values: [{value: refAt(WORLD_SCENARIOS.flappy.source, 'actors/bird')}],
     });
   });
 

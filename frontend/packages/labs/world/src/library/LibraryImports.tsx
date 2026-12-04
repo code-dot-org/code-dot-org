@@ -442,13 +442,13 @@ export const LibraryImports = () => {
         <ImportActorDialog
           purpose={purposeHere(sourcesRef.current.source)}
           onImport={(actor: StockActor) => {
-            // …and here the MODULE PATH: an actor dropdown says which file
+            // …and here the file's id, which an actor dropdown stores
             // (`actorFieldOptions`).
-            const {source, path} = importStockActor(
+            const {source, ref} = importStockActor(
               sourcesRef.current.source,
               actor,
             );
-            took(source, path);
+            took(source, ref);
           }}
           onCancel={cancel}
         />

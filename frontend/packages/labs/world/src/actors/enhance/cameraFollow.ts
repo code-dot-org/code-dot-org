@@ -23,7 +23,7 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import type {PlacementCamera} from '../../blockly/placementCameras';
 import {authoredName} from '../../blockly/projectModules';
-import {fileIdAt, filePath} from '../../runtime/projectFiles';
+import {fileIdAt, filePath, refAt} from '../../runtime/projectFiles';
 
 import {edit, importRules} from './actorPatch';
 import type {Enhancement, EnhanceChoice, EnhanceTarget} from './enhancements';
@@ -49,17 +49,20 @@ interface ScreenFile {
   [key: string]: unknown;
 }
 
+/** The stock Viewport's file, which the Game placement places. */
+const VIEWPORT_PATH = 'actors/viewport';
+
 /** The Game Viewport, and its camera if its placement sets one up. */
-const viewOf = (screen: ScreenFile) => {
+const viewOf = (screen: ScreenFile, viewport: string) => {
   const game = (screen.actors ?? []).find(
-    one => one.id === GAME && one.type === 'actors/viewport',
+    one => one.id === GAME && one.type === viewport,
   );
   return {game, camera: game?.camera};
 };
 
 /**
  * The actors the game can name, as the field names them: the project's
- * `.actor` files, by module path. Read from the files as they stand, since
+ * `.actor` files, by id. Read from the files as they stand, since
  * the answer is a choice about the project rather than about this
  * enhancement.
  */
@@ -68,7 +71,7 @@ const actorsFor = (source: MultiFileSource): EnhanceChoice[] => {
     .map(id => ({id, path: filePath(source, id) ?? ''}))
     .filter(one => one.path.endsWith('.actor'))
     .map(one => ({
-      value: one.path.replace(/\.actor$/, ''),
+      value: one.id,
       name:
         authoredName(source.files[one.id].contents ?? '') ??
         (one.path.split('/').pop() ?? '').replace(/\.actor$/, ''),
@@ -77,8 +80,8 @@ const actorsFor = (source: MultiFileSource): EnhanceChoice[] => {
 };
 
 /** Whom the Game Viewport's camera follows, if it follows anybody. */
-const aimedAt = (contents: string): string | undefined => {
-  const {camera} = viewOf(JSON.parse(contents) as ScreenFile);
+const aimedAt = (contents: string, viewport: string): string | undefined => {
+  const {camera} = viewOf(JSON.parse(contents) as ScreenFile, viewport);
   return camera?.traits.includes(FOLLOWS)
     ? camera.values.find(value => value.setter === ACTOR_TO_FOLLOW)?.value
     : undefined;
@@ -90,9 +93,13 @@ const aimedAt = (contents: string): string | undefined => {
  * In place: a value already there is replaced where it stands, so asking
  * twice for the same actor writes the same file.
  */
-const following = (contents: string, actor: string): string => {
+const following = (
+  contents: string,
+  actor: string,
+  viewport: string,
+): string => {
   const screen = JSON.parse(contents) as ScreenFile;
-  const {game, camera} = viewOf(screen);
+  const {game, camera} = viewOf(screen, viewport);
   if (!game) {
     return contents;
   }
@@ -137,7 +144,10 @@ export const cameraFollowEnhancement: Enhancement = {
     if (!id) {
       return false;
     }
-    const aimed = aimedAt(source.files[id].contents);
+    const aimed = aimedAt(
+      source.files[id].contents,
+      refAt(source, VIEWPORT_PATH),
+    );
     // With nothing chosen yet the question is "has this game got one at all";
     // with an answer it is the sharper "is it already following that".
     return answer === undefined ? aimed !== undefined : aimed === answer;
@@ -154,10 +164,13 @@ export const cameraFollowEnhancement: Enhancement = {
     if (!id) {
       return current;
     }
-    return edit(current, id, contents => following(contents, answer));
+    const viewport = refAt(current, VIEWPORT_PATH);
+    return edit(current, id, contents => following(contents, answer, viewport));
   },
 };
 
 /** What the game's follow camera is aimed at — exported for its test. */
-export const followedIn = (contents: string): string | undefined =>
-  aimedAt(contents);
+export const followedIn = (
+  source: MultiFileSource,
+  contents: string,
+): string | undefined => aimedAt(contents, refAt(source, VIEWPORT_PATH));

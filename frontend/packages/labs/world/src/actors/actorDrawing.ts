@@ -3,6 +3,7 @@
 // below it, and the actor's variables.
 
 import {DRAWING_HEAD, DRAWING_HEAD_ID} from '../blockly/pageHeads';
+import {pathFor} from '../runtime/fileIds';
 
 import {
   actorDataOf,
@@ -119,7 +120,7 @@ export function inheritedDrawing(
   modulePath: string,
 ): Inherited | undefined {
   for (const path of ancestry(files, modulePath).slice(1)) {
-    const data = actorDataOf(files[`${path}.actor`] ?? '');
+    const data = actorDataOf(files[`${pathFor(files, path)}.actor`] ?? '');
     if (data?.drawing) {
       const named = JSON.stringify(data.drawing);
       return {

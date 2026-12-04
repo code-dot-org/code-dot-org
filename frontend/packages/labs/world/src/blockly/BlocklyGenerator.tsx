@@ -19,6 +19,7 @@ import {actorDataOf, type ActorEffect} from '../actors/actorData';
 import type {WorldLayerDoc} from '../mapEditor/mapModel';
 import {ruleBodySheet} from '../rules/ruleBodies';
 import {isRuleData} from '../rules/ruleData';
+import {projectRef} from '../runtime/fileIds';
 import {TILE_SIZE} from '../runtime/viewport';
 
 import {actorSheet, type ActorPiece} from './actorSheet';
@@ -951,7 +952,10 @@ export const BlocklyGenerator = forwardRef<
         // this file.
         const ownActor =
           shape === 'actor' && path
-            ? parseActorOwnMeta(path.replace(/\.actor$/, ''), contents)
+            ? parseActorOwnMeta(
+                projectRef(path.replace(/\.actor$/, '')),
+                contents,
+              )
             : undefined;
         if (ownActor) {
           (generator as {__ruleModule?: string}).__ruleModule =
@@ -968,7 +972,7 @@ export const BlocklyGenerator = forwardRef<
                   workspace,
                   block,
                   sheet.pieces,
-                  path!.replace(/\.actor$/, ''),
+                  projectRef(path!.replace(/\.actor$/, '')),
                 )
               : asString(
                   generator.blockToCode(

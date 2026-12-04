@@ -12,7 +12,9 @@ import {
   type Property,
   Vector,
 } from '../../engine';
+import {referByIds} from '../../files/referByIds';
 import {EMPTY_APP_PROJECT} from '../../fixtures/scenarios';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {importStockActor} from '../importStockActor';
 import {stockActorById} from '../stock';
@@ -88,18 +90,23 @@ const project = (): MultiFileSource => {
       ],
     },
   });
-  return {
+  return referByIds({
     ...source,
     files: {...source.files, [main.id]: {...main, contents: world}},
-  };
+  });
 };
 
 describe('a Toggle', () => {
   it('flips on a click, and says so', async () => {
-    const {world, modules} = await compileProject(projectFiles(project()));
+    const files = projectFiles(project());
+    const {world, modules} = await compileProject(files);
     const actors = [...world.actors] as Actor[];
-    const toggle = actors.find(actor => actor.type === 'actors/toggle')!;
-    const label = actors.find(actor => actor.type === 'actors/label')!;
+    const toggle = actors.find(
+      actor => actor.type === refFor(files, 'actors/toggle'),
+    )!;
+    const label = actors.find(
+      actor => actor.type === refFor(files, 'actors/label'),
+    )!;
     const on = modules['actors/toggle'].OnProperty as Property<boolean>;
     const text = modules['actors/label'].TextProperty as Property<string>;
     const click = () => {
@@ -120,9 +127,10 @@ describe('a Toggle', () => {
   }, 60000);
 
   it('draws its knob at the end `on` says', async () => {
-    const {world, modules} = await compileProject(projectFiles(project()));
+    const files = projectFiles(project());
+    const {world, modules} = await compileProject(files);
     const toggle = ([...world.actors] as Actor[]).find(
-      actor => actor.type === 'actors/toggle',
+      actor => actor.type === refFor(files, 'actors/toggle'),
     )!;
     const knob = () => {
       const state = world.renderSnapshot().find(one => one.actor === toggle)!;

@@ -16,6 +16,7 @@ import {describe, expect, it} from 'vitest';
 import {compileProject} from '../../__tests__/support/compileProject';
 import {levelScreen} from '../../__tests__/support/levelScreen';
 import {keyName} from '../../engine/core/keys';
+import {referByIds} from '../../files/referByIds';
 import {EMPTY_APP_PROJECT} from '../../fixtures/scenarios';
 import {projectFiles} from '../../runtime/projectFiles';
 import {importStockActor} from '../importStockActor';
@@ -87,10 +88,12 @@ const play = async () => {
     file => file.name === 'main.screen',
   )!;
   const {world, modules} = await compileProject(
-    projectFiles({
-      ...source,
-      files: {...source.files, [main.id]: {...main, contents: WORLD}},
-    }),
+    projectFiles(
+      referByIds({
+        ...source,
+        files: {...source.files, [main.id]: {...main, contents: WORLD}},
+      }),
+    ),
   );
   const text = modules['actors/label'].TextProperty;
   const focused = modules['rules/tabNavigation'].FocusedProperty;

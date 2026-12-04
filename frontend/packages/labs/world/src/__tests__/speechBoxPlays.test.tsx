@@ -19,6 +19,7 @@ import {describe, expect, it} from 'vitest';
 
 import {importStockActor} from '../actors/importStockActor';
 import {stockActorById} from '../actors/stock';
+import {referByIds} from '../files/referByIds';
 import {EMPTY_APP_PROJECT} from '../fixtures/scenarios';
 import {projectFiles} from '../runtime/projectFiles';
 
@@ -110,10 +111,12 @@ const project = (world: string) => {
   const main = Object.values(withBox.files).find(
     file => file.name === 'main.screen',
   )!;
-  return projectFiles({
-    ...withBox,
-    files: {...withBox.files, [main.id]: {...main, contents: world}},
-  });
+  return projectFiles(
+    referByIds({
+      ...withBox,
+      files: {...withBox.files, [main.id]: {...main, contents: world}},
+    }),
+  );
 };
 
 /** What the box is showing. */

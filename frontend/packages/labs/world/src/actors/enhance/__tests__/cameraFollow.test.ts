@@ -8,10 +8,13 @@
 
 import {describe, expect, it} from 'vitest';
 
+import type {MultiFileSource} from '@code-dot-org/core/api';
+
 import {compileProject} from '../../../__tests__/support/compileProject';
 import {PositionProperty} from '../../../engine';
+import {referByIds} from '../../../files/referByIds';
 import {WORLD_SCENARIOS} from '../../../fixtures/scenarios';
-import {fileIdAt, projectFiles} from '../../../runtime/projectFiles';
+import {fileIdAt, projectFiles, refAt} from '../../../runtime/projectFiles';
 import {importStockActor} from '../../importStockActor';
 import {stockActorById} from '../../stock';
 import {cameraFollowEnhancement, followedIn} from '../cameraFollow';
@@ -20,6 +23,10 @@ import {cameraFollowEnhancement, followedIn} from '../cameraFollow';
 const GAME = {kind: 'game' as const, path: 'screens/main', name: 'My Game'};
 const PLAYER = 'actors/player';
 const GROUND = 'actors/ground';
+
+/** The game following the actor at `path`, named as the camera names it. */
+const aim = (source: MultiFileSource, path: string) =>
+  cameraFollowEnhancement.apply(source, GAME, refAt(source, path));
 
 /** The empty game with a Platformer Player and a Ground imported. */
 const withActors = () => {
@@ -48,13 +55,13 @@ const gameOf = (contents: string) => {
 
 describe('the camera-follow enhancement, as edits', () => {
   it('gives the Game Viewport’s camera the trait that follows', () => {
-    const after = cameraFollowEnhancement.apply(withActors(), GAME, PLAYER);
+    const after = aim(withActors(), PLAYER);
     const contents = screenOf(after);
 
     expect(gameOf(contents).camera?.traits).toContain(
       'Camera Follow#FollowsTrait',
     );
-    expect(followedIn(contents)).toBe('actors/player');
+    expect(followedIn(after, contents)).toBe(refAt(after, PLAYER));
     // Data, not blocks: the camera inspector shows it as the Viewport's, and
     // the code shows nothing (`placementCameras`).
     expect(contents).not.toContain('world_use_camera');
@@ -65,7 +72,7 @@ describe('the camera-follow enhancement, as edits', () => {
   });
 
   it('keeps what else that camera elects', () => {
-    const once = cameraFollowEnhancement.apply(withActors(), GAME, PLAYER);
+    const once = aim(withActors(), PLAYER);
     const id = fileIdAt(once, 'screens/main.screen')!;
     const file = JSON.parse(once.files[id].contents);
     file.actors
@@ -79,7 +86,7 @@ describe('the camera-follow enhancement, as edits', () => {
       },
     };
 
-    const twice = cameraFollowEnhancement.apply(confined, GAME, GROUND);
+    const twice = aim(confined, GROUND);
     expect(gameOf(screenOf(twice)).camera?.traits).toEqual([
       'Camera Follow#FollowsTrait',
       'Camera Confined#ConfinedToTheMapTrait',
@@ -87,21 +94,21 @@ describe('the camera-follow enhancement, as edits', () => {
   });
 
   it('does nothing the second time', () => {
-    const once = cameraFollowEnhancement.apply(withActors(), GAME, PLAYER);
-    expect(cameraFollowEnhancement.applied(once, GAME, PLAYER)).toBe(true);
+    const once = aim(withActors(), PLAYER);
+    expect(
+      cameraFollowEnhancement.applied(once, GAME, refAt(once, PLAYER)),
+    ).toBe(true);
 
-    expect(screenOf(cameraFollowEnhancement.apply(once, GAME, PLAYER))).toBe(
-      screenOf(once),
-    );
+    expect(screenOf(aim(once, PLAYER))).toBe(screenOf(once));
   });
 
   it('points the same camera somewhere else', () => {
     // A Viewport has one camera. "Follow this one" said twice is a learner
     // changing their mind.
-    const once = cameraFollowEnhancement.apply(withActors(), GAME, PLAYER);
-    const twice = cameraFollowEnhancement.apply(once, GAME, GROUND);
+    const once = aim(withActors(), PLAYER);
+    const twice = aim(once, GROUND);
 
-    expect(followedIn(screenOf(twice))).toBe('actors/ground');
+    expect(followedIn(twice, screenOf(twice))).toBe(refAt(twice, GROUND));
     const {camera} = gameOf(screenOf(twice));
     expect(
       camera?.values.filter(
@@ -109,19 +116,22 @@ describe('the camera-follow enhancement, as edits', () => {
           value.setter === 'world_set_CameraFollow_ActorToFollowProperty',
       ),
     ).toHaveLength(1);
-    expect(cameraFollowEnhancement.applied(twice, GAME, PLAYER)).toBe(false);
+    expect(
+      cameraFollowEnhancement.applied(twice, GAME, refAt(twice, PLAYER)),
+    ).toBe(false);
   });
 
   it('offers the actors the project holds', () => {
-    const files = cameraFollowEnhancement.asks!.options(withActors(), GAME);
-    expect(files.map(one => one.value)).toContain('actors/player');
+    const actors = withActors();
+    const files = cameraFollowEnhancement.asks!.options(actors, GAME);
+    expect(files.map(one => one.value)).toContain(refAt(actors, PLAYER));
   });
 });
 
 describe('the camera-follow enhancement, played', () => {
   /** The enhanced game, with a player placed on its map. */
   const placed = () => {
-    const source = cameraFollowEnhancement.apply(withActors(), GAME, PLAYER);
+    const source = aim(withActors(), PLAYER);
     const mapId = fileIdAt(source, 'maps/main.map')!;
     const map = JSON.parse(source.files[mapId].contents);
     map.actors = [
@@ -132,13 +142,13 @@ describe('the camera-follow enhancement, played', () => {
         properties: {positional: {position: {x: 200, y: 150}}},
       },
     ];
-    return {
+    return referByIds({
       ...source,
       files: {
         ...source.files,
         [mapId]: {...source.files[mapId], contents: JSON.stringify(map)},
       },
-    };
+    });
   };
 
   it('puts the view on the actor, and keeps it there as it falls', async () => {

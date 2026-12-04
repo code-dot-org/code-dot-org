@@ -29,6 +29,7 @@ import {
 } from './appearance/stock';
 import {serializeEffectDocument} from './effect/model';
 import {rippleEffect} from './effect/stock';
+import {referByIds} from './files/referByIds';
 import {MAIN_SCREEN_PATH} from './mainWorld';
 import {referenceToStock} from './rules/ruleReference';
 import {TILE_SIZE, VIEWPORT_TILES} from './runtime/viewport';
@@ -690,17 +691,13 @@ export interface ProjectSpec {
 /**
  * The starter project, numbered.
  *
- * Ids in a Codebridge project are stringified integers: `getNextFileId` and
- * `getNextFolderId` are max-plus-one arithmetic over them, and an id that is
- * not an integer makes every id they hand out afterwards `"NaN"` — so two
- * files written in a row both land on `"NaN"` and the second replaces the
- * first. (The helpers now skip non-integers rather than choking on them, but a
- * project that keeps to the contract is the point; this is where world's ids
- * come from.)
+ * Numbered in order, so a starter's ids are the same on every build; a file
+ * the lab writes later gets a random one (`runtime/fileIds.newFileId`).
  *
- * Numbers are also unreadable, and the starter is a document people edit. So
- * it is written by name — `main`, `sprite-coin`, `rules` — and numbered here on
- * the way out, with the names resolved to the ids they were given. Nothing
+ * Ids are unreadable, and the starter is a document people edit. So it is
+ * written by name — `main`, `sprite-coin`, `rules` — and numbered here on the
+ * way out, with the names resolved to the ids they were given, and with every
+ * actor it names by path named by id instead (`files/referByIds`). Nothing
  * outside this file should ever name a starter file by id; tests use
  * {@link starterFile}.
  */
@@ -737,7 +734,8 @@ export function buildProject(spec: ProjectSpec): {
   }
 
   return {
-    source: {
+    // Written by path; a project names its actors by id (`referByIds`).
+    source: referByIds({
       files,
       folders,
       openFiles: spec.open.map(key => {
@@ -749,7 +747,7 @@ export function buildProject(spec: ProjectSpec): {
         }
         return id;
       }),
-    },
+    }),
     ids: fileIds,
   };
 }

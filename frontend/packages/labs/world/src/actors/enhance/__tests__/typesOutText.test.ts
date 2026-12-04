@@ -13,6 +13,7 @@ import {describe, expect, it} from 'vitest';
 
 import {compileProject} from '../../../__tests__/support/compileProject';
 import {levelScreen} from '../../../__tests__/support/levelScreen';
+import {referByIds} from '../../../files/referByIds';
 import {EMPTY_APP_PROJECT} from '../../../fixtures/scenarios';
 import {fileIdAt, projectFiles} from '../../../runtime/projectFiles';
 import type {ActorData} from '../../actorData';
@@ -172,10 +173,13 @@ describe('the types-out-text enhancement, played', () => {
     const world = Object.values(after.files).find(
       file => file.name === 'main.screen',
     )!;
-    return projectFiles({
-      ...after,
-      files: {...after.files, [world.id]: {...world, contents: WORLD}},
-    });
+    // Written by path, the patch and the world alike (`referByIds`).
+    return projectFiles(
+      referByIds({
+        ...after,
+        files: {...after.files, [world.id]: {...world, contents: WORLD}},
+      }),
+    );
   };
 
   it('types the line out on the Label, and stops at the end', async () => {

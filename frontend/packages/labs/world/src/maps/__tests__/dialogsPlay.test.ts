@@ -11,7 +11,9 @@ import {compileProject} from '../../__tests__/support/compileProject';
 import {importStockActor} from '../../actors/importStockActor';
 import {stockActorById} from '../../actors/stock';
 import type {Actor, World} from '../../engine';
+import {referByIds} from '../../files/referByIds';
 import {EMPTY_APP_PROJECT} from '../../fixtures/scenarios';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {importStockMap} from '../importStockMap';
 import {stockMapById} from '../stock';
@@ -73,7 +75,8 @@ const play = async (id: string) => {
     },
   };
   source = importStockMap(source, stockMapById(id)!).source;
-  const {world, modules} = await compileProject(projectFiles(source));
+  const files = projectFiles(referByIds(source));
+  const {world, modules} = await compileProject(files);
   world.tick(1 / 60);
 
   const named = (of: string) => [...world.actors].find(one => one.id === of);
@@ -83,6 +86,7 @@ const play = async (id: string) => {
   };
   return {
     world,
+    files,
     modules,
     named,
     tap: (actor: Actor) => {
@@ -112,12 +116,14 @@ const play = async (id: string) => {
 
 describe('the confirm dialog', () => {
   it('covers what it is asking about', async () => {
-    const {world, named} = await play('confirm');
+    const {world, files, named} = await play('confirm');
     // The project's own button is behind it and must not be reachable, or the
     // thing being confirmed could be done again while the question is up.
     const behind = [...world.actors].find(
       one =>
-        one.type === 'actors/button' && one.id !== 'Yes' && one.id !== 'No',
+        one.type === refFor(files, 'actors/button') &&
+        one.id !== 'Yes' &&
+        one.id !== 'No',
     )!;
     expect(world.canReach(behind)).toBe(false);
     expect(world.canReach(named('Yes')!)).toBe(true);

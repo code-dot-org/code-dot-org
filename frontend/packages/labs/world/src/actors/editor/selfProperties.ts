@@ -25,6 +25,7 @@ import {
   renamePlacedProperty,
 } from '../../rules/rulePlacements';
 import {resolveRuleContents} from '../../rules/ruleReference';
+import {pathAt, refAt} from '../../runtime/projectFiles';
 import {isActorData, type ActorData, type ActorProperty} from '../actorData';
 
 import {STARTING} from './actorEdits';
@@ -46,17 +47,18 @@ export function propertyUses(
 ): string[] {
   const slug = pathSlug(modulePath);
   const key = propertyKey(name);
-  const own = `${modulePath.split('/').pop()}.actor`;
+  // The actor's own file: the one with its id, or at its path (`fileIds`).
+  const own = refAt(source, pathAt(source, modulePath));
   return Object.entries(source.files)
     .filter(([, file]) => WORKSPACE_FILE.test(file.name))
-    .filter(([, file]) => {
+    .filter(([id, file]) => {
       let uses = false;
       rewriteWorkspace(resolveRuleContents(file.contents ?? ''), {
         type(type) {
           // Its own `set` rows are the values it starts at, not uses.
           if (
             isTheProperty(type, slug, key) &&
-            !(file.name === own && type.startsWith('world_set_'))
+            !(id === own && type.startsWith('world_set_'))
           ) {
             uses = true;
           }

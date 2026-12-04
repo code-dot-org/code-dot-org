@@ -9,6 +9,8 @@ import {PICTURE_EXTENSION} from '../mapEditor/placePicture';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {isSoundFile} from '../sound/soundFiles';
 
+import {FILE_IDS, fileIdsText} from './fileIds';
+
 /** The `folder/sub/` prefix a file sits under; '' at the project root. */
 function folderPath(source: MultiFileSource, folderId: string): string {
   const segments: string[] = [];
@@ -83,6 +85,19 @@ export function projectFiles(
     files[`${folderPath(source, file.folderId)}${file.name}`] =
       resolveRuleContents(file.contents);
   }
+  // Every file's id, for a reference to be read back (`fileIds`).
+  // Not a place's picture, which is left out above for the same reason.
+  files[FILE_IDS] = fileIdsText(
+    Object.values(source.files)
+      .filter(file => !file.name.endsWith(`.${PICTURE_EXTENSION}`))
+      .map(
+        file =>
+          [
+            file.id,
+            `${folderPath(source, file.folderId)}${file.name}`,
+          ] as const,
+      ),
+  );
   return files;
 }
 
@@ -145,4 +160,31 @@ function binaryPaths(source: MultiFileSource | undefined): string[] {
   return Object.values(source.files)
     .filter(file => file.url)
     .map(file => `${folderPath(source, file.folderId)}${file.name}`);
+}
+
+/**
+ * What a reference to the file at `modulePath` (`actors/player`) holds: its
+ * id, or the path itself when the project has no such file (`fileIds`).
+ */
+export function refAt(
+  source: MultiFileSource | undefined,
+  modulePath: string,
+): string {
+  if (!source) {
+    return modulePath;
+  }
+  return (
+    Object.keys(source.files).find(
+      id => filePath(source, id)?.replace(/\.[^./]+$/, '') === modulePath,
+    ) ?? modulePath
+  );
+}
+
+/** The module path a reference names: its file's, or the reference itself. */
+export function pathAt(
+  source: MultiFileSource | undefined,
+  ref: string,
+): string {
+  const path = source && filePath(source, ref);
+  return path ? path.replace(/\.[^./]+$/, '') : ref;
 }

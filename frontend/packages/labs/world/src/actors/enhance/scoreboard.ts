@@ -35,11 +35,11 @@
 // screen is part of the game rather than of the room. Docked, so it takes its
 // share of any window (specs/DOCKING_PLAN.md), as the starter's HUD does.
 
-import {getNextFileId} from '@code-dot-org/codebridge';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {folderIn} from '../../projectWrite';
-import {fileIdAt} from '../../runtime/projectFiles';
+import {newFileId} from '../../runtime/fileIds';
+import {fileIdAt, refAt} from '../../runtime/projectFiles';
 import {actorDocument} from '../actorDocument';
 import {importStockActor} from '../importStockActor';
 import {stockActorById} from '../stock';
@@ -106,11 +106,16 @@ interface ScreenFile {
   [key: string]: unknown;
 }
 
-/** Whether this screen already has the board on it. */
-const placed = (contents: string): boolean =>
-  ((JSON.parse(contents) as ScreenFile).actors ?? []).some(
-    actor => actor.type === BOARD_PATH,
+/**
+ * Whether this screen already has the board on it: placed by its file's id,
+ * or by its path before the enhancement's result is made to say ids.
+ */
+const placed = (source: MultiFileSource, contents: string): boolean => {
+  const board = refAt(source, BOARD_PATH);
+  return ((JSON.parse(contents) as ScreenFile).actors ?? []).some(
+    actor => actor.type === board || actor.type === BOARD_PATH,
   );
+};
 
 /**
  * The screen with the board placed, and docked in a bar above whatever the
@@ -148,7 +153,7 @@ const writeBoard = (source: MultiFileSource): MultiFileSource => {
     return source;
   }
   const placedIn = folderIn(source, 'actors');
-  const fileId = getNextFileId(Object.values(placedIn.source.files));
+  const fileId = newFileId(placedIn.source);
   // A LABEL THAT WATCHES THE SCORE, said as data rather than copied out.
   //
   // It used to be the stock Label's file RENAMED, which worked while `text`
@@ -194,7 +199,7 @@ export const scoreboardEnhancement: Enhancement = {
   brings: ['Keeps Score', 'a Scoreboard actor'],
   applied(source: MultiFileSource, target: EnhanceTarget) {
     const id = fileIdAt(source, `${target.path}.screen`);
-    return Boolean(id && placed(source.files[id].contents));
+    return Boolean(id && placed(source, source.files[id].contents));
   },
   apply(source: MultiFileSource, target: EnhanceTarget) {
     let current = importRules(source, ['Scoring']);
@@ -208,7 +213,7 @@ export const scoreboardEnhancement: Enhancement = {
     current = writeBoard(current);
 
     const id = fileIdAt(current, `${target.path}.screen`);
-    if (!id || placed(current.files[id].contents)) {
+    if (!id || placed(current, current.files[id].contents)) {
       return current;
     }
     return edit(current, id, withBoard);

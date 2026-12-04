@@ -21,7 +21,7 @@
 // calls walks its own dependencies and is a pure never-overwrite transform, so
 // they compose without any of them knowing about the others.
 
-import {createNewFolder, getNextFileId} from '@code-dot-org/codebridge';
+import {createNewFolder} from '@code-dot-org/codebridge';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {
@@ -34,8 +34,11 @@ import {
   type StockAnimation,
   type StockSprite,
 } from '../appearance/stock';
+import {referByIds} from '../files/referByIds';
 import {importStockRule} from '../rules/importStockRule';
 import {stockRuleByName, type StockRule} from '../rules/stock';
+import {newFileId} from '../runtime/fileIds';
+import {fileIdAt} from '../runtime/projectFiles';
 
 import {withPurpose} from './actorPurpose';
 import {stockActorById, type StockActor} from './stock';
@@ -54,10 +57,10 @@ const ACTORS_FOLDER = 'actors';
 export interface ImportedActor {
   source: MultiFileSource;
   /**
-   * The extension-less module path the actor was written to — `actors/label`.
-   * What an ACTOR dropdown stores, and what a generated world imports.
+   * The id of the actor's file: what an ACTOR dropdown stores, a placement's
+   * kind, and what a generated world imports (`runtime/fileIds`).
    */
-  path: string;
+  ref: string;
 }
 
 /** The `actors/` folder id, creating the folder if the project lacks one. */
@@ -153,7 +156,14 @@ export function importStockActor(
   source: MultiFileSource,
   actor: StockActor,
 ): ImportedActor {
-  return writeActor(source, actor, new Set());
+  const written = writeActor(source, actor, new Set());
+  // Stock actors name each other by path, and so may the project, before the
+  // actor it names has arrived.
+  const next = referByIds(written.source);
+  return {
+    source: next,
+    ref: fileIdAt(next, `${written.path}.actor`) ?? written.path,
+  };
 }
 
 /**
@@ -171,7 +181,7 @@ function writeActor(
   source: MultiFileSource,
   actor: StockActor,
   seen: Set<string>,
-): ImportedActor {
+): {source: MultiFileSource; path: string} {
   let current = source;
   if (seen.has(actor.id)) {
     return {source: current, path: `${ACTORS_FOLDER}/${actor.id}`};
@@ -199,7 +209,7 @@ function writeActor(
   if (alreadyImported(current, actor.id)) {
     return {source: current, path};
   }
-  const fileId = getNextFileId(Object.values(current.files));
+  const fileId = newFileId(current);
   return {
     source: {
       ...current,

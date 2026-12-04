@@ -20,6 +20,7 @@ const file = (
   contents: JSON.stringify(contents),
 });
 
+// Each actor is named by its file's id, as a project names it.
 const project = (): MultiFileSource => ({
   folders: {
     actors: {id: 'actors', name: 'actors', parentId: '0', open: true},
@@ -28,35 +29,36 @@ const project = (): MultiFileSource => ({
   },
   files: {
     player: file('player', 'player.actor', 'actors', {
-      blocks: {blocks: [{type: 'world_get_ActorsPlayer_IdProperty'}]},
+      blocks: {blocks: [{type: 'world_get_Player_IdProperty'}]},
     }),
     chaser: file('chaser', 'chaser.actor', 'actors', {
       blocks: {
-        blocks: [{type: 'world_near', fields: {KIND: 'actors/player'}}],
+        blocks: [{type: 'world_near', fields: {KIND: 'player'}}],
       },
     }),
     note: file('note', 'note.actor', 'actors', {
-      // Prose that says the path is not a reference.
-      blocks: {blocks: [{type: 'text', fields: {TEXT: 'actors/player'}}]},
+      // Prose that says the id is not a reference.
+      blocks: {blocks: [{type: 'text', fields: {TEXT: 'player'}}]},
     }),
     level: file('level', 'level.map', 'maps', {
       type: 'map',
       actors: [
-        {id: 'Player', type: 'actors/player'},
+        {id: 'Player', type: 'player'},
         {
           id: 'Coin',
           type: 'actors/coin',
           blocks: {
             blocks: {
-              blocks: [{type: 'world_get_ActorsPlayer_IdProperty'}],
+              blocks: [{type: 'world_get_Player_IdProperty'}],
             },
           },
         },
       ],
     }),
+    viewport: file('viewport', 'viewport.actor', 'actors', {}),
     main: file('main', 'main.screen', 'screens', {
       type: 'map',
-      actors: [{id: 'game', type: 'actors/viewport'}],
+      actors: [{id: 'game', type: 'viewport'}],
     }),
   },
   openFiles: [],

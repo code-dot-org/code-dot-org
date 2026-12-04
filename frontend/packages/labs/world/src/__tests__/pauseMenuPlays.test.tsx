@@ -5,18 +5,18 @@ import {describe, expect, it} from 'vitest';
 
 import {type Actor, PositionProperty} from '../engine';
 import {WORLD_SCENARIOS} from '../fixtures/scenarios';
+import {refFor} from '../runtime/fileIds';
 import {projectFiles} from '../runtime/projectFiles';
 
 import {compileProject} from './support/compileProject';
 
 describe('the pause menu, in breakout', () => {
   const open = async () => {
-    const {world} = await compileProject(
-      projectFiles(WORLD_SCENARIOS.breakout.source),
-    );
+    const files = projectFiles(WORLD_SCENARIOS.breakout.source);
+    const {world} = await compileProject(files);
     const actors = () => [...world.actors] as Actor[];
-    const ofType = (type: string) =>
-      actors().filter(actor => actor.type === type);
+    const ofType = (path: string) =>
+      actors().filter(actor => actor.type === refFor(files, path));
     const byId = (id: string) => actors().find(actor => actor.id === id);
     const frame = () => {
       world.tick(1 / 60);
@@ -36,7 +36,7 @@ describe('the pause menu, in breakout', () => {
       frame();
       frame();
     };
-    return {world, ofType, byId, tap, click, frame};
+    return {world, files, ofType, byId, tap, click, frame};
   };
 
   it('stops the game and shows the menu on P, and resumes on Resume', async () => {
@@ -65,7 +65,7 @@ describe('the pause menu, in breakout', () => {
     // four below its middle at (160, 160). Its script resumes the game and
     // unloads the map, so the whole menu goes.
     const resume = g.byId('Resume')!;
-    expect(resume.type).toBe('actors/button');
+    expect(resume.type).toBe(refFor(g.files, 'actors/button'));
     const at = resume.get(PositionProperty);
     g.click(at.x, at.y);
     expect(g.world.isPaused()).toBe(false);

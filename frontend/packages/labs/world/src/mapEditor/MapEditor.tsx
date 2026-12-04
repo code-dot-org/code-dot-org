@@ -63,10 +63,12 @@ import {useMaybeProgression} from '../progression/progressionContext';
 import type {Affordance} from '../progression/types';
 import {gameViewSize} from '../runtime/declaredSizes';
 import {browserTextMetrics} from '../runtime/driver/textMetrics';
+import {pathFor, refFor} from '../runtime/fileIds';
 import type {ActorSchema} from '../runtime/messages';
 import {
   fileIdAt,
   filePath,
+  pathAt,
   projectFiles,
   projectImagePaths,
 } from '../runtime/projectFiles';
@@ -243,10 +245,14 @@ export const MapEditor = ({
     (type: string) => {
       const kind = kinds[type];
       if (kind) {
-        void requestActorEnhance({kind: 'actor', path: type, name: kind.name});
+        void requestActorEnhance({
+          kind: 'actor',
+          path: pathAt(currentSources.source, type),
+          name: kind.name,
+        });
       }
     },
-    [kinds],
+    [kinds, currentSources],
   );
   /**
    * A new kind, from the Actor Creator. The world stays the tab in front,
@@ -374,6 +380,12 @@ export const MapEditor = ({
     actorIconImage(icons[path] ?? '') ?? thumbnails[path];
   // The picker template to PLACE; null is the stage's select mode.
   const [selected, setSelected] = useState<string | null>(null);
+  // The Actor Creator answers with a path; the palette names a kind by id.
+  useEffect(() => {
+    if (selected && refFor(files, selected) !== selected) {
+      setSelected(refFor(files, selected));
+    }
+  }, [files, selected]);
   /** Counts the times focus was sent to the stage (`MapStage.focusAsked`). */
   const [stageFocus, setStageFocus] = useState(0);
   /** The tile an actor put down on the stage came from, to go back to. */
@@ -688,7 +700,8 @@ export const MapEditor = ({
     const world = parseMap(contents);
     for (const actor of map.actors) {
       // A Viewport is a kind that elects Shows a Map.
-      if ((files[`${actor.type}.actor`] ?? '').includes(VIEWPORT_TRAIT_REF)) {
+      const kind = files[`${pathFor(files, actor.type)}.actor`] ?? '';
+      if (kind.includes(VIEWPORT_TRAIT_REF)) {
         held[actor.id] = world;
       }
     }
@@ -1025,7 +1038,7 @@ export const MapEditor = ({
     name,
     path,
     picture: pictureOf(path),
-    purpose: purposeOf(files[`${path}.actor`]),
+    purpose: purposeOf(files[`${pathFor(files, path)}.actor`]),
   }));
 
   return (

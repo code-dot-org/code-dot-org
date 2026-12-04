@@ -26,7 +26,7 @@ import {withoutBlocks} from '../blockly/toolboxFilter';
 import {WORLD_SCENARIOS, EMPTY_APP_PROJECT} from '../fixtures/scenarios';
 import {ImportRuleDialog} from '../rules/ImportRuleDialog';
 import {STOCK_RULES} from '../rules/stock';
-import {projectFiles} from '../runtime/projectFiles';
+import {pathAt, projectFiles} from '../runtime/projectFiles';
 
 vi.mock('../progression/BlockPreview', () => ({
   BlockPreview: () => null,
@@ -115,11 +115,11 @@ describe('the app scenarios', () => {
       const files = projectFiles(WORLD_SCENARIOS[tag].source);
       const missing = [...APP_ACTORS].filter(id => {
         // Where an import into an empty project writes it.
-        const {path} = importStockActor(
+        const {source, ref} = importStockActor(
           EMPTY_APP_PROJECT,
           STOCK_ACTORS.find(actor => actor.id === id)!,
         );
-        return !(`${path}.actor` in files);
+        return !(`${pathAt(source, ref)}.actor` in files);
       });
       expect(missing).toEqual([]);
     },

@@ -9,6 +9,8 @@
 
 import type {Loader, Plugin} from 'esbuild-wasm';
 
+import {FILE_IDS, pathFor} from '../fileIds';
+
 // `.rule` / `.actor` / `.screen` are Blockly-authored; by the time the
 // compiler sees them the lab has generated their JavaScript, so they load as JS.
 const EXT_ORDER = [
@@ -52,7 +54,8 @@ function resolveInProject(
     const dir = importer.includes('/') ? importer.replace(/\/[^/]+$/, '') : '';
     base = normalize(`${dir}/${spec}`);
   } else {
-    base = normalize(spec); // project-root-relative, e.g. screens/main
+    // Project-root-relative, `screens/main`, or a file's id (`fileIds`).
+    base = normalize(idTarget(spec, files));
   }
   for (const ext of EXT_ORDER) {
     const candidate = `${base}${ext}`;
@@ -61,6 +64,12 @@ function resolveInProject(
     }
   }
   return null;
+}
+
+/** The module path a file id names, or the specifier as it was. */
+function idTarget(spec: string, files: ReadonlyMap<string, string>): string {
+  const ids = files.get(FILE_IDS);
+  return ids === undefined ? spec : pathFor({[FILE_IDS]: ids}, spec);
 }
 
 function loaderFor(path: string): Loader {

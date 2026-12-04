@@ -46,26 +46,30 @@ tree: it belongs to the `.png` of the same name and is not a file to open.
 
 **Rename means the THING.** The row says "Player", so that is what changes —
 and the file's stem is made from the new name, the way `New` makes one, so the
-two cannot drift apart. What that costs is every reference, since nothing in
-this lab records where one lives (`files/renameThing`):
+two cannot drift apart (`files/renameThing`).
 
-- a MODULE PATH — `actors/player`, on the fields that place an actor, filter an
-  event, count a kind, load a map, add an effect — and in the placements of
-  every `.map` and `.screen`, which are a document rather than a workspace and
-  need their own pass; the code kept inside a map or screen is walked as any
-  other workspace;
+An ACTOR costs nothing more. Everything that names one holds its file's id
+(specs/KIND_IDS_PLAN.md): a field that places it, filters an event or counts
+a kind; a placement in a `.map` or `.screen`; a camera's value; `acts like`;
+and the type of each of its own property and action blocks, minted from the
+id. A rename changes the file's name and the name inside it, and nothing that
+names it.
+
+Anything else costs every reference, since nothing in this lab records where
+one lives:
+
+- a MODULE PATH — `maps/level1`, `effects/ripple`, on the fields that load a
+  map or add an effect, and in every `.map` and `.screen`, which are a
+  document rather than a workspace and need their own pass; the code kept
+  inside a map or screen is walked as any other workspace;
 - a FILE NAME — an asset is named by its file, and a spritesheet cell carries
   `#3` on the end of it;
-- a BLOCK TYPE — an actor's own properties and blocks are minted from its path,
-  so `world_get_ActorsPlayer_IdProperty` becomes `…ActorsHero…` and every saved
-  block holding the old one would otherwise be a stand-in that generates
-  nothing;
 - a RULE's NAME, which is a reference in itself — to its traits, its members and
   the worlds that use it — and already had a rename that carries
   (`blockly/renameRule`).
 
 Prose is left alone: the walk reads fields, and a `log` block saying
-"actors/player" is a sentence about the project rather than a reference to it.
+"maps/level1" is a sentence about the project rather than a reference to it.
 
 **One file does not move.** The game's own file is the entry BY PATH —
 `screens/main.screen`, the Main Screen, or `worlds/main.world` in a project

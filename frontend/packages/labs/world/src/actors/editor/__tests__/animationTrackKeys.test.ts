@@ -7,6 +7,7 @@ import {describe, expect, it} from 'vitest';
 import {compileProject} from '../../../__tests__/support/compileProject';
 import {DEFAULT_PROJECT} from '../../../constants';
 import {parseTrack} from '../../../engine/core/keyframes';
+import {refFor} from '../../../runtime/fileIds';
 import {projectFiles} from '../../../runtime/projectFiles';
 import {actorDataOf} from '../../actorData';
 import {actorTraitChoices} from '../actorEdits';
@@ -26,9 +27,8 @@ describe('the trait tracks an actor is offered', () => {
     expect(offered.length).toBeGreaterThan(3);
 
     const {world} = await compileProject(files);
-    const player = [...world.actors].find(
-      actor => actor.type === 'actors/player',
-    )!;
+    const playerRef = refFor(files, 'actors/player');
+    const player = [...world.actors].find(actor => actor.type === playerRef)!;
     const missing = offered.filter(track => {
       const ref = parseTrack(track.property);
       return ref.kind !== 'trait' || !world.propertyOn(player, ref.key);

@@ -48,6 +48,7 @@ import {
   starterSprites,
   type ProjectSpec,
 } from '../constants';
+import {referByIds} from '../files/referByIds';
 import {placeInMap, screenFile} from '../progression/lessons/worlds';
 import type {RuleData} from '../rules/ruleData';
 import {referenceToStock} from '../rules/ruleReference';
@@ -538,7 +539,8 @@ const withViewport = importStockActor(
 /** The game, with its interface beside the Viewport on the Main Screen. */
 export const TAPPER_PROJECT = {
   ...built,
-  source: {
+  // The interface names its Labels by path (`referByIds`).
+  source: referByIds({
     ...withViewport,
     files: Object.fromEntries(
       Object.entries(withViewport.files).map(([id, file]) => {
@@ -561,5 +563,5 @@ export const TAPPER_PROJECT = {
         ];
       }),
     ),
-  },
+  }),
 };

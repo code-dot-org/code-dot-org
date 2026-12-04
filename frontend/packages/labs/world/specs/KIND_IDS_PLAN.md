@@ -1,4 +1,4 @@
-# Plan: naming a kind by its file id (PROPOSED)
+# Plan: naming a kind by its file id (BUILT for actors)
 
 An actor kind is named everywhere by its module path, `actors/player`: in
 block dropdowns, in each placement of a `.map` or `.screen`, in a Viewport's
@@ -102,3 +102,54 @@ No migration: the lab has not shipped.
 Code that writes or reads an actor path is in about 40 source files, and
 about 170 test files and 60 places in the lessons name one. Most change from
 writing a path to writing an id, or looking one up.
+
+## As built
+
+Actors, Dec 2026. Maps, screens and effects are still named by path.
+
+- **The id table.** `projectFiles` adds one entry, `.ids` (`FILE_IDS`),
+  holding every file's path by id, sorted so the same project gives the same
+  text (`runtime/fileIds`). A place's picture is left out of it, as it is
+  left out of the files. `refFor(files, path)` and `pathFor(files, ref)` read
+  it; `refAt` and `pathAt` do the same from a `MultiFileSource`. A map of
+  files with no table, which only a test writes, names each kind by its path.
+- **The generator passes ids through.** Dropdown values are ids
+  (`projectActorOptions`), so `ofType`, `world.define`, `acts like` and the
+  imports are emitted with the id as written. The compiler resolves an import
+  that is an id to its file (`virtualFsPlugin`), so no id is turned back into
+  a path in generated code. An actor's own `OwnMeta.modulePath` is its id,
+  and its member block types are minted from it: `world_get_F2_IdProperty`
+  for the file numbered 2. `pathSlug` puts a letter before a slug that would
+  begin with a digit.
+- **Installed for code with no files in hand.** `refreshProjectDropdowns`
+  installs the table (`setProjectFileIds`); `projectRef` and `projectPath`
+  read it, for the generator and the blocks' extensions.
+- **New ids are random.** `newFileId`, an `f` and twelve hex digits, for
+  every file the lab writes: an import, a new file, a sheet, a place's
+  picture. `buildProject` still numbers a starter's files, so a test's ids are
+  the same between runs.
+- **Path to id, once.** `files/referByIds` rewrites each actor's references
+  by path into its id, with the rename's own walk (`renameReferences`). It
+  runs at the end of `buildProject`, of `importStockActor` and
+  `importStockMap`, of `enhanceWith`, and of the fixtures that write a screen
+  after their imports. The walk now covers all of an actor's data, its
+  drawing and steps included, and every member block prefix (`emit`, `cut`,
+  `add`, `remove`, `clear`).
+- **A rename touches one file.** `renameThing` no longer walks the project
+  for an actor; it still does for a map, a screen, an effect and an asset.
+- **Readers.** The Map Editor, the Actor Editor, the Actor Switcher, the
+  drawing readers, `actorUses`, the Delete handler, the Camera Follow,
+  Scoreboard and Types Out Text enhancements, and the lesson checks resolve
+  an id where they had a path.
+
+OPEN:
+
+- A placement of a deleted kind stops the load with the engine's existing
+  "map references unregistered actor type" error, which names the id rather
+  than the kind; `every ⟨deleted⟩` finds none, and a field naming one is a
+  compile error naming the id. None of these says the kind's name.
+- A lesson's unlock that grants an actor's own block by type
+  (`world_set_ActorsProgressBar_FractionProperty`, `adventure/tasks`) names
+  a path-minted type no project has now; it grants nothing, which its comment
+  says it never did.
+- Copying a map or screen to another project, as proposed.

@@ -13,6 +13,7 @@ import {describe, expect, it} from 'vitest';
 import {projectOwnMetas} from '../blockly/projectModules';
 import {WORLD_SCENARIOS} from '../fixtures/scenarios';
 import {worldRuleProperties} from '../mapEditor/worldRuleProperties';
+import {refFor} from '../runtime/fileIds';
 import {projectFiles} from '../runtime/projectFiles';
 
 import {compileProject} from './support/compileProject';
@@ -20,6 +21,10 @@ import {compileProject} from './support/compileProject';
 /** The screen's size in tiles of 32 pixels, and so the game's. */
 const COLUMNS = 12;
 const ROWS = 9;
+
+/** What the starter's references hold for the kind at a module path. */
+const ref = (path: string) =>
+  refFor(projectFiles(WORLD_SCENARIOS.simple.source), path);
 
 /**
  * The starter, whose Main Screen holds a Viewport onto `maps/main.map`, at
@@ -39,8 +44,8 @@ describe('a Main Screen', () => {
   it('builds the game with the level inside its Viewport', async () => {
     const {world} = await compileProject(simpleOnAScreen());
 
-    const [viewport] = world.actors.ofType('actors/viewport');
-    const [player] = world.actors.ofType('actors/player');
+    const [viewport] = world.actors.ofType(ref('actors/viewport'));
+    const [player] = world.actors.ofType(ref('actors/player'));
     expect(viewport).toBeDefined();
     expect(player).toBeDefined();
     // The Viewport is the screen's; the player is the level's, in the World
@@ -130,7 +135,7 @@ describe('a Main Screen', () => {
                       VALUE: {
                         block: {
                           type: 'world_count_of_kind',
-                          fields: {TYPE: 'actors/player'},
+                          fields: {TYPE: ref('actors/player')},
                           inputs: {
                             LIST: {block: {type: 'world_all_actors'}},
                           },
@@ -175,15 +180,15 @@ describe('a Main Screen', () => {
                   block: {
                     type: 'world_add_actor',
                     id: 'added',
-                    fields: {ACTOR: 'actors/ball'},
+                    fields: {ACTOR: ref('actors/ball')},
                     next: {
                       block: {
                         type: 'world_set_ScreensMain_BoxesProperty',
-                        inputs: {VALUE: {block: count('actors/viewport')}},
+                        inputs: {VALUE: {block: count(ref('actors/viewport'))}},
                         next: {
                           block: {
                             type: 'world_set_ScreensMain_ScoreProperty',
-                            inputs: {VALUE: {block: count('actors/ball')}},
+                            inputs: {VALUE: {block: count(ref('actors/ball'))}},
                           },
                         },
                       },
@@ -198,8 +203,8 @@ describe('a Main Screen', () => {
     );
 
     // The level has a ball of its own; the screen's code added one more.
-    const [viewport] = world.actors.ofType('actors/viewport');
-    const balls = world.actors.ofType('actors/ball');
+    const [viewport] = world.actors.ofType(ref('actors/viewport'));
+    const balls = world.actors.ofType(ref('actors/ball'));
     const level = world.viewportSpaceOf(viewport)!.mirrorOf;
     expect(balls.every(ball => world.spaceOf(ball) === level)).toBe(true);
     const screen = modules['screens/main'];

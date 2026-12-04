@@ -75,7 +75,7 @@ export async function stageActorDemo(
   demo: ActorDemo,
 ): Promise<StagedDemo> {
   let source = EMPTY_APP_PROJECT;
-  const paths: Record<string, string> = {};
+  const refs: Record<string, string> = {};
   for (const actorId of [id, ...(demo.supporting ?? [])]) {
     const stock = stockActorById(actorId);
     if (!stock) {
@@ -83,25 +83,25 @@ export async function stageActorDemo(
     }
     const imported = importStockActor(source, stock);
     source = imported.source;
-    paths[actorId] = imported.path;
+    refs[actorId] = imported.ref;
   }
 
   // Each is placed on the Main Screen, which holds the level: there is no
   // Viewport, so the demo's frame is the screen's.
   const taken = new Set<string>();
   const actors = demo.cast.map(({actor, x, y}) => {
-    const path = paths[actor];
-    if (!path) {
+    const ref = refs[actor];
+    if (!ref) {
       throw new Error(`actor demo "${id}": "${actor}" is not in the cast`);
     }
-    const stem = path.split('/').pop()!;
+    const stem = actor;
     let placementId = stem;
     for (let n = 2; taken.has(placementId); n++) {
       placementId = `${stem}${n}`;
     }
     taken.add(placementId);
     return {
-      type: path,
+      type: ref,
       id: placementId,
       properties: {positional: {position: {x, y}}},
     };

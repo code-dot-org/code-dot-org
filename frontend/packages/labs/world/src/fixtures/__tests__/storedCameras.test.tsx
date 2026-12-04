@@ -7,6 +7,7 @@ import {describe, expect, it} from 'vitest';
 
 import {compileProject} from '../../__tests__/support/compileProject';
 import {PositionProperty} from '../../engine/rules/spatial';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {WORLD_SCENARIOS} from '../scenarios';
 
@@ -30,6 +31,8 @@ const MINE = {
   },
 };
 
+const JETPACK = projectFiles(WORLD_SCENARIOS.jetpack.source);
+
 /** The camera the map editor set up: following the Pilot. */
 const FOLLOWING = {
   traits: ['Camera Follow#FollowsTrait'],
@@ -37,19 +40,19 @@ const FOLLOWING = {
     {
       setter: 'world_set_CameraFollow_ActorToFollowProperty',
       type: 'actor',
-      value: 'actors/pilot',
+      value: refFor(JETPACK, 'actors/pilot'),
     },
   ],
 };
 
 /** Jetpack with a second Viewport on its Main Screen, its camera set up. */
 const withMinimap = (camera: object = FOLLOWING): Record<string, string> => {
-  const files = projectFiles(WORLD_SCENARIOS.jetpack.source);
+  const files = JETPACK;
   const screen = JSON.parse(files['screens/main.screen']) as {
     actors: object[];
   };
   screen.actors.push({
-    type: 'actors/viewport',
+    type: refFor(files, 'actors/viewport'),
     id: 'Mini',
     properties: {positional: {position: {x: 80, y: 60}}},
     blocks: MINE,
@@ -82,7 +85,7 @@ describe('a Viewport’s camera set up in the map editor', () => {
     const {world} = await compileProject(withMinimap());
     const mini = [...world.actors].find(actor => actor.id === 'Mini')!;
     const pilot = [...world.actors].find(
-      actor => actor.type === 'actors/pilot',
+      actor => actor.type === refFor(JETPACK, 'actors/pilot'),
     )!;
     world.tick(1 / 60);
     world.tick(1 / 60);

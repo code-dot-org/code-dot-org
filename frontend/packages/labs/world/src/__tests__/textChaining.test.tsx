@@ -16,6 +16,7 @@ import {describe, expect, it} from 'vitest';
 
 import {importStockActor} from '../actors/importStockActor';
 import {stockActorById} from '../actors/stock';
+import {referByIds} from '../files/referByIds';
 import {EMPTY_APP_PROJECT} from '../fixtures/scenarios';
 import {projectFiles} from '../runtime/projectFiles';
 
@@ -88,13 +89,15 @@ const said = async (value: object) => {
     file => file.name === 'main.screen',
   )!;
   const {world, modules} = await compileProject(
-    projectFiles({
-      ...source,
-      files: {
-        ...source.files,
-        [main.id]: {...main, contents: worldSaying(value)},
-      },
-    }),
+    projectFiles(
+      referByIds({
+        ...source,
+        files: {
+          ...source.files,
+          [main.id]: {...main, contents: worldSaying(value)},
+        },
+      }),
+    ),
   );
   return [...world.actors][0].get(
     modules['actors/label'].TextProperty as never,

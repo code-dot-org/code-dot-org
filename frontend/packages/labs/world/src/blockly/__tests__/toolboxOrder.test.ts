@@ -20,11 +20,13 @@ import {describe, expect, it} from 'vitest';
 
 import {withPurpose} from '../../actors/actorPurpose';
 import {healthBarActor} from '../../actors/stock/healthBar';
+import {referByIds} from '../../files/referByIds';
 import {WORLD_SCENARIOS} from '../../fixtures/scenarios';
 import {SOKOBAN} from '../../fixtures/sokoban';
 import {mouseRule} from '../../rules/stock';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
-import {buildDomainPalette, DOMAIN_TOOLBOX} from '../domainBlocks';
+import {buildDomainPalette, DOMAIN_TOOLBOX, pathSlug} from '../domainBlocks';
 import {screenOwnMeta} from '../ownProperties';
 import {projectOwnMetas, projectRuleMetas} from '../projectModules';
 import {parseRuleMeta} from '../ruleMeta';
@@ -130,10 +132,32 @@ describe('the toolbox', () => {
  * The starter with the stock Health Bar imported, as the Health enhancement
  * imports it: an actor that declares `subject` and acts like a Progress Bar.
  */
-const starterWithHealthBar = () => ({
-  ...projectFiles(WORLD_SCENARIOS.simple.source),
-  'actors/healthBar.actor': withPurpose(healthBarActor, 'interface'),
-});
+const starterWithHealthBar = () => {
+  const source = WORLD_SCENARIOS.simple.source;
+  const actors = Object.values(source.folders).find(
+    folder => folder.name === 'actors',
+  )!;
+  // Written by path, as the stock file is; `referByIds` names it by id.
+  return projectFiles(
+    referByIds({
+      ...source,
+      files: {
+        ...source.files,
+        healthBar: {
+          id: 'healthBar',
+          name: 'healthBar.actor',
+          language: 'actor',
+          folderId: actors.id,
+          contents: withPurpose(healthBarActor, 'interface'),
+        },
+      },
+    }),
+  );
+};
+
+/** The slug an actor's member block types are minted from: its id's. */
+const memberSlug = (files: Record<string, string>, path: string) =>
+  pathSlug(refFor(files, path));
 
 describe('the drawer for the file being edited', () => {
   const files = starterWithHealthBar();
@@ -250,13 +274,12 @@ describe('the drawer for the file being edited', () => {
 
 describe('an actor’s own blocks', () => {
   /** The starter and a Health Bar, which declares `subject`. */
-  const starter = () => {
-    const files = starterWithHealthBar();
-    return buildDomainPalette(projectRuleMetas(files), {
+  const files = starterWithHealthBar();
+  const starter = () =>
+    buildDomainPalette(projectRuleMetas(files), {
       fileKind: 'actor',
       ownProperties: projectOwnMetas(files),
     }).toolbox as Array<{name?: string; kind?: string; blocks?: unknown[]}>;
-  };
 
   it('get a drawer named after the actor, under an Actors heading', () => {
     // A block is found in the drawer named after the thing that declared it,
@@ -281,13 +304,14 @@ describe('an actor’s own blocks', () => {
     // a learner looking in its drawer for the thing that fills a bar should
     // find it there rather than having to know where it came from. The same
     // blocks, not a second minting: a type carries the file that declared it.
+    const bar = memberSlug(files, 'actors/progressBar');
     expect(drawer?.blocks).toEqual([
-      'world_set_ActorsProgressBar_FractionProperty',
-      'world_get_ActorsProgressBar_FractionProperty',
-      'world_set_ActorsProgressBar_BarColorProperty',
-      'world_get_ActorsProgressBar_BarColorProperty',
-      'world_set_ActorsProgressBar_TrackColorProperty',
-      'world_get_ActorsProgressBar_TrackColorProperty',
+      `world_set_${bar}_FractionProperty`,
+      `world_get_${bar}_FractionProperty`,
+      `world_set_${bar}_BarColorProperty`,
+      `world_get_${bar}_BarColorProperty`,
+      `world_set_${bar}_TrackColorProperty`,
+      `world_get_${bar}_TrackColorProperty`,
     ]);
     // AND THE GENERAL PAIR IS GONE from Actor. `get ⟨property ▾⟩ of ⟨actor⟩`
     // was twelve blocks, one get and one set per kind, each opening a dropdown
@@ -295,10 +319,9 @@ describe('an actor’s own blocks', () => {
     // had no drawer of its own to name them in. It has one now, so they were
     // twelve ways of saying what a named block already says, at the top of the
     // drawer a learner opens first.
+    const healthBar = `_${memberSlug(files, 'actors/healthBar')}_`;
     expect(
-      (general?.blocks ?? []).filter(type =>
-        String(type).includes('ActorsHealthBar'),
-      ),
+      (general?.blocks ?? []).filter(type => String(type).includes(healthBar)),
     ).toEqual([]);
     expect(general?.blocks).not.toContain('world_get_number_property');
     expect(general?.blocks).not.toContain('world_set_actor_property');

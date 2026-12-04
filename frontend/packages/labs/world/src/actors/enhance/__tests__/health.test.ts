@@ -8,13 +8,15 @@
 
 import {describe, expect, it} from 'vitest';
 
+import {byPaths} from '../../../__tests__/support/byPaths';
 import {compileProject} from '../../../__tests__/support/compileProject';
 import {PositionProperty} from '../../../engine';
 import {EMPTY_APP_PROJECT} from '../../../fixtures/scenarios';
-import {fileIdAt, projectFiles} from '../../../runtime/projectFiles';
+import {fileIdAt, projectFiles, refAt} from '../../../runtime/projectFiles';
 import {isDataShaped, type ActorData} from '../../actorData';
 import {importedContents, importStockActor} from '../../importStockActor';
 import {stockActorById} from '../../stock';
+import {enhanceWith} from '../enhancements';
 import {healthEnhancement} from '../health';
 
 /** The empty scenario with a Platformer Player in it, which is the case. */
@@ -31,6 +33,10 @@ const PLAYER = {
   path: 'actors/player',
   name: 'Platformer Player',
 };
+
+/** The enhancement as the shelf applies it, its paths turned to ids. */
+const enhance = (source: ReturnType<typeof withPlayer>) =>
+  enhanceWith(source, PLAYER, {picked: ['health'], answers: {}});
 
 /** One file's contents, by the path it sits at. */
 const at = (source: ReturnType<typeof withPlayer>, path: string) => {
@@ -52,7 +58,8 @@ describe('the health enhancement, as edits', () => {
     expect(at(after, 'actors/healthBar.actor')).toBeTruthy();
     expect(at(after, 'rules/health.rule')).toBeTruthy();
     expect(at(after, 'rules/attachment.rule')).toBeUndefined();
-    expect(at(after, 'actors/healthBar.actor')).toBe(
+    // The import names the Progress Bar it acts like by id.
+    expect(at(byPaths(after), 'actors/healthBar.actor')).toBe(
       importedContents(stockActorById('healthBar')!),
     );
     // As data, as is the bar it acts like, so the Actor Editor opens both.
@@ -105,10 +112,10 @@ describe('the health enhancement, as edits', () => {
   });
 
   it('does nothing the second time', () => {
-    const once = healthEnhancement.apply(withPlayer(), PLAYER);
+    const once = enhance(withPlayer());
     expect(healthEnhancement.applied(once, PLAYER)).toBe(true);
 
-    const twice = healthEnhancement.apply(once, PLAYER);
+    const twice = enhance(once);
 
     // Byte for byte: a learner who cannot see what changed will do it again,
     // and the second time must not leave two bars and two traits.
@@ -136,12 +143,13 @@ describe('the health enhancement, as edits', () => {
 describe('the health enhancement, played', () => {
   /** The enhanced project, with `count` players placed 100 apart. */
   const enhanced = (count = 1) => {
-    const source = healthEnhancement.apply(withPlayer(), PLAYER);
+    const source = enhance(withPlayer());
+    const player = refAt(source, 'actors/player');
     const screenId = fileIdAt(source, 'screens/main.screen')!;
     const screen = JSON.parse(source.files[screenId].contents);
     for (let at = 0; at < count; at++) {
       screen.actors.push({
-        type: 'actors/player',
+        type: player,
         id: `player${at + 1}`,
         properties: {positional: {position: {x: 100 + at * 100, y: 100}}},
       });

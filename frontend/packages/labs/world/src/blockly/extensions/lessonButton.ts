@@ -22,6 +22,7 @@ import {FieldButton} from '@code-dot-org/blockly/fields/fieldButton';
 import {lessonFor, openLesson} from '../../progression/lessonSeam';
 import type {UnlockTarget} from '../../progression/types';
 import {stockRuleByName} from '../../rules/stock';
+import {projectPath} from '../../runtime/fileIds';
 import {refFromValue} from '../ruleRegistry';
 
 import {glyphIcon} from './glyphIcon';
@@ -66,8 +67,9 @@ export function unlockNamedBy(block: Block): UnlockTarget | undefined {
   // `add actor ⟨actors/coin⟩` — an actor is granted by its own id, which is the
   // stem of the file the import wrote.
   const actor = block.getFieldValue('ACTOR');
-  if (typeof actor === 'string' && actor.startsWith('actors/')) {
-    return {kind: 'actor', id: actor.slice('actors/'.length)};
+  const actorPath = typeof actor === 'string' ? projectPath(actor) : '';
+  if (actorPath.startsWith('actors/')) {
+    return {kind: 'actor', id: actorPath.slice('actors/'.length)};
   }
   return undefined;
 }

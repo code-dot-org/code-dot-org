@@ -10,10 +10,10 @@
 // the game. It follows its place through a rename or a delete as a `.sheet`
 // follows its image (`files/companions`).
 
-import {getNextFileId} from '@code-dot-org/codebridge';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {companionOf, followOwners, type Companion} from '../files/companions';
+import {newFileId} from '../runtime/fileIds';
 
 /** The extension of a place's picture, which hides it from every list. */
 export const PICTURE_EXTENSION = 'picture';
@@ -60,7 +60,7 @@ export function withPlacePicture(
   if (existing) {
     files[existing.id] = {...existing, contents: picture};
   } else {
-    const id = getNextFileId(Object.values(source.files));
+    const id = newFileId(source);
     files[id] = {
       id,
       name: pictureFileName(place.name),

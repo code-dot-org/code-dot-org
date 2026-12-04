@@ -49,13 +49,10 @@ vi.mock('../MapStage', () => ({
         .map(([type, kind]) => `${type}=${kind.name}`)
         .join(' ')}
     >
-      <button
-        type="button"
-        onClick={() => props.onEnhanceKind?.('actors/coin')}
-      >
+      <button type="button" onClick={() => props.onEnhanceKind?.('2')}>
         Enhance kind
       </button>
-      <button type="button" onClick={() => props.onOpenKind?.('actors/coin')}>
+      <button type="button" onClick={() => props.onOpenKind?.('2')}>
         Open kind
       </button>
       <button type="button" onClick={() => props.onEditScript?.('a')}>
@@ -201,14 +198,17 @@ vi.mock('../../runtime/WorldRuntimeContext', () => ({
 const {MapEditor} = await import('../MapEditor');
 const {screenDocumentFor, screenFileDocument} = await import('../mapDocument');
 
-/** A map with two actors in it, at the size every map used to be. */
+/**
+ * A map with two Coins in it, at the size every map used to be; a placement
+ * names its kind by the file's id.
+ */
 const CONTENTS = JSON.stringify({
   type: 'map',
   size: {width: VIEWPORT_TILES, height: VIEWPORT_TILES},
   tile: {width: 32, height: 32},
   actors: [
-    {type: 'actors/coin', id: 'a', properties: {}},
-    {type: 'actors/coin', id: 'b', properties: {}},
+    {type: '2', id: 'a', properties: {}},
+    {type: '2', id: 'b', properties: {}},
   ],
 });
 
@@ -450,10 +450,7 @@ describe('what a gated lab withholds', () => {
 describe('from the map to a kind', () => {
   it('tells the stage which kinds have a file, by the name each declares', () => {
     open();
-    expect(screen.getByTestId('stage')).toHaveAttribute(
-      'data-kinds',
-      'actors/coin=Coin',
-    );
+    expect(screen.getByTestId('stage')).toHaveAttribute('data-kinds', '2=Coin');
   });
 
   it('asks the lab for the Enhance checklist on that kind’s file', () => {

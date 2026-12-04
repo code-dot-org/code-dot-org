@@ -41,6 +41,7 @@ import {gameModuleOf} from '../mainWorld';
 import {useMaybeProgression} from '../progression/progressionContext';
 import {shelvedToolbox} from '../progression/toolboxShelf';
 import {resolveRuleContents} from '../rules/ruleReference';
+import {refFor} from '../runtime/fileIds';
 import {projectImageSizes} from '../runtime/imageSize';
 import {
   filePath,
@@ -399,10 +400,13 @@ export const BlocklyFileEditor = ({
   // …and which `.actor` it is, for the same reason one step over: `this actor`
   // in an actor file is that actor, and the workspace is the only thing that
   // knows which file it is in (`actorAbout`).
+  // By its id, which is how everything else names an actor (`fileIds`).
   const ownActorModule = useMemo(() => {
     const path = filePath(currentSources.source, fileId);
-    return path?.endsWith('.actor') ? path.replace(/\.actor$/, '') : undefined;
-  }, [currentSources.source, fileId]);
+    return path?.endsWith('.actor')
+      ? refFor(files, path.replace(/\.actor$/, ''))
+      : undefined;
+  }, [currentSources.source, fileId, files]);
 
   // The properties this actor declares for itself, if it is one. Parsed from
   // the file as saved rather than from the live workspace: the palette is

@@ -20,6 +20,7 @@ import {
 import {isActorData} from '../../actors/actorData';
 import {PositionProperty} from '../../engine';
 import {SpriteProperty} from '../../engine/rules/animation';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {TILES_BY_ID} from '../index';
 import {LESSONS} from '../lessons';
@@ -226,7 +227,9 @@ describe('every picture a lesson names', () => {
 describe('what a lesson starts out doing', () => {
   it('has the speed lesson crossing the screen by hand', async () => {
     const {world} = await built('motion/speed');
-    const [hero] = world.actors.ofType('actors/hero');
+    const [hero] = world.actors.ofType(
+      refFor(projectFiles(LESSONS['motion/speed'].source), 'actors/hero'),
+    );
     const from = hero.get(PositionProperty).x;
     for (let frame = 0; frame < 60; frame++) {
       world.tick(1 / 60);

@@ -18,6 +18,7 @@ import {
   type ActorData,
 } from '../actors/actorData';
 import {projectSheets} from '../appearance/sheetFile';
+import {refFor, setProjectFileIds} from '../runtime/fileIds';
 import type {ImageSize} from '../runtime/imageSize';
 
 import {setKindAnimations} from './animationOptions';
@@ -100,6 +101,8 @@ export function refreshProjectDropdowns(
    */
   soundPaths: readonly string[],
 ): void {
+  // First: every registry below may name a file by its id (`fileIds`).
+  setProjectFileIds(files);
   // What the editor knows about spritesheets: the grids, and how big the images
   // are — together they say how many cells a sheet holds, which is what a
   // `set sprite` dropdown offers and what its generator resolves (spriteCells).
@@ -125,7 +128,9 @@ export function refreshProjectDropdowns(
   setOpenableModules(
     [...Object.keys(files), ...images]
       .filter(path => MODULE_FILE.test(path))
-      .map(path => path.replace(MODULE_FILE, '')),
+      .map(path => path.replace(MODULE_FILE, ''))
+      // …and by id, which is how an actor is named (`fileIds`).
+      .flatMap(path => [path, refFor(files, path)]),
   );
   const actors = projectActorOptions(files);
   setProjectActors(actors);
@@ -253,7 +258,7 @@ function kindAnimationNames(
       a === MAIN_ANIMATION ? -1 : b === MAIN_ANIMATION ? 1 : a.localeCompare(b),
     );
     if (names.length) {
-      byKind[path.replace(/\.actor$/, '')] = names;
+      byKind[refFor(files, path.replace(/\.actor$/, ''))] = names;
     }
   }
   return byKind;

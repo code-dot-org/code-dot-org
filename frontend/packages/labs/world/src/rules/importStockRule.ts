@@ -9,10 +9,11 @@
 // mechanics live; importing "Has Gravity" a second time and silently discarding
 // the first copy would take work with it and give no sign.
 
-import {createNewFolder, getNextFileId} from '@code-dot-org/codebridge';
+import {createNewFolder} from '@code-dot-org/codebridge';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {parseRuleMeta} from '../blockly/ruleMeta';
+import {newFileId} from '../runtime/fileIds';
 
 import {resolveRuleContents, ruleFileContents} from './ruleReference';
 import {stockRuleByName, type StockRule} from './stock';
@@ -139,7 +140,7 @@ function writeRule(
   stem: string,
   rule: StockRule,
 ): MultiFileSource {
-  const fileId = getNextFileId(Object.values(source.files));
+  const fileId = newFileId(source);
   return {
     ...source,
     files: {

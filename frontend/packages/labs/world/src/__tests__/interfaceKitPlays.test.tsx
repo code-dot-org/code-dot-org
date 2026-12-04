@@ -16,13 +16,21 @@ import {gameScreen} from '../constants';
 import {PositionProperty, Vector, type Actor} from '../engine';
 import {PORTRAIT} from '../fixtures/interfaceKit';
 import {WORLD_SCENARIOS} from '../fixtures/scenarios';
+import {refFor} from '../runtime/fileIds';
 import {projectFiles} from '../runtime/projectFiles';
 import {TILE_SIZE} from '../runtime/viewport';
 
 import {compileProject} from './support/compileProject';
 
-const at = (world: {actors: Iterable<unknown>}, type: string) =>
-  [...world.actors].find(one => (one as {type?: string}).type === type) as {
+/** The first actor of the kind at module path `path`. */
+const at = (
+  world: {actors: Iterable<unknown>},
+  files: Readonly<Record<string, string>>,
+  path: string,
+) =>
+  [...world.actors].find(
+    one => (one as {type?: string}).type === refFor(files, path),
+  ) as {
     get(p: unknown): unknown;
     act(a: unknown, ...rest: unknown[]): void;
   };
@@ -38,9 +46,8 @@ describe('the theme, through the whole path', () => {
   // bundler had never heard of `.style`, and `useTheme` was generated with no
   // way to find a theme BY PATH — so a file's `extends`, a map's theme and a
   // placement's all fell back to the base, silently (specs/STYLES_PLAN.md).
-  const open = async () =>
-    (await compileProject(projectFiles(WORLD_SCENARIOS.interface.source)))
-      .world;
+  const files = projectFiles(WORLD_SCENARIOS.interface.source);
+  const open = async () => (await compileProject(files)).world;
 
   /** The theme an actor is painted out of, which is the cascade's answer. */
   const themeFor = (world: unknown, actor: Actor) =>
@@ -59,7 +66,7 @@ describe('the theme, through the whole path', () => {
 
   it('answers a class for an actor, which is what a drawing asks', async () => {
     const world = await open();
-    const button = at(world, 'actors/button') as unknown as Actor;
+    const button = at(world, files, 'actors/button') as unknown as Actor;
     expect(
       (world as unknown as {styleFor(a: Actor, n: string): unknown}).styleFor(
         button,
@@ -111,7 +118,7 @@ describe('the theme, through the whole path', () => {
       }),
     );
 
-    const button = at(world, 'actors/button') as unknown as Actor;
+    const button = at(world, files, 'actors/button') as unknown as Actor;
     expect(world.currentTheme().name).toBe('Modern');
     expect(themeFor(world, button).name).toBe('Classic');
   });
@@ -124,7 +131,7 @@ describe('the theme, through the whole path', () => {
       withMainMap(map => {
         map.theme = 'styles/classic';
         for (const placed of map.actors) {
-          if (placed.type === 'actors/button') {
+          if (placed.type === refFor(files, 'actors/button')) {
             placed.properties = {
               ...placed.properties,
               hasAStyle: {theme: 'styles/danger'},
@@ -134,7 +141,7 @@ describe('the theme, through the whole path', () => {
       }),
     );
 
-    const button = at(world, 'actors/button') as unknown as Actor;
+    const button = at(world, files, 'actors/button') as unknown as Actor;
     const theme = themeFor(world, button);
     expect(theme.name).toBe('Danger');
     // Its own class…
@@ -164,16 +171,17 @@ describe('the theme, through the whole path', () => {
 });
 
 describe('the interface kit', () => {
+  const files = projectFiles(WORLD_SCENARIOS.interface.source);
   const open = async () => {
-    const {world, modules} = await compileProject(
-      projectFiles(WORLD_SCENARIOS.interface.source),
-    );
+    const {world, modules} = await compileProject(files);
     const text = modules['actors/label'].TextProperty;
     const fraction = modules['actors/progressBar'].FractionProperty;
     return {
       world,
-      says: (type: string) => at(world, type).get(text) as string,
-      filled: () => at(world, 'actors/progressBar').get(fraction) as number,
+      ref: (path: string) => refFor(files, path),
+      says: (path: string) => at(world, files, path).get(text) as string,
+      filled: () =>
+        at(world, files, 'actors/progressBar').get(fraction) as number,
       click: (x: number, y: number) => {
         world.setPointer({x, y}, ['left']);
         world.tick(1 / 60);
@@ -203,10 +211,10 @@ describe('the interface kit', () => {
     // where the map editor and the game both put it. The test's clicks
     // above still land, because the Panel is at (160, 100) and the field
     // sits 20 above its middle.
-    const {world} = await open();
+    const {world, ref} = await open();
     const actors = [...world.actors] as Actor[];
-    const panel = actors.find(actor => actor.type === 'actors/panel')!;
-    const field = actors.find(actor => actor.type === 'actors/textInput')!;
+    const panel = actors.find(actor => actor.type === ref('actors/panel'))!;
+    const field = actors.find(actor => actor.type === ref('actors/textInput'))!;
     expect(field.parent()).toBe(panel);
     expect(panel.children()).toHaveLength(7);
     const before = field.get(PositionProperty);

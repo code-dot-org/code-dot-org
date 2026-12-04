@@ -14,6 +14,7 @@ import {OpacityProperty, type World} from '../engine';
 import {keyName} from '../engine/core/keys';
 import {NOVEL_LINES} from '../fixtures/novel';
 import {WORLD_SCENARIOS} from '../fixtures/scenarios';
+import {refFor} from '../runtime/fileIds';
 import {projectFiles} from '../runtime/projectFiles';
 
 import {compileProject} from './support/compileProject';
@@ -36,9 +37,8 @@ const settle = (world: World): void => {
 };
 
 const scene = async () => {
-  const {world, modules} = await compileProject(
-    projectFiles(WORLD_SCENARIOS.novel.source),
-  );
+  const files = projectFiles(WORLD_SCENARIOS.novel.source);
+  const {world, modules} = await compileProject(files);
   const label = modules['actors/label'] as unknown as {TextProperty: never};
   const conversation = modules['rules/conversation'] as unknown as {
     LineProperty: never;
@@ -49,14 +49,17 @@ const scene = async () => {
   // kind is not inherited, so the box is `actors/speechBox` rather than
   // anything that acts like a Label (specs/UI_ACTORS.md).
   const box = actors.find(
-    actor => (actor as unknown as {type?: string}).type === 'actors/speechBox',
+    actor =>
+      (actor as unknown as {type?: string}).type ===
+      refFor(files, 'actors/speechBox'),
   )!;
   // …and the Portrait is the other one in the scene, not the Main Screen's
   // Viewport it is shown through.
   const portrait = actors.find(
     actor =>
       actor !== box &&
-      (actor as unknown as {type?: string}).type !== 'actors/viewport',
+      (actor as unknown as {type?: string}).type !==
+        refFor(files, 'actors/viewport'),
   )!;
   return {
     world,

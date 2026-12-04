@@ -1341,7 +1341,12 @@ export const MapStage = ({
   /** …and every record kind the project has, for the panel's Add. */
   const recordKinds = Object.keys(schemas).filter(isRecordKind).sort();
   /** `actors/note` → `Note`, which is what a kind is called. */
+  // A kind is named by its file's id; what it calls itself is in `kinds`.
   const kindName = (type: string) => {
+    const known = kinds?.[type]?.name;
+    if (known) {
+      return known;
+    }
     const stem = type.split('/').pop() ?? type;
     return stem.charAt(0).toUpperCase() + stem.slice(1);
   };
@@ -4024,7 +4029,7 @@ export const MapStage = ({
         <div className={`${styles.inspector} ${fields.narrow}`}>
           <div className={styles.inspectorHead}>
             <Typography variant="subtitle2" component="span">
-              {selectedActor.type.split('/').pop()}
+              {kindName(selectedActor.type)}
             </Typography>
             {/* The four things to do from here, as the icons they wear
                 elsewhere (`IconAction`). This placement's own code first;

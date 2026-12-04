@@ -50,6 +50,7 @@ import {
   property,
 } from '../actors/stock/workspace';
 import {APP_ACTORS} from '../appBuilder';
+import {referByIds} from '../files/referByIds';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 import {TILE_SIZE} from '../runtime/viewport';
 
@@ -487,7 +488,11 @@ const ACTORS = [
 ];
 
 /** Notes, built by importing into an empty project. */
-export const notesApp = (empty: MultiFileSource): MultiFileSource => {
+export const notesApp = (empty: MultiFileSource): MultiFileSource =>
+  // Written by path, as a person would (`referByIds`).
+  referByIds(buildNotesApp(empty));
+
+const buildNotesApp = (empty: MultiFileSource): MultiFileSource => {
   let source = empty;
   for (const actor of ACTORS) {
     source = importStockActor(source, stockActorById(actor)!).source;

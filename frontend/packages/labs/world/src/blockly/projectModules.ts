@@ -10,6 +10,7 @@ import type {EffectParameter} from '../effect/model/types';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 import {layerName} from '../mapEditor/mapModel';
 import {projectWorldLayers} from '../mapEditor/worldLayers';
+import {refFor} from '../runtime/fileIds';
 import {soundLabel} from '../sound/soundFiles';
 
 import {BUILTIN_RULE_META} from './builtinMeta';
@@ -89,7 +90,10 @@ function modulesUnder(
 export function projectActorOptions(
   files: Record<string, string>,
 ): Array<[string, string]> {
-  return modulesUnder(files, 'actors/');
+  return modulesUnder(files, 'actors/').map(([name, modulePath]) => [
+    name,
+    refFor(files, modulePath),
+  ]);
 }
 
 /**
@@ -358,7 +362,10 @@ export function projectOwnMetas(files: Record<string, string>): OwnMeta[] {
   const metas: OwnMeta[] = [];
   for (const [path, contents] of Object.entries(files)) {
     if (path.startsWith('actors/') && path.endsWith('.actor')) {
-      const meta = parseActorOwnMeta(path.replace(/\.actor$/, ''), contents);
+      const meta = parseActorOwnMeta(
+        refFor(files, path.replace(/\.actor$/, '')),
+        contents,
+      );
       if (meta) {
         metas.push(meta);
       }

@@ -2,12 +2,13 @@
 // reach a particular kind — checked against the starter project, where the
 // Player and the Coin hold different traits.
 
-import {describe, expect, it} from 'vitest';
+import {beforeAll, describe, expect, it} from 'vitest';
 
 import {WORLD_SCENARIOS} from '../../fixtures/scenarios';
+import {refFor, setProjectFileIds} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {BUILTIN_RULE_META} from '../builtinMeta';
-import {buildDomainPalette} from '../domainBlocks';
+import {buildDomainPalette, pathSlug} from '../domainBlocks';
 import {
   eventChoicesForKind,
   eventChoicesIn,
@@ -53,7 +54,7 @@ describe('the events that can reach a kind', () => {
     const player = labels(
       eventChoicesForKind(
         choices,
-        'actors/player',
+        refFor(files, 'actors/player'),
         facts,
         rules,
         FOUNDATION_TRAIT_VALUES,
@@ -77,7 +78,7 @@ describe('the events that can reach a kind', () => {
     const coin = labels(
       eventChoicesForKind(
         choices,
-        'actors/coin',
+        refFor(files, 'actors/coin'),
         facts,
         rules,
         FOUNDATION_TRAIT_VALUES,
@@ -96,9 +97,12 @@ describe('the events other kinds declare for themselves', () => {
     ownProperties: projectOwnMetas(kit),
   });
   const kitChoices = eventChoicesIn(kitPalette.toolbox, kitPalette.blocks);
-  const narrow = eventsNarrowerFor(kit);
-  const drawersOf = (kind: string) =>
-    narrow(kitChoices, kind).map(choice => `${choice.drawer}: ${choice.label}`);
+  // Installed, as the editor installs the project it edits.
+  beforeAll(() => setProjectFileIds(kit));
+  const drawersOf = (path: string) =>
+    eventsNarrowerFor(kit)(kitChoices, refFor(kit, path)).map(
+      choice => `${choice.drawer}: ${choice.label}`,
+    );
 
   it('are not offered to a Button', () => {
     const button = drawersOf('actors/button');
@@ -115,29 +119,33 @@ describe('the events other kinds declare for themselves', () => {
 
 describe('the toolbox of one actor’s code', () => {
   const kit = projectFiles(WORLD_SCENARIOS.interface.source);
+  beforeAll(() => setProjectFileIds(kit));
   const kitPalette = buildDomainPalette(projectRuleMetas(kit), {
     fileKind: 'actor',
     ownProperties: projectOwnMetas(kit),
   });
-  const unheard = (kind: string) =>
+  const unheard = (path: string) =>
     eventsUnheardBy(
       kitPalette.toolbox,
       kitPalette.blocks,
       eventsNarrowerFor(kit),
-      kind,
+      refFor(kit, path),
     );
+  // An actor's member block types are minted from its file's id.
+  const members = (path: string) => `_${pathSlug(refFor(kit, path))}_`;
 
   it('leaves out the events a Button cannot hear', () => {
     const left = unheard('actors/button');
-    expect([...left].some(type => type.includes('ActorsList_'))).toBe(true);
-    expect([...left].some(type => type.includes('ActorsSlider_'))).toBe(true);
+    const list = members('actors/list');
+    const slider = members('actors/slider');
+    expect([...left].some(type => type.includes(list))).toBe(true);
+    expect([...left].some(type => type.includes(slider))).toBe(true);
     // …and keeps the click, which it hears.
     expect(left.has('world_on_Mouse_IsClickedWithEvent')).toBe(false);
   });
 
   it('keeps a List’s own events in a List’s', () => {
-    expect(
-      [...unheard('actors/list')].some(t => t.includes('ActorsList_')),
-    ).toBe(false);
+    const list = members('actors/list');
+    expect([...unheard('actors/list')].some(t => t.includes(list))).toBe(false);
   });
 });

@@ -50,6 +50,7 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 import {importStockActor} from '../actors/importStockActor';
 import {stockActorById} from '../actors/stock';
 import {APP_ACTORS} from '../appBuilder';
+import {referByIds} from '../files/referByIds';
 import {TILE_SIZE} from '../runtime/viewport';
 import {importStockStyle, stockStyleById} from '../styles/importStockStyle';
 
@@ -292,7 +293,11 @@ const INTERFACE_SCREEN = JSON.stringify(
 );
 
 /** The kit, built by importing each actor into an empty project. */
-export const interfaceKit = (empty: MultiFileSource): MultiFileSource => {
+export const interfaceKit = (empty: MultiFileSource): MultiFileSource =>
+  // Written by path, as a person would (`referByIds`).
+  referByIds(buildInterfaceKit(empty));
+
+const buildInterfaceKit = (empty: MultiFileSource): MultiFileSource => {
   let source = empty;
   for (const actor of [
     'label',
