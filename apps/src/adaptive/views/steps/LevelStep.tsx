@@ -80,7 +80,7 @@ const LevelStep: React.FunctionComponent<LevelStepProps> = ({
         <MuiTypography variant="body3" className={shared.muted}>
           {step.levelProperties
             ? `No lab here can play '${step.levelProperties.appName}' levels.`
-            : `Level '${step.level}' was not found.`}
+            : `Level '${step.level}' was not found, or does not run on Lab2.`}
         </MuiTypography>
         <MuiButton variant="contained" onClick={onComplete}>
           {continueLabel}

@@ -36,7 +36,6 @@ const levelProperties = (
   id,
   name,
   appName: 'weblab2' as const,
-  usesLab2: true,
   longInstructions: `Instructions for ${name}.`,
   projectTemplateLevelName: template,
   ...extra,
@@ -849,21 +848,6 @@ describe('findReferenceProblems', () => {
     );
     expect(problemsOf(raw)).toEqual([
       "checkpoints.basics.steps.practice: level 'web-sandbox-basics' uses the project template but the step is not marked project",
-    ]);
-  });
-
-  it('flags a level that does not run on Lab2', () => {
-    const raw = served();
-    const practice = raw.checkpoints[1].steps[1];
-    if (practice.kind !== 'level') throw new Error('fixture changed');
-    practice.levelProperties = levelProperties(
-      3,
-      'web-sandbox-basics',
-      undefined,
-      {usesLab2: false}
-    );
-    expect(problemsOf(raw)).toEqual([
-      "checkpoints.basics.steps.practice: level 'web-sandbox-basics' does not run on Lab2, which the step player requires",
     ]);
   });
 
