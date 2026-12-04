@@ -95,6 +95,7 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
     predictSettings,
     offerBrowserTts,
     appName,
+    ttsLongInstructionsOverride,
   } = levelProperties;
   const isPredictLevel = predictSettings?.isPredictLevel;
   const showTts = offerBrowserTts || queryParams('show-tts') === 'true';
@@ -121,6 +122,11 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
     return null;
   }
   const checklist = objectives?.items.length ? objectives.items : undefined;
+  // The override stands in for the long instructions alone.
+  const ttsOverride =
+    displayInstructions === longInstructions && !checklist
+      ? ttsLongInstructionsOverride
+      : undefined;
 
   return (
     <div
@@ -181,6 +187,7 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
                   displayInstructions === longInstructions &&
                   longInstructionsUntranslated
                 }
+                ttsOverride={ttsOverride}
               />
             </div>
           )}

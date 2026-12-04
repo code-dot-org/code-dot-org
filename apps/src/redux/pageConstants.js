@@ -9,6 +9,8 @@ var ALLOWED_KEYS = new Set([
   'ttsLongInstructionsUrl',
   'shortInstructionsUntranslated',
   'longInstructionsUntranslated',
+  'ttsShortInstructionsOverride',
+  'ttsLongInstructionsOverride',
   'assetUrl',
   'canHaveFeedbackReviewState',
   'exampleSolutions',

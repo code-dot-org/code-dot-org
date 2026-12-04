@@ -9,6 +9,8 @@ import {
   isBrowserTtsEnabledForLocale,
   speechLocaleFor,
 } from '@cdo/apps/util/BrowserTextToSpeech';
+import {languageOf} from '@cdo/apps/util/locale';
+import {DefaultLocale} from '@cdo/generated-scripts/sharedConstants';
 import i18n from '@cdo/locale';
 
 import moduleStyles from './TextToSpeech.module.scss';
@@ -20,6 +22,8 @@ interface TextToSpeechProps {
   contentRef?: MutableRefObject<HTMLElement | null>;
   /** The text is in English on a page in another language. */
   untranslated?: boolean;
+  /** The level's TTS override, read in place of the text. */
+  ttsOverride?: string;
 }
 
 const usePause = queryParams('tts-play-pause') === 'true';
@@ -40,6 +44,7 @@ const TextToSpeech: React.FunctionComponent<TextToSpeechProps> = ({
   text,
   contentRef,
   untranslated,
+  ttsOverride,
 }) => {
   const {isTtsAvailable, speak, cancel, pause, resume} =
     useBrowserTextToSpeech();
@@ -49,6 +54,11 @@ const TextToSpeech: React.FunctionComponent<TextToSpeechProps> = ({
   const [ttsButtonEnabled, setTtsButtonEnabled] = useState(false);
 
   const speechLocale = speechLocaleFor(useLocalization(), untranslated);
+  // Levelbuilders write overrides in English.
+  const override =
+    languageOf(speechLocale) === languageOf(DefaultLocale)
+      ? ttsOverride
+      : undefined;
 
   // Determine, whenever the locale is set on the first time or updated, if the
   // text-to-speech engine is available for that locale.
@@ -78,9 +88,8 @@ const TextToSpeech: React.FunctionComponent<TextToSpeechProps> = ({
       return;
     }
 
-    // Determine the text to speak by either using the 'text' override or the
-    // text content for the provided content element.
-    const spokenText: string = text || contentRef?.current?.textContent || '';
+    const spokenText: string =
+      override || text || contentRef?.current?.textContent || '';
 
     const utterance = speak(spokenText, speechLocale);
     if (utterance) {

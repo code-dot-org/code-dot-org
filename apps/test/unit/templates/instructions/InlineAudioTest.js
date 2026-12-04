@@ -641,14 +641,14 @@ describe('InlineAudio', function () {
       jest.spyOn(localization, 'locale', 'get').mockReturnValue(locale);
     }
 
-    function expectSpokenIn(locale, props) {
+    function expectSpoken(text, locale, props) {
       const speak = sinon
         .stub(mockBrowserTts, 'speak')
         .returns(new EventTarget());
       try {
         renderConnected(props);
         fireEvent.click(screen.getByRole('button', {name: 'Play audio'}));
-        expect(speak).to.have.been.calledOnceWith('Drag a block.', locale);
+        expect(speak).to.have.been.calledOnceWith(text, locale);
       } finally {
         speak.restore();
       }
@@ -657,13 +657,45 @@ describe('InlineAudio', function () {
     it('speaks untranslated text in English on a page in another language', () => {
       DCDO.set(KEY, ['en-US']);
       showLocale('es-MX');
-      expectSpokenIn('en-US', {untranslated: true});
+      expectSpoken('Drag a block.', 'en-US', {untranslated: true});
     });
 
     it('speaks the untranslated LocalizeJS source in English', () => {
       DCDO.set(KEY, ['en-US']);
       showLocale('source');
-      expectSpokenIn('en-US');
+      expectSpoken('Drag a block.', 'en-US');
+    });
+
+    const OVERRIDE = {ttsOverride: 'Drag one block.'};
+
+    it('speaks the override in place of English instructions', () => {
+      DCDO.set(KEY, ['en-US']);
+      showLocale('en-US');
+      expectSpoken('Drag one block.', 'en-US', OVERRIDE);
+    });
+
+    it('speaks the override for untranslated instructions on a page in another language', () => {
+      DCDO.set(KEY, ['en-US']);
+      showLocale('es-MX');
+      expectSpoken('Drag one block.', 'en-US', {
+        ...OVERRIDE,
+        untranslated: true,
+      });
+    });
+
+    it('speaks the LocalizeJS translation instead of the English override', () => {
+      DCDO.set(KEY, true);
+      showLocale('es-MX');
+      expectSpoken('Drag a block.', 'es-MX', OVERRIDE);
+    });
+
+    it('speaks the override when the instructions are not on the page', () => {
+      DCDO.set(KEY, ['en-US']);
+      showLocale('en-US');
+      expectSpoken('Drag one block.', 'en-US', {
+        ...OVERRIDE,
+        contentRef: {current: null},
+      });
     });
 
     it('withholds speech when the browser has no voices', () => {
