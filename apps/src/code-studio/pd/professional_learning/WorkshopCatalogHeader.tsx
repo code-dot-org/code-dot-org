@@ -1,10 +1,20 @@
 import Modal from '@code-dot-org/component-library/modal';
 import TextField from '@code-dot-org/component-library/textField';
 import {Typography, Button as MuiButton} from '@mui/material';
-import PropTypes from 'prop-types';
 import React, {useState} from 'react';
 
 import style from './workshopCatalogHeader.module.scss';
+
+interface WorkshopCatalogHeaderProps {
+  zipCode: string;
+  zipErrorMessage?: string;
+  onZipCodeChange: (zipCode: string) => void;
+  onSubmitZip: () => void;
+  isSubmitting?: boolean;
+  regionalPartnerText: string;
+  regionalPartnerName?: string;
+  regionalPartnerInfo?: string;
+}
 
 export default function WorkshopCatalogHeader({
   zipCode,
@@ -15,10 +25,10 @@ export default function WorkshopCatalogHeader({
   regionalPartnerText,
   regionalPartnerName,
   regionalPartnerInfo,
-}) {
+}: WorkshopCatalogHeaderProps) {
   const [showRPInfoDialog, setShowRPInfoDialog] = useState(false);
 
-  const submitOnEnter = event => {
+  const submitOnEnter = (event: React.KeyboardEvent) => {
     if (event.key === 'Enter') {
       onSubmitZip();
     }
@@ -119,14 +129,3 @@ export default function WorkshopCatalogHeader({
     </section>
   );
 }
-
-WorkshopCatalogHeader.propTypes = {
-  zipCode: PropTypes.string.isRequired,
-  zipErrorMessage: PropTypes.string,
-  onZipCodeChange: PropTypes.func.isRequired,
-  onSubmitZip: PropTypes.func.isRequired,
-  isSubmitting: PropTypes.bool,
-  regionalPartnerText: PropTypes.string.isRequired,
-  regionalPartnerName: PropTypes.string,
-  regionalPartnerInfo: PropTypes.string,
-};
