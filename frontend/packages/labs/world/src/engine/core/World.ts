@@ -1884,9 +1884,9 @@ export class World {
     radius: number,
     only?: {type?: string; trait?: Trait},
     /**
-     * Whose space `at` is a point in: this actor's, else the actor in hand's,
-     * else the root. A point means nothing without one, and what is near it
-     * in another space is not near it at all (specs/VIEWPORT_PLAN.md).
+     * Whose space and layer `at` is a point in: this actor's, else the actor
+     * in hand's, else the root's and any layer. What is near it in another
+     * space or on another layer is not near it at all (specs/VIEWPORT_PLAN.md).
      */
     sameSpaceAs?: Actor,
   ): Actor[] {
@@ -1913,10 +1913,21 @@ export class World {
       this.indexAt = this.elapsed;
       this.indexCount = this.actorList.length;
     }
-    const space = this.spaceOf(sameSpaceAs ?? this.inHand.at(-1));
+    const subject = sameSpaceAs ?? this.inHand.at(-1);
+    const space = this.spaceOf(subject);
+    // What is on another layer is as far away as what is in another space:
+    // it is not touched and not near (specs/LAYER_DEPTH_PLAN.md).
+    const layer =
+      subject && !(subject instanceof Camera) && !(subject instanceof Space)
+        ? subject.layer
+        : undefined;
     const near = this.index
       .near(at?.x ?? 0, at?.y ?? 0, radius, positionOf)
-      .filter(actor => actor.space === space);
+      .filter(
+        actor =>
+          actor.space === space &&
+          (layer === undefined || (actor.layer ?? DEFAULT_LAYER_ID) === layer),
+      );
     // NARROWED HERE rather than by the caller, so a kind with two of it in a
     // world of a thousand allocates one short list instead of two long ones —
     // and so the block that asks for `the ⟨any Coin⟩ within ⟨80⟩` is one call.

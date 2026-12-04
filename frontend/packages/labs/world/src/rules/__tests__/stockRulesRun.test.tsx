@@ -521,6 +521,35 @@ describe('Collisions, asked of the index rather than walked', () => {
       (small.get(contacts) as unknown as {id: string}[]).map(a => a.id),
     ).toEqual(['wall']);
   });
+  it('finds nothing on another layer, however it overlaps', () => {
+    // A layer is a plane of its own (specs/LAYER_DEPTH_PLAN.md): the back
+    // level's floor must not hold up the front's player.
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .defineLayer({id: 'back', depth: 2})
+      .defineLayer({id: 'main'})
+      .useRules([rule('rules/collisions')])
+      .instantiate();
+    const box = (id: string, layer?: string) =>
+      world.addActor(
+        new ActorBuilder({id, name: id})
+          .useTraits([of('rules/collisions', 'CanCollideTrait')])
+          .set(PositionProperty, new Vector(0, 0))
+          .set(of('rules/collisions', 'SizeProperty'), new Vector(20, 20))
+          .instantiate(id),
+        layer,
+      );
+    const front = box('front');
+    const back = box('back', 'back');
+    box('beside', 'back');
+
+    run(world, 1 / 60);
+
+    const contacts = of('rules/collisions', 'ContactsProperty') as never;
+    const ids = (actor: typeof front) =>
+      (actor.get(contacts) as unknown as {id: string}[]).map(a => a.id);
+    expect(ids(front)).toEqual([]);
+    expect(ids(back)).toEqual(['beside']);
+  });
 });
 
 describe('a ledge, and which way you may pass it', () => {
