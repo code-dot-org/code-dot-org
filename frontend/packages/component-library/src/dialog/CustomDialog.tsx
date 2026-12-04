@@ -109,27 +109,47 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
     panel.focus();
   }, []);
 
-  // With disableEnforceFocus MUI no longer takes back focus a removed control dropped on body, and MUI hears Escape only from inside; the Focus enforcement PR deletes this.
+  // With disableEnforceFocus nothing returns focus that drops to body, and MUI hears Escape only from inside.
   useEffect(() => {
     const panel = panelRef.current;
-    if (!panel) return;
+    const root = panel?.closest('.MuiDialog-root');
+    if (!panel || !root) return;
     let focused: Element | null = null;
-    const onFocusIn = (event: FocusEvent) => {
-      focused = event.target as Element;
-    };
-    // Whether removing the focused element fires focusout differs by browser, so a null relatedTarget keeps it.
-    const onFocusOut = (event: FocusEvent) => {
-      if (event.relatedTarget) focused = null;
-    };
-    const observer = new MutationObserver(() => {
+    const takeBack = (target: Element) => {
       if (
-        focused &&
-        !focused.isConnected &&
-        document.activeElement === document.body
+        focused !== target ||
+        !panel.isConnected ||
+        document.activeElement !== document.body
       ) {
-        focused = null;
-        panel.focus();
+        return;
       }
+      focused = null;
+      panel.focus();
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as Element;
+      // With disablePortal a nested dialog renders inside this panel; its own panel tracks its focus.
+      if (target.closest('.MuiDialog-root') === root) focused = target;
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      if (event.relatedTarget) {
+        focused = null;
+        return;
+      }
+      const target = event.target as Element;
+      // Chrome drops focus to body, with no DOM removal, when the focused control is disabled or hidden.
+      setTimeout(() => {
+        if (
+          target.matches(':disabled') ||
+          target.checkVisibility?.() === false
+        ) {
+          takeBack(target);
+        }
+      });
+    };
+    // Firefox and Safari fire no focusout when the focused element is removed.
+    const observer = new MutationObserver(() => {
+      if (focused && !focused.isConnected) takeBack(focused);
     });
     panel.addEventListener('focusin', onFocusIn);
     panel.addEventListener('focusout', onFocusOut);
