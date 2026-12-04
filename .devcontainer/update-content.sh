@@ -7,6 +7,9 @@ cd "$(dirname "$0")/.."
 
 # Codespaces clones without Git LFS, which leaves pointer files.
 git lfs pull
+# The pull leaves the index stale. Until a git status rewrites it, each one
+# pushes every LFS file through the filter again, and Turborepo runs several.
+git status > /dev/null
 
 cd apps
 yarn install
