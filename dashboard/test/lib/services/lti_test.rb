@@ -516,6 +516,35 @@ class Services::LtiTest < ActiveSupport::TestCase
     assert_equal lti_section.followers.last, user_to_remove
   end
 
+  test 'should sync members in LTI user id order whatever order NRPS returns them in' do
+    auth_id = "#{@lti_integration[:issuer]}|#{@lti_integration[:client_id]}|user-id-1"
+    user = create(:teacher)
+    create(:lti_authentication_option, user: user, authentication_id: auth_id)
+
+    section = create(:section, user: user)
+
+    lti_course = create(:lti_course, lti_integration: @lti_integration)
+    lti_section = create(:lti_section, lti_course: lti_course, section: section)
+    Policies::Lti.stubs(:issuer_accepts_resource_link?).returns(true)
+    parsed_response = Services::Lti.parse_nrps_response(@nrps_full_response, @id_token[:iss])
+    nrps_section = parsed_response[@lms_section_ids.first.to_s]
+    nrps_section[:members] = nrps_section[:members].sort_by {|member| member[:user_id]}.reverse
+
+    Services::Lti.sync_section_roster(@lti_integration, lti_section, nrps_section)
+
+    # The sync creates these users, so their ids ascend in the order it processed them.
+    new_members = nrps_section[:members].reject {|member| member[:user_id] == 'user-id-1'}
+    assert_operator new_members.length, :>, 1
+    lti_user_ids_in_sync_order = new_members.sort_by do |member|
+      Queries::Lti.get_user_from_nrps(
+        client_id: @lti_integration.client_id,
+        issuer: @lti_integration.issuer,
+        nrps_member: member
+      ).id
+    end.pluck(:user_id)
+    assert_equal lti_user_ids_in_sync_order.sort, lti_user_ids_in_sync_order
+  end
+
   test 'should update a user\'s name when syncing a section' do
     auth_id = "#{@lti_integration[:issuer]}|#{@lti_integration[:client_id]}|user-id-1"
     user = create(:teacher)
