@@ -517,7 +517,7 @@ const PLAN_SCHEMA = {
       },
     },
     chunkSize: {type: 'number', description: 'Consumer files per PR for this component (25 is the default; smaller for consumers with heavy residue)'},
-    docsPlan: {type: 'array', items: {type: 'string'}, description: 'Each doc change with its phase: deprecation JSDoc, README, status row In Progress, skill interim line (Execute); status Migrated, or Migrated, behavior pending when deferredChanges is non-empty, skill list, eslint rule (Migrate, only when fully migrated)'},
+    docsPlan: {type: 'array', items: {type: 'string'}, description: 'Each doc change with its phase: deprecation JSDoc, README, status row In Progress (Execute); status Migrated, or Migrated, behavior pending when deferredChanges is non-empty, skill list, eslint rule (Migrate, only when fully migrated)'},
     risks: {type: 'string'},
   },
 }
@@ -820,15 +820,18 @@ Do, in order:
    and Storybook), with no prop table and no restated command; the component's row in ${STATUS_DOC} set to In
    Progress with the override file; the STYLE_OVERRIDES block there if you registered an
    override. In ${SKILL_DOC}, one sub-bullet under "Use DSCO":
-   "${componentTitle} is migrating: new code uses <import>; existing call sites stay on
-   DSCO until the consumer PRs merge.", where <import> is the wrapper import per the export
-   policy, or the theme-styled component from @mui/material when the approach is overrides
-   only. The legacy component is @deprecated from this commit on, and without the line the
-   skill would still send new code to it. If you changed ${AUGMENTATION} or
-   ${OVERRIDES_DIR}, correct any sentence of ${SKILL_DOC} that names what those files hold.
+   "${componentTitle} is migrating: in new code use <import>, not the deprecated DSCO
+   component; existing consumers are still moving.", where <import> is a full import
+   statement in the form the "Use MUI" bullet uses: the wrapper per the export policy,
+   naming every new component export, or the theme-styled component from @mui/material
+   when the approach is overrides only. The legacy component is @deprecated from this
+   commit on, and without the line the skill would still send new code to it. If you
+   changed ${AUGMENTATION} or ${OVERRIDES_DIR}, or added a mirror under apps/src, correct
+   any sentence of ${SKILL_DOC} that names what those files hold or where a mirror lives.
    Write every departure from the plan into the Deviations section of ${PLAN_DOC}.
 7. Checks, from ${LIB} unless noted: yarn test; yarn typecheck; ../../node_modules/.bin/eslint .;
-   ../../node_modules/.bin/prettier --check on touched files; yarn stylelint; yarn build.
+   ../../node_modules/.bin/prettier --check on touched files except ${SKILL_DOC}, which
+   prettier would reformat whole; yarn stylelint; yarn build.
    Then, in ${STORYBOOK}: yarn build, and yarn test-storybook --run
    ../../packages/component-library/src/${component}, which runs every story of the
    component in a browser with its play function and axe, as CI's ui-test job does; yarn build
@@ -1482,13 +1485,13 @@ STATE
   The note also names the deferred behaviors (${plan.deferredChanges.map(d => d.behavior).join(', ')}),
   links the "Deferred changes" section of ${PLAN_DOC}, and says they are lifecycle step 5.` : ''}
   ${SKILL_DOC}: ${fullyMigrated ? `move ${componentTitle} into the "Use MUI" list with the import to use, and out of "Use DSCO" along with its "is migrating" sub-bullet.` : `leave ${componentTitle} under "Use DSCO" and keep its "is migrating" sub-bullet; consumers remain.`}
-  Then correct any sentence of ${SKILL_DOC} that names what ${AUGMENTATION} or the files in
-  ${OVERRIDES_DIR} hold, against those files as they now stand: the sweep's fixups may
-  have changed them.
+  Then correct any sentence of ${SKILL_DOC} that names what ${AUGMENTATION}, the files in
+  ${OVERRIDES_DIR} or an apps/src mirror hold, against those files as they now stand: the
+  sweep's fixups may have changed them.
   ${fullyMigrated ? `${ESLINT_APPS}: add a no-restricted-imports entry for '@code-dot-org/component-library/${component}' to its paths list, message naming the replacement${exec.codemodCommand ? ` and the codemod file under ${CODEMODS_DIR}` : ''}. If any non-legacy export still lives at that path, ban only the legacy names with importNames: ${JSON.stringify(legacyExports)}.` : 'No eslint rule: consumers remain on the legacy component.'}
   ${PLAN_DOC}: append an "Outcome" section: consumers migrated/left, verify result, parity
   result, apps parity result, codemod files rewritten/untouched.
-  Run prettier from ${LIB} on the markdown you changed.
+  Run prettier from ${LIB} on the markdown you changed, except ${SKILL_DOC}.
 
 ─── 2. Design-system fixups (still on ${DS_BRANCH}) ─────────────────────────────
   Exactly these files: ${JSON.stringify(dsFixups)} (plus ${PLAN_DOC} if you changed it). If any:
