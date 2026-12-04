@@ -99,10 +99,10 @@ describe('showLevelGroupSubmitDialog', () => {
 
   it('Escape closes the dialog without confirming', () => {
     const onConfirm = jest.fn();
-    // act() flushes the effects that install the dialog's key handlers.
+    // act() flushes the effect that registers the dialog as MUI's top modal, which Escape needs.
     act(() => showLevelGroupSubmitDialog(DIALOG_PROPS, onConfirm));
 
-    fireEvent.keyDown(document, {key: 'Escape'});
+    fireEvent.keyDown(screen.getByRole('alertdialog'), {key: 'Escape'});
     expect(onConfirm).not.toHaveBeenCalled();
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });

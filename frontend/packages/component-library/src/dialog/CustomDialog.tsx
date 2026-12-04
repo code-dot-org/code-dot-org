@@ -12,7 +12,6 @@ import {
 
 import CloseButton from '@/closeButton';
 import useBodyScrollLock from '@/common/hooks/useBodyScrollLock';
-import useEscapeKeyHandler from '@/common/hooks/useEscapeKeyHandler';
 
 import moduleStyles from './customDialog.module.scss';
 
@@ -21,7 +20,7 @@ export interface CustomDialogProps extends HTMLAttributes<HTMLDivElement> {
   mode?: 'light' | 'dark';
   /** Custom class name, applied to the panel (the role="dialog" element) */
   className?: string;
-  /** onClose handler. Without it there is no close button and Escape does nothing. A backdrop click never closes. */
+  /** onClose handler, for the close button and for Escape pressed inside the top dialog. Without it there is no close button and Escape does nothing. A backdrop click never closes. */
   onClose?: () => void;
   /** Close button aria label; defaults to 'Close dialog' */
   closeLabel?: string;
@@ -65,7 +64,7 @@ const getDetachedContainer = () => {
  * ###  Status: ```Ready for dev```
  *
  * Design System: CustomDialog on MUI `Dialog`, rendered in place (no portal).
- * The focus trap is MUI's. Scroll lock and Escape come from the DSCO hooks in
+ * The focus trap and Escape are MUI's. Scroll lock comes from the DSCO hook in
  * `src/common/hooks`, not from MUI.
  */
 const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
@@ -83,7 +82,14 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
   const panelRef = useRef<HTMLDivElement>(null);
 
   useBodyScrollLock(true);
-  useEscapeKeyHandler(onClose);
+
+  // MUI reports a backdrop click as a close reason; the DSCO dialog never closed on one.
+  const handleClose = useCallback(
+    (_event: object, reason: 'backdropClick' | 'escapeKeyDown') => {
+      if (reason === 'escapeKeyDown') onClose?.();
+    },
+    [onClose],
+  );
 
   // Runs after MUI's trap has focused its container and after mount effects; focus that anything moved since stays put.
   const focusFirstControl = useCallback(() => {
@@ -127,11 +133,13 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
   return (
     <MuiDialog
       open
-      // Portal, scroll lock, Escape and the plain panel stay legacy; see Deferred changes in DIALOG_MIGRATION_TO_MUI.md.
+      // Portal, scroll lock and the plain panel stay legacy; see Deferred changes in DIALOG_MIGRATION_TO_MUI.md.
       disablePortal
       container={getDetachedContainer}
       disableScrollLock
-      disableEscapeKeyDown
+      onClose={onClose && handleClose}
+      // Without onClose MUI would still stop Escape from reaching listeners outside the dialog.
+      disableEscapeKeyDown={!onClose}
       // Overlays MUI does not track (BaseDialog, persistent drawers, Bootstrap modals) open over the dialog and must keep focus; Tab still wraps.
       disableEnforceFocus
       transitionDuration={0}

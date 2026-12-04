@@ -131,21 +131,58 @@ describe('CustomDialog Component', () => {
     expect(document.body.style.paddingRight).toBe('');
   });
 
-  it('should call the onClose handler when the escape key is pressed', () => {
+  it('should call the onClose handler when Escape is pressed with focus inside', async () => {
+    const user = userEvent.setup();
     render(<CustomDialog {...defaultProps} />);
-    fireEvent.keyDown(document, {key: 'Escape', code: 'Escape'});
+    await waitFor(() =>
+      expect(screen.getByLabelText('Close dialog')).toHaveFocus(),
+    );
+
+    await user.keyboard('{Escape}');
 
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('should let an Escape pressed inside the dialog reach the document listener', () => {
+  it('should ignore Escape pressed with focus outside the dialog', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Outside</button>
+        <CustomDialog {...defaultProps} />
+      </>,
+    );
+    await settle();
+
+    screen.getByRole('button', {name: 'Outside'}).focus();
+    await user.keyboard('{Escape}');
+    fireEvent.keyDown(document, {key: 'Escape', code: 'Escape'});
+
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+  });
+
+  it('should keep an Escape it handles from reaching document listeners', () => {
+    const onDocumentKeyDown = vi.fn();
+    document.addEventListener('keydown', onDocumentKeyDown);
     render(<CustomDialog {...defaultProps} />);
     fireEvent.keyDown(screen.getByLabelText('Close dialog'), {
       key: 'Escape',
       code: 'Escape',
     });
+    document.removeEventListener('keydown', onDocumentKeyDown);
 
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+    expect(onDocumentKeyDown).not.toHaveBeenCalled();
+  });
+
+  it('should let Escape reach document listeners when there is no onClose', () => {
+    const onDocumentKeyDown = vi.fn();
+    document.addEventListener('keydown', onDocumentKeyDown);
+    render(<CustomDialog {...defaultProps} onClose={undefined} />);
+    fireEvent.keyDown(getPanel(), {key: 'Escape', code: 'Escape'});
+    document.removeEventListener('keydown', onDocumentKeyDown);
+
+    expect(onDocumentKeyDown).toHaveBeenCalledTimes(1);
+    expect(getPanel()).toBeInTheDocument();
   });
 
   it('should not close on a backdrop click', () => {
@@ -558,26 +595,64 @@ describe('CustomDialog Component', () => {
       expect(screen.getByRole('button', {name: 'In second'})).toHaveFocus();
     });
 
-    it('should call both onClose handlers on Escape', () => {
+    describe('on Escape', () => {
       const onFirstClose = vi.fn();
       const onSecondClose = vi.fn();
-      render(
-        <>
-          <CustomDialog aria-label="First" onClose={onFirstClose}>
-            <p id="dsco-dialog-description">First</p>
-          </CustomDialog>
-          <CustomDialog aria-label="Second" onClose={onSecondClose}>
-            <p id="dsco-dialog-description">Second</p>
-          </CustomDialog>
-        </>,
-      );
-      fireEvent.keyDown(screen.getByRole('dialog', {name: 'Second'}), {
-        key: 'Escape',
-        code: 'Escape',
+      const renderBoth = () =>
+        render(
+          <>
+            <CustomDialog aria-label="First" onClose={onFirstClose}>
+              <p id="dsco-dialog-description">First</p>
+            </CustomDialog>
+            <CustomDialog aria-label="Second" onClose={onSecondClose}>
+              <p id="dsco-dialog-description">Second</p>
+            </CustomDialog>
+          </>,
+        );
+
+      it('should close only the dialog opened last', () => {
+        renderBoth();
+        fireEvent.keyDown(screen.getByRole('dialog', {name: 'Second'}), {
+          key: 'Escape',
+          code: 'Escape',
+        });
+
+        expect(onFirstClose).not.toHaveBeenCalled();
+        expect(onSecondClose).toHaveBeenCalledTimes(1);
       });
 
-      expect(onFirstClose).toHaveBeenCalledTimes(1);
-      expect(onSecondClose).toHaveBeenCalledTimes(1);
+      it('should ignore Escape pressed inside the dialog underneath', () => {
+        renderBoth();
+        fireEvent.keyDown(screen.getByRole('dialog', {name: 'First'}), {
+          key: 'Escape',
+          code: 'Escape',
+        });
+
+        expect(onFirstClose).not.toHaveBeenCalled();
+        expect(onSecondClose).not.toHaveBeenCalled();
+      });
+
+      it('should close only an inner dialog opened inside the outer one', () => {
+        const Nested = ({inner}: {inner: boolean}) => (
+          <CustomDialog aria-label="First" onClose={onFirstClose}>
+            <p id="dsco-dialog-description">First</p>
+            {inner && (
+              <CustomDialog aria-label="Second" onClose={onSecondClose}>
+                <p id="dsco-dialog-description">Second</p>
+              </CustomDialog>
+            )}
+          </CustomDialog>
+        );
+        const {rerender} = render(<Nested inner={false} />);
+        rerender(<Nested inner />);
+        fireEvent.keyDown(screen.getByRole('dialog', {name: 'Second'}), {
+          key: 'Escape',
+          code: 'Escape',
+        });
+
+        expect(onFirstClose).not.toHaveBeenCalled();
+        expect(onSecondClose).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });
