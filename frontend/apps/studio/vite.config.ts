@@ -20,6 +20,13 @@ export default defineConfig(({mode}) => {
     },
     server: {
       allowedHosts: isDev ? ['localhost-studio.code.org'] : undefined,
+      // Codespaces gives each forwarded port its own HTTPS hostname.
+      ...(process.env.CODESPACES && {
+        hmr: {
+          host: `${process.env.CODESPACE_NAME}-3036.${process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`,
+          clientPort: 443,
+        },
+      }),
       fs: {
         // Allow serving files from the workspace root for monorepo setups
         allow: [searchForWorkspaceRoot(process.cwd())],

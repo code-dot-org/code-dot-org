@@ -785,7 +785,9 @@ function createRspackConfig({
             '.preview.localhost.codeprojects.org',
             'localhost.codeprojects.org',
           ],
-          client: {overlay: false},
+          // Port 0 is the page's own port, which differs from the server's
+          // behind a proxy such as Codespaces.
+          client: {overlay: false, webSocketURL: 'auto://0.0.0.0:0/ws'},
           port: DEV_SERVER_PORT,
           proxy: [
             {
