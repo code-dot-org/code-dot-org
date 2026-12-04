@@ -109,7 +109,10 @@ describe('the Main Screen’s module', () => {
 
     expect(js).toContain('import MapsLevel1 from "maps/level1";');
     expect(js).toContain('world.define("actors/coin", ActorsCoin);');
-    expect(js).toContain('world.defineMap("maps/level1", MapsLevel1);');
+    // …by its key and the name it is found by (`World.mapKeyFor`).
+    expect(js).toContain(
+      'world.defineMap("maps/level1", MapsLevel1, "Level1");',
+    );
     // …and loads the World's map before it places the screen, so a camera
     // the screen aims finds what the level holds (specs/ONE_WORLD_PLAN.md).
     expect(js.indexOf('world.loadWorldMap("maps/level1");')).toBeGreaterThan(

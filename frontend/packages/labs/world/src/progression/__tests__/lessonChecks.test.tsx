@@ -51,6 +51,7 @@ import {isRuleData, type RuleData} from '../../rules/ruleData';
 import {ruleDataOf, setPropertyDefault} from '../../rules/ruleEdits';
 import {resolveRuleContents} from '../../rules/ruleReference';
 import {stockRule} from '../../rules/stock';
+import {refFor} from '../../runtime/fileIds';
 import {playCheck} from '../../runtime/playCheck';
 import {projectFiles} from '../../runtime/projectFiles';
 import {tile} from '../index';
@@ -2611,9 +2612,8 @@ describe('the layers lesson’s check', () => {
     // The check reads the files. This reads the game they build, so what the
     // check accepts is what a learner sees: the World's layers in the Main
     // Screen's order, and the Score the screen's, which no camera moves.
-    const {world} = await compileProject(
-      projectFiles(scoreOnScreen(hillsLag())),
-    );
+    const files = projectFiles(referByIds(scoreOnScreen(hillsLag())));
+    const {world} = await compileProject(files);
     const layers = world.layers;
     expect(layers.map(layer => layer.id)).toEqual(['layer2', 'main']);
     expect(layers[0].depth).toBe(2.5);
@@ -2621,7 +2621,7 @@ describe('the layers lesson’s check', () => {
       ...new Set(
         world
           .renderSnapshot()
-          .filter(drawn => drawn.actor.type === type)
+          .filter(drawn => drawn.actor.type === refFor(files, type))
           .map(drawn => drawn.space ?? 'screen'),
       ),
     ];

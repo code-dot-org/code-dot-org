@@ -455,12 +455,12 @@ export const LibraryImports = () => {
       {shelf === 'screen' && (
         <ImportScreenDialog
           onImport={(map: StockMap) => {
-            // The SCREEN's path, which is what `show screen` stores.
-            const {source, path} = importStockMap(
+            // The SCREEN's id, which is what `show screen` stores.
+            const {source, ref} = importStockMap(
               sourcesRef.current.source,
               map,
             );
-            took(source, path);
+            took(source, ref);
           }}
           onCancel={cancel}
         />

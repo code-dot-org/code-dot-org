@@ -13,6 +13,7 @@ import {importStockActor} from '../../actors/importStockActor';
 import {stockActorById} from '../../actors/stock';
 import type {World} from '../../engine';
 import {EMPTY_APP_PROJECT} from '../../fixtures/scenarios';
+import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {declareScreenEvents} from '../declareEvents';
 import {importStockMap} from '../importStockMap';
@@ -53,8 +54,9 @@ describe('a stock dialog on a Main Screen', () => {
       emptyScreenProject(),
       stockMapById('confirm')!,
     ).source;
-    const {world, modules} = await compileProject(projectFiles(source));
-    world.showScreen('screens/confirm');
+    const files = projectFiles(source);
+    const {world, modules} = await compileProject(files);
+    world.showScreen(refFor(files, 'screens/confirm'));
     world.tick(1 / 60);
     const said: unknown[] = [];
     world.on(

@@ -134,6 +134,8 @@ export class WorldBuilder {
   private readonly types = new Map<string, ActorBuilder>();
   /** The project's maps by path — see {@link defineMap}. */
   private readonly maps = new Map<string, WorldMap>();
+  /** What each map is called, by key (`defineMap`). */
+  private readonly mapNames = new Map<string, string>();
   /** State this WORLD carries, without a rule to carry it (specs/WORLD_STATE.md). */
   private readonly own: Array<Property<unknown>> = [];
   /**
@@ -508,18 +510,21 @@ export class WorldBuilder {
 
   /**
    * The world's spaces, forwarded (specs/VIEWPORT_PLAN.md): a map registered by
-   * path, a map loaded into a Viewport or taken out of it, and the actor in
+   * id, a map loaded into a Viewport or taken out of it, and the actor in
    * hand a generated loop keeps. All of them are said in handlers, where
    * `world` is the live World, and under `when this screen loads`, where it is
    * this.
    */
-  defineMap(path: string, map: WorldMap): this {
+  defineMap(key: string, map: WorldMap, name?: string): this {
     // Declarative, like `define`: recorded, and handed over with the
     // templates whenever the world is asked to load anything — so a world
     // that registers its maps before it is built is not built early by it.
-    this.maps.set(path, map);
+    this.maps.set(key, map);
+    if (name !== undefined) {
+      this.mapNames.set(key, name);
+    }
     if (this.built) {
-      this.built.defineMap(path, map);
+      this.built.defineMap(key, map, name);
     }
     return this;
   }
@@ -876,8 +881,8 @@ export class WorldBuilder {
     for (const [type, builder] of this.types) {
       world.define(type, builder);
     }
-    for (const [path, map] of this.maps) {
-      world.defineMap(path, map);
+    for (const [key, map] of this.maps) {
+      world.defineMap(key, map, this.mapNames.get(key));
     }
     return world;
   }
@@ -989,8 +994,8 @@ export class WorldBuilder {
     for (const [type, builder] of this.types) {
       world.define(type, builder);
     }
-    for (const [path, map] of this.maps) {
-      world.defineMap(path, map);
+    for (const [key, map] of this.maps) {
+      world.defineMap(key, map, this.mapNames.get(key));
     }
     for (const call of this.log) {
       apply(world, call);

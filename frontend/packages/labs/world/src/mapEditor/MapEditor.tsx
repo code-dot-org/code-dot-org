@@ -39,11 +39,11 @@ import {addActorThumbnails} from '../blockly/actorThumbnails';
 import {buildDomainPalette} from '../blockly/domainBlocks';
 import {eventChoicesIn, type EventChoice} from '../blockly/eventChoices';
 import {eventsNarrowerFor, type NarrowEvents} from '../blockly/kindEvents';
-import {label} from '../blockly/label';
 import {placementKey} from '../blockly/mapPlacements';
 import {fileIdForModule} from '../blockly/openModule';
 import {
   projectActorOptions,
+  projectPlaceNames,
   projectMapActorTypes,
   projectOwnMetas,
   projectRuleMetas,
@@ -292,14 +292,13 @@ export const MapEditor = ({
   }, []);
   const worldPath = useMemo(() => gameModuleOf(files) ?? '', [files]);
 
-  /** The project's maps, for the map the World starts with. */
-  const mapChoices = useMemo(
-    () =>
-      Object.keys(projectMapActorTypes(files))
-        .sort()
-        .map(path => [label(path.split('/').pop() ?? path), path] as const),
-    [files],
-  );
+  /** The project's maps by name, each worth its id, for the World's map. */
+  const mapChoices = useMemo(() => {
+    const names = projectPlaceNames(files);
+    return Object.keys(projectMapActorTypes(files))
+      .map(ref => [names[ref] ?? ref, ref] as const)
+      .sort(([a], [b]) => a.localeCompare(b));
+  }, [files]);
 
   /** The window this map will be seen through — see `gameViewSize`. */
   const visible = useMemo(
@@ -691,7 +690,7 @@ export const MapEditor = ({
     const held: Record<string, MapDoc> = {};
     const screen = parseScreenData(files[`${MAIN_SCREEN_PATH}.screen`] ?? '');
     const contents = screen?.worldMap
-      ? files[`${screen.worldMap}.map`]
+      ? files[`${pathFor(files, screen.worldMap)}.map`]
       : undefined;
     if (!contents) {
       return held;

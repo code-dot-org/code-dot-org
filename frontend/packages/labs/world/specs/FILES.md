@@ -48,20 +48,22 @@ tree: it belongs to the `.png` of the same name and is not a file to open.
 and the file's stem is made from the new name, the way `New` makes one, so the
 two cannot drift apart (`files/renameThing`).
 
-An ACTOR costs nothing more. Everything that names one holds its file's id
-(specs/KIND_IDS_PLAN.md): a field that places it, filters an event or counts
-a kind; a placement in a `.map` or `.screen`; a camera's value; `acts like`;
-and the type of each of its own property and action blocks, minted from the
-id. A rename changes the file's name and the name inside it, and nothing that
-names it.
+An ACTOR, A MAP OR A SCREEN costs nothing more. Everything that names one
+holds its file's id (specs/KIND_IDS_PLAN.md): a field that places an actor,
+filters an event or counts a kind; a placement in a `.map` or `.screen`; a
+camera's value; `acts like`; the map the World starts with, `load map` and
+`show screen`; and the type of each of an actor's own property and action
+blocks, minted from the id. A rename changes the file's name and the name
+inside it, and nothing that names it. A screen's own blocks are minted from
+its path and are only in its own file, which the rename rewrites.
 
 Anything else costs every reference, since nothing in this lab records where
 one lives:
 
-- a MODULE PATH — `maps/level1`, `effects/ripple`, on the fields that load a
-  map or add an effect, and in every `.map` and `.screen`, which are a
-  document rather than a workspace and need their own pass; the code kept
-  inside a map or screen is walked as any other workspace;
+- a MODULE PATH — `effects/ripple`, on the fields that add an effect, and in
+  every `.map` and `.screen`, which are a document rather than a workspace
+  and need their own pass; the code kept inside a map or screen is walked as
+  any other workspace;
 - a FILE NAME — an asset is named by its file, and a spritesheet cell carries
   `#3` on the end of it;
 - a RULE's NAME, which is a reference in itself — to its traits, its members and

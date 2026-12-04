@@ -32,8 +32,8 @@ const SCREENS_FOLDER = 'screens';
 
 export interface ImportedMap {
   source: MultiFileSource;
-  /** The extension-less path the map was written to — `maps/pauseMenu`. */
-  path: string;
+  /** The id of the map's file: what `show screen` stores (`fileIds`). */
+  ref: string;
 }
 
 /** A top-level folder's id, creating the folder if the project lacks one. */
@@ -115,7 +115,10 @@ export function importStockMap(
   current = placed.source;
   const path = `${folder}/${map.id}`;
   if (alreadyImported(current, placed.folderId, `${map.id}.${extension}`)) {
-    return {source: current, path};
+    return {
+      source: current,
+      ref: fileIdAt(current, `${path}.${extension}`) ?? path,
+    };
   }
   const fileId = newFileId(current);
   return {
@@ -133,6 +136,6 @@ export function importStockMap(
         },
       },
     }),
-    path,
+    ref: fileId,
   };
 }

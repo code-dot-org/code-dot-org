@@ -12,6 +12,7 @@ import {fileIdForModule} from '../blockly/openModule';
 import {projectActorOptions} from '../blockly/projectModules';
 import {parseScreenData} from '../blockly/screenData';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
+import {pathFor} from '../runtime/fileIds';
 import {fileIdAt, projectFiles} from '../runtime/projectFiles';
 
 /**
@@ -39,7 +40,7 @@ export function fileToReveal(
       files[`${MAIN_SCREEN_PATH}.screen`] ?? '',
     )?.worldMap;
     return first(
-      ...(worldMap ? [`${worldMap}.map`] : []),
+      ...(worldMap ? [`${pathFor(files, worldMap)}.map`] : []),
       'maps/main.map',
       `${MAIN_SCREEN_PATH}.screen`,
     );

@@ -302,7 +302,7 @@ screen` is, and `map ⟨…⟩` is gone. Nothing worked a path out in code, so
 - **Level select.** A screen raising `level chosen ⟨path⟩` for the Main
   Screen to load. BUILT on the loading side: `load map` takes a string
   socket whose default is a dropdown of the project's maps, and finds a
-  map by path or name (`World.mapPathFor`); see LAYER_DEPTH_PLAN.md,
+  map by id or name (`World.mapKeyFor`); see LAYER_DEPTH_PLAN.md,
   "Names as values". The screen raising the event is not built.
 - **HUD bindings**, decided against: a display changes because a handler
   changed it, not because it was bound to a value. What a HUD needs is to

@@ -11,6 +11,8 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
+import {refAt} from '../../runtime/projectFiles';
+
 const SOURCE: MultiFileSource = {files: {}, folders: {}, openFiles: []};
 const updateSources = vi.fn();
 const replaceSources = vi.fn();
@@ -59,7 +61,7 @@ describe('the import shelves', () => {
     expect(updateSources).toHaveBeenCalled();
   });
 
-  it('offers the stock screens, and hands back the path `show screen` holds', async () => {
+  it('offers the stock screens, and hands back the id `show screen` holds', async () => {
     // specs/SCREEN_STACK_PLAN.md, step 7: the shelf a SCREEN dropdown asks.
     render(<LibraryImports />);
     const asked = requestScreenImport();
@@ -69,8 +71,10 @@ describe('the import shelves', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Are You Sure?'}));
     fireEvent.click(screen.getByRole('button', {name: 'Import'}));
 
-    await expect(asked).resolves.toBe('screens/confirm');
     expect(updateSources).toHaveBeenCalled();
+    const written = updateSources.mock.calls.at(-1)![0].source;
+    await expect(asked).resolves.toBe(refAt(written, 'screens/confirm'));
+    await expect(asked).resolves.not.toBe('screens/confirm');
   });
 
   it('hands back nothing when the shelf is closed', async () => {

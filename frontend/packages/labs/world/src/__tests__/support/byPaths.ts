@@ -14,10 +14,17 @@ export function byPaths(source: MultiFileSource): MultiFileSource {
   let next = source;
   for (const file of Object.values(source.files)) {
     const path = filePath(source, file.id);
-    if (!path?.startsWith('actors/') || !path.endsWith('.actor')) {
+    if (
+      !path ||
+      !/^(actors\/.*\.actor|maps\/.*\.map|screens\/.*\.screen)$/.test(path)
+    ) {
       continue;
     }
-    next = renameReferences(next, {from: file.id, to: modulePathOf(path)});
+    next = renameReferences(
+      next,
+      {from: file.id, to: modulePathOf(path)},
+      {types: path.startsWith('actors/')},
+    );
   }
   return next;
 }

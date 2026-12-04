@@ -204,7 +204,7 @@ describe('loading into a Viewport', () => {
     expect([...world.actors].map(actor => actor.id)).toEqual(['win']);
   });
 
-  it('loads by the path a map was registered under, or by its name', () => {
+  it('loads by the key a map was registered under, or by its file name', () => {
     const world = makeWorld();
     placeWindow(world);
     world.defineMap('maps/levelOne', LEVEL);
@@ -212,6 +212,20 @@ describe('loading into a Viewport', () => {
     expect(world.loadWorldMap('maps/levelOne')).toHaveLength(3);
     expect(world.loadWorldMap('levelOne')).toHaveLength(3);
     expect(world.loadWorldMap('Level One')).toHaveLength(3);
+  });
+
+  it('loads by the id a map was registered under, or by what it is called', () => {
+    const world = makeWorld();
+    placeWindow(world);
+    world.defineMap('f1a2b3c4d5e6f', LEVEL, 'Level Two');
+    world.defineMap('f000000000001', {actors: []}, 'The Cave');
+
+    expect(world.loadWorldMap('f1a2b3c4d5e6f')).toHaveLength(3);
+    expect(world.loadWorldMap('level two')).toHaveLength(3);
+    expect(world.loadWorldMap('LevelTwo')).toHaveLength(3);
+    expect(() => world.loadWorldMap('Level Three')).toThrow(
+      'There is no map called “Level Three”. The maps are “Level Two”, “The Cave”.',
+    );
   });
 
   it('stops at a name no map has, and leaves the World as it was', () => {

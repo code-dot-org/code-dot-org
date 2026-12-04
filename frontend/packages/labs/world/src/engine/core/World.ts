@@ -961,6 +961,8 @@ export class World {
 
   /** The project's maps by module path — see `defineMap`. */
   private readonly maps = new Map<string, WorldMap>();
+  /** What each registered map is called, by key (`defineMap`). */
+  private readonly mapNames = new Map<string, string>();
 
   /**
    * How much of the world is on screen at once, in pixels — the game's native
@@ -2431,12 +2433,12 @@ export class World {
   }
 
   /**
-   * Put a screen the project holds on top of the stack, by path — `show
+   * Put a screen the project holds on top of the stack, by its id — `show
    * screen ⟨…⟩` (specs/SCREEN_STACK_PLAN.md). The same screen shown twice is
-   * two screens. A path nothing registered shows nothing.
+   * two screens. A key nothing registered shows nothing.
    */
-  showScreen(path: string): Actor[] {
-    const held = this.maps.get(path);
+  showScreen(key: string): Actor[] {
+    const held = this.maps.get(key);
     return held ? this.loadScreen(held) : [];
   }
 
@@ -2548,53 +2550,62 @@ export class World {
   }
 
   /**
-   * Register a map under its module path, so it can be loaded by a path
-   * held in a property — a Viewport's `map`. The world module registers
-   * every map the project holds (specs/VIEWPORT_PLAN.md).
+   * Register a map under the id the project names it by, with what it is
+   * called, so it can be loaded by a reference held in a property — a
+   * Viewport's `map` — or by name. The world module registers every map and
+   * screen the project holds (specs/VIEWPORT_PLAN.md, specs/KIND_IDS_PLAN.md).
    */
-  defineMap(path: string, map: WorldMap): void {
-    this.maps.set(path, map);
+  defineMap(key: string, map: WorldMap, name?: string): void {
+    this.maps.set(key, map);
+    if (name !== undefined) {
+      this.mapNames.set(key, name);
+    }
   }
 
-  /** A registered map, by path. */
-  mapNamed(path: string): WorldMap | undefined {
-    return this.maps.get(path);
+  /** A registered map, by the key it was registered under. */
+  mapNamed(key: string): WorldMap | undefined {
+    return this.maps.get(key);
   }
 
   /**
-   * The path of the map `named` names: its path, or its file name, ignoring
-   * case and spaces, so "Level Two" finds `maps/levelTwo`. A name no map has
-   * is an error, naming the maps there are.
+   * The key of the map `named` names: the key itself, or what the map is
+   * called, or the last part of its key, ignoring case and spaces, so
+   * "Level Two" finds the map called Level Two. A name no map has is an
+   * error, naming the maps there are.
    */
-  mapPathFor(named: string): string {
+  mapKeyFor(named: string): string {
     if (this.maps.has(named)) {
       return named;
     }
     const fold = (text: string) => text.replace(/\s+/g, '').toLowerCase();
     const wanted = fold(String(named));
-    const paths = [...this.maps.keys()];
-    const found = paths.find(
-      path =>
-        fold(path) === wanted || fold(path.split('/').pop() ?? '') === wanted,
-    );
+    const keys = [...this.maps.keys()];
+    const called = (key: string) =>
+      this.mapNames.get(key) ?? key.split('/').pop() ?? key;
+    const found =
+      keys.find(key => fold(called(key)) === wanted) ??
+      keys.find(
+        key =>
+          fold(key) === wanted || fold(key.split('/').pop() ?? '') === wanted,
+      );
     if (found === undefined) {
       throw new Error(
         `There is no map called “${named}”. The maps are ` +
-          `${paths.map(path => `“${path.split('/').pop()}”`).join(', ') || 'none'}.`,
+          `${keys.map(key => `“${called(key)}”`).join(', ') || 'none'}.`,
       );
     }
     return found;
   }
 
   /**
-   * Replace what the World holds with `map` — by value, or by a path or name
-   * (`mapPathFor`) — and say so to every Viewport onto it. What it held is
+   * Replace what the World holds with `map` — by value, or by an id or name
+   * (`mapKeyFor`) — and say so to every Viewport onto it. What it held is
    * unloaded first, so the World holds one map at a time; its bounds start
    * over at the map's size, and each Viewport's camera at the middle of its
    * window.
    */
   loadWorldMap(map: WorldMap | string, layer?: string): Actor[] {
-    const path = typeof map === 'string' ? this.mapPathFor(map) : undefined;
+    const path = typeof map === 'string' ? this.mapKeyFor(map) : undefined;
     const world = this.worldSpace;
     this.unloadSpace(world);
     const held = path !== undefined ? this.maps.get(path) : (map as WorldMap);

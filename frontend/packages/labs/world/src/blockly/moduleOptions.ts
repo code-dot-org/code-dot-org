@@ -220,9 +220,22 @@ export function worldLayerRows(): Array<[string, string]> {
   return worldLayers;
 }
 
-/** Replace the map registry (path -> the actor modules each map places). */
+/** Replace the map registry (id -> the actor kinds each map places). */
 export function setProjectMaps(maps: Record<string, string[]>): void {
   projectMaps = maps;
+}
+
+/** What each map and screen is called, by id (`projectPlaceNames`). */
+let placeNames: Record<string, string> = {};
+
+/** Replace the names of the project's maps and screens. */
+export function setPlaceNames(names: Record<string, string>): void {
+  placeNames = names;
+}
+
+/** What the map or screen with this id is called. */
+export function placeName(ref: string): string {
+  return placeNames[ref] ?? label(ref.split('/').pop() ?? ref);
 }
 
 /** Replace the per-effect parameter registry. */
@@ -242,7 +255,7 @@ export function mapActorTypes(path: string): string[] {
   return projectMaps[path] ?? [];
 }
 
-/** Every map the project holds, by module path — what a world registers. */
+/** Every map the project holds, by id — what a world registers. */
 export function projectMapPaths(): string[] {
   return Object.keys(projectMaps).sort();
 }
@@ -264,7 +277,7 @@ export function screenActorTypes(path: string): string[] {
   return projectScreens[path] ?? [];
 }
 
-/** Every screen the game can show, by module path. */
+/** Every screen the game can show, by id. */
 export function projectScreenPaths(): string[] {
   return Object.keys(projectScreens).sort();
 }
@@ -415,7 +428,7 @@ export function mapOptions(): Array<[string, string]> {
   // No `(import…)` row: the shelf holds no maps now, only screens, which a
   // map's dropdown cannot hold (specs/SCREEN_STACK_PLAN.md, step 6).
   return orNone(
-    paths.map(path => [label(path.split('/').pop() ?? path), path]),
+    paths.map(ref => [placeName(ref), ref]),
     '(no maps yet)',
   );
 }
@@ -784,10 +797,7 @@ export const mapOptionsExtension = liveDropdown(
 export function screenOptions(): Array<[string, string]> {
   return [
     ...orNone(
-      projectScreenPaths().map(path => [
-        label(path.split('/').pop() ?? path),
-        path,
-      ]),
+      projectScreenPaths().map(ref => [placeName(ref), ref]),
       '(no screens yet)',
     ),
     ['(import…)', IMPORT_SCREEN_VALUE],

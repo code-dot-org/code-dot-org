@@ -44,7 +44,7 @@ describe('breakout, in a Viewport', () => {
     // A brick taken, and the menu shown over the game: a screen of its own
     // (specs/SCREEN_STACK_PLAN.md, step 5).
     world.removeActor(ofKind(world, 'actors/brick')[0]);
-    world.showScreen('screens/pauseMenu');
+    world.showScreen(refFor(FILES, 'screens/pauseMenu'));
     expect(world.screens()).toHaveLength(2);
     world.tick(16);
     expect(ofKind(world, 'actors/brick')).toHaveLength(15);

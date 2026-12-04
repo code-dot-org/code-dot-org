@@ -130,14 +130,14 @@ A layer or a map is named by words, so code can work one out.
 
 - Every LAYER and MAP socket takes a string, and wears a dropdown block as
   its default: `world_layer` says the chosen layer's name, `world_map_name`
-  the chosen map's path. Any string block can go in its place. The blocks
+  the chosen map's id. Any string block can go in its place. The blocks
   are `move ⟨actor⟩ to layer`, `⟨actor⟩ is in layer`, `all actors in
 layer`, `load map`, and a rule parameter of type `map`.
 - `layer of ⟨actor⟩` gives the name of the layer an actor is on.
 - `World.layerNamed` finds a layer of a space by name, then id, then name
   ignoring case and surrounding space. The default layer is called Main.
-  `World.mapPathFor` finds a map by path, or by file name ignoring case
-  and spaces, so "Level Two" finds `maps/levelTwo`.
+  `World.mapKeyFor` finds a map by its id, then by what it is called,
+  then by file name, ignoring case and spaces (specs/KIND_IDS_PLAN.md).
 - A name nothing has stops the game with an error naming what there is,
   e.g. `There is no layer called “Frnt”. The layers are “Back”, “Main”.`
   The same holds for a map path a project has lost.

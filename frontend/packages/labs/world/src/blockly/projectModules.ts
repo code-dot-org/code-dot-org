@@ -10,7 +10,7 @@ import type {EffectParameter} from '../effect/model/types';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 import {layerName} from '../mapEditor/mapModel';
 import {projectWorldLayers} from '../mapEditor/worldLayers';
-import {refFor} from '../runtime/fileIds';
+import {nameFor, refFor} from '../runtime/fileIds';
 import {soundLabel} from '../sound/soundFiles';
 
 import {BUILTIN_RULE_META} from './builtinMeta';
@@ -310,9 +310,33 @@ function actorTypesOf(
     } catch {
       // Not valid JSON yet (mid-edit); leave this map with no types.
     }
-    maps[path.replace(extension, '')] = types;
+    // By id, which is how a map or a screen is named (`runtime/fileIds`).
+    maps[refFor(files, path.replace(extension, ''))] = types;
   }
   return maps;
+}
+
+/**
+ * What each map and screen is called, by id: the name its record keeps
+ * (`files/titles`), else what it declares, else its file name titled.
+ */
+export function projectPlaceNames(
+  files: Record<string, string>,
+): Record<string, string> {
+  const names: Record<string, string> = {};
+  for (const [path, contents] of Object.entries(files)) {
+    const place = /^(maps\/.*\.map|screens\/.*\.screen)$/.test(path);
+    if (!place) {
+      continue;
+    }
+    const modulePath = path.replace(/\.(map|screen)$/, '');
+    const ref = refFor(files, modulePath);
+    names[ref] =
+      nameFor(files, ref) ??
+      authoredName(contents) ??
+      label(modulePath.split('/').pop() ?? modulePath);
+  }
+  return names;
 }
 
 // A rule module is named by what it declares — except when it declares

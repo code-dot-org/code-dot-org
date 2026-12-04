@@ -369,7 +369,10 @@ describe('the scenario catalogue', () => {
       actors: Array<{camera: object}>;
     };
     // …and the World starts with the level (specs/ONE_WORLD_PLAN.md).
-    expect(screen.worldMap).toBe('maps/main');
+    expect(screen.worldMap).toBe(
+      refAt(WORLD_SCENARIOS.flappy.source, 'maps/main'),
+    );
+    expect(screen.worldMap).not.toBe('maps/main');
     const [viewport] = screen.actors;
     expect(viewport.camera).toMatchObject({
       traits: [

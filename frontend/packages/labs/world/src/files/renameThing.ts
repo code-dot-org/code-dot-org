@@ -5,24 +5,25 @@
 // inside the file, and the file's own stem, because a file whose name has
 // nothing to do with the thing in it is a confusion nothing should start.
 //
-// AN ACTOR COSTS NOTHING MORE. It is named by its file's id, and its member
-// block types are minted from that id, so nothing that names it changes
-// (specs/KIND_IDS_PLAN.md).
+// AN ACTOR, A MAP OR A SCREEN COSTS NOTHING MORE. Each is named by its file's
+// id, and an actor's member block types are minted from that id, so nothing
+// that names it changes (specs/KIND_IDS_PLAN.md). A screen's own blocks are
+// minted from its path and are only ever in its own file, which is rewritten.
 //
 // Anything else costs every reference. Nothing in this lab records where one
 // lives, so a rename has to go and find them:
 //
-//   a MODULE PATH   `maps/level1`, `effects/ripple`, on the fields that load a
-//                   map or add an effect. Also in a `.map` or `.screen`, which
-//                   is not a workspace and needs its own pass.
+//   a MODULE PATH   `effects/ripple`, on the fields that add an effect. Also
+//                   in a `.map` or `.screen`, which is not a workspace and
+//                   needs its own pass.
 //   a FILE NAME     `ball.png`, `coin.mp3` — an asset is named by its file, and
 //                   a spritesheet cell carries `#3` on the end of it.
 //   a RULE's NAME   which is a reference in itself, and already has a rename
 //                   that carries (`blockly/renameRule`).
 //
 // TEXT IS LEFT ALONE. The walk touches fields, and a `text` block's field is
-// prose: a `log` that says "maps/level1" is a sentence about the project, not
-// a reference to it.
+// prose: a `log` that says "effects/ripple" is a sentence about the project,
+// not a reference to it.
 
 import type {MultiFileSource, ProjectFile} from '@code-dot-org/core/api';
 
@@ -84,12 +85,18 @@ const referencesOf = (
 export function renameReferences(
   source: MultiFileSource,
   {from, to}: {from: string; to: string},
+  // Whether member block types minted from `from` follow; a screen's stay
+  // minted from its path (specs/KIND_IDS_PLAN.md).
+  {types = true}: {types?: boolean} = {},
 ): MultiFileSource {
   const fromSlug = pathSlug(from);
   const toSlug = pathSlug(to);
   const rewritten = mapWorkspaces(source, contents =>
     rewriteWorkspace(contents, {
       type(type) {
+        if (!types) {
+          return type;
+        }
         const parts = MEMBER_TYPE.exec(type);
         return parts && parts[2] === fromSlug
           ? `${parts[1]}_${toSlug}_${parts[3]}`
@@ -243,18 +250,49 @@ export function renameThing(
     files: {...next.files, [file.id]: {...current, name: toFileName, contents}},
   };
 
-  // An actor is named by its file's id, which a rename leaves alone, so
-  // nothing that names it changes (`runtime/fileIds`).
-  const isActor =
-    file.name.endsWith('.actor') &&
-    source.folders[file.folderId]?.name === 'actors';
-  if (toFileName !== file.name && !isActor) {
+  // An actor, a map or a screen is named by its file's id, which a rename
+  // leaves alone, so nothing that names it changes (`runtime/fileIds`). A
+  // screen's own blocks are minted from its path, and live in its own file.
+  const folder = source.folders[file.folderId]?.name;
+  const byId =
+    (folder === 'actors' && file.name.endsWith('.actor')) ||
+    (folder === 'maps' && file.name.endsWith('.map')) ||
+    (folder === 'screens' && file.name.endsWith('.screen'));
+  if (toFileName !== file.name && byId) {
+    const references = referencesOf(source, file, toFileName);
+    if (references && file.name.endsWith('.screen')) {
+      next = ownTypesRenamed(next, file.id, references);
+    }
+  } else if (toFileName !== file.name) {
     const references = referencesOf(source, file, toFileName);
     if (references) {
       next = renameReferences(next, references);
     }
   }
   return {source: next};
+}
+
+/** A screen's own block types, in its own file, minted from its new path. */
+function ownTypesRenamed(
+  source: MultiFileSource,
+  fileId: string,
+  {from, to}: {from: string; to: string},
+): MultiFileSource {
+  const file = source.files[fileId];
+  const fromSlug = pathSlug(from);
+  const toSlug = pathSlug(to);
+  const contents = rewriteWorkspace(file.contents ?? '', {
+    type(type) {
+      const parts = MEMBER_TYPE.exec(type);
+      return parts && parts[2] === fromSlug
+        ? `${parts[1]}_${toSlug}_${parts[3]}`
+        : type;
+    },
+    fields() {},
+  });
+  return contents === undefined
+    ? source
+    : {...source, files: {...source.files, [fileId]: {...file, contents}}};
 }
 
 /** What a file currently calls itself, for the rename to carry. */

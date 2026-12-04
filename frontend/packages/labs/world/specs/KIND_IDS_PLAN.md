@@ -1,4 +1,4 @@
-# Plan: naming a kind by its file id (BUILT for actors)
+# Plan: naming a kind by its file id (BUILT for actors, maps and screens)
 
 An actor kind is named everywhere by its module path, `actors/player`: in
 block dropdowns, in each placement of a `.map` or `.screen`, in a Viewport's
@@ -105,7 +105,7 @@ writing a path to writing an id, or looking one up.
 
 ## As built
 
-Actors, Dec 2026. Maps, screens and effects are still named by path.
+Actors, Dec 2026; maps and screens followed (below).
 
 - **The id table.** `projectFiles` adds one entry, `.ids` (`FILE_IDS`),
   holding every file's path by id, sorted so the same project gives the same
@@ -154,14 +154,14 @@ OPEN:
   says it never did.
 - Copying a map or screen to another project, as proposed.
 
-## Next: maps and screens, and names in the manifest (PROPOSED)
+## Maps and screens, and names in the manifest (BUILT)
 
 A map and a screen are named by id as an actor is: the World's starting map,
 `load map`, `show screen`, a Viewport's map. `load map` shows a dropdown of
 the maps by name whose value is the id. A string block in its place is a
 name: the game finds the map called that and loads it by its id, and stops
 with an error naming the maps there are when none is called that
-(`World.mapPathFor` today, by path).
+(`World.mapKeyFor`).
 
 To say a name without opening the file, the manifest carries it. Each file's
 entry holds its id, its file name and the name of the thing it declares —
@@ -174,11 +174,31 @@ That is the step toward loading less: with every map's id and name known
 up front, a map need not be compiled or loaded until the game loads it, and
 other content can follow later.
 
-Decision to take:
+Decided: the name is kept on Codebridge's file record, an optional `title`
+in `ProjectFileSchema` that every other lab may ignore; parsing a source on
+load and on save drops a key the schema does not list.
 
-- **Where the name is kept.** Codebridge's file record is a fixed schema
-  (`core/src/api/dashboard/sources/sources.schemata.ts`), and parsing a
-  source on load and on save drops any key it does not list. Proposed: an
-  optional field on `ProjectFileSchema` for the name a file declares, which
-  every lab may ignore. The alternative, a manifest file of the lab's own,
-  is one more file to read first and to keep in step with the others.
+### As built
+
+- **Titles.** `files/titles.titled` sets each file's `title` to the name its
+  contents declare, reading a file only when its record changed. Every World
+  component reads and writes its project through `useWorldSources`, which
+  titles each write; `buildProject` titles a starter. The id table holds
+  each file's name beside its path (`nameFor`, `idsNamed`).
+- **Maps and screens by id.** The map and screen registries are keyed by
+  id, and their dropdowns are labeled by name (`projectPlaceNames`,
+  `placeName`). The world module registers each with its name,
+  `world.defineMap(id, map, "Level Two")`; `show screen`, `load map` and
+  the World's starting map hold the id. `World.mapKeyFor` finds a map by
+  id, then by name, then by the last part of its key.
+- **Path to id.** `referByIds` covers maps and screens, leaving a screen's
+  own block types alone: they are minted from its path, the Main Screen's
+  never moves, and another screen's are only in its own file, which a rename
+  rewrites (`ownTypesRenamed`). Nothing else changes on a rename.
+- `importStockMap` hands back the new file's id, as `importStockActor` does.
+
+OPEN:
+
+- Every map is still compiled and registered with the game up front;
+  loading one only when the game asks is the next step the manifest allows.
+- Effects are still named by path, and sprites and sounds by file name.

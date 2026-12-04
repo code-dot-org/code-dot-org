@@ -161,6 +161,7 @@ import {
   screenOptionsExtension,
   projectActorPaths,
   projectStylePaths,
+  placeName,
   projectMapPaths,
   projectScreenPaths,
   screenActorTypes,
@@ -7165,9 +7166,9 @@ const worldGameIsPaused = defineBlock({
  * all this.
  *
  * The socket wears a `map` dropdown and takes any words, so a level select
- * can work out which map by name (`World.mapPathFor`). Every map the
+ * can work out which map by name (`World.mapKeyFor`). Every map the
  * project holds is registered on the world (`worldModulePrologue`), so
- * nothing is imported here: the world finds the map by its path
+ * nothing is imported here: the world finds the map by its id
  * (`World.loadWorldMap`).
  */
 const worldLoadMap = defineBlock({
@@ -7251,7 +7252,7 @@ export function worldModulePrologue(
       return `world.useRules([${importVar(modulePath)}]);\n`;
     })
     .join('');
-  // Every MAP the project holds, registered by path with the kinds it
+  // Every MAP the project holds, registered by id and name with the kinds it
   // places defined: a map is a thing the project has, and a Viewport names one by path in a
   // property, which no import can follow (specs/VIEWPORT_PLAN.md).
   // …and every ACTOR the project holds, registered by path. `add actor`
@@ -7302,7 +7303,7 @@ export function worldModulePrologue(
       `map:${mapPath}`,
       `import ${importVar(mapPath)} from ${str(mapPath)};`,
     );
-    return `${defines}world.defineMap(${str(mapPath)}, ${importVar(mapPath)});\n`;
+    return `${defines}world.defineMap(${str(mapPath)}, ${importVar(mapPath)}, ${str(placeName(mapPath))});\n`;
   };
   // …and every screen other than the Main Screen, which the game shows by
   // path (`show screen`, specs/SCREEN_STACK_PLAN.md).

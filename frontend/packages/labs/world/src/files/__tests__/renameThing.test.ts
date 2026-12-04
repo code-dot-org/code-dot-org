@@ -269,24 +269,19 @@ describe('renaming a screen', () => {
 });
 
 describe('renaming a map', () => {
-  it('carries the World’s starting map and a placement that names it', () => {
+  it('leaves the World’s starting map and a placement naming it by id alone', () => {
     const source = project();
+    const screen = JSON.stringify({
+      type: 'map',
+      worldMap: 'm',
+      actors: [{type: 'a', id: 'Door', properties: {Door: {to: 'm'}}}],
+    });
     source.files.s = file({
       id: 's',
       name: 'main.screen',
       language: 'screen',
       folderId: 'screens',
-      contents: JSON.stringify({
-        type: 'map',
-        worldMap: 'maps/level1',
-        actors: [
-          {
-            type: 'actors/door',
-            id: 'Door',
-            properties: {Door: {to: 'maps/level1', label: 'maps/level1x'}},
-          },
-        ],
-      }),
+      contents: screen,
     });
 
     const {source: next, refusal} = renameThing(
@@ -297,12 +292,9 @@ describe('renaming a map', () => {
 
     expect(refusal).toBeUndefined();
     expect(next.files.m.name).toBe('levelTwo.map');
-    const screen = JSON.parse(read(next, 's'));
-    expect(screen.worldMap).toBe('maps/levelTwo');
-    expect(screen.actors[0].properties.Door).toEqual({
-      to: 'maps/levelTwo',
-      label: 'maps/level1x',
-    });
+    // Nothing that names it changes, and what names it finds it moved.
+    expect(read(next, 's')).toBe(screen);
+    expect(pathAt(next, 'm')).toBe('maps/levelTwo');
   });
 });
 
