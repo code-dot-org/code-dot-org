@@ -37,10 +37,12 @@ import {
   loadAllFishPartImages,
   loadAllSeaCreatureImages,
   loadAllTrashImages,
+  loadAllYesItemImages,
   initMobilenet,
   FishOceanObject,
   OceanObject,
   SeaCreatureOceanObject,
+  ThemedYesOceanObject,
 } from './OceanObject';
 import {getState, setState} from './state';
 import type {State} from './state';
@@ -100,6 +102,7 @@ export const initRenderer = (): Promise<void[]> => {
   if (getState().loadTrashImages) {
     promises.push(loadAllTrashImages());
     promises.push(loadAllSeaCreatureImages());
+    promises.push(loadAllYesItemImages());
     promises.push(initMobilenet());
   }
   promises.push(loadAllBotImages());
@@ -476,7 +479,10 @@ const drawMovingFish = (state: State): void => {
             state.isRunning &&
             state.appMode === AppMode.CreaturesVTrashDemo
           ) {
-            if (fish instanceof FishOceanObject) {
+            if (
+              fish instanceof FishOceanObject ||
+              fish instanceof ThemedYesOceanObject
+            ) {
               result.predictedClassId = 0;
             } else if (fish instanceof SeaCreatureOceanObject) {
               result.predictedClassId = 1;

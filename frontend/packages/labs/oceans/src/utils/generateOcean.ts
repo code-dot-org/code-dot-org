@@ -5,7 +5,9 @@ import {
   FishOceanObject,
   OceanObject,
   SeaCreatureOceanObject,
+  ThemedYesOceanObject,
   TrashOceanObject,
+  themeHasYesImages,
 } from '../oceans/OceanObject';
 import {getState} from '../oceans/state';
 
@@ -39,8 +41,12 @@ export const generateOcean = (
     new (id: number, ...args: unknown[]) => OceanObject
   > = [];
   if (loadFish) {
+    // A theme with its own "yes" images (e.g. birds) uses those instead of
+    // fish assembled from parts.
     possibleObjects.push(
-      FishOceanObject as unknown as new (
+      (themeHasYesImages()
+        ? ThemedYesOceanObject
+        : FishOceanObject) as unknown as new (
         id: number,
         ...args: unknown[]
       ) => OceanObject,

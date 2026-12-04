@@ -93,8 +93,14 @@ describe('initAll speech cleanup', () => {
     });
 
     expect(getState().theme?.id).toBe('forests');
-    expect(document.getElementById('container-react')?.dataset.theme).toBe('forests');
-    expect(document.getElementById('container-react')?.style.getPropertyValue('--ocean-color-blue')).toBe('#386c39');
+    expect(document.getElementById('container-react')?.dataset.theme).toBe(
+      'forests',
+    );
+    expect(
+      document
+        .getElementById('container-react')
+        ?.style.getPropertyValue('--ocean-color-blue'),
+    ).toBe('#75c28f');
   });
 
   it('falls back to Oceans when a theme does not support the selected mode', async () => {

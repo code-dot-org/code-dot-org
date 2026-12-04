@@ -14,7 +14,7 @@ describe('theme registry', () => {
       const resolved = resolveTheme(theme.id);
       expect(resolved.id).toBe(theme.id);
       expect(resolved.colors.primary).toMatch(/^#[\da-f]{6}$/i);
-      expect(resolved.images.yesItems).toEqual([]);
+      expect(Array.isArray(resolved.images.yesItems)).toBe(true);
       expect(resolved.terms.place).toBeTruthy();
     });
   });
@@ -59,14 +59,22 @@ describe('theme validation', () => {
       colors: {text: 'red', surface: '#ffffff'},
       altText: {},
     });
-    expect(errors).toContain('id must contain lowercase letters, numbers, or hyphens');
+    expect(errors).toContain(
+      'id must contain lowercase letters, numbers, or hyphens',
+    );
     expect(errors).toContain('colors.text must be a six-digit hex color');
-    expect(errors).toContain('text and surface colors must meet WCAG AA contrast (4.5:1)');
+    expect(errors).toContain(
+      'text and surface colors must meet WCAG AA contrast (4.5:1)',
+    );
     expect(errors).toContain('images.yesItems entry /yes.png needs altText');
   });
 
   it('rejects low contrast', () => {
-    expect(validateTheme({...validTheme, colors: {text: '#777777', surface: '#ffffff'}}))
-      .toContain('text and surface colors must meet WCAG AA contrast (4.5:1)');
+    expect(
+      validateTheme({
+        ...validTheme,
+        colors: {text: '#777777', surface: '#ffffff'},
+      }),
+    ).toContain('text and surface colors must meet WCAG AA contrast (4.5:1)');
   });
 });

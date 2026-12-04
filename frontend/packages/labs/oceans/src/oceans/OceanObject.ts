@@ -11,6 +11,7 @@ import {
   colorForFishPart,
   generateColorPalette,
 } from './helpers';
+import {getState} from './state';
 
 // Both model.json and group1-shard1of1.bin are emitted to assets/models/ by
 // the emitModelAssets Vite plugin (vite.config.ts). At runtime import.meta.url
@@ -25,6 +26,43 @@ const trashImages: HTMLImageElement[] = [];
 
 /** Loaded sea-creature images, ordered by index from seaCreatureImagePaths. */
 const seaCreatureImages: HTMLImageElement[] = [];
+
+/** Loaded theme "yes" item images (e.g. birds), when the theme supplies them. */
+const yesItemImages: HTMLImageElement[] = [];
+
+/** Theme image lists, or null when the theme keeps the Oceans set. */
+const themeImageList = (
+  set: 'yesItems' | 'noItems' | 'belongsItems',
+): string[] | null => {
+  const list = getState().theme?.images?.[set];
+  return list && list.length ? list : null;
+};
+
+/** True when the active theme replaces generated fish with its own images. */
+export const themeHasYesImages = (): boolean => !!themeImageList('yesItems');
+
+/** Source path each loaded set image came from (for alt text lookup). */
+const imageSources = new WeakMap<HTMLImageElement, string>();
+
+/** Screen-reader description the theme gives an image, if any. */
+const themeAltText = (image: HTMLImageElement): string | undefined => {
+  const src = imageSources.get(image);
+  return src ? getState().theme?.altText?.[src] : undefined;
+};
+
+/**
+ * Load `paths` into `target`, replacing whatever an earlier theme loaded.
+ * Each entry keeps its source URL so alt text can be looked up later.
+ */
+const loadImageSet = (
+  paths: string[],
+  target: HTMLImageElement[],
+): Promise<void> =>
+  Promise.all(paths.map(src => loadImage(src))).then(images => {
+    images.forEach((image, idx) => imageSources.set(image, paths[idx]));
+    target.length = 0;
+    target.push(...images);
+  });
 
 // Used to tint the fish components
 let intermediateCanvas: HTMLCanvasElement;
@@ -109,27 +147,20 @@ export const initMobilenet = (): Promise<void> => {
 };
 
 /** Load all trash asset images and store them in the trashImages registry. */
-export const loadAllTrashImages = (): Promise<void> => {
-  const loadImagePromises = trashImagePaths.map((src, idx) => {
-    return loadImage(src).then(img => ({img, data: {src, idx}}));
-  });
-  return Promise.all(loadImagePromises).then(results => {
-    results.forEach(result => {
-      trashImages[result.data.idx!] = result.img;
-    });
-  });
-};
+export const loadAllTrashImages = (): Promise<void> =>
+  loadImageSet(themeImageList('noItems') ?? trashImagePaths, trashImages);
 
 /** Load all sea-creature asset images and store them in the seaCreatureImages registry. */
-export const loadAllSeaCreatureImages = (): Promise<void> => {
-  const loadImagePromises = seaCreatureImagePaths.map((src, idx) => {
-    return loadImage(src).then(img => ({img, data: {src, idx}}));
-  });
-  return Promise.all(loadImagePromises).then(results => {
-    results.forEach(result => {
-      seaCreatureImages[result.data.idx!] = result.img;
-    });
-  });
+export const loadAllSeaCreatureImages = (): Promise<void> =>
+  loadImageSet(
+    themeImageList('belongsItems') ?? seaCreatureImagePaths,
+    seaCreatureImages,
+  );
+
+/** Load the theme's "yes" item images; a no-op for themes that use fish. */
+export const loadAllYesItemImages = (): Promise<void> => {
+  const paths = themeImageList('yesItems');
+  return paths ? loadImageSet(paths, yesItemImages) : Promise.resolve();
 };
 
 /**
@@ -596,10 +627,14 @@ export class TrashOceanObject extends OceanObject {
   /** Currently selected trash image. */
   image!: HTMLImageElement;
 
+  /** Screen-reader description from the theme, when it has one. */
+  altText?: string;
+
   /** Pick a random trash image for this object. */
   randomize(): void {
     const idx = Math.floor(Math.random() * trashImages.length);
     this.image = trashImages[idx];
+    this.altText = this.image ? themeAltText(this.image) : undefined;
   }
 
   /**
@@ -630,14 +665,54 @@ export class SeaCreatureOceanObject extends OceanObject {
   /** Currently selected sea-creature image. */
   image!: HTMLImageElement;
 
+  /** Screen-reader description from the theme, when it has one. */
+  altText?: string;
+
   /** Pick a random sea-creature image for this object. */
   randomize(): void {
     const idx = Math.floor(Math.random() * seaCreatureImages.length);
     this.image = seaCreatureImages[idx];
+    this.altText = this.image ? themeAltText(this.image) : undefined;
   }
 
   /**
    * Draw the sea-creature image centred on the canvas.
+   *
+   * @param canvas - Target canvas element.
+   * @param generateLogits - When true, kick off async mobilenet inference.
+   */
+  drawToCanvas(canvas: HTMLCanvasElement, generateLogits = true): void {
+    const ctx = canvas.getContext('2d')!;
+    const xpos = canvas.width / 2 - this.image.width / 2;
+    const ypos = canvas.height / 2 - this.image.height / 2;
+    ctx.drawImage(this.image, xpos, ypos);
+    if (generateLogits) {
+      this.generateLogitsAsync(canvas);
+    }
+  }
+}
+
+/**
+ * A theme's own "yes" item (e.g. a bird in AI for Forests), drawn from a whole
+ * image instead of being assembled from fish parts. The classifier sees it the
+ * same way it sees trash and sea creatures: as an image run through mobilenet.
+ */
+export class ThemedYesOceanObject extends OceanObject {
+  /** Currently selected image. */
+  image!: HTMLImageElement;
+
+  /** Screen-reader description from the theme, when it has one. */
+  altText?: string;
+
+  /** Pick a random image from the theme's "yes" set. */
+  randomize(): void {
+    const idx = Math.floor(Math.random() * yesItemImages.length);
+    this.image = yesItemImages[idx];
+    this.altText = this.image ? themeAltText(this.image) : undefined;
+  }
+
+  /**
+   * Draw the image centred on the canvas.
    *
    * @param canvas - Target canvas element.
    * @param generateLogits - When true, kick off async mobilenet inference.

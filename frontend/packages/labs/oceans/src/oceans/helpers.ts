@@ -7,7 +7,7 @@ import waterBackground from '@/assets/images/water-background.png';
 import {FishBodyPart} from '../utils/fishData';
 
 import constants, {Modes} from './constants';
-import {type State, setState} from './state';
+import {type State, getState, setState} from './state';
 
 /** Returns `Date.now()` or a compatible polyfill. */
 export const $time: () => number =
@@ -30,7 +30,7 @@ export const backgroundPathForMode = (mode: number): string | null => {
     mode === Modes.Pond ||
     mode === Modes.Predicting
   ) {
-    img = waterBackground;
+    img = getState().theme?.images?.background || waterBackground;
   } else if (mode === Modes.Training) {
     img = labBackground;
   }
