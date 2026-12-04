@@ -13,7 +13,8 @@ if [ "${CODESPACES:-}" = true ]; then
   export CDO_HTTPS_DEVELOPMENT=true
   # A CDO_* value is parsed as YAML, where a bare https: is a mapping.
   export CDO_DEFAULT_SCHEME="'https:'"
-  # bin/dashboard-server would serve TLS itself; the Codespaces proxy does.
+  # With HTTPS on, bin/dashboard-server makes Rails serve HTTPS itself. The
+  # Codespaces proxy already handles HTTPS and expects plain HTTP from Rails.
   dashboard_server=(env --chdir=dashboard bin/rails server --binding 0.0.0.0)
 fi
 
