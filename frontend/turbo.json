@@ -93,11 +93,7 @@
       "cache": false,
       "persistent": true,
       "dependsOn": ["^build"],
-      "passThroughEnv": [
-        "CODESPACES",
-        "CODESPACE_NAME",
-        "GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"
-      ]
+      "passThroughEnv": ["CODESPACES"]
     },
     "deploy": {
       "cache": false,

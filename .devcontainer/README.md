@@ -14,10 +14,6 @@ In a Codespace, open forwarded port 9000 from the Ports panel instead.
 `post-start.sh` sets the studio hostname to that port's address, so links
 and redirects stay on it.
 
-The studio app at `/frontend-studio` is served through forwarded port 3000.
-Its hot reload connects to port 3036, which signs in separately: open port
-3036 from the Ports panel once per browser session.
-
 | When | What runs |
 | --- | --- |
 | Container creation | `on-create.sh` pulls the Git LFS files, installs Yarn dependencies in `apps/` and `frontend/`, then installs Git hooks. |

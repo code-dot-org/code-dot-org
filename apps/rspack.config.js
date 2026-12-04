@@ -798,9 +798,21 @@ function createRspackConfig({
               logger: quietProxyLogger,
             },
             {
+              // Rails proxies the studio app's pages to Vite but cannot
+              // carry its hot-reload socket.
+              context: (pathname, req) =>
+                req.headers.upgrade === 'websocket' &&
+                pathname.startsWith('/frontend-studio/'),
+              target: 'ws://localhost:3036',
+              changeOrigin: false,
+              ws: true,
+              logger: quietProxyLogger,
+            },
+            {
               // Everything except rspack's own lazy-compilation trigger
-              // endpoint falls through to Rails.
-              context: ['**', '!/_rspack/**'],
+              // endpoint falls through to Rails.  The second glob admits
+              // dot-directories such as Vite's node_modules/.vite.
+              context: ['**', '**/.*/**', '!/_rspack/**'],
               target: 'http://localhost-studio.code.org:3000',
               changeOrigin: false,
               logger: quietProxyLogger,
