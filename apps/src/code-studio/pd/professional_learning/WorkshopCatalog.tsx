@@ -6,37 +6,18 @@ import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import {ZIP_REGEX} from '@cdo/apps/signUpFlow/signUpFlowConstants';
 
-import {SessionInfo} from '../workshops/types';
-
-import RegionalWorkshopCatalogCard from './RegionalWorkshopCatalogCard';
+import WorkshopCatalogCard from './WorkshopCatalogCard';
+import WorkshopCatalogEmptyState from './WorkshopCatalogEmptyState';
 import WorkshopCatalogHeader from './WorkshopCatalogHeader';
+import {
+  CatalogWorkshop,
+  WorkshopCatalogDataResponse,
+} from './workshopCatalogTypes';
 
 import style from './workshopCatalog.module.scss';
 
 const NO_ZIP_TEXT = 'Enter a zip code first';
 const LOAD_FAILURE_TEXT = 'Unable to load workshops. Please try again.';
-
-// Pd::Workshop#summarize_for_regional_workshop_page, plus national.
-export interface CatalogWorkshop {
-  id: number;
-  course: string;
-  subject: string | null;
-  name: string | null;
-  capacity: number;
-  num_enrollments: number;
-  grade_levels: string[] | null;
-  sessions: SessionInfo[] | null;
-  format: string;
-  location_name: string | null;
-  fee: string | null;
-  has_prereq: boolean;
-  national: boolean;
-}
-
-export interface WorkshopCatalogDataResponse {
-  regional_partner: {name: string | null; additional_info: string | null};
-  workshops: CatalogWorkshop[];
-}
 
 interface WorkshopCatalogProps {
   zipFromSchoolInfo?: string;
@@ -56,6 +37,8 @@ export default function WorkshopCatalog({
   const [regionalPartnerName, setRegionalPartnerName] = useState('');
   const [regionalPartnerInfo, setRegionalPartnerInfo] = useState('');
   const [workshops, setWorkshops] = useState<CatalogWorkshop[] | null>(null);
+  // The ZIP the shown workshops were loaded for; the field may differ.
+  const [workshopsZip, setWorkshopsZip] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const isSubmittingRef = useRef(false);
 
@@ -83,6 +66,7 @@ export default function WorkshopCatalog({
 
         setLoadFailed(false);
         setWorkshops(newWorkshops);
+        setWorkshopsZip(zip);
         setRegionalPartnerName(partner.name || '');
         setRegionalPartnerInfo(partner.additional_info || '');
         if (partner.name) {
@@ -138,39 +122,16 @@ export default function WorkshopCatalog({
   };
 
   const renderWorkshops = () => {
-    if (workshops === null) {
-      return null;
-    }
     if (loadFailed) {
       return <Typography variant="body2">{LOAD_FAILURE_TEXT}</Typography>;
     }
-    if (workshops.length === 0) {
-      // TODO TEACHING-511: replace with the designed empty state.
-      return (
-        <Typography variant="body2">
-          No upcoming workshops. Check back another time.
-        </Typography>
-      );
+    if (!workshops || workshops.length === 0) {
+      return <WorkshopCatalogEmptyState zipSearched={!!workshopsZip} />;
     }
     return (
       <div className={style.workshopGrid}>
         {workshops.map(ws => (
-          // TODO: Replace with condensed workshop card component
-          <RegionalWorkshopCatalogCard
-            key={ws.id}
-            id={ws.id}
-            course={ws.course}
-            subject={ws.subject}
-            name={ws.name}
-            capacity={ws.capacity}
-            numEnrollments={ws.num_enrollments}
-            supportedGradeLevels={ws.grade_levels}
-            sessions={ws.sessions || []}
-            format={ws.format}
-            locationName={ws.location_name}
-            fee={ws.fee || ''}
-            hasPrereq={ws.has_prereq}
-          />
+          <WorkshopCatalogCard key={ws.id} workshop={ws} />
         ))}
       </div>
     );

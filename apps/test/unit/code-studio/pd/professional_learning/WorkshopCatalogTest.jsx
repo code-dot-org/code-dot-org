@@ -140,11 +140,49 @@ describe('WorkshopCatalog', () => {
     screen.getByText(NATIONAL_WORKSHOP.name);
   });
 
-  it('says so when there are no workshops', async () => {
+  it('asks for a zip when there are no workshops and no zip', async () => {
     fetchStub = stubFetch();
     renderCatalog();
 
-    await screen.findByText('No upcoming workshops. Check back another time.');
+    await screen.findByText('No workshops found');
+    screen.getByText(
+      'There are no upcoming national workshops. Enter your school ZIP code above to see if there are upcoming regional workshops.'
+    );
+  });
+
+  it('says to check back when the regional partner has no workshops', async () => {
+    fetchStub = stubFetch({partner: {name: REGIONAL_PARTNER}});
+    renderCatalog({zipFromSchoolInfo: '98122'});
+
+    await screen.findByText('No workshops found');
+    screen.getByText(
+      'There are no upcoming regional or national workshops. Workshops are always being added, check back again soon.'
+    );
+  });
+
+  it('says to check back when a zip without a regional partner has no workshops', async () => {
+    fetchStub = stubFetch();
+    renderCatalog({zipFromSchoolInfo: '11111'});
+
+    await screen.findByText('No workshops found');
+    screen.getByText('No regional partner found');
+    screen.getByText(
+      'There are no upcoming regional or national workshops. Workshops are always being added, check back again soon.'
+    );
+  });
+
+  it('keeps the empty state copy for the loaded zip while the field is edited', async () => {
+    fetchStub = stubFetch();
+    renderCatalog();
+    await screen.findByText('No workshops found');
+
+    fireEvent.change(screen.getByRole('textbox', {name: 'zipSearch'}), {
+      target: {value: '11111'},
+    });
+
+    screen.getByText(
+      'There are no upcoming national workshops. Enter your school ZIP code above to see if there are upcoming regional workshops.'
+    );
   });
 
   it('reports a failed load', async () => {
