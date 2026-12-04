@@ -14,7 +14,7 @@
             <label for="plaintext-input">Enter your text message (140 chars)</label>
             <textarea class="input-block-level" id="plaintext-input" rows=5 onblur="cleanInput(this)" onkeyup="setup();">IF_ONLY_THIS_MESSAGE_COULD_BE_A_SECRET</textarea>
 
-            <label for="keyword">Enter your secret key</label>
+            <label for="keyword-input">Enter your secret key</label>
             <input class="input-block-level" type=text id="keyword-input" value="MY_SECRET_KEY" onblur="cleanInput(this)" onkeyup="setup();" placeholder="Type something…">
 
           </fieldset>
@@ -33,7 +33,7 @@
           </fieldset>
 
           <fieldset>
-            <label for="speedSlider" style="margin-bottom: 10px">Encryption speed</label>
+            <label id="speed-slider-label" style="margin-bottom: 10px">Encryption speed</label>
 
             <div class="span2"><label>Slow</label></div>
 
@@ -53,13 +53,15 @@
             <h4 class="legend">Result</h4>
 
               <label for="keyword-display">Key</label>
-              <p id="keyword-display" class="textarea">&nbsp;</p>
+              <output id="keyword-display" class="textarea" aria-live="off">&nbsp;</output>
 
               <label for="input-display"></label>
-              <p id="input-display" class="textarea">&nbsp;</p>
+              <output id="input-display" class="textarea" aria-live="off">&nbsp;</output>
 
               <label for="output-display"></label>
-              <p id="output-display" class="textarea">&nbsp;</p>
+              <output id="output-display" class="textarea" aria-live="off">&nbsp;</output>
+
+              <div id="announcer" class="visually-hidden" role="status"></div>
 
           </fieldset>
 

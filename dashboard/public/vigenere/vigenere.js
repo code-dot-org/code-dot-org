@@ -24,6 +24,7 @@ var paused = true;
 var plaintext_input, keyword_input, vigenere_table;
 var input_display, keyword_display, output_display;
 var input_label, output_label;
+var announcer;
 var play_button, pause_button;
 var encrypt_button, decrypt_button;
 
@@ -37,6 +38,8 @@ $(document).ready(function () {
 
   input_label = $("label[for=input-display]");
   output_label = $("label[for=output-display]");
+
+  announcer = $("#announcer");
 
   play_button = $("#action-toggle button[title=play]");
   pause_button = $("#action-toggle button[title=pause]");
@@ -70,6 +73,7 @@ $(document).ready(function () {
       }
     }
   });
+  $("#speedSlider .ui-slider-handle").attr("aria-labelledby", "speed-slider-label");
 
   $("#finished").click(function () {
     var finishedButton = $(this);
@@ -153,6 +157,35 @@ function highlightCharacter(id, originalText, indexToHighlight) {
   $(id).html(newStr);
 }
 
+// The displays are deliberately not live regions: they are rewritten whole on
+// every tick, so a screen reader restarts the string instead of following it.
+function announce(message) {
+  announcer.text(message);
+}
+
+// Letters run together read as a garbled word; spaced out they are spelled.
+function spoken(text) {
+  return text.split("").join(" ").replace(/_/g, "underscore");
+}
+
+function announceStep() {
+  var index = outputMessage.length - 1;
+  var fullInput = clean(plaintext_input.val());
+  var verb = IS_ENCRYPTING ? "encrypts to" : "decrypts to";
+
+  announce(
+    (index + 1) + " of " + fullInput.length + ": " +
+    spoken(fullInput.charAt(index)) +
+    " with key " + spoken(key.charAt(index % key.length)) +
+    " " + verb + " " + spoken(outputMessage.charAt(index))
+  );
+}
+
+function announceResult() {
+  var label = IS_ENCRYPTING ? "Ciphertext" : "Plaintext";
+  announce("Finished. " + label + ": " + spoken(outputMessage));
+}
+
 function decryptNextCharacter(skipAnimation) {
 
   skipAnimation = skipAnimation || false;
@@ -162,6 +195,7 @@ function decryptNextCharacter(skipAnimation) {
     keyword_display.html(keyword_input.val());
     input_display.html(plaintext_input.val());
     output_display.html(outputMessage);
+    announceResult();
     return false;
   }
 
@@ -201,6 +235,7 @@ function encryptNextCharacter(skipAnimation) {
     keyword_display.html(keyword_input.val());
     input_display.html(plaintext_input.val());
     output_display.html(outputMessage);
+    announceResult();
     return false;
   }
 
@@ -252,10 +287,12 @@ function encodeFullText() {
 }
 
 function encodeNextCharacter() {
-  if (IS_ENCRYPTING === true) {
-    encryptNextCharacter();
-  } else {
+  var encoded = IS_ENCRYPTING === true ?
+    encryptNextCharacter() :
     decryptNextCharacter();
+
+  if (encoded) {
+    announceStep();
   }
 }
 
@@ -323,6 +360,7 @@ function setup() {
   keyword_display.html(key);
   input_display.html(inputMessage);
   output_display.html("&nbsp;");
+  announce("");
 
   if (IS_ENCRYPTING === true) {
     input_label.html("Plaintext");

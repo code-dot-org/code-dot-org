@@ -64,7 +64,21 @@
   margin-bottom: 0;
 }
 
-.vigenere p.textarea {
+.vigenere .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.vigenere .textarea {
+  display: block;
+  margin-bottom: 10px;
   word-wrap: break-word;
   overflow-wrap: break-word;
   word-break: break-all;
