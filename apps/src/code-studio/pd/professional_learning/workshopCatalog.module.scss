@@ -1,0 +1,27 @@
+@import 'breakpoints';
+
+.workshopCatalog {
+  background-color: var(--background-neutral-primary);
+
+  .workshops {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--spacing-p-xxl) 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .workshopGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+
+    @media screen and (max-width: $width-md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media screen and (max-width: $width-sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+}

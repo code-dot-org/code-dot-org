@@ -87,6 +87,8 @@ experiments.TA_TEACHER_PANEL = 'ta-teacher-panel';
 experiments.RESET_PROGRESS = 'reset-progress';
 // Ask teachers to explain why they are resetting student progress.
 experiments.RESET_PROGRESS_REASON = 'reset-progress-reason';
+// Show the single-list PL workshop catalog at /professional-learning/workshops.
+experiments.UNIFIED_WORKSHOP_CATALOG = 'unified-workshop-catalog';
 
 /**
  * Get our query string. Provided as a method so that tests can mock this.
