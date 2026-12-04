@@ -7,7 +7,7 @@ import {expect, within} from 'storybook/test';
  * theme entry.
  */
 export default {
-  title: 'DesignSystem/Divider/MuiDivider',
+  title: 'DesignSystem/Divider',
   component: Divider,
   parameters: {
     componentSubtitle: 'Bare MUI Divider, colored by CdoTheme.',
