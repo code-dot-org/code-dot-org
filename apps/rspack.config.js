@@ -785,8 +785,8 @@ function createRspackConfig({
             '.preview.localhost.codeprojects.org',
             'localhost.codeprojects.org',
           ],
-          // Port 0 is the page's own port, which differs from the server's
-          // behind a proxy such as Codespaces.
+          // The `:0` in this URL tells the client to use the page's own port.
+          // Behind a proxy such as Codespaces that is not DEV_SERVER_PORT.
           client: {overlay: false, webSocketURL: 'auto://0.0.0.0:0/ws'},
           port: DEV_SERVER_PORT,
           proxy: [
@@ -798,8 +798,7 @@ function createRspackConfig({
               logger: quietProxyLogger,
             },
             {
-              // Rails proxies the studio app's pages to Vite but cannot
-              // carry its hot-reload socket.
+              // Also proxy the vite app to its HMR port
               context: (pathname, req) =>
                 req.headers.upgrade === 'websocket' &&
                 pathname.startsWith('/frontend-studio/'),

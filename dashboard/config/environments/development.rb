@@ -30,7 +30,8 @@ Dashboard::Application.configure do
   config.action_controller.forgery_protection_origin_check = false if ENV['CODESPACES']
 
   if ENV['CODESPACES']
-    # Each forwarded port has its own hostname; this admits port 3000's.
+    # Each forwarded port has its own hostname, such as
+    # my-codespace-3000.app.github.dev.
     config.hosts << ".#{ENV.fetch('GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN', nil)}"
   end
 

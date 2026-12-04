@@ -27,7 +27,8 @@ module Middleware
     # the session for the official marketing site hostnames.
     def self.permitted_origins
       origins = [CDO.code_org_url('', 'https:'), *CDO.marketing_sites_hosts]
-      # Codespaces rewrites the Origin header to the forwarded port on localhost.
+      # Codespaces rewrites the Origin header to `http://localhost:[port]`,
+      # the forwarded port. These are permitted only when running in Codespaces.
       origins += %w[http://localhost:3000 http://localhost:9000] if ENV['CODESPACES']
       origins
     end
