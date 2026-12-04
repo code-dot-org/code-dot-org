@@ -19,7 +19,10 @@ property.
 Both versions load datasets from `/blockly/media/skins/ailab/`. The apps
 Gruntfile copies ml-playground's datasets there first and
 `apps/static/skins/ailab/` over them, so editing a dataset both ship changes
-it for legacy levels too.
+it for legacy levels too. Lab 2 also loads the datasets that levelbuilders
+save (`dashboard/lib/ailab_datasets.rb`), which the server sends in the
+level's `storedDatasets`; a saved dataset replaces the bundled one with its
+id.
 
 ## Layout
 
@@ -44,8 +47,8 @@ Paths are relative to `apps/src/ailab/` unless they start with `apps/` or
 `lab2/views/AilabView.tsx` loads the student's project through `useSources`
 and shows the Lab 2 loading screen until the project, the dataset and any
 pretrained or restored model are ready. `AilabWorkspace.tsx` parses the
-level's `mode`, calls `loadLevel(mode)` before paint, and renders the resource
-panel beside `AilabEngine`.
+level's `mode`, calls `loadLevel(mode, storedDatasets)` before paint, and
+renders the resource panel beside `AilabEngine`.
 
 The engine keeps state in four places:
 
@@ -167,9 +170,7 @@ levels.
    `rowCount` must equal the number of rows the CSV parses to;
    `datasetManifestTest.js` checks every entry. `"isToy": true` keeps a
    dataset out of the picker, though a level can still name it in
-   `mode.datasets`. The level model rejects ids missing from the manifest and
-   caches it, so restart a running dashboard server before saving a level
-   that names a new id.
+   `mode.datasets`. The level model rejects ids missing from the manifest.
 3. In the metadata, set a top-level `name`, usually the dataset id; without
    it the About this data panel shows no description or potential uses. List
    every column under `fields` with its `id`, `type` (`categorical` or
