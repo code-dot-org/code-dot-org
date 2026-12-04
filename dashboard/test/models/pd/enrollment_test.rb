@@ -126,19 +126,6 @@ class Pd::EnrollmentTest < ActiveSupport::TestCase
     assert_equal studio_url["/pd/workshop_survey/post/#{byo_enrollment.code}"], byo_enrollment.exit_survey_url
   end
 
-  test 'name is deprecated and calls through to full_name' do
-    enrollment = create(:pd_enrollment)
-    enrollment.expects(:full_name)
-    assert_deprecated 'name is deprecated. Use first_name & last_name instead.' do
-      enrollment.name
-    end
-
-    enrollment.expects('full_name=' => 'First Last')
-    assert_deprecated 'name is deprecated. Use first_name & last_name instead.' do
-      enrollment.name = 'First Last'
-    end
-  end
-
   test 'enrollments with no last name are still valid' do
     enrollment = create(:pd_enrollment)
     enrollment.update!(last_name: '')
@@ -419,7 +406,7 @@ class Pd::EnrollmentTest < ActiveSupport::TestCase
     enrollment.clear_data
 
     assert_nil enrollment.read_attribute :name
-    assert_equal '', enrollment.name
+    assert_equal '', enrollment.full_name
     assert_nil enrollment.first_name
     assert_nil enrollment.last_name
     assert_equal '', enrollment.email
