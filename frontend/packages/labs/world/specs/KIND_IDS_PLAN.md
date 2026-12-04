@@ -19,10 +19,10 @@ folder, and it does not change when the file is renamed or moved.
   camera value, a property of type actor: each stores the file id, not
   the path.
 - **The running game uses it.** An actor's type is its kind's file id, so
-  `every ⟨Player⟩` is `world.actors.ofType('7')`, and a map's placements are
-  loaded as stored, with nothing to translate.
-- **Member block types are minted from it.** `world_get_K7_IdProperty`.
-  A rename no longer changes a block type.
+  `every ⟨Player⟩` is `world.actors.ofType('k3f9a2c1')`, and a map's
+  placements are loaded as stored, with nothing to translate.
+- **Member block types are minted from it.**
+  `world_get_K3f9a2c1_IdProperty`. A rename no longer changes a block type.
 - **Names come from the manifest.** A dropdown, the Map Editor and an error
   message say a kind's name by looking its id up in `source.files` and
   titling the file's stem, which a rename keeps in step with the declared
@@ -36,31 +36,40 @@ read only when the game loads it.
 
 ## Where ids come from
 
-- **A new file** gets the next id from `getNextFileId`, as now.
+An id the lab makes is random, never a count: a letter followed by
+characters of `crypto.randomUUID()`, so it is never handed out twice and a
+reference to a deleted kind is never inherited by a new one.
+
+Codebridge does not need its ids to count. Its schema takes any string
+(`FileIdSchema` is `z.string()`), it keys, lists and compares them and does
+nothing else, and the server stores a source without reading them.
+`getNextFileId`, the highest integer id plus one, is the one thing that
+assumes integers, and it skips ids that are not. A file made through
+Codebridge's own `createFile` or upload still gets an integer; because a
+random id holds a letter, the two never collide.
+
+- **A new file** the lab makes (`projectWrite`, `files/newThing`) gets a
+  random id.
 - **The starter project and fixtures** are written by path for people to
-  read. `buildProject` already numbers their files; it also rewrites each
-  path reference in their contents into the id it gave that file
-  (constants.ts, `buildProject`).
-- **A stock import** gives the imported files fresh ids. A stock thing that
-  refers to another (a stock screen placing a stock actor) is written by its
-  stock path, and the import rewrites that into the id the imported file got,
-  as it already walks what a stock actor depends on (`importStockActor`).
+  read. `buildProject` already numbers their files, and keeps doing so, so
+  a test's ids do not change between runs; it also rewrites each path
+  reference in their contents into the id it gave that file (constants.ts,
+  `buildProject`).
+- **A stock import** gives the imported files fresh random ids. A stock
+  thing that refers to another (a stock screen placing a stock actor) is
+  written by its stock path, and the import rewrites that into the id the
+  imported file got, as it already walks what a stock actor depends on
+  (`importStockActor`).
 - **A lesson's check** reads files by path. It finds a kind's id through the
   manifest when it needs to recognize a reference.
 
 ## Decisions to take
 
-- **An id used again after a delete.** `getNextFileId` is the highest id
-  plus one, so deleting the newest file and making another gives the new
-  one the deleted file's id, and every reference left to the deleted kind
-  now names the new one. Proposed: deleting a kind clears its references,
-  which the Actor Palette's Delete already finds and reports
-  (`files/actorUses`), so no reference to a deleted id is left to be picked
-  up. Alternatively, the lab keeps the highest id it has handed out and
-  allocates past it, which needs somewhere in the project to keep that number.
-- **What a reference to a missing id does.** Proposed: as a missing layer or
-  map does now, the game stops with an error that says which reference and
-  what kinds there are.
+- **What a reference to a missing id does.** A deleted kind leaves its
+  references naming nothing. Proposed: as a missing layer or map does now,
+  the game stops with an error that says which reference and what kinds
+  there are; the Actor Palette's Delete already lists the uses first
+  (`files/actorUses`).
 - **Copying a map or screen to another project.** Its references are ids of
   the old project. Proposed: OPEN until the lab can do it at all.
 
@@ -75,8 +84,8 @@ and have their own rename (`blockly/renameRule`); they are out of scope.
 
 ## Order of work
 
-1. The manifest lookups: a kind's file, path and name from its id, and the
-   reverse.
+1. Random ids for the files the lab makes, and the manifest lookups: a
+   kind's file, path and name from its id, and the reverse.
 2. The runtime: an actor's type is the id; `ofType`, placement loading and
    errors use it.
 3. The generator and the dropdowns store and emit ids; member block types
@@ -85,7 +94,6 @@ and have their own rename (`blockly/renameRule`); they are out of scope.
    into ids.
 5. The rename stops rewriting references to a kind; the reference walk
    remains for maps, screens and effects until they move too.
-6. Delete clears a kind's references.
 
 No migration: the lab has not shipped.
 
