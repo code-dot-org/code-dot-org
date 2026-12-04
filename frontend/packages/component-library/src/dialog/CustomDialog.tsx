@@ -60,6 +60,9 @@ const getDetachedContainer = () => {
   return detachedContainer;
 };
 
+// Open panels, oldest first.
+const openPanels: HTMLDivElement[] = [];
+
 /**
  * ###  Status: ```Ready for dev```
  *
@@ -98,6 +101,7 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
     const untouched =
       !active ||
       active === document.body ||
+      active === panel ||
       active === panel?.closest('.MuiDialog-container');
     if (!panel || !untouched) return;
     // A match can refuse focus (a hidden input, an invisible control), so stop at the first that takes it.
@@ -107,6 +111,25 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
     }
     // MUI's container has no role; the panel does, so a screen reader announces the dialog.
     panel.focus();
+  }, []);
+
+  // disableEnforceFocus also stops MUI taking back focus that fell to body, and Escape reaches MUI only from inside.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    openPanels.push(panel);
+    const interval = setInterval(() => {
+      if (
+        document.activeElement === document.body &&
+        openPanels[openPanels.length - 1] === panel
+      ) {
+        panel.focus();
+      }
+    }, 50);
+    return () => {
+      clearInterval(interval);
+      openPanels.splice(openPanels.indexOf(panel), 1);
+    };
   }, []);
 
   useEffect(() => {

@@ -160,6 +160,32 @@ describe('CustomDialog Component', () => {
     expect(defaultProps.onClose).not.toHaveBeenCalled();
   });
 
+  it('should take back focus that fell to body, so Escape still closes it', async () => {
+    const user = userEvent.setup();
+    const Steps = () => {
+      const [asked, setAsked] = useState(false);
+      return (
+        <CustomDialog {...defaultProps}>
+          {description}
+          {asked ? (
+            <p>Delete this scene?</p>
+          ) : (
+            <button type="button" onClick={() => setAsked(true)}>
+              Delete
+            </button>
+          )}
+        </CustomDialog>
+      );
+    };
+    render(<Steps />);
+    await user.click(await screen.findByRole('button', {name: 'Delete'}));
+    await waitFor(() => expect(getPanel()).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('should keep an Escape it handles from reaching document listeners', () => {
     const onDocumentKeyDown = vi.fn();
     document.addEventListener('keydown', onDocumentKeyDown);
@@ -593,6 +619,17 @@ describe('CustomDialog Component', () => {
 
       await user.tab({shift: true});
       expect(screen.getByRole('button', {name: 'In second'})).toHaveFocus();
+    });
+
+    it('should give focus that fell to body to the dialog opened last', async () => {
+      render(<Host first second />);
+      await settle();
+
+      (document.activeElement as HTMLElement).blur();
+
+      await waitFor(() =>
+        expect(screen.getByRole('dialog', {name: 'Second'})).toHaveFocus(),
+      );
     });
 
     describe('on Escape', () => {

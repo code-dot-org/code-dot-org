@@ -283,7 +283,7 @@ Not fixed:
 | Legacy global                                       | Manager the wrapper shares                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Body scroll lock (refcounted `useBodyScrollLock`)   | The wrapper calls the same `useBodyScrollLock(true)`, and MUI gets `disableScrollLock`. MUI's lock would also add `padding-right`, and it keeps its own snapshot outside the legacy refcount.                                                                                                                                                                                                                                                                   |
-| Escape (one document `keydown` per open instance)   | Handed to MUI in RE-217; `useEscapeKeyHandler` and `useDocumentKeydown` are deleted. MUI's root handler closes only the top dialog and stops the event, so document listeners never see an Escape a dialog handled. Before that, the wrapper called the same `useEscapeKeyHandler(onClose)` and passed MUI `disableEscapeKeyDown`, and Escape closed every open dialog.                                                                                         |
+| Escape (one document `keydown` per open instance)   | Handed to MUI in RE-217; `useEscapeKeyHandler` and `useDocumentKeydown` are deleted. MUI's root handler closes only the top dialog and stops the event, so bubbling document listeners never see an Escape a dialog handled. Before that, the wrapper called the same `useEscapeKeyHandler(onClose)` and passed MUI `disableEscapeKeyDown`, and Escape closed every open dialog.                                                                                |
 | Focus trap (`useFocusTrap`, own document `keydown`) | Handed to MUI in RE-216, and `useFocusTrap` is deleted; enforcement stays off, see Deferred changes. Before that, the wrapper called the same `useFocusTrap(panelRef)` and passed MUI `disableAutoFocus`, `disableEnforceFocus` and `disableRestoreFocus`.                                                                                                                                                                                                      |
 | No portal (in place, `position: fixed`)             | `disablePortal`. Ancestor `data-theme` (Lab2's `ThemeProvider`, PixelEditorModal and ImageDetailsDialog hosts), ancestor selectors (`.dialogHost .modal`), inherited text styles and stacking context stay as today. `container` is a module-scoped detached `div`: MUI's `ModalManager` aria-hides the container's other children, and the default container, `document.body`, would hide the app root holding the in-place dialog. Legacy aria-hides nothing. |
 | z-index (`$zindex-modal-backdrop`, 1040)            | The overlay rule reads the same SCSS variable, not MUI's `zIndex.modal` (1300). The `zIndex` prop overrides it through `--cdo-dialog-z-index`, with no inline style. MUI popovers (1300) and tooltips (1500) opened from a dialog still render above it.                                                                                                                                                                                                        |
@@ -394,10 +394,9 @@ behavior at a time; see Deferred changes.
 - MUI passes `ownerState`, `elevation` and `as` (`Paper`) to `slots.paper`.
   If the panel component does not drop them, React warns, and `as` renders
   as an invalid attribute.
-- The detached `container` is load-bearing, as `disableEscapeKeyDown` was
-  until RE-217 removed the legacy listener it let Escape reach. Without the
-  container, the in-place dialog is aria-hidden along with the app root, and
-  role queries in RTL, Playwright and screen readers stop seeing it.
+- The detached `container` is load-bearing. Without it, the in-place dialog
+  is aria-hidden along with the app root, and role queries in RTL,
+  Playwright and screen readers stop seeing it.
 - MUI `Menu`, `Popover` and `Drawer` opened inside a dialog still take MUI's
   own body scroll lock. That lock interleaves with the legacy refcount today
   and is not changed here.
@@ -590,7 +589,11 @@ Escape handed to MUI (RE-217): `CustomDialog` drops `useEscapeKeyHandler`,
 which is deleted along with `useDocumentKeydown`, the listener hook only it
 used, and passes MUI an `onClose` that ignores the `backdropClick` reason.
 Escape closes only the top dialog, and only with focus inside it; MUI stops
-the event, so a document listener no longer sees an Escape the dialog handled.
+the event, so a bubbling document listener no longer sees an Escape the dialog
+handled; a capture-phase one still runs first. `disableEnforceFocus` also stops
+MUI taking back focus that fell to `body`, so the top `CustomDialog` does that
+itself on the same 50ms check; otherwise Escape would miss a dialog whose
+focused control unmounted.
 Without `onClose`, `disableEscapeKeyDown` stays and Escape passes through. Six
 `apps/` unit tests that fired Escape on `document` now fire it on the dialog;
 no UI test presses Escape near one. An inner dialog mounted in the same commit

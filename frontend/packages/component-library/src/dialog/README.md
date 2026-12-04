@@ -20,8 +20,10 @@ close. It does not pull focus back from outside, so an overlay MUI does not
 track (apps' `BaseDialog`, a persistent drawer, a Bootstrap modal) can open over
 the dialog and keep focus, as with the legacy dialog. Escape is MUI's as well:
 with focus inside the top dialog it calls that dialog's `onClose` and goes no
-further, so a `document` listener does not see it. Without `onClose`, Escape
-does nothing and passes through. Scroll lock stays DSCO until it moves to MUI
+further, so a bubbling `document` or `window` listener does not see it; a
+capture-phase listener still runs first. Focus that falls to `body`, as when
+the focused control unmounts, returns to the top dialog's panel, so Escape
+still reaches it. Without `onClose`, Escape does nothing and passes through. Scroll lock stays DSCO until it moves to MUI
 too; see Deferred changes in
 [DIALOG_MIGRATION_TO_MUI.md](DIALOG_MIGRATION_TO_MUI.md).
 
