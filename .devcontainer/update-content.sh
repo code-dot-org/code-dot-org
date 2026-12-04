@@ -15,7 +15,7 @@ cd apps
 yarn install
 cd ../frontend
 yarn install
-# The dev servers build these packages at start; this fills Turborepo's cache.
+# The dev servers repeat these builds at start; this fills their caches.
 yarn turbo build --filter='@code-dot-org/studio^...'
 cd ../apps
-./script/frontend-dependencies.sh
+DEV=1 yarn grunt prebuild

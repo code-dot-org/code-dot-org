@@ -18,13 +18,12 @@ if [ "${CODESPACES:-}" = true ]; then
   dashboard_server=(env --chdir=dashboard bin/rails server --binding 0.0.0.0)
 fi
 
-CDO_SKIP_SEED=true CDO_BUILD_APPS=false CDO_BUILD_STUDIO=false bundle exec rake build
-
 # Detached, so the hook returns. The logs are in /tmp.
 # Codespaces hangs up the hook's terminal before setsid has run.
 trap '' HUP
+(cd apps && setsid nohup yarn start --rspack > /tmp/apps-dev-server.log 2>&1 &)
+(cd frontend && setsid nohup yarn dev > /tmp/frontend-dev-server.log 2>&1 &)
+
+# Rails waits for the migrations; the other two servers do not need them.
+CDO_SKIP_SEED=true CDO_BUILD_APPS=false CDO_BUILD_STUDIO=false bundle exec rake build
 setsid nohup "${dashboard_server[@]}" > /tmp/dashboard-server.log 2>&1 &
-cd apps
-setsid nohup yarn start --rspack > /tmp/apps-dev-server.log 2>&1 &
-cd ../frontend
-setsid nohup yarn dev > /tmp/frontend-dev-server.log 2>&1 &
