@@ -7,6 +7,7 @@ import {beforeEach, describe, expect, it} from 'vitest';
 
 import {PositionProperty, type World} from '../engine';
 import {keyName} from '../engine/core/keys';
+import {renameThing} from '../files/renameThing';
 import {BACK_LAYER, DOOR_COLUMN} from '../fixtures/depths';
 import {WORLD_SCENARIOS} from '../fixtures/scenarios';
 import {projectFiles} from '../runtime/projectFiles';
@@ -100,4 +101,24 @@ describe('the depths level', () => {
     // The front's ledge stops the head; behind, nothing is there.
     expect(open).toBeLessThan(underLedge - TILE_SIZE / 2);
   });
+});
+
+describe('the depths level, its player renamed', () => {
+  it('still has the camera follow the player', async () => {
+    const source = WORLD_SCENARIOS.depths.source;
+    const file = Object.values(source.files).find(
+      each => each.name === 'player.actor',
+    )!;
+    const {source: renamed} = renameThing(source, file, 'Hero');
+    const {world} = await compileProject(projectFiles(renamed));
+    const viewport = [...world.actors].find(one => one.id === 'Game');
+    play(world, 0.5);
+    const before = world.cameraOf(viewport)!.position.x;
+
+    walkTo(world, 30);
+
+    expect(world.cameraOf(viewport)!.position.x).toBeGreaterThan(
+      before + TILE_SIZE,
+    );
+  }, 60_000);
 });

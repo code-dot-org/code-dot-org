@@ -117,12 +117,13 @@ export function renameReferences(
 }
 
 /**
- * …and the same in every `.map` and `.screen`, whose placements are a
- * document rather than a workspace.
+ * …and the same in every `.map` and `.screen`, whose keys are a document
+ * rather than a workspace.
  *
- * A placement names the kind it places by module path, and a property set on
- * it may name a map; a screen is a map (specs/SCREEN_MAP_PLAN.md) whose
- * `worldMap` names the map the World starts with.
+ * Every string in it is compared, not a list of keys: a path is kept in a
+ * placement's `type`, its properties, its camera's values and the screen's
+ * `worldMap`, and a list would miss the next key somebody adds. A `text`
+ * block's words are still left alone.
  */
 function renameInMaps(
   source: MultiFileSource,
@@ -135,37 +136,31 @@ function renameInMaps(
     if (!/\.(map|screen)$/.test(file.name) || !file.contents?.includes(from)) {
       continue;
     }
-    let document: {
-      worldMap?: unknown;
-      actors?: Array<{
-        type?: string;
-        properties?: Record<string, Record<string, unknown>>;
-      }>;
-    };
+    let document: unknown;
     try {
-      document = JSON.parse(file.contents) as typeof document;
+      document = JSON.parse(file.contents);
     } catch {
       continue; // mid-edit: left exactly as it is
     }
     let touched = false;
-    if (document.worldMap === from) {
-      document.worldMap = to;
-      touched = true;
-    }
-    for (const placement of document.actors ?? []) {
-      if (placement.type === from) {
-        placement.type = to;
-        touched = true;
+    const walk = (node: unknown): void => {
+      if (!node || typeof node !== 'object') {
+        return;
       }
-      for (const owned of Object.values(placement.properties ?? {})) {
-        for (const [key, value] of Object.entries(owned ?? {})) {
-          if (value === from) {
-            owned[key] = to;
-            touched = true;
-          }
+      const held = node as Record<string, unknown>;
+      if (typeof held.type === 'string' && SAYS_WORDS.has(held.type)) {
+        return;
+      }
+      for (const [key, value] of Object.entries(held)) {
+        if (value === from) {
+          held[key] = to;
+          touched = true;
+        } else {
+          walk(value);
         }
       }
-    }
+    };
+    walk(document);
     if (touched) {
       files[id] = {...file, contents: `${JSON.stringify(document, null, 2)}\n`};
       changed = true;

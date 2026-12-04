@@ -7,6 +7,7 @@ import type {MultiFileSource, ProjectFile} from '@code-dot-org/core/api';
 import {levelScreen} from '../../__tests__/support/levelScreen';
 import type {ActorData} from '../../actors/actorData';
 import {actorDocument} from '../../actors/actorDocument';
+import {WORLD_SCENARIOS} from '../../fixtures/scenarios';
 import {renameThing} from '../renameThing';
 
 const file = (over: Partial<ProjectFile> & {id: string}): ProjectFile => ({
@@ -222,6 +223,26 @@ describe('renaming an actor', () => {
 
     expect(refusal).toMatch(/already a file called hero.actor/);
     expect(next).toBe(source); // nothing half-done
+  });
+});
+
+describe('renaming the Depths player', () => {
+  it('leaves nothing in the project naming the old path', () => {
+    const source = WORLD_SCENARIOS.depths.source;
+    const player = Object.values(source.files).find(
+      each => each.name === 'player.actor',
+    )!;
+
+    const {source: next} = renameThing(source, player, 'Hero');
+
+    const left = Object.values(next.files)
+      .filter(each => (each.contents ?? '').includes('"actors/player"'))
+      .map(each => each.name);
+    expect(left).toEqual([]);
+    const screen = Object.values(next.files).find(
+      each => each.name === 'main.screen',
+    )!;
+    expect(screen.contents).toContain('"value": "actors/hero"');
   });
 });
 
