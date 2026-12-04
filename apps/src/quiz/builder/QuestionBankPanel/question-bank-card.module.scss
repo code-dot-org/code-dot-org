@@ -32,3 +32,9 @@
   text-overflow: ellipsis;
   color: var(--text-neutral-tertiary);
 }
+
+// The library's Tags row doesn't wrap, so a long row overflows the card.
+.tags {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}

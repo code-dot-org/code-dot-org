@@ -108,6 +108,7 @@ const QuestionBankCard: React.FunctionComponent<QuestionBankCardProps> = ({
       </div>
       <Tags
         size="s"
+        className={styles.tags}
         tagsList={[
           {
             label: typeLabel,
