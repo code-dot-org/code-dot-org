@@ -1,10 +1,12 @@
 import {
   cellSize,
+  CLEAR_CELL,
   compileWorldPrelude,
   createEmptyWorld,
   DEFAULT_SCENE_GRID_SIZE,
   isLegacyWorld,
   imagesWithOneLeft,
+  onSquare,
   paintWorldCell,
   resizeWorld,
   sceneGridSize,
@@ -97,6 +99,38 @@ describe('world', () => {
         '',
       ].join('\n')
     );
+  });
+
+  it('clears squares before it spawns anything', () => {
+    const world = createEmptyWorld(LEGACY_SCENE_SIZE);
+    world.grid[7][0] = {image: 'ice', kind: 'block'};
+    world.grid[7][1] = {...CLEAR_CELL};
+    expect(compileWorldPrelude(world)).toBe(
+      [
+        'clearBlocksAt({x: 75, y: 375}, 50);',
+        'setDefaultSpriteSize(50);',
+        'makeNewGroupSprite("ice", \'walls\', {x: 25, y: 375});',
+        '',
+      ].join('\n')
+    );
+  });
+
+  it('leaves the sprite size alone when it only clears', () => {
+    const world = createEmptyWorld(LEGACY_SCENE_SIZE);
+    world.grid[0][0] = {...CLEAR_CELL};
+    expect(compileWorldPrelude(world)).toBe(
+      'clearBlocksAt({x: 25, y: 25}, 50);\n'
+    );
+  });
+
+  it('knows which points are on a square', () => {
+    const center = {x: 75, y: 375};
+    expect(onSquare({x: 75, y: 375}, center, 50)).toBe(true);
+    expect(onSquare({x: 50, y: 350}, center, 50)).toBe(true);
+    expect(onSquare({x: 99, y: 399}, center, 50)).toBe(true);
+    expect(onSquare({x: 25, y: 375}, center, 50)).toBe(false);
+    expect(onSquare({x: 100, y: 375}, center, 50)).toBe(false);
+    expect(onSquare({x: 75, y: 400}, center, 50)).toBe(false);
   });
 
   it("spawns the player image's sprites as players, last, and wires the keys", () => {

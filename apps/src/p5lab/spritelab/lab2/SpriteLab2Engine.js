@@ -91,7 +91,7 @@ import {
   synthPresetOf,
 } from './soundEffects';
 import {drawSpeechBubble} from './speechBubble';
-import {cellSize, DEFAULT_SCENE_GRID_SIZE} from './world';
+import {cellSize, DEFAULT_SCENE_GRID_SIZE, onSquare} from './world';
 
 // A burst from the player starts at its take-off spot this many frames
 // after the jump event fires: the handler runs on the interpreter's next
@@ -861,6 +861,12 @@ export default class SpriteLab2Engine extends SpriteLab {
     };
     library.commands.goToScene = sceneId => {
       this.triggerSceneJump_(this.onGoToScene, String(sceneId));
+    };
+    library.commands.clearBlocksAt = (center, side) => {
+      library
+        .getSpriteArray({group: 'walls'})
+        .filter(wall => onSquare(wall.position, center, side))
+        .forEach(wall => library.commands.destroy.call(library, {id: wall.id}));
     };
     // The quiet window keeps a condition that still holds on the next frame
     // from restarting at frame rate.

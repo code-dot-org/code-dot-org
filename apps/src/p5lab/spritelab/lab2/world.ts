@@ -15,10 +15,27 @@ export const DEFAULT_SCENE_GRID_SIZE = 10;
 const LEGACY_WORLD_MULTIPLE = 3;
 
 export interface WorldCell {
-  // Animation name to draw and spawn.
+  // Animation name to draw and spawn; '' on a clear cell.
   image: string;
   // Blocks join the 'walls' group (solid environment); sprites are plain.
-  kind: 'block' | 'sprite';
+  // A clear cell removes the blocks already on its square when the world
+  // is placed.
+  kind: 'block' | 'sprite' | 'clear';
+}
+
+export const CLEAR_CELL: WorldCell = {image: '', kind: 'clear'};
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** A point on an edge shared by two squares is on the right or lower
+    one. */
+export function onSquare(point: Point, center: Point, side: number): boolean {
+  const within = (at: number, middle: number) =>
+    at >= middle - side / 2 && at < middle + side / 2;
+  return within(point.x, center.x) && within(point.y, center.y);
 }
 
 export interface World {
@@ -200,6 +217,7 @@ export function compileWorldPrelude(world?: World): string {
   const rows = world?.grid ?? [];
   const sceneSize = sceneGridSize(world);
   const cell = cellSize(sceneSize);
+  const clears: string[] = [];
   const blocks: string[] = [];
   const sprites: string[] = [];
   const players: string[] = [];
@@ -212,6 +230,10 @@ export function compileWorldPrelude(world?: World): string {
       const location = `{x: ${cell / 2 + cell * col}, y: ${
         cell / 2 + cell * row
       }}`;
+      if (placement.kind === 'clear') {
+        clears.push(`clearBlocksAt(${location}, ${cell});`);
+        continue;
+      }
       // The prelude references this image the way a block would; register
       // it for the scene preload's reference set.
       noteImageReference(placement.image);
@@ -229,14 +251,14 @@ export function compileWorldPrelude(world?: World): string {
       }
     }
   }
-  if (!blocks.length && !sprites.length && !players.length) {
+  const spawns = [...blocks, ...sprites, ...players];
+  if (!clears.length && !spawns.length) {
     return '';
   }
   return [
-    `setDefaultSpriteSize(${cell});`,
-    ...blocks,
-    ...sprites,
-    ...players,
+    ...clears,
+    ...(spawns.length ? [`setDefaultSpriteSize(${cell});`] : []),
+    ...spawns,
     ...(players.length ? ['wirePlatformControls();'] : []),
     '',
   ].join('\n');

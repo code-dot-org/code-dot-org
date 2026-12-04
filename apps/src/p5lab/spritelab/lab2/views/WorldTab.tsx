@@ -15,6 +15,7 @@ import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 import {getImageThumbnail, onTrimsUpdated} from '../imageTrim';
 import {BACKGROUNDS_CATEGORY, BLOCKS_CATEGORY} from '../types';
 import {
+  CLEAR_CELL,
   createEmptyWorld,
   imagesWithOneLeft,
   KeptRoles,
@@ -95,6 +96,19 @@ export function cellAtPoint(
     row: clamp(Math.floor((y - box.top - box.border) / cell)),
     col: clamp(Math.floor((x - box.left - box.border) / cell)),
   };
+}
+
+// An empty square with a dotted outline. It is an image URL, like the
+// other cells' pictures, so the same <img> elements show it.
+const CLEAR_THUMB = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">' +
+    '<rect x="5" y="5" width="30" height="30" rx="4" fill="none" ' +
+    'stroke="#8a919e" stroke-width="3" stroke-linecap="round" ' +
+    'pathLength="80" stroke-dasharray="0.01 4"/></svg>'
+)}`;
+
+function cellLabel(cell: WorldCell): string {
+  return cell.kind === 'clear' ? 'Clear' : `${cell.image}, ${cell.kind}`;
 }
 
 // Arrow key -> cursor step, as [rows, columns].
@@ -178,7 +192,7 @@ const WorldRow = React.memo<WorldRowProps>(
                 content. */}
             <span className={moduleStyles.srOnly}>
               {cell
-                ? `${cell.image}, ${cell.kind}${
+                ? `${cellLabel(cell)}${
                     refusal ? `, ${REFUSAL_LABELS[refusal]}` : ''
                   }`
                 : 'empty'}
@@ -302,6 +316,7 @@ interface WorldTabProps {
   // When set, a column to the right of the grid lists the world's sprite
   // images; pressing one makes it the player.
   onChangePlayer?: (player: string | undefined) => void;
+  offerClear?: boolean;
 }
 
 /**
@@ -329,6 +344,7 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
   onSelect,
   minGridPixels = MIN_GRID_PIXELS,
   onChangePlayer,
+  offerClear = false,
 }) => {
   const animationList = useAppSelector(state => state.animationList);
   // Thumbnails prefer the engine's trimmed image (a sprite sheet's is its
@@ -354,12 +370,23 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [animationList, trimVersion]
   );
-  const palette = useMemo(
+  const offeredImages = useMemo(
     () => placeable.filter(item => !only || only.includes(item.image)),
     [placeable, only]
   );
+  const palette = useMemo(
+    () =>
+      offerClear
+        ? [...offeredImages, {...CLEAR_CELL, thumb: CLEAR_THUMB}]
+        : offeredImages,
+    [offeredImages, offerClear]
+  );
   const thumbsByImage = useMemo(
-    () => new Map(placeable.map(item => [item.image, item.thumb])),
+    () =>
+      new Map([
+        ...placeable.map(item => [item.image, item.thumb] as const),
+        [CLEAR_CELL.image, CLEAR_THUMB],
+      ]),
     [placeable]
   );
   const offered = useMemo(
@@ -410,7 +437,11 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
     );
 
   const selectionLabel = (selection: PaletteSelection) =>
-    selection === 'erase' ? 'Erase' : selection.image;
+    selection === 'erase'
+      ? 'Erase'
+      : selection.kind === 'clear'
+      ? 'Clear'
+      : selection.image;
 
   const choose = (selection: PaletteSelection) => {
     onSelect(selection);
@@ -554,10 +585,7 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
       return null;
     }
     const did = startStroke(row, col);
-    announceResult(
-      did,
-      effectiveSelected === 'erase' ? '' : effectiveSelected.image
-    );
+    announceResult(did, selectionLabel(effectiveSelected));
     return did;
   };
 
@@ -864,10 +892,13 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
       onSelect(cell);
       clickAfterDrop.current = true;
       if (grid[target.row]?.[target.col]?.image === cell.image) {
-        announce(`${cell.image} is already there.`);
+        announce(`${selectionLabel(cell)} is already there.`);
         return;
       }
-      announceResult(changeCell(target.row, target.col, cell), cell.image);
+      announceResult(
+        changeCell(target.row, target.col, cell),
+        selectionLabel(cell)
+      );
     };
     const onCancel = (e: PointerEvent) => {
       if (e.pointerId === dragRef.current?.pointerId) {
@@ -908,11 +939,11 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
               key={item.image}
               tooltipId={`world-palette-${index}`}
               suppress={dragging?.image === item.image}
-              text={
-                shortcutFor(index)
-                  ? `${item.image}, ${item.kind} (${shortcutFor(index)})`
-                  : `${item.image}, ${item.kind}`
-              }
+              text={`${
+                item.kind === 'clear'
+                  ? 'Clear: takes away the block here'
+                  : cellLabel(item)
+              }${shortcutFor(index) ? ` (${shortcutFor(index)})` : ''}`}
             >
               <button
                 ref={el => (paletteRefs.current[index] = el)}
@@ -923,6 +954,7 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
                 tabIndex={index === Math.max(selectedIndex, 0) ? 0 : -1}
                 className={classNames(
                   moduleStyles.worldPaletteItem,
+                  item.kind === 'clear' && moduleStyles.worldPaletteLabeled,
                   selectedIndex === index && moduleStyles.worldPaletteSelected
                 )}
                 // The explicit focus is for Safari and macOS Firefox, which
@@ -938,11 +970,22 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
                 }}
                 onPointerDown={event => handlePalettePointerDown(event, item)}
               >
-                <span className={moduleStyles.srOnly}>
-                  {item.image}, {item.kind}
-                </span>
-                {item.thumb && (
-                  <img src={item.thumb} alt="" draggable={false} />
+                {item.kind === 'clear' ? (
+                  <>
+                    <span className={moduleStyles.worldPalettePicture}>
+                      <img src={item.thumb} alt="" draggable={false} />
+                    </span>
+                    Clear
+                  </>
+                ) : (
+                  <>
+                    <span className={moduleStyles.srOnly}>
+                      {cellLabel(item)}
+                    </span>
+                    {item.thumb && (
+                      <img src={item.thumb} alt="" draggable={false} />
+                    )}
+                  </>
                 )}
               </button>
             </PaletteTooltip>
@@ -962,7 +1005,7 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
               tabIndex={Math.max(selectedIndex, 0) === palette.length ? 0 : -1}
               className={classNames(
                 moduleStyles.worldPaletteItem,
-                moduleStyles.worldPaletteErase,
+                moduleStyles.worldPaletteLabeled,
                 effectiveSelected === 'erase' &&
                   moduleStyles.worldPaletteSelected
               )}
@@ -971,7 +1014,9 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
                 choose('erase');
               }}
             >
-              <FontAwesomeV6Icon iconName="eraser" />
+              <span className={moduleStyles.worldPalettePicture}>
+                <FontAwesomeV6Icon iconName="eraser" />
+              </span>
               Erase
             </button>
           </PaletteTooltip>
@@ -984,7 +1029,7 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
         item; 0 chooses Erase.
       </p>
       <div className={moduleStyles.worldGridColumn}>
-        {!palette.length && (
+        {!offeredImages.length && (
           <p className={moduleStyles.worldEmpty}>{emptyMessage}</p>
         )}
         <div

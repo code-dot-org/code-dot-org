@@ -6,6 +6,7 @@ export const WORLD_THUMBNAIL_PX = 60;
 
 const EMPTY_COLOR = '#2b2f36';
 const LINE_COLOR = 'rgba(255, 255, 255, 0.12)';
+const CLEAR_COLOR = 'rgba(255, 255, 255, 0.7)';
 
 // Decoded cell pictures by source, so a redraw does not wait on decoding.
 const decoded = new Map<string, HTMLImageElement>();
@@ -44,6 +45,18 @@ export function drawWorldThumbnail(
   ctx.imageSmoothingEnabled = false;
   world?.grid.forEach((cells, row) =>
     cells.forEach((placement, col) => {
+      if (placement?.kind === 'clear') {
+        ctx.strokeStyle = CLEAR_COLOR;
+        ctx.setLineDash([1, 1]);
+        const inset = Math.min(1.5, cell / 4);
+        ctx.strokeRect(
+          col * cell + inset,
+          row * cell + inset,
+          cell - 2 * inset,
+          cell - 2 * inset
+        );
+        return;
+      }
       const src = placement && getImageThumbnail(placement.image);
       if (!src) {
         return;

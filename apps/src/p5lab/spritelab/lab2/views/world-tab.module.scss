@@ -108,11 +108,19 @@
   font-size: 12px;
 }
 
-.worldPaletteErase {
+.worldPaletteLabeled {
   flex-direction: column;
-  gap: 4px;
   color: var(--text-neutral-primary);
   font-size: 12px;
+  line-height: 1;
+}
+
+.worldPalettePicture {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
 }
 
 // The dragged item's picture, following the pointer at cell size and
@@ -180,6 +188,13 @@
   &:hover {
     background: var(--background-neutral-tertiary);
   }
+}
+
+// Inside a design system modal every picture gets a background color.
+.worldTab .worldCell img,
+.worldTab .worldPaletteItem img,
+.worldTab .worldDragGhost {
+  background: none;
 }
 
 // A cell that refuses the chosen item: no hover color, not-allowed cursor.

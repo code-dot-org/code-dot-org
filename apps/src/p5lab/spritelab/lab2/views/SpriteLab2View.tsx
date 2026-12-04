@@ -1167,6 +1167,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     );
     const live =
       worldPaletteSelection === 'erase' ||
+      worldPaletteSelection?.kind === 'clear' ||
       (worldPaletteSelection && names.has(worldPaletteSelection.image));
     if (live && paletteChosenByStudent.current) {
       return;
@@ -2641,6 +2642,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                 onSelect={choosePaletteSelection}
                 minGridPixels={WORLD_DIALOG_MIN_GRID_PIXELS}
                 onChangePlayer={setEditedPlayer}
+                offerClear
               />
             </div>
           }
