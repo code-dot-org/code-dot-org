@@ -219,7 +219,7 @@ class Pd::Enrollment < ApplicationRecord
 
   # TODO: Migrate existing school entries into schoolInfo and delete school column
   def school
-    ActiveSupport::Deprecation.warn('School is deprecated. Use school_info or school_name instead.')
+    Rails.application.deprecators[:active_record].warn('School is deprecated. Use school_info or school_name instead.')
     read_attribute :school
   end
 
