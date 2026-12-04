@@ -153,3 +153,32 @@ OPEN:
   a path-minted type no project has now; it grants nothing, which its comment
   says it never did.
 - Copying a map or screen to another project, as proposed.
+
+## Next: maps and screens, and names in the manifest (PROPOSED)
+
+A map and a screen are named by id as an actor is: the World's starting map,
+`load map`, `show screen`, a Viewport's map. `load map` shows a dropdown of
+the maps by name whose value is the id. A string block in its place is a
+name: the game finds the map called that and loads it by its id, and stops
+with an error naming the maps there are when none is called that
+(`World.mapPathFor` today, by path).
+
+To say a name without opening the file, the manifest carries it. Each file's
+entry holds its id, its file name and the name of the thing it declares —
+"Level Two" beside `levelTwo.map` — written whenever the declaration
+changes (a rename, a new file, an import). The id table `projectFiles`
+makes then holds names as well as paths, and a dropdown, a lookup by name
+and the game's table of maps are all built from the manifest alone.
+
+That is the step toward loading less: with every map's id and name known
+up front, a map need not be compiled or loaded until the game loads it, and
+other content can follow later.
+
+Decision to take:
+
+- **Where the name is kept.** Codebridge's file record is a fixed schema
+  (`core/src/api/dashboard/sources/sources.schemata.ts`), and parsing a
+  source on load and on save drops any key it does not list. Proposed: an
+  optional field on `ProjectFileSchema` for the name a file declares, which
+  every lab may ignore. The alternative, a manifest file of the lab's own,
+  is one more file to read first and to keep in step with the others.
