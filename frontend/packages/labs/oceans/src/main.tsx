@@ -6,6 +6,7 @@ import {localizationPlugin} from '@code-dot-org/core/plugins/localization';
 
 import OceansLab from './App';
 import {AppMode, type AppModeValue} from './oceans/constants';
+import {themeRegistry} from './themes/registry';
 // Frame sizing (proportional font-size + 16:9 width clamp).  The studio host
 // opts into this same file; the dev harness must too, or it renders at a flat
 // 16 px base and diverges from the curriculum path.
@@ -37,12 +38,14 @@ function getInitialMode(): AppModeValue {
  *   - content-box sizing reset for #container-react (matches the curriculum
  *     path's Rails defaults; the studio applies the same reset).
  *
- * A compact mode-picker and URL-param support (?mode=, ?guides=, ?tts=) are
+ * Compact mode and theme pickers plus URL-param support (?mode=, ?theme=,
+ * ?guides=, ?tts=) are
  * added for local development and Playwright testing without changing the
  * dimensions or box-model of the embedded lab.
  */
 function DemoShell() {
   const [appMode, setAppMode] = useState<AppModeValue>(getInitialMode);
+  const [themeId, setThemeId] = useState(new URLSearchParams(window.location.search).get('theme') || 'oceans');
   const [endNotice, setEndNotice] = useState<string | null>(null);
   const params = new URLSearchParams(window.location.search);
 
@@ -100,6 +103,12 @@ function DemoShell() {
             {m.label}
           </label>
         ))}
+        <label>
+          Theme{' '}
+          <select value={themeId} onChange={event => setThemeId(event.target.value)}>
+            {themeRegistry.map(theme => <option key={theme.id} value={theme.id}>{theme.name}</option>)}
+          </select>
+        </label>
         {endNotice && (
           <span role="status" style={{flexBasis: '100%'}}>
             {endNotice}
@@ -114,6 +123,7 @@ function DemoShell() {
         <div className="oceans-lab-frame">
           <OceansLab
             appMode={appMode}
+            themeId={themeId}
             guides={params.get('guides') ?? undefined}
             textToSpeechLocale={params.get('tts') ?? undefined}
             onContinue={handleContinue}

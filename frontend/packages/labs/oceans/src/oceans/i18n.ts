@@ -16,10 +16,18 @@ let messages: CompiledMessages | undefined;
  *
  * @param i18n - Optional compiled message overrides keyed by message id.
  */
-const initI18n = (i18n: CompiledMessages = {}): void => {
+const initI18n = (
+  i18n: CompiledMessages = {},
+  themeText: Record<string, string> = {},
+): void => {
   // English pluralisation rules are used for all locales for now.
   const mf = new MessageFormat('en');
-  messages = {...(mf.compile(data) as unknown as CompiledMessages), ...i18n};
+  const compiledThemeText = mf.compile(themeText) as unknown as CompiledMessages;
+  messages = {
+    ...(mf.compile(data) as unknown as CompiledMessages),
+    ...compiledThemeText,
+    ...i18n,
+  };
 };
 
 /**

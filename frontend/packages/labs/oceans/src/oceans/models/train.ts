@@ -31,14 +31,18 @@ const init = (): void => {
 
   if (state.appMode === AppMode.FishVTrash) {
     setState({
-      word: I18n.t('fish'),
-      trainingQuestion: I18n.t('isThisAFish'),
+      word: state.theme?.terms.yesLabel ?? I18n.t('fish'),
+      trainingQuestion: state.theme?.id === 'oceans'
+        ? I18n.t('isThisAFish')
+        : `Is this ${state.theme?.terms.yesLabel ?? 'a fish'}?`,
     });
   }
   if (state.appMode === AppMode.CreaturesVTrash) {
     setState({
-      word: I18n.t('waterCreature'),
-      trainingQuestion: I18n.t('doesThisBelongInWater'),
+      word: state.theme?.terms.yesLabel ?? I18n.t('waterCreature'),
+      trainingQuestion: state.theme?.id === 'oceans'
+        ? I18n.t('doesThisBelongInWater')
+        : `Does this belong in ${state.theme?.terms.place ?? 'the water'}?`,
     });
   }
 

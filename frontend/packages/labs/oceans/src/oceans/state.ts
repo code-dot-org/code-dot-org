@@ -1,3 +1,4 @@
+import type {ResolvedOceansTheme} from '../themes/types';
 import type KNNTrainer from '../utils/KNNTrainer';
 import type SVMTrainer from '../utils/SVMTrainer';
 
@@ -31,6 +32,7 @@ export interface PondFishBound {
 /** Top-level application state object, threaded through all lab subsystems. */
 export interface State {
   appMode: string | null;
+  theme: ResolvedOceansTheme | null;
   currentMode: number | null;
   fishData: PondFish[];
   pondFish: PondFish[];
@@ -109,6 +111,7 @@ let setStateCallback: (() => void) | null = null;
 
 const initialState: State = {
   appMode: null,
+  theme: null,
   currentMode: null,
   fishData: [],
   pondFish: [],

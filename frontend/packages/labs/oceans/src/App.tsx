@@ -28,6 +28,8 @@ export interface OceansLabProps {
   locale?: string;
   /** Called when the user advances past the current activity. */
   onContinue?: () => void;
+  /** Registered theme ID. Unknown IDs fall back to Oceans. */
+  themeId?: string;
 }
 
 /**
@@ -41,6 +43,7 @@ export default function OceansLab({
   textToSpeechLocale,
   locale,
   onContinue,
+  themeId,
 }: OceansLabProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -67,6 +70,7 @@ export default function OceansLab({
 
     initAll({
       appMode,
+      themeId,
       guides,
       textToSpeechLocale,
       locale,
@@ -81,7 +85,7 @@ export default function OceansLab({
       sounds.stopAllAudio();
       stopUIRerender();
     };
-  }, [appMode, guides, textToSpeechLocale, locale, stableOnContinue]);
+  }, [appMode, guides, textToSpeechLocale, locale, themeId, stableOnContinue]);
 
   // 16:9 responsive wrapper — padding-top 56.25% creates the aspect-ratio box.
   // Canvas JS resolution is set to 1024×576 by initAll; CSS width/height 100%

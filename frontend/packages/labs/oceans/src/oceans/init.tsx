@@ -1,5 +1,6 @@
 import {createRoot, type Root} from 'react-dom/client';
 
+import {isThemeModeSupported, resolveTheme} from '../themes/registry';
 import {cancel as cancelSpeech} from '../utils/speech';
 
 import constants, {Modes, OCEANS_UI_CONTAINER_ID} from './constants';
@@ -13,6 +14,7 @@ import {
   setState,
   setSetStateCallback,
 } from './state';
+import colors from './styles/colors';
 import UI from './ui';
 
 export interface InitAllOptions {
@@ -27,6 +29,7 @@ export interface InitAllOptions {
   i18n?: Record<string, (opts?: Record<string, unknown>) => string>;
   /** BCP-47 language of the strings in `i18n` (used to speak guides). */
   locale?: string;
+  themeId?: string;
 }
 
 /**
@@ -66,12 +69,38 @@ export const initAll = function (options: InitAllOptions): void {
 
   soundLibrary.loadSounds();
 
-  I18n.initI18n(options.i18n);
+  const requestedTheme = resolveTheme(options.themeId);
+  const theme = isThemeModeSupported(requestedTheme.id, options.appMode)
+    ? requestedTheme
+    : resolveTheme();
+  const themeText = theme.text?.[resolveLocale(options)] ?? {};
+  I18n.initI18n(options.i18n, themeText);
+  Object.assign(colors, {
+    blue: theme.colors.primary,
+    teal: theme.colors.accent,
+    green: theme.colors.success,
+    red: theme.colors.danger,
+    orange: theme.colors.warning,
+    darkGrey: theme.colors.text,
+    white: theme.colors.surface,
+  });
+  const root = document.getElementById(OCEANS_UI_CONTAINER_ID);
+  if (root) {
+    root.dataset.theme = theme.id;
+    root.style.setProperty('--ocean-color-blue', theme.colors.primary);
+    root.style.setProperty('--ocean-color-teal', theme.colors.accent);
+    root.style.setProperty('--ocean-color-green', theme.colors.success);
+    root.style.setProperty('--ocean-color-red', theme.colors.danger);
+    root.style.setProperty('--ocean-color-orange', theme.colors.warning);
+    root.style.setProperty('--ocean-color-dark-grey', theme.colors.text);
+    root.style.setProperty('--ocean-color-white', theme.colors.surface);
+  }
 
   // Set initial state for UI elements.
   setInitialState({
     currentMode: Modes.Loading,
     ...options,
+    theme,
     locale: resolveLocale(options),
   });
 

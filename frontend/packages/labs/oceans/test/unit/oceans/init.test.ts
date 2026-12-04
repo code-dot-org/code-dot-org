@@ -79,4 +79,34 @@ describe('initAll speech cleanup', () => {
     expect(cancelSpeech).toHaveBeenCalled();
     expect(getState().locale).toBe('fr');
   });
+
+  it('resolves the requested theme into state and CSS tokens', async () => {
+    const {initAll} = await import('@/oceans/init');
+    document.body.innerHTML = '<div id="container-react"></div>';
+    initAll({
+      canvas: document.createElement('canvas'),
+      backgroundCanvas: document.createElement('canvas'),
+      appMode: 'fishvtrash',
+      themeId: 'forests',
+      playSound: vi.fn(),
+      registerSound: vi.fn(),
+    });
+
+    expect(getState().theme?.id).toBe('forests');
+    expect(document.getElementById('container-react')?.dataset.theme).toBe('forests');
+    expect(document.getElementById('container-react')?.style.getPropertyValue('--ocean-color-blue')).toBe('#386c39');
+  });
+
+  it('falls back to Oceans when a theme does not support the selected mode', async () => {
+    const {initAll} = await import('@/oceans/init');
+    initAll({
+      canvas: document.createElement('canvas'),
+      backgroundCanvas: document.createElement('canvas'),
+      appMode: 'short',
+      themeId: 'forests',
+      playSound: vi.fn(),
+      registerSound: vi.fn(),
+    });
+    expect(getState().theme?.id).toBe('oceans');
+  });
 });
