@@ -75,3 +75,15 @@ const spacePoint = exportName => {
 export const intrinsicSize = spacePoint('IntrinsicSize');
 /** How much bigger or smaller it is drawn than that. */
 export const scale = spacePoint('Scale');
+
+/** `layer of <subject>` — the name of the layer it is on. */
+export const layerOf = subject => ({
+  type: 'world_layer_of',
+  inputs: {ACTOR: value(subject)},
+});
+
+/** `move <subject> to layer <layer>` — the layer as any words. */
+export const moveToLayer = (subject, layer) => ({
+  type: 'world_move_to_layer',
+  inputs: {ACTOR: value(subject), LAYER: value(layer)},
+});

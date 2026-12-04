@@ -1,4 +1,4 @@
-import {position, setPosition} from './builtins.mjs';
+import {layerOf, moveToLayer, position, setPosition} from './builtins.mjs';
 import {CanCollide, collisionSizeOf, contacts} from './collisions.mjs';
 import {
   absolute,
@@ -375,6 +375,10 @@ travels.step('travel', 'push', [
                     position.y(goingTo.of(thisActor())),
                     cameInAt.y(thisActor()),
                   ),
+                ),
+                moveToLayer(thisActor(), layerOf(goingTo.of(thisActor()))),
+                doc(
+                  'Onto the layer of the pad it arrived at, which is how a pad becomes a door to the level behind: it touches only what is on its own layer, so left behind it would fall through the floor it was put on.',
                 ),
                 traveling.set(thisActor(), no()),
                 doc(

@@ -17,6 +17,7 @@ import {beforeAll, describe, expect, it} from 'vitest';
 
 import {parseRuleMeta} from '../../blockly/ruleMeta';
 import {ActorBuilder, WorldBuilder, Vector, type World} from '../../engine';
+import {DEFAULT_LAYER_ID} from '../../engine/core/Layer';
 import {PositionProperty} from '../../engine/rules/spatial';
 
 import {
@@ -43,8 +44,13 @@ beforeAll(async () => {
  * A floor with a pad standing on it, a second pad far away with its own floor,
  * and a traveler. The two pads are the same color, so they are one place.
  */
-const stage = (falls: boolean) => {
-  const world = new WorldBuilder({id: 'w', name: 'W'})
+const stage = (falls: boolean, farLayer?: string) => {
+  const builder = new WorldBuilder({id: 'w', name: 'W'});
+  if (farLayer) {
+    builder.defineLayer({id: farLayer, name: 'Back', depth: 2});
+    builder.defineLayer({id: DEFAULT_LAYER_ID});
+  }
+  const world = builder
     .useRules([
       rule('rules/motion'),
       rule('rules/gravity'),
@@ -54,7 +60,7 @@ const stage = (falls: boolean) => {
     ])
     .instantiate();
 
-  const floor = (id: string, at: Vector) =>
+  const floor = (id: string, at: Vector, layer?: string) =>
     world.addActor(
       new ActorBuilder({id, name: id})
         .useTraits([
@@ -64,8 +70,9 @@ const stage = (falls: boolean) => {
         ])
         .set(PositionProperty, at)
         .instantiate(id),
+      layer,
     );
-  const pad = (id: string, at: Vector) =>
+  const pad = (id: string, at: Vector, layer?: string) =>
     world.addActor(
       new ActorBuilder({id, name: id})
         .useTraits([
@@ -74,14 +81,15 @@ const stage = (falls: boolean) => {
         ])
         .set(PositionProperty, at)
         .instantiate(id),
+      layer,
     );
 
   // The near end: a pad sitting on a floor, low and to the right.
   floor('floorNear', new Vector(400, 432));
   const near = pad('padNear', new Vector(400, 400));
   // The far end: a pad one tile above its own floor, high and to the left.
-  floor('floorFar', new Vector(100, 132));
-  const far = pad('padFar', new Vector(100, 100));
+  floor('floorFar', new Vector(100, 132), farLayer);
+  const far = pad('padFar', new Vector(100, 100), farLayer);
 
   const traveler = world.addActor(
     new ActorBuilder({id: 'walker', name: 'walker'})
@@ -159,5 +167,23 @@ describe('a traveler that comes to rest', () => {
 
     expect(Math.abs(at.x - there.x)).toBeLessThan(4);
     expect(Math.abs(at.y - there.y)).toBeLessThan(4);
+  });
+});
+
+describe('a pad on another layer', () => {
+  it('carries the traveler onto that layer, to stand on its floor', () => {
+    // A traveler touches only what is on its own layer, so one set down on the
+    // far pad but left on the near layer would fall through the far floor.
+    const {world, traveler, far} = stage(true, 'back');
+    run(world, 2);
+
+    const at = traveler.get(PositionProperty) as Vector;
+    const there = (far as {get(p: unknown): Vector}).get(PositionProperty);
+
+    expect(traveler.layer).toBe('back');
+    expect(world.layerOf(traveler)).toBe('Back');
+    expect(Math.abs(at.x - there.x)).toBeLessThan(4);
+    expect(at.y).toBeLessThanOrEqual(there.y + 4);
+    expect(at.y).toBeGreaterThan(there.y - 40);
   });
 });
