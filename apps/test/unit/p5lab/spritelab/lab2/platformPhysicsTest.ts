@@ -166,16 +166,147 @@ describe('platformPhysics', () => {
   });
 
   it('stops a head bonk without any sideways shift', () => {
-    // Ceiling corner directly above, center past its edge: the bonk must
-    // still resolve in place (vertical motion is stable).
+    // The corner of the block above covers 6px of the 20px body, more than
+    // a quarter of it, so the body stops under the block where it is.
     const walls = [wallAt(3, 4)];
-    const player = makeSprite(141, 375);
-    player.__slab2Prev = {x: 141, y: 375};
+    const player = makeSprite(146, 375);
+    player.__slab2Prev = {x: 146, y: 375};
     player.velocity.y = -13.5;
     const xs = new Set<number>();
     run(player, walls, 60, 0, s => xs.add(s.position.x));
-    expect([...xs]).toEqual([141]);
+    expect([...xs]).toEqual([146]);
     expect(feet(player)).toBe(400);
+  });
+
+  describe('a jump with a wall overhead', () => {
+    // A ceiling in row 4 (y 200 to 250) with an opening at column 3 (x 150
+    // to 200). A 62.5px picture has a 50px body, as wide as the opening.
+    const ceiling = [wallAt(2, 4), wallAt(4, 4)];
+    const underCeilingY = 265;
+    const jump = (player: PhysicsSprite, walls: PhysicsBox[]) => {
+      player.velocity.y = -16;
+      let highestY = player.position.y;
+      run(player, walls, 60, 0, s => {
+        highestY = Math.min(highestY, s.position.y);
+      });
+      return highestY;
+    };
+
+    it('moves a body into the opening when it is off by less than a quarter of its width', () => {
+      [-12, -5, 0, 5, 12].forEach(off => {
+        const player = makeSprite(175 + off, 375, 62.5);
+        expect(jump(player, ceiling)).toBeLessThan(underCeilingY - 20);
+        expect(player.position.x).toBe(175);
+        expect(feet(player)).toBe(400);
+      });
+    });
+
+    it('stops a body where it is when it is off by a quarter of its width', () => {
+      [-12.5, 12.5].forEach(off => {
+        const player = makeSprite(175 + off, 375, 62.5);
+        expect(jump(player, ceiling)).toBe(underCeilingY);
+        expect(player.position.x).toBe(175 + off);
+      });
+    });
+
+    it('stops a body wider than the opening', () => {
+      const player = makeSprite(175, 375, 70);
+      expect(jump(player, ceiling)).toBe(underCeilingY);
+      expect(player.position.x).toBe(175);
+    });
+
+    it('stops a body when a wall is in the place it would be moved to', () => {
+      // 5px of the body (x 145 to 185) is under the left ceiling block. A
+      // wall just under the ceiling has its left side at x 185, level with
+      // the body's right side.
+      const beside: PhysicsBox = {
+        position: {x: 210, y: 275},
+        width: 50,
+        height: 50,
+        scale: 1,
+      };
+      const player = makeSprite(165, 375, 50);
+      expect(jump(player, [wallAt(2, 4), beside])).toBe(underCeilingY);
+      expect(player.position.x).toBe(165);
+    });
+
+    it('moves a body past the corner of a single block', () => {
+      const player = makeSprite(141, 375);
+      expect(jump(player, [wallAt(3, 4)])).toBeLessThan(underCeilingY - 20);
+      expect(player.position.x).toBe(140);
+    });
+
+    it('touches neither side of an opening exactly its width on the way through', () => {
+      const player = makeSprite(181, 375, 62.5);
+      player.velocity.y = -16;
+      let touched = false;
+      run(player, ceiling, 60, 0, s => {
+        touched = touched || ceiling.some(wall => touchesWall(s, wall));
+      });
+      expect(player.position.x).toBe(175);
+      expect(touched).toBe(false);
+    });
+
+    it('touches the side of the opening that it walks into on the way through', () => {
+      const player = makeSprite(175, 375, 62.5);
+      player.velocity.y = -16;
+      while (player.position.y > 240) {
+        step(player, ceiling);
+      }
+      step(player, ceiling, 3);
+      expect(player.position.x).toBe(175);
+      expect(touchesWall(player, wallAt(4, 4))).toBe(true);
+      expect(touchesWall(player, wallAt(2, 4))).toBe(false);
+    });
+
+    it('records the sideways move that clears a wall overhead, for one frame', () => {
+      const player = makeSprite(181, 375, 62.5);
+      player.velocity.y = -16;
+      const nudges: number[] = [];
+      run(player, ceiling, 20, 0, s => nudges.push(s.__slab2Nudge ?? 0));
+      expect(nudges.filter(nudge => nudge !== 0)).toEqual([-6]);
+    });
+
+    it('goes into an opening in the side of a wall when the jump is made while walking into it', () => {
+      // Blocks in rows 7 and 5 from column 4, with a tunnel in row 6 (y 300
+      // to 350) between them. A 50px picture has a 40px body.
+      const walls = [4, 5, 6, 7].flatMap(col => [
+        wallAt(col, 7),
+        wallAt(col, 5),
+      ]);
+      [1, 2, 3, 4, 5].forEach(speed => {
+        const player = makeSprite(150, 375, 50, 50);
+        run(player, walls, 30, speed);
+        expect(player.position.x).toBe(180);
+        player.velocity.y = -16;
+        run(player, walls, 40, speed);
+        expect(player.position.x).toBeGreaterThan(200);
+        expect(feet(player)).toBe(350);
+      });
+    });
+
+    it('does not move a body off the block it stands on', () => {
+      // The body (x 184 to 204) stands with 4px of its width on the block in
+      // row 6. The block in row 3 of the same column is above those same 4px,
+      // less than a quarter of the 20px body, so the move that clears it would
+      // take the body off the block it stands on.
+      const walls = [wallAt(4, 6), wallAt(4, 3)];
+      const player = makeSprite(194, 275);
+      run(player, walls, 2);
+      player.velocity.y = -16;
+      run(player, walls, 60);
+      expect(player.position.x).toBe(194);
+      expect(feet(player)).toBe(300);
+    });
+
+    it('does not move a rising body off the edge of the view', () => {
+      // The picture is against the left edge. 6.25px of its body is under
+      // the block, and the body would have to move further left to clear it.
+      const player = makeSprite(31.25, 375, 62.5);
+      player.velocity.y = -16;
+      run(player, [wallAt(1, 4)], 30);
+      expect(player.position.x).toBe(31.25);
+    });
   });
 
   describe('a body resting against the side of a wall, at fractional art sizes', () => {
@@ -338,6 +469,21 @@ describe('platformPhysics at zero gravity', () => {
     resolvePlatformPhysics([{sprite: player, x: 200, y: 200}], walls, VIEW, 0);
     expect(player.velocity.y).toBe(0);
   });
+
+  it('does not move a rising body sideways without gravity', () => {
+    const walls = [wallAt(2, 4), wallAt(4, 4)];
+    const player = makeSprite(181, 300, 62.5);
+    for (let i = 0; i < 20; i++) {
+      player.position.y -= 5;
+      resolvePlatformPhysics(
+        [{sprite: player, x: player.position.x, y: player.position.y}],
+        walls,
+        VIEW,
+        0
+      );
+    }
+    expect(player.position.x).toBe(181);
+  });
 });
 
 describe('platformPhysics with custom gravity', () => {
@@ -399,6 +545,109 @@ describe('platformPhysics with custom gravity', () => {
     // Two pixels clear of it: above it, then to its right.
     expect(touchesWall(makeSprite(75, 273), wall)).toBe(false);
     expect(touchesWall(makeSprite(112, 325), wall)).toBe(false);
+  });
+
+  it('touchesWall: a sprite the resolver moves touches a wall beside it only when a wall on that side stopped it', () => {
+    // Cell (col 4, row 7): x 200 to 250, y 350 to 400. The body is 40x40
+    // with its right side on the wall's left side.
+    const wall = wallAt(4, 7);
+    const beside = (stopped?: number) => ({
+      ...makeSprite(180, 375, 50),
+      __slab2Stopped: stopped,
+    });
+    expect(touchesWall(beside(), wall)).toBe(true);
+    expect(touchesWall(beside(1), wall)).toBe(true);
+    expect(touchesWall(beside(0), wall)).toBe(false);
+    expect(touchesWall(beside(-1), wall)).toBe(false);
+    // Standing on the wall is a touch whatever `__slab2Stopped` is.
+    const onTop = {...makeSprite(225, 325, 50), __slab2Stopped: 0};
+    expect(touchesWall(onTop, wall)).toBe(true);
+  });
+
+  it('a walk into the side of a wall touches it for as long as the body stays there', () => {
+    const wall = wallAt(4, 7);
+    const player = makeSprite(150, 375, 50);
+    run(player, [wall], 10, 5);
+    expect(player.position.x).toBe(180);
+    expect(touchesWall(player, wall)).toBe(true);
+    run(player, [wall], 3);
+    expect(touchesWall(player, wall)).toBe(true);
+    // A jump straight up ends the touch, and the body does not touch the
+    // wall when it lands beside it.
+    player.velocity.y = -6;
+    run(player, [wall], 1);
+    expect(touchesWall(player, wall)).toBe(false);
+    run(player, [wall], 30);
+    expect(feet(player)).toBe(400);
+    expect(touchesWall(player, wall)).toBe(false);
+    run(player, [wall], 1, 5);
+    expect(touchesWall(player, wall)).toBe(true);
+    run(player, [wall], 1, -5);
+    expect(touchesWall(player, wall)).toBe(false);
+  });
+
+  it('a jump up a shaft touches the walls on a side only while the body pushes toward them', () => {
+    // A shaft one block wide at column 3, with walls in rows 3 to 7 on both
+    // sides. A 62.5px picture has a 50px body, as wide as the shaft.
+    const rows = [3, 4, 5, 6, 7];
+    const right = rows.map(row => wallAt(4, row));
+    const walls = [...rows.map(row => wallAt(2, row)), ...right];
+    const touchedOnTheWayUp = (vx: number) => {
+      const player = makeSprite(175, 375, 62.5);
+      run(player, walls, 3, 5);
+      run(player, walls, 3);
+      const touched = new Set<PhysicsBox>();
+      player.velocity.y = -20;
+      run(player, walls, 12, vx, s =>
+        walls.filter(wall => touchesWall(s, wall)).forEach(w => touched.add(w))
+      );
+      return touched;
+    };
+    expect(touchedOnTheWayUp(0).size).toBe(0);
+    const pushing = touchedOnTheWayUp(5);
+    expect(right.filter(wall => pushing.has(wall)).length).toBeGreaterThan(2);
+    expect(pushing.size).toBe(right.filter(wall => pushing.has(wall)).length);
+  });
+
+  it('a walk into a wall that overlaps only the top 7px of a short body touches it', () => {
+    // A 30px-tall picture has a 24px-tall body (y 376 to 400). The wall's bottom is
+    // at y 383, 7px below the body's top.
+    const wall: PhysicsBox = {
+      position: {x: 225, y: 358},
+      width: 50,
+      height: 50,
+      scale: 1,
+    };
+    const player = makeSprite(150, 385, 25, 30);
+    run(player, [wall], 12, 5);
+    expect(player.position.x).toBe(190);
+    expect(touchesWall(player, wall)).toBe(true);
+  });
+
+  it("a fall past a wall, with the body's side level with the wall's side, does not touch it", () => {
+    const wall = wallAt(4, 6);
+    const player = makeSprite(180, 200, 50);
+    let touched = false;
+    run(player, [wall], 40, 0, s => {
+      touched = touched || touchesWall(s, wall);
+    });
+    expect(feet(player)).toBe(400);
+    expect(touched).toBe(false);
+  });
+
+  it('under upward gravity, moves a body that jumps down toward a row of blocks into an opening in the row', () => {
+    // A row of blocks in row 3 (y 150 to 200) with an opening at column 3.
+    const walls = [wallAt(2, 3), wallAt(4, 3)];
+    const player = makeSprite(181, 25, 62.5);
+    stepWith(player, walls, -PLATFORM_GRAVITY);
+    player.velocity.y = 16;
+    let lowestY = player.position.y;
+    for (let i = 0; i < 60; i++) {
+      stepWith(player, walls, -PLATFORM_GRAVITY);
+      lowestY = Math.max(lowestY, player.position.y);
+    }
+    expect(lowestY).toBeGreaterThan(155);
+    expect(player.position.x).toBe(175);
   });
 
   it("touchesWall needs a quarter of the body along a block's side, and along its top when another box is firmly under the body", () => {

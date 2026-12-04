@@ -1632,13 +1632,16 @@ export default class SpriteLab2Engine extends SpriteLab {
   // not resolved yet and can be deep inside a block it will be pushed out
   // of.
   measuredBox_(sprite) {
+    const resolved = this.resolvesMovement_(sprite);
     return {
-      position:
-        (this.resolvesMovement_(sprite) && sprite.__slab2Prev) ||
-        sprite.position,
+      position: (resolved && sprite.__slab2Prev) || sprite.position,
       width: sprite.width,
       height: sprite.height,
       scale: sprite.scale,
+      __slab2Stopped:
+        resolved && this.usesPlatformPhysics_
+          ? sprite.__slab2Stopped ?? 0
+          : undefined,
     };
   }
 
@@ -1715,8 +1718,8 @@ export default class SpriteLab2Engine extends SpriteLab {
       }
     });
     // A sprite whose mark stopped arriving (its behavior was removed) is an
-    // ordinary sprite again: upright, and not carrying the resolver's last
-    // fall speed.
+    // ordinary sprite again: upright, and carrying none of the resolver's
+    // fall speed, stop side or nudge.
     this.prevBodies_.forEach(sprite => {
       if (
         !sprite.removed &&
@@ -1725,6 +1728,8 @@ export default class SpriteLab2Engine extends SpriteLab {
       ) {
         sprite.mirrorY(1);
         sprite.velocity.y = 0;
+        sprite.__slab2Stopped = undefined;
+        sprite.__slab2Nudge = undefined;
       }
     });
     this.prevBodies_ = bodies.map(b => b.sprite);
@@ -1977,7 +1982,9 @@ export default class SpriteLab2Engine extends SpriteLab {
           moving: false,
           teetering: false,
         });
-      const dx = sprite.position.x - state.x;
+      // A sideways move the resolver made to clear a wall overhead neither
+      // turns the character nor counts as walking.
+      const dx = sprite.position.x - state.x - (sprite.__slab2Nudge || 0);
       state.x = sprite.position.x;
       state.facing = nextFacing(state.facing, dx);
       const moving = isMoving(dx);

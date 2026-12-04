@@ -125,6 +125,22 @@ describe('SpriteLab2 playerObserver', () => {
     expect(proximities[0].edge).toBe(Infinity);
   });
 
+  it('keeps facing the same way through a move made to clear a wall overhead', () => {
+    const {observer, proximities} = setup(['onProximity']);
+    const walls = [wallAt(4, 7)];
+    const sprite = makeSprite(100, FLOOR_Y);
+    observer.observe(frame(sprite, {walls}));
+    // The physics moved the sprite 6px left; no move was asked for.
+    const nudged = {...makeSprite(94, FLOOR_Y), __slab2Nudge: -6};
+    observer.observe(frame(nudged, {walls, requestedX: 100}));
+    expect(proximities[1].wall).toBe(proximities[0].wall + 6);
+    // The same move, asked for, turns the player to face the left edge of
+    // the view.
+    const walked = makeSprite(88, FLOOR_Y);
+    observer.observe(frame(walked, {walls}));
+    expect(proximities[2].wall).toBe(88 - 12.5);
+  });
+
   it('skips the work behind an absent listener', () => {
     const {observer, sounds, heights, proximities} = setup(['onSound']);
     observer.observe(frame(makeSprite(100, FLOOR_Y)));
