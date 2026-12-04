@@ -1,14 +1,19 @@
+import {ExplanationTypes} from '@code-dot-org/lesson-deep-dive';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React, {FC, useRef, useState} from 'react';
 
 import WhiteboardChallenge from '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/WhiteboardChallenge';
-import {ExplanationTypes} from '@cdo/apps/aiTutor/views/lessonDeepDive/types';
 import HttpClient from '@cdo/apps/util/HttpClient';
+import {moderateImage} from '@cdo/apps/util/moderateImage';
 
 jest.mock('@cdo/apps/util/HttpClient', () => ({
   __esModule: true,
   default: {post: jest.fn(), put: jest.fn()},
+}));
+
+jest.mock('@cdo/apps/util/moderateImage', () => ({
+  moderateImage: jest.fn(),
 }));
 
 const mockTranscribeAudio = jest.fn();
@@ -23,6 +28,7 @@ jest.mock('@cdo/apps/aichat/api/client', () => ({
 // getBlob / getSvgBlob through the forwarded ref.
 const fakePngBlob = new Blob(['png-bytes'], {type: 'image/png'});
 const fakeSvgBlob = new Blob(['<svg/>'], {type: 'image/svg+xml'});
+const mockGetBlob = jest.fn();
 
 jest.mock(
   '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/SvgCanvas',
@@ -36,7 +42,7 @@ jest.mock(
           ref: React.Ref<unknown>
         ) => {
           React.useImperativeHandle(ref, () => ({
-            getBlob: async () => fakePngBlob,
+            getBlob: () => mockGetBlob(),
             getSvgBlob: () => fakeSvgBlob,
           }));
           return React.createElement(
@@ -60,50 +66,48 @@ const mockRecordedAudioBlob = new Blob(['audio-bytes'], {type: 'audio/webm'});
 // - "Start Recording" signals recording-in-progress via onIsRecordingChange(true)
 // - "Stop Recording" fires the same sequence as the real onstop handler:
 //   setRecordedBlob, onRecordingChange(true), onIsRecordingChange(false)
-jest.mock(
-  '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/AudioRecorder',
-  () => {
-    const React = require('react');
-    return {
-      __esModule: true,
-      default: (props: {
-        onRecordingChange: (hasRecording: boolean) => void;
-        onIsRecordingChange?: (isRecording: boolean) => void;
-        setRecordedBlob: (blob: Blob | null) => void;
-        disabled?: boolean;
-      }) =>
+jest.mock('@code-dot-org/lesson-deep-dive', () => {
+  const React = require('react');
+  return {
+    ...jest.requireActual('@code-dot-org/lesson-deep-dive'),
+    AudioRecorder: (props: {
+      onRecordingChange: (hasRecording: boolean) => void;
+      onIsRecordingChange?: (isRecording: boolean) => void;
+      setRecordedBlob: (blob: Blob | null) => void;
+      disabled?: boolean;
+    }) =>
+      React.createElement(
+        'div',
+        null,
         React.createElement(
-          'div',
-          null,
-          React.createElement(
-            'button',
-            {
-              type: 'button',
-              disabled: props.disabled,
-              onClick: () => props.onIsRecordingChange?.(true),
-            },
-            'Start Recording'
-          ),
-          React.createElement(
-            'button',
-            {
-              type: 'button',
-              disabled: props.disabled,
-              onClick: () => {
-                props.setRecordedBlob(mockRecordedAudioBlob);
-                props.onRecordingChange(true);
-                props.onIsRecordingChange?.(false);
-              },
-            },
-            'Stop Recording'
-          )
+          'button',
+          {
+            type: 'button',
+            disabled: props.disabled,
+            onClick: () => props.onIsRecordingChange?.(true),
+          },
+          'Start Recording'
         ),
-    };
-  }
-);
+        React.createElement(
+          'button',
+          {
+            type: 'button',
+            disabled: props.disabled,
+            onClick: () => {
+              props.setRecordedBlob(mockRecordedAudioBlob);
+              props.onRecordingChange(true);
+              props.onIsRecordingChange?.(false);
+            },
+          },
+          'Stop Recording'
+        )
+      ),
+  };
+});
 
 const post = HttpClient.post as jest.Mock;
 const put = HttpClient.put as jest.Mock;
+const moderate = moderateImage as jest.Mock;
 
 const createdResponse = {
   id: 7,
@@ -111,6 +115,7 @@ const createdResponse = {
     {id: 9, asset_type: 'whiteboard_image'},
     {id: 10, asset_type: 'whiteboard_svg'},
   ],
+  attempt_number: 1,
 };
 
 // WhiteboardChallenge is a controlled component: explanation-type and
@@ -138,7 +143,9 @@ const Harness: FC<{
   const [hasRecording, setHasRecording] = useState(false);
   const [, setEvaluationStatus] = useState('');
   const [, setChallengeResponseId] = useState(0);
-  const submitRef = useRef<(() => void | Promise<void>) | null>(null);
+  // Submit now lives in ChallengeBox's top bar; the harness stands in for it,
+  // holding the submit ref and reflecting submittability on a "Submit" button.
+  const submitRef = useRef<(() => Promise<number | null>) | null>(null);
   const resetRef = useRef<(() => void) | null>(null);
   const [canSubmit, setCanSubmit] = useState(false);
   return (
@@ -185,6 +192,10 @@ describe('WhiteboardChallenge', () => {
   beforeEach(() => {
     post.mockReset();
     put.mockReset();
+    mockGetBlob.mockReset();
+    mockGetBlob.mockResolvedValue(fakePngBlob);
+    moderate.mockReset();
+    moderate.mockResolvedValue('safe');
     mockTranscribeAudio.mockReset();
     mockTranscribeAudio.mockResolvedValue('Hello this is a recording');
     originalFetch = (globalThis as {fetch?: typeof originalFetch}).fetch;
@@ -278,6 +289,11 @@ describe('WhiteboardChallenge', () => {
 
     await waitFor(() => expect(submitCallback).toHaveBeenCalledWith(true));
 
+    expect(moderate).toHaveBeenCalledWith(
+      expect.objectContaining({type: 'image/png'}),
+      'lesson-deep-dive',
+      {}
+    );
     expect(post).toHaveBeenCalledWith(
       '/challenge_responses',
       JSON.stringify({
@@ -313,7 +329,86 @@ describe('WhiteboardChallenge', () => {
     );
   });
 
-  it('submits typed text as student_text in text mode', async () => {
+  it('shows an error and stays submittable when the capture fails', async () => {
+    mockGetBlob.mockResolvedValue(undefined);
+    const submitCallback = jest.fn();
+
+    render(
+      <Harness
+        challengeId={5}
+        submitted={false}
+        submitCallback={submitCallback}
+        explanationType={ExplanationTypes.TEXT}
+        textExplanation="My explanation"
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', {name: 'Draw something'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Submit'}));
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('Could not capture your drawing.')
+      ).toBeInTheDocument()
+    );
+    expect(post).not.toHaveBeenCalled();
+    expect(submitCallback).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', {name: 'Submit'})).toBeEnabled();
+  });
+
+  it('blocks the submission when moderation flags the drawing', async () => {
+    moderate.mockResolvedValue('flagged');
+    const submitCallback = jest.fn();
+
+    render(
+      <Harness
+        challengeId={5}
+        submitted={false}
+        submitCallback={submitCallback}
+        explanationType={ExplanationTypes.TEXT}
+        textExplanation="My explanation"
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', {name: 'Draw something'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Submit'}));
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          "Your drawing can't be submitted. Please change it and try again."
+        )
+      ).toBeInTheDocument()
+    );
+    expect(post).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
+    expect(submitCallback).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', {name: 'Submit'})).toBeEnabled();
+  });
+
+  it('submits anyway when moderation is unavailable', async () => {
+    moderate.mockResolvedValue('error');
+    post.mockResolvedValue({json: async () => createdResponse});
+    put.mockResolvedValue({});
+    const submitCallback = jest.fn();
+
+    render(
+      <Harness
+        challengeId={5}
+        submitted={false}
+        submitCallback={submitCallback}
+        explanationType={ExplanationTypes.TEXT}
+        textExplanation="My explanation"
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', {name: 'Draw something'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Submit'}));
+
+    await waitFor(() => expect(submitCallback).toHaveBeenCalledWith(true));
+  });
+
+  it('submits the typed explanation as student_text in text mode', async () => {
     post.mockResolvedValue({json: async () => createdResponse});
     put.mockResolvedValue({});
     const submitCallback = jest.fn();

@@ -1,0 +1,52 @@
+@use "sr-only";
+
+.srOnly {
+  @include sr-only.sr-only;
+}
+
+.pixelArt {
+  image-rendering: pixelated;
+}
+
+// Fills the frame even when the stored image is smaller than it (small
+// crisp-scaled pixel art, a 256px block).
+.preview {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.generating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+// The design gives the dots a lighter purple on a dark surface.
+:global([data-theme='Dark']) .generating {
+  --codeai-anim-color: var(--brand-purple-20);
+}
+
+.error {
+  color: var(--text-error-primary);
+}
+
+// The Animated switch's row: its label at the left, the switch at the
+// right edge of the pane.
+.animatedRow > label {
+  justify-content: space-between;
+  width: 100%;
+
+  // The label's text is the same size and weight as the text in the
+  // buttons below it. The switch itself, a div, keeps its small size.
+  > :not(div) {
+    font-size: var(--font-size-body-md);
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
+}

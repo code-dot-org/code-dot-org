@@ -24,22 +24,31 @@
 #  index_levels_on_name       (name)
 #  index_levels_on_type       (type)
 #
-# An Adaptive level is the curriculum entry point for one adaptive,
-# skill-based pathway. The level row holds only a content id; the
-# content itself is a JSON file under dashboard/config/level_content/adaptive
-# (see AdaptiveContent), so content edits ship as file changes with no
-# level reseed.
+# Curriculum entry point for one adaptive pathway. Holds only the pathway's ID;
+# the content is a JSON file under dashboard/config/level_content/adaptive.
 class Adaptive < Level
   serialized_attrs %w(
     adaptive_id
   )
 
+  PROJECT_STEP_ID = 'project'.freeze
+
+  AI_METRIC_NOTIFICATION_TYPES = {
+    'aiTutorVersionActionAccept' => 'accepted',
+    'aiTutorVersionActionReject' => 'rejected',
+  }.freeze
+
+  # What a level made with only a name points at, until the author picks
+  # content in the editor.
+  DEFAULT_ADAPTIVE_ID = 'sample'.freeze
+
   validates :adaptive_id, presence: true
   validate :adaptive_content_exists
 
+  # The lesson editor's quick create sends a name and a type alone.
   def self.create_from_level_builder(params, level_params)
     create!(
-      level_params.merge(
+      level_params.reverse_merge(adaptive_id: DEFAULT_ADAPTIVE_ID).merge(
         user: params[:user],
         game: Game.adaptive,
         level_num: 'custom',
@@ -55,19 +64,172 @@ class Adaptive < Level
     true
   end
 
+  # The served pathway for this level, or nil when its file is missing.
   def content
     AdaptiveContent.load(adaptive_id)
   end
 
+  # The step with `step_id`, or nil; `project` finds the project screen's step.
+  def find_step(step_id)
+    pathway = content
+    return nil unless pathway
+    step = steps(pathway).find {|s| s['id'] == step_id}
+    return step if step
+    return nil unless step_id == PROJECT_STEP_ID
+    {'id' => PROJECT_STEP_ID, 'kind' => 'level', 'level' => pathway.dig('project', 'templateLevel')}
+  end
+
+  # Level step id => Level, leaving out steps whose level does not exist.
+  def step_levels
+    names = step_level_names
+    levels = Level.where(name: names.values.uniq).index_by(&:name)
+    names.filter_map {|step_id, name| [step_id, levels[name]] if levels[name]}.to_h
+  end
+
+  # A student's progress on this pathway in one unit: each step's row, with
+  # each level step's UserLevel merged on top. Reads only.
+  def progress_json(user_id:, script_id:)
+    user_level = UserLevel.find_by(user_id: user_id, level_id: id, script_id: script_id)
+    rows = user_level&.user_adaptive_steps || []
+    steps = rows.filter_map {|row| (entry = row.step_json) && [row.step_id, entry]}.to_h
+    steps.merge!(level_step_progress(user_id, script_id)) {|_step_id, entry, progress| entry.merge(progress)}
+    {'steps' => steps}
+  end
+
+  # How many of the tutor's proposed changes the user accepted and rejected
+  # in this pathway's level steps in one unit, as their chats logged them.
+  def ai_metrics(user_id:, script_id:)
+    type = Arel.sql("aichat_event->>'$.notificationType'")
+    counts = AichatEvent.
+      where(user_id: user_id, script_id: script_id, level_id: step_levels.values.map(&:id).uniq).
+      where("#{type} IN (?)", AI_METRIC_NOTIFICATION_TYPES.keys).
+      group(type).
+      count
+    AI_METRIC_NOTIFICATION_TYPES.to_h {|notification_type, key| [key, counts[notification_type] || 0]}
+  end
+
+  def sharing_levels
+    Adaptive.order(:name).select {|level| level.adaptive_id == adaptive_id}
+  end
+
+  # The level whose channel is each student's pathway project.
+  def pathway_template_level_name
+    project = content&.dig('project')
+    name = project.is_a?(Hash) ? project['templateLevel'] : nil
+    name.is_a?(String) ? name : nil
+  end
+
   def summarize_for_lab2_properties(script, script_level = nil, current_user = nil, unit_group_unit: nil)
     properties = super
-    properties[:adaptiveContent] = content
+    pathway = content
+    properties[:pathway] = pathway && with_level_properties(pathway) do |level|
+      level.summarize_for_lab2_properties(script, nil, current_user)
+    end
     properties
   end
 
+  # Only the file's existence is checked. Content saved from the pathway
+  # editor is checked in the browser; the repo's files are checked in CI.
   private def adaptive_content_exists
     return if adaptive_id.blank?
     return if AdaptiveContent.exist?(adaptive_id)
     errors.add(:adaptive_id, "has no content file under #{AdaptiveContent.content_dir}")
+  end
+
+  # A copy of `pathway` with each referenced level's properties (inlined under
+  # `levelProperties`) and each referenced video's URLs (inlined as `src`,
+  # `download`, `thumbnail`) resolved. The cached pathway is not touched.
+  # Unknown level names pass through unresolved so the client can report them.
+  private def with_level_properties(pathway)
+    names = [pathway.dig('project', 'templateLevel'), *level_steps(pathway).map {|step| step['level']}]
+    levels = Level.where(name: names.compact.uniq).index_by(&:name)
+
+    video_keys = video_steps(pathway).filter_map {|step| step['videoKey']}.uniq
+    videos = Video.where(key: video_keys).index_by(&:key)
+
+    resolve = lambda do |checkpoint|
+      next checkpoint unless checkpoint.is_a?(Hash) && checkpoint['steps'].is_a?(Array)
+      checkpoint.merge(
+        'steps' => checkpoint['steps'].map do |step|
+          if level_step?(step)
+            level = levels[step['level']]
+            level ? step.merge('levelProperties' => yield(level)) : step
+          elsif video_step?(step)
+            video = videos[step['videoKey']]
+            next step unless video
+            step.merge(
+              'src' => video.youtube_url,
+              'download' => video.download,
+              'thumbnail' => video.thumbnail_url
+            )
+          else
+            step
+          end
+        end
+      )
+    end
+
+    resolved = pathway.dup
+    if pathway['project'].is_a?(Hash)
+      level = levels[pathway.dig('project', 'templateLevel')]
+      resolved['project'] = level ? pathway['project'].merge('levelProperties' => yield(level)) : pathway['project']
+    end
+    if pathway['checkpoints'].is_a?(Array)
+      resolved['checkpoints'] = pathway['checkpoints'].map(&resolve)
+    end
+    if pathway.dig('finish', 'checkpoint').is_a?(Hash)
+      resolved['finish'] = pathway['finish'].merge('checkpoint' => resolve.call(pathway['finish']['checkpoint']))
+    end
+    resolved
+  end
+
+  # Every checkpoint's steps, the finish checkpoint's last.
+  private def steps(pathway)
+    checkpoints = pathway['checkpoints'].is_a?(Array) ? pathway['checkpoints'] : []
+    finish = pathway.dig('finish', 'checkpoint')
+    checkpoints += [finish] if finish.is_a?(Hash)
+    checkpoints.flat_map do |checkpoint|
+      steps = checkpoint.is_a?(Hash) ? checkpoint['steps'] : nil
+      steps.is_a?(Array) ? steps.select {|step| step.is_a?(Hash)} : []
+    end
+  end
+
+  # Step id => progress, for each level step the user has a UserLevel on.
+  private def level_step_progress(user_id, script_id)
+    levels = step_levels
+    user_levels = UserLevel.where(user_id: user_id, script_id: script_id, level_id: levels.values.map(&:id)).index_by(&:level_id)
+    levels.filter_map do |step_id, level|
+      user_level = user_levels[level.id]
+      next unless user_level
+      [step_id, {'status' => user_level.passing? ? 'complete' : 'started', 'timeSpent' => user_level.time_spent || 0}]
+    end.to_h
+  end
+
+  # Level step id => level name, the project's step included as find_step sees it.
+  private def step_level_names
+    pathway = content
+    return {} unless pathway
+    names = level_steps(pathway).to_h {|step| [step['id'], step['level']]}
+    template = pathway['project'].is_a?(Hash) ? pathway['project']['templateLevel'] : nil
+    if template.is_a?(String) && steps(pathway).none? {|step| step['id'] == PROJECT_STEP_ID}
+      names[PROJECT_STEP_ID] = template
+    end
+    names
+  end
+
+  private def level_steps(pathway)
+    steps(pathway).select {|step| level_step?(step)}
+  end
+
+  private def video_steps(pathway)
+    steps(pathway).select {|step| video_step?(step)}
+  end
+
+  private def level_step?(step)
+    step.is_a?(Hash) && step['kind'] == 'level' && step['level'].is_a?(String)
+  end
+
+  private def video_step?(step)
+    step.is_a?(Hash) && step['kind'] == 'video' && step['videoKey'].is_a?(String)
   end
 end

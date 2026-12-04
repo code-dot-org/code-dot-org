@@ -1,7 +1,9 @@
 import {PayloadAction, createSlice} from '@reduxjs/toolkit';
 
 // The full set of tabs for the SpriteLab2 full-screen UI.
-export const ALL_TABS = ['Images', 'World', 'Code', 'Play'] as const;
+// In display order: the scene-editing tabs (grouped behind the scene
+// picker), then Images, then Play.
+export const ALL_TABS = ['World', 'Code', 'Images', 'Play'] as const;
 export type Tab = (typeof ALL_TABS)[number];
 
 // Redux mirror of the scenes (full data lives in project sources), so the
@@ -9,14 +11,8 @@ export type Tab = (typeof ALL_TABS)[number];
 export interface SceneMetadata {
   id: string;
   name: string;
-}
-
-// A scene from a section-mate's project, offered by the go-to-external-scene
-// block's dropdown. key = "<channel>:<sceneId>" (the value the block stores);
-// label is what the dropdown shows.
-export interface ExternalSceneOption {
-  key: string;
-  label: string;
+  /** A picture of the scene, when it has one (sceneThumbnails.ts). */
+  thumbnail?: string;
 }
 
 // One of the user's Music Lab projects, offered by the play-music block's
@@ -29,20 +25,32 @@ export interface MusicProjectOption {
   unavailable?: boolean;
 }
 
+export interface ActivePrompt {
+  promptText: string;
+  variableName: string;
+  choices?: string[];
+}
+
+export type AskAiStatus =
+  | {state: 'pending'}
+  | {state: 'failed'; message: string};
+
 export interface SpriteLab2State {
   activeTab: Tab;
   hasRun: boolean;
   scenes: SceneMetadata[];
-  externalScenes: ExternalSceneOption[];
   musicProjects: MusicProjectOption[];
+  prompt: ActivePrompt | null;
+  askAi: AskAiStatus | null;
 }
 
 const initialState: SpriteLab2State = {
   activeTab: 'Code',
   hasRun: false,
   scenes: [],
-  externalScenes: [],
   musicProjects: [],
+  prompt: null,
+  askAi: null,
 };
 
 const spriteLab2Slice = createSlice({
@@ -58,14 +66,30 @@ const spriteLab2Slice = createSlice({
     setScenes: (state, action: PayloadAction<SceneMetadata[]>) => {
       state.scenes = action.payload;
     },
-    setExternalScenes: (
-      state,
-      action: PayloadAction<ExternalSceneOption[]>
-    ) => {
-      state.externalScenes = action.payload;
-    },
     setMusicProjects: (state, action: PayloadAction<MusicProjectOption[]>) => {
       state.musicProjects = action.payload;
+    },
+    showPrompt: (state, action: PayloadAction<ActivePrompt>) => {
+      state.prompt = action.payload;
+    },
+    clearPrompt: state => {
+      state.prompt = null;
+    },
+    askAiPending: state => {
+      state.askAi = {state: 'pending'};
+    },
+    askAiFailed: (state, action: PayloadAction<string>) => {
+      state.askAi = {state: 'failed', message: action.payload};
+    },
+    // An answer takes down the spinner, but not a failure message,
+    // as the failure message could be from another request.
+    askAiAnswered: state => {
+      if (state.askAi?.state === 'pending') {
+        state.askAi = null;
+      }
+    },
+    clearAskAi: state => {
+      state.askAi = null;
     },
     resetSpriteLab2: () => initialState,
   },
@@ -75,8 +99,13 @@ export const {
   setActiveTab,
   setHasRun,
   setScenes,
-  setExternalScenes,
   setMusicProjects,
+  showPrompt,
+  clearPrompt,
+  askAiPending,
+  askAiFailed,
+  askAiAnswered,
+  clearAskAi,
   resetSpriteLab2,
 } = spriteLab2Slice.actions;
 

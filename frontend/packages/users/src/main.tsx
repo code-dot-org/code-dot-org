@@ -11,9 +11,14 @@ import {CssBaseline, ThemeProvider} from '@mui/material';
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 
-import {getMuiThemeForBrand} from '@code-dot-org/component-library/themes';
+import {
+  getMuiThemeForBrand,
+  resolveBrand,
+} from '@code-dot-org/component-library/themes';
 import {initializeCore} from '@code-dot-org/core';
 import {QueryClientProvider} from '@code-dot-org/core/api';
+import {analyticsPlugin} from '@code-dot-org/core/plugins/analytics';
+import {consentPlugin} from '@code-dot-org/core/plugins/consent';
 import {localizationPlugin} from '@code-dot-org/core/plugins/localization';
 import {observabilityPlugin} from '@code-dot-org/core/plugins/observability';
 import {injectFontAwesome} from '@code-dot-org/fonts';
@@ -28,7 +33,15 @@ import {
 } from './fixtures';
 import UsersSettingsPage from './UsersSettingsPage';
 
-initializeCore({plugins: [localizationPlugin, observabilityPlugin]});
+initializeCore({
+  // No app-config meta and no OneTrust here: analytics logs to the console.
+  plugins: [
+    localizationPlugin,
+    observabilityPlugin,
+    consentPlugin,
+    analyticsPlugin,
+  ],
+});
 // FontAwesome icon webfont — dev host only (Studio injects it); without it DSCO
 // controls render as blank boxes.
 injectFontAwesome();
@@ -111,8 +124,9 @@ await bootMocks(scenario);
 // In studio, Rails puts data-brand on <html> and the app reads it; nothing sets
 // it here, so default to the brand production defaults to. `?brand=` overrides
 // it for a side-by-side against the legacy tokens.
-const brand =
-  new URLSearchParams(window.location.search).get('brand') ?? 'codeai-next';
+const brand = resolveBrand(
+  new URLSearchParams(window.location.search).get('brand'),
+);
 document.documentElement.dataset.brand = brand;
 
 createRoot(document.getElementById('root')!).render(

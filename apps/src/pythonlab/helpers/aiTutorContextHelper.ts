@@ -1,4 +1,5 @@
 import CodebridgeRegistry from '@codebridge/CodebridgeRegistry';
+import {codeBlock} from '@codebridge/utils/codeBlock';
 import {getFilePath} from '@codebridge/utils/getFilePath';
 
 import {tryFetchDocsForClass} from '@cdo/apps/aiTutor/docContextApi';
@@ -8,6 +9,7 @@ import {
 } from '@cdo/apps/aiTutor/helpers/aiTutorContextHelper';
 import {AiTutorContext} from '@cdo/apps/aiTutor/types';
 import {stripAnsiSequences} from '@cdo/apps/codebridge/Console/MessageHelpers';
+import {MiniApps} from '@cdo/apps/codebridge/constants';
 import {ProjectFile} from '@cdo/apps/codebridge/types';
 import {MultiFileSource, ProjectFileType} from '@cdo/apps/lab2/types';
 import {studio} from '@cdo/apps/lib/util/urlHelpers';
@@ -21,9 +23,26 @@ interface AiTutorPythonLabParams {
   validationFile: ProjectFile | undefined;
   longInstructions: string | undefined;
   miniAppName: string | undefined;
+  miniAppVariant: string | undefined;
   hasRun: boolean | undefined;
   hasEdited: boolean | undefined;
 }
+
+// Keys of the classes at /docs/ide/pythonlab/classes/<key>.
+function getDocsClass(
+  miniAppName: string | undefined,
+  miniAppVariant: string | undefined
+): string | undefined {
+  switch (miniAppName) {
+    case MiniApps.Neighborhood:
+      return miniAppVariant === 'functional' ? 'painter_functional' : 'painter';
+    case MiniApps.Theater:
+      return 'theater';
+    default:
+      return undefined;
+  }
+}
+
 export class AiTutorPythonLabContextHelper extends AiTutorContextHelper<AiTutorPythonLabParams> {
   private documentationPromise?: Promise<string | undefined>;
   private params?: AiTutorPythonLabParams;
@@ -33,13 +52,10 @@ export class AiTutorPythonLabContextHelper extends AiTutorContextHelper<AiTutorP
 
   override setAiTutorContext(params: AiTutorPythonLabParams): void {
     this.params = params;
-    if (
-      this.params.miniAppName &&
-      this.params.miniAppName === 'neighborhood' &&
-      !this.documentationPromise
-    ) {
-      this.documentationPromise = tryFetchDocsForClass('painter');
-    }
+    const docsClass = getDocsClass(params.miniAppName, params.miniAppVariant);
+    this.documentationPromise = docsClass
+      ? tryFetchDocsForClass(docsClass)
+      : undefined;
   }
 
   protected override async getAiTutorContext(): Promise<AiTutorContext> {
@@ -66,14 +82,14 @@ export class AiTutorPythonLabContextHelper extends AiTutorContextHelper<AiTutorP
               prefix = `${filePath} is not visible to the student: \n`;
             }
 
-            return `${prefix}filename: ${filePath}\n${this.codeBlock(
+            return `${prefix}filename: ${filePath}\n${codeBlock(
               file.contents ?? ''
             )}`;
           })
           .join('\n\n')
       : undefined;
 
-    const validationContents = this.codeBlock(validationFile?.contents);
+    const validationContents = codeBlock(validationFile?.contents);
 
     const validationResults = JSON.stringify(
       PythonValidationTracker.getInstance().getValidationResults()
@@ -88,7 +104,7 @@ export class AiTutorPythonLabContextHelper extends AiTutorContextHelper<AiTutorP
       ?.map(line => stripAnsiSequences(line));
     const consoleOutput =
       consoleLines && consoleLines.length > 0
-        ? this.codeBlock(consoleLines.join('\n'))
+        ? codeBlock(consoleLines.join('\n'))
         : undefined;
 
     return {

@@ -4,19 +4,18 @@ import {generateText, type GenerateTextResult} from 'ai';
 import HttpClient from '@cdo/apps/util/HttpClient';
 
 import AichatContextManager from '../aichat/aichatContextManager';
+import {AichatContext} from '../aichat/types';
 
+import {challengeHeaders} from './challengeToken';
 import {
   CURRENT_SCHEMA_VERSION,
   CurrentGatewayGenerateTextResponseSchema,
   type CurrentGatewayGenerateTextResponse,
 } from './contract/gatewaySchemas';
+import {sendGatewayRequest} from './gatewayRequest';
 import {reportGatewayError} from './logHelper';
-import {AI_GATEWAY_URL, fetchAccessToken, getModelString} from './shared';
-import {
-  fetchTurnstileToken,
-  turnstileErrorTags,
-  turnstileHeaders,
-} from './turnstile';
+import {AI_GATEWAY_URL, getModelString} from './shared';
+import {turnstileErrorTags} from './turnstile';
 
 export type GatewayPhase = 'input_filter' | 'generation' | 'output_filter';
 
@@ -101,10 +100,14 @@ const generateTextThroughGateway = async <
 ): Promise<GatewayGenerateTextResult<TOOLS, OUTPUT>> => {
   const {model, ...restOptions} = options;
   const phase = extraOptions?.phase as GatewayPhase | undefined;
+  // A caller outside a chat passes its own context for the access token.
+  const aichatContext =
+    (extraOptions?.aichatContext as AichatContext | undefined) ??
+    AichatContextManager.getContext();
   const modelString = getModelString(model);
   const promptLength =
     typeof options.prompt === 'string' ? options.prompt.length : 0;
-  const clientType = AichatContextManager.getContext().clientType;
+  const clientType = aichatContext.clientType;
 
   let schemaErrorReported = false;
   const execute = async (): Promise<
@@ -119,27 +122,20 @@ const generateTextThroughGateway = async <
         output: serializedOutput,
       };
 
-      // Serialized, not parallel: the access token response carries the
-      // Turnstile mode that decides whether a challenge is needed at all. The
-      // manager pre-fetches a token after every delivery, so only the first
-      // call of a session waits on a challenge here.
-      const {token, turnstileEnforcementMode} = await fetchAccessToken();
-      const turnstileToken = await fetchTurnstileToken(
-        turnstileEnforcementMode
-      );
-
-      const headers = {
-        'Content-Type': 'application/json',
-        'X-AI-Gateway-Schema-Version': CURRENT_SCHEMA_VERSION,
-        ...turnstileHeaders(turnstileToken),
-        ...(phase && {'x-ai-gateway-phase': phase}),
-      };
-
-      const response = await HttpClient.post(
-        AI_GATEWAY_URL,
-        JSON.stringify({...payload, token}),
-        false,
-        headers
+      const response = await sendGatewayRequest(
+        aichatContext,
+        (accessToken, challengeToken) =>
+          HttpClient.post(
+            AI_GATEWAY_URL,
+            JSON.stringify({...payload, token: accessToken}),
+            false,
+            {
+              'Content-Type': 'application/json',
+              'X-AI-Gateway-Schema-Version': CURRENT_SCHEMA_VERSION,
+              ...challengeHeaders(challengeToken),
+              ...(phase && {'x-ai-gateway-phase': phase}),
+            }
+          )
       );
 
       const rawResponse = await response.json();

@@ -1,7 +1,11 @@
 /** TODO: Merge these with currentUserRedux when it has been updated to TypeScript/redux-toolkit **/
 import {AiChatAccessLevel} from '@cdo/apps/aichat/types/accessControls';
+import {ValueOf} from '@cdo/apps/types/utils';
+import {SpritelabAskAiRefusals} from '@cdo/generated-scripts/sharedConstants';
 
 import {AudioSummaryTranscriptLine} from './teacherNavigation/lessonMaterials/LessonMaterialTypes';
+
+export type SpritelabAskAiRefusal = ValueOf<typeof SpritelabAskAiRefusals>;
 
 enum CourseRole {
   Unknown = 'Unknown',
@@ -36,6 +40,8 @@ export interface CurrentUserState {
   isLti: boolean;
   aiDifferentiationEnabled: boolean;
   hasCompletedAiDifferentiationWelcome: boolean;
+  // Undefined until /api/v1/users/current resolves; see currentUserRedux.
+  teacherPanelV2Seen: boolean | undefined;
   showAITALessonSummary: boolean;
   showAITAPodcasts: boolean;
   hasCompletedPersonalizationQuiz: boolean;
@@ -45,5 +51,7 @@ export interface CurrentUserState {
   inUSA: boolean;
   isLevelbuilder: boolean;
   aiChatAccessLevel: AiChatAccessLevel;
-  usOnlyAichatModelsDisabled: boolean;
+  canUseLessonDeepDiveChallenges: boolean;
+  blockedAichatProviders: string[];
+  spritelabAskAiRefusal: SpritelabAskAiRefusal | null;
 }

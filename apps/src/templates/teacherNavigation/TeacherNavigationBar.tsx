@@ -1,4 +1,5 @@
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {TagProps} from '@code-dot-org/component-library/tags';
 import {Typography} from '@mui/material';
 import _ from 'lodash';
 import React, {useState, useEffect} from 'react';
@@ -10,7 +11,10 @@ import {
   useParams,
 } from 'react-router-dom';
 
-import {shouldShowAiChatEssentialAlert} from '@cdo/apps/aichat/helpers/aiChatAccess';
+import {
+  canToggleAiChallenges,
+  shouldShowAiChatEssentialAlert,
+} from '@cdo/apps/aichat/helpers/aiChatAccess';
 import AiDiffFloatingActionButton from '@cdo/apps/aiDifferentiation/AiDiffFloatingActionButton';
 import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
@@ -35,6 +39,14 @@ import styles from './teacher-navigation.module.scss';
 const sectionDropdownText = (section: Section) =>
   section.demoType ? `${section.name} (demo)` : section.name;
 
+// The three keys the "Course" sidebar option resolves to, depending on
+// whether a course, a unit, or a unit nested in a course is assigned.
+const COURSE_OVERVIEW_PATH_KEYS = [
+  TEACHER_NAVIGATION_PATH_NAMES.courseOverview,
+  TEACHER_NAVIGATION_PATH_NAMES.unitOverview,
+  TEACHER_NAVIGATION_PATH_NAMES.nestedUnitOverview,
+];
+
 const TeacherNavigationBar: React.FC<{
   showAiChatSettings: boolean;
 }> = ({showAiChatSettings}) => {
@@ -50,10 +62,6 @@ const TeacherNavigationBar: React.FC<{
 
   const isLoadingSectionData = useAppSelector(
     state => state.teacherSections.isLoadingSectionData
-  );
-
-  const aiDifferentiationEnabled = useAppSelector(
-    state => state.currentUser.aiDifferentiationEnabled
   );
 
   const teacherAiChatAccessLevel = useAppSelector(
@@ -220,19 +228,42 @@ const TeacherNavigationBar: React.FC<{
 
   const shouldShowErrorIcon = React.useCallback(
     (key: string) => {
-      return (
-        key === TEACHER_NAVIGATION_PATH_NAMES.aiChatSettings &&
-        !!selectedSection &&
-        shouldShowAiChatEssentialAlert({
+      if (!selectedSection) {
+        return false;
+      }
+      // Error icon pairs with RequiresAiChatToolsAlert on the AI chat settings page
+      if (key === TEACHER_NAVIGATION_PATH_NAMES.aiChatSettings) {
+        return shouldShowAiChatEssentialAlert({
           assignedAiChatToolsDependency:
             selectedSection.assignedAiChatToolsDependency,
           sectionAiChatAccessLevel: selectedSection.aiChatAccessLevel,
           teacherAiChatAccessLevel,
-        })
-      );
+        });
+      }
+      // Error icon pairs with RequiresInaccessibleAiModelsAlert on the course page
+      if (COURSE_OVERVIEW_PATH_KEYS.includes(key)) {
+        return !!selectedSection.assignedRequiredInaccessibleAiModels;
+      }
+      return false;
     },
     [selectedSection, teacherAiChatAccessLevel]
   );
+
+  const getTag = (key: string): TagProps | undefined => {
+    if (
+      selectedSection &&
+      key === TEACHER_NAVIGATION_PATH_NAMES.aiChatSettings &&
+      !shouldShowErrorIcon(key) &&
+      canToggleAiChallenges({
+        lessonTutorAvailable: selectedSection.lessonTutorAvailable,
+        sectionAiChatAccessLevel: selectedSection.aiChatAccessLevel,
+        teacherAiChatAccessLevel,
+      })
+    ) {
+      return {label: 'New', color: 'pink'};
+    }
+    return undefined;
+  };
 
   const getSidebarOptionsForSection = (
     sidebarKeys: (keyof typeof LABELED_TEACHER_NAVIGATION_PATHS)[]
@@ -250,6 +281,7 @@ const TeacherNavigationBar: React.FC<{
         unitName={selectedSection.unitName}
         pathKey={key as keyof typeof LABELED_TEACHER_NAVIGATION_PATHS}
         showErrorIcon={shouldShowErrorIcon(key)}
+        tag={getTag(key)}
       />
     ));
   };
@@ -322,13 +354,12 @@ const TeacherNavigationBar: React.FC<{
         />
         {navbarComponents.map(component => component)}
       </div>
-      {aiDifferentiationEnabled &&
-        experiments.isEnabled('ai-differentiation') && (
-          <AiDiffFloatingActionButton
-            context={aiContext()}
-            scriptName={selectedSection?.courseVersionName}
-          />
-        )}
+      {experiments.isEnabled('ai-differentiation') && (
+        <AiDiffFloatingActionButton
+          context={aiContext()}
+          scriptName={selectedSection?.courseVersionName}
+        />
+      )}
     </nav>
   );
 };

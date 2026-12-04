@@ -322,7 +322,6 @@ class CourseOffering < ApplicationRecord
       {
         id: id,
         display_name: any_versions_launched? ? localized_display_name : localized_display_name + ' *',
-        is_featured: is_featured?,
         participant_audience: course_versions.first.content_root.participant_audience,
         course_versions: course_versions.select {|cv| cv.course_assignable?(user)}.map {|cv| cv.summarize_for_assignment_dropdown(user, locale_code)}.to_h
       }
@@ -545,8 +544,7 @@ class CourseOffering < ApplicationRecord
   end
 
   # AI Foundations (AIF) and AI Discovery (AID) are the AI-focused student
-  # curricula. Used to scope AI-specific features (e.g. the lesson tutor) to
-  # these initiatives.
+  # curricula.
   def ai_initiative?
     [
       Curriculum::SharedCourseConstants::COURSE_OFFERING_MARKETING_INITIATIVES.aif,

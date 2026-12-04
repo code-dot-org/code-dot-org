@@ -21,8 +21,8 @@ class CertificateImage
   def self.create_certificate_image2(image_path, name, params = {})
     # Load the certificate template
     background = Magick::Image.read(image_path).first
-    font = "Times bold"
-    color = "#575757"
+    font = params[:font] || "Times bold"
+    color = params[:color] || "#575757"
     pointsize = 68
     x_offset = params[:x] || 0
     y_offset = params[:y] || 0
@@ -157,8 +157,18 @@ class CertificateImage
     path = dashboard_dir('public', 'blockly', 'media', 'certificates', template_file)
     if prefilled_title_course?(course)
       # only need to fill in student name
-      vertical_offset = course == '20-hour' ? -125 : -120
-      image = create_certificate_image2(path, name, y: vertical_offset)
+      style =
+        case template_file
+        when 'hour_of_ai_certificate.png'
+          {y: -109, font: 'Helvetica bold', color: 'rgb(31, 25, 118)'}
+        when 'MC_Hour_Of_AI_Certificate_Field_Agent.png'
+          {y: 165, font: 'Helvetica bold'}
+        when 'quest_builder_hour_of_ai_certificate.png', 'ai_makerspace_hour_of_ai_certificate.png'
+          {y: -103, font: 'Helvetica bold', color: 'rgb(0, 0, 0)'}
+        else
+          {y: course == '20-hour' ? -125 : -120}
+        end
+      image = create_certificate_image2(path, name, **style)
     else
       unit_or_unit_group = CurriculumHelper.find_matching_unit_or_unit_group(course)
       image = Magick::Image.read(path).first
@@ -324,6 +334,8 @@ class CertificateImage
         'MC_Hour_Of_Code_Certificate_Show.png'
       when ScriptConstants::MINECRAFT_NIGHT_NAME
         'MC_Hour_Of_AI_Certificate_First_Night.png'
+      when ScriptConstants::MINECRAFT_FIELD_AGENT_NAME
+        'MC_Hour_Of_AI_Certificate_Field_Agent.png'
       else
         'MC_Hour_Of_Code_Certificate.png'
       end
@@ -337,6 +349,10 @@ class CertificateImage
       'MC_Hour_Of_Code_Certificate_mee_estate.png'
     elsif course == ScriptConstants::MIX_MOVE_AI_2025
       'mix_move_hour_of_ai_certificate.png'
+    elsif course == ScriptConstants::QUEST_BUILDER_2026
+      'quest_builder_hour_of_ai_certificate.png'
+    elsif course == ScriptConstants::AI_MAKERSPACE_2026
+      'ai_makerspace_hour_of_ai_certificate.png'
     elsif course == ScriptConstants::MUSIC_JAM_2024
       'music_hoc_certificate.png'
     elsif [ScriptConstants::OCEANS_NAME, 'ui-test-oceans'].include?(course)

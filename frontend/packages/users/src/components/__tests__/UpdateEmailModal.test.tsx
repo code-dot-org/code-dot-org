@@ -10,12 +10,21 @@ import {MALFORMED_EMAIL, WRONG_PASSWORD} from '../../fixtures/errorBodies';
 import {GENERIC_ERROR} from '../modalErrors';
 import UpdateEmailModal from '../UpdateEmailModal';
 
-function renderModal(onClose = vi.fn()) {
+function renderModal(
+  onClose = vi.fn(),
+  isTeacher = false,
+  requiresPassword = true,
+) {
   const client = createQueryClient({queries: {retry: false}});
   render(
     <QueryClientProvider client={client}>
-      <ToastProvider>
-        <UpdateEmailModal open onClose={onClose} />
+      <ToastProvider politeness="polite">
+        <UpdateEmailModal
+          open
+          onClose={onClose}
+          isTeacher={isTeacher}
+          requiresPassword={requiresPassword}
+        />
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -34,6 +43,12 @@ describe('UpdateEmailModal', () => {
     renderModal();
     expect(newEmailField()).toBeInTheDocument();
     expect(currentPasswordField()).toBeInTheDocument();
+  });
+
+  it('omits the current-password field when the account has no password', () => {
+    renderModal(vi.fn(), false, false);
+    expect(newEmailField()).toBeInTheDocument();
+    expect(screen.queryByLabelText('Current password')).toBeNull();
   });
 
   it('submits the hashed email and current password, then toasts and closes', async () => {
@@ -60,7 +75,12 @@ describe('UpdateEmailModal', () => {
         current_password: 'hunter2',
       },
     });
-    expect(screen.getByText('Email updated.')).toBeInTheDocument();
+    // The announcer fills a frame after the snackbar; the still-open dialog hides it.
+    await waitFor(() =>
+      expect(screen.getByRole('status', {hidden: true})).toHaveTextContent(
+        'Email updated.',
+      ),
+    );
   });
 
   it('keeps the dialog open and shows the email error on a malformed-email 422', async () => {
@@ -111,5 +131,63 @@ describe('UpdateEmailModal', () => {
 
     expect(await screen.findByText(GENERIC_ERROR)).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  describe('email opt-in', () => {
+    const fillAndSubmit = () => {
+      fireEvent.change(newEmailField(), {target: {value: 'test@example.com'}});
+      fireEvent.change(currentPasswordField(), {target: {value: 'hunter2'}});
+      fireEvent.click(submitButton());
+    };
+
+    it('should ask a teacher the legacy opt-in question with a privacy link', () => {
+      renderModal(vi.fn(), true);
+      expect(
+        screen.getByRole('radiogroup', {
+          name: 'Can we email you about updates to our courses, local opportunities, or other computer science news?',
+        }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('radio', {name: 'Yes'})).not.toBeChecked();
+      expect(screen.getByRole('radio', {name: 'No'})).not.toBeChecked();
+      expect(
+        screen.getByRole('link', {name: '(See our privacy policy)'}),
+      ).toHaveAttribute('href', expect.stringContaining('/privacy'));
+    });
+
+    it('should not ask a student', () => {
+      renderModal();
+      expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    });
+
+    it('should keep the submit button disabled until a teacher answers', () => {
+      renderModal(vi.fn(), true);
+      expect(submitButton()).toBeDisabled();
+      fireEvent.click(screen.getByRole('radio', {name: 'Yes'}));
+      expect(submitButton()).toBeEnabled();
+    });
+
+    it("should send a teacher's answer with the email change", async () => {
+      let body: unknown;
+      mockServer.use(
+        http.patch('*/users/email', async ({request}) => {
+          body = await request.json();
+          return HttpResponse.json({});
+        }),
+      );
+      const {onClose} = renderModal(vi.fn(), true);
+
+      fireEvent.click(screen.getByRole('radio', {name: 'No'}));
+      fillAndSubmit();
+
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(body).toEqual({
+        user: {
+          email: 'test@example.com',
+          hashed_email: '55502f40dc8b7c769880b10874abc9d0',
+          current_password: 'hunter2',
+          email_preference_opt_in: 'no',
+        },
+      });
+    });
   });
 });

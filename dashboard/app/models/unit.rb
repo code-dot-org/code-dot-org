@@ -131,7 +131,7 @@ class Unit < ApplicationRecord
           :resources,
           :vocabularies,
           :programming_expressions,
-          :objectives,
+          {objectives: :objectives_script_levels},
           {rubric: {learning_goals: :learning_goal_evidence_levels}},
           :standards,
           :opportunity_standards,
@@ -180,6 +180,12 @@ class Unit < ApplicationRecord
   # a no-op.
   scope :with_essential_ai_chat_tools, (lambda do
     joins(:levels).merge(Level.with_essential_ai_chat_tools).
+      where.not(scripts: {name: NAMES_EXEMPT_FROM_ESSENTIAL_AI_CHAT_TOOLS})
+  end)
+
+  # Units holding a level that have both essential AI and a US only model.
+  scope :with_essential_us_only_ai_models, (lambda do
+    joins(:levels).merge(Level.with_essential_us_only_ai_models).
       where.not(scripts: {name: NAMES_EXEMPT_FROM_ESSENTIAL_AI_CHAT_TOOLS})
   end)
 
@@ -339,6 +345,9 @@ class Unit < ApplicationRecord
     generate_outline
     generate_drafting_rules
     generate_authoring_rules
+    simple_progress
+    simple_progress_image
+    tutor_plus_available
   )
 
   def self.starwars_unit
@@ -852,7 +861,7 @@ class Unit < ApplicationRecord
 
     # hard code some exceptions. ideally we'd get rid of these and just make our
     # UI tests deal with the 13+ requirement
-    return false if %w(allthethings allthettsthings ui-test-tts).include?(name)
+    return false if %w(allthethings allthettsthings ui-test-all-the-levels ui-test-tts).include?(name)
 
     script_levels.any? {|script_level| script_level.levels.any?(&:age_13_required?)}
   end
@@ -1332,11 +1341,16 @@ class Unit < ApplicationRecord
     existing_i18n.deep_merge(lessons_i18n).deep_merge!(metadata_i18n)
   end
 
+  # Must equal the `tutorialID` of this unit's entry in the Hour of AI Contentful space.
+  def hoc_tutorial_code
+    get_original_unit_group&.name || name
+  end
+
   def hoc_finish_url
     if name == Unit::HOC_2013_NAME
       CDO.studio_url('/api/hour/finish')
     else
-      CDO.studio_url("/api/hour/finish/#{name}")
+      CDO.studio_url("/api/hour/finish/#{hoc_tutorial_code}")
     end
   end
 
@@ -1359,6 +1373,10 @@ class Unit < ApplicationRecord
 
   def deprecated?
     get_published_state == Curriculum::SharedCourseConstants::PUBLISHED_STATE.deprecated
+  end
+
+  def sunsetting?
+    get_published_state == Curriculum::SharedCourseConstants::PUBLISHED_STATE.sunsetting
   end
 
   def stable?
@@ -1465,6 +1483,9 @@ class Unit < ApplicationRecord
         version_year: unit_group_unit&.cached_unit_group&.version_year,
         assigned_section_id: assigned_section_id,
         tts: tts?,
+        simpleProgress: simple_progress?,
+        simpleProgressImage: simple_progress_image,
+        tutorPlusAvailable: tutor_plus_available?,
         deprecated: deprecated?,
         is_migrated: is_migrated?,
         scriptPath: unit_path,
@@ -1617,6 +1638,8 @@ class Unit < ApplicationRecord
       age_13_required: logged_out_age_13_required?,
       show_sign_in_callout: csf? || csc?,
       hasUnnumberedLessons: has_unnumbered_lessons?,
+      simpleProgress: simple_progress?,
+      simpleProgressImage: simple_progress_image,
       course_name: unit_group_unit&.unit_group&.name,
       course_id: unit_group_unit&.unit_group&.id,
       unit_position: unit_group_unit&.position,
@@ -1788,6 +1811,7 @@ class Unit < ApplicationRecord
       :weekly_instructional_minutes,
       :content_area,
       :topic_tags,
+      :simple_progress_image,
     ]
     boolean_keys = [
       :has_unnumbered_lessons,
@@ -1798,7 +1822,9 @@ class Unit < ApplicationRecord
       :is_migrated,
       :include_student_lesson_plans,
       :use_legacy_lesson_plans,
-      :enable_blockly_keyboard_navigation
+      :enable_blockly_keyboard_navigation,
+      :simple_progress,
+      :tutor_plus_available,
     ]
 
     result = {}
@@ -1857,7 +1883,7 @@ class Unit < ApplicationRecord
       id: id,
       course_id: unit_group_unit&.course_id,
       key: name,
-      name: launched? ? localized_title : localized_title + " *",
+      name: (launched? || sunsetting?) ? localized_title : localized_title + " *",
       position: unit_group_unit&.position,
       description: localized_description ? Services::MarkdownPreprocessor.process(localized_description) : nil,
       is_feedback_enabled: teacher_feedback_enabled?
@@ -1986,12 +2012,10 @@ class Unit < ApplicationRecord
     unit_group&.pl_course?
   end
 
-  # The lesson tutor deep dive is scoped to the AI Foundations (AIF) and AI
-  # Discovery (AID) student curricula. PL/facilitator courses are excluded even
-  # if they carry an AI marketing initiative.
+  # PL/facilitator courses never offer the lesson tutor deep dive.
   def lesson_tutor_available?
     return false if pl_course?
-    !!get_course_version&.course_offering&.ai_initiative?
+    !!tutor_plus_available?
   end
 
   # returns true if the user is a levelbuilder, or a teacher with any pilot
@@ -2089,12 +2113,22 @@ class Unit < ApplicationRecord
     user&.teacher? && in_initiative?('CSD') && ai_assessment_enabled? && !user.has_seen_ai_assessments_announcement?
   end
 
+  # Both answers are memoized: the instance usually comes from the process-wide
+  # unit cache, and the levels behind the answer only change with a reseed, which
+  # restarts that process.
   def has_ai_chat_tools?
-    self.class.where(id: id).with_ai_chat_tools.exists?
+    return @has_ai_chat_tools if defined?(@has_ai_chat_tools)
+    @has_ai_chat_tools = self.class.where(id: id).with_ai_chat_tools.exists?
   end
 
   def requires_ai_chat_tools?
-    self.class.where(id: id).with_essential_ai_chat_tools.exists?
+    return @requires_ai_chat_tools if defined?(@requires_ai_chat_tools)
+    @requires_ai_chat_tools = self.class.where(id: id).with_essential_ai_chat_tools.exists?
+  end
+
+  def requires_inaccessible_ai_models?(user)
+    return false unless user&.blocked_aichat_providers&.any?
+    self.class.where(id: id).with_essential_us_only_ai_models.exists?
   end
 
   private def teacher_feedback_enabled?

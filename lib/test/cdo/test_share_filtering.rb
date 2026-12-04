@@ -71,43 +71,7 @@ class ShareFilteringTest < Minitest::Test
     )
   end
 
-  def test_extract_address_candidate
-    # No multi-digit number → nil.
-    assert_nil Geocoder.extract_address_candidate(nil)
-    assert_nil Geocoder.extract_address_candidate('')
-    assert_nil Geocoder.extract_address_candidate('just some text')
-    assert_nil Geocoder.extract_address_candidate('level 5 game over')
-
-    # Word-boundary: digits attached to non-digit chars are not house numbers.
-    assert_nil Geocoder.extract_address_candidate('300b')
-    assert_nil Geocoder.extract_address_candidate('1_Counter')
-
-    # Too few words (candidate has < 3 tokens).
-    assert_nil Geocoder.extract_address_candidate('300')
-    assert_nil Geocoder.extract_address_candidate('123 Post')
-
-    # Too short (candidate length < MIN_ADDRESS_LENGTH).
-    assert_nil Geocoder.extract_address_candidate('Hi 12 Go')
-
-    # Valid: extraction starts at the first multi-digit number.
-    assert_equal '123 Post Road', Geocoder.extract_address_candidate('Hi I live at 123 Post Road')
-    assert_equal '123 Post Road Westport CT', Geocoder.extract_address_candidate('Hi I live at 123 Post Road Westport CT')
-    assert_equal '123, Post Road, Westport, CT', Geocoder.extract_address_candidate('Hi I live at 123, Post Road, Westport, CT')
-
-    # Semicolon and other non-address characters, which can be geocoder delimiters, are stripped.
-    assert_equal '00,100 player.setAnimation fly bot player.scale 0.8', Geocoder.extract_address_candidate('00,100; player.setAnimation(fly_bot); player.scale = 0.8')
-
-    # Caps at MAX_ADDRESS_WORDS words.
-    long_text = "Hi 12 #{(['word'] * 20).join(' ')}"
-    candidate = Geocoder.extract_address_candidate(long_text)
-    assert_equal Geocoder::MAX_ADDRESS_WORDS, candidate.split.length
-  end
-
   def test_find_share_failure_temporarily_ignores_street_address
-    Geocoder.
-      stubs(:find_potential_street_address).
-      returns('1600 Pennsylvania Ave NW, Washington, DC 20500')
-
     program = generate_xml_program(
       'My Street Address',
       '1600 Pennsylvania Ave NW, Washington, DC 20500'
@@ -117,10 +81,6 @@ class ShareFilteringTest < Minitest::Test
   end
 
   def test_find_share_failure_with_phone_number
-    Geocoder.
-      stubs(:find_potential_street_address).
-      returns(nil)
-
     program = generate_xml_program('My Phone Number', '123-456-7890')
     assert_equal(
       ShareFailure.new(ShareFiltering::FailureType::PHONE, '123-456-7890'),
@@ -477,6 +437,138 @@ class ShareFilteringTest < Minitest::Test
 
     assert_equal false, ShareFiltering.should_filter_program(generate_sketchlab_source, 'spritelab')
     assert_nil ShareFiltering.find_share_failure(generate_sketchlab_source, 'en', 'spritelab')
+  end
+
+  # @return [Hash] a Quest Builder project as main.json holds it: a program
+  #   for each scene, beside a top-level one that holds only starting code.
+  def generate_quest_builder_project(say: 'Hello!', title: 'You win!', scene_name: 'Scene 2', variable: nil)
+    program = lambda do |field, text|
+      {
+        'blocks' => {
+          'languageVersion' => 0,
+          'blocks' => [
+            {
+              'type' => 'spritelab2_whenRun',
+              'next' => {
+                'block' => {
+                  'type' => 'some_block',
+                  'fields' => {field => text, 'ANIMATION' => '<field name="ANIMATION">"Sprite 1"</field>'},
+                },
+              },
+            },
+          ],
+        },
+      }
+    end
+    {
+      'animations' => {'orderedKeys' => [], 'propsByKey' => {}},
+      'source' => program.call('SPEECH', 'starting code'),
+      'scenes' => [
+        {'id' => 'scene-1', 'name' => 'Scene 1', 'source' => program.call('SPEECH', say)},
+        {
+          'id' => 'second-scene',
+          'name' => scene_name,
+          'source' => program.call('TEXT', title).merge(variable ? {'variables' => [{'name' => variable, 'id' => 'v1'}]} : {}),
+        },
+      ],
+    }
+  end
+
+  def test_extract_text_quest_builder_reads_the_block_text_of_every_scene
+    assert_equal(
+      ['Hello!', 'You win!'],
+      ShareFiltering.extract_text_quest_builder(generate_quest_builder_project)
+    )
+  end
+
+  def test_extract_text_quest_builder_leaves_out_scene_names_and_variable_names
+    project = generate_quest_builder_project(scene_name: 'call 123-456-7890', variable: 'test@example.com')
+    assert_equal ['Hello!', 'You win!'], ShareFiltering.extract_text_quest_builder(project)
+    assert_nil ShareFiltering.find_pii_failure(ShareFiltering.extract_text_quest_builder(project).join(' '))
+  end
+
+  def test_extract_text_quest_builder_reads_the_top_level_source_of_a_file_with_no_scenes
+    program = generate_quest_builder_project['source']
+    assert_equal ['starting code'], ShareFiltering.extract_text_quest_builder({'source' => program})
+    assert_equal ['starting code'], ShareFiltering.extract_text_quest_builder({'source' => program, 'scenes' => []})
+  end
+
+  def test_find_share_failure_quest_builder_with_no_text_skips_filters
+    ProfanityFilter.expects(:find_potential_profanity).never
+    RegexpUtils.expects(:find_potential_email).never
+
+    project = {'scenes' => [{'id' => 'scene-1', 'name' => 'Scene 1', 'source' => {'blocks' => {'blocks' => [{'type' => 'spritelab2_whenRun'}]}}}]}
+    assert_nil ShareFiltering.find_share_failure(project, 'en', 'quest_builder')
+  end
+
+  def test_extract_text_quest_builder_accepts_json_string
+    assert_equal(
+      ['Hello!', 'You win!'],
+      ShareFiltering.extract_text_quest_builder(generate_quest_builder_project.to_json)
+    )
+  end
+
+  def test_extract_text_quest_builder_reads_a_stack_deeper_than_the_default_json_limit
+    deepest = {'type' => 'some_block', 'fields' => {'SPEECH' => 'at the bottom'}}
+    stack = (1..120).inject(deepest) {|below, _| {'type' => 'some_block', 'next' => {'block' => below}}}
+    project = {'scenes' => [{'name' => 'Scene 1', 'source' => {'blocks' => {'blocks' => [stack]}}}]}
+    assert_equal(
+      ['at the bottom'],
+      ShareFiltering.extract_text_quest_builder(project.to_json(max_nesting: false))
+    )
+  end
+
+  def test_extract_text_quest_builder_robust_to_malformed_input
+    assert_equal [], ShareFiltering.extract_text_quest_builder(nil)
+    assert_equal [], ShareFiltering.extract_text_quest_builder(42)
+    assert_equal [], ShareFiltering.extract_text_quest_builder([])
+    assert_equal [], ShareFiltering.extract_text_quest_builder('not json {{{')
+    assert_equal [], ShareFiltering.extract_text_quest_builder({})
+    assert_equal [], ShareFiltering.extract_text_quest_builder({'source' => 'oops', 'scenes' => 'oops'})
+    assert_equal [], ShareFiltering.extract_text_quest_builder({'scenes' => [nil, 'oops', {'source' => {'blocks' => 'oops'}}, {'source' => {'blocks' => {'blocks' => 'oops'}}}]})
+  end
+
+  def test_find_share_failure_quest_builder_email_in_a_later_scene
+    project = generate_quest_builder_project(title: 'write to test@example.com')
+    assert_equal(
+      ShareFailure.new(ShareFiltering::FailureType::EMAIL, 'test@example.com'),
+      ShareFiltering.find_share_failure(project, 'en', 'quest_builder')
+    )
+  end
+
+  def test_find_share_failure_skips_a_project_type_turned_off_in_dcdo
+    project = generate_quest_builder_project(title: 'write to test@example.com')
+    DCDO.set('share_filtering_disabled_project_types', ['quest_builder'])
+    assert_nil ShareFiltering.find_share_failure(project, 'en', 'quest_builder')
+    # Other labs are still filtered.
+    assert_equal(
+      ShareFailure.new(ShareFiltering::FailureType::EMAIL, 'test@example.com'),
+      ShareFiltering.find_share_failure(generate_sketchlab_source(text: 'test@example.com'), 'en', 'sketchlab')
+    )
+  ensure
+    DCDO.set('share_filtering_disabled_project_types', nil)
+  end
+
+  def test_find_share_failure_quest_builder_profanity_in_a_say_block
+    WebPurify.stubs(:find_potential_profanities).returns(['damn'])
+
+    project = generate_quest_builder_project(say: 'damn')
+    assert_equal(
+      ShareFailure.new(ShareFiltering::FailureType::PROFANITY, 'damn'),
+      ShareFiltering.find_share_failure(project, 'en', 'quest_builder')
+    )
+  end
+
+  def test_find_share_failure_quest_builder_clean_project_returns_nil
+    WebPurify.stubs(:find_potential_profanities).returns(nil)
+
+    assert_nil ShareFiltering.find_share_failure(generate_quest_builder_project, 'en', 'quest_builder')
+  end
+
+  def test_whole_project_type
+    assert_equal true, ShareFiltering.whole_project_type?('quest_builder')
+    assert_equal false, ShareFiltering.whole_project_type?('sketchlab')
+    assert_equal false, ShareFiltering.whole_project_type?(nil)
   end
 
   # Tests for ShareFiltering.extract_text_from_js

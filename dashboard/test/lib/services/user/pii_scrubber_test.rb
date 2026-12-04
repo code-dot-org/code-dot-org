@@ -25,7 +25,7 @@ class Services::User::PiiScrubberTest < ActiveSupport::TestCase
   describe '#call' do
     subject(:scrub_pii) {described_instance.call}
 
-    let(:delete_accounts_helper_stub) {stub(:delete_accounts_helper)}
+    let(:delete_accounts_helper_stub) {stub(delete_accounts_helper: nil)}
     let(:soft_deleted_user) {true}
 
     before do
@@ -117,6 +117,37 @@ class Services::User::PiiScrubberTest < ActiveSupport::TestCase
           scrub_pii
           _(projects_table.where(id: project_id).first[:updated_ip]).must_be :empty?
         end
+      end
+    end
+
+    context 'when user has practice problem attempts' do
+      it 'deletes them and leaves other users\' attempts' do
+        attempt = create(:user_practice_problem_attempt, user: user)
+        other = create(:user_practice_problem_attempt)
+
+        scrub_pii
+
+        _(UserPracticeProblemAttempt.exists?(attempt.id)).must_equal false
+        _(UserPracticeProblemAttempt.exists?(other.id)).must_equal true
+      end
+    end
+
+    context 'when user has challenge responses' do
+      before do
+        AWS::S3.stubs(:user_content_bucket).returns('test-user-content')
+      end
+
+      it 'deletes them with their assets and S3 objects, and leaves other users\' responses' do
+        response = create(:challenge_response, user: user)
+        asset = create(:challenge_response_asset, challenge_response: response)
+        other_asset = create(:challenge_response_asset)
+        AWS::S3.expects(:delete_from_bucket).with('test-user-content', asset.s3_key).once
+
+        scrub_pii
+
+        _(ChallengeResponse.exists?(response.id)).must_equal false
+        _(ChallengeResponseAsset.exists?(asset.id)).must_equal false
+        _(ChallengeResponseAsset.exists?(other_asset.id)).must_equal true
       end
     end
 

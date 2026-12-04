@@ -74,6 +74,9 @@ export default function initPage(unitEditorData) {
         initialContentArea={scriptData.content_area || ''}
         isLevelbuilder={unitEditorData.is_levelbuilder}
         initialTts={scriptData.tts}
+        initialSimpleProgress={scriptData.simpleProgress}
+        initialSimpleProgressImage={scriptData.simpleProgressImage}
+        initialTutorPlusAvailable={scriptData.tutorPlusAvailable}
         hasCourse={unitEditorData.has_course}
         initialShowCalendar={scriptData.showCalendar}
         initialWeeklyInstructionalMinutes={

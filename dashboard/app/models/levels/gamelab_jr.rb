@@ -41,13 +41,31 @@ class GamelabJr < Gamelab
     uses_lab2
     level_mode
     image_role_defaults
+    add_blocks
     pinned_scene
+    extra_scene
     world_start_pattern
-    guide_steps
+    world_start_roles
+    world_keeps_roles
+    starter_images
+    callouts
+    objectives
+    block_catalog
+    blocks_always_in_toolbox
+    lock_earlier_blocks
+    freeplay_intro
+    no_project
   )
 
   def shared_blocks
     Block.for(*block_pools.presence || type)
+  end
+
+  # A level whose content is all its own (a demo to play, say) runs with no
+  # project: nothing the student does there is saved.
+  def channel_backed?
+    return false if properties['no_project'].to_s == 'true'
+    super
   end
 
   # Lab2 Sprite Lab starter assets are always uploaded by UUID.
@@ -63,7 +81,8 @@ class GamelabJr < Gamelab
       ['Adaptations', 'adaptations'],
       ['Ecosystems', 'ecosystems'],
       ['Sprite Lab (Game Design)', 'game_design'],
-      ['Transformers', 'transformers']
+      ['Transformers', 'transformers'],
+      ['Quest Builder', 'quest_builder']
     ]
   end
 

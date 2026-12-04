@@ -9,7 +9,7 @@ Feature: Create Dropdown in Header
 
 Scenario: Create Dropdown does NOT show on level pages
   Given I create a student named "16 Year Old"
-  Given I am on "http://studio.code.org/courses/allthethingscourse/units/1/lessons/18/levels/7?noautoplay=true"
+  Given I am on "http://studio.code.org/courses/ui-test-all-the-levels/units/1/lessons/18/levels/7?noautoplay=true"
   And I wait until element ".create_menu" is not visible
   Then I sign out
 
@@ -23,7 +23,7 @@ Scenario: Teacher - Correct Create Links
   And I wait until element "#create_dropdown_minecraft" is not visible
   And I wait until element "#create_dropdown_dance" is visible
   And I wait until element "#create_dropdown_sketchlab" is visible
-  And I wait until element "#create_dropdown_music_dance_ai" is visible
+  And I wait until element "#create_dropdown_quest_builder" is visible
   And I wait until element "#create_dropdown_weblab2" is visible
   And I wait until element "#create_dropdown_music" is visible
   And I wait until element "#create_dropdown_pythonlab" is visible
@@ -39,7 +39,7 @@ Scenario: Student, Age 13+ - Correct Create Links
   And I wait until element "#create_dropdown_minecraft" is not visible
   And I wait until element "#create_dropdown_dance" is visible
   And I wait until element "#create_dropdown_sketchlab" is visible
-  And I wait until element "#create_dropdown_music_dance_ai" is visible
+  And I wait until element "#create_dropdown_quest_builder" is visible
   And I wait until element "#create_dropdown_weblab2" is visible
   And I wait until element "#create_dropdown_music" is visible
   And I wait until element "#create_dropdown_pythonlab" is visible
@@ -71,7 +71,7 @@ Scenario: Young Student, In Section - Correct Create Links
   And I wait until element "#create_dropdown_minecraft" is not visible
   And I wait until element "#create_dropdown_dance" is visible
   And I wait until element "#create_dropdown_sketchlab" is visible
-  And I wait until element "#create_dropdown_music_dance_ai" is visible
+  And I wait until element "#create_dropdown_quest_builder" is visible
   And I wait until element "#create_dropdown_weblab2" is visible
   And I wait until element "#create_dropdown_music" is visible
   And I wait until element "#create_dropdown_pythonlab" is visible

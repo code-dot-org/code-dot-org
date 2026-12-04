@@ -27,11 +27,13 @@ export const PROJECT_TYPES_USING_NEW_SHARE_DIALOG: ProjectType[] = [
   'weblab2',
   'music_dance_ai',
   'sketchlab',
+  'spritelab',
+  'quest_builder',
 ];
 
-// Project types whose content is share-filtered for profanity/PII on the
-// server. Must stay in sync with FILTERED_PROJECT_TYPES in
-// lib/cdo/share_filtering.rb (for the lab2 project types listed there).
+// Project types that Lab2 checks for profanity/PII on every load
+// and after every save. Each must also be in FILTERED_PROJECT_TYPES
+// in lib/cdo/share_filtering.rb.
 export const PROJECT_TYPES_WITH_SHARE_FILTERING: ProjectType[] = ['sketchlab'];
 
 // Text-based labs that are currently supported by lab2.
@@ -62,17 +64,25 @@ export enum FontSize {
 
 export const INITIAL_VERSION_ID = 'initial-version';
 
-export const IMAGE_MIME_TO_EXTENSIONS: Record<string, readonly string[]> = {
+export const ABUSE_SCORE_BLOCK_THRESHOLD = 15;
+
+export const IMAGE_MIME_TO_EXTENSIONS = {
   'image/gif': ['gif'],
   'image/jpeg': ['jpeg', 'jpg'],
   'image/png': ['png'],
   'image/webp': ['webp'],
-};
+} as const satisfies Record<string, readonly string[]>;
 
-export const SUPPORTED_IMAGE_EXTENSIONS = SafeAndSupportedImageTypes.flatMap(
-  mime => IMAGE_MIME_TO_EXTENSIONS[mime] ?? []
-);
+export type ImageExtension =
+  (typeof IMAGE_MIME_TO_EXTENSIONS)[keyof typeof IMAGE_MIME_TO_EXTENSIONS][number];
+
+export const SUPPORTED_IMAGE_EXTENSIONS: string[] =
+  SafeAndSupportedImageTypes.flatMap(mime => IMAGE_MIME_TO_EXTENSIONS[mime]);
 
 // Audio formats a project file can be played back as. Kept narrow on purpose;
 // wav is widely supported across browsers.
-export const SUPPORTED_AUDIO_EXTENSIONS = ['wav'];
+const AUDIO_EXTENSIONS = ['wav'] as const;
+
+export type AudioExtension = (typeof AUDIO_EXTENSIONS)[number];
+
+export const SUPPORTED_AUDIO_EXTENSIONS: string[] = [...AUDIO_EXTENSIONS];

@@ -1,5 +1,4 @@
 require 'test_helper'
-require 'user'
 require 'policies/ai'
 
 class Policies::AiTest < ActiveSupport::TestCase
@@ -146,6 +145,30 @@ class Policies::AiTest < ActiveSupport::TestCase
 
       it 'returns true' do
         _(ai_differentiation_enabled?).must_equal false
+      end
+    end
+  end
+
+  describe '.ai_differentiation_eligible?' do
+    let(:ai_differentiation_eligible?) {Policies::Ai.ai_differentiation_eligible?(user)}
+
+    it 'returns false when there is no user' do
+      _(Policies::Ai.ai_differentiation_eligible?(nil)).must_equal false
+    end
+
+    context 'when the user is a student' do
+      let(:user) {build_stubbed(:user, user_type: 'student')}
+
+      it 'returns false' do
+        _(ai_differentiation_eligible?).must_equal false
+      end
+    end
+
+    context 'when the user is a teacher who has disabled the ai diff chat preference' do
+      let(:user) {build_stubbed(:user, user_type: 'teacher', ai_differentiation_toggled_off: true)}
+
+      it 'still returns true, since eligibility does not depend on the chat preference' do
+        _(ai_differentiation_eligible?).must_equal true
       end
     end
   end

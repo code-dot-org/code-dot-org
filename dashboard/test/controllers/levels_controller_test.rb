@@ -737,6 +737,32 @@ class LevelsControllerTest < ActionController::TestCase
     assert_response :success
   end
 
+  test "edit hides the header label field from a level outside a simple-progress unit" do
+    script_level = create(:script_level, levels: [@level])
+    refute script_level.script.simple_progress?
+
+    get :edit, params: {id: @level.id}
+    assert_response :success
+    assert_select 'input#level_header_label', 0
+  end
+
+  test "edit shows the header label field for a level in a simple-progress unit" do
+    script_level = create(:script_level, levels: [@level])
+    script_level.script.update!(simple_progress: true)
+
+    get :edit, params: {id: @level.id}
+    assert_response :success
+    assert_select 'input#level_header_label', 1
+  end
+
+  test "edit keeps the header label field while the level has a label" do
+    @level.update!(header_label: 'Story')
+
+    get :edit, params: {id: @level.id}
+    assert_response :success
+    assert_select 'input#level_header_label[value=?]', 'Story'
+  end
+
   test "should get edit blocks" do
     @level.update(toolbox_blocks: @program)
     get :edit_blocks, params: {id: @level.id, type: 'toolbox_blocks'}
@@ -831,7 +857,7 @@ class LevelsControllerTest < ActionController::TestCase
   end
 
   test "should prevent rename of stanadalone project level" do
-    level_name = ProjectsController::STANDALONE_PROJECTS.values.first[:name]
+    level_name = Policies::StandaloneProjects.all.values.first[:name]
     create(:level, name: level_name) unless Level.exists?(name: level_name)
     level = Level.find_by(name: level_name)
 
@@ -858,6 +884,28 @@ class LevelsControllerTest < ActionController::TestCase
     assert_response :unprocessable_entity
 
     assert_match /JSON::ParserError/, JSON.parse(@response.body)['code_functions'].first
+  end
+
+  test "update parses level_mode into a hash" do
+    level = create(:spritelab)
+    patch :update, params: {
+      id: level,
+      level: {level_mode: {kind: 'world', imageType: 'sprite'}.to_json}
+    }
+    assert_response :success
+
+    level.reload
+    assert_equal({'kind' => 'world', 'imageType' => 'sprite'}, level.level_mode)
+  end
+
+  test "update removes level_mode when it is empty" do
+    level = create(:spritelab, level_mode: {'kind' => 'world'})
+    patch :update, params: {id: level, level: {level_mode: '{}'}}
+    assert_response :success
+
+    level.reload
+    assert_nil level.level_mode
+    refute level.properties.key?('level_mode')
   end
 
   test "update_start_code encrypts validation" do

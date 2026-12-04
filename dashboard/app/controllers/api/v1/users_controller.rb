@@ -39,6 +39,8 @@ class Api::V1::UsersController < Api::V1::JSONApiController
     }
   end
 
+  use_reader_connection_for_route(:current)
+
   # GET /api/v1/users/current
   def current
     prevent_caching
@@ -68,12 +70,15 @@ class Api::V1::UsersController < Api::V1::JSONApiController
         has_seen_ai_assessments_announcement: current_user.has_seen_ai_assessments_announcement?,
         ai_differentiation_enabled: !current_user.ai_differentiation_toggled_off?,
         has_completed_ai_differentiation_welcome: current_user.has_completed_ai_differentiation_welcome?,
+        teacher_panel_v2_seen: current_user.teacher_panel_v2_seen?,
         educator_role: current_user.educator_role,
         grades_teaching: current_user.grades_teaching || [],
         sharing_disabled: current_user.sharing_disabled,
         is_levelbuilder: current_user.levelbuilder?,
         ai_chat_access_level: current_user.ai_chat_access_level,
-        us_only_aichat_models_disabled: current_user.us_only_aichat_models_disabled?,
+        can_use_lesson_deep_dive_challenges: current_user.can_use_lesson_deep_dive_challenges?,
+        blocked_aichat_providers: current_user.blocked_aichat_providers,
+        spritelab_ask_ai_refusal: current_user.spritelab_ask_ai_refusal,
       }
     else
       render json: {
@@ -315,6 +320,15 @@ class Api::V1::UsersController < Api::V1::JSONApiController
     return head :unauthorized unless current_user
 
     current_user.update!(has_completed_ai_differentiation_welcome: true)
+
+    head :no_content
+  end
+
+  # POST /api/v1/users/teacher_panel_v2_seen
+  def post_teacher_panel_v2_seen
+    return head :unauthorized unless current_user
+
+    current_user.update!(teacher_panel_v2_seen: true)
 
     head :no_content
   end

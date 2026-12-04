@@ -16,6 +16,21 @@ class SectionTest < ActiveSupport::TestCase
     @jigsaw_unit.reload
   end
 
+  test 'lesson_tutor_available? is true for a section assigned a course with a tutor_plus_available unit' do
+    unit_group = create(:single_unit_course, :with_course_offering, family_name: 'tutor-plus-section', version_year: '2026')
+    unit_group.first_unit.update!(tutor_plus_available: true)
+    assert create(:section, unit_group: unit_group).lesson_tutor_available?
+  end
+
+  test 'lesson_tutor_available? is false for a section assigned a course whose units lack tutor_plus_available' do
+    unit_group = create(:single_unit_course, :with_course_offering, family_name: 'no-tutor-plus-section', version_year: '2026')
+    refute create(:section, unit_group: unit_group).lesson_tutor_available?
+  end
+
+  test 'lesson_tutor_available? is false for a section with nothing assigned' do
+    refute create(:section).lesson_tutor_available?
+  end
+
   test "sections are soft-deleted" do
     assert_no_change("Section.with_deleted.count") do
       @section.destroy
@@ -98,6 +113,14 @@ class SectionTest < ActiveSupport::TestCase
 
     section.add_student student
     assert student.sharing_disabled?
+  end
+
+  test 'adding teacher as participant preserves their share setting when section share is disabled' do
+    section = create(:section, sharing_disabled: true)
+    teacher = create(:teacher)
+
+    assert_equal Section::ADD_STUDENT_SUCCESS, section.add_student(teacher)
+    refute teacher.reload.sharing_disabled?
   end
 
   test 'removing a student from their last section enables student sharing when over 13' do
@@ -831,7 +854,10 @@ class SectionTest < ActiveSupport::TestCase
         avatar_emoji: nil,
         demo_type: nil,
         assigned_ai_chat_tools_dependency: SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:NONE],
+        assigned_required_inaccessible_ai_models: false,
         ai_chat_access_level: "disabled",
+        ai_challenge_enabled: false,
+        lesson_tutor_available: false,
       }
       # Compare created_at separately because the object's created_at microseconds
       # don't match Time.zone.now's microseconds (different levels of precision)
@@ -867,7 +893,10 @@ class SectionTest < ActiveSupport::TestCase
         avatar_emoji: nil,
         demo_type: nil,
         assigned_ai_chat_tools_dependency: SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:NONE],
+        assigned_required_inaccessible_ai_models: false,
         ai_chat_access_level: "disabled",
+        ai_challenge_enabled: false,
+        lesson_tutor_available: false,
       }
       # Compare created_at separately because the object's created_at microseconds
       # don't match Time.zone.now's microseconds (different levels of precision)
@@ -1001,7 +1030,10 @@ class SectionTest < ActiveSupport::TestCase
         avatar_emoji: nil,
         demo_type: nil,
         assigned_ai_chat_tools_dependency: SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:NONE],
+        assigned_required_inaccessible_ai_models: false,
         ai_chat_access_level: "disabled",
+        ai_challenge_enabled: false,
+        lesson_tutor_available: false,
       }
       # Compare created_at separately because the object's created_at microseconds
       # don't match Time.zone.now's microseconds (different levels of precision)
@@ -1063,7 +1095,10 @@ class SectionTest < ActiveSupport::TestCase
         avatar_emoji: nil,
         demo_type: nil,
         assigned_ai_chat_tools_dependency: SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:NONE],
+        assigned_required_inaccessible_ai_models: false,
         ai_chat_access_level: "disabled",
+        ai_challenge_enabled: false,
+        lesson_tutor_available: false,
       }
       # Compare created_at separately because the object's created_at microseconds
       # don't match Time.zone.now's microseconds (different levels of precision)
@@ -1131,7 +1166,10 @@ class SectionTest < ActiveSupport::TestCase
         avatar_emoji: nil,
         demo_type: nil,
         assigned_ai_chat_tools_dependency: SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:NONE],
+        assigned_required_inaccessible_ai_models: false,
         ai_chat_access_level: "disabled",
+        ai_challenge_enabled: false,
+        lesson_tutor_available: false,
       }
       # Compare created_at separately because the object's created_at microseconds
       # don't match Time.zone.now's microseconds (different levels of precision)
@@ -1198,7 +1236,10 @@ class SectionTest < ActiveSupport::TestCase
         avatar_emoji: nil,
         demo_type: nil,
         assigned_ai_chat_tools_dependency: SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:NONE],
+        assigned_required_inaccessible_ai_models: false,
         ai_chat_access_level: "disabled",
+        ai_challenge_enabled: false,
+        lesson_tutor_available: false,
       }
       # Compare created_at separately because the object's created_at microseconds
       # don't match Time.zone.now's microseconds (different levels of precision)
@@ -1257,7 +1298,10 @@ class SectionTest < ActiveSupport::TestCase
         avatar_emoji: nil,
         demo_type: nil,
         assigned_ai_chat_tools_dependency: SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:NONE],
+        assigned_required_inaccessible_ai_models: false,
         ai_chat_access_level: "disabled",
+        ai_challenge_enabled: false,
+        lesson_tutor_available: false,
       }
       # Compare created_at separately because the object's created_at microseconds
       # don't match Time.zone.now's microseconds (different levels of precision)
@@ -1289,6 +1333,31 @@ class SectionTest < ActiveSupport::TestCase
     assert_equal 1, summarized_section[:numberOfStudents]
     assert_equal 1, summarized_section[:studentCount]
     assert_includes summarized_section[:students], student.summarize
+  end
+
+  test 'student_counts: one distinct count per section, none for an empty section' do
+    with_students = create(:section, script: nil, unit_group: nil)
+    student = create(:student)
+    create(:follower, section: with_students, student_user: student)
+    create(:follower, section: with_students, student_user: student)
+    create(:follower, section: with_students)
+    empty = create(:section, script: nil, unit_group: nil)
+
+    counts = nil
+    assert_queries(1) {counts = Section.student_counts([with_students, empty])}
+    assert_equal({with_students.id => 2}, counts)
+  end
+
+  test 'summarize_without_students: uses a given student count instead of counting' do
+    section = create(:section, script: nil, unit_group: nil)
+    create(:follower, section: section)
+
+    summarized = section.summarize_without_students(student_count: 7)
+    assert_equal 7, summarized[:numberOfStudents]
+    assert_equal 7, summarized[:studentCount]
+    assert_nil summarized[:students]
+
+    assert_equal 1, section.summarize_without_students[:studentCount]
   end
 
   test 'summarize: section with sharing disabled and script with project sharing' do
@@ -1416,6 +1485,21 @@ class SectionTest < ActiveSupport::TestCase
     student = create(:follower, section: section).student_user
     UserScript.create!(user: student, script: script)
 
+    assert section.any_student_has_progress?
+  end
+
+  test 'any_student_has_progress? returns true if student has progress in a sunsetting course' do
+    script = @jigsaw_unit
+    unit_group = create(:unit_group, name: 'sunsetcourse', version_year: '1991', family_name: 'sunset-family', published_state: Curriculum::SharedCourseConstants::PUBLISHED_STATE.sunsetting)
+    create(:unit_group_unit, unit_group: unit_group, script: script, position: 1)
+    CourseOffering.add_course_offering(unit_group)
+
+    section = create(:section, script: script, unit_group: unit_group)
+
+    student = create(:follower, section: section).student_user
+    UserScript.create!(user: student, script: script)
+
+    refute unit_group.course_assignable?(section.user)
     assert section.any_student_has_progress?
   end
 
@@ -1662,61 +1746,36 @@ class SectionTest < ActiveSupport::TestCase
     CodeReviewGroupMember.create(follower_id: @followers[2].id, code_review_group_id: @group2.id)
   end
 
-  describe '.summarize' do
-    let(:section) {create(:section)}
-    let(:student) {create(:student, us_state: at_risk_age_gated_us_state)}
-    let(:summarize) {section.summarize}
-    let(:at_risk_age_gated_date) {DateTime.now}
-    let(:at_risk_age_gated_us_state) {'WA'}
+  %i[summarize_without_students concise_summarize].each do |summary_method|
+    test "#{summary_method} does not load the student roster" do
+      section = create(:section, hidden: false)
+      create_list(:follower, 2, section: section)
+      section.reload
 
-    before do
-      allow(section).to receive(:at_risk_age_gated_student).and_return(student)
-      allow(student).to receive(:at_risk_age_gated_date).and_return(at_risk_age_gated_date)
-    end
+      summary = nil
+      queries = capture_queries {summary = section.public_send(summary_method)}
 
-    it 'has at_risk_age_gated_date' do
-      _(summarize).must_be_kind_of Hash
-      _(summarize[:at_risk_age_gated_date]).must_equal at_risk_age_gated_date
-    end
-
-    it 'has at_risk_age_gated_us_state' do
-      _(summarize).must_be_kind_of Hash
-      _(summarize[:at_risk_age_gated_us_state]).must_equal at_risk_age_gated_us_state
+      assert_equal 2, summary[:studentCount]
+      assert summary.key?(:at_risk_age_gated_date)
+      assert_nil summary[:at_risk_age_gated_date]
+      assert summary.key?(:at_risk_age_gated_us_state)
+      assert_nil summary[:at_risk_age_gated_us_state]
+      roster_queries = queries.grep(/SELECT .*`users`\.\*.*JOIN `followers`/i).reject {|sql| sql.include?('COUNT(')}
+      assert_empty roster_queries, roster_queries.join("\n")
     end
   end
 
-  describe '.at_risk_age_gated_student' do
-    let(:section) {create(:section, hidden: archived?)}
-    let(:student) {create(:student)}
-    let(:archived?) {false}
-    let(:student_at_risk_age_gated_date) {nil}
-    let(:at_risk_age_gated_student) {section.at_risk_age_gated_student}
-    let(:at_risk_age_gated_date) {at_risk_age_gated_student&.at_risk_age_gated_date}
+  test 'summarize preserves null section age-gate fields when including students' do
+    section = create(:section)
+    create(:follower, section: section)
 
-    before do
-      allow(section).to receive(:students).and_return([student])
-      allow(student).to receive(:at_risk_age_gated_date).and_return(student_at_risk_age_gated_date)
-    end
+    summary = section.summarize
 
-    it 'does not return a student' do
-      _(at_risk_age_gated_student).must_be_nil
-    end
-
-    context 'has an at risk student' do
-      let(:student_at_risk_age_gated_date) {DateTime.now}
-
-      it 'returns the at risk student' do
-        _(at_risk_age_gated_student).must_equal student
-      end
-
-      context 'the section is archived' do
-        let(:archived?) {true}
-
-        it 'does not return a student' do
-          _(at_risk_age_gated_student).must_be_nil
-        end
-      end
-    end
+    assert_equal 1, summary[:students].size
+    assert summary.key?(:at_risk_age_gated_date)
+    assert_nil summary[:at_risk_age_gated_date]
+    assert summary.key?(:at_risk_age_gated_us_state)
+    assert_nil summary[:at_risk_age_gated_us_state]
   end
 
   test 'add_teacher_to_mailjet_course_list is called when matching course is assigned' do
@@ -2008,6 +2067,64 @@ class SectionTest < ActiveSupport::TestCase
     section = create(:section, teacher: @teacher, script: unit)
 
     assert_equal SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:AVAILABLE], section.assigned_ai_chat_tools_dependency
+  end
+
+  test 'required_inaccessible_ai_models? is only true when the instructor has US only models disabled and the curriculum needs them' do
+    us_only_level = create(:aichat, properties: {'aichat_settings' => {'initialCustomizations' => {'selectedModelId' => SharedConstants::AI_CHAT_MODEL_IDS[:GEMINI_2_5_FLASH]}}})
+    openai_level = create(:aichat, properties: {'aichat_settings' => {'initialCustomizations' => {'selectedModelId' => SharedConstants::AI_CHAT_MODEL_IDS[:CHATGPT]}}})
+
+    us_only_unit = create(:script, :in_single_unit_course, name: 'section-us-only-unit')
+    us_only_lesson = create(:lesson, :with_lesson_group, script: us_only_unit)
+    create(:script_level, script: us_only_unit, lesson: us_only_lesson, levels: [us_only_level])
+
+    openai_unit = create(:script, :in_single_unit_course, name: 'section-openai-unit')
+    openai_lesson = create(:lesson, :with_lesson_group, script: openai_unit)
+    create(:script_level, script: openai_unit, lesson: openai_lesson, levels: [openai_level])
+
+    us_only_section = create(:section, teacher: @teacher, script: us_only_unit)
+    openai_section = create(:section, teacher: @teacher, script: openai_unit)
+    no_course_section = create(:section, teacher: @teacher)
+
+    # The instructor can use US only models, so nothing is inaccessible. The
+    # assigned unit is still asked; it is the one that returns early without
+    # scanning levels.
+    User.any_instance.stubs(:blocked_aichat_providers).returns([])
+    refute us_only_section.required_inaccessible_ai_models?
+    refute openai_section.required_inaccessible_ai_models?
+
+    # The instructor has US only models disabled, so it depends on the curriculum.
+    User.any_instance.unstub(:blocked_aichat_providers)
+    User.any_instance.stubs(:blocked_aichat_providers).returns(SharedConstants::AI_CHAT_US_ONLY_PROVIDERS)
+    assert us_only_section.required_inaccessible_ai_models?
+    refute openai_section.required_inaccessible_ai_models?
+    refute no_course_section.required_inaccessible_ai_models?
+  end
+
+  test 'required_inaccessible_ai_models? follows the assigned unit, not the rest of its course' do
+    us_only_level = create(:aichat, properties: {'aichat_settings' => {'initialCustomizations' => {'selectedModelId' => SharedConstants::AI_CHAT_MODEL_IDS[:GEMINI_2_5_FLASH]}}})
+    openai_level = create(:aichat, properties: {'aichat_settings' => {'initialCustomizations' => {'selectedModelId' => SharedConstants::AI_CHAT_MODEL_IDS[:CHATGPT]}}})
+
+    unit_group = create(:unit_group, name: 'section-mixed-course')
+    reachable_unit = create(:script, name: 'section-mixed-reachable-unit')
+    create(:script_level, script: reachable_unit, lesson: create(:lesson, :with_lesson_group, script: reachable_unit), levels: [openai_level])
+    blocked_unit = create(:script, name: 'section-mixed-blocked-unit')
+    create(:script_level, script: blocked_unit, lesson: create(:lesson, :with_lesson_group, script: blocked_unit), levels: [us_only_level])
+    create(:unit_group_unit, unit_group: unit_group, script: reachable_unit, position: 1)
+    create(:unit_group_unit, unit_group: unit_group, script: blocked_unit, position: 2)
+
+    User.any_instance.stubs(:blocked_aichat_providers).returns(SharedConstants::AI_CHAT_US_ONLY_PROVIDERS)
+
+    # Assigned the whole course, so any blocked unit in it counts.
+    course_section = create(:section, teacher: @teacher, unit_group: unit_group)
+    assert course_section.required_inaccessible_ai_models?
+
+    # Assigned one unit of that course. The section works through that unit
+    # alone, so its sibling's blocked models are not this section's problem.
+    reachable_section = create(:section, teacher: @teacher, unit_group: unit_group, script: reachable_unit)
+    refute reachable_section.required_inaccessible_ai_models?
+
+    blocked_section = create(:section, teacher: @teacher, unit_group: unit_group, script: blocked_unit)
+    assert blocked_section.required_inaccessible_ai_models?
   end
 
   private def build_suggested_lesson_section

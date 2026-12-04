@@ -3,10 +3,10 @@ import {IconDropdownOption} from '@code-dot-org/component-library/dropdown/iconD
 import React, {useMemo} from 'react';
 
 import {
-  ALL_FILES_CATEGORY_ID,
+  ALL_FILES_ID,
   BackpackSortOrder,
-  FileCategoryId,
-  getPopulatedCategories,
+  FileExtension,
+  PopulatedFileTypes,
 } from './backpackFileFilters';
 
 import moduleStyles from './backpack-list-controls.module.scss';
@@ -32,50 +32,42 @@ const SORT_OPTIONS: (IconDropdownOption & {value: BackpackSortOrder})[] = [
   },
 ];
 
-// Helper to auto-close dropdown on select by simulating a mousedown elsewhere.
-// The menu is hidden with the option button still focused, so move focus back
-// to the trigger button. Once we migrate to MUI dropdown we shouldn't need this.
-function closeOpenDropdownMenu(dropdownName: string) {
-  document.dispatchEvent(new MouseEvent('mousedown'));
-  document.getElementById(`${dropdownName}-dropdown-button`)?.focus();
-}
-
 interface BackpackListControlsProps {
   fileNames: string[];
-  selectedCategoryId: FileCategoryId | typeof ALL_FILES_CATEGORY_ID;
-  onCategoryChange: (
-    categoryId: FileCategoryId | typeof ALL_FILES_CATEGORY_ID
-  ) => void;
+  selectedExtension: FileExtension | typeof ALL_FILES_ID;
+  onExtensionChange: (categoryId: FileExtension | typeof ALL_FILES_ID) => void;
   sortOrder: BackpackSortOrder;
   onSortOrderChange: (sortOrder: BackpackSortOrder) => void;
+  populatedFileTypeConfigs: PopulatedFileTypes;
 }
 
 /** File type filter and sort order pickers for the unified backpack file list. */
 const BackpackListControls: React.FC<BackpackListControlsProps> = ({
   fileNames,
-  selectedCategoryId,
-  onCategoryChange,
+  selectedExtension,
+  onExtensionChange,
   sortOrder,
   onSortOrderChange,
+  populatedFileTypeConfigs,
 }) => {
   const categoryOptions: IconDropdownOption[] = useMemo(
     () => [
       {
-        value: ALL_FILES_CATEGORY_ID,
+        value: ALL_FILES_ID,
         label: `All (${fileNames.length})`,
         icon: {iconName: 'backpack', iconStyle: 'solid'},
       },
-      ...getPopulatedCategories(fileNames).map(({id, label, icon, count}) => ({
-        value: id,
-        label: `${label} (${count})`,
-        icon,
+      ...populatedFileTypeConfigs.map(({config, count}) => ({
+        value: config.id,
+        label: `${config.label} (${count})`,
+        icon: config.icon,
       })),
     ],
-    [fileNames]
+    [fileNames.length, populatedFileTypeConfigs]
   );
 
   const selectedCategoryOption =
-    categoryOptions.find(option => option.value === selectedCategoryId) ||
+    categoryOptions.find(option => option.value === selectedExtension) ||
     categoryOptions[0];
   const selectedSortOption =
     SORT_OPTIONS.find(option => option.value === sortOrder) || SORT_OPTIONS[0];
@@ -91,12 +83,9 @@ const BackpackListControls: React.FC<BackpackListControlsProps> = ({
         options={categoryOptions}
         color="gray"
         selectedOption={selectedCategoryOption}
-        onChange={option => {
-          onCategoryChange(
-            option.value as FileCategoryId | typeof ALL_FILES_CATEGORY_ID
-          );
-          closeOpenDropdownMenu(FILE_TYPE_FILTER_NAME);
-        }}
+        onChange={option =>
+          onExtensionChange(option.value as FileExtension | typeof ALL_FILES_ID)
+        }
         aria-label={`File type: ${selectedCategoryOption.label}`}
       />
       <IconDropdown
@@ -109,10 +98,9 @@ const BackpackListControls: React.FC<BackpackListControlsProps> = ({
         color="gray"
         options={SORT_OPTIONS}
         selectedOption={selectedSortOption}
-        onChange={option => {
-          onSortOrderChange(option.value as BackpackSortOrder);
-          closeOpenDropdownMenu(SORT_ORDER_NAME);
-        }}
+        onChange={option =>
+          onSortOrderChange(option.value as BackpackSortOrder)
+        }
         aria-label={`Sort by: ${selectedSortOption.label}`}
       />
     </div>

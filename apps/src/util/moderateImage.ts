@@ -18,6 +18,7 @@ const LABS_WITH_IMAGE_MODERATION = [
   'weblab',
   'javalab',
   'pythonlab',
+  'lesson-deep-dive',
 ];
 
 const MODERATION_SPAN_OP = 'image.moderate';
@@ -47,6 +48,10 @@ const CATEGORY_SEVERITY_LEVEL_BLOCKED: Record<CategoryName, number> = {
   Violence: 4,
 };
 
+const APP_OVERRIDE_SEVERITY_THRESHOLDS: Record<string, SeverityThresholds> = {
+  applab: {Sexual: 4},
+};
+
 // Applies the per-category severity thresholds to a parsed Azure response and
 // returns the flag/allow decision. Single source of truth shared by
 // moderateImage() and the image-safety eval. Matches the historical inline
@@ -74,6 +79,7 @@ interface AnalyticsData {
     | 'AnimationPicker'
     | 'AssetManager'
     | 'SketchLab'
+    | 'SpriteLab2'
     | 'ImageURLInput'
     | 'n/a';
   moderateEvent?: string;
@@ -138,7 +144,10 @@ const runModeration = async (
       );
 
       if (
-        getImageModerationVerdict(json, overrideSeverityThresholds) === 'safe'
+        getImageModerationVerdict(json, {
+          ...APP_OVERRIDE_SEVERITY_THRESHOLDS[appName],
+          ...overrideSeverityThresholds,
+        }) === 'safe'
       ) {
         return 'safe';
       }

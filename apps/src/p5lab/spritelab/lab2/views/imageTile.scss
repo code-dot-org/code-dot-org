@@ -1,6 +1,17 @@
-// One look for image tiles — the Images tab's gallery and the image
-// dialog's Alternatives strip. Colors read the dialog chrome's variables
-// where present and fall back to the gallery's own.
+@use "checkerboard";
+// One look for image tiles: the Images tab's list and the scenes gallery.
+// Colors read the dialog chrome's variables where present and fall back
+// to the list's own.
+
+// Subtle checkerboard: enough to signal transparency without competing
+// with the image.
+@mixin tile-checkerboard {
+  @include checkerboard.checkerboard(
+    16px,
+    var(--dialog-checker-tint, rgb(128 128 128 / 16%)),
+    var(--dialog-checker-bg, transparent)
+  );
+}
 
 @mixin image-tile($size) {
   display: flex;
@@ -15,25 +26,16 @@
   box-shadow: none;
   cursor: pointer;
   border: 1px solid var(--dialog-control-border, var(--borders-neutral-primary));
-  // Grow subtly on hover instead of the page's global image dimming.
+  // Grow subtly on hover instead of the page's global image dimming; a
+  // tile that cannot be pressed holds still.
   transition: transform 0.15s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     z-index: 1;
     transform: scale(1.12);
   }
 
-  // Subtle checkerboard: enough to signal transparency without competing
-  // with the image.
-  $check: var(--dialog-checker-tint, rgb(128 128 128 / 16%));
-
-  background-color: var(--dialog-checker-bg, transparent);
-  background-image: linear-gradient(45deg, $check 25%, transparent 25%),
-    linear-gradient(-45deg, $check 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, $check 75%),
-    linear-gradient(-45deg, transparent 75%, $check 75%);
-  background-size: 16px 16px;
-  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  @include tile-checkerboard;
 
   img {
     max-width: 100%;

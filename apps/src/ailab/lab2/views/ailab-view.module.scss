@@ -19,11 +19,14 @@
 .workspace {
   position: relative;
   flex: 1;
-  margin: 10px;
 }
 
 .root {
   position: absolute;
   inset: 0;
   overflow: auto;
+}
+
+.loadingGate {
+  display: contents;
 }

@@ -8,8 +8,10 @@ class Policies::DemoSections
   # Use `DEMO_TYPES` for the active demo types that can be created.
   VALID_DEMO_TYPES = (DEMO_TYPES + [ARCHIVED_DEMO_TYPE]).freeze
 
-  ALLTHETHINGS_UNIT_NAME = 'allthethings'
-  ALLTHETHINGS_UNIT_GROUP_NAME = 'original-allthethings-course'
+  # The UI test environments seed only the UI test curriculum tree, so the
+  # preset they fall back to has to name UI test course and unit.
+  UI_TEST_UNIT_NAME = 'ui-test-all-the-levels'
+  UI_TEST_UNIT_GROUP_NAME = 'ui-test-original-all-the-levels'
 
   DEMO_SECTION_PRESETS = {
     elementary: {
@@ -57,14 +59,14 @@ class Policies::DemoSections
       login_type: 'email',
       participant_type: 'student',
       grades: %w[9 10 11 12],
-      unit_name: 'aif2-v2-2025',
-      unit_group_name: 'artificial-intelligence-foundations-2026',
+      unit_name: 'ai-and-algorithmic-decisions-2026',
+      unit_group_name: 'ai-foundations-year1-2026',
       # Green robot: COLORS[8] = Green, EMOJIS[5] = 🤖
       avatar_color: 8,
       avatar_emoji: 5,
       ai_chat_access_level: 'enabled',
-      student_snapshot_default_tour_lesson: 1,
-      review_syllabus_quiz_lesson: 1,
+      student_snapshot_default_tour_lesson: 4,
+      review_syllabus_quiz_lesson: 4,
       review_syllabus_quiz_options: [
         {label: 'Level 1', correct: false},
         {label: 'Level 2', correct: false},
@@ -165,6 +167,11 @@ class Policies::DemoSections
     DemoStudent.exists?(user_id: user_id.to_i)
   end
 
+  # `demo_student_durable?` for a list of ids, in one query.
+  def self.any_demo_student_durable?(user_ids)
+    DemoStudent.exists?(user_id: user_ids.map(&:to_i))
+  end
+
   def self.reset_cache!
     @all_demo_student_ids = nil
   end
@@ -197,8 +204,8 @@ class Policies::DemoSections
 
     if CDO.ci_webserver? || CDO.rack_env?(:test)
       return {
-        unit_name: ALLTHETHINGS_UNIT_NAME,
-        unit_group_name: ALLTHETHINGS_UNIT_GROUP_NAME,
+        unit_name: UI_TEST_UNIT_NAME,
+        unit_group_name: UI_TEST_UNIT_GROUP_NAME,
       }
     end
 

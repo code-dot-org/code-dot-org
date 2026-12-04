@@ -1,12 +1,17 @@
 <%
   PRODUCTION_DB_CLUSTER_ID = 'autoscale-prod-cluster'.freeze
-  # If an adhoc environment is using MySQL server installed on the app server EC2 Instance instead of an AWS RDS Cluster
-  # use default credentials and hostname.
-  MYSQL_DAEMON_DEFAULT_CREDENTIALS = '{"username":"root", "password":""}'.freeze
+  # DbiResourceId of autoscale-prod-0 and autoscale-prod-1. Replacing an instance changes it; resizing does not. These values are not secrets.
+  PRODUCTION_DB_INSTANCE_RESOURCE_IDS = %w[db-KR4SK7SXSOSIGGTKWT32K5Q4LE db-ELUDTT22K2F7WYQST3CQRBIMWQ].freeze
+  # The admin credential that the Chef `cdo-mysql::server` recipe configures `mysqld` to use.
+  MYSQL_DAEMON_ADMIN_CREDENTIAL = '{"username":"root", "password":""}'.freeze
   MYSQL_DAEMON_HOSTNAME = 'localhost'.freeze
   MYSQL_DAEMON_PORT = '3306'.freeze
+  # Value we set `db_cluster_id` to when the database provisioned by this Stack is NOT an Aurora MySQL cluster.
+  # KEEP THE VALUE OF THIS CONSTANT IN SYNC with Cdo::SqlUserProvisioner::NO_DB_CLUSTER.
+  NO_DB_CLUSTER = 'none'.freeze
   DATABASE_CONFIGURATION = {
     db_cluster_id: '!Ref AuroraCluster',
+    db_proxy: 'none',
     db_endpoint_writer: '!GetAtt AuroraCluster.Endpoint.Address',
     db_endpoint_writer_port: '!GetAtt AuroraCluster.Endpoint.Port',
     db_endpoint_proxy_writer: '!GetAtt DBProxy.Endpoint',
@@ -22,12 +27,9 @@
       # in source code. We set the value of the Secret manually in production.
       hash[:db_endpoint_writer] = 'PLACEHOLDER'
       hash[:db_endpoint_writer_port] = '3306'
-      # We haven't yet provisioned the Writer and Reader Proxy Endpoints in production.
-      hash[:db_endpoint_proxy_writer] = 'PLACEHOLDER'
-      hash[:db_endpoint_proxy_reader] = 'PLACEHOLDER'
     end
     if !database
-      hash[:db_cluster_id] = MYSQL_DAEMON_HOSTNAME
+      hash[:db_cluster_id] = NO_DB_CLUSTER
       hash[:db_endpoint_writer] = MYSQL_DAEMON_HOSTNAME
       hash[:db_endpoint_writer_port] = MYSQL_DAEMON_PORT
       hash[:db_endpoint_proxy_writer] = MYSQL_DAEMON_HOSTNAME
@@ -51,36 +53,28 @@
         PasswordLength: 10
         ExcludePunctuation: True
 <% else -%>
-      SecretString: '<%=MYSQL_DAEMON_DEFAULT_CREDENTIALS %>'
+      SecretString: '<%=MYSQL_DAEMON_ADMIN_CREDENTIAL %>'
 <% end -%>
   DatabaseSecretWriter:
     Type: AWS::SecretsManager::Secret
     Properties:
       Name: !Sub "CfnStack/${AWS::StackName}/db_credential_writer"
       Description: !Sub "Database credentials for ${AWS::StackName} writer user."
-<% if database -%>
       GenerateSecretString:
         SecretStringTemplate: '{"username": "writer"}'
         GenerateStringKey: password
         PasswordLength: 10
         ExcludePunctuation: True
-<% else -%>
-      SecretString: '<%=MYSQL_DAEMON_DEFAULT_CREDENTIALS %>'
-<% end -%>
   DatabaseSecretReader:
     Type: AWS::SecretsManager::Secret
     Properties:
       Name: !Sub "CfnStack/${AWS::StackName}/db_credential_reader"
       Description: !Sub "Database credentials for ${AWS::StackName} reader user."
-<% if database -%>
       GenerateSecretString:
         SecretStringTemplate: '{"username": "reader"}'
         GenerateStringKey: password
         PasswordLength: 10
         ExcludePunctuation: True
-<% else -%>
-      SecretString: '<%=MYSQL_DAEMON_DEFAULT_CREDENTIALS %>'
-<% end -%>
 
 # Publish identifiers for database Resources provisioned in this template to Secrets, so the values can dynamically
 # populate CDO.* application configuration settings.
@@ -92,6 +86,12 @@
       Description: 'Publish Database Cluster ID to application configuration setting CDO.db_cluster_id'
       Name: !Sub "CfnStack/${AWS::StackName}/db_cluster_id"
       SecretString: <%=DATABASE_CONFIGURATION[:db_cluster_id]%>
+  DBProxyConfig:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: 'Publish Database Proxy type (`proxysql`, `rdsproxy`, or `none`) to application configuration setting CDO.db_proxy'
+      Name: !Sub "CfnStack/${AWS::StackName}/db_proxy"
+      SecretString: <%=DATABASE_CONFIGURATION[:db_proxy]%>
   DBWriterEndpointConfig:
     Type: AWS::SecretsManager::Secret
     Properties:
@@ -233,6 +233,41 @@
           Type: CNAME
           TTL: <%= DNS_TTL %>
           ResourceRecords: [ !GetAtt ReportingDBProxyEndpoint.Endpoint ]
+  DBProxy:
+    Type: AWS::RDS::DBProxy
+    DependsOn: [WriterSQLUser, ReaderSQLUser]
+    Properties:
+      DBProxyName: !Ref AWS::StackName
+      EngineFamily: MYSQL
+      RoleArn: !GetAtt DBProxyRole.Arn
+      Auth:
+        - {AuthScheme: SECRETS, SecretArn: !Ref DatabaseSecretWriter, IAMAuth: DISABLED}
+        - {AuthScheme: SECRETS, SecretArn: !Ref DatabaseSecretReader, IAMAuth: DISABLED}
+      VpcSubnetIds: <%=subnets.to_json%>
+      VpcSecurityGroupIds: [!ImportValue VPC-DBSecurityGroup]
+  ReaderDBProxyEndpoint:
+    Type: AWS::RDS::DBProxyEndpoint
+    Properties:
+      DBProxyEndpointName: !Sub "${AWS::StackName}-reader"
+      DBProxyName: !Ref DBProxy
+      TargetRole: READ_ONLY
+      VpcSubnetIds: <%=subnets.to_json%>
+      VpcSecurityGroupIds: [!ImportValue VPC-DBSecurityGroup]
+  DBProxyTargetGroup:
+    Type: AWS::RDS::DBProxyTargetGroup
+<%  unless rack_env?(:production)%>
+    # List of Database Instance Logical IDs that must be provisioned before this RDS Proxy TargetGroup (Aurora0,Aurora1).
+    # Database Instances are not yet provisioned by the production Stack.
+    DependsOn: [<%=DB_INSTANCE_RANGE.map {|i| "Aurora#{i}"}.join(',')%>]
+<%  end -%>
+    Properties:
+      DBProxyName: !Ref DBProxy
+      DBClusterIdentifiers: [<%=DATABASE_CONFIGURATION[:db_cluster_id]%>]
+      TargetGroupName: default
+      ConnectionPoolConfigurationInfo:
+        ConnectionBorrowTimeout: 10
+        MaxConnectionsPercent: 50 # Don't let RDS Proxy consume more than half of the database instance's capacity.
+        MaxIdleConnectionsPercent: 25 # Protect against a usage spike requiring more connections to be opened.
   ReportingDBProxyEndpoint:
     Type: AWS::RDS::DBProxyEndpoint
     Properties:
@@ -245,12 +280,12 @@
     Type: AWS::RDS::DBProxyTargetGroup
 <%  unless rack_env?(:production)%>
     # List of Database Instance Logical IDs that must be provisioned before this RDS Proxy TargetGroup (Aurora0,Aurora1)
-    # These Database Instances are not yet provisioned by this Stack.
+    # Database Instances are not yet provisioned by the production Stack.
     DependsOn: [<%=DB_INSTANCE_RANGE.map {|i| "Aurora#{i}"}.join(',')%>]
 <%  end -%>
     Properties:
       DBProxyName: !Ref ReportingDBProxy
-      DBClusterIdentifiers: [<%=rack_env?(:production) ? "'#{PRODUCTION_DB_CLUSTER_ID}'" : '!Ref AuroraCluster'%>]
+      DBClusterIdentifiers: [<%=DATABASE_CONFIGURATION[:db_cluster_id]%>]
       TargetGroupName: default
       ConnectionPoolConfigurationInfo:
         ConnectionBorrowTimeout: 10
@@ -261,6 +296,7 @@
         # Ensure that connections to the reader database instances that are carrying out "reporting" queries do not
         # exceed 10% of the total database connection capacity of a reader instance.
         MaxConnectionsPercent: 10
+        MaxIdleConnectionsPercent: 5
   WriterSQLUser:
     Type: Custom::SQLUser
 <%  unless rack_env?(:production)%>
@@ -277,6 +313,7 @@
       DBCredentialAdminSecret: !Ref DatabaseSecretAdmin
       # Credentials (username and password) for the SQL User this Resource is provisioning.
       DBCredentialSecret: !Ref DatabaseSecretWriter
+      # KEEP THESE PERMISSIONS IN SYNC with Cdo::SqlUserProvisioner in `lib/cdo/sql_user_provisioner.rb`
       Privileges:
         - SELECT
         - INSERT
@@ -312,6 +349,7 @@
       DBCredentialAdminSecret: !Ref DatabaseSecretAdmin
       # Credentials (username and password) for the SQL User this Resource is provisioning.
       DBCredentialSecret: !Ref DatabaseSecretReader
+      # KEEP THESE PERMISSIONS IN SYNC with Cdo::SqlUserProvisioner in `lib/cdo/sql_user_provisioner.rb`
       Privileges: ['SELECT']
 <% if rack_env?(:production) || rack_env?(:test) # Provision Zero ETL on managed test server and production. -%>
   ZeroETLIntegration:
@@ -321,8 +359,9 @@
       Description: "Export transactional tables from MySQL to Redshift via Zero-ETL integration."
       SourceArn: !Sub
         - "arn:aws:rds:${AWS::Region}:${AWS::AccountId}:cluster:${ClusterId}"
-        - ClusterId: <%=rack_env?(:production) ? PRODUCTION_DB_CLUSTER_ID : '!Ref AuroraCluster' %>
+        - ClusterId: <%=DATABASE_CONFIGURATION[:db_cluster_id]%>
       TargetArn: !ImportValue DATA-production-RedshiftClusterNamespace
+      # PLACEHOLDER - The include/exclude list is managed by `Cdo::RDS`.
       DataFilter: !Sub "include: dashboard_<%=rack_env %>.levels"
       Tags:
         - Key: environment
@@ -381,35 +420,45 @@
       Engine: aurora-mysql
       DBParameterGroupName: default.aurora-mysql8.0 #Explicitly stop setting a custom Instance ParameterGroup.
 <%    end -%>
-  DBProxy:
-    Type: AWS::RDS::DBProxy
-    DependsOn: [WriterSQLUser, ReaderSQLUser]
-    Properties:
-      DBProxyName: !Ref AWS::StackName
-      EngineFamily: MYSQL
-      RoleArn: !GetAtt DBProxyRole.Arn
-      Auth:
-        - {AuthScheme: SECRETS, SecretArn: !Ref DatabaseSecretWriter, IAMAuth: DISABLED}
-        - {AuthScheme: SECRETS, SecretArn: !Ref DatabaseSecretReader, IAMAuth: DISABLED}
-      VpcSubnetIds: <%=subnets.to_json%>
-      VpcSecurityGroupIds: [!ImportValue VPC-DBSecurityGroup]
-  ReaderDBProxyEndpoint:
-    Type: AWS::RDS::DBProxyEndpoint
-    Properties:
-      DBProxyEndpointName: !Sub "${AWS::StackName}-reader"
-      DBProxyName: !Ref DBProxy
-      TargetRole: READ_ONLY
-      VpcSubnetIds: <%=subnets.to_json%>
-      VpcSecurityGroupIds: [!ImportValue VPC-DBSecurityGroup]
-  DBProxyTargetGroup:
-    Type: AWS::RDS::DBProxyTargetGroup
-    # List of Database Instance Logical IDs that must be provisioned before this RDS Proxy TargetGroup (Aurora0,Aurora1)
-    DependsOn: [<%=DB_INSTANCE_RANGE.map {|i| "Aurora#{i}"}.join(',')%>]
-    Properties:
-      DBProxyName: !Ref DBProxy
-      DBClusterIdentifiers: [!Ref AuroraCluster]
-      TargetGroupName: default
-      ConnectionPoolConfigurationInfo:
-        ConnectionBorrowTimeout: 10
 <%  end -%>
+<%  if rack_env?(:production)
+      DB_INSTANCE_RANGE.each do |i|
+-%>
+  DB<%=i%>ConnectionsCritical:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmActions:
+        - !Ref InfraUrgent
+      InsufficientDataActions:
+        - !Ref InfraLowPriority
+      AlarmName: <%="#{stack_name}_db_#{i}_connections_critical"%>
+      AlarmDescription: >-
+        Connections to <%="#{stack_name}-#{i}"%> above 85% of its max_connections for 2 minutes.
+      Metrics:
+        - Id: utilization
+          Label: Percent of max_connections open
+          Expression: 100 * connections / maximum
+          ReturnData: true
+        - Id: connections
+          MetricStat:
+            Metric:
+              Namespace: AWS/RDS
+              MetricName: DatabaseConnections
+              Dimensions:
+                - {Name: DBInstanceIdentifier, Value: <%="#{stack_name}-#{i}"%>}
+            Period: 60
+            Stat: Maximum
+          ReturnData: false
+        # Performance Insights is the only mechanism to dynamically lookup the maximum connections permitted by an instance.
+        - Id: maximum
+          Expression: "DB_PERF_INSIGHTS('RDS', '<%=PRODUCTION_DB_INSTANCE_RESOURCE_IDS[i]%>', 'db.Users.max_connections.avg')"
+          Period: 60
+          ReturnData: false
+      EvaluationPeriods: 2
+      ComparisonOperator: GreaterThanThreshold
+      Threshold: 85
+      TreatMissingData: missing
+<%    end
+    end
+-%>
 <%end -%>

@@ -1,0 +1,39 @@
+// The same fade HeaderMiddle's row has; keyframes are scoped to the module.
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// Share and Remix sit at the row's start, as in HeaderMiddle, at their full
+// width. The widget is centred in the row when there is room, and otherwise
+// starts after the buttons; it shrinks before they do.
+.row {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) 1fr;
+  align-items: center;
+  animation: fadein 0.4s;
+}
+
+// Lets the widget's lesson name shrink before the row overflows the header.
+.widget {
+  grid-column: 2;
+  display: flex;
+  min-width: 0;
+
+  > * {
+    min-width: 0;
+  }
+}
+
+// As wide as its buttons, not the whole first column.
+.projectInfo {
+  justify-self: start;
+  margin-inline-end: 5px;
+}

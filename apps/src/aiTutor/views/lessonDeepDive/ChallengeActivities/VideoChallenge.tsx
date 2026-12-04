@@ -1,4 +1,7 @@
-import {VideoRecorder} from '@code-dot-org/lesson-deep-dive';
+import {
+  Challenge,
+  challengeResponseValidator,
+} from '@code-dot-org/lesson-deep-dive';
 import React, {FC, useCallback, useEffect, useRef, useState} from 'react';
 
 import AichatContextManager from '@cdo/apps/aichat/aichatContextManager';
@@ -6,22 +9,14 @@ import {getClientApi} from '@cdo/apps/aichat/api/client';
 import HttpClient from '@cdo/apps/util/HttpClient';
 import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
-import {
-  Challenge,
-  ChallengeResponse,
-  challengeResponseValidator,
-} from '../types';
-
 import {requestEvaluation} from './requestEvaluation';
+import VideoCanvas, {VideoCanvasMode} from './VideoCanvas';
 
 import styles from './video-challenge.module.scss';
 
 interface VideoChallengeProps {
   submitted: boolean;
   submitCallback: React.Dispatch<React.SetStateAction<boolean>>;
-  // Owned by ChallengeBox, which drives the "Start Recording" / "Stop
-  // Recording" button in the bottom bar (the same button used to record a
-  // whiteboard challenge's audio explanation).
   isRecording: boolean;
   setIsRecording: React.Dispatch<React.SetStateAction<boolean>>;
   hasRecording: boolean;
@@ -30,11 +25,8 @@ interface VideoChallengeProps {
   lessonId: number;
   setEvaluationStatus: React.Dispatch<React.SetStateAction<string>>;
   setChallengeResponseId: React.Dispatch<React.SetStateAction<number>>;
-  // Reports whether the current recording can be submitted, and hands the
-  // top-bar "Submit for feedback" / "Start over" buttons this modality's
-  // submit and reset handlers.
   onSubmittableChange: (canSubmit: boolean) => void;
-  submitRef: React.MutableRefObject<(() => void | Promise<void>) | null>;
+  submitRef: React.MutableRefObject<(() => Promise<number | null>) | null>;
   resetRef: React.MutableRefObject<(() => void) | null>;
 }
 
@@ -61,6 +53,11 @@ const VideoChallenge: FC<VideoChallengeProps> = ({
   // Bumped to remount the recorder with a clean slate on "Start over".
   const [resetKey, setResetKey] = useState(0);
   const canSubmit = !submitted && !isUploading && hasRecording && !isRecording;
+  const mode: VideoCanvasMode = isRecording
+    ? 'recording'
+    : hasRecording
+    ? 'preview'
+    : 'edit';
   const clientType = AiChatClientTypes.LESSON_DEEP_DIVE;
 
   // Initialize the ChatEventLogger with the current context, whenever it updates.
@@ -89,7 +86,10 @@ const VideoChallenge: FC<VideoChallengeProps> = ({
         'Content-Type': 'application/json',
       })
         .then(response => response.json())
-        .then((json): ChallengeResponse => challengeResponseValidator(json))
+        .then(json => ({
+          challengeResponse: challengeResponseValidator(json),
+          attemptNumber: json.attempt_number as number,
+        }))
         .catch(error => {
           console.log(error);
           return undefined;
@@ -98,15 +98,16 @@ const VideoChallenge: FC<VideoChallengeProps> = ({
     [challenge]
   );
 
-  const handleSubmit = async () => {
-    if (!recordedBlob) return;
+  const handleSubmit = async (): Promise<number | null> => {
+    if (!recordedBlob) return null;
     setIsUploading(true);
     try {
       const text = await transcribeAudio();
-      const challengeResponse = await createChallengeResponse(text);
-      if (!challengeResponse) {
+      const created = await createChallengeResponse(text);
+      if (!created) {
         throw new Error('The server did not create a challenge response.');
       }
+      const {challengeResponse, attemptNumber} = created;
       const assetId = challengeResponse.assets[0]?.id;
       if (!assetId) {
         throw new Error('The server did not return a video asset.');
@@ -127,8 +128,10 @@ const VideoChallenge: FC<VideoChallengeProps> = ({
       // Only confirm once the upload actually succeeded; the confirmation
       // dialog in ChallengeBox keys off this.
       submitCallback(true);
+      return attemptNumber;
     } catch (error) {
       console.log(error);
+      return null;
     } finally {
       setIsUploading(false);
     }
@@ -143,7 +146,6 @@ const VideoChallenge: FC<VideoChallengeProps> = ({
       const aichatClientApi = await getClientApi();
       const text = await aichatClientApi.transcribeAudio(recordedAudioBlob);
       return text;
-      // setTranscribedText(text);
     } catch (error) {
       console.log(error);
       return null;
@@ -179,9 +181,9 @@ const VideoChallenge: FC<VideoChallengeProps> = ({
 
   return (
     <div className={styles.videoContainer}>
-      <VideoRecorder
+      <VideoCanvas
         key={resetKey}
-        isRecording={isRecording}
+        mode={mode}
         onRecordingChange={setHasRecording}
         onIsRecordingChange={setIsRecording}
         disabled={submitted || isUploading}

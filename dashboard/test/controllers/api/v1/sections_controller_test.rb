@@ -111,6 +111,20 @@ class Api::V1::SectionsControllerTest < ActionController::TestCase
     assert_equal expected, returned_json
   end
 
+  test 'index counts students and loads instructors once, not once per section' do
+    3.times {create(:follower, section: create(:section, user: @teacher, login_type: 'word'))}
+
+    sign_in @teacher
+    queries = capture_queries {get :index}
+    assert_response :success
+
+    assert_equal 1, queries.grep(/COUNT\(DISTINCT `users`\.`id`\)/).size, queries.join("\n")
+    assert_equal 1, queries.grep(/FROM `section_instructors`/).size, queries.join("\n")
+    # @teacher is shared by every test in this class, so do not cache its
+    # sections on it.
+    assert_equal User.find(@teacher.id).sections_instructed.map(&:summarize_without_students).as_json, returned_json
+  end
+
   # It's easy to accidentally grant admins permission to `index` all sections
   # in the database - a huge query that we don't want to permit.  Admin users
   # should therefore only get their own sections when indexing sections,
@@ -1138,6 +1152,91 @@ class Api::V1::SectionsControllerTest < ActionController::TestCase
     assert_equal SharedConstants::AI_CHAT_ACCESS_LEVELS[:DISABLED], section.ai_chat_access_level
   end
 
+  test "update: can edit a section whose course has sunset, keeping its course version" do
+    sunsetting_unit_group = create(:unit_group, published_state: Curriculum::SharedCourseConstants::PUBLISHED_STATE.sunsetting)
+    CourseOffering.add_course_offering(sunsetting_unit_group)
+    section = create(:section, user: @teacher, name: 'Old section name', course_id: sunsetting_unit_group.id)
+    refute sunsetting_unit_group.course_assignable?(@teacher)
+
+    sign_in @teacher
+    post :update, params: {
+      id: section.id,
+      name: 'New section name',
+      course_version_id: sunsetting_unit_group.course_version.id,
+    }
+
+    assert_response :success
+    section.reload
+    assert_equal 'New section name', section.name
+    assert_equal sunsetting_unit_group.id, section.course_id
+  end
+
+  test "update: can edit a section on a sunsetting single-unit course" do
+    sunsetting_course = create(:single_unit_course, published_state: Curriculum::SharedCourseConstants::PUBLISHED_STATE.sunsetting)
+    CourseOffering.add_course_offering(sunsetting_course)
+    sunsetting_unit = sunsetting_course.default_units.first
+    section = create(:section, user: @teacher, name: 'Old section name', script: sunsetting_unit, course_id: sunsetting_course.id)
+
+    sign_in @teacher
+    post :update, params: {
+      id: section.id,
+      name: 'New section name',
+      course_version_id: sunsetting_course.course_version.id,
+    }
+
+    assert_response :success
+    section.reload
+    assert_equal 'New section name', section.name
+    assert_equal sunsetting_unit.id, section.script_id
+  end
+
+  test "update: cannot move a section onto a sunsetting course it is not already on" do
+    sunsetting_unit_group = create(:unit_group, published_state: Curriculum::SharedCourseConstants::PUBLISHED_STATE.sunsetting)
+    CourseOffering.add_course_offering(sunsetting_unit_group)
+    section = create(:section, user: @teacher, course_id: @csp_unit_group.id)
+
+    sign_in @teacher
+    post :update, params: {
+      id: section.id,
+      course_version_id: sunsetting_unit_group.course_version.id,
+    }
+
+    assert_response :forbidden
+    section.reload
+    assert_equal @csp_unit_group.id, section.course_id
+  end
+
+  test "cannot create a section with a sunsetting course" do
+    sunsetting_unit_group = create(:unit_group, published_state: Curriculum::SharedCourseConstants::PUBLISHED_STATE.sunsetting)
+    CourseOffering.add_course_offering(sunsetting_unit_group)
+
+    sign_in @teacher
+    post :create, params: {
+      login_type: Section::LOGIN_TYPE_EMAIL,
+      participant_type: Curriculum::SharedCourseConstants::PARTICIPANT_AUDIENCE.student,
+      course_version_id: sunsetting_unit_group.course_version.id,
+    }
+
+    assert_response :forbidden
+  end
+
+  test "update: another teacher cannot edit a section whose course has sunset" do
+    sunsetting_unit_group = create(:unit_group, published_state: Curriculum::SharedCourseConstants::PUBLISHED_STATE.sunsetting)
+    CourseOffering.add_course_offering(sunsetting_unit_group)
+    section = create(:section, user: @teacher, name: 'Old section name', course_id: sunsetting_unit_group.id)
+
+    sign_in create(:teacher)
+    post :update, params: {
+      id: section.id,
+      name: 'New section name',
+      course_version_id: sunsetting_unit_group.course_version.id,
+    }
+
+    assert_response :forbidden
+    section.reload
+    assert_equal 'Old section name', section.name
+  end
+
   test "update: course_id is not updated if invalid" do
     UnitGroup.stubs(:course_assignable?).returns(false)
 
@@ -1577,6 +1676,34 @@ class Api::V1::SectionsControllerTest < ActionController::TestCase
   test 'set ai_chat_access_level fails when passed nil' do
     sign_in @teacher
     post :set_ai_chat_access_level, params: {id: @section.id, ai_chat_access_level: nil}
+    assert_response :bad_request
+  end
+
+  test 'can set ai_challenge_enabled by the section teacher' do
+    sign_in @teacher
+    post :set_ai_challenge_enabled, params: {id: @section.id, ai_challenge_enabled: true}
+    assert_response :success
+    assert @section.reload.ai_challenge_enabled
+
+    post :set_ai_challenge_enabled, params: {id: @section.id, ai_challenge_enabled: false}
+    assert_response :success
+    refute @section.reload.ai_challenge_enabled
+  end
+
+  test 'cannot set ai_challenge_enabled by a different teacher' do
+    sign_in @following_teacher
+    post :set_ai_challenge_enabled, params: {id: @section.id, ai_challenge_enabled: true}
+    assert_response :forbidden
+  end
+
+  test 'set ai_challenge_enabled returns 403 when signed out' do
+    post :set_ai_challenge_enabled, params: {id: @section.id, ai_challenge_enabled: true}
+    assert_response :forbidden
+  end
+
+  test 'set ai_challenge_enabled fails when passed nil' do
+    sign_in @teacher
+    post :set_ai_challenge_enabled, params: {id: @section.id, ai_challenge_enabled: nil}
     assert_response :bad_request
   end
 

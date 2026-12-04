@@ -123,6 +123,25 @@ class LevelStarterAssetsControllerTest < ActionController::TestCase
     assert_response :not_found
   end
 
+  test 'file: returns 404 for a filename the level does not have' do
+    LevelStarterAssetsHelper.expects(:get_object).never
+    level = create(:applab, starter_assets: {'ty.png' => @uuid_name})
+
+    get :file, params: {level_name: level.name, filename: 'other', format: 'png'}
+
+    assert_response :not_found
+  end
+
+  test 'file: returns 404 if the stored object is missing' do
+    LevelStarterAssetsHelper.expects(:get_object).with(@uuid_name).returns(@file_obj)
+    LevelStarterAssetsHelper.expects(:read_file).with(@file_obj).raises(Aws::S3::Errors::NoSuchKey.new(nil, 'missing'))
+    level = create(:applab, starter_assets: {'ty.png' => @uuid_name})
+
+    get :file, params: {level_name: level.name, filename: 'ty', format: 'png'}
+
+    assert_response :not_found
+  end
+
   test 'file_by_uuid: returns requested file' do
     LevelStarterAssetsHelper.
       expects(:get_object).
@@ -292,6 +311,35 @@ class LevelStarterAssetsControllerTest < ActionController::TestCase
     assert_equal @filename, summary['filename']
     assert_equal 'image', summary['category']
     assert_equal 123, summary['size']
+  end
+
+  test 'upload_by_uuid: accepts an upper-case file extension' do
+    LevelStarterAssetsHelper.expects(:get_object).with("#{@uuid}.JPG").returns(@file_obj)
+    @file_obj.expects(:upload_file).returns(true)
+    sign_in create(:levelbuilder)
+    level = create(:weblab2)
+
+    filename = 'picture.JPG'
+    FileUtils.touch(filename)
+    file = fixture_file_upload(filename, 'image/jpeg')
+    post :upload_by_uuid, params: {level_name: level.name, uuid: @uuid, files: [file]}
+    assert_response :success
+    assert_equal filename, JSON.parse(response.body)['filename']
+  ensure
+    File.delete(filename) if filename && File.exist?(filename)
+  end
+
+  test 'upload_by_uuid: rejects an upper-case non-image file extension' do
+    LevelStarterAssetsHelper.expects(:get_object).never
+    sign_in create(:levelbuilder)
+
+    filename = 'report.PDF'
+    FileUtils.touch(filename)
+    file = fixture_file_upload(filename, 'application/pdf')
+    post :upload_by_uuid, params: {level_name: create(:weblab2).name, uuid: @uuid, files: [file]}
+    assert_response :unprocessable_entity
+  ensure
+    File.delete(filename) if filename && File.exist?(filename)
   end
 
   test 'upload: can successfully upload files with single- and double- quotes in filenames' do

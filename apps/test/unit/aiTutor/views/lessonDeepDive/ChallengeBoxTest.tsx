@@ -1,12 +1,11 @@
+import {Challenge, ChallengeResponse} from '@code-dot-org/lesson-deep-dive';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React from 'react';
 
 import ChallengeBox from '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/ChallengeBox';
-import {
-  Challenge,
-  ChallengeResponse,
-} from '@cdo/apps/aiTutor/views/lessonDeepDive/types';
+import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
+import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import HttpClient from '@cdo/apps/util/HttpClient';
 import {ChallengeTypes} from '@cdo/generated-scripts/sharedConstants';
 
@@ -15,10 +14,24 @@ jest.mock('@cdo/apps/util/HttpClient', () => ({
   default: {fetchJson: jest.fn(), post: jest.fn(), put: jest.fn()},
 }));
 
+jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
+  __esModule: true,
+  default: {sendEvent: jest.fn()},
+}));
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => jest.fn(),
+}));
+
 // WhiteboardChallenge renders SvgCanvas (Fabric.js + canvas API), which does
 // not work in jsdom. The stub mirrors the real component's canSubmit gate:
 // the submit button stays disabled until both a drawing exists and an
-// explanation modality (explanationType) has been chosen.
+// explanation modality (explanationType) has been chosen. A submit resolves
+// to mockSubmitOutcome: an attempt number, or an error shown inline.
+let mockSubmitOutcome: {attemptNumber: number} | {error: string} = {
+  attemptNumber: 1,
+};
 jest.mock(
   '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/WhiteboardChallenge',
   () => {
@@ -28,13 +41,14 @@ jest.mock(
     function WhiteboardChallengeStub(props: {
       onSubmittableChange: (can: boolean) => void;
       explanationType: string | null;
-      submitRef: {current: (() => void | Promise<void>) | null};
+      submitRef: {current: (() => Promise<number | null>) | null};
       resetRef: {current: (() => void) | null};
       setEvaluationStatus: (s: string) => void;
       setChallengeResponseId: (id: number) => void;
       submitCallback: (v: boolean) => void;
     }) {
       const [hasDrawing, setHasDrawing] = React.useState(false);
+      const [error, setError] = React.useState(null);
 
       // Mirror WhiteboardChallenge's canSubmit: both a drawing and a
       // modality are required.
@@ -42,17 +56,27 @@ jest.mock(
         props.onSubmittableChange(hasDrawing && props.explanationType !== null);
       }, [hasDrawing, props.explanationType]); // eslint-disable-line react-hooks/exhaustive-deps
 
-      props.submitRef.current = () => {
+      props.submitRef.current = async () => {
+        if ('error' in mockSubmitOutcome) {
+          setError(mockSubmitOutcome.error);
+          return null;
+        }
         props.setChallengeResponseId(7);
         props.setEvaluationStatus('pending');
         props.submitCallback(true);
+        return mockSubmitOutcome.attemptNumber;
       };
       props.resetRef.current = () => setHasDrawing(false);
 
       return React.createElement(
-        'button',
-        {type: 'button', onClick: () => setHasDrawing(true)},
-        'Draw something'
+        'div',
+        null,
+        React.createElement(
+          'button',
+          {type: 'button', onClick: () => setHasDrawing(true)},
+          'Draw something'
+        ),
+        error && React.createElement('p', null, error)
       );
     }
 
@@ -63,7 +87,26 @@ jest.mock(
   }
 );
 
+jest.mock('@cdo/apps/aichat/api/client', () => ({
+  __esModule: true,
+  getClientApi: jest.fn(async () => ({
+    transcribeAudio: jest.fn(async () => 'a transcript'),
+  })),
+}));
+
+// Image moderation is WhiteboardChallenge's concern; pass every drawing here.
+jest.mock('@cdo/apps/util/moderateImage', () => ({
+  moderateImage: jest.fn(async () => 'safe'),
+}));
+
+// See the stub for what it reproduces of the real canvas, and why.
+jest.mock(
+  '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/VideoCanvas',
+  () => jest.requireActual('../../../../util/stubVideoCanvas')
+);
+
 const fetchJson = HttpClient.fetchJson as jest.Mock;
+const sendEventMock = analyticsReporter.sendEvent as jest.Mock;
 
 const fakeChallenge: Challenge = {
   id: 1,
@@ -91,6 +134,7 @@ const fakeChallengeResponse = (
   student_feedback: null,
   evaluation_status: 'running',
   is_final: true,
+  approved: false,
   created_at: '2024-01-01T12:00:00Z',
   assets: [{id: 9, asset_type: 'whiteboard_image', download_url: null}],
   reactions: [],
@@ -111,6 +155,28 @@ const submitWhiteboardChallenge = async () => {
   fireEvent.click(screen.getByRole('button', {name: 'Submit'}));
 };
 
+const renderVideoChallenge = async () => {
+  render(
+    <ChallengeBox
+      lessonId={42}
+      challenge={{...fakeChallenge, default_modality: 'video'}}
+      challengeType={ChallengeTypes.VIDEO}
+    />
+  );
+  await waitFor(() =>
+    expect(
+      screen.getByText('Draw a flowchart of the algorithm.')
+    ).toBeInTheDocument()
+  );
+};
+
+// Clicks record then stop, and waits for the stub's blob
+const recordVideo = async () => {
+  fireEvent.click(screen.getByRole('button', {name: 'Start Recording'}));
+  fireEvent.click(screen.getByRole('button', {name: 'Stop Recording'}));
+  await act(async () => {});
+};
+
 // Advances fake timers by `ms` and flushes the resulting state updates,
 // e.g. the promise chain inside the polling effect's setInterval callback.
 const tick = async (ms: number) => {
@@ -122,6 +188,8 @@ const tick = async (ms: number) => {
 describe('ChallengeBox', () => {
   beforeEach(() => {
     fetchJson.mockReset();
+    sendEventMock.mockReset();
+    mockSubmitOutcome = {attemptNumber: 1};
   });
 
   it('shows the waiting-for-feedback text and image once the response is submitted', async () => {
@@ -132,7 +200,6 @@ describe('ChallengeBox', () => {
         lessonId={42}
         challenge={fakeChallenge}
         challengeType={ChallengeTypes.WHITEBOARD}
-        challengeSetCallback={jest.fn()}
       />
     );
     await submitWhiteboardChallenge();
@@ -143,6 +210,68 @@ describe('ChallengeBox', () => {
       ).toBeInTheDocument()
     );
     expect(document.querySelector('svg')).toBeInTheDocument();
+  });
+
+  it('returns to composing when the submit fails', async () => {
+    mockSubmitOutcome = {error: 'Could not capture your drawing.'};
+
+    render(
+      <ChallengeBox
+        lessonId={42}
+        challenge={fakeChallenge}
+        challengeType={ChallengeTypes.WHITEBOARD}
+      />
+    );
+    await submitWhiteboardChallenge();
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('Could not capture your drawing.')
+      ).toBeInTheDocument()
+    );
+    expect(
+      screen.queryByText('Tutor is writing feedback...')
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Submit'})).toBeEnabled();
+    expect(
+      screen.getByPlaceholderText('Write your explanation here')
+    ).toBeEnabled();
+  });
+
+  it('shows a canned message and stops polling when the feedback is flagged', async () => {
+    jest.useFakeTimers();
+    fetchJson.mockResolvedValue({
+      value: fakeChallengeResponse({evaluation_status: 'feedback_violation'}),
+    });
+
+    render(
+      <ChallengeBox
+        lessonId={42}
+        challenge={fakeChallenge}
+        challengeType={ChallengeTypes.WHITEBOARD}
+      />
+    );
+    await submitWhiteboardChallenge();
+    await waitFor(() =>
+      expect(
+        screen.getByText('Tutor is writing feedback...')
+      ).toBeInTheDocument()
+    );
+
+    await tick(2000);
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          'Sorry, my feedback was flagged by our content moderation policy. Please try submitting again.'
+        )
+      ).toBeInTheDocument()
+    );
+    expect(
+      screen.queryByText('Tutor is writing feedback...')
+    ).not.toBeInTheDocument();
+
+    jest.useRealTimers();
   });
 
   it('displays the feedback once evaluation succeeds', async () => {
@@ -159,7 +288,6 @@ describe('ChallengeBox', () => {
         lessonId={42}
         challenge={fakeChallenge}
         challengeType={ChallengeTypes.WHITEBOARD}
-        challengeSetCallback={jest.fn()}
       />
     );
     await submitWhiteboardChallenge();
@@ -219,7 +347,6 @@ describe('ChallengeBox', () => {
         lessonId={42}
         challenge={fakeChallenge}
         challengeType={ChallengeTypes.WHITEBOARD}
-        challengeSetCallback={jest.fn()}
       />
     );
     await submitWhiteboardChallenge();
@@ -284,7 +411,6 @@ describe('ChallengeBox', () => {
         lessonId={42}
         challenge={fakeChallenge}
         challengeType={ChallengeTypes.WHITEBOARD}
-        challengeSetCallback={jest.fn()}
       />
     );
     await submitWhiteboardChallenge();
@@ -337,7 +463,6 @@ describe('ChallengeBox', () => {
         lessonId={42}
         challenge={fakeChallenge}
         challengeType={ChallengeTypes.WHITEBOARD}
-        challengeSetCallback={jest.fn()}
       />
     );
 
@@ -372,7 +497,6 @@ describe('ChallengeBox', () => {
         lessonId={42}
         challenge={fakeChallenge}
         challengeType={ChallengeTypes.WHITEBOARD}
-        challengeSetCallback={jest.fn()}
       />
     );
 
@@ -399,7 +523,6 @@ describe('ChallengeBox', () => {
         lessonId={42}
         challenge={fakeChallenge}
         challengeType={ChallengeTypes.WHITEBOARD}
-        challengeSetCallback={jest.fn()}
       />
     );
 
@@ -414,5 +537,175 @@ describe('ChallengeBox', () => {
     expect(
       screen.getByRole('button', {name: 'Start Recording'})
     ).toBeInTheDocument();
+  });
+
+  // Edit, record, preview, and back to edit
+  describe('video challenges', () => {
+    it('offers recording straight away, with nothing yet to submit', async () => {
+      await renderVideoChallenge();
+
+      expect(
+        screen.getByRole('button', {name: 'Start Recording'})
+      ).toBeInTheDocument();
+      // No explanation modality to pick: those belong to whiteboard.
+      expect(
+        screen.queryByRole('button', {name: 'Audio'})
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', {name: 'Text'})
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', {name: 'Submit'})
+      ).not.toBeInTheDocument();
+    });
+
+    it('walks the button from start, to stop, to editing the take', async () => {
+      await renderVideoChallenge();
+
+      fireEvent.click(screen.getByRole('button', {name: 'Start Recording'}));
+      expect(
+        screen.getByRole('button', {name: 'Stop Recording'})
+      ).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', {name: 'Stop Recording'}));
+      await act(async () => {});
+      expect(
+        screen.getByRole('button', {name: 'Edit and Record Again'})
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', {name: 'Submit'})).toBeEnabled();
+    });
+
+    it('returns to the live canvas, take discarded, on Edit and Record Again', async () => {
+      await renderVideoChallenge();
+      await recordVideo();
+
+      fireEvent.click(
+        screen.getByRole('button', {name: 'Edit and Record Again'})
+      );
+
+      expect(
+        screen.getByRole('button', {name: 'Start Recording'})
+      ).toBeInTheDocument();
+      expect(screen.getByText('canvas mode: edit')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', {name: 'Submit'})
+      ).not.toBeInTheDocument();
+    });
+
+    it('records a second take after editing', async () => {
+      await renderVideoChallenge();
+      await recordVideo();
+      fireEvent.click(
+        screen.getByRole('button', {name: 'Edit and Record Again'})
+      );
+      await recordVideo();
+
+      expect(screen.getByText('canvas mode: preview')).toBeInTheDocument();
+      expect(screen.getByRole('button', {name: 'Submit'})).toBeEnabled();
+    });
+  });
+
+  describe('Tutor+ analytics', () => {
+    const renderWhiteboardChallenge = () =>
+      render(
+        <ChallengeBox
+          lessonId={42}
+          challenge={fakeChallenge}
+          challengeType={ChallengeTypes.WHITEBOARD}
+        />
+      );
+
+    it("reports a successful submit with the server's attempt number", async () => {
+      fetchJson.mockResolvedValue({value: fakeChallengeResponse()});
+      mockSubmitOutcome = {attemptNumber: 3};
+
+      renderWhiteboardChallenge();
+      await submitWhiteboardChallenge();
+
+      await waitFor(() =>
+        expect(sendEventMock).toHaveBeenCalledWith(
+          EVENTS.TUTOR_PLUS_CHALLENGE_SUBMITTED,
+          {
+            lesson_id: 42,
+            challenge_id: fakeChallenge.id,
+            type: ChallengeTypes.WHITEBOARD,
+            attempt_number: 3,
+            duration_seconds: expect.any(Number),
+          }
+        )
+      );
+    });
+
+    it('does not report a submit that fails', async () => {
+      mockSubmitOutcome = {error: 'Could not capture your drawing.'};
+
+      renderWhiteboardChallenge();
+      await submitWhiteboardChallenge();
+
+      await waitFor(() =>
+        expect(
+          screen.getByText('Could not capture your drawing.')
+        ).toBeInTheDocument()
+      );
+      expect(sendEventMock).not.toHaveBeenCalledWith(
+        EVENTS.TUTOR_PLUS_CHALLENGE_SUBMITTED,
+        expect.anything()
+      );
+    });
+
+    it('reports Start over, noting whether there was work to lose', async () => {
+      renderWhiteboardChallenge();
+      await waitFor(() =>
+        expect(
+          screen.getByText('Draw a flowchart of the algorithm.')
+        ).toBeInTheDocument()
+      );
+
+      fireEvent.click(screen.getByRole('button', {name: 'Start over'}));
+      expect(sendEventMock).toHaveBeenLastCalledWith(
+        EVENTS.TUTOR_PLUS_CHALLENGE_RESTARTED,
+        {
+          lesson_id: 42,
+          challenge_id: fakeChallenge.id,
+          action: 'start_over',
+          had_work: false,
+        }
+      );
+
+      fireEvent.click(screen.getByRole('button', {name: 'Text'}));
+      fireEvent.click(screen.getByRole('button', {name: 'Draw something'}));
+      fireEvent.click(screen.getByRole('button', {name: 'Start over'}));
+      expect(sendEventMock).toHaveBeenLastCalledWith(
+        EVENTS.TUTOR_PLUS_CHALLENGE_RESTARTED,
+        {
+          lesson_id: 42,
+          challenge_id: fakeChallenge.id,
+          action: 'start_over',
+          had_work: true,
+        }
+      );
+    });
+
+    it('reports Choose a different challenge', async () => {
+      renderWhiteboardChallenge();
+      await waitFor(() =>
+        expect(
+          screen.getByText('Draw a flowchart of the algorithm.')
+        ).toBeInTheDocument()
+      );
+
+      fireEvent.click(
+        screen.getByRole('button', {name: 'Choose a different challenge'})
+      );
+      expect(sendEventMock).toHaveBeenCalledWith(
+        EVENTS.TUTOR_PLUS_CHALLENGE_RESTARTED,
+        {
+          lesson_id: 42,
+          challenge_id: fakeChallenge.id,
+          action: 'choose_different',
+          had_work: false,
+        }
+      );
+    });
   });
 });

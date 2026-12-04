@@ -5,6 +5,8 @@ class LessonsController < ApplicationController
 
   before_action :require_levelbuilder_mode_or_test_env, except: [:index, :show, :student_lesson_plan, :level_properties, :level_properties_by_id, :tutor, :tutor_gallery]
   before_action :authenticate_user!, only: [:tutor, :tutor_gallery]
+  before_action(only: [:tutor, :tutor_gallery]) {head :forbidden unless current_user.can_use_lesson_deep_dive?}
+  before_action(only: :tutor_gallery) {head :forbidden unless current_user.can_use_lesson_deep_dive_challenges?}
   before_action :disallow_legacy_script_levels, only: [:edit, :update]
   before_action :disable_session_for_cached_pages, only: [:show]
   before_action :redirect_to_canonical_path, only: [:show, :student_lesson_plan]
@@ -94,15 +96,12 @@ class LessonsController < ApplicationController
 
   # GET /s/:script_name_or_id/lessons/:lesson_position/tutor
   # GET /courses/:course_course_name/units/:unit_position/lessons/:lesson_position/tutor
+  # GET /s/:script_name_or_id/lessons/:lesson_position/tutor/*path (deep-dive screen sub-routes)
   def tutor
     view_options(full_width: true, no_padding_container: true, no_footer: true)
     unit_context = get_unit_context(params)
     script = unit_context[:unit]
-
-    @lesson = script.lessons.find do |l|
-      l.has_lesson_plan && l.relative_position == params[:lesson_position].to_i
-    end
-    return render_404 unless @lesson&.lesson_tutor_available?
+    return render_404 unless find_tutor_lesson(script)
     unit_group_unit = unit_context[:unit_group_unit]
     unit_label = unit_group_unit ? "Unit #{unit_group_unit.position}" : nil
     json_videos = JSONVideo.joins(:objectives).where(objectives: {lesson_id: @lesson.id}).distinct
@@ -120,6 +119,8 @@ class LessonsController < ApplicationController
       timeSpentSeconds: lesson_time_spent(@lesson.id, current_user&.id),
       unitLabel: unit_label
     }
+    @tutor_gallery_data = build_tutor_gallery_data(script, unit_context)
+    render 'tutor'
   end
 
   # GET /s/:script_name_or_id/lessons/:lesson_position/tutor/gallery
@@ -133,25 +134,10 @@ class LessonsController < ApplicationController
     view_options(full_width: true, no_padding_container: true, no_footer: true)
     unit_context = get_unit_context(params)
     script = unit_context[:unit]
+    return render_404 unless find_tutor_lesson(script)
 
-    @lesson = script.lessons.find do |l|
-      l.has_lesson_plan && l.relative_position == params[:lesson_position].to_i
-    end
-    return render_404 unless @lesson&.lesson_tutor_available?
-
-    unit_group = unit_context[:unit_group] || script.original_unit_group
-    units = unit_group ? unit_group.default_units : [script]
-    sections = (current_user.sections_instructed + current_user.sections_as_student).uniq
-
-    @tutor_gallery_data = {
-      currentUnitId: script.id,
-      units: units.map.with_index(1) do |unit, position|
-        # link lets the project page build lesson URLs within the unit,
-        # e.g. the "Respond again" button's path back to the challenge.
-        {id: unit.id, name: unit.localized_title, position: position, link: unit.link}
-      end,
-      sections: sections.map {|section| {id: section.id, name: section.name}},
-    }
+    @tutor_gallery_data = build_tutor_gallery_data(script, unit_context)
+    render 'tutor'
   end
 
   # GET /s/:script_name_or_id/lessons/:lesson_position/edit
@@ -246,12 +232,42 @@ class LessonsController < ApplicationController
       @lesson.programming_expressions = programming_expressions.compact
       @lesson.jit_pl_concepts = jit_pl_concepts
       @lesson.update!(lesson_params.except(:resources, :vocabularies, :objectives, :standards, :opportunity_standards, :programming_expressions, :jit_pl_concept_ids, :original_lesson_data))
+      previous_level_ids_by_script_level_id = @lesson.script_levels.includes(:levels).to_h {|sl| [sl.id, sl.level_ids]}
       @lesson.update_activities(JSON.parse(params[:activities])) if params[:activities]
-      @lesson.update_objectives(JSON.parse(params[:objectives])) if params[:objectives]
+      @lesson.update_objectives(JSON.parse(params[:objectives]), previous_level_ids_by_script_level_id) if params[:objectives]
 
       if @lesson.lockable
-        msg = "The last level in a lockable lesson must be a LevelGroup and an assessment."
-        raise msg unless @lesson.script_levels.last.assessment && @lesson.script_levels.last.level.type == 'LevelGroup'
+        last_script_level = @lesson.script_levels.last
+        last_level = last_script_level.level
+        unless last_script_level.assessment && (last_level.type == 'LevelGroup' || (last_level.is_a?(Quiz) && last_level.exam?))
+          @lesson.errors.add(:base, "The last level in a lockable lesson must be a LevelGroup or an exam Quiz, with its Assessment checkbox checked.")
+          raise ActiveRecord::RecordInvalid.new(@lesson)
+        end
+      end
+
+      script_levels = @lesson.script_levels.includes(:levels)
+      exam_script_levels = script_levels.select(&:exam_quiz?)
+      problems = []
+      if exam_script_levels.any?
+        problems << "the lesson is not lockable" unless @lesson.lockable
+        misplaced_exam_script_levels = exam_script_levels - [@lesson.script_levels.last]
+        misplaced_exam_script_levels.each do |script_level|
+          exam = script_level.levels.find {|level| level.is_a?(Quiz) && level.exam?}
+          problems << "#{exam.name.dump} is not the last level"
+        end
+      end
+      if @lesson.lockable
+        script_levels.flat_map(&:levels).each do |level|
+          problems << "#{level.name.dump} is not an exam" if level.is_a?(Quiz) && !level.exam?
+          next unless level.is_a?(BubbleChoice)
+          level.sublevels.each do |sublevel|
+            problems << "#{sublevel.name.dump} is a sublevel of #{level.name.dump}" if sublevel.is_a?(Quiz)
+          end
+        end
+      end
+      if problems.any?
+        @lesson.errors.add(:base, "An exam Quiz must be the last level of a lockable lesson, and no other Quiz may be in one: #{problems.join('; ')}.")
+        raise ActiveRecord::RecordInvalid.new(@lesson)
       end
 
       @lesson.script.prevent_new_duplicate_levels(old_dup_level_keys)
@@ -323,6 +339,20 @@ class LessonsController < ApplicationController
 
   # We have two urls you can use to edit a lesson with a lesson plan. This does the
   # work for both of them to prepare the data for editing
+  # Sets @lesson from the request params and returns true if it exists and has
+  # tutor content available; returns false otherwise (caller should render 404).
+  private def find_tutor_lesson(script)
+    @lesson = script.lessons.find do |l|
+      l.has_lesson_plan && l.relative_position == params[:lesson_position].to_i
+    end
+    @lesson&.lesson_tutor_available?
+  end
+
+  private def build_tutor_gallery_data(script, unit_context)
+    unit_group = unit_context[:unit_group] || script.original_unit_group
+    @lesson.summarize_for_tutor_gallery(current_user, unit_group)
+  end
+
   private def setup_edit
     @lesson_data = @lesson.summarize_for_lesson_edit
     # Return an empty list, because computing the list of related lessons here

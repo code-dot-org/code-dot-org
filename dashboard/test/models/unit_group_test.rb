@@ -18,10 +18,10 @@ class UnitGroupTest < ActiveSupport::TestCase
       @@course_cache ||= UnitGroup.course_cache_to_cache
       UnitGroup.course_cache
 
-      # NOTE: ActiveRecord collection association still references an active DB connection,
-      # even when the data is already eager loaded.
-      # Best we can do is ensure that no queries are executed on the active connection.
-      ActiveRecord::Base.connection.stubs(:execute).raises 'Database disconnected'
+      # ActiveRecord collection association still references an active DB
+      # connection, even when the data is already eager loaded. Best we can do
+      # is ensure that no queries are executed on the active connection.
+      ActiveRecord::Base.connection.stubs(:raw_execute).raises('Database disconnected')
     end
 
     test "get_from_cache uses cache" do
@@ -569,7 +569,7 @@ class UnitGroupTest < ActiveSupport::TestCase
                   :description_teacher, :version_title, :scripts, :teacher_resources,
                   :student_resources, :is_migrated, :has_verified_resources, :numbered_units, :course_versions, :show_assign_button,
                   :announcements, :course_offering_id, :course_version_id, :course_path, :course_offering_edit_path,
-                  :ai_chat_tools_dependency], summary.keys
+                  :ai_chat_tools_dependency, :requires_inaccessible_ai_models], summary.keys
     assert_equal 'my-unit-group', summary[:name]
     assert_equal 'my-unit-group-title', summary[:title]
     assert_equal 'short description', summary[:description_short]
@@ -1180,8 +1180,22 @@ class UnitGroupTest < ActiveSupport::TestCase
 
     unit.levels.first.update!(ai_tutor_available: true)
 
+    # The answer is memoized per instance, so ask a fresh one.
+    unit_group = UnitGroup.find(unit_group.id)
     assert unit_group.has_ai_chat_tools?
     refute unit_group.requires_ai_chat_tools?
+  end
+
+  test 'has_ai_chat_tools? and requires_ai_chat_tools? query once per instance' do
+    unit = create(:unit, :with_levels, levels_count: 1)
+    unit_group = create(:unit_group, :with_unit, unit: unit)
+
+    refute unit_group.has_ai_chat_tools?
+    refute unit_group.requires_ai_chat_tools?
+    assert_queries(0) do
+      refute unit_group.has_ai_chat_tools?
+      refute unit_group.requires_ai_chat_tools?
+    end
   end
 
   test 'requires_ai_chat_tools? returns true for essential ai chat level types' do

@@ -1,11 +1,12 @@
 import {ThemeProvider} from '@code-dot-org/component-library/common/contexts';
-import {render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React from 'react';
 import {Provider} from 'react-redux';
 import {Store} from 'redux';
 
 import lab, {setValidationState} from '@cdo/apps/lab2/lab2Redux';
+import continueOrFinishLesson from '@cdo/apps/lab2/progress/continueOrFinishLesson';
 import lab2Project, {
   setViewingAiTutorVersion,
 } from '@cdo/apps/lab2/redux/lab2ProjectRedux';
@@ -13,6 +14,10 @@ import predictLevel, {
   setHasSubmittedResponse,
 } from '@cdo/apps/lab2/redux/predictLevelRedux';
 import {LevelProperties} from '@cdo/apps/lab2/types';
+import {
+  ExternalNavigation,
+  ExternalNavigationContext,
+} from '@cdo/apps/lab2/views/components/Instructions/ExternalNavigationContext';
 import NavigationArea from '@cdo/apps/lab2/views/components/Instructions/NavigationArea';
 import {
   getStore,
@@ -21,6 +26,7 @@ import {
   stubRedux,
 } from '@cdo/apps/redux';
 import {LevelStatus} from '@cdo/generated-scripts/sharedConstants';
+import commonI18n from '@cdo/locale';
 
 // Minimal prop shapes for mock child components.
 interface ContinueButtonMockProps {
@@ -28,6 +34,10 @@ interface ContinueButtonMockProps {
   disabled?: boolean;
   tooltipMessage?: string;
   hideIfDisabled?: boolean;
+  endIcon?: React.ReactNode;
+  buttonColor?: string;
+  size?: string;
+  onContinue: () => void;
 }
 interface SubmitButtonMockProps {
   enabled: boolean;
@@ -44,17 +54,30 @@ jest.mock(
       children,
       disabled,
       tooltipMessage,
+      endIcon,
+      buttonColor,
+      size,
+      onContinue,
     }: ContinueButtonMockProps) => (
       <button
         type="button"
         data-disabled={String(disabled)}
         data-tooltip={tooltipMessage}
+        data-button-color={buttonColor}
+        data-size={size}
+        onClick={onContinue}
       >
+        {endIcon}
         {children}
       </button>
     ),
   })
 );
+
+jest.mock('@cdo/apps/lab2/progress/continueOrFinishLesson', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({type: 'test/continueOrFinishLesson'})),
+}));
 
 jest.mock('@cdo/apps/lab2/views/components/Instructions/SubmitButton', () => ({
   __esModule: true,
@@ -162,6 +185,220 @@ describe('NavigationArea', () => {
     );
   }
 
+  describe('with external navigation', () => {
+    function renderWithHost(
+      navigation: ExternalNavigation,
+      props: Partial<Parameters<typeof NavigationArea>[0]> = {}
+    ) {
+      const defaultProps = {
+        levelProperties: makeLevelProperties(),
+        isRunning: false,
+        hasRun: false,
+        hasEdited: false,
+      };
+      return render(
+        <ThemeProvider>
+          <Provider store={store}>
+            <ExternalNavigationContext.Provider value={navigation}>
+              <NavigationArea {...defaultProps} {...props} />
+            </ExternalNavigationContext.Provider>
+          </Provider>
+        </ThemeProvider>
+      );
+    }
+
+    it("shows the host's label, or the lesson's own Continue or Finish without one", () => {
+      const {unmount} = renderWithHost({
+        label: 'Complete checkpoint',
+        enabled: true,
+        onContinue: jest.fn(),
+      });
+      expect(screen.getByRole('button')).toHaveTextContent(
+        'Complete checkpoint'
+      );
+      unmount();
+
+      renderWithHost({enabled: true, onContinue: jest.fn()});
+      expect(screen.getByRole('button')).toHaveTextContent(
+        commonI18n.continue()
+      );
+    });
+
+    it("follows the host's gate instead of the level's rules", () => {
+      // Validation unsatisfied would disable Continue without a host.
+      store.dispatch(
+        setValidationState({
+          hasConditions: true,
+          satisfied: false,
+          message: null,
+          index: 0,
+        })
+      );
+      const {unmount} = renderWithHost({enabled: true, onContinue: jest.fn()});
+      expect(screen.getByRole('button')).toHaveAttribute(
+        'data-disabled',
+        'false'
+      );
+      unmount();
+
+      renderWithHost({
+        enabled: false,
+        tooltip: 'Check your work first',
+        onContinue: jest.fn(),
+      });
+      const button = screen.getByRole('button');
+      expect(button).toHaveAttribute('data-disabled', 'true');
+      expect(button).toHaveAttribute('data-tooltip', 'Check your work first');
+    });
+
+    it("shows the host's end icon, or the lesson's own without one", () => {
+      const {unmount} = renderWithHost({
+        enabled: true,
+        endIcon: <span role="img" aria-label="host icon" />,
+        onContinue: jest.fn(),
+      });
+      expect(screen.getByRole('img', {name: 'host icon'})).toBeInTheDocument();
+      unmount();
+
+      // The lesson's own icon is the arrow it shows when a level follows.
+      renderWithHost({enabled: true, onContinue: jest.fn()});
+      expect(screen.queryByRole('img', {name: 'host icon'})).toBeNull();
+    });
+
+    it("runs the host's action instead of continuing the lesson", () => {
+      const hostContinue = jest.fn();
+      renderWithHost({enabled: true, onContinue: hostContinue});
+
+      fireEvent.click(screen.getByRole('button'));
+
+      expect(hostContinue).toHaveBeenCalledTimes(1);
+      expect(continueOrFinishLesson).not.toHaveBeenCalled();
+    });
+
+    it('leaves a submittable level to its Submit button', () => {
+      renderWithHost(
+        {enabled: true, onContinue: jest.fn()},
+        {levelProperties: makeLevelProperties({submittable: true})}
+      );
+      expect(screen.getByRole('button')).toHaveTextContent('Submit');
+    });
+
+    describe('with a callout box', () => {
+      const callout = {
+        heading: 'Stuck or want to get better at something?',
+        body: 'Practice a skill on your skill map, then come back.',
+      };
+
+      it('renders the heading and body text', () => {
+        renderWithHost({
+          label: 'Practice skills',
+          enabled: true,
+          onContinue: jest.fn(),
+          callout,
+        });
+        expect(screen.getByText(callout.heading)).toBeInTheDocument();
+        expect(screen.getByText(callout.body)).toBeInTheDocument();
+      });
+
+      it('still renders the button inside the callout box', () => {
+        renderWithHost({
+          label: 'Practice skills',
+          enabled: true,
+          onContinue: jest.fn(),
+          callout,
+        });
+        expect(screen.getByRole('button')).toHaveTextContent('Practice skills');
+      });
+
+      it('calls onContinue when the button is clicked', () => {
+        const onContinue = jest.fn();
+        renderWithHost({enabled: true, onContinue, callout});
+
+        fireEvent.click(screen.getByRole('button'));
+
+        expect(onContinue).toHaveBeenCalledTimes(1);
+      });
+
+      it('does not render heading or body text without a callout', () => {
+        renderWithHost({enabled: true, onContinue: jest.fn()});
+        expect(screen.queryByText(callout.heading)).toBeNull();
+        expect(screen.queryByText(callout.body)).toBeNull();
+      });
+    });
+  });
+
+  describe('continuing without external navigation', () => {
+    it('continues the lesson', () => {
+      renderDefault();
+
+      fireEvent.click(screen.getByRole('button'));
+
+      expect(continueOrFinishLesson).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('announcing Continue', () => {
+    const READY = /Level complete! The .+ button is ready\./;
+    const nextFrame = () =>
+      new Promise(resolve => requestAnimationFrame(resolve));
+    const atLevel = (props: Partial<Parameters<typeof NavigationArea>[0]>) => (
+      <ThemeProvider>
+        <Provider store={store}>
+          <NavigationArea
+            levelProperties={makeLevelProperties()}
+            isRunning={false}
+            hasRun={false}
+            hasEdited={false}
+            {...props}
+          />
+        </Provider>
+      </ThemeProvider>
+    );
+
+    it('announces Continue once the checklist is done', async () => {
+      const {rerender} = render(
+        atLevel({objectivesDone: false, hideContinueIfDisabled: true})
+      );
+      expect(screen.queryByText(READY)).toBeNull();
+      rerender(atLevel({objectivesDone: true, hideContinueIfDisabled: true}));
+      expect(await screen.findByText(READY)).toBeInTheDocument();
+    });
+
+    it('announces on opening a level whose checklist is done', async () => {
+      render(atLevel({objectivesDone: true}));
+      expect(await screen.findByText(READY)).toBeInTheDocument();
+    });
+
+    it('announces again on entering another finished level', async () => {
+      const {rerender} = render(
+        atLevel({
+          levelProperties: makeLevelProperties({id: 1}),
+          objectivesDone: true,
+        })
+      );
+      expect(await screen.findByText(READY)).toBeInTheDocument();
+      rerender(
+        atLevel({
+          levelProperties: makeLevelProperties({id: 2}),
+          objectivesDone: true,
+        })
+      );
+      expect(screen.queryByText(READY)).toBeNull();
+      expect(await screen.findByText(READY)).toBeInTheDocument();
+    });
+
+    it('says nothing when Continue turns on without a checklist', async () => {
+      const {rerender} = render(atLevel({requireRun: true}));
+      rerender(atLevel({requireRun: true, hasRun: true}));
+      await act(nextFrame);
+      expect(screen.getByRole('button')).toHaveAttribute(
+        'data-disabled',
+        'false'
+      );
+      expect(screen.queryByText(READY)).toBeNull();
+    });
+  });
+
   describe('null rendering', () => {
     it('returns null when hideContinueIfDisabled=true, continue disabled, no feedback', () => {
       // requireRun=true and hasRun=false disables the continue button.
@@ -193,6 +430,16 @@ describe('NavigationArea', () => {
       expect(
         screen.queryByRole('button', {name: 'Submit'})
       ).not.toBeInTheDocument();
+    });
+
+    it('renders Continue small unless told otherwise', () => {
+      renderDefault();
+      expect(screen.getByRole('button')).toHaveAttribute('data-size', 'small');
+    });
+
+    it('renders Continue at the size it is given', () => {
+      renderDefault({continueButtonSize: 'medium'});
+      expect(screen.getByRole('button')).toHaveAttribute('data-size', 'medium');
     });
 
     it('renders SubmitButton when submittable=true', () => {
@@ -229,6 +476,17 @@ describe('NavigationArea', () => {
       expect(btn.dataset.tooltip).toBe('To continue, submit your prediction');
     });
 
+    it('waits for the checklist, then continues', () => {
+      renderDefault({objectivesDone: false});
+      let btn = getContinueButton();
+      expect(btn.dataset.disabled).toBe('true');
+      expect(btn.dataset.tooltip).toBe('To continue, finish the checklist');
+      document.body.innerHTML = '';
+      renderDefault({objectivesDone: true});
+      btn = getContinueButton();
+      expect(btn.dataset.disabled).toBe('false');
+    });
+
     it('is enabled when isPredictLevel and predict is submitted', () => {
       store.dispatch(setHasSubmittedResponse(true));
       renderDefault({
@@ -252,6 +510,19 @@ describe('NavigationArea', () => {
       const btn = getContinueButton();
       expect(btn.dataset.disabled).toBe('true');
       expect(btn.dataset.tooltip).toBe('To continue, validate your code');
+    });
+
+    it('shows validationTooltip in place of toContinueValidate', () => {
+      store.dispatch(
+        setValidationState({
+          hasConditions: true,
+          satisfied: false,
+          message: null,
+          index: 0,
+        })
+      );
+      renderDefault({validationTooltip: 'Train a model'});
+      expect(getContinueButton().dataset.tooltip).toBe('Train a model');
     });
 
     it('is enabled when validation is satisfied', () => {
@@ -604,6 +875,26 @@ describe('NavigationArea', () => {
       mockGetLessonCount.mockReturnValue(3);
       renderDefault({textVariant: 'simple'});
       expect(screen.getByRole('button', {name: 'Finish'})).toBeInTheDocument();
+    });
+  });
+
+  describe('continueButtonColor', () => {
+    it('colors Continue in the success green', () => {
+      renderDefault({continueButtonColor: 'success'});
+      expect(
+        screen.getByRole('button', {name: 'Continue to Level 2'})
+      ).toHaveAttribute('data-button-color', 'success');
+    });
+
+    it("leaves the last level's outlined Finish its own look", () => {
+      mockGetNextLevel.mockReturnValue(undefined);
+      renderDefault({
+        continueButtonColor: 'success',
+        levelProperties: makeLevelProperties({useSecondaryFinishButton: true}),
+      });
+      expect(screen.getByRole('button', {name: 'Finish'})).not.toHaveAttribute(
+        'data-button-color'
+      );
     });
   });
 });

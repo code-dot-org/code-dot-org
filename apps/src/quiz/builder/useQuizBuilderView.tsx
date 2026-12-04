@@ -2,27 +2,32 @@ import React, {useState} from 'react';
 
 import {LabProps} from '@cdo/apps/lab2/types';
 
-import {QuizLevelProperties, QuizViewContent, toBool} from '../types';
+import {QuizLevelProperties, QuizViewContent} from '../types';
+import {toBool} from '../utils';
 
 import QuizBuilderWorkspace from './QuizBuilderWorkspace';
-import QuizConfigurationPanel, {
-  QuizConfigurationData,
-} from './QuizConfigurationPanel';
+import QuizConfigurationPanel from './QuizConfigurationPanel';
+import {QuizConfigurationData} from './types';
 
 export default function useQuizBuilderView({
   levelProperties,
 }: LabProps): QuizViewContent {
   const {id: levelId, ...props} = levelProperties as QuizLevelProperties;
 
-  // Lifted so a Configuration save is reflected immediately elsewhere on
-  // this page, without a page reload - see QuizConfigurationPanel's onSaved.
-  const [quizConfig, setQuizConfig] = useState<QuizConfigurationData>({
+  const [savedConfig, setSavedConfig] = useState<QuizConfigurationData>(() => ({
     ...props,
     showCorrectness: toBool(props.showCorrectness),
     revealAnswerExplanation: toBool(props.revealAnswerExplanation),
     showIntroScreen: toBool(props.showIntroScreen),
     allowMultipleAttempts: toBool(props.allowMultipleAttempts),
-  });
+    showQuestionsAfterSubmit: toBool(props.showQuestionsAfterSubmit),
+  }));
+  // The configuration as edited in the panel and the intro screen card,
+  // saved with Save quiz.
+  const [configDraft, setConfigDraft] = useState(savedConfig);
+
+  const updateConfig = (fields: Partial<QuizConfigurationData>) =>
+    setConfigDraft(prev => ({...prev, ...fields}));
 
   return {
     resourcePanelProps: {
@@ -33,9 +38,8 @@ export default function useQuizBuilderView({
           icon: 'wrench',
           content: (
             <QuizConfigurationPanel
-              quizId={levelId}
-              initialValues={quizConfig}
-              onSaved={setQuizConfig}
+              values={configDraft}
+              onChange={updateConfig}
             />
           ),
         },
@@ -44,7 +48,11 @@ export default function useQuizBuilderView({
     workspaceContent: (
       <QuizBuilderWorkspace
         levelId={levelId}
-        quizTitle={quizConfig.displayName || levelProperties.name}
+        quizTitle={configDraft.displayName || levelProperties.name}
+        config={configDraft}
+        savedConfig={savedConfig}
+        onConfigChange={updateConfig}
+        onConfigSaved={fields => setSavedConfig(prev => ({...prev, ...fields}))}
       />
     ),
   };

@@ -1,21 +1,24 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import {Button as MuiButton, Typography} from '@mui/material';
-import classNames from 'classnames';
-import React, {FC, useCallback, useEffect, useRef, useState} from 'react';
-
-import HttpClient from '@cdo/apps/util/HttpClient';
-import {ChallengeTypes} from '@cdo/generated-scripts/sharedConstants';
-import aiTutorAvatar from '@cdo/static/tutor/ai-tutor-avatar.png';
-
-import ProjectDetailsCard from '../../gallery/ProjectDetailsCard';
-import {ChallengeResponseDetail} from '../../gallery/types';
 import {
   Challenge,
   ChallengeResponse,
+  ChallengeResponseDetail,
   challengeResponseValidator,
   EvaluationStatus,
   ExplanationTypes,
-} from '../types';
+  ProjectDetailsCard,
+} from '@code-dot-org/lesson-deep-dive';
+import {Button as MuiButton, Typography} from '@mui/material';
+import classNames from 'classnames';
+import React, {FC, useCallback, useEffect, useRef, useState} from 'react';
+import {useNavigate} from 'react-router-dom';
+
+import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
+import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
+import HttpClient from '@cdo/apps/util/HttpClient';
+import {ChallengeTypes} from '@cdo/generated-scripts/sharedConstants';
+
+import SparklePulse from '../Animations/SparklePulse';
 
 import VideoChallenge from './VideoChallenge';
 import WhiteboardChallenge from './WhiteboardChallenge';
@@ -32,26 +35,25 @@ interface ChallengeBoxProps {
   lessonId: number;
   challenge: Challenge;
   challengeType: string;
-  challengeSetCallback: (
-    pickedChallenge: Challenge | null,
-    pickedChallengeType: string | null
-  ) => void;
 }
 
 // Terminal evaluation_status values that map to a student-facing error
 // message. 'queued' and 'running' are not terminal (polling continues);
 // 'success' is terminal but its text comes from student_feedback, not here.
 const EVALUATION_ERROR_MESSAGES: Record<string, string> = {
-  pii_violation: 'This challenge response contains personal information',
-  profanity_violation: 'This challenge response contains profanity',
-  failure: 'An error occured during evaluation',
+  pii_violation:
+    "Sorry, I can't write feedback about this because it contains personal information. Please make changes and submit again.",
+  profanity_violation:
+    "Sorry, I can't write feedback about this because it was flagged by our content moderation policy. Please make changes and submit again.",
+  feedback_violation:
+    'Sorry, my feedback was flagged by our content moderation policy. Please try submitting again.',
+  failure: 'An error occurred during evaluation',
 };
 
 const ChallengeBox: FC<ChallengeBoxProps> = ({
   lessonId,
   challenge,
   challengeType,
-  challengeSetCallback,
 }) => {
   const [submitted, setSubmitted] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -73,15 +75,33 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
   );
   const [challengeResponse, setChallengeResponse] =
     useState<ChallengeResponse | null>(null);
+  // An evaluation result held back until the waiting animation comes to rest.
+  const [pendingOutcome, setPendingOutcome] = useState<{
+    response: ChallengeResponse;
+    status: string;
+    text: string | null;
+  } | null>(null);
 
   // "Submit" lives in the bottom bar, but the work being submitted
   // (the drawing, or the recording) lives in the active modality component.
   // The modality reports whether it can be submitted through
   // onSubmittableChange, and registers its submit/reset handlers on these
-  // refs so the top bar can drive them.
+  // refs so the top bar can drive them. Submit resolves the server's
+  // attempt number once the response is saved, or null on failure.
   const [canSubmit, setCanSubmit] = useState(false);
-  const submitRef = useRef<(() => void | Promise<void>) | null>(null);
+  const submitRef = useRef<(() => Promise<number | null>) | null>(null);
   const resetRef = useRef<(() => void) | null>(null);
+
+  const startTimeRef = useRef(Date.now());
+
+  const logRestart = (action: 'choose_different' | 'start_over') => {
+    analyticsReporter.sendEvent(EVENTS.TUTOR_PLUS_CHALLENGE_RESTARTED, {
+      lesson_id: lessonId,
+      challenge_id: challenge.id,
+      action,
+      had_work: canSubmit || compositionState !== CompositionStates.INITIAL,
+    });
+  };
 
   // Video challenges are recordings top to bottom, so the record button
   // always applies; whiteboard challenges only need it for an audio
@@ -89,6 +109,17 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
   const isRecordable =
     challengeType === ChallengeTypes.VIDEO ||
     explanationType === ExplanationTypes.AUDIO;
+  // Video previews return to edit first; audio re-records in one click
+  const isVideoPreview =
+    challengeType === ChallengeTypes.VIDEO && hasRecording && !isRecording;
+
+  const handleRecordClick = () => {
+    if (isVideoPreview) {
+      setHasRecording(false);
+    } else {
+      setIsRecording(!isRecording);
+    }
+  };
 
   // Both challenge modalities report submission through this callback; the
   // confirmation dialog is shared here rather than duplicated per modality.
@@ -152,13 +183,8 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
             if (!outcome) {
               return;
             }
-            setChallengeResponse(value);
             setPolling(false);
-            setShowConfirmation(false);
-            setEvaluationStatus(outcome.status);
-            setEvaluationText(outcome.text);
-            setEvaluationDatetime(formatTimestamp(value.created_at));
-            setCompositionState(CompositionStates.VIEWING_FEEDBACK);
+            setPendingOutcome({response: value, ...outcome});
           })
           .catch(error => {
             console.error(error);
@@ -171,10 +197,25 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
     }
   }, [polling, evaluationStatus, challengeResponseId]);
 
+  const revealOutcome = () => {
+    if (!pendingOutcome) {
+      return;
+    }
+    setChallengeResponse(pendingOutcome.response);
+    setShowConfirmation(false);
+    setEvaluationStatus(pendingOutcome.status);
+    setEvaluationText(pendingOutcome.text);
+    setEvaluationDatetime(formatTimestamp(pendingOutcome.response.created_at));
+    setCompositionState(CompositionStates.VIEWING_FEEDBACK);
+    setPendingOutcome(null);
+  };
+
   // "Start over" clears the current attempt: the parent resets the shared
   // submission/feedback state, and the active modality clears its own work
   // (the drawing or the recording) through the registered reset handler.
   const handleStartOver = () => {
+    logRestart('start_over');
+    startTimeRef.current = Date.now();
     resetRef.current?.();
     setSubmitted(false);
     setShowConfirmation(false);
@@ -188,6 +229,7 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
     setCanSubmit(false);
     setCompositionState(CompositionStates.INITIAL);
     setChallengeResponse(null);
+    setPendingOutcome(null);
   };
 
   const handleIteration = () => {
@@ -201,12 +243,29 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
     setChallengeResponse(null);
   };
 
-  // The gallery is a sibling Rails page one segment below the current tutor
-  // page: .../lessons/<n>/tutor -> .../lessons/<n>/tutor/gallery.
-  const handleViewGallery = () => {
-    const base = window.location.pathname.replace(/\/$/, '');
-    window.location.href = `${base}/gallery`;
+  // On failure the modality shows its own error; return to composing.
+  const handleSubmitClick = async () => {
+    setShowConfirmation(true);
+    const attemptNumber = await submitRef.current?.();
+    if (!attemptNumber) {
+      setShowConfirmation(false);
+      return;
+    }
+    analyticsReporter.sendEvent(EVENTS.TUTOR_PLUS_CHALLENGE_SUBMITTED, {
+      lesson_id: lessonId,
+      challenge_id: challenge.id,
+      type: challengeType,
+      attempt_number: attemptNumber,
+      duration_seconds: Math.round((Date.now() - startTimeRef.current) / 1000),
+    });
   };
+
+  const navigate = useNavigate();
+  const handleChooseDifferent = () => {
+    logRestart('choose_different');
+    navigate('/intervention');
+  };
+  const handleViewGallery = () => navigate('/gallery');
 
   const switchExplanationType = (type: string) => {
     setIsRecording(false);
@@ -232,17 +291,11 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
           </div>
           {showConfirmation ? (
             <div className={styles.waitingDisplay}>
-              <svg width="81" height="77" viewBox="0 0 81 77" fill="none">
-                <circle cx="42.7176" cy="13.12" r="13.12" fill="#34BD43" />
-                <path
-                  d="M58.5385 14.9649C60.1166 12.2316 64.0619 12.2316 65.6399 14.9649L79.754 39.4111C81.332 42.1445 79.3594 45.5611 76.2033 45.5611H47.9752C44.8191 45.5611 42.8464 42.1445 44.4245 39.4111L58.5385 14.9649Z"
-                  fill="#4C42CF"
-                />
-                <path
-                  d="M19.0937 22.7066C18.3039 21.8763 17.08 21.6292 16.0295 22.0782C14.979 22.5273 14.312 23.5828 14.3665 24.7274L15.2591 44.0513L1.26111 57.4029C0.430805 58.1927 0.183651 59.4165 0.632714 60.467C1.08178 61.5175 2.13724 62.1846 3.28188 62.1301L22.6103 61.248L35.9724 75.2415C36.7472 76.0658 37.971 76.3129 39.0215 75.8639C40.072 75.4148 40.7391 74.3594 40.6846 73.2147L39.8025 53.8863L53.796 40.5242C54.6203 39.7494 54.8674 38.5256 54.4184 37.4751C53.9693 36.4246 52.9138 35.7575 51.7692 35.812L32.4453 36.7046L19.0937 22.7066Z"
-                  fill="#0099F3"
-                />
-              </svg>
+              <SparklePulse
+                size={96}
+                phase={pendingOutcome ? 'ready' : 'thinking'}
+                onStopped={revealOutcome}
+              />
               <Typography variant="body3">
                 Tutor is writing feedback...
               </Typography>
@@ -273,7 +326,12 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
                     <div className={styles.feedbackWidget}>
                       <div className={styles.feedbackHeader}>
                         <div className={styles.feedbackAvatar}>
-                          <img src={aiTutorAvatar} alt="" />
+                          <FontAwesomeV6Icon
+                            iconFamily="kit"
+                            iconStyle="solid"
+                            iconName="tutor"
+                            className={styles.feedbackAvatarIcon}
+                          />
                         </div>
                         <div className={styles.feedbackHeaderContent}>
                           <Typography variant="body3">Tutor</Typography>
@@ -415,9 +473,7 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
                   startIcon={
                     <FontAwesomeV6Icon iconStyle="solid" iconName="check" />
                   }
-                  onClick={() => {
-                    challengeSetCallback(null, null);
-                  }}
+                  onClick={() => navigate('/intervention')}
                   disabled={showConfirmation}
                 >
                   I'm done
@@ -438,9 +494,7 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
                       iconName="arrow-left"
                     />
                   }
-                  onClick={() => {
-                    challengeSetCallback(null, null);
-                  }}
+                  onClick={handleChooseDifferent}
                 >
                   Choose a different challenge
                 </MuiButton>
@@ -570,10 +624,12 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
                     }
                     variant="contained"
                     disabled={showConfirmation}
-                    onClick={() => setIsRecording(!isRecording)}
+                    onClick={handleRecordClick}
                   >
                     {isRecording
                       ? 'Stop Recording'
+                      : isVideoPreview
+                      ? 'Edit and Record Again'
                       : hasRecording
                       ? 'Record Again'
                       : 'Start Recording'}
@@ -586,10 +642,7 @@ const ChallengeBox: FC<ChallengeBoxProps> = ({
                     size="medium"
                     className={styles.submitButton}
                     disabled={!canSubmit}
-                    onClick={() => {
-                      setShowConfirmation(true);
-                      submitRef.current?.();
-                    }}
+                    onClick={handleSubmitClick}
                   >
                     Submit
                   </MuiButton>

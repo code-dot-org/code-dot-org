@@ -399,10 +399,38 @@ class ApiController < ApplicationController
     render json: student_progress.unshift(teacher_progress)
   end
 
+  # POST /api/mass_progress_reset
+  # Deletes progress for every (student, unit) pair in the given lists. Only
+  # allowed for students who are currently in one of the signed-in teacher's
+  # sections, and never for demo students.
+  def mass_progress_reset
+    return head :forbidden unless current_user
+
+    unit_ids = parse_id_list(params[:unit_ids])
+    student_ids = parse_id_list(params[:student_ids])
+
+    if unit_ids.blank? || student_ids.blank?
+      return render json: {error: 'unit_ids and student_ids must be non-empty arrays of integer ids'}, status: :bad_request
+    end
+
+    authorized_student_ids = current_user.students.where(id: student_ids).distinct.pluck(:id)
+    return head :forbidden unless authorized_student_ids.sort == student_ids.uniq.sort
+
+    # Every teacher's demo section shares the same demo students, so their
+    # progress is not one teacher's to delete.
+    if Policies::DemoSections.any_demo_student_durable?(authorized_student_ids)
+      return render json: {error: 'Cannot reset progress for demo students'}, status: :forbidden
+    end
+
+    User.delete_progress_for_units(user_ids: authorized_student_ids, unit_ids: unit_ids)
+
+    render json: {success: true}
+  end
+
   # Get /api/teacher_panel_section
   def teacher_panel_section
     prevent_caching
-    teacher_sections = current_user&.sections_instructed&.where(hidden: false)
+    teacher_sections = current_user&.sections_instructed
 
     if teacher_sections.blank?
       head :no_content
@@ -412,14 +440,18 @@ class ApiController < ApplicationController
     section_id = params[:section_id].present? ? params[:section_id].to_i : nil
 
     if section_id
+      # An explicitly named section is served even when archived (hidden).
       section = teacher_sections.find_by(id: section_id)
       if section.present?
-        render json: section.summarize if section.present?
+        render json: section.summarize
         return
       end
-    elsif teacher_sections.length == 1
-      render json: teacher_sections[0].summarize
-      return
+    else
+      visible_sections = teacher_sections.where(hidden: false)
+      if visible_sections.length == 1
+        render json: visible_sections[0].summarize
+        return
+      end
     end
 
     head :no_content
@@ -521,6 +553,7 @@ class ApiController < ApplicationController
       course_name: course_name,
       redirect_unit_url: redirect_unit_url,
       unit_position: unit_position,
+      requires_inaccessible_ai_models: unit.requires_inaccessible_ai_models?(current_user),
     }
 
     if unit.old_professional_learning_course? && current_user && Plc::UserCourseEnrollment.exists?(user: current_user, plc_course: unit.plc_course_unit.plc_course)
@@ -835,5 +868,9 @@ class ApiController < ApplicationController
     script_id = params[:script_id] if params[:script_id].present?
     script_id ||= section.default_script.try(:id)
     Unit.get_from_cache(script_id) if script_id
+  end
+
+  private def parse_id_list(param)
+    Array(param).map {|id| Integer(id, exception: false)}.compact
   end
 end

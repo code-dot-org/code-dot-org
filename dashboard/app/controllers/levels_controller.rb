@@ -187,7 +187,10 @@ class LevelsController < ApplicationController
     bubble_choice_parents = BubbleChoice.parent_levels(@level.name)
     any_parent_in_script = bubble_choice_parents.any? {|pl| pl.script_levels.any?}
     @in_script = @level.script_levels.any? || any_parent_in_script
-    @standalone = ProjectsController::STANDALONE_PROJECTS.values.pluck(:name).include?(@level.name)
+    @standalone = Policies::StandaloneProjects.project_level_name?(@level.name)
+    # The header label shows only in a simple-progress unit's header.
+    @show_header_label = @level.header_label.present? ||
+      @level.script_levels.map(&:script).compact.any?(&:simple_progress?)
     if @level.is_a? Applab
       @dataset_library_manifest = DatablockStorageLibraryManifest.instance.library_manifest
     end
@@ -592,9 +595,9 @@ class LevelsController < ApplicationController
       script_level = ScriptLevel.find_by(id: params[:scriptLevelId].to_i)
     end
 
-    is_standalone_project = ProjectsController::STANDALONE_PROJECTS.values.pluck(:name).include?(@level.name)
+    is_standalone_project = Policies::StandaloneProjects.project_level_name?(@level.name)
 
-    # Curriculum writers rarely need to edit STANDALONE_PROJECTS levels, and accidental edits to these levels
+    # Curriculum writers rarely need to edit standalone project levels, and accidental edits to these levels
     # can be quite disruptive. As a workaround you can navigate directly to the edit url for these levels.
     # We allow editing from the test environment to enable UI testing of the edit page.
     if (Rails.application.config.levelbuilder_mode || rack_env?(:test)) && !is_standalone_project
@@ -764,7 +767,7 @@ class LevelsController < ApplicationController
     # Parse a few specific JSON fields used by modern (Lab2) labs so that they are
     # stored in the database as a first-order member of the properties JSON, rather
     # than simply as a string of JSON belonging to a single property.
-    [:level_data, :aichat_settings, :validations, :panels, :predict_settings, :product_tours, :exemplar_settings, :ai_tutor_prompt_settings, :widget2].each do |key|
+    [:level_data, :aichat_settings, :validations, :panels, :predict_settings, :product_tours, :exemplar_settings, :ai_tutor_prompt_settings, :widget2, :level_mode].each do |key|
       level_params[key] = JSON.parse(level_params[key]) if level_params[key]
     end
     # Delete validations from level data if present. We'll use the validations in level properties instead.

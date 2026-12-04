@@ -1,4 +1,4 @@
-export type {AiDiffChatState} from './state';
+export type {AiDiffChatState, DrawerRubric, HostedDrawerConfig} from './state';
 export * from './thunks';
 export {
   setChatIsOpen,
@@ -17,4 +17,6 @@ export {
   clearPendingArtifactMessage,
   openDrawerToNav,
   clearRequestedNav,
+  setHostedDrawerConfig,
+  setDrawerRubric,
 } from './slice';

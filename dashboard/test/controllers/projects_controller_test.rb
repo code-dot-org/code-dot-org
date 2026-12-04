@@ -32,7 +32,7 @@ class ProjectsControllerTest < ActionController::TestCase
     # Note that all this does is create blank levels with appropriate names; it
     # doesn't set them up as actual project template levels, much less give
     # them specific content.
-    ProjectsController::STANDALONE_PROJECTS.each do |type, config|
+    Policies::StandaloneProjects.all.each do |type, config|
       next if Level.exists?(name: config[:name])
       factory = FactoryBot.factories.registered?(type) ? type : :level
       create(factory, name: config[:name])
@@ -112,7 +112,7 @@ class ProjectsControllerTest < ActionController::TestCase
   end
 
   test 'spritelab project level has sharing meta tags' do
-    spritelab_level = Level.where(name: ProjectsController::STANDALONE_PROJECTS[:spritelab][:name])
+    spritelab_level = Level.where(name: Policies::StandaloneProjects.all[:spritelab][:name])
     # populate level with correct game
     spritelab_level.update(game: Game.create(app: Game::SPRITELAB))
 
@@ -129,7 +129,7 @@ class ProjectsControllerTest < ActionController::TestCase
   end
 
   test 'poetry_hoc project level has sharing meta tags' do
-    poetry_hoc_level = Level.where(name: ProjectsController::STANDALONE_PROJECTS[:poetry_hoc][:name])
+    poetry_hoc_level = Level.where(name: Policies::StandaloneProjects.all[:poetry_hoc][:name])
     # populate level with correct game
     poetry_hoc_level.update(game: Game.create(app: Game::POETRY))
 
@@ -146,7 +146,7 @@ class ProjectsControllerTest < ActionController::TestCase
   end
 
   test 'applab project level has sharing meta tags' do
-    applab_level = Level.where(name: ProjectsController::STANDALONE_PROJECTS[:applab][:name])
+    applab_level = Level.where(name: Policies::StandaloneProjects.all[:applab][:name])
     # populate level with correct game
     applab_level.update(game: Game.create(app: Game::APPLAB))
     channel = 'fake-channel'
@@ -167,7 +167,7 @@ class ProjectsControllerTest < ActionController::TestCase
   end
 
   test 'playlab project level has sharing meta tags' do
-    playlab_level = Level.where(name: ProjectsController::STANDALONE_PROJECTS[:playlab][:name])
+    playlab_level = Level.where(name: Policies::StandaloneProjects.all[:playlab][:name])
     # populate level with correct game
     playlab_level.update(game: Game.create(app: Game::PLAYLAB))
 
@@ -189,7 +189,7 @@ class ProjectsControllerTest < ActionController::TestCase
   end
 
   test 'legacy /p/:key links redirect to /projects/:key' do
-    get :redirect_legacy, params: {key: ProjectsController::STANDALONE_PROJECTS[:artist][:name]}
+    get :redirect_legacy, params: {key: Policies::StandaloneProjects.all[:artist][:name]}
     assert_template 'projects/redirect_legacy'
   end
 
@@ -392,6 +392,14 @@ class ProjectsControllerTest < ActionController::TestCase
     assert @response.headers['Location'].ends_with? '/edit?enableMaker=true'
   end
 
+  test '/applab reopens the most recent applab project' do
+    get :create_new, params: {key: 'applab'}
+    edit_url = @response.headers['Location']
+
+    get :load, params: {key: 'applab'}
+    assert_redirected_to edit_url
+  end
+
   test 'get_or_create_for_level without script creates new channel if none exists' do
     level = create(:level, :blockly)
     get :get_or_create_for_level, params: {level_id: level.id}
@@ -486,6 +494,34 @@ class ProjectsControllerTest < ActionController::TestCase
     get :get_or_create_for_level, params: {script_id: script.id, level_id: level.id, user_id: student.id}
     assert_response :success
     refute_nil @response.body['channel']
+  end
+
+  test 'get_or_create_for_level with user returns channel for a project validator who does not teach the student' do
+    student = create(:user)
+    sign_in_with_request(student)
+    script = create(:script, :in_single_unit_course)
+    level = create(:level, :blockly)
+    create(:script_level, script: script, levels: [level])
+    create(:user_level, level: level, user: student, script: script)
+    get :get_or_create_for_level, params: {script_id: script.id, level_id: level.id}
+    assert_response :success
+    student_channel = JSON.parse(@response.body)['channel']
+    sign_out_with_request(student)
+
+    sign_in create(:project_validator)
+    get :get_or_create_for_level, params: {script_id: script.id, level_id: level.id, user_id: student.id}
+    assert_response :success
+    assert_equal student_channel, JSON.parse(@response.body)['channel']
+  end
+
+  test 'get_or_create_for_level with user returns forbidden for a teacher who does not teach the student' do
+    student = create(:user)
+    script = create(:script, :in_single_unit_course)
+    level = create(:level, :blockly)
+    create(:script_level, script: script, levels: [level])
+    sign_in create(:teacher)
+    get :get_or_create_for_level, params: {script_id: script.id, level_id: level.id, user_id: student.id}
+    assert_response :forbidden
   end
 
   test 'on lab2 levels navigating to /view redirects to /edit if user is project owner' do

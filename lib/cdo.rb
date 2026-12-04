@@ -73,7 +73,7 @@ module Cdo
     end
 
     def shared_cache
-      CDO_SHARED_CACHE
+      Cdo::SharedCache.cache
     end
 
     def i18n_backend
@@ -332,6 +332,11 @@ module Cdo
     # timeouts are shorter when executing within a web application server.
     def running_web_application?
       execution_context == :web_application
+    end
+
+    # Whether this process is an ActiveJob worker, or the parent that preloads the application for them.
+    def running_active_job_worker?
+      execution_context == :active_job_worker
     end
 
     # Whether this process preloads the application and will then fork worker processes, as puma does under preload_app!.

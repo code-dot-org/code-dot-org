@@ -19,7 +19,7 @@ import {ChatButtonData, ResponseSchemaSettings} from '@cdo/apps/aichat/types';
 import {ChatAsset} from '@cdo/apps/aichat/types/assets';
 import AiChatHeaderButtons from '@cdo/apps/aichat/views/aiChatHeaderButtons/AiChatHeaderButtons';
 import type {JsonVideoFileMetadata} from '@cdo/apps/jsonVideo/jsonVideoPrompt';
-import {aiTutorModelId} from '@cdo/apps/lab2/ai/ai-tutor-model-id';
+import {aiTutorModelParametersFor} from '@cdo/apps/lab2/ai/ai-tutor-model-id';
 import usePanelPosition from '@cdo/apps/lab2/hooks/usePanelPosition';
 import {getLabShortcuts} from '@cdo/apps/lab2/keyboardShortcuts/shortcutsPerLab';
 import lab2I18n from '@cdo/apps/lab2/locale';
@@ -48,8 +48,6 @@ import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import {BackpackNotify} from '@cdo/apps/sharedComponents/backpack/backpackToasts';
 import {commonI18n} from '@cdo/apps/types/locale';
 import {getTypedKeys} from '@cdo/apps/types/utils';
-import experiments from '@cdo/apps/util/experiments';
-import {findFirstFocusableElement} from '@cdo/apps/util/findFirstFocusableElement';
 import {useAppSelector, useAppDispatch} from '@cdo/apps/util/reduxHooks';
 import {tryGetLocalStorage, trySetLocalStorage} from '@cdo/apps/utils';
 import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
@@ -60,7 +58,6 @@ import NavigationArea from '../NavigationArea';
 
 import AiTutorChatWithInstructionDrawer from './AiTutorChatWithInstructionsDrawer/AiTutorChatWithInstructionDrawer';
 import BackpackHeaderButtons from './Backpack/BackpackHeaderButtons';
-import BackpackPanel from './Backpack/BackpackPanel';
 import type {AddFileHandler} from './Backpack/types';
 import UnifiedBackpackPanel from './Backpack/UnifiedBackpackPanel';
 import {
@@ -75,21 +72,13 @@ import ResourcePanelExtraLinks from './Footer/ResourcePanelExtraLinks';
 import setFooterVisibility from './Footer/setFooterVisibility';
 import SettingsPanel from './Footer/SettingsPanel';
 import StudentResourcesPanel from './StudentResources/StudentResourcesPanel';
-import {ExtraTab, Tabs} from './types';
+import {ExtraTab, Setting, Tabs} from './types';
 import ValidationPanel, {
   ValidationSettings,
 } from './Validation/ValidationPanel';
 import {VersionHistoryPanel} from './VersionHistory';
 
 import styles from './styles.module.scss';
-
-export interface Setting {
-  id: string;
-  label: string;
-  options: {value: string; text: string}[];
-  selectedValue: string | undefined;
-  onChange: (value: string) => void;
-}
 
 interface VersionHistoryProps {
   startSources: ProjectSources;
@@ -111,7 +100,7 @@ export interface BackpackProps {
   findIdForFileName: (fileName: string) => string | undefined;
   saveToBackpackButton?: {
     text: string;
-    onClick: (fileList: string[], notify: BackpackNotify) => Promise<void>;
+    onClick: (notify: BackpackNotify) => Promise<void>;
   };
   supportedFileTypes: string[];
   /** Custom tooltip text to display for the Add File button. */
@@ -177,6 +166,8 @@ type ResourcePanelProps = InstructionsProps & {
   documentationUrl?: string;
   /** Only display the sidebar and hide all tabs. */
   sidebarOnly?: boolean;
+  /** Lab-defined buttons in the footer column, ahead of the built-in ones. */
+  footerButtons?: React.ReactNode;
   /** Show the collapse/expand control. Defaults to standalone project levels. */
   collapsible?: boolean;
   hideCollapsedTabBorder?: boolean;
@@ -215,6 +206,7 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
   tutorVideos,
   documentationUrl,
   sidebarOnly = false,
+  footerButtons,
   collapsible,
   hideCollapsedTabBorder = false,
   backpackProps,
@@ -246,7 +238,8 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
   const hasAutoCollapsed = useRef(false);
   const settingsButtonRef = useRef<HTMLDivElement | null>(null);
   const floatingPanelRef = useRef<HTMLDivElement | null>(null);
-  const tabContentRefs = useRef<{[key in Tabs]?: HTMLDivElement | null}>({});
+  const visiblePaneRef = useRef<HTMLDivElement | null>(null);
+  const selectedTabWithKeyboard = useRef(false);
   const isUserTeacher = useAppSelector(state => state.currentUser.isTeacher);
   const [selectedVersion, setSelectedVersion] = useState<string>('');
   const isViewingOldVersion = useAppSelector(
@@ -265,6 +258,9 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     state => state.lab.validationState?.hasConditions
   );
   const levelName = instructionsProps.levelProperties.name;
+  const levelSystemPrompt = instructionsProps.levelProperties.levelSystemPrompt;
+  const aiTutorModelParameters =
+    instructionsProps.levelProperties.aiTutorModelParameters;
   const channelId = useAppSelector(state => state.lab.channel?.id);
   const appName = instructionsProps.levelProperties.appName;
   const isProjectLevel = instructionsProps.levelProperties.isProjectLevel;
@@ -276,10 +272,6 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     state => state.predictLevel.hasSubmittedResponse
   );
   const dispatch = useAppDispatch();
-  const setBackpackTabAsActive = useCallback(
-    () => setCurrentTab(Tabs.Backpack),
-    []
-  );
   const [backpackRefreshKey, setBackpackRefreshKey] = useState(0);
 
   // Tooltip should disappear quickly.
@@ -294,23 +286,24 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
   );
   const hasAiTutorPromptSettings =
     (levelProperties.aiTutorPromptSettings?.answerTypes?.length ?? 0) > 0;
-  const aiTutorVisible = shouldShowAiTutor({
-    appName,
-    isTutorLevel: levelProperties.aiTutorAvailable || hasAiTutorPromptSettings,
-    aiChatAccessLevel: aiChatAccessLevel,
-  });
+  const aiTutorVisible =
+    !levelProperties.hideAiTutor &&
+    shouldShowAiTutor({
+      appName,
+      isTutorLevel:
+        levelProperties.aiTutorAvailable || hasAiTutorPromptSettings,
+      aiChatAccessLevel: aiChatAccessLevel,
+    });
   const aiChatDisabledState = useAiChatDisabledState({
     appName,
     clientType: AiChatClientTypes.AI_TUTOR,
-    selectedModelId: aiTutorModelId,
+    selectedModelId: aiTutorModelParametersFor(aiTutorModelParameters)
+      .selectedModelId,
     isPredictLevel: !!isPredictLevel,
     hasSubmittedPredictResponse,
   });
 
   const showBackpack = backpackProps && !isPermanentlyReadOnly;
-  const unifiedBackpackEnabled = experiments.isEnabledAllowingQueryString(
-    experiments.UNIFIED_BACKPACK
-  );
   useResourcePanelTours({
     levelProperties,
     isStandaloneCollapsed,
@@ -343,14 +336,23 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     !!hiddenContextCallback &&
     hasInstructions;
 
+  // The AI Tutor tab, with the instructions pinned above its chat, stands in
+  // for the Instructions tab. Predict levels keep their own layout.
+  const instructionsInAiTutor =
+    !!levelProperties.showInstructionsInAiTutor &&
+    usesSharedInstructionsDrawer &&
+    !isPredictLevel;
+
   const validExtraTabs = useMemo(() => filterExtraTabs(extraTabs), [extraTabs]);
 
   // Build available tabs based on level information.
-  const availableTabs = useMemo(() => {
+  const buildAvailableTabs = () => {
     if (sidebarOnly) {
       return {};
     }
     const tabMap: Record<string, React.ReactNode> = {};
+    const hideNonInstructionTabs =
+      levelProperties.hideNonInstructionTabs ?? false;
 
     const instructionsContent = hasInstructions ? (
       <Instructions
@@ -359,15 +361,21 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
       />
     ) : null;
 
-    if (hasInstructions) {
+    if (hasInstructions && !instructionsInAiTutor) {
       tabMap[Tabs.Instructions] = instructionsContent;
     }
 
-    validExtraTabs.forEach(tab => {
-      tabMap[tab.id] = tab.content;
-    });
+    if (!hideNonInstructionTabs) {
+      validExtraTabs.forEach(tab => {
+        tabMap[tab.id] = tab.content;
+      });
+    }
 
-    if (validationSettings && hasValidationConditions) {
+    if (
+      !hideNonInstructionTabs &&
+      validationSettings &&
+      hasValidationConditions
+    ) {
       tabMap[Tabs.Validation] = <ValidationPanel {...validationSettings} />;
     }
 
@@ -375,16 +383,23 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
       const aiTutorProps = {
         hiddenContextCallback,
         aiTutorMultimodalEnabled,
+        levelId,
         levelName,
+        levelSystemPrompt,
         channelId,
         aiTutorChatButtonData,
         aiTutorSystemPrompt,
+        aiTutorModelParameters,
         aiTutorResponseSchemaSettings,
         tutorVideos,
         disabledState: aiChatDisabledState,
         onAssetUploaded,
         onAssetRemoved,
-        initialWelcomeMessage,
+        initialWelcomeMessage: levelProperties.disableAiTutorWelcome
+          ? undefined
+          : initialWelcomeMessage,
+        disableCommitMessages:
+          levelProperties.aiTutorPromptSettings?.disableCommitMessages,
       };
       if (usesSharedInstructionsDrawer) {
         tabMap[Tabs.AiTutor] = (
@@ -393,6 +408,8 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
             instructionsContent={instructionsContent}
             isPredictLevel={isPredictLevel}
             aiTutorActive={currentTab === Tabs.AiTutor}
+            instructionsPinned={instructionsInAiTutor}
+            spotlightInstructions={!!levelProperties.spotlightInstructions}
           />
         );
       } else {
@@ -400,120 +417,75 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
       }
     }
 
-    // The version history tab is hidden in permanently read-only mode with the following exception:
-    // - if a teacher is viewing a student's project (in which case they can view old versions, but not restore them).
-    // Version history is also hidden on predict levels and widget view.
-    const versionHistoryHidden =
-      (isPermanentlyReadOnly && !viewAsUserId) ||
-      isWidgetView ||
-      isReadOnlyPredict ||
-      levelProperties.hideVersionHistory;
-    if (versionHistoryProps && !versionHistoryHidden) {
-      tabMap[Tabs.VersionHistory] = (
-        <VersionHistoryPanel
-          selectedVersion={selectedVersion}
-          setSelectedVersion={setSelectedVersion}
-          startSources={versionHistoryProps.startSources}
-          levelId={levelId}
-          disabled={isTemporarilyReadOnly && !isViewingOldVersion}
-          isOpen={currentTab === Tabs.VersionHistory}
-          alwaysShowAutoSaves={versionHistoryProps.alwaysShowAutoSaves}
-          onLoadVersion={versionHistoryProps.onLoadVersion}
-        />
-      );
-    }
+    if (!hideNonInstructionTabs) {
+      // The version history tab is hidden in permanently read-only mode with the following exception:
+      // - if a teacher is viewing a student's project (in which case they can view old versions, but not restore them).
+      // Version history is also hidden on predict levels and widget view.
+      const versionHistoryHidden =
+        (isPermanentlyReadOnly && !viewAsUserId) ||
+        isWidgetView ||
+        isReadOnlyPredict ||
+        levelProperties.hideVersionHistory;
+      if (versionHistoryProps && !versionHistoryHidden) {
+        tabMap[Tabs.VersionHistory] = (
+          <VersionHistoryPanel
+            selectedVersion={selectedVersion}
+            setSelectedVersion={setSelectedVersion}
+            startSources={versionHistoryProps.startSources}
+            levelId={levelId}
+            disabled={isTemporarilyReadOnly && !isViewingOldVersion}
+            isOpen={currentTab === Tabs.VersionHistory}
+            alwaysShowAutoSaves={versionHistoryProps.alwaysShowAutoSaves}
+            onLoadVersion={versionHistoryProps.onLoadVersion}
+          />
+        );
+      }
 
-    if (showRubric) {
-      tabMap[Tabs.StudentRubric] = <StudentRubricView />;
-    }
+      if (showRubric) {
+        tabMap[Tabs.StudentRubric] = <StudentRubricView />;
+      }
 
-    if (showBackpack) {
-      const BackpackPanelComponent = unifiedBackpackEnabled
-        ? UnifiedBackpackPanel
-        : BackpackPanel;
-      tabMap[Tabs.Backpack] = (
-        <BackpackPanelComponent
-          {...backpackProps}
-          openPanelCallback={setBackpackTabAsActive}
-          backpackRefreshKey={backpackRefreshKey}
-        />
-      );
-    }
+      if (showBackpack) {
+        tabMap[Tabs.Backpack] = (
+          <UnifiedBackpackPanel
+            {...backpackProps}
+            backpackRefreshKey={backpackRefreshKey}
+          />
+        );
+      }
 
-    if (
-      isUserTeacher &&
-      (levelProperties.teacherMarkdown ||
-        levelProperties.predictSettings?.solution)
-    ) {
-      tabMap[Tabs.TeachersOnly] = (
-        <ForTeachersOnly
-          levelProperties={levelProperties}
-          className={classNames(styles.panelContent, styles.teachersOnlyTab)}
-        />
-      );
-    }
+      if (
+        isUserTeacher &&
+        (levelProperties.teacherMarkdown ||
+          levelProperties.predictSettings?.solution)
+      ) {
+        tabMap[Tabs.TeachersOnly] = (
+          <ForTeachersOnly
+            levelProperties={levelProperties}
+            className={classNames(styles.panelContent, styles.teachersOnlyTab)}
+          />
+        );
+      }
 
-    const shortcuts = getLabShortcuts(levelProperties.appName as AppName);
-    if (
-      levelTours.length > 0 ||
-      otherAvailableTours.length > 0 ||
-      !!shortcuts
-    ) {
-      tabMap[Tabs.StudentResources] = (
-        <StudentResourcesPanel
-          levelTours={levelTours}
-          otherAvailableTours={otherAvailableTours}
-          shortcuts={shortcuts}
-        />
-      );
+      const shortcuts = getLabShortcuts(levelProperties.appName as AppName);
+      if (
+        levelTours.length > 0 ||
+        otherAvailableTours.length > 0 ||
+        !!shortcuts
+      ) {
+        tabMap[Tabs.StudentResources] = (
+          <StudentResourcesPanel
+            levelTours={levelTours}
+            otherAvailableTours={otherAvailableTours}
+            shortcuts={shortcuts}
+          />
+        );
+      }
     }
 
     return tabMap;
-  }, [
-    sidebarOnly,
-    levelProperties,
-    instructionsProps,
-    hideInstructionsNavigation,
-    hideAllNavigation,
-    validExtraTabs,
-    validationSettings,
-    hasValidationConditions,
-    hiddenContextCallback,
-    aiTutorVisible,
-    isPermanentlyReadOnly,
-    viewAsUserId,
-    isWidgetView,
-    isReadOnlyPredict,
-    versionHistoryProps,
-    showRubric,
-    showBackpack,
-    isUserTeacher,
-    levelTours,
-    otherAvailableTours,
-    aiTutorMultimodalEnabled,
-    levelName,
-    channelId,
-    aiTutorChatButtonData,
-    aiTutorSystemPrompt,
-    aiTutorResponseSchemaSettings,
-    tutorVideos,
-    aiChatDisabledState,
-    onAssetUploaded,
-    onAssetRemoved,
-    initialWelcomeMessage,
-    usesSharedInstructionsDrawer,
-    isPredictLevel,
-    selectedVersion,
-    levelId,
-    isTemporarilyReadOnly,
-    isViewingOldVersion,
-    currentTab,
-    backpackProps,
-    setBackpackTabAsActive,
-    backpackRefreshKey,
-    unifiedBackpackEnabled,
-    hasInstructions,
-  ]);
+  };
+  const availableTabs = buildAvailableTabs();
 
   const extraTabInfo = useMemo(() => {
     const info: {[id: string]: {title: string; icon: string}} = {};
@@ -530,9 +502,7 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     return extraTabInfo[tab];
   };
 
-  const hasTabs = useMemo(() => {
-    return Object.keys(availableTabs).length > 0;
-  }, [availableTabs]);
+  const hasTabs = Object.keys(availableTabs).length > 0;
 
   const displayedTab =
     currentTab !== undefined && Object.hasOwn(availableTabs, currentTab)
@@ -546,9 +516,7 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     onHasTabsChange?.(hasTabs);
   }, [hasTabs, onHasTabsChange]);
 
-  const hasAiTutorTab = useMemo(() => {
-    return availableTabs[Tabs.AiTutor] !== undefined;
-  }, [availableTabs]);
+  const hasAiTutorTab = availableTabs[Tabs.AiTutor] !== undefined;
 
   const floatingSettingsPanelStyles = usePanelPosition(
     isFloatingSettingsOpen,
@@ -580,34 +548,43 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     setCurrentTab(Tabs.Instructions);
   }, [levelId, viewAsUserId]);
 
-  // Move focus to panel content when AI Tutor or Version History tab is selected via keyboard.
+  // Clear the dot and update storage whenever the AI Tutor tab is opened.
   useEffect(() => {
-    if (currentTab === Tabs.AiTutor || currentTab === Tabs.VersionHistory) {
-      const panelContent = tabContentRefs.current[currentTab];
-      if (panelContent) {
-        // Use setTimeout to ensure the panel is rendered and visible before focusing.
-        const timeoutId = setTimeout(() => {
-          const focusableElement =
-            currentTab === Tabs.AiTutor
-              ? panelContent.querySelector<HTMLTextAreaElement>(
-                  '#uitest-chat-textarea'
-                )
-              : findFirstFocusableElement(panelContent);
-          // preventScroll: focusing the chat input must not scroll an ancestor
-          // to bring it into view, which momentarily shifts the whole panel up
-          // while the chat is still animating open.
-          if (focusableElement) {
-            focusableElement.focus({preventScroll: true});
-          } else {
-            // If no focusable element exists, make the panel content focusable and focus it
-            panelContent.setAttribute('tabindex', '-1');
-            panelContent.focus({preventScroll: true});
-          }
-        }, 0);
-        return () => clearTimeout(timeoutId);
-      }
+    if (currentTab !== Tabs.AiTutor || !showAiTutorNotificationDot) return;
+    setShowAiTutorNotificationDot(false);
+    if (aiTutorDotSeenKey) trySetLocalStorage(aiTutorDotSeenKey, 'yes');
+  }, [currentTab, showAiTutorNotificationDot, aiTutorDotSeenKey]);
+
+  // Move focus into the pane a keyboard tab selection just revealed, since the
+  // tab buttons sit outside it. AI Tutor focuses its chat input either way.
+  useEffect(() => {
+    const selectedWithKeyboard = selectedTabWithKeyboard.current;
+    selectedTabWithKeyboard.current = false;
+    const isAiTutor = currentTab === Tabs.AiTutor;
+    const panelContent = visiblePaneRef.current;
+    if (!panelContent || (!selectedWithKeyboard && !isAiTutor)) {
+      return;
     }
-  }, [currentTab]);
+    // Use setTimeout to ensure the panel is rendered and visible before focusing.
+    const timeoutId = setTimeout(() => {
+      const chatInput = isAiTutor
+        ? panelContent.querySelector<HTMLTextAreaElement>(
+            '#uitest-chat-textarea'
+          )
+        : null;
+      // preventScroll: focusing the chat input must not scroll an ancestor
+      // to bring it into view, which momentarily shifts the whole panel up
+      // while the chat is still animating open.
+      if (chatInput) {
+        chatInput.focus({preventScroll: true});
+      } else {
+        // Focus the pane, not a control inside it, so a reader starts at the top.
+        panelContent.setAttribute('tabindex', '-1');
+        panelContent.focus({preventScroll: true});
+      }
+    }, 0);
+    return () => clearTimeout(timeoutId);
+  }, [currentTab, isStandaloneCollapsed]);
 
   // Hide the page footer and extra links when the resource panel is shown, and show when unmounting.
   const {setShowExtraLinksButton} = useExtraLinksButtonContext();
@@ -621,25 +598,24 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
   }, [setShowExtraLinksButton]);
 
   const onClickTab = useCallback(
-    (tab: string) => {
+    (tab: string, event: React.MouseEvent<HTMLElement>) => {
+      // Enter or space leaves the button focus-visible; a mouse click does not.
+      // A no-op activation would never reach the effect that clears this.
+      selectedTabWithKeyboard.current =
+        (tab !== currentTab || !!isStandaloneCollapsed) &&
+        event.currentTarget.matches(':focus-visible');
       if (currentTab && currentTab !== tab) {
         sendLab2AnalyticsEvent(EVENTS.RESOURCE_PANEL_TAB_CLICKED, {
           resourcePanelTabClickedTo: tab,
           resourcePanelTabClickedFrom: currentTab,
         });
       }
-      if (tab === Tabs.AiTutor) {
-        setShowAiTutorNotificationDot(false);
-        if (aiTutorDotSeenKey) {
-          trySetLocalStorage(aiTutorDotSeenKey, 'yes');
-        }
-      }
       setCurrentTab(tab);
       if (isStandaloneCollapsed) {
         dispatch(setIsStandaloneCollapsed(false));
       }
     },
-    [currentTab, dispatch, isStandaloneCollapsed, aiTutorDotSeenKey]
+    [currentTab, dispatch, isStandaloneCollapsed]
   );
 
   const onClickSettingsButton = useCallback(() => {
@@ -673,14 +649,12 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
   ]);
 
   // A tab's content pane: hidden (inert + transparent) unless it's the current
-  // tab. refTab, when given, exposes the pane via tabContentRefs for focus
-  // management. The shared instructions/AI Tutor pane reuses this with its own
+  // tab. The shared instructions/AI Tutor pane reuses this with its own
   // visibility rule, since one instance serves both tabs.
   const renderTabContentPane = (
     key: string,
     content: React.ReactNode,
-    hidden: boolean,
-    refTab?: Tabs
+    hidden: boolean
   ) => (
     <div
       key={key}
@@ -691,9 +665,12 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
       ref={el => {
         if (el) {
           el.inert = hidden;
-        }
-        if (refTab) {
-          tabContentRefs.current[refTab] = el;
+          if (!hidden) {
+            visiblePaneRef.current = el;
+          }
+        } else {
+          // Without this a collapse would leave a removed node here.
+          visiblePaneRef.current = null;
         }
       }}
     >
@@ -789,7 +766,7 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
                         tab === Tabs.TeachersOnly && styles.teachersOnlyTab
                       )}
                       id={`resource-panel-tab-button-${tab}`}
-                      onClick={() => onClickTab(tab)}
+                      onClick={event => onClickTab(tab, event)}
                       aria-label={getTabInfo(tab).title}
                       type="button"
                       key={tab}
@@ -822,6 +799,7 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
             className={classNames(styles.bottomTabs)}
           >
             <ResourcePanelExtraLinks levelId={levelId} theme={theme} />
+            {footerButtons}
             {documentationUrl && (
               <IconButtonWithTooltip
                 id="documentation"
@@ -881,8 +859,7 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
                     'instructions-aitutor-shared',
                     availableTabs[Tabs.AiTutor],
                     displayedTab !== Tabs.Instructions &&
-                      displayedTab !== Tabs.AiTutor,
-                    Tabs.AiTutor
+                      displayedTab !== Tabs.AiTutor
                   )}
                 {getTypedKeys(availableTabs).map(tab => {
                   if (
@@ -891,15 +868,10 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
                   ) {
                     return null;
                   }
-                  const refTab =
-                    tab === Tabs.AiTutor || tab === Tabs.VersionHistory
-                      ? tab
-                      : undefined;
                   return renderTabContentPane(
                     tab,
                     availableTabs[tab],
-                    tab !== displayedTab,
-                    refTab
+                    tab !== displayedTab
                   );
                 })}
               </div>
@@ -909,6 +881,10 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
                 !isProjectLevel && (
                   <NavigationArea
                     {...instructionsProps}
+                    objectivesDone={
+                      instructionsProps.objectives &&
+                      instructionsProps.objectives.allDone
+                    }
                     styleAsBubble={styleNavigationAsBubble}
                     className={styles.navigationFooter}
                   />

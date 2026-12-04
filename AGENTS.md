@@ -15,9 +15,13 @@ IMPORTANT PAY ATTENTION WHEN WRITING ENGLISH: language in comments, specs, plans
 
 ## Comments
 
-Never narrate what the code does. Comment only a fact a reader cannot recover from the code. One line each; never a paragraph.
+Never narrate what the code does. Comment only a fact a reader cannot recover from the code: one fact per comment, said plainly, usually in one line. A why that fits that line stays; mechanism, history and longer rationale go in the PR description. In a long session, notice when you are transcribing the chat into a comment, and don't.
 
 A complex file may open with a short orienting paragraph. A file of independent helpers may not.
+
+## Pull requests
+
+Write PR descriptions to `.github/pull_request_template.md` and `.github/PULL_REQUEST_GUIDELINES.md`. Never write in the first person: "I" and "me" are the PR author's. Refer to the author by name or GitHub username.
 
 ## A few other useful docs:
 - apps/README.md: how to run/build/test our frontend JS/TS/JSX/TSX. ALWAYS read @apps/README.md before working with frontend code.

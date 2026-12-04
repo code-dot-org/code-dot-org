@@ -1,0 +1,37 @@
+import {Button as MuiButton} from '@mui/material';
+import React from 'react';
+
+import moduleStyles from './block-catalog.module.scss';
+
+export const DISCOVER_BLOCKS_BUTTON_ID = 'discover-blocks-button';
+
+interface DiscoverBlocksButtonProps {
+  /** How many catalog blocks are still out of the toolbox. */
+  remaining: number;
+  onClick: () => void;
+}
+
+/** The button that opens the new-block catalog, with its count of new blocks. */
+const DiscoverBlocksButton: React.FunctionComponent<
+  DiscoverBlocksButtonProps
+> = ({remaining, onClick}) => (
+  <MuiButton
+    id={DISCOVER_BLOCKS_BUTTON_ID}
+    variant="contained"
+    color="primary"
+    size="small"
+    aria-label={
+      remaining > 0 ? `Discover blocks (${remaining} new)` : 'Discover blocks'
+    }
+    onClick={onClick}
+  >
+    Discover blocks
+    {remaining > 0 && (
+      <span className={moduleStyles.count} aria-hidden>
+        {remaining}
+      </span>
+    )}
+  </MuiButton>
+);
+
+export default DiscoverBlocksButton;

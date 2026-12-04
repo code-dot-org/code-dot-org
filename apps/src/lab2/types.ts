@@ -18,6 +18,8 @@ import type {EdgeMarkerType} from '@xyflow/system';
 import type * as BlocklyCore from 'blockly/core';
 import {ComponentType, CSSProperties, LazyExoticComponent} from 'react';
 
+import type {AiTutorModelParameters} from '@cdo/apps/aichat/types';
+import type {AilabProject} from '@cdo/apps/ailab/engine/types';
 import {BlockDefinition} from '@cdo/apps/blockly/types';
 import {LevelPredictSettings} from '@cdo/apps/lab2/levelEditors/types';
 import {AiTutorPromptSettings} from '@cdo/apps/weblab2/types';
@@ -104,7 +106,8 @@ export type Source =
   | BlocklySource
   | MultiFileSource
   | ExcalidrawSourceWithExternalFiles
-  | SketchlabReactFlowSource;
+  | SketchlabReactFlowSource
+  | AilabProject;
 
 // -- REACT FLOW SKETCH LAB -- //
 
@@ -276,6 +279,26 @@ export interface ProjectFolder {
 /**
  * Labs may extend this type to add lab-specific properties.
  */
+/** One line of a level's checklist (Instructions/ObjectivesList.tsx). */
+export interface ObjectiveItem {
+  /** What the lab reports a hover or click on this line by. */
+  id?: string;
+  /** Markdown. */
+  text: string;
+  done: boolean;
+}
+
+/** A level's checklist as the lab reports it: what to do, which of it
+    holds, and whether all of it does, which lets the student continue. */
+export interface ObjectivesChecklist {
+  /** Markdown; the instructions when the level has no other. */
+  title?: string;
+  items: ObjectiveItem[];
+  allDone: boolean;
+  /** A short line a collapsed panel keeps. */
+  collapsedText?: string;
+}
+
 export interface LevelProperties {
   // Not a complete list; add properties as needed.
   id: number;
@@ -322,15 +345,33 @@ export interface LevelProperties {
   validationFile?: ProjectFile;
   enableMicroBit?: boolean;
   miniApp?: string;
+  miniAppVariant?: string;
   serializedMaze?: MazeCell[][];
   startDirection?: number;
   widgetView?: boolean;
   widgetViewAllowShowCode?: boolean;
   aiTutorMode?: string;
   aiTutorPromptSettings?: AiTutorPromptSettings;
+  /** The model the AI Tutor asks on this level, in place of its default. */
+  aiTutorModelParameters?: AiTutorModelParameters;
   levelSystemPrompt?: string;
+  /**
+   * Show the instructions in the AI Tutor tab, pinned open above the chat,
+   * and don't show the separate Instructions tab.
+   */
+  showInstructionsInAiTutor?: boolean;
+  /**
+   * With showInstructionsInAiTutor, dim the page around the instructions for
+   * a few seconds when the level opens.
+   */
+  spotlightInstructions?: boolean;
+  // Suppress every product tour, automatic or replayed from student resources.
+  disableProductTours?: boolean;
+  // Don't open the AI Tutor chat with the lab's welcome message.
+  disableAiTutorWelcome?: boolean;
   // Properties added for parity with non-lab2 AI Tutor levels
   aiTutorAvailable?: boolean;
+  hideAiTutor?: boolean;
   isAssessment?: boolean;
   type?: string;
   starterAssets?: {[key: string]: string};
@@ -340,6 +381,8 @@ export interface LevelProperties {
   hideVersionHistory?: boolean;
   parentLevelName?: string;
   requireEditToContinue?: boolean;
+  /** Show only the Instructions and AI Tutor tabs in the resource panel sidebar. */
+  hideNonInstructionTabs?: boolean;
 }
 
 export type LevelPropertiesMap = {[levelId: string]: LevelProperties};
@@ -455,6 +498,7 @@ export type AppName = keyof typeof lab2EntryPoints;
 
 export type StandaloneAppName =
   | 'spritelab'
+  | 'quest_builder'
   | 'story'
   | 'science'
   | 'poetry_hoc'
@@ -542,6 +586,6 @@ export interface LabProps<
   channel?: Channel;
 }
 
-export type ShareDialogId = 'hoc2024' | 'hoai2025';
+export type ShareDialogId = 'hoc2024' | 'hoai2025' | 'hoai2026';
 
 export type LevelNavigationConfirmation = () => boolean | Promise<boolean>;

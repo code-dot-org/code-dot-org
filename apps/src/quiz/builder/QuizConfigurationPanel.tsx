@@ -1,24 +1,14 @@
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import TextField from '@code-dot-org/component-library/textField';
 import Toggle from '@code-dot-org/component-library/toggle';
-import {Alert} from '@mui/material';
-import React, {useEffect, useRef, useState} from 'react';
+import {Alert, Tooltip} from '@mui/material';
+import React, {useEffect, useId, useState} from 'react';
 
-import {networkErrorMessage} from '@cdo/apps/quiz/networkError';
-import HttpClient from '@cdo/apps/util/HttpClient';
+import {INTRO_SCREEN_LOCKED_REASON} from './constants';
+import {configError, timeLimitError} from './quizConfig';
+import {QuizConfigurationData} from './types';
 
 import styles from './quiz-configuration-panel.module.scss';
-
-export interface QuizConfigurationData {
-  displayName?: string;
-  customIntroText?: string;
-  timeLimitMinutes?: number;
-  showCorrectness: boolean;
-  revealAnswerExplanation: boolean;
-  showIntroScreen: boolean;
-  purpose?: string;
-  allowMultipleAttempts: boolean;
-}
 
 const PURPOSE_OPTIONS = [
   {
@@ -49,6 +39,7 @@ interface QuizConfigurableFields {
   allowMultipleAttempts: boolean;
   showCorrectness: boolean;
   revealAnswerExplanation: boolean;
+  showQuestionsAfterSubmit: boolean;
 }
 
 // Applied once, only when a purpose is chosen for the first time.
@@ -59,6 +50,7 @@ const PURPOSE_DEFAULTS: Record<string, QuizConfigurableFields> = {
     allowMultipleAttempts: true,
     showCorrectness: true,
     revealAnswerExplanation: true,
+    showQuestionsAfterSubmit: true,
   },
   practice: {
     showIntroScreen: false,
@@ -66,6 +58,7 @@ const PURPOSE_DEFAULTS: Record<string, QuizConfigurableFields> = {
     allowMultipleAttempts: true,
     showCorrectness: true,
     revealAnswerExplanation: true,
+    showQuestionsAfterSubmit: true,
   },
   exam: {
     showIntroScreen: true,
@@ -73,13 +66,15 @@ const PURPOSE_DEFAULTS: Record<string, QuizConfigurableFields> = {
     allowMultipleAttempts: false,
     showCorrectness: false,
     revealAnswerExplanation: false,
+    showQuestionsAfterSubmit: false,
   },
   exam_simulation: {
     showIntroScreen: true,
     timeLimitMinutes: null,
     allowMultipleAttempts: true,
     showCorrectness: true,
-    revealAnswerExplanation: true,
+    revealAnswerExplanation: false,
+    showQuestionsAfterSubmit: false,
   },
 };
 
@@ -94,212 +89,94 @@ const ConfigCard: React.FunctionComponent<{
 );
 
 interface QuizConfigurationPanelProps {
-  quizId: number;
-  initialValues: QuizConfigurationData;
-  // Called with the server's saved values on success, so a caller can sync
-  // its own copy of the configuration without a page reload.
-  onSaved: (updated: QuizConfigurationData) => void;
+  // The configuration as edited so far, saved with Save quiz.
+  values: QuizConfigurationData;
+  onChange: (fields: Partial<QuizConfigurationData>) => void;
 }
 
 const QuizConfigurationPanel: React.FunctionComponent<
   QuizConfigurationPanelProps
-> = ({quizId, initialValues, onSaved}) => {
-  // Kept as a string while editing so the field can be genuinely empty
-  // (no time limit) rather than snapping to 0 - converted to a number or null on save.
-  const [timeLimitMinutes, setTimeLimitMinutes] = useState(
-    initialValues.timeLimitMinutes?.toString() || ''
+> = ({values, onChange}) => {
+  // Kept as text while editing so the field can be empty (no time limit)
+  // rather than snapping to 0.
+  const [timeLimitText, setTimeLimitText] = useState(
+    values.timeLimitMinutes?.toString() ?? ''
   );
-  const [timeLimitMinutesAtFocus, setTimeLimitMinutesAtFocus] =
-    useState(timeLimitMinutes);
-  const [showCorrectness, setShowCorrectness] = useState(
-    initialValues.showCorrectness
-  );
-  const [revealAnswerExplanation, setRevealAnswerExplanation] = useState(
-    initialValues.revealAnswerExplanation
-  );
-  const [showIntroScreen, setShowIntroScreen] = useState(
-    initialValues.showIntroScreen
-  );
-  const [purpose, setPurpose] = useState(initialValues.purpose || '');
-  const [allowMultipleAttempts, setAllowMultipleAttempts] = useState(
-    initialValues.allowMultipleAttempts
-  );
-  const [savingField, setSavingField] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [timeLimitError, setTimeLimitError] = useState<string | null>(null);
-
-  const panelRef = useRef<HTMLDivElement>(null);
-  const previousSavingFieldRef = useRef<string | null>(null);
+  // Picking a purpose can also set the time limit.
   useEffect(() => {
-    if (previousSavingFieldRef.current && !savingField) {
-      panelRef.current
-        ?.querySelector<HTMLElement>(
-          `[name="${previousSavingFieldRef.current}"]`
-        )
-        ?.focus();
+    const typed = timeLimitText === '' ? undefined : Number(timeLimitText);
+    if (!Object.is(typed, values.timeLimitMinutes ?? undefined)) {
+      setTimeLimitText(values.timeLimitMinutes?.toString() ?? '');
     }
-    previousSavingFieldRef.current = savingField;
-  }, [savingField]);
-
-  // Every field autosaves individually.
-  const handleSave = async (
-    updatedConfigValues: Partial<QuizConfigurableFields> & {
-      purpose?: string | null;
-    } = {},
-    savingFieldName: string | null = null
-  ): Promise<boolean> => {
-    setError(null);
-    setTimeLimitError(null);
-    // Blank means "no time limit" which will be set to null. Otherwise, we need a positive integer.
-    const parsedTimeLimitMinutes =
-      'timeLimitMinutes' in updatedConfigValues
-        ? updatedConfigValues.timeLimitMinutes ?? null
-        : timeLimitMinutes === ''
-        ? null
-        : Number(timeLimitMinutes);
-    if (
-      parsedTimeLimitMinutes !== null &&
-      (!Number.isInteger(parsedTimeLimitMinutes) || parsedTimeLimitMinutes <= 0)
-    ) {
-      const message =
-        'Time limit must be a whole number of minutes greater than 0, or left blank for no limit.';
-      setError(message);
-      setTimeLimitError(message);
-      return false;
-    }
-    const effectiveShowIntroScreen =
-      updatedConfigValues.showIntroScreen ?? showIntroScreen;
-    if (parsedTimeLimitMinutes !== null && !effectiveShowIntroScreen) {
-      setError('Show intro screen is required when a time limit is set.');
-      return false;
-    }
-    setSavingField(savingFieldName);
-    try {
-      // Only the field(s) this save actually touches are sent.
-      const body: Partial<QuizConfigurableFields> & {
-        purpose?: string | null;
-      } = {...updatedConfigValues};
-      if (savingFieldName === 'timeLimitMinutes') {
-        body.timeLimitMinutes = parsedTimeLimitMinutes;
-      }
-      const response = await HttpClient.put(
-        `/levels/${quizId}/quiz_configuration`,
-        JSON.stringify(body),
-        true,
-        {'Content-Type': 'application/json'}
-      );
-      const saved: QuizConfigurationData = await response.json();
-      onSaved(saved);
-      return true;
-    } catch (error) {
-      setError(await networkErrorMessage(error));
-      return false;
-    } finally {
-      setSavingField(null);
-    }
-  };
+    // Only an outside change to the value should replace the text.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [values.timeLimitMinutes]);
+  const {
+    purpose,
+    showIntroScreen,
+    allowMultipleAttempts,
+    showCorrectness,
+    revealAnswerExplanation,
+    showQuestionsAfterSubmit,
+  } = values;
+  // A timed quiz needs its intro screen.
+  const isIntroScreenLocked =
+    values.timeLimitMinutes !== undefined &&
+    values.timeLimitMinutes !== null &&
+    showIntroScreen;
+  const introScreenLockedMessageId = useId();
+  const error = configError(values);
+  const fieldTimeLimitError = timeLimitError(values);
 
   const handleChoosePurpose = (purposeValue: string) => {
-    const defaults = PURPOSE_DEFAULTS[purposeValue];
-    setPurpose(purposeValue);
-    setShowIntroScreen(defaults.showIntroScreen);
-    setTimeLimitMinutes(defaults.timeLimitMinutes?.toString() ?? '');
-    setAllowMultipleAttempts(defaults.allowMultipleAttempts);
-    setShowCorrectness(defaults.showCorrectness);
-    setRevealAnswerExplanation(defaults.revealAnswerExplanation);
-    void handleSave(
-      {
-        purpose: purposeValue,
-        ...defaults,
-      },
-      'purpose'
-    ).then(ok => {
-      if (!ok) setPurpose('');
+    const {timeLimitMinutes, ...defaults} = PURPOSE_DEFAULTS[purposeValue];
+    onChange({
+      purpose: purposeValue,
+      ...defaults,
+      timeLimitMinutes: timeLimitMinutes ?? undefined,
     });
   };
 
-  const handlePurposeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newPurpose = e.target.value;
-    const previous = purpose;
-    setPurpose(newPurpose);
-    void handleSave({purpose: newPurpose}, 'purpose').then(ok => {
-      if (!ok) setPurpose(previous);
-    });
+  // A timed quiz needs its intro screen, so setting a time limit turns it on.
+  const handleTimeLimitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const text = e.target.value;
+    setTimeLimitText(text);
+    onChange(
+      text === ''
+        ? {timeLimitMinutes: undefined}
+        : {timeLimitMinutes: Number(text), showIntroScreen: true}
+    );
   };
 
-  const handleShowIntroScreenChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const checked = e.target.checked;
-    setShowIntroScreen(checked);
-    void handleSave({showIntroScreen: checked}, 'showIntroScreen').then(ok => {
-      if (!ok) setShowIntroScreen(!checked);
-    });
-  };
-
-  const handleTimeLimitFocus = () => {
-    setTimeLimitMinutesAtFocus(timeLimitMinutes);
-  };
-
-  const handleTimeLimitBlur = () => {
-    if (timeLimitMinutes !== timeLimitMinutesAtFocus) {
-      void handleSave(undefined, 'timeLimitMinutes');
-    }
-  };
-
-  const handleAllowMultipleAttemptsChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const checked = e.target.checked;
-    setAllowMultipleAttempts(checked);
-    void handleSave(
-      {allowMultipleAttempts: checked},
-      'allowMultipleAttempts'
-    ).then(ok => {
-      if (!ok) setAllowMultipleAttempts(!checked);
-    });
-  };
-
+  // Turning either off hides the answer and explanation, so it's turned off.
   const handleShowCorrectnessChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const checked = e.target.checked;
-    const previousReveal = revealAnswerExplanation;
-    setShowCorrectness(checked);
-    if (!checked) {
-      setRevealAnswerExplanation(false);
-    }
-    void handleSave(
-      {
-        showCorrectness: checked,
-        ...(!checked && {revealAnswerExplanation: false}),
-      },
-      'showCorrectness'
-    ).then(ok => {
-      if (!ok) {
-        setShowCorrectness(!checked);
-        if (!checked) {
-          setRevealAnswerExplanation(previousReveal);
-        }
-      }
+    onChange({
+      showCorrectness: checked,
+      ...(!checked && {revealAnswerExplanation: false}),
     });
   };
 
-  const handleRevealAnswerExplanationChange = (
+  const handleShowQuestionsAfterSubmitChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const checked = e.target.checked;
-    setRevealAnswerExplanation(checked);
-    void handleSave(
-      {revealAnswerExplanation: checked},
-      'revealAnswerExplanation'
-    ).then(ok => {
-      if (!ok) setRevealAnswerExplanation(!checked);
+    onChange({
+      showQuestionsAfterSubmit: checked,
+      ...(!checked && {revealAnswerExplanation: false}),
     });
   };
 
+  // Exam is not offered until exam quizzes are locked like legacy
+  // assessments; a quiz already saved as one still shows it.
+  const purposeOptions = PURPOSE_OPTIONS.filter(
+    option => option.value !== 'exam' || purpose === 'exam'
+  );
+
   return (
-    <div className={styles.panel} ref={panelRef}>
+    <div className={styles.panel}>
       {error && (
         <Alert severity="error" role="alert">
           {error}
@@ -315,12 +192,11 @@ const QuizConfigurationPanel: React.FunctionComponent<
             </p>
           </div>
           <div className={styles.optionsList}>
-            {PURPOSE_OPTIONS.map(option => (
+            {purposeOptions.map(option => (
               <button
                 key={option.value}
                 type="button"
                 className={styles.optionCard}
-                disabled={savingField === 'purpose'}
                 onClick={() => handleChoosePurpose(option.value)}
               >
                 <span className={styles.optionName}>{option.text}</span>
@@ -340,30 +216,67 @@ const QuizConfigurationPanel: React.FunctionComponent<
               size="s"
               color="gray"
               labelText="Purpose"
-              items={PURPOSE_OPTIONS}
+              items={purposeOptions}
               selectedValue={purpose}
-              disabled={savingField === 'purpose'}
-              onChange={handlePurposeChange}
+              onChange={e => onChange({purpose: e.target.value})}
               styleAsFormField
               className={styles.fullWidthDropdown}
             />
           </div>
           <ConfigCard label="content">
             <div className={styles.cardRow}>
-              <div className={styles.toggleRow}>
-                <span className={styles.toggleLabel}>Show intro screen</span>
-                <Toggle
-                  name="showIntroScreen"
-                  aria-label="Show intro screen"
-                  size="s"
-                  disabled={savingField === 'showIntroScreen'}
-                  checked={showIntroScreen}
-                  onChange={handleShowIntroScreenChange}
-                />
+              <TextField
+                label="Quiz display name"
+                name="displayName"
+                size="s"
+                inputType="text"
+                color="gray"
+                className={styles.fullWidthField}
+                helperMessage="Leave unset to use level name as quiz title"
+                value={values.displayName ?? ''}
+                onChange={e => onChange({displayName: e.target.value})}
+              />
+            </div>
+            <div className={styles.cardRow}>
+              <div className={styles.toggleWithHelper}>
+                <Tooltip
+                  title={isIntroScreenLocked ? INTRO_SCREEN_LOCKED_REASON : ''}
+                  placement="top-end"
+                >
+                  <div className={styles.toggleRow}>
+                    <span className={styles.toggleLabel}>
+                      Show intro screen
+                    </span>
+                    <Toggle
+                      name="showIntroScreen"
+                      aria-label="Show intro screen"
+                      size="s"
+                      disabled={isIntroScreenLocked}
+                      aria-describedby={
+                        isIntroScreenLocked
+                          ? introScreenLockedMessageId
+                          : undefined
+                      }
+                      checked={showIntroScreen}
+                      onChange={e =>
+                        onChange({showIntroScreen: e.target.checked})
+                      }
+                    />
+                  </div>
+                </Tooltip>
+                {/* A disabled toggle can't take focus, so the tooltip is mouse-only. */}
+                {isIntroScreenLocked && (
+                  <span
+                    id={introScreenLockedMessageId}
+                    className={styles.visuallyHidden}
+                  >
+                    {INTRO_SCREEN_LOCKED_REASON}
+                  </span>
+                )}
+                <p className={styles.cardHelperText}>
+                  Edit intro screen contents in the workspace
+                </p>
               </div>
-              <p className={styles.cardHelperText}>
-                Edit intro screen contents in the workspace
-              </p>
             </div>
           </ConfigCard>
           <ConfigCard label="rules">
@@ -379,12 +292,9 @@ const QuizConfigurationPanel: React.FunctionComponent<
                 className={styles.fullWidthField}
                 placeholder="minutes"
                 helperMessage="Leave unset for no time limit"
-                errorMessage={timeLimitError ?? undefined}
-                disabled={savingField === 'timeLimitMinutes'}
-                value={timeLimitMinutes}
-                onChange={e => setTimeLimitMinutes(e.target.value)}
-                onFocus={handleTimeLimitFocus}
-                onBlur={handleTimeLimitBlur}
+                errorMessage={fieldTimeLimitError ?? undefined}
+                value={timeLimitText}
+                onChange={handleTimeLimitChange}
               />
             </div>
             <div className={styles.cardRow}>
@@ -396,9 +306,10 @@ const QuizConfigurationPanel: React.FunctionComponent<
                   name="allowMultipleAttempts"
                   aria-label="Allow multiple attempts"
                   size="s"
-                  disabled={savingField === 'allowMultipleAttempts'}
                   checked={allowMultipleAttempts}
-                  onChange={handleAllowMultipleAttemptsChange}
+                  onChange={e =>
+                    onChange({allowMultipleAttempts: e.target.checked})
+                  }
                 />
               </div>
             </div>
@@ -406,17 +317,30 @@ const QuizConfigurationPanel: React.FunctionComponent<
           <ConfigCard label="feedback">
             <div className={styles.cardRow}>
               <div className={styles.toggleRow}>
+                <span className={styles.toggleLabel}>
+                  Show questions after submit
+                </span>
+                <Toggle
+                  name="showQuestionsAfterSubmit"
+                  aria-label="Show questions after submit"
+                  size="s"
+                  checked={showQuestionsAfterSubmit}
+                  onChange={handleShowQuestionsAfterSubmitChange}
+                />
+              </div>
+            </div>
+            <div className={styles.cardRow}>
+              <div className={styles.toggleRow}>
                 <span className={styles.toggleLabel}>Show correctness</span>
                 <Toggle
                   name="showCorrectness"
                   aria-label="Show correctness"
                   size="s"
-                  disabled={savingField === 'showCorrectness'}
                   checked={showCorrectness}
                   onChange={handleShowCorrectnessChange}
                 />
               </div>
-              {showCorrectness && (
+              {showCorrectness && showQuestionsAfterSubmit && (
                 <div className={styles.conditionalWrap}>
                   <div className={styles.toggleRow}>
                     <span className={styles.toggleLabel}>
@@ -426,14 +350,12 @@ const QuizConfigurationPanel: React.FunctionComponent<
                       name="revealAnswerExplanation"
                       aria-label="Reveal answer and explanation"
                       size="s"
-                      disabled={savingField === 'revealAnswerExplanation'}
                       checked={revealAnswerExplanation}
-                      onChange={handleRevealAnswerExplanationChange}
+                      onChange={e =>
+                        onChange({revealAnswerExplanation: e.target.checked})
+                      }
                     />
                   </div>
-                  <p className={styles.cardHelperText}>
-                    Reveal the correct answer and the explanation.
-                  </p>
                 </div>
               )}
             </div>
