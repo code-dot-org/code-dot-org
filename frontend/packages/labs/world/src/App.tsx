@@ -6,6 +6,8 @@ import {WorldBlocklyThemeProvider} from './blockly/worldBlocklyTheme';
 import {worldConfig} from './config';
 import {DEFAULT_PROJECT} from './constants';
 import WorldLayout from './layout/WorldLayout';
+import {PictureKeeper} from './pictures/PictureKeeper';
+import {PlacePicker} from './pictures/PlacePicker';
 import {ProgressionProvider} from './progression/ProgressionProvider';
 import {WorldRuntimeProvider} from './runtime/WorldRuntimeContext';
 import {LevelKindSchema} from './schema';
@@ -34,6 +36,8 @@ const WorldLab = () => (
           <ProgressionProvider>
             <WorldLayout />
           </ProgressionProvider>
+          <PictureKeeper />
+          <PlacePicker />
         </WorldBlocklyThemeProvider>
       </WorldRuntimeProvider>
     </CodebridgeLab>

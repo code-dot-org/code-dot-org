@@ -22,6 +22,8 @@ import {useEffect, useRef, useState} from 'react';
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
+import {isPicture} from '../pictures/pictureFiles';
+
 /** Decoded images by file name (`player.png`). */
 export function useProjectImages(
   source: MultiFileSource | undefined,
@@ -44,7 +46,7 @@ export function useProjectImages(
 
   useEffect(() => {
     for (const file of Object.values(source?.files ?? {})) {
-      if (!file.url) {
+      if (!file.url || isPicture(file)) {
         continue;
       }
       const {name, url} = file;

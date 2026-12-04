@@ -506,6 +506,15 @@ below, and are listed last.
   `move ⟨actor⟩ to ⟨actor⟩` or a teleport pad moved it, is not said to a screen reader while the game runs; a layer
   drawn smaller and slower is seen and not described.
 
+### Pictures of places (THUMBNAIL_CACHE_PLAN.md)
+
+- **The name is the field's text.** A `load map` or `show screen` field draws
+  the place's picture beside its name; the picture adds nothing a reader
+  needs, and the name is what the field says. The picker it opens is the
+  Maps or Screens dialog, tiles that are buttons with the place's name.
+- OPEN: where focus goes when the picker is closed from the keyboard, back
+  to the field or elsewhere, has not been checked.
+
 ### A hat's menus as chips (EVENTS.md, "Whose event")
 
 - **Still dropdowns.** The subject's and the carried actor's chips, and a

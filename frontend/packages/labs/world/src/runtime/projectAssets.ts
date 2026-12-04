@@ -9,6 +9,8 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
+import {isPicture} from '../pictures/pictureFiles';
+
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -25,7 +27,10 @@ export async function projectAssets(
   if (!source) {
     return {};
   }
-  const uploaded = Object.values(source.files).filter(file => file.url);
+  // Not a kept picture, which the game never shows.
+  const uploaded = Object.values(source.files).filter(
+    file => file.url && !isPicture(file),
+  );
   const entries = await Promise.all(
     uploaded.map(async file => {
       const response = await fetch(file.url as string);

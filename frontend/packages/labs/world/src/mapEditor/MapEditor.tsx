@@ -59,6 +59,8 @@ import {useOpenShortcuts} from '../layout/ShortcutsContext';
 import {useScriptStep} from '../layout/TrailContext';
 import {worldOpensOn, type WorldLevelProperties} from '../levelData';
 import {gameModuleOf, MAIN_SCREEN_PATH} from '../mainWorld';
+import {fingerprintOf} from '../pictures/fingerprint';
+import {setDrawnPicture} from '../pictures/pictureRegistry';
 import {useMaybeProgression} from '../progression/progressionContext';
 import type {Affordance} from '../progression/types';
 import {gameViewSize} from '../runtime/declaredSizes';
@@ -105,7 +107,6 @@ import {
 import {MapStage, type MapPage} from './MapStage';
 import {PlaceHeading} from './PlaceHeading';
 import {PlacementScriptEditor} from './PlacementScriptEditor';
-import {withPlacePicture} from './placePicture';
 import {screenPropertyUses, writeScreenWorldLayers} from './screenProperties';
 import {projectWorldLayers} from './worldLayers';
 import type {WorldProperty} from './worldProperties';
@@ -422,21 +423,20 @@ export const MapEditor = ({
     }
   }, []);
   /**
-   * The place's picture, written beside it when it is new or different
-   * (`placePicture`). Through a ref, since it is asked a while after the
-   * render that made it, and an older project would undo what came since.
+   * The place's picture as this editor draws it, offered to the keeper, which
+   * keeps it when the project has been still a moment (`pictures/PictureKeeper`).
+   * Through a ref, since it is asked a while after the render that made it.
    */
   const latestSources = useRef(currentSources);
   latestSources.current = currentSources;
   const keepPicture = useCallback(
     (picture: string) => {
-      const now = latestSources.current;
-      const next = withPlacePicture(now.source, fileId, picture);
-      if (next !== now.source) {
-        updateSources({...now, source: next});
-      }
+      setDrawnPicture(fileId, {
+        dataUrl: picture,
+        fingerprint: fingerprintOf(latestSources.current.source, fileId),
+      });
     },
-    [fileId, updateSources],
+    [fileId],
   );
   /** The kind being dragged out of the palette, while it is (`ActorPalette`). */
   const [incoming, setIncoming] = useState<string | null>(null);

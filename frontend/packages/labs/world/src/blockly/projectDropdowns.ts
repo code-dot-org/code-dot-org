@@ -30,6 +30,7 @@ import {
   setProjectStyleNames,
   setProjectEffectParameters,
   setWorldLayers,
+  setPlaceAspects,
   setPlaceNames,
   setProjectMaps,
   setProjectScreens,
@@ -47,6 +48,7 @@ import {
   projectEffectParameters,
   worldLayerOptions,
   projectMapActorTypes,
+  projectPlaceAspects,
   projectPlaceNames,
   projectScreenActorTypes,
   projectOwnMetas,
@@ -157,6 +159,7 @@ export function refreshProjectDropdowns(
   setProjectMaps(maps);
   setProjectScreens(projectScreenActorTypes(files));
   setPlaceNames(projectPlaceNames(files));
+  setPlaceAspects(projectPlaceAspects(files));
   setWorldLayers(worldLayerOptions(files));
   // The `use rule` dropdown offers the project's own rule modules (under
   // `rules/`) alongside the built-ins.

@@ -13,8 +13,8 @@ import {fileLabel} from './files/fileLabel';
 import {HIDDEN_FILE_TYPES} from './files/hiddenFiles';
 import {ImageFileEditor} from './imageEditor/ImageFileEditor';
 import {MapEditor} from './mapEditor/MapEditor';
-import {followPlaces} from './mapEditor/placePicture';
 import {ScreenEditor} from './mapEditor/ScreenEditor';
+import {followPictures} from './pictures/pictureFiles';
 import {whyKeepFile} from './rules/deleteGuard';
 import {RuleFileEditor} from './rules/editor/RuleEditor';
 import {StyleFileEditor} from './styles/StyleFileEditor';
@@ -92,7 +92,7 @@ export const worldConfig: Partial<CodebridgeConfig> = {
   // …and a Screen's or Map's `.picture` goes wherever its place goes
   // (mapEditor/placePicture).
   reconcileSource: (next, previous) =>
-    followPlaces(followImages(next, previous), previous),
+    followPictures(followImages(next, previous), previous),
   // The tree's delete asks what the rules panel asks: a rule another rule
   // requires cannot go, and the refusal says which (rules/deleteGuard). Two
   // routes to the same act, one answer.

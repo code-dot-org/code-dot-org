@@ -233,6 +233,17 @@ export function setPlaceNames(names: Record<string, string>): void {
   placeNames = names;
 }
 
+/** How wide each map and screen is for its height, by id. */
+let placeAspects: Record<string, number> = {};
+
+/** Replace the shapes of the project's maps and screens. */
+export function setPlaceAspects(aspects: Record<string, number>): void {
+  placeAspects = aspects;
+}
+
+/** How wide the map or screen with this id is for its height; square if unknown. */
+export const placeAspect = (ref: string): number => placeAspects[ref] ?? 1;
+
 /** What the map or screen with this id is called. */
 export function placeName(ref: string): string {
   return placeNames[ref] ?? label(ref.split('/').pop() ?? ref);

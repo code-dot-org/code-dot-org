@@ -1,4 +1,4 @@
-# Plan: pictures kept in the project (PROPOSED)
+# Plan: pictures kept in the project (BUILT)
 
 An actor's picture is drawn by the sandbox after each compile and held in
 memory (`blockly/actorThumbnails`), so every load draws every actor again,
@@ -64,3 +64,48 @@ through a rename or a delete as a `.sheet` follows its image
   it for the session, and keep nothing.
 - **Pictures of the starter and the stock shelf.** Proposed: drawn on first
   load like any other; shipping them pre-drawn is a later saving.
+
+## As built
+
+Dec 2026, in the order above.
+
+- **Records.** `pictures/pictureFiles`: a `.picture` record beside its
+  owner, `url` the asset, `contents` the fingerprint (`pictures/fingerprint`,
+  two 32-bit FNV-1a hashes). The record is left out of the files the
+  compiler sees, the id table, the project's signature (so keeping one does
+  not restart the game), the preview's assets and every list of images
+  (`isPicture`). The upload's address is `/v3/assets/<channel>/picture-<id>.png`
+  with `?v=<fingerprint>` after it, so a browser holding an old picture asks
+  again.
+- **The keeper.** `pictures/PictureKeeper`, mounted once beside the layout.
+  On load it shows the kept pictures, and an actor's in every dropdown and
+  palette before the first compile. Once the world has compiled and the
+  project has been still for three seconds, it draws what is missing or
+  stale and uploads it; uploading when the project is still rather than when
+  a map is left was simpler and keeps no more than one upload per pause.
+  Where there is no channel, or the project is read-only, a picture is shown
+  for the session and nothing is kept (`pictures/pictureRegistry`).
+- **Maps and screens.** The sandbox draws each placement as it draws an
+  actor (`ActorInfo.placements`), and `pictures/drawPlace` lays them out where
+  the place puts them, back layer first, over its color. Docking, backgrounds
+  and effects are not drawn. The map editor's own drawing is the better
+  picture and is offered to the keeper whenever the editor draws
+  (`setDrawnPicture`), so a place that has been opened keeps that one.
+- **The fields.** `blockly/fields/placeField`: a dropdown that draws the
+  chosen place's picture inside the field, ahead of its name, in a field
+  taller than a line of words, shaped like the place. Pressed anywhere it
+  opens the Maps or Screens picker (`pictures/PlacePicker`, mounted once, so
+  a field in any editor has it); New makes a place unopened and chooses it,
+  and the screen picker keeps Import. `load map`'s `world_map_name` and
+  `show screen` use it.
+- **Random ids, everywhere the lab makes a file.** Codebridge's
+  `createNewFile` numbers a file one past the highest id; the file acts now
+  give what it adds a random id (`projectWrite.withRandomIds`).
+
+OPEN:
+
+- A fingerprint does not cover a rule that changes how an actor is drawn,
+  as decided above.
+- A picture's asset stays in the store when its owner is deleted; only the
+  record goes.
+- Nothing yet ships the starter's and the stock shelf's pictures pre-drawn.

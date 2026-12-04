@@ -47,6 +47,7 @@ import {fileLabel} from '../../files/fileLabel';
 import {useWorldSources} from '../../files/useWorldSources';
 import {useScriptStep} from '../../layout/TrailContext';
 import mapStyles from '../../mapEditor/mapEditor.module.css';
+import {isPicture} from '../../pictures/pictureFiles';
 import {filePath, projectFiles} from '../../runtime/projectFiles';
 import {type RuleData, type RuleStep, type RuleTrait} from '../ruleData';
 import {
@@ -999,7 +1000,7 @@ export const RuleEditor = (props: CustomEditorProps) => {
     ? (data.traits ?? []).find(one => one.name === openTrait)
     : undefined;
   const pictures = Object.values(currentSources.source.files)
-    .filter(file => file.url)
+    .filter(file => file.url && !isPicture(file))
     .map(file => file.name);
 
   const ruleOptions = rules

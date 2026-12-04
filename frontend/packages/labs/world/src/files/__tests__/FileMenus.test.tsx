@@ -463,7 +463,11 @@ describe('the file acts, as each door asks them', () => {
     const {source} = updateSources.mock.calls.at(-1)![0] as {
       source: MultiFileSource;
     };
-    const made = source.files.made;
+    // Under a random id, as every file the lab makes is (`withRandomIds`).
+    const made = Object.values(source.files).find(
+      file => !(file.id in SOURCE.files),
+    )!;
+    expect(made.id).toMatch(/^f[0-9a-f]{12}$/);
     // The URL the backend answered with, and no bytes anywhere.
     expect(made.url).toBe('/v3/assets/channel-1/stored.png');
     expect(made.url).not.toMatch(/^data:/);
@@ -504,7 +508,9 @@ describe('the file acts, as each door asks them', () => {
     const {source} = updateSources.mock.calls.at(-1)![0] as {
       source: MultiFileSource;
     };
-    expect(source.files.made?.url).toBe('/v3/assets/channel-1/stored.png');
+    expect(
+      Object.values(source.files).find(file => !(file.id in SOURCE.files))?.url,
+    ).toBe('/v3/assets/channel-1/stored.png');
   });
 
   it('lets a picture be named, which the file-name rule refuses', async () => {
@@ -697,7 +703,8 @@ describe('a Screen or Map acted on from the toolbar', () => {
     expect(createExternalFile).toHaveBeenCalledWith(
       expect.objectContaining({fileName: 'chaser.png'}),
     );
-    expect(made).toBe('made');
+    // A random id, never a count a deleted file's could be (`withRandomIds`).
+    expect(made).toMatch(/^f[0-9a-f]{12}$/);
 
     promptForName.mockResolvedValueOnce('Cave');
     expect(
@@ -716,7 +723,7 @@ describe('a Screen or Map acted on from the toolbar', () => {
     expect(createExternalFile).toHaveBeenCalledWith(
       expect.objectContaining({fileName: 'darkCave.png'}),
     );
-    expect(made).toBe('made');
+    expect(made).toMatch(/^f[0-9a-f]{12}$/);
 
     promptForName.mockResolvedValueOnce(undefined as never);
     expect(await requestFileAct({act: 'clone', fileId: 'e'})).toBeUndefined();

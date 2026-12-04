@@ -14,8 +14,7 @@ import {requestFileAct} from '../files/fileActs';
 import {fileLabel} from '../files/fileLabel';
 import {useWorldSources} from '../files/useWorldSources';
 import {Switcher, type SwitcherItem} from '../layout/Switcher';
-
-import {placePicture} from './placePicture';
+import {pictureOf} from '../pictures/pictureRegistry';
 
 export type Place = SwitcherItem;
 
@@ -42,7 +41,7 @@ export const placesOf = (source: MultiFileSource, kind: PlaceKind): Place[] =>
     .map(file => ({
       fileId: file.id,
       name: fileLabel(file),
-      picture: placePicture(source, file.id),
+      picture: pictureOf(file.id),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -55,6 +54,8 @@ export interface PlaceSwitcherProps {
   onNew: (folder: PlaceKind) => void;
   onClose: () => void;
   isReadOnly: boolean;
+  /** More ways to a place, after New: the screen picker's Import. */
+  more?: ReadonlyArray<{label: string; onAdd: () => void}>;
 }
 
 export const PlaceSwitcher = ({
@@ -65,6 +66,7 @@ export const PlaceSwitcher = ({
   onNew,
   onClose,
   isReadOnly,
+  more = [],
 }: PlaceSwitcherProps) => (
   <Switcher
     title={KINDS[kind].title}
@@ -73,7 +75,7 @@ export const PlaceSwitcher = ({
         title: KINDS[kind].title,
         icon: KINDS[kind].icon,
         items: places,
-        adds: [{label: KINDS[kind].add, onAdd: () => onNew(kind)}],
+        adds: [{label: KINDS[kind].add, onAdd: () => onNew(kind)}, ...more],
       },
     ]}
     currentId={currentId ?? ''}

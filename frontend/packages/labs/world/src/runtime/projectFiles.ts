@@ -5,7 +5,7 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
-import {PICTURE_EXTENSION} from '../mapEditor/placePicture';
+import {isPicture, PICTURE_EXTENSION} from '../pictures/pictureFiles';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {isSoundFile} from '../sound/soundFiles';
 
@@ -116,7 +116,7 @@ export function projectImageNames(
     return [];
   }
   return Object.values(source.files)
-    .filter(file => file.url)
+    .filter(file => file.url && !isPicture(file))
     .map(file => file.name);
 }
 
@@ -159,7 +159,7 @@ function binaryPaths(source: MultiFileSource | undefined): string[] {
     return [];
   }
   return Object.values(source.files)
-    .filter(file => file.url)
+    .filter(file => file.url && !isPicture(file))
     .map(file => `${folderPath(source, file.folderId)}${file.name}`);
 }
 

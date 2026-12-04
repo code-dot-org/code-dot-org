@@ -126,6 +126,7 @@ import {FieldMarkdown} from './fields/FieldMarkdown';
 import {fieldSliderArg} from './fields/FieldSlider';
 import {fieldVectorArg, type VectorValue} from './fields/FieldVector';
 import {KIND_CHIP} from './fields/kindChip';
+import {PLACE_FIELD} from './fields/placeField';
 import {
   PLACEMENT_NAME_FIELD,
   registerPlacementName,
@@ -4926,7 +4927,14 @@ const worldUnloadThisMap = defineBlock({
 const worldShowScreen = defineBlock({
   type: 'world_show_screen',
   message0: 'show screen %1',
-  args0: [{type: 'field_dropdown', name: 'SCREEN', options: screenOptions}],
+  args0: [
+    {
+      type: PLACE_FIELD,
+      name: 'SCREEN',
+      options: screenOptions,
+      places: 'screens',
+    } as unknown as BlockArgDefinition,
+  ],
   previousStatement: true,
   nextStatement: true,
   extensions: [screenOptionsExtension, screenImportFieldExtension],
@@ -5673,12 +5681,21 @@ const worldLayerOf = defineBlock({
 
 /**
  * A map, chosen from the project's — the shadow every MAP socket wears. It
- * says the map's path, which `load map` also finds by name.
+ * holds the map's id and shows its name and picture; pressed, it opens the
+ * Maps picker (`fields/placeField`). `load map` also finds a map by
+ * name, from any words in its place.
  */
 const worldMapName = defineBlock({
   type: 'world_map_name',
   message0: '%1',
-  args0: [{type: 'field_dropdown', name: 'MAP', options: mapOptions}],
+  args0: [
+    {
+      type: PLACE_FIELD,
+      name: 'MAP',
+      options: mapOptions,
+      places: 'maps',
+    } as unknown as BlockArgDefinition,
+  ],
   output: 'String',
   extensions: [mapOptionsExtension],
   style: 'text_blocks',

@@ -1,4 +1,4 @@
-import {PICTURE_EXTENSION} from '../mapEditor/placePicture';
+import {PICTURE_EXTENSION} from '../pictures/pictureFiles';
 
 /**
  * The kinds of file no learner sees, each a companion of a file they do: a

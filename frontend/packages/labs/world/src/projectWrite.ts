@@ -87,3 +87,34 @@ export function writeFile(
     },
   };
 }
+
+/**
+ * `next` with each file it added since `before` under a random id
+ * (`runtime/fileIds.newFileId`). Codebridge's own `createNewFile` numbers a
+ * new file one past the highest id, which hands a deleted file's id to the
+ * next one made, and every reference left to the deleted file with it.
+ */
+export function withRandomIds(
+  next: MultiFileSource,
+  before: MultiFileSource,
+): MultiFileSource {
+  const added = Object.keys(next.files).filter(id => !(id in before.files));
+  if (added.length === 0) {
+    return next;
+  }
+  const files = {...next.files};
+  const renamed = new Map<string, string>();
+  for (const id of added) {
+    const fresh = newFileId({...next, files});
+    renamed.set(id, fresh);
+    files[fresh] = {...files[id], id: fresh};
+    delete files[id];
+  }
+  return {
+    ...next,
+    files,
+    ...(next.openFiles
+      ? {openFiles: next.openFiles.map(id => renamed.get(id) ?? id)}
+      : {}),
+  };
+}

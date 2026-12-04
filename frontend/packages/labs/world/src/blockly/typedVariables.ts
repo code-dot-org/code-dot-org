@@ -14,6 +14,7 @@ import {enumRefOfParamType} from './enums';
 import {scopedVariableDefaultExtension} from './extensions/scopedVariableDefault';
 import {registerEventLocalField} from './fields/eventLocal';
 import {registerKindChip} from './fields/kindChip';
+import {registerPlaceField} from './fields/placeField';
 import {
   registerScopedVariableField,
   SCOPED_VARIABLE_FIELD,
@@ -31,6 +32,7 @@ registerVariableNameField();
 registerEventLocalField();
 registerThisActorChip();
 registerKindChip();
+registerPlaceField();
 // …and before any workspace is made, since a workspace picks its store once.
 registerOwnedVariableMap();
 registerOwnedPaster();

@@ -317,6 +317,36 @@ function actorTypesOf(
 }
 
 /**
+ * How wide each map and screen is for its height, by id: what its picture is
+ * drawn at beside its name (`extensions/placePicture`).
+ */
+export function projectPlaceAspects(
+  files: Record<string, string>,
+): Record<string, number> {
+  const aspects: Record<string, number> = {};
+  for (const [path, contents] of Object.entries(files)) {
+    if (!/^(maps\/.*\.map|screens\/.*\.screen)$/.test(path)) {
+      continue;
+    }
+    try {
+      const {size, tile} = JSON.parse(contents) as {
+        size?: {width: number; height: number};
+        tile?: {width: number; height: number};
+      };
+      const width = (size?.width ?? 1) * (tile?.width ?? 1);
+      const height = (size?.height ?? 1) * (tile?.height ?? 1);
+      if (width > 0 && height > 0) {
+        aspects[refFor(files, path.replace(/\.(map|screen)$/, ''))] =
+          width / height;
+      }
+    } catch {
+      // Mid-edit; drawn square.
+    }
+  }
+  return aspects;
+}
+
+/**
  * What each map and screen is called, by id: the name its record keeps
  * (`files/titles`), else what it declares, else its file name titled.
  */

@@ -32,9 +32,9 @@ import {
 } from 'react';
 
 import {
-  createExternalFile,
+  createExternalFile as codebridgeExternalFile,
   activateFile,
-  createNewFile,
+  createNewFile as codebridgeNewFile,
   deleteFile,
   getFileExtension,
   languageForFileName,
@@ -75,7 +75,7 @@ import {
 } from '../mapEditor/layerRemove';
 import {layerName} from '../mapEditor/mapModel';
 import {projectWorldLayers} from '../mapEditor/worldLayers';
-import {folderIn} from '../projectWrite';
+import {folderIn, withRandomIds} from '../projectWrite';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {modulePathOf} from '../runtime/fileIds';
 import {
@@ -102,6 +102,13 @@ import {
 import {fileStem, renamed, seedFor} from './newThing';
 import {renameThing} from './renameThing';
 import {useWorldSources} from './useWorldSources';
+
+// Codebridge's, with what each adds under a random id (`withRandomIds`).
+const createNewFile = (args: Parameters<typeof codebridgeNewFile>[0]) =>
+  withRandomIds(codebridgeNewFile(args), args.source);
+const createExternalFile = (
+  args: Parameters<typeof codebridgeExternalFile>[0],
+) => withRandomIds(codebridgeExternalFile(args), args.source);
 
 /** A project with a new actor in it, and where that actor landed. */
 interface BuiltActor {
