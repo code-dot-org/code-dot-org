@@ -22,10 +22,12 @@ import {Checkpoint, LevelStep, Pathway, PathwayProjectInfo} from '../types';
 import {isAdaptiveAiAvailable} from './access';
 import {generate, moderateOutput} from './generate';
 import {
-  INSTRUCTIONS_PROMPT_VERSION,
+  INSTRUCTIONS_PROMPT_KEY,
   buildInstructionsPrompt,
   generatedInstructionsSchema,
+  savedTemplateHash,
 } from './instructionsPrompt';
+import {fetchPromptTemplate} from './langfuse/prompt';
 import {ADAPTIVE_MODELS} from './models';
 
 // Saving fresh instructions reruns the caller's effect, which then hits the
@@ -80,13 +82,19 @@ export async function resolveStepInstructions({
     return authoredInstructions;
   }
 
-  const prompt = buildInstructionsPrompt({
-    pathway,
-    checkpoint,
-    step,
-    project: {...projectInfo, sourceCode: summarizeProjectFiles(sources)},
-    fallback: authoredInstructions,
-  });
+  const {prompt, templateHash, langfusePrompt} = buildInstructionsPrompt(
+    {
+      pathway,
+      checkpoint,
+      step,
+      project: {...projectInfo, sourceCode: summarizeProjectFiles(sources)},
+      fallback: authoredInstructions,
+    },
+    await fetchPromptTemplate(
+      INSTRUCTIONS_PROMPT_KEY,
+      aichatContext.currentLevelId
+    )
+  );
   const inputsHash = generateInputsHash(prompt);
   const sendGenerated = (result: {
     cacheHit: boolean;
@@ -100,6 +108,15 @@ export async function resolveStepInstructions({
   if (generatedInstructions?.inputsHash === inputsHash) {
     if (justGeneratedHash === inputsHash) justGeneratedHash = undefined;
     else sendGenerated({cacheHit: true, success: true});
+    return generatedInstructions.instructions;
+  }
+  // Without Langfuse, keep instructions made from another template rather than redo them twice.
+  if (
+    !langfusePrompt &&
+    generatedInstructions &&
+    savedTemplateHash(generatedInstructions.templateHash) !== templateHash
+  ) {
+    sendGenerated({cacheHit: true, success: true});
     return generatedInstructions.instructions;
   }
 
@@ -116,9 +133,9 @@ export async function resolveStepInstructions({
         checkpointId: checkpoint.id,
         stepId: step.id,
         inputsHash,
-        promptVersion: INSTRUCTIONS_PROMPT_VERSION,
       },
     },
+    langfusePrompt,
   });
   sendGenerated({
     cacheHit: false,
@@ -159,6 +176,7 @@ export async function resolveStepInstructions({
     instructions: output.instructions,
     inputsHash,
     traceId,
+    templateHash,
   });
   return output.instructions;
 }
