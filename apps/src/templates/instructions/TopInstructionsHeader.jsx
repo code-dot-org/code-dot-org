@@ -38,6 +38,7 @@ function TopInstructionsHeader(props) {
     isMinecraft,
     dynamicInstructions,
     ttsLongInstructionsUrl,
+    longInstructionsRef,
     hasContainedLevels,
     isRtl,
     documentationUrl,
@@ -192,6 +193,7 @@ function TopInstructionsHeader(props) {
         (hasContainedLevels || isCSDorCSP) && (
           <InlineAudio
             src={ttsLongInstructionsUrl}
+            contentRef={longInstructionsRef}
             style={{
               ...styles.audio,
               ...(isRtl ? styles.audioRTL : styles.audioLTR),
@@ -274,6 +276,9 @@ TopInstructionsHeader.propTypes = {
   isMinecraft: PropTypes.bool.isRequired,
   dynamicInstructions: PropTypes.object,
   ttsLongInstructionsUrl: PropTypes.string,
+  longInstructionsRef: PropTypes.shape({
+    current: PropTypes.instanceOf(Element),
+  }),
   hasContainedLevels: PropTypes.bool,
   isRtl: PropTypes.bool.isRequired,
   documentationUrl: PropTypes.string,
