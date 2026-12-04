@@ -25,6 +25,7 @@ var plaintext_input, keyword_input, vigenere_table;
 var input_display, keyword_display, output_display;
 var input_label, output_label;
 var play_button, pause_button;
+var encrypt_button, decrypt_button;
 
 $(document).ready(function () {
   plaintext_input = $("#plaintext-input");
@@ -40,6 +41,9 @@ $(document).ready(function () {
   play_button = $("#action-toggle button[title=play]");
   pause_button = $("#action-toggle button[title=pause]");
 
+  encrypt_button = $("#mode-toggle button[value=encrypt]");
+  decrypt_button = $("#mode-toggle button[value=decrypt]");
+
   vigenere_table = $("#vigenere-table");
 
   renderVigenereTable();
@@ -50,10 +54,11 @@ $(document).ready(function () {
   $("#mode-toggle button").on("click", function (changeEvent) {
     var mode = changeEvent.target.value;
     IS_ENCRYPTING = (mode === 'encrypt');
+    showModeState(IS_ENCRYPTING);
     restart();
   });
 
-  $("#mode-toggle button[value=encrypt]").click();
+  encrypt_button.click();
   $("#speedSlider").slider({
     max: 1000,
     min: 0,
@@ -148,7 +153,7 @@ function decryptNextCharacter(skipAnimation) {
   skipAnimation = skipAnimation || false;
 
   if (inputMessage.length <= 0) {
-    clearTimer();
+    pause();
     keyword_display.html(keyword_input.val());
     input_display.html(plaintext_input.val());
     output_display.html(outputMessage);
@@ -187,7 +192,7 @@ function encryptNextCharacter(skipAnimation) {
   skipAnimation = skipAnimation || false;
 
   if (inputMessage.length <= 0) {
-    clearTimer();
+    pause();
     keyword_display.html(keyword_input.val());
     input_display.html(plaintext_input.val());
     output_display.html(outputMessage);
@@ -273,16 +278,28 @@ function setTimer(ms) {
   }
 }
 
+function showModeState(isEncrypting) {
+  encrypt_button.toggleClass('active', isEncrypting);
+  encrypt_button.attr('aria-pressed', isEncrypting);
+  decrypt_button.toggleClass('active', !isEncrypting);
+  decrypt_button.attr('aria-pressed', !isEncrypting);
+}
+
+function showPlaybackState(isPlaying) {
+  play_button.toggleClass('active', isPlaying).attr('aria-pressed', isPlaying);
+  pause_button.toggleClass('active', !isPlaying).attr('aria-pressed', !isPlaying);
+}
+
 function pause() {
   clearTimer();
   paused = true;
-  pause_button.button('toggle');
+  showPlaybackState(false);
 }
 
 function play() {
   setTimerFromSlider();
   paused = false;
-  play_button.button('toggle');
+  showPlaybackState(true);
 }
 
 function restart() {
