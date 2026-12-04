@@ -9,6 +9,7 @@
   "features": {"ghcr.io/devcontainers/features/sshd:1": {}},
 
   "onCreateCommand": ".devcontainer/on-create.sh",
+  "updateContentCommand": ".devcontainer/update-content.sh",
 
   // This runs on every start from VS Code, a Codespace, or the devcontainer CLI.
   "postStartCommand": ".devcontainer/post-start.sh",
