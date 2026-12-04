@@ -239,6 +239,7 @@ class AichatRequestsControllerTest < ActionController::TestCase
     sign_in(@authorized_teacher1)
     post :start_chat_completion, params: @valid_params_chat_completion, as: :json
     assert_response :too_many_requests
+    assert_equal SharedConstants::AI_CHAT_RATE_LIMIT_REASONS[:DAILY_LIMIT], JSON.parse(response.body)['reason']
   end
 
   # Note that this is only required for clients with stale JavaScript code using the
