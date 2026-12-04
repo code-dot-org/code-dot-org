@@ -3576,6 +3576,8 @@ StudioApp.prototype.setPageConstants = function (config, appSpecificConstants) {
       canHaveFeedbackReviewState: config.canHaveFeedbackReviewState,
       ttsShortInstructionsUrl: level.ttsShortInstructionsUrl,
       ttsLongInstructionsUrl: level.ttsLongInstructionsUrl,
+      shortInstructionsUntranslated: level.shortInstructionsUntranslated,
+      longInstructionsUntranslated: level.longInstructionsUntranslated,
       skinId: config.skinId,
       showNextHint: this.showNextHint.bind(this),
       locale: config.locale,

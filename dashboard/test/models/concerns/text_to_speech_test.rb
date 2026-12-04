@@ -154,6 +154,13 @@ class TextToSpeechTest < ActiveSupport::TestCase
     assert_equal "regular instructions in another language\n", translatable_level.tts_short_instructions_text
   end
 
+  test 'tts reads untranslated short instructions in English' do
+    level = create(:level, name: 'TTS test Untranslated Short Instructions', type: 'Blockly', short_instructions: 'regular instructions in English')
+    I18n.locale = :'te-ST'
+
+    assert_equal "regular instructions in English\n", level.tts_short_instructions_text
+  end
+
   test 'tts works for non-english long instructions' do
     translatable_level = create(:level, name: 'TTS test Long Instructions',
       type: 'Blockly', long_instructions: "long instructions in English"
