@@ -29,6 +29,11 @@ Dashboard::Application.configure do
   # the forwarded host. The authenticity token is still checked.
   config.action_controller.forgery_protection_origin_check = false if ENV['CODESPACES']
 
+  if ENV['CODESPACES']
+    # Each forwarded port has its own hostname; this admits port 3000's.
+    config.hosts << ".#{ENV.fetch('GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN', nil)}"
+  end
+
   # Do not eager load code on boot.
   config.eager_load = false
 

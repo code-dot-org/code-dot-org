@@ -26,7 +26,10 @@ module Middleware
     # Amazon Future Engineers form. Bypass the default behavior of dropping
     # the session for the official marketing site hostnames.
     def self.permitted_origins
-      [CDO.code_org_url('', 'https:'), *CDO.marketing_sites_hosts]
+      origins = [CDO.code_org_url('', 'https:'), *CDO.marketing_sites_hosts]
+      # Codespaces rewrites the Origin header to the forwarded port on localhost.
+      origins += %w[http://localhost:3000 http://localhost:9000] if ENV['CODESPACES']
+      origins
     end
 
     def initialize(app)
