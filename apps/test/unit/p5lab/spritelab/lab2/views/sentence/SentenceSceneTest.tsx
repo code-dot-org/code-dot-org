@@ -58,7 +58,12 @@ const layout = (parts: SentenceSceneParts) => (
       {parts.animatedChoice}
       {parts.error}
       {parts.rating.offered && (
-        <div role="group" aria-label="How did the AI do?">
+        <div
+          ref={parts.rating.ref}
+          tabIndex={-1}
+          role="group"
+          aria-label="How did the AI do?"
+        >
           <button type="button" onClick={() => parts.rating.judge('up')}>
             Good
           </button>
@@ -279,6 +284,16 @@ describe('SentenceScene', () => {
     });
     expect(onKeep).toHaveBeenCalledTimes(2);
     expect(onKeep.mock.calls[1][0].generation.verdict).toBe('up');
+  });
+
+  it('moves focus to the rating question when a picture lands', async () => {
+    generateCharacterSet.mockResolvedValue(RESULT);
+    renderScene();
+    pickCreature();
+    await generate();
+    expect(
+      screen.getByRole('group', {name: 'How did the AI do?'})
+    ).toHaveFocus();
   });
 
   it('puts the rating away unanswered on Dismiss, until the next picture', async () => {
