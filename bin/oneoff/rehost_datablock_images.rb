@@ -26,6 +26,7 @@ require_relative '../../dashboard/config/environment'
 require 'cgi'
 require 'csv'
 require 'json'
+require 'mini_magick'
 require 'net/http'
 require 'uri'
 
@@ -39,6 +40,9 @@ DATASETS_DIR = Rails.root.join('config', 'datablock_storage', 'datasets')
 
 BUCKET = 'images.code.org'.freeze
 MAX_BYTES = 10.megabytes
+# Longest side, in pixels, of the copy uploaded.  Smaller images are not enlarged.
+THUMBNAIL_SIZE = (ENV['THUMBNAIL_SIZE'].presence || 400).to_i
+RESIZABLE_TYPES = %w(image/jpeg image/png image/webp).freeze
 MAX_REDIRECTS = 5
 MAX_RETRIES = 5
 # Wikimedia refuses generic browser User-Agents and rate-limits them.
@@ -183,13 +187,28 @@ def upload_filename(url, content_type)
   name
 end
 
+# SVGs and GIFs are copied as they are: resizing would rasterize or de-animate them.
+def thumbnail(data, content_type)
+  return data unless RESIZABLE_TYPES.include?(content_type)
+  image = MiniMagick::Image.read(data)
+  return data if [image.width, image.height].max <= THUMBNAIL_SIZE
+  image.combine_options do |c|
+    c.resize "#{THUMBNAIL_SIZE}x#{THUMBNAIL_SIZE}>"
+    c.strip
+    c.quality 85 unless content_type == 'image/png'
+  end
+  image.to_blob
+end
+
 def rehost(url)
-  data, content_type = fetch(absolute(url.strip))
+  original, content_type = fetch(absolute(url.strip))
+  data = thumbnail(original, content_type)
+  sizes = {original_bytes: original.bytesize, bytes: data.bytesize}
   if DRY_RUN
-    {status: 'would upload', new_url: "https://#{BUCKET}/DRY-RUN-#{upload_filename(absolute(url.strip), content_type)}", bytes: data.bytesize}
+    {status: 'would upload', new_url: "https://#{BUCKET}/DRY-RUN-#{upload_filename(absolute(url.strip), content_type)}"}.merge(sizes)
   else
     key = AWS::S3.upload_to_bucket(BUCKET, upload_filename(absolute(url.strip), content_type), data, acl: 'public-read', content_type: content_type)
-    {status: 'uploaded', new_url: "https://#{BUCKET}/#{key}", bytes: data.bytesize}
+    {status: 'uploaded', new_url: "https://#{BUCKET}/#{key}"}.merge(sizes)
   end
 rescue StandardError => exception
   {status: 'skipped', error: exception.message[0, 200]}
@@ -306,11 +325,11 @@ def main
   end
 
   CSV.open(REPORT_FILE, 'w') do |csv|
-    csv << %w(dataset column original_url rows status new_url bytes credit error)
+    csv << %w(dataset column original_url rows status new_url original_bytes bytes credit error)
     usages.each do |url, uses|
       uses.tally.each do |(name, column), count|
         result = results[url]
-        csv << [name, column, url, count, result[:status], result[:new_url], result[:bytes], credits[commons_title(url)], result[:error]]
+        csv << [name, column, url, count, result[:status], result[:new_url], result[:original_bytes], result[:bytes], credits[commons_title(url)], result[:error]]
       end
     end
   end
@@ -327,7 +346,7 @@ def main
   puts "\n--- SUMMARY ---"
   puts "Distinct URLs: #{results.size}"
   results.values.group_by {|r| r[:status]}.transform_values(&:size).sort.each {|status, count| puts "  #{status}: #{count}"}
-  puts "Bytes: #{results.values.sum {|r| r[:bytes].to_i}}"
+  puts "Bytes: #{results.values.sum {|r| r[:bytes].to_i}} (#{results.values.sum {|r| r[:original_bytes].to_i}} before thumbnailing)"
   puts "Files #{DRY_RUN ? 'to update' : 'updated'}: #{files_changed}"
   puts "Report: #{REPORT_FILE}"
   puts "Skipped: #{SKIPPED_FILE}"
