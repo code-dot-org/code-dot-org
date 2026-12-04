@@ -341,6 +341,7 @@
     "ml-knn": "^3.0.0",
     "moment": "^2.29.4",
     "moment-timezone": "^0.5.47",
+    "mustache": "^4.2.0",
     "object-fit-images": "^3.2.3",
     "papaparse": "^5.4.1",
     "path-browserify": "^1.0.1",

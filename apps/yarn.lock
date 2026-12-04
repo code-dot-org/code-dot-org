@@ -12169,6 +12169,7 @@ __metadata:
     mock-firmata: "npm:0.2.0"
     moment: "npm:^2.29.4"
     moment-timezone: "npm:^0.5.47"
+    mustache: "npm:^4.2.0"
     object-fit-images: "npm:^3.2.3"
     papaparse: "npm:^5.4.1"
     path-browserify: "npm:^1.0.1"
@@ -23392,6 +23393,15 @@ canvg@gabelerner/canvg:
     arrify: "npm:^1.0.0"
     minimatch: "npm:^3.0.0"
   checksum: 10/e384794bbb18d3c5571d052c9f3712b176e89ad01e2b9a39f55a37e3b8de5e5d065bf50aa30b58db5de7b1f3e2c1c90e04c2cd9b8fdc6e17cdf57f08923e5429
+  languageName: node
+  linkType: hard
+
+"mustache@npm:^4.2.0":
+  version: 4.2.0
+  resolution: "mustache@npm:4.2.0"
+  bin:
+    mustache: bin/mustache
+  checksum: 10/6e668bd5803255ab0779c3983b9412b5c4f4f90e822230e0e8f414f5449ed7a137eed29430e835aa689886f663385cfe05f808eb34b16e1f3a95525889b05cd3
   languageName: node
   linkType: hard
 
