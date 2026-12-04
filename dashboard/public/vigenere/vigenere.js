@@ -4,10 +4,6 @@
 var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ_";
 var LETTERS = ALPHABET.split('');
 
-// Long enough for the browser to report the cleared live region to the screen
-// reader before the new text lands.
-var ANNOUNCE_DELAY_MS = 100;
-
 // Invisible to the eye and unspoken by a screen reader, but part of the text it
 // compares against the last thing it said.
 var ZERO_WIDTH_SPACE = "​";
@@ -33,7 +29,6 @@ var plaintext_input, keyword_input, vigenere_table;
 var input_display, keyword_display, output_display;
 var input_label, output_label;
 var announcer;
-var announceTimerId;
 var announceToggle = 0;
 var play_button, pause_button;
 var encrypt_button, decrypt_button;
@@ -167,25 +162,19 @@ function highlightCharacter(id, originalText, indexToHighlight) {
   $(id).html(newStr);
 }
 
-// The displays are deliberately not live regions: they are rewritten whole on
-// every tick, so a screen reader restarts the string instead of following it.
+// The displays are deliberately not live regions: rewritten whole on every tick,
+// they make a screen reader restart the string instead of following it.
 //
-// A screen reader stays silent when a region is handed the text it just spoke,
-// and clearing the region first does not reset that memory. The finished message
-// never varies between runs, so an invisible character alternates on the end to
-// keep consecutive messages from comparing equal.
+// A screen reader also skips a region's repeat of what it just said, and the
+// finished message never varies, so an invisible character alternates on the end.
 function announce(message) {
-  clearTimeout(announceTimerId);
-  announcer.text("");
-
   if (message === "") {
+    announcer.text("");
     return;
   }
 
   announceToggle = 1 - announceToggle;
-  announceTimerId = setTimeout(function () {
-    announcer.text(announceToggle ? message + ZERO_WIDTH_SPACE : message);
-  }, ANNOUNCE_DELAY_MS);
+  announcer.text(announceToggle ? message + ZERO_WIDTH_SPACE : message);
 }
 
 // Letters run together read as a garbled word; spaced out they are spelled.
