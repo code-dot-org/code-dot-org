@@ -13,6 +13,10 @@ silenced = [
   'TestFixtures.fixture_path is deprecated and will be removed in Rails 7.2',
   'The `check_pending!` method is deprecated in favor of `check_all_pending!`',
   'assert_deprecated without a deprecator is deprecated',
+
+  # from restarting activejob workers:
+  'Calling `ActiveRecord::Base.clear_all_connections! is deprecated. Please call the method directly on the connection handler',
+  '`clear_all_connections!` currently only applies to connection pools in the current role',
 ]
 
 silenced_expr = Regexp.new(silenced.join('|'))
