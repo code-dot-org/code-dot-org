@@ -5,7 +5,7 @@ require 'tmpdir'
 require_relative '../../lib/cdo/ci_utils'
 
 if defined? ActiveRecord
-  ActiveRecord::Migration&.check_pending!
+  ActiveRecord::Migration&.check_all_pending!
 end
 
 # This is a workaround for https://github.com/kern/minitest-reporters/issues/230
@@ -87,7 +87,7 @@ require 'testing/vcr_cassettes'
 require 'parallel_tests/test/runtime_logger'
 
 class ActiveSupport::TestCase
-  ActiveRecord::Migration.check_pending!
+  ActiveRecord::Migration.check_all_pending!
 
   class_attribute :vcr_cassette_library_dir, instance_writer: false, default: Rails.root.join('test/vcr_cassettes').to_s
 
