@@ -4,15 +4,13 @@ import reportUploadFailure, {
 import {NetworkError} from '@cdo/apps/util/HttpClient';
 
 const sendEvent = jest.fn();
-const reporter = {
-  sendEvent: (...args: unknown[]) => sendEvent(...args),
-  projectContext: {} as Record<string, string>,
-};
 jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
   __esModule: true,
-  get default() {
-    return reporter;
-  },
+  default: {sendEvent: (...args: unknown[]) => sendEvent(...args)},
+}));
+const recordError = jest.fn();
+jest.mock('@code-dot-org/core/plugins/observability', () => ({
+  recordError: (...args: unknown[]) => recordError(...args),
 }));
 jest.mock('@cdo/apps/templates/currentUserRedux', () => ({
   SignInState: {
@@ -31,7 +29,7 @@ jest.mock('@cdo/apps/redux', () => ({
 }));
 
 const unauthorized = () => new NetworkError('401 ', {status: 401} as Response);
-const sentPayload = () => sendEvent.mock.calls[0][1];
+const recordedTags = () => recordError.mock.calls[0][2];
 const setCookie = (value: string | undefined) => {
   document.cookie =
     value === undefined
@@ -49,11 +47,12 @@ describe('reportUploadFailure', () => {
 
   beforeEach(() => {
     sendEvent.mockClear();
+    recordError.mockClear();
     fetchMock = jest.spyOn(window, 'fetch');
     (window as unknown as {dashboard: object}).dashboard = {
       rack_env: 'production',
     };
-    reporter.projectContext = {levelPath: '/levels/3', appName: 'spritelab'};
+    window.history.pushState({}, '', '/s/unit/lessons/1/levels/3');
     setCookie('abc');
     rememberProjectCookie();
     state.lab.channel = {isOwner: true};
@@ -66,54 +65,101 @@ describe('reportUploadFailure', () => {
     setCookie(undefined);
   });
 
-  it('sends a network failure at once, with no status and no sign-in check', () => {
+  it('sends the analytics event at once, with the project properties', () => {
     void reportUploadFailure({
+      picture: 'drawn',
+      reason: 'uploadFailed',
+      error: new NetworkError('500 ', {status: 500} as Response),
+      hadFile: true,
+    });
+    expect(sendEvent).toHaveBeenCalledTimes(1);
+    expect(sendEvent).toHaveBeenCalledWith(
+      'hoai2026-image-upload-failed',
+      {picture: 'drawn', reason: 'uploadFailed', detail: '500 ', hadFile: true},
+      true
+    );
+  });
+
+  it('sends the analytics event once on a 401, before the sign-in check answers', async () => {
+    serverUser({is_signed_in: true, id: 7});
+    const recorded = reportUploadFailure({
       picture: 'generated',
       reason: 'saveFailed',
-      error: new TypeError('Failed to fetch'),
+      error: unauthorized(),
     });
-    expect(sendEvent).toHaveBeenCalledWith('hoai2026-image-upload-failed', {
+    expect(sendEvent).toHaveBeenCalledWith(
+      'hoai2026-image-upload-failed',
+      {picture: 'generated', reason: 'saveFailed', detail: '401 '},
+      true
+    );
+    expect(recordError).not.toHaveBeenCalled();
+    await recorded;
+    expect(sendEvent).toHaveBeenCalledTimes(1);
+    expect(recordError).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends a refused file to analytics with no detail, and records no error', async () => {
+    await reportUploadFailure({picture: 'uploaded', reason: 'tooBig'});
+    expect(sendEvent).toHaveBeenCalledWith(
+      'hoai2026-image-upload-failed',
+      {picture: 'uploaded', reason: 'tooBig'},
+      true
+    );
+    expect(recordError).not.toHaveBeenCalled();
+  });
+
+  it('records a network failure with no status and no sign-in check', async () => {
+    const error = new TypeError('Failed to fetch');
+    await reportUploadFailure({
       picture: 'generated',
       reason: 'saveFailed',
-      detail: 'Failed to fetch',
-      online: true,
-      isOwner: true,
-      viewingStudent: false,
-      projectCookie: 'same',
-      levelPath: '/levels/3',
-      appName: 'spritelab',
+      error,
     });
+    expect(recordError).toHaveBeenCalledTimes(1);
+    expect(recordError).toHaveBeenCalledWith(
+      error,
+      {levelPath: '/s/unit/lessons/1/levels/3'},
+      {
+        feature: 'spritelab-lab2-image-upload',
+        'upload.picture': 'generated',
+        'upload.reason': 'saveFailed',
+        'upload.online': 'true',
+        'upload.signedInAtLoad': 'true',
+        'upload.isOwner': 'true',
+        'upload.viewingStudent': 'false',
+        'upload.projectCookie': 'same',
+      }
+    );
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('sends a refused file with no detail', () => {
-    void reportUploadFailure({picture: 'uploaded', reason: 'tooBig'});
-    expect(sentPayload()).not.toHaveProperty('detail');
-    expect(sentPayload()).not.toHaveProperty('status');
-  });
-
-  it('sends the HTTP status of a failed request, and whether the image had a file', () => {
-    void reportUploadFailure({
+  it('records the HTTP status of a failed request, and whether the image had a file', async () => {
+    await reportUploadFailure({
       picture: 'drawn',
       reason: 'uploadFailed',
       error: new NetworkError('500 ', {status: 500} as Response),
       hadFile: false,
     });
-    expect(sentPayload()).toMatchObject({status: 500, hadFile: false});
-    expect(sentPayload()).not.toHaveProperty('signIn');
+    expect(recordedTags()).toMatchObject({
+      'upload.status': 500,
+      'upload.hadFile': 'false',
+    });
+    expect(recordedTags()).not.toHaveProperty('upload.signInChange');
   });
 
-  it('says when the page has no project or a student is being viewed', () => {
+  it('says when the page has no project, a student is being viewed, or the page loaded signed out', async () => {
     state.lab.channel = undefined;
     state.progress.viewAsUserId = 60;
-    void reportUploadFailure({
+    state.currentUser = {signInState: 'SignedOut', userId: null};
+    await reportUploadFailure({
       picture: 'generated',
       reason: 'saveFailed',
       error: new Error('no uploader for this project'),
     });
-    expect(sentPayload()).toMatchObject({
-      isOwner: false,
-      viewingStudent: true,
+    expect(recordedTags()).toMatchObject({
+      'upload.isOwner': 'false',
+      'upload.viewingStudent': 'true',
+      'upload.signedInAtLoad': 'false',
     });
   });
 
@@ -124,13 +170,17 @@ describe('reportUploadFailure', () => {
     [undefined, 'xyz', 'added'],
     ['abc', undefined, 'missing'],
   ])(
-    'a project cookie of %s when the level loaded and %s when the picture failed sends projectCookie %s',
-    (atLoad, atFailure, expected) => {
+    'a project cookie of %s when the level loaded and %s when the picture failed records projectCookie %s',
+    async (atLoad, atFailure, expected) => {
       setCookie(atLoad);
       rememberProjectCookie();
       setCookie(atFailure);
-      void reportUploadFailure({picture: 'uploaded', reason: 'failed'});
-      expect(sentPayload()).toMatchObject({projectCookie: expected});
+      await reportUploadFailure({
+        picture: 'uploaded',
+        reason: 'failed',
+        error: new Error('no'),
+      });
+      expect(recordedTags()).toMatchObject({'upload.projectCookie': expected});
     }
   );
 
@@ -143,7 +193,7 @@ describe('reportUploadFailure', () => {
     ['SignedIn', null, {is_signed_in: true, id: 7}, 'unknown'],
     ['SignedIn', null, {is_signed_in: false}, 'signedOut'],
   ])(
-    'on a 401, a page loaded %s as %s with the server saying %j sends signIn %s',
+    'on a 401, a page loaded %s as %s with the server saying %j records signInChange %s',
     async (signInState, userId, user, expected) => {
       state.currentUser = {signInState, userId};
       serverUser(user);
@@ -156,57 +206,62 @@ describe('reportUploadFailure', () => {
         '/api/v1/users/current',
         expect.anything()
       );
-      expect(sentPayload()).toMatchObject({status: 401, signIn: expected});
+      expect(recordedTags()).toMatchObject({
+        'upload.status': 401,
+        'upload.signInChange': expected,
+      });
     }
   );
 
-  it('on a 401, sends what was true when the picture failed, not when the server answered', async () => {
+  it('on a 401, records what was true when the picture failed, not when the server answered', async () => {
     let answer: (response: Response) => void = () => {};
     fetchMock.mockReturnValue(
       new Promise<Response>(resolve => {
         answer = resolve;
       })
     );
-    const sent = reportUploadFailure({
+    const recorded = reportUploadFailure({
       picture: 'drawn',
       reason: 'uploadFailed',
       error: unauthorized(),
     });
-    reporter.projectContext = {levelPath: '/levels/4', appName: 'spritelab'};
+    window.history.pushState({}, '', '/s/unit/lessons/1/levels/4');
     setCookie('xyz');
     answer({
       ok: true,
       json: () => Promise.resolve({is_signed_in: true, id: 7}),
     } as Response);
-    await sent;
-    expect(sentPayload()).toMatchObject({
-      levelPath: '/levels/3',
-      projectCookie: 'same',
-      signIn: 'unchanged',
+    await recorded;
+    expect(recordError.mock.calls[0][1]).toEqual({
+      levelPath: '/s/unit/lessons/1/levels/3',
+    });
+    expect(recordedTags()).toMatchObject({
+      'upload.projectCookie': 'same',
+      'upload.signInChange': 'unchanged',
     });
   });
 
-  it('on a 401, sends signIn unknown when the server answers with an error', async () => {
+  it('on a 401, records signInChange unknown when the server answers with an error', async () => {
     fetchMock.mockResolvedValue({ok: false} as Response);
     await reportUploadFailure({
       picture: 'generated',
       reason: 'saveFailed',
       error: unauthorized(),
     });
-    expect(sentPayload()).toMatchObject({status: 401, signIn: 'unknown'});
+    expect(recordedTags()).toMatchObject({'upload.signInChange': 'unknown'});
   });
 
-  it('on a 401, sends signIn unknown when the server cannot be asked', async () => {
+  it('on a 401, records signInChange unknown when the server cannot be asked', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
     await reportUploadFailure({
       picture: 'generated',
       reason: 'saveFailed',
       error: unauthorized(),
     });
-    expect(sentPayload()).toMatchObject({status: 401, signIn: 'unknown'});
+    expect(recordedTags()).toMatchObject({'upload.signInChange': 'unknown'});
   });
 
-  it("on a 401, sends signIn unknown without a request when the page's sign-in state is Unknown", async () => {
+  it("on a 401, records signInChange unknown without a request when the page's sign-in state is Unknown", async () => {
     state.currentUser = {signInState: 'Unknown', userId: null};
     await reportUploadFailure({
       picture: 'generated',
@@ -214,6 +269,7 @@ describe('reportUploadFailure', () => {
       error: unauthorized(),
     });
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(sentPayload()).toMatchObject({status: 401, signIn: 'unknown'});
+    expect(recordedTags()).toMatchObject({'upload.signInChange': 'unknown'});
+    expect(recordedTags()).not.toHaveProperty('upload.signedInAtLoad');
   });
 });

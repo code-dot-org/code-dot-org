@@ -1,3 +1,4 @@
+import * as Observability from '@code-dot-org/core/plugins/observability';
 import cookies from 'js-cookie';
 
 import {environmentSpecificCookieName} from '@cdo/apps/code-studio/utils';
@@ -79,7 +80,7 @@ async function signInChange(): Promise<SignInChange> {
     if (!wasSignedIn) {
       return 'signedIn';
     }
-    // The page can know it is signed in before it knows as whom.
+    // `signInState` can be `SignedIn` while `userId` is still unset.
     if (!userId) {
       return 'unknown';
     }
@@ -97,37 +98,52 @@ export default async function reportUploadFailure({
   error,
   hadFile,
 }: UploadFailure): Promise<void> {
+  analyticsReporter.sendEvent(
+    EVENTS.HOAI2026_IMAGE_UPLOAD_FAILED,
+    {
+      picture,
+      reason,
+      ...(error !== undefined && {
+        detail: error instanceof Error ? error.message : String(error),
+      }),
+      ...(hadFile !== undefined && {hadFile}),
+    },
+    true
+  );
+  if (error === undefined) {
+    return;
+  }
   const state = getStore().getState();
+  const {signInState} = state.currentUser;
   const status =
     error instanceof NetworkError ? error.response.status : undefined;
-  // The store, the project properties and the cookie comparison are read
-  // before the sign-in check, which can take seconds: all three describe
-  // another level if the student has moved on by the time the check answers.
-  const payload = {
-    picture,
-    reason,
-    ...(error !== undefined && {
-      detail: error instanceof Error ? error.message : String(error),
+  // The store, the path and the cookie comparison are read before the
+  // sign-in check, which can take seconds: all three describe another level
+  // if the student has moved on by the time the check answers.
+  const context = {levelPath: window.location.pathname};
+  const tags = {
+    feature: 'spritelab-lab2-image-upload',
+    'upload.picture': picture,
+    'upload.reason': reason,
+    ...(status !== undefined && {'upload.status': status}),
+    ...(hadFile !== undefined && {'upload.hadFile': String(hadFile)}),
+    'upload.online': String(navigator.onLine),
+    ...(signInState !== SignInState.Unknown && {
+      'upload.signedInAtLoad': String(signInState === SignInState.SignedIn),
     }),
-    ...(hadFile !== undefined && {hadFile}),
-    ...(status !== undefined && {status}),
-    online: navigator.onLine,
-    isOwner: !!state.lab.channel?.isOwner,
-    viewingStudent: !!state.progress.viewAsUserId,
-    // The server sets a new `storage_id` cookie on a request from a
-    // signed-out browser that arrives without one it accepts, the refused
-    // upload included. `changed` and `added` can therefore describe a cookie
-    // that this upload's own answer set.
-    projectCookie: projectCookieChange(),
-    ...analyticsReporter.projectContext,
+    'upload.isOwner': String(!!state.lab.channel?.isOwner),
+    'upload.viewingStudent': String(!!state.progress.viewAsUserId),
+    // When a signed-out browser sends a request without a valid `storage_id`
+    // cookie, the server's response sets a new one. The failed upload can be
+    // such a request, so `changed` and `added` can describe a cookie set by
+    // the response to this upload.
+    'upload.projectCookie': projectCookieChange(),
   };
-  // The server answers 401 when it does not recognize the browser as the
-  // project's owner. It identifies the owner by the signed-in account, or
-  // by the `storage_id` cookie when the browser is signed out, so a sign-in
-  // that changed after the page loaded is one cause of a 401.
-  const signIn = status === 401 ? await signInChange() : undefined;
-  analyticsReporter.sendEvent(EVENTS.HOAI2026_IMAGE_UPLOAD_FAILED, {
-    ...payload,
-    ...(signIn && {signIn}),
+  // A 401 means the server did not recognize the browser as the project's
+  // owner, which a sign-in that changed after the page loaded can cause.
+  const signInChanged = status === 401 ? await signInChange() : undefined;
+  Observability.recordError(error, context, {
+    ...tags,
+    ...(signInChanged && {'upload.signInChange': signInChanged}),
   });
 }

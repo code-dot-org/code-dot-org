@@ -70,13 +70,7 @@ export default function useLevelAnalytics(
     return () => analyticsReporter.setProjectProperty('labContext', undefined);
   }, [labContext]);
 
-  // Moving to another level of the same lab changes the URL path without
-  // loading a page, and Lab2 sets `levelPath` only when the lab changes.
-  useEffect(() => {
-    analyticsReporter.setProjectProperty('levelPath', window.location.pathname);
-  }, [levelProperties.id]);
-
-  // This hook mounts after the level's project has loaded.
+  // Lab2 sets `levelProperties` once the level's project has loaded.
   useEffect(rememberProjectCookie, [levelProperties.id]);
 
   const send = useCallback(
