@@ -31,6 +31,14 @@ jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
   __esModule: true,
   default: {sendEvent: (...args: unknown[]) => sendEvent(...args)},
 }));
+const reportUploadFailure = jest.fn();
+jest.mock(
+  '@cdo/apps/p5lab/spritelab/lab2/views/images/reportUploadFailure',
+  () => ({
+    __esModule: true,
+    default: (...args: unknown[]) => reportUploadFailure(...args),
+  })
+);
 
 // A 1x1 PNG, enough for a data URI.
 const PNG = new Uint8Array([
@@ -136,6 +144,7 @@ describe('SentenceScene', () => {
     findCachedImage.mockReset();
     onKeep.mockReset();
     sendEvent.mockClear();
+    reportUploadFailure.mockClear();
   });
 
   afterEach(() => {
@@ -199,11 +208,11 @@ describe('SentenceScene', () => {
     expect(
       screen.getByText("Couldn't save the picture. Try again.")
     ).toBeTruthy();
-    expect(sendEvent).toHaveBeenCalledWith(
-      'hoai2026-image-upload-failed',
-      {picture: 'generated', reason: 'saveFailed', detail: 'upload failed'},
-      true
-    );
+    expect(reportUploadFailure).toHaveBeenCalledWith({
+      picture: 'generated',
+      reason: 'saveFailed',
+      error: new Error('upload failed'),
+    });
     expect(screen.queryByRole('button', {name: 'Good'})).toBeNull();
     // A picture that was not saved is not passed to onReady.
     expect(onReady).not.toHaveBeenCalled();
