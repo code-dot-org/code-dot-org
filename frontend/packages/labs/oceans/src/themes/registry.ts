@@ -50,11 +50,13 @@ const themes: OceansTheme[] = [
     id: 'forests',
     name: 'AI for Forests',
     modes: ['fishvtrash', 'creaturesvtrashdemo', 'creaturesvtrash'],
-    // Contrast-checked palette from the MVP3 theme audit. Success, danger and
-    // warning keep the Oceans defaults so right/wrong reads the same everywhere.
+    // Contrast-checked palette from the MVP3 theme audit. Warning drives the
+    // Continue / Run / Finish buttons, so it uses the dark green (light text on
+    // it reads at 7.7:1). Success and danger keep the Oceans defaults.
     colors: {
       primary: '#75c28f',
       accent: '#4a976a',
+      warning: '#164432',
       text: '#164432',
       surface: '#b6e4ae',
     },
