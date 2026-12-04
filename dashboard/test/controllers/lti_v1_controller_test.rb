@@ -1214,8 +1214,6 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
   end
 
-  # Create a user with an auth option matching the given JWT.
-  # Useful for bypassing the landing/linking flow.
   # Ruby sets an exception's cause only when raising it.
   private def lock_nowait_error
     raise Mysql2::Error.new('lock held', nil, LtiV1Controller::ER_LOCK_NOWAIT)
@@ -1227,6 +1225,8 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # Create a user with an auth option matching the given JWT.
+  # Useful for bypassing the landing/linking flow.
   private def create_preexisting_user(jwt_payload, user_type = User::TYPE_TEACHER)
     user = user_type == User::TYPE_TEACHER ? create(:teacher) : create(:student)
     user.update(lms_landing_opted_out: true)
