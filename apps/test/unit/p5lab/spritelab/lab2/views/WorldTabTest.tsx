@@ -6,6 +6,10 @@ import WorldTab, {
   cellSide,
   paletteItemsPerColumn,
 } from '@cdo/apps/p5lab/spritelab/lab2/views/WorldTab';
+import {
+  CLEAR_CELL,
+  createEmptyWorld,
+} from '@cdo/apps/p5lab/spritelab/lab2/world';
 
 const animationList = {
   orderedKeys: ['k1', 'k2'],
@@ -323,5 +327,106 @@ describe('WorldTab palette', () => {
     fireEvent.keyDown(cell, {key: 'Delete'});
     expect(onPaintCell).not.toHaveBeenCalled();
     expect(screen.getByText('That one stays.')).toBeTruthy();
+  });
+});
+
+describe('WorldTab Clear', () => {
+  it('is left out without offerClear', () => {
+    renderTab();
+    expect(screen.queryByRole('radio', {name: /^Clear/})).toBeNull();
+  });
+
+  it('counts as no selection without offerClear', () => {
+    const {onPaintCell} = renderTab({selected: CLEAR_CELL});
+    fireEvent.pointerDown(screen.getAllByRole('gridcell')[0]);
+    expect(onPaintCell).not.toHaveBeenCalled();
+  });
+
+  it('sits between the images and Erase', () => {
+    renderTab({offerClear: true});
+    expect(
+      screen.getAllByRole('radio').map(radio => radio.textContent)
+    ).toEqual(['Stone, block', 'Hero, sprite', 'Clear', 'Erase']);
+  });
+
+  it('is chosen by a press', () => {
+    const {onSelect} = renderTab({offerClear: true});
+    fireEvent.click(screen.getByRole('radio', {name: /^Clear/}));
+    expect(onSelect).toHaveBeenCalledWith(CLEAR_CELL);
+  });
+
+  it('is placed on a pressed cell', () => {
+    const {onPaintCell} = renderTab({offerClear: true, selected: CLEAR_CELL});
+    fireEvent.pointerDown(screen.getAllByRole('gridcell')[0]);
+    expect(onPaintCell).toHaveBeenCalledWith(0, 0, CLEAR_CELL);
+  });
+
+  it('shows on its cell, and a second press takes it off', () => {
+    const world = createEmptyWorld();
+    world.grid[0][0] = {...CLEAR_CELL};
+    const {onPaintCell} = renderTab({
+      offerClear: true,
+      world,
+      selected: CLEAR_CELL,
+    });
+    const cell = screen.getAllByRole('gridcell')[0];
+    expect(cell.textContent).toBe('Clear');
+    expect(cell.querySelector('img')).not.toBeNull();
+    fireEvent.pointerDown(cell);
+    expect(onPaintCell).toHaveBeenCalledWith(0, 0, null);
+  });
+
+  it('still shows the empty message when Clear is all there is to place', () => {
+    renderTab({offerClear: true, only: []});
+    expect(screen.getByText('Nothing yet.')).toBeTruthy();
+  });
+});
+
+describe('WorldTab player column', () => {
+  const worldWith = (player?: string) => {
+    const grid = Array.from({length: 10}, () =>
+      Array.from(
+        {length: 10},
+        () => null as null | {image: string; kind: 'block' | 'sprite'}
+      )
+    );
+    grid[9][0] = {image: 'Stone', kind: 'block'};
+    grid[8][0] = {image: 'Hero', kind: 'sprite'};
+    return {grid, player};
+  };
+
+  it('is left out without onChangePlayer', () => {
+    renderTab({world: worldWith()});
+    expect(screen.queryByRole('group', {name: 'Player'})).toBeNull();
+  });
+
+  it("offers the world's sprite images, and a press makes one the player", () => {
+    const onChangePlayer = jest.fn();
+    renderTab({world: worldWith(), onChangePlayer});
+    const column = screen.getByRole('group', {name: 'Player'});
+    const buttons = column.querySelectorAll('button');
+    expect([...buttons].map(b => b.textContent)).toEqual(['Hero']);
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(buttons[0]);
+    expect(onChangePlayer).toHaveBeenCalledWith('Hero');
+  });
+
+  it('shows the player pressed, and a press on it clears the player', () => {
+    const onChangePlayer = jest.fn();
+    renderTab({world: worldWith('Hero'), onChangePlayer});
+    const button = screen
+      .getByRole('group', {name: 'Player'})
+      .querySelector('button') as HTMLButtonElement;
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(button);
+    expect(onChangePlayer).toHaveBeenCalledWith(undefined);
+  });
+
+  it('asks for a character when the world has none', () => {
+    renderTab({
+      world: {grid: worldWith().grid.map(() => Array(10).fill(null))},
+      onChangePlayer: jest.fn(),
+    });
+    expect(screen.getByText('Place a character first.')).toBeTruthy();
   });
 });

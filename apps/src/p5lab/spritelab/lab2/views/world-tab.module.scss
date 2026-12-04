@@ -81,11 +81,46 @@
   }
 }
 
-.worldPaletteErase {
+.worldGridAreaWithPlayer {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.worldPlayerColumn {
+  display: flex;
+  flex: none;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--palette-gap);
+  width: var(--palette-item);
+}
+
+.worldPlayerHeading {
+  margin: 0;
   color: var(--text-neutral-primary);
   font-size: 12px;
+  font-weight: 600;
+}
+
+.worldPlayerEmpty {
+  margin: 0;
+  color: var(--text-neutral-secondary);
+  font-size: 12px;
+}
+
+.worldPaletteLabeled {
+  flex-direction: column;
+  color: var(--text-neutral-primary);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.worldPalettePicture {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
 }
 
 // The dragged item's picture, following the pointer at cell size and
@@ -153,6 +188,13 @@
   &:hover {
     background: var(--background-neutral-tertiary);
   }
+}
+
+// Inside a design system modal every picture gets a background color.
+.worldTab .worldCell img,
+.worldTab .worldPaletteItem img,
+.worldTab .worldDragGhost {
+  background: none;
 }
 
 // A cell that refuses the chosen item: no hover color, not-allowed cursor.
