@@ -4,8 +4,9 @@ This directory contains automated code transformation scripts (codemods) for mig
 
 ## Available Codemods
 
-A component's codemod is deleted with its DSCO source, once no import
-is left for it to rewrite.
+A component's codemod outlives its DSCO source, so branches cut earlier can
+still move their imports, and is deleted with the component's last Deferred
+changes row.
 
 ### `chips-to-mui-chips.ts`
 
@@ -15,7 +16,7 @@ Moves `MuiChips` and `MuiChipsProps` imports from `@code-dot-org/component-libra
 
 - Rewrites named `MuiChips` / `MuiChipsProps` imports, values and types, keeping local names: `{MuiChips as Chips}` becomes `{Chips}`, and `{MuiChips}` becomes `{Chips as MuiChips}`, so the file's references still resolve; rename such a local by hand if you want the plain name throughout
 - Leaves default imports alone
-- Renames the `MuiChips` key in `jest.mock`, `jest.doMock`, `vi.mock` and `vi.doMock` factories that return one object literal to `Chips`, or drops it when a `Chips` key with the same value is already there; a `Chips` key with another value, or a return inside a branch, is reported instead
+- Renames the `MuiChips` key in `jest.mock`, `jest.doMock`, `vi.mock` and `vi.doMock` factories that return one object literal to `Chips`, or drops it when a `Chips` key already holds the same identifier; any other `Chips` key, including an equal-looking call such as a second `jest.fn()`, or a return inside a branch, is reported instead
 - Reports Enzyme string selectors that name `MuiChips` (`find('MuiChips')`, `w?.find('.x MuiChips')`), namespace imports, re-exports of the `Mui` names and `require()` / `import()` of the entry point, for hand work
 - Idempotent; parses `.ts` files with the `ts` parser
 

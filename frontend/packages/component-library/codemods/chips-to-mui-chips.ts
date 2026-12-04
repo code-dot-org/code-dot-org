@@ -77,6 +77,14 @@ const keyOf = (property: Property): string | undefined => {
   return computed ? undefined : nameOf(key);
 };
 
+const sharedIdentifier = (property: Property): string | undefined => {
+  if (property.type !== 'ObjectProperty' && property.type !== 'Property') {
+    return undefined;
+  }
+  const value = property.value as {type?: string; name?: string};
+  return value.type === 'Identifier' ? value.name : undefined;
+};
+
 // A new node, not an edited one: recast patches a shorthand specifier's shared source span and drops the alias.
 function renameSpecifiers(j: JSCodeshift, decl: ImportDeclaration): boolean {
   let renamed = false;
@@ -104,11 +112,9 @@ function transformer(file: FileInfo, api: API) {
   const root = j(file.source);
   const report = (node: Located, message: string) =>
     api.report(`line ${node.loc?.start.line ?? '?'}: ${message}`);
-  const sourceOf = (node: unknown) =>
-    j(node as Parameters<typeof j>[0]).toSource();
   let changed = false;
 
-  // Enzyme matches a selector's type part against the display name, which is Chips again.
+  // The built wrapper is minified and has no display name, so a string selector naming it matches nothing.
   const reportSelector = (node: CallExpression) => {
     const {callee, arguments: args} = node;
     if (
@@ -125,7 +131,7 @@ function transformer(file: FileInfo, api: API) {
     if (method && ENZYME_SELECTOR_METHODS.has(method) && stale) {
       report(
         node,
-        `.${method}('${selector}') matches a display name that no longer exists; pass the imported component, or use '${DISPLAY_NAMES[stale]}'.`,
+        `.${method}('${selector}') matches no display name; pass the imported ${DISPLAY_NAMES[stale]} component instead.`,
       );
     }
   };
@@ -211,18 +217,15 @@ function transformer(file: FileInfo, api: API) {
           properties.push(property);
           changed = true;
         } else if (
-          (property.type === 'ObjectProperty' ||
-            property.type === 'Property') &&
-          (existing.type === 'ObjectProperty' ||
-            existing.type === 'Property') &&
-          sourceOf(property.value) === sourceOf(existing.value)
+          sharedIdentifier(property) &&
+          sharedIdentifier(property) === sharedIdentifier(existing)
         ) {
-          // The plain key already holds the same value; the Mui key goes.
+          // Both keys name one binding, so they are one mock; two equal-looking calls are not.
           changed = true;
         } else {
           report(
             property,
-            `${mocker} key '${key}' differs from its '${plain}' key; merge them by hand.`,
+            `${mocker} key '${key}' and its '${plain}' key are not one shared identifier; merge them by hand.`,
           );
           properties.push(property);
         }

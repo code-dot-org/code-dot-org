@@ -264,8 +264,8 @@ the legacy shapes (`.chips fieldset .chip`, (0,2,1) and up) already do.
 What the gate cannot see: every story is unchecked, and none hovers,
 presses or focuses a chip. The checked state is seen in apps by the eyes
 checkpoint "Finish Sign Up Teacher" (`sign_up.feature:25`, after the first
-grade is pressed) and by the apps sample below. The rest is listed under
-Story gaps.
+grade is pressed) and by the apps sample below. Step 4 added stories for
+the rest; see Outcome.
 
 Tests that pin the contract (Execute, in `__tests__/MuiChips.test.tsx`):
 
@@ -319,7 +319,7 @@ The wrapper keeps these legacy behaviors so the migration changes no
 UI-test hook and no eyes baseline. Each row is one later PR, after lifecycle
 step 4 deletes the legacy source. A PR deletes its row when it lands; the
 status row becomes **Migrated** when the table is empty.
-RE-221 deletes the legacy source and adds the Story gaps stories; every
+RE-221 deletes the legacy source and adds the missing stories; every
 row waits on it, and the After column orders the rest.
 
 | Behavior                   | Legacy today                                                                                                                                                                                                                        | With MUI                                                                                                                                                                                                                           | UI tests at risk                                                                                                                                                                                                                                                                     | After                      | Moves DOM | Ticket |
@@ -432,8 +432,8 @@ Migrate (only when all six consumer files are moved):
 - The theme's typography is not used, on purpose: the legacy mixins read
   `--font-size-body-*`, which the CADS brand can change.
 - The `[data-brand='codeai-next']` block must be ported, or every selected
-  chip under the default brand reverts to teal; no story would show it (see
-  Story gaps).
+  chip under the default brand reverts to teal; no story would show it (step 4
+  added `CheckedChipsCodeaiNext` for it).
 - The display name changes to `MuiChips`. Enzyme string selectors on
   `'Chips'` match nothing; the codemod reports them.
 - `dist/` is gitignored and can hold another branch's build. Rebuild before
@@ -493,7 +493,7 @@ import and reports `find('Chips')`, which was changed by hand to
 `SectionSignInTest`, `FinishTeacherAccountTest` and
 `SingleSectionSetUpTest`, 6 suites, 67 tests, all pass.
 
-Queued for the finish workflow: the Story gaps stories (step 4) and the
+Queued for the finish workflow: the missing stories (step 4) and the
 four Deferred changes rows (step 5).
 
 Legacy source deleted (RE-221, lifecycle step 4): the DSCO `Chips.tsx`,
@@ -512,11 +512,12 @@ needed no hand edits; a second run rewrote none. `apps/.eslintrc.js` no
 longer restricts imports from the entry point. Behavior is unchanged: the DOM,
 the label slot override, the `data-testid` and `name[]` hooks and the four
 Deferred changes rows are as they were, and the built CSS is byte for byte the
-same (`_chip_1iv8r_387` before and after). The display name is `Chips` again,
-so Enzyme `find('Chips')` matches the wrapper; `SingleSectionSetUpTest` passes
+same (`_chip_1iv8r_387` before and after). The source function is `Chips`
+again, but apps loads the minified build, which has no display name, so
+Enzyme `find('Chips')` matches nothing there; `SingleSectionSetUpTest` passes
 the component and is unaffected. The twins keep the legacy story ids
-(`designsystem-chips--default-chips` and the rest). The Story gaps rows are
-stories beside them: `CheckedChips` (brand `code`, whose `:root` tokens give
+(`designsystem-chips--default-chips` and the rest). The missing stories
+sit beside them: `CheckedChips` (brand `code`, whose `:root` tokens give
 the teal fill) and `CheckedChipsCodeaiNext`, two stories for one row because
 the brand is a page-level global; `FocusVisibleChip`, which tabs onto the
 first chip; `HoveredAndPressedChips`; and `ChipWiderThanItsRow`, in a 12rem

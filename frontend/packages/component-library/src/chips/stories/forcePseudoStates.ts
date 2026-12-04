@@ -26,11 +26,11 @@ function copyRules(parent: CSSStyleSheet | CSSGroupingRule, className: string) {
   // Backwards, so an insert does not shift the rules still to visit.
   for (let i = rules.length - 1; i >= 0; i--) {
     const rule = rules[i];
-    if (rule instanceof CSSGroupingRule) {
-      copyRules(rule, className);
+    // Style rule first: Firefox and Safari make CSSStyleRule a CSSGroupingRule.
+    if (!(rule instanceof CSSStyleRule)) {
+      if (rule instanceof CSSGroupingRule) copyRules(rule, className);
       continue;
     }
-    if (!(rule instanceof CSSStyleRule)) continue;
     const forced = splitSelectorList(rule.selectorText)
       .filter(
         selector =>
