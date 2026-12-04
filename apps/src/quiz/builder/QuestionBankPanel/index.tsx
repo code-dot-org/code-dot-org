@@ -17,6 +17,10 @@ import styles from './question-bank-panel.module.scss';
 
 const SEARCH_DELAY_MS = 300;
 const MAX_RESULTS = 80;
+// The server returns nothing for a shorter search; see
+// AutocompleteHelper::MIN_WORD_LENGTH.
+const MIN_SEARCH_LENGTH = 3;
+const SEARCH_TOO_SHORT = `Type at least ${MIN_SEARCH_LENGTH} characters to search.`;
 
 interface QuestionBankPanelProps {
   levelId: number;
@@ -43,8 +47,16 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
   const [results, setResults] = useState<BankQuestion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const query = search.trim();
+  const isSearchTooShort = query.length > 0 && query.length < MIN_SEARCH_LENGTH;
 
   useEffect(() => {
+    if (isSearchTooShort) {
+      setResults([]);
+      setError(null);
+      setIsLoading(false);
+      return;
+    }
     // Set when a newer search replaces this one, so its response is dropped.
     let isStale = false;
     // Set here, not when the timer fires, so questions from the previous
@@ -55,7 +67,7 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
         setError(null);
         const params = new URLSearchParams({
           quizLevelId: String(levelId),
-          search: search.trim(),
+          search: query,
           sort: 'name',
           limit: String(MAX_RESULTS),
         });
@@ -77,13 +89,13 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
           }
         }
       },
-      search ? SEARCH_DELAY_MS : 0
+      query ? SEARCH_DELAY_MS : 0
     );
     return () => {
       isStale = true;
       clearTimeout(timeout);
     };
-  }, [levelId, search, refreshKey]);
+  }, [levelId, query, isSearchTooShort, refreshKey]);
 
   const addToPage =
     ({page, attached, ...question}: BankQuestion) =>
@@ -91,15 +103,18 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
       onAdd(question, toPage);
 
   // Cleared while loading, so the same text is announced again after a search.
-  const status =
-    isLoading || error
-      ? ''
-      : results.length === 0
-      ? 'No results'
-      : pluralize(results.length, 'result');
+  const status = isSearchTooShort
+    ? SEARCH_TOO_SHORT
+    : isLoading || error
+    ? ''
+    : results.length === 0
+    ? 'No results'
+    : pluralize(results.length, 'result');
 
   let content: React.ReactNode;
-  if (error) {
+  if (isSearchTooShort) {
+    content = <Typography variant="body2">{SEARCH_TOO_SHORT}</Typography>;
+  } else if (error) {
     content = (
       <Alert severity="error" role="alert">
         {error}

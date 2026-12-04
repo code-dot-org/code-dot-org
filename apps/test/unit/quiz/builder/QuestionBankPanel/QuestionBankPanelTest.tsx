@@ -108,6 +108,27 @@ describe('QuestionBankPanel', () => {
     expect(url.searchParams.get('search')).toBe('neural');
   });
 
+  it('asks for 3 characters instead of sending a shorter search', async () => {
+    const getSpy = respondWith([RESULT]);
+    await renderPanel();
+
+    fireEvent.change(screen.getByLabelText('Search for a question'), {
+      target: {value: ' ne '},
+    });
+    act(() => {
+      jest.advanceTimersByTime(300);
+    });
+
+    expect(getSpy).toHaveBeenCalledTimes(1);
+    const hint = 'Type at least 3 characters to search.';
+    expect(screen.getByText(hint, {selector: 'p'})).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(hint);
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', {name: 'No results'})
+    ).not.toBeInTheDocument();
+  });
+
   it('adds the question, without its page or attached flag, to the chosen page', async () => {
     respondWith([RESULT]);
     const {onAdd} = await renderPanel();

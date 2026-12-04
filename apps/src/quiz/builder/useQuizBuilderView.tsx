@@ -63,7 +63,7 @@ export default function useQuizBuilderView({
               quizQuestionIds={quizQuestionIds}
               pageCount={questionsState.pages.length}
               addDisabledReason={addDisabledReason}
-              refreshKey={questionsState.saveCount}
+              refreshKey={questionsState.bankRefreshKey}
               onAdd={questionsState.addBankQuestion}
             />
           ),
