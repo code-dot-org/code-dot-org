@@ -134,11 +134,6 @@ $share-footer-control-height: 26px;
   flex: 0 0 auto;
 }
 
-// One outer height for every tab item — plain tabs and the Code+scene group —
-// so the bar reads as a row of equal boxes (border-box: height includes the
-// 1px outlines).
-$tab-item-height: 34px;
-
 // The Images editor's pane.
 .picturesEditor {
   overflow: auto;
@@ -419,17 +414,9 @@ $world-dialog-margin: 24px;
   border-top: 1px solid var(--borders-neutral-primary);
 }
 
-// Discover blocks at the workspace bar's start, at the bar's control height.
-.barButton.barButton {
-  height: $tab-item-height;
-  padding: 0 12px;
-  line-height: 1;
-}
-
 // The trigger reads as one of the bar's buttons. Higher specificity than
 // the dropdown's own container rules.
 .sceneDropdown > button.sceneTrigger {
-  height: $tab-item-height;
   min-width: 0;
   max-width: 220px;
   margin: 0;
@@ -488,7 +475,7 @@ $world-dialog-margin: 24px;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--borders-brand-teal-primary);
+    outline: 2px solid var(--border-focused-primary);
     outline-offset: -2px;
   }
 
