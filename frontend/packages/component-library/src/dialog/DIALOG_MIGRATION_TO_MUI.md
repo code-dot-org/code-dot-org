@@ -310,8 +310,10 @@ Tests that pin these (Execute, in `__tests__`):
 The wrapper keeps these legacy behaviors so the migration changes no UI-test
 hook. Each row is one later PR that hands the behavior to MUI, after
 RE-215 deletes the legacy source (lifecycle step 4). RE-216 goes before
-RE-217, and both before RE-219. A PR deletes its row when it lands; the
-status row becomes **Migrated** when the table is empty. PR #75436 (closed)
+RE-217, and both before RE-219. RE-218 goes after RE-219: MUI locks scroll
+on the modal's `container`, and until RE-219 that is the detached `div`, so
+dropping the hook first would leave the page unlocked. A PR deletes its row
+when it lands; the status row becomes **Migrated** when the table is empty. PR #75436 (closed)
 implements every row and is the reference.
 
 | Behavior                 | Legacy, kept here                                                                                            | With MUI                                                                                                                                                                                                                                                                                             | UI tests at risk                                                                                                                                                                                               | Ticket            |
