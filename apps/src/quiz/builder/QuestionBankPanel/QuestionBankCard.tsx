@@ -18,7 +18,7 @@ interface QuestionBankCardProps {
   question: BankQuestion;
   isInQuiz: boolean;
   pageCount: number;
-  // Keeps the add menu shut, showing this in a tooltip.
+  // Stops the add menu from opening and gives the reason in a tooltip.
   addDisabledReason?: string;
   onAddToPage: (page: number) => void;
 }
@@ -35,7 +35,7 @@ const QuestionBankCard: React.FunctionComponent<QuestionBankCardProps> = ({
   const shownStandards = question.standards.slice(0, MAX_STANDARD_TAGS);
   const hiddenStandards = question.standards.slice(MAX_STANDARD_TAGS);
 
-  // Adding unmounts the focused menu; move focus to the check that replaces it.
+  // Adding unmounts the focused menu; move focus to the checkmark that replaces it.
   const wasAdded = useRef(false);
   const inQuizButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -45,7 +45,7 @@ const QuestionBankCard: React.FunctionComponent<QuestionBankCardProps> = ({
     }
   }, [isInQuiz]);
   const addToPage = (page: number) => {
-    // A menu opened before adding was turned off stays open.
+    // A menu opened before adding was turned off stays open; ignore its pick.
     if (addDisabledReason) {
       return;
     }

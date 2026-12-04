@@ -161,7 +161,7 @@ describe('QuestionBankPanel', () => {
     ).toBeInTheDocument();
   });
 
-  it('says so when nothing matches', async () => {
+  it('shows and announces No results when the bank returns none', async () => {
     respondWith([]);
     await renderPanel();
 

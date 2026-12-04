@@ -20,10 +20,11 @@ const MAX_RESULTS = 80;
 
 interface QuestionBankPanelProps {
   levelId: number;
-  // Ids of the questions on the quiz, including unsaved additions.
+  // Ids of the questions on the quiz in the builder, including ones added
+  // since the last Save quiz.
   quizQuestionIds: ReadonlySet<number>;
   pageCount: number;
-  // Keeps the add menus shut, showing this in a tooltip.
+  // Stops the add menus from opening and gives the reason in a tooltip.
   addDisabledReason?: string;
   // Refetches the results when changed, e.g. after a save.
   refreshKey?: number;
@@ -46,7 +47,8 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
   useEffect(() => {
     // Set when a newer search replaces this one, so its response is dropped.
     let isStale = false;
-    // Now, not after the search delay, so stale results can't be added.
+    // Set here, not when the timer fires, so questions from the previous
+    // search can't be added to the quiz during the delay.
     setIsLoading(true);
     const timeout = setTimeout(
       async () => {
