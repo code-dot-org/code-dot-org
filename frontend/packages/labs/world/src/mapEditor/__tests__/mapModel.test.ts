@@ -653,11 +653,11 @@ describe('the World’s layers', () => {
     expect(moveWorldLayer(WORLD, 'layer1', -1)).toEqual(WORLD);
   });
 
-  it('change a name or a parallax, and drop what says nothing', () => {
-    const far = withWorldLayer(WORLD, 'layer1', {parallax: {x: 0.2, y: 0}});
-    expect(far[0].parallax).toEqual({x: 0.2, y: 0});
-    const near = withWorldLayer(far, 'layer1', {parallax: {x: 1, y: 1}});
-    expect(near[0]).not.toHaveProperty('parallax');
+  it('change a name or a depth, and drop what says nothing', () => {
+    const far = withWorldLayer(WORLD, 'layer1', {depth: 3});
+    expect(far[0].depth).toBe(3);
+    const near = withWorldLayer(far, 'layer1', {depth: 1});
+    expect(near[0]).not.toHaveProperty('depth');
     expect(withWorldLayer(WORLD, 'layer1', {name: ' '})[0]).toEqual({
       id: 'layer1',
     });

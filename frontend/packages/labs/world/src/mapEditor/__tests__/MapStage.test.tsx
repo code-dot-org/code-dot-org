@@ -2028,15 +2028,19 @@ describe('the World’s layers on a map', () => {
       {id: 'layer1', background: {sprite: 'sky.png'}},
     ]);
 
-    const movesX = view.container.querySelector(
-      'input[name="layer-parallax-x"]',
+    const depth = view.container.querySelector(
+      'input[name="layer-depth"]',
     ) as HTMLInputElement;
-    fireEvent.change(movesX, {target: {value: '0.2'}});
-    fireEvent.blur(movesX);
+    fireEvent.change(depth, {target: {value: '3'}});
+    fireEvent.blur(depth);
     expect(onWorldLayers).toHaveBeenLastCalledWith([
-      {id: 'layer1', name: 'Sky', parallax: {x: 0.2, y: 1}},
+      {id: 'layer1', name: 'Sky', depth: 3},
       {id: 'main'},
     ]);
+    // Zero cannot be drawn, so the layer keeps the depth it had.
+    fireEvent.change(depth, {target: {value: '0'}});
+    fireEvent.blur(depth);
+    expect(depth.value).toBe('1');
   });
 
   it('asks for the selected one to go, and never the default', () => {

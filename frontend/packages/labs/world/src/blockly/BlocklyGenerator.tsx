@@ -691,14 +691,12 @@ const worldLayerDeclarations = (layers: unknown): string[] =>
   (Array.isArray(layers) ? (layers as WorldLayerDoc[]) : [])
     .filter(layer => layer && typeof layer.id === 'string' && layer.id)
     .map(
-      ({id, name, parallax}) =>
+      ({id, name, depth}) =>
         `world.defineLayer(${JSON.stringify({
           id,
           ...(typeof name === 'string' && name.trim() ? {name} : {}),
-          ...(parallax &&
-          Number.isFinite(parallax.x) &&
-          Number.isFinite(parallax.y)
-            ? {parallax: {x: parallax.x, y: parallax.y}}
+          ...(typeof depth === 'number' && Number.isFinite(depth) && depth > 0
+            ? {depth}
             : {}),
         })});\n`,
     );

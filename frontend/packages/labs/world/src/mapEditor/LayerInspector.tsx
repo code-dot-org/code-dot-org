@@ -52,8 +52,7 @@ export const LayerInspector = ({
   // when the layer changes from outside.
   const [draft, setDraft] = useState<Record<string, string>>({
     name: layer.name ?? '',
-    px: String(layer.parallax?.x ?? 1),
-    py: String(layer.parallax?.y ?? 1),
+    depth: String(layer.depth ?? 1),
   });
   const type = (key: string) => (event: ChangeEvent<HTMLInputElement>) =>
     setDraft(held => ({...held, [key]: event.target.value}));
@@ -62,10 +61,13 @@ export const LayerInspector = ({
       (event.target as HTMLInputElement).blur();
     }
   };
-  const commitParallax = () =>
-    onChange({
-      parallax: {x: asNumber(draft.px, 1), y: asNumber(draft.py, 1)},
-    });
+  const commitDepth = () => {
+    const depth = asNumber(draft.depth, 1);
+    // Zero or less cannot be drawn; such a layer stays where it was.
+    const kept = depth > 0 ? depth : (layer.depth ?? 1);
+    setDraft(held => ({...held, depth: String(kept)}));
+    onChange({depth: kept});
+  };
 
   return (
     <div
@@ -97,8 +99,7 @@ export const LayerInspector = ({
         component="p"
         className={styles.inspectorNote}
       >
-        The layer is the World’s. Its name and how it moves are the same on
-        every map.
+        The layer is the World’s. Its name and depth are the same on every map.
       </Typography>
       <TextField
         name="layer-name"
@@ -110,30 +111,18 @@ export const LayerInspector = ({
         onBlur={() => onChange({name: draft.name.trim() || undefined})}
         onKeyDown={blurOnEnter}
       />
-      <div className={styles.inspectorGrid}>
-        <TextField
-          name="layer-parallax-x"
-          label="Moves X"
-          inputType="number"
-          size="s"
-          value={draft.px}
-          disabled={isReadOnly}
-          onChange={type('px')}
-          onBlur={commitParallax}
-          onKeyDown={blurOnEnter}
-        />
-        <TextField
-          name="layer-parallax-y"
-          label="Moves Y"
-          inputType="number"
-          size="s"
-          value={draft.py}
-          disabled={isReadOnly}
-          onChange={type('py')}
-          onBlur={commitParallax}
-          onKeyDown={blurOnEnter}
-        />
-      </div>
+      <TextField
+        name="layer-depth"
+        label="Depth"
+        helperMessage="1 is the game; 2 is twice as far, half the size and speed"
+        inputType="number"
+        size="s"
+        value={draft.depth}
+        disabled={isReadOnly}
+        onChange={type('depth')}
+        onBlur={commitDepth}
+        onKeyDown={blurOnEnter}
+      />
     </div>
   );
 };

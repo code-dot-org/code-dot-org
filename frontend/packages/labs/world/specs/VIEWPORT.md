@@ -438,6 +438,11 @@ A Layer does NOT own a Camera. Cameras are the World's (see above) and are
 applied to a Viewport; a Layer says only how it RESPONDS to whichever camera is
 drawing it. That is one choice and one number:
 
+(Superseded, Dec 2026: the factor below is replaced by a layer's depth,
+which scales a layer as well as slowing it, so the per-axis factor and the
+sky that stays put when the player jumps are gone. See
+LAYER_DEPTH_PLAN.md.)
+
 - **camera-driven**, with a parallax factor for how much of the camera's motion
   it takes. The game layer is 1.0. Distant scenery is 0.2. Something in front of
   the action is 1.2 — a near thing moves faster, which is what parallax is.

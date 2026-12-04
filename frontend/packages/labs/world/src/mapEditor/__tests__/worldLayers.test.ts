@@ -33,10 +33,7 @@ const project = (): MultiFileSource => ({
   files: {
     screen: file('screen', 'main.screen', 'screens', {
       name: 'Game',
-      worldLayers: [
-        {id: 'hills', name: 'Hills', parallax: {x: 0.4, y: 1}},
-        {id: 'main'},
-      ],
+      worldLayers: [{id: 'hills', name: 'Hills', depth: 2.5}, {id: 'main'}],
     }),
     one: file('one', 'one.map', 'maps', {
       actors: [{type: 'actors/hill', id: 'h', layer: 'hills'}],
@@ -51,7 +48,7 @@ const project = (): MultiFileSource => ({
 describe('the World’s layers in a project', () => {
   it('are the Main Screen’s list', () => {
     expect(projectWorldLayers(projectFiles(project()))).toEqual([
-      {id: 'hills', name: 'Hills', parallax: {x: 0.4, y: 1}},
+      {id: 'hills', name: 'Hills', depth: 2.5},
       {id: 'main'},
     ]);
   });

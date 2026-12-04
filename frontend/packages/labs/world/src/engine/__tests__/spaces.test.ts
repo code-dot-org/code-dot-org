@@ -81,7 +81,7 @@ const Window = new ActorBuilder({id: 'window', name: 'Window'})
   .useTraits([ViewportTrait])
   .set(IntrinsicSizeProperty, new Vector(100, 80));
 
-const makeWorld = (layers: Array<{id: string; parallax?: Vector}> = []) => {
+const makeWorld = (layers: Array<{id: string; depth?: number}> = []) => {
   const builder = new WorldBuilder({id: 'w', name: 'W'}).useRules([AimingRule]);
   for (const layer of layers) {
     builder.defineLayer(layer);
@@ -503,11 +503,7 @@ describe('the World’s layers, and a map’s say in them', () => {
   // The layers are the World's: declared once, the same for every map. A map
   // says only what each looks like while it is loaded
   // (specs/WORLD_LAYERS_PLAN.md).
-  const WORLD_LAYERS = [
-    {id: 'sky', parallax: new Vector(0.2, 0)},
-    {id: 'main'},
-    {id: 'fog'},
-  ];
+  const WORLD_LAYERS = [{id: 'sky', depth: 4}, {id: 'main'}, {id: 'fog'}];
   const LAYERED: WorldMap = {
     size: {width: 20, height: 10},
     tile: {width: 32, height: 32},
@@ -548,7 +544,7 @@ describe('the World’s layers, and a map’s say in them', () => {
     expect(world.spaceSnapshot()[0].layers).toEqual([
       {
         id: 'sky',
-        parallax: {x: 0.2, y: 0},
+        depth: 4,
         background: expect.objectContaining({
           sprite: 'sky.png',
           repeat: true,
@@ -556,7 +552,7 @@ describe('the World’s layers, and a map’s say in them', () => {
         }),
         effects: [],
       },
-      expect.objectContaining({id: 'main', parallax: {x: 1, y: 1}}),
+      expect.objectContaining({id: 'main', depth: 1}),
       expect.objectContaining({
         id: 'fog',
         background: expect.objectContaining({sprite: 'fog.png'}),

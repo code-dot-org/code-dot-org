@@ -45,6 +45,7 @@ import {
   type LayerInit,
   type LayerSlot,
   type MapLayer,
+  validDepth,
 } from './Layer';
 import {dockedIds, isLayout, layoutBoxes, type LayoutNode} from './layout';
 import {asList, isListType} from './lists';
@@ -444,7 +445,7 @@ export interface WorldSnapshot {
    */
   layers: string[];
   /** How each layer responds to the camera. A value, patched like a property. */
-  layerMotion: Record<string, {parallax: {x: number; y: number}}>;
+  layerMotion: Record<string, {depth: number}>;
   /**
    * Which cameras exist, in declaration order.
    *
@@ -1678,19 +1679,13 @@ export class World {
     return this;
   }
 
-  /**
-   * How much of the camera's motion a layer takes, per axis.
-   *
-   * Copied rather than adopted, like a camera's position and a slot's offset:
-   * a rule turning this every tick would otherwise share one Vector with the
-   * world.
-   */
-  setLayerParallax(parallax: Vector, layer?: string): this {
-    this.layerHere(layer).parallax = new Vector(parallax.x, parallax.y);
+  /** How far from the camera a layer is (core/Layer); 1 if not drawable. */
+  setLayerDepth(depth: number, layer?: string): this {
+    this.layerHere(layer).depth = validDepth(depth);
     return this;
   }
 
-  /** The World's layers, back to front. Index is depth. */
+  /** The World's layers, back to front. Index is draw order. */
   get layers(): readonly Layer[] {
     return this.worldSpace.layers;
   }
@@ -1700,8 +1695,8 @@ export class World {
     return this.worldSpace.layers.find(held => held.id === id);
   }
 
-  /** How deep a layer draws in a space — the World's when none is named. */
-  depthOf(layer: string, space?: Space): number {
+  /** Where a layer is in a space's draw order — the World's when none is named. */
+  drawIndexOf(layer: string, space?: Space): number {
     if (space === this.rootSpace) {
       return this.layerIndex.get(layer) ?? 0;
     }
@@ -2614,7 +2609,7 @@ export class World {
    * THE WORLD FIRST, with no owner: the driver holds its actors and layers
    * and draws them only through the Viewports onto it, each of which says
    * `mirrors` with the World's id. Its camera and view are the first
-   * Viewport's, which is what its layers' parallax is measured against.
+   * Viewport's, which is what its layers' depth is drawn against.
    */
   spaceSnapshot(): ReadonlyArray<{
     id: string;
@@ -2628,7 +2623,7 @@ export class World {
     /** The World's layers, back to front, as `layerSnapshot` gives the root's. */
     layers: ReadonlyArray<{
       id: string;
-      parallax: {x: number; y: number};
+      depth: number;
       background: BackdropState;
       /** On the layer's container: its actors and background together. */
       effects: readonly AppliedEffectSpec[];
@@ -2678,7 +2673,7 @@ export class World {
         clearColor: sky,
         layers: world.layers.map(layer => ({
           id: layer.id,
-          parallax: {x: layer.parallax.x, y: layer.parallax.y},
+          depth: layer.depth,
           background: layer.background,
           effects: layer.effects,
         })),
@@ -4945,13 +4940,13 @@ export class World {
   layerSnapshot(): ReadonlyArray<{
     id: string;
     effects: readonly AppliedEffectSpec[];
-    /** How much of the camera's motion this layer takes, per axis. */
-    parallax: {x: number; y: number};
+    /** How far from the camera (core/Layer). */
+    depth: number;
   }> {
     return this.worldSpace.layers.map(layer => ({
       id: layer.id,
       effects: layer.effects,
-      parallax: {x: layer.parallax.x, y: layer.parallax.y},
+      depth: layer.depth,
     }));
   }
 
@@ -4960,7 +4955,7 @@ export class World {
     return this.layerList.map(layer => ({
       id: layer.id,
       effects: layer.effects,
-      parallax: {x: layer.parallax.x, y: layer.parallax.y},
+      depth: layer.depth,
     }));
   }
 
@@ -5372,7 +5367,7 @@ export class World {
         ...drawnFor(actor),
         drawing: drawingFor(actor),
         effects: actor.effects(),
-        layer: this.depthOf(actor.layer ?? DEFAULT_LAYER_ID, actor.space),
+        layer: this.drawIndexOf(actor.layer ?? DEFAULT_LAYER_ID, actor.space),
         ...(actor.space && actor.space !== this.rootSpace
           ? {space: actor.space.id}
           : {}),
@@ -5499,10 +5494,7 @@ export class World {
       ),
       layers: this.worldSpace.layers.map(layer => layer.id),
       layerMotion: Object.fromEntries(
-        this.worldSpace.layers.map(layer => [
-          layer.id,
-          {parallax: {x: layer.parallax.x, y: layer.parallax.y}},
-        ]),
+        this.worldSpace.layers.map(layer => [layer.id, {depth: layer.depth}]),
       ),
       // By actor id so the list is stable, but NOT sorted within an actor:
       // handlers for one event run in registration order, so a reorder is a

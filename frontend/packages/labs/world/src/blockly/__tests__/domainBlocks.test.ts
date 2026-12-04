@@ -362,23 +362,18 @@ describe('domain block generators', () => {
     ]);
   });
 
-  it('world_layer_parallax sets the factor for the layer it runs in', () => {
-    // A layer's starting factor is the map's; naming none, this changes the
+  it('world_layer_depth sets the depth of the layer it runs in', () => {
+    // A layer's starting depth is the map's; naming none, this changes the
     // one the code runs in (`World.layerHere`).
-    const run = (parallax: {x: number; y: number}) =>
-      generatorFor('world_layer_parallax')(
-        {getFieldValue: () => parallax} as never,
+    const run = (code: string) =>
+      generatorFor('world_layer_depth')(
         {} as never,
+        {valueToCode: () => code} as never,
         {} as never,
       ) as string;
 
-    expect(run({x: 0.2, y: 0})).toBe(
-      'world.setLayerParallax(new WorldLab.Vector(0.2, 0));\n',
-    );
-    // Vertical-only, which a fixed list of presets could not have said.
-    expect(run({x: 0, y: 0.5})).toBe(
-      'world.setLayerParallax(new WorldLab.Vector(0, 0.5));\n',
-    );
+    expect(run('2')).toBe('world.setLayerDepth(2);\n');
+    expect(run('')).toBe('world.setLayerDepth(1);\n');
   });
 
   it('world_in_this_space narrows a source to the space in hand', () => {

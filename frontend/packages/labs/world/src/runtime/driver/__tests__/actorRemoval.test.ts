@@ -82,6 +82,9 @@ vi.mock('phaser', () => {
         setPosition() {
           return this;
         },
+        setScale() {
+          return this;
+        },
         sort() {
           return this;
         },
@@ -158,9 +161,7 @@ const world = (actors: string[]) => {
       mapBounds: () => ({x: 320, y: 320}),
       viewSize: () => ({x: 320, y: 320}),
       screenSize: () => ({x: 320, y: 320}),
-      screenLayerSnapshot: () => [
-        {id: 'main', effects: [], parallax: {x: 1, y: 1}},
-      ],
+      screenLayerSnapshot: () => [{id: 'main', effects: [], depth: 1}],
       cameraSnapshot: () => [
         {id: 'main', position: {x: 0, y: 0}, active: true},
       ],

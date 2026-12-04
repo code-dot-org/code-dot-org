@@ -29,9 +29,6 @@ export const layerIdFromValue = (
   value: string,
 ): string => value || DEFAULT_LAYER_ID;
 
-/** The factor a layer starts with: all of the camera's motion, both axes. */
-export const DEFAULT_PARALLAX = {x: 1, y: 1};
-
 /** The LAYER dropdown, kept live as maps gain and lose layers. */
 export const layerOptionsExtension = liveDropdown(
   'world_layer_options',

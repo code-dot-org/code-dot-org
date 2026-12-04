@@ -2,9 +2,8 @@
 //
 // Slice one of specs/VIEWPORT.md. A world that names no layers has exactly one
 // — the default — so every world today behaves as it did, and no code has to
-// ask whether an actor has a layer at all. What is NOT here yet is anything
-// that moves: with no camera the view never moves, so a parallax factor is
-// carried and not read. Depth is the part that works.
+// ask whether an actor has a layer at all. A layer's depth is carried here and
+// drawn by the driver (runtime/driver/backdropPlacement).
 
 import {describe, expect, it} from 'vitest';
 
@@ -78,17 +77,16 @@ describe('a world that names no layers', () => {
   });
 
   it('gives that layer the neutral settings', () => {
-    // Carried, not read — there is no camera to be a factor of yet.
     const [layer] = world().layers;
 
-    expect(layer.parallax).toEqual(new Vector(1, 1));
+    expect(layer.depth).toBe(1);
   });
 });
 
 describe('a world that names layers', () => {
   const built = () =>
     new WorldBuilder({id: 'w', name: 'W'})
-      .defineLayer({id: 'sky', parallax: new Vector(0.2, 0)})
+      .defineLayer({id: 'sky', depth: 3})
       .defineLayer({id: DEFAULT_LAYER_ID})
       .defineLayer({id: 'fog'})
       .instantiate();
@@ -113,8 +111,8 @@ describe('a world that names layers', () => {
   it('keeps each layer’s own settings', () => {
     const [sky, , fog] = built().layers;
 
-    expect(sky.parallax).toEqual(new Vector(0.2, 0));
-    expect(fog.parallax).toEqual(new Vector(1, 1));
+    expect(sky.depth).toBe(3);
+    expect(fog.depth).toBe(1);
   });
 
   it('puts an actor in the default layer when told nothing', () => {
@@ -152,7 +150,7 @@ describe('a world that names layers', () => {
 describe('a layer’s background', () => {
   // What a 'backdrop' was. The world used to hold a flat stack of them at a
   // fixed negative depth; they belong to a layer, which is already the thing
-  // with a depth (and later a parallax factor) for a slot to inherit.
+  // with a place in the stack and a depth for a slot to inherit.
   const built = () =>
     new WorldBuilder({id: 'w', name: 'W'})
       .defineLayer({id: 'sky'})
@@ -208,10 +206,8 @@ describe('a layer’s one image', () => {
 });
 
 describe('sliding a slot', () => {
-  // The other term in `camera position (*) parallax + offset`. A factor ties an
-  // image to the camera and to nothing else, so a background on a still camera
-  // never moves however it is set — drift is the part that works before there
-  // is a camera at all.
+  // Motion the author owns: a depth ties an image to the camera and to nothing
+  // else, so a background on a still camera never moves however deep it is.
   const built = () =>
     new WorldBuilder({id: 'w', name: 'W'})
       .defineLayer({id: 'sky'})
@@ -569,11 +565,20 @@ describe('the snapshot', () => {
       .defineLayer({id: 'sky'})
       .instantiate();
     const before = built.snapshot();
-    built.setLayerParallax(new Vector(0.2, 0), 'sky');
+    built.setLayerDepth(3, 'sky');
     const after = built.snapshot();
 
     expect(after.layers).toEqual(before.layers);
     expect(after.layerMotion).not.toEqual(before.layerMotion);
+  });
+
+  it('keeps a depth that cannot be drawn at 1', () => {
+    const built = new WorldBuilder({id: 'w', name: 'W'})
+      .defineLayer({id: 'sky', depth: -2})
+      .instantiate();
+    expect(built.layer('sky')!.depth).toBe(1);
+    built.setLayerDepth(0, 'sky');
+    expect(built.layer('sky')!.depth).toBe(1);
   });
 });
 

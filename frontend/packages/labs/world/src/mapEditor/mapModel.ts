@@ -112,8 +112,8 @@ export interface MapSlotDoc {
 export interface WorldLayerDoc {
   id: string;
   name?: string;
-  /** How much of the camera's motion it takes, per axis; `(1, 1)` unless said. */
-  parallax?: Vec;
+  /** How far from the camera (core/Layer); 1 unless said. */
+  depth?: number;
 }
 
 /** What one map says about one of the World's layers. */
@@ -223,7 +223,7 @@ export function moveWorldLayer(
   return next;
 }
 
-/** The World with one layer's name or parallax changed. */
+/** The World with one layer's name or depth changed. */
 export function withWorldLayer(
   layers: readonly WorldLayerDoc[],
   id: string,
@@ -237,8 +237,8 @@ export function withWorldLayer(
     if (!next.name?.trim()) {
       delete next.name;
     }
-    if (next.parallax && next.parallax.x === 1 && next.parallax.y === 1) {
-      delete next.parallax;
+    if (next.depth === 1) {
+      delete next.depth;
     }
     return next;
   });

@@ -23,7 +23,7 @@
 // learner can see they asked for is worse. Everything else is a one-line
 // `defer`, which is the point: there is no per-method decision to get wrong.
 // A method that forwards to a World it does not have was this file's recurring
-// bug (`world.setLayerParallax is not a function`), and `defer` makes the
+// bug (`world.setLayerDepth is not a function`), and `defer` makes the
 // forwarding one piece of code with the method name checked by the compiler.
 //
 // "Too late" means AFTER THE ACTORS ARE PLACED, which is what the error says
@@ -662,9 +662,9 @@ export class WorldBuilder {
     return this.defer('removeLayerEffect', path, layer);
   }
 
-  /** How much of the camera's motion a layer takes. See {@link World.setLayerParallax}. */
-  setLayerParallax(parallax: Vector, layer?: string): this {
-    return this.defer('setLayerParallax', parallax, layer);
+  /** How far from the camera a layer is. See {@link World.setLayerDepth}. */
+  setLayerDepth(depth: number, layer?: string): this {
+    return this.defer('setLayerDepth', depth, layer);
   }
 
   /** Move the screen's camera. See {@link World.setCameraPosition}. */

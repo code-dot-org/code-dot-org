@@ -12,9 +12,9 @@
 // an effect "on a camera" is defined as applying to every viewport rendering
 // through it, and why a camera is not a thing that draws.
 //
-// Cameras belong to the WORLD, not to a layer. A layer says only how much of
-// whichever camera is drawing it applies to its contents (`Layer.parallax`);
-// it does not own the pose. That separation is what lets a second
+// Cameras belong to the WORLD, not to a layer. A layer says only how far from
+// whichever camera is drawing it its contents are (`Layer.depth`); it does not
+// own the pose. That separation is what lets a second
 // view of the same layer exist later — a minimap, a split screen — without the
 // contents knowing.
 //
@@ -22,10 +22,6 @@
 // foundation MINUS APPEARANCE: it has a position, it is never drawn, and it is
 // not in `world.actors`, so no rule has to learn to skip it and nothing that
 // removes actors takes it away.
-//
-// ZOOM IS PART OF THE POSE. The spec's `fit` and a parallax factor of `(0, 0)`
-// differ only once a camera scales: a layer at zero still zooms, a `fit` layer
-// does not.
 
 import type {Actor} from './Actor';
 import type {Space} from './Space';

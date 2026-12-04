@@ -3,7 +3,7 @@
 // Everything a World can be told after it exists is recorded and replayed into
 // one. That replaces sixteen hand-written `if (this.built) … else …` pairs, and
 // with them the bug they kept producing: a method added to `World` and not to
-// the builder, found by a learner as `world.setLayerParallax is not a function`
+// the builder, found by a learner as `world.setLayerDepth is not a function`
 // in their own game. There is now one implementation of "tell the world this",
 // so the two sides cannot mean different things — which they did (see the
 // effects idempotency case in effects.test.ts).

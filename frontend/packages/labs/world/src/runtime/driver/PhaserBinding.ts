@@ -50,10 +50,10 @@ import {isSoundFile} from '../../sound/soundFiles';
 import {VIEWPORT_HEIGHT, VIEWPORT_WIDTH} from '../viewport';
 
 import {
-  layerShift,
-  placementParallax,
+  layerTransform,
   stretchedPlacement,
   tiledPlacement,
+  type LayerMotion,
 } from './backdropPlacement';
 import {browserStorage} from './browserStorage';
 import {DrawingTextures} from './drawingTextures';
@@ -97,10 +97,6 @@ const WORLD_EFFECT_MARGIN = 16;
  * rectangle — so a camera that has not been moved is an offset of zero, and the
  * world draws where it always did.
  *
- * Subtracting here rather than after the parallax factor is deliberate: a layer
- * at factor 0 must not move AT ALL, and `(center - camera) * 0` is zero where
- * `center - camera * 0` is half a screen. It also leaves every slot image where
- * it is placed, centered in the viewport, with nothing to compensate for.
  */
 const cameraOffset = (
   view: {position: {x: number; y: number}} | undefined,
@@ -487,7 +483,7 @@ export class PhaserBinding {
      *
      * A Container and not a `GameObjects.Layer`, which is the other grouping
      * Phaser offers: a Layer carries depth and filters but NOT a transform, and
-     * a layer that cannot be moved cannot do parallax. Container has both, and
+     * a layer that cannot be moved or scaled cannot have a depth. Container has both, and
      * its children's coordinates become relative to it — which is exactly what
      * is wanted here, since actors are positioned in world space and the
      * container carries the view offset.
@@ -759,10 +755,10 @@ export class PhaserBinding {
       slots: readonly BackdropState[],
       images: Array<SlotObject | undefined>,
       depth: number,
-      /** How far the camera has slid this slot's layer — see `layerShift`. */
-      shiftOf: (index: number) => {x: number; y: number},
-      /** That layer's factor, zero for the screen's — `placementParallax`. */
-      parallaxOf: (index: number) => {x: number; y: number},
+      /** This slot's layer, or none for one that does not move. */
+      layerOf: (index: number) => LayerMotion | undefined,
+      /** The layer point the camera shows at the middle of the view. */
+      look: {x: number; y: number},
       /** How big the level is, which is what a stretched slot covers. */
       mapSize: {x: number; y: number},
       /**
@@ -810,24 +806,16 @@ export class PhaserBinding {
         }
         image.setTexture(sprite);
         if (image instanceof Phaser.GameObjects.TileSprite) {
-          // A tiled slot stays put over the VIEWPORT and scrolls its texture
-          // under itself, so it covers the surface at every offset. That is the
-          // whole promise of tiling, and the reason it takes two steps rather
-          // than one: the slot is a child of its layer's container, and the
-          // camera slides that container (see `layerShift`). Left alone, a
-          // finite rectangle of one view rides along with it and runs out — a
-          // quarter-view pan puts a quarter-view band of bare clear-color on
-          // screen.
-          //
-          // So the shift is canceled on the way in and re-applied to the
-          // TEXTURE. The picture ends up exactly where riding along would have
-          // put it, out of a surface with no edge to reach.
-          const {position, tile} = tiledPlacement(
-            shiftOf(index),
+          // A tiled slot stays over the view and scrolls its texture under
+          // itself, so it covers the surface at every camera position
+          // (`backdropPlacement`).
+          const {position, size, tile} = tiledPlacement(
+            layerOf(index),
+            look,
             slot.offset,
             viewSize,
           );
-          image.setSize(viewSize.x, viewSize.y);
+          image.setSize(size.x, size.y);
           image.setPosition(position.x, position.y);
           image.setTilePosition(tile.x, tile.y);
         } else {
@@ -835,9 +823,9 @@ export class PhaserBinding {
           // a gap at the edge — legal, and almost always a sign that `repeat`
           // was wanted.
           const {position, size} = stretchedPlacement(
+            layerOf(index),
             slot.offset,
             mapSize,
-            parallaxOf(index),
             viewSize,
           );
           image.setDisplaySize(size.x, size.y);
@@ -881,17 +869,7 @@ export class PhaserBinding {
       // Viewport's window, and the layers would slide by the difference.
       const viewSize = world.screenSize();
       const offset = cameraOffset(view, viewSize);
-      /**
-       * How far the camera has slid one layer's container, in screen pixels.
-       *
-       * The single statement of it, read twice: the loop below MOVES each
-       * container by it, and a tiled slot inside one has to undo exactly that
-       * to stay over the viewport. Two spellings would drift, and the drift
-       * would look like a background that lags the world it belongs to.
-       */
-      const shiftOfLayer = (index: number) => layerShift(layers[index], offset);
-      const parallaxOfLayer = (index: number) =>
-        placementParallax(layers[index]);
+      const look = {x: offset.x + viewSize.x / 2, y: offset.y + viewSize.y / 2};
       const mapSize = world.mapBounds();
 
       syncSlots(
@@ -899,8 +877,8 @@ export class PhaserBinding {
         world.screenBackdropSnapshot() as BackdropState[],
         backdrops,
         BACKGROUND_DEPTH,
-        shiftOfLayer,
-        parallaxOfLayer,
+        index => layers[index],
+        look,
         mapSize,
         () => viewSize,
       );
@@ -908,20 +886,11 @@ export class PhaserBinding {
       layers.forEach((layer, index) => {
         const container = containerFor(scene, index);
         effectRegistry.reconcile(scene, container as never, layer.effects);
-        // The whole of what a layer's parallax means: move the container
-        // opposite the camera, scaled per axis. `(1, 1)` moves with the view,
-        // `(0.2, 0)` is a sky that shifts as the player walks and stays put
-        // when they jump.
-        //
-        // Measured from the camera's RESTING position, not from the world
-        // origin, because a camera's position is the point it shows at the
-        // middle of the view (core/Camera). Folding the center in HERE, before
-        // the parallax factor, is what keeps the rest of the driver unchanged:
-        // a layer at factor 0 gets a translation of exactly 0 whatever the
-        // camera does, so the slot images stay centered in the viewport where
-        // they are placed, and a resting camera moves nothing at all.
-        const shift = shiftOfLayer(index);
-        container.setPosition(-shift.x, -shift.y);
+        // The camera never moves, so the container takes the camera's whole
+        // travel as well as its depth (`layerTransform`).
+        const {scale, position} = layerTransform(layers[index], look, offset);
+        container.setScale(scale);
+        container.setPosition(position.x, position.y);
         if (unsorted.has(container)) {
           container.sort('depth');
           unsorted.delete(container);
@@ -1519,23 +1488,15 @@ export class PhaserBinding {
           spaceHosts.set(space.id, host);
         }
         // The space's own layers: a container each, in the space's
-        // container, at its depth. The space camera scrolls by the whole
-        // offset, where the world's camera never moves and its layers are
-        // shifted instead; so a layer at factor `f` is given back what it
-        // should NOT have moved, `offset − offset × f`, and nets the same
-        // `−offset × f` the world's gets. A slot inside it is then placed
-        // by the same arithmetic (`backdropPlacement`).
+        // container, in draw order. The space camera scrolls, so each layer
+        // is scaled for its depth about where the camera looks and given back
+        // none of the travel (`layerTransform`).
         const held = host;
         // What the camera takes in: its window over its zoom, measured from
         // the corner it shows (specs/MIRRORING_PLAN.md, step 7).
         const zoom = space.camera.zoom;
         const seen = {x: space.view.x / zoom, y: space.view.y / zoom};
-        const offset = {
-          x: space.camera.x - seen.x / 2,
-          y: space.camera.y - seen.y / 2,
-        };
-        const shiftOf = (index: number) =>
-          layerShift(space.layers[index], offset);
+        const look = {x: space.camera.x, y: space.camera.y};
         space.layers.forEach((_layer, index) => {
           let container = held.layers[index];
           if (!container) {
@@ -1551,8 +1512,12 @@ export class PhaserBinding {
             container as never,
             space.layers[index].effects,
           );
-          const shift = shiftOf(index);
-          container.setPosition(offset.x - shift.x, offset.y - shift.y);
+          const {scale, position} = layerTransform(space.layers[index], look, {
+            x: 0,
+            y: 0,
+          });
+          container.setScale(scale);
+          container.setPosition(position.x, position.y);
           if (unsorted.has(container)) {
             container.sort('depth');
             unsorted.delete(container);
@@ -1572,15 +1537,13 @@ export class PhaserBinding {
           container.add(image);
           unsorted.add(container);
         };
-        const parallaxOf = (index: number) =>
-          placementParallax(space.layers[index]);
         syncSlots(
           scene,
           space.layers.map(layer => layer.background),
           held.backdrops,
           BACKGROUND_DEPTH,
-          shiftOf,
-          parallaxOf,
+          index => space.layers[index],
+          look,
           space.bounds,
           () => seen,
           intoSpaceLayer,

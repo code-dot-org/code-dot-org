@@ -1,23 +1,14 @@
-// A layer: a group of actors drawn together, and how that group responds to
-// the view (specs/VIEWPORT.md).
+// A layer: a group of actors drawn together, and how far from the camera that
+// group is (specs/LAYER_DEPTH_PLAN.md).
 //
-// A layer is NOT a coordinate system of its own and NOT a camera. Cameras
-// belong to the world and are applied to a viewport; a layer says only how much
-// of whatever camera is drawing it applies to its contents: `parallax`, a
-// per-axis multiplier on the view's motion. `(1, 1)` moves with it, `(0.2, 0)`
-// is the sky in a side-scroller — shifts as the player walks, stays put when
-// they jump, which is the case a single scalar cannot say and the one that
-// reads as broken when it is wrong.
+// A layer is NOT a coordinate system of its own and NOT a camera. Its `depth`
+// changes only the drawing: a layer at depth 2 is drawn half size about the
+// middle of the view and moves half as far as the camera does, because a
+// plane twice as far away both shrinks and slows by the same factor. Positions,
+// speeds and collisions are the same at every depth.
 //
-// `(0, 0)` stays put and still takes the camera's SCALE, which is right for
-// weather in the scene. What must ignore the camera altogether, a HUD, is on
-// a screen and not in a layer (specs/ONE_WORLD_PLAN.md).
-//
-// NOTHING HERE MOVES YET. A world with no camera has a view that never moves,
-// so every parallax value produces the same picture; what layers do before
-// cameras exist is order the drawing and give effects somewhere to live. The
-// factor is carried because the layer is where it belongs, not because it is
-// read.
+// What must ignore the camera altogether, a HUD, is on a screen and not in a
+// layer (specs/ONE_WORLD_PLAN.md).
 
 import type {AppliedEffectSpec} from './types';
 import {Vector} from './Vector';
@@ -36,8 +27,8 @@ export const DEFAULT_LAYER_ID = 'main';
  *
  * This is what a 'backdrop' was. A world used to hold a flat stack of them at
  * a fixed negative depth; they belong to a layer, because a layer is already
- * the thing with a depth and (later) a parallax factor, and a slot that is part
- * of one inherits both for free. There is nothing to name and nothing to order.
+ * the thing with a place in the stack and a depth, and a slot that is part of
+ * one inherits both for free. There is nothing to name and nothing to order.
  *
  * No color here. There is ONE sky, and it is the world's: a color on any
  * layer but the bottom is behind the layer under it and can never be seen
@@ -87,8 +78,8 @@ export const emptySlot = (): LayerSlot => ({
 export interface LayerInit {
   id: string;
   name?: string;
-  /** Per-axis multiplier on the view's motion; defaults to `(1, 1)`. */
-  parallax?: {x: number; y: number};
+  /** How far from the camera, the default layer being 1; defaults to 1. */
+  depth?: number;
 }
 
 /** A layer, as the world holds it. */
@@ -96,13 +87,11 @@ export interface Layer {
   readonly id: string;
   readonly name: string;
   /**
-   * How much of the camera's motion this layer takes, per axis.
-   *
-   * Mutable, and set by a block rather than declared: it is read every frame
-   * and changes nothing about the scene graph, so it is a VALUE — a rule may
-   * turn it while the game runs, and doing so must not restart anything.
+   * How far from the camera: drawn at `1 ÷ depth` the size, moving `1 ÷ depth`
+   * as far as the camera. Mutable, a value read every frame: a rule may turn it
+   * while the game runs without restarting anything.
    */
-  parallax: Vector;
+  depth: number;
   /** Drawn behind this layer's actors. Mutable: a handler may change it. */
   readonly background: LayerSlot;
   /**
@@ -122,7 +111,7 @@ export interface Layer {
 /**
  * What a MAP says about one of the World's layers (specs/WORLD_LAYERS_PLAN.md):
  * its background while the map is loaded, as plain data — a map is JSON. The
- * layers themselves, their order and their parallax, are the World's
+ * layers themselves, their order and their depth, are the World's
  * (`LayerInit`).
  */
 export interface MapLayer {
@@ -182,11 +171,15 @@ export function layersFor(
   }));
 }
 
+/** A depth that can be drawn: positive and finite, or 1. */
+export const validDepth = (depth: unknown): number =>
+  typeof depth === 'number' && Number.isFinite(depth) && depth > 0 ? depth : 1;
+
 export function makeLayer(init: LayerInit): Layer {
   return {
     id: init.id,
     name: init.name ?? init.id,
-    parallax: init.parallax ? Vector.from(init.parallax) : new Vector(1, 1),
+    depth: validDepth(init.depth),
     effects: [],
     background: emptySlot(),
   };

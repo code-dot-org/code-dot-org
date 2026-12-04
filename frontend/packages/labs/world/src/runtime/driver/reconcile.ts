@@ -32,7 +32,7 @@ interface ReconcilableWorld {
     /** The World's layers in stack order — ids only (core/Layer). */
     layers: string[];
     /** How each responds to the camera. A value: read per frame, builds nothing. */
-    layerMotion: Record<string, {parallax: {x: number; y: number}}>;
+    layerMotion: Record<string, {depth: number}>;
     /** Which cameras exist — structural, like the layers. */
     cameras: string[];
     /** Where each looks from — a value, written every tick by a follow step. */
@@ -73,7 +73,7 @@ interface ReconcilableWorld {
   setActorProperty(actorId: string, path: string, value: unknown): boolean;
   setBackground(sprite: string | undefined, layer?: string): unknown;
   setCameraPosition(position: {x: number; y: number}): unknown;
-  setLayerParallax(parallax: {x: number; y: number}, layer?: string): unknown;
+  setLayerDepth(depth: number, layer?: string): unknown;
   setBackgroundOffset(offset: {x: number; y: number}, layer?: string): unknown;
   setBackgroundRepeat(repeat: boolean, layer?: string): unknown;
   setBackgroundColor(color: readonly number[]): unknown;
@@ -138,7 +138,7 @@ export function reconcile(
     stable(previous.ruleCode) === stable(snapshot.ruleCode) &&
     stable(previous.actorIds) === stable(snapshot.actorIds) &&
     // Layers are the scene graph the driver built, so any difference — one
-    // added, one removed, two reordered, a parallax factor retuned — is a
+    // added, one removed, two reordered, a layer's depth retuned — is a
     // reload rather than a patch. Nothing here can be spliced into a live
     // Phaser display list, and the ORDER is part of the value for exactly that
     // reason (see WorldSnapshot.layers).
@@ -254,7 +254,7 @@ export function reconcile(
       }
     }
     for (const [id, motion] of Object.entries(snapshot.layerMotion)) {
-      running.setLayerParallax(motion.parallax, id);
+      running.setLayerDepth(motion.depth, id);
     }
     for (const slot of snapshot.backdrops) {
       running.setBackground(slot.sprite, slot.layer);

@@ -289,7 +289,7 @@ describe('what a tile promises', () => {
   //
   //   memory/variable — a name for a value, which is a fact about the workspace
   //     and nothing else: the same program runs the same either way.
-  //   place/layers    — parallax is applied by the DRIVER as it draws, so an
+  //   place/layers    — depth is applied by the DRIVER as it draws, so an
   //     actor in a lagging layer is at the same world position as one that is
   //     not. What the lesson makes is the declaration, and where the Score is
   //     placed.

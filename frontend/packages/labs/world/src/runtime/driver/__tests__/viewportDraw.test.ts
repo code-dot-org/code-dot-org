@@ -387,35 +387,25 @@ const slot = (sprite?: string) => ({
   repeat: false,
 });
 
-/** The World's layers: a half-speed `sky` with a backdrop, and `main`. */
-const layersOf = (weather?: boolean) => [
+/** The World's layers: a `sky` at depth 2 with a backdrop, and `main`. */
+const layersOf = () => [
   {
     id: 'sky',
-    parallax: {x: 0.5, y: 0},
+    depth: 2,
     background: slot('sky.png'),
     effects: [],
   },
   {
     id: 'main',
-    parallax: {x: 1, y: 1},
+    depth: 1,
     background: slot(),
     effects: [],
   },
-  ...(weather
-    ? [
-        {
-          id: 'weather',
-          parallax: {x: 0, y: 0},
-          background: slot(),
-          effects: [],
-        },
-      ]
-    : []),
 ];
 
 /**
  * A world with one Viewport at (160,160), 100 by 80, onto a World with a coin
- * on its `main` layer in front of a half-speed `sky` with a backdrop.
+ * on its `main` layer in front of a `sky` at depth 2 with a backdrop.
  */
 const world = (held: {
   spaces: boolean;
@@ -425,9 +415,8 @@ const world = (held: {
   carried?: boolean;
   /** A second Viewport at (60,60), onto the same World. */
   mini?: boolean;
-  /** The box's camera's zoom, and a still layer over its map. */
+  /** The box's camera's zoom. */
   zoom?: number;
-  weather?: boolean;
   /** A half-clear screen over the game, whose first actor is the Score. */
   screen?: boolean;
   /** Effects on the Viewport actor itself. */
@@ -459,7 +448,7 @@ const world = (held: {
       {
         id: 'main',
         effects: [],
-        parallax: {x: 1, y: 1},
+        depth: 1,
       },
     ],
     cameraSnapshot: () => [
@@ -501,7 +490,7 @@ const world = (held: {
               camera: camera(),
               view: {x: 100, y: 80},
               bounds: {x: 640, y: 320},
-              layers: layersOf(held.weather),
+              layers: layersOf(),
             },
             ...(shown()
               ? [
@@ -662,22 +651,16 @@ describe('drawing the World through a Viewport', () => {
     ]);
   });
 
-  it('zooms the box’s camera, and measures its layers from what it shows', () => {
-    // At 2 the camera at (320,160) takes in 50 by 40, from (295,140)
-    // (specs/MIRRORING_PLAN.md, step 7).
-    new PhaserBinding(world({spaces: true, zoom: 2, weather: true}), pane());
+  it('zooms the box’s camera, and scales a deep layer about where it looks', () => {
+    // The camera at (320,160) is the middle of the view at any zoom, so a
+    // layer at depth 2 is halved about it and the zoom applies on top.
+    new PhaserBinding(world({spaces: true, zoom: 2}), pane());
     runFrame();
 
     expect(box().zoom).toBe(3 * 2);
-    const [sky, main, weather] = inner()!.children;
-    expect([main.x, main.y]).toEqual([0, 0]);
-    // Half the travel across, none up, from the corner the zoom shows.
-    expect([sky.x, sky.y]).toEqual([147.5, 140]);
-    // A layer at (0, 0) stays at the corner the zoom shows, and is never
-    // scaled back: it zooms with the camera, which is what weather in the
-    // scene wants (specs/ONE_WORLD_PLAN.md).
-    expect([weather.x, weather.y]).toEqual([295, 140]);
-    expect(weather.scale).toBeUndefined();
+    const [sky, main] = inner()!.children;
+    expect([main.x, main.y, main.scale]).toEqual([0, 0, 1]);
+    expect([sky.x, sky.y, sky.scale]).toEqual([160, 80, 0.5]);
   });
 
   it('holds the World’s actors in a container the main camera ignores', () => {
@@ -710,17 +693,17 @@ describe('drawing the World through a Viewport', () => {
     expect(box().ignored).not.toContain(container);
   });
 
-  it('gives the space its map’s layers, each moved for its factor', () => {
+  it('gives the space its map’s layers, each scaled for its depth', () => {
     new PhaserBinding(world({spaces: true}), pane());
     runFrame();
 
     const [sky, main] = inner()!.children;
     expect([sky.depth, main.depth]).toEqual([0, 1]);
-    // The space camera scrolls by the whole offset, (270,120). A layer at
-    // factor 1 is left where it is; one at (0.5, 0) is given back half of x
-    // and all of y, so it nets half the camera's travel across and none up.
-    expect([main.x, main.y]).toEqual([0, 0]);
-    expect([sky.x, sky.y]).toEqual([135, 120]);
+    // The space camera scrolls itself, so a layer at depth 1 is left where it
+    // is; one at depth 2 is halved about the point the camera looks at,
+    // (320,160), which puts its origin at (160,80).
+    expect([main.x, main.y, main.scale]).toEqual([0, 0, 1]);
+    expect([sky.x, sky.y, sky.scale]).toEqual([160, 80, 0.5]);
   });
 
   it('draws a layer’s background inside it, stretched over the map', () => {
@@ -730,10 +713,10 @@ describe('drawing the World through a Viewport', () => {
     const [sky] = inner()!.children;
     const backdrop = sky.children.find(child => child.key === 'sky.png')!;
     expect(backdrop.depth).toBe(0);
-    // `stretchedPlacement`: the view plus the factor's share of what the
-    // camera can travel — (640−100) across at 0.5, none up at 0.
-    expect(backdrop.size).toEqual([100 + 0.5 * 540, 80]);
-    expect([backdrop.x, backdrop.y]).toEqual([(100 + 0.5 * 540) / 2, 40]);
+    // `stretchedPlacement`: what the camera can travel, (540,240), plus two
+    // views, since at depth 2 the view takes in twice as much of the layer.
+    expect(backdrop.size).toEqual([540 + 2 * 100, 240 + 2 * 80]);
+    expect([backdrop.x, backdrop.y]).toEqual([(100 + 540) / 2, (80 + 240) / 2]);
   });
 
   it('takes a Viewport’s cameras down with it, and leaves the World', () => {

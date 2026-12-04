@@ -132,7 +132,7 @@ export const writeScreenWorldLayers = (
       layers.length === 1 &&
       layers[0].id === DEFAULT_LAYER &&
       !layers[0].name &&
-      !layers[0].parallax;
+      layers[0].depth === undefined;
     if (bare) {
       delete data.worldLayers;
     } else {

@@ -132,12 +132,7 @@ import {
 import {THIS_ACTOR_CHIP} from './fields/thisActorChip';
 import {VARIABLE_NAME_FIELD} from './fields/variableName';
 import {ROOT_HOMES, type FileKind} from './fileKind';
-import {
-  DEFAULT_PARALLAX,
-  layerIdFromValue,
-  layerOptions,
-  layerOptionsExtension,
-} from './layers';
+import {layerIdFromValue, layerOptions, layerOptionsExtension} from './layers';
 import {lessonFlyoutButton} from './lessonFlyoutButton';
 import {letBindingExtension} from './letBinding';
 import {localizeText} from './localizeBlocks';
@@ -6755,40 +6750,35 @@ const worldRemoveActor = defineBlock({
 });
 
 /**
- * How much of the camera's motion this layer takes — the opt-in to parallax.
+ * How far from the camera the layer the code runs in is (core/Layer).
  *
- * A layer's starting parallax is the map's (its inspector); this changes it
- * while the game runs. It names no layer: it sets the one the code runs in,
- * like `set background` and every other slot block (blockly/layers).
- *
- * `1, 1` is the game itself. `0.2, 0` is a sky that shifts as the player walks
- * and stays put when they jump — horizontal only, because a sky that bobs on
- * every jump reads as broken. `0, 0.5` is the same idea in a climbing game,
- * which is the case a fixed list of presets could not have said and the reason
- * this is a vector at all.
+ * A layer's starting depth is the map's (its inspector); this changes it while
+ * the game runs. It names no layer, like `set background` and every other slot
+ * block (blockly/layers).
  */
-const worldLayerParallax = defineBlock({
-  type: 'world_layer_parallax',
-  message0: 'this layer moves %1 with the camera',
-  args0: [fieldVectorArg('PARALLAX', DEFAULT_PARALLAX)],
+const worldLayerDepth = defineBlock({
+  type: 'world_layer_depth',
+  message0: 'this layer is %1 away',
+  args0: [{type: 'input_value', name: 'DEPTH', check: 'Number'}],
+  inputsInline: true,
   previousStatement: true,
   nextStatement: true,
   extensions: [worldContextExtension],
   style: 'setup_blocks',
   tooltip:
-    'How much of the camera’s motion this layer takes, across and down. 1 and ' +
-    '1 moves with the game; smaller drifts behind it; larger runs ahead of it; ' +
-    '0 on an axis does not move along it at all.',
+    'How far from the camera this layer is. 1 is the game itself; 2 is twice ' +
+    'as far, drawn half the size and moving half as fast; 0.5 is nearer, ' +
+    'twice the size and twice as fast.',
   generator: {
-    javascript(block) {
-      const value = (block.getFieldValue('PARALLAX') ?? {
-        x: 1,
-        y: 1,
-      }) as VectorValue;
-      return `world.setLayerParallax(new WorldLab.Vector(${Number(value.x)}, ${Number(value.y)}));\n`;
+    javascript(block, generator) {
+      const depth = generator.valueToCode(block, 'DEPTH', Order.NONE) || '1';
+      return `world.setLayerDepth(${depth});\n`;
     },
   },
 });
+registerValueShadows('world_layer_depth', [
+  {name: 'DEPTH', shadow: {type: 'math_number', fields: {NUM: 1}}},
+]);
 
 // ── Pausing (specs/UI_ACTORS.md, "The second axis") ──────────────────────────
 //
@@ -7243,7 +7233,7 @@ export function worldModulePrologue(
 // the subject, as it is for `add effect … to the world`.
 //
 // Every one of them means backdrop layer 0. The engine's methods take an
-// optional layer index, so parallax later adds blocks that name a layer and
+// optional layer index, so a later block may name a layer and
 // changes nothing a learner has already built.
 
 // The backdrops a `set background to` block may name: the project's own
@@ -9531,7 +9521,7 @@ export const DOMAIN_BLOCKS = [
   worldIsInActors,
   worldForEach,
   worldIsA,
-  worldLayerParallax,
+  worldLayerDepth,
   worldAddActor,
   worldRemoveActor,
   worldPauseGame,
@@ -10557,7 +10547,7 @@ function generateRulePalette(
 export const ESTABLISHED_ELSEWHERE: ReadonlySet<string> = new Set([
   'world_actor',
   'world_set_map_size',
-  'world_layer_parallax',
+  'world_layer_depth',
   MEMBER_HEAD,
   STEP_HEAD,
   DRAWING_HEAD,

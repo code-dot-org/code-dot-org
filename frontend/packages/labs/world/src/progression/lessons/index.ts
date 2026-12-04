@@ -1628,8 +1628,8 @@ The level is what the camera looks at. The **Main Screen** is what the level
 is shown on: the window onto it, and anything drawn over that window, which
 stays where it is put whatever the camera does. A score belongs there.
 
-A **layer** is a depth in the World, with a drawing order and its own
-relationship to the camera. Everything so far has been in one layer, which is
+A **layer** is a depth in the World: a place in the drawing order, and how
+far from the camera it is. Everything so far has been in one layer, which is
 why everything so far has moved together. The layers are the World's: every
 map has the same ones, listed beside it, front at the top.
 
@@ -1642,11 +1642,11 @@ map has the same ones, listed beside it, front at the top.
 3. Back on the map, add a layer in the **Layers** list and move it BACK
    until it is at the bottom of the list — lower in the list is further
    back, and the hills belong behind the floor.
-4. Press **Layer properties** to open the layer's page. Call it Hills, set
-   its **Moves X** to 0.4 and leave **Moves Y** at 1.
+4. Press **Layer properties** to open the layer's page. Call it Hills, and
+   set its **Depth** to 2.5: two and a half times as far away as the game.
 5. Put the three Hills on it: select each one and pick Hills for its
-   **Layer**. They now drift slower than the floor, which is what makes them
-   look far away.
+   **Layer**. They are now drawn smaller and drift slower than the floor,
+   which is what makes them look far away.
 
 An actor added while the game runs goes on the default layer. Any code can
 ask what is on a layer with **all actors in layer ⟨…⟩**.

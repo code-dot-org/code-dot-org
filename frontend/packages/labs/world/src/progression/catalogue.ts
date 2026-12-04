@@ -1226,7 +1226,7 @@ export const TILES: readonly Tile[] = [
     ],
     check: {
       kind: 'shape',
-      says: 'The Score is on the Main Screen and not in the level, and the Hills are in a layer that moves less than the camera.',
+      says: 'The Score is on the Main Screen and not in the level, and the Hills are in a layer further away than the game.',
       falsePass:
         'Moving the Score every frame to wherever the camera is, which looks identical and is a thing to keep in step by hand for the rest of the project. The check reads where the Score is PLACED, which is the declaration that makes it true once.',
       run: {probes: {view: {kind: 'cameras'}}, trace: [{seconds: 0.1}]},
@@ -1238,8 +1238,7 @@ export const TILES: readonly Tile[] = [
           !layers.some(layer => layer.holds.includes(score)) &&
           layers.some(
             layer =>
-              (layer.parallax?.x ?? 1) < 1 &&
-              layer.holds.includes('actors/hill'),
+              (layer.depth ?? 1) > 1 && layer.holds.includes('actors/hill'),
           )
         );
       },
@@ -3783,7 +3782,7 @@ function scriptedPlacements(files: Record<string, string>): number {
 
 /** A layer of the World, as a check reads it: how it moves, and the kinds on it in the level. */
 interface MapLayerShape {
-  parallax?: {x?: number; y?: number};
+  depth?: number;
   holds: string[];
 }
 
@@ -3796,7 +3795,7 @@ function mainMapLayers(files: Record<string, string>): MapLayerShape[] {
     actors?: Array<{type?: string; layer?: string}>;
   };
   return projectWorldLayers(files).map(layer => ({
-    parallax: layer.parallax,
+    depth: layer.depth,
     holds: (map.actors ?? [])
       .filter(actor => (actor.layer ?? 'main') === layer.id)
       .flatMap(actor => (actor.type ? [actor.type] : [])),

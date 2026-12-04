@@ -29,9 +29,10 @@ let images: FakeImage[] = [];
 /** One per engine layer — the container its drawing is parented into. */
 interface FakeLayer {
   depth: number;
-  /** Where the camera put it — the parallax transform. */
+  /** Where the camera put it, and how small its depth draws it. */
   x: number;
   y: number;
+  scale: number;
   children: Array<FakeImage | undefined>;
   destroyed: boolean;
 }
@@ -154,6 +155,7 @@ vi.mock('phaser', () => {
           depth: 0,
           x: 0,
           y: 0,
+          scale: 1,
           children: [],
           destroyed: false,
         };
@@ -166,6 +168,10 @@ vi.mock('phaser', () => {
           setPosition(x: number, y: number) {
             record.x = x;
             record.y = y;
+            return this;
+          },
+          setScale(scale: number) {
+            record.scale = scale;
             return this;
           },
           sort() {
@@ -251,7 +257,7 @@ const world = (
     x: VIEWPORT_WIDTH / 2,
     y: VIEWPORT_HEIGHT / 2,
   },
-  parallaxes: Array<{x: number; y: number}> = [],
+  depths: number[] = [],
   /** How big the level is. One viewport, as a world with no map really is. */
   map: {x: number; y: number} = {x: VIEWPORT_WIDTH, y: VIEWPORT_HEIGHT},
 ) =>
@@ -292,7 +298,7 @@ const world = (
       backdrops.map((_, index) => ({
         id: index === 0 ? 'main' : `layer${index}`,
         effects: [],
-        parallax: parallaxes[index] ?? {x: 1, y: 1},
+        depth: depths[index] ?? 1,
       })),
     cameraSnapshot: () => [
       // An inactive camera first, so a driver that took `[0]` rather than the
@@ -470,47 +476,28 @@ describe('drawing the backdrop', () => {
     expect(layers.map(layer => layer.depth)).toEqual([0, 1]);
   });
 
-  it('moves each layer opposite the camera, scaled by its own parallax', () => {
-    // The whole of what parallax means. Opposite, because moving the view right
-    // moves the world left; per axis, because the commonest setting in a
-    // side-scroller is horizontal only.
-    //
-    // Measured from where the camera RESTS, the middle of the view, because
-    // that is what its position names (core/Camera). The camera below sits one
-    // whole viewport right and down from the middle, so the game layer moves a
-    // viewport the other way and the sky moves a fifth of that horizontally.
+  it('moves each layer opposite the camera, as far as its depth allows', () => {
+    // The camera sits one whole viewport right and down from the middle, so
+    // the game layer moves a viewport the other way. A layer at depth 2 is
+    // halved about the middle of the view: what the camera looks at stays in
+    // the middle, so its origin is half a view less half the look.
     const away = {x: VIEWPORT_WIDTH * 1.5, y: VIEWPORT_HEIGHT * 1.5};
-    new PhaserBinding(
-      world([{}, {}], [0, 0, 0, 1], away, [
-        {x: 0.2, y: 0},
-        {x: 1, y: 1},
-      ]),
-      pane(),
-    );
+    new PhaserBinding(world([{}, {}], [0, 0, 0, 1], away, [2, 1]), pane());
 
-    expect(layers.map(layer => [layer.x, layer.y])).toEqual([
-      [-VIEWPORT_WIDTH * 0.2, -0],
-      [-VIEWPORT_WIDTH, -VIEWPORT_HEIGHT],
+    expect(layers.map(layer => [layer.x, layer.y, layer.scale])).toEqual([
+      [VIEWPORT_WIDTH / 2 - away.x / 2, VIEWPORT_HEIGHT / 2 - away.y / 2, 0.5],
+      [-VIEWPORT_WIDTH, -VIEWPORT_HEIGHT, 1],
     ]);
   });
 
-  it('moves nothing at all while the camera rests', () => {
-    // The reason the center is folded in BEFORE the parallax factor. A world
-    // that never mentions a camera has one, sitting in the middle of the view,
-    // and it must draw exactly where it drew before cameras existed — including
-    // a layer at factor 0, which `center - camera * 0` would have shoved half a
-    // screen sideways.
-    new PhaserBinding(
-      world([{}, {}], [0, 0, 0, 1], undefined, [
-        {x: 0, y: 0},
-        {x: 1, y: 1},
-      ]),
-      pane(),
-    );
+  it('moves nothing at depth 1 while the camera rests', () => {
+    // A world that never mentions a camera has one in the middle of the view,
+    // and must draw exactly where it drew before cameras existed.
+    new PhaserBinding(world([{}, {}], [0, 0, 0, 1], undefined, [1, 1]), pane());
 
-    expect(layers.map(layer => [layer.x, layer.y])).toEqual([
-      [-0, -0],
-      [-0, -0],
+    expect(layers.map(layer => [layer.x, layer.y, layer.scale])).toEqual([
+      [0, 0, 1],
+      [0, 0, 1],
     ]);
   });
 

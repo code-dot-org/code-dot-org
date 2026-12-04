@@ -21,7 +21,8 @@ data says as `background`. Everything else here stands for a map's layers.
 ## What is being built
 
 - **Layers in the map document.** A map — a `.map`, or a world's `map` —
-  gains `layers`, back to front, each with a name, a parallax factor, whether
+  gains `layers`, back to front, each with a name, a parallax factor (since
+  Dec 2026 a depth, LAYER_DEPTH_PLAN.md), whether
   it is fixed to the screen, and a background slot (an
   image, stretched or tiled, and an offset). A placement gains a `layer`. A
   map that says nothing has the one layer every world has, `main`.

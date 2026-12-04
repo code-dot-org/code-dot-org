@@ -19,14 +19,14 @@ name is a drawer (`levelData.hiddenToolboxCategories`).
 
 The two drawers are six, each named for its topic:
 
-| Drawer          | Holds                                                                 |
-| --------------- | --------------------------------------------------------------------- |
+| Drawer          | Holds                                                                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **World**       | `define world`, its properties and events, theme, map and view size, adding and removing actors, pausing, tweens, typing, world effects, `any ⟨kind⟩` |
-| **Map**         | loading and unloading maps, into a Viewport too; and in a map's own workspaces, the blocks a map is written with |
-| **Cameras**     | defining, using, moving and naming cameras; camera traits; `this camera` |
-| **Backgrounds** | each layer's background, the colour behind everything, their effects; layers, parallax and layer effects |
-| **Memory**      | saving, recalling and forgetting what the world remembers, and records |
-| **Clock**       | how long the game has run, and what time it is out there              |
+| **Map**         | loading and unloading maps, into a Viewport too; and in a map's own workspaces, the blocks a map is written with                                      |
+| **Cameras**     | defining, using, moving and naming cameras; camera traits; `this camera`                                                                              |
+| **Backgrounds** | each layer's background, the colour behind everything, their effects; layers, their depth and layer effects                                           |
+| **Memory**      | saving, recalling and forgetting what the world remembers, and records                                                                                |
+| **Clock**       | how long the game has run, and what time it is out there                                                                                              |
 
 Every block is in exactly one of them, the same sixty-eight as before.
 
@@ -54,7 +54,7 @@ Every block is in exactly one of them, the same sixty-eight as before.
 
 ## What it is for next
 
-A profile that offers less than everything (the survey's *Starter*, and
+A profile that offers less than everything (the survey's _Starter_, and
 App Builder) can now leave out a topic by naming its drawer, rather than
 block by block. App Builder still filters by block type
 (`appBuilder.APP_HIDDEN_BLOCKS`), which now empties the Cameras drawer and

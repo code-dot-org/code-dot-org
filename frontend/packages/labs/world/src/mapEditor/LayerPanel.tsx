@@ -2,7 +2,7 @@
 // (specs/WORLD_LAYERS_PLAN.md).
 //
 // The strip says which layers there are and which is SELECTED — the one a new
-// placement lands on. A layer's background, effects, name and parallax are on
+// placement lands on. A layer's background, effects, name and depth are on
 // its page, which the Properties button opens. Adding, moving and removing a
 // layer change the World, and so every map. Front at the top, because that is
 // how a stack reads; the World keeps them back to front, since that is the

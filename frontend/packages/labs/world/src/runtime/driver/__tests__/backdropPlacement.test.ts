@@ -1,121 +1,113 @@
-// Where a backdrop goes once the camera has moved.
+// Where a layer and its backdrop go once the camera has moved.
 //
-// The bug this exists to stop: a tiled slot is a child of its layer's
-// container, and the camera slides that container. A finite rectangle of one
-// viewport rode along with it and ran out — pan a quarter of a viewport and a
-// quarter-viewport band of bare clear-color appeared at the trailing edge,
-// which is the exact opposite of what "tiled" promises.
-//
-// So the interesting tests are not the formulas, which would only restate
-// themselves. They are the two RELATIONSHIPS: that a tiled sprite lands over
-// the viewport whatever the container did, and that its picture nonetheless
-// ends up where riding along would have put it.
+// The formulas would only restate themselves, so these check the
+// relationships: a layer at depth `d` draws `d` times smaller about the view's
+// middle and moves `1 ÷ d` as far as the camera, and a slot covers the view
+// from every camera position at every depth.
 
 import {describe, expect, it} from 'vitest';
 
 import {VIEWPORT_HEIGHT, VIEWPORT_WIDTH} from '../../viewport';
 import {
-  layerShift,
-  placementParallax,
+  layerTransform,
   stretchedPlacement,
   tiledPlacement,
   type LayerMotion,
   type Shift,
 } from '../backdropPlacement';
 
-const MOVES_WITH_VIEW: LayerMotion = {parallax: {x: 1, y: 1}};
-const SKY: LayerMotion = {parallax: {x: 0.2, y: 0}};
-const PINNED: LayerMotion = {parallax: {x: 0, y: 0}};
-
-// The window onto the world, which a world states for itself and these pass in
-// (`World.viewSize`). The standard one, so every expectation below still reads
-// as the size it was written against.
 const VIEW = {x: VIEWPORT_WIDTH, y: VIEWPORT_HEIGHT};
-const CENTRE = {x: VIEWPORT_WIDTH / 2, y: VIEWPORT_HEIGHT / 2};
+const MIDDLE = {x: VIEWPORT_WIDTH / 2, y: VIEWPORT_HEIGHT / 2};
 const NO_OFFSET = {x: 0, y: 0};
+const at = (depth: number): LayerMotion => ({depth});
 
-/**
- * Where a slot actually lands on screen: its layer's container is placed at the
- * negative of the shift, and the slot is a child of it.
- */
-const onScreen = (
-  shift: {x: number; y: number},
-  local: {x: number; y: number},
-) => ({
-  x: -shift.x + local.x,
-  y: -shift.y + local.y,
-});
+/** Where a layer's point lands on the screen, its camera never moving. */
+const onScreen = (layer: LayerMotion | undefined, look: Shift, p: Shift) => {
+  const pan = {x: look.x - MIDDLE.x, y: look.y - MIDDLE.y};
+  const {scale, position} = layerTransform(layer, look, pan);
+  return {x: position.x + p.x * scale, y: position.y + p.y * scale};
+};
 
-describe('layerShift', () => {
-  it('moves a normal layer with the view', () => {
-    expect(layerShift(MOVES_WITH_VIEW, {x: 80, y: 40})).toEqual({x: 80, y: 40});
+describe('layerTransform', () => {
+  it('draws the point the camera looks at in the middle, at any depth', () => {
+    const look = {x: 700, y: 300};
+    for (const depth of [0.5, 1, 2, 4]) {
+      expect(onScreen(at(depth), look, look)).toEqual(MIDDLE);
+    }
   });
 
-  it('scales a parallax layer per axis', () => {
-    // A sky that shifts as the player walks and stays put when they jump.
-    expect(layerShift(SKY, {x: 100, y: 50})).toEqual({x: 20, y: 0});
+  it('draws a layer at depth 2 half size about the middle', () => {
+    const look = {x: 700, y: 300};
+    const p = {x: 800, y: 340};
+    expect(onScreen(at(2), look, p)).toEqual({
+      x: MIDDLE.x + 50,
+      y: MIDDLE.y + 20,
+    });
   });
 
-  it('does not move a layer at factor zero', () => {
-    expect(layerShift(PINNED, {x: 100, y: 50})).toEqual({x: 0, y: 0});
+  it('moves a layer at depth 2 half as far as the camera', () => {
+    const p = {x: 400, y: 200};
+    const before = onScreen(at(2), {x: 300, y: 200}, p);
+    const after = onScreen(at(2), {x: 400, y: 260}, p);
+    expect({x: after.x - before.x, y: after.y - before.y}).toEqual({
+      x: -50,
+      y: -30,
+    });
+  });
+
+  it('is the camera’s own shift at depth 1', () => {
+    expect(layerTransform(at(1), {x: 500, y: 300}, {x: 340, y: 140})).toEqual({
+      scale: 1,
+      position: {x: -340, y: -140},
+    });
   });
 
   it('does not move a layer that is not there', () => {
-    expect(layerShift(undefined, {x: 100, y: 50})).toEqual({x: 0, y: 0});
+    expect(layerTransform(undefined, {x: 500, y: 300}, {x: 9, y: 9})).toEqual({
+      scale: 1,
+      position: {x: 0, y: 0},
+    });
   });
 });
 
 describe('a tiled slot', () => {
-  it('lands over the viewport however far the camera moved', () => {
-    // THE regression. Before the fix the sprite sat at the viewport center in
-    // LOCAL coordinates, so the container's translation moved it bodily off
-    // the screen and its far edge came into view.
-    for (const camera of [
-      {x: 0, y: 0},
-      {x: 80, y: 0},
-      {x: -240, y: 160},
-      {x: 5000, y: -5000},
-    ]) {
-      const shift = layerShift(MOVES_WITH_VIEW, camera);
-      const {position} = tiledPlacement(shift, NO_OFFSET, VIEW);
-
-      expect(onScreen(shift, position)).toEqual(CENTRE);
+  it('covers exactly the view, wherever the camera looks, at any depth', () => {
+    for (const depth of [0.5, 1, 2]) {
+      for (const look of [MIDDLE, {x: 900, y: -400}]) {
+        const {position, size} = tiledPlacement(
+          at(depth),
+          look,
+          NO_OFFSET,
+          VIEW,
+        );
+        const corner = onScreen(at(depth), look, {
+          x: position.x - size.x / 2,
+          y: position.y - size.y / 2,
+        });
+        expect(corner.x).toBeCloseTo(0);
+        expect(corner.y).toBeCloseTo(0);
+        expect(size.x / depth).toBeCloseTo(VIEW.x);
+      }
     }
   });
 
-  it('lands over the viewport for a parallax layer too', () => {
-    const shift = layerShift(SKY, {x: 100, y: 50});
-    const {position} = tiledPlacement(shift, NO_OFFSET, VIEW);
-
-    expect(onScreen(shift, position)).toEqual(CENTRE);
-  });
-
-  it('scrolls its picture the way riding along would have moved it', () => {
-    // The other half. Staying put is only right if the PICTURE still tracks the
-    // world — otherwise the background is nailed to the screen and the game
-    // looks like it is not moving. A rising tile position scrolls the picture
-    // left, and a camera moving right moves the world left, so they agree in
-    // sign.
-    const shift = layerShift(MOVES_WITH_VIEW, {x: 80, y: 40});
-
-    expect(tiledPlacement(shift, NO_OFFSET, VIEW).tile).toEqual({x: 80, y: 40});
-  });
-
-  it('adds the author’s own slide to the camera’s', () => {
-    // `slide background` is negated against the camera: raising it moves the
-    // picture the way raising a position moves an actor.
-    const shift = layerShift(MOVES_WITH_VIEW, {x: 80, y: 40});
-
-    expect(tiledPlacement(shift, {x: 30, y: 10}, VIEW).tile).toEqual({
+  it('scrolls its picture with the world, and the author’s slide against it', () => {
+    // A picture fixed to the layer: the texture point under the sprite's
+    // corner is the layer point there, less the author's offset.
+    const look = {x: MIDDLE.x + 80, y: MIDDLE.y + 40};
+    expect(tiledPlacement(at(1), look, NO_OFFSET, VIEW).tile).toEqual({
+      x: 80,
+      y: 40,
+    });
+    expect(tiledPlacement(at(1), look, {x: 30, y: 10}, VIEW).tile).toEqual({
       x: 50,
       y: 30,
     });
   });
 
-  it('is unmoved with a resting camera, as it always was', () => {
-    const {position, tile} = tiledPlacement({x: 0, y: 0}, NO_OFFSET, VIEW);
-
-    expect(position).toEqual(CENTRE);
+  it('is unmoved with a resting camera at depth 1, as it always was', () => {
+    const {position, tile} = tiledPlacement(at(1), MIDDLE, NO_OFFSET, VIEW);
+    expect(position).toEqual(MIDDLE);
     expect(tile).toEqual({x: 0, y: 0});
   });
 });
@@ -123,162 +115,70 @@ describe('a tiled slot', () => {
 describe('a stretched slot', () => {
   const MAP = {x: VIEWPORT_WIDTH * 3, y: VIEWPORT_HEIGHT * 2};
 
-  /**
-   * Whether the picture covers the window at one camera position.
-   *
-   * Its layer's container sits at the negative of the shift, so the image's
-   * screen span is its local span translated by that — and what has to be true
-   * is that the span contains `[0, viewport]` on both axes.
-   */
-  const covers = (parallax: {x: number; y: number}, camera: Shift) => {
-    const {position, size} = stretchedPlacement(NO_OFFSET, MAP, parallax, VIEW);
-    const shift = layerShift({parallax}, camera);
-    const left = -shift.x + position.x - size.x / 2;
-    const top = -shift.y + position.y - size.y / 2;
-    return (
-      left <= 0 &&
-      left + size.x >= VIEWPORT_WIDTH &&
-      top <= 0 &&
-      top + size.y >= VIEWPORT_HEIGHT
+  /** Camera positions whose view the picture fails to cover. */
+  const uncovered = (depth: number, map: Shift = MAP, view: Shift = VIEW) => {
+    const {position, size} = stretchedPlacement(
+      at(depth),
+      NO_OFFSET,
+      map,
+      view,
     );
-  };
-
-  /** Every camera position inside the map, at both extremes and between. */
-  const acrossTheMap = (parallax: {x: number; y: number}) => {
-    const span = {x: MAP.x - VIEWPORT_WIDTH, y: MAP.y - VIEWPORT_HEIGHT};
-    const uncovered: string[] = [];
+    const misses: string[] = [];
     for (let step = 0; step <= 20; step++) {
-      const camera = {x: (span.x * step) / 20, y: (span.y * step) / 20};
-      if (!covers(parallax, camera)) {
-        uncovered.push(`${camera.x},${camera.y}`);
+      const look = {
+        x: view.x / 2 + (Math.max(0, map.x - view.x) * step) / 20,
+        y: view.y / 2 + (Math.max(0, map.y - view.y) * step) / 20,
+      };
+      const pan = {x: look.x - view.x / 2, y: look.y - view.y / 2};
+      const {scale, position: origin} = layerTransform(at(depth), look, pan);
+      const left = origin.x + (position.x - size.x / 2) * scale;
+      const top = origin.y + (position.y - size.y / 2) * scale;
+      const right = left + size.x * scale;
+      const bottom = top + size.y * scale;
+      if (
+        left > 1e-9 ||
+        top > 1e-9 ||
+        right < view.x - 1e-9 ||
+        bottom < view.y - 1e-9
+      ) {
+        misses.push(`${look.x},${look.y}`);
       }
     }
-    return uncovered;
+    return misses;
   };
 
-  it('stretches over the MAP, centered on it, at the usual factor', () => {
-    // What a learner means by a background: it belongs to the level, not to the
-    // window onto the level. One viewport at the viewport's center covered
-    // exactly one camera position and rode away from every other.
-    const {position, size} = stretchedPlacement(
-      NO_OFFSET,
-      MAP,
-      {x: 1, y: 1},
-      VIEW,
-    );
-
+  it('stretches over the map, centred on it, at depth 1', () => {
+    const {position, size} = stretchedPlacement(at(1), NO_OFFSET, MAP, VIEW);
     expect(size).toEqual(MAP);
     expect(position).toEqual({x: MAP.x / 2, y: MAP.y / 2});
   });
 
-  it('covers the window from every camera position, at every factor', () => {
-    // The requirement the formula is derived from, checked rather than
-    // restated. Includes above 1 — the block offers "runs ahead of it", and a
-    // layer that outruns the world needs more picture than the world has, so
-    // map-sizing alone would gap at the far end.
-    for (const factor of [0, 0.2, 0.5, 1, 1.5, 2]) {
-      expect(acrossTheMap({x: factor, y: factor})).toEqual([]);
+  it('covers the view from every camera position, at every depth', () => {
+    for (const depth of [0.5, 1, 2, 5]) {
+      expect(uncovered(depth)).toEqual([]);
     }
   });
 
-  it('covers it with the factor reversed, too', () => {
-    // Negative runs backwards, which moves the slack to the other side.
-    expect(acrossTheMap({x: -0.5, y: -0.5})).toEqual([]);
-  });
-
-  it('is one viewport at rest for the screen’s layer, exactly as before', () => {
-    // The screen's layer has no motion, which is parallax zero here — its
-    // container never moves — so the screen is untouched by any of this.
-    const fixed = placementParallax(undefined);
-    const {position, size} = stretchedPlacement(NO_OFFSET, MAP, fixed, VIEW);
-
-    expect(fixed).toEqual({x: 0, y: 0});
-    expect(size).toEqual({x: VIEWPORT_WIDTH, y: VIEWPORT_HEIGHT});
-    expect(position).toEqual(CENTRE);
-  });
-
-  it('is one viewport in a world with no map', () => {
-    // `mapBounds` is the viewport until a map says otherwise, so the pan range
-    // is zero and every factor collapses to what this drew before.
-    for (const factor of [0, 0.5, 1, 2]) {
-      const {position, size} = stretchedPlacement(
-        NO_OFFSET,
-        {x: VIEWPORT_WIDTH, y: VIEWPORT_HEIGHT},
-        {x: factor, y: factor},
-        VIEW,
-      );
-
-      expect(size).toEqual({x: VIEWPORT_WIDTH, y: VIEWPORT_HEIGHT});
-      expect(position).toEqual(CENTRE);
+  it('covers a window of the world’s own size too', () => {
+    const room = {x: 26 * 32, y: 16 * 32};
+    for (const depth of [0.5, 1, 3]) {
+      expect(uncovered(depth, {x: room.x * 2, y: room.y}, room)).toEqual([]);
     }
+  });
+
+  it('is one view at the view’s middle on a layer that is not there', () => {
+    const {position, size} = stretchedPlacement(
+      undefined,
+      NO_OFFSET,
+      MAP,
+      VIEW,
+    );
+    expect(size).toEqual(VIEW);
+    expect(position).toEqual(MIDDLE);
   });
 
   it('still lets the author slide it off the edge', () => {
-    // An offset on a stretched slot moves the picture bodily, gap and all —
-    // that is what it means, and the tooltip points at tiled for the rest.
-    const {position} = stretchedPlacement(
-      {x: 30, y: 10},
-      MAP,
-      {x: 1, y: 1},
-      VIEW,
-    );
-
+    const {position} = stretchedPlacement(at(1), {x: 30, y: 10}, MAP, VIEW);
     expect(position).toEqual({x: MAP.x / 2 + 30, y: MAP.y / 2 + 10});
-  });
-});
-
-describe('a world with a window of its own size', () => {
-  // 26 by 16 tiles: a room meant to be taken in at a glance, which is the case
-  // the constants could not express. Everything below would still pass against
-  // the old ten-tile square if it only checked ratios, so each one names a
-  // number that only comes out right when the world's own view is used.
-  const ROOM = {x: 26 * 32, y: 16 * 32};
-
-  it('centers a tiled slot in ITS window, not the standard one', () => {
-    const {position} = tiledPlacement({x: 0, y: 0}, NO_OFFSET, ROOM);
-
-    expect(position).toEqual({x: ROOM.x / 2, y: ROOM.y / 2});
-  });
-
-  it('draws a pinned stretched slot the size of that window', () => {
-    // The old size would have left the right-hand two thirds of a wide room
-    // showing bare clear-color, which is the bug this parameter exists for.
-    const {size} = stretchedPlacement(NO_OFFSET, ROOM, {x: 0, y: 0}, ROOM);
-
-    expect(size).toEqual(ROOM);
-  });
-
-  it('gives a room no bigger than its window nowhere to pan', () => {
-    // `panRange` is the map less one VIEW. Measured against the standard
-    // viewport, a 26-tile room would look like 16 tiles of slack and stretch
-    // its sky across a pan that cannot happen.
-    const {size} = stretchedPlacement(NO_OFFSET, ROOM, {x: 1, y: 1}, ROOM);
-
-    expect(size).toEqual(ROOM);
-  });
-
-  it('still covers the window from every camera position', () => {
-    // The same requirement as the standard case, restated against a wider
-    // window: the picture must contain [0, view] on screen throughout the pan.
-    const map = {x: ROOM.x * 2, y: ROOM.y};
-    for (const parallax of [
-      {x: 0.2, y: 0},
-      {x: 1, y: 1},
-      {x: 2, y: 1},
-    ]) {
-      const {position, size} = stretchedPlacement(
-        NO_OFFSET,
-        map,
-        parallax,
-        ROOM,
-      );
-      for (const at of [0, (map.x - ROOM.x) / 2, map.x - ROOM.x]) {
-        const shift = layerShift({parallax}, {x: at, y: 0});
-        const left = -shift.x + position.x - size.x / 2;
-
-        expect(left).toBeLessThanOrEqual(0);
-        expect(left + size.x).toBeGreaterThanOrEqual(ROOM.x);
-      }
-    }
   });
 });

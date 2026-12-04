@@ -1,19 +1,19 @@
-// Where a layer's backdrop image goes, given where the camera has put its
-// layer.
+// Where a layer and its backdrop image go, given where the camera looks.
 //
-// Split out of the Phaser binding because it is arithmetic and nothing else —
-// no scene, no game object — and because the two halves of it have to agree.
-// A layer's container is MOVED by the camera; a tiled slot inside one has to
-// undo exactly that to stay over the view. When those two drift, the
-// background lags the world it belongs to, and nothing about a Phaser scene
-// makes that visible in a test.
+// Split out of the Phaser binding because it is arithmetic and nothing else,
+// and because its parts have to agree: a layer's container is scaled and
+// shifted for its depth, and a slot inside one is placed in the layer's own
+// coordinates so that it covers the view through that transform.
 //
-// "The view" is a world's own, passed in rather than read from a constant: how
-// much of the world is on screen is a fact about that world (`World.viewSize`),
-// and a backdrop sized to somebody else's window is a band of bare clear-color
-// down one side.
+// A layer at depth `d` draws its point `p` at
+//
+//     middle of the view + (p − look) ÷ d
+//
+// where `look` is the point the camera shows at the middle of the view
+// (core/Camera). So the container is scaled by `1 ÷ d` about `look`, and a
+// layer's coordinates are the world's at every depth (specs/LAYER_DEPTH_PLAN.md).
 
-/** A screen-space displacement, in pixels. */
+/** A displacement or a size, in pixels. */
 export interface Shift {
   x: number;
   y: number;
@@ -21,63 +21,81 @@ export interface Shift {
 
 /** What the driver needs to know about a layer to place it. */
 export interface LayerMotion {
-  parallax: {x: number; y: number};
+  depth: number;
+}
+
+/** How a layer's container is drawn: its scale, and where its origin goes. */
+export interface LayerTransform {
+  scale: number;
+  position: Shift;
 }
 
 /**
- * How far the camera has slid one layer, in screen pixels.
+ * The container's transform for a layer at its depth.
  *
- * `(1, 1)` moves with the view, `(0.2, 0)` is a sky that shifts as the player
- * walks and stays put when they jump, and `(0, 0)` stays put. The screen's
- * layer has no motion, and does not consult the camera at all.
- *
- * The layer's CONTAINER is then positioned at the negative of this: the world
- * moves opposite the camera.
+ * `pan` is the part of the camera's travel the camera does not apply itself:
+ * the whole of it for the screen's containers, whose camera never moves, and
+ * none for a space's, whose camera scrolls. A layer that is not there does not
+ * move.
  */
-export const layerShift = (
+export const layerTransform = (
   layer: LayerMotion | undefined,
-  cameraOffset: Shift,
-): Shift =>
-  !layer
-    ? {x: 0, y: 0}
-    : {
-        x: cameraOffset.x * layer.parallax.x,
-        y: cameraOffset.y * layer.parallax.y,
-      };
+  look: Shift,
+  pan: Shift,
+): LayerTransform => {
+  if (!layer) {
+    return {scale: 1, position: {x: 0, y: 0}};
+  }
+  const scale = 1 / layer.depth;
+  return {
+    scale,
+    position: {
+      x: look.x * (1 - scale) - pan.x,
+      y: look.y * (1 - scale) - pan.y,
+    },
+  };
+};
 
 /**
- * Where a TILED slot's sprite sits, and where its texture is scrolled to.
+ * Where a TILED slot's sprite sits in its layer, how big it is, and where its
+ * texture is scrolled to.
  *
- * A tiled slot is a finite rectangle — one viewport of it — and its whole
- * promise is to cover the surface at every offset. Riding along with its
- * layer's container breaks that: pan a quarter of a viewport and a
- * quarter-viewport band of bare clear-color appears at the trailing edge.
- *
- * So the sprite is placed to CANCEL the container's translation, leaving it
- * over the viewport, and the same displacement is applied to the texture
- * instead. The picture ends up exactly where riding along would have put it,
- * out of a surface with no edge to reach.
- *
- * The two signs differ, and both are deliberate. A rising tile position scrolls
- * the picture LEFT. The author's `slide background` offset is negated so that
- * raising it moves the picture the way raising a position moves an actor; the
- * camera's is not, because a camera moving right moves the world left.
+ * A tiled slot is one view of a surface with no edge: the sprite stays over the
+ * view, which in the layer's coordinates is `depth` views wide about `look`,
+ * and the texture scrolls under it, so the picture is where riding along with
+ * the layer would have put it. The author's `slide background` offset is
+ * negated, so raising it moves the picture the way raising a position moves an
+ * actor.
  */
 export const tiledPlacement = (
-  shift: Shift,
+  layer: LayerMotion | undefined,
+  look: Shift,
   offset: Shift,
   /** How much of the world is on screen — `World.viewSize`, in pixels. */
   view: Shift,
-): {position: Shift; tile: Shift} => ({
-  position: {x: view.x / 2 + shift.x, y: view.y / 2 + shift.y},
-  tile: {x: shift.x - offset.x, y: shift.y - offset.y},
-});
+): {position: Shift; size: Shift; tile: Shift} => {
+  if (!layer) {
+    return {
+      position: {x: view.x / 2, y: view.y / 2},
+      size: {x: view.x, y: view.y},
+      tile: {x: -offset.x, y: -offset.y},
+    };
+  }
+  const size = {x: view.x * layer.depth, y: view.y * layer.depth};
+  return {
+    position: {x: look.x, y: look.y},
+    size,
+    tile: {
+      x: look.x - size.x / 2 - offset.x,
+      y: look.y - size.y / 2 - offset.y,
+    },
+  };
+};
 
 /**
  * How far the camera can travel, per axis — the map less one viewport.
  *
- * Zero for a world no bigger than its window, which is a world with no map: the
- * camera has nowhere to go, and every span below collapses to the viewport.
+ * Zero for a world no bigger than its window, which is a world with no map.
  */
 const panRange = (mapSize: Shift, view: Shift): Shift => ({
   x: Math.max(0, mapSize.x - view.x),
@@ -85,70 +103,43 @@ const panRange = (mapSize: Shift, view: Shift): Shift => ({
 });
 
 /**
- * Where a STRETCHED slot's image sits, and how big it is drawn.
+ * Where a STRETCHED slot's image sits in its layer, and how big it is drawn.
  *
- * One picture rather than a repeating surface, so covering the view is a
- * question of being BIG enough and in the right place — there is no third
- * option, the way tiling is for the repeating kind.
+ * The smallest picture that covers the view from every camera position over
+ * the map. The camera's middle runs from half a view to half a view plus the
+ * pan range, and at depth `d` the view takes in `d` views of the layer about
+ * it, so:
  *
- * It was drawn one viewport big at the viewport's center, which covers exactly
- * one camera position: its own layer's container slides under the camera, so
- * the picture rode away and bare clear-color followed it in. Sizing it to the
- * MAP is the fix for the ordinary case, and it is what a learner means — the
- * sky belongs to the level, not to the window onto it.
+ *     size     = range + d × view
+ *     position = (view + range) ÷ 2
  *
- * Parallax is the part with no obvious answer, until the requirement is written
- * down. The image must contain `[0, viewport]` on screen for every position the
- * container takes, and the container takes `-parallax * off` for `off` across
- * the pan range. Both ends of that give:
- *
- *     size     = viewport + |parallax| * range
- *     position = (viewport + parallax * range) / 2
- *
- * which is the smallest picture that always covers. Every case falls out of it
- * rather than being special-cased:
- *
- *   - `1` is map-sized and centered on the map — glued to the level, as asked.
- *   - `0.2` is a sky stretched a fifth as far, drifting slowly across. Less
- *     distortion than a map-sized one, which is what a parallax sky wants.
- *   - `0`, and `fit` (which is parallax 0 here, since its container never
- *     moves), is one viewport at the viewport's center — exactly what this drew
- *     before, so screen furniture is untouched.
- *   - above `1`, which the block offers as "runs ahead of it", grows PAST the
- *     map, because a layer that outruns the world needs more picture than the
- *     world has. Map-sizing alone would have gapped here.
- *   - below `0` reverses which side the slack goes on, which the `parallax *
- *     range` in the position handles and the `|parallax|` in the size does not
- *     care about.
- *
- * The author's own `slide background` offset moves it on top of all that, and
- * can still walk it off the edge. That is what an offset on a stretched slot
- * means, and the block's tooltip says tiled is what wanting otherwise looks
- * like.
+ * At depth 1 that is the map, centred on it: the sky belongs to the level, not
+ * to the window onto it. A slot on a layer that is not there is one view at
+ * the view's middle. The author's offset moves it bodily, gap and all, which
+ * is what an offset on a stretched slot means.
  */
 export const stretchedPlacement = (
+  layer: LayerMotion | undefined,
   offset: Shift,
   mapSize: Shift,
-  parallax: Shift,
   /** How much of the world is on screen — `World.viewSize`, in pixels. */
   view: Shift,
 ): {position: Shift; size: Shift} => {
+  if (!layer) {
+    return {
+      size: {x: view.x, y: view.y},
+      position: {x: view.x / 2 + offset.x, y: view.y / 2 + offset.y},
+    };
+  }
   const range = panRange(mapSize, view);
   return {
     size: {
-      x: view.x + Math.abs(parallax.x) * range.x,
-      y: view.y + Math.abs(parallax.y) * range.y,
+      x: range.x + layer.depth * view.x,
+      y: range.y + layer.depth * view.y,
     },
     position: {
-      x: (view.x + parallax.x * range.x) / 2 + offset.x,
-      y: (view.y + parallax.y * range.y) / 2 + offset.y,
+      x: (view.x + range.x) / 2 + offset.x,
+      y: (view.y + range.y) / 2 + offset.y,
     },
   };
 };
-
-/**
- * What a layer's parallax is FOR PLACEMENT: zero for the screen's, whose
- * container never moves.
- */
-export const placementParallax = (layer: LayerMotion | undefined): Shift =>
-  layer ? layer.parallax : {x: 0, y: 0};

@@ -2554,7 +2554,7 @@ describe('the layers lesson’s check', () => {
         const screen = JSON.parse(contents) as Record<string, unknown>;
         // Back to front: the hills behind everything.
         screen.worldLayers = [
-          {id: 'layer2', name: 'Hills', parallax: {x: 0.4, y: 1}},
+          {id: 'layer2', name: 'Hills', depth: 2.5},
           {id: 'main'},
         ];
         return JSON.stringify(screen);
@@ -2611,10 +2611,7 @@ describe('the layers lesson’s check', () => {
     );
     const layers = world.layers;
     expect(layers.map(layer => layer.id)).toEqual(['layer2', 'main']);
-    expect({x: layers[0].parallax.x, y: layers[0].parallax.y}).toEqual({
-      x: 0.4,
-      y: 1,
-    });
+    expect(layers[0].depth).toBe(2.5);
     const spaces = (type: string) => [
       ...new Set(
         world

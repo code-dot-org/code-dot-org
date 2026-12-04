@@ -163,10 +163,7 @@ describe('the World’s layers', () => {
     ...FILES,
     'screens/main.screen': JSON.stringify({
       ...JSON.parse(SCREEN),
-      worldLayers: [
-        {id: 'hills', name: 'Hills', parallax: {x: 0.4, y: 1}},
-        {id: 'main'},
-      ],
+      worldLayers: [{id: 'hills', name: 'Hills', depth: 2.5}, {id: 'main'}],
     }),
     'effects/grayscale.effect': JSON.stringify(grayscaleEffect),
     'maps/level1.map': JSON.stringify({
@@ -199,7 +196,7 @@ describe('the World’s layers', () => {
       'screens/main.screen',
     );
     expect(js).toContain(
-      'world.defineLayer({"id":"hills","name":"Hills","parallax":{"x":0.4,"y":1}});',
+      'world.defineLayer({"id":"hills","name":"Hills","depth":2.5});',
     );
     expect(js.indexOf('world.defineLayer(')).toBeLessThan(
       js.indexOf('world.loadWorldMap('),
@@ -211,11 +208,11 @@ describe('the World’s layers', () => {
     expect(
       world.layers.map(layer => [
         layer.id,
-        layer.parallax.x,
+        layer.depth,
         layer.background.sprite,
       ]),
     ).toEqual([
-      ['hills', 0.4, 'hills.png'],
+      ['hills', 2.5, 'hills.png'],
       ['main', 1, undefined],
     ]);
     // …and the map's effect on the layer, on that layer alone.
