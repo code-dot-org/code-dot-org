@@ -213,7 +213,14 @@ module AichatAiHelper
 
   def self.get_openai_assistant_response(aichat_model_customizations, stored_messages, new_message, level_id, project_id, user_id)
     # The channel id is only used to fetch assets.
-    encrypted_channel_id = project_channel_id(user_id, project_id) if project_id && any_assets?(stored_messages, new_message)
+    if project_id && any_assets?(stored_messages, new_message)
+      encrypted_channel_id =
+        if DCDO.get('projects-active-record', false)
+          project_channel_id(user_id, project_id)
+        else
+          get_project_channel_id(storage_id_for_user_id(user_id), project_id)
+        end
+    end
 
     model_id = aichat_model_customizations["selectedModelId"]
 

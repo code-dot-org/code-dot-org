@@ -274,25 +274,48 @@ class AichatAiHelperTest < ActionView::TestCase
         returns([nil, nil, nil])
     end
 
-    it 'skips the channel id lookup for text-only chats' do
+    def expect_no_lookup
       AichatAiHelper.expects(:project_channel_id).never
+      AichatAiHelper.expects(:get_project_channel_id).never
+      AichatAiHelper.expects(:storage_id_for_user_id).never
+    end
+
+    def stub_active_record_flag(value)
+      DCDO.stubs(:get).with('aichat_disable_vertex_ai', false).returns(false)
+      DCDO.stubs(:get).with('projects-active-record', false).returns(value)
+    end
+
+    it 'skips the channel id lookup for text-only chats' do
+      expect_no_lookup
       expect_channel_id(nil)
 
       AichatAiHelper.get_openai_assistant_response(customizations, [text_message], text_message, 1, 2, 3)
     end
 
-    it 'looks up the channel id when a message has assets' do
+    it 'skips the channel id lookup without a project' do
+      expect_no_lookup
+      expect_channel_id(nil)
+
+      AichatAiHelper.get_openai_assistant_response(customizations, [], asset_message, 1, nil, 3)
+    end
+
+    it 'uses the ActiveRecord lookup when projects-active-record is on' do
+      stub_active_record_flag(true)
+      AichatAiHelper.expects(:get_project_channel_id).never
       AichatAiHelper.expects(:project_channel_id).with(3, 2).returns('channel')
       expect_channel_id('channel')
 
       AichatAiHelper.get_openai_assistant_response(customizations, [text_message], asset_message, 1, 2, 3)
     end
 
-    it 'skips the channel id lookup without a project' do
+    it 'uses get_project_channel_id when projects-active-record is off' do
+      stub_active_record_flag(false)
       AichatAiHelper.expects(:project_channel_id).never
-      expect_channel_id(nil)
+      AichatAiHelper.stubs(:storage_id_for_user_id).with(3).returns(4)
+      AichatAiHelper.expects(:get_project_channel_id).with(4, 2).returns('channel')
+      expect_channel_id('channel')
 
-      AichatAiHelper.get_openai_assistant_response(customizations, [], asset_message, 1, nil, 3)
+      AichatAiHelper.get_openai_assistant_response(customizations, [text_message], asset_message, 1, 2, 3)
     end
   end
 
