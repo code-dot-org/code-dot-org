@@ -798,6 +798,11 @@ export class WorldBuilder {
     return this.getWorld().addActor(builder, id, type, layer);
   }
 
+  /** Move an actor onto another layer. See {@link World.moveToLayer}. */
+  moveToLayer(actor: Actor, layer: string): boolean {
+    return this.getWorld().moveToLayer(actor, layer);
+  }
+
   /**
    * Remove one actor. See {@link World.removeActor}.
    *

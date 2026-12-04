@@ -376,6 +376,20 @@ describe('domain block generators', () => {
     expect(run('')).toBe('world.setLayerDepth(1);\n');
   });
 
+  it('world_move_to_layer moves each actor it is given', () => {
+    const block = {
+      getFieldValue: () => 'back',
+      getInputTargetBlock: () => null,
+    };
+    const code = generatorFor('world_move_to_layer')(
+      block as never,
+      {valueToCode: () => 'player'} as never,
+      {} as never,
+    ) as string;
+    expect(code).toContain('world.moveToLayer(');
+    expect(code).toContain('"back"');
+  });
+
   it('world_in_this_space narrows a source to the space in hand', () => {
     // `any ⟨Pilot⟩` is every Pilot in every space; this is the ones where the
     // thing in hand is (specs/SPACE_CAMERAS_PLAN.md). The world's own actors

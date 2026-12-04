@@ -1716,6 +1716,37 @@ export class World {
   }
 
   /**
+   * Move an actor, and what it carries, onto another of its space's layers.
+   *
+   * Immediate even mid-tick: nothing is spliced, so a loop walking the world
+   * is undisturbed. A layer its space has not got changes nothing and says so.
+   * The running game draws it in front of what is already on the new layer.
+   */
+  moveToLayer(actor: Actor, layer: string): boolean {
+    if (!this.actorList.includes(actor)) {
+      return false;
+    }
+    const space = actor.space ?? this.worldSpace;
+    const known =
+      space === this.rootSpace
+        ? this.layerIndex.has(layer)
+        : space.layers.some(held => held.id === layer);
+    if (!known) {
+      console.warn(
+        `world-lab: there is no layer “${layer}” for “${actor.id}” to move ` +
+          'to. Nothing was changed.',
+      );
+      return false;
+    }
+    const move = (one: Actor) => {
+      one.layer = layer;
+      one.children().forEach(move);
+    };
+    move(actor);
+    return true;
+  }
+
+  /**
    * Take an actor out of the world.
    *
    * The other half of `addActor`, and a thing a learner asks for directly:

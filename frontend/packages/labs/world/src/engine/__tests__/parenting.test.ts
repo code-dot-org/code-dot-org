@@ -206,6 +206,41 @@ describe('set parent', () => {
     expect(button.layer).toBe('fog');
   });
 
+  it('moves an actor to another layer with what it carries', () => {
+    const w = new WorldBuilder({id: 'w', name: 'W'})
+      .defineLayer({id: 'back', depth: 2})
+      .defineLayer({id: DEFAULT_LAYER_ID})
+      .instantiate();
+    const player = place(w, 'player', 10, 10);
+    const hat = place(w, 'hat');
+    hat.setParent(player);
+    const bystander = place(w, 'bystander');
+
+    expect(w.moveToLayer(player, 'back')).toBe(true);
+
+    expect([player.layer, hat.layer, bystander.layer]).toEqual([
+      'back',
+      'back',
+      DEFAULT_LAYER_ID,
+    ]);
+    // Where it is does not change: a depth changes only the drawing.
+    expect(at(player)).toEqual([10, 10]);
+    const drawn = Object.fromEntries(
+      w.renderSnapshot().map(state => [state.actor.id, state.layer]),
+    );
+    expect(drawn).toEqual({player: 0, hat: 0, bystander: 1});
+  });
+
+  it('refuses a layer the world has not got, and says so', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const w = world();
+    const player = place(w, 'player');
+
+    expect(w.moveToLayer(player, 'nowhere')).toBe(false);
+    expect(player.layer).toBe(DEFAULT_LAYER_ID);
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
   it('lists the children in placement order', () => {
     const w = world();
     const panel = place(w, 'panel');

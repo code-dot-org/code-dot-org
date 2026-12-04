@@ -6718,6 +6718,45 @@ const worldAddActor = defineBlock({
 });
 
 /**
+ * Move an actor, and what it carries, onto another layer while the game runs
+ * (specs/LAYER_DEPTH_PLAN.md): through a door to the level behind, say. It
+ * keeps its position, so on a deeper layer it is drawn smaller and slower.
+ */
+const worldMoveToLayer = defineBlock({
+  type: 'world_move_to_layer',
+  message0: 'move %1 to layer %2',
+  args0: [
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+    {type: 'field_dropdown', name: 'LAYER', options: layerOptions},
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [
+    actorInputExtension,
+    layerOptionsExtension,
+    worldContextExtension,
+  ],
+  style: 'behavior_blocks',
+  tooltip:
+    'Move an actor onto another layer, with everything it carries. It touches ' +
+    'only what is on its new layer, and is drawn at that layer’s depth.',
+  generator: {
+    javascript(block, generator) {
+      const target = actorTarget(block, generator, Order.MEMBER);
+      const layer = layerIdFromValue(
+        block,
+        String(block.getFieldValue('LAYER') ?? ''),
+      );
+      return forEachActor(
+        target,
+        actor => `world.moveToLayer(${actor}, ${str(layer)})`,
+      );
+    },
+  },
+});
+
+/**
  * Take an actor out of the world, while the game is running.
  *
  * The other half of `add actor`, and the one a learner reaches for first: when
@@ -9524,6 +9563,7 @@ export const DOMAIN_BLOCKS = [
   worldLayerDepth,
   worldAddActor,
   worldRemoveActor,
+  worldMoveToLayer,
   worldPauseGame,
   worldSaveMemory,
   worldRememberActors,
@@ -9786,6 +9826,8 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // them out was `clear world`, for changing level; a level is what a
       // Viewport holds now, and `load map ⟨…⟩ into ⟨…⟩` replaces it.
       'world_remove_actor',
+      // …and onto another layer, which is a door to the level behind.
+      'world_move_to_layer',
       'world_pause_game',
       'world_resume_game',
       'world_game_is_paused',

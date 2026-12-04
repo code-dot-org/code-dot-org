@@ -498,6 +498,14 @@ below, and are listed last.
   and each button names its key (`aria-keyshortcuts`). The buttons are
   never disabled at an end, which would drop the focus.
 
+### A layer's depth (LAYER_DEPTH_PLAN.md)
+
+- **Depth is an ordinary labelled number field** on the layer's page, with
+  its meaning in the field's help text.
+- OPEN: which layer an actor is on, and that `move ⟨actor⟩ to layer ⟨…⟩`
+  moved it, is not said to a screen reader while the game runs; a layer
+  drawn smaller and slower is seen and not described.
+
 ### A hat's menus as chips (EVENTS.md, "Whose event")
 
 - **Still dropdowns.** The subject's and the carried actor's chips, and a
