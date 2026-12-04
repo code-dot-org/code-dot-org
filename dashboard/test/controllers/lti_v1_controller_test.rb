@@ -1054,6 +1054,57 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
+    context 'when another sync of the course holds the lock' do
+      before do
+        Clients::LtiAdvantageClient.any_instance.
+          expects(:get_context_membership).
+          with(params[:nrps_url], params[:rlid]).
+          returns({})
+        Services::Lti.expects(:parse_nrps_response).returns(@parsed_nrps_sections)
+        LtiCourse.any_instance.stubs(:lock!).with('FOR UPDATE NOWAIT').raises(lock_nowait_error)
+      end
+
+      it 'returns conflict without syncing or reporting an error' do
+        Services::Lti.expects(:sync_course_roster).never
+        Observability::Errors.expects(:report).never
+
+        sign_in user
+        sync_course
+
+        assert_response :conflict
+      end
+
+      context 'when requesting JSON' do
+        subject(:sync_course) {get '/lti/v1/sync_course', params: params, as: :json}
+
+        it 'returns the sync_in_progress error' do
+          sign_in user
+          sync_course
+
+          assert_response :conflict
+          assert_equal 'sync_in_progress', response.parsed_body['error']
+        end
+      end
+    end
+
+    context 'when the course lock fails for another reason' do
+      before do
+        Clients::LtiAdvantageClient.any_instance.
+          expects(:get_context_membership).
+          with(params[:nrps_url], params[:rlid]).
+          returns({})
+        Services::Lti.expects(:parse_nrps_response).returns(@parsed_nrps_sections)
+        LtiCourse.any_instance.stubs(:lock!).raises(ActiveRecord::StatementInvalid, 'other')
+      end
+
+      it 'does not treat it as a sync in progress' do
+        sign_in user
+        sync_course
+
+        assert_response :internal_server_error
+      end
+    end
+
     context 'when sync raises during transaction' do
       let(:lti_course) do
         create(
@@ -1161,6 +1212,17 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :redirect
+  end
+
+  # Ruby sets an exception's cause only when raising it.
+  private def lock_nowait_error
+    raise Mysql2::Error.new('lock held', nil, LtiV1Controller::ER_LOCK_NOWAIT)
+  rescue Mysql2::Error
+    begin
+      raise ActiveRecord::StatementInvalid, 'NOWAIT'
+    rescue ActiveRecord::StatementInvalid => exception
+      exception
+    end
   end
 
   # Create a user with an auth option matching the given JWT.
