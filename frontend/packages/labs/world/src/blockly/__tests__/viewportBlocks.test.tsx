@@ -39,12 +39,13 @@ const emit = (
 };
 
 describe('the blocks', () => {
-  it('loads the map its dropdown names into the World', () => {
-    expect(emit('world_load_map', {MAP: 'maps/level1'})).toBe(
+  it('loads the map its socket names into the World', () => {
+    const map = emit('world_map_name', {MAP: 'maps/level1'});
+    expect(emit('world_load_map', {}, {MAP: map})).toBe(
       'world.loadWorldMap("maps/level1");\n',
     );
     // A project with no maps yet loads nothing rather than an empty path.
-    expect(emit('world_load_map', {})).toBe('');
+    expect(emit('world_load_map', {}, {MAP: emit('world_map_name')})).toBe('');
   });
 });
 

@@ -231,14 +231,53 @@ describe('set parent', () => {
     expect(drawn).toEqual({player: 0, hat: 0, bystander: 1});
   });
 
-  it('refuses a layer the world has not got, and says so', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('stops at a layer the world has not got, naming the ones it has', () => {
     const w = world();
     const player = place(w, 'player');
 
-    expect(w.moveToLayer(player, 'nowhere')).toBe(false);
+    expect(() => w.moveToLayer(player, 'nowhere')).toThrow(
+      'There is no layer called “nowhere”. The layers are “Main”.',
+    );
     expect(player.layer).toBe(DEFAULT_LAYER_ID);
-    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('finds a layer by its name, its id, or its name in any case', () => {
+    const w = new WorldBuilder({id: 'w', name: 'W'})
+      .defineLayer({id: 'layer1', name: 'Back', depth: 2})
+      .defineLayer({id: DEFAULT_LAYER_ID})
+      .instantiate();
+    const player = place(w, 'player');
+
+    expect(w.layerOf(player)).toBe('Main');
+    w.moveToLayer(player, 'Back');
+    expect(player.layer).toBe('layer1');
+    expect(w.layerOf(player)).toBe('Back');
+    w.moveToLayer(player, ' main ');
+    expect(player.layer).toBe(DEFAULT_LAYER_ID);
+    w.moveToLayer(player, 'layer1');
+    expect(w.isInLayer(player, 'back')).toBe(true);
+    expect(w.isInLayer(player, 'Main')).toBe(false);
+    expect(() => w.isInLayer(player, 'Front')).toThrow(
+      'There is no layer called “Front”. The layers are “Back”, “Main”.',
+    );
+    expect(w.actorsInLayer('Back')).toEqual([player]);
+  });
+
+  it('moves an actor to another, onto its layer, with what it carries', () => {
+    const w = new WorldBuilder({id: 'w', name: 'W'})
+      .defineLayer({id: 'back', depth: 2})
+      .defineLayer({id: DEFAULT_LAYER_ID})
+      .instantiate();
+    const player = place(w, 'player', 10, 10);
+    const hat = place(w, 'hat', 10, 0);
+    hat.setParent(player);
+    const pad = place(w, 'pad', 200, 40, 'back');
+
+    expect(w.moveTo(player, pad)).toBe(true);
+
+    expect(at(player)).toEqual([200, 40]);
+    expect(at(hat)).toEqual([200, 30]);
+    expect([player.layer, hat.layer]).toEqual(['back', 'back']);
   });
 
   it('lists the children in placement order', () => {

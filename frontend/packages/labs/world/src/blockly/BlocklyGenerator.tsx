@@ -694,7 +694,9 @@ const worldLayerDeclarations = (layers: unknown): string[] =>
       ({id, name, depth}) =>
         `world.defineLayer(${JSON.stringify({
           id,
-          ...(typeof name === 'string' && name.trim() ? {name} : {}),
+          ...(typeof name === 'string' && name.trim()
+            ? {name: name.trim()}
+            : {}),
           ...(typeof depth === 'number' && Number.isFinite(depth) && depth > 0
             ? {depth}
             : {}),

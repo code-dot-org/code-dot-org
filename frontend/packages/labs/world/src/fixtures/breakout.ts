@@ -191,7 +191,9 @@ export const pauseHandlers = (level: string) => {
           {type: 'world_resume_game'},
           {
             type: 'world_load_map',
-            fields: {MAP: level},
+            inputs: {
+              MAP: {shadow: {type: 'world_map_name', fields: {MAP: level}}},
+            },
           },
         ]),
       },

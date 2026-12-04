@@ -154,7 +154,6 @@ import {
   styleNameOrPlainOptionsExtension,
   styleNameOptionsExtension,
   mapActorTypes,
-  mapFieldOptions,
   mapOptions,
   mapOptionsExtension,
   screenOptions,
@@ -2206,9 +2205,9 @@ const typedValueCode = (
       // actor, which is what `kind of ⟨actor⟩` answers with.
       return str(String(block.getFieldValue(names.value) ?? d ?? ''));
     case 'map':
-      // The same again, holding a map file's path — which is what `load map`
-      // names one by, so a rule's argument and the built-in block agree.
-      return str(String(block.getFieldValue(names.value) ?? d ?? ''));
+      // A socket wearing a `map` shadow, holding a path or a name — which is
+      // what `load map` takes, so a rule's argument and the built-in agree.
+      return read(names.value) || str(String(d ?? ''));
     case 'number':
       return read(names.value) || String(Number(d ?? 0));
     default:
@@ -2537,36 +2536,20 @@ const typedValueInputs = (
         ],
       };
     case 'map':
-      // A SOCKET where a value is meant, the same exception an enum makes
-      // above: an `emit` supplies the path the code worked out — which screen
-      // was opened — and a dropdown there could only ever name a literal.
-      if (opts.enumAsSocket) {
-        return {
-          message: `%${slot}`,
-          args: [{type: 'input_value', name: names.value, check: 'String'}],
-          shadows: [],
-        };
-      }
-      // Otherwise the project's maps, as a dropdown, for the reasons the
-      // kinds above are one: the maps are the whole of what the argument can
-      // be, and the list is LIVE so a map made a moment ago is in it.
+      // A socket like `load map`'s, wearing the project's maps as a shadow so
+      // that any words — a level worked out in code — can go in instead. An
+      // `emit` supplies the path the code worked out and wears none.
       return {
         message: `%${slot}`,
-        args: [
-          {
-            type: 'field_dropdown',
-            name: names.value,
-            options: mapFieldOptions(),
-          },
-        ],
-        shadows: [],
-        extensions: [
-          liveDropdown(
-            `world_map_field_${names.value}`,
-            names.value,
-            mapFieldOptions,
-          ),
-        ],
+        args: [{type: 'input_value', name: names.value, check: 'String'}],
+        shadows: opts.enumAsSocket
+          ? []
+          : [
+              {
+                name: names.value,
+                shadow: mapShadow(d === undefined ? undefined : String(d))(),
+              },
+            ],
       };
     case 'numbers':
     case 'words':
@@ -5589,16 +5572,16 @@ const worldClearActors = defineBlock({
 const worldAllActorsInLayer = defineBlock({
   type: 'world_all_actors_in_layer',
   message0: 'all actors in layer %1',
-  args0: [{type: 'field_dropdown', name: 'LAYER', options: layerOptions}],
+  args0: [{type: 'input_value', name: 'LAYER', check: 'String'}],
   output: 'Actor',
-  extensions: [layerOptionsExtension, worldContextExtension],
+  extensions: [valueShadowExtension, worldContextExtension],
   style: 'sprite_blocks',
   tooltip: 'Every actor drawn in one layer, as it is now.',
   generator: {
-    javascript(block) {
+    javascript(block, generator) {
       return [
-        `world.actors.inLayer(${str(layerIdFromValue(block, String(block.getFieldValue('LAYER') ?? '')))})`,
-        Order.MEMBER,
+        `world.actorsInLayer(${layerCode(block, generator)})`,
+        Order.FUNCTION_CALL,
       ] as [string, number];
     },
   },
@@ -5610,26 +5593,155 @@ const worldIsInLayer = defineBlock({
   message0: '%1 is in layer %2',
   args0: [
     {type: 'input_value', name: 'ACTOR', check: 'Actor'},
-    {type: 'field_dropdown', name: 'LAYER', options: layerOptions},
+    {type: 'input_value', name: 'LAYER', check: 'String'},
   ],
   inputsInline: true,
   output: 'Boolean',
-  extensions: [actorInputExtension, layerOptionsExtension],
+  extensions: [actorInputExtension, valueShadowExtension],
   style: 'logic_blocks',
   tooltip: 'Whether an actor is drawn in a given layer.',
   generator: {
     javascript(block, generator) {
       // A value over several actors reads the first, as every value does
       // (specs/ACTOR_LISTS.md).
-      const target = actorTarget(block, generator, Order.MEMBER);
-      const layer = layerIdFromValue(
+      const target = actorTarget(block, generator, Order.NONE);
+      return [
+        `world.isInLayer(${oneActor(target)}, ${layerCode(block, generator)})`,
+        Order.FUNCTION_CALL,
+      ] as [string, number];
+    },
+  },
+});
+
+/**
+ * The words a LAYER socket holds, or the default layer's for an empty one. A
+ * layer is named by its name, as `layer of` answers (`World.layerNamed`).
+ */
+const layerCode = (block: Block, generator: JavascriptGenerator): string =>
+  generator.valueToCode(block, 'LAYER', Order.NONE) || str(DEFAULT_LAYER_ID);
+
+/**
+ * A layer, chosen from the World's — the shadow every LAYER socket wears. It
+ * stores the id, so a renamed layer stays chosen, and says the name.
+ */
+const worldLayer = defineBlock({
+  type: 'world_layer',
+  message0: '%1',
+  args0: [{type: 'field_dropdown', name: 'LAYER', options: layerOptions}],
+  output: 'String',
+  extensions: [layerOptionsExtension],
+  style: 'text_blocks',
+  tooltip: 'A layer, by name. Any words can go here instead.',
+  generator: {
+    javascript(block) {
+      const id = layerIdFromValue(
         block,
         String(block.getFieldValue('LAYER') ?? ''),
       );
-      return [
-        `${oneActor(target)}.layer === ${str(layer)}`,
-        Order.EQUALITY,
-      ] as [string, number];
+      const name = layerOptions().find(([, value]) => value === id)?.[0] ?? id;
+      return [str(name), Order.ATOMIC] as [string, number];
+    },
+  },
+});
+
+/** The name of the layer an actor is on, as a `layer` block says it. */
+const worldLayerOf = defineBlock({
+  type: 'world_layer_of',
+  message0: 'layer of %1',
+  args0: [{type: 'input_value', name: 'ACTOR', check: 'Actor'}],
+  inputsInline: true,
+  output: 'String',
+  extensions: [actorInputExtension, worldContextExtension],
+  style: 'text_blocks',
+  tooltip: 'The name of the layer an actor is on.',
+  generator: {
+    javascript(block, generator) {
+      const target = actorTarget(block, generator, Order.NONE);
+      return [`world.layerOf(${oneActor(target)})`, Order.FUNCTION_CALL] as [
+        string,
+        number,
+      ];
+    },
+  },
+});
+
+/**
+ * A map, chosen from the project's — the shadow every MAP socket wears. It
+ * says the map's path, which `load map` also finds by name.
+ */
+const worldMapName = defineBlock({
+  type: 'world_map_name',
+  message0: '%1',
+  args0: [{type: 'field_dropdown', name: 'MAP', options: mapOptions}],
+  output: 'String',
+  extensions: [mapOptionsExtension],
+  style: 'text_blocks',
+  tooltip: 'A map, by name. Any words can go here instead.',
+  generator: {
+    javascript(block) {
+      const path = String(block.getFieldValue('MAP') ?? '');
+      return path && path !== NONE_VALUE
+        ? ([str(path), Order.ATOMIC] as [string, number])
+        : (['', Order.ATOMIC] as [string, number]);
+    },
+  },
+});
+
+/** The shadow a MAP socket wears: the map named, else the project's first. */
+function mapShadow(path?: string) {
+  return () => ({
+    type: 'world_map_name',
+    fields: {MAP: path || (mapOptions()[0]?.[1] ?? NONE_VALUE)},
+  });
+}
+
+const layerShadow = {type: 'world_layer', fields: {LAYER: DEFAULT_LAYER_ID}};
+for (const type of [
+  'world_all_actors_in_layer',
+  'world_is_in_layer',
+  'world_move_to_layer',
+]) {
+  registerValueShadows(type, [{name: 'LAYER', shadow: layerShadow}]);
+}
+registerValueShadows('world_load_map', [{name: 'MAP', shadow: mapShadow()}]);
+
+/**
+ * Put an actor where another is, and on its layer — a teleport to a thing
+ * rather than to a place (`World.moveTo`). In a tween it travels to where the
+ * other is, and the layer, which cannot be part-way, is left alone.
+ */
+const worldMoveTo = defineBlock({
+  type: 'world_move_to',
+  message0: 'move %1 to %2',
+  args0: [
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+    {type: 'input_value', name: 'TARGET', check: 'Actor'},
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [actorInputExtension, worldContextExtension],
+  style: 'behavior_blocks',
+  tooltip:
+    'Move an actor to where another actor is, and onto its layer, with ' +
+    'everything it carries.',
+  generator: {
+    javascript(block, generator) {
+      const to = generator.valueToCode(block, 'TARGET', Order.NONE);
+      if (!to) {
+        return '';
+      }
+      const target = `WorldLab.one(${to})`;
+      if (inTweenBody(block)) {
+        return tweenStepCode(
+          'WorldLab.PositionProperty',
+          `${target}.get(WorldLab.PositionProperty)`,
+        );
+      }
+      return forEachActor(
+        actorTarget(block, generator, Order.MEMBER),
+        actor => `world.moveTo(${actor}, ${target})`,
+      );
     },
   },
 });
@@ -6727,30 +6839,28 @@ const worldMoveToLayer = defineBlock({
   message0: 'move %1 to layer %2',
   args0: [
     {type: 'input_value', name: 'ACTOR', check: 'Actor'},
-    {type: 'field_dropdown', name: 'LAYER', options: layerOptions},
+    {type: 'input_value', name: 'LAYER', check: 'String'},
   ],
   inputsInline: true,
   previousStatement: true,
   nextStatement: true,
   extensions: [
     actorInputExtension,
-    layerOptionsExtension,
+    valueShadowExtension,
     worldContextExtension,
   ],
   style: 'behavior_blocks',
   tooltip:
     'Move an actor onto another layer, with everything it carries. It touches ' +
-    'only what is on its new layer, and is drawn at that layer’s depth.',
+    'only what is on its new layer, and is drawn at that layer’s depth. A ' +
+    'name no layer has stops the game with an error.',
   generator: {
     javascript(block, generator) {
       const target = actorTarget(block, generator, Order.MEMBER);
-      const layer = layerIdFromValue(
-        block,
-        String(block.getFieldValue('LAYER') ?? ''),
-      );
+      const layer = layerCode(block, generator);
       return forEachActor(
         target,
-        actor => `world.moveToLayer(${actor}, ${str(layer)})`,
+        actor => `world.moveToLayer(${actor}, ${layer})`,
       );
     },
   },
@@ -7049,9 +7159,8 @@ const worldGameIsPaused = defineBlock({
  * (specs/ONE_WORLD_PLAN.md). A level change, a restart and the overworld are
  * all this.
  *
- * The map is chosen from the project's, as a screen is for `show screen`. A
- * path worked out in code, which a level select would want, is not offered
- * yet (specs/SCREEN_STACK_PLAN.md, "Not in this plan"). Every map the
+ * The socket wears a `map` dropdown and takes any words, so a level select
+ * can work out which map by name (`World.mapPathFor`). Every map the
  * project holds is registered on the world (`worldModulePrologue`), so
  * nothing is imported here: the world finds the map by its path
  * (`World.loadWorldMap`).
@@ -7059,20 +7168,18 @@ const worldGameIsPaused = defineBlock({
 const worldLoadMap = defineBlock({
   type: 'world_load_map',
   message0: 'load map %1',
-  args0: [{type: 'field_dropdown', name: 'MAP', options: mapOptions}],
+  args0: [{type: 'input_value', name: 'MAP', check: 'String'}],
   previousStatement: true,
   nextStatement: true,
-  extensions: [worldContextExtension, mapOptionsExtension],
+  extensions: [worldContextExtension, valueShadowExtension],
   style: 'setup_blocks',
   tooltip:
     'Make this map the World: everything in the World goes, and the map’s ' +
     'actors are placed. Every Viewport shows it.',
   generator: {
-    javascript(block) {
-      const path = String(block.getFieldValue('MAP') ?? '');
-      return path && path !== NONE_VALUE
-        ? `world.loadWorldMap(${str(path)});\n`
-        : '';
+    javascript(block, generator) {
+      const map = generator.valueToCode(block, 'MAP', Order.NONE);
+      return map ? `world.loadWorldMap(${map});\n` : '';
     },
   },
 });
@@ -9564,6 +9671,10 @@ export const DOMAIN_BLOCKS = [
   worldAddActor,
   worldRemoveActor,
   worldMoveToLayer,
+  worldMoveTo,
+  worldLayer,
+  worldLayerOf,
+  worldMapName,
   worldPauseGame,
   worldSaveMemory,
   worldRememberActors,
@@ -9828,6 +9939,9 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       'world_remove_actor',
       // …and onto another layer, which is a door to the level behind.
       'world_move_to_layer',
+      // …or to another actor, onto its layer: a teleport.
+      'world_move_to',
+      'world_layer_of',
       'world_pause_game',
       'world_resume_game',
       'world_game_is_paused',

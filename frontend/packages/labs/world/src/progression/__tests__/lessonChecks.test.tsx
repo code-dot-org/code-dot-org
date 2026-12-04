@@ -5547,7 +5547,9 @@ describe('the two-rooms lesson’s check', () => {
   const intoTheWorld = (): Row =>
     ({
       type: 'world_load_map',
-      fields: {MAP: 'maps/room2'},
+      inputs: {
+        MAP: {shadow: {type: 'world_map_name', fields: {MAP: 'maps/room2'}}},
+      },
     }) as unknown as Row;
 
   it('refuses a door that does nothing', async () => {

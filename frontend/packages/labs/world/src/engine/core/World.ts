@@ -10,6 +10,7 @@ import {
   ScrollProperty,
   ScrollsTrait,
 } from '../rules/scrolling';
+import {PositionProperty} from '../rules/spatial';
 import {STYLED} from '../rules/styled';
 import {ViewportShowsMapEvent, ViewportTrait} from '../rules/viewport';
 
@@ -1715,35 +1716,98 @@ export class World {
     return layersFor(this.baseLayers, map);
   }
 
+  /** A space's layers, back to front. */
+  private layersOf(space: Space): readonly Layer[] {
+    return space === this.rootSpace ? this.layerList : space.layers;
+  }
+
   /**
-   * Move an actor, and what it carries, onto another of its space's layers.
+   * The layer of `space` that `named` names: by name, then by id, then by
+   * name ignoring case and surrounding space. A name no layer has is an
+   * error, naming the layers there are.
+   */
+  layerNamed(named: string, space: Space = this.here().space): Layer {
+    const layers = this.layersOf(space);
+    const folded = String(named).trim().toLowerCase();
+    const found =
+      layers.find(layer => layer.name === named) ??
+      layers.find(layer => layer.id === named) ??
+      layers.find(layer => layer.name.trim().toLowerCase() === folded);
+    if (!found) {
+      throw new Error(
+        `There is no layer called “${named}”. The layers are ` +
+          `${layers.map(layer => `“${layer.name}”`).join(', ')}.`,
+      );
+    }
+    return found;
+  }
+
+  /** The name of the layer an actor is on — `layer of ⟨actor⟩`. */
+  layerOf(actor: Actor): string {
+    const space = actor.space ?? this.worldSpace;
+    const layers = this.layersOf(space);
+    return (
+      layers.find(layer => layer.id === actor.layer)?.name ??
+      actor.layer ??
+      DEFAULT_LAYER_ID
+    );
+  }
+
+  /** Whether an actor is on the layer `named` names in its own space. */
+  isInLayer(actor: Actor, named: string): boolean {
+    return (
+      actor.layer === this.layerNamed(named, actor.space ?? this.worldSpace).id
+    );
+  }
+
+  /** Every actor on the layer `named` names, in the space the code is in. */
+  actorsInLayer(named: string): Actor[] {
+    const space = this.here().space;
+    const id = this.layerNamed(named, space).id;
+    return this.actors
+      .inLayer(id)
+      .filter(actor => (actor.space ?? this.worldSpace) === space);
+  }
+
+  /**
+   * Move an actor, and what it carries, onto another of its space's layers,
+   * named as `layerNamed` reads a name.
    *
    * Immediate even mid-tick: nothing is spliced, so a loop walking the world
-   * is undisturbed. A layer its space has not got changes nothing and says so.
-   * The running game draws it in front of what is already on the new layer.
+   * is undisturbed. The running game draws it in front of what is already on
+   * the new layer.
    */
   moveToLayer(actor: Actor, layer: string): boolean {
     if (!this.actorList.includes(actor)) {
       return false;
     }
-    const space = actor.space ?? this.worldSpace;
-    const known =
-      space === this.rootSpace
-        ? this.layerIndex.has(layer)
-        : space.layers.some(held => held.id === layer);
-    if (!known) {
-      console.warn(
-        `world-lab: there is no layer “${layer}” for “${actor.id}” to move ` +
-          'to. Nothing was changed.',
-      );
-      return false;
-    }
+    const id = this.layerNamed(layer, actor.space ?? this.worldSpace).id;
     const move = (one: Actor) => {
-      one.layer = layer;
+      one.layer = id;
       one.children().forEach(move);
     };
     move(actor);
     return true;
+  }
+
+  /**
+   * Put an actor where another is, and on its layer — `move ⟨a⟩ to ⟨b⟩`.
+   * Both must be in one space; a layer means nothing across two.
+   */
+  moveTo(actor: Actor, target: Actor): boolean {
+    if (!this.actorList.includes(actor) || !this.actorList.includes(target)) {
+      return false;
+    }
+    if (
+      (actor.space ?? this.worldSpace) !== (target.space ?? this.worldSpace)
+    ) {
+      throw new Error(
+        `“${actor.id}” cannot move to “${target.id}”: one is in the World ` +
+          'and the other on the screen.',
+      );
+    }
+    actor.set(PositionProperty, target.get(PositionProperty));
+    return this.moveToLayer(actor, target.layer ?? DEFAULT_LAYER_ID);
   }
 
   /**
@@ -2498,17 +2562,43 @@ export class World {
   }
 
   /**
-   * Replace what the World holds with `map` — by value, or by the path a
-   * property holds — and say so to every Viewport onto it. What it held is
+   * The path of the map `named` names: its path, or its file name, ignoring
+   * case and spaces, so "Level Two" finds `maps/levelTwo`. A name no map has
+   * is an error, naming the maps there are.
+   */
+  mapPathFor(named: string): string {
+    if (this.maps.has(named)) {
+      return named;
+    }
+    const fold = (text: string) => text.replace(/\s+/g, '').toLowerCase();
+    const wanted = fold(String(named));
+    const paths = [...this.maps.keys()];
+    const found = paths.find(
+      path =>
+        fold(path) === wanted || fold(path.split('/').pop() ?? '') === wanted,
+    );
+    if (found === undefined) {
+      throw new Error(
+        `There is no map called “${named}”. The maps are ` +
+          `${paths.map(path => `“${path.split('/').pop()}”`).join(', ') || 'none'}.`,
+      );
+    }
+    return found;
+  }
+
+  /**
+   * Replace what the World holds with `map` — by value, or by a path or name
+   * (`mapPathFor`) — and say so to every Viewport onto it. What it held is
    * unloaded first, so the World holds one map at a time; its bounds start
    * over at the map's size, and each Viewport's camera at the middle of its
    * window.
    */
   loadWorldMap(map: WorldMap | string, layer?: string): Actor[] {
+    const path = typeof map === 'string' ? this.mapPathFor(map) : undefined;
     const world = this.worldSpace;
     this.unloadSpace(world);
-    const held = typeof map === 'string' ? this.maps.get(map) : map;
-    world.shown = typeof map === 'string' ? map : undefined;
+    const held = path !== undefined ? this.maps.get(path) : (map as WorldMap);
+    world.shown = path;
     // The World's layers, with the map's backgrounds and none of the last
     // map's effects, made before anything is placed.
     world.layers = this.worldLayersFor(held);

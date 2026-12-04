@@ -76,6 +76,8 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_add_screen_effect',
     'world_remove_screen_effect',
     'world_move_to_layer',
+    'world_move_to',
+    'world_layer_of',
   ],
   // Withheld whole: a world's cameras are made in the map editor, so the
   // camera lessons teach the camera inspector rather than these.

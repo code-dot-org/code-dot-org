@@ -204,14 +204,26 @@ describe('loading into a Viewport', () => {
     expect([...world.actors].map(actor => actor.id)).toEqual(['win']);
   });
 
-  it('loads by the path a map was registered under, or nothing', () => {
+  it('loads by the path a map was registered under, or by its name', () => {
+    const world = makeWorld();
+    placeWindow(world);
+    world.defineMap('maps/levelOne', LEVEL);
+
+    expect(world.loadWorldMap('maps/levelOne')).toHaveLength(3);
+    expect(world.loadWorldMap('levelOne')).toHaveLength(3);
+    expect(world.loadWorldMap('Level One')).toHaveLength(3);
+  });
+
+  it('stops at a name no map has, and leaves the World as it was', () => {
     const world = makeWorld();
     placeWindow(world);
     world.defineMap('maps/level1', LEVEL);
+    world.loadWorldMap('maps/level1');
 
-    expect(world.loadWorldMap('maps/level1')).toHaveLength(3);
-    expect(world.loadWorldMap('maps/missing')).toEqual([]);
-    expect([...world.actors]).toHaveLength(1);
+    expect(() => world.loadWorldMap('maps/missing')).toThrow(
+      'There is no map called “maps/missing”. The maps are “level1”.',
+    );
+    expect([...world.actors]).toHaveLength(4);
   });
 
   it('loads the map the World starts with, by path, before the screen', () => {
@@ -229,8 +241,6 @@ describe('loading into a Viewport', () => {
       'win',
     ]);
     expect(world.viewportSpaceOf(window)!.bounds).toEqual(new Vector(640, 320));
-    expect(world.loadWorldMap('maps/missing')).toEqual([]);
-    expect([...world.actors].map(actor => actor.id)).toEqual(['win']);
   });
 
   it('is sized by its map and the screen’s window, not a Viewport placed in it', () => {
@@ -906,7 +916,7 @@ describe('when a Viewport shows a map', () => {
 
     world.loadWorldMap(LEVEL);
     world.tick(0);
-    world.loadWorldMap('maps/missing');
+    expect(() => world.loadWorldMap('maps/missing')).toThrow();
     world.tick(0);
     expect(values).toEqual(['']);
   });

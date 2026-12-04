@@ -19,7 +19,11 @@ import {RUNTIME_ACTOR_EXTENSION} from '../extensions/actorContext';
 import {paramSockets} from '../extensions/effectParamsMutator';
 import {RGBA_PREVIEW_EXTENSION} from '../extensions/rgbaPreview';
 import {WORLD_CONTEXT_EXTENSION} from '../extensions/worldContext';
-import {setProjectRuleModules} from '../moduleOptions';
+import {
+  NONE_VALUE,
+  setProjectRuleModules,
+  setWorldLayers,
+} from '../moduleOptions';
 import {parseRuleMeta} from '../ruleMeta';
 import {registerProjectRules} from '../ruleRegistry';
 import {forgetImageSizes, setProjectGrids} from '../spriteCells';
@@ -376,18 +380,46 @@ describe('domain block generators', () => {
     expect(run('')).toBe('world.setLayerDepth(1);\n');
   });
 
-  it('world_move_to_layer moves each actor it is given', () => {
-    const block = {
-      getFieldValue: () => 'back',
-      getInputTargetBlock: () => null,
-    };
-    const code = generatorFor('world_move_to_layer')(
-      block as never,
-      {valueToCode: () => 'player'} as never,
-      {} as never,
-    ) as string;
-    expect(code).toContain('world.moveToLayer(');
-    expect(code).toContain('"back"');
+  it('world_move_to_layer moves each actor to the layer its words name', () => {
+    const code = emit(
+      'world_move_to_layer',
+      {},
+      {},
+      {ACTOR: 'player', LAYER: 'world.layerOf(pad)'},
+    );
+    expect(code).toBe('world.moveToLayer(player, world.layerOf(pad));\n');
+    // An empty socket is the default layer, by its id.
+    expect(emit('world_move_to_layer', {}, {}, {ACTOR: 'player'})).toBe(
+      'world.moveToLayer(player, "main");\n',
+    );
+  });
+
+  it('world_move_to moves each actor to another, and only there in a tween', () => {
+    expect(
+      emit('world_move_to', {}, {}, {ACTOR: 'player', TARGET: 'pad'}),
+    ).toBe('world.moveTo(player, WorldLab.one(pad));\n');
+    expect(emit('world_move_to', {}, {}, {ACTOR: 'player'})).toBe('');
+  });
+
+  it('world_layer_of says the name of an actor’s layer', () => {
+    expect(emitValue('world_layer_of', {}, {ACTOR: 'player'})[0]).toBe(
+      'world.layerOf(player)',
+    );
+  });
+
+  it('world_layer says the name of the layer its dropdown holds', () => {
+    setWorldLayers([
+      ['Back', 'layer1'],
+      ['Main', 'main'],
+    ]);
+    try {
+      expect(emitValue('world_layer', {LAYER: 'layer1'})[0]).toBe('"Back"');
+      expect(emitValue('world_layer', {LAYER: 'main'})[0]).toBe('"Main"');
+      // A layer since deleted is said by its id, which the World refuses.
+      expect(emitValue('world_layer', {LAYER: 'gone'})[0]).toBe('"gone"');
+    } finally {
+      setWorldLayers([]);
+    }
   });
 
   it('world_in_this_space narrows a source to the space in hand', () => {
@@ -471,24 +503,19 @@ describe('domain block generators', () => {
   });
 
   it('world_all_actors_in_layer narrows the source to one layer', () => {
-    const [code] = generatorFor('world_all_actors_in_layer')(
-      {getFieldValue: () => 'main', workspace: {}} as never,
-      {} as never,
-      {} as never,
-    ) as unknown as [string, number];
-
-    expect(code).toBe('world.actors.inLayer("main")');
+    expect(
+      emitValue('world_all_actors_in_layer', {}, {LAYER: '"Back"'})[0],
+    ).toBe('world.actorsInLayer("Back")');
   });
 
   it('world_is_in_layer asks the same question of one actor', () => {
-    // A value over several actors reads the first, as every value does.
-    const [code] = generatorFor('world_is_in_layer')(
-      {getFieldValue: () => 'main', workspace: {}} as never,
-      {valueToCode: () => 'touched'} as never,
-      {} as never,
-    ) as unknown as [string, number];
-
-    expect(code).toBe('touched.layer === "main"');
+    expect(
+      emitValue(
+        'world_is_in_layer',
+        {},
+        {ACTOR: 'touched', LAYER: '"Back"'},
+      )[0],
+    ).toBe('world.isInLayer(touched, "Back")');
   });
 
   it('world_filter_actors is the loop’s question with the loop taken off', () => {
@@ -789,7 +816,8 @@ describe('domain block generators', () => {
     // costs nothing.
     const live = [
       ['world_add_actor', 'ACTOR'],
-      ['world_load_map', 'MAP'],
+      ['world_map_name', 'MAP'],
+      ['world_layer', 'LAYER'],
     ] as const;
     for (const [type, field] of live) {
       const args = (
@@ -2567,15 +2595,23 @@ describe('world block generators', () => {
 });
 
 describe('world_load_map generator', () => {
-  it('replaces the World’s map with the one its dropdown names', () => {
-    // By path: every map is registered on the world, so nothing is imported
-    // (specs/ONE_WORLD_PLAN.md).
-    const code = generatorFor('world_load_map')(
-      {getFieldValue: () => 'maps/level1'} as never,
-      {} as never,
-      {} as never,
-    ) as string;
-    expect(code).toBe('world.loadWorldMap("maps/level1");\n');
+  it('replaces the World’s map with the one its socket names', () => {
+    // By path or name: every map is registered on the world, so nothing is
+    // imported (specs/ONE_WORLD_PLAN.md).
+    expect(emit('world_load_map', {}, {}, {MAP: '"maps/level1"'})).toBe(
+      'world.loadWorldMap("maps/level1");\n',
+    );
+    expect(emit('world_load_map', {}, {}, {MAP: 'next'})).toBe(
+      'world.loadWorldMap(next);\n',
+    );
+    expect(emit('world_load_map', {}, {})).toBe('');
+  });
+
+  it('wears the map its dropdown names, said by its path', () => {
+    expect(emitValue('world_map_name', {MAP: 'maps/level1'})[0]).toBe(
+      '"maps/level1"',
+    );
+    expect(emitValue('world_map_name', {MAP: NONE_VALUE})[0]).toBe('');
   });
 });
 

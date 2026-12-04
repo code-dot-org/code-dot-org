@@ -124,8 +124,34 @@ the Map keeps to the default layer's view of the map.
 - The Depths scenario (`fixtures/depths.ts`) is the door, played in
   `__tests__/depthsPlays.test.tsx`.
 
+### Names as values
+
+A layer or a map is named by words, so code can work one out.
+
+- Every LAYER and MAP socket takes a string, and wears a dropdown block as
+  its default: `world_layer` says the chosen layer's name, `world_map_name`
+  the chosen map's path. Any string block can go in its place. The blocks
+  are `move ⟨actor⟩ to layer`, `⟨actor⟩ is in layer`, `all actors in
+layer`, `load map`, and a rule parameter of type `map`.
+- `layer of ⟨actor⟩` gives the name of the layer an actor is on.
+- `World.layerNamed` finds a layer of a space by name, then id, then name
+  ignoring case and surrounding space. The default layer is called Main.
+  `World.mapPathFor` finds a map by path, or by file name ignoring case
+  and spaces, so "Level Two" finds `maps/levelTwo`.
+- A name nothing has stops the game with an error naming what there is,
+  e.g. `There is no layer called “Frnt”. The layers are “Back”, “Main”.`
+  The same holds for a map path a project has lost.
+- `move ⟨actor⟩ to ⟨actor⟩` (`World.moveTo`) puts one actor where another
+  is and on its layer, with what it carries. Both must be in one space. In
+  a tween it moves the position only.
+- The Teleport rule moves a traveller onto the layer of the pad it arrives
+  at, so two pads of one colour on different layers are a door between
+  them.
+
 OPEN:
 
+- Two layers with one name: a name finds the first, back to front, and
+  `layer of` an actor on the second says a name that finds the first.
 - With the camera stopped at the map's edge, an actor is not in the middle
   of the view, so going through a door moves it on screen: toward the middle
   going back, away from it coming forward. In Depths this reads as stepping

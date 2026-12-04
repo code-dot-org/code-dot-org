@@ -502,8 +502,8 @@ below, and are listed last.
 
 - **Depth is an ordinary labelled number field** on the layer's page, with
   its meaning in the field's help text.
-- OPEN: which layer an actor is on, and that `move ⟨actor⟩ to layer ⟨…⟩`
-  moved it, is not said to a screen reader while the game runs; a layer
+- OPEN: which layer an actor is on, and that `move ⟨actor⟩ to layer ⟨…⟩`,
+  `move ⟨actor⟩ to ⟨actor⟩` or a teleport pad moved it, is not said to a screen reader while the game runs; a layer
   drawn smaller and slower is seen and not described.
 
 ### A hat's menus as chips (EVENTS.md, "Whose event")

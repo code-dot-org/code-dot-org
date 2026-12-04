@@ -178,7 +178,7 @@ export const validDepth = (depth: unknown): number =>
 export function makeLayer(init: LayerInit): Layer {
   return {
     id: init.id,
-    name: init.name ?? init.id,
+    name: init.name ?? (init.id === DEFAULT_LAYER_ID ? 'Main' : init.id),
     depth: validDepth(init.depth),
     effects: [],
     background: emptySlot(),

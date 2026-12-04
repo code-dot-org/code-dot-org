@@ -126,11 +126,15 @@ const contactsOfMe = () => ({
   block: {type: 'world_get_Collisions_ContactsProperty', inputs: {ACTOR: me()}},
 });
 
+/** A LAYER socket's shadow, choosing the layer with this id. */
+const layerNamed = (id: string) => ({
+  shadow: {type: 'world_layer', fields: {LAYER: id}},
+});
+
 /** `move ⟨this actor⟩ to layer ⟨layer⟩`. */
 const moveMeTo = (layer: string) => ({
   type: 'world_move_to_layer',
-  fields: {LAYER: layer},
-  inputs: {ACTOR: me()},
+  inputs: {ACTOR: me(), LAYER: layerNamed(layer)},
 });
 
 const PLAYER_ACTOR = actorDocument({
@@ -189,8 +193,7 @@ const PLAYER_ACTOR = actorDocument({
                     IF0: {
                       block: {
                         type: 'world_is_in_layer',
-                        fields: {LAYER: 'main'},
-                        inputs: {ACTOR: me()},
+                        inputs: {ACTOR: me(), LAYER: layerNamed('main')},
                       },
                     },
                     DO0: {block: moveMeTo(BACK_LAYER)},

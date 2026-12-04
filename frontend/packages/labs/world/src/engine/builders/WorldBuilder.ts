@@ -803,6 +803,26 @@ export class WorldBuilder {
     return this.getWorld().moveToLayer(actor, layer);
   }
 
+  /** Put an actor where another is, on its layer. See {@link World.moveTo}. */
+  moveTo(actor: Actor, target: Actor): boolean {
+    return this.getWorld().moveTo(actor, target);
+  }
+
+  /** The name of an actor's layer. See {@link World.layerOf}. */
+  layerOf(actor: Actor): string {
+    return this.getWorld().layerOf(actor);
+  }
+
+  /** Whether an actor is on a layer. See {@link World.isInLayer}. */
+  isInLayer(actor: Actor, layer: string): boolean {
+    return this.getWorld().isInLayer(actor, layer);
+  }
+
+  /** Every actor on a layer. See {@link World.actorsInLayer}. */
+  actorsInLayer(layer: string): Actor[] {
+    return this.getWorld().actorsInLayer(layer);
+  }
+
   /**
    * Remove one actor. See {@link World.removeActor}.
    *
