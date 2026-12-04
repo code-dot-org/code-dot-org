@@ -163,6 +163,12 @@ class LtiV1Controller < ApplicationController
       # signing out clears the session, so it goes first.
       sign_out if current_user && current_user != user
 
+      # A launch without sub is anonymous: the LMS did not identify a user.
+      if decoded_jwt[:sub].blank?
+        Clients::LtiLogger.log_event('Missing sub in LTI ID token', {client_id: extracted_client_id, issuer: extracted_issuer_id})
+        return render status: :unauthorized, template: 'lti/v1/authenticate/missing_user_id'
+      end
+
       target_link_uri = decoded_jwt[:'https://purl.imsglobal.org/spec/lti/claim/target_link_uri']
       launch_context = decoded_jwt[Policies::Lti::LTI_CONTEXT_CLAIM]
       nrps_url = decoded_jwt[Policies::Lti::LTI_NRPS_CLAIM]&.[](:context_memberships_url)

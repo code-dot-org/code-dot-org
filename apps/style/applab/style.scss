@@ -506,11 +506,6 @@ div#visualizationResizeBar {
   cursor: pointer;
 }
 
-.chooseAssetDropdownOption {
-  color: $link_color;
-  text-decoration: underline;
-}
-
 // We don"t want -webkit-user-select: none for our contenteditable div, otherwise
 // we"re unable to add text to the div in Safari.
 *[contenteditable] {
