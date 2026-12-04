@@ -63,11 +63,19 @@ export interface PhysicsBox {
   width: number;
   height: number;
   scale: number;
+  /** The side (-1 left, 1 right) on which the resolver stopped the sprite
+      short of the sideways move it asked for, or 0 for neither. A sprite
+      that does not move in a frame keeps its earlier value unless it is
+      stopped again. Undefined for a box the resolver does not move. */
+  __slab2Stopped?: number;
 }
 
 export interface PhysicsSprite extends PhysicsBox {
   velocity: {x: number; y: number};
   __slab2Prev?: {x: number; y: number};
+  /** Set by the resolver: how far (px, signed) it moved the sprite sideways
+      in the last frame to clear a wall overhead (see clearOfCorners). */
+  __slab2Nudge?: number;
 }
 
 // A player with the position this frame's movement left it at, which the
@@ -172,10 +180,13 @@ export const FIRM_TOUCH_SHARE = 0.25;
 
 /** Whether a sprite's body touches a wall, from any side. They touch when
     they meet or overlap, within CONTACT_EPSILON, along a firm share of a
-    face (see FIRM_TOUCH_SHARE). When `others` is given, a smaller share is
-    also a touch if the body's top or bottom edge rests against the wall,
-    unless one of `others` extends past that same edge and meets or
-    overlaps the body along a firm share of the edge. */
+    face (see FIRM_TOUCH_SHARE). When the sprite has a `__slab2Stopped`
+    value, 0 included, a wall that the body's left or right side rests
+    against is a touch only if a wall on that side stopped the sprite. When
+    `others` is given, a smaller share is also a touch if the body's top or
+    bottom edge rests against the wall, unless one of `others` extends past
+    that same edge and meets or overlaps the body along a firm share of the
+    edge. */
 export function touchesWall(
   sprite: PhysicsBox,
   wall: PhysicsBox,
@@ -184,6 +195,17 @@ export function touchesWall(
 ): boolean {
   const body = bodyBox(sprite, gravity);
   const box = wallBox(wall);
+  const shared = overlapOf(body, box);
+  // A body the resolver moves can pass a wall with its side level with the
+  // wall's side, as when it goes through an opening exactly as wide as the
+  // body.
+  if (
+    sprite.__slab2Stopped !== undefined &&
+    Math.abs(shared.x) <= CONTACT_EPSILON &&
+    sprite.__slab2Stopped !== Math.sign(box.x - body.x)
+  ) {
+    return false;
+  }
   if (meetFirmly(body, box)) {
     return true;
   }
@@ -192,7 +214,6 @@ export function touchesWall(
   }
   // A wall that the body's top or bottom edge rests against stops the
   // body's fall or jump, however little of that edge meets the wall.
-  const shared = overlapOf(body, box);
   if (Math.abs(shared.y) > CONTACT_EPSILON || shared.x <= CONTACT_EPSILON) {
     return false;
   }
@@ -266,6 +287,73 @@ export function jumpSpeedFromBelow(
   gravity: number
 ): number {
   return Math.sqrt(speed * speed + 2 * Math.abs(gravity) * Math.max(0, drop));
+}
+
+// The x that takes a rising body clear of the walls its head would run into,
+// or the body's own x when it has to stop under them. The body is moved only
+// when each of those walls overlaps it sideways by less than a firm share
+// (see FIRM_TOUCH_SHARE), the walls are all on the same side of it, there is
+// room beside them, the move is not against the sideways movement the body
+// asked for, and the body would not land lower from the new x. A body can be
+// exactly as wide as a one-cell opening, and then it fits through at only
+// one x.
+function clearOfCorners(
+  body: CollisionBox,
+  prevY: number,
+  dx: number,
+  boxes: CollisionBox[],
+  imgHalfW: number,
+  view: View
+): number {
+  let shift = 0;
+  for (const wall of boxes) {
+    const over = body.halfW + wall.halfW - Math.abs(body.x - wall.x);
+    if (
+      over <= CONTACT_EPSILON ||
+      Math.abs(body.y - wall.y) >= body.halfH + wall.halfH ||
+      prevY - body.halfH < wall.y + wall.halfH - MIN_SOLID_OVERLAP
+    ) {
+      continue;
+    }
+    const away = body.x < wall.x ? -over : over;
+    if (
+      over >= FIRM_TOUCH_SHARE * 2 * Math.min(body.halfW, wall.halfW) ||
+      away * shift < 0 ||
+      away * dx < 0
+    ) {
+      return body.x;
+    }
+    if (Math.abs(away) > Math.abs(shift)) {
+      shift = away;
+    }
+  }
+  const x = body.x + shift;
+  if (shift === 0 || x < imgHalfW || x > view.width - imgHalfW) {
+    return body.x;
+  }
+  // The y where a body falling straight down at `atX` would land: the top
+  // of the highest wall under it, or Infinity when no wall is under it.
+  const landingY = (atX: number) =>
+    boxes.reduce(
+      (top, wall) =>
+        wall.y - wall.halfH >= body.y + body.halfH - CONTACT_EPSILON &&
+        body.halfW + wall.halfW - Math.abs(atX - wall.x) > CONTACT_EPSILON
+          ? Math.min(top, wall.y - wall.halfH)
+          : top,
+      Infinity
+    );
+  if (landingY(x) > landingY(body.x)) {
+    return body.x;
+  }
+  // The body needs room at the new x for the whole of this frame's rise.
+  const pathY = (prevY + body.y) / 2;
+  const pathHalfH = body.halfH + Math.abs(prevY - body.y) / 2;
+  const blocked = boxes.some(
+    wall =>
+      body.halfW + wall.halfW - Math.abs(x - wall.x) > CONTACT_EPSILON &&
+      pathHalfH + wall.halfH - Math.abs(pathY - wall.y) > CONTACT_EPSILON
+  );
+  return blocked ? body.x : x;
 }
 
 function flipWallsY(walls: PhysicsBox[], view: View): PhysicsBox[] {
@@ -352,11 +440,24 @@ export function resolvePlatformPhysics(
     // brings the player back.
     x = Math.min(Math.max(x, imgHalfW), view.width - imgHalfW);
     y = prev.y + dy;
-    // Purely vertical motion is stable: land on whatever is directly
-    // below, bump the head on whatever is directly above — a straight-up
-    // jump comes straight back down, never shoved sideways. The clauses
-    // below only arbitrate corners reached with horizontal movement.
+    // A body that moves only up or down lands on whatever is directly below
+    // it and, unless clearOfCorners moves it aside, bumps its head on
+    // whatever is directly above it. `centerOn` and `wasAt` matter only for
+    // a body that also moved sideways.
     const vertical = Math.abs(dx) <= CONTACT_EPSILON;
+    let nudge = 0;
+    if (dy < 0 && !weightless) {
+      const clear = clearOfCorners(
+        {x, y, halfW, halfH},
+        prev.y,
+        dx,
+        boxes,
+        imgHalfW,
+        view
+      );
+      nudge = clear - x;
+      x = clear;
+    }
     let landed = false;
     boxes.forEach(wall => {
       // Resting against a wall's side can round to slightly inside it,
@@ -472,9 +573,18 @@ export function resolvePlatformPhysics(
       }
       sprite.velocity.y += gravity;
     }
+    let stopped = (x - prev.x - dx) * dx < 0 ? Math.sign(dx) : 0;
+    const still =
+      Math.abs(x - prev.x) <= CONTACT_EPSILON &&
+      Math.abs(y - prev.y) <= CONTACT_EPSILON;
+    if (!stopped && still) {
+      stopped = sprite.__slab2Stopped ?? 0;
+    }
     sprite.position.x = x;
     sprite.position.y = y - drop;
     sprite.__slab2Prev = {x, y: y - drop};
+    sprite.__slab2Stopped = stopped;
+    sprite.__slab2Nudge = nudge;
   });
 }
 
