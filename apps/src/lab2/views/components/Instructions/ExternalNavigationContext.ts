@@ -9,18 +9,9 @@ import React, {createContext} from 'react';
 export interface ExternalNavigation {
   /** Button text; defaults to Continue, or Finish on a lesson's last level. */
   label?: string;
-  /**
-   * Replaces the lab's own gate: false locks Continue, true opens it. Left
-   * out, the lab's rules (checklist, validation, run or edit) decide.
-   */
   enabled?: boolean;
-  /** Shown on the disabled button; read only together with `enabled`. */
+  /** Shown when disabled. */
   tooltip?: string;
-  /**
-   * Whether something follows this level, for Continue against Finish in
-   * the default label and tooltips and for the arrow icon. Replaces the
-   * lesson's own record, which names the host's level, not this one.
-   */
   hasNextLevel?: boolean;
   /**
    * Whether the student already completed this level, which relaxes the run

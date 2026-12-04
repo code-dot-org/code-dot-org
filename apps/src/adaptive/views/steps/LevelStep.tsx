@@ -215,12 +215,6 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
     saveGeneratedInstructions,
     aichatContext: aiContext,
   });
-  // The lab's Continue button advances the step. A step whose work is
-  // checked is locked until work passes, enough checks fail that the judge
-  // may be at fault, or the chat reaches its reply limit, unless no judge
-  // can run: the shell makes no AI calls, or the lab takes no part in
-  // checking. Read-only views are never locked. Otherwise the lab's own
-  // rules decide, so a checklist or edit requirement still holds.
   const entry = progress.steps[step.id];
   const unlockReason = continueUnlockReason(entry);
   const aiAvailable = isAdaptiveAiAvailable();
