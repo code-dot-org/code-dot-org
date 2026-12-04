@@ -34,6 +34,19 @@
   outline-color: #ffffff;
 }
 
+/* The slate fill also covers jQuery UI's .ui-state-focus background, which was
+   the handle's only focus cue, so the ring below has to replace it. */
+.vigenere #speedSlider .ui-slider-handle {
+  background: #5b6770;
+  border-color: #47525a;
+}
+
+.vigenere #speedSlider .ui-slider-handle:focus-visible {
+  outline: 2px solid #0075ff;
+  outline: 5px auto -webkit-focus-ring-color;
+  outline-offset: 2px;
+}
+
 .vigenere #left-column fieldset {
   margin-bottom: 5px;
   margin-left: 0px;
