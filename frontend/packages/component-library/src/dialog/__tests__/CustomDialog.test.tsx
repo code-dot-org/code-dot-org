@@ -186,6 +186,34 @@ describe('CustomDialog Component', () => {
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('should leave focus on body when it left for an overlay outside the dialog', async () => {
+    const user = userEvent.setup();
+    const Host = ({inside}: {inside: boolean}) => (
+      <>
+        <aside>
+          <p>Drawer text</p>
+          <button type="button">Drawer</button>
+        </aside>
+        <CustomDialog {...defaultProps}>
+          {description}
+          {inside && <button type="button">Inside</button>}
+        </CustomDialog>
+      </>
+    );
+    const {rerender} = render(<Host inside />);
+    await waitFor(() =>
+      expect(screen.getByRole('button', {name: 'Inside'})).toHaveFocus(),
+    );
+
+    await user.click(screen.getByRole('button', {name: 'Drawer'}));
+    await user.click(screen.getByText('Drawer text'));
+    rerender(<Host inside={false} />);
+    // Longer than the 50ms MUI's trap waits before it checks focus.
+    await act(() => new Promise<void>(resolve => setTimeout(resolve, 100)));
+
+    expect(document.body).toHaveFocus();
+  });
+
   it('should keep an Escape it handles from reaching document listeners', () => {
     const onDocumentKeyDown = vi.fn();
     document.addEventListener('keydown', onDocumentKeyDown);
@@ -619,17 +647,6 @@ describe('CustomDialog Component', () => {
 
       await user.tab({shift: true});
       expect(screen.getByRole('button', {name: 'In second'})).toHaveFocus();
-    });
-
-    it('should give focus that fell to body to the dialog opened last', async () => {
-      render(<Host first second />);
-      await settle();
-
-      (document.activeElement as HTMLElement).blur();
-
-      await waitFor(() =>
-        expect(screen.getByRole('dialog', {name: 'Second'})).toHaveFocus(),
-      );
     });
 
     describe('on Escape', () => {

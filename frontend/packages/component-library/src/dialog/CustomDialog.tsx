@@ -60,9 +60,6 @@ const getDetachedContainer = () => {
   return detachedContainer;
 };
 
-// Open panels, oldest first.
-const openPanels: HTMLDivElement[] = [];
-
 /**
  * ###  Status: ```Ready for dev```
  *
@@ -101,7 +98,6 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
     const untouched =
       !active ||
       active === document.body ||
-      active === panel ||
       active === panel?.closest('.MuiDialog-container');
     if (!panel || !untouched) return;
     // A match can refuse focus (a hidden input, an invisible control), so stop at the first that takes it.
@@ -113,22 +109,35 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
     panel.focus();
   }, []);
 
-  // disableEnforceFocus also stops MUI taking back focus that fell to body, and Escape reaches MUI only from inside.
+  // With disableEnforceFocus MUI no longer takes back focus a removed control dropped on body, and MUI hears Escape only from inside; the Focus enforcement PR deletes this.
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
-    openPanels.push(panel);
-    const interval = setInterval(() => {
+    let focused: Element | null = null;
+    const onFocusIn = (event: FocusEvent) => {
+      focused = event.target as Element;
+    };
+    // Whether removing the focused element fires focusout differs by browser, so a null relatedTarget keeps it.
+    const onFocusOut = (event: FocusEvent) => {
+      if (event.relatedTarget) focused = null;
+    };
+    const observer = new MutationObserver(() => {
       if (
-        document.activeElement === document.body &&
-        openPanels[openPanels.length - 1] === panel
+        focused &&
+        !focused.isConnected &&
+        document.activeElement === document.body
       ) {
+        focused = null;
         panel.focus();
       }
-    }, 50);
+    });
+    panel.addEventListener('focusin', onFocusIn);
+    panel.addEventListener('focusout', onFocusOut);
+    observer.observe(panel, {childList: true, subtree: true});
     return () => {
-      clearInterval(interval);
-      openPanels.splice(openPanels.indexOf(panel), 1);
+      panel.removeEventListener('focusin', onFocusIn);
+      panel.removeEventListener('focusout', onFocusOut);
+      observer.disconnect();
     };
   }, []);
 
