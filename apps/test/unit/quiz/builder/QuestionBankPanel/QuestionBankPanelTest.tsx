@@ -199,6 +199,15 @@ describe('QuestionBankPanel', () => {
     expect(screen.getByRole('status')).toHaveTextContent('1 result');
   });
 
+  it('says only the first 80 are shown when the results are full', async () => {
+    respondWith(Array.from({length: 80}, (_, i) => ({...RESULT, id: i + 1})));
+    await renderPanel();
+
+    const text = 'First 80 results. Search to narrow the list.';
+    expect(screen.getByText(text, {selector: 'p'})).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(text);
+  });
+
   it('shows an error when the search fails', async () => {
     jest.spyOn(HttpClient, 'get').mockRejectedValue(new Error('offline'));
     await renderPanel();

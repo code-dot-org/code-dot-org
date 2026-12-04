@@ -102,6 +102,11 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
     (toPage: number) =>
       onAdd(question, toPage);
 
+  // The server returns at most MAX_RESULTS, so a full page may be cut short.
+  const resultCount =
+    results.length >= MAX_RESULTS
+      ? `First ${MAX_RESULTS} results. Search to narrow the list.`
+      : pluralize(results.length, 'result');
   // Cleared while loading, so the same text is announced again after a search.
   const status = isSearchTooShort
     ? SEARCH_TOO_SHORT
@@ -109,7 +114,7 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
     ? ''
     : results.length === 0
     ? 'No results'
-    : pluralize(results.length, 'result');
+    : resultCount;
 
   let content: React.ReactNode;
   if (isSearchTooShort) {
@@ -144,7 +149,7 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
     content = (
       <>
         <Typography variant="overline3" component="p" className={styles.count}>
-          {pluralize(results.length, 'result')}
+          {resultCount}
         </Typography>
         <ul className={styles.list} aria-busy={isLoading}>
           {results.map(question => (
