@@ -33,8 +33,7 @@ import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropd
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import SegmentedButtons from '@code-dot-org/component-library/segmentedButtons';
 import Tabs from '@code-dot-org/component-library/tabs';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useMaybeLevelProperties, useSources} from '@code-dot-org/lab/contexts';
+import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
 
 import {requestAppearanceImport} from '../../appearance/appearanceImport';
 import {isBackgroundPath} from '../../appearance/backgroundsFolder';
@@ -54,6 +53,7 @@ import {DEFAULT_BACKDROP_COLOR} from '../../engine';
 import {traitTrack, type Timeline} from '../../engine/core/keyframes';
 import {requestFileAct} from '../../files/fileActs';
 import {fileLabel} from '../../files/fileLabel';
+import {useWorldSources} from '../../files/useWorldSources';
 import {useScriptStep} from '../../layout/TrailContext';
 import {showsRuleSource, type WorldLevelProperties} from '../../levelData';
 import {gameModuleOf} from '../../mainWorld';
@@ -202,7 +202,7 @@ const capitalize = (text: string) =>
 
 export const ActorEditor = (props: CustomEditorProps) => {
   const {fileId, initialContents, isReadOnly, onChange} = props;
-  const {currentSources, replaceSources} = useSources<MultiFileSource>();
+  const {currentSources, replaceSources} = useWorldSources();
   // The project as it is when a page is left, which is after its last render.
   const sources = useRef(currentSources);
   sources.current = currentSources;

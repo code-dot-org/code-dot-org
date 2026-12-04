@@ -31,7 +31,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {setActorImportHandler} from '../actors/actorImport';
 import {setActorEnhanceHandler} from '../actors/enhance/actorEnhance';
@@ -75,6 +74,7 @@ import {ImportEffectDialog} from '../effect/ImportEffectDialog';
 import {importStockEffect} from '../effect/importStockEffect';
 import type {StockEffect} from '../effect/stock';
 import {requestFileAct} from '../files/fileActs';
+import {useWorldSources} from '../files/useWorldSources';
 import {ImportScreenDialog} from '../maps/ImportScreenDialog';
 import {importStockMap} from '../maps/importStockMap';
 import {setScreenImportHandler} from '../maps/screenImport';
@@ -134,8 +134,7 @@ type Shelf =
  * it outlives whichever editor is showing.
  */
 export const LibraryImports = () => {
-  const {currentSources, updateSources, replaceSources} =
-    useSources<MultiFileSource>();
+  const {currentSources, updateSources, replaceSources} = useWorldSources();
   const [shelf, setShelf] = useState<Shelf>(null);
   /** What the asker is waiting on: the value the field should take, or none. */
   const resolve = useRef<((value: string | undefined) => void) | null>(null);

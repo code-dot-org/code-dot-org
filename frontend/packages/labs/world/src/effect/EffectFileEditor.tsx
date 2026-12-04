@@ -12,8 +12,8 @@
 import {useCallback, useState} from 'react';
 
 import type {CustomEditorProps} from '@code-dot-org/codebridge';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
+
+import {useWorldSources} from '../files/useWorldSources';
 
 import {EffectEditor} from './editor';
 import styles from './effectFileEditor.module.css';
@@ -56,7 +56,7 @@ export const EffectFileEditor = ({
   // remounts when the active file changes; and again when the project is
   // REPLACED (a rename, a version restored), which only `sourcesEpoch` says.
   // Re-parsing on every render would fight the editor's own undo history.
-  const {sourcesEpoch} = useSources<MultiFileSource>();
+  const {sourcesEpoch} = useWorldSources();
   const [opened, setOpened] = useState(() => ({
     epoch: sourcesEpoch,
     contents: initialContents,

@@ -3,10 +3,9 @@
 // (specs/SHELL_PLAN.md, "Modes").
 
 import {activateFile} from '@code-dot-org/codebridge';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {requestFileAct} from '../files/fileActs';
+import {useWorldSources} from '../files/useWorldSources';
 import {fileIdAt} from '../runtime/projectFiles';
 
 import {EffectPicker} from './EffectPicker';
@@ -23,7 +22,7 @@ export const EffectSwitcher = ({
   onClose,
   isReadOnly,
 }: EffectSwitcherProps) => {
-  const {currentSources, updateSources} = useSources<MultiFileSource>();
+  const {currentSources, updateSources} = useWorldSources();
   return (
     <EffectPicker
       title="Effects"

@@ -6,12 +6,11 @@ import {Button, Typography} from '@mui/material';
 import {Fragment} from 'react';
 
 import {useCodebridgeConfig} from '@code-dot-org/codebridge';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {actorDataOf, memberName} from '../actors/actorData';
 import {actorStepAt} from '../actors/actorSteps';
 import {JavaScriptButton, readsAsJavaScript} from '../debug/JavaScriptButton';
+import {useWorldSources} from '../files/useWorldSources';
 import {ruleDataOf} from '../rules/ruleEdits';
 import {ruleMemberName} from '../rules/ruleMembers';
 import {stepAtOf, stepOf} from '../rules/ruleSteps';
@@ -22,7 +21,7 @@ import {useTrail} from './TrailContext';
 
 export const Breadcrumb = () => {
   const trail = useTrail();
-  const {currentSources} = useSources<MultiFileSource>();
+  const {currentSources} = useWorldSources();
   const config = useCodebridgeConfig();
   if (!trail?.trail.length) {
     return null;

@@ -27,7 +27,6 @@ import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropd
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import TextField from '@code-dot-org/component-library/textField';
 import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import type {ActorMember} from '../../actors/actorData';
 import actorStyles from '../../actors/editor/actorEditor.module.css';
@@ -45,6 +44,7 @@ import {parseRuleMeta, type RuleMeta} from '../../blockly/ruleMeta';
 import {JavaScriptButton} from '../../debug/JavaScriptButton';
 import {PHASES} from '../../engine/core/phases';
 import {fileLabel} from '../../files/fileLabel';
+import {useWorldSources} from '../../files/useWorldSources';
 import {useScriptStep} from '../../layout/TrailContext';
 import mapStyles from '../../mapEditor/mapEditor.module.css';
 import {filePath, projectFiles} from '../../runtime/projectFiles';
@@ -676,7 +676,7 @@ const AddTrait = ({
 
 export const RuleEditor = (props: CustomEditorProps) => {
   const {fileId, initialContents, isReadOnly, onChange} = props;
-  const {currentSources, replaceSources} = useSources<MultiFileSource>();
+  const {currentSources, replaceSources} = useWorldSources();
   const [script, setScript, onTrail] = useScriptStep(fileId);
 
   // The file as last written here, and as the project holds it: a change
@@ -1033,7 +1033,6 @@ export const RuleEditor = (props: CustomEditorProps) => {
         pictures={pictures}
       />
     ));
-
 
   /** One definition's accordion: its name, then its properties and Add. */
   const definitionItem = (owner: Owner, definition: RuleData | RuleTrait) => {

@@ -6,16 +6,15 @@
 import {useMemo} from 'react';
 
 import type {CustomEditorProps} from '@code-dot-org/codebridge';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
+import {useWorldSources} from '../files/useWorldSources';
 import {filePath} from '../runtime/projectFiles';
 
 import {screenDocumentFor} from './mapDocument';
 import {MapEditor} from './MapEditor';
 
 export const ScreenEditor = (props: CustomEditorProps) => {
-  const {currentSources} = useSources<MultiFileSource>();
+  const {currentSources} = useWorldSources();
   const path = filePath(currentSources.source, props.fileId) ?? '';
   const document = useMemo(() => screenDocumentFor(path), [path]);
   return <MapEditor {...props} document={document} />;

@@ -46,7 +46,6 @@ import {
 } from '@code-dot-org/codebridge';
 import {DashboardApiClient} from '@code-dot-org/core/api';
 import type {ProjectFile, MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 import {labActions, useAppSelector} from '@code-dot-org/lab/redux';
 
 import {setActorDeleteHandler} from '../actors/actorDelete';
@@ -102,6 +101,7 @@ import {
 } from './folderMenus';
 import {fileStem, renamed, seedFor} from './newThing';
 import {renameThing} from './renameThing';
+import {useWorldSources} from './useWorldSources';
 
 /** A project with a new actor in it, and where that actor landed. */
 interface BuiltActor {
@@ -115,8 +115,7 @@ export const FileMenus = () => {
   // A rename rewrites the WHOLE project in one go — the file, its contents and
   // every reference to it — which is a write `useFileOperations` has no verb
   // for: its own are one act on one file.
-  const {currentSources, updateSources, replaceSources} =
-    useSources<MultiFileSource>();
+  const {currentSources, updateSources, replaceSources} = useWorldSources();
   const config = useCodebridgeConfig();
   const {promptForName, confirm, alert} = usePrompts();
   const isReadOnly = useAppSelector(labActions.isReadOnlyWorkspace);

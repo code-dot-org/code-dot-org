@@ -17,9 +17,6 @@ import {
   type ReactNode,
 } from 'react';
 
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
-
 import {sizesOfImages, useProjectImages} from '../appearance/useProjectImages';
 import {
   BlocklyGenerator,
@@ -31,6 +28,7 @@ import {
   refreshProjectDropdowns,
 } from '../blockly/projectDropdowns';
 import {projectOwnMetas, projectRuleMetas} from '../blockly/projectModules';
+import {useWorldSources} from '../files/useWorldSources';
 import {entryFileOf} from '../mainWorld';
 
 import type {CheckResult, CheckRun} from './checks';
@@ -149,7 +147,7 @@ const DEBOUNCE_MS = 300;
 
 export function WorldRuntimeProvider({children}: {children: ReactNode}) {
   const sandboxUrl = useMemo(() => getSandboxUrl(), []);
-  const {currentSources} = useSources<MultiFileSource>();
+  const {currentSources} = useWorldSources();
 
   // The project's own `.rule` rules, so the headless generator can register their
   // blocks (an actor using a project rule's set/get block then compiles).

@@ -30,6 +30,7 @@ import {
 import {serializeEffectDocument} from './effect/model';
 import {rippleEffect} from './effect/stock';
 import {referByIds} from './files/referByIds';
+import {titled} from './files/titles';
 import {MAIN_SCREEN_PATH} from './mainWorld';
 import {referenceToStock} from './rules/ruleReference';
 import {TILE_SIZE, VIEWPORT_TILES} from './runtime/viewport';
@@ -734,20 +735,23 @@ export function buildProject(spec: ProjectSpec): {
   }
 
   return {
-    // Written by path; a project names its actors by id (`referByIds`).
-    source: referByIds({
-      files,
-      folders,
-      openFiles: spec.open.map(key => {
-        const id = fileIds.get(key);
-        if (!id) {
-          throw new Error(
-            `starter opens “${key}”, which is not a starter file`,
-          );
-        }
-        return id;
+    // Written by path; a project names its actors by id (`referByIds`), and
+    // keeps each file's name beside it (`titled`).
+    source: titled(
+      referByIds({
+        files,
+        folders,
+        openFiles: spec.open.map(key => {
+          const id = fileIds.get(key);
+          if (!id) {
+            throw new Error(
+              `starter opens “${key}”, which is not a starter file`,
+            );
+          }
+          return id;
+        }),
       }),
-    }),
+    ),
     ids: fileIds,
   };
 }

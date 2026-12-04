@@ -95,6 +95,7 @@ export function projectFiles(
           [
             file.id,
             `${folderPath(source, file.folderId)}${file.name}`,
+            file.title,
           ] as const,
       ),
   );

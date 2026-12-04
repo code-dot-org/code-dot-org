@@ -12,11 +12,10 @@ import {useMemo, useState} from 'react';
 
 import {activateFile} from '@code-dot-org/codebridge';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {requestFileAct} from '../files/fileActs';
 import {fileLabel} from '../files/fileLabel';
+import {useWorldSources} from '../files/useWorldSources';
 import {ModeSwitcher} from '../layout/ModeSwitcher';
 import {entryFileOf} from '../mainWorld';
 import {filePath} from '../runtime/projectFiles';
@@ -30,7 +29,7 @@ export interface PlaceHeadingProps {
 }
 
 export const PlaceHeading = ({fileId, isReadOnly}: PlaceHeadingProps) => {
-  const {currentSources, updateSources} = useSources<MultiFileSource>();
+  const {currentSources, updateSources} = useWorldSources();
   const source = currentSources.source;
   const [switching, setSwitching] = useState(false);
   const [actionsAt, setActionsAt] = useState<HTMLElement | null>(null);

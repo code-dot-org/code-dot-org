@@ -8,11 +8,10 @@
 import {useMemo, useState} from 'react';
 
 import {activateFile} from '@code-dot-org/codebridge';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {purposeHere} from '../../actors/PurposeFilter';
 import {requestFileAct} from '../../files/fileActs';
+import {useWorldSources} from '../../files/useWorldSources';
 import {Switcher} from '../../layout/Switcher';
 import {refreshFor} from '../../library/refreshRegistries';
 import {ImportRuleDialog} from '../ImportRuleDialog';
@@ -31,7 +30,7 @@ export const RuleSwitcher = ({
   onClose,
   isReadOnly,
 }: RuleSwitcherProps) => {
-  const {currentSources, updateSources} = useSources<MultiFileSource>();
+  const {currentSources, updateSources} = useWorldSources();
   const source = currentSources.source;
   const [shelf, setShelf] = useState(false);
   const items = useMemo(

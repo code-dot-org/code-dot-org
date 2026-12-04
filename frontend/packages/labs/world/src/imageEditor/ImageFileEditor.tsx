@@ -11,8 +11,6 @@
 import {useCallback, useMemo, useRef} from 'react';
 
 import type {CustomEditorProps} from '@code-dot-org/codebridge';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {isBackgroundPath} from '../appearance/backgroundsFolder';
 import {
@@ -21,12 +19,13 @@ import {
   sheetFileName,
   type SheetFile,
 } from '../appearance/sheetFile';
+import {useWorldSources} from '../files/useWorldSources';
 import {filePath} from '../runtime/projectFiles';
 
 import PixelEditor from './PixelEditor';
 
 export const ImageFileEditor = ({fileId, isReadOnly}: CustomEditorProps) => {
-  const {currentSources, updateSources} = useSources<MultiFileSource>();
+  const {currentSources, updateSources} = useWorldSources();
   const file = currentSources.source.files[fileId];
 
   const save = useCallback(

@@ -20,11 +20,10 @@ import {useState} from 'react';
 
 import {activateFile, useCodebridgeConfig} from '@code-dot-org/codebridge';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {ActorSwitcher} from '../actors/switch/ActorSwitcher';
 import {EffectSwitcher} from '../effect/EffectSwitcher';
+import {useWorldSources} from '../files/useWorldSources';
 import {entryFileOf} from '../mainWorld';
 import {MapSwitcher} from '../mapEditor/PlaceSwitcher';
 import {RuleSwitcher} from '../rules/switch/RuleSwitcher';
@@ -56,7 +55,7 @@ export interface ModeSwitcherProps {
 
 export const ModeSwitcher = ({isReadOnly}: ModeSwitcherProps) => {
   const trail = useTrail();
-  const {currentSources, updateSources} = useSources<MultiFileSource>();
+  const {currentSources, updateSources} = useWorldSources();
   const [menuAt, setMenuAt] = useState<HTMLElement | null>(null);
   const config = useCodebridgeConfig();
   const [picking, setPicking] = useState<Mode | null>(null);

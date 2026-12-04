@@ -7,9 +7,9 @@
 import {useMemo, useState} from 'react';
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {projectEffectFileOptions} from '../blockly/projectModules';
+import {useWorldSources} from '../files/useWorldSources';
 import {Switcher} from '../layout/Switcher';
 import {refreshFor} from '../library/refreshRegistries';
 import {fileIdAt, projectFiles} from '../runtime/projectFiles';
@@ -56,7 +56,7 @@ export const EffectPicker = ({
   isReadOnly,
   own,
 }: EffectPickerProps) => {
-  const {currentSources, updateSources} = useSources<MultiFileSource>();
+  const {currentSources, updateSources} = useWorldSources();
   const source = currentSources.source;
   const [shelf, setShelf] = useState(false);
   // By what it holds: a caller's array is new each render, and a new list

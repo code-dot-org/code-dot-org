@@ -43,6 +43,9 @@ export const ProjectFileSchema = z.object({
   // uploaded content type. Text files leave both unset.
   url: z.string().optional(),
   mimeType: z.string().optional(),
+  // What the thing in the file calls itself, when a lab keeps it: World
+  // lists maps and actors by name from this without reading their contents.
+  title: z.string().optional(),
 });
 
 export const MultiFileSourceSchema = z.object({

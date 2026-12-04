@@ -10,8 +10,6 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 
 import {activateFile} from '@code-dot-org/codebridge';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {actorPicture} from '../../blockly/actorAbout';
 import {projectActorIcons} from '../../blockly/actorIconMeta';
@@ -23,6 +21,7 @@ import {
 import {fileIdForModule} from '../../blockly/openModule';
 import {projectActorOptions} from '../../blockly/projectModules';
 import {requestFileAct} from '../../files/fileActs';
+import {useWorldSources} from '../../files/useWorldSources';
 import {Switcher, type SwitcherItem} from '../../layout/Switcher';
 import {gameModuleOf} from '../../mainWorld';
 import {pathFor} from '../../runtime/fileIds';
@@ -43,7 +42,7 @@ export const ActorSwitcher = ({
   onClose,
   isReadOnly,
 }: ActorSwitcherProps) => {
-  const {currentSources, updateSources} = useSources<MultiFileSource>();
+  const {currentSources, updateSources} = useWorldSources();
   const source = currentSources.source;
   const files = useMemo(() => projectFiles(source), [source]);
   const options = useMemo(() => projectActorOptions(files), [files]);

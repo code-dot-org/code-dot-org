@@ -71,7 +71,7 @@ describe('projectFiles', () => {
     };
     expect(projectFiles(source)).toEqual({
       'a/b/deep.js': 'x',
-      [FILE_IDS]: JSON.stringify({f: 'a/b/deep.js'}),
+      [FILE_IDS]: JSON.stringify({f: {path: 'a/b/deep.js'}}),
     });
   });
 

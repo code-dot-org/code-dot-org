@@ -9,10 +9,10 @@
 
 import {activateFile, shouldShowFile} from '@code-dot-org/codebridge';
 import type {MultiFileSource, ProjectFile} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {requestFileAct} from '../files/fileActs';
 import {fileLabel} from '../files/fileLabel';
+import {useWorldSources} from '../files/useWorldSources';
 import {Switcher, type SwitcherItem} from '../layout/Switcher';
 
 import {placePicture} from './placePicture';
@@ -91,7 +91,7 @@ export const MapSwitcher = ({
   onClose: () => void;
   isReadOnly: boolean;
 }) => {
-  const {currentSources, updateSources} = useSources<MultiFileSource>();
+  const {currentSources, updateSources} = useWorldSources();
   const source = currentSources.source;
   return (
     <PlaceSwitcher

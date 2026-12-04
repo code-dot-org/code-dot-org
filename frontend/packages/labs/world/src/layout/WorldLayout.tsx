@@ -14,14 +14,13 @@ import {
   shouldShowFile,
   Workspace,
 } from '@code-dot-org/codebridge';
-import type {MultiFileSource} from '@code-dot-org/core/api';
 import {
   KeyboardShortcutsDialog,
   PanelContainer,
   ResizeHandle,
   useKeyboardShortcutsKey,
 } from '@code-dot-org/lab/components';
-import {useMaybeLevelProperties, useSources} from '@code-dot-org/lab/contexts';
+import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
 import {useAppSelector} from '@code-dot-org/lab/redux';
 import type {Setting} from '@code-dot-org/lab/resourcePanel';
 
@@ -35,6 +34,7 @@ import {fileToReveal} from '../callouts/revealFile';
 import {ConsolePanel} from '../debug/ConsolePanel';
 import {ShowCodeContext} from '../debug/showCode';
 import {FileMenus} from '../files/FileMenus';
+import {useWorldSources} from '../files/useWorldSources';
 import {buildsApps, type WorldLevelProperties} from '../levelData';
 import {LibraryImports} from '../library/LibraryImports';
 import {entryFileOf} from '../mainWorld';
@@ -105,8 +105,7 @@ const WorldLayout = () => {
     return () => setActiveAppBuilder(false);
   }, [app]);
 
-  const {currentSources, updateSources, sourcesEpoch} =
-    useSources<MultiFileSource>();
+  const {currentSources, updateSources, sourcesEpoch} = useWorldSources();
 
   // "Show me" for a place in another FILE. Only the active file's editor is
   // mounted, so until the file is in front nobody answers for what is in it

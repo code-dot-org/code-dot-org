@@ -16,9 +16,8 @@ import ScrollOptionsPlugin from '@code-dot-org/blockly/plugins/scrollOptions';
 import ToolboxTrashcanPlugin from '@code-dot-org/blockly/plugins/toolboxTrashcan';
 import {activateFile} from '@code-dot-org/codebridge';
 import type {CustomEditorProps} from '@code-dot-org/codebridge';
-import type {MultiFileSource} from '@code-dot-org/core/api';
 import {useLocalization} from '@code-dot-org/core/plugins/localization';
-import {useMaybeLevelProperties, useSources} from '@code-dot-org/lab/contexts';
+import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
 
 import {APP_HIDDEN_BLOCKS} from '../appBuilder';
 import {requestAppearanceImport} from '../appearance/appearanceImport';
@@ -30,6 +29,7 @@ import {
 } from '../appearance/SpritePickerDialog';
 import {sizesOfImages, useProjectImages} from '../appearance/useProjectImages';
 import {setRevealer, waitFor} from '../callouts/reveal';
+import {useWorldSources} from '../files/useWorldSources';
 import {
   buildsApps,
   hiddenToolboxCategories,
@@ -200,8 +200,7 @@ export const BlocklyFileEditor = ({
   // What this level asks of the editor: which affordances it offers, and which
   // toolbox categories it leaves out (levelData).
   const levelProperties = useMaybeLevelProperties<WorldLevelProperties>();
-  const {currentSources, updateSources, sourcesEpoch} =
-    useSources<MultiFileSource>();
+  const {currentSources, updateSources, sourcesEpoch} = useWorldSources();
   const files = useMemo(
     () => projectFiles(currentSources.source),
     [currentSources],

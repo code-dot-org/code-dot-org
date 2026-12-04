@@ -7,9 +7,7 @@
 
 import {useCallback, useState} from 'react';
 
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
-
+import {useWorldSources} from '../files/useWorldSources';
 import {projectFiles} from '../runtime/projectFiles';
 import {useMaybeWorldRuntime} from '../runtime/WorldRuntimeContext';
 
@@ -36,7 +34,7 @@ export interface Checker {
 
 export const useCheck = (): Checker => {
   const runtime = useMaybeWorldRuntime();
-  const {currentSources} = useSources<MultiFileSource>();
+  const {currentSources} = useWorldSources();
   const {complete} = useProgression();
   const [state, setState] = useState<CheckState>({status: 'idle'});
 

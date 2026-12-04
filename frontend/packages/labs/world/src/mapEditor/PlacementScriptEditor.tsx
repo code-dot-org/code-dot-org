@@ -35,9 +35,7 @@ import DisableOrphansPlugin from '@code-dot-org/blockly/plugins/disableOrphans';
 import ScrollOptionsPlugin from '@code-dot-org/blockly/plugins/scrollOptions';
 import ToolboxTrashcanPlugin from '@code-dot-org/blockly/plugins/toolboxTrashcan';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import type {MultiFileSource} from '@code-dot-org/core/api';
 import {useLocalization} from '@code-dot-org/core/plugins/localization';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {buildDomainPalette} from '../blockly/domainBlocks';
 import {setEditingActor} from '../blockly/editingRule';
@@ -58,6 +56,7 @@ import {DesignSystemToolboxPlugin, withAddRules} from '../blockly/toolboxStyle';
 import {useSectionWorkspace} from '../blockly/useSectionWorkspace';
 import {markCode} from '../blockly/workspaceRoots';
 import {useWorldBlocklyTheme} from '../blockly/worldBlocklyTheme';
+import {useWorldSources} from '../files/useWorldSources';
 import {refreshFor} from '../library/refreshRegistries';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 import {projectFiles} from '../runtime/projectFiles';
@@ -128,7 +127,7 @@ export const PlacementScriptEditor = ({
   onPickPlacement,
   isReadOnly,
 }: PlacementScriptEditorProps) => {
-  const {currentSources} = useSources<MultiFileSource>();
+  const {currentSources} = useWorldSources();
   // `locale` is not read; it is the signal to translate again, as in the
   // file editor (`BlocklyFileEditor.localizedBlocks`).
   const locale = useLocalization();

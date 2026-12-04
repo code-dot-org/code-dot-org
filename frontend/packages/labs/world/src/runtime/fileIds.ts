@@ -21,9 +21,17 @@ interface IdTable {
   pathOf: Map<string, string>;
   /** Id by module path. */
   idOf: Map<string, string>;
+  /** What each file's thing calls itself, by id, where its record says. */
+  nameOf: Map<string, string>;
 }
 
-const EMPTY: IdTable = {pathOf: new Map(), idOf: new Map()};
+/** One file's entry in the table. */
+interface IdEntry {
+  path: string;
+  name?: string;
+}
+
+const EMPTY: IdTable = {pathOf: new Map(), idOf: new Map(), nameOf: new Map()};
 
 // One parse per table: a project's readers ask many times between edits.
 let lastText: string | undefined;
@@ -37,13 +45,20 @@ function tableOf(files: Readonly<Record<string, string>>): IdTable {
   if (text === lastText) {
     return lastTable;
   }
-  const table: IdTable = {pathOf: new Map(), idOf: new Map()};
+  const table: IdTable = {
+    pathOf: new Map(),
+    idOf: new Map(),
+    nameOf: new Map(),
+  };
   try {
-    const ids = JSON.parse(text) as Record<string, string>;
-    for (const [id, path] of Object.entries(ids)) {
+    const ids = JSON.parse(text) as Record<string, IdEntry>;
+    for (const [id, {path, name}] of Object.entries(ids)) {
       const modulePath = modulePathOf(path);
       table.pathOf.set(id, modulePath);
       table.idOf.set(modulePath, id);
+      if (name !== undefined) {
+        table.nameOf.set(id, name);
+      }
     }
   } catch {
     // Written by `projectFiles` alone, so never malformed; an empty table.
@@ -53,14 +68,57 @@ function tableOf(files: Readonly<Record<string, string>>): IdTable {
   return table;
 }
 
-/** The id table's text for a project: each file's folder-prefixed path by id. */
+/**
+ * The id table's text for a project: each file's folder-prefixed path, and
+ * the name its record keeps (`files/titles`), by id.
+ */
 export function fileIdsText(
-  paths: ReadonlyArray<readonly [id: string, path: string]>,
+  entries: ReadonlyArray<
+    readonly [id: string, path: string, name: string | undefined]
+  >,
 ): string {
   // Sorted, so the same project gives the same text in any file order.
   return JSON.stringify(
-    Object.fromEntries([...paths].sort(([a], [b]) => (a < b ? -1 : 1))),
+    Object.fromEntries(
+      [...entries]
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([id, path, name]) => [
+          id,
+          name === undefined ? {path} : {path, name},
+        ]),
+    ),
   );
+}
+
+/** What the thing in the file with this id calls itself, if its record says. */
+export function nameFor(
+  files: Readonly<Record<string, string>>,
+  ref: string,
+): string | undefined {
+  return tableOf(files).nameOf.get(ref);
+}
+
+/**
+ * The ids of the files under `folder` (`maps/`) whose thing is called
+ * `name`, ignoring case and spaces; the name's file stem counts too, so a
+ * record that keeps no name is still found.
+ */
+export function idsNamed(
+  files: Readonly<Record<string, string>>,
+  folder: string,
+  name: string,
+): string[] {
+  const fold = (text: string) => text.replace(/\s+/g, '').toLowerCase();
+  const wanted = fold(name);
+  const table = tableOf(files);
+  return [...table.pathOf]
+    .filter(([, path]) => path.startsWith(folder))
+    .filter(
+      ([id, path]) =>
+        fold(table.nameOf.get(id) ?? '') === wanted ||
+        fold(path.slice(folder.length)) === wanted,
+    )
+    .map(([id]) => id);
 }
 
 /**

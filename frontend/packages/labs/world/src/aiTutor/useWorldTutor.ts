@@ -32,10 +32,11 @@ import {
   useCurrentUser,
   type MultiFileSource,
 } from '@code-dot-org/core/api';
-import {useMaybeLevelProperties, useSources} from '@code-dot-org/lab/contexts';
+import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
 import {useAppSelector} from '@code-dot-org/lab/redux';
 
 import {projectRuleMetas} from '../blockly/projectModules';
+import {useWorldSources} from '../files/useWorldSources';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {useWorldRuntime} from '../runtime/WorldRuntimeContext';
 
@@ -84,8 +85,7 @@ const CODE_DESCRIPTION =
 
 export const useWorldTutor = (): TutorConfig | undefined => {
   const levelProperties = useMaybeLevelProperties();
-  const {currentSources, replaceSources, createCommit} =
-    useSources<MultiFileSource>();
+  const {currentSources, replaceSources, createCommit} = useWorldSources();
   const {consoleLog, hasCompiled, generatedProject} = useWorldRuntime();
 
   const {data: currentUser} = useCurrentUser(DashboardApiClient);

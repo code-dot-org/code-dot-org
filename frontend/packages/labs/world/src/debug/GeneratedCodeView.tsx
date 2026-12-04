@@ -2,9 +2,8 @@ import {Button, Typography} from '@mui/material';
 import {useEffect, useMemo, useRef, useState} from 'react';
 
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
+import {useWorldSources} from '../files/useWorldSources';
 import {filePath} from '../runtime/projectFiles';
 import {useWorldRuntime} from '../runtime/WorldRuntimeContext';
 
@@ -45,7 +44,7 @@ const DEBOUNCE_MS = 300;
  * is the whole actor, and the whole actor is what compiles.
  */
 export const GeneratedCodeView = ({fileId}: {fileId: string}) => {
-  const {currentSources} = useSources<MultiFileSource>();
+  const {currentSources} = useWorldSources();
   // `hasCompiled` is in the dependencies below rather than used here: the
   // generator is mounted by the runtime and is not ready for the first moments
   // of a page load, and this is the signal that it has become so.

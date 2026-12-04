@@ -23,9 +23,8 @@ import {activateFile, type CustomEditorProps} from '@code-dot-org/codebridge';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import SegmentedButtons from '@code-dot-org/component-library/segmentedButtons';
 import TextField from '@code-dot-org/component-library/textField';
-import type {MultiFileSource} from '@code-dot-org/core/api';
 import {PanelContainer} from '@code-dot-org/lab/components';
-import {useMaybeLevelProperties, useSources} from '@code-dot-org/lab/contexts';
+import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
 
 import {requestActorDelete} from '../actors/actorDelete';
 import {purposeOf, type PaletteTab} from '../actors/actorPurpose';
@@ -55,6 +54,7 @@ import {parseScreenData} from '../blockly/screenData';
 import {setRevealer} from '../callouts/reveal';
 import {JavaScriptButton} from '../debug/JavaScriptButton';
 import {fileLabel} from '../files/fileLabel';
+import {useWorldSources} from '../files/useWorldSources';
 import {useOpenShortcuts} from '../layout/ShortcutsContext';
 import {useScriptStep} from '../layout/TrailContext';
 import {worldOpensOn, type WorldLevelProperties} from '../levelData';
@@ -165,8 +165,7 @@ export const MapEditor = ({
   document = mapFileDocument,
 }: MapEditorProps) => {
   const {getActorInfo, hasCompiled} = useWorldRuntime();
-  const {currentSources, sourcesEpoch, updateSources} =
-    useSources<MultiFileSource>();
+  const {currentSources, sourcesEpoch, updateSources} = useWorldSources();
   // What a gated lab withholds here (specs/CURRICULUM_PLAN.md,
   // specs/KINDS_FROM_THE_MAP_PLAN.md). With no progression, or an ungated
   // one, nothing is. A withheld control is drawn disabled beside the lesson

@@ -1,0 +1,52 @@
+// What each file's thing calls itself, kept beside its id in the manifest.
+//
+// A map is listed by name, and `load map "Level Two"` finds one by name, so
+// the names have to be known before any file is read; the lab means to read
+// a map only when the game loads it (specs/KIND_IDS_PLAN.md). So each file's
+// record carries a `title`, the name its contents declare, rewritten whenever
+// the contents change.
+
+import type {MultiFileSource, ProjectFile} from '@code-dot-org/core/api';
+
+import {authoredName} from '../blockly/projectModules';
+import {resolveRuleContents} from '../rules/ruleReference';
+
+/** The kinds of file that declare a name. */
+const NAMED = /\.(actor|map|screen|rule|effect|style)$/;
+
+// By record: an edit makes a new one, so each is read once.
+const known = new WeakMap<ProjectFile, string | undefined>();
+
+/** The name a file's contents declare, or nothing. */
+function titleOf(file: ProjectFile): string | undefined {
+  if (known.has(file)) {
+    return known.get(file);
+  }
+  const title = NAMED.test(file.name)
+    ? authoredName(resolveRuleContents(file.contents ?? ''))?.trim() ||
+      undefined
+    : undefined;
+  known.set(file, title);
+  return title;
+}
+
+/** The project with every file's `title` what its contents declare. */
+export function titled(source: MultiFileSource): MultiFileSource {
+  let files: MultiFileSource['files'] | undefined;
+  for (const [id, file] of Object.entries(source.files ?? {})) {
+    const title = titleOf(file);
+    if (title === file.title) {
+      continue;
+    }
+    files ??= {...source.files};
+    const next: ProjectFile = {...file};
+    if (title === undefined) {
+      delete next.title;
+    } else {
+      next.title = title;
+    }
+    known.set(next, title);
+    files[id] = next;
+  }
+  return files ? {...source, files} : source;
+}

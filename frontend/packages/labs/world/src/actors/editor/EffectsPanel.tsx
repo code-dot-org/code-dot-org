@@ -17,8 +17,6 @@ import {Button, Typography} from '@mui/material';
 import {useMemo, useState, type ReactNode} from 'react';
 
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import type {MultiFileSource} from '@code-dot-org/core/api';
-import {useSources} from '@code-dot-org/lab/contexts';
 
 import {useProjectImages} from '../../appearance/useProjectImages';
 import {EffectPicker} from '../../effect/EffectPicker';
@@ -29,6 +27,7 @@ import {useEffectPreviews} from '../../effect/useEffectPreviews';
 import {effectTrack, knobTrack} from '../../engine/core/keyframes';
 import {requestFileAct} from '../../files/fileActs';
 import {fileLabel} from '../../files/fileLabel';
+import {useWorldSources} from '../../files/useWorldSources';
 import {IconAction} from '../../mapEditor/IconAction';
 import {useAfterImport} from '../../mapEditor/useAfterImport';
 import {projectFiles, projectImagePaths} from '../../runtime/projectFiles';
@@ -92,7 +91,7 @@ export function useEffectsPanel({
   backgroundOption = false,
   isReadOnly,
 }: EffectsPanelProps): EffectsPanel {
-  const {currentSources} = useSources<MultiFileSource>();
+  const {currentSources} = useWorldSources();
   const files = useMemo(
     () => projectFiles(currentSources.source),
     [currentSources],
