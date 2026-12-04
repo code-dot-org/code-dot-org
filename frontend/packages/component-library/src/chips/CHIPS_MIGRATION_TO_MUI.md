@@ -195,8 +195,8 @@ Expected residue:
 
 - `apps/test/unit/templates/sectionsRefresh/SingleSectionSetUpTest.jsx:86`
   `wrapper.find('Chips')` becomes `find(Chips)`, the reference the codemod
-  has already pointed at the wrapper. The built wrapper has no display
-  name, so the string selector would match nothing and the `toBe(0)` assertion
+  has already pointed at the wrapper. At step 3 the built wrapper had no
+  display name, so the string selector would match nothing and the `toBe(0)` assertion
   would pass without testing anything.
 - No consumer SCSS edit. `.gradeSelectChips label`
   (`signUpFlowStyles.module.scss:39`) and `.studentChips label`
