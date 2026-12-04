@@ -285,10 +285,20 @@ describe('Dialog Component', () => {
     consoleWarnSpy.mockRestore();
   });
 
-  it('should call onClose when the escape key is pressed', () => {
+  it('should call onClose when the escape key is pressed inside the dialog', () => {
+    render(<Dialog {...defaultProps} />);
+    fireEvent.keyDown(screen.getByRole('button', {name: 'Primary Button'}), {
+      key: 'Escape',
+      code: 'Escape',
+    });
+
+    expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should ignore an escape key pressed outside the dialog', () => {
     render(<Dialog {...defaultProps} />);
     fireEvent.keyDown(document, {key: 'Escape', code: 'Escape'});
 
-    expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
   });
 });

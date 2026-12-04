@@ -34,7 +34,7 @@ export interface DialogProps extends HTMLAttributes<HTMLDivElement> {
   destructive?: boolean;
   /** Custom class name, applied to the panel (the role="alertdialog" element) */
   className?: string;
-  /** onClose handler. Without it there is no close button and Escape does nothing. A backdrop click never closes. */
+  /** onClose handler, for the close button and for Escape pressed inside the top dialog. Without it there is no close button and Escape does nothing. A backdrop click never closes. */
   onClose?: () => void;
   /** Close button aria label; defaults to 'Close dialog' */
   closeLabel?: string;
