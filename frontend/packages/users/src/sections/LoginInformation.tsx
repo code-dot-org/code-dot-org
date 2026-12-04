@@ -3,7 +3,7 @@ import {useState} from 'react';
 
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {Field, useField} from '@code-dot-org/component-library/form';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 
 import CreatePasswordModal from '../components/CreatePasswordModal';
 import UpdateEmailModal from '../components/UpdateEmailModal';

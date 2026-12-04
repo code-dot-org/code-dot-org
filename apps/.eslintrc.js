@@ -227,6 +227,12 @@ module.exports = {
             message:
               'DSCO Chips is deprecated. Import MuiChips (and MuiChipsProps) from the same path instead. Codemod available: frontend/packages/component-library/codemods/chips-to-mui-chips.ts; see codemods/README.md there',
           },
+          {
+            name: '@code-dot-org/component-library/textField',
+            importNames: ['default', 'TextFieldProps'],
+            message:
+              "DSCO TextField is deprecated. Use import {MuiTextField as TextField} from '@code-dot-org/component-library/textField'. To move a file, run the codemod frontend/packages/component-library/codemods/textField-to-mui.ts.",
+          },
         ],
         patterns: [
           {

@@ -2,7 +2,7 @@ import {Box, Button, Typography} from '@mui/material';
 import {useState} from 'react';
 
 import {Field} from '@code-dot-org/component-library/form';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 
 import UpdateSchoolModal from '../components/UpdateSchoolModal';
 import {NO_SCHOOL_SETTING} from '../util/schoolInfo';
