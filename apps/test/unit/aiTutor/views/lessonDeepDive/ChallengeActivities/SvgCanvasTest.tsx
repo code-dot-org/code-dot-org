@@ -1,9 +1,11 @@
-import {act, fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import '@testing-library/jest-dom';
-import React from 'react';
+import {FabricImage} from 'fabric';
+import React, {createRef} from 'react';
 
 import SvgCanvas, {
   buildPathString,
+  SvgCanvasHandle,
 } from '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/SvgCanvas';
 
 // ---------------------------------------------------------------------------
@@ -102,6 +104,10 @@ jest.mock('fabric', () => {
   }
   class FabricImage extends FabricBase {
     type = 'image';
+    static async fromURL() {
+      return new FabricImage();
+    }
+    scale() {}
     scaleToWidth() {}
     scaleToHeight() {}
   }
@@ -394,5 +400,128 @@ describe('layer operations', () => {
 
     fireEvent.click(screen.getByRole('button', {name: 'Send to back'}));
     expect(mockCanvas.sendObjectToBack).toHaveBeenCalledWith(fakeRect);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Starter image
+// ---------------------------------------------------------------------------
+
+describe('starter image', () => {
+  let originalFetch: typeof globalThis.fetch | undefined;
+
+  beforeEach(() => {
+    originalFetch = (globalThis as {fetch?: typeof originalFetch}).fetch;
+  });
+
+  afterEach(() => {
+    (globalThis as {fetch?: typeof originalFetch}).fetch = originalFetch;
+  });
+
+  function mockFetch(ok: boolean) {
+    (globalThis as unknown as {fetch: jest.Mock}).fetch = jest
+      .fn()
+      .mockResolvedValue({
+        ok,
+        blob: async () => new Blob(['png-bytes'], {type: 'image/png'}),
+      });
+  }
+
+  it('puts the alt text in the canvas label once the image loads', async () => {
+    mockFetch(true);
+    render(
+      <SvgCanvas
+        {...defaultProps}
+        starterImageUrl="/starter.png"
+        starterImageAltText="A flowchart with three empty boxes"
+      />
+    );
+
+    await waitFor(() =>
+      expect(getCanvasContainer()).toHaveAccessibleName(
+        expect.stringMatching(
+          /^Starter image: A flowchart with three empty boxes\. Drawing canvas\./
+        )
+      )
+    );
+  });
+
+  it('names the starter image when it has no alt text', async () => {
+    mockFetch(true);
+    render(<SvgCanvas {...defaultProps} starterImageUrl="/starter.png" />);
+
+    await waitFor(() =>
+      expect(getCanvasContainer()).toHaveAccessibleName(
+        expect.stringMatching(/^Starter image\. Drawing canvas\./)
+      )
+    );
+  });
+
+  it('leaves the label alone when the image fails to load', async () => {
+    mockFetch(false);
+    render(
+      <SvgCanvas
+        {...defaultProps}
+        starterImageUrl="/missing.png"
+        starterImageAltText="A flowchart with three empty boxes"
+      />
+    );
+    await act(async () => {});
+
+    expect(getCanvasContainer()).toHaveAccessibleName(
+      expect.stringMatching(/^Drawing canvas\./)
+    );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// SVG export
+// ---------------------------------------------------------------------------
+
+describe('getSvgBlob', () => {
+  // The opening of Fabric 6's toSVG output, down to its own <desc>.
+  const FABRIC_SVG =
+    '<?xml version="1.0" encoding="UTF-8" standalone="no" ?>\n' +
+    '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="800" height="600" xml:space="preserve">\n' +
+    '<desc>Created with Fabric.js 6.9.1</desc>\n' +
+    '<defs>\n</defs>\n</svg>';
+
+  function readBlob(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(blob);
+    });
+  }
+
+  function exportSvg(): Promise<string> {
+    const ref = createRef<SvgCanvasHandle>();
+    render(<SvgCanvas {...defaultProps} ref={ref} />);
+    return readBlob(ref.current!.getSvgBlob());
+  }
+
+  beforeEach(() => {
+    mockCanvas.toSVG.mockReturnValue(FABRIC_SVG);
+  });
+
+  it("replaces Fabric's desc with the starter image's alt text", async () => {
+    const starter = new (FabricImage as unknown as new () => {data: unknown})();
+    starter.data = {
+      id: 's1',
+      description: 'Boxes "A" & <B>',
+      starter: true,
+    };
+    mockCanvas.getObjects.mockReturnValue([starter]);
+
+    const svg = await exportSvg();
+
+    expect(svg).toContain('<desc>Boxes &quot;A&quot; &amp; &lt;B&gt;</desc>');
+    expect(svg).not.toContain('Created with Fabric.js');
+    expect(svg.match(/<desc>/g)).toHaveLength(1);
+  });
+
+  it('leaves the SVG unchanged without a starter image', async () => {
+    expect(await exportSvg()).toBe(FABRIC_SVG);
   });
 });

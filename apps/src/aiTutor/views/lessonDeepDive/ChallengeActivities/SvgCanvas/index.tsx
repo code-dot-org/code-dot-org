@@ -20,7 +20,7 @@ import React, {
   useState,
 } from 'react';
 
-import {createUuid} from '@cdo/apps/utils';
+import {createUuid, escapeHtml} from '@cdo/apps/utils';
 
 import AccessibleObjectList from './AccessibleObjectList';
 import EmojiPicker from './EmojiPicker';
@@ -158,6 +158,16 @@ function exportBounds(canvas: Canvas): {
   return {left: minX, top: minY, width: maxX - minX, height: maxY - minY};
 }
 
+// Fabric opens its SVG with <desc>Created with Fabric.js …</desc>; only the
+// root's first <desc> describes the drawing, so the starter image's alt text
+// takes its place.
+function describeSvg(svg: string, description: string): string {
+  return svg.replace(
+    /(<svg\b[^>]*>)\n?(?:<desc>[^<]*<\/desc>\n?)?/,
+    (_match, openTag) => `${openTag}\n<desc>${escapeHtml(description)}</desc>\n`
+  );
+}
+
 async function loadStarterImage(
   url: string,
   altText: string | null
@@ -237,6 +247,11 @@ const SvgCanvas = forwardRef<SvgCanvasHandle, SvgCanvasProps>(
     const [objects, setObjects] = useState<DrawingObjectRecord[]>([]);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [announcement, setAnnouncement] = useState('');
+    // Set only once the starter image is on the canvas, so a failed load
+    // does not describe an image the student cannot see.
+    const [starterImageDescription, setStarterImageDescription] = useState<
+      string | null
+    >(null);
 
     // Keyboard cursor: null until the canvas container receives focus for the
     // first time, at which point it's placed at the canvas centre.
@@ -539,7 +554,13 @@ const SvgCanvas = forwardRef<SvgCanvasHandle, SvgCanvasProps>(
         const svg = canvas.toSVG({
           viewBox: {x: left, y: top, width, height},
         });
-        return new Blob([svg], {type: 'image/svg+xml'});
+        const starterImage = canvas
+          .getObjects()
+          .find(obj => obj instanceof FabricImage && getData(obj)?.starter);
+        const description = starterImage && getData(starterImage)?.description;
+        return new Blob([description ? describeSvg(svg, description) : svg], {
+          type: 'image/svg+xml',
+        });
       },
     }));
 
@@ -780,6 +801,11 @@ const SvgCanvas = forwardRef<SvgCanvasHandle, SvgCanvasProps>(
           fabricRef.current.add(img);
           fabricRef.current.sendObjectToBack(img);
           fabricRef.current.renderAll();
+          setStarterImageDescription(
+            starterImageAltText
+              ? `Starter image: ${starterImageAltText}.`
+              : 'Starter image.'
+          );
         }
       );
       return () => {
@@ -1208,7 +1234,7 @@ const SvgCanvas = forwardRef<SvgCanvasHandle, SvgCanvasProps>(
 
     // The aria-label on the canvas container describes the current interaction
     // model so screen reader users know what the arrow keys and Enter will do.
-    const canvasAriaLabel = (() => {
+    const toolAriaLabel = (() => {
       if (readOnly) return 'Drawing canvas, read only.';
       if (tool === 'select')
         return selectedId
@@ -1233,6 +1259,11 @@ const SvgCanvas = forwardRef<SvgCanvasHandle, SvgCanvasProps>(
         tool
       ].toLowerCase()}. Escape returns to Select.`;
     })();
+    // The starter image is locked and absent from the object list, so this
+    // label is the only place a screen reader learns it exists.
+    const canvasAriaLabel = starterImageDescription
+      ? `${starterImageDescription} ${toolAriaLabel}`
+      : toolAriaLabel;
 
     const showCursor =
       !readOnly && canvasFocused && cursorPos !== null && tool !== 'select';
