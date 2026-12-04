@@ -13,6 +13,9 @@
   // This runs on every start from VS Code, a Codespace, or the devcontainer CLI.
   "postStartCommand": ".devcontainer/post-start.sh",
 
+  // post-start.sh detaches the dev servers; this shows their output.
+  "postAttachCommand": "tail -F /tmp/dashboard-server.log /tmp/apps-dev-server.log /tmp/frontend-dev-server.log",
+
   // Minimum requirements for CodeAI on Codespaces.
   "hostRequirements": {
     "cpus": 8,
@@ -22,8 +25,8 @@
 
   "forwardPorts": [3000, 9000, 3036, 9001, 6006, "mysql:3306"],
   "portsAttributes": {
-    "3000": {"label": "Rails (dashboard)", "onAutoForward": "notify"},
-    "9000": {"label": "apps dev server (webpack)", "onAutoForward": "silent"},
+    "3000": {"label": "Rails (dashboard)", "onAutoForward": "silent"},
+    "9000": {"label": "apps dev server (webpack)", "onAutoForward": "notify"},
     "3036": {"label": "Vite (frontend/studio)", "onAutoForward": "silent"},
     "9001": {"label": "apps Storybook", "onAutoForward": "silent"},
     "6006": {"label": "Design-system Storybook", "onAutoForward": "silent"},
