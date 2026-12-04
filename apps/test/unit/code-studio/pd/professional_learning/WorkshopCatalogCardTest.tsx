@@ -93,6 +93,50 @@ describe('WorkshopCatalogCard', () => {
     screen.getByText('04/22/25 (1:00PM-9:00PM) +1');
   });
 
+  describe('in a browser on Pacific time', () => {
+    beforeEach(() => {
+      const {resolvedOptions} = Intl.DateTimeFormat.prototype;
+      jest
+        .spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions')
+        .mockImplementation(function (this: Intl.DateTimeFormat) {
+          return {
+            ...resolvedOptions.call(this),
+            timeZone: 'America/Los_Angeles',
+          };
+        });
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('shows session times in the browser time zone', () => {
+      renderCard();
+
+      screen.getByText('04/22/25 (6:00AM-2:00PM)');
+    });
+
+    it('shows the browser-local date when the session crosses midnight UTC', () => {
+      renderCard({
+        sessions: [
+          {
+            ...SESSION_1,
+            start: '2025-04-23T02:00:00Z',
+            end: '2025-04-23T04:00:00Z',
+          },
+        ],
+      });
+
+      screen.getByText('04/22/25 (7:00PM-9:00PM)');
+    });
+
+    it('shows a session with no time zone as entered', () => {
+      renderCard({sessions: [{...SESSION_1, is_local: true}]});
+
+      screen.getByText('04/22/25 (1:00PM-9:00PM)');
+    });
+  });
+
   it('shows the format, fee and prerequisites but not the location', () => {
     renderCard({format: 'Virtual'});
 

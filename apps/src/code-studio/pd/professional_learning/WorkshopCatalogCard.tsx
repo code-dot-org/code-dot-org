@@ -117,7 +117,7 @@ export default function WorkshopCatalogCard({
   };
 
   return (
-    <div className={style.card}>
+    <article className={style.card} aria-labelledby={titleId}>
       <div className={style.header}>
         <div className={style.titleRow}>
           <Typography
@@ -197,6 +197,6 @@ export default function WorkshopCatalogCard({
           Learn more
         </MuiButton>
       </div>
-    </div>
+    </article>
   );
 }
