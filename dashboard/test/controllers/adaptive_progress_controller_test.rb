@@ -19,7 +19,7 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
             {'id' => 2, 'type' => 'MultipleChoiceQuestion', 'choices' => [{'id' => 'a'}, {'id' => 'b'}]},
             {'id' => 3, 'type' => 'MultipleChoiceQuestion', 'choices' => [{'id' => 'a'}, {'id' => 'b'}], 'allowOther' => {}},
             {'id' => 'why', 'type' => 'freeResponse', 'text' => 'Why?'},
-            {'id' => 'how', 'type' => 'scale', 'text' => 'How much?', 'scale' => {'min' => 1, 'max' => 5}},
+            {'id' => 'how', 'type' => 'scale', 'text' => 'How much?', 'min' => 1, 'max' => 9, 'step' => 2, 'lowLabel' => 'Little', 'highLabel' => 'Lots'},
           ]},
           {'id' => 'review', 'kind' => 'review', 'questionId' => 4},
           {'id' => 'try', 'kind' => 'level', 'level' => 'adaptive-progress-sandbox', 'project' => true, 'instructionsPrompt' => 'Build on their page.',
@@ -145,6 +145,12 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
     assert_equal [{'text' => 'Because.'}], steps['quiz']['answers']['why']
   end
 
+  test "scale answers are stored as their value alone" do
+    put_step 'quiz', answers: {questionId: 'how', list: [{answerId: '', value: 7, text: 'dropped'}]}
+
+    assert_equal [{'value' => 7}], steps['quiz']['answers']['how']
+  end
+
   test "refuses invalid saves and stores nothing" do
     [
       ['nowhere', {started: true}],
@@ -153,6 +159,10 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
       ['quiz', {answers: {list: [{answerId: 'a'}]}}],
       ['quiz', {answers: {questionId: 9, list: [{answerId: 'a'}]}}],
       ['quiz', {answers: {questionId: 'how', list: [{answerId: '3'}]}}],
+      ['quiz', {answers: {questionId: 'how', list: [{value: '3'}]}}],
+      ['quiz', {answers: {questionId: 'how', list: [{value: 4}]}}],
+      ['quiz', {answers: {questionId: 'how', list: [{value: 11}]}}],
+      ['quiz', {answers: {questionId: 'how', list: [{value: 3.5}]}}],
       ['quiz', {answers: {questionId: 1, list: [{answerId: 'z'}]}}],
       ['quiz', {answers: {questionId: 1, list: [{text: 'a'}]}}],
       ['quiz', {answers: {questionId: 2, list: [{answerId: 'other', text: 'no typing here'}]}}],
