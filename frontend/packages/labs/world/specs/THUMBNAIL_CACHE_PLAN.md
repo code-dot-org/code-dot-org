@@ -23,8 +23,10 @@ through a rename or a delete as a `.sheet` follows its image
   is; one that does not, or is missing, is drawn again.
 - **Drawn behind the learner's back.** When the world has compiled, the lab
   asks the sandbox for the pictures that are missing or stale, and uploads
-  each. A map or a screen is drawn by the sandbox too, loaded into a world
-  kept apart from the running game, as an actor's is.
+  each. A map or a screen is drawn the way an actor is: the thumbnail
+  manifest (`runtime/thumbnailManifest`) imports it beside the actors, and
+  the sandbox's thumbnail renderer places it in a throwaway world, apart
+  from the running game, and draws one frame of it (`driver/frameThumbnail`).
 - **Uploaded when it settles.** A map being edited changes on every stroke;
   its picture is uploaded when the learner leaves it, not on each change.
 
