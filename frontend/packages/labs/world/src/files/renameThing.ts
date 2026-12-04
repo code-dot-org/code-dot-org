@@ -120,9 +120,9 @@ export function renameReferences(
  * …and the same in every `.map` and `.screen`, whose placements are a
  * document rather than a workspace.
  *
- * A placement names the kind it places by module path, so a map is the one
- * other place an actor's path is written down (`mapEditor/mapModel`); a
- * screen is a map (specs/SCREEN_MAP_PLAN.md).
+ * A placement names the kind it places by module path, and a property set on
+ * it may name a map; a screen is a map (specs/SCREEN_MAP_PLAN.md) whose
+ * `worldMap` names the map the World starts with.
  */
 function renameInMaps(
   source: MultiFileSource,
@@ -135,17 +135,35 @@ function renameInMaps(
     if (!/\.(map|screen)$/.test(file.name) || !file.contents?.includes(from)) {
       continue;
     }
-    let document: {actors?: Array<{type?: string}>};
+    let document: {
+      worldMap?: unknown;
+      actors?: Array<{
+        type?: string;
+        properties?: Record<string, Record<string, unknown>>;
+      }>;
+    };
     try {
       document = JSON.parse(file.contents) as typeof document;
     } catch {
       continue; // mid-edit: left exactly as it is
     }
     let touched = false;
+    if (document.worldMap === from) {
+      document.worldMap = to;
+      touched = true;
+    }
     for (const placement of document.actors ?? []) {
       if (placement.type === from) {
         placement.type = to;
         touched = true;
+      }
+      for (const owned of Object.values(placement.properties ?? {})) {
+        for (const [key, value] of Object.entries(owned ?? {})) {
+          if (value === from) {
+            owned[key] = to;
+            touched = true;
+          }
+        }
       }
     }
     if (touched) {

@@ -244,6 +244,44 @@ describe('renaming a screen', () => {
   });
 });
 
+describe('renaming a map', () => {
+  it('carries the World’s starting map and a placement that names it', () => {
+    const source = project();
+    source.files.s = file({
+      id: 's',
+      name: 'main.screen',
+      language: 'screen',
+      folderId: 'screens',
+      contents: JSON.stringify({
+        type: 'map',
+        worldMap: 'maps/level1',
+        actors: [
+          {
+            type: 'actors/door',
+            id: 'Door',
+            properties: {Door: {to: 'maps/level1', label: 'maps/level1x'}},
+          },
+        ],
+      }),
+    });
+
+    const {source: next, refusal} = renameThing(
+      source,
+      source.files.m,
+      'Level Two',
+    );
+
+    expect(refusal).toBeUndefined();
+    expect(next.files.m.name).toBe('levelTwo.map');
+    const screen = JSON.parse(read(next, 's'));
+    expect(screen.worldMap).toBe('maps/levelTwo');
+    expect(screen.actors[0].properties.Door).toEqual({
+      to: 'maps/levelTwo',
+      label: 'maps/level1x',
+    });
+  });
+});
+
 describe('renaming a rule', () => {
   /** A rule, and an actor that takes its trait. */
   const rules = (): MultiFileSource => ({
