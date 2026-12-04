@@ -41,9 +41,9 @@ choose at least one option".
 
 The class names other than the `Mui` ones are CSS module classes, hashed at
 build time; select on `data-testid`, the input's `name`, or the `Mui`
-classes. In Enzyme, pass the imported component to `find`: apps loads the
-minified build, which has no display name, so `find('Chips')` matches
-nothing.
+classes. Enzyme finds the component by its display name, `Chips`, which
+the wrapper sets so it survives the minified build, or by the imported
+component.
 
 ## Why the MUI `Chip` is never clickable
 

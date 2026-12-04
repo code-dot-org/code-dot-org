@@ -6,7 +6,8 @@ This directory contains automated code transformation scripts (codemods) for mig
 
 A component's codemod outlives its DSCO source, so branches cut earlier can
 still move their imports, and is deleted with the component's last Deferred
-changes row.
+changes row, or at step 4 when it has none. The `button` and `dialog`
+codemods predate this rule and went at step 4.
 
 ### `chips-to-mui-chips.ts`
 

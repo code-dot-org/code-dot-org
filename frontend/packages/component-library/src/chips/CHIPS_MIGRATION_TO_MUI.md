@@ -195,8 +195,8 @@ Expected residue:
 
 - `apps/test/unit/templates/sectionsRefresh/SingleSectionSetUpTest.jsx:86`
   `wrapper.find('Chips')` becomes `find(Chips)`, the reference the codemod
-  has already pointed at the wrapper. The display name becomes `MuiChips`,
-  so the string selector would match nothing and the `toBe(0)` assertion
+  has already pointed at the wrapper. The built wrapper has no display
+  name, so the string selector would match nothing and the `toBe(0)` assertion
   would pass without testing anything.
 - No consumer SCSS edit. `.gradeSelectChips label`
   (`signUpFlowStyles.module.scss:39`) and `.studentChips label`
@@ -434,8 +434,9 @@ Migrate (only when all six consumer files are moved):
 - The `[data-brand='codeai-next']` block must be ported, or every selected
   chip under the default brand reverts to teal; no story would show it (step 4
   added `CheckedChipsCodeaiNext` for it).
-- The display name changes to `MuiChips`. Enzyme string selectors on
-  `'Chips'` match nothing; the codemod reports them.
+- The built wrapper has no display name, so Enzyme string selectors on
+  `'Chips'` match nothing; the codemod reports them. (Step 4 sets
+  `displayName = 'Chips'`; see Outcome.)
 - `dist/` is gitignored and can hold another branch's build. Rebuild before
   any apps or Storybook check.
 - The Storybook a11y job runs axe on every story; run
@@ -512,10 +513,10 @@ needed no hand edits; a second run rewrote none. `apps/.eslintrc.js` no
 longer restricts imports from the entry point. Behavior is unchanged: the DOM,
 the label slot override, the `data-testid` and `name[]` hooks and the four
 Deferred changes rows are as they were, and the built CSS is byte for byte the
-same (`_chip_1iv8r_387` before and after). The source function is `Chips`
-again, but apps loads the minified build, which has no display name, so
-Enzyme `find('Chips')` matches nothing there; `SingleSectionSetUpTest` passes
-the component and is unaffected. The twins keep the legacy story ids
+same (`_chip_1iv8r_387` before and after). The wrapper now sets
+`displayName = 'Chips'`, as `TextField` and `Alert` do, so Enzyme
+`find('Chips')` matches it in the minified build apps loads;
+`SingleSectionSetUpTest` passes the component and is unaffected. The twins keep the legacy story ids
 (`designsystem-chips--default-chips` and the rest). The missing stories
 sit beside them: `CheckedChips` (brand `code`, whose `:root` tokens give
 the teal fill) and `CheckedChipsCodeaiNext`, two stories for one row because

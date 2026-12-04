@@ -114,7 +114,7 @@ function transformer(file: FileInfo, api: API) {
     api.report(`line ${node.loc?.start.line ?? '?'}: ${message}`);
   let changed = false;
 
-  // The built wrapper is minified and has no display name, so a string selector naming it matches nothing.
+  // Enzyme matches a selector's type part against the display name, which is Chips.
   const reportSelector = (node: CallExpression) => {
     const {callee, arguments: args} = node;
     if (
@@ -131,7 +131,7 @@ function transformer(file: FileInfo, api: API) {
     if (method && ENZYME_SELECTOR_METHODS.has(method) && stale) {
       report(
         node,
-        `.${method}('${selector}') matches no display name; pass the imported ${DISPLAY_NAMES[stale]} component instead.`,
+        `.${method}('${selector}') matches no display name; use '${DISPLAY_NAMES[stale]}', or pass the imported component.`,
       );
     }
   };

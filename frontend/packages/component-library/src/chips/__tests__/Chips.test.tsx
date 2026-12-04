@@ -44,7 +44,7 @@ describe('Design System - Chips', () => {
 
     expect(Object.keys(entry).sort()).toEqual(['Chips', 'default']);
     expect(entry.default).toBe(Chips);
-    expect(Chips.name).toBe('Chips');
+    expect(Chips.displayName).toBe('Chips');
   });
 
   it('renders with correct label', () => {
