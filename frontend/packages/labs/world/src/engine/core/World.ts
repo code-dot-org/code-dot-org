@@ -4210,10 +4210,8 @@ export class World {
    * top-left corner is half a view up and to the left of it.
    *
    * Measured against the ACTIVE camera, which is the view the learner is
-   * looking at. A layer with parallax of its own draws somewhere else and this
-   * does not know about it — the same thing `map size` and every other world
-   * coordinate already assume, and the answer a game wants for the layer its
-   * actors are on.
+   * looking at, and through the depth of the layer the subject is on, since
+   * a deeper layer is drawn smaller about where the camera looks.
    */
   mousePosition(actor?: Actor | Camera): Vector {
     const subject = actor ?? this.inHand.at(-1);
@@ -4241,16 +4239,30 @@ export class World {
       (space === this.worldSpace
         ? this.viewportSpaces.find(one => one.owner && one.camera)
         : undefined);
+    // On a layer at depth `d` the point under the pointer is `d` times as
+    // far from where the camera looks (specs/LAYER_DEPTH_PLAN.md).
+    const depth = this.depthUnder(subject);
     if (mirror) {
-      return this.throughWindow(mirror.owner!, mirror.camera!);
+      return this.throughWindow(mirror.owner!, mirror.camera!, depth);
     }
     if (!space.owner || !space.camera) {
-      return this.rootPointer();
+      return this.rootPointer(depth);
     }
     // Through the Viewport: where the pointer is in the Viewport's own
     // space, less the Viewport's top-left corner, is where it is inside the
     // window; the space's camera says which point of the space is there.
-    return this.throughWindow(space.owner, space.camera);
+    return this.throughWindow(space.owner, space.camera, depth);
+  }
+
+  /** The depth of the layer an actor is on in its space; 1 for anything else. */
+  private depthUnder(subject: Actor | Camera | Space | undefined): number {
+    if (!subject || subject instanceof Camera || subject instanceof Space) {
+      return 1;
+    }
+    const space = this.spaceOf(subject);
+    const layers = space === this.rootSpace ? this.layerList : space.layers;
+    const id = subject.layer ?? DEFAULT_LAYER_ID;
+    return layers.find(layer => layer.id === id)?.depth ?? 1;
   }
 
   /**
@@ -4260,7 +4272,7 @@ export class World {
    * The Viewport branch of `mousePosition`, named, since a mirror and a box
    * holding a level both want it and differ only in which camera.
    */
-  private throughWindow(viewport: Actor, camera: Camera): Vector {
+  private throughWindow(viewport: Actor, camera: Camera, depth = 1): Vector {
     const position = this.positionalProperty(SPATIAL.position);
     const at = position ? viewport.get(position) : new Vector(0, 0);
     const view = this.viewSizeOf(viewport);
@@ -4277,18 +4289,18 @@ export class World {
       outer.y - (at.y - view.y / 2),
     );
     return new Vector(
-      camera.position.x + (inside.x - view.x / 2) / camera.zoom,
-      camera.position.y + (inside.y - view.y / 2) / camera.zoom,
+      camera.position.x + ((inside.x - view.x / 2) / camera.zoom) * depth,
+      camera.position.y + ((inside.y - view.y / 2) / camera.zoom) * depth,
     );
   }
 
   /** Where the pointer is in the root, through the world's own camera. */
-  private rootPointer(): Vector {
+  private rootPointer(depth = 1): Vector {
     const camera = this.activeCamera();
     const view = this.windowSize(camera);
     return new Vector(
-      camera.position.x + (this.pointer.x - view.x / 2) / camera.zoom,
-      camera.position.y + (this.pointer.y - view.y / 2) / camera.zoom,
+      camera.position.x + ((this.pointer.x - view.x / 2) / camera.zoom) * depth,
+      camera.position.y + ((this.pointer.y - view.y / 2) / camera.zoom) * depth,
     );
   }
 

@@ -353,6 +353,22 @@ describe('the actor in hand', () => {
 });
 
 describe('the mouse, through a Viewport', () => {
+  it('finds the point under it on a deeper layer, drawn smaller', () => {
+    // A layer at depth 2 is drawn half size about where the camera looks, so
+    // the pointer 40 left of the middle of the view is over a point 80 left of
+    // it on that layer (specs/LAYER_DEPTH_PLAN.md).
+    const world = makeWorld([{id: 'back', depth: 2}, {id: 'main'}]);
+    const window = placeWindow(world);
+    window.set(PositionProperty, new Vector(200, 160)); // corner at (150, 120)
+    const [a] = world.loadWorldMap(LEVEL);
+    world.setViewportCamera(window, {position: new Vector(320, 160)});
+    world.setPointer({x: 160, y: 130}, []); // 40 left, 30 up from the middle
+
+    expect(world.mousePosition(a)).toEqual(new Vector(280, 130));
+    world.moveToLayer(a, 'back');
+    expect(world.mousePosition(a)).toEqual(new Vector(240, 100));
+  });
+
   it('is mapped into the space by the window’s corner and the camera', () => {
     const world = makeWorld();
     const window = placeWindow(world);
