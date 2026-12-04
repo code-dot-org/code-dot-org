@@ -5,8 +5,10 @@
 `Accordion` and `FAQAccordion` move onto MUI's `Accordion`, `AccordionSummary`
 and `AccordionDetails`. The look goes into a theme override, so a bare
 `Accordion` from `@mui/material` gets it too. A thin wrapper in
-`src/accordion` keeps the legacy `items` API and the legacy behavior. It ships
-as `MuiAccordion` and `MuiFAQAccordion` beside the untouched legacy names.
+`src/accordion` keeps the legacy `items` API and the legacy behavior. It shipped
+as `MuiAccordion` and `MuiFAQAccordion` beside the untouched legacy names;
+step 4 (RE-231) deleted the legacy source and gave the wrapper the plain names.
+Sections up to Deviations record the plan as executed under the old names.
 The two consumers, `TutorVideoDialog.jsx` and `ChallengeDialog.tsx`, move
 by hand in one stacked PR.
 
@@ -346,7 +348,7 @@ Not fixed:
 
 The wrapper keeps these legacy behaviors through `slotProps`. Each row is
 one later PR, after lifecycle step 4 deletes the legacy source; it removes
-one slot prop from `MuiAccordion.tsx` and deletes its row. The status row
+one slot prop from `Accordion.tsx` and deletes its row. The status row
 becomes **Migrated** when the table is empty. No UI-test file selects on
 this component, so none is at risk; the risk is page CSS and screen-reader
 output.
@@ -356,19 +358,6 @@ output.
 | Heading              | No heading; `slotProps.heading.component: 'div'`                  | The summary sits in an `<h3>` (`all: unset`); a heading per item in the page outline. A page rule such as `.x h3` outranks the reset                                                                             | None             |       | yes       | RE-232 |
 | Region               | No `role="region"`, no ids; `slotProps.region.role: undefined`    | `role="region"` on the panel; each open panel becomes a landmark. MUI labels it only from the summary's `id` and `aria-controls` props, so the wrapper must generate both with `useId`, or the region is unnamed | None             |       | no        | RE-233 |
 | Open/close animation | Instant, as native `<details>`; `slotProps.transition.timeout: 0` | `Collapse` animates height (`timeout: 'auto'`); a capture or assertion right after a click must wait for the transition                                                                                          | None             |       | yes       | RE-234 |
-
-## Story gaps
-
-These states render in no DSCO story, so they have no twin. The finish
-workflow adds each as an MUI story when it deletes the legacy source.
-
-| State                                                   | Why                                                                                                                                                                   |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Expanded items, Light and Dark, string and rich content | The chevron flip, the summary's bottom border, the `& > p` padding and the rich-text color fix show only open; the gate sees them only in the extra `-open-` captures |
-| Hover on a summary                                      | The hover background and chevron color sit over MUI's `transition` and background rules; a lost override passes every closed capture                                  |
-| Focus-visible (Tab onto a summary in a play function)   | The ring comes only from the root's `:has(.Mui-focusVisible)` rule, and MUI's own focus background must stay cancelled                                                |
-| A ReactNode label                                       | `font: inherit` on the `<button>` decides its font; every story uses string labels, which set their own                                                               |
-| A label that wraps to two lines                         | Only then does the summary's `alignItems: 'center'` show: without it the chevron sits at the top; every story label fits one line                                     |
 
 ## Consumer chunks
 
@@ -514,3 +503,37 @@ Accordion under "Use MUI" and gives the wrapper's import.
 `apps/.eslintrc.js` bans the legacy names at
 `@code-dot-org/component-library/accordion` and at its `faqAccordion` path
 through `importNames`, because the `Mui` names ship at the same paths.
+
+Legacy source deleted (RE-231, lifecycle step 4): the DSCO `Accordion.tsx`,
+`faqAccordion/FAQAccordion.tsx`, `accordion.module.scss`, their tests and
+their stories are gone, and the wrapper files took their names
+(`MuiAccordion.tsx` is now `Accordion.tsx`, `muiAccordion.module.scss` is now
+`accordion.module.scss`, `faqAccordion/MuiFAQAccordion.tsx` is now
+`faqAccordion/FAQAccordion.tsx`, and the same for the tests and stories). The
+`accordion` entry exports `Accordion`, `AccordionProps`, `AccordionItem`,
+`FAQAccordion`, `FAQAccordionProps` and `default` (`Accordion`); the
+`faqAccordion` entry exports `FAQAccordion`, `FAQAccordionProps`,
+`FAQAccordionItem` and `default` (`FAQAccordion`). The `Mui` names went in the
+same change, as the policy says. Inside `Accordion.tsx`, `MuiAccordion` and
+`MuiAccordionProps` are MUI's own `Accordion` and its props, imported under
+those names. The two consumers moved by hand, the import and the JSX name;
+no codemod was written, for the reason under Codemod. `apps/.eslintrc.js` no
+longer restricts imports from either path. A `no-restricted-syntax` rule
+there rejects a `Mui` name imported from either path, so a branch that still
+imports `MuiAccordion` from the package fails lint with the plain names in
+the message; ESLint's import rules alone do not flag a missing name in a
+`.jsx` file. Behavior is unchanged: the three `slotProps` that keep the
+legacy heading, region and animation are as they were, as are the theme
+override and the root's generated class (`_accordion_1jufn_1` before and
+after). The stories are titled `DesignSystem/Accordion/Accordion` and
+`DesignSystem/Accordion/FAQAccordion` (ids `designsystem-accordion-accordion--*`
+and `designsystem-accordion-faqaccordion--*`). The DSCO ids
+(`designsystem-accordion--*`, `designsystem-accordion-faq-accordion--*`) do
+not return: those titles broke the `DesignSystem/<Component>/<Name>`
+convention. Five stories cover the former Story gaps: `ExpandedLightAndDark`,
+`HoveredSummary`, `FocusVisibleSummary`, `ReactNodeLabel` and
+`WrappingLabel`. Each fails when the override it guards is removed.
+`HoveredSummary` reads the `:hover` rules from the page's style sheets,
+because a play function cannot move the pointer, so its capture shows no
+hover. `WrappingLabel` pins a centered chevron; `ButtonBase` already sets
+`align-items: center`, and the override repeats it.
