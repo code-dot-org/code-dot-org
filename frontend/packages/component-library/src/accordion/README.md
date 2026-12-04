@@ -25,6 +25,16 @@ That bare MUI `Accordion` gets the same look from the theme. Pass the
 chevron as its `expandIcon`; the theme colors and flips it:
 
 ```tsx
+import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+import {
+  Accordion as MuiAccordion,
+  AccordionDetails,
+  AccordionSummary,
+  Typography,
+} from '@mui/material';
+```
+
+```tsx
 <MuiAccordion>
   <AccordionSummary
     id="faq-1-summary"

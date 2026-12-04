@@ -2,8 +2,8 @@ import {accordionSummaryClasses} from '@mui/material/AccordionSummary';
 import type {Components, Theme} from '@mui/material/styles';
 
 /**
- * Styles for MUI's Accordion, AccordionSummary and AccordionDetails. Values
- * reproduce the deleted DSCO accordion's sheet. The override is global; the
+ * Styles for MUI's Accordion, AccordionSummary and AccordionDetails. The
+ * override is global; the
  * legacy behavior (no heading, no region role, no animation) lives in the
  * Accordion wrapper (src/accordion/Accordion.tsx), not here.
  */

@@ -5,8 +5,10 @@
 `Accordion` and `FAQAccordion` move onto MUI's `Accordion`, `AccordionSummary`
 and `AccordionDetails`. The look goes into a theme override, so a bare
 `Accordion` from `@mui/material` gets it too. A thin wrapper in
-`src/accordion` keeps the legacy `items` API and the legacy behavior. It ships
-as `MuiAccordion` and `MuiFAQAccordion` beside the untouched legacy names.
+`src/accordion` keeps the legacy `items` API and the legacy behavior. It shipped
+as `MuiAccordion` and `MuiFAQAccordion` beside the untouched legacy names;
+step 4 (RE-231) deleted the legacy source and gave the wrapper the plain names.
+Sections up to Deviations record the plan as executed under the old names.
 The two consumers, `TutorVideoDialog.jsx` and `ChallengeDialog.tsx`, move
 by hand in one stacked PR.
 
@@ -346,7 +348,7 @@ Not fixed:
 
 The wrapper keeps these legacy behaviors through `slotProps`. Each row is
 one later PR, after lifecycle step 4 deletes the legacy source; it removes
-one slot prop from `MuiAccordion.tsx` and deletes its row. The status row
+one slot prop from `Accordion.tsx` and deletes its row. The status row
 becomes **Migrated** when the table is empty. No UI-test file selects on
 this component, so none is at risk; the risk is page CSS and screen-reader
 output.
@@ -528,7 +530,7 @@ after). The stories are titled `DesignSystem/Accordion/Accordion` and
 and `designsystem-accordion-faqaccordion--*`). The DSCO ids
 (`designsystem-accordion--*`, `designsystem-accordion-faq-accordion--*`) do
 not return: those titles broke the `DesignSystem/<Component>/<Name>`
-convention. Five stories cover the Story gaps rows: `ExpandedLightAndDark`,
+convention. Five stories cover the former Story gaps: `ExpandedLightAndDark`,
 `HoveredSummary`, `FocusVisibleSummary`, `ReactNodeLabel` and
 `WrappingLabel`. Each fails when the override it guards is removed.
 `HoveredSummary` reads the `:hover` rules from the page's style sheets,

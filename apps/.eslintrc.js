@@ -217,7 +217,7 @@ module.exports = {
       'error',
       {
         selector:
-          "ImportDeclaration:matches([source.value='@code-dot-org/component-library/accordion'], [source.value='@code-dot-org/component-library/accordion/faqAccordion']) > :matches(ImportSpecifier[imported.name=/^Mui/], ImportSpecifier[local.name=/^Mui/], ImportDefaultSpecifier[local.name=/^Mui/])",
+          "ImportDeclaration:matches([source.value='@code-dot-org/component-library/accordion'], [source.value='@code-dot-org/component-library/accordion/faqAccordion']) > :matches(ImportSpecifier[imported.name=/^Mui/], ImportSpecifier[local.name=/^Mui/], ImportDefaultSpecifier[local.name=/^Mui/]), ExportNamedDeclaration:matches([source.value='@code-dot-org/component-library/accordion'], [source.value='@code-dot-org/component-library/accordion/faqAccordion']) > ExportSpecifier:matches([local.name=/^Mui/], [exported.name=/^Mui/])",
         message:
           "The package's accordion wrappers keep their plain names: Accordion, FAQAccordion, AccordionProps, AccordionItem, FAQAccordionProps, FAQAccordionItem. MuiAccordion names MUI's own part: import {Accordion as MuiAccordion} from '@mui/material'.",
       },
