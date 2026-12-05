@@ -42,6 +42,7 @@ import {DEPTHS_SPEC} from './depths';
 import {FLAPPY_SPEC} from './flappy';
 import {interfaceKit} from './interfaceKit';
 import {JETPACK_SPEC} from './jetpack';
+import {MANY_MAPS_COUNT, MANY_MAPS_SPEC} from './manyMaps';
 import {METEORS_SPEC} from './meteors';
 import {NOVEL} from './novel';
 import {SOKOBAN} from './sokoban';
@@ -70,6 +71,7 @@ export const WORLD_SCENARIO_TAGS = [
   'interface',
   'app',
   'empty',
+  'many-maps',
 ] as const;
 
 export type WorldScenarioTag = (typeof WORLD_SCENARIO_TAGS)[number];
@@ -445,6 +447,16 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- The write screen\u2019s buttons raise `save` and `cancel`, which ' +
       'the Main Screen declares and its code answers, so moving a button ' +
       'rewires nothing',
+  },
+  'many-maps': {
+    name: 'Many Maps',
+    description:
+      `Depths with ${MANY_MAPS_COUNT} levels of 200 actors each: for ` +
+      'measuring what a large project costs to build and start.',
+    source: withViewport(buildProject(MANY_MAPS_SPEC).source),
+    instructions:
+      '## Many Maps\n\nDepths, with more levels than any lesson has. ' +
+      'Only the first is shown; the rest are there to be built.',
   },
   empty: {
     name: 'Empty',

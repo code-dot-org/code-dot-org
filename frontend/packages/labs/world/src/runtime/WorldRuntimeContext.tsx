@@ -378,6 +378,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     }
     // Generate JavaScript for any Blockly (.rule/.actor) files before compiling.
     let compileFiles: Record<string, string>;
+    performance.mark('world:generate-start');
     try {
       compileFiles = generateBlocklyFiles(files);
     } catch (error) {
@@ -404,10 +405,10 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     }
     const mine = ++generation.current;
     setStatus('compiling');
-    // Perf marks bracket the two expensive boot stages so boot time is
+    // Perf marks bracket the expensive boot stages so boot time is
     // measurable without DevTools (whose wasm de-optimization inflates the
-    // esbuild compile ~20x, swamping every other cost). `compile` spans the
-    // esbuild-wasm bundle; `running` fires once the game is live. The demo reads
+    // esbuild compile ~20x, swamping every other cost). `generate` is the
+    // Blockly step before it, `compile` spans the esbuild-wasm bundle; `running` fires once the game is live. The demo reads
     // these; they are cheap and safe to keep in production for RUM.
     performance.mark('world:compile-start');
     try {
