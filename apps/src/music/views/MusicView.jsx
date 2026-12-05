@@ -237,8 +237,10 @@ export class UnconnectedMusicView extends React.Component {
   levelChangeRequested = () => {
     if (this.props.levelProperties?.appName === 'music') {
       this.stopSong();
-      // A sound preview sets the page's audio session type, and only stopping
-      // the player resets it.
+      // this.stopSong() does nothing unless a song is playing, but a preview
+      // also sets the page's audio session type to 'playback' (see
+      // setAudioSessionType in ToneJSPlayer.ts), and only stopping the player
+      // sets it back.
       this.player.stopSong();
       this.setState({
         hasLoadedInitialSounds: false,
