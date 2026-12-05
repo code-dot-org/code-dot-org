@@ -108,3 +108,12 @@ export const followPictures = (
   next: MultiFileSource,
   previous: MultiFileSource,
 ): MultiFileSource => followOwners(next, previous, PICTURES);
+
+/** The owners whose kept pictures went with them in this file operation. */
+export const droppedPictures = (
+  next: MultiFileSource,
+  previous: MultiFileSource,
+): string[] =>
+  Object.keys(previous.files).filter(
+    id => !next.files[id] && keptPicture(previous, id),
+  );

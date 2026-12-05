@@ -76,9 +76,14 @@ export class PlaceField extends Blockly.FieldDropdown {
     }
     void requestPlacePick(this.places, String(this.getValue() ?? '')).then(
       chosen => {
-        if (chosen !== undefined && this.getSourceBlock()) {
+        if (!this.getSourceBlock()) {
+          return;
+        }
+        if (chosen !== undefined) {
           this.setValue(chosen);
         }
+        // Chosen or canceled, the keyboard carries on from the field.
+        Blockly.getFocusManager().focusNode(this);
       },
     );
   }

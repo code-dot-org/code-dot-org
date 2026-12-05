@@ -11,7 +11,9 @@ export interface DrawnPicture {
 
 let kept: Record<string, string> = {};
 const drawn = new Map<string, DrawnPicture>();
+const lost = new Set<string>();
 const listeners = new Set<() => void>();
+const droppers = new Set<(fileIds: string[]) => void>();
 
 const tell = () => listeners.forEach(listener => listener());
 
@@ -47,6 +49,36 @@ export function setDrawnPicture(fileId: string, picture: DrawnPicture): void {
 export const drawnPicture = (fileId: string): DrawnPicture | undefined =>
   drawn.get(fileId);
 
+/** Mark a kept picture whose image would not load, so it is drawn again. */
+export function setPictureLost(fileId: string, isLost: boolean): void {
+  if (lost.has(fileId) !== isLost) {
+    if (isLost) {
+      lost.add(fileId);
+    } else {
+      lost.delete(fileId);
+    }
+    tell();
+  }
+}
+
+/** Whether the file's kept picture would not load. */
+export const isPictureLost = (fileId: string): boolean => lost.has(fileId);
+
+/** Be told which owners' pictures a file operation dropped. */
+export function onPicturesDropped(
+  listener: (fileIds: string[]) => void,
+): () => void {
+  droppers.add(listener);
+  return () => droppers.delete(listener);
+}
+
+/** Say that these owners went, and their pictures with them. */
+export function dropPictures(fileIds: string[]): void {
+  if (fileIds.length > 0) {
+    droppers.forEach(listener => listener(fileIds));
+  }
+}
+
 /** What the file looks like: drawn this session, else kept, else nothing. */
 export const pictureOf = (fileId: string): string | undefined =>
-  drawn.get(fileId)?.dataUrl ?? kept[fileId];
+  drawn.get(fileId)?.dataUrl ?? (lost.has(fileId) ? undefined : kept[fileId]);

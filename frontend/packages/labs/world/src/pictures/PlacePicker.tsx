@@ -1,5 +1,5 @@
 // The Maps or Screens picker a `load map` or `show screen` field opens
-// (`blockly/extensions/placePicture`), answered once for the whole lab, so a
+// (`blockly/fields/placeField`), answered once for the whole lab, so a
 // field in any editor gets it. New makes a place and chooses it unopened; a
 // screen may also be imported from the shelf.
 

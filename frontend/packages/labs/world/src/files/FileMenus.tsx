@@ -897,9 +897,12 @@ export const FileMenus = () => {
       // REPLACED, not edited, as a rename is: the map open beside the
       // palette still holds the placements this takes away, and only a new
       // epoch makes it read its file again (`replaceSources`).
+      const before = live.current;
+      const after = deleteFile(withoutPlacementsOf(before, path), fileId);
       replaceSources({
         ...currentSources,
-        source: deleteFile(withoutPlacementsOf(live.current, path), fileId),
+        // As the tree's delete does, so the actor's picture goes with it.
+        source: config.reconcileSource?.(after, before) ?? after,
       });
       return named;
     });

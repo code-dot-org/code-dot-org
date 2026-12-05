@@ -512,8 +512,8 @@ below, and are listed last.
   the place's picture beside its name; the picture adds nothing a reader
   needs, and the name is what the field says. The picker it opens is the
   Maps or Screens dialog, tiles that are buttons with the place's name.
-- OPEN: where focus goes when the picker is closed from the keyboard, back
-  to the field or elsewhere, has not been checked.
+- **Focus returns to the field** when the picker closes, chosen or
+  canceled, so the keyboard carries on from where it was.
 
 ### A hat's menus as chips (EVENTS.md, "Whose event")
 

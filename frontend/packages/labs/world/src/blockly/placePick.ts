@@ -1,5 +1,5 @@
 // Asking the lab for a map or a screen: what a MAP or a SCREEN field does when
-// pressed, in place of its menu (`extensions/placePicture`). The editor
+// pressed, in place of its menu (`fields/placeField`). The editor
 // answers with the Maps or Screens picker, the one the Maps mode opens.
 
 /** Which places to choose among. */

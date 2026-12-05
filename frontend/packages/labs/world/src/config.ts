@@ -14,7 +14,8 @@ import {HIDDEN_FILE_TYPES} from './files/hiddenFiles';
 import {ImageFileEditor} from './imageEditor/ImageFileEditor';
 import {MapEditor} from './mapEditor/MapEditor';
 import {ScreenEditor} from './mapEditor/ScreenEditor';
-import {followPictures} from './pictures/pictureFiles';
+import {droppedPictures, followPictures} from './pictures/pictureFiles';
+import {dropPictures} from './pictures/pictureRegistry';
 import {whyKeepFile} from './rules/deleteGuard';
 import {RuleFileEditor} from './rules/editor/RuleEditor';
 import {StyleFileEditor} from './styles/StyleFileEditor';
@@ -89,10 +90,13 @@ export const worldConfig: Partial<CodebridgeConfig> = {
   hiddenFileTypes: HIDDEN_FILE_TYPES,
   // A `.sheet` is hidden, so nothing can move, rename or delete it by hand: it
   // goes wherever its `.png` goes, in the same write (appearance/sheetCompanions).
-  // …and a Screen's or Map's `.picture` goes wherever its place goes
-  // (mapEditor/placePicture).
-  reconcileSource: (next, previous) =>
-    followPictures(followImages(next, previous), previous),
+  // …and a `.picture` wherever its owner goes; a deleted owner's uploaded
+  // image is removed from the asset store too (pictures/PictureKeeper).
+  reconcileSource: (next, previous) => {
+    const reconciled = followPictures(followImages(next, previous), previous);
+    dropPictures(droppedPictures(reconciled, previous));
+    return reconciled;
+  },
   // The tree's delete asks what the rules panel asks: a rule another rule
   // requires cannot go, and the refusal says which (rules/deleteGuard). Two
   // routes to the same act, one answer.

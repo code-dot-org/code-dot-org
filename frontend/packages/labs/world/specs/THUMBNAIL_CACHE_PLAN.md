@@ -32,9 +32,11 @@ through a rename or a delete as a `.sheet` follows its image
 
 ## What a fingerprint covers
 
-- **An actor:** its file, the files it acts like, and the images they name.
-  A rule whose change alters how the actor is drawn is not covered; the
-  picture catches up when the actor next changes.
+- **An actor:** its file, the files it acts like, the project rules whose
+  traits they elect, and the images they name. A built-in rule ships with the
+  lab and cannot change under a picture. A rule that only another rule
+  requires, or one that reaches the actor without a trait, is not covered;
+  the picture catches up when the actor next changes.
 - **A map or a screen:** its file, and the fingerprints of the actors it
   places.
 
@@ -102,10 +104,12 @@ Dec 2026, in the order above.
   `createNewFile` numbers a file one past the highest id; the file acts now
   give what it adds a random id (`projectWrite.withRandomIds`).
 
+A deleted owner's image is removed from the asset store, from the tree's
+delete and the palette's alike (`config.reconcileSource` tells
+`PictureKeeper`). A version restored afterward brings back a record whose
+image is gone; every kept image is tried once a session, and one that does
+not load is drawn again as if stale.
+
 OPEN:
 
-- A fingerprint does not cover a rule that changes how an actor is drawn,
-  as decided above.
-- A picture's asset stays in the store when its owner is deleted; only the
-  record goes.
 - Nothing yet ships the starter's and the stock shelf's pictures pre-drawn.

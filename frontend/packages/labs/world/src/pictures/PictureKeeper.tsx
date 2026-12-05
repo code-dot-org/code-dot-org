@@ -7,7 +7,7 @@
 // is, and uploaded beside its owner. Where nothing can be uploaded — no
 // project to keep it in, or a read-only one — it is shown for the session.
 
-import {useEffect, useMemo, useRef} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 
 import {DashboardApiClient} from '@code-dot-org/core/api';
 import type {MultiFileSource} from '@code-dot-org/core/api';
@@ -31,8 +31,11 @@ import {
 } from './pictureFiles';
 import {
   drawnPicture,
+  isPictureLost,
+  onPicturesDropped,
   setDrawnPicture,
   setKeptPictures,
+  setPictureLost,
 } from './pictureRegistry';
 
 /** How long the project must be still before pictures are drawn. */
@@ -61,7 +64,10 @@ export async function drawStale(
   const places: string[] = [];
   for (const fileId of owners) {
     const fingerprint = fingerprintOf(source, fileId);
-    if (keptPicture(source, fileId)?.fingerprint === fingerprint) {
+    if (
+      keptPicture(source, fileId)?.fingerprint === fingerprint &&
+      !isPictureLost(fileId)
+    ) {
       continue;
     }
     const drawn = drawnPicture(fileId);
@@ -110,6 +116,18 @@ export async function drawStale(
   return fresh;
 }
 
+/** The kept addresses already tried this session. */
+const probed = new Set<string>();
+
+/** Whether the image at `url` loads. */
+const loads = (url: string): Promise<boolean> =>
+  new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => resolve(true);
+    image.onerror = () => resolve(false);
+    image.src = url;
+  });
+
 /** One picture uploaded, and where it now is; nothing when it would not go. */
 async function upload(
   channelId: string,
@@ -141,6 +159,8 @@ export function PictureKeeper() {
   const ask = useRef(getActorInfo);
   ask.current = getActorInfo;
   const source = currentSources.source;
+  // Bumped when a kept picture turns out not to load, to draw it again.
+  const [lostCount, setLostCount] = useState(0);
 
   // The kept pictures, shown at once; an actor's only where the sandbox has
   // drawn none yet this session.
@@ -155,7 +175,36 @@ export function PictureKeeper() {
         ),
       ),
     );
+    // An image removed from the store, then brought back by a restored
+    // version, is drawn again rather than shown broken.
+    for (const [id, url] of Object.entries(urls)) {
+      if (!probed.has(url)) {
+        probed.add(url);
+        void loads(url).then(ok => {
+          if (!ok) {
+            setPictureLost(id, true);
+            setLostCount(count => count + 1);
+          }
+        });
+      }
+    }
   }, [source]);
+
+  // A deleted owner's image is removed from the store as well.
+  useEffect(
+    () =>
+      onPicturesDropped(fileIds => {
+        if (!channelId || isReadOnly) {
+          return;
+        }
+        for (const fileId of fileIds) {
+          DashboardApiClient.assets
+            .remove({channelId, filename: pictureAssetName(fileId)})
+            .catch(() => undefined);
+        }
+      }),
+    [channelId, isReadOnly],
+  );
 
   const signature = useMemo(() => projectSignature(source), [source]);
   useEffect(() => {
@@ -179,11 +228,13 @@ export function PictureKeeper() {
           return;
         }
         const now = latest.current;
-        const next = kept.reduce(
-          (held, {fileId, kept: picture}) =>
-            picture ? withPicture(held, fileId, picture) : held,
-          now.source,
-        );
+        const next = kept.reduce((held, {fileId, kept: picture}) => {
+          if (!picture) {
+            return held;
+          }
+          setPictureLost(fileId, false);
+          return withPicture(held, fileId, picture);
+        }, now.source);
         if (next !== now.source) {
           updateSources({...now, source: next});
         }
@@ -193,7 +244,7 @@ export function PictureKeeper() {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [signature, hasCompiled, channelId, isReadOnly, updateSources]);
+  }, [signature, hasCompiled, channelId, isReadOnly, updateSources, lostCount]);
 
   return null;
 }

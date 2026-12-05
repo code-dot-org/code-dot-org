@@ -4,6 +4,7 @@
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {actorDataOf} from '../actors/actorData';
+import {heldRules} from '../rules/removeRule';
 import {filePath, pathAt, refAt} from '../runtime/projectFiles';
 
 import {isPicture} from './pictureFiles';
@@ -30,7 +31,47 @@ const imagesNamedIn = (source: MultiFileSource, text: string): string =>
     .sort()
     .join('\n');
 
-/** An actor's: its file, the files it acts like, and the images they name. */
+/** The rule a trait reference names, `Gravity#Falls` → `Gravity`. */
+const ruleOfTrait = (trait: string): string | undefined => {
+  const hash = trait.indexOf('#');
+  return hash > 0 ? trait.slice(0, hash) : undefined;
+};
+
+const heldRuleFiles = new WeakMap<MultiFileSource, Map<string, string>>();
+
+/** The project's rule files, by the name a trait reference uses. */
+function ruleFilesByName(source: MultiFileSource): Map<string, string> {
+  let byName = heldRuleFiles.get(source);
+  if (!byName) {
+    byName = new Map(heldRules(source).map(rule => [rule.name, rule.fileId]));
+    heldRuleFiles.set(source, byName);
+  }
+  return byName;
+}
+
+/** The contents of the project rules whose traits these actors elect. */
+function rulesElectedIn(source: MultiFileSource, actors: string[]): string {
+  const byName = ruleFilesByName(source);
+  const names = new Set(
+    actors.flatMap(contents =>
+      (actorDataOf(contents)?.traits ?? []).flatMap(
+        trait => ruleOfTrait(trait) ?? [],
+      ),
+    ),
+  );
+  return [...names]
+    .sort()
+    .flatMap(name => {
+      const id = byName.get(name);
+      return id ? [source.files[id]?.contents ?? ''] : [];
+    })
+    .join('\n');
+}
+
+/**
+ * An actor's: its file, the files it acts like, the project rules whose
+ * traits they elect, and the images they name.
+ */
 function actorFingerprint(
   source: MultiFileSource,
   fileId: string,
@@ -48,7 +89,7 @@ function actorFingerprint(
         : refAt(source, pathAt(source, parent))
       : undefined;
   }
-  const text = parts.join('\n');
+  const text = `${parts.join('\n')}\n${rulesElectedIn(source, parts)}`;
   return hashText(`${text}\n${imagesNamedIn(source, text)}`);
 }
 

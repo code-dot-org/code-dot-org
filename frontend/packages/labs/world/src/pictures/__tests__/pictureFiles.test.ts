@@ -15,6 +15,7 @@ import {
 import {projectSignature} from '../../runtime/projectSignature';
 import {fingerprintOf} from '../fingerprint';
 import {
+  droppedPictures,
   followPictures,
   keptPicture,
   keptPictureUrls,
@@ -99,6 +100,8 @@ describe('a kept picture', () => {
     delete rest['1'];
     const deleted = followPictures({...pictured, files: rest}, pictured);
     expect(Object.keys(deleted.files)).toEqual([]);
+    expect(droppedPictures(deleted, pictured)).toEqual(['1']);
+    expect(droppedPictures(renamed, pictured)).toEqual([]);
   });
 });
 
@@ -121,6 +124,19 @@ describe('a picture’s fingerprint', () => {
       source.files[coin].contents.replace('"Coin"', '"Gold"'),
     );
     expect(fingerprintOf(changed, coin)).not.toBe(fingerprintOf(source, coin));
+  });
+
+  it('changes with a project rule whose trait the actor elects, and no other', () => {
+    const rule = (name: string) =>
+      Object.values(source.files).find(file => file.name === name)!.id;
+    const touched = (id: string) =>
+      edited(id, `${source.files[id].contents}\n`);
+    const collection = touched(rule('collect.rule'));
+    expect(fingerprintOf(collection, coin)).not.toBe(
+      fingerprintOf(source, coin),
+    );
+    const gravity = touched(rule('gravity.rule'));
+    expect(fingerprintOf(gravity, coin)).toBe(fingerprintOf(source, coin));
   });
 
   it('changes a map’s when a kind it places changes', () => {
