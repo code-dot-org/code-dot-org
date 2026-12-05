@@ -56,6 +56,8 @@ interface ColorPickerProps {
   onOpen?: () => void;
   // Escape closed the popover: any color tried in it has been put back.
   onCancel?: () => void;
+  // Nothing opens the popover, and an open one closes.
+  disabled?: boolean;
 }
 
 /**
@@ -76,8 +78,14 @@ const ColorPicker: React.FunctionComponent<ColorPickerProps> = ({
   palette,
   onOpen,
   onCancel,
+  disabled = false,
 }) => {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (disabled) {
+      setOpen(false);
+    }
+  }, [disabled]);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const paletteRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -149,7 +157,7 @@ const ColorPicker: React.FunctionComponent<ColorPickerProps> = ({
   // focus ring.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || open) {
+      if (disabled || e.metaKey || e.ctrlKey || e.altKey || open) {
         return;
       }
       const target = e.target as HTMLElement | null;
@@ -175,7 +183,7 @@ const ColorPicker: React.FunctionComponent<ColorPickerProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, openPicker]);
+  }, [open, openPicker, disabled]);
 
   // Close on any pointerdown outside the picker. No focus restore: the
   // press is about to focus whatever was clicked.
@@ -321,6 +329,7 @@ const ColorPicker: React.FunctionComponent<ColorPickerProps> = ({
           : {backgroundColor: `rgb(${color[0]}, ${color[1]}, ${color[2]})`}
       }
       onClick={() => (open ? setOpen(false) : openPicker())}
+      disabled={disabled}
       aria-label="Choose color (C)"
       aria-haspopup="true"
       aria-expanded={open}

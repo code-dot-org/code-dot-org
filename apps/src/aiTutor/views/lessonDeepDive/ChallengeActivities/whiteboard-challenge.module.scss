@@ -6,17 +6,32 @@
   min-height: 0;
 }
 
-// The canvas grows to fill the wrapper. ReactFlow/Excalidraw size themselves
-// to this parent, which flexbox resolves to a definite height.
+// Toolbar over the board. The pixel editor's host element is display:
+// contents, so the toolbar and the board are this column's own children.
 .whiteboardPane {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  padding: 8px;
 }
 
-// Fills the pane while the starter image loads, so the canvas mounts once with
-// the starter node already in place (initialNodes is read only at mount).
+// Disabling the fieldset disables every button in the toolbar at once.
+.toolbar {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
+// The editor sizes the board to fit this box, so it must take the
+// remaining height.
+.board {
+  flex: 1;
+  min-height: 0;
+}
+
 .starterLoading {
   display: flex;
   align-items: center;
@@ -27,10 +42,16 @@
 }
 
 .audioContainer {
+  padding: 0 8px 8px;
+}
+
+.srOnly {
   position: absolute;
-  bottom: 0;
-    left: 0;
-    right: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .submitError {

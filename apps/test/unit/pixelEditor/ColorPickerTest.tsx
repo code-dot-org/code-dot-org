@@ -78,3 +78,38 @@ describe('ColorPicker with a palette', () => {
     expect(screen.getByRole('group', {name: 'Colors'})).toBeTruthy();
   });
 });
+
+describe('ColorPicker when disabled', () => {
+  it('does not open from the color square or the C key', () => {
+    render(
+      <ColorPicker
+        color={RED}
+        onChange={jest.fn()}
+        palette={PALETTE}
+        disabled
+      />
+    );
+    const square = screen.getByRole('button', {name: 'Choose color (C)'});
+    expect(square).toBeDisabled();
+    fireEvent.click(square);
+    fireEvent.keyDown(document.body, {key: 'c'});
+    expect(screen.queryByRole('group', {name: 'Colors'})).toBeNull();
+  });
+
+  it('closes a popover that was open when it became disabled', () => {
+    const {rerender} = render(
+      <ColorPicker color={RED} onChange={jest.fn()} palette={PALETTE} />
+    );
+    fireEvent.keyDown(document.body, {key: 'c'});
+    expect(screen.getByRole('group', {name: 'Colors'})).toBeTruthy();
+    rerender(
+      <ColorPicker
+        color={RED}
+        onChange={jest.fn()}
+        palette={PALETTE}
+        disabled
+      />
+    );
+    expect(screen.queryByRole('group', {name: 'Colors'})).toBeNull();
+  });
+});

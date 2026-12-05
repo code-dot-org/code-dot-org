@@ -4,88 +4,46 @@ import {
 } from '@code-dot-org/component-library/common/contexts';
 import {AudioRecorder, ExplanationTypes} from '@code-dot-org/lesson-deep-dive';
 import {createTheme, ThemeProvider as MuiThemeProvider} from '@mui/material';
-import {ReactFlowProvider, useReactFlow} from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
-import React, {FC, useEffect, useRef, useState} from 'react';
+import React, {FC, useCallback, useEffect, useRef, useState} from 'react';
 
 import AichatContextManager from '@cdo/apps/aichat/aichatContextManager';
 import {getClientApi} from '@cdo/apps/aichat/api/client';
-import {SketchlabReactFlowNode} from '@cdo/apps/lab2/types';
-import ReactFlowCanvas from '@cdo/apps/sketchlab/reactFlow/components/ReactFlowCanvas';
-import {ReactFlowSketchLabSources} from '@cdo/apps/sketchlab/reactFlow/types';
-import {createSketchSnapshotBlob} from '@cdo/apps/sketchlab/reactFlow/utils/createSketchSnapshotBlob';
+import PixelEditor, {
+  PixelEditorParts,
+  ToolbarItem,
+} from '@cdo/apps/pixelEditor/PixelEditor';
+import {PixelTool} from '@cdo/apps/pixelEditor/toolDefinitions';
+import {RGBA} from '@cdo/apps/pixelEditor/tools';
 import HttpClient from '@cdo/apps/util/HttpClient';
 import {moderateImage} from '@cdo/apps/util/moderateImage';
-import {createUuid} from '@cdo/apps/utils';
 import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
 import {requestEvaluation} from './requestEvaluation';
+import {
+  blankWhiteboard,
+  dataUriToBlob,
+  WHITEBOARD_GROUND,
+  whiteboardWithStarter,
+} from './whiteboardCanvas';
 
 import styles from './whiteboard-challenge.module.scss';
 
-const DEFAULT_SOURCES: ReactFlowSketchLabSources = {
-  source: {nodes: [], edges: []},
-};
-
-// Cap the longer side of the starter image node so a large teacher-provided
-// image lands at a workable size; fitView then frames it.
-const STARTER_IMAGE_MAX_DIMENSION_PX = 600;
-
-// Draws the starter image beneath every node and edge; group nodes use -1.
-const STARTER_IMAGE_Z_INDEX = -1000;
-
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-}
-
-function measureImage(src: string): Promise<{width: number; height: number}> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () =>
-      resolve({width: image.naturalWidth, height: image.naturalHeight});
-    image.onerror = () => reject(new Error('Could not load starter image.'));
-    image.src = src;
-  });
-}
-
-// Loads the starter image and returns a locked image node to seed the canvas
-// with, or null if it can't be fetched. The image is inlined as a data URL so
-// the submission snapshot (html-to-image) captures it without a cross-origin
-// taint; the node is locked so the student draws over the prompt rather than
-// moving or deleting it.
-async function buildStarterImageNode(
-  url: string,
-  altText: string | null
-): Promise<SketchlabReactFlowNode | null> {
-  const response = await fetch(url, {credentials: 'same-origin'});
-  if (!response.ok) {
-    return null;
-  }
-  const dataUrl = await blobToDataUrl(await response.blob());
-  const {width, height} = await measureImage(dataUrl);
-  const scale = Math.min(
-    1,
-    STARTER_IMAGE_MAX_DIMENSION_PX / Math.max(width, height)
-  );
-  return {
-    id: createUuid(),
-    type: 'image',
-    position: {x: 0, y: 0},
-    width: Math.round(width * scale),
-    height: Math.round(height * scale),
-    zIndex: STARTER_IMAGE_Z_INDEX,
-    data: {
-      src: dataUrl,
-      altText: altText ?? 'Starter image',
-      locked: true,
-    },
-  };
-}
+const WHITEBOARD_TOOLS: readonly PixelTool[] = [
+  'pen',
+  'eraser',
+  'bucket',
+  'eyedropper',
+  'rect',
+  'circle',
+];
+const WHITEBOARD_TOOLBAR: readonly (readonly ToolbarItem[])[] = [
+  ['color'],
+  ['pen', 'eraser', 'bucket', 'eyedropper'],
+  ['rect', 'circle'],
+  ['sizes'],
+];
+const WHITEBOARD_BRUSH_SIZES: readonly number[] = [2, 4, 8];
+const WHITEBOARD_START_COLOR: RGBA = [255, 255, 255, 255];
 
 // The subset of ChallengeResponse#summarize(assets_for_upload: true) we
 // consume: the asset id to PUT the whiteboard image bytes to, and the
@@ -102,10 +60,10 @@ const darkTheme = createTheme({
   },
 });
 
-// The canvas's element toolbars read the component-library ThemeContext,
-// which lab2 provides at its app root but the Tutor+ page does not. The
-// provider defaults to Light and takes no initial value, so force Dark to
-// match the deep dive UI.
+// The pixel editor reads the component-library ThemeContext, which lab2
+// provides at its app root but the Tutor+ page does not. The provider
+// defaults to Light and takes no initial value, so force Dark to match the
+// deep dive UI.
 const ForceDarkTheme: FC = () => {
   const {theme, setTheme} = useTheme();
   useEffect(() => {
@@ -120,7 +78,7 @@ interface WhiteboardChallengeProps {
   // Null while ChallengeBox is still fetching the challenge.
   challengeId: number | null;
   // Same-origin path to the challenge's starter image, or null when it has
-  // none. When set, the canvas mounts with the image as a locked node.
+  // none. When set, the board opens with the image drawn on it.
   starterImageUrl: string | null;
   starterImageAltText: string | null;
   submitted: boolean;
@@ -142,8 +100,6 @@ interface WhiteboardChallengeProps {
   resetRef: React.MutableRefObject<(() => void) | null>;
 }
 
-// Split from the default export so useReactFlow (needed by the snapshot
-// capture on submit) runs inside the ReactFlowProvider.
 const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
   challengeId,
   starterImageUrl,
@@ -163,26 +119,21 @@ const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
   submitRef,
   resetRef,
 }) => {
-  // ReactFlowCanvas reports edits through the same updateSources contract
-  // as sketchlab's SourcesContainer; here the drawing lives in local state
-  // until it is captured as an image on submit.
-  const [sources, setSources] =
-    useState<ReactFlowSketchLabSources>(DEFAULT_SOURCES);
-  // Nodes the canvas mounts with. null means "still resolving the starter
-  // image" — the canvas reads initialNodes only at mount, so it must not
-  // render until this settles. Resolves synchronously to [] when there is no
-  // starter image, so the common case never shows the loading state.
-  const [initialNodes, setInitialNodes] = useState<
-    SketchlabReactFlowNode[] | null
-  >(starterImageUrl ? null : []);
+  // The picture the editor opens on; null while the starter image is
+  // being drawn onto the board.
+  const [boardUrl, setBoardUrl] = useState<string | null>(() =>
+    starterImageUrl ? null : blankWhiteboard()
+  );
+  const [edited, setEdited] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
-  // Bumped to remount the canvas with an empty drawing on "Start over".
+  // Bumped to remount the editor on the original board on "Start over".
   const [resetKey, setResetKey] = useState(0);
   const timeoutRef = useRef<NodeJS.Timeout>();
-
-  const reactFlow = useReactFlow();
+  const partsRef = useRef<PixelEditorParts | null>(null);
+  // Receives the PNG from the editor's save, which calls back synchronously.
+  const saveReceiverRef = useRef<((dataUri: string) => void) | null>(null);
 
   const canSubmit =
     !submitted &&
@@ -191,7 +142,7 @@ const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
     ((explanationType === ExplanationTypes.AUDIO && hasRecording) ||
       (explanationType === ExplanationTypes.TEXT &&
         textExplanation !== null)) &&
-    sources.source.nodes.length > 0;
+    edited;
 
   const clientType = AiChatClientTypes.LESSON_DEEP_DIVE;
 
@@ -207,27 +158,46 @@ const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
 
   useEffect(() => {
     if (!starterImageUrl) {
-      setInitialNodes([]);
+      setBoardUrl(blankWhiteboard());
       return;
     }
     let cancelled = false;
-    setInitialNodes(null);
-    buildStarterImageNode(starterImageUrl, starterImageAltText)
-      .then(node => {
+    setBoardUrl(null);
+    whiteboardWithStarter(starterImageUrl)
+      .catch(() => null)
+      .then(url => {
+        // A missing or unreadable starter image just leaves a blank board.
         if (!cancelled) {
-          setInitialNodes(node ? [node] : []);
-        }
-      })
-      .catch(() => {
-        // A missing or unreadable starter image just leaves a blank canvas.
-        if (!cancelled) {
-          setInitialNodes([]);
+          setBoardUrl(url ?? blankWhiteboard());
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [starterImageUrl, starterImageAltText]);
+  }, [starterImageUrl]);
+
+  const handleEditorSave = useCallback((dataUri: string) => {
+    saveReceiverRef.current?.(dataUri);
+  }, []);
+
+  const captureBoard = (): Blob => {
+    const parts = partsRef.current;
+    let dataUri: string | null = null;
+    if (parts?.canSave) {
+      saveReceiverRef.current = uri => {
+        dataUri = uri;
+      };
+      try {
+        parts.save();
+      } finally {
+        saveReceiverRef.current = null;
+      }
+    }
+    if (!dataUri) {
+      throw new Error('Could not capture your drawing.');
+    }
+    return dataUriToBlob(dataUri);
+  };
 
   const transcribeAudio = async (timedOut = false) => {
     if (!recordedBlob) return null;
@@ -244,7 +214,7 @@ const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
     }
   };
 
-  // Snapshot the canvas as a PNG, create the challenge response, and PUT
+  // Capture the board as a PNG, create the challenge response, and PUT
   // the image bytes to the asset upload endpoint (which stores them in S3
   // server-side; the bucket has no CORS rules for direct browser PUTs).
   const handleSubmit = async (): Promise<number | null> => {
@@ -254,10 +224,7 @@ const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const {blob, error} = await createSketchSnapshotBlob(reactFlow);
-      if (error || !blob) {
-        throw new Error(error ?? 'Could not capture your drawing.');
-      }
+      const blob = captureBoard();
 
       // Overlaps transcription. 'error' (moderation unavailable) fails open.
       const moderation = moderateImage(
@@ -326,10 +293,10 @@ const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
     }
   };
 
-  // Clear the drawing (by remounting the canvas) and any pending audio.
+  // Clear the drawing (by remounting the editor) and any pending audio.
   const handleReset = () => {
     setResetKey(key => key + 1);
-    setSources(DEFAULT_SOURCES);
+    setEdited(false);
     setSubmitError(null);
     setRecordedBlob(null);
   };
@@ -354,34 +321,54 @@ const WhiteboardChallengeContent: FC<WhiteboardChallengeProps> = ({
   return (
     <div className={styles.whiteboardChallenge}>
       <div className={styles.whiteboardPane}>
-        {initialNodes === null ? (
+        {boardUrl === null ? (
           <div className={styles.starterLoading}>Loading starter image…</div>
         ) : (
-          <ReactFlowCanvas
+          <PixelEditor
             key={resetKey}
-            updateSources={setSources}
-            initialNodes={initialNodes}
-            initialEdges={[]}
-            initialViewport={undefined}
-            colorMode="dark"
+            imageUrl={boardUrl}
+            opaqueGround={WHITEBOARD_GROUND}
+            tools={WHITEBOARD_TOOLS}
+            toolbarGroups={WHITEBOARD_TOOLBAR}
+            brushSizes={WHITEBOARD_BRUSH_SIZES}
+            startColor={WHITEBOARD_START_COLOR}
+            fit="container"
+            toolbarLayout="row"
             readOnly={submitted}
-            allowImageUpload={false}
-          />
+            onEditedChange={setEdited}
+            onSave={handleEditorSave}
+            canvasClassName={styles.board}
+          >
+            {parts => {
+              partsRef.current = parts;
+              return (
+                <>
+                  <fieldset className={styles.toolbar} disabled={submitted}>
+                    {parts.toolbar}
+                  </fieldset>
+                  {parts.canvas}
+                </>
+              );
+            }}
+          </PixelEditor>
         )}
-        {explanationType === ExplanationTypes.AUDIO && (
-          <div className={styles.audioContainer}>
-            <AudioRecorder
-              isRecording={isRecording}
-              onRecordingChange={setHasRecording}
-              onIsRecordingChange={setIsRecording}
-              recordedBlob={recordedBlob}
-              setRecordedBlob={setRecordedBlob}
-              disabled={submitted}
-              timeLimitSeconds={60}
-            />
-          </div>
+        {starterImageUrl && starterImageAltText && (
+          <p className={styles.srOnly}>Starter image: {starterImageAltText}</p>
         )}
       </div>
+      {explanationType === ExplanationTypes.AUDIO && (
+        <div className={styles.audioContainer}>
+          <AudioRecorder
+            isRecording={isRecording}
+            onRecordingChange={setHasRecording}
+            onIsRecordingChange={setIsRecording}
+            recordedBlob={recordedBlob}
+            setRecordedBlob={setRecordedBlob}
+            disabled={submitted}
+            timeLimitSeconds={60}
+          />
+        </div>
+      )}
       {submitError && <p className={styles.submitError}>{submitError}</p>}
     </div>
   );
@@ -391,9 +378,7 @@ const WhiteboardChallenge: FC<WhiteboardChallengeProps> = props => (
   <MuiThemeProvider theme={darkTheme}>
     <ThemeProvider>
       <ForceDarkTheme />
-      <ReactFlowProvider>
-        <WhiteboardChallengeContent {...props} />
-      </ReactFlowProvider>
+      <WhiteboardChallengeContent {...props} />
     </ThemeProvider>
   </MuiThemeProvider>
 );
