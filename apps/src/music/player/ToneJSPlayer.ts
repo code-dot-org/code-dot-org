@@ -30,6 +30,17 @@ import {generateEffectsKeyString} from './utils';
 
 const EMPTY_EFFECTS_KEY = '';
 
+// By default iOS silences Web Audio when the device is muted. With the
+// 'playback' type it plays anyway, as <audio> and <video> do.
+function playWhenDeviceIsMuted() {
+  const {audioSession} = navigator as Navigator & {
+    audioSession?: {type: string};
+  };
+  if (audioSession) {
+    audioSession.type = 'playback';
+  }
+}
+
 /**
  * A player implementation using the Tone.js library.
  *
@@ -66,6 +77,7 @@ class ToneJSPlayer {
     this.loadingInstruments = {};
     this.currentSequencePreviewTimer = null;
     this.generateEffectBusses();
+    playWhenDeviceIsMuted();
   }
 
   getCurrentPlaybackPosition(): number {
@@ -378,7 +390,7 @@ class ToneJSPlayer {
     this.stopAllSamplers();
   }
 
-  private async startContextIfNeeded() {
+  async startContextIfNeeded() {
     if (getContext().state !== 'running') {
       return start();
     }

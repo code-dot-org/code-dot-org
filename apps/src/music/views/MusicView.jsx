@@ -922,6 +922,7 @@ export class UnconnectedMusicView extends React.Component {
   };
 
   playSong = async () => {
+    this.player.startAudioContext();
     this.setState({
       hasRun: true,
     });

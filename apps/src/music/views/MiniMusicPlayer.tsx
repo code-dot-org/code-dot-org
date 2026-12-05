@@ -62,6 +62,7 @@ const MiniPlayerView: React.FunctionComponent<MiniPlayerViewProps> = ({
   // Optimization: cache code and/or compiled song after played once.
   const onPlaySong = useCallback(
     async (project: Channel) => {
+      playerRef.current?.startAudioContext();
       const blockMode =
         (project.labConfig?.music?.blockMode as ValueOf<typeof BlockMode>) ||
         BlockMode.SIMPLE2;
