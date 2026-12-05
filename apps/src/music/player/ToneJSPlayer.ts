@@ -30,14 +30,14 @@ import {generateEffectsKeyString} from './utils';
 
 const EMPTY_EFFECTS_KEY = '';
 
-// By default iOS silences Web Audio when the device is muted. With the
-// 'playback' type it plays anyway, as <audio> and <video> do.
-function playWhenDeviceIsMuted() {
+// With the default audio session type, 'auto', iOS silences Web Audio when the
+// device is muted. With 'playback' it plays anyway, as <audio> and <video> do.
+function setAudioSessionType(type: 'auto' | 'playback') {
   const {audioSession} = navigator as Navigator & {
     audioSession?: {type: string};
   };
-  if (audioSession) {
-    audioSession.type = 'playback';
+  if (audioSession && audioSession.type !== type) {
+    audioSession.type = type;
   }
 }
 
@@ -77,7 +77,6 @@ class ToneJSPlayer {
     this.loadingInstruments = {};
     this.currentSequencePreviewTimer = null;
     this.generateEffectBusses();
-    playWhenDeviceIsMuted();
   }
 
   getCurrentPlaybackPosition(): number {
@@ -367,6 +366,8 @@ class ToneJSPlayer {
     Transport.cancel();
     Transport.stop();
     this.stopAllPlayers();
+    // The 'playback' type covers the whole page and stops audio from other apps.
+    setAudioSessionType('auto');
   }
 
   cancelPendingEvents() {
@@ -391,6 +392,7 @@ class ToneJSPlayer {
   }
 
   async startContextIfNeeded() {
+    setAudioSessionType('playback');
     if (getContext().state !== 'running') {
       return start();
     }

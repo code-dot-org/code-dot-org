@@ -237,6 +237,9 @@ export class UnconnectedMusicView extends React.Component {
   levelChangeRequested = () => {
     if (this.props.levelProperties?.appName === 'music') {
       this.stopSong();
+      // A sound preview sets the page's audio session type, and only stopping
+      // the player resets it.
+      this.player.stopSong();
       this.setState({
         hasLoadedInitialSounds: false,
         hasRun: false,
@@ -922,7 +925,6 @@ export class UnconnectedMusicView extends React.Component {
   };
 
   playSong = async () => {
-    this.player.startAudioContext();
     this.setState({
       hasRun: true,
     });
@@ -931,6 +933,7 @@ export class UnconnectedMusicView extends React.Component {
       this.props.sendAttemptReport();
     }
     this.player.stopSong();
+    this.player.startAudioContext();
     this.playingTriggers = [];
 
     this.musicBlocklyWorkspace?.hideChaff();

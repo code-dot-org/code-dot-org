@@ -280,7 +280,8 @@ export default class MusicPlayer {
   // Browsers only let a user gesture start audio. Call this from the gesture's
   // handler, before any await.
   startAudioContext() {
-    this.audioPlayer.startContextIfNeeded();
+    // A failed start is tried again when playback begins.
+    this.audioPlayer.startContextIfNeeded().catch(() => {});
   }
 
   /**
