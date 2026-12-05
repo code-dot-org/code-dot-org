@@ -17,7 +17,7 @@ and redirects stay on it.
 | When | What runs |
 | --- | --- |
 | Container creation | `on-create.sh` installs Git hooks. `update-content.sh` then pulls the Git LFS files, installs Yarn dependencies in `apps/` and `frontend/`, and runs the builds the dev servers repeat at start, so their caches are full. A Codespaces prebuild caches both, and a codespace made from one reruns `update-content.sh` for newer commits. |
-| Each devcontainer start | `post-start.sh` runs `rake build` with seeding and the apps and studio builds disabled. It starts the apps server (`yarn start --rspack` in `apps/`) and Vite (`yarn dev` in `frontend/`) in the background first, and Rails (`bin/dashboard-server`) once the build is done. Their logs are in `/tmp`, and an attached editor shows them in a terminal. |
+| Each devcontainer start | `post-start.sh` runs `rake build` with seeding and the apps and studio builds disabled. It starts the apps server (`yarn start --rspack` in `apps/`) and Vite (`yarn dev` in `frontend/`) in the background first, and Rails (`bin/dashboard-server`) once the build is done. Their logs are in `/tmp`, and an attached editor shows them in a terminal. `/tmp/site-ready.log` gets a `Ready:` line with the site address once both the apps server and Rails answer. |
 
 Compose starts MySQL, Redis, and Silo. Silo emulates AWS S3 since
 devcontainers do not have access to AWS and CodeAI secrets. MySQL defaults

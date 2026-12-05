@@ -15,7 +15,7 @@
   "postStartCommand": ".devcontainer/post-start.sh",
 
   // post-start.sh detaches the dev servers; this shows their output.
-  "postAttachCommand": "tail -F /tmp/dashboard-server.log /tmp/apps-dev-server.log /tmp/frontend-dev-server.log",
+  "postAttachCommand": "tail -F /tmp/dashboard-server.log /tmp/apps-dev-server.log /tmp/frontend-dev-server.log /tmp/site-ready.log",
 
   // Minimum requirements for CodeAI on Codespaces.
   "hostRequirements": {
