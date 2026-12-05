@@ -69,6 +69,7 @@ const MiniPlayerView: React.FunctionComponent<MiniPlayerViewProps> = ({
       installFunctionBlocks(blockMode);
 
       playerRef.current?.stopSong();
+      playerRef.current?.startAudioContext();
 
       // If there is a pack ID, give the player its BPM and key.
       const currentLibrary = MusicLibrary.getInstance();
