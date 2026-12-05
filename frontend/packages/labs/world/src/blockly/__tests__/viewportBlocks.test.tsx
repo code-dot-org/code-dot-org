@@ -100,29 +100,27 @@ const FILES = {
 };
 
 describe('the Main Screen’s module', () => {
-  it('registers every map the project holds, with the kinds it places', async () => {
+  it('registers every map the project holds by id and name, importing none without code', async () => {
     refreshProjectDropdowns(FILES, [], {}, []);
     const ref = createRef<BlocklyGeneratorHandle>();
     render(<BlocklyGenerator ref={ref} />);
     await new Promise(resolve => setTimeout(resolve, 50));
     const js = ref.current!.generate(SCREEN, 'screens/main.screen');
 
-    expect(js).toContain('import MapsLevel1 from "maps/level1";');
+    expect(js).not.toContain('from "maps/level1"');
     expect(js).toContain('world.define("actors/coin", ActorsCoin);');
     // …by its key and the name it is found by (`World.mapKeyFor`).
-    expect(js).toContain(
-      'world.defineMap("maps/level1", MapsLevel1, "Level1");',
-    );
+    expect(js).toContain('world.nameMap("maps/level1", "Level1");');
     // …and loads the World's map before it places the screen, so a camera
     // the screen aims finds what the level holds (specs/ONE_WORLD_PLAN.md).
     expect(js.indexOf('world.loadWorldMap("maps/level1");')).toBeGreaterThan(
-      js.indexOf('world.defineMap("maps/level1"'),
+      js.indexOf('world.nameMap("maps/level1"'),
     );
     expect(js.indexOf('world.loadWorldMap("maps/level1");')).toBeLessThan(
       js.indexOf('world.loadScreen(mainMap);'),
     );
     // Before the screen is loaded, so a Viewport on it finds its map.
-    expect(js.indexOf('world.defineMap(')).toBeLessThan(
+    expect(js.indexOf('world.nameMap(')).toBeLessThan(
       js.indexOf('world.loadScreen(mainMap)'),
     );
   });

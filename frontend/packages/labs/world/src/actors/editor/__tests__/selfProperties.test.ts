@@ -190,7 +190,8 @@ describe('a placed actor’s own property, renamed', () => {
     const mapId = fileIdAt(source, 'maps/main.map')!;
     const map = JSON.parse(source.files[mapId].contents);
     map.actors = [
-      {type: 'actors/player', id: 'P', properties: {Player: {lives: 5}}},
+      // By the kind's id, as the map editor places one (`referByIds`).
+      {type: 'p', id: 'P', properties: {Player: {lives: 5}}},
     ];
     source.files[mapId] = {
       ...source.files[mapId],

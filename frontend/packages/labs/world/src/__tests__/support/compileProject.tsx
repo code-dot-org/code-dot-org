@@ -31,13 +31,14 @@ import {fileKindOf} from '../../blockly/fileKind';
 import {refreshProjectDropdowns} from '../../blockly/projectDropdowns';
 import {projectOwnMetas, projectRuleMetas} from '../../blockly/projectModules';
 import {registerProjectRules} from '../../blockly/ruleRegistry';
-import type {World, WorldBuilder} from '../../engine';
+import {WorldBuilder, type World} from '../../engine';
 import {entryFileOf} from '../../mainWorld';
 import {
   evaluate,
   type RuleModule,
 } from '../../rules/__tests__/support/compileStockRules';
 import {pathFor, refFor} from '../../runtime/fileIds';
+import {compiledFiles, projectMaps} from '../../runtime/projectMaps';
 
 /** `actors/player.actor` → `actors/player`, which is how imports name it. */
 const modulePath = (path: string) => path.replace(/\.[^./]+$/, '');
@@ -133,7 +134,8 @@ export async function compileProject(
   // handled there.
   const code: Record<string, string> = {};
   const modules: Record<string, RuleModule> = {};
-  for (const [path, contents] of Object.entries(files)) {
+  // A map's placements are lent to the world, not compiled (`projectMaps`).
+  for (const [path, contents] of Object.entries(compiledFiles(files))) {
     if (fileKindOf(path) !== undefined) {
       code[modulePath(path)] = ref.current!.generate(contents, path);
       // …and `.style`, for the same reason the four beside it are here: a
@@ -159,8 +161,13 @@ export async function compileProject(
       modules[ref] = modules[path];
     }
   }
-  for (const path of inDependencyOrder(code, files)) {
-    evaluate(code[path], modules, modules[path]);
+  WorldBuilder.lendMaps(projectMaps(files));
+  try {
+    for (const path of inDependencyOrder(code, files)) {
+      evaluate(code[path], modules, modules[path]);
+    }
+  } finally {
+    WorldBuilder.lendMaps(undefined);
   }
 
   const built = modules[modulePath(entryFileOf())];

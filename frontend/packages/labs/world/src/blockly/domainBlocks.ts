@@ -155,13 +155,13 @@ import {
   styleNameOrPlainOptions,
   styleNameOrPlainOptionsExtension,
   styleNameOptionsExtension,
-  mapActorTypes,
   mapOptions,
   mapOptionsExtension,
   screenOptions,
   screenOptionsExtension,
   projectActorPaths,
   projectStylePaths,
+  mapHasScript,
   placeName,
   projectMapPaths,
   projectScreenPaths,
@@ -7269,8 +7269,7 @@ export function worldModulePrologue(
       return `world.useRules([${importVar(modulePath)}]);\n`;
     })
     .join('');
-  // Every MAP the project holds, registered by id and name with the kinds it
-  // places defined: a map is a thing the project has, and a Viewport names one by path in a
+  // Every MAP the project holds, registered by id and name: a map is a thing the project has, and a Viewport names one by path in a
   // property, which no import can follow (specs/VIEWPORT_PLAN.md).
   // …and every ACTOR the project holds, registered by path. `add actor`
   // has its template in hand and needs none of this; `bring back what was
@@ -7322,11 +7321,25 @@ export function worldModulePrologue(
     );
     return `${defines}world.defineMap(${str(mapPath)}, ${importVar(mapPath)}, ${str(placeName(mapPath))});\n`;
   };
+  // A map's placements travel beside the bundle, and its module is imported
+  // only for a script, so moving what it places compiles nothing, and a map
+  // without code costs the bundle nothing (specs/LAZY_MAPS_PLAN.md). Its
+  // kinds are among every actor's, defined above.
   // …and every screen other than the Main Screen, which the game shows by
   // path (`show screen`, specs/SCREEN_STACK_PLAN.md).
   const maps =
     projectMapPaths()
-      .map(mapPath => registered(mapPath, mapActorTypes(mapPath)))
+      .map(mapPath => {
+        if (!mapHasScript(mapPath)) {
+          return `world.nameMap(${str(mapPath)}, ${str(placeName(mapPath))});\n`;
+        }
+        addImport(
+          generator,
+          `map:${mapPath}`,
+          `import ${importVar(mapPath)} from ${str(mapPath)};`,
+        );
+        return `world.nameMap(${str(mapPath)}, ${str(placeName(mapPath))}, ${importVar(mapPath)}.script);\n`;
+      })
       .join('') +
     projectScreenPaths()
       .map(screenPath => registered(screenPath, screenActorTypes(screenPath)))

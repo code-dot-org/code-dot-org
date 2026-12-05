@@ -16,6 +16,7 @@ import type {
 } from 'world-lab';
 
 import type {WorldStorage} from '../../engine/core/types';
+import type {WorldMap} from '../../engine/core/World';
 import {checkModuleUrl} from '../checkModuleUrl';
 import type {CheckResult} from '../checks';
 import {browserStorage} from '../driver/browserStorage';
@@ -218,8 +219,8 @@ export async function start(): Promise<void> {
   let runningTextures = '';
 
   /**
-   * Import a module and build its world with `storage` lent, one import at a
-   * time (`WorldBuilder.lendStorage`).
+   * Import a module and build its world with `storage` and `maps` lent, one
+   * import at a time (`WorldBuilder.lendStorage`, `lendMaps`).
    *
    * A Main Screen's `when this screen loads` runs as its module is evaluated,
    * so its `load what the world remembered` needs storage then. Only the game
@@ -237,16 +238,19 @@ export async function start(): Promise<void> {
     url: string,
     storage: WorldStorage | undefined,
     build: (mod: T) => void = () => {},
+    maps?: Record<string, WorldMap>,
   ): Promise<T> => {
     const next = importing.then(async () => {
       const Lender = (await engine)?.WorldBuilder;
       Lender?.lendStorage(storage);
+      Lender?.lendMaps(maps);
       try {
         const mod: T = await import(/* @vite-ignore */ url);
         build(mod);
         return mod;
       } finally {
         Lender?.lendStorage(undefined);
+        Lender?.lendMaps(undefined);
       }
     });
     importing = next.catch(() => {});
@@ -297,7 +301,7 @@ export async function start(): Promise<void> {
    * mean (../checks) — which keeps this side, the side that runs somebody
    * else's code, as small as it can be.
    */
-  async function runCheck({id, moduleUrl, assets, run}: CheckMessage) {
+  async function runCheck({id, moduleUrl, assets, maps, run}: CheckMessage) {
     let result: CheckResult = {samples: {}, console: []};
     try {
       lastAssets = assets ?? lastAssets;
@@ -309,6 +313,7 @@ export async function start(): Promise<void> {
         checkModuleUrl(moduleUrl, id),
         undefined,
         built => built.default?.getWorld?.(),
+        maps,
       );
       const builder = mod.default;
       if (!builder || typeof builder.getWorld !== 'function') {
@@ -548,13 +553,14 @@ export async function start(): Promise<void> {
       .map(name => `${name}:${assets[name].length}:${assets[name].slice(-32)}`)
       .join('|');
 
-  async function load({id, moduleUrl, assets}: LoadMessage) {
+  async function load({id, moduleUrl, assets, maps}: LoadMessage) {
     lastAssets = assets ?? {};
     try {
       const mod = await importLent<EntryModule>(
         moduleUrl,
         browserStorage(),
         built => built.default?.getWorld?.(),
+        maps,
       );
       const entry = mod.default;
       if (!entry || typeof entry.getWorld !== 'function') {

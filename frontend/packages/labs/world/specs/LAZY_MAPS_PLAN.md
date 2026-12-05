@@ -1,6 +1,7 @@
 # Plan: build a map only when the game loads it
 
-STATUS: PROPOSED, December 2026.
+STATUS: BUILT for maps, December 2026; screens and the thumbnail sandbox
+OPEN (steps 4 and 5).
 
 A project's maps and screens are named by file id, and the manifest holds
 each one's name beside its id (KIND_IDS_PLAN.md). The editor can list, name
@@ -27,8 +28,11 @@ compiles anything.
 - **Loading is synchronous.** `World.loadMap(map)` and
   `World.showScreen(key)` return the actors they placed, and the code after
   `load map` reads them on the same tick.
-- **A screen has code.** A `.screen` is placements plus a workspace that
-  generates JavaScript; a `.map` is placements alone.
+- **A map can have code.** A `.map` is placements plus, sometimes, a
+  workspace of its own, its effects, and on a placement blocks, a camera or
+  effects; all of it generates the module's `mapData.script`
+  (`assembleMapModule`). A `.screen` is the same, with its own values and
+  events besides.
 
 ## Measurements
 
@@ -68,13 +72,17 @@ What this says:
 ## Design
 
 1. **Measure first.** Done; above.
-2. **Maps travel as data.** The world module registers a map by id and
-   name only, `world.defineMap(<id>, "<name>")`. The host sends the maps'
-   contents beside the bundle, keyed by id, in the message that starts the
-   game, and again alone when one changes. A map edit then swaps data, as an
-   image change already does, without a compile. Every actor kind the
-   project holds is defined, not only the placed ones, since which kinds a
-   map places is no longer known to the bundle.
+2. **A map's placements travel as data; its code stays compiled.** The
+   compiler is given each map cut to what its code is generated from
+   (`mapScript`): nothing for a map without code, and for one with code,
+   that code and every placement's id, since a block may name one. The
+   world module registers `world.nameMap(<id>, "<name>")`, and imports a
+   map's cut module, for `M.script`, only when the map has code: the bundler
+   pays about 40 ms a module however small, so fifty empty ones would cost
+   two seconds an edit. The host sends the maps'
+   placements beside the bundle, keyed by id, and `nameMap` joins the two.
+   Every actor kind the project holds was already defined, so the kinds a
+   map places need not be.
 3. **Screens stay in the bundle, their placements do not.** A screen's code
    is compiled as now; its placements travel with the maps. Screens are few
    and their code is what costs.
@@ -89,26 +97,75 @@ What this says:
 ## Steps
 
 1. The 50-map fixture and its timings, recorded here. Done.
-2. `World.defineMap(key, name)` with contents supplied by
-   `World.supplyMaps(byId)`; the generator stops importing maps and
-   defines every kind.
-3. The host's start message carries the maps; a map-only change sends
-   `supplyMaps` and restarts the scene without compiling.
-4. Screen placements the same way; screen code unchanged.
+2. Maps as data. Done; as built below.
+3. A map-only change reloads without compiling. Done; as built below.
+4. Screen placements the same way; screen code unchanged. OPEN.
 5. The thumbnail sandbox (`getActorInfo`) takes the same data, so drawing a
-   place needs no compile either.
+   place needs no compile either. OPEN: its manifest still compiles maps
+   stubbed empty (`thumbnailManifest.manifestFiles`).
+
+## As built
+
+- **The cut.** `runtime/projectMaps`: `mapScript` is what compiles,
+  `compiledFiles` hands the generator and the compiler every file with its
+  maps cut, and `projectMaps` is the placements, without their code, by id.
+  `projectSignature` reads a map through `mapScript`, so a move, a property
+  change, or an add on a map without code leaves it unchanged.
+- **The lending.** `WorldBuilder.lendMaps`, beside `lendStorage`: the
+  preview lends the maps while it imports a game or a check
+  (`worldPreviewWorkerManager.importLent`), since `nameMap` reads them as
+  the module is evaluated. A map not lent, as in the thumbnail compile, is
+  an empty one.
+- **A map-only change.** `WorldRuntimeContext` keeps the bundle it loaded
+  and the maps it lent. When only the maps change, it loads a fresh
+  instance of the same bundle with the new maps
+  (`reloadMaps`); the preview reconciles it against the running game, as
+  after any rebuild, so the change is patched in live or the game restarts.
+  A compile under way lends whatever maps are current when it loads, so the
+  reload stands aside for it.
+- **The generator** no longer reads what a map places
+  (`moduleOptions.mapActorTypes` is gone). The generation environment keeps
+  which maps there are and which have code (`scriptedMaps`,
+  `moduleOptions.mapHasScript`), so a map gaining or losing its code is the
+  one map edit that regenerates the world module.
+- **The test compiler** (`__tests__/support/compileProject`) cuts and lends
+  as the lab does.
+
+## Measured, as built
+
+The same runs as above, each edit timed alone from its own marks (a compile
+superseded before it finishes leaves no `compile-done`, so pairing the
+n-th start with the n-th end across several edits misreads).
+
+                                  before        after
+    Many Maps bundle               4.1 MB       154 KB
+    Depths bundle                  196 KB       149 KB
+    Many Maps, an edit elsewhere:
+      compile                        2668          950
+      start                           491          220
+    A map edit, Enter to the game
+    restarted (300 ms debounce in):
+      Depths                        ~1400         1000
+      Many Maps                     ~3500         1100
+
+A map edit compiles nothing: the compile marks do not move, and the preview
+imports the same bundle afresh (`?restart=`). Meteors, the one scenario
+whose map has code, runs its placements' scripts as before.
 
 ## Tests
 
-- The world module names no map file and imports no `.map`.
-- A map edit changes the maps sent and not the bundle's key.
-- `load map` by id and by name finds a supplied map; one never supplied
-  is the same error as an unknown name.
-- Fixtures run as before, in the browser (Depths, Breakout).
+- `projectMaps.test`: what compiles is unchanged by a move, with and
+  without code; only a map with code is imported; what is lent is the placements by id; `nameMap` joins them
+  and finds a map by name; a map not lent is empty.
+- `projectSignature.test`: moving a placement leaves the signature alone.
+- Fixtures run as before, in tests and in the browser (Depths, Breakout).
 
 OPEN:
 
-- Whether a map-only change can keep the running scene, as the map editor's
-  live edits do, or must restart it.
-- How much of an edit's start would remain once no compile precedes it:
-  the scene still reloads unless the map editor's live edit is reused.
+- A map with code still compiles when a placement is added or removed,
+  since its code may name one.
+- A map edit restarts the game rather than patching it live; whether the
+  map editor's live edit can be reused for this is open.
+- The mock backend cannot keep Many Maps' sources in localStorage (quota);
+  only the scenario's saving is affected.
+- Screens, step 4, and the thumbnail sandbox, step 5.

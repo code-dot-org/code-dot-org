@@ -225,6 +225,16 @@ export function setProjectMaps(maps: Record<string, string[]>): void {
   projectMaps = maps;
 }
 
+/** The maps with code (`runtime/projectMaps.scriptedMaps`), by id. */
+let scripted: ReadonlySet<string> = new Set();
+
+export function setScriptedMaps(ids: readonly string[]): void {
+  scripted = new Set(ids);
+}
+
+/** Whether the map has code, so the world imports its module for its script. */
+export const mapHasScript = (id: string): boolean => scripted.has(id);
+
 /** What each map and screen is called, by id (`projectPlaceNames`). */
 let placeNames: Record<string, string> = {};
 
@@ -259,11 +269,6 @@ export function setProjectEffectParameters(
 /** The parameters an effect declares — read by the use-effect mutator. */
 export function effectParameters(path: string): EffectParameter[] {
   return projectEffectParams[path] ?? [];
-}
-
-/** The actor module paths a map file places — read by the load-map generator. */
-export function mapActorTypes(path: string): string[] {
-  return projectMaps[path] ?? [];
 }
 
 /** Every map the project holds, by id — what a world registers. */

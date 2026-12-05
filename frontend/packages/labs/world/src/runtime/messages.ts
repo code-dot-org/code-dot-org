@@ -8,6 +8,8 @@
 // ── URL params (set on an iframe `src`, never postMessage'd) ─────────────────
 
 /** The lab's origin, forwarded so the sandbox knows whom to trust. */
+import type {WorldMap} from '../engine/core/World';
+
 import type {CheckResult, CheckRun} from './checks';
 
 export const PARENT_ORIGIN_PARAM = 'parentOrigin';
@@ -125,6 +127,8 @@ export interface LoadMessage {
   moduleUrl: string;
   /** Uploaded assets as `{fileName: dataURL}`, for the driver's textures. */
   assets?: Record<string, string>;
+  /** The project's maps by id, lent to the world as it is built (`projectMaps`). */
+  maps?: Record<string, WorldMap>;
 }
 
 export interface StopMessage {
@@ -219,6 +223,8 @@ export interface CheckMessage {
   moduleUrl: string;
   /** The uploaded images, as `load` sends them — a world may draw them. */
   assets?: Record<string, string>;
+  /** The maps, as `load` sends them. */
+  maps?: Record<string, WorldMap>;
   run: CheckRun;
 }
 

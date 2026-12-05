@@ -42,6 +42,7 @@ import {World, WorldBuilder} from '../index';
 // past, so a description still says `define` before it says `load map`.
 const BUILDER_ONLY: Record<string, string> = {
   defineLayer: 'a layer cannot be spliced into a scene graph that exists',
+  nameMap: 'the maps are lent while the module that names them is imported',
   useAnimations: 'the animation registry is seeded once, at construction',
   useRules: 'rules decide trait membership for every actor, at construction',
 };

@@ -42,6 +42,7 @@ import {
   projectImagePaths,
   projectSoundPaths,
 } from './projectFiles';
+import {compiledFiles, mapsSignature, projectMaps} from './projectMaps';
 import {projectSignature} from './projectSignature';
 import {WorldCompileManager} from './sandbox/worldCompileManager';
 import {
@@ -182,6 +183,10 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
   const generation = useRef(0);
   /** How many times Restart has been pressed; distinguishes module instances. */
   const restarts = useRef(0);
+  /** The bundle the game runs, and the maps it was lent (`projectMaps`). */
+  const loaded = useRef<{moduleUrl: string; maps: string} | null>(null);
+  /** Whether a compile is under way; it lends the maps current when it loads. */
+  const compiling = useRef(false);
 
   // The Blockly → world-lab generator (a hidden workspace); ready once injected.
   const blocklyGenerator = useRef<BlocklyGeneratorHandle>(null);
@@ -350,6 +355,17 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     // compileAndLoad closes over refs and stable state setters only.
   }, [signature, sizeSignature, generatorReady]);
 
+  // A map's edit reaches the game as data, not through a compile.
+  const mapSignature = useMemo(
+    () => mapsSignature(projectFiles(currentSources.source)),
+    [currentSources],
+  );
+  useEffect(() => {
+    const handle = window.setTimeout(() => void reloadMaps(), DEBOUNCE_MS);
+    return () => window.clearTimeout(handle);
+    // reloadMaps closes over refs and stable state setters only.
+  }, [mapSignature]);
+
   /**
    * A module URL nothing has imported yet.
    *
@@ -380,7 +396,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     let compileFiles: Record<string, string>;
     performance.mark('world:generate-start');
     try {
-      compileFiles = generateBlocklyFiles(files);
+      compileFiles = generateBlocklyFiles(compiledFiles(files));
     } catch (error) {
       pushConsole({
         level: 'error',
@@ -408,9 +424,11 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     // Perf marks bracket the expensive boot stages so boot time is
     // measurable without DevTools (whose wasm de-optimization inflates the
     // esbuild compile ~20x, swamping every other cost). `generate` is the
-    // Blockly step before it, `compile` spans the esbuild-wasm bundle; `running` fires once the game is live. The demo reads
-    // these; they are cheap and safe to keep in production for RUM.
+    // Blockly step before it, `compile` spans the esbuild-wasm bundle, and
+    // `running` fires once the game is live. The demo reads these; they are
+    // cheap and safe to keep in production for RUM.
     performance.mark('world:compile-start');
+    compiling.current = true;
     try {
       // Compile the code and gather the uploaded image assets in parallel; the
       // preview needs both to draw the game.
@@ -427,20 +445,17 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
       // The compiler is now warm and the surfaces are up; let the map editor
       // start rendering thumbnails in parallel with the Phaser boot below.
       setHasCompiled(true);
+      const mapFiles = projectFiles(sourcesRef.current.source);
       const detail = (await pair.preview.load(
         fresh ? freshModuleUrl(moduleUrl) : moduleUrl,
         assets,
+        projectMaps(mapFiles),
       )) as ReloadReport | undefined;
       if (mine !== generation.current) {
         return;
       }
-      // Tell the learner how the change was applied (hot reload feedback).
-      if (detail?.mode === 'reconciled') {
-        pushConsole({level: 'info', text: '↻ Applied changes live'});
-      } else if (detail?.mode === 'restarted') {
-        pushConsole({level: 'info', text: '↻ Restarted the game'});
-      }
-      setStatus('running');
+      loaded.current = {moduleUrl, maps: mapsSignature(mapFiles)};
+      reportReload(detail);
       performance.mark('world:running');
     } catch (error) {
       if (mine !== generation.current) {
@@ -451,6 +466,60 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
         text: error instanceof Error ? error.message : String(error),
       });
       setStatus('error');
+    } finally {
+      if (mine === generation.current) {
+        compiling.current = false;
+      }
+    }
+  }
+
+  /** Tell the learner how a change was applied (hot reload feedback). */
+  function reportReload(detail: ReloadReport | undefined) {
+    if (detail?.mode === 'reconciled') {
+      pushConsole({level: 'info', text: '↻ Applied changes live'});
+    } else if (detail?.mode === 'restarted') {
+      pushConsole({level: 'info', text: '↻ Restarted the game'});
+    }
+    setStatus('running');
+  }
+
+  /**
+   * Lend the running bundle the maps as they are now, without a compile: a
+   * fresh instance of the same module, reconciled against the game.
+   */
+  async function reloadMaps() {
+    const pair = managers.current;
+    const last = loaded.current;
+    if (!pair || !last || compiling.current) {
+      return;
+    }
+    const source = sourcesRef.current.source;
+    const files = projectFiles(source);
+    const maps = mapsSignature(files);
+    if (maps === last.maps) {
+      return;
+    }
+    const mine = ++generation.current;
+    try {
+      const assets = await projectAssets(source);
+      const detail = (await pair.preview.load(
+        freshModuleUrl(last.moduleUrl),
+        assets,
+        projectMaps(files),
+      )) as ReloadReport | undefined;
+      if (mine !== generation.current) {
+        return;
+      }
+      loaded.current = {moduleUrl: last.moduleUrl, maps};
+      reportReload(detail);
+    } catch (error) {
+      if (mine === generation.current) {
+        pushConsole({
+          level: 'error',
+          text: error instanceof Error ? error.message : String(error),
+        });
+        setStatus('error');
+      }
     }
   }
 
@@ -576,7 +645,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
         sizesRef.current,
         projectSoundPaths(source),
       );
-      files = generateBlocklyFiles(projectFiles(source));
+      files = generateBlocklyFiles(compiledFiles(projectFiles(source)));
     } catch (thrown) {
       // A project that does not generate has failed its check, and saying so
       // is more use than a thrown promise nobody is catching.
@@ -590,7 +659,12 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
       pair.compile.compile(files, entryFileOf()),
       projectAssets(sourcesRef.current.source),
     ]);
-    return pair.preview.check(moduleUrl, run, assets);
+    return pair.preview.check(
+      moduleUrl,
+      run,
+      assets,
+      projectMaps(projectFiles(sourcesRef.current.source)),
+    );
   };
 
   const value: WorldRuntimeValue = {

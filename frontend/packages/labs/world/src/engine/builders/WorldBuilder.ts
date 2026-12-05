@@ -124,6 +124,16 @@ export class WorldBuilder {
     WorldBuilder.storage = storage;
   }
 
+  /**
+   * The project's maps by id, lent while a learner's module is imported: the
+   * maps travel beside the bundle, not in it (specs/LAZY_MAPS_PLAN.md).
+   */
+  private static maps: Readonly<Record<string, WorldMap>> | undefined;
+
+  static lendMaps(maps: Readonly<Record<string, WorldMap>> | undefined): void {
+    WorldBuilder.maps = maps;
+  }
+
   private readonly id: string;
   private readonly name: string;
   private rules: Rule[] = [];
@@ -527,6 +537,16 @@ export class WorldBuilder {
       this.built.defineMap(key, map, name);
     }
     return this;
+  }
+
+  /**
+   * Register a map the host supplies (`lendMaps`) under its id, with what it
+   * is called and the script its module compiled. One not supplied is an
+   * empty map, so it still loads.
+   */
+  nameMap(key: string, name: string, script?: WorldMap['script']): this {
+    const map = WorldBuilder.maps?.[key] ?? {actors: []};
+    return this.defineMap(key, script ? {...map, script} : map, name);
   }
 
   /** The World's map, replaced — the map a Main Screen says it starts with. */

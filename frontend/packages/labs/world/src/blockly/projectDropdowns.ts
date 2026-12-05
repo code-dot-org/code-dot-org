@@ -20,6 +20,7 @@ import {
 import {projectSheets} from '../appearance/sheetFile';
 import {refFor, setProjectFileIds} from '../runtime/fileIds';
 import type {ImageSize} from '../runtime/imageSize';
+import {scriptedMaps} from '../runtime/projectMaps';
 
 import {setKindAnimations} from './animationOptions';
 import {
@@ -33,6 +34,7 @@ import {
   setPlaceAspects,
   setPlaceNames,
   setProjectMaps,
+  setScriptedMaps,
   setProjectScreens,
   setProjectRuleModules,
   setProjectBackgrounds,
@@ -157,6 +159,8 @@ export function refreshProjectDropdowns(
   setProjectEffectParameters(effectParameters);
   const maps = projectMapActorTypes(files);
   setProjectMaps(maps);
+  const withScripts = scriptedMaps(files);
+  setScriptedMaps(withScripts);
   setProjectScreens(projectScreenActorTypes(files));
   setPlaceNames(projectPlaceNames(files));
   setPlaceAspects(projectPlaceAspects(files));
@@ -190,7 +194,10 @@ export function refreshProjectDropdowns(
     actors,
     effectFiles,
     effectParameters,
-    maps,
+    // Which maps there are and which have code, not what they place: a map's
+    // placements travel beside the bundle (specs/LAZY_MAPS_PLAN.md).
+    Object.keys(maps),
+    withScripts,
     ruleModules,
     ruleMetas,
     worldRules,

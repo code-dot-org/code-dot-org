@@ -5,6 +5,7 @@
 // console / engine-error reports are handed to the supplied callbacks (the
 // Console/Debugger box wires these in milestone 5).
 
+import type {WorldMap} from '../../engine/core/World';
 import type {CheckResult, CheckRun} from '../checks';
 import {
   ASSET_BASE_PARAM,
@@ -128,6 +129,7 @@ export class WorldPreviewManager {
   async load(
     moduleUrl: string,
     assets?: Record<string, string>,
+    maps?: Record<string, WorldMap>,
   ): Promise<unknown> {
     await this.ready;
     const id = crypto.randomUUID();
@@ -135,7 +137,7 @@ export class WorldPreviewManager {
       this.pending.set(id, {resolve, reject});
     });
     this.iframe.contentWindow?.postMessage(
-      {type: ToPreviewMessage.LOAD, id, moduleUrl, assets},
+      {type: ToPreviewMessage.LOAD, id, moduleUrl, assets, maps},
       this.sandboxOrigin,
     );
     return result;
@@ -183,6 +185,7 @@ export class WorldPreviewManager {
     moduleUrl: string,
     run: CheckRun,
     assets?: Record<string, string>,
+    maps?: Record<string, WorldMap>,
   ): Promise<CheckResult> {
     await this.ready;
     const id = crypto.randomUUID();
@@ -193,7 +196,7 @@ export class WorldPreviewManager {
       });
     });
     this.iframe.contentWindow?.postMessage(
-      {type: ToPreviewMessage.CHECK, id, moduleUrl, run, assets},
+      {type: ToPreviewMessage.CHECK, id, moduleUrl, run, assets, maps},
       this.sandboxOrigin,
     );
     return result;
