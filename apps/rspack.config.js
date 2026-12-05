@@ -785,7 +785,9 @@ function createRspackConfig({
             '.preview.localhost.codeprojects.org',
             'localhost.codeprojects.org',
           ],
-          client: {overlay: false},
+          // The `:0` in this URL tells the client to use the page's own port.
+          // Behind a proxy such as Codespaces that is not DEV_SERVER_PORT.
+          client: {overlay: false, webSocketURL: 'auto://0.0.0.0:0/ws'},
           port: DEV_SERVER_PORT,
           proxy: [
             {
@@ -796,9 +798,20 @@ function createRspackConfig({
               logger: quietProxyLogger,
             },
             {
+              // Also proxy the vite app to its HMR port
+              context: (pathname, req) =>
+                req.headers.upgrade === 'websocket' &&
+                pathname.startsWith('/frontend-studio/'),
+              target: 'ws://localhost:3036',
+              changeOrigin: false,
+              ws: true,
+              logger: quietProxyLogger,
+            },
+            {
               // Everything except rspack's own lazy-compilation trigger
-              // endpoint falls through to Rails.
-              context: ['**', '!/_rspack/**'],
+              // endpoint falls through to Rails.  The second glob admits
+              // dot-directories such as Vite's node_modules/.vite.
+              context: ['**', '**/.*/**', '!/_rspack/**'],
               target: 'http://localhost-studio.code.org:3000',
               changeOrigin: false,
               logger: quietProxyLogger,

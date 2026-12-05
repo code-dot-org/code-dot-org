@@ -10,10 +10,14 @@ apps server starts. Edits under `apps/src` hot reload. The studio app in
 `frontend/` is at <http://localhost-studio.code.org:3000/frontend-studio>
 and hot reloads too.
 
+In a Codespace, open forwarded port 9000 from the Ports panel instead.
+`post-start.sh` sets the studio hostname to that port's address, so links
+and redirects stay on it.
+
 | When | What runs |
 | --- | --- |
-| Container creation | `on-create.sh` installs Yarn dependencies in `apps/` and `frontend/`, then installs Git hooks. |
-| Each devcontainer start | `post-start.sh` runs `rake build` with seeding and the apps and studio builds disabled. It then starts Rails (`bin/dashboard-server`), the apps server (`yarn start --rspack` in `apps/`), and Vite (`yarn dev` in `frontend/`) in the background. Their logs are in `/tmp`. |
+| Container creation | `on-create.sh` installs Git hooks. `update-content.sh` then pulls the Git LFS files, installs Yarn dependencies in `apps/` and `frontend/`, and runs the builds the dev servers repeat at start, so their caches are full. A Codespaces prebuild caches both, and a codespace made from one reruns `update-content.sh` for newer commits. |
+| Each devcontainer start | `post-start.sh` runs `rake build` with seeding and the apps and studio builds disabled. It starts the apps server (`yarn start --rspack` in `apps/`) and Vite (`yarn dev` in `frontend/`) in the background first, and Rails (`bin/dashboard-server`) once the build is done. Their logs are in `/tmp`, and an attached editor shows them in a terminal. `/tmp/site-ready.log` gets a `Ready:` line with the site address once both the apps server and Rails answer. |
 
 Compose starts MySQL, Redis, and Silo. Silo emulates AWS S3 since
 devcontainers do not have access to AWS and CodeAI secrets. MySQL defaults
