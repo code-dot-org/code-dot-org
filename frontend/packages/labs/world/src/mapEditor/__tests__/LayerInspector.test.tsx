@@ -23,6 +23,7 @@ const inspector = (
 ) => (
   <LayerInspector
     layer={{id: 'main'}}
+    layers={[{id: 'main'}]}
     background={undefined}
     backgrounds={backgrounds}
     onChange={vi.fn()}
@@ -97,6 +98,7 @@ describe('a layer’s background', () => {
     const layer = (backgrounds: string[], on: typeof onBackground) => (
       <LayerInspector
         layer={{id: 'main'}}
+        layers={[{id: 'main'}]}
         background={{sprite: 'sky.png'}}
         backgrounds={backgrounds}
         onChange={vi.fn()}
@@ -141,6 +143,7 @@ describe('what a layer’s page says is whose', () => {
     render(
       <LayerInspector
         layer={{id: 'layer1', name: 'Hills'}}
+        layers={[{id: 'layer1', name: 'Hills'}, {id: 'main'}]}
         background={undefined}
         backgrounds={[]}
         onChange={onChange}
@@ -153,6 +156,33 @@ describe('what a layer’s page says is whose', () => {
       .map(heading => heading.textContent);
     expect(headings).toEqual(['On this map', 'On every map']);
     const name = screen.getByRole('textbox', {name: 'Name'});
+    fireEvent.change(name, {target: {value: 'Far hills'}});
+    fireEvent.blur(name);
+    expect(onChange).toHaveBeenCalledWith({name: 'Far hills'});
+  });
+});
+
+describe('a layer’s name', () => {
+  it('is refused when another layer has it, whatever its case and spacing', () => {
+    const onChange = vi.fn();
+    render(
+      <LayerInspector
+        layer={{id: 'layer1', name: 'Hills'}}
+        layers={[{id: 'layer1', name: 'Hills'}, {id: 'main'}]}
+        background={undefined}
+        backgrounds={[]}
+        onChange={onChange}
+        onBackground={vi.fn()}
+        isReadOnly={false}
+      />,
+    );
+    const name = screen.getByRole('textbox', {name: 'Name'});
+    fireEvent.change(name, {target: {value: ' ma in '}});
+    fireEvent.blur(name);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(
+      screen.getByText('Another layer has this name.'),
+    ).toBeInTheDocument();
     fireEvent.change(name, {target: {value: 'Far hills'}});
     fireEvent.blur(name);
     expect(onChange).toHaveBeenCalledWith({name: 'Far hills'});

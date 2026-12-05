@@ -640,6 +640,15 @@ describe('the World’s layers', () => {
     expect(layers.at(-1)!.name).toBe('Layer 2');
   });
 
+  it('adds one under a name no layer has', () => {
+    const {id, layers} = addWorldLayer([
+      {id: 'main'},
+      {id: 'layer1', name: 'Layer 2'},
+    ]);
+    expect(id).toBe('layer3');
+    expect(layers.at(-1)!.name).toBe('Layer 3');
+  });
+
   it('remove one, and never the default', () => {
     expect(removeWorldLayer(WORLD, 'layer1').map(l => l.id)).toEqual(['main']);
     expect(removeWorldLayer(WORLD, 'main')).toEqual(WORLD);

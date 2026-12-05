@@ -4365,6 +4365,7 @@ export const MapStage = ({
       // — and a different layer — is what the fields show.
       key={JSON.stringify(pageLayer)}
       layer={pageLayer}
+      layers={layers}
       background={mapLayerOf(map, pageLayer.id).background}
       backgrounds={backgroundChoices ?? []}
       onChange={change =>

@@ -17,11 +17,18 @@ import fields from '../formFields.module.css';
 
 import {BackgroundField} from './BackgroundField';
 import styles from './mapEditor.module.css';
-import {layerPageName, type MapSlotDoc, type WorldLayerDoc} from './mapModel';
+import {
+  layerNameTaken,
+  layerPageName,
+  type MapSlotDoc,
+  type WorldLayerDoc,
+} from './mapModel';
 
 export interface LayerInspectorProps {
   /** The World's layer. */
   layer: WorldLayerDoc;
+  /** Every layer of the World, whose names this one's may not repeat. */
+  layers: readonly WorldLayerDoc[];
   /** This map's background for it. */
   background: MapSlotDoc | undefined;
   /** The project's backgrounds, by file name. */
@@ -41,6 +48,7 @@ const asNumber = (text: string, fallback: number): number => {
 
 export const LayerInspector = ({
   layer,
+  layers,
   background,
   backgrounds,
   onChange,
@@ -59,6 +67,17 @@ export const LayerInspector = ({
   const blurOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
       (event.target as HTMLInputElement).blur();
+    }
+  };
+  // A layer is found by its name, so two may not share one.
+  const nameTaken = layerNameTaken(
+    layers,
+    layer.id,
+    draft.name.trim() || undefined,
+  );
+  const commitName = () => {
+    if (!nameTaken) {
+      onChange({name: draft.name.trim() || undefined});
     }
   };
   const commitDepth = () => {
@@ -108,7 +127,8 @@ export const LayerInspector = ({
         value={draft.name}
         disabled={isReadOnly}
         onChange={type('name')}
-        onBlur={() => onChange({name: draft.name.trim() || undefined})}
+        errorMessage={nameTaken ? 'Another layer has this name.' : undefined}
+        onBlur={commitName}
         onKeyDown={blurOnEnter}
       />
       <TextField

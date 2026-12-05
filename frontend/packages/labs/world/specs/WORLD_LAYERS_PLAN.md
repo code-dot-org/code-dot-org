@@ -40,6 +40,10 @@ Making it the World's makes that true of the data as well.
 - **A placement** still names its layer's id. Ids are minted `layer1`,
   `layer2`, … and never change, so a rename is one edit to the World and
   touches no map and no block.
+- **No two layers share a name**, compared without case or spacing, since
+  a learner finds a layer by its name. The layer page refuses a name
+  another layer has and says so; Add layer takes the lowest `Layer N` whose
+  id and name are both free (`layerNameTaken`).
 - **The World ensures a layer exists.** The layers the World has are the
   ones the Main Screen lists, then any id a map uses that it does not list,
   in front, named by its id: `worldLayersOf` in the editor, `layersFor` in

@@ -183,14 +183,36 @@ export function layersInFrontOf(
   return new Set(at < 0 ? [] : layers.slice(at + 1).map(layer => layer.id));
 }
 
-/** A new layer in front of the rest, and its id: the lowest `layerN` free. */
+/** A layer name as names are compared: case and spacing ignored. */
+const nameKey = (name: string): string =>
+  name.toLowerCase().replace(/\s+/g, '');
+
+/** Whether another layer than `id` would be called `name`. */
+export function layerNameTaken(
+  layers: readonly WorldLayerDoc[],
+  id: string,
+  name: string | undefined,
+): boolean {
+  const wanted = nameKey(layerName({id, name}));
+  return layers.some(
+    layer => layer.id !== id && nameKey(layerName(layer)) === wanted,
+  );
+}
+
+/**
+ * A new layer in front of the rest, and its id: the lowest `layerN` whose id
+ * and name `Layer N` are both free.
+ */
 export function addWorldLayer(layers: readonly WorldLayerDoc[]): {
   layers: WorldLayerDoc[];
   id: string;
 } {
   const taken = new Set(layers.map(layer => layer.id));
   let n = 1;
-  while (taken.has(`layer${n}`)) {
+  while (
+    taken.has(`layer${n}`) ||
+    layerNameTaken(layers, `layer${n}`, `Layer ${n}`)
+  ) {
     n++;
   }
   const id = `layer${n}`;
