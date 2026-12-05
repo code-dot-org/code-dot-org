@@ -1,6 +1,7 @@
 import {type GeneratedFile} from 'ai';
 
 import {generateText} from '@cdo/apps/aiGateway';
+import {SAVE_REQUEST_TIMEOUT_MS} from '@cdo/apps/lab2/constants';
 import {AnimationPoses} from '@cdo/apps/p5lab/spritelab/lab2/characterAnimations';
 import {
   NATIVE_PIXEL_GRID,
@@ -429,9 +430,13 @@ export async function uploadAssetToProject(
 ): Promise<string> {
   const url = `/v3/assets/${channelId}/${encodeURIComponent(filename)}`;
   const buffer = new Uint8Array(data).buffer as ArrayBuffer;
-  await HttpClient.put(url, new Blob([buffer], {type: mediaType}), true, {
-    'Content-Type': mediaType,
-  });
+  await HttpClient.put(
+    url,
+    new Blob([buffer], {type: mediaType}),
+    true,
+    {'Content-Type': mediaType},
+    SAVE_REQUEST_TIMEOUT_MS
+  );
   return url;
 }
 
