@@ -5,6 +5,7 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
+import {titleOf} from '../files/titles';
 import {isPicture, PICTURE_EXTENSION} from '../pictures/pictureFiles';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {isSoundFile} from '../sound/soundFiles';
@@ -95,7 +96,9 @@ export function projectFiles(
           [
             file.id,
             `${folderPath(source, file.folderId)}${file.name}`,
-            file.title,
+            // From the contents, not the record's `title`: a file that has
+            // not been written since it arrived has none yet.
+            titleOf(file),
           ] as const,
       ),
   );

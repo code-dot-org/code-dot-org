@@ -9,6 +9,7 @@ import {describe, expect, it} from 'vitest';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {DEFAULT_PROJECT, starterFile} from '../../constants';
+import {titled} from '../../files/titles';
 import {projectSignature} from '../projectSignature';
 
 const source = DEFAULT_PROJECT.source;
@@ -119,6 +120,13 @@ describe('projectSignature', () => {
     expect(projectSignature(withFile('level', {contents: moved}))).toBe(
       projectSignature(source),
     );
+  });
+
+  it('does not change when a file is given the title its contents declare', () => {
+    // A file imported into a loaded project has no `title` until the first
+    // write gives it one (`files/titles`); that write is not an edit.
+    const untitled = withFile('player', {title: undefined});
+    expect(projectSignature(titled(untitled))).toBe(projectSignature(untitled));
   });
 
   it('is empty for no project', () => {

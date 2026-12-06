@@ -18,7 +18,7 @@ const NAMED = /\.(actor|map|screen|rule|effect|style)$/;
 const known = new WeakMap<ProjectFile, string | undefined>();
 
 /** The name a file's contents declare, or nothing. */
-function titleOf(file: ProjectFile): string | undefined {
+export function titleOf(file: ProjectFile): string | undefined {
   if (known.has(file)) {
     return known.get(file);
   }
