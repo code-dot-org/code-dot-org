@@ -68,13 +68,10 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
   // The world's drawer, and the topics it was split into
   // (specs/TOOLBOX_TOPICS.md): the same blocks the one World drawer hid,
   // filed where they now live.
-  // Screen effects too: no lesson teaches the screen as a scope yet; nor
-  // moving an actor to another layer (specs/LAYER_DEPTH_PLAN.md).
+  // No lesson teaches moving an actor to another layer
+  // (specs/LAYER_DEPTH_PLAN.md).
   World: [
     'world_actor_kind',
-    'world_remove_world_effect',
-    'world_add_screen_effect',
-    'world_remove_screen_effect',
     'world_move_to_layer',
     'world_move_to',
     'world_layer_of',
@@ -88,13 +85,8 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_remove_camera_trait',
     'world_this_camera',
   ],
-  // The effect pairs.
-  Backgrounds: [
-    'world_add_background_effect',
-    'world_remove_background_effect',
-    'world_add_layer_effect',
-    'world_remove_layer_effect',
-  ],
+  // Taking an effect off a place; putting one on is taught (`look/effect`).
+  Backgrounds: ['world_remove_place_effect'],
   // `world_time` stands out: every delay and cooldown is measured against it.
   Clock: ['world_time'],
   // The two map hats. A map that does something when it loads is a real

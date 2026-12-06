@@ -1133,3 +1133,37 @@ clock, so a time-based effect continues from where it was rather than replaying.
 every frame for any effect whose values are computed per frame. Telling a
 genuine re-add from a retune needs the engine to record that the path went away
 and came back, which it currently does not.
+
+## 16. Two kinds of owner: actors and places — PROPOSED, step 1 BUILT
+
+An effect is on an actor or on a place, and each has one set of blocks. An
+actor is a value a block is handed — `this actor`, the coin that was
+touched, `any ⟨Coin⟩` — so its blocks take a socket. A place is singular or
+named by its layer, so its blocks take a dropdown:
+
+    the world                  the whole view
+    the screen                 the screen, scoreboard and all
+    this layer                 the layer the code runs in
+    this layer's background    …its background alone
+    the Track layer            a layer of the World's, by id
+    the Track layer's background
+
+1. **One place pair.** `add effect ⟨E⟩ to ⟨place⟩` and `remove effect ⟨E⟩
+from ⟨place⟩` (`world_add_place_effect`, `world_remove_place_effect`)
+   replace the four pairs for the world, the screen, this layer and the
+   background. The dropdown's value is `world`, `screen`, `layer`,
+   `background`, `layer:<id>` or `background:<id>` (`effectPlaceCall`). The
+   compiler writes a map's, a screen's and a map's layers' effects as rows
+   of it (`placementCameras.effectRows`, `screenData`), so the layer a row
+   acts on is a field a learner can read, where it was extra state only the
+   compiler wrote. BUILT.
+2. **One knob at a time.** `set ⟨knob⟩ of effect ⟨E⟩ on ⟨owner⟩ to ⟨value⟩`
+   and `⟨knob⟩ of effect ⟨E⟩ on ⟨owner⟩`, for each kind of owner. The knob
+   dropdown lists the effect's parameters, and the value socket takes the
+   knob's type, built as `add effect`'s are. Setting a knob of an effect not
+   playing there does nothing; reading one gives its default. OPEN.
+
+Adding an effect already playing gives it the block's settings, an empty
+one its default (§15); the tooltips said it changed nothing, and now say
+this. An app's toolbox offers the place pair whole, so "this layer" there is
+the default layer, which is all an app has.

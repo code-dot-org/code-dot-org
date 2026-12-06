@@ -2294,8 +2294,8 @@ describe('the effect lesson’s check', () => {
         const world = workspace.blocks.blocks[0];
         world.next = {
           block: {
-            type: 'world_add_world_effect',
-            fields: {EFFECT: imported.path},
+            type: 'world_add_place_effect',
+            fields: {EFFECT: imported.path, PLACE: 'world'},
             next: world.next,
           },
         };

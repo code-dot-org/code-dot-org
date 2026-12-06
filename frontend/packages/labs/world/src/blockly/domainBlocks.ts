@@ -760,7 +760,7 @@ const worldAddEffect = defineBlock({
   // blocks (`set sprite`, `play animation`) rather than with traits.
   style: 'sprite_blocks',
   tooltip:
-    "Play a visual effect on an actor's image (authored in an .effect file). Adding one it already has changes nothing.",
+    "Play a visual effect on an actor's image (authored in an .effect file). Adding one it already has gives it these settings; an empty one is its default.",
   generator: {
     javascript(block, generator) {
       const path = block.getFieldValue('EFFECT');
@@ -7615,157 +7615,170 @@ const SLOT_BLOCKS = defineSlotBlocks({
 });
 
 /**
- * The add/remove effect pair for one non-actor owner, generated.
- *
- * An effect can land on the world or on a layer's background, and those
- * blocks differ in a noun and a method name. They were hand-written, and the
- * background pair was already a copy of the world pair. Generating them is
- * what the rest of this file already does for every property, action, query,
- * event and emit block.
- *
- * THE ACTOR PAIR IS NOT HERE, and that asymmetry is the point rather than an
- * omission: an actor effect must be able to name the coin that was touched, a
- * loop's actor, `any <Coin>` — so it takes a SOCKET, and a socket is a
- * different block. Everything else is singular or named by its layer.
- *
- * The block TYPES are the names they already had, so nothing saved changes.
+ * The places an effect can play that are not actors: the world's view, the
+ * screen, a layer, or a layer's background, as a PLACE dropdown's value.
+ * "This layer" is the one the code runs in (`World.layerHere`).
  */
-const defineEffectBlocks = (owner: {
-  /** Block type infix: `world_add_<infix>_effect`. */
-  infix: string;
-  /** What it reads as: "add effect … to THE WORLD". */
-  noun: string;
-  /** The engine method's middle: `addEffect` / `addBackgroundEffect`. */
-  method: string;
-  /** The tooltip's description of what gets filtered. */
-  filters: string;
-  /** Whether its engine method takes a layer after the values. */
-  layered?: boolean;
-}) => {
-  GENERATED_WORLD_CALLS.push(
-    `add${owner.method}Effect`,
-    `remove${owner.method}Effect`,
-  );
+export type EffectPlace =
+  | 'world'
+  | 'screen'
+  | 'layer'
+  | 'background'
+  | `layer:${string}`
+  | `background:${string}`;
 
-  const add = defineBlock({
-    type: `world_add_${owner.infix}_effect`,
-    message0: `add effect %1 to ${owner.noun}`,
-    args0: [
-      {
-        type: 'field_dropdown',
-        name: 'EFFECT',
-        options: effectFileImportOptions,
-      },
-    ],
-    previousStatement: true,
-    nextStatement: true,
-    mutator: effectParamsMutator,
-    // `worldContext` still applies — it asks whether `world` is bound at all —
-    // but there is no builder/runtime guard, because `addEffect` and its
-    // siblings are on the builder and the live World alike.
-    extensions: [
-      effectFileImportOptionsExtension,
-      worldContextExtension,
-      effectParamsInitExtension,
-      effectImportFieldExtension,
-    ],
-    style: 'sprite_blocks',
-    tooltip:
-      `Play a visual effect on ${owner.filters} (authored in an .effect ` +
-      'file). Adding one already playing changes nothing.',
-    generator: {
-      javascript(block, generator) {
-        const path = block.getFieldValue('EFFECT');
-        if (!path) {
-          return '';
-        }
-        addImport(
-          generator,
-          `mod:${path}`,
-          `import ${importVar(path)} from ${str(path)};`,
-        );
-        const values = effectParamValuesCode(block, generator);
-        // No layer named, the engine's is the layer this code runs in
-        // (`World.here`); the compiler names one for a map's effects on a
-        // layer (`EffectParamsState.layer`).
-        const layer = owner.layered
-          ? (block as {effectLayer_?: string}).effectLayer_
-          : undefined;
-        const rest = layer
-          ? `, ${values || 'undefined'}, ${str(layer)}`
-          : values
-            ? `, ${values}`
-            : '';
-        return `world.add${owner.method}Effect(${str(path)}, ${importVar(path)}${rest});\n`;
-      },
-    },
-  });
+/** A layer's name as a place: "the Track layer", "the Layer 1". */
+const layerPlaceName = (name: string): string =>
+  /\blayer\b/i.test(name) ? `the ${name}` : `the ${name} layer`;
 
-  const remove = defineBlock({
-    type: `world_remove_${owner.infix}_effect`,
-    message0: `remove effect %1 from ${owner.noun}`,
-    args0: [
-      {type: 'field_dropdown', name: 'EFFECT', options: effectFileOptions},
+/** The `[label, value]` rows a PLACE dropdown offers. */
+export const effectPlaceOptions = (): Array<[string, string]> => [
+  ['the world', 'world'],
+  ['the screen', 'screen'],
+  ['this layer', 'layer'],
+  ['this layer’s background', 'background'],
+  ...layerOptions().flatMap(
+    ([name, id]): Array<[string, string]> => [
+      [layerPlaceName(name), `layer:${id}`],
+      [`${layerPlaceName(name)}’s background`, `background:${id}`],
     ],
-    previousStatement: true,
-    nextStatement: true,
-    // Valid wherever `world` is bound, a screen's setup included. It used to be
-    // guarded there on the grounds that un-declaring something described once
-    // has no meaning — true of a builder that accumulated state, false of one
-    // that records calls: `add effect` then `remove effect` is a sequence, and
-    // replaying it leaves no effect. The actor counterpart is still guarded,
-    // because `ActorBuilder` does accumulate.
-    extensions: [effectFileOptionsExtension, worldContextExtension],
-    style: 'sprite_blocks',
-    tooltip: `Stop playing an effect on ${owner.filters}.`,
-    generator: {
-      javascript(block) {
-        const path = block.getFieldValue('EFFECT');
-        if (!path) {
-          return '';
-        }
-        // No import: removing needs only the effect's identity, not its graph.
-        return `world.remove${owner.method}Effect(${str(path)});\n`;
-      },
-    },
-  });
+  ),
+];
 
-  return [add, remove];
+const effectPlaceOptionsExtension = liveDropdown(
+  'world_effect_place_options',
+  'PLACE',
+  effectPlaceOptions,
+);
+
+/**
+ * The engine method a place's effects go through, and the layer id it names:
+ * none for the world and the screen, and none for "this layer", which the
+ * engine takes to be the one the code runs in.
+ */
+export const effectPlaceCall = (
+  place: string,
+): {method: '' | 'Screen' | 'Layer' | 'Background'; layer?: string} => {
+  const [kind, layer] = place.split(/:(.*)/s);
+  const method =
+    kind === 'screen'
+      ? 'Screen'
+      : kind === 'layer'
+        ? 'Layer'
+        : kind === 'background'
+          ? 'Background'
+          : '';
+  return layer && method !== '' && method !== 'Screen'
+    ? {method, layer}
+    : {method};
 };
 
-/** The four non-actor owners, and the eight blocks they generate. */
-const EFFECT_OWNER_BLOCKS = [
-  defineEffectBlocks({
-    infix: 'world',
-    noun: 'the world',
-    method: '',
-    filters: 'the whole view',
-  }),
-  defineEffectBlocks({
-    infix: 'layer',
-    noun: 'this layer',
-    method: 'Layer',
-    layered: true,
-    filters:
-      'everything this layer draws — its actors and its images together, ' +
-      'leaving the other layers alone',
-  }),
-  defineEffectBlocks({
-    infix: 'screen',
-    noun: 'the screen',
-    method: 'Screen',
-    filters:
-      'the whole screen — every view and what is drawn around and over ' +
-      'them, the scoreboard included',
-  }),
-  defineEffectBlocks({
-    infix: 'background',
-    noun: 'the background',
-    method: 'Background',
-    layered: true,
-    filters: 'the background only — the actors in front of it are not affected',
-  }),
-].flat();
+GENERATED_WORLD_CALLS.push(
+  'addEffect',
+  'removeEffect',
+  'addScreenEffect',
+  'removeScreenEffect',
+  'addLayerEffect',
+  'removeLayerEffect',
+  'addBackgroundEffect',
+  'removeBackgroundEffect',
+);
+
+/**
+ * Play an effect on a place that is not an actor.
+ *
+ * THE ACTOR BLOCK IS SEPARATE, and the split is the point: an actor effect
+ * must be able to name the coin that was touched, a loop's actor, `any
+ * <Coin>`, so it takes a SOCKET. A place is singular or named by its layer,
+ * so it is a dropdown.
+ */
+const worldAddPlaceEffect = defineBlock({
+  type: 'world_add_place_effect',
+  message0: 'add effect %1 to %2',
+  args0: [
+    {
+      type: 'field_dropdown',
+      name: 'EFFECT',
+      options: effectFileImportOptions,
+    },
+    {type: 'field_dropdown', name: 'PLACE', options: effectPlaceOptions},
+  ],
+  previousStatement: true,
+  nextStatement: true,
+  mutator: effectParamsMutator,
+  // `worldContext` asks whether `world` is bound at all; there is no
+  // builder/runtime guard, because these methods are on the builder and the
+  // live World alike.
+  extensions: [
+    effectFileImportOptionsExtension,
+    effectPlaceOptionsExtension,
+    worldContextExtension,
+    effectParamsInitExtension,
+    effectImportFieldExtension,
+  ],
+  style: 'sprite_blocks',
+  tooltip:
+    'Play a visual effect (authored in an .effect file) on the whole view, ' +
+    'the screen, a layer, or a layer’s background. Adding one already ' +
+    'playing there gives it these settings; an empty one is its default.',
+  generator: {
+    javascript(block, generator) {
+      const path = block.getFieldValue('EFFECT');
+      if (!path) {
+        return '';
+      }
+      addImport(
+        generator,
+        `mod:${path}`,
+        `import ${importVar(path)} from ${str(path)};`,
+      );
+      const values = effectParamValuesCode(block, generator);
+      const {method, layer} = effectPlaceCall(
+        String(block.getFieldValue('PLACE') ?? 'world'),
+      );
+      const rest = layer
+        ? `, ${values || 'undefined'}, ${str(layer)}`
+        : values
+          ? `, ${values}`
+          : '';
+      return `world.add${method}Effect(${str(path)}, ${importVar(path)}${rest});\n`;
+    },
+  },
+});
+
+/** Stop an effect on a place. Removing one not playing there is a no-op. */
+const worldRemovePlaceEffect = defineBlock({
+  type: 'world_remove_place_effect',
+  message0: 'remove effect %1 from %2',
+  args0: [
+    {type: 'field_dropdown', name: 'EFFECT', options: effectFileOptions},
+    {type: 'field_dropdown', name: 'PLACE', options: effectPlaceOptions},
+  ],
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [
+    effectFileOptionsExtension,
+    effectPlaceOptionsExtension,
+    worldContextExtension,
+  ],
+  style: 'sprite_blocks',
+  tooltip:
+    'Stop playing an effect on the whole view, the screen, a layer, or a ' +
+    'layer’s background.',
+  generator: {
+    javascript(block) {
+      const path = block.getFieldValue('EFFECT');
+      if (!path) {
+        return '';
+      }
+      const {method, layer} = effectPlaceCall(
+        String(block.getFieldValue('PLACE') ?? 'world'),
+      );
+      // No import: removing needs only the effect's identity, not its graph.
+      return `world.remove${method}Effect(${str(path)}${layer ? `, ${str(layer)}` : ''});\n`;
+    },
+  },
+});
 
 const worldSetBackgroundColor = defineBlock({
   type: 'world_set_background_color',
@@ -9618,7 +9631,8 @@ export const DOMAIN_BLOCKS = [
   worldRemoveCameraTrait,
   worldAddEffect,
   worldRemoveEffect,
-  ...EFFECT_OWNER_BLOCKS,
+  worldAddPlaceEffect,
+  worldRemovePlaceEffect,
   ...SLOT_BLOCKS,
   worldSetBackgroundColor,
   worldSetPosition,
@@ -9999,10 +10013,6 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // opened in the editor has its blocks folded into it
       // (specs/RETIREMENTS_PLAN.md). The block stays defined, so a file
       // nobody has opened still loads and runs.
-      'world_add_world_effect',
-      'world_remove_world_effect',
-      'world_add_screen_effect',
-      'world_remove_screen_effect',
     ],
   },
   {
@@ -10058,12 +10068,10 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       'world_set_background_offset',
       'world_set_background_repeat',
       'world_set_background_color',
-      'world_add_background_effect',
-      'world_remove_background_effect',
-      // The scope between a slot's and the world's: blur the game, leave the
-      // score sharp (specs/VIEWPORT.md).
-      'world_add_layer_effect',
-      'world_remove_layer_effect',
+      // Effects on a place that is not an actor: the view, the screen, a
+      // layer, a layer's background (specs/VIEWPORT.md).
+      'world_add_place_effect',
+      'world_remove_place_effect',
     ],
   },
   {

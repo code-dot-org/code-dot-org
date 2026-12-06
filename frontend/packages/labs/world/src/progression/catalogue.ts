@@ -1062,7 +1062,7 @@ export const TILES: readonly Tile[] = [
     unlocks: [
       {kind: 'editor', id: 'effect'},
       {kind: 'block', type: 'world_add_effect'},
-      {kind: 'block', type: 'world_add_world_effect'},
+      {kind: 'block', type: 'world_add_place_effect'},
     ],
     check: {
       kind: 'outcome',

@@ -98,7 +98,7 @@ const ASKS_FOR: Partial<Record<TileId, readonly string[]>> = {
     'world_vector',
   ],
   'look/animation': ['world_play_animation'],
-  'look/effect': ['world_add_effect', 'world_add_world_effect'],
+  'look/effect': ['world_add_effect', 'world_add_place_effect'],
   'place/edges': [],
   'place/map': [],
   // Both made in the map editor's camera inspector, which asks for no block.

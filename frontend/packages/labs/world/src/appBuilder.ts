@@ -77,8 +77,6 @@ export const APP_HIDDEN_BLOCKS: ReadonlySet<string> = new Set([
   // Layers, which are the map editor's.
   'world_all_actors_in_layer',
   'world_is_in_layer',
-  'world_add_layer_effect',
-  'world_remove_layer_effect',
   // Cameras. (Setting one up is the Viewport inspector's.)
   'world_camera_of',
   'world_all_cameras',

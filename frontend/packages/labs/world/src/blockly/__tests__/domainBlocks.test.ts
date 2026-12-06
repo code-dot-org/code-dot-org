@@ -11,6 +11,7 @@ import {
   animationsCode,
   buildDomainPalette,
   DOMAIN_BLOCKS,
+  effectPlaceOptions,
   DOMAIN_TOOLBOX,
   ROOT_BLOCK_TYPES,
   worldModulePrologue,
@@ -2251,58 +2252,77 @@ describe('world block generators', () => {
     expect(Object.keys(defs)).toEqual([]);
   });
 
-  it('world_add_world_effect starts a viewport effect at runtime', () => {
+  it('adds an effect to each place, by the engine call for that place', () => {
+    const add = (PLACE: string) =>
+      run('world_add_place_effect', {EFFECT: 'effects/flash', PLACE}, {}, '');
+    expect(add('world')).toBe(
+      'world.addEffect("effects/flash", EffectsFlash);\n',
+    );
+    expect(add('screen')).toBe(
+      'world.addScreenEffect("effects/flash", EffectsFlash);\n',
+    );
+    // "This layer" is the engine's to find: the one the code runs in.
+    expect(add('layer')).toBe(
+      'world.addLayerEffect("effects/flash", EffectsFlash);\n',
+    );
+    expect(add('background')).toBe(
+      'world.addBackgroundEffect("effects/flash", EffectsFlash);\n',
+    );
+    expect(add('layer:fog')).toBe(
+      'world.addLayerEffect("effects/flash", EffectsFlash, undefined, "fog");\n',
+    );
+    expect(add('background:fog')).toBe(
+      'world.addBackgroundEffect("effects/flash", EffectsFlash, undefined, "fog");\n',
+    );
+  });
+
+  it('imports the effect it adds, and carries its settings', () => {
     const defs: Record<string, string> = {};
     const code = run(
-      'world_add_world_effect',
-      {EFFECT: 'effects/underwater'},
+      'world_add_place_effect',
+      {EFFECT: 'effects/underwater', PLACE: 'background:fog'},
       defs,
       '',
+      {EPARAM_0_0: '0.4'},
+      [{id: 'murk', name: 'murk', type: 'float', defaultValue: 0.1}],
     );
     expect(code).toBe(
-      'world.addEffect("effects/underwater", EffectsUnderwater);\n',
+      'world.addBackgroundEffect("effects/underwater", EffectsUnderwater, {"murk": 0.4}, "fog");\n',
     );
     expect(defs['mod:effects/underwater']).toBe(
       'import EffectsUnderwater from "effects/underwater";',
     );
   });
 
-  it('world_add_world_effect carries parameter values', () => {
-    const code = run(
-      'world_add_world_effect',
-      {EFFECT: 'effects/underwater'},
-      {},
-      '',
-      {EPARAM_0_0: '0.4'},
-      [{id: 'murk', name: 'murk', type: 'float', defaultValue: 0.1}],
-    );
-    expect(code).toContain('{"murk": 0.4}');
-  });
-
-  it('world_add_screen_effect and its remove reach the screen', () => {
-    expect(
-      run('world_add_screen_effect', {EFFECT: 'effects/flash'}, {}, ''),
-    ).toBe('world.addScreenEffect("effects/flash", EffectsFlash);\n');
-    expect(
-      run('world_remove_screen_effect', {EFFECT: 'effects/flash'}, {}, ''),
-    ).toBe('world.removeScreenEffect("effects/flash");\n');
-  });
-
-  it('world_remove_world_effect needs only the path', () => {
+  it('removes an effect from each place by its path alone', () => {
     const defs: Record<string, string> = {};
-    const code = run(
-      'world_remove_world_effect',
-      {EFFECT: 'effects/underwater'},
-      defs,
-      '',
+    const remove = (PLACE: string) =>
+      run(
+        'world_remove_place_effect',
+        {EFFECT: 'effects/flash', PLACE},
+        defs,
+        '',
+      );
+    expect(remove('world')).toBe('world.removeEffect("effects/flash");\n');
+    expect(remove('screen')).toBe(
+      'world.removeScreenEffect("effects/flash");\n',
     );
-    expect(code).toBe('world.removeEffect("effects/underwater");\n');
+    expect(remove('layer:fog')).toBe(
+      'world.removeLayerEffect("effects/flash", "fog");\n',
+    );
+    expect(remove('background')).toBe(
+      'world.removeBackgroundEffect("effects/flash");\n',
+    );
     expect(Object.keys(defs)).toEqual([]);
   });
 
-  it('the runtime world blocks emit nothing without a chosen effect', () => {
-    expect(run('world_add_world_effect', {EFFECT: ''}, {}, '')).toBe('');
-    expect(run('world_remove_world_effect', {EFFECT: ''}, {}, '')).toBe('');
+  it('the place blocks emit nothing without a chosen effect', () => {
+    for (const type of [
+      'world_add_place_effect',
+      'world_remove_place_effect',
+    ]) {
+      expect(run(type, {EFFECT: '', PLACE: 'world'}, {}, ''), type).toBe('');
+    }
   });
 
   it('world_set_background names a whole image, never a cell', () => {
@@ -2389,96 +2409,18 @@ describe('world block generators', () => {
     ).toBe('world.setBackgroundColor([1, 0.5, 0, 0.25]);\n');
   });
 
-  it('world_add_background_effect filters the sky and not the swimmer', () => {
-    // The whole point of a backdrop carrying its own effects: `addEffect` would
-    // filter the camera, and everything the camera drew with it.
-    const defs: Record<string, string> = {};
-    const code = run(
-      'world_add_background_effect',
-      {EFFECT: 'effects/ripple'},
-      defs,
-      '',
-    );
-    expect(code).toBe(
-      'world.addBackgroundEffect("effects/ripple", EffectsRipple);\n',
-    );
-    expect(defs['mod:effects/ripple']).toBe(
-      'import EffectsRipple from "effects/ripple";',
-    );
-  });
-
-  it('world_add_background_effect carries parameter values', () => {
-    const code = run(
-      'world_add_background_effect',
-      {EFFECT: 'effects/ripple'},
-      {},
-      '',
-      {EPARAM_0_0: '0.4'},
-      [{id: 'speed', name: 'speed', type: 'float', defaultValue: 0.1}],
-    );
-    expect(code).toContain('{"speed": 0.4}');
-  });
-
-  it('names the layer a map’s effect on a layer was compiled for', () => {
-    // Only the compiler writes one (`placementCameras.effectRows`); a row
-    // with none acts on the layer its code runs in, as above.
-    expect(
-      run(
-        'world_add_layer_effect',
-        {EFFECT: 'effects/ripple', effectLayer_: 'fog'},
-        {},
-        '',
-      ),
-    ).toBe(
-      'world.addLayerEffect("effects/ripple", EffectsRipple, undefined, "fog");\n',
-    );
-    expect(
-      run(
-        'world_add_background_effect',
-        {EFFECT: 'effects/ripple', effectLayer_: 'fog'},
-        {},
-        '',
-        {EPARAM_0_0: '0.4'},
-        [{id: 'speed', name: 'speed', type: 'float', defaultValue: 0.1}],
-      ),
-    ).toMatch(
-      /^world\.addBackgroundEffect\("effects\/ripple", EffectsRipple, \{"speed": 0\.4\}, "fog"\);/,
-    );
-    // The world's own has no layer to name.
-    expect(
-      run(
-        'world_add_world_effect',
-        {EFFECT: 'effects/ripple', effectLayer_: 'fog'},
-        {},
-        '',
-      ),
-    ).toBe('world.addEffect("effects/ripple", EffectsRipple);\n');
-  });
-
-  it('world_remove_background_effect needs only the path', () => {
-    const defs: Record<string, string> = {};
-    const code = run(
-      'world_remove_background_effect',
-      {EFFECT: 'effects/ripple'},
-      defs,
-      '',
-    );
-    expect(code).toBe('world.removeBackgroundEffect("effects/ripple");\n');
-    expect(Object.keys(defs)).toEqual([]);
-  });
-
-  it('generates an add/remove pair for each non-actor effect owner', () => {
+  it('has one add/remove pair for every place that is not an actor', () => {
     const types = DOMAIN_BLOCKS.map(block => block.type);
-    for (const owner of ['world', 'background']) {
-      expect(types).toContain(`world_add_${owner}_effect`);
-      expect(types).toContain(`world_remove_${owner}_effect`);
-    }
+    expect(types).toContain('world_add_place_effect');
+    expect(types).toContain('world_remove_place_effect');
+    expect(
+      types.filter(type => /^world_(add|remove)_\w+_effect$/.test(type)),
+    ).toEqual(['world_add_place_effect', 'world_remove_place_effect']);
   });
 
-  it('keeps the ACTOR pair out of that factory, because it takes a socket', () => {
-    // The asymmetry is the point rather than an omission: an actor effect must
-    // be able to name the coin that was touched, or `any ⟨Coin⟩`, and a
-    // dropdown cannot say either.
+  it('keeps the ACTOR pair apart, because it takes a socket', () => {
+    // An actor effect must be able to name the coin that was touched, or
+    // `any ⟨Coin⟩`, and a dropdown cannot say either.
     const actorAdd = DOMAIN_BLOCKS.find(
       block => block.type === 'world_add_effect',
     ) as {args0: Array<{type: string; name: string}>};
@@ -2486,30 +2428,25 @@ describe('world block generators', () => {
     expect(actorAdd.args0.some(arg => arg.type === 'input_value')).toBe(true);
   });
 
-  it('leaves the layer of a slot effect to where it runs, and the world’s out', () => {
-    // A world effect covers the whole screen and belongs to no layer; a slot's
-    // belongs to the layer its block names, and with none named to the layer
-    // the code runs in, which only the engine knows (`World.here`).
-    const defs: Record<string, string> = {};
-    const run = (type: string) =>
-      generatorFor(type)(
-        {getFieldValue: () => 'effects/ripple'} as never,
-        {definitions_: defs, valueToCode: () => ''} as never,
-        {} as never,
-      ) as string;
-
-    expect(run('world_add_background_effect')).toBe(
-      'world.addBackgroundEffect("effects/ripple", EffectsRipple);\n',
-    );
-    expect(run('world_add_world_effect')).toBe(
-      'world.addEffect("effects/ripple", EffectsRipple);\n',
-    );
-    expect(run('world_remove_background_effect')).toBe(
-      'world.removeBackgroundEffect("effects/ripple");\n',
-    );
-    expect(run('world_remove_world_effect')).toBe(
-      'world.removeEffect("effects/ripple");\n',
-    );
+  it('offers each of the World’s layers, and its background, as a place', () => {
+    setWorldLayers([
+      ['Track', 'track'],
+      ['Main', 'main'],
+    ]);
+    try {
+      expect(effectPlaceOptions()).toEqual([
+        ['the world', 'world'],
+        ['the screen', 'screen'],
+        ['this layer', 'layer'],
+        ['this layer’s background', 'background'],
+        ['the Track layer', 'layer:track'],
+        ['the Track layer’s background', 'background:track'],
+        ['the Main layer', 'layer:main'],
+        ['the Main layer’s background', 'background:main'],
+      ]);
+    } finally {
+      setWorldLayers([]);
+    }
   });
 
   it('the background blocks emit nothing before they are filled in', () => {
@@ -2517,10 +2454,6 @@ describe('world block generators', () => {
     // call with it would be a runtime error for a half-built block.
     expect(run('world_set_background', {BACKGROUND: ''}, {}, '')).toBe('');
     expect(run('world_set_background_color', {}, {}, '', {COLOR: ''})).toBe('');
-    expect(run('world_add_background_effect', {EFFECT: ''}, {}, '')).toBe('');
-    expect(run('world_remove_background_effect', {EFFECT: ''}, {}, '')).toBe(
-      '',
-    );
   });
 
   it('declares an actor\u2019s animations on its kind, and plays its Main', () => {
@@ -2867,7 +2800,7 @@ describe('builder-context warnings', () => {
     //
     // It still carries `worldContext`, which answers a different question —
     // whether `world` is bound to anything at all.
-    expect(extensionsOf('world_remove_world_effect')).toContain(
+    expect(extensionsOf('world_remove_place_effect')).toContain(
       WORLD_CONTEXT_EXTENSION,
     );
   });
@@ -2907,7 +2840,7 @@ describe('builder-context warnings', () => {
       'world_actor_kind',
       'world_all_actors',
       'world_remove_actor',
-      'world_remove_world_effect',
+      'world_remove_place_effect',
     ]) {
       expect(extensionsOf(type), type).not.toContain('world_needs_live_world');
     }
@@ -2921,7 +2854,7 @@ describe('builder-context warnings', () => {
     const names = extensionsOf('world_add_effect');
     expect(names).not.toContain(RUNTIME_ACTOR_EXTENSION);
 
-    const worldNames = extensionsOf('world_add_world_effect');
+    const worldNames = extensionsOf('world_add_place_effect');
     // …but `world` must still be bound to something.
     expect(worldNames).toContain(WORLD_CONTEXT_EXTENSION);
   });

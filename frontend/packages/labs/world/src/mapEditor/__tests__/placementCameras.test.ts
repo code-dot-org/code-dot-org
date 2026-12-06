@@ -146,25 +146,30 @@ describe('a map’s or screen’s own effects', () => {
   });
 
   it('compile to rows on the world or on the screen', () => {
-    expect(effectRows([tint], 'world_add_world_effect')).toMatchObject({
-      type: 'world_add_world_effect',
-      fields: {EFFECT: 'effects/tint'},
+    expect(effectRows([tint], 'world')).toMatchObject({
+      type: 'world_add_place_effect',
+      fields: {EFFECT: 'effects/tint', PLACE: 'world'},
     });
     expect(screenSetupRows({effects: [tint]})).toMatchObject({
-      type: 'world_add_screen_effect',
+      type: 'world_add_place_effect',
+      fields: {EFFECT: 'effects/tint', PLACE: 'screen'},
+    });
+    // …and about this actor for a placement.
+    expect(effectRows([tint])).toMatchObject({
+      type: 'world_add_effect',
       fields: {EFFECT: 'effects/tint'},
     });
   });
 
   it('compile to background rows when set to the background alone', () => {
     const sky = {...tint, background: true as const};
-    expect(effectRows([tint, sky], 'world_add_world_effect')).toMatchObject({
-      type: 'world_add_world_effect',
-      next: {block: {type: 'world_add_background_effect'}},
+    expect(effectRows([tint, sky], 'world')).toMatchObject({
+      fields: {PLACE: 'world'},
+      next: {block: {fields: {PLACE: 'background'}}},
     });
     // A screen has no layers, so the flag says nothing there.
     expect(screenSetupRows({effects: [sky]})).toMatchObject({
-      type: 'world_add_screen_effect',
+      fields: {PLACE: 'screen'},
     });
     expect(
       parseMap(JSON.stringify(withMapEffects(MAP, [sky]))).effects,
@@ -174,28 +179,23 @@ describe('a map’s or screen’s own effects', () => {
   it('compile a map’s effects on a layer to rows that name it, after its own', () => {
     const sky = {...tint, background: true as const};
     const off = {...tint, on: false};
-    const stack = effectRows([tint], 'world_add_world_effect', [
+    const stack = effectRows([tint], 'world', [
       {id: 'fog', effects: [tint, sky, off]},
     ]);
     expect(stack).toMatchObject({
-      type: 'world_add_world_effect',
+      fields: {PLACE: 'world'},
       next: {
         block: {
-          type: 'world_add_layer_effect',
-          extraState: {layer: 'fog'},
-          next: {
-            block: {
-              type: 'world_add_background_effect',
-              extraState: {layer: 'fog'},
-            },
-          },
+          type: 'world_add_place_effect',
+          fields: {PLACE: 'layer:fog'},
+          next: {block: {fields: {PLACE: 'background:fog'}}},
         },
       },
     });
     expect(stack!.next!.block!.next!.block!.next).toBeUndefined();
     // …and none on is no stack.
     expect(
-      effectRows([], 'world_add_world_effect', [{id: 'fog', effects: [off]}]),
+      effectRows([], 'world', [{id: 'fog', effects: [off]}]),
     ).toBeUndefined();
   });
 });

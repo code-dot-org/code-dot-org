@@ -89,11 +89,13 @@ remove effect [ripple ▾] from the background
   `colour_picker`, `colour_random`, `colour_blend` and the `r g b a` block all
   feed it without another line of code. This is the reason `color.ts` exists;
   see its header.
-- **The effect blocks** are `world_add_world_effect` / `world_remove_world_effect`
-  with the target changed. `add` is legal both under `define world` and in a rule
-  step, which requires `addBackgroundEffect` to exist with the same name and
-  arguments on `WorldBuilder` and on `World` — the arrangement `addEffect`
-  already uses, and the reason those blocks need no builder/runtime guard.
+- **The effect blocks** are the place pair, `add effect … to ⟨place⟩` and
+  `remove effect … from ⟨place⟩`, with a background as the place: this
+  layer's, or a named layer's. `add` is legal both under `define world` and
+  in a rule step, which requires `addBackgroundEffect` to exist with the
+  same name and arguments on `WorldBuilder` and on `World` — the arrangement
+  `addEffect` already uses, and the reason those blocks need no
+  builder/runtime guard.
 
 **World effect vs backdrop effect.** A world effect filters the camera, so it
 covers everything the frame drew, backdrop included. A backdrop effect filters

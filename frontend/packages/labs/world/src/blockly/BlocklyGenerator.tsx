@@ -57,6 +57,7 @@ import {
   withCameraSettings,
   withPlacementEffectRows,
   type PlacementCamera,
+  type EffectOwner,
 } from './placementCameras';
 import {
   designedName,
@@ -158,8 +159,8 @@ function generateWorkspaces(
   source: MapSource,
   modulePath: string,
   rootTypes: ReadonlySet<string>,
-  /** What the file's own effects are rows of: on the world, or the screen. */
-  pageEffects = 'world_add_world_effect',
+  /** Whose the file's own effects are: the world's, or the screen's. */
+  pageEffects: EffectOwner = 'world',
 ): GeneratedWorkspaces {
   const ids = (source.actors ?? []).flatMap(entry =>
     entry.id ? [entry.id] : [],
@@ -215,7 +216,7 @@ function generateWorkspaces(
       source.effects,
       pageEffects,
       // A screen has no layers.
-      pageEffects === 'world_add_world_effect' ? source.layers : undefined,
+      pageEffects === 'world' ? source.layers : undefined,
     ),
     'map',
   );
@@ -301,9 +302,7 @@ function generateMap(
     rootTypes,
     // A map's own effects are the world's while it is loaded; a screen's,
     // the screen's.
-    path.endsWith('.screen')
-      ? 'world_add_screen_effect'
-      : 'world_add_world_effect',
+    path.endsWith('.screen') ? 'screen' : 'world',
   );
   const data = withoutBlocks(source);
   const actors = (source.actors ?? []).map(withoutBlocks);

@@ -12,6 +12,8 @@ import type {BlockParam} from '../actors/stock/workspace';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 import type {WorldLayerDoc} from '../mapEditor/mapModel';
 
+import {PLACE_EFFECT} from './placementCameras';
+
 export {MAIN_SCREEN_PATH};
 
 /** The game's name when the Main Screen states none. */
@@ -158,9 +160,11 @@ export function screenSetupRows(data: ScreenData): BlockJson | undefined {
   // The screen's own effects, those switched on, as screen effect rows.
   for (const effect of list<ActorEffect>(data.effects)) {
     if (effect.on) {
+      const row = writeEffect(effect) as BlockJson;
       rows.push({
-        ...(writeEffect(effect) as BlockJson),
-        type: 'world_add_screen_effect',
+        ...row,
+        type: PLACE_EFFECT,
+        fields: {...row.fields, PLACE: 'screen'},
       });
     }
   }

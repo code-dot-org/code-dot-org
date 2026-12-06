@@ -110,32 +110,33 @@ export interface LayerEffects {
   effects?: readonly ActorEffect[];
 }
 
-/** One switched-on effect's row, of `type`, naming `layer` when one is given. */
-const effectRow = (
-  effect: ActorEffect,
-  type: string,
-  layer?: string,
-): Block => {
-  const row = writeEffect(effect) as Block & {extraState?: object};
-  return {
-    ...row,
-    type,
-    ...(layer ? {extraState: {...row.extraState, layer}} : {}),
-  };
-};
+/** Whose effects a stack of rows is: an actor's, the world's or the screen's. */
+export type EffectOwner = 'actor' | 'world' | 'screen';
 
 /**
- * The switched-on effects as one chain of `add effect` rows of `type`: about
- * this actor for a placement, or on the world or the screen for a map's or a
- * screen's own (`world_add_world_effect`, `world_add_screen_effect`), which
- * take the same parameter sockets. A map's effect set to its background is a
- * `world_add_background_effect` row. Then a map's effects on each layer: a
- * `world_add_layer_effect` row, or a background row, naming the layer in its
- * extra state, which only this writes. Nothing when none is on.
+ * One switched-on effect's row: about this actor, or on a place
+ * (`domainBlocks.EffectPlace`) for anything else.
+ */
+const effectRow = (effect: ActorEffect, place?: string): Block => {
+  const row = writeEffect(effect) as Block;
+  return place
+    ? {...row, type: PLACE_EFFECT, fields: {...row.fields, PLACE: place}}
+    : row;
+};
+
+/** The `add effect … to ⟨place⟩` block (`domainBlocks.worldAddPlaceEffect`). */
+export const PLACE_EFFECT = 'world_add_place_effect';
+
+/**
+ * The switched-on effects as one chain of `add effect` rows: about this actor
+ * for a placement, or on the world or the screen for a map's or a screen's
+ * own. A map's effect set to its background is on the background of the layer
+ * its code runs in. Then a map's effects on each layer, on that layer or its
+ * background by id. Nothing when none is on.
  */
 export function effectRows(
   effects: readonly ActorEffect[] | undefined,
-  type = 'world_add_effect',
+  owner: EffectOwner = 'actor',
   layers: readonly LayerEffects[] = [],
 ): Block | undefined {
   return chain([
@@ -144,9 +145,11 @@ export function effectRows(
       .map(effect =>
         effectRow(
           effect,
-          effect.background && type === 'world_add_world_effect'
-            ? 'world_add_background_effect'
-            : type,
+          owner === 'actor'
+            ? undefined
+            : effect.background && owner === 'world'
+              ? 'background'
+              : owner,
         ),
       ),
     ...layers.flatMap(layer =>
@@ -156,10 +159,7 @@ export function effectRows(
             .map(effect =>
               effectRow(
                 effect,
-                effect.background
-                  ? 'world_add_background_effect'
-                  : 'world_add_layer_effect',
-                layer.id,
+                `${effect.background ? 'background' : 'layer'}:${layer.id}`,
               ),
             )
         : [],
@@ -175,10 +175,10 @@ export function effectRows(
 export function withPlacementEffectRows(
   state: object | undefined,
   effects: readonly ActorEffect[] | undefined,
-  type?: string,
+  owner?: EffectOwner,
   layers?: readonly LayerEffects[],
 ): object | undefined {
-  const stack = effectRows(effects, type, layers);
+  const stack = effectRows(effects, owner, layers);
   if (!stack) {
     return state;
   }

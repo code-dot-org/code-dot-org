@@ -66,11 +66,10 @@ Making it the World's makes that true of the data as well.
 - A layer's effects filter its container in the World's space, as the
   screen's layers' did; the space's layers carry them in `spaceSnapshot`.
 - A map's effects on a layer are rows in the map's compiled code, as its
-  world effects are: `world_add_layer_effect`, or
-  `world_add_background_effect` for one set to Background only, each naming
-  the layer by id. The id rides in the row's extra state (`layer`), which
-  only the compiler writes; a learner's row names none and acts on the
-  layer its code runs in, as before.
+  world effects are: `add effect … to ⟨place⟩` (`world_add_place_effect`)
+  with the place `layer:<id>`, or `background:<id>` for one set to
+  Background only. A learner can name a layer the same way; "this layer"
+  and "this layer's background" act on the layer the code runs in.
 
 ## The editor
 
