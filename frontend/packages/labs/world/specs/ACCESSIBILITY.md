@@ -196,13 +196,15 @@ below, and are listed last.
 - **Layers in front vanish without a word** when a layer is pressed in
   the strip; only the box "Show all layers" says they can come back.
   CLOSED: the layers in front are no longer hidden. They are faded, and
-  those behind dimmed, under the toolbar switch Layer depth
-  (`aria-pressed`).
+  those behind dimmed, until the toolbar switch Show all layers
+  (`aria-pressed`) is on.
 - **The fading and dimming of layers is visual only.** A reader is not
-  told that a click passes through the faded layers in front, or which
-  layer a placement under the pointer is on. Partly met: with a kind in
-  hand, the keyboard cursor says "a Coin is here on Back" over one on
-  another layer, which Enter paints over rather than takes away.
+  told that only the selected layer's placements can be clicked, or which
+  layer a placement under the pointer is on. Partly met: the arrow keys
+  select only among the selected layer's placements, as a click does, and
+  with a kind in hand the keyboard cursor says "a Coin is here on Back"
+  over one on another layer, which Enter paints over rather than takes
+  away.
 - **A camera's inspector takes the place of its owner's, and focus is
   not moved**: pressing a row of the camera list, or Add a camera, removes
   the button that was pressed, so focus falls to the page; Close and

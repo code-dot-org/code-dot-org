@@ -122,7 +122,6 @@ import {
   withWorldLayer,
   type WorldLayerDoc,
   layerOfPlacement,
-  layersInFrontOf,
   layerShade,
   parentIdOf,
   renamePlacementReferences,
@@ -747,8 +746,8 @@ export const MapStage = ({
       setSelectedLayer(DEFAULT_LAYER);
     }
   }, [layers, selectedLayer]);
-  /** Whether layers in front of the selected one are faded, and those behind dimmed. */
-  const [layerDepth, setLayerDepth] = useState(true);
+  /** Whether every layer is drawn plainly and can be clicked. */
+  const [allLayers, setAllLayers] = useState(false);
   /** Whether the selected Viewport's camera is open in its inspector. */
   const [inspectingCamera, setInspectingCamera] = useState(false);
   // Opening the camera's inspector removes the row pressed, and closing it
@@ -1017,14 +1016,10 @@ export const MapStage = ({
     ? selectedLayer
     : DEFAULT_LAYER;
   /** Whether the layers are shaded by their depth from the selected one. */
-  const shaded = layerDepth && layers.length > 1;
-  // Faded, the layers in front do not cover the one being edited, so a
-  // click passes through them (SIMPLE_INTERFACE.md, "Map Layers").
-  const passedLayers = shaded
-    ? layersInFrontOf(layers, placingLayer)
-    : new Set<string>();
-  /** Whether a click can find a placement. */
-  const shown = (actor: Placement) => !passedLayers.has(layerOn(actor));
+  const shaded = !allLayers && layers.length > 1;
+  /** Whether a click can find a placement: only on the selected layer, while shaded. */
+  const shown = (actor: Placement) =>
+    !shaded || layerOn(actor) === placingLayer;
   const hitUnder = (world: Vec): Placement | undefined =>
     hitTest(
       mapRef.current.actors,
@@ -2544,10 +2539,13 @@ export const MapStage = ({
   const cycleSelection = (dir: 1 | -1) => {
     // While a Scroll View is open, only what it holds; closed, a row below
     // its window is still reached, as the keyboard reaches it in the game.
+    // Only the selected layer's, as a click reaches only them.
     const actors = mapRef.current.actors;
     const open = actors.find(actor => actor.id === openedScroll);
     const next = nextSelection(
-      open ? actors.filter(actor => isInside(actor, open, actors)) : actors,
+      actors.filter(
+        actor => shown(actor) && (!open || isInside(actor, open, actors)),
+      ),
       selectedId,
       dir,
     );
@@ -4590,10 +4588,10 @@ export const MapStage = ({
         )}
         {!appBuilder && !canDock && layers.length > 1 && (
           <ToolbarIcon
-            label="Layer depth"
-            icon="circle-half-stroke"
-            pressed={layerDepth}
-            onClick={() => setLayerDepth(on => !on)}
+            label="Show all layers"
+            icon="eye"
+            pressed={allLayers}
+            onClick={() => setAllLayers(all => !all)}
           />
         )}
         {onEditScript &&

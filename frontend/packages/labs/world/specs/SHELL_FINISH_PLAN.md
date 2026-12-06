@@ -108,15 +108,18 @@ pictures after each was opened once, and the preview did not restart.
   drawn; those behind it are. "Show all" in the strip draws every one.
 
 BUILT, then changed: hiding the layers in front, and the strip's "Show
-all layers" box, are gone. With more than one layer, a Layer depth switch
-on the toolbar (on by default) draws the layers in front of the selected
-one at 35% opacity and lets clicks pass through them, and draws each layer
-behind it darker, by 0.75 a step down to 0.45 (`mapModel.layerShade`).
-Off, every layer is drawn and clickable as it is. The selected layer is
-the strip's, whether the strip is open or not. A place's picture always
-draws every layer plainly. A Screen has no Layers button. In the browser,
-on Depths: with Main selected, Back's platforms and coins are darker; with
-Back selected, Main's ground is faded; switched off, both are plain.
+all layers" box, are gone. With more than one layer, only the selected
+layer's placements can be clicked, selected with the arrow keys, or taken
+away by the brush; the layers in front of it are drawn at 35% opacity, and
+each layer behind it darker, by 0.75 a step down to 0.45
+(`mapModel.layerShade`). The selected layer is the strip's, whether the
+strip is open or not. A "Show all layers" switch on the toolbar, off by
+default, draws every layer plainly and lets every one be clicked. A
+place's picture always draws every layer plainly. A Screen has no Layers
+button. In the browser, on Depths: with Main selected, Back's platforms
+and coins are darker; with Back selected, Main's ground is faded and a
+click on it selects nothing; with Show all layers on, the same click
+selects it.
 
 ### 3. Cameras on the Viewport
 

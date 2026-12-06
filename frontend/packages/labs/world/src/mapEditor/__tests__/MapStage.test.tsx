@@ -1511,8 +1511,8 @@ describe('a level, with nothing selected', () => {
 });
 
 describe('editing one layer', () => {
-  // SIMPLE_INTERFACE.md, "Map Layers": the layers in front of the selected
-  // one are faded, and a click passes through them, unless Layer depth is off.
+  // SIMPLE_INTERFACE.md, "Map Layers": only the selected layer's placements
+  // can be clicked, unless Show all layers is on.
   const fronted = (): MapDoc => {
     const map = doc();
     return {
@@ -1527,26 +1527,34 @@ describe('editing one layer', () => {
     pointer(canvas, 'pointerup', screenPoint(map, at));
   };
 
-  it('clicks through what is in front, until Layer depth is off', () => {
+  it('clicks only the selected layer, until Show all layers is on', () => {
     const map = fronted();
     const view = mount(map, {worldLayers: [{id: 'main'}, {id: 'front'}]});
     press(view.canvas, map, {x: 144, y: 48});
     expect(view.selectedId()).toBeNull();
-    // …but what is on the layer being edited is there to click.
     press(view.canvas, map, {x: 48, y: 48});
     expect(view.selectedId()).toBe('a');
     press(view.canvas, map, {x: 300, y: 300});
 
-    const depth = view.getByRole('button', {name: 'Layer depth'});
-    expect(depth).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(depth);
+    // Main is behind Front: selecting Front leaves Main's out of reach.
+    fireEvent.click(view.getByRole('button', {name: 'Layers'}));
+    fireEvent.click(view.getByRole('button', {name: 'front'}));
+    press(view.canvas, map, {x: 48, y: 48});
+    expect(view.selectedId()).toBeNull();
     press(view.canvas, map, {x: 144, y: 48});
     expect(view.selectedId()).toBe('b');
+    press(view.canvas, map, {x: 300, y: 300});
+
+    const all = view.getByRole('button', {name: 'Show all layers'});
+    expect(all).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(all);
+    press(view.canvas, map, {x: 48, y: 48});
+    expect(view.selectedId()).toBe('a');
   });
 
-  it('offers Layer depth only with more than one layer', () => {
+  it('offers Show all layers only with more than one layer', () => {
     const view = mount(doc());
-    expect(view.queryByRole('button', {name: 'Layer depth'})).toBeNull();
+    expect(view.queryByRole('button', {name: 'Show all layers'})).toBeNull();
   });
 
   it('says a kind in hand is on another layer under the cursor', () => {

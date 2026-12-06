@@ -10,7 +10,6 @@ import {describe, expect, it} from 'vitest';
 
 import {TILE_SIZE, VIEWPORT_TILES} from '../../runtime/viewport';
 import {
-  layersInFrontOf,
   layerShade,
   FRONT_LAYER_ALPHA,
   BACK_LAYER_STEP,
@@ -682,13 +681,6 @@ describe('the World’s layers', () => {
       'a',
       'c',
     ]);
-  });
-
-  it('in front of one are those after it, back to front', () => {
-    const three = [{id: 'sky'}, {id: 'main'}, {id: 'front'}];
-    expect([...layersInFrontOf(three, 'sky')]).toEqual(['main', 'front']);
-    expect([...layersInFrontOf(three, 'front')]).toEqual([]);
-    expect([...layersInFrontOf(three, 'gone')]).toEqual([]);
   });
 
   it('shade those in front faded, and those behind darker the further back', () => {

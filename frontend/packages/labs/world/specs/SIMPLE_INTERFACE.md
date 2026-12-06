@@ -468,8 +468,9 @@ on every map. The strip picks the layer new actors go on; a layer's page,
 opened from the strip, holds this map's background and effects for
 it and the World's name and depth. Main has one only beside another
 layer; alone, its page is the Map page. The layers above are not hidden
-but faded, and clicks pass through them; those below are dimmed, more the
-further down. A Layer depth switch beside the zoom turns both off.)
+but faded, those below dimmed, more the further down, and only the
+selected layer can be clicked. A Show all layers switch beside the zoom
+draws them all plainly and lets any be clicked.)
 
 Actors added to the layer are rendered in that layer. They might interact with
 actors in other layers, potentially. We can revisit that decision later. For

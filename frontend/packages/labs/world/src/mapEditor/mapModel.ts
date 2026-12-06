@@ -169,19 +169,6 @@ export const layerPageName = (layer: WorldLayerDoc): string => {
 export const layerOfPlacement = (placement: Placement): string =>
   placement.layer ?? DEFAULT_LAYER;
 
-/**
- * The layers in front of `id`, which the editor draws faded and lets clicks
- * pass through while `id` is edited (`layerShade`). Nothing for the front
- * layer, or for a layer the World has not got.
- */
-export function layersInFrontOf(
-  layers: readonly WorldLayerDoc[],
-  id: string,
-): Set<string> {
-  const at = layers.findIndex(layer => layer.id === id);
-  return new Set(at < 0 ? [] : layers.slice(at + 1).map(layer => layer.id));
-}
-
 /** How opaque a layer in front of the edited one is drawn. */
 export const FRONT_LAYER_ALPHA = 0.35;
 /** How much darker each layer further behind the edited one is drawn… */
