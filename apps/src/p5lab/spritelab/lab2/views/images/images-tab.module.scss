@@ -58,12 +58,8 @@ $tip-line-height: 24px;
   gap: 16px;
   margin: 0;
   padding: 12px 14px;
-  background-color: color-mix(
-    in srgb,
-    var(--neutral-base-true-black) 65%,
-    transparent
-  );
-  color: var(--text-neutral-white-fixed);
+  background-color: var(--background-neutral-tertiary);
+  color: var(--text-neutral-primary);
   // The size of the lab's other running text.
   font-size: 16px;
   line-height: $tip-line-height;
@@ -175,20 +171,19 @@ $list-button-icon: 20px;
   font-size: $list-button-icon;
 }
 
-// The trash can, in a row along the pane's foot, the height of the bars
-// at the foot of the other tabs.
+// The trash can, in a row along the pane's foot. The padding above and
+// below it matches the AI prompt pane's bottom padding, so the trash
+// can's bottom lines up with that pane's last button.
 .listFooter {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: flex-start;
-  box-sizing: border-box;
-  height: strip.$foot-height;
   // The row and its hairline run the full width of the list's pane and
-  // down to the tab's bottom edge; the padding keeps the button in line
+  // down to the tab's bottom edge; the left padding keeps the button in line
   // with the tiles.
   margin: auto (-$column-gap) (-$pad) (-$pad);
-  padding: 0 $column-gap 0 $pad;
+  padding: $pad $column-gap $pad $pad;
   border-top: 1px solid var(--border-neutral-primary);
 }
 
@@ -393,10 +388,12 @@ $list-button-icon: 20px;
 }
 
 // .frameMatched marks a frame whose checkerboard matches the paint tools'
-// own. Any other frame hides its checkerboard while the tools are open:
-// the editor's canvas draws its own, and until it has, a plain background
-// shows through transparent pixels.
-.paintFrame:not(.frameMatched) {
+// own. Any other frame that shows a picture (.frameFilled) hides its
+// checkerboard while the tools are open: the tools' canvas draws its own,
+// and until it has, a plain background shows through transparent pixels.
+// The tools can still be open while a picture is being generated; that
+// frame has no checkerboard to hide, so the rule leaves it alone.
+.paintFrame.frameFilled:not(.frameMatched) {
   background-image: none;
   background-color: var(--background-neutral-secondary);
 }
@@ -453,14 +450,14 @@ $list-button-icon: 20px;
   box-sizing: border-box;
   min-height: 0;
   margin: (-$pad) (-$pad) (-$pad) 0;
-  padding: 16px;
+  padding: $pad;
   border-left: 1px solid var(--border-neutral-primary);
   background-color: var(--background-neutral-secondary);
   color: var(--text-neutral-primary);
 
-  // The scene moves focus here on a mode change and announces it; no
-  // outline is drawn around the whole pane for that programmatic focus.
-  &:focus:not(:focus-visible) {
+  // The pane is never reached with Tab (`tabIndex={-1}`), so it shows no
+  // focus outline.
+  &:focus {
     outline: none;
   }
 }

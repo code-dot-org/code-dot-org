@@ -17,6 +17,7 @@ import {
   MultipleChoiceDiagnosticQuestion,
   QuestionsStep as QuestionsStepContent,
 } from '../../types';
+import {usePathwayContext} from '../PathwayContext';
 
 import styles from './stepPlayer.module.scss';
 
@@ -37,6 +38,7 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
   onSaveAnswers,
   onComplete,
 }) => {
+  const {isReadonly} = usePathwayContext();
   const {questions} = step;
   const [index, setIndex] = useState(0);
   const question = questions[index];
@@ -112,7 +114,14 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
 
   const isAdvancing = feedback === 'correct';
 
+  const goBack = () => {
+    if (isAdvancing || completedRef.current || index === 0) return;
+    setFeedback(undefined);
+    setIndex(index - 1);
+  };
+
   const handleSubmit = () => {
+    if (isReadonly) return;
     if (isAdvancing || completedRef.current || !question) return;
 
     if (question.type === 'MultipleChoiceQuestion') {
@@ -153,12 +162,13 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
     }
   };
 
-  const isDisabled =
-    question?.type === 'MultipleChoiceQuestion'
-      ? !selectedChoiceId || (isOtherPicked && !otherText.trim())
-      : question?.type === 'freeResponse'
-      ? !freeResponseText.trim()
-      : true;
+  const isDisabled = isReadonly
+    ? true
+    : question?.type === 'MultipleChoiceQuestion'
+    ? !selectedChoiceId || (isOtherPicked && !otherText.trim())
+    : question?.type === 'freeResponse'
+    ? !freeResponseText.trim()
+    : true;
 
   const questionLabel =
     questions.length > 1
@@ -246,6 +256,20 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
           question as MultipleChoiceDiagnosticQuestion | FreeResponseQuestion
         )}
       <div className={styles.questionsActions}>
+        {index > 0 && (
+          <MuiButton
+            className={styles.questionsBack}
+            variant="outlined"
+            color="secondary"
+            size="medium"
+            type="button"
+            startIcon={<FontAwesomeV6Icon iconName="arrow-left" />}
+            aria-disabled={isAdvancing}
+            onClick={goBack}
+          >
+            Back
+          </MuiButton>
+        )}
         <MuiTypography
           variant="body2"
           role="status"
@@ -275,6 +299,18 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
         >
           {isLastQuestion ? 'Submit' : 'Next'}
         </MuiButton>
+        {isReadonly && (
+          <MuiButton
+            variant="contained"
+            color="primary"
+            size="medium"
+            type="button"
+            endIcon={<FontAwesomeV6Icon iconName="arrow-right" />}
+            onClick={advance}
+          >
+            Continue
+          </MuiButton>
+        )}
       </div>
     </div>
   );

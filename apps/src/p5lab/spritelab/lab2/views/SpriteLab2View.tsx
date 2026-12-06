@@ -9,6 +9,7 @@ import {AnyAction, Reducer} from 'redux';
 import AichatContextManager from '@cdo/apps/aichat/aichatContextManager';
 import {WorkspaceSerialization} from '@cdo/apps/blockly/types';
 import {applyBlockIdOverrides} from '@cdo/apps/blockly/utils';
+import {SHARE_LOGO_IMAGE_ID} from '@cdo/apps/code-studio/components/shareLogo/shareLogoImageId';
 import {navigateToLevelId} from '@cdo/apps/code-studio/progressRedux';
 import {
   getCurrentLevel,
@@ -22,6 +23,7 @@ import {useBlocklySettings} from '@cdo/apps/lab2/hooks/useBlocklySettings';
 import useLevelEditMode from '@cdo/apps/lab2/hooks/useLevelEditMode';
 import {UseSourcesOutput} from '@cdo/apps/lab2/hooks/useSources';
 import useThemeSetting from '@cdo/apps/lab2/hooks/useThemeSetting';
+import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import continueOrFinishLesson from '@cdo/apps/lab2/progress/continueOrFinishLesson';
 import {
   getAppOptionsEditBlocks,
@@ -34,10 +36,12 @@ import ResourcePanel from '@cdo/apps/lab2/views/components/Instructions/Resource
 import {instructionsContinueButtonElementId} from '@cdo/apps/lab2/views/components/Instructions/ResourcePanel/constants';
 import StartOverDialog from '@cdo/apps/lab2/views/dialogs/dsco/StartOverDialog';
 import {useLevelProperties} from '@cdo/apps/lab2/views/LevelPropertiesWrapper';
+import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 // p5lab/reducers is a CommonJS bundle of all the classic Sprite Lab slices;
 // pull the ones the engine and image list need by key.
 import * as p5labReducersModule from '@cdo/apps/p5lab/reducers';
 import {
+  isLoadFromSourceSettled,
   revokeObjectUrlImages,
   setInitialAnimationList,
 } from '@cdo/apps/p5lab/redux/animationList';
@@ -78,6 +82,7 @@ import {PLAY_MUSIC_BLOCK_TYPE} from '../blockly/blockDefinitions/playMusic';
 import {endKeyboardNavigation} from '../blockly/endKeyboardNavigation';
 import {FLYOUT_DOTS_MARGIN_FACTOR} from '../blockly/flyoutDots';
 import {refreshAnimationDropdownThumbnails} from '../blockly/imagePickerFields';
+import {localizeLevelText} from '../blockly/localizeLevelText';
 import {codeFromSavedScene} from '../blockly/savedSceneCode';
 import {withoutAiBlocks} from '../blockly/toolbox/aiBlocks';
 import {activeCallout, calloutSelector} from '../callouts';
@@ -162,6 +167,7 @@ import EditorStrip, {EditHistory} from './components/EditorStrip';
 import {Editor} from './components/EditorSwitch';
 import LabShell from './components/LabShell';
 import RunButtons, {ArrowCross} from './components/PlayBar';
+import PlayBarGroups from './components/PlayBarGroups';
 import PlayControls from './components/PlayControls';
 import PromptBar from './components/PromptBar';
 import {sceneDropdownButtonId} from './components/SceneDropdown';
@@ -172,6 +178,7 @@ import DiscoverBlocksButton, {
 } from './DiscoverBlocksButton';
 import FreeplayIntroDialog from './FreeplayIntroDialog';
 import ImagesTab, {UploadWarningSettings} from './images/ImagesTab';
+import useUploadDrawingsOnSave from './images/useUploadDrawingsOnSave';
 import {createNamedAnimation} from './imageSave';
 import {
   ArrowSet,
@@ -191,6 +198,7 @@ import usePicturesSheet from './usePicturesSheet';
 import usePreviewRefresh from './usePreviewRefresh';
 import useProjectPicture from './useProjectPicture';
 import useReleaseRemovedImages from './useReleaseRemovedImages';
+import useReportImageLoadFailures from './useReportImageLoadFailures';
 import useSceneEditing from './useSceneEditing';
 import useSceneMusic from './useSceneMusic';
 import useSceneThumbnails from './useSceneThumbnails';
@@ -420,8 +428,14 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const levelAnalytics = useLevelAnalytics(
     levelProperties,
     activeTab === 'Play',
-    !isShareView && !isViewOnly && !isLevelEditMode
+    !isShareView && !isViewOnly && !isLevelEditMode,
+    levelProperties.isProjectLevel
+      ? 'standalone'
+      : isFreeplayMode(levelProperties.levelMode)
+      ? 'freeplay'
+      : 'progression'
   );
+  const {reportEvent} = levelAnalytics;
   const blocklySettings = useBlocklySettings();
   const themeSetting = useThemeSetting('spritelab');
   // Seed the page constants the animationList logic + engine read (we bypass
@@ -465,6 +479,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     }
     return undefined;
   }, [channelId, levelProperties.name]);
+  useUploadDrawingsOnSave(channelId, uploadImage);
 
   const isTeacher = useAppSelector(
     state => state.currentUser.userType === 'teacher'
@@ -627,9 +642,10 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     (type: string) => {
       if (!chosenBlockSet.has(type)) {
         patchSources({chosenBlocks: [...chosenBlockSet, type]});
+        reportEvent(EVENTS.HOAI2026_CATALOG_ADD, {blockType: type});
       }
     },
-    [chosenBlockSet, patchSources]
+    [chosenBlockSet, patchSources, reportEvent]
   );
 
   // The project's pictures, in a sheet over the workspace.
@@ -649,18 +665,41 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     [catalog, inToolboxBlocks]
   );
 
-  // Create the pinned scene on first load, and again after Start Over (the
-  // reinit count is in the deps). On a project with no scenes the pinned
-  // scene becomes the only one: materializing the synthesized default scene
-  // too would leave a stray "Scene 1" in every level sharing the project.
-  // A pin whose id is the default scene's adopts that scene however it was
-  // saved. Toolbox mode has no scenes to pin, so the property is cleared at
-  // this one read and everything below sees no pin.
+  // Toolbox mode has no scenes to pin, so it ignores the level's pinned and
+  // extra scenes.
   const pinnedScene = isToolboxMode ? undefined : levelProperties.pinnedScene;
+  const levelExtraScene = isToolboxMode
+    ? undefined
+    : levelProperties.extraScene;
   const pinnedSceneId = pinnedScene?.id;
   const pinnedSceneName = pinnedScene?.name;
-  const pinnedSceneSource = pinnedScene?.source;
-  const extraScene = isToolboxMode ? undefined : levelProperties.extraScene;
+  // The level's pinned and extra scenes are copied into the student's
+  // project in the student's language; levelbuilder edits them in English.
+  const pinnedSceneSource = useMemo(
+    () =>
+      isLevelEditMode
+        ? pinnedScene?.source
+        : localizeLevelText(pinnedScene?.source),
+    [pinnedScene?.source]
+  );
+  const extraScene = useMemo(
+    () =>
+      isLevelEditMode || !levelExtraScene?.source
+        ? levelExtraScene
+        : {
+            ...levelExtraScene,
+            source: localizeLevelText(levelExtraScene.source),
+          },
+    [levelExtraScene]
+  );
+  // Create the pinned and extra scenes on first load, and again after Start
+  // Over (the reinit count is in the deps). On a project with no scenes list
+  // whose top-level code is still the default workspace, the pinned scene
+  // becomes the only scene: also saving the 'Scene 1' that getScenes makes
+  // for such a project would leave a stray 'Scene 1' in every level that
+  // shares the project. A pinned scene whose id is DEFAULT_SCENE_ID uses the
+  // project's existing scene with that id, from its scenes list or its
+  // top-level code, instead of adding one.
   useEffect(() => {
     if (!pinnedSceneId) {
       return;
@@ -793,6 +832,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const activeSceneSize = sceneGridSize(activeWorld);
   // The project's images, for guide steps waiting on some being made.
   const animationList = useAppSelector(state => state.animationList);
+  useReportImageLoadFailures(animationList, levelProperties, channelId);
 
   const sceneMetadata = useMemo(
     () => sceneMetadataFor(scenes, animationList),
@@ -1243,13 +1283,15 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     setOnStageSceneId(scene?.id ?? null);
   }, []);
 
-  // Re-run the stage once a reseeded animation list finishes loading. The
-  // reseed-triggered run happens immediately, but reseeded entries carry
-  // only a sourceUrl (dataURIs load async) and the engine can't draw
-  // unloaded images (costume/background commands no-op on unknown names —
-  // a blank playspace until the next run). Kept in a ref (not effect
-  // cleanup): the reseed effect's deps churn on every animation
-  // write, which would cancel a pending watcher mid-load.
+  // When the project's images are replaced all at once (previewing or
+  // restoring an older version, or Start Over on a level whose starting code
+  // has images), the game runs right away, before those images have loaded,
+  // so it can't show them yet. This waits for them and runs the game again
+  // once they're in. If they all fail to load there's nothing new to show,
+  // so it doesn't.
+  // The watcher is kept in a ref because the effect that replaces the images
+  // runs again on every image change, and its cleanup would cancel the watcher
+  // too early.
   const cancelRerunWatchRef = useRef<() => void>();
   const restartSceneRef = useRef<() => void>(() => {});
   // Restarts the scene while the game plays, and runs the preview otherwise.
@@ -1258,21 +1300,28 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const rerunWhenAnimationsLoaded = useCallback(() => {
     cancelRerunWatchRef.current?.();
     const store = getStore();
-    const allLoaded = () => {
+    const allSettled = () => {
       const list = store.getState().animationList;
-      return list.orderedKeys.every(
-        (key: string) => list.propsByKey[key]?.loadedFromSource
+      return list.orderedKeys.every((key: string) =>
+        isLoadFromSourceSettled(list.propsByKey[key])
       );
     };
-    if (allLoaded()) {
-      // The reseed-triggered run has everything it needs.
+    if (allSettled()) {
       return;
     }
+    const startList = store.getState().animationList;
+    const lateKeys: string[] = startList.orderedKeys.filter(
+      (key: string) => !isLoadFromSourceSettled(startList.propsByKey[key])
+    );
     const finish = () => {
       cancel();
-      rerunStageRef.current();
+      const props = store.getState().animationList.propsByKey;
+      // If every late image failed, a re-run would show nothing new.
+      if (lateKeys.some(key => props[key]?.loadedFromSource)) {
+        rerunStageRef.current();
+      }
     };
-    const unsubscribe = store.subscribe(() => allLoaded() && finish());
+    const unsubscribe = store.subscribe(() => allSettled() && finish());
     // Give up quietly if a load never completes; the playspace stays stale,
     // no worse than not watching.
     const timer = window.setTimeout(() => cancel(), 10000);
@@ -1370,11 +1419,14 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   useEffect(() => {
     writeAnimations();
   }, [animationList, writeAnimations]);
-  // A picture that just became an image is worth a save of its own.
-  const saveImagesNow = useCallback(
-    () => writeAnimations(true),
-    [writeAnimations]
-  );
+  // Saves the project at once instead of waiting for its throttled save.
+  // The effect above may already have written the image list without
+  // forcing a save, and writing an unchanged list saves nothing, so the
+  // throttled save already waiting is flushed too.
+  const saveImagesNow = useCallback(() => {
+    writeAnimations(true);
+    void Lab2Registry.getInstance().getProjectManager()?.flushSave();
+  }, [writeAnimations]);
 
   const {
     workspaceVersion,
@@ -1454,13 +1506,11 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     getScenes,
     enabled: !isToolboxMode && !isShareView && !isViewOnly,
   });
-  // A level's project is not in the student's list of projects, so only a
-  // standalone project takes a picture.
   const requestProjectPicture = useProjectPicture({
     engineRef,
     scenes,
     startSceneId: defaultPlaySceneId,
-    enabled: !!levelProperties.isProjectLevel && !isToolboxMode,
+    enabled: !isToolboxMode,
   });
   const requestThumbnail = useCallback(
     (sceneId: string) => {
@@ -1985,11 +2035,20 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // Sources generation and workspace the toolbox was last loaded into.
   const toolboxLoadedForRef = useRef('');
   // The level's added blocks, their outlines and their lock.
+  // The blocks a level adds go into the student's code in their language;
+  // levelbuilder edits them in English.
+  const addBlocks = useMemo(
+    () =>
+      isLevelEditMode
+        ? levelProperties.addBlocks
+        : localizeLevelText(levelProperties.addBlocks),
+    [levelProperties.addBlocks]
+  );
   const {addLevelBlocks, sceneLoadsRef, leavingResetRef} = useLevelBlocks({
     ready: labReady && !isToolboxMode,
     editing: isLevelEditMode,
     levelId: levelProperties.id,
-    addBlocks: levelProperties.addBlocks,
+    addBlocks,
     pinnedSceneId,
     activeSceneId: activeScene.id,
     objectives: levelProperties.objectives,
@@ -2067,7 +2126,6 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     activeSceneId,
     setActiveSceneId,
     activeTab,
-    channelId,
     updateSources,
     getScenes,
   });
@@ -2295,6 +2353,17 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     generationLimit === undefined
       ? undefined
       : generationLimit - generationCount;
+  // Report the limit once per visit, even if a failed last generation stops
+  // counting and the student then reaches the limit again.
+  const limitReportedRef = useRef(false);
+  useEffect(() => {
+    if (generationsLeft === 0 && !limitReportedRef.current) {
+      limitReportedRef.current = true;
+      reportEvent(EVENTS.HOAI2026_GENERATION_LIMIT_REACHED, {
+        generationLimit,
+      });
+    }
+  }, [generationsLeft, generationLimit, reportEvent]);
   // Where the level names no image type, any image counts as its own.
   const ownImageMade = levelImageType
     ? objectiveImages[levelImageType] >= 1
@@ -2318,6 +2387,20 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const openBlockCatalog = () => {
     setShowBlockCatalog(true);
     setShowCatalogArrow(false);
+    reportEvent(EVENTS.HOAI2026_CATALOG_OPEN, {
+      blocksOffered: catalog.length,
+      blocksInToolbox: catalog.filter(entry => inToolboxBlocks.has(entry.type))
+        .length,
+    });
+  };
+  const createScene = (name: string) => {
+    sceneEditing.createScene(name);
+    const sceneNumber = scenes.length + 1;
+    reportEvent(
+      EVENTS.HOAI2026_SCENE_CREATE,
+      {sceneNumber},
+      String(sceneNumber)
+    );
   };
 
   const reportLevelCompleted = () =>
@@ -2351,7 +2434,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
           scenes={sceneMetadata}
           editable={scenesEditable}
           creating={scenesDialog.creating}
-          onCreateScene={sceneEditing.createScene}
+          onCreateScene={createScene}
           onRenameScene={sceneEditing.renameScene}
           onDeleteScene={sceneEditing.deleteScene}
           onMakeStartScene={sceneEditing.makeStartScene}
@@ -2362,6 +2445,11 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
         <StartOverDialog
           onConfirm={() => {
             const leaving = !!firstLevelId && firstLevelId !== currentLevelId;
+            reportEvent(
+              EVENTS.HOAI2026_START_OVER,
+              {outcome: 'confirm', toFirstLevel: leaving},
+              'confirm'
+            );
             if (leaving) {
               leavingResetRef.current = {
                 level: levelProperties.id,
@@ -2374,7 +2462,14 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
               dispatch(navigateToLevelId(firstLevelId));
             }
           }}
-          onCancel={() => setShowStartOver(false)}
+          onCancel={() => {
+            reportEvent(
+              EVENTS.HOAI2026_START_OVER,
+              {outcome: 'cancel'},
+              'cancel'
+            );
+            setShowStartOver(false);
+          }}
           type="custom"
           message={
             projectless
@@ -2439,6 +2534,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
               instructionsCollapsed && moduleStyles.instructionsCollapsed
             )}
             collapsible={freeplayLevel || undefined}
+            hideCollapsedTabBorder
             // The objectives checklist, and the Continue button it enables,
             // render inside the instructions panel.
             objectives={objectives.active ? objectives : undefined}
@@ -2475,7 +2571,6 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                   catalogOffered && (
                     <DiscoverBlocksButton
                       remaining={heldBackBlocks.size}
-                      className={moduleStyles.barButton}
                       onClick={openBlockCatalog}
                     />
                   )
@@ -2578,7 +2673,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                 imageKinds={levelProperties.levelMode?.imageKinds}
                 viewOnly={isViewOnly}
                 paneWidth={paneWidthPx}
-                onImageLanded={saveImagesNow}
+                onSaveProjectNow={saveImagesNow}
                 active={activeTab === 'Images'}
                 advancedOffered={imagesAdvanced}
                 onDrawingHistory={setDrawingHistory}
@@ -2631,6 +2726,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
             stereoCanvasRef={stereo ? stereoCanvasRef : undefined}
             columnHeader={<EditorStrip title="Preview" />}
             onColumnWidth={setPreviewColumnWidth}
+            playClearOfId={isShareView ? SHARE_LOGO_IMAGE_ID : undefined}
             side="right"
             columnShare={PREVIEW_SHARE}
             prompt={
@@ -2642,8 +2738,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
             }
             bottomBar={
               <>
-                <div className={moduleStyles.playBarButtons}>
-                  {isShareView && <ShareActions />}
+                <PlayBarGroups share={isShareView && <ShareActions />}>
                   <RunButtons
                     playing={activeTab === 'Play'}
                     onPlay={handlePlayClick}
@@ -2672,7 +2767,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                       }
                     />
                   )}
-                </div>
+                </PlayBarGroups>
                 <AskAiIndicator
                   status={askAiStatus}
                   onFailureExpired={handleAskAiExpired}
