@@ -137,7 +137,8 @@ it off the palette, the stage and the running game.
 
 With an actor in hand, a press on an empty cell places one and a drag
 places one in each cell it crosses. A press on a placement of the same kind
-removes it, and a drag that began that way removes along its path. Alt
+on the layer new ones land on removes it, and a drag that began that way
+removes along its path; one on another layer is painted over. Alt
 still places off the grid, one at a time. With nothing in hand, a press
 selects, as now.
 

@@ -464,6 +464,24 @@ describe('removing and placing', () => {
       expect(written().actors.map(actor => actor.id)).toEqual(['b']);
     });
 
+    it('places one over its own kind on another layer, and takes nothing away', () => {
+      // `b` is behind, on the Sky; new coins go on Main.
+      const map = doc();
+      map.actors[1].layer = 'sky';
+      const {canvas, written} = mount(map, {
+        placing: 'actors/coin',
+        worldLayers: [{id: 'sky'}, {id: 'main'}],
+      });
+      click(canvas, screenPoint(map, cell(4, 1)));
+
+      expect(written().actors.map(actor => actor.id)).toEqual(
+        expect.arrayContaining(['a', 'b']),
+      );
+      expect(written().actors).toHaveLength(3);
+      expect(written().actors[2].layer ?? 'main').toBe('main');
+      expect(at(written())[2]).toEqual(cell(4, 1));
+    });
+
     it('places one with Alt wherever it is put, and paints nothing on a press', () => {
       const map = doc();
       const {canvas, written, onDocChange} = mount(map, {

@@ -523,8 +523,9 @@ export interface MapStageProps {
  * The canvas and its inspector.
  *
  * With an actor in hand, a press paints one in the cell under it and a drag
- * paints along its path; a press on one of the same kind takes it away, and
- * a drag from there takes away along its path. Alt places one off the grid.
+ * paints along its path; a press on one of the same kind, on the layer it
+ * would go on, takes it away, and a drag from there takes away along its
+ * path. Alt places one off the grid.
  * Middle-drag (or left-drag with no actor selected) pans; the wheel zooms toward the cursor; a button
  * resets the view. In select mode, clicking a placed actor selects it, the arrow
  * keys cycle the selection (panning it into view), Shift+arrow nudges it a tile
@@ -1014,13 +1015,17 @@ export const MapStage = ({
       ? layersInFrontOf(layers, selectedLayer)
       : new Set<string>();
   const layerIds = new Set(layers.map(layer => layer.id));
+  /** The layer a placement is drawn on: the default, for one the World lacks. */
+  const layerOn = (actor: Placement) =>
+    layerIds.has(layerOfPlacement(actor))
+      ? layerOfPlacement(actor)
+      : DEFAULT_LAYER;
+  /** The layer a new placement lands on. */
+  const placingLayer = layerIds.has(selectedLayer)
+    ? selectedLayer
+    : DEFAULT_LAYER;
   /** Whether a placement is on a layer that is drawn. */
-  const shown = (actor: Placement) =>
-    !hiddenLayers.has(
-      layerIds.has(layerOfPlacement(actor))
-        ? layerOfPlacement(actor)
-        : DEFAULT_LAYER,
-    );
+  const shown = (actor: Placement) => !hiddenLayers.has(layerOn(actor));
   const hitUnder = (world: Vec): Placement | undefined =>
     hitTest(
       mapRef.current.actors,
@@ -1122,7 +1127,10 @@ export const MapStage = ({
     onDocPreview?.(next);
   };
 
-  /** A placement of the kind in hand under a world point, if there is one. */
+  /**
+   * A placement of the kind in hand under a world point, on the layer a new
+   * one would land on, if there is one.
+   */
   const sameKindUnder = (world: Vec): Placement | undefined =>
     hitTest(
       mapRef.current.actors,
@@ -1131,7 +1139,9 @@ export const MapStage = ({
       scales,
       placementSizes,
       actor =>
-        actor.type === selected && shown(actor) && reachableAt(actor, world),
+        actor.type === selected &&
+        layerOn(actor) === placingLayer &&
+        reachableAt(actor, world),
     );
 
   /**
@@ -1170,10 +1180,7 @@ export const MapStage = ({
         id: `${name}-${crypto.randomUUID().slice(0, 8)}`,
         properties: {positional: {position: pos}},
       },
-      // On the layer the strip has selected, if the World still has it.
-      layers.some(layer => layer.id === selectedLayer)
-        ? selectedLayer
-        : DEFAULT_LAYER,
+      placingLayer,
     );
     const inside = map.actors.some(actor => actor.id === openedScroll)
       ? withParent(made, openedScroll!, map.actors, scales)
