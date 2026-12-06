@@ -70,7 +70,7 @@ function tableOf(files: Readonly<Record<string, string>>): IdTable {
 
 /**
  * The id table's text for a project: each file's folder-prefixed path, and
- * the name its contents declare (`files/titles`), by id.
+ * its name (`files/titles`), by id.
  */
 export function fileIdsText(
   entries: ReadonlyArray<

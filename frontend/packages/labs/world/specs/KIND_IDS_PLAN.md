@@ -184,10 +184,10 @@ load and on save drops a key the schema does not list.
   contents declare, reading a file only when its record changed. Every World
   component reads and writes its project through `useWorldSources`, which
   titles each write; `buildProject` titles a starter. The id table holds
-  each file's name beside its path (`nameFor`, `idsNamed`), read from the
-  file's contents (`titleOf`) rather than its record: a file added since
-  the last write has no `title` yet, and the write that gives it one would
-  otherwise change the table and rebuild the game.
+  each file's name beside its path (`nameFor`, `idsNamed`): the record's
+  `title`, or, for a file added since the last write and so without one,
+  the name its contents declare (`titleOf`). Both give the same name, so
+  the write that titles a file leaves the table, and the game, alone.
 - **Maps and screens by id.** The map and screen registries are keyed by
   id, and their dropdowns are labeled by name (`projectPlaceNames`,
   `placeName`). The world module registers each with its name,

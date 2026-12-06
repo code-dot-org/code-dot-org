@@ -96,9 +96,9 @@ export function projectFiles(
           [
             file.id,
             `${folderPath(source, file.folderId)}${file.name}`,
-            // From the contents, not the record's `title`: a file that has
-            // not been written since it arrived has none yet.
-            titleOf(file),
+            // A file not written since it arrived has no `title` yet; read
+            // its contents for the same name, so titling it changes nothing.
+            file.title ?? titleOf(file),
           ] as const,
       ),
   );
