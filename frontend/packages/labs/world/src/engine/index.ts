@@ -142,6 +142,7 @@ export type {Key, Timeline, Track} from './core/keyframes';
 // Color conversion for effect parameters: the generated `add effect` call
 // wraps whatever a color block produced, so any of them can drive a uniform.
 export {rgb, rgba, toHex, type Rgb, type Rgba} from './core/color';
+export type {EffectKnobValue, EffectPlaceKind} from './core/effectKnobs';
 export {
   advanceTween,
   beginTween,

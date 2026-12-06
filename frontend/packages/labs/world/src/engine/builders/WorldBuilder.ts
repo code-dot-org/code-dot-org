@@ -37,6 +37,7 @@ import type {Actor} from '../core/Actor';
 import type {ActorValue} from '../core/actorValue';
 import type {Camera} from '../core/Camera';
 import type {ColorValue} from '../core/color';
+import type {EffectKnobValue, EffectPlaceKind} from '../core/effectKnobs';
 import {DEFAULT_LAYER_ID, type LayerInit} from '../core/Layer';
 import type {
   AppliedEffectSpec,
@@ -685,6 +686,17 @@ export class WorldBuilder {
   /** Stop an effect on a whole layer. Removing one not playing is a no-op. */
   removeLayerEffect(path: string, layer = DEFAULT_LAYER_ID): this {
     return this.defer('removeLayerEffect', path, layer);
+  }
+
+  /** Turn one knob of an effect on a place. See {@link World.setPlaceEffectValue}. */
+  setPlaceEffectValue(
+    place: EffectPlaceKind,
+    path: string,
+    knob: string,
+    value: EffectKnobValue,
+    layer?: string,
+  ): this {
+    return this.defer('setPlaceEffectValue', place, path, knob, value, layer);
   }
 
   /** How far from the camera a layer is. See {@link World.setLayerDepth}. */

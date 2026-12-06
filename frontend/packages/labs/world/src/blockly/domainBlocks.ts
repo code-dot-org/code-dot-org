@@ -87,6 +87,11 @@ import {shadowed, type SocketState} from './extensions/blockDesigner';
 import {drawingContextExtension} from './extensions/drawingContext';
 import {effectImportFieldExtension} from './extensions/effectImportField';
 import {
+  effectKnobInitExtension,
+  effectKnobMutator,
+  effectKnobOptionsExtension,
+} from './extensions/effectKnobMutator';
+import {
   effectParamsInitExtension,
   effectParamsMutator,
   paramSockets,
@@ -631,14 +636,67 @@ export function actsLikeCode(
 
 /** How many number sockets each effect parameter type occupies. */
 /**
- * The `{id: value}` object literal for an effect's parameters, or `''` when the
- * effect declares none — in which case the call omits the argument rather than
- * passing an empty object.
- *
- * Read off the block's OWN serialized parameter list, not the project registry:
- * the sockets were built from that list, so it is what matches the sockets
- * being read here. Reconciling a project edited since the block was saved is
- * the mutator's job, and it happens before generation.
+ * One parameter's value as source text, read from its sockets on `block`:
+ * those of parameter `index` (`socketName`), or its default for an emptied
+ * one.
+ */
+const paramValueCode = (
+  block: Block,
+  generator: JavascriptGenerator,
+  parameter: EffectParamState,
+  index: number,
+): string => {
+  const sockets = paramSockets(parameter.type);
+  /** The nth component of the declared default, as source text. */
+  const fallback = (component: number): string => {
+    const value = parameter.defaultValue;
+    const scalar = Array.isArray(value) ? (value[component] ?? 0) : value;
+    if (parameter.type === 'bool') {
+      return scalar ? 'true' : 'false';
+    }
+    return String(Number(scalar ?? 0));
+  };
+  /**
+   * A socket's code, or the default it stands in for when emptied.
+   *
+   * A color default is handed over as the float array the effect declared,
+   * not as hex: `rgb`/`rgba` take either, and going through hex would drop a
+   * vec4's alpha and quantize the rest for no reason.
+   */
+  const socket = (n: number): string =>
+    generator.valueToCode(block, `EPARAM_${index}_${n}`, Order.NONE) ||
+    (sockets[n]?.kind === 'picture'
+      ? // No picture: the effect reads see-through there.
+        "''"
+      : sockets[n]?.kind === 'color'
+        ? // Exactly the components the effect declared. Padding to four would
+          // write an explicit alpha of 0 for a three-component default, and
+          // `rgba`'s "missing means opaque" could no longer see it was missing.
+          `[${(Array.isArray(parameter.defaultValue)
+            ? parameter.defaultValue
+            : [0, 0, 0]
+          )
+            .map((_unused, component) => fallback(component))
+            .join(', ')}]`
+        : fallback(n));
+  // Colors arrive as `#rrggbb` — from the picker, or from any other color
+  // block a learner plugged in — and a shader wants floats. The conversion
+  // is a call in the generated code rather than a step in the block, which
+  // is what lets `colour_random` and `colour_blend` work here too.
+  switch (parameter.type) {
+    case 'vec3':
+      return `WorldLab.rgb(${socket(0)})`;
+    case 'vec4':
+      return `WorldLab.rgba(${socket(0)})`;
+    case 'vec2':
+      return `[${socket(0)}, ${socket(1)}]`;
+    default:
+      return socket(0);
+  }
+};
+
+/**
+ * The `{id: value}` an `add effect` block hands its call, from its sockets.
  *
  * The socket layout comes from `paramSockets`, the same function the mutator
  * built those sockets from — so what is read here cannot drift from what is
@@ -652,56 +710,6 @@ const effectParamValuesCode = (
     (block as unknown as {effectParams_?: EffectParamState[]}).effectParams_ ??
     [];
   const entries = params.map((parameter, index) => {
-    const sockets = paramSockets(parameter.type);
-    /** The nth component of the declared default, as source text. */
-    const fallback = (component: number): string => {
-      const value = parameter.defaultValue;
-      const scalar = Array.isArray(value) ? (value[component] ?? 0) : value;
-      if (parameter.type === 'bool') {
-        return scalar ? 'true' : 'false';
-      }
-      return String(Number(scalar ?? 0));
-    };
-    /**
-     * A socket's code, or the default it stands in for when emptied.
-     *
-     * A color default is handed over as the float array the effect declared,
-     * not as hex: `rgb`/`rgba` take either, and going through hex would drop a
-     * vec4's alpha and quantize the rest for no reason.
-     */
-    const socket = (n: number): string =>
-      generator.valueToCode(block, `EPARAM_${index}_${n}`, Order.NONE) ||
-      (sockets[n]?.kind === 'picture'
-        ? // No picture: the effect reads see-through there.
-          "''"
-        : sockets[n]?.kind === 'color'
-          ? // Exactly the components the effect declared. Padding to four would
-            // write an explicit alpha of 0 for a three-component default, and
-            // `rgba`'s "missing means opaque" could no longer see it was missing.
-            `[${(Array.isArray(parameter.defaultValue)
-              ? parameter.defaultValue
-              : [0, 0, 0]
-            )
-              .map((_unused, component) => fallback(component))
-              .join(', ')}]`
-          : fallback(n));
-
-    // Colors arrive as `#rrggbb` — from the picker, or from any other color
-    // block a learner plugged in — and a shader wants floats. The conversion
-    // is a call in the generated code rather than a step in the block, which
-    // is what lets `colour_random` and `colour_blend` work here too.
-    const value = (() => {
-      switch (parameter.type) {
-        case 'vec3':
-          return `WorldLab.rgb(${socket(0)})`;
-        case 'vec4':
-          return `WorldLab.rgba(${socket(0)})`;
-        case 'vec2':
-          return `[${socket(0)}, ${socket(1)}]`;
-        default:
-          return socket(0);
-      }
-    })();
     if (parameter.type === 'vec3' || parameter.type === 'vec4') {
       addImport(
         generator,
@@ -709,7 +717,7 @@ const effectParamValuesCode = (
         `import * as WorldLab from 'world-lab';`,
       );
     }
-    return `${str(parameter.id)}: ${value}`;
+    return `${str(parameter.id)}: ${paramValueCode(block, generator, parameter, index)}`;
   });
   return entries.length ? `{${entries.join(', ')}}` : '';
 };
@@ -818,6 +826,141 @@ const worldRemoveEffect = defineBlock({
         target,
         actor => `${actor}.removeEffect(${str(path)})`,
       );
+    },
+  },
+});
+
+/** The knob a knob block was built for, as its mutator holds it. */
+const knobOf = (block: Block): EffectParamState | undefined =>
+  (block as unknown as {effectKnob_?: EffectParamState}).effectKnob_;
+
+/** A knob's value, from the setter's socket, as its call takes it. */
+const knobValueCode = (
+  block: Block,
+  generator: JavascriptGenerator,
+  knob: EffectParamState,
+): string => {
+  if (knob.type === 'vec3' || knob.type === 'vec4') {
+    addImport(generator, 'world_lab', `import * as WorldLab from 'world-lab';`);
+  }
+  return paramValueCode(block, generator, knob, 0);
+};
+
+/**
+ * A knob as a getter reports it: a color as `#rrggbb`, a point as a Vector,
+ * anything else as it is held. `raw` is evaluated once.
+ */
+const knobReadCode = (
+  generator: JavascriptGenerator,
+  knob: EffectParamState,
+  raw: string,
+): string => {
+  if (knob.type === 'vec3' || knob.type === 'vec4' || knob.type === 'vec2') {
+    addImport(generator, 'world_lab', `import * as WorldLab from 'world-lab';`);
+  }
+  return knob.type === 'vec3' || knob.type === 'vec4'
+    ? `WorldLab.toHex(${raw})`
+    : knob.type === 'vec2'
+      ? `new WorldLab.Vector(...${raw})`
+      : raw;
+};
+
+/** A knob's declared default, as source text: what a getter falls back to. */
+const knobDefaultCode = (knob: EffectParamState): string =>
+  JSON.stringify(knob.defaultValue ?? 0);
+
+/**
+ * Turn one knob of an effect an actor plays, keeping the others.
+ *
+ * The knob dropdown lists the chosen effect's parameters, and the value
+ * socket takes the knob's type (effectKnobMutator). An actor not playing the
+ * effect is left alone.
+ */
+const worldSetEffectKnob = defineBlock({
+  type: 'world_set_effect_knob',
+  message0: 'set %1 of effect %2 on %3',
+  args0: [
+    {
+      type: 'field_dropdown',
+      name: 'KNOB',
+      options: [['(no knobs)', '']],
+    },
+    {type: 'field_dropdown', name: 'EFFECT', options: effectFileOptions},
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  mutator: effectKnobMutator,
+  // Runtime-only, as `remove effect` is: the effect is set on a live actor.
+  extensions: [
+    effectFileOptionsExtension,
+    actorInputExtension,
+    runtimeActorExtension,
+    effectKnobOptionsExtension,
+    effectKnobInitExtension,
+  ],
+  style: 'sprite_blocks',
+  tooltip:
+    'Change one setting of an effect an actor is playing, keeping its others.',
+  generator: {
+    javascript(block, generator) {
+      const path = block.getFieldValue('EFFECT');
+      const knob = knobOf(block);
+      if (!path || !knob) {
+        return '';
+      }
+      const value = knobValueCode(block, generator, knob);
+      const target = actorTarget(block, generator, Order.MEMBER);
+      return forEachActor(
+        target,
+        actor =>
+          `${actor}.setEffectValue(${str(path)}, ${str(knob.id)}, ${value})`,
+      );
+    },
+  },
+});
+
+/** One knob of an effect an actor plays, else the knob's default. */
+const worldEffectKnob = defineBlock({
+  type: 'world_effect_knob',
+  message0: '%1 of effect %2 on %3',
+  args0: [
+    {
+      type: 'field_dropdown',
+      name: 'KNOB',
+      options: [['(no knobs)', '']],
+    },
+    {type: 'field_dropdown', name: 'EFFECT', options: effectFileOptions},
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+  ],
+  inputsInline: true,
+  output: null,
+  mutator: effectKnobMutator,
+  extensions: [
+    effectFileOptionsExtension,
+    actorInputExtension,
+    runtimeActorExtension,
+    effectKnobOptionsExtension,
+    effectKnobInitExtension,
+  ],
+  style: 'sprite_blocks',
+  tooltip:
+    'One setting of an effect an actor is playing, or its default when the ' +
+    'actor is not playing it.',
+  generator: {
+    javascript(block, generator) {
+      const path = block.getFieldValue('EFFECT');
+      const knob = knobOf(block);
+      if (!path || !knob) {
+        return ['0', Order.ATOMIC] as [string, number];
+      }
+      const target = actorTarget(block, generator, Order.MEMBER);
+      const raw = `${oneActor(target)}.effectValue(${str(path)}, ${str(knob.id)}, ${knobDefaultCode(knob)})`;
+      return [knobReadCode(generator, knob, raw), Order.FUNCTION_CALL] as [
+        string,
+        number,
+      ];
     },
   },
 });
@@ -7780,6 +7923,100 @@ const worldRemovePlaceEffect = defineBlock({
   },
 });
 
+/** A place's kind and the layer it names, as the knob calls take them. */
+const placeParts = (place: string): {kind: string; layer?: string} => {
+  const [kind, layer] = place.split(/:(.*)/s);
+  return layer ? {kind, layer} : {kind: kind || 'world'};
+};
+
+GENERATED_WORLD_CALLS.push('setPlaceEffectValue', 'placeEffectValue');
+
+/** Turn one knob of an effect playing on a place, keeping the others. */
+const worldSetPlaceEffectKnob = defineBlock({
+  type: 'world_set_place_effect_knob',
+  message0: 'set %1 of effect %2 on %3',
+  args0: [
+    {
+      type: 'field_dropdown',
+      name: 'KNOB',
+      options: [['(no knobs)', '']],
+    },
+    {type: 'field_dropdown', name: 'EFFECT', options: effectFileOptions},
+    {type: 'field_dropdown', name: 'PLACE', options: effectPlaceOptions},
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  mutator: effectKnobMutator,
+  extensions: [
+    effectFileOptionsExtension,
+    effectPlaceOptionsExtension,
+    worldContextExtension,
+    effectKnobOptionsExtension,
+    effectKnobInitExtension,
+  ],
+  style: 'sprite_blocks',
+  tooltip:
+    'Change one setting of an effect playing on the whole view, the screen, ' +
+    'a layer, or a layer’s background, keeping its others.',
+  generator: {
+    javascript(block, generator) {
+      const path = block.getFieldValue('EFFECT');
+      const knob = knobOf(block);
+      if (!path || !knob) {
+        return '';
+      }
+      const value = knobValueCode(block, generator, knob);
+      const {kind, layer} = placeParts(String(block.getFieldValue('PLACE')));
+      return `world.setPlaceEffectValue(${str(kind)}, ${str(path)}, ${str(knob.id)}, ${value}${layer ? `, ${str(layer)}` : ''});\n`;
+    },
+  },
+});
+
+/** One knob of an effect playing on a place, else the knob's default. */
+const worldPlaceEffectKnob = defineBlock({
+  type: 'world_place_effect_knob',
+  message0: '%1 of effect %2 on %3',
+  args0: [
+    {
+      type: 'field_dropdown',
+      name: 'KNOB',
+      options: [['(no knobs)', '']],
+    },
+    {type: 'field_dropdown', name: 'EFFECT', options: effectFileOptions},
+    {type: 'field_dropdown', name: 'PLACE', options: effectPlaceOptions},
+  ],
+  inputsInline: true,
+  output: null,
+  mutator: effectKnobMutator,
+  extensions: [
+    effectFileOptionsExtension,
+    effectPlaceOptionsExtension,
+    worldContextExtension,
+    effectKnobOptionsExtension,
+    effectKnobInitExtension,
+  ],
+  style: 'sprite_blocks',
+  tooltip:
+    'One setting of an effect playing on the whole view, the screen, a ' +
+    'layer, or a layer’s background, or its default when it is not playing.',
+  generator: {
+    javascript(block, generator) {
+      const path = block.getFieldValue('EFFECT');
+      const knob = knobOf(block);
+      if (!path || !knob) {
+        return ['0', Order.ATOMIC] as [string, number];
+      }
+      const {kind, layer} = placeParts(String(block.getFieldValue('PLACE')));
+      const raw = `world.placeEffectValue(${str(kind)}, ${str(path)}, ${str(knob.id)}, ${knobDefaultCode(knob)}${layer ? `, ${str(layer)}` : ''})`;
+      return [knobReadCode(generator, knob, raw), Order.FUNCTION_CALL] as [
+        string,
+        number,
+      ];
+    },
+  },
+});
+
 const worldSetBackgroundColor = defineBlock({
   type: 'world_set_background_color',
   message0: 'set background color to %1',
@@ -9631,8 +9868,12 @@ export const DOMAIN_BLOCKS = [
   worldRemoveCameraTrait,
   worldAddEffect,
   worldRemoveEffect,
+  worldSetEffectKnob,
+  worldEffectKnob,
   worldAddPlaceEffect,
   worldRemovePlaceEffect,
+  worldSetPlaceEffectKnob,
+  worldPlaceEffectKnob,
   ...SLOT_BLOCKS,
   worldSetBackgroundColor,
   worldSetPosition,
@@ -9905,6 +10146,8 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // `remove` is runtime-only (there is nothing to un-declare).
       'world_add_effect',
       'world_remove_effect',
+      'world_set_effect_knob',
+      'world_effect_knob',
       'world_this_actor',
       // The 'any of this kind' counterpart, for a screen naming several.
       'world_actor_kind',
@@ -10072,6 +10315,8 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // layer, a layer's background (specs/VIEWPORT.md).
       'world_add_place_effect',
       'world_remove_place_effect',
+      'world_set_place_effect_knob',
+      'world_place_effect_knob',
     ],
   },
   {

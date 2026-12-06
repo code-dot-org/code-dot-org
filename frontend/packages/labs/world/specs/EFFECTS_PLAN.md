@@ -1134,7 +1134,7 @@ every frame for any effect whose values are computed per frame. Telling a
 genuine re-add from a retune needs the engine to record that the path went away
 and came back, which it currently does not.
 
-## 16. Two kinds of owner: actors and places — PROPOSED, step 1 BUILT
+## 16. Two kinds of owner: actors and places — BUILT
 
 An effect is on an actor or on a place, and each has one set of blocks. An
 actor is a value a block is handed — `this actor`, the coin that was
@@ -1158,10 +1158,18 @@ from ⟨place⟩` (`world_add_place_effect`, `world_remove_place_effect`)
    acts on is a field a learner can read, where it was extra state only the
    compiler wrote. BUILT.
 2. **One knob at a time.** `set ⟨knob⟩ of effect ⟨E⟩ on ⟨owner⟩ to ⟨value⟩`
-   and `⟨knob⟩ of effect ⟨E⟩ on ⟨owner⟩`, for each kind of owner. The knob
+   and `⟨knob⟩ of effect ⟨E⟩ on ⟨owner⟩`, for each kind of owner
+   (`world_set_effect_knob`, `world_effect_knob`,
+   `world_set_place_effect_knob`, `world_place_effect_knob`). The knob
    dropdown lists the effect's parameters, and the value socket takes the
-   knob's type, built as `add effect`'s are. Setting a knob of an effect not
-   playing there does nothing; reading one gives its default. OPEN.
+   knob's type, built as `add effect`'s are (`effectKnobMutator`); a getter
+   reports a color as `#rrggbb` and a point as a Vector. They call
+   `Actor.setEffectValue`/`effectValue` and
+   `World.setPlaceEffectValue`/`placeEffectValue` (`core/effectKnobs`),
+   which patch one knob and keep the rest. Setting a knob of an effect not
+   playing there does nothing; reading one gives its default. The actor
+   pair runs only while the game does, as `remove effect` does; reading a
+   place's knob needs the running world. BUILT.
 
 Adding an effect already playing gives it the block's settings, an empty
 one its default (§15); the tooltips said it changed nothing, and now say

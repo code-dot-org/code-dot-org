@@ -35,6 +35,12 @@ import {
   type DrawCommand,
 } from './drawing';
 import {effectContentHash, effectSlotId} from './effectIds';
+import {
+  effectValueIn,
+  patchEffectValue,
+  type EffectKnobValue,
+  type EffectPlaceKind,
+} from './effectKnobs';
 import {EventQueue, type EventHolder} from './EventQueue';
 import {valueAt, type Timeline} from './keyframes';
 import {KEY_REPEAT_DELAY, KEY_REPEAT_INTERVAL, RESERVED_KEYS} from './keys';
@@ -5143,6 +5149,49 @@ export class World {
       effects.splice(index, 1);
     }
     return this;
+  }
+
+  /** The effects of a place that is not an actor (`EffectPlaceKind`). */
+  private placeEffects(
+    place: EffectPlaceKind,
+    layer?: string,
+  ): AppliedEffectSpec[] {
+    switch (place) {
+      case 'screen':
+        return this.screenEffectList;
+      case 'layer':
+        return this.layerHere(layer).effects;
+      case 'background':
+        return this.backdropAt(layer).effects;
+      default:
+        return this.appliedEffects;
+    }
+  }
+
+  /**
+   * Turn one knob of an effect playing on a place, keeping the others. An
+   * effect not playing there is left alone, as `removeEffect` leaves one.
+   */
+  setPlaceEffectValue(
+    place: EffectPlaceKind,
+    path: string,
+    knob: string,
+    value: EffectKnobValue,
+    layer?: string,
+  ): this {
+    patchEffectValue(this.placeEffects(place, layer), path, knob, value);
+    return this;
+  }
+
+  /** One knob of an effect playing on a place, else `fallback`. */
+  placeEffectValue(
+    place: EffectPlaceKind,
+    path: string,
+    knob: string,
+    fallback: EffectKnobValue,
+    layer?: string,
+  ): EffectKnobValue {
+    return effectValueIn(this.placeEffects(place, layer), path, knob, fallback);
   }
 
   /**

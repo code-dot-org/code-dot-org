@@ -5,6 +5,11 @@
 // world places them.
 
 import {all, LazyActors} from './actorValue';
+import {
+  effectValueIn,
+  patchEffectValue,
+  type EffectKnobValue,
+} from './effectKnobs';
 import {fnv1a} from './hash';
 import {
   childFrameOf,
@@ -517,6 +522,24 @@ export class Actor {
           document: this.appliedEffects[index].document,
         };
     return true;
+  }
+
+  /**
+   * Turn one knob of an effect this actor plays, keeping the others. One it
+   * does not play is left alone, as `removeEffect` leaves it.
+   */
+  setEffectValue(path: string, knob: string, value: EffectKnobValue): this {
+    patchEffectValue(this.appliedEffects, path, knob, value);
+    return this;
+  }
+
+  /** One knob of an effect this actor plays, else `fallback`. */
+  effectValue(
+    path: string,
+    knob: string,
+    fallback: EffectKnobValue,
+  ): EffectKnobValue {
+    return effectValueIn(this.appliedEffects, path, knob, fallback);
   }
 
   /** Stop playing an effect. Removing one the actor does not have is a no-op. */

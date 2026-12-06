@@ -1994,7 +1994,7 @@ describe('world block generators', () => {
         id: block.id,
         getNextBlock: () => nextBlock,
         effectParams_: effectParams,
-        effectLayer_: block.effectLayer_,
+        effectKnob_: block.effectKnob_,
       } as never,
       {
         definitions_: definitions,
@@ -2314,6 +2314,141 @@ describe('world block generators', () => {
       'world.removeBackgroundEffect("effects/flash");\n',
     );
     expect(Object.keys(defs)).toEqual([]);
+  });
+
+  describe('one knob of an effect', () => {
+    const heading = {
+      id: 'heading',
+      name: 'heading',
+      type: 'angle',
+      defaultValue: 0,
+    };
+    const tint = {
+      id: 'tint',
+      name: 'tint',
+      type: 'vec3',
+      defaultValue: [1, 1, 1],
+    };
+    const offset = {
+      id: 'offset',
+      name: 'offset',
+      type: 'vec2',
+      defaultValue: [0, 0],
+    };
+
+    it('sets one on an actor, and on each place', () => {
+      expect(
+        run(
+          'world_set_effect_knob',
+          {EFFECT: 'effects/p', effectKnob_: heading},
+          {},
+          '',
+          {EPARAM_0_0: '90'},
+        ),
+      ).toBe('actor.setEffectValue("effects/p", "heading", 90);\n');
+      expect(
+        run(
+          'world_set_place_effect_knob',
+          {EFFECT: 'effects/p', PLACE: 'layer:track', effectKnob_: heading},
+          {},
+          '',
+          {EPARAM_0_0: '90'},
+        ),
+      ).toBe(
+        'world.setPlaceEffectValue("layer", "effects/p", "heading", 90, "track");\n',
+      );
+      expect(
+        run(
+          'world_set_place_effect_knob',
+          {EFFECT: 'effects/p', PLACE: 'screen', effectKnob_: heading},
+          {},
+          '',
+        ),
+      ).toBe(
+        'world.setPlaceEffectValue("screen", "effects/p", "heading", 0);\n',
+      );
+    });
+
+    it('hands a color over as floats and a point as a pair', () => {
+      const defs: Record<string, string> = {};
+      expect(
+        run(
+          'world_set_effect_knob',
+          {EFFECT: 'effects/p', effectKnob_: tint},
+          defs,
+          '',
+          {EPARAM_0_0: "'#ff0000'"},
+        ),
+      ).toBe(
+        'actor.setEffectValue("effects/p", "tint", WorldLab.rgb(\'#ff0000\'));\n',
+      );
+      expect(defs['world_lab']).toBeDefined();
+      expect(
+        run(
+          'world_set_place_effect_knob',
+          {EFFECT: 'effects/p', PLACE: 'world', effectKnob_: offset},
+          {},
+          '',
+          {EPARAM_0_0: '3', EPARAM_0_1: '4'},
+        ),
+      ).toBe(
+        'world.setPlaceEffectValue("world", "effects/p", "offset", [3, 4]);\n',
+      );
+    });
+
+    it('reads one, with its default to fall back on', () => {
+      const read = (type: string, block: Record<string, unknown>) =>
+        (
+          generatorFor(type)(
+            {
+              getFieldValue: (n: string) => block[n],
+              effectKnob_: block.effectKnob_,
+            } as never,
+            {definitions_: {}, valueToCode: () => ''} as never,
+            {} as never,
+          ) as unknown as [string, number]
+        )[0];
+      expect(
+        read('world_effect_knob', {EFFECT: 'effects/p', effectKnob_: heading}),
+      ).toBe('actor.effectValue("effects/p", "heading", 0)');
+      expect(
+        read('world_place_effect_knob', {
+          EFFECT: 'effects/p',
+          PLACE: 'background:track',
+          effectKnob_: tint,
+        }),
+      ).toBe(
+        'WorldLab.toHex(world.placeEffectValue("background", "effects/p", "tint", [1,1,1], "track"))',
+      );
+      expect(
+        read('world_place_effect_knob', {
+          EFFECT: 'effects/p',
+          PLACE: 'world',
+          effectKnob_: offset,
+        }),
+      ).toBe(
+        'new WorldLab.Vector(...world.placeEffectValue("world", "effects/p", "offset", [0,0]))',
+      );
+    });
+
+    it('emits nothing without an effect or a knob', () => {
+      expect(
+        run(
+          'world_set_effect_knob',
+          {EFFECT: '', effectKnob_: heading},
+          {},
+          '',
+        ),
+      ).toBe('');
+      expect(
+        run(
+          'world_set_place_effect_knob',
+          {EFFECT: 'effects/p', PLACE: 'world'},
+          {},
+          '',
+        ),
+      ).toBe('');
+    });
   });
 
   it('the place blocks emit nothing without a chosen effect', () => {
