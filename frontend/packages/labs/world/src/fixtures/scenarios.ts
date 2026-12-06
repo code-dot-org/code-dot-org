@@ -42,6 +42,7 @@ import {DEPTHS_SPEC} from './depths';
 import {FLAPPY_SPEC} from './flappy';
 import {interfaceKit} from './interfaceKit';
 import {JETPACK_SPEC} from './jetpack';
+import {KART_SPEC} from './kart';
 import {MANY_MAPS_COUNT, MANY_MAPS_SPEC} from './manyMaps';
 import {METEORS_SPEC} from './meteors';
 import {NOVEL} from './novel';
@@ -65,6 +66,7 @@ export const WORLD_SCENARIO_TAGS = [
   'flappy',
   'jetpack',
   'depths',
+  'kart',
   'tapper',
   'sokoban',
   'novel',
@@ -288,6 +290,24 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- The coins are up a staircase on Back, which the front has not got\n' +
       '- The camera follows the player whichever layer it is on. Select the ' +
       'Back layer in the map’s Layers list and try another **Depth**',
+  },
+  kart: {
+    name: 'Kart',
+    description:
+      'An experiment: a racer seen from behind, its track an ordinary map ' +
+      'tipped back into the distance by an effect on the track’s layer.',
+    source: withViewport(buildProject(KART_SPEC).source),
+    instructions:
+      '## Kart\n\nUp to drive, left and right to steer. Coins speed it ' +
+      'up, spikes slow it down, up again gets back to cruising.\n\n' +
+      '- The track is a top-down map on the **Track** layer, at depth 8, so ' +
+      'the view holds eight times as much of it\n' +
+      '- `perspective.effect` on that layer reads each row of the screen from ' +
+      'further up the track the nearer it is to the horizon. Try its knobs ' +
+      'on the Track layer’s page\n' +
+      '- The driver on the track is invisible; the kart is a picture on the ' +
+      'Main Screen, over the game, which the camera keeps above the driver\n' +
+      '- It cannot turn: the camera does not rotate',
   },
   jetpack: {
     name: 'Jetpack',
