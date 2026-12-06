@@ -859,17 +859,8 @@ export const MapEditor = ({
         ...(worldInspector
           ? [{id: 'world', name: 'World', icon: 'earth-americas'}]
           : []),
+        // A layer's page is opened from the stage's layer strip.
         {id: 'map', name: 'Map', icon: 'map'},
-        // Each of the World's layers, Main among them, once there is more
-        // than Main, whose page alone would be the Map's
-        // (specs/WORLD_LAYERS_PLAN.md).
-        ...(appBuilder || withheld.has('map-layers') || worldLayers.length < 2
-          ? []
-          : [...worldLayers].reverse().map(layer => ({
-              id: `layer:${layer.id}`,
-              name: layerPageName(layer),
-              icon: 'layer-group',
-            }))),
       ];
 
   /**

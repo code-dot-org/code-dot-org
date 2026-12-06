@@ -465,7 +465,7 @@ Layers have a background and can get their own Effect toggled for it.
 
 (As built, specs/WORLD_LAYERS_PLAN.md: the layers are the World's, the same
 on every map. The strip picks the layer new actors go on; a layer's page,
-listed under Map in the Toolbox, holds this map's background and effects for
+opened from the strip, holds this map's background and effects for
 it and the World's name and depth. Main has one only beside another
 layer; alone, its page is the Map page. The layers above are not hidden
 but faded, and clicks pass through them; those below are dimmed, more the

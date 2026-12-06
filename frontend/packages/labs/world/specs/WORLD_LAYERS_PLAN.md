@@ -74,9 +74,9 @@ Making it the World's makes that true of the data as well.
 
 ## The editor
 
-- **The layers are pages**, listed under Map in the Toolbox's pages when
-  the World has more than one. A layer's page is a side panel like the
-  Map's and the World's:
+- **The layers are pages**, opened from the strip's Layer properties
+  button when the World has more than one; the Toolbox does not list
+  them. A layer's page is a side panel like the Map's and the World's:
   - **Properties**: this map's background for the layer; then, under a
     heading that says they are the same in every map, its name and its
     Moves X and Moves Y.
