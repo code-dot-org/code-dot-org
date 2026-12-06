@@ -27,7 +27,7 @@ import type {
   EffectParameter,
   EffectParameterType,
 } from '../../effect/model/types';
-import {toHex} from '../../engine';
+import {toHex, toHexAlpha} from '../../engine';
 import {COLOUR_CHECK} from '../colorCheck';
 import {effectParameters} from '../moduleOptions';
 import {PICTURE_BLOCK, PICTURE_CHECK} from '../pictureCheck';
@@ -202,12 +202,6 @@ export const socketShadow = (
     component(parameter.defaultValue, socketIndex),
   );
 };
-
-/** Four 0–1 floats as `#rrggbbaa`; a missing alpha is opaque. */
-const toHexAlpha = ([r, g, b, a]: number[]): string =>
-  `${toHex([r, g, b])}${Math.round(Math.min(1, Math.max(0, a ?? 1)) * 255)
-    .toString(16)
-    .padStart(2, '0')}`;
 
 /** The first `count` components of a literal, zero-filled. */
 const componentsOf = (

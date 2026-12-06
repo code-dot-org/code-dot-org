@@ -1163,7 +1163,9 @@ from ⟨place⟩` (`world_add_place_effect`, `world_remove_place_effect`)
    `world_set_place_effect_knob`, `world_place_effect_knob`). The knob
    dropdown lists the effect's parameters, and the value socket takes the
    knob's type, built as `add effect`'s are (`effectKnobMutator`); a getter
-   reports a color as `#rrggbb` and a point as a Vector. They call
+   reports a color as its setter's swatch takes one, `#rrggbb`, or
+   `#rrggbbaa` for a color with alpha (`toHexAlpha`), and a point as a
+   Vector. They call
    `Actor.setEffectValue`/`effectValue` and
    `World.setPlaceEffectValue`/`placeEffectValue` (`core/effectKnobs`),
    which patch one knob and keep the rest. Setting a knob of an effect not

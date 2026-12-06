@@ -6,7 +6,7 @@
 
 import {describe, expect, it} from 'vitest';
 
-import {rgb, rgba, toHex} from '../core/color';
+import {rgb, rgba, toHex, toHexAlpha} from '../core/color';
 
 describe('rgb', () => {
   it('maps each byte onto 0–1', () => {
@@ -109,5 +109,19 @@ describe('toHex', () => {
     expect(toHex([2, -1, 0.5])).toBe('#ff0080');
     expect(toHex([1])).toBe('#ff0000');
     expect(toHex([])).toBe('#000000');
+  });
+});
+
+describe('toHexAlpha', () => {
+  it('round-trips a color with its alpha', () => {
+    for (const hex of ['#00000000', '#ffffffff', '#ff880080']) {
+      expect(toHexAlpha(rgba(hex))).toBe(hex);
+    }
+  });
+
+  it('is opaque without an alpha, and clamps one', () => {
+    expect(toHexAlpha([1, 0, 0])).toBe('#ff0000ff');
+    expect(toHexAlpha([0, 0, 0, 2])).toBe('#000000ff');
+    expect(toHexAlpha([0, 0, 0, -1])).toBe('#00000000');
   });
 });

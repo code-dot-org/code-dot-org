@@ -117,3 +117,9 @@ export function toHex(color: readonly number[]): string {
       .padStart(2, '0');
   return `#${channel(0)}${channel(1)}${channel(2)}`;
 }
+
+/** Four 0–1 floats to `#rrggbbaa`; a missing alpha is opaque. */
+export function toHexAlpha(color: readonly number[]): string {
+  const alpha = Math.round(clamp01(Number(color?.[3] ?? 1)) * 255);
+  return `${toHex(color)}${alpha.toString(16).padStart(2, '0')}`;
+}

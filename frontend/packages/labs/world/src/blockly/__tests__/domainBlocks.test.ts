@@ -2335,6 +2335,12 @@ describe('world block generators', () => {
       type: 'vec2',
       defaultValue: [0, 0],
     };
+    const glow = {
+      id: 'glow',
+      name: 'glow',
+      type: 'vec4',
+      defaultValue: [1, 1, 1, 0.5],
+    };
 
     it('sets one on an actor, and on each place', () => {
       expect(
@@ -2419,6 +2425,12 @@ describe('world block generators', () => {
         }),
       ).toBe(
         'WorldLab.toHex(world.placeEffectValue("background", "effects/p", "tint", [1,1,1], "track"))',
+      );
+      // With its alpha, as the setter's swatch takes it.
+      expect(
+        read('world_effect_knob', {EFFECT: 'effects/p', effectKnob_: glow}),
+      ).toBe(
+        'WorldLab.toHexAlpha(actor.effectValue("effects/p", "glow", [1,1,1,0.5]))',
       );
       expect(
         read('world_place_effect_knob', {

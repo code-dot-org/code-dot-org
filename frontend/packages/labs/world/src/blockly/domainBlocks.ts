@@ -847,8 +847,9 @@ const knobValueCode = (
 };
 
 /**
- * A knob as a getter reports it: a color as `#rrggbb`, a point as a Vector,
- * anything else as it is held. `raw` is evaluated once.
+ * A knob as a getter reports it: a color as its setter's swatch takes it
+ * (`#rrggbb`, or `#rrggbbaa` with alpha), a point as a Vector, anything else
+ * as it is held. `raw` is evaluated once.
  */
 const knobReadCode = (
   generator: JavascriptGenerator,
@@ -858,11 +859,13 @@ const knobReadCode = (
   if (knob.type === 'vec3' || knob.type === 'vec4' || knob.type === 'vec2') {
     addImport(generator, 'world_lab', `import * as WorldLab from 'world-lab';`);
   }
-  return knob.type === 'vec3' || knob.type === 'vec4'
+  return knob.type === 'vec3'
     ? `WorldLab.toHex(${raw})`
-    : knob.type === 'vec2'
-      ? `new WorldLab.Vector(...${raw})`
-      : raw;
+    : knob.type === 'vec4'
+      ? `WorldLab.toHexAlpha(${raw})`
+      : knob.type === 'vec2'
+        ? `new WorldLab.Vector(...${raw})`
+        : raw;
 };
 
 /** A knob's declared default, as source text: what a getter falls back to. */
