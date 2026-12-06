@@ -83,7 +83,11 @@ export class PlaceField extends Blockly.FieldDropdown {
           this.setValue(chosen);
         }
         // Chosen or canceled, the keyboard carries on from the field.
-        Blockly.getFocusManager().focusNode(this);
+        const focus = Blockly.getFocusManager();
+        // A workspace closed meanwhile, or a headless one, takes no focus.
+        if (focus.isRegistered(this.getFocusableTree())) {
+          focus.focusNode(this);
+        }
       },
     );
   }
