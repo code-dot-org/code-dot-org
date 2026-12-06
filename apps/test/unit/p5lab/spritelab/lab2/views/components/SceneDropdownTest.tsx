@@ -64,6 +64,40 @@ describe('SceneDropdown', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
+  it('lists only the scenes when given no New scene', () => {
+    renderDropdown({onNewScene: undefined});
+    fireEvent.click(screen.getByRole('button', {name: 'Scene: Cave'}));
+    expect(menuNames()).toEqual(['Forest', 'Cave']);
+  });
+
+  it('starts its ids with the prefix it is given', () => {
+    renderDropdown({idPrefix: 'second'});
+    const trigger = screen.getByRole('button', {name: 'Scene: Cave'});
+    expect(trigger.id).toBe('second-dropdown-dropdown-button');
+    expect(screen.getByRole('button', {name: 'Forest'}).id).toBe(
+      'second-option-a'
+    );
+  });
+
+  it('closes its open menu on Escape, and keeps the key from the page', () => {
+    const onPageKey = jest.fn();
+    document.addEventListener('keydown', onPageKey);
+    renderDropdown();
+    const trigger = screen.getByRole('button', {name: 'Scene: Cave'});
+    const isOpen = () => trigger.parentElement?.className.includes('open');
+    fireEvent.click(trigger);
+    expect(isOpen()).toBe(true);
+    fireEvent.keyDown(screen.getByRole('button', {name: 'Forest'}), {
+      key: 'Escape',
+    });
+    expect(isOpen()).toBe(false);
+    expect(onPageKey).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(trigger);
+    fireEvent.keyDown(trigger, {key: 'Escape'});
+    expect(onPageKey).toHaveBeenCalledTimes(1);
+    document.removeEventListener('keydown', onPageKey);
+  });
+
   it('holds New scene when locked', () => {
     renderDropdown({locked: true, lockedReason: 'Not here'});
     fireEvent.click(screen.getByRole('button', {name: 'Scene: Cave'}));
