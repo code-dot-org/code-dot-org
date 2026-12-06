@@ -123,6 +123,7 @@ import {
   type WorldLayerDoc,
   layerOfPlacement,
   layersInFrontOf,
+  layerShade,
   parentIdOf,
   renamePlacementReferences,
   withoutPlacement,
@@ -746,8 +747,8 @@ export const MapStage = ({
       setSelectedLayer(DEFAULT_LAYER);
     }
   }, [layers, selectedLayer]);
-  /** Whether the layers in front of the selected one are drawn anyway. */
-  const [allLayers, setAllLayers] = useState(false);
+  /** Whether layers in front of the selected one are faded, and those behind dimmed. */
+  const [layerDepth, setLayerDepth] = useState(true);
   /** Whether the selected Viewport's camera is open in its inspector. */
   const [inspectingCamera, setInspectingCamera] = useState(false);
   // Opening the camera's inspector removes the row pressed, and closing it
@@ -1005,15 +1006,6 @@ export const MapStage = ({
   const [panels, setPanels] = useState({layers: false});
   const togglePanel = (panel: 'layers') =>
     setPanels(open => ({...open, [panel]: !open[panel]}));
-  /**
-   * WHILE A LAYER IS EDITED — the strip open — the layers in front of it
-   * are not drawn and cannot be clicked, so they do not cover it
-   * (SIMPLE_INTERFACE.md, "Map Layers"). Those behind it still are.
-   */
-  const hiddenLayers =
-    panels.layers && !allLayers
-      ? layersInFrontOf(layers, selectedLayer)
-      : new Set<string>();
   const layerIds = new Set(layers.map(layer => layer.id));
   /** The layer a placement is drawn on: the default, for one the World lacks. */
   const layerOn = (actor: Placement) =>
@@ -1024,8 +1016,15 @@ export const MapStage = ({
   const placingLayer = layerIds.has(selectedLayer)
     ? selectedLayer
     : DEFAULT_LAYER;
-  /** Whether a placement is on a layer that is drawn. */
-  const shown = (actor: Placement) => !hiddenLayers.has(layerOn(actor));
+  /** Whether the layers are shaded by their depth from the selected one. */
+  const shaded = layerDepth && layers.length > 1;
+  // Faded, the layers in front do not cover the one being edited, so a
+  // click passes through them (SIMPLE_INTERFACE.md, "Map Layers").
+  const passedLayers = shaded
+    ? layersInFrontOf(layers, placingLayer)
+    : new Set<string>();
+  /** Whether a click can find a placement. */
+  const shown = (actor: Placement) => !passedLayers.has(layerOn(actor));
   const hitUnder = (world: Vec): Placement | undefined =>
     hitTest(
       mapRef.current.actors,
@@ -1143,6 +1142,23 @@ export const MapStage = ({
         layerOn(actor) === placingLayer &&
         reachableAt(actor, world),
     );
+
+  /** The name of another layer a placement of the kind in hand is on under a point. */
+  const otherLayerKindAt = (world: Vec): string | undefined => {
+    const hit = hitTest(
+      mapRef.current.actors,
+      world,
+      sizes,
+      scales,
+      placementSizes,
+      actor =>
+        actor.type === selected &&
+        layerOn(actor) !== placingLayer &&
+        reachableAt(actor, world),
+    );
+    const layer = hit && layers.find(one => one.id === layerOn(hit));
+    return layer ? layerName(layer) : undefined;
+  };
 
   /**
    * One cell of a stroke: a placement of the kind in hand painted at the
@@ -2855,7 +2871,12 @@ export const MapStage = ({
         );
         setHover(at);
         ensureVisible(at);
-        const here = sameKindUnder(at) ? `, a ${named} is here` : '';
+        const elsewhere = sameKindUnder(at) ? undefined : otherLayerKindAt(at);
+        const here = sameKindUnder(at)
+          ? `, a ${named} is here`
+          : elsewhere
+            ? `, a ${named} is here on ${elsewhere}`
+            : '';
         say(`${where(at)}${here}`);
         return;
       }
@@ -3427,11 +3448,14 @@ export const MapStage = ({
       }
     };
     for (const layer of layers) {
-      // Not the layers in front of the one being edited; but all of them
-      // in a picture, which is the place as it is.
-      if (decorate && hiddenLayers.has(layer.id)) {
-        continue;
-      }
+      // Plain in a picture, which is the place as it is.
+      const shade =
+        decorate && shaded
+          ? layerShade(layers, placingLayer, layer.id)
+          : {alpha: 1, brightness: 1};
+      ctx.filter =
+        shade.brightness < 1 ? `brightness(${shade.brightness})` : 'none';
+      ctx.globalAlpha = shade.alpha;
       drawSlot(mapLayerOf(map, layer.id).background);
       for (const actor of map.actors) {
         const on = known.has(layerOfPlacement(actor))
@@ -3444,9 +3468,14 @@ export const MapStage = ({
         if (open && isInside(actor, open, map.actors)) {
           continue;
         }
-        drawPlacement(actor, open && actor.id !== open.id ? OUTSIDE_ALPHA : 1);
+        drawPlacement(
+          actor,
+          (open && actor.id !== open.id ? OUTSIDE_ALPHA : 1) * shade.alpha,
+        );
       }
     }
+    ctx.filter = 'none';
+    ctx.globalAlpha = 1;
     // THE OPENED SCROLL VIEW: the whole of what it holds, on a backing the
     // color of the stage, with the window's foot marked, since what is above
     // it is what shows first.
@@ -3749,8 +3778,9 @@ export const MapStage = ({
     selectedDocked,
     incoming,
     dropAt,
-    // …and the layers left undrawn while one is edited.
-    [...hiddenLayers].join(' '),
+    // …and how each layer is shaded against the one edited.
+    shaded,
+    placingLayer,
     // …and the Scroll View opened, and the schema that says which scroll.
     openedScroll,
     schemas,
@@ -4558,6 +4588,14 @@ export const MapStage = ({
             onClick={() => togglePanel('layers')}
           />
         )}
+        {!appBuilder && !canDock && layers.length > 1 && (
+          <ToolbarIcon
+            label="Layer depth"
+            icon="circle-half-stroke"
+            pressed={layerDepth}
+            onClick={() => setLayerDepth(on => !on)}
+          />
+        )}
         {onEditScript &&
           // The Main Screen's code is the game's, and is never locked, as a
           // world's World view was not; a map's own code is earned.
@@ -4653,8 +4691,6 @@ export const MapStage = ({
                 onMove={(id, by) =>
                   onWorldLayers?.(moveWorldLayer(layers, id, by))
                 }
-                showAll={allLayers}
-                onShowAll={setAllLayers}
                 isReadOnly={isReadOnly || !onWorldLayers}
               />
             ))}

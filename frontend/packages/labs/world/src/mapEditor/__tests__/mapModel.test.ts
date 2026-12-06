@@ -11,6 +11,10 @@ import {describe, expect, it} from 'vitest';
 import {TILE_SIZE, VIEWPORT_TILES} from '../../runtime/viewport';
 import {
   layersInFrontOf,
+  layerShade,
+  FRONT_LAYER_ALPHA,
+  BACK_LAYER_STEP,
+  BACK_LAYER_FLOOR,
   addWorldLayer,
   clampTiles,
   drawOrder,
@@ -685,6 +689,23 @@ describe('the World’s layers', () => {
     expect([...layersInFrontOf(three, 'sky')]).toEqual(['main', 'front']);
     expect([...layersInFrontOf(three, 'front')]).toEqual([]);
     expect([...layersInFrontOf(three, 'gone')]).toEqual([]);
+  });
+
+  it('shade those in front faded, and those behind darker the further back', () => {
+    const five = [
+      {id: 'far'},
+      {id: 'sky'},
+      {id: 'hills'},
+      {id: 'main'},
+      {id: 'mist'},
+    ];
+    const shade = (id: string) => layerShade(five, 'main', id);
+    expect(shade('main')).toEqual({alpha: 1, brightness: 1});
+    expect(shade('mist')).toEqual({alpha: FRONT_LAYER_ALPHA, brightness: 1});
+    expect(shade('hills')).toEqual({alpha: 1, brightness: BACK_LAYER_STEP});
+    expect(shade('sky').brightness).toBeCloseTo(BACK_LAYER_STEP ** 2);
+    expect(shade('far')).toEqual({alpha: 1, brightness: BACK_LAYER_FLOOR});
+    expect(layerShade(five, 'gone', 'far')).toEqual({alpha: 1, brightness: 1});
   });
 });
 

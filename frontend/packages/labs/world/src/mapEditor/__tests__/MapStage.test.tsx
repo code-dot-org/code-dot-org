@@ -1511,8 +1511,8 @@ describe('a level, with nothing selected', () => {
 });
 
 describe('editing one layer', () => {
-  // SIMPLE_INTERFACE.md, "Map Layers": while the strip is open, the layers
-  // in front of the selected one are not drawn and cannot be clicked.
+  // SIMPLE_INTERFACE.md, "Map Layers": the layers in front of the selected
+  // one are faded, and a click passes through them, unless Layer depth is off.
   const fronted = (): MapDoc => {
     const map = doc();
     return {
@@ -1527,24 +1527,45 @@ describe('editing one layer', () => {
     pointer(canvas, 'pointerup', screenPoint(map, at));
   };
 
-  it('leaves what is in front alone, until asked to show it', () => {
+  it('clicks through what is in front, until Layer depth is off', () => {
     const map = fronted();
     const view = mount(map, {worldLayers: [{id: 'main'}, {id: 'front'}]});
-    // Closed, every layer is there to click.
-    press(view.canvas, map, {x: 144, y: 48});
-    expect(view.selectedId()).toBe('b');
-    press(view.canvas, map, {x: 300, y: 300});
-
-    fireEvent.click(view.getByRole('button', {name: 'Layers'}));
     press(view.canvas, map, {x: 144, y: 48});
     expect(view.selectedId()).toBeNull();
-    // …but what is on the layer being edited still is.
+    // …but what is on the layer being edited is there to click.
     press(view.canvas, map, {x: 48, y: 48});
     expect(view.selectedId()).toBe('a');
+    press(view.canvas, map, {x: 300, y: 300});
 
-    fireEvent.click(view.getByRole('checkbox', {name: /^Show all layers/}));
+    const depth = view.getByRole('button', {name: 'Layer depth'});
+    expect(depth).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(depth);
     press(view.canvas, map, {x: 144, y: 48});
     expect(view.selectedId()).toBe('b');
+  });
+
+  it('offers Layer depth only with more than one layer', () => {
+    const view = mount(doc());
+    expect(view.queryByRole('button', {name: 'Layer depth'})).toBeNull();
+  });
+
+  it('says a kind in hand is on another layer under the cursor', () => {
+    const map = fronted(); // `b`, a coin at cell (4, 1), is on Front
+    const {canvas} = mount(map, {
+      placing: 'actors/coin',
+      worldLayers: [{id: 'main'}, {id: 'front', name: 'Front'}],
+    });
+    fireEvent.keyDown(canvas, {key: 'ArrowUp'}); // (5, 5)
+    for (let at = 0; at < 4; at++) {
+      fireEvent.keyDown(canvas, {key: 'ArrowUp'});
+    }
+    expect(screen.getByTestId('stage-announcer').textContent).toMatch(
+      /^column 6, row 2$/,
+    );
+    fireEvent.keyDown(canvas, {key: 'ArrowLeft'});
+    expect(screen.getByTestId('stage-announcer').textContent).toMatch(
+      /^column 5, row 2, a .* is here on Front$/,
+    );
   });
 
   it('offers no layers on a Screen', () => {

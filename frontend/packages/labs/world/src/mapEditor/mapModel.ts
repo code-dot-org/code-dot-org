@@ -170,10 +170,9 @@ export const layerOfPlacement = (placement: Placement): string =>
   placement.layer ?? DEFAULT_LAYER;
 
 /**
- * The layers in front of `id`, which the editor leaves undrawn while `id`
- * is edited, so that what is in front does not cover what is being worked
- * on (SIMPLE_INTERFACE.md, "Map Layers"). Nothing for the front layer, or
- * for a layer the World has not got.
+ * The layers in front of `id`, which the editor draws faded and lets clicks
+ * pass through while `id` is edited (`layerShade`). Nothing for the front
+ * layer, or for a layer the World has not got.
  */
 export function layersInFrontOf(
   layers: readonly WorldLayerDoc[],
@@ -181,6 +180,35 @@ export function layersInFrontOf(
 ): Set<string> {
   const at = layers.findIndex(layer => layer.id === id);
   return new Set(at < 0 ? [] : layers.slice(at + 1).map(layer => layer.id));
+}
+
+/** How opaque a layer in front of the edited one is drawn. */
+export const FRONT_LAYER_ALPHA = 0.35;
+/** How much darker each layer further behind the edited one is drawn… */
+export const BACK_LAYER_STEP = 0.75;
+/** …down to this. */
+export const BACK_LAYER_FLOOR = 0.45;
+
+/**
+ * How the editor draws layer `id` while `selected` is edited: those in front
+ * faded, those behind darker the further back they are.
+ */
+export function layerShade(
+  layers: readonly WorldLayerDoc[],
+  selected: string,
+  id: string,
+): {alpha: number; brightness: number} {
+  const at = layers.findIndex(layer => layer.id === selected);
+  const here = layers.findIndex(layer => layer.id === id);
+  if (at < 0 || here < 0 || here === at) {
+    return {alpha: 1, brightness: 1};
+  }
+  return here > at
+    ? {alpha: FRONT_LAYER_ALPHA, brightness: 1}
+    : {
+        alpha: 1,
+        brightness: Math.max(BACK_LAYER_FLOOR, BACK_LAYER_STEP ** (at - here)),
+      };
 }
 
 /** A layer name as names are compared: case and spacing ignored. */
