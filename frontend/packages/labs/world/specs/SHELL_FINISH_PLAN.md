@@ -113,13 +113,14 @@ layer's placements can be clicked, selected with the arrow keys, or taken
 away by the brush; the layers in front of it are drawn at 35% opacity, and
 each layer behind it darker, by 0.75 a step down to 0.45
 (`mapModel.layerShade`). The selected layer is the strip's, whether the
-strip is open or not. A "Show all layers" switch on the toolbar, off by
-default, draws every layer plainly and lets every one be clicked. A
+strip is open or not. A button on the toolbar steps through three views
+of the other layers: dimmed, as above, which is the default; hidden; and
+shown plainly, where every layer can be clicked. A
 place's picture always draws every layer plainly. A Screen has no Layers
 button. In the browser, on Depths: with Main selected, Back's platforms
 and coins are darker; with Back selected, Main's ground is faded and a
-click on it selects nothing; with Show all layers on, the same click
-selects it.
+click on it selects nothing; hidden, Back's coins and platforms are gone;
+shown, the click on Main's ground selects it.
 
 ### 3. Cameras on the Viewport
 

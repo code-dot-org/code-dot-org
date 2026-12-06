@@ -196,8 +196,9 @@ below, and are listed last.
 - **Layers in front vanish without a word** when a layer is pressed in
   the strip; only the box "Show all layers" says they can come back.
   CLOSED: the layers in front are no longer hidden. They are faded, and
-  those behind dimmed, until the toolbar switch Show all layers
-  (`aria-pressed`) is on.
+  those behind dimmed. The toolbar button that steps them from dimmed to
+  hidden to shown names its state ("Other layers: hidden") and says the
+  change.
 - **The fading and dimming of layers is visual only.** A reader is not
   told that only the selected layer's placements can be clicked, or which
   layer a placement under the pointer is on. Partly met: the arrow keys

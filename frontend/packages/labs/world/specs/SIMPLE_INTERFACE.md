@@ -469,8 +469,8 @@ opened from the strip, holds this map's background and effects for
 it and the World's name and depth. Main has one only beside another
 layer; alone, its page is the Map page. The layers above are not hidden
 but faded, those below dimmed, more the further down, and only the
-selected layer can be clicked. A Show all layers switch beside the zoom
-draws them all plainly and lets any be clicked.)
+selected layer can be clicked. A button beside the zoom steps the other
+layers from dimmed to hidden to shown plainly, where any can be clicked.)
 
 Actors added to the layer are rendered in that layer. They might interact with
 actors in other layers, potentially. We can revisit that decision later. For

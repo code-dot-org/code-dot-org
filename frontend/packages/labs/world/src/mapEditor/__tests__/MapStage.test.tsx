@@ -1512,7 +1512,7 @@ describe('a level, with nothing selected', () => {
 
 describe('editing one layer', () => {
   // SIMPLE_INTERFACE.md, "Map Layers": only the selected layer's placements
-  // can be clicked, unless Show all layers is on.
+  // can be clicked, unless the other layers are shown.
   const fronted = (): MapDoc => {
     const map = doc();
     return {
@@ -1527,7 +1527,7 @@ describe('editing one layer', () => {
     pointer(canvas, 'pointerup', screenPoint(map, at));
   };
 
-  it('clicks only the selected layer, until Show all layers is on', () => {
+  it('clicks only the selected layer, until the other layers are shown', () => {
     const map = fronted();
     const view = mount(map, {worldLayers: [{id: 'main'}, {id: 'front'}]});
     press(view.canvas, map, {x: 144, y: 48});
@@ -1545,16 +1545,30 @@ describe('editing one layer', () => {
     expect(view.selectedId()).toBe('b');
     press(view.canvas, map, {x: 300, y: 300});
 
-    const all = view.getByRole('button', {name: 'Show all layers'});
-    expect(all).toHaveAttribute('aria-pressed', 'false');
-    fireEvent.click(all);
+    // Dimmed, then hidden, then shown: only the last lets Main's be clicked.
+    const view3 = () => view.getByRole('button', {name: /^Other layers: /});
+    expect(view3()).toHaveAccessibleName('Other layers: dimmed');
+    fireEvent.click(view3());
+    expect(view3()).toHaveAccessibleName('Other layers: hidden');
+    expect(view.getByTestId('stage-announcer')).toHaveTextContent(
+      'Other layers hidden',
+    );
+    press(view.canvas, map, {x: 48, y: 48});
+    expect(view.selectedId()).toBeNull();
+    fireEvent.click(view3());
+    expect(view3()).toHaveAccessibleName('Other layers: shown');
     press(view.canvas, map, {x: 48, y: 48});
     expect(view.selectedId()).toBe('a');
+    press(view.canvas, map, {x: 300, y: 300});
+    fireEvent.click(view3());
+    expect(view3()).toHaveAccessibleName('Other layers: dimmed');
+    press(view.canvas, map, {x: 48, y: 48});
+    expect(view.selectedId()).toBeNull();
   });
 
-  it('offers Show all layers only with more than one layer', () => {
+  it('offers the layer view only with more than one layer', () => {
     const view = mount(doc());
-    expect(view.queryByRole('button', {name: 'Show all layers'})).toBeNull();
+    expect(view.queryByRole('button', {name: /^Other layers: /})).toBeNull();
   });
 
   it('says a kind in hand is on another layer under the cursor', () => {

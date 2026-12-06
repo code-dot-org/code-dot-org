@@ -576,6 +576,36 @@ const eventRows = (
  * way into the map's own code — is the neutral one, with no state to show;
  * that way into code wears the blocks icon every way into code does.
  */
+/**
+ * How the layers other than the selected one are drawn: shaded by depth,
+ * not at all, or plainly. Only in the last can they be clicked.
+ */
+type LayerView = 'dimmed' | 'only' | 'all';
+/** Each view's button, in the order a press steps through them. */
+const LAYER_VIEWS: Record<
+  LayerView,
+  {label: string; icon: string; said: string; next: LayerView}
+> = {
+  dimmed: {
+    label: 'Other layers: dimmed',
+    icon: 'circle-half-stroke',
+    said: 'Other layers dimmed; only this layer can be clicked',
+    next: 'only',
+  },
+  only: {
+    label: 'Other layers: hidden',
+    icon: 'eye-slash',
+    said: 'Other layers hidden',
+    next: 'all',
+  },
+  all: {
+    label: 'Other layers: shown',
+    icon: 'eye',
+    said: 'All layers shown, and every one can be clicked',
+    next: 'dimmed',
+  },
+};
+
 const ToolbarIcon = ({
   label,
   icon,
@@ -746,8 +776,8 @@ export const MapStage = ({
       setSelectedLayer(DEFAULT_LAYER);
     }
   }, [layers, selectedLayer]);
-  /** Whether every layer is drawn plainly and can be clicked. */
-  const [allLayers, setAllLayers] = useState(false);
+  /** How the layers other than the selected one are drawn. */
+  const [layerView, setLayerView] = useState<LayerView>('dimmed');
   /** Whether the selected Viewport's camera is open in its inspector. */
   const [inspectingCamera, setInspectingCamera] = useState(false);
   // Opening the camera's inspector removes the row pressed, and closing it
@@ -1016,7 +1046,7 @@ export const MapStage = ({
     ? selectedLayer
     : DEFAULT_LAYER;
   /** Whether the layers are shaded by their depth from the selected one. */
-  const shaded = !allLayers && layers.length > 1;
+  const shaded = layerView !== 'all' && layers.length > 1;
   /** Whether a click can find a placement: only on the selected layer, while shaded. */
   const shown = (actor: Placement) =>
     !shaded || layerOn(actor) === placingLayer;
@@ -3447,6 +3477,14 @@ export const MapStage = ({
     };
     for (const layer of layers) {
       // Plain in a picture, which is the place as it is.
+      if (
+        decorate &&
+        shaded &&
+        layerView === 'only' &&
+        layer.id !== placingLayer
+      ) {
+        continue;
+      }
       const shade =
         decorate && shaded
           ? layerShade(layers, placingLayer, layer.id)
@@ -3778,6 +3816,7 @@ export const MapStage = ({
     dropAt,
     // …and how each layer is shaded against the one edited.
     shaded,
+    layerView,
     placingLayer,
     // …and the Scroll View opened, and the schema that says which scroll.
     openedScroll,
@@ -4588,10 +4627,13 @@ export const MapStage = ({
         )}
         {!appBuilder && !canDock && layers.length > 1 && (
           <ToolbarIcon
-            label="Show all layers"
-            icon="eye"
-            pressed={allLayers}
-            onClick={() => setAllLayers(all => !all)}
+            label={LAYER_VIEWS[layerView].label}
+            icon={LAYER_VIEWS[layerView].icon}
+            onClick={() => {
+              const next = LAYER_VIEWS[layerView].next;
+              setLayerView(next);
+              say(LAYER_VIEWS[next].said);
+            }}
           />
         )}
         {onEditScript &&
