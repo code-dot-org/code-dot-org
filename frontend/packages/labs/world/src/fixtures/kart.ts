@@ -18,8 +18,10 @@
 //   the horizon   is where the effect runs out of track to read: past the
 //                 drawn layer it reads nothing, and the sky shows through
 //
-// Not here: turning. The camera cannot rotate, so the track only scrolls
-// toward the kart and the arrows slide it across.
+//   turning       is the effect's too: the camera cannot rotate, so the
+//                 driver hands its heading to the effect's `heading` knob on
+//                 a timer (`set ⟨knob⟩ of effect … on the Track layer`), and
+//                 the effect turns where it reads about the kart
 
 import {actorDocument} from '../actors/actorDocument';
 import {STOCK_SPRITES} from '../appearance/stock';
@@ -47,15 +49,10 @@ export const TRACK_LAYER = 'track';
 /** How far away the track is drawn, so the view holds more of it to tip back. */
 export const TRACK_DEPTH = 8;
 
-/** The track: walls at both edges, a road between, and a long way to go. */
-export const TRACK_COLUMNS = 15;
-export const TRACK_ROWS = 200;
-const START_ROW = TRACK_ROWS - 4;
-
-/** Units per second (100px each), up the track. */
-const CRUISE = -2;
-const SLOWED = -1;
-const BOOSTED = -3;
+/** The circuit: a square ring of road round an island, posts on both edges. */
+export const TRACK_SIZE = 40;
+const INNER = 9;
+const START = {column: 20, row: TRACK_SIZE - 5};
 
 const at = (index: number) => index * TILE_SIZE + TILE_SIZE / 2;
 
@@ -66,33 +63,51 @@ const place = (type: string, id: string, column: number, row: number) => ({
   properties: {positional: {position: {x: at(column), y: at(row)}}},
 });
 
-/** A post every other row down both edges. */
-const walls = Array.from({length: TRACK_ROWS / 2}, (_unused, index) => [
-  place('actors/wall', `WallL${index}`, 0, index * 2),
-  place('actors/wall', `WallR${index}`, TRACK_COLUMNS - 1, index * 2),
-]).flat();
+/** Posts every other tile round the square from `from` to `to`, inclusive. */
+const ring = (prefix: string, from: number, to: number) =>
+  Array.from({length: to - from + 1}, (_unused, index) => from + index)
+    .filter(index => (index - from) % 2 === 0)
+    .flatMap(index => [
+      place('actors/wall', `${prefix}T${index}`, index, from),
+      place('actors/wall', `${prefix}B${index}`, index, to),
+      ...(index !== from && index !== to
+        ? [
+            place('actors/wall', `${prefix}L${index}`, from, index),
+            place('actors/wall', `${prefix}R${index}`, to, index),
+          ]
+        : []),
+    ]);
 
-/** Coins in a slow weave up the road, and spikes across it now and then. */
-const coins = Array.from({length: 24}, (_unused, index) =>
-  place(
-    'actors/coin',
-    `Coin${index}`,
-    Math.round(7 + 4 * Math.sin(index / 2)),
-    START_ROW - 8 - index * 7,
-  ),
-);
-const spikes = Array.from({length: 12}, (_unused, index) =>
-  place(
-    'actors/spike',
-    `Spike${index}`,
-    index % 2 ? 4 : 10,
-    START_ROW - 12 - index * 14,
-  ),
-);
+/** The middle of the road, all the way round, clockwise from the start. */
+const lane = (() => {
+  const mid = Math.round((INNER - 1) / 2);
+  const far = TRACK_SIZE - 1 - mid;
+  const cells: Array<[number, number]> = [];
+  for (let column = START.column; column < far; column++)
+    cells.push([column, far]);
+  for (let row = far; row > mid; row--) cells.push([far, row]);
+  for (let column = far; column > mid; column--) cells.push([column, mid]);
+  for (let row = mid; row < far; row++) cells.push([mid, row]);
+  for (let column = mid; column < START.column; column++)
+    cells.push([column, far]);
+  return cells;
+})();
+
+const coins = lane
+  .filter((_cell, index) => index % 6 === 3)
+  .map(([column, row], index) =>
+    place('actors/coin', `Coin${index}`, column, row),
+  );
+const spikes = lane
+  .filter((_cell, index) => index % 23 === 17)
+  .map(([column, row], index) =>
+    place('actors/spike', `Spike${index}`, column + 2, row + 2),
+  );
 
 export const KART_ACTORS = [
-  place('actors/driver', 'Driver', 7, START_ROW),
-  ...walls,
+  place('actors/driver', 'Driver', START.column, START.row),
+  ...ring('Out', 0, TRACK_SIZE - 1),
+  ...ring('In', INNER, TRACK_SIZE - 1 - INNER),
   ...coins,
   ...spikes,
 ];
@@ -100,7 +115,7 @@ export const KART_ACTORS = [
 const KART_MAP = JSON.stringify(
   {
     type: 'map',
-    size: {width: TRACK_COLUMNS, height: TRACK_ROWS},
+    size: {width: TRACK_SIZE, height: TRACK_SIZE},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
     layers: [
       {
@@ -163,6 +178,13 @@ export const perspectiveEffect: EffectDocument = {
       description: 'How far up the picture each step into the distance reads.',
     },
     {
+      id: 'heading',
+      name: 'heading',
+      type: 'angle',
+      defaultValue: 0,
+      description: 'Which way is ahead, in degrees clockwise from up.',
+    },
+    {
       id: 'base',
       name: 'base',
       type: 'float',
@@ -174,6 +196,38 @@ export const perspectiveEffect: EffectDocument = {
     },
   ],
   nodes: [
+    {
+      id: 'haze',
+      type: 'smoothstep',
+      position: {x: 1500, y: 450},
+      params: {edge0: 3.5, edge1: 5},
+      note: 'How far into the haze a row is: none near, all of it before the drawn track runs out, whichever way the kart faces.',
+    },
+    {
+      id: 'clear',
+      type: 'subtract',
+      position: {x: 1650, y: 450},
+      params: {a: 1},
+    },
+    {
+      id: 'fade',
+      type: 'multiply',
+      position: {x: 1650, y: 150},
+      note: 'Far rows fade to nothing, so the edge of the drawn track never shows.',
+    },
+    {
+      id: 'radians',
+      type: 'multiply',
+      position: {x: 1100, y: 450},
+      params: {b: -Math.PI / 180},
+      note: 'Degrees to radians, turned the other way: ahead on the screen reads the way the kart faces.',
+    },
+    {
+      id: 'turn',
+      type: 'rotate',
+      position: {x: 1300, y: 300},
+      note: 'Turns where it reads about the middle of the picture, which is where the camera looks: under the kart.',
+    },
     {
       id: 'split-uv',
       type: 'split',
@@ -328,56 +382,85 @@ export const perspectiveEffect: EffectDocument = {
       {node: INPUT_TEXTURE_NODE_ID, port: GHOST_PORT},
       {node: 'sample', port: 'texture'},
     ),
-    edge({node: 'readAt', port: 'out'}, {node: 'sample', port: 'uv'}),
+    edge({node: 'readAt', port: 'out'}, {node: 'turn', port: 'uv'}),
     edge(
-      {node: 'sample', port: 'color'},
-      {node: OUTPUT_NODE_ID, port: GHOST_PORT},
+      {node: parameterNodeId('heading'), port: GHOST_PORT},
+      {node: 'radians', port: 'a'},
     ),
+    edge({node: 'radians', port: 'out'}, {node: 'turn', port: 'angle'}),
+    edge({node: 'turn', port: 'out'}, {node: 'sample', port: 'uv'}),
+    edge({node: 'distance', port: 'out'}, {node: 'haze', port: 'x'}),
+    edge({node: 'haze', port: 'out'}, {node: 'clear', port: 'b'}),
+    edge({node: 'sample', port: 'color'}, {node: 'fade', port: 'a'}),
+    edge({node: 'clear', port: 'out'}, {node: 'fade', port: 'b'}),
+    edge({node: 'fade', port: 'out'}, {node: OUTPUT_NODE_ID, port: GHOST_PORT}),
   ],
 };
-
-const speed = (forward: number) => ({
-  type: 'world_set_Physics_VelocityProperty',
-  inputs: {ACTOR: me(), VALUE: vector(0, forward)},
-});
 
 const say = (text: string) => ({
   type: 'world_print',
   inputs: {VALUE: {shadow: {type: 'text', fields: {TEXT: text}}}},
 });
 
+/** The perspective's `heading` knob, as the knob blocks hold it. */
+const HEADING_KNOB = {
+  id: 'heading',
+  name: 'heading',
+  type: 'angle',
+  defaultValue: 0,
+};
+
+/** `set heading of effect Perspective on the Track layer to ⟨rotation⟩`. */
+const steerTheView = {
+  type: 'world_set_place_effect_knob',
+  fields: {
+    KNOB: 'heading',
+    EFFECT: 'effects/perspective',
+    PLACE: `layer:${TRACK_LAYER}`,
+  },
+  extraState: {knob: HEADING_KNOB},
+  inputs: {
+    EPARAM_0_0: {
+      block: {type: 'world_get_Space_RotationProperty', inputs: {ACTOR: me()}},
+    },
+  },
+};
+
 const DRIVER_ACTOR = actorDocument({
   name: 'Driver',
   sprite: 'ship.png',
   traits: [
-    'Arrow Keys#MovesAcrossTrait',
+    'Arrow Drive#DrivenByArrowKeysTrait',
+    'Drag#SlowsDownTrait',
     'Input#TakesKeyboardInputTrait',
     'Collection#CollectsTrait',
-    'Boundaries#StaysAcrossTrait',
+    'Time#HasATimerTrait',
   ],
   values: [
     // The kart on the Main Screen is what is seen; this is what drives.
     {setter: 'world_set_Appearance_OpacityProperty', type: 'number', value: 0},
+    // Facing along the bottom straight, clockwise round the island.
+    {setter: 'world_set_Space_RotationProperty', type: 'number', value: 90},
+    // Every frame: a timer that is always due.
+    {setter: 'world_set_Time_TimerPeriodProperty', type: 'number', value: 0},
   ],
   code: [
-    // Up starts it, and puts it back to cruising after a spike.
     {
-      type: 'world_on_Input_PressesEvent',
-      fields: {FILTER0: 'up arrow'},
-      next: {block: stack([speed(CRUISE)])},
+      type: 'world_on_Time_TimerFiresEvent',
+      next: {block: steerTheView},
     },
     {
       type: 'world_on_Collisions_StartsTouchingEvent',
       fields: {FILTER0: 'actors/spike'},
-      next: {block: stack([say('Bonk!'), speed(SLOWED)])},
-    },
-    {
-      type: 'world_on_Collection_CollectsEvent',
-      next: {block: stack([speed(BOOSTED)])},
-    },
-    {
-      type: 'world_on_Space_LeftMapEvent',
-      next: {block: stack([say('Finished!'), speed(0)])},
+      next: {
+        block: stack([
+          say('Bonk!'),
+          {
+            type: 'world_set_Physics_VelocityProperty',
+            inputs: {ACTOR: me(), VALUE: vector(0, 0)},
+          },
+        ]),
+      },
     },
   ],
 });
@@ -531,10 +614,11 @@ export const KART_SPEC: ProjectSpec = {
     },
     motionRuleFile: rule('motion'),
     collisionsRuleFile: rule('collisions'),
-    arrowsRuleFile: rule('arrows'),
+    driveRuleFile: rule('drive'),
+    dragRuleFile: rule('drag'),
+    timeRuleFile: rule('time'),
     inputRuleFile: rule('input'),
     collectRuleFile: rule('collect'),
-    boundsRuleFile: rule('bounds'),
     cameraRuleFile: rule('camera'),
     cameraFollowRuleFile: rule('cameraFollow'),
     ...starterSprites(['ship', 'wall', 'coin', 'spike']),

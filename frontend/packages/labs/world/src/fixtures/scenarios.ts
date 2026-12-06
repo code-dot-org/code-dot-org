@@ -295,19 +295,22 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
     name: 'Kart',
     description:
       'An experiment: a racer seen from behind, its track an ordinary map ' +
-      'tipped back into the distance by an effect on the track’s layer.',
+      'tipped back into the distance by an effect on the track’s layer, and ' +
+      'turned by a knob of that effect.',
     source: withViewport(buildProject(KART_SPEC).source),
     instructions:
-      '## Kart\n\nUp to drive, left and right to steer. Coins speed it ' +
-      'up, spikes slow it down, up again gets back to cruising.\n\n' +
-      '- The track is a top-down map on the **Track** layer, at depth 8, so ' +
-      'the view holds eight times as much of it\n' +
+      '## Kart\n\nUp to drive, left and right to turn. Round the island ' +
+      'and back; spikes stop you.\n\n' +
+      '- The circuit is a top-down map on the **Track** layer, at depth 8, ' +
+      'so the view holds eight times as much of it\n' +
       '- `perspective.effect` on that layer reads each row of the screen from ' +
       'further up the track the nearer it is to the horizon. Try its knobs ' +
       'on the Track layer’s page\n' +
+      '- The camera cannot turn, so the effect does: on a timer, the driver ' +
+      'sets the effect’s **heading** to its own rotation, with `set ⟨heading⟩ ' +
+      'of effect ⟨Perspective⟩ on ⟨the Track layer⟩` in `driver.actor`\n' +
       '- The driver on the track is invisible; the kart is a picture on the ' +
-      'Main Screen, over the game, which the camera keeps above the driver\n' +
-      '- It cannot turn: the camera does not rotate',
+      'Main Screen, over the game, which the camera keeps above the driver',
   },
   jetpack: {
     name: 'Jetpack',
