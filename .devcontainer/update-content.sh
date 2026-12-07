@@ -11,6 +11,12 @@ git lfs pull
 # pushes every LFS file through the filter again, and Turborepo runs several.
 git status > /dev/null
 
+# A codespace made from a prebuild gets new inodes and change times, which
+# makes the index stale again. Git then compares only size and modified time.
+if [ "${CODESPACES:-}" ]; then
+  git config core.checkStat minimal
+fi
+
 # Installs the Yarn dependencies and builds apps and studio. Adhoc mode
 # serves the result, and the dev servers start from its caches.
 bundle exec rake build:apps build:studio
