@@ -44,4 +44,16 @@ export default class CdoBlockSerializer extends BlocklyCore.serialization.blocks
       }
     }
   }
+
+  /**
+   * Disposing a function definition also disposes its top-level callers, so
+   * skip blocks an earlier dispose in this loop already removed.
+   */
+  clear(workspace: BlocklyCore.Workspace) {
+    for (const block of workspace.getTopBlocks(false)) {
+      if (!block.isDeadOrDying()) {
+        block.dispose(false);
+      }
+    }
+  }
 }
