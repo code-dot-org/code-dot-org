@@ -391,8 +391,9 @@ Tests that pin DOM and ARIA parity (Execute, in `__tests__`):
   `aria-describedby`.
 - With the label hidden, `labelText` is the select's `aria-label`, and a
   caller's `aria-label` wins.
-- `aria-invalid` is absent without an error. `aria-describedby` carries
-  the caller's ids only: the error text is already in the name.
+- `aria-invalid` is absent without an error. With the label visible,
+  `aria-describedby` carries the caller's ids only: the helper or error
+  text is already in the name. With it hidden, that text's id leads.
 - `readOnly` renders a disabled select with no `readonly` attribute.
 - `required` draws no asterisk.
 - The label never gets `Mui-disabled`.
@@ -428,13 +429,13 @@ Apps parity sample:
 
 ## Legacy defects fixed while here
 
-| Defect                                                                                                                                                                                                       | Fix                                                                                                                               | Stories changed |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| `aria-describedby` is on the wrapping `<label>`, where it does nothing, and the error text is tied to nothing                                                                                                | On the select, the caller's ids only; the error stays in the name. `aria-invalid="true"` while an error shows                     | none            |
-| Error text uses the primitive `--sentiment-error-50`. The size rules outrank the colour rules, which name `--text-error-primary`                                                                             | The shared `--cdo-field-error-text`, `--text-error-primary`. Same colour in Light; white in Dark, as TextField's error text       | none            |
-| `white` label, helper and error use neutral primitives. The size rules force the helper to `--text-neutral-primary`, dark on a dark field, and the error to red                                              | The shared `white` values: `--text-neutral-inverse`, disabled `--text-neutral-tertiary`. The select keeps its primitives (RE-211) | none            |
-| Hover, disabled, read-only and the `iconLeft` padding key on `:has()`, which Firefox 115 to 120 lacks, so hover and the disabled and read-only colours never apply there                                     | MUI state classes (`.Mui-disabled`, `.MuiInputBase-readOnly`, `.MuiInputBase-adornedStart`) and `:hover` on the select itself     | none            |
-| The chevron is CSS-generated content inside the wrapping label, and the left, helper and error icons are bare Font Awesome glyphs there; their private-use characters can enter the select's accessible name | The chevron is an `aria-hidden` span; every icon gets `aria-hidden="true"`, which a caller's `helperIcon` may override            | none            |
+| Defect                                                                                                                                                                                                       | Fix                                                                                                                                   | Stories changed |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `aria-describedby` is copied from the select onto the wrapping `<label>`, where it does nothing, and the error text is tied to nothing                                                                       | Dropped from the label; the select keeps the caller's ids and the error stays in the name. `aria-invalid="true"` while an error shows | none            |
+| Error text uses the primitive `--sentiment-error-50`. The size rules outrank the colour rules, which name `--text-error-primary`                                                                             | The shared `--cdo-field-error-text`, `--text-error-primary`. Same colour in Light; white in Dark, as TextField's error text           | none            |
+| `white` label, helper and error use neutral primitives. The size rules force the helper to `--text-neutral-primary`, dark on a dark field, and the error to red                                              | The shared `white` values: `--text-neutral-inverse`, disabled `--text-neutral-tertiary`. The select keeps its primitives (RE-211)     | none            |
+| Hover, disabled, read-only and the `iconLeft` padding key on `:has()`, which Firefox 115 to 120 lacks, so hover and the disabled and read-only colours never apply there                                     | MUI state classes (`.Mui-disabled`, `.MuiInputBase-readOnly`, `.MuiInputBase-adornedStart`) and `:hover` on the select itself         | none            |
+| The chevron is CSS-generated content inside the wrapping label, and the left, helper and error icons are bare Font Awesome glyphs there; their private-use characters can enter the select's accessible name | The chevron is an `aria-hidden` span; every icon gets `aria-hidden="true"`, which a caller's `helperIcon` may override                | none            |
 
 Not fixed:
 
@@ -663,10 +664,13 @@ Where Execute departs from this plan:
     `--text-neutral-tertiary`.
   - A read-only `white` helper keeps legacy's `--text-neutral-inverse`
     (`field-read-only-white-colors`). No story renders it.
-- The error text is not named in `aria-describedby`. The wrapping `<label>`
-  already puts it in the select's accessible name, so naming it again made
-  screen readers read it twice. Row 3 (RE-253) adds it once the label stops
-  wrapping the error.
+- The error text is not named in `aria-describedby` while the label is
+  visible: the wrapping `<label>` already puts it in the select's
+  accessible name, so naming it again made screen readers read it twice.
+  With `isLabelVisible` false, `aria-label` replaces that name, so the
+  helper or error text gets an id and leads `aria-describedby`; legacy
+  announced neither. Row 3 (RE-253) moves the visible case to
+  `aria-describedby` too.
 
 ## Outcome
 
