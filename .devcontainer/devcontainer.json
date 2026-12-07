@@ -14,13 +14,6 @@
   // This runs on every start from VS Code, a Codespace, or the devcontainer CLI.
   "postStartCommand": ".devcontainer/post-start.sh",
 
-  // Codespaces shows this as a field when a codespace is created with options.
-  "secrets": {
-    "DEVCONTAINER_MODE": {
-      "description": "Set to adhoc to serve the site without dev servers, for viewing a branch. Leave empty for development."
-    }
-  },
-
   // Minimum requirements for CodeAI on Codespaces.
   "hostRequirements": {
     "cpus": 8,
