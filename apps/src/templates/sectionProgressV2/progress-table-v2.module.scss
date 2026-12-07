@@ -465,7 +465,8 @@ $level-cell-width: 53;
   }
 }
 
-.sortDropdown {
+// Outranks the MuiFormControl root's display and margin.
+label.sortDropdown {
   height: 64px;
   width: fit-content;
   display: flex;
