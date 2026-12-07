@@ -22,7 +22,7 @@ const US_STATES = [
 const noop = () => undefined;
 
 /**
- * A stack of Fields reads as a form: each stretches its wrapped DSCO control
+ * A stack of Fields reads as a form: each stretches its wrapped control
  * (text inputs and a dropdown) to a common, readable column width.
  */
 export const Fields: Story = {
