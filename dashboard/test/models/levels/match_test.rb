@@ -2,29 +2,48 @@ require 'test_helper'
 
 class MatchTest < ActiveSupport::TestCase
   setup do
-    @level = create(:multi)
+    @levels = [
+      create(:match),
+      create(:multi),
+      create(
+        :evaluation_multi,
+        properties: {
+          questions: [{text: 'question text'}],
+          answers: [{text: 'answer1', weight: 2}, {text: 'answer2', weight: 0}],
+        }
+      ),
+    ]
+    @levels.each {|level| level.update!(properties: level.properties.merge('teacher_markdown' => 'The answer is answer1.'))}
   end
 
-  test "summarize_for_lab2_properties hides the correct flag when answers are not visible" do
+  test "summarize_for_lab2_properties withholds answers and teacher markdown when answers are not visible" do
     Policies::InlineAnswer.stubs(:visible_for_script_level?).returns(false)
 
-    answers = @level.summarize_for_lab2_properties(nil, nil, nil)['answers']
-    assert_equal([false, false, false, false], answers.map {|a| a['correct']})
-    # The option text is untouched; only the correct flag is withheld.
-    assert_equal(%w(answer1 answer2 answer3 answer4), answers.map {|a| a['text']})
+    @levels.each do |level|
+      properties = level.summarize_for_lab2_properties(nil, nil, nil)
+      refute properties.key?('answers'), level.type
+      refute properties.key?('teacherMarkdown'), level.type
+      assert_equal level.questions.map {|q| q['text']}, properties['questions'].map {|q| q['text']}, level.type
+    end
   end
 
-  test "summarize_for_lab2_properties keeps the correct flag when answers are visible" do
+  test "summarize_for_lab2_properties keeps answers and teacher markdown when answers are visible" do
     Policies::InlineAnswer.stubs(:visible_for_script_level?).returns(true)
 
-    answers = @level.summarize_for_lab2_properties(nil, nil, nil)['answers']
-    assert_equal([true, false, false, false], answers.map {|a| a['correct']})
+    @levels.each do |level|
+      properties = level.summarize_for_lab2_properties(nil, nil, nil)
+      assert_equal level.answers, properties['answers'], level.type
+      assert_equal 'The answer is answer1.', properties['teacherMarkdown'], level.type
+    end
   end
 
-  test "summarize_for_lab2_properties does not mutate the level's stored properties" do
+  test "summarize_for_lab2_properties does not change the level's stored properties" do
     Policies::InlineAnswer.stubs(:visible_for_script_level?).returns(false)
 
-    @level.summarize_for_lab2_properties(nil, nil, nil)
-    assert_equal(true, @level.properties['answers'].first['correct'])
+    @levels.each do |level|
+      level.summarize_for_lab2_properties(nil, nil, nil)
+      assert level.properties.key?('answers'), level.type
+      assert level.properties.key?('teacher_markdown'), level.type
+    end
   end
 end

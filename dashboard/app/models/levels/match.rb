@@ -55,13 +55,9 @@ class Match < DSLDefined
     properties_camelized = super
     return properties_camelized if Policies::InlineAnswer.visible_for_script_level?(current_user, script_level)
 
-    answers = properties_camelized['answers']
-    if answers.is_a?(Array)
-      properties_camelized['answers'] = answers.map do |answer|
-        answer.is_a?(Hash) ? answer.merge('correct' => false) : answer
-      end
-    end
-    properties_camelized
+    # Match pairs answers[i] with questions[i], and Multi and EvaluationMulti
+    # grade on per-answer fields, so the answers go whole.
+    properties_camelized.except('answers', 'teacherMarkdown')
   end
 
   def height
