@@ -6,7 +6,7 @@ import {
   NativeSelect,
 } from '@mui/material';
 import classNames from 'classnames';
-import {ChangeEvent, SelectHTMLAttributes, useEffect, useId} from 'react';
+import {ChangeEvent, SelectHTMLAttributes, useEffect} from 'react';
 
 import {ComponentSizeXSToL} from '@/common/types';
 import FontAwesomeV6Icon, {FontAwesomeV6IconProps} from '@/fontAwesomeV6Icon';
@@ -23,7 +23,7 @@ interface MuiSimpleDropdownItem {
 }
 
 export interface MuiSimpleDropdownProps
-  extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
+  extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size' | 'children'> {
   /**
    * One `<option>` per item. Ignored while `itemGroups` has any entry.
    * @default []
@@ -71,8 +71,9 @@ export interface MuiSimpleDropdownProps
    */
   id?: string;
   /**
-   * Class on the wrapping `<label>`, not on the `<select>`; style the select
-   * as `.yourClass select`.
+   * Class on the wrapping `<label>`, not on the `<select>`. The theme styles
+   * both at higher specificity than one class: write `label.yourClass` for
+   * the root and `.yourClass :global(.MuiNativeSelect-select)` for the select.
    */
   className?: string;
   /**
@@ -197,16 +198,11 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
     }
   }, [color]);
 
-  const errorId = useId();
   const helperClassName = readOnly
     ? color === 'white'
       ? styles.readOnlyHelperWhite
       : styles.readOnlyHelper
     : undefined;
-  const describedByIds =
-    [errorMessage ? errorId : undefined, describedBy]
-      .filter(Boolean)
-      .join(' ') || undefined;
 
   // A wrapping <label> with no ids, not MUI's <label for> and generated ids;
   // see "Deferred changes" in DROPDOWN_MIGRATION_TO_MUI.md.
@@ -258,7 +254,9 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
         inputProps={{
           'aria-label': isLabelVisible ? undefined : labelText,
           ...rest,
-          'aria-describedby': describedByIds,
+          // The wrapping <label> already puts the error text in the name;
+          // RE-253 moves it to aria-describedby.
+          'aria-describedby': describedBy,
           // Replaces InputBase's own aria-invalid="false".
           'aria-invalid': errorMessage ? true : ariaInvalid,
         }}
@@ -300,7 +298,7 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
           className={helperClassName}
         >
           <FontAwesomeV6Icon iconName="circle-exclamation" aria-hidden="true" />
-          <span id={errorId}>{errorMessage}</span>
+          <span>{errorMessage}</span>
         </FormHelperText>
       )}
     </FormControl>
