@@ -504,14 +504,17 @@ cover; one PR adopts a behavior for both.
 ## Consumer chunks
 
 Chunk size 25. Stacked on the Execute PR, which targets `staging-next`
-during the freeze. Order:
+during the freeze. The sweep grouped consumers by directory rather than by
+the four chunks planned here, so the stack has five consumer PRs. File
+counts include tests and stylesheets:
 
-| PR  | Scope                                                                                                                                                                                        | Files | Parity sample        |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------------- |
-| 1   | Inside-out: `component-library/src/footer/FooterLocalePicker.tsx`, `form/stories/Field.story.tsx`, `Form.story.tsx`; `frontend/packages/users` (4); `frontend/packages/lesson-deep-dive` (1) | 8     | Storybook, Vitest    |
-| 2   | `apps/src/templates` (19), `accounts` (3), `signUpFlow` (2)                                                                                                                                  | 24    | 1 and 2              |
-| 3   | `apps/src/code-studio` (14) plus `UnitCalendarDialogTest`, `applab` (3), `aiTeacherDrawer` (2), `dance` (1), `quiz` (1), `simpleSignUp` (1), `sharedComponents` (1)                          | 24    | 3, App Lab           |
-| 4   | `apps/src/lab2` (15), `music` (2), `p5lab` (2), `ailab` (2), `aichatLab` (2)                                                                                                                 | 23    | 4, Python Lab (Dark) |
+| PR  | Scope                                                                                                         | Files | Parity checked                                                              |
+| --- | ------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------- |
+| 1   | #77595: `component-library` `footer/FooterLocalePicker.tsx`, `form/stories/Field.story.tsx`, `Form.story.tsx` | 3     | Footer stories pixel-identical to legacy at 1280 and 375 px, Light and Dark |
+| 2   | #77596: `accounts`, `aiTeacherDrawer`, `aichatLab`, `ailab`, `applab`, `code-studio/components`               | 23    | Not measured                                                                |
+| 3   | #77597: `code-studio/pd`, `dance`, `lab2`, `music`                                                            | 30    | Not measured                                                                |
+| 4   | #77598: `p5lab`, `quiz`, `sharedComponents/footer`, `signUpFlow`, `simpleSignUp`, `templates`                 | 32    | Not measured                                                                |
+| 5   | #77599: `templates/textResponses`, `frontend/packages/lesson-deep-dive`, `frontend/packages/users`; docs      | 9     | Not measured                                                                |
 
 PR 1 goes first because `FooterLocalePicker` renders on every page; its
 `white` select must match before anything else moves. The users and
