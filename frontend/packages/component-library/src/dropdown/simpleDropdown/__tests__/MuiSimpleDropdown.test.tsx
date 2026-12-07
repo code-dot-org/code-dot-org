@@ -314,6 +314,36 @@ describe('Design System - MuiSimpleDropdown', () => {
       },
     );
 
+    it.each([
+      [
+        'xs',
+        'black',
+        'MuiInputBase-sizeExtraSmall',
+        'MuiInputBase-colorPrimary',
+      ],
+      ['s', 'gray', 'MuiInputBase-sizeSmall', 'MuiInputBase-colorSecondary'],
+      // MUI adds no size class for medium, its default.
+      ['m', 'white', undefined, 'MuiInputBase-colorWhite'],
+      ['l', 'black', 'MuiInputBase-sizeLarge', 'MuiInputBase-colorPrimary'],
+    ] as const)(
+      'maps size %s and color %s to the MUI classes',
+      (size, color, sizeClass, colorClass) => {
+        renderMui({size, color});
+
+        const root = getSelect().parentElement as HTMLElement;
+        expect(root).toHaveClass(colorClass);
+        expect(
+          [...root.classList].filter(c => c.startsWith('MuiInputBase-size')),
+        ).toEqual(sizeClass ? [sizeClass] : []);
+      },
+    );
+
+    it('drops the error state while read-only', () => {
+      renderMui({readOnly: true, errorMessage: 'Err'});
+
+      expect(getSelect().parentElement).not.toHaveClass('Mui-error');
+    });
+
     it('renders the items as options, in order', () => {
       renderMui();
 
@@ -530,22 +560,18 @@ describe('Design System - MuiSimpleDropdown', () => {
       expect(screen.queryByText('Help')).toBeNull();
     });
 
-    it('describes the select by the error text and marks it invalid', () => {
+    it('names the select with the error text once and marks it invalid', () => {
       renderMui({errorMessage: 'Err'});
 
-      expect(getSelect()).toHaveAccessibleDescription('Err');
+      expect(getSelect()).toHaveAccessibleName(/^Label\b.*\bErr$/);
+      expect(getSelect()).toHaveAccessibleDescription('');
       expect(getSelect()).toHaveAttribute('aria-invalid', 'true');
     });
 
-    it("lists the error id before the caller's aria-describedby", () => {
+    it("keeps only the caller's aria-describedby with an error", () => {
       renderMui({errorMessage: 'Err', 'aria-describedby': 'hint-1 hint-2'});
 
-      const ids = (getSelect().getAttribute('aria-describedby') ?? '').split(
-        ' ',
-      );
-      expect(ids).toHaveLength(3);
-      expect(document.getElementById(ids[0])).toHaveTextContent('Err');
-      expect(ids.slice(1)).toEqual(['hint-1', 'hint-2']);
+      expect(getSelect()).toHaveAttribute('aria-describedby', 'hint-1 hint-2');
     });
 
     it("keeps the caller's aria-describedby and aria-invalid without an error", () => {
@@ -598,11 +624,11 @@ describe('Design System - MuiSimpleDropdown', () => {
       expect(getSelect()).toHaveValue('option-1');
     });
 
-    it('still shows and describes a read-only error', () => {
+    it('still shows and names a read-only error', () => {
       renderMui({readOnly: true, errorMessage: 'Err'});
 
       expect(screen.getByText('Err')).toBeVisible();
-      expect(getSelect()).toHaveAccessibleDescription('Err');
+      expect(getSelect()).toHaveAccessibleName(/\bErr$/);
       expect(getSelect()).toHaveAttribute('aria-invalid', 'true');
     });
   });
@@ -655,6 +681,7 @@ describe('Design System - MuiSimpleDropdown', () => {
     it.each<[string, Partial<MuiSimpleDropdownProps>]>([
       ['default', {}],
       ['hidden label', {isLabelVisible: false}],
+      ['error', {errorMessage: 'Err'}],
       [
         'hidden label and aria-label',
         {isLabelVisible: false, 'aria-label': 'A'},
