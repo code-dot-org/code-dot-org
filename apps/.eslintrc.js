@@ -227,6 +227,18 @@ module.exports = {
             message:
               'DSCO Chips is deprecated. Import MuiChips (and MuiChipsProps) from the same path instead. Codemod available: frontend/packages/component-library/codemods/chips-to-mui-chips.ts; see codemods/README.md there',
           },
+          {
+            name: '@code-dot-org/component-library/dropdown',
+            importNames: ['SimpleDropdown', 'SimpleDropdownProps', 'default'],
+            message:
+              'DSCO SimpleDropdown is deprecated. Import MuiSimpleDropdown (and MuiSimpleDropdownProps) from the same path instead. Codemod available: frontend/packages/component-library/codemods/simpleDropdown-to-mui.ts; see codemods/README.md there',
+          },
+          {
+            name: '@code-dot-org/component-library/dropdown/simpleDropdown',
+            importNames: ['SimpleDropdown', 'SimpleDropdownProps', 'default'],
+            message:
+              'DSCO SimpleDropdown is deprecated. Import MuiSimpleDropdown (and MuiSimpleDropdownProps) from the same path instead. Codemod available: frontend/packages/component-library/codemods/simpleDropdown-to-mui.ts; see codemods/README.md there',
+          },
         ],
         patterns: [
           {
