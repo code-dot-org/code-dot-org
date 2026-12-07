@@ -21,15 +21,15 @@ so links and redirects stay on it.
 
 Adhoc mode is for viewing a branch, not editing it. Set `DEVCONTAINER_MODE`
 to `adhoc`: in a Codespace, in the field on the "New with options" page or
-as a personal Codespaces secret. The start hook then starts Rails, and
-no apps server or Vite is needed. Rails serves the apps and studio packages
-that staging built for the same `apps/` and `frontend/` files. A branch that
-changed either has no package, and the hook builds both instead. In a
-Codespace the site is at forwarded port 3000.
+as a personal Codespaces secret. The start hook's `rake build` then
+includes apps and studio, and the hook starts Rails; no apps server or Vite
+is needed. The apps build is skipped when `apps/` and `frontend/` match the
+last build, which a prebuild supplies. In a Codespace the site is at
+forwarded port 3000.
 
 | When | What runs |
 | --- | --- |
-| Container creation | `on-create.sh` installs Git hooks. `update-content.sh` then pulls the Git LFS files, installs Yarn dependencies in `apps/` and `frontend/`, and runs the builds the dev servers repeat at start, so their caches are full. It also downloads the apps and studio packages for adhoc mode. A Codespaces prebuild caches both, and a codespace made from one reruns `update-content.sh` for newer commits. |
+| Container creation | `on-create.sh` installs Git hooks. `update-content.sh` then pulls the Git LFS files and runs `rake build:apps build:studio`, which installs Yarn dependencies in `apps/` and `frontend/` and builds both. A Codespaces prebuild caches both, and a codespace made from one reruns `update-content.sh` for newer commits. |
 | Each devcontainer start | `post-start.sh` runs `rake build` with seeding and the apps and studio builds disabled. In adhoc mode it also starts Rails; its log is `/tmp/dashboard-server.log`. |
 
 Compose starts MySQL, Redis, and Silo. Silo emulates AWS S3 since

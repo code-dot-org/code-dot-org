@@ -4,20 +4,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-export CDO_SKIP_SEED=true CDO_BUILD_APPS=false CDO_BUILD_STUDIO=false
+# Adhoc mode has no dev servers, so the build includes apps and studio.
+build_frontend=false
+[ "${DEVCONTAINER_MODE:-}" = adhoc ] && build_frontend=true
 
-if [ "${DEVCONTAINER_MODE:-}" = adhoc ]; then
-  # Adhoc mode serves the apps and studio packages staging built for this
-  # tree. A branch that changed either has no package, and builds both here.
-  export CDO_USE_MY_APPS=false CDO_USE_MY_STUDIO=false
-  if ! bundle exec rake package:apps:update package:studio:update; then
-    export CDO_USE_MY_APPS=true CDO_USE_MY_STUDIO=true CDO_BUILD_APPS=true CDO_BUILD_STUDIO=true
-  fi
-fi
+CDO_SKIP_SEED=true CDO_BUILD_APPS=$build_frontend CDO_BUILD_STUDIO=$build_frontend bundle exec rake build
 
-bundle exec rake build
-
-if [ "${DEVCONTAINER_MODE:-}" = adhoc ]; then
+if [ "$build_frontend" = true ]; then
   # Detached, so the hook returns. The log is in /tmp.
   # Codespaces hangs up the hook's terminal before setsid has run.
   trap '' HUP
