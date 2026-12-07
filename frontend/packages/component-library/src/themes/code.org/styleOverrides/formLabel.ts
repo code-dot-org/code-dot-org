@@ -2,8 +2,9 @@ import type {Components, Theme} from '@mui/material/styles';
 
 /**
  * Field label text, the legacy FormFieldWrapper label. Size and colour come
- * from the `--cdo-field-*` properties MuiFormControl publishes. `&&` matches
- * the legacy (0,2,0).
+ * from the `--cdo-field-*` properties MuiFormControl publishes; the
+ * `--cdo-field-label-*` pair, set only by the extraSmall size, gives the label
+ * its own type. `&&` matches the legacy (0,2,0).
  */
 
 export const FORM_LABEL_OVERRIDES: Components<Theme>['MuiFormLabel'] = {
@@ -15,8 +16,10 @@ export const FORM_LABEL_OVERRIDES: Components<Theme>['MuiFormLabel'] = {
         fontFamily: 'var(--font-family-main)',
         fontWeight: 'var(--font-weight-semi-bold)',
         fontStyle: 'normal',
-        fontSize: 'var(--cdo-field-font-size)',
-        lineHeight: 'var(--cdo-field-line-height)',
+        fontSize:
+          'var(--cdo-field-label-font-size, var(--cdo-field-font-size))',
+        lineHeight:
+          'var(--cdo-field-label-line-height, var(--cdo-field-line-height))',
         letterSpacing: 'inherit',
         color: 'var(--cdo-field-text)',
         marginBottom: 0,

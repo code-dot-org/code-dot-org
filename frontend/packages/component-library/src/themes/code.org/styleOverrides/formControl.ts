@@ -50,6 +50,17 @@ export const FORM_CONTROL_OVERRIDES: Components<Theme>['MuiFormControl'] = {
       },
     },
     {
+      // The legacy xs dropdown sets its label a step smaller than its helper.
+      props: {size: 'extraSmall'},
+      style: {
+        '--cdo-field-label-font-size': 'var(--font-size-body-xxs)',
+        '--cdo-field-label-line-height': '1.6',
+        '--cdo-field-font-size': 'var(--font-size-body-xs)',
+        '--cdo-field-line-height': '1.5',
+        '--cdo-field-helper-gap': '0.25rem',
+      },
+    },
+    {
       // The legacy white field draws error text in the plain inverse colour.
       props: {color: 'white'},
       style: {

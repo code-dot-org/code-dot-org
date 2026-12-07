@@ -1,0 +1,149 @@
+@use '@code-dot-org/component-library-styles/font.scss' as font;
+@use '@code-dot-org/component-library-styles/variables.scss' as variables;
+
+// Composition only; the look is in CdoTheme (MuiNativeSelect and the shared
+// field overrides). Every rule carries two classes or more: apps injects
+// MUI's emotion classes after this sheet. None sets a colour a theme state
+// must outrank; Storybook layers emotion, so these rules always win there.
+
+.dropdown:global(.MuiFormControl-root) {
+  position: relative;
+  // The shared FormControl override sets TextField's 18.75rem minimum.
+  min-width: auto;
+  // Legacy error text is red in both themes; --text-error-primary is white
+  // in Dark.
+  --cdo-field-error-text: var(--sentiment-error-50);
+
+  // The white field sits on a dark surface in either theme.
+  &.white {
+    --cdo-field-text: var(--text-neutral-white-fixed);
+    --cdo-field-error-text: var(--text-neutral-white-fixed);
+  }
+
+  &.styleAsFormField {
+    width: variables.$form-field-width;
+    text-wrap: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+// The legacy arrow div. The chevron takes its weight from the label through
+// this inherited font, and the select sits on a line box this font sets.
+.inputRoot:global(.MuiInputBase-root),
+.inputRoot:global(.MuiInputBase-root.Mui-disabled) {
+  display: block;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: inherit;
+}
+
+.styleAsFormField .inputRoot:global(.MuiInputBase-root) {
+  width: 100%;
+}
+
+.styleAsFormField :global(.MuiNativeSelect-select) {
+  flex-grow: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Read by MuiNativeSelect's base select colour, which states outrank.
+.size-m.thin .inputRoot:global(.MuiInputBase-root) {
+  --cdo-select-text: currentcolor;
+}
+
+// Select typography: button text when thick, body text when thin.
+.size-l.thick :global(.MuiNativeSelect-select) {
+  @include font.main-font-semi-bold;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.size-l.thin :global(.MuiNativeSelect-select) {
+  @include font.main-font-regular;
+  font-size: var(--font-size-body-lg);
+  line-height: 1.44;
+}
+
+.size-m.thick :global(.MuiNativeSelect-select) {
+  @include font.main-font-semi-bold;
+  font-size: 1rem;
+  line-height: 1.48;
+}
+
+.size-m.thin :global(.MuiNativeSelect-select) {
+  @include font.main-font-regular;
+  font-size: var(--font-size-body-md);
+  line-height: 1.5;
+}
+
+.size-s.thick :global(.MuiNativeSelect-select) {
+  @include font.main-font-semi-bold;
+  font-size: 0.875rem;
+  line-height: 1.54;
+}
+
+.size-s.thin :global(.MuiNativeSelect-select) {
+  @include font.main-font-regular;
+  font-size: var(--font-size-body-sm);
+  line-height: 1.57;
+}
+
+.size-xs.thick :global(.MuiNativeSelect-select) {
+  @include font.main-font-semi-bold;
+  font-size: 0.75rem;
+  line-height: 1.64;
+}
+
+.size-xs.thin :global(.MuiNativeSelect-select) {
+  @include font.main-font-regular;
+  font-size: var(--font-size-body-xs);
+  line-height: 1.5;
+}
+
+.dropdown .iconLeft {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  line-height: 125%;
+}
+
+.size-l .iconLeft {
+  font-size: 1.1875rem;
+  width: 1.5rem;
+  inset-inline-start: 1rem;
+  top: 0.825rem;
+}
+
+.size-m .iconLeft {
+  font-size: 1rem;
+  width: 1.25rem;
+  inset-inline-start: 1rem;
+  top: 0.625rem;
+}
+
+.size-s .iconLeft {
+  font-size: 0.875rem;
+  width: 1.125rem;
+  inset-inline-start: 1rem;
+  top: 0.425rem;
+}
+
+.size-xs .iconLeft {
+  font-size: 0.8125rem;
+  width: 1rem;
+  inset-inline-start: 0.5rem;
+  top: 0.25rem;
+}
+
+// The legacy read-only mixin also paints the helper row.
+.readOnlyHelper:global(.MuiFormHelperText-root) {
+  background-color: var(--background-neutral-secondary);
+}
+
+.readOnlyHelperWhite:global(.MuiFormHelperText-root) {
+  --cdo-field-text: var(--text-neutral-inverse);
+  background-color: var(--neutral-white-alpha-10);
+}
