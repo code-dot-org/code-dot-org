@@ -866,7 +866,12 @@ BarGraph.prototype.reset = function () {
   this.substitution_data.forEach(function (d) {
     d.locked = false;
   });
-  this.reorder();
+  if (this.isCaesarCipher) {
+    // Caesar levels start with every letter assigned at shift 0.
+    this.shift(0);
+  } else {
+    this.reorder();
+  }
   this.render();
 };
 
