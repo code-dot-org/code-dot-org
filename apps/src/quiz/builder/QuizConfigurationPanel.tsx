@@ -1,7 +1,8 @@
+import Alert from '@code-dot-org/component-library/alert';
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import TextField from '@code-dot-org/component-library/textField';
 import Toggle from '@code-dot-org/component-library/toggle';
-import {Alert, Tooltip} from '@mui/material';
+import {Tooltip} from '@mui/material';
 import React, {useEffect, useId, useState} from 'react';
 
 import {
@@ -197,11 +198,7 @@ const QuizConfigurationPanel: React.FunctionComponent<
 
   return (
     <div className={styles.panel}>
-      {error && (
-        <Alert severity="error" role="alert">
-          {error}
-        </Alert>
-      )}
+      {error && <Alert type="danger" size="xs" text={error} />}
 
       {!purpose && (
         <div className={styles.chooserSection}>
@@ -247,12 +244,12 @@ const QuizConfigurationPanel: React.FunctionComponent<
             />
             {purpose === 'exam' && (
               <Alert
-                severity="warning"
+                type="warning"
+                size="xs"
                 role="note"
                 id={examRequirementMessageId}
-              >
-                {EXAM_REQUIREMENT_REASON}
-              </Alert>
+                text={EXAM_REQUIREMENT_REASON}
+              />
             )}
           </div>
           <ConfigCard label="content">
