@@ -7,7 +7,8 @@ div.skeleton {
   height: 2rem;
 }
 
-.v1Dropdown {
+// The type selector outranks MuiFormControl's margin: 0.
+label.v1Dropdown {
   width: 300px;
   margin-bottom: 10px;
 
@@ -27,10 +28,9 @@ div .v1SkeletonDropdown {
   width: 300px;
 }
 
-// Matches SimpleDropdown's own label at size="s" and color="gray"
-// (.dropdownContainer-s .dropdownLabel), so the label rendered beside the
-// loading skeleton is the same height as the one the dropdown renders once
-// the course list arrives.
+// Matches SimpleDropdown's own label at size="s" and color="gray", so the
+// label rendered beside the loading skeleton is the same height as the one
+// the dropdown renders once the course list arrives.
 .loadingLabel {
   @include mixins.label-three;
   display: block;

@@ -17,7 +17,8 @@
     width: 100%;
     margin-bottom: 0;
 
-    span::after {
+    // The dropdown's chevron is a span too.
+    span:not(:global(.MuiNativeSelect-icon))::after {
       content: '*';
     }
   }
@@ -66,7 +67,8 @@
 }
 
 .disabledLabel {
-  span {
+  // The dropdown's chevron is a span too.
+  span:not(:global(.MuiNativeSelect-icon)) {
     color: $light_gray_300 !important;
   }
 }

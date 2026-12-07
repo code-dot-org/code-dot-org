@@ -15,7 +15,8 @@
     margin-bottom: 0;
   }
 
-  .dropdown {
+  // The type selector outranks the dropdown's (0,2,0) min-width: auto.
+  label.dropdown {
     flex: 1 1 auto;
     min-width: 0;
     width: 100%;

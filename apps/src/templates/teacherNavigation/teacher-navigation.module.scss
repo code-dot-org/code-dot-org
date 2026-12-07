@@ -52,7 +52,8 @@
   margin-bottom: 2px;
 }
 
-.sectionDropdown {
+// The type selector outranks MuiFormControl's padding: 0.
+label.sectionDropdown {
   padding-left: 16px;
   width: 228px;
 }

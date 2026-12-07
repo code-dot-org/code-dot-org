@@ -6,11 +6,13 @@
 }
 
 .languageSelect {
-  > div {
+  // (0,2,1): above the dropdown's (0,2,0) display: block on the InputBase root.
+  > div.MuiInputBase-root {
     display: flex;
     align-items: center;
 
-    select {
+    // (0,4,2): above the theme's (0,4,0) extraSmall select metrics.
+    > select.MuiNativeSelect-select.MuiInputBase-input {
       height: 1.625rem;
       padding-inline-start: 1.75rem;
       padding-inline-end: 1.75rem;
@@ -37,49 +39,24 @@
   }
 }
 
-.music-black {
-  .languageSelect {
-    > div {
-      select {
-        border-color: $light_white;
-        background-color: $light_gray_950;
-        color: $light_white;
-      }
-      &::after {
-        background-color: initial;
-        color: $light_white;
-      }
-      &::before {
-        background-color: initial;
-        color: $light_white;
-      }
+// legacy.scss's dark footer colours at (0,5,3), above the theme's (0,5,0)
+// select hover.
+body.background-dark,
+body.music-black {
+  .languageSelect > div.MuiInputBase-root {
+    > select.MuiNativeSelect-select.MuiInputBase-input {
+      border-color: $light_white;
+      background-color: $light_black;
+      color: $light_white;
+    }
 
-      &:has(select:hover) {
-        select:not(:disabled) {
-          color: $light_white;
-          background-color: $light_gray_950;
-        }
-        &::before {
-          color: $light_white;
-        }
-        &::after {
-          color: $light_white;
-        }
-      }
+    > .MuiNativeSelect-icon {
+      color: $light_white;
+    }
 
-      &:has(select:active) {
-        select:not(:disabled) {
-          color: $light_white;
-          background-color: $light_gray_950;
-        }
-
-        &::before {
-          color: $light_white;
-        }
-        &::after {
-          color: $light_white;
-        }
-      }
+    &::before {
+      background-color: initial;
+      color: $light_white;
     }
   }
 }
