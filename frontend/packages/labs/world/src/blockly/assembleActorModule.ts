@@ -154,12 +154,14 @@ export function assembleMainMap(
   placements: ReadonlyArray<{id: string; blocks: GeneratedBlock[]}>,
   /** `world.define(…)` lines, one per kind the map places. */
   defines: string,
+  /** The screen's id, under which its placements are lent. */
+  key: string,
 ): string {
   return (
     `const mainMap = ${JSON.stringify(data)};\n` +
     scriptAssignment('mainMap', [], placements) +
     defines +
-    'world.loadScreen(mainMap);\n'
+    `world.loadScreen(world.lentScreen(${JSON.stringify(key)}, mainMap));\n`
   );
 }
 

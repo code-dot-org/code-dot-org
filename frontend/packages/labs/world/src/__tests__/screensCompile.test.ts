@@ -179,3 +179,32 @@ describe('a screen the game shows', () => {
     expect(world.valueNamed('heard')).toBe(0);
   }, 60000);
 });
+
+describe('a screen’s placements', () => {
+  it('are lent beside the bundle, not compiled into it', async () => {
+    const files = project();
+    const kind = Object.keys(files)
+      .find(path => path.startsWith('actors/') && path.endsWith('.actor'))!
+      .replace(/\.actor$/, '');
+    const {world, code} = await compileProject({
+      ...files,
+      'screens/settings.screen': JSON.stringify({
+        ...SETTINGS,
+        actors: [
+          {
+            type: kind,
+            id: 'Knob',
+            properties: {positional: {position: {x: 4321, y: 8765}}},
+          },
+        ],
+      }),
+    });
+    expect(Object.values(code).join('\n')).not.toContain('4321');
+    expect(world.mapNamed('screens/settings')?.actors[0].properties).toEqual({
+      positional: {position: {x: 4321, y: 8765}},
+    });
+    expect(world.showScreen('screens/settings').map(actor => actor.id)).toEqual(
+      ['Knob'],
+    );
+  }, 60000);
+});

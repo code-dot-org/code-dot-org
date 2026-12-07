@@ -126,8 +126,9 @@ export class WorldBuilder {
   }
 
   /**
-   * The project's maps by id, lent while a learner's module is imported: the
-   * maps travel beside the bundle, not in it (specs/LAZY_MAPS_PLAN.md).
+   * The project's maps, and its screens' placements, by id, lent while a
+   * learner's module is imported: they travel beside the bundle, not in it
+   * (specs/LAZY_MAPS_PLAN.md).
    */
   private static maps: Readonly<Record<string, WorldMap>> | undefined;
 
@@ -527,6 +528,7 @@ export class WorldBuilder {
    * this.
    */
   defineMap(key: string, map: WorldMap, name?: string): this {
+    map = this.lentScreen(key, map);
     // Declarative, like `define`: recorded, and handed over with the
     // templates whenever the world is asked to load anything — so a world
     // that registers its maps before it is built is not built early by it.
@@ -548,6 +550,16 @@ export class WorldBuilder {
   nameMap(key: string, name: string, script?: WorldMap['script']): this {
     const map = WorldBuilder.maps?.[key] ?? {actors: []};
     return this.defineMap(key, script ? {...map, script} : map, name);
+  }
+
+  /**
+   * A screen with the placements the host lent under its id; as compiled,
+   * its placements are cut to what its code names (`projectMaps`). One not
+   * lent is as compiled.
+   */
+  lentScreen(key: string, map: WorldMap): WorldMap {
+    const lent = WorldBuilder.maps?.[key];
+    return lent ? {...map, actors: lent.actors} : map;
   }
 
   /** The World's map, replaced — the map a Main Screen says it starts with. */

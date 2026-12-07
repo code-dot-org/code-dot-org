@@ -375,6 +375,7 @@ function generateLoad(
       {...withoutBlocks(source), actors},
       placements,
       defines,
+      projectRef(modulePath),
     ),
     definitions,
   };

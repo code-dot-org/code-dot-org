@@ -122,6 +122,15 @@ describe('projectSignature', () => {
     );
   });
 
+  it('does not change when a placement on a screen moves', () => {
+    const main = source.files[MAIN];
+    const moved = main.contents.replace(/("position": *\{\s*"x": *)\d+/, '$11');
+    expect(moved).not.toBe(main.contents);
+    expect(projectSignature(withFile('main', {contents: moved}))).toBe(
+      projectSignature(source),
+    );
+  });
+
   it('does not change when a file is given the title its contents declare', () => {
     // A file imported into a loaded project has no `title` until the first
     // write gives it one (`files/titles`); that write is not an edit.

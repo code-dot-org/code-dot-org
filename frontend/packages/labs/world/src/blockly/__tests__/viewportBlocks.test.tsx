@@ -117,11 +117,11 @@ describe('the Main Screen’s module', () => {
       js.indexOf('world.nameMap("maps/level1"'),
     );
     expect(js.indexOf('world.loadWorldMap("maps/level1");')).toBeLessThan(
-      js.indexOf('world.loadScreen(mainMap);'),
+      js.indexOf('world.loadScreen(world.lentScreen('),
     );
     // Before the screen is loaded, so a Viewport on it finds its map.
     expect(js.indexOf('world.nameMap(')).toBeLessThan(
-      js.indexOf('world.loadScreen(mainMap)'),
+      js.indexOf('world.loadScreen(world.lentScreen('),
     );
   });
 });

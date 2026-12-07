@@ -1,7 +1,7 @@
 # Plan: build a map only when the game loads it
 
-STATUS: BUILT for maps, December 2026; screens and the thumbnail sandbox
-OPEN (steps 4 and 5).
+STATUS: BUILT for maps and screens, December 2026; the thumbnail sandbox
+OPEN (step 5).
 
 A project's maps and screens are named by file id, and the manifest holds
 each one's name beside its id (KIND_IDS_PLAN.md). The editor can list, name
@@ -99,7 +99,8 @@ What this says:
 1. The 50-map fixture and its timings, recorded here. Done.
 2. Maps as data. Done; as built below.
 3. A map-only change reloads without compiling. Done; as built below.
-4. Screen placements the same way; screen code unchanged. OPEN.
+4. Screen placements the same way; screen code unchanged. Done; as built
+   below.
 5. The thumbnail sandbox (`getActorInfo`) takes the same data, so drawing a
    place needs no compile either. OPEN: its manifest still compiles maps
    stubbed empty (`thumbnailManifest.manifestFiles`).
@@ -130,6 +131,16 @@ What this says:
   one map edit that regenerates the world module.
 - **The test compiler** (`__tests__/support/compileProject`) cuts and lends
   as the lab does.
+- **Screens.** `screenScript` is what of a screen compiles: everything but
+  its placements, and of each placement its id, kind, blocks, camera and
+  effects, which is all the generator reads of one. Its top-level keys are
+  sorted, since the map editor writes them in its own order. `projectMaps`
+  lends each screen's placements by its id. `WorldBuilder.defineMap` takes
+  the lent placements in place of the compiled ones, so a screen the game
+  shows is whole when registered; the Main Screen, never registered, is
+  loaded as `world.loadScreen(world.lentScreen(<id>, mainMap))`.
+  `mapsSignature` reads a screen's placements alone, so a change to them
+  reloads as a map's does, and a change to its code only compiles.
 
 ## Measured, as built
 
@@ -152,12 +163,23 @@ A map edit compiles nothing: the compile marks do not move, and the preview
 imports the same bundle afresh (`?restart=`). Meteors, the one scenario
 whose map has code, runs its placements' scripts as before.
 
+A screen edit is the same: in Depths, a property of the Main Screen's
+Viewport, which has a stored camera and so code, changed in the
+inspector, compiles nothing and is applied live.
+
 ## Tests
 
 - `projectMaps.test`: what compiles is unchanged by a move, with and
   without code; only a map with code is imported; what is lent is the placements by id; `nameMap` joins them
   and finds a map by name; a map not lent is empty.
-- `projectSignature.test`: moving a placement leaves the signature alone.
+- `projectMaps.test`, for screens: what compiles is unchanged by a move,
+  by what a placement with code is set to, and by key order; what is lent
+  is the placements by id; a registered screen takes them and keeps its
+  script.
+- `screensCompile.test`: a shown screen's placements are not in the
+  bundle and arrive whole.
+- `projectSignature.test`: moving a placement, on a map or a screen,
+  leaves the signature alone.
 - Fixtures run as before, in tests and in the browser (Depths, Breakout).
 
 OPEN:
@@ -168,4 +190,6 @@ OPEN:
   map editor's live edit can be reused for this is open.
 - The mock backend cannot keep Many Maps' sources in localStorage (quota);
   only the scenario's saving is affected.
-- Screens, step 4, and the thumbnail sandbox, step 5.
+- The thumbnail sandbox, step 5.
+- Adding, removing or changing the kind of a screen's placement still
+  compiles, since the screen's code may name it.
