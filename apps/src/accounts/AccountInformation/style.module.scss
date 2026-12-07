@@ -2,8 +2,7 @@
 @import '@code-dot-org/component-library-styles/typography.module';
 
 .accountForm {
-  // Outranks MuiNativeSelect's (0,3,0) height, as common.styles' `select
-  // {height: unset}` outranked the legacy dropdown's by source order.
+  // The select's natural height; outranks MuiNativeSelect's (0,3,0) height.
   select:global(.MuiNativeSelect-select.MuiInputBase-input) {
     height: unset;
   }
