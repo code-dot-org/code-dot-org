@@ -321,8 +321,11 @@ STORY GAPS: ${JSON.stringify(gaps)}
 4. ${ESLINT_APPS}: remove the no-restricted-imports entry for the component; the names it
    bans no longer exist.
 5. Docs: ${STATUS_DOC} row notes step 4 is done; ${remainingAfter.length ? `keep its state, since ${remainingAfter.length} deferred row(s) remain` : 'the table is empty, so set it to **Migrated**'}; the component README
-   loses its legacy section; ${SKILL_DOC} lists the component under "Use MUI" with the plain
-   import, and no longer under "Use DSCO" or in an "is migrating" sub-bullet; ${PLAN_DOC} gains a
+   loses its legacy section. ${SKILL_DOC}: the components whose legacy source this step
+   deletes are listed under "Use MUI" with the plain import, in the form Dialog's entry
+   uses for a wrapper, and named in its "… are deleted" clause; they leave "Use DSCO" and
+   any "is migrating" sub-bullet, which goes when it names nothing else. Components at the
+   same path that are still DSCO stay under "Use DSCO". ${PLAN_DOC} gains a
    "Legacy source deleted" paragraph under its Outcome.${gaps.length ? `
 6. Stories: add one story per STORY GAPS row, beside the renamed stories; each must
    render its state and exercise what its why says the twins miss. Leave the "Story gaps"

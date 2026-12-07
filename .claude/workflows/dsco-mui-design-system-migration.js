@@ -820,12 +820,16 @@ Do, in order:
    and Storybook), with no prop table and no restated command; the component's row in ${STATUS_DOC} set to In
    Progress with the override file; the STYLE_OVERRIDES block there if you registered an
    override. In ${SKILL_DOC}, one sub-bullet under "Use DSCO":
-   "${componentTitle} is migrating: in new code use <import>, not the deprecated DSCO
-   component; existing consumers are still moving.", where <import> is a full import
-   statement in the form the "Use MUI" bullet uses: the wrapper per the export policy,
-   naming every new component export, or the theme-styled component from @mui/material
-   when the approach is overrides only. The legacy component is @deprecated from this
-   commit on, and without the line the skill would still send new code to it. If you
+   "<Names> are migrating: in new code use <import>, not the deprecated DSCO <Names>;
+   existing consumers are still moving.", where <Names> are the DSCO components this run
+   deprecates, by component name, not the directory name: other components at the same
+   path that the plan leaves on DSCO stay as the skill lists them. <import> is a full
+   import statement in the form the "Use MUI" bullet uses: the wrapper per the export
+   policy, naming every new component export, or the theme-styled component from
+   @mui/material when the approach is overrides only. If an earlier run left a sub-bullet
+   for the same path, add to it rather than write a second. The legacy components are
+   @deprecated from this commit on, and without the line the skill would still send new
+   code to them; the line is part of this phase, not a deviation from the plan. If you
    changed ${AUGMENTATION} or ${OVERRIDES_DIR}, or added a mirror under apps/src, correct
    any sentence of ${SKILL_DOC} that names what those files hold or where a mirror lives.
    Write every departure from the plan into the Deviations section of ${PLAN_DOC}.
@@ -857,8 +861,8 @@ ${detail}
 Files touched so far: ${JSON.stringify(exec.filesTouched)}
 Plan doc: ${PLAN_DOC}
 
-Re-run every check (yarn test / typecheck / eslint / prettier --check / stylelint / build
-in ${LIB}; yarn build and yarn test-storybook --run ../../packages/component-library/src/${component}
+Re-run every check (yarn test / typecheck / eslint / prettier --check on touched files
+except ${SKILL_DOC} / stylelint / build in ${LIB}; yarn build and yarn test-storybook --run ../../packages/component-library/src/${component}
 in ${STORYBOOK}) and report. filesTouched = the list above plus your
 changes. Copy muiStories, codemodCommand and deviations from the previous result unless
 you changed them: ${JSON.stringify({muiStories: exec.muiStories, codemodCommand: exec.codemodCommand, deviations: exec.deviations})}`
@@ -999,7 +1003,8 @@ PLAN (intended deviations are NOT to be reverted): ${JSON.stringify(plan.legacyD
 Look at each listed baseline/mui/diff PNG with the Read tool before changing anything. Fix
 the override or wrapper, not the story, unless the story fails to reproduce the DSCO
 story's state. Record any new departure from the plan in ${PLAN_DOC}'s Deviations section.
-Re-run yarn test / typecheck / eslint / prettier --check / stylelint / build in ${LIB}, and
+Re-run yarn test / typecheck / eslint / prettier --check (never on ${SKILL_DOC}) / stylelint
+/ build in ${LIB}, and
 yarn build and yarn test-storybook --run ../../packages/component-library/src/${component}
 in ${STORYBOOK}. Report every file touched and the checks.`,
     {schema: EXECUTE_SCHEMA, label: `parity-fix-${parityAttempt}`, phase: 'Execute', model: WORK_MODEL, effort: DEEP_EFFORT},
@@ -1484,7 +1489,7 @@ STATE
   keep the Internal Dependency Blockers section truthful.${plan.deferredChanges.length ? `
   The note also names the deferred behaviors (${plan.deferredChanges.map(d => d.behavior).join(', ')}),
   links the "Deferred changes" section of ${PLAN_DOC}, and says they are lifecycle step 5.` : ''}
-  ${SKILL_DOC}: ${fullyMigrated ? `move ${componentTitle} into the "Use MUI" list with the import to use, and out of "Use DSCO" along with its "is migrating" sub-bullet.` : `leave ${componentTitle} under "Use DSCO" and keep its "is migrating" sub-bullet; consumers remain.`}
+  ${SKILL_DOC}: ${fullyMigrated ? `move the components named in the "is migrating" sub-bullet Execute wrote into the "Use MUI" list, out of "Use DSCO", and delete the sub-bullet; components at the same path that this run left on DSCO stay where they are. A wrapper joins the sentence on exceptions to importing from @mui/material, with its full import statement and a "(never X from @mui/material)" clause, as Dialog does; theme-only components join the list by name.` : `keep the "is migrating" sub-bullet Execute wrote, and its components under "Use DSCO"; consumers remain.`}
   Then correct any sentence of ${SKILL_DOC} that names what ${AUGMENTATION}, the files in
   ${OVERRIDES_DIR} or an apps/src mirror hold, against those files as they now stand: the
   sweep's fixups may have changed them.
