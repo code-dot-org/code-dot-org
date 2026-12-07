@@ -29,6 +29,10 @@ export const PAGE_HAS_QUESTIONS_REASON =
 export const LAST_PAGE_REASON = 'A quiz needs at least one page.';
 export const INTRO_SCREEN_LOCKED_REASON =
   'A timed quiz must have an intro screen, remove the time limit first.';
+export const EXAM_REQUIREMENT_REASON =
+  'An exam can only appear in the last level of a lockable lesson.';
+export const EXAM_FEEDBACK_LOCKED_REASON =
+  'An exam hides all feedback until a teacher releases the lesson in which it appears.';
 
 // Why the configuration can't be saved, as the Configuration panel shows it.
 export const TIME_LIMIT_ERROR =
