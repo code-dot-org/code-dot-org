@@ -2,11 +2,6 @@
 @import '@code-dot-org/component-library-styles/typography.module';
 
 .accountForm {
-  // The select's natural height; outranks MuiNativeSelect's (0,3,0) height.
-  select:global(.MuiNativeSelect-select.MuiInputBase-input) {
-    height: unset;
-  }
-
   label {
     &.emailInput {
       margin-bottom: 0.5rem;
