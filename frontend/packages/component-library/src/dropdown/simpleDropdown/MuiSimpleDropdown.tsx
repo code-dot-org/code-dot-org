@@ -6,7 +6,7 @@ import {
   NativeSelect,
 } from '@mui/material';
 import classNames from 'classnames';
-import {ChangeEvent, SelectHTMLAttributes, useEffect} from 'react';
+import {ChangeEvent, SelectHTMLAttributes, useEffect, useId} from 'react';
 
 import {ComponentSizeXSToL} from '@/common/types';
 import FontAwesomeV6Icon, {FontAwesomeV6IconProps} from '@/fontAwesomeV6Icon';
@@ -71,9 +71,13 @@ export interface MuiSimpleDropdownProps
    */
   id?: string;
   /**
-   * Class on the wrapping `<label>`, not on the `<select>`. The theme styles
-   * both at higher specificity than one class: write `label.yourClass` for
-   * the root and `.yourClass :global(.MuiNativeSelect-select)` for the select.
+   * Class on the wrapping `<label>`, not on the `<select>`. The theme
+   * outranks a one-class rule. On the root, `label.yourClass` beats MUI's
+   * FormControl styles but not the wrapper's `min-width` and `position`. The
+   * theme's select rules carry three classes, four for size, colour and
+   * state properties: `.yourClass
+   * select:global(.MuiNativeSelect-select.MuiInputBase-input)` beats the
+   * first.
    */
   className?: string;
   /**
@@ -109,7 +113,8 @@ export interface MuiSimpleDropdownProps
   iconLeft?: FontAwesomeV6IconProps;
   /**
    * Text below the select; hidden while `errorMessage` is set. The label
-   * wraps it, so it is part of the select's accessible name.
+   * wraps it, so it is part of the select's accessible name; with
+   * `isLabelVisible` false it describes the select instead.
    */
   helperMessage?: string;
   /**
@@ -120,8 +125,9 @@ export interface MuiSimpleDropdownProps
   helperIcon?: FontAwesomeV6IconProps;
   /**
    * Error text below the select, in place of `helperMessage`, after a
-   * `circle-exclamation` icon. Sets `aria-invalid="true"`, puts the text's id
-   * first in the select's `aria-describedby`, and draws the error border.
+   * `circle-exclamation` icon. Sets `aria-invalid="true"` and, except on
+   * `white` or `readOnly`, draws the error border. Reaches assistive
+   * technology as `helperMessage` does.
    */
   errorMessage?: string;
   /**
@@ -198,6 +204,15 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
     }
   }, [color]);
 
+  // With the label hidden, aria-label replaces the name the wrapping <label>
+  // gives, so the message has to describe the select instead.
+  const messageId = useId();
+  const describesMessage =
+    !isLabelVisible && Boolean(errorMessage || helperMessage);
+  const describedByIds =
+    [describesMessage ? messageId : undefined, describedBy]
+      .filter(Boolean)
+      .join(' ') || undefined;
   const helperClassName = readOnly
     ? color === 'white'
       ? styles.readOnlyHelperWhite
@@ -254,9 +269,9 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
         inputProps={{
           'aria-label': isLabelVisible ? undefined : labelText,
           ...rest,
-          // The wrapping <label> already puts the error text in the name;
+          // A visible wrapping <label> already puts the message in the name;
           // RE-253 moves it to aria-describedby.
-          'aria-describedby': describedBy,
+          'aria-describedby': describedByIds,
           // Replaces InputBase's own aria-invalid="false".
           'aria-invalid': errorMessage ? true : ariaInvalid,
         }}
@@ -287,7 +302,11 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
           {helperIcon && (
             <FontAwesomeV6Icon aria-hidden="true" {...helperIcon} />
           )}
-          {helperMessage && <span>{helperMessage}</span>}
+          {helperMessage && (
+            <span id={describesMessage ? messageId : undefined}>
+              {helperMessage}
+            </span>
+          )}
         </FormHelperText>
       )}
 
@@ -298,7 +317,9 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
           className={helperClassName}
         >
           <FontAwesomeV6Icon iconName="circle-exclamation" aria-hidden="true" />
-          <span>{errorMessage}</span>
+          <span id={describesMessage ? messageId : undefined}>
+            {errorMessage}
+          </span>
         </FormHelperText>
       )}
     </FormControl>
