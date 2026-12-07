@@ -40,13 +40,13 @@
 }
 
 // legacy.scss's dark footer colours at (0,5,3), above the theme's (0,5,0)
-// select hover.
+// select hover. legacy.scss's `#page-small-footer select` keeps the select's
+// background transparent.
 body.background-dark,
 body.music-black {
   .languageSelect > div.MuiInputBase-root {
     > select.MuiNativeSelect-select.MuiInputBase-input {
       border-color: $light_white;
-      background-color: $light_black;
       color: $light_white;
     }
 
