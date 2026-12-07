@@ -231,7 +231,7 @@ describe('Design System - MuiSimpleDropdown', () => {
       expect(getSelect()).toHaveFocus();
     });
 
-    it('adds no for, htmlFor or id without an error', () => {
+    it('adds no for, htmlFor or id', () => {
       const {container} = renderMui({helperMessage: 'Help'});
 
       expect(container.querySelectorAll('[id]')).toHaveLength(0);
@@ -568,6 +568,28 @@ describe('Design System - MuiSimpleDropdown', () => {
       expect(getSelect()).toHaveAttribute('aria-invalid', 'true');
     });
 
+    it.each([
+      ['error', {errorMessage: 'Err'}, 'Err'],
+      ['helper', {helperMessage: 'Help'}, 'Help'],
+      [
+        'error over helper',
+        {errorMessage: 'Err', helperMessage: 'Help'},
+        'Err',
+      ],
+    ] as const)(
+      'describes the select by the %s text when the label is hidden',
+      (_, props, text) => {
+        renderMui({...props, isLabelVisible: false, 'aria-describedby': 'x'});
+
+        expect(getSelect()).toHaveAccessibleName('Label');
+        const ids = (getSelect().getAttribute('aria-describedby') ?? '').split(
+          ' ',
+        );
+        expect(document.getElementById(ids[0])).toHaveTextContent(text);
+        expect(ids.slice(1)).toEqual(['x']);
+      },
+    );
+
     it("keeps only the caller's aria-describedby with an error", () => {
       renderMui({errorMessage: 'Err', 'aria-describedby': 'hint-1 hint-2'});
 
@@ -691,7 +713,7 @@ describe('Design System - MuiSimpleDropdown', () => {
         'helper icon',
         {helperMessage: 'Help', helperIcon: {iconName: 'info-circle'}},
       ],
-      ['error', {errorMessage: 'Err', helperMessage: 'Help'}],
+      ['error and helper', {errorMessage: 'Err', helperMessage: 'Help'}],
       ['disabled', {disabled: true}],
       ['read-only', {readOnly: true, errorMessage: 'Err'}],
       ['required', {required: true}],
