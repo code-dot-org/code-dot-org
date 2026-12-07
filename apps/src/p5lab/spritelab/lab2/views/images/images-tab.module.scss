@@ -807,3 +807,9 @@ $frame-strip-width: $strip-frames * $frame-tile-width + $frame-strip-gaps;
 .srOnly {
   @include sr-only.sr-only;
 }
+
+// MUI shows focus only as a faint fill, so add the usual ring.
+.kindMenuItem:focus-visible {
+  outline: 2px solid var(--border-focused-primary);
+  outline-offset: -2px;
+}
