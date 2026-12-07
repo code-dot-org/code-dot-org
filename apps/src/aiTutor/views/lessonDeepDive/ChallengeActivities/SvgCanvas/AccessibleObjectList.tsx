@@ -79,6 +79,7 @@ const AccessibleObjectList: FC<AccessibleObjectListProps> = ({
         >
           {KIND_LABELS[obj.kind]}
           {obj.color ? `, ${COLOR_NAMES[obj.color] ?? obj.color}` : ''}
+          {`, ${obj.location}, ${obj.width} by ${obj.height} at position ${obj.left}, ${obj.top}`}
           {obj.description ? `: ${obj.description}` : ', no description'}
         </li>
       ))}

@@ -121,6 +121,22 @@ function kindFromFabricObject(
 // Maximum pixel length for the longer edge of the PNG export.
 const MAX_EXPORT_PX = 4096;
 
+// Names the cell of a 3 by 3 grid over the canvas that holds the point,
+// e.g. "upper left" or "center". Points off the canvas take the nearest cell.
+export function coarseLocation(
+  x: number,
+  y: number,
+  canvasWidth: number,
+  canvasHeight: number
+): string {
+  const third = (value: number, size: number) =>
+    Math.min(2, Math.max(0, Math.floor((value / size) * 3)));
+  const row = ['upper', 'middle', 'lower'][third(y, canvasHeight)];
+  const column = ['left', 'center', 'right'][third(x, canvasWidth)];
+  if (row === 'middle' && column === 'center') return 'center';
+  return `${row} ${column}`;
+}
+
 // Builds an SVG path string from an array of canvas points for keyboard drawing.
 export function buildPathString(points: {x: number; y: number}[]): string {
   if (points.length < 2) return '';
@@ -314,11 +330,23 @@ const SvgCanvas = forwardRef<SvgCanvasHandle, SvgCanvasProps>(
           const useStroke = kind === 'line' || kind === 'path';
           const raw = useStroke ? obj.stroke : obj.fill;
           const color = typeof raw === 'string' ? raw : '';
+          // The visible box, so a rotated object is placed where it appears.
+          const bounds = obj.getBoundingRect();
           records.push({
             id: d.id,
             kind,
             description: d.description ?? '',
             color,
+            location: coarseLocation(
+              bounds.left + bounds.width / 2,
+              bounds.top + bounds.height / 2,
+              canvas.getWidth(),
+              canvas.getHeight()
+            ),
+            left: Math.round(obj.left ?? 0),
+            top: Math.round(obj.top ?? 0),
+            width: Math.round(obj.getScaledWidth()),
+            height: Math.round(obj.getScaledHeight()),
           });
         });
         setObjects(records);
@@ -798,6 +826,7 @@ const SvgCanvas = forwardRef<SvgCanvasHandle, SvgCanvasProps>(
           fitStarterImage(starterImage, canvas);
         }
         canvas.renderAll();
+        syncObjects(canvas);
       });
       resizeObserver.observe(container);
 
@@ -1084,6 +1113,7 @@ const SvgCanvas = forwardRef<SvgCanvasHandle, SvgCanvasProps>(
         }
         obj.setCoords();
         canvas.renderAll();
+        syncObjects(canvas);
         return;
       }
 

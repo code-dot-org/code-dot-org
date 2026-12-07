@@ -12,8 +12,8 @@ export type DrawingTool =
   | 'paintbucket'
   | 'emoji';
 
-// Mirrors just the semantic fields needed for the accessible object list and
-// aria output. Fabric is authoritative for position, dimensions, and style.
+// Mirrors the fields the accessible object list reads out, refreshed from
+// Fabric after every change. Fabric is authoritative.
 export interface DrawingObjectRecord {
   id: string;
   kind:
@@ -27,4 +27,12 @@ export interface DrawingObjectRecord {
   description: string;
   // Hex color string; empty when not applicable (e.g. images).
   color: string;
+  // Grid cell holding the object's centre, e.g. "upper left".
+  location: string;
+  // Canvas pixels, rounded. Position is the object's left/top, the same
+  // coordinates the move announcements use.
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }

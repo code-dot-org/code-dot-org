@@ -1,10 +1,11 @@
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import '@testing-library/jest-dom';
-import {FabricImage} from 'fabric';
+import {FabricImage, Path, Rect} from 'fabric';
 import React, {createRef} from 'react';
 
 import SvgCanvas, {
   buildPathString,
+  coarseLocation,
   SvgCanvasHandle,
 } from '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/SvgCanvas';
 
@@ -320,19 +321,19 @@ describe('keyboard free draw', () => {
 // ---------------------------------------------------------------------------
 
 describe('path:created Fabric event', () => {
+  // A freehand path as Fabric hands it to path:created, before it is tagged.
+  const newPath = () =>
+    new (Path as unknown as new (path: string, opts: object) => {
+      data?: unknown;
+    })('M 0 0 L 10 10', {
+      fill: 'transparent',
+      stroke: '#1a1a1a',
+    });
+
   it('tags the path with an id so syncObjects includes it', () => {
     renderCanvas();
 
-    const fakePath: {
-      type: string;
-      fill: string;
-      stroke: string;
-      data?: unknown;
-    } = {
-      type: 'path',
-      fill: 'transparent',
-      stroke: '#1a1a1a',
-    };
+    const fakePath = newPath();
     mockCanvas.getObjects.mockReturnValue([fakePath]);
 
     act(() => {
@@ -346,7 +347,7 @@ describe('path:created Fabric event', () => {
 
   it('announces "Added drawing." after path:created', () => {
     renderCanvas();
-    const fakePath = {type: 'path', fill: 'transparent', stroke: '#1a1a1a'};
+    const fakePath = newPath();
     mockCanvas.getObjects.mockReturnValue([fakePath]);
 
     act(() => {
@@ -360,7 +361,7 @@ describe('path:created Fabric event', () => {
     const onHasObjectsChange = jest.fn();
     renderCanvas({onHasObjectsChange});
 
-    const fakePath = {type: 'path', fill: 'transparent', stroke: '#1a1a1a'};
+    const fakePath = newPath();
     mockCanvas.getObjects.mockReturnValue([fakePath]);
 
     act(() => {
@@ -539,9 +540,39 @@ describe('getSvgBlob', () => {
   });
 });
 
+const OriginalResizeObserver = globalThis.ResizeObserver;
+
+// Replaces the no-op ResizeObserver from setupJest with one whose callback a
+// test can fire, after setting the canvas to the new size. Undo with
+// restoreResizeObserver.
+function installResizeObserver(): (width: number, height: number) => void {
+  let resize: (width: number, height: number) => void = () => {};
+  globalThis.ResizeObserver = class {
+    constructor(callback: ResizeObserverCallback) {
+      resize = (width, height) => {
+        mockCanvas.getWidth.mockReturnValue(width);
+        mockCanvas.getHeight.mockReturnValue(height);
+        callback(
+          [{contentRect: {width, height}} as ResizeObserverEntry],
+          this as unknown as ResizeObserver
+        );
+      };
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  return (width, height) => resize(width, height);
+}
+
+function restoreResizeObserver() {
+  globalThis.ResizeObserver = OriginalResizeObserver;
+  mockCanvas.getWidth.mockReturnValue(800);
+  mockCanvas.getHeight.mockReturnValue(600);
+}
+
 describe('starter image fit', () => {
   let originalFetch: typeof globalThis.fetch | undefined;
-  const OriginalResizeObserver = globalThis.ResizeObserver;
   let resize: (width: number, height: number) => void;
 
   beforeEach(() => {
@@ -552,28 +583,12 @@ describe('starter image fit', () => {
         ok: true,
         blob: async () => new Blob(['png-bytes'], {type: 'image/png'}),
       });
-    globalThis.ResizeObserver = class {
-      constructor(callback: ResizeObserverCallback) {
-        resize = (width, height) => {
-          mockCanvas.getWidth.mockReturnValue(width);
-          mockCanvas.getHeight.mockReturnValue(height);
-          callback(
-            [{contentRect: {width, height}} as ResizeObserverEntry],
-            this as unknown as ResizeObserver
-          );
-        };
-      }
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    };
+    resize = installResizeObserver();
   });
 
   afterEach(() => {
     (globalThis as {fetch?: typeof originalFetch}).fetch = originalFetch;
-    globalThis.ResizeObserver = OriginalResizeObserver;
-    mockCanvas.getWidth.mockReturnValue(800);
-    mockCanvas.getHeight.mockReturnValue(600);
+    restoreResizeObserver();
     mockImageSize.width = 1000;
     mockImageSize.height = 500;
   });
@@ -625,5 +640,86 @@ describe('starter image fit', () => {
     act(() => resize(400, 600));
 
     expect(image).toMatchObject({scaleX: 0.8, left: 0, top: 100});
+  });
+});
+
+describe('coarseLocation', () => {
+  it.each([
+    [0, 0, 'upper left'],
+    [400, 0, 'upper center'],
+    [799, 0, 'upper right'],
+    [0, 300, 'middle left'],
+    [400, 300, 'center'],
+    [799, 300, 'middle right'],
+    [0, 599, 'lower left'],
+    [400, 599, 'lower center'],
+    [799, 599, 'lower right'],
+  ])('names (%i, %i) on an 800 by 600 canvas "%s"', (x, y, expected) => {
+    expect(coarseLocation(x, y, 800, 600)).toBe(expected);
+  });
+
+  it('gives a point off the canvas its nearest cell', () => {
+    expect(coarseLocation(-50, 900, 800, 600)).toBe('lower left');
+  });
+});
+
+describe('accessible object list', () => {
+  // The mock's shapes report a 100 by 100 scaled size and bounding box, on an
+  // 800 by 600 canvas.
+  function addRect(left: number, top: number) {
+    const rect = new (Rect as unknown as new () => {
+      set: (props: object) => void;
+      left: number;
+    })();
+    rect.set({
+      left,
+      top,
+      fill: '#3498db',
+      data: {id: 'r1', description: 'Start box'},
+    });
+    mockCanvas.getObjects.mockReturnValue([rect]);
+    act(() => {
+      mockHandlers['object:added']?.();
+    });
+    return rect;
+  }
+
+  it('labels each object with its size and position', () => {
+    renderCanvas();
+    addRect(40, 200);
+
+    expect(screen.getByRole('option')).toHaveTextContent(
+      'Rectangle, Blue, middle left, 100 by 100 at position 40, 200: Start box'
+    );
+  });
+
+  it('updates the position after a keyboard move', () => {
+    renderCanvas();
+    const rect = addRect(40, 200);
+    mockCanvas.getActiveObject.mockReturnValue(rect);
+
+    keyDown(getCanvasContainer(), 'ArrowRight');
+
+    expect(rect.left).toBe(50);
+    expect(screen.getByRole('option')).toHaveTextContent(
+      'middle left, 100 by 100 at position 50, 200'
+    );
+  });
+
+  it('updates the location when the canvas resizes', () => {
+    const resize = installResizeObserver();
+    try {
+      renderCanvas();
+      // Centre (650, 250): middle right on 800 by 600.
+      addRect(600, 200);
+      expect(screen.getByRole('option')).toHaveTextContent('middle right');
+
+      // On a 2000 by 600 canvas, x = 650 falls in the left third.
+      act(() => resize(2000, 600));
+
+      expect(screen.getByRole('option')).toHaveTextContent('middle left');
+    } finally {
+      restoreResizeObserver();
+    }
   });
 });
