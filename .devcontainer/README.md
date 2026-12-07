@@ -6,7 +6,7 @@ needs to be installed on the host beyond Docker.
 
 Open the repository in VS Code or Codespaces, or run `devcontainer up` from
 the repository root. Start the servers as in `SETUP.md`:
-`bin/dashboard-server`, `yarn start --rspack` in `apps/`, and `yarn dev` in
+`bin/dashboard-server`, `yarn start` in `apps/`, and `yarn dev` in
 `frontend/` for the studio app. Open <http://localhost-studio.code.org:9000>
 when the apps server has compiled.
 Edits under `apps/src` hot reload. The studio app in
