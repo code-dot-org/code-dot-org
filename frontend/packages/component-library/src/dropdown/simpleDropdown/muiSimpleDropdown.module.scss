@@ -2,9 +2,17 @@
 @use '@code-dot-org/component-library-styles/variables.scss' as variables;
 
 // Composition only; the look is in CdoTheme (MuiNativeSelect and the shared
-// field overrides). Every rule carries two classes or more: apps injects
-// MUI's emotion classes after this sheet. None sets a colour a theme state
-// must outrank; Storybook layers emotion, so these rules always win there.
+// field overrides). Every rule but the select width carries two classes or
+// more: apps injects MUI's emotion classes after this sheet. None sets a
+// colour a theme state must outrank; Storybook layers emotion, so these rules
+// always win there.
+
+// Legacy's `.dropdownContainer select` width, at its specificity: global
+// dashboard rules such as `.teacher-panel select` lose to it on order, and a
+// consumer's `.x select` still wins on order.
+.dropdown select {
+  width: 100%;
+}
 
 .dropdown:global(.MuiFormControl-root) {
   position: relative;
