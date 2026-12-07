@@ -27,12 +27,14 @@
     --cdo-field-text: var(--text-neutral-white-fixed);
     --cdo-field-error-text: var(--text-neutral-white-fixed);
   }
+}
 
-  &.styleAsFormField {
-    width: variables.$form-field-width;
-    text-wrap: nowrap;
-    text-overflow: ellipsis;
-  }
+// Two classes, as legacy: Field's and FormDialog's tripled `> *` width
+// stretches the field and must outrank this. MUI's root sets no width.
+.dropdown.styleAsFormField {
+  width: variables.$form-field-width;
+  text-wrap: nowrap;
+  text-overflow: ellipsis;
 }
 
 // The legacy arrow div. The chevron takes its weight from the label through
