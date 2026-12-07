@@ -123,7 +123,7 @@
       }
     }
 
-    // Outranks MuiSimpleDropdown's (0,3,0) styleAsFormField width.
+    // Outranks MuiSimpleDropdown's (0,2,0) styleAsFormField width.
     &.simpleDropdown:global(.MuiFormControl-root) {
       width: 100%;
     }
