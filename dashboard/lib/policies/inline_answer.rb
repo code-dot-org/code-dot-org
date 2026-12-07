@@ -4,7 +4,7 @@ class Policies::InlineAnswer
   # allowed to view answers for the given script_level
   def self.visible_for_script_level?(user, script_level)
     return false unless user
-    return true if Rails.application.config.levelbuilder_mode && user.levelbuilder?
+    return true if user.levelbuilder?
     return false unless script_level
 
     script = script_level.try(:script)
@@ -24,7 +24,7 @@ class Policies::InlineAnswer
   # allowed to view answers for the given unit
   def self.visible_for_unit?(user, unit)
     return false unless user
-    return true if Rails.application.config.levelbuilder_mode && user.levelbuilder?
+    return true if user.levelbuilder?
     return false unless unit
 
     # Authorized instructors who are instructing the course can view answers
