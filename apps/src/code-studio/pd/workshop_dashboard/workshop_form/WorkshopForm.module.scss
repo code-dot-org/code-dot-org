@@ -123,6 +123,11 @@
       }
     }
 
+    // Outranks MuiSimpleDropdown's (0,3,0) styleAsFormField width.
+    &.simpleDropdown:global(.MuiFormControl-root) {
+      width: 100%;
+    }
+
     &.customDropdown {
       gap: 0.125rem;
       width: 100%;
