@@ -1170,7 +1170,13 @@ $(document).ready(function () {
   $("#order-substitutions").click(bg.sortSubstitutions.bind(bg));
   $("#alpha-substitutions").click(bg.alphabetizeSubstitutions.bind(bg));
   $("#assign-all").click(bg.assignAllSubstitutions.bind(bg));
-  $("#sort-toggle button").click(bg.handleSortChange.bind(bg));
+  $("#sort-toggle button").click(function (e) {
+    $("#sort-toggle button").each(function () {
+      var pressed = this === e.currentTarget;
+      $(this).toggleClass("active", pressed).attr("aria-pressed", pressed);
+    });
+    bg.handleSortChange(e);
+  });
 
   // When we switch back to shift mode, force an alphabetic order
   $("a[href='#shift']").click(function () {

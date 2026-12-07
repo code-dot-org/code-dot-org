@@ -39,11 +39,11 @@
         <div class="tab-pane active form-inline" id="shift">
 
           <div class="span8">
-            <label>Shift the substitutions left or right</label>
+            <label for="shiftAmt">Shift the substitutions left or right</label>
             <div class="span12">
-              <a class="btn btn-small" id="shift-left"><i class="fa-solid fa-caret-left"></i></a>
+              <button type="button" class="btn btn-sm" id="shift-left" aria-label="shift left"><i class="fa-solid fa-caret-left" aria-hidden="true"></i></button>
               <input type="text" id="shiftAmt" value="0" style="width:20px; text-align: center;">
-              <a class="btn btn-small" id="shift-right"><i class="fa-solid fa-caret-right"></i></a>
+              <button type="button" class="btn btn-sm" id="shift-right" aria-label="shift right"><i class="fa-solid fa-caret-right" aria-hidden="true"></i></button>
               <button class="btn btn-info inline reset-simulation">Reset</button>
             </div>
           </div>
@@ -54,9 +54,9 @@
 
           <div class="span3">
           <label>Sort originals</label>
-          <div class="span12 btn-group" id="sort-toggle" data-toggle="buttons-radio">
-            <button type="button" class="btn btn-primary active" value="alphabetic">A to Z</button>
-            <button type="button" class="btn btn-primary" value="frequency">By %</button>
+          <div class="span12 btn-group" id="sort-toggle">
+            <button type="button" class="btn btn-primary active" aria-pressed="true" value="alphabetic">A to Z</button>
+            <button type="button" class="btn btn-primary" aria-pressed="false" value="frequency">By %</button>
           </div>
           </div>
 
