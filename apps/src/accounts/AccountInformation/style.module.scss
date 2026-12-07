@@ -2,6 +2,12 @@
 @import '@code-dot-org/component-library-styles/typography.module';
 
 .accountForm {
+  // Outranks MuiNativeSelect's (0,3,0) height, as common.styles' `select
+  // {height: unset}` outranked the legacy dropdown's by source order.
+  select:global(.MuiNativeSelect-select.MuiInputBase-input) {
+    height: unset;
+  }
+
   label {
     &.emailInput {
       margin-bottom: 0.5rem;
