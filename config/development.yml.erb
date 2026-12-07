@@ -32,6 +32,13 @@ disable_s3_image_uploads: true
 
 chef_local_mode: true
 
+<% if ENV['CODESPACE_NAME'] %>
+# Codespaces serves the apps dev server over HTTPS at this hostname.
+override_dashboard: <%= ENV['CODESPACE_NAME'] %>-9000.<%= ENV['GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN'] %>
+https_development: true
+default_scheme: 'https:'
+<% end %>
+
 devinternal_db_writer: !Secret
 dashboard_honeybadger_api_key: '00000000'
 google_safe_browsing_key: fake_api_key

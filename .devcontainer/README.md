@@ -5,16 +5,17 @@ editor starts it from `devcontainer.json` and works inside it, so nothing
 needs to be installed on the host beyond Docker.
 
 Open the repository in VS Code or Codespaces, or run `devcontainer up` from
-the repository root. Run `.devcontainer/start-servers.sh` in a terminal to
-start Rails, the apps server and Vite; Ctrl-C stops all three. Open
-<http://localhost-studio.code.org:9000> when the apps server has compiled.
+the repository root. Start the servers as in `SETUP.md`:
+`bin/dashboard-server`, `yarn start --rspack` in `apps/`, and `yarn dev` in
+`frontend/` for the studio app. Open <http://localhost-studio.code.org:9000>
+when the apps server has compiled.
 Edits under `apps/src` hot reload. The studio app in
 `frontend/` is at <http://localhost-studio.code.org:3000/frontend-studio>
 and hot reloads too.
 
 In a Codespace, open forwarded port 9000 from the Ports panel instead.
-`start-servers.sh` sets the studio hostname to that port's address, so links
-and redirects stay on it.
+`config/development.yml.erb` sets the studio hostname to that port's address,
+so links and redirects stay on it.
 
 | When | What runs |
 | --- | --- |
