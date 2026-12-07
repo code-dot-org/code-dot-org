@@ -12,6 +12,9 @@ import SvgCanvas, {
 // Fabric mock
 // ---------------------------------------------------------------------------
 
+// Intrinsic size of the image FabricImage.fromURL loads.
+const mockImageSize = {width: 1000, height: 500};
+
 // Event handlers registered by the component via canvas.on().
 // Prefixed 'mock' so Jest's hoist exception applies inside jest.mock().
 const mockHandlers: Record<string, (e?: unknown) => void> = {};
@@ -104,10 +107,20 @@ jest.mock('fabric', () => {
   }
   class FabricImage extends FabricBase {
     type = 'image';
+    width = 0;
+    height = 0;
+    scaleX = 1;
+    scaleY = 1;
     static async fromURL() {
-      return new FabricImage();
+      const image = new FabricImage();
+      image.width = mockImageSize.width;
+      image.height = mockImageSize.height;
+      return image;
     }
-    scale() {}
+    scale(value: number) {
+      this.scaleX = value;
+      this.scaleY = value;
+    }
     scaleToWidth() {}
     scaleToHeight() {}
   }
@@ -523,5 +536,94 @@ describe('getSvgBlob', () => {
 
   it('leaves the SVG unchanged without a starter image', async () => {
     expect(await exportSvg()).toBe(FABRIC_SVG);
+  });
+});
+
+describe('starter image fit', () => {
+  let originalFetch: typeof globalThis.fetch | undefined;
+  const OriginalResizeObserver = globalThis.ResizeObserver;
+  let resize: (width: number, height: number) => void;
+
+  beforeEach(() => {
+    originalFetch = (globalThis as {fetch?: typeof originalFetch}).fetch;
+    (globalThis as unknown as {fetch: jest.Mock}).fetch = jest
+      .fn()
+      .mockResolvedValue({
+        ok: true,
+        blob: async () => new Blob(['png-bytes'], {type: 'image/png'}),
+      });
+    globalThis.ResizeObserver = class {
+      constructor(callback: ResizeObserverCallback) {
+        resize = (width, height) => {
+          mockCanvas.getWidth.mockReturnValue(width);
+          mockCanvas.getHeight.mockReturnValue(height);
+          callback(
+            [{contentRect: {width, height}} as ResizeObserverEntry],
+            this as unknown as ResizeObserver
+          );
+        };
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  });
+
+  afterEach(() => {
+    (globalThis as {fetch?: typeof originalFetch}).fetch = originalFetch;
+    globalThis.ResizeObserver = OriginalResizeObserver;
+    mockCanvas.getWidth.mockReturnValue(800);
+    mockCanvas.getHeight.mockReturnValue(600);
+    mockImageSize.width = 1000;
+    mockImageSize.height = 500;
+  });
+
+  type Placed = {
+    type: string;
+    scaleX: number;
+    left: number;
+    top: number;
+    data?: unknown;
+  };
+
+  async function renderWithStarterImage(): Promise<Placed> {
+    render(<SvgCanvas {...defaultProps} starterImageUrl="/starter.png" />);
+    await waitFor(() => expect(mockCanvas.add).toHaveBeenCalled());
+    return mockCanvas.add.mock.calls[0][0] as Placed;
+  }
+
+  // The canvas is 800x600 unless a test resizes it.
+  it('scales a wide image to the full width and centres it vertically', async () => {
+    const image = await renderWithStarterImage();
+
+    expect(image).toMatchObject({scaleX: 0.8, left: 0, top: 100});
+  });
+
+  it('scales a small image up to the full height and centres it horizontally', async () => {
+    mockImageSize.width = 100;
+    mockImageSize.height = 150;
+
+    const image = await renderWithStarterImage();
+
+    expect(image).toMatchObject({scaleX: 4, left: 200, top: 0});
+  });
+
+  it('refits the image when the canvas resizes before the student draws', async () => {
+    const image = await renderWithStarterImage();
+    mockCanvas.getObjects.mockReturnValue([image]);
+
+    act(() => resize(400, 600));
+
+    expect(image).toMatchObject({scaleX: 0.4, left: 0, top: 200});
+  });
+
+  it('leaves the image in place under the drawing once the student has drawn', async () => {
+    const image = await renderWithStarterImage();
+    const drawing = {type: 'rect', data: {id: 'r1', description: ''}};
+    mockCanvas.getObjects.mockReturnValue([image, drawing]);
+
+    act(() => resize(400, 600));
+
+    expect(image).toMatchObject({scaleX: 0.8, left: 0, top: 100});
   });
 });

@@ -52,7 +52,6 @@ const setData = (obj: FabricObject, data: FabricObjectData): void => {
 const DEFAULT_TOOL: DrawingTool = 'select';
 const DEFAULT_COLOR = '#1a1a1a';
 const DEFAULT_SHAPE_SIZE = 100;
-const STARTER_IMAGE_MAX_PX = 600;
 // Pixels moved per arrow key press; Shift multiplies by this factor.
 const CURSOR_STEP = 10;
 const CURSOR_STEP_LARGE = 50;
@@ -168,6 +167,22 @@ function describeSvg(svg: string, description: string): string {
   );
 }
 
+// Scales the starter image to the largest size that shows all of it, and
+// centres it.
+function fitStarterImage(img: FabricImage, canvas: Canvas): void {
+  const {width = 0, height = 0} = img;
+  if (!width || !height) return;
+  const canvasWidth = canvas.getWidth();
+  const canvasHeight = canvas.getHeight();
+  const scale = Math.min(canvasWidth / width, canvasHeight / height);
+  img.scale(scale);
+  img.set({
+    left: (canvasWidth - width * scale) / 2,
+    top: (canvasHeight - height * scale) / 2,
+  });
+  img.setCoords();
+}
+
 async function loadStarterImage(
   url: string,
   altText: string | null
@@ -183,13 +198,7 @@ async function loadStarterImage(
       reader.readAsDataURL(blob);
     });
     const img = await FabricImage.fromURL(dataUrl);
-    const {width = 0, height = 0} = img;
-    const scale =
-      Math.min(1, STARTER_IMAGE_MAX_PX / Math.max(width, height)) || 1;
-    img.scale(scale);
     img.set({
-      left: 0,
-      top: 0,
       selectable: false,
       evented: false,
       lockMovementX: true,
@@ -231,6 +240,7 @@ const SvgCanvas = forwardRef<SvgCanvasHandle, SvgCanvasProps>(
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasElRef = useRef<HTMLCanvasElement>(null);
     const fabricRef = useRef<Canvas | null>(null);
+    const starterImageRef = useRef<FabricImage | null>(null);
 
     // Mutable refs so Fabric event handlers (bound once at init) see the
     // latest values without re-binding on every render.
@@ -778,6 +788,15 @@ const SvgCanvas = forwardRef<SvgCanvasHandle, SvgCanvasProps>(
         const {width, height} = entry.contentRect;
         canvas.setWidth(width);
         canvas.setHeight(height);
+        // Once the student has drawn, moving the image would pull it out from
+        // under their marks, which stay at fixed canvas coordinates.
+        const starterImage = starterImageRef.current;
+        if (
+          starterImage &&
+          canvas.getObjects().every(obj => getData(obj)?.starter)
+        ) {
+          fitStarterImage(starterImage, canvas);
+        }
         canvas.renderAll();
       });
       resizeObserver.observe(container);
@@ -798,6 +817,8 @@ const SvgCanvas = forwardRef<SvgCanvasHandle, SvgCanvasProps>(
       loadStarterImage(starterImageUrl, starterImageAltText ?? null).then(
         img => {
           if (cancelled || !img || !fabricRef.current) return;
+          fitStarterImage(img, fabricRef.current);
+          starterImageRef.current = img;
           fabricRef.current.add(img);
           fabricRef.current.sendObjectToBack(img);
           fabricRef.current.renderAll();
