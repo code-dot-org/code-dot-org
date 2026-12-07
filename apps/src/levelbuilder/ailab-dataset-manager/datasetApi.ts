@@ -16,11 +16,16 @@ export async function saveDataset(
   body.append('csv', csv);
 
   try {
-    await HttpClient.post('/ailab_datasets', body, true);
+    await HttpClient.post('/ailab_datasets', body, true, {
+      Accept: 'application/json',
+    });
     return [];
   } catch (error) {
     if (isNetworkError(error) && error.response.status === 422) {
-      return (await error.response.json()).errors;
+      const {errors} = await error.response.json().catch(() => ({}));
+      if (errors) {
+        return errors;
+      }
     }
     return [(error as Error).message];
   }

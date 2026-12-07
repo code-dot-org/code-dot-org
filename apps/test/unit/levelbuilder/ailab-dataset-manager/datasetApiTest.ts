@@ -18,24 +18,25 @@ const DRAFT = draftFromCsv('fitness.csv', [
 
 const CSV = new File(['ID,Steps,Day Type'], 'fitness.csv');
 
-const failWith = (status: number, body: object) =>
-  jest.mocked(HttpClient.post).mockRejectedValue(
-    new NetworkError(`${status}`, {
-      status,
-      json: async () => body,
-    } as Response)
-  );
+const failWith = (status: number, json: () => Promise<object>) =>
+  jest
+    .mocked(HttpClient.post)
+    .mockRejectedValue(
+      new NetworkError(`${status}`, {status, json} as Response)
+    );
 
 describe('saveDataset', () => {
-  it('posts the CSV and the draft with the CSRF token', async () => {
+  it('posts the CSV and the draft as JSON with the CSRF token', async () => {
     jest.mocked(HttpClient.post).mockResolvedValue({} as Response);
 
     expect(await saveDataset(CSV, DRAFT)).toEqual([]);
 
-    const [url, body, useAuthenticityToken] = jest.mocked(HttpClient.post).mock
-      .calls[0];
+    const [url, body, useAuthenticityToken, headers] = jest.mocked(
+      HttpClient.post
+    ).mock.calls[0];
     expect(url).toBe('/ailab_datasets');
     expect(useAuthenticityToken).toBe(true);
+    expect(headers).toEqual({Accept: 'application/json'});
     const form = body as FormData;
     expect(form.get('id')).toBe('fitness');
     expect(form.get('name')).toBe('Fitness');
@@ -50,13 +51,19 @@ describe('saveDataset', () => {
   });
 
   it('returns the problems the server found', async () => {
-    failWith(422, {errors: ['Name: must not be blank']});
+    failWith(422, async () => ({errors: ['Name: must not be blank']}));
 
     expect(await saveDataset(CSV, DRAFT)).toEqual(['Name: must not be blank']);
   });
 
+  it('returns the error message for a 422 that is not JSON', async () => {
+    failWith(422, () => Promise.reject(new SyntaxError('Unexpected token <')));
+
+    expect(await saveDataset(CSV, DRAFT)).toEqual(['422']);
+  });
+
   it('returns the error message for other failures', async () => {
-    failWith(403, {});
+    failWith(403, async () => ({}));
 
     expect(await saveDataset(CSV, DRAFT)).toEqual(['403']);
   });
