@@ -33,8 +33,9 @@ disable_s3_image_uploads: true
 chef_local_mode: true
 
 <% if ENV['CODESPACE_NAME'] %>
-# Codespaces serves the apps dev server over HTTPS at this hostname.
-override_dashboard: <%= ENV['CODESPACE_NAME'] %>-9000.<%= ENV['GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN'] %>
+# Codespaces serves each port over HTTPS at its own hostname. Adhoc mode has
+# no apps dev server, so the site is Rails on port 3000.
+override_dashboard: <%= ENV['CODESPACE_NAME'] %>-<%= ENV['DEVCONTAINER_MODE'] == 'adhoc' ? 3000 : 9000 %>.<%= ENV['GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN'] %>
 https_development: true
 default_scheme: 'https:'
 <% end %>

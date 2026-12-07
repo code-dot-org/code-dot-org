@@ -19,3 +19,7 @@ yarn install
 yarn turbo build --filter='@code-dot-org/studio^...'
 cd ../apps
 DEV=1 yarn grunt prebuild
+
+cd ..
+# Adhoc mode serves these packages. A tree staging has not built has none.
+CDO_USE_MY_APPS=false CDO_USE_MY_STUDIO=false bundle exec rake package:apps:update package:studio:update || true
