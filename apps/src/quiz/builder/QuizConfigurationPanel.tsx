@@ -370,7 +370,7 @@ const QuizConfigurationPanel: React.FunctionComponent<
                   aria-describedby={
                     isFeedbackLocked ? feedbackLockedMessageId : undefined
                   }
-                  checked={isFeedbackLocked ? false : showQuestionsAfterSubmit}
+                  checked={showQuestionsAfterSubmit}
                   onChange={handleShowQuestionsAfterSubmitChange}
                 />
               </div>
@@ -386,30 +386,32 @@ const QuizConfigurationPanel: React.FunctionComponent<
                   aria-describedby={
                     isFeedbackLocked ? feedbackLockedMessageId : undefined
                   }
-                  checked={isFeedbackLocked ? false : showCorrectness}
+                  checked={showCorrectness}
                   onChange={handleShowCorrectnessChange}
                 />
               </div>
-              {!isFeedbackLocked &&
-                showCorrectness &&
-                showQuestionsAfterSubmit && (
-                  <div className={styles.conditionalWrap}>
-                    <div className={styles.toggleRow}>
-                      <span className={styles.toggleLabel}>
-                        Reveal answer and explanation
-                      </span>
-                      <Toggle
-                        name="revealAnswerExplanation"
-                        aria-label="Reveal answer and explanation"
-                        size="s"
-                        checked={revealAnswerExplanation}
-                        onChange={e =>
-                          onChange({revealAnswerExplanation: e.target.checked})
-                        }
-                      />
-                    </div>
+              {showCorrectness && showQuestionsAfterSubmit && (
+                <div className={styles.conditionalWrap}>
+                  <div className={styles.toggleRow}>
+                    <span className={styles.toggleLabel}>
+                      Reveal answer and explanation
+                    </span>
+                    <Toggle
+                      name="revealAnswerExplanation"
+                      aria-label="Reveal answer and explanation"
+                      size="s"
+                      disabled={isFeedbackLocked}
+                      aria-describedby={
+                        isFeedbackLocked ? feedbackLockedMessageId : undefined
+                      }
+                      checked={revealAnswerExplanation}
+                      onChange={e =>
+                        onChange({revealAnswerExplanation: e.target.checked})
+                      }
+                    />
                   </div>
-                )}
+                </div>
+              )}
             </div>
           </ConfigCard>
         </>
