@@ -79,11 +79,22 @@ class Policies::InlineAnswerTest < ActiveSupport::TestCase
     refute Policies::InlineAnswer.visible_for_script_level?(nil, @script_level_teacher_instructed)
   end
 
-  test 'visible_for_script_level? returns true in levelbuilder' do
+  test 'visible_for_script_level? returns true for levelbuilders in levelbuilder mode' do
     Rails.application.config.stubs(:levelbuilder_mode).returns true
 
-    assert Policies::InlineAnswer.visible_for_script_level?(@student, nil)
-    assert Policies::InlineAnswer.visible_for_script_level?(@student, @script_level_teacher_instructed)
+    assert Policies::InlineAnswer.visible_for_script_level?(@levelbuilder, nil)
+    assert Policies::InlineAnswer.visible_for_script_level?(@levelbuilder, @script_level_teacher_instructed)
+  end
+
+  test 'visible_for_script_level? does not return true for other users in levelbuilder mode' do
+    Rails.application.config.stubs(:levelbuilder_mode).returns true
+
+    refute Policies::InlineAnswer.visible_for_script_level?(nil, @script_level_teacher_instructed)
+    refute Policies::InlineAnswer.visible_for_script_level?(@student, @script_level_teacher_instructed)
+  end
+
+  test 'visible_for_script_level? does not return true for levelbuilders outside levelbuilder mode' do
+    refute Policies::InlineAnswer.visible_for_script_level?(@levelbuilder, nil)
   end
 
   test 'visible_for_script_level? returns false for PLC courses which use the PLC Course models (even for authorized teachers)' do
@@ -138,11 +149,22 @@ class Policies::InlineAnswerTest < ActiveSupport::TestCase
     refute Policies::InlineAnswer.visible_for_unit?(nil, @teacher_instructed_unit)
   end
 
-  test 'visible_for_unit? returns true in levelbuilder' do
+  test 'visible_for_unit? returns true for levelbuilders in levelbuilder mode' do
     Rails.application.config.stubs(:levelbuilder_mode).returns true
 
-    assert Policies::InlineAnswer.visible_for_unit?(@student, nil)
-    assert Policies::InlineAnswer.visible_for_unit?(@student, @teacher_instructed_unit)
+    assert Policies::InlineAnswer.visible_for_unit?(@levelbuilder, nil)
+    assert Policies::InlineAnswer.visible_for_unit?(@levelbuilder, @teacher_instructed_unit)
+  end
+
+  test 'visible_for_unit? does not return true for other users in levelbuilder mode' do
+    Rails.application.config.stubs(:levelbuilder_mode).returns true
+
+    refute Policies::InlineAnswer.visible_for_unit?(nil, @teacher_instructed_unit)
+    refute Policies::InlineAnswer.visible_for_unit?(@student, @teacher_instructed_unit)
+  end
+
+  test 'visible_for_unit? does not return true for levelbuilders outside levelbuilder mode' do
+    refute Policies::InlineAnswer.visible_for_unit?(@levelbuilder, nil)
   end
 
   test 'visible_for_unit? returns false for PLC courses which use the PLC Course models (even for authorized teachers)' do
