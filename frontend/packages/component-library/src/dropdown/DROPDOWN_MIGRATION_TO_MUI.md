@@ -136,13 +136,13 @@ Their insertion order is not relied on: every competing pair differs in
 specificity or sits in one class, where the theme override is emitted after
 MUI's default.
 
-| Rule                                                             | Specificity                                  |
-| ---------------------------------------------------------------- | -------------------------------------------- |
-| `InputBaseInput` base; `:focus`, `.Mui-disabled`                 | (0,1,0); (0,2,0)                             |
-| `NativeSelectSelect` base; `.Mui-disabled`; `&&&`                | (0,1,0); (0,2,0); (0,3,0)                    |
-| `inputBase.ts`: base, colour, colour state and error             | (0,1,0), (0,2,0), (0,3,0)                    |
-| `nativeSelect.ts`: rules that must beat one above                | One class above the rule they beat           |
-| wrapper module: root, typography, `iconLeft`, `styleAsFormField` | (0,2,0) or (0,3,0); nothing above sets these |
+| Rule                                                             | Specificity                                                                                                                                                                                       |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `InputBaseInput` base; `:focus`, `.Mui-disabled`                 | (0,1,0); (0,2,0)                                                                                                                                                                                  |
+| `NativeSelectSelect` base; `.Mui-disabled`; `&&&`                | (0,1,0); (0,2,0); (0,3,0)                                                                                                                                                                         |
+| `inputBase.ts`: base, colour, colour state and error             | (0,1,0), (0,2,0), (0,3,0)                                                                                                                                                                         |
+| `nativeSelect.ts`: rules that must beat one above                | One class above the rule they beat                                                                                                                                                                |
+| wrapper module: root, typography, `iconLeft`, `styleAsFormField` | (0,2,0) or (0,3,0); nothing above sets these, except that `styleAsFormField`'s width stays at (0,2,0) so the (0,3,0) `> *` width of `Field` and the users `FormDialog` stretches it, as in legacy |
 
 Wrapper module rules always win. Storybook layers emotion, so a module rule
 that is meant to lose to a theme state would win there anyway. A value the
