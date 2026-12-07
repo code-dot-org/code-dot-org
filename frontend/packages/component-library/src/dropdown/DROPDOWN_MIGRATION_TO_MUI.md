@@ -663,3 +663,53 @@ Where Execute departs from this plan:
     `--text-neutral-tertiary`.
   - A read-only `white` helper keeps legacy's `--text-neutral-inverse`
     (`field-read-only-white-colors`). No story renders it.
+
+## Outcome
+
+Consumers: all 79 files moved, none left on the legacy names. They ship in
+five stacked PRs, not the four of Consumer chunks: the component-library
+internals first, then four apps and `frontend` chunks cut by directory.
+The four dual-import files keep their menu-family specifiers on DSCO until
+the second run.
+
+Verify: green. No import of `SimpleDropdown`, `SimpleDropdownProps` or the
+subpath's `default` remains outside `src/dropdown`. Every chunk's jest or
+Vitest tests passed, along with the neighbouring tests that render its
+consumers, and eslint and stylelint were clean on the touched files.
+
+Parity: the thirteen twins passed the Execute gate. The sweep changed no
+wrapper, override or story, so the gate was not re-run.
+
+Apps parity: skipped. No local studio was reachable during the sweep, so
+every consumer stylesheet change is reasoned from specificity, not
+measured. The chunks' samples (`/users/edit`, App Lab design mode, the
+aichat compare-models dialog, the workshop form and nav, the neighborhood
+maze generator, the predict settings editor, the I18n footer in Light and
+`music-black`, the sign-up finish pages, school info, the teacher nav, the
+student snapshot header, the bulk US-state modal) still need a look.
+
+Codemod: it rewrote the imports of all 78 sources. Hand work:
+
+- `UnitCalendarDialogTest` was missed because the chunk did not run the
+  codemod over its test directory; the import was rewritten by hand to the
+  codemod's output.
+- `NeighborhoodMazeGenerator.tsx` and `users/src/sections/UsersActions.tsx`:
+  recast reprinted JSX (stray parentheses, dropped blank lines). Both were
+  restored to an import-only diff. A re-run over those files brings the
+  reprint back.
+- `FooterLocalePicker.tsx` JSDoc and a comment in `UnitSelectorV2.jsx`.
+- Fifteen consumer stylesheets, per the residue above: rules on the
+  dropdown root raised to `label.x`, rules on the bare `select` raised to
+  the MUI classes, `::after` chevron rules moved to `.MuiNativeSelect-icon`,
+  and required-asterisk rules kept off the chevron span.
+
+Found outside the moved files, not edited:
+
+- `sectionProgressV2/progress-table-v2.module.scss` and
+  `teacherPanel/teacher-panel.module.scss` style `SortByNameDropdown` with
+  a one-class `.sortDropdown` that now loses to `MuiFormControl`. Fix:
+  `label.sortDropdown`.
+- `apps/style/code-studio/legacy.scss` (`.languageSelect` under
+  `body.background-dark, body.music-black`) targets the dropped `::after`
+  chevron; `I18nDropdown/style.scss` now paints the same colours, so all of
+  it but the `::before` globe colour can go.
