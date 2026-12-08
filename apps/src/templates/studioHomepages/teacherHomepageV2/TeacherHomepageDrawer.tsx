@@ -252,8 +252,6 @@ export const TeacherHomepageDrawer: React.FC<TeacherHomepageDrawerProps> = ({
     }
   };
 
-  // Only Dismiss records an NPS dismissal: a teacher who closes the survey
-  // with the X is offered it again.
   const onDismissClick = () => {
     if (NPSOpen && !schoolInfoInterstitialOpen && npsProps) {
       submitNpsSurveyDismissal(npsProps).catch(error => console.error(error));
