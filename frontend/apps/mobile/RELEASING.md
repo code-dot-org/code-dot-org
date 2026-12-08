@@ -63,8 +63,8 @@ from the Rails app.
 1. Raise `versionCode` in `android/app/build.gradle`, and `versionName`
    if this is a new version. The console refuses an APK whose version code
    does not exceed the last one uploaded, and Live App Testing offers an
-   update only when it rises. `versionCode` is still 1, so nothing has
-   been uploaded yet.
+   update only when it rises. `versionCode` 1 has been uploaded, and the
+   file still reads 1.
 
 2. Run `yarn android:sync` in this directory, then `assembleRelease` in
    `android/`. The sync is not optional: it builds Studio's landing page
@@ -144,6 +144,45 @@ requires are listed in Amazon's "Amazon Kids+ App Development and
 Submission Guidelines", which is confidential; ask Product for the current
 copy.
 
+The console accepts the unsigned APK and signs it on ingestion. This is
+confirmed: an upload has been accepted, and the console then offers to
+apply DRM, which it can only do by repackaging and signing. Nothing in
+this repository holds or needs a signing key.
+
+### DRM
+
+The console asks whether to let Amazon apply DRM, and warns that the APK
+"uses an outdated SDK version that does not include DRM integration".
+
+That warning is about Amazon's Appstore SDK, not the Android API level. It
+appears for any app that does not bundle that SDK, and this app does not:
+it has no in-app purchasing and calls no DRM API. The `targetSdkVersion`
+Kids+ requires is unaffected, and there is nothing in the build to fix.
+
+Answering yes costs no code change; Amazon wraps and signs the APK.
+Integrating the Appstore SDK is the alternative, and doing so removes the
+question from the console entirely.
+
+What DRM changes at runtime: the Appstore client must be installed and
+signed in, and it caches a licence so ordinary offline use still works.
+The licence lasts 60 days, with renewal attempted every 24 hours from day 30. A tablet kept offline past 60 days cannot renew, and the app stops
+launching until it reconnects.
+
+For a Kids+ release that is an acceptable trade. The catalogue is
+subscription-gated, so a tablet offline long enough to expire the licence
+has a subscription that cannot validate either, and the app's offline
+landing page is there for short gaps — a journey, bad reception — which
+the cached licence covers. Durable offline capability is a goal for a
+general Play Store build, not for this one.
+
+The setting is chosen per uploaded binary, and every release uploads a
+new one, so it can be revisited at any release; binaries already uploaded
+keep the setting they were given unless they are replaced. One caveat
+that could not be confirmed: some of Amazon's DRM material refers to a
+cutoff after which Amazon-applied DRM requires the Appstore SDK instead,
+but the submission documentation states no date and none could be found.
+Ask Amazon before relying on the wrapper being offered indefinitely.
+
 ## What is not in this repository
 
 Everything above can be done by anyone with a laptop and this checkout.
@@ -154,20 +193,15 @@ account, who else can sign in to it, and how a second person is added are
 recorded nowhere here. This is the one hard dependency in the release
 path.
 
-**Whether Amazon signs the APK.** `assembleRelease` emits an unsigned APK
+**Signing is not a gap.** `assembleRelease` emits an unsigned APK
 deliberately: no Gradle file under `frontend/apps/mobile/` defines a
-`signingConfig`, and there is no `keystore.properties`. The build is
-written on the understanding that Amazon signs the APK at ingestion, which
-matches how the Appstore handles submissions and explains the absent
-signing config. That has not been confirmed against the console for this
-app, because the app has never been submitted.
-Confirm it before the first submission. Should Amazon want a
-developer-signed APK instead, a keystore must be created, escrowed and
-added to the build, and losing it would make updates to the published app
-impossible — none of which has been decided.
+`signingConfig`, and there is no `keystore.properties`. Amazon signs on
+ingestion, as [Upload](#upload) records. There is no release keystore to
+create, escrow or lose, and no key custody question for this app.
 
-**Release history.** `versionCode` is 1 and no build has been uploaded, so
-there is no record of what shipped, when, or by whom.
+**Release history.** The repository records nothing about what has been
+uploaded, when, or by whom; the console is the only such record. Note that
+`versionCode` 1 has been uploaded, so the next release must raise it.
 
 **Device testing.** Verifying a build on a Fire tablet needs a tablet, and
 Kids+ behaviour needs a child profile on an account with a Kids+
