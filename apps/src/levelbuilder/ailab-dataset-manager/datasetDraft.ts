@@ -33,8 +33,19 @@ export interface DatasetDraft {
 const VALID_ID = /^[A-Za-z0-9_-]+$/;
 const MANIFEST_NAME = 'manifest';
 
-export const isValidId = (id: string): boolean =>
-  VALID_ID.test(id) && id.toLowerCase() !== MANIFEST_NAME;
+export function idError(id: string): string | undefined {
+  if (id === '') {
+    return 'Enter an ID.';
+  }
+  if (!VALID_ID.test(id)) {
+    return 'Use only letters, numbers, hyphens and underscores.';
+  }
+  if (id.toLowerCase() === MANIFEST_NAME) {
+    return 'The list of datasets uses this name. Choose another ID.';
+  }
+}
+
+export const isValidId = (id: string): boolean => idError(id) === undefined;
 
 export const isReadyToSave = (draft: DatasetDraft): boolean =>
   isValidId(draft.id) && draft.name.trim() !== '';
