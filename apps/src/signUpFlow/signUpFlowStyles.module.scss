@@ -564,7 +564,8 @@ span:not(:global(.MuiButton-icon)) {
   }
 
   .requiredLabel {
-    span::after {
+    // The dropdown's chevron is a span too.
+    span:not(:global(.MuiNativeSelect-icon))::after {
       content: '*';
     }
   }

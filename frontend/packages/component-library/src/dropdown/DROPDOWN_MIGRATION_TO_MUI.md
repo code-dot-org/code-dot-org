@@ -712,18 +712,16 @@ Codemod: it rewrote the imports of all 78 sources. Hand work:
   restored to an import-only diff. A re-run over those files brings the
   reprint back.
 - `FooterLocalePicker.tsx` JSDoc and a comment in `UnitSelectorV2.jsx`.
-- Fifteen consumer stylesheets, per the residue above: rules on the
+- Consumer stylesheets, per the residue above: rules on the
   dropdown root raised to `label.x`, rules on the bare `select` raised to
   the MUI classes, `::after` chevron rules moved to `.MuiNativeSelect-icon`,
   and required-asterisk rules kept off the chevron span.
 
 Found outside the moved files, not edited:
 
-- `sectionProgressV2/progress-table-v2.module.scss` and
-  `teacherPanel/teacher-panel.module.scss` style `SortByNameDropdown` with
-  a one-class `.sortDropdown` that now loses to `MuiFormControl`. Fix:
-  `label.sortDropdown`.
 - `apps/style/code-studio/legacy.scss` (`.languageSelect` under
   `body.background-dark, body.music-black`) targets the dropped `::after`
   chevron; `I18nDropdown/style.scss` now paints the same colours, so all of
-  it but the `::before` globe colour can go.
+  it but the `::before` globe colour can go. The separate
+  `#page-small-footer select { background-color: initial }` rule must stay:
+  it keeps the dark footer's select transparent.

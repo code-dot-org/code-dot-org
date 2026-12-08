@@ -3,7 +3,7 @@
 // the current picture as the model's starting image.
 
 import Checkbox from '@code-dot-org/component-library/checkbox';
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import Popover from '@code-dot-org/component-library/popover';
 import {IconButton as MuiIconButton} from '@mui/material';
