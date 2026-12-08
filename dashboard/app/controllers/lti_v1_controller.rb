@@ -14,9 +14,6 @@ class LtiV1Controller < ApplicationController
 
   NAMESPACE = 'lti_v1_controller'.freeze
 
-  # MySQL error for a FOR UPDATE NOWAIT that finds the row already locked.
-  ER_LOCK_NOWAIT = 3572
-
   # The digest input is a JSON array so that two different (issuer, client_id)
   # pairs never share a key.
   def self.integration_cache_key(issuer, client_id)
@@ -397,7 +394,7 @@ class LtiV1Controller < ApplicationController
     total_students = 0
     begin
       # One sync per course at a time: overlapping syncs of a course deadlock and create duplicate rows.
-      lti_course.with_lock('FOR UPDATE NOWAIT') do
+      lti_course.with_lock_nowait do
         result = Services::Lti.sync_course_roster(lti_integration: lti_integration, lti_course: lti_course, nrps_sections: nrps_sections, current_user: current_user)
         had_changes ||= !result[:changed].empty?
 
@@ -406,8 +403,7 @@ class LtiV1Controller < ApplicationController
           total_students += section[:size]
         end
       end
-    rescue ActiveRecord::StatementInvalid => exception
-      raise unless exception.cause.is_a?(Mysql2::Error) && exception.cause.error_number == ER_LOCK_NOWAIT
+    rescue LockNowait::RowLocked
       # Expected under load, so it is logged but not reported as an error.
       return render_sync_course_error('Roster sync already in progress', :conflict, 'sync_in_progress', report: false)
     end
