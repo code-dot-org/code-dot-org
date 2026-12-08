@@ -1,14 +1,14 @@
 // CloudFront Functions handler to normalize Accept-Language header for optimized caching.
-<%= File.read(aws_dir('cloudformation/partials/accept_language_normalizer.js')) %>
-<%
-  require 'cdo/i18n'
-  tags = Cdo::I18n.available_languages.flat_map {|lang| [lang[:locale_s], lang[:code_s]]}.map!(&:downcase).uniq
-%>
+<% require 'cdo/i18n' %>
+var tags = <%= Cdo::I18n.available_languages.flat_map {|lang| [lang[:locale_s], lang[:code_s]]}.map!(&:downcase).uniq.to_json %>;
+var defaultTag = 'en';
 
 function handler(event) {
-  var request = event.request;
-  var headers = request.headers || {};
-  var v = normalizeAcceptLanguage(request, <%= tags.to_json %>);
-  if (v) headers['accept-language'] = { value: v };
-  return request;
+    var headers = event.request.headers;
+    var languageCookie = event.request.cookies.language_;
+    var languageHeader = headers['accept-language'] ? headers['accept-language'].value : '';
+    headers['accept-language'] = {value: languageCookie && languageCookie.value || lookup(languageHeader, tags, defaultTag)};
+    return event.request;
 }
+
+<%= File.read('partials/accept_language_lookup.js') -%>
