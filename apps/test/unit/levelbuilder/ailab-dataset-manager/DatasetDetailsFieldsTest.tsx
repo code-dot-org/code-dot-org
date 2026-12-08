@@ -11,7 +11,7 @@ import {
 const ROWS = [
   {ID: 'A1', Steps: '4000', Activity: 'Walk', 'Day Type': 'Rest Day'},
   {ID: 'A2', Steps: '9000', Activity: 'Run', 'Day Type': 'Active Day'},
-  {ID: 'A3', Steps: '4000', Activity: 'Walk', 'Day Type': 'Rest Day'},
+  {ID: 'A3', Steps: '5000', Activity: 'Walk', 'Day Type': 'Rest Day'},
 ];
 
 const DRAFT = draftFromCsv('fitness.csv', ROWS);
@@ -143,6 +143,14 @@ describe('DatasetDetailsFields', () => {
     ).toBeDisabled();
   });
 
+  it('does not let a column with repeated values be the ID column', () => {
+    renderFields();
+
+    expect(
+      within(idColumn()).getByRole('option', {name: 'Activity (values repeat)'})
+    ).toBeDisabled();
+  });
+
   it('explains an ID that is not valid', () => {
     renderFields({...DRAFT, id: 'fitness app'});
 
@@ -153,6 +161,12 @@ describe('DatasetDetailsFields', () => {
 
   it('warns when the ID belongs to another dataset', () => {
     renderFields({...DRAFT, id: 'zoo'});
+
+    expect(screen.getByText(REPLACE_WARNING)).toBeInTheDocument();
+  });
+
+  it('warns when the ID differs from another dataset only in case', () => {
+    renderFields({...DRAFT, id: 'Zoo'});
 
     expect(screen.getByText(REPLACE_WARNING)).toBeInTheDocument();
   });

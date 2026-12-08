@@ -63,7 +63,7 @@ const nameFromId = (id: string): string =>
     .map(word => word[0].toUpperCase() + word.slice(1))
     .join(' ');
 
-const hasUniqueValues = (rows: DataRow[], column: string): boolean =>
+export const hasUniqueValues = (rows: DataRow[], column: string): boolean =>
   getUniqueOptions(rows, column).length === rows.length;
 
 const blankAsUndefined = (text: string): string | undefined =>

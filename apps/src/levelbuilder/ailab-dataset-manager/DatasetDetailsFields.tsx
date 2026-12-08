@@ -7,7 +7,12 @@ import React, {useId} from 'react';
 
 import type {DataRow} from '@cdo/apps/ailab/engine';
 
-import {type DatasetDraft, idError, labelChoices} from './datasetDraft';
+import {
+  type DatasetDraft,
+  hasUniqueValues,
+  idError,
+  labelChoices,
+} from './datasetDraft';
 import TextAreaField from './TextAreaField';
 
 import styles from './dataset-details-fields.module.scss';
@@ -36,20 +41,25 @@ const DatasetDetailsFields: React.FunctionComponent<
   const update = (changes: Partial<DatasetDraft>) =>
     onChange({...draft, ...changes});
   const replacedDataset = existingDatasets.find(
-    dataset => dataset.id === draft.id
+    dataset => dataset.id.toLowerCase() === draft.id.toLowerCase()
   );
 
   const labelItems = [
     {value: NO_COLUMN, text: 'None'},
     ...labelChoices(draft, rows).map(column => ({value: column, text: column})),
   ];
+  const idColumnItem = (id: string) => {
+    if (id === draft.defaultLabelColumn) {
+      return {value: id, text: `${id} (label)`, disabled: true};
+    }
+    if (!hasUniqueValues(rows, id)) {
+      return {value: id, text: `${id} (values repeat)`, disabled: true};
+    }
+    return {value: id, text: id};
+  };
   const idColumnItems = [
     {value: NO_COLUMN, text: 'None: number the rows'},
-    ...draft.columns.map(({id}) =>
-      id === draft.defaultLabelColumn
-        ? {value: id, text: `${id} (label)`, disabled: true}
-        : {value: id, text: id}
-    ),
+    ...draft.columns.map(({id}) => idColumnItem(id)),
   ];
 
   return (
