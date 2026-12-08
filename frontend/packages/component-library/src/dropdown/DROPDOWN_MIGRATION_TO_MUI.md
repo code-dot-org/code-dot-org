@@ -1344,19 +1344,19 @@ Where Execute departs from this part:
 
 ### Outcome (menu family)
 
-Consumers: 41 of the 42 files moved, in four stacked PRs cut by directory,
-not the four of Consumer chunks cut by component. One is left on the legacy
-names: `lab2/.../Backpack/backpackFileFilters.ts`, a type-only
-`IconDropdownOption` import from `dropdown/iconDropdown`. No chunk was
-assigned it, so the codemod never ran on it; a run rewrites it to
-`MuiIconDropdownOption as IconDropdownOption`. Until it moves, the four
-status rows stay In Progress and the ESLint rule is not added. The four
-dual-import files keep `MuiSimpleDropdown` and now have no legacy specifier.
+Consumers: all 42 files moved, in four stacked PRs cut by directory, not
+the four of Consumer chunks cut by component. No chunk was assigned
+`lab2/.../Backpack/backpackFileFilters.ts`, a type-only `IconDropdownOption`
+import, so the sweep missed it; #77612 moves it to
+`MuiIconDropdownOption as IconDropdownOption`, the codemod's rewrite. With it
+moved, the four status rows are Migrated, behavior pending, and the ESLint
+rule bans the legacy names. The four dual-import files keep
+`MuiSimpleDropdown` and have no legacy specifier.
 
-Verify: green apart from that file. Every chunk's jest tests passed (25
-suites, 176 tests), along with the neighbouring tests that render its
-consumers (all passing, none edited), and eslint and stylelint were clean on
-the touched files. No test or snapshot needed a change.
+Verify: green. Every chunk's jest tests passed (25 suites, 176 tests), along
+with the neighbouring tests that render its consumers (all passing, none
+edited), and eslint and stylelint were clean on the touched files. No test or
+snapshot needed a change.
 
 Parity: the 51 twins passed the Execute gate. The sweep changed no wrapper,
 override or story, so the gate was not re-run.

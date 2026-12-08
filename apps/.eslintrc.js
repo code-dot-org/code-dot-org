@@ -229,9 +229,47 @@ module.exports = {
           },
           {
             name: '@code-dot-org/component-library/dropdown',
-            importNames: ['SimpleDropdown', 'SimpleDropdownProps', 'default'],
+            importNames: [
+              'SimpleDropdown',
+              'SimpleDropdownProps',
+              'default',
+              'CustomDropdown',
+              'CustomDropdownProps',
+              'ActionDropdown',
+              'ActionDropdownProps',
+              'CheckboxDropdown',
+              'CheckboxDropdownProps',
+              'IconDropdown',
+              'IconDropdownProps',
+            ],
             message:
-              'DSCO SimpleDropdown is deprecated. Import MuiSimpleDropdown (and MuiSimpleDropdownProps) from the same path instead. Codemod available: frontend/packages/component-library/codemods/simpleDropdown-to-mui.ts; see codemods/README.md there',
+              'DSCO SimpleDropdown, CustomDropdown, ActionDropdown, CheckboxDropdown and IconDropdown are deprecated. Import the Mui-prefixed name (MuiSimpleDropdown, MuiCustomDropdown, ...) and its Props type from the same path instead. Codemods available: frontend/packages/component-library/codemods/simpleDropdown-to-mui.ts and menuDropdowns-to-mui.ts; see codemods/README.md there',
+          },
+          {
+            name: '@code-dot-org/component-library/dropdown/actionDropdown',
+            importNames: [
+              'default',
+              'ActionDropdownProps',
+              'ActionDropdownOption',
+            ],
+            message:
+              'DSCO ActionDropdown is deprecated. Import MuiActionDropdown (and MuiActionDropdownProps / MuiActionDropdownOption) from the same path instead. Codemod available: frontend/packages/component-library/codemods/menuDropdowns-to-mui.ts; see codemods/README.md there',
+          },
+          {
+            name: '@code-dot-org/component-library/dropdown/checkboxDropdown',
+            importNames: [
+              'default',
+              'CheckboxDropdownProps',
+              'CheckboxDropdownOption',
+            ],
+            message:
+              'DSCO CheckboxDropdown is deprecated. Import MuiCheckboxDropdown (and MuiCheckboxDropdownProps / MuiCheckboxDropdownOption) from the same path instead. Codemod available: frontend/packages/component-library/codemods/menuDropdowns-to-mui.ts; see codemods/README.md there',
+          },
+          {
+            name: '@code-dot-org/component-library/dropdown/iconDropdown',
+            importNames: ['default', 'IconDropdownProps', 'IconDropdownOption'],
+            message:
+              'DSCO IconDropdown is deprecated. Import MuiIconDropdown (and MuiIconDropdownProps / MuiIconDropdownOption) from the same path instead. Codemod available: frontend/packages/component-library/codemods/menuDropdowns-to-mui.ts; see codemods/README.md there',
           },
           {
             name: '@code-dot-org/component-library/dropdown/simpleDropdown',
