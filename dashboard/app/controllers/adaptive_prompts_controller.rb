@@ -1,15 +1,12 @@
-# Serves the adaptive shell's prompt templates from Langfuse. The browser
-# compiles them and calls the model itself; on a 204 it uses its own copy.
+# The browser compiles these templates itself; a 204 tells it to use its own copy.
 class AdaptivePromptsController < ApplicationController
   before_action :authenticate_user!
 
-  # The keys the browser may ask for, and the Langfuse prompts they name.
   PROMPTS = {
     'step-instructions' => 'adaptive/step-instructions',
   }.freeze
   HIT_TTL = 60.minutes
-  # Spares Langfuse a request per page load while it is down or the prompt
-  # does not exist yet.
+  # Misses are cached too, so a down Langfuse costs a request a minute, not one per page load.
   MISS_TTL = 1.minute
   LANGFUSE_TIMEOUT_SECONDS = 3
   MISS = {}.freeze

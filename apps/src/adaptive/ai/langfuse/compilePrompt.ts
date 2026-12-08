@@ -1,10 +1,8 @@
-// Compiles prompt templates kept in Langfuse. Langfuse's own variables have
-// no conditionals, so templates mark optional blocks with [[ ]] sections:
-// Langfuse's editor rejects any {{ }} that is not a bare name.
+// Langfuse has no conditionals and its editor rejects any {{ }} that is not a
+// bare name, so optional blocks are marked with [[ ]] sections instead.
 
 export type PromptVariables = {[name: string]: string};
 
-/** A template that cannot be compiled: a bad tag, or a missing variable. */
 export class PromptTemplateError extends Error {
   constructor(message: string) {
     super(message);

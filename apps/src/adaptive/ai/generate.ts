@@ -52,7 +52,6 @@ export interface GenerateOptions<T> {
   context: AichatContext;
   /** How the call is recorded in Langfuse. */
   trace: {name: TraceName; metadata: TraceMetadata};
-  /** The Langfuse prompt version `prompt` was compiled from, if any. */
   langfusePrompt?: LangfusePromptRef;
 }
 

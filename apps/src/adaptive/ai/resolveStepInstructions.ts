@@ -110,7 +110,7 @@ export async function resolveStepInstructions({
     else sendGenerated({cacheHit: true, success: true});
     return generatedInstructions.instructions;
   }
-  // Without Langfuse, keep instructions made from another template rather than redo them twice.
+  // On the fallback, keep text from a Langfuse template; it would be redone again once Langfuse is back.
   if (
     !langfusePrompt &&
     generatedInstructions &&

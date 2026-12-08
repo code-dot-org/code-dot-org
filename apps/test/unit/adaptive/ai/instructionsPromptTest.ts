@@ -22,8 +22,7 @@ jest.mock('@cdo/apps/lab2/Lab2Registry', () => ({
   },
 }));
 
-// The prompt as built in code before it moved to Langfuse, frozen. Template
-// version 1 must compile to exactly this, or every saved inputsHash goes stale.
+// The pre-Langfuse prompt, frozen: version 1 must compile to exactly this or saved inputsHashes go stale.
 function legacyDescribeEvidenceLevels(skill: Skill): string {
   const levels = Object.entries(skill.evidenceLevels ?? {});
   if (levels.length === 0) return '';
@@ -176,7 +175,6 @@ const fullInput: InstructionsPromptInput = {
   fallback: 'Put your name in the header.',
 };
 
-// Every optional block present and absent, against each kind of check.
 function inputCombinations(): InstructionsPromptInput[] {
   const steps: {step: LevelStep; skills: Pathway['skills']}[] = [
     {step, skills: {}},

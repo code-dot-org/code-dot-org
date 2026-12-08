@@ -35,7 +35,6 @@ export interface TraceUsage {
   total?: number;
 }
 
-/** A Langfuse prompt version, which links the generation that compiled it. */
 export interface LangfusePromptRef {
   name: string;
   version: number;

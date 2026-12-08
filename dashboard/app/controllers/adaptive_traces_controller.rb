@@ -51,7 +51,6 @@ class AdaptiveTracesController < ApplicationController
     render json: {traceId: body['traceId']}
   end
 
-  # Anything unrecognized is dropped, not refused.
   private def langfuse_prompt_from(prompt)
     return nil unless prompt.is_a?(Hash)
     name, version = prompt.values_at('name', 'version')

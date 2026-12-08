@@ -1,6 +1,3 @@
-// Prompt templates kept in Langfuse and served through Rails. Every failure
-// yields undefined, and the caller uses its own copy of the template.
-
 import HttpClient from '@cdo/apps/util/HttpClient';
 
 import {
@@ -12,7 +9,7 @@ import {withTimeout} from '../withTimeout';
 
 import {LangfusePromptRef} from './trace';
 
-/** Keys Rails serves; each names one Langfuse prompt. */
+/** Must match AdaptivePromptsController::PROMPTS. */
 export type PromptKey = 'step-instructions';
 
 export interface LangfusePromptTemplate extends LangfusePromptRef {
@@ -22,22 +19,21 @@ export interface LangfusePromptTemplate extends LangfusePromptRef {
 // Rails gives up on Langfuse after 3s and answers 204; this is the backstop.
 const FETCH_TIMEOUT_MS = 4_000;
 
-// Keyed by prompt and level, since Rails checks access per level.
-const requests = new Map<string, Promise<LangfusePromptTemplate | undefined>>();
+// Not keyed by level: every Adaptive level gets the same answer from Rails.
+const requests = new Map<
+  PromptKey,
+  Promise<LangfusePromptTemplate | undefined>
+>();
 
-/**
- * The template Langfuse serves this environment for `key`, fetched once per
- * level per page load. Undefined when it cannot be had.
- */
+/** Fetched once per page load; undefined on any failure. */
 export function fetchPromptTemplate(
   key: PromptKey,
   levelId: number
 ): Promise<LangfusePromptTemplate | undefined> {
-  const cacheKey = `${key}:${levelId}`;
-  let request = requests.get(cacheKey);
+  let request = requests.get(key);
   if (!request) {
     request = requestTemplate(key, levelId);
-    requests.set(cacheKey, request);
+    requests.set(key, request);
   }
   return request;
 }

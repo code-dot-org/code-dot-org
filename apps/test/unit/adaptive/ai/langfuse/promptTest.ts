@@ -34,7 +34,7 @@ describe('fetchPromptTemplate', () => {
   const respond = (status: number, body?: unknown) =>
     mockGet.mockResolvedValue({status, json: async () => body});
 
-  it('fetches the template for the level once per page', async () => {
+  it('fetches the template once per page', async () => {
     respond(200, {prompt: 'p', name: 'adaptive/step-instructions', version: 3});
 
     const first = await fetchPromptTemplate('step-instructions', 7);
@@ -52,15 +52,17 @@ describe('fetchPromptTemplate', () => {
     );
   });
 
-  it('fetches again for another level', async () => {
+  it('reuses the first request for another level', async () => {
     respond(204);
 
-    await fetchPromptTemplate('step-instructions', 7);
-    await fetchPromptTemplate('step-instructions', 8);
+    const first = fetchPromptTemplate('step-instructions', 7);
+    const second = fetchPromptTemplate('step-instructions', 8);
 
-    expect(mockGet).toHaveBeenCalledTimes(2);
-    expect(mockGet).toHaveBeenLastCalledWith(
-      '/adaptive/prompts/step-instructions?levelId=8'
+    expect(second).toBe(first);
+    await second;
+    expect(mockGet).toHaveBeenCalledTimes(1);
+    expect(mockGet).toHaveBeenCalledWith(
+      '/adaptive/prompts/step-instructions?levelId=7'
     );
   });
 

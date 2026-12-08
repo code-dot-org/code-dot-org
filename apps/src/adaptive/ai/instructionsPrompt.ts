@@ -1,7 +1,3 @@
-// The prompt behind generated step instructions, and the shape it must come
-// back in. Its wording lives in Langfuse as adaptive/step-instructions; this
-// file supplies the variables and a fallback copy.
-
 import {z} from 'zod';
 
 import {hashString} from '@cdo/apps/utils';
@@ -129,7 +125,6 @@ export interface InstructionsPrompt {
   prompt: string;
   /** Saved with what it generates, to tell a template change from an input change. */
   templateHash: string;
-  /** Absent when the prompt came from the fallback. */
   langfusePrompt?: LangfusePromptRef;
 }
 
@@ -137,7 +132,6 @@ export interface InstructionsPrompt {
 export const savedTemplateHash = (templateHash: string | undefined): string =>
   templateHash ?? FALLBACK_TEMPLATE_HASH;
 
-/** A Langfuse template that does not compile is reported and replaced by the fallback. */
 export function buildInstructionsPrompt(
   input: InstructionsPromptInput,
   template?: LangfusePromptTemplate
