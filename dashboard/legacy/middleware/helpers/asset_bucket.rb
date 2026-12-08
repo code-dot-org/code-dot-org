@@ -13,6 +13,12 @@ class AssetBucket < BucketHelper
     super(CDO.assets_s3_bucket, CDO.assets_s3_directory)
   end
 
+  # A link that reads one asset straight from S3, for callers that cannot pass the edge auth gate.
+  def presigned_get_url(encrypted_channel_id, filename, expires_in:)
+    owner_id, storage_app_id = get_storage_id_and_project_id(encrypted_channel_id)
+    AWS::S3.presigned_download_url(@bucket, s3_path(owner_id, storage_app_id, filename), expires_in: expires_in.to_i)
+  end
+
   def allowed_file_types
     # Only allow specific image and sound types to be uploaded by users.
     %w(.jpg .jpeg .gif .png .mp3 .wav .pdf .doc .docx .webp)

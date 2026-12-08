@@ -19,6 +19,9 @@ javabuilder_key_password: !Secret
 properties_encryption_key: !Secret
 puma_control_server_token: !Secret
 
+# Basic Auth credential for the edge gate (aws/cloudformation/edge-auth.js.erb), "username:password".
+edge_auth_credential: !Secret
+
 # Recaptcha (used on Forgot Password page.  Especially important for this to work on the BugCrowd adhoc)
 recaptcha_site_key: !Secret
 recaptcha_secret_key: !Secret

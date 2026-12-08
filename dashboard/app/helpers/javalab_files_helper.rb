@@ -1,3 +1,5 @@
+require 'cdo/edge_auth'
+
 module JavalabFilesHelper
   def self.upload_project_files(project_files, hostname, auth_token, upload_url)
     uri = URI.parse("#{upload_url}?Authorization=#{auth_token}")
@@ -105,8 +107,8 @@ module JavalabFilesHelper
     all_level_files["sources"] = sources
 
     # get starter assets
-    (level&.project_template_level&.starter_assets || level.starter_assets || []).map do |friendly_name, _|
-      assets[friendly_name] = generate_starter_asset_url(friendly_name, level)
+    (level&.project_template_level&.starter_assets || level.starter_assets || []).map do |friendly_name, uuid_name|
+      assets[friendly_name] = generate_starter_asset_url(friendly_name, level, uuid_name)
     end
     all_level_files["assetUrls"] = assets
 
@@ -120,14 +122,41 @@ module JavalabFilesHelper
     all_level_files
   end
 
+  # Java Builder serves every environment from one production stack and cannot
+  # hold the edge auth credential, so behind the gate it gets S3 links instead.
+  S3_URL_EXPIRY = 1.hour
+
+  def self.edge_auth_gated?
+    Cdo::EdgeAuth.gated_host?(CDO.dashboard_hostname)
+  end
+
   def self.generate_asset_url(filename, channel_id)
+    if edge_auth_gated? && (s3_url = asset_s3_url(channel_id, filename))
+      return s3_url
+    end
     prefix = get_dashboard_url_prefix
     prefix + "/v3/assets/" + channel_id + "/" + filename
   end
 
-  def self.generate_starter_asset_url(filename, level)
+  def self.generate_starter_asset_url(filename, level, uuid_name = nil)
+    return starter_asset_s3_url(uuid_name) if uuid_name && edge_auth_gated?
     prefix = get_dashboard_url_prefix
     prefix + "/level_starter_assets/" + ERB::Util.url_encode(level.name) + "/" + filename
+  end
+
+  # nil when the channel id does not decrypt; the caller falls back to the dashboard url.
+  def self.asset_s3_url(channel_id, filename)
+    AssetBucket.new.presigned_get_url(channel_id, filename, expires_in: S3_URL_EXPIRY)
+  rescue ArgumentError, OpenSSL::Cipher::CipherError
+    nil
+  end
+
+  def self.starter_asset_s3_url(uuid_name)
+    AWS::S3.presigned_download_url(
+      LevelStarterAssetsHelper::S3_BUCKET,
+      LevelStarterAssetsHelper.prefix(uuid_name),
+      expires_in: S3_URL_EXPIRY.to_i
+    )
   end
 
   def self.get_dashboard_url_prefix
@@ -173,6 +202,22 @@ module JavalabFilesHelper
   end
 
   def self.absolutize_asset_url(url)
+    if edge_auth_gated? && (s3_url = gated_asset_s3_url(url))
+      return s3_url
+    end
     url.match?(%r{\Ahttps?://}) ? url : get_dashboard_url_prefix + url
+  end
+
+  # An S3 link for a Lab2 asset path on this host, or nil for any other url.
+  def self.gated_asset_s3_url(url)
+    uri = URI.parse(url)
+    return nil unless uri.host.nil? || uri.host == CDO.dashboard_hostname
+    if (match = uri.path.match(%r{\A/v3/assets/(?<channel>[^/]+)/(?<file>[^/]+)\z}))
+      asset_s3_url(match[:channel], match[:file])
+    elsif (match = uri.path.match(%r{\A/level_starter_assets/[^/]+/uuid/(?<uuid_name>[^/]+)\z}))
+      starter_asset_s3_url(match[:uuid_name])
+    end
+  rescue URI::InvalidURIError
+    nil
   end
 end

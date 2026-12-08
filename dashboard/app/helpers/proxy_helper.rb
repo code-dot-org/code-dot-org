@@ -1,6 +1,7 @@
 require 'net/http'
 require 'uri'
 require 'cdo/safe_http'
+require 'cdo/edge_auth'
 
 # Helper which fetches the specified URL, optionally caching and following redirects.
 module ProxyHelper
@@ -38,7 +39,8 @@ module ProxyHelper
     end
 
     http = SafeHttp.http_client(url, resolved_ip_address)
-    media = http.request_get(SafeHttp.request_path(url))
+    # Headers are recomputed per hop, so a redirect off a gated host drops the credential.
+    media = http.request_get(SafeHttp.request_path(url), Cdo::EdgeAuth.headers_for(url))
 
     # generate content-type from file name if we weren't given one
     if media.content_type.nil?
@@ -107,7 +109,7 @@ module ProxyHelper
     end
 
     http = SafeHttp.http_client(url, resolved_ip_address)
-    response = http.request_head(SafeHttp.request_path(url))
+    response = http.request_head(SafeHttp.request_path(url), Cdo::EdgeAuth.headers_for(url))
 
     if response.is_a? Net::HTTPRedirection
       resolve_redirect_url(response['location'], allowed_hostname_suffixes: allowed_hostname_suffixes, redirect_limit: redirect_limit - 1)
