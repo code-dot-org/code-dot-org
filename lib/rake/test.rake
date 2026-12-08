@@ -173,7 +173,9 @@ namespace :test do
   end
 
   timed_task_with_logging :wait_for_test_server do
-    RakeUtils.wait_for_url CDO.studio_url('')
+    url = CDO.studio_url('')
+    # A 401 from the edge gate would otherwise count as the server being up.
+    RakeUtils.wait_for_url url, headers: Cdo::EdgeAuth.headers_for(url), require_ok: true
   end
 
   timed_task_with_logging ui_live: [

@@ -72,6 +72,19 @@ class MediaProxyControllerTest < ActionController::TestCase
     assert_equal IMAGE_DATA, response.body
   end
 
+  test "sends the edge auth credential to gated hosts only, per redirect hop" do
+    IPSocket.stubs(:getaddress).returns(PUBLIC_IP)
+    CDO.stubs(:edge_auth_credential).returns('engineer:hunter2')
+    gated_uri = 'https://levelbuilder-studio.code.org/blockly/media/foo.mp3'
+    basic = "Basic #{Base64.strict_encode64('engineer:hunter2')}"
+    stub_request(:get, gated_uri).with(headers: {'Authorization' => basic}).
+      to_return(status: 302, headers: {location: SOUND_URI})
+    stub_request(:get, SOUND_URI).to_return(body: IMAGE_DATA, headers: {content_type: 'audio/mpeg'})
+    get :get, params: {u: gated_uri}
+    assert_response :success
+    assert_requested(:get, SOUND_URI) {|request| !request.headers.key?('Authorization')}
+  end
+
   test "should fetch media from an allowlisted audio host" do
     IPSocket.stubs(:getaddress).returns(PUBLIC_IP)
     stub_request(:get, ANTHEM_URI).to_return(body: IMAGE_DATA, headers: {content_type: 'audio/mpeg'})

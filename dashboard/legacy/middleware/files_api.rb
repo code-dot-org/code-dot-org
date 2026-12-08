@@ -6,6 +6,7 @@ require 'sinatra/base'
 require 'cdo/sinatra'
 require 'cdo/image_moderation'
 require 'cdo/safe_http'
+require 'cdo/edge_auth'
 require 'net/http'
 require 'stringio'
 require 'uri'
@@ -1234,7 +1235,7 @@ class FilesApi < Sinatra::Base
 
     # Stream the body so we can enforce max_file_size before an arbitrarily large
     # payload is fully buffered (Content-Length may be missing or incorrect).
-    http.request_get(SafeHttp.request_path(url)) do |response|
+    http.request_get(SafeHttp.request_path(url), Cdo::EdgeAuth.headers_for(url)) do |response|
       if response.is_a?(Net::HTTPRedirection)
         redirect_target = response['location']
         raise URI::InvalidURIError.new if redirect_target.nil? || redirect_target.empty?
