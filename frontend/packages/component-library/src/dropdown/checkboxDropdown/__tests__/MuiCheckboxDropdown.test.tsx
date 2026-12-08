@@ -281,6 +281,33 @@ describe('Design System - MuiCheckboxDropdown', () => {
 
     expect(screen.getByLabelText('option1')).toBeDisabled();
     expect(screen.getByLabelText('option2')).toBeEnabled();
+    expect(screen.getByLabelText('option1').closest('li')).toHaveClass(
+      'disabledCheckboxRow',
+    );
+    expect(screen.getByLabelText('option2').closest('li')).not.toHaveClass(
+      'disabledCheckboxRow',
+    );
+  });
+
+  it('marks checked rows', () => {
+    render(<TestCheckboxDropdown initialValues={['option-2']} />);
+
+    expect(screen.getByLabelText('option1').closest('li')).not.toHaveClass(
+      'checkedRow',
+    );
+    expect(screen.getByLabelText('option2').closest('li')).toHaveClass(
+      'checkedRow',
+    );
+  });
+
+  it('pins the action row only when controls are shown', () => {
+    const root = () => document.getElementById('test-dropdown-dropdown');
+    const {unmount} = render(<TestCheckboxDropdown />);
+    expect(root()).toHaveClass('pinnedActions');
+    unmount();
+
+    render(<TestCheckboxDropdown hideControls />);
+    expect(root()).not.toHaveClass('pinnedActions');
   });
 
   it('names each checkbox by its value', () => {
