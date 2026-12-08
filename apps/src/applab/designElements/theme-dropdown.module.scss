@@ -1,5 +1,5 @@
-// Doubled to increase specificity vs. the normal custom-dropdown styling.
-.themeDropdown.themeDropdown {
+// Outranks MuiCustomDropdown's (0,2,0) root margin and form-field width.
+.themeDropdown.themeDropdown:global(.MuiFormControl-root) {
   width: 100%;
   margin-bottom: 8px;
 
