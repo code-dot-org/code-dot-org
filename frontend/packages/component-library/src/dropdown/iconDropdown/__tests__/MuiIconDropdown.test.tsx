@@ -225,6 +225,28 @@ describe('Design System - MuiIconDropdown', () => {
 
     expect(screen.getByText('option1').closest('button')).toBeDisabled();
     expect(screen.getByText('option2').closest('button')).toBeEnabled();
+    expect(screen.getByText('option1').closest('li')).toHaveClass(
+      'disabledRow',
+    );
+    expect(screen.getByText('option2').closest('li')).not.toHaveClass(
+      'disabledRow',
+    );
+  });
+
+  it('marks the selected row', () => {
+    render(
+      <TestIconDropdown
+        labelText="Rows label"
+        selectedOption={allOptions[1]}
+      />,
+    );
+
+    const rows = screen.getAllByRole('listitem', {hidden: true});
+    expect(rows.map(row => row.classList.contains('selectedRow'))).toEqual([
+      false,
+      true,
+      false,
+    ]);
   });
 
   it('renders a read-only dropdown as a disabled trigger', () => {

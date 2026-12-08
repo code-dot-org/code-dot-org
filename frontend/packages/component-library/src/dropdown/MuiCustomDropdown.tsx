@@ -43,7 +43,8 @@ export interface MuiCustomDropdownProps extends AriaAttributes {
   name: string;
   /**
    * Class on the root, a MUI FormControl. The wrapper's root rules carry two
-   * classes, so `.yourClass.yourClass` beats them.
+   * classes, so `.yourClass.yourClass` only ties them; three, such as
+   * `.yourClass.yourClass:global(.MuiFormControl-root)`, win in any order.
    */
   className?: string;
   /**
@@ -70,8 +71,8 @@ export interface MuiCustomDropdownProps extends AriaAttributes {
    */
   menuVerticalPlacement?: MuiCustomDropdownMenuVerticalPlacement;
   /**
-   * Disables the trigger and dims it and the helper text. The label keeps
-   * its colour.
+   * Disables the trigger and dims it; a field trigger dims the helper text
+   * too. The label keeps its colour.
    * @default false
    */
   disabled?: boolean;
@@ -130,8 +131,8 @@ export interface MuiCustomDropdownProps extends AriaAttributes {
   helperIcon?: FontAwesomeV6IconProps;
   /**
    * Error text below the trigger, in place of `helperMessage`, after a
-   * `circle-exclamation` icon. Draws the error border, except on `gray` or
-   * `readOnly`.
+   * `circle-exclamation` icon. On a field trigger, draws the error border,
+   * except on `gray` or `readOnly`.
    */
   errorMessage?: string;
   /**
