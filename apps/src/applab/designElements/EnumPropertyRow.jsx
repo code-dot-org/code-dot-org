@@ -1,4 +1,4 @@
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import {Box} from '@mui/material';
 import PropTypes from 'prop-types';
 import React from 'react';

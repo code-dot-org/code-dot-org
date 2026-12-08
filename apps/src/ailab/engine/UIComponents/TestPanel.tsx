@@ -1,6 +1,6 @@
 /* Panel for trying a trained model on new inputs. */
 
-import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import TextField from '@code-dot-org/component-library/textField';
 import {Button, Typography} from '@mui/material';

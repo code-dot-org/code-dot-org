@@ -4,7 +4,7 @@
  * dashboard the section lives in the section_id query param, on the teacher
  * dashboard it is a segment of the route.
  */
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';

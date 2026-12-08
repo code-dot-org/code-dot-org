@@ -1,5 +1,5 @@
-/* Double class ensures it takes precedence over the SimpleDropdown css */
-.dropdownContainer.dropdownContainer label {
+/* Three classes outrank the dropdown wrapper's (0,3,0) styleAsFormField width. */
+.dropdownContainer.dropdownContainer.dropdownContainer label {
   min-width: 10rem;
   width: auto;
 }
