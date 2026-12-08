@@ -19,7 +19,7 @@
   }
 
   .timeDropdown {
-    > div::after {
+    > div > :global(.MuiNativeSelect-icon) {
       display: none;
     }
 
@@ -28,7 +28,9 @@
       inset-inline-start: unset;
     }
 
-    > div > select {
+    // Outranks MuiNativeSelect's (0,5,0) start padding for a small adorned select.
+    > :global(.MuiInputBase-sizeSmall.MuiInputBase-adornedStart)
+      > select:global(.MuiNativeSelect-select) {
       padding-inline-start: 1rem;
     }
   }

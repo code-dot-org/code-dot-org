@@ -39,7 +39,8 @@
   box-sizing: border-box;
 }
 
-.categoryDropdown {
+// Outranks the MuiFormControl root's margin.
+label.categoryDropdown {
   margin-bottom: 10px;
 }
 

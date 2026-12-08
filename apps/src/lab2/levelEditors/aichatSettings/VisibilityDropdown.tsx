@@ -1,4 +1,4 @@
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import React, {useContext} from 'react';
 
 import {AiCustomizations, Visibility} from '@cdo/apps/aichatLab/types';
