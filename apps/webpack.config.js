@@ -20,6 +20,7 @@ const circularDependencies = require('./circular_dependencies.json');
 const envConstants = require('./envConstants');
 const {
   DEV_SERVER_PORT,
+  DEV_SERVER_CLIENT,
   nodeModulesToTranspile,
   NODE_POLYFILL_PROVIDE,
   NODE_POLYFILL_FALLBACK,
@@ -561,9 +562,7 @@ function createWebpackConfig({
             '.preview.localhost.codeaiprojects.org',
             'localhost.codeaiprojects.org',
           ],
-          // The `:0` in this URL tells the client to use the page's own port.
-          // Behind a proxy such as Codespaces that is not WEBPACK_DEV_SERVER_PORT.
-          client: {overlay: false, webSocketURL: 'auto://0.0.0.0:0/ws'},
+          client: DEV_SERVER_CLIENT,
           port: WEBPACK_DEV_SERVER_PORT,
           proxy: [
             {

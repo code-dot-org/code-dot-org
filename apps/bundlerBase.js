@@ -22,6 +22,13 @@ const p = (...paths) => path.resolve(__dirname, ...paths);
 
 const DEV_SERVER_PORT = 9000;
 
+// The `:0` in this URL tells the client to use the page's own port.
+// Behind a proxy such as Codespaces that is not DEV_SERVER_PORT.
+const DEV_SERVER_CLIENT = {
+  overlay: false,
+  webSocketURL: 'auto://0.0.0.0:0/ws',
+};
+
 // webpack bundles apps/ unless a run opts into rspack.  Kept here, with
 // a test on the default, because a one-token change to it silently
 // swaps which bundler builds production assets.
@@ -411,6 +418,7 @@ function isKnownCycle(paths) {
 
 module.exports = {
   DEV_SERVER_PORT,
+  DEV_SERVER_CLIENT,
   DEFAULT_BUNDLER,
   BUNDLERS,
   resolveBundler,

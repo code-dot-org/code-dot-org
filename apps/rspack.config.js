@@ -38,6 +38,7 @@ const ReactRefreshTypeScript = require('react-refresh-typescript');
 const envConstants = require('./envConstants');
 const {
   DEV_SERVER_PORT,
+  DEV_SERVER_CLIENT,
   devtool,
   APPLICATION_ALIASES,
   LOCALE_ALIASES,
@@ -785,9 +786,7 @@ function createRspackConfig({
             '.preview.localhost.codeprojects.org',
             'localhost.codeprojects.org',
           ],
-          // The `:0` in this URL tells the client to use the page's own port.
-          // Behind a proxy such as Codespaces that is not DEV_SERVER_PORT.
-          client: {overlay: false, webSocketURL: 'auto://0.0.0.0:0/ws'},
+          client: DEV_SERVER_CLIENT,
           port: DEV_SERVER_PORT,
           proxy: [
             {
