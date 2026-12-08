@@ -11,8 +11,8 @@ import {MuiActionDropdown} from '@code-dot-org/component-library/dropdown/action
 
 It renders the legacy DOM on `MuiCustomDropdown`: a MUI `FormControl` root
 with `id="<name>-dropdown"` and `data-dropdown-root`, the trigger
-(`id="<name>-dropdown-button"`), the in-place menu `div`, always mounted, and
-the helper or error text in a `FormHelperText`.
+(`id="<name>-dropdown-button"`) and the in-place menu `div`, always
+mounted. It takes no helper or error text.
 The trigger is a MUI `IconButton`, or a `Button` with `useIconButton={false}`,
 styled by `triggerButtonProps`. The menu is a `ul` of `li > button` rows, each
 with its icon, label and optional DSCO `Tags`; choosing an enabled row calls
