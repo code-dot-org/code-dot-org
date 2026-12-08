@@ -1,4 +1,4 @@
-import {ActionDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiActionDropdown as ActionDropdown} from '@code-dot-org/component-library/dropdown';
 import {shallow} from 'enzyme'; // eslint-disable-line no-restricted-imports
 import $ from 'jquery';
 import React from 'react';
