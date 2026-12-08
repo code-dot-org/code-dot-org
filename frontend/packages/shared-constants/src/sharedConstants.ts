@@ -141,70 +141,10 @@ export const PostMilestoneMode = {
   "final_level_only": "final_level_only"
 } as const;
 
-export const AlwaysPublishableProjectTypes = [
-  "artist",
-  "frozen",
-  "playlab",
-  "gumball",
-  "iceage",
-  "infinity",
-  "minecraft_adventurer",
-  "minecraft_designer",
-  "minecraft_hero",
-  "minecraft_aquatic",
-  "starwars",
-  "starwarsblocks",
-  "starwarsblocks_hour",
-  "flappy",
-  "bounce",
-  "sports",
-  "basketball",
-  "artist_k1",
-  "playlab_k1",
-  "dance",
-  "poetry",
-  "poetry_hoc",
-  "thebadguys",
+export const AllPublishableProjectTypes = [
   "music",
   "pythonlab",
   "quest_builder"
-] as const;
-
-export const AllPublishableProjectTypes = [
-  "artist",
-  "frozen",
-  "playlab",
-  "gumball",
-  "iceage",
-  "infinity",
-  "minecraft_adventurer",
-  "minecraft_designer",
-  "minecraft_hero",
-  "minecraft_aquatic",
-  "starwars",
-  "starwarsblocks",
-  "starwarsblocks_hour",
-  "flappy",
-  "bounce",
-  "sports",
-  "basketball",
-  "artist_k1",
-  "playlab_k1",
-  "dance",
-  "poetry",
-  "poetry_hoc",
-  "thebadguys",
-  "music",
-  "pythonlab",
-  "quest_builder",
-  "applab",
-  "gamelab",
-  "spritelab"
-] as const;
-
-export const ConditionallyPublishableProjectTypes = [
-  "applab",
-  "gamelab"
 ] as const;
 
 export const AbuseConstants = {
@@ -370,6 +310,10 @@ export const AiChatGeminiImageModelIds = [
 export const AiChatProviders = {
   "GOOGLE": "google",
   "OPENAI": "openai"
+} as const;
+
+export const AiChatRateLimitReasons = {
+  "DAILY_LIMIT": "daily_limit"
 } as const;
 
 export const AiChatProviderByModelId = {
@@ -693,6 +637,18 @@ export const AllowedHostnameSuffixes = [
   "hubblesite.org",
   "images-api.nasa.gov",
   "api.open-meteo.com",
+  "air-quality-api.open-meteo.com",
+  "archive-api.open-meteo.com",
+  "climate-api.open-meteo.com",
+  "ensemble-api.open-meteo.com",
+  "flood-api.open-meteo.com",
+  "geocoding-api.open-meteo.com",
+  "historical-forecast-api.open-meteo.com",
+  "marine-api.open-meteo.com",
+  "previous-runs-api.open-meteo.com",
+  "satellite-api.open-meteo.com",
+  "seasonal-api.open-meteo.com",
+  "single-runs-api.open-meteo.com",
   "api.weather.gov",
   "api.weatherapi.com",
   "api.openweathermap.org",

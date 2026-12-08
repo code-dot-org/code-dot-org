@@ -57,6 +57,8 @@ cookbooks
 dashboard/test
 dashboard/vendor
 lib/rake
+# dashboard/Rakefile imports it.
+!lib/rake/sql_users.rake
 lib/test
 pegasus
 shared/Rakefile
