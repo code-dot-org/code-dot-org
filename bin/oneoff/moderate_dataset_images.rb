@@ -80,7 +80,12 @@ usages.each_key {|url| queue << url}
 total = queue.size
 Array.new(THREADS) do
   Thread.new do
-    while (url = (queue.pop(true) rescue nil))
+    loop do
+      url = begin
+        queue.pop(true)
+      rescue ThreadError
+        break
+      end
       result =
         begin
           data, type = fetch(url)
@@ -113,7 +118,7 @@ end
 puts "\nVerdicts (distinct URLs): #{results.values.map {|r| r[:verdict]}.tally}"
 puts "\nFlagged:"
 results.select {|_, r| r[:verdict] == 'flagged'}.each do |url, r|
-  puts "  #{usages[url].map {|n, c, l| "#{n} / #{l}"}.uniq.join('; ')}  [#{r[:detail]}]\n    #{url}"
+  puts "  #{usages[url].map {|n, _column, l| "#{n} / #{l}"}.uniq.join('; ')}  [#{r[:detail]}]\n    #{url}"
 end
 puts "\nErrors by reason:"
 results.values.select {|r| r[:verdict] == 'error'}.map {|r| r[:detail].sub(/\d{3}\z/) {|c| c}}.tally.sort_by {|_, c| -c}.first(15).each {|d, c| puts "  #{c}\t#{d}"}
