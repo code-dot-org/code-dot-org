@@ -8,6 +8,10 @@
 
 .controlDropdown {
   flex: 1 1 0;
-  min-width: 0;
   width: auto;
+}
+
+// Outranks MuiIconDropdown's root min-width: auto at two classes.
+.controlDropdown.controlDropdown {
+  min-width: 0;
 }

@@ -1,5 +1,5 @@
 import Alert from '@code-dot-org/component-library/alert';
-import {ActionDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiActionDropdown as ActionDropdown} from '@code-dot-org/component-library/dropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {Typography, Button as MuiButton} from '@mui/material';
 import classNames from 'classnames';
