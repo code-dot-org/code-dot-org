@@ -44,6 +44,34 @@ class JavalabFilesHelperTest < ActiveSupport::TestCase
     assert_equal "https://example.com/song.mp3", files["assetUrls"]["song.mp3"]
   end
 
+  test 'behind the edge auth gate, assets are presigned S3 links' do
+    CDO.stubs(:dashboard_hostname).returns('test-studio.code.org')
+    AssetBucket.any_instance.stubs(:presigned_get_url).
+      with(CHANNEL_ID, 'uuid-1.png', expires_in: JavalabFilesHelper::S3_URL_EXPIRY).
+      returns('https://cdo-v3-assets.s3.amazonaws.com/signed-asset')
+    AWS::S3.stubs(:presigned_download_url).
+      with(LevelStarterAssetsHelper::S3_BUCKET, 'starter_assets/uuid-2.png', expires_in: 3600).
+      returns('https://cdo-v3-assets.s3.amazonaws.com/signed-starter')
+    @level.add_starter_asset!("dog.png", "uuid-2.png")
+    stub_main_json(
+      {
+        source: {
+          "Main.java" => {text: "class Main {}", isVisible: true},
+          "cat.png" => {text: "", isVisible: true, url: "/v3/assets/#{CHANNEL_ID}/uuid-1.png"},
+          "bird.png" => {text: "", isVisible: true, url: "https://test-studio.code.org/level_starter_assets/#{@level.name}/uuid/uuid-2.png"},
+          "song.mp3" => {text: "", isVisible: true, url: "https://example.com/song.mp3"},
+        }
+      }.to_json
+    )
+
+    files = JavalabFilesHelper.get_project_files(CHANNEL_ID, @level.id)
+
+    assert_equal 'https://cdo-v3-assets.s3.amazonaws.com/signed-asset', files["assetUrls"]["cat.png"]
+    assert_equal 'https://cdo-v3-assets.s3.amazonaws.com/signed-starter', files["assetUrls"]["bird.png"]
+    assert_equal 'https://cdo-v3-assets.s3.amazonaws.com/signed-starter', files["assetUrls"]["dog.png"]
+    assert_equal "https://example.com/song.mp3", files["assetUrls"]["song.mp3"]
+  end
+
   test 'get_project_files leaves a url-free legacy main.json semantically unchanged' do
     main_json = {
       source: {
