@@ -55,7 +55,6 @@ const SaveTreeImageMenu = ({
   }, []);
 
   const saveImage = async (save: (image: Blob) => void | Promise<void>) => {
-    // An ActionDropdown stays open after a choice.
     closeMenu(triggerRef.current!);
     triggerRef.current!.focus();
     try {

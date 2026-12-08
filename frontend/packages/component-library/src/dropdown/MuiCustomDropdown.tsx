@@ -359,8 +359,8 @@ const MuiCustomDropdown: React.FunctionComponent<MuiCustomDropdownProps> = ({
     />
   );
 
-  // The legacy helper dims only with the field trigger.
-  const helperDisabled = !useButtonTrigger && (disabled || readOnly);
+  // The legacy helper dims only with the field trigger, and read-only wins.
+  const helperDisabled = !useButtonTrigger && disabled && !readOnly;
 
   return (
     <FormControl
