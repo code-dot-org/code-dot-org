@@ -43,6 +43,7 @@ describe('externalFileContents', () => {
 
     const contents = await loadExternalFileContents(source);
 
+    // jsdom serves from localhost, which is not behind the edge gate.
     expect(fetchMock).toHaveBeenCalledWith(
       '/v3/assets/channel-id/uuid-1.jpeg',
       {credentials: 'omit'}
