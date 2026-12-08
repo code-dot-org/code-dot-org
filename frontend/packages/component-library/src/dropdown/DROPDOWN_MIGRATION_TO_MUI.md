@@ -1347,7 +1347,7 @@ Where Execute departs from this part:
 Consumers: all 42 files moved, in four stacked PRs cut by directory, not
 the four of Consumer chunks cut by component. No chunk was assigned
 `lab2/.../Backpack/backpackFileFilters.ts`, a type-only `IconDropdownOption`
-import, so the sweep missed it; PR 2 moves it to
+import, so the sweep missed it; #77612 moves it to
 `MuiIconDropdownOption as IconDropdownOption`, the codemod's rewrite. With it
 moved, the four status rows are Migrated, behavior pending, and the ESLint
 rule bans the legacy names. The four dual-import files keep

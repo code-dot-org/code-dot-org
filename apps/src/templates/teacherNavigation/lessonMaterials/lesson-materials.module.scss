@@ -113,8 +113,8 @@
   align-items: center;
 }
 
-// Two classes outrank FormControl's emotion margin; the wrapper's reset ties and loads first.
-.viewOptionsDropdown.viewOptionsDropdown {
+// Outranks the wrapper's (0,2,0) root margin: 0 in any load order.
+.viewOptionsDropdown.viewOptionsDropdown:global(.MuiFormControl-root) {
   margin-left: 16px;
 
   & li {
