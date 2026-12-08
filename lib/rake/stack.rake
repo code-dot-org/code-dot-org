@@ -15,6 +15,7 @@ namespace :stack do
         frontends: ENV.fetch('FRONTENDS', nil),
         domain: ENV.fetch('DOMAIN', nil),
         cdn_enabled: ENV.fetch('CDN_ENABLED', nil),
+        edge_auth: ENV.fetch('EDGE_AUTH', nil),
         commit: ENV.fetch('COMMIT', nil)
       )),
       log: CDO.log,
@@ -54,7 +55,7 @@ Note: Consumes AWS resources until `adhoc:stop` is called.'
   end
 
   # Managed resource stacks other than the Code.org application.
-  simple_stacks = %I(lambda alerting)
+  simple_stacks = %I(lambda alerting edge-auth)
   rack_stacks = %I(ami data)
   other_stacks = %I(vpc iam)
   (other_stacks + rack_stacks + simple_stacks).each do |stack|

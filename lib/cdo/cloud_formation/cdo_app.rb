@@ -39,6 +39,9 @@ module Cdo::CloudFormation
     # number of seconds to configure as Time To Live for DNS record
     DNS_TTL = 60
 
+    # Environments whose CloudFront distributions sit behind the shared Basic Auth gate.
+    EDGE_AUTH_ENVIRONMENTS = %i[levelbuilder test staging adhoc].freeze
+
     attr_reader :daemon
 
     # Struct providing arbitrary configuration options used by the template.
@@ -54,21 +57,25 @@ module Cdo::CloudFormation
       super
       options = @options = OpenStruct.new(options)
 
+      options.cdn_enabled = self.class.parse_flag(options.cdn_enabled)
+      options.edge_auth = self.class.parse_flag(options.edge_auth)
+
       # For adhoc stacks only (for now), preserve initial options via 'Op:' CloudFormation tags
-      if rack_env?(:adhoc)
-        read_existing_stack_op_tags.each {|key, val| options[key] = val if options[key].nil?}
-      end
+      existing_op_tags = rack_env?(:adhoc) ? read_existing_stack_op_tags : {}
+      existing_op_tags.each {|key, val| options[key] = val if options[key].nil?}
 
       # Various option defaults.
       options.frontends     ||= rack_env?(:production)
       options.database      ||= [:staging, :test, :levelbuilder, :production].include?(rack_env)
       options.load_balancer ||= !rack_env?(:adhoc) || options.frontends
       options.alarms        ||= !rack_env?(:adhoc)
-      options.cdn_enabled   ||= !rack_env?(:adhoc)
+      # Adhocs default to CloudFront because the edge auth gate runs there.
+      options.cdn_enabled = true if options.cdn_enabled.nil?
       options.branch        ||= (rack_env?(:adhoc) ? RakeUtils.git_branch : rack_env)
       options.commit        ||= `git ls-remote origin #{branch}`.split.first
       options.domain        ||= DOMAIN
       options.console       ||= rack_env?(:production)
+      apply_edge_auth_defaults!(existing_stack: existing_op_tags.any?)
 
       stack_name << "-#{branch}" if stack_name == 'adhoc'
       raise "Stack name must not include 'dashboard'" if stack_name.include?('dashboard')
@@ -83,6 +90,17 @@ module Cdo::CloudFormation
       log_resource_filter.push 'FrontendLaunchConfig', 'ASGCount'
       tags.push(key: 'environment', value: rack_env)
       tags.push(key: 'owner', value: Aws::STS::Client.new.get_caller_identity.arn) if rack_env?(:adhoc)
+    end
+
+    # Interprets a CLI or environment flag; nil means unspecified.
+    def self.parse_flag(value)
+      return value if value.nil? || value == true || value == false
+      !value.to_s.strip.match?(/\A(0|false|off|no|)\z/i)
+    end
+
+    # True when this stack's CloudFront distribution is behind the edge auth gate.
+    def edge_auth?
+      !!(options.edge_auth && options.cdn_enabled)
     end
 
     def render(*)
@@ -228,7 +246,8 @@ To specify an alternate branch name, run `rake adhoc:start branch=BRANCH`."
           AcmCertificateArn: certificate_arn,
           MinimumProtocolVersion: 'TLSv1.2_2021',
           SslSupportMethod: 'sni-only'
-        }
+        },
+        edge_auth: edge_auth?
       )
     end
 
@@ -248,6 +267,26 @@ To specify an alternate branch name, run `rake adhoc:start branch=BRANCH`."
       {}
     end
 
+    private def apply_edge_auth_defaults!(existing_stack:)
+      unless EDGE_AUTH_ENVIRONMENTS.include?(rack_env.to_sym)
+        raise "Edge auth is not available in the #{rack_env} environment" if options.edge_auth
+        options.edge_auth = false
+        return
+      end
+
+      if options.edge_auth == false
+        raise 'EDGE_AUTH=off is permitted only for adhoc stacks' unless rack_env?(:adhoc)
+        CDO.log.warn "#{stack_name}: edge auth is off; this adhoc is reachable without the shared credential."
+        return
+      end
+      options.edge_auth = true
+      return if options.cdn_enabled
+
+      message = "#{stack_name}: edge auth requires CloudFront, but CDN_ENABLED is off."
+      raise "#{message} Enable the CDN, or set EDGE_AUTH=off to create an ungated adhoc." unless existing_stack
+      CDO.log.warn "#{message} This existing stack stays ungated; run `rake adhoc:cdn:start` to gate it."
+    end
+
     private def get_binding
       binding
     end
@@ -260,6 +299,7 @@ To specify an alternate branch name, run `rake adhoc:start branch=BRANCH`."
       tags.push(key: 'Op:Database', value: options.database.to_s)
       tags.push(key: 'Op:Frontends', value: options.frontends.to_s)
       tags.push(key: 'Op:CdnEnabled', value: options.cdn_enabled.to_s)
+      tags.push(key: 'Op:EdgeAuth', value: options.edge_auth.to_s)
       tags.push(key: 'Op:Alarms', value: options.alarms.to_s)
     end
   end
