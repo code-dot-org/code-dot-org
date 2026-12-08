@@ -692,13 +692,16 @@ consumers, and eslint and stylelint were clean on the touched files.
 Parity: the thirteen twins passed the Execute gate. The sweep changed no
 wrapper, override or story, so the gate was not re-run.
 
-Apps parity: skipped. No local studio was reachable during the sweep, so
-every consumer stylesheet change is reasoned from specificity, not
-measured. The chunks' samples (`/users/edit`, App Lab design mode, the
-aichat compare-models dialog, the workshop form and nav, the neighborhood
-maze generator, the predict settings editor, the I18n footer in Light and
-`music-black`, the sign-up finish pages, school info, the teacher nav, the
-student snapshot header, the bulk US-state modal) still need a look.
+Apps parity: checked after the sweep against Rails, with the stack's base
+(legacy) and tip (MUI) apps builds loading the same pages in Chrome. Of 92
+dropdowns on 44 pages, all but one matched pixel for pixel, at rest and
+hovered, in Light, Lab2 Dark and the dark small footer. The teacher panel's
+sort dropdown sat 2px low: its `display: block` root put the inline
+`FormLabel` on a taller line box, so the label text is now a block, as
+legacy's was. Keyboard focus on a workshop session select shows the black
+focus border kept in that chunk. Not reached locally: the aichat
+compare-models dialog, the tutor gallery, the neighborhood maze generator
+and the screens behind AI endpoints, LTI sync and featured projects.
 
 Codemod: it rewrote the imports of all 78 sources. Hand work:
 
