@@ -11,12 +11,8 @@ import {Checkpoint, LevelStep, Pathway, PathwayProjectInfo} from '../types';
 
 import {evidenceLevelLines} from './evidenceLevels';
 import {labEnvironment} from './labEnvironments';
-import {
-  LangfusePromptTemplate,
-  PromptKey,
-  PromptVariables,
-  compilePrompt,
-} from './langfuse/prompt';
+import {PromptVariables, compilePrompt} from './langfuse/compilePrompt';
+import {LangfusePromptTemplate, PromptKey} from './langfuse/prompt';
 import {LangfusePromptRef} from './langfuse/trace';
 
 export const INSTRUCTIONS_PROMPT_KEY: PromptKey = 'step-instructions';
@@ -111,7 +107,7 @@ export const INSTRUCTIONS_PROMPT_FALLBACK = [
   'Return only the formatted box, with no preamble or commentary.',
 ].join('\n');
 
-const FALLBACK_TEMPLATE_HASH = hashTemplate(INSTRUCTIONS_PROMPT_FALLBACK);
+const FALLBACK_TEMPLATE_HASH = hashString(INSTRUCTIONS_PROMPT_FALLBACK);
 
 export const generatedInstructionsSchema = z.object({
   /** Markdown the student reads, in place of the authored instructions. */
@@ -137,10 +133,6 @@ export interface InstructionsPrompt {
   langfusePrompt?: LangfusePromptRef;
 }
 
-export function hashTemplate(template: string): string {
-  return hashString(template);
-}
-
 /** Instructions saved without a template hash were built from version 1. */
 export const savedTemplateHash = (templateHash: string | undefined): string =>
   templateHash ?? FALLBACK_TEMPLATE_HASH;
@@ -155,7 +147,7 @@ export function buildInstructionsPrompt(
     try {
       return {
         prompt: compilePrompt(template.text, variables).trimEnd(),
-        templateHash: hashTemplate(template.text),
+        templateHash: hashString(template.text),
         langfusePrompt: {name: template.name, version: template.version},
       };
     } catch (error) {

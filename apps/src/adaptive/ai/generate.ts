@@ -33,6 +33,7 @@ import {
   startTrace,
 } from './langfuse/trace';
 import {ADAPTIVE_MODELS} from './models';
+import {isTimeout, withTimeout} from './withTimeout';
 
 const ADAPTIVE_AI_TIMEOUT_FLAG = 'adaptive-ai-timeout-seconds';
 
@@ -199,33 +200,4 @@ function getUsage(result: GatewayResult): TraceUsage | undefined {
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
-}
-
-const TIMEOUT_ERROR_NAME = 'AdaptiveTimeoutError';
-
-const isTimeout = (error: unknown) =>
-  error instanceof Error && error.name === TIMEOUT_ERROR_NAME;
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(
-      () =>
-        reject(
-          Object.assign(new Error(`timed out after ${ms}ms`), {
-            name: TIMEOUT_ERROR_NAME,
-          })
-        ),
-      ms
-    );
-    promise.then(
-      value => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      error => {
-        clearTimeout(timer);
-        reject(error);
-      }
-    );
-  });
 }

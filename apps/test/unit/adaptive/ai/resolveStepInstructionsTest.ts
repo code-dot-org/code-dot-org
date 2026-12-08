@@ -3,7 +3,6 @@ import {generate, moderateOutput} from '@cdo/apps/adaptive/ai/generate';
 import {
   INSTRUCTIONS_PROMPT_FALLBACK,
   buildInstructionsPrompt,
-  hashTemplate,
 } from '@cdo/apps/adaptive/ai/instructionsPrompt';
 import {fetchPromptTemplate} from '@cdo/apps/adaptive/ai/langfuse/prompt';
 import {resolveStepInstructions} from '@cdo/apps/adaptive/ai/resolveStepInstructions';
@@ -11,6 +10,7 @@ import {sendAiStaticFallbackUsed} from '@cdo/apps/adaptive/metricsHelpers';
 import {generateInputsHash} from '@cdo/apps/adaptive/progress/model';
 import {Checkpoint, LevelStep, Pathway} from '@cdo/apps/adaptive/types';
 import {AichatContext} from '@cdo/apps/aichat/types';
+import {hashString} from '@cdo/apps/utils';
 import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
 jest.mock('@cdo/apps/adaptive/ai/access', () => ({
@@ -41,7 +41,7 @@ const mockAvailable = isAdaptiveAiAvailable as jest.Mock;
 const mockGenerate = generate as jest.Mock;
 const mockModerateOutput = moderateOutput as jest.Mock;
 const mockFetchTemplate = fetchPromptTemplate as jest.Mock;
-const fallbackHash = hashTemplate(INSTRUCTIONS_PROMPT_FALLBACK);
+const fallbackHash = hashString(INSTRUCTIONS_PROMPT_FALLBACK);
 const langfuseTemplate = {
   text: 'Write for {{step_title}}.',
   name: 'adaptive/step-instructions',
@@ -219,6 +219,14 @@ describe('resolveStepInstructions', () => {
     expect(mockFetchTemplate).toHaveBeenCalledWith('step-instructions', 1);
   });
 
+  it('uses the fallback template without asking when the shell has no level', async () => {
+    mockGenerate.mockResolvedValue({});
+    await resolve({aichatContext: {...context, currentLevelId: null}}).result;
+
+    expect(mockFetchTemplate).not.toHaveBeenCalled();
+    expect(mockGenerate).toHaveBeenCalledTimes(1);
+  });
+
   it('compiles the Langfuse template, links the trace to its version, and saves its hash', async () => {
     mockFetchTemplate.mockResolvedValue(langfuseTemplate);
     mockGenerate.mockResolvedValue({
@@ -236,7 +244,7 @@ describe('resolveStepInstructions', () => {
       instructions: 'Fresh.',
       inputsHash: generateInputsHash('Write for Build.'),
       traceId: 'trace-1',
-      templateHash: hashTemplate(langfuseTemplate.text),
+      templateHash: hashString(langfuseTemplate.text),
     });
   });
 
@@ -259,7 +267,7 @@ describe('resolveStepInstructions', () => {
       generatedInstructions: {
         instructions: 'From Langfuse.',
         inputsHash: 'other',
-        templateHash: hashTemplate(langfuseTemplate.text),
+        templateHash: hashString(langfuseTemplate.text),
       },
     });
 

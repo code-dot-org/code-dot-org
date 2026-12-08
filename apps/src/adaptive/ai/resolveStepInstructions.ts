@@ -82,6 +82,7 @@ export async function resolveStepInstructions({
     return authoredInstructions;
   }
 
+  const levelId = aichatContext.currentLevelId;
   const {prompt, templateHash, langfusePrompt} = buildInstructionsPrompt(
     {
       pathway,
@@ -90,10 +91,9 @@ export async function resolveStepInstructions({
       project: {...projectInfo, sourceCode: summarizeProjectFiles(sources)},
       fallback: authoredInstructions,
     },
-    await fetchPromptTemplate(
-      INSTRUCTIONS_PROMPT_KEY,
-      aichatContext.currentLevelId
-    )
+    levelId === null
+      ? undefined
+      : await fetchPromptTemplate(INSTRUCTIONS_PROMPT_KEY, levelId)
   );
   const inputsHash = generateInputsHash(prompt);
   const sendGenerated = (result: {

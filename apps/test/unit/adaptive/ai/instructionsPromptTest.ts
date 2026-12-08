@@ -3,7 +3,6 @@ import {
   InstructionsPromptInput,
   buildInstructionsPrompt,
   generatedInstructionsSchema,
-  hashTemplate,
   savedTemplateHash,
 } from '@cdo/apps/adaptive/ai/instructionsPrompt';
 import {labEnvironment} from '@cdo/apps/adaptive/ai/labEnvironments';
@@ -11,6 +10,7 @@ import {summarizeProjectFiles} from '@cdo/apps/adaptive/project/summarizeProject
 import {Checkpoint, LevelStep, Pathway, Skill} from '@cdo/apps/adaptive/types';
 import {codeBlock} from '@cdo/apps/codebridge/utils/codeBlock';
 import {ProjectFileType} from '@cdo/apps/lab2/types';
+import {hashString} from '@cdo/apps/utils';
 
 const mockLogError = jest.fn();
 jest.mock('@cdo/apps/lab2/Lab2Registry', () => ({
@@ -238,7 +238,7 @@ describe('buildInstructionsPrompt', () => {
 
     expect(built).toEqual({
       prompt: 'Help with Build the header in "Cat Corner".',
-      templateHash: hashTemplate(
+      templateHash: hashString(
         'Help with {{step_title}} in "{{project_name}}".\n'
       ),
       langfusePrompt: {name: 'adaptive/step-instructions', version: 4},
@@ -254,7 +254,7 @@ describe('buildInstructionsPrompt', () => {
 
     expect(built).toEqual({
       prompt: legacyBuildInstructionsPrompt(fullInput),
-      templateHash: hashTemplate(INSTRUCTIONS_PROMPT_FALLBACK),
+      templateHash: hashString(INSTRUCTIONS_PROMPT_FALLBACK),
     });
     expect(mockLogError).toHaveBeenCalledWith(
       'Adaptive prompt template did not compile',
@@ -302,7 +302,7 @@ describe('buildInstructionsPrompt', () => {
 describe('savedTemplateHash', () => {
   it('counts instructions saved without a template hash as made from the fallback', () => {
     expect(savedTemplateHash(undefined)).toBe(
-      hashTemplate(INSTRUCTIONS_PROMPT_FALLBACK)
+      hashString(INSTRUCTIONS_PROMPT_FALLBACK)
     );
     expect(savedTemplateHash('abc')).toBe('abc');
   });
