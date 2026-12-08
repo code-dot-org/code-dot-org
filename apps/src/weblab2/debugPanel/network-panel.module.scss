@@ -96,7 +96,8 @@
 
 .sortDropdown.sortDropdown {
   // hide the label text in the sort dropdown to show icon-only
-  > button > span {
+  // The field trigger sits inside MUI's InputBase root.
+  > :global(.MuiInputBase-root) > button > span {
     display: none;
   }
 }

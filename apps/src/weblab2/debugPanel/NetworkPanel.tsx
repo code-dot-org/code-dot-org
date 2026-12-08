@@ -1,5 +1,5 @@
-import {IconDropdown} from '@code-dot-org/component-library/dropdown';
-import {IconDropdownOption} from '@code-dot-org/component-library/dropdown/iconDropdown';
+import {MuiIconDropdown as IconDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiIconDropdownOption as IconDropdownOption} from '@code-dot-org/component-library/dropdown/iconDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {Typography, IconButton as MuiIconButton, Tooltip} from '@mui/material';
 import {isEqual} from 'lodash';

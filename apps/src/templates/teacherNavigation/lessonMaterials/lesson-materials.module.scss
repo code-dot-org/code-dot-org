@@ -113,7 +113,8 @@
   align-items: center;
 }
 
-.viewOptionsDropdown {
+// Two classes outrank FormControl's emotion margin; the wrapper's reset ties and loads first.
+.viewOptionsDropdown.viewOptionsDropdown {
   margin-left: 16px;
 
   & li {
