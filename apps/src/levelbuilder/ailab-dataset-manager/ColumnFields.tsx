@@ -108,6 +108,7 @@ const ColumnFields: React.FunctionComponent<ColumnFieldsProps> = ({
                     )
                   }
                   size="s"
+                  className={styles.type}
                 />
               </td>
               <td>

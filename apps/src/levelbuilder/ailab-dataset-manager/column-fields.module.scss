@@ -2,19 +2,29 @@
   typography;
 
 .columns {
-  @include typography.body-three;
   width: 100%;
+  margin: 0;
   border-collapse: collapse;
   // Keeps the type dropdown at its full width when a cell has a long warning.
   table-layout: fixed;
-  color: var(--text-neutral-primary);
 
+  // Resets the site-wide th style.
   th,
   td {
+    @include typography.body-three;
+    margin: 0;
     padding: var(--spacing-p-xs) var(--spacing-p-s) var(--spacing-p-xs) 0;
+    border: none;
     border-bottom: 1px solid var(--borders-neutral-primary);
+    background-color: transparent;
     text-align: left;
-    vertical-align: top;
+    vertical-align: middle;
+  }
+
+  thead th {
+    @include typography.strong;
+    border-bottom-color: var(--borders-neutral-solid);
+    color: var(--text-neutral-secondary);
   }
 }
 
@@ -24,6 +34,12 @@
 
 .descriptionColumn {
   width: 40%;
+}
+
+// Duplicated class name to ensure precedence over the dropdown's own styles.
+.type.type {
+  width: 100%;
+  align-items: stretch;
 }
 
 // Duplicated class name to ensure precedence over MUI.
