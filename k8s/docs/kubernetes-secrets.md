@@ -2,9 +2,9 @@
 
 ## Tracing A Secret From AWS Secrets Manager To A Dashboard Kubernetes Pod
 
-Let's say we want to fetch `staging/cdo/db_writer` from our dashboard pod (aka "container")
+Let's say we want to fetch `staging/cdo/openai_student_learning_api_key` from our dashboard pod (aka "container")
 
-1. In AWS Secrets Manager we have: `staging/cdo/db_writer` ([`config.yml.erb`](../../config.yml.erb))
+1. In AWS Secrets Manager we have: `staging/cdo/openai_student_learning_api_key` ([`config.yml.erb`](../../config.yml.erb))
 1. In the Kubernetes cluster, we install the [External Secrets Operator (ESO)](https://external-secrets.io/) using helm+opentofu (see: [`cluster-infra-argocd/helm.tf`](../tofu/codeai-k8s/cluster-infra-argocd/helm.tf))
 1. In each Kubernetes namespace (staging/prod/levelbuilder/test/adhoc-*) we provision a namespace-scoped ESO `SecretStore` named `aws-secrets-manager-store` ([`infra/eso-per-envtype/templates/_envtype.tpl`](../tofu/codeai-k8s/cluster-infra-argocd/infra/eso-per-envtype/templates/_envtype.tpl))
 1. That `SecretStore` uses a dedicated Kubernetes service account for staging, tied to AWS via IRSA. (see: [`infra/eso-per-envtype/templates/_envtype.tpl`](../tofu/codeai-k8s/cluster-infra-argocd/infra/eso-per-envtype/templates/_envtype.tpl))
@@ -14,11 +14,11 @@ Let's say we want to fetch `staging/cdo/db_writer` from our dashboard pod (aka "
 1. OpenTofu provisions an `ExternalSecret` which configures the External Secrets Operator to periodically sync AWS secrets matching `staging/cdo/*` into Kubernetes Secret `cdo-external-secrets` (see: [`infra/eso-per-envtype/templates/_envtype.tpl`](../tofu/codeai-k8s/cluster-infra-argocd/infra/eso-per-envtype/templates/_envtype.tpl))
    - While syncing it rewrites keys to remove the `staging/cdo/` prefix from AWS Secrets Manager secret names
    - The sync refreshes every 5 minutes
-1. So now we have in our Kubernetes cluster in the `staging` namespace a Kubernetes Secret `cdo-external-secrets` with 50+ child keys, one of which is `db_writer`
-1. When a dashboard pod launches, its manifest specifies that Kubernetes secret `cdo-external-secrets`'s sub-keys, including `db_writer`, will be mapped onto its environment variables, each with a `CDO_` prefix. (see: [`_dashboard.yaml`](../helm/templates/dashboard/_dashboard.yaml))
-1. Therefore, the `db_writer` key from `cdo-external-secrets` will be available as the `CDO_db_writer` env var inside the pod.
+1. So now we have in our Kubernetes cluster in the `staging` namespace a Kubernetes Secret `cdo-external-secrets` with 50+ child keys, one of which is `openai_student_learning_api_key`
+1. When a dashboard pod launches, its manifest specifies that Kubernetes secret `cdo-external-secrets`'s sub-keys, including `openai_student_learning_api_key`, will be mapped onto its environment variables, each with a `CDO_` prefix. (see: [`_dashboard.yaml`](../helm/templates/dashboard/_dashboard.yaml))
+1. Therefore, the `openai_student_learning_api_key` key from `cdo-external-secrets` will be available as the `CDO_openai_student_learning_api_key` env var inside the pod.
 1. `CDO.*` in ruby reads from `CDO_*` env variables. (see: [`lib/cdo.rb`](../../lib/cdo.rb))
-1. So in ruby running in the dashboard pod we now have `CDO.db_writer`.
+1. So in ruby running in the dashboard pod we now have `CDO.openai_student_learning_api_key`.
 
 ## Local Secrets Can Override AWS Secrets Manager Secrets
 

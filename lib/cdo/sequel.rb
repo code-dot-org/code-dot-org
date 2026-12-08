@@ -48,6 +48,20 @@ module Cdo
       writer_uri(CDO.pegasus_db_name)
     end
 
+    # The read-only connection URI for long-running queries against `database`.
+    #
+    # @param database [String] Database name.
+    # @return [String] e.g. "mysql2://reader:p%40ssword@reporting.example.com:3306/dashboard_production"
+    def self.reporting_uri(database)
+      mysql2_uri(
+        host: CDO.db_endpoint_proxy_reporting,
+        port: CDO.db_endpoint_proxy_reporting_port,
+        username: CDO.db_credential_reader['username'],
+        password: CDO.db_credential_reader['password'],
+        database: database
+      )
+    end
+
     # Create and return a Sequel::Database object, which represents a connection pool to a database and can be
     # used to query a database and/or issue other types of SQL statements.
     # https://sequel.jeremyevans.net/rdoc/classes/Sequel/Database.html
