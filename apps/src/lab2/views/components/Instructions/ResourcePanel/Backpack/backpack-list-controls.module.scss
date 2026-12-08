@@ -8,6 +8,10 @@
 
 .controlDropdown {
   flex: 1 1 0;
-  min-width: 0;
   width: auto;
+}
+
+// Outranks MuiIconDropdown's (0,2,0) root min-width: auto in any load order.
+.controlDropdown.controlDropdown:global(.MuiFormControl-root) {
+  min-width: 0;
 }

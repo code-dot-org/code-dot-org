@@ -1,5 +1,5 @@
 import {useDropdownContext} from '@code-dot-org/component-library/common/contexts';
-import {CustomDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiCustomDropdown as CustomDropdown} from '@code-dot-org/component-library/dropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {Tooltip} from '@mui/material';
 import classNames from 'classnames';
