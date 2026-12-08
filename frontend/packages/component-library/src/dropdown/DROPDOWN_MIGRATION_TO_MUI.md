@@ -1339,3 +1339,55 @@ Where Execute departs from this part:
 - `.agents/skills/design-system/SKILL.md` gets no "is migrating" line here.
   The file is outside the paths Execute edits; it still needs the line, by
   the first consumer PR at the latest.
+
+### Outcome (menu family)
+
+Consumers: 41 of the 42 files moved, in four stacked PRs cut by directory,
+not the four of Consumer chunks cut by component. One is left on the legacy
+names: `lab2/.../Backpack/backpackFileFilters.ts`, a type-only
+`IconDropdownOption` import from `dropdown/iconDropdown`. No chunk was
+assigned it, so the codemod never ran on it; a run rewrites it to
+`MuiIconDropdownOption as IconDropdownOption`. Until it moves, the four
+status rows stay In Progress and the ESLint rule is not added. The four
+dual-import files keep `MuiSimpleDropdown` and now have no legacy specifier.
+
+Verify: green apart from that file. Every chunk's jest tests passed (25
+suites, 176 tests), along with the neighbouring tests that render its
+consumers (all passing, none edited), and eslint and stylelint were clean on
+the touched files. No test or snapshot needed a change.
+
+Parity: the 51 twins passed the Execute gate. The sweep changed no wrapper,
+override or story, so the gate was not re-run.
+
+Apps parity: not checked. No local studio was reachable during the run, and
+a studio would have served the main checkout's build. The samples still to
+check are the AI Lab train panel features dropdown, the workshop form
+Basics dropdowns, the App Lab theme dropdown, the /catalog filters, the
+teacher sign-up "How did you hear about us" dropdown, the Lab2 backpack
+controls in Dark, the manage students tab, the rubric selectors, the
+progress v2 more-options and CSV menus, the teacher home section card and
+header, the lesson materials page and the Web Lab 2 Network sort.
+
+Codemod: it rewrote the imports of 41 files (37 sources, 4 tests), each to
+`MuiX as X`; JSX, ids, aria and class hooks are unchanged. The other 21
+assigned files, all tests, import no menu dropdown and were left alone.
+Hand work:
+
+- Seven consumer stylesheets, per the residue above. Root rules that tied
+  or lost to the wrapper's (0,2,0) root were raised (`trainPanel`,
+  `WorkshopForm`, `theme-dropdown`, `backpack-list-controls`,
+  `lesson-materials`). Child-combinator rules on the field trigger now go
+  through the InputBase root, `> :where(.MuiInputBase-root) > button`
+  (`trainPanel`, `WorkshopForm`, `signUpFlowStyles`, `network-panel`), and
+  menu rules that the InputBase root began to match now use
+  `> :where(.MuiInputBase-root) + div`.
+- `theme-dropdown.module.scss`: its tie with the wrapper's root `margin: 0`
+  was not in the "unaffected, checked" list above.
+- `CourseOverviewActionRowTest.tsx`: two comments named the DSCO
+  component; the one claiming options render only while open was false,
+  since the menu's children are always mounted.
+
+Found outside the moved files, not edited:
+
+- `quiz/builder/DisabledReason.tsx:13`: a comment still names
+  `ActionDropdown`.
