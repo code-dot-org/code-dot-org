@@ -1,25 +1,26 @@
 # Devcontainer
 
-A devcontainer is a development environment defined in the repository. The
-editor starts it from `devcontainer.json` and works inside it, so nothing
-needs to be installed on the host beyond Docker.
+A devcontainer represents the encapsulation of the CodeAI development environment in the form of a container image. All necessary developer tooling and operating system requirements are provided out of the box allowing for standardized development across a variety of host environments (including MacOS, Windows, and Linux).
 
-Open the repository in VS Code or Codespaces, or run `devcontainer up` from
-the repository root. Start the servers as `SETUP.md`, `apps/README.md` and
-`frontend/apps/studio/README.md` describe. Open
-<http://localhost-studio.code.org:9000> when the
-apps server starts. Edits under `apps/src` hot reload. The studio app in
-`frontend/` is at <http://localhost-studio.code.org:3000/frontend-studio>
-and hot reloads too.
+## Getting Started
 
-In a Codespace, open forwarded port 9000 from the Ports panel instead.
-`config/development.yml.erb` sets the studio hostname to that port's address,
-so links and redirects stay on it.
+Open the repository in VS Code or [Codespaces](https://github.com/codespaces/new), or run `devcontainer up` from
+the repository root to start locally. 
+
+Then, start the development servers of your choice (refer to README.md).
+
+## Codespace
+
+To view your running application, use the `Ports` tab in the Codespace VSCode interface. This will provide you with a URL to access your instance. By default, ports are private but may be changed to private to organization or public depending on your use case.
+
+## Hooks
 
 | When | What runs |
 | --- | --- |
-| Container creation | `on-create.sh` installs Git hooks. `update-content.sh` then pulls the Git LFS files, installs Yarn dependencies in `apps/` and `frontend/`, and runs the builds the dev servers repeat at start, so their caches are full. A Codespaces prebuild caches both, and a codespace made from one reruns `update-content.sh` for newer commits. |
-| Each devcontainer start | `post-start.sh` runs `rake build` with seeding and the apps and studio builds disabled. |
+| Container creation | `on-create.sh` installs Git hooks. `update-content.sh` then pulls the Git LFS files, installs Yarn dependencies in `apps/` and `frontend/`, and runs the builds the dev servers repeat at start, so their caches are warm. A Codespaces prebuild caches both, and a codespace made from one reruns `update-content.sh` for newer commits. |
+| Each devcontainer start | `post-start.sh` runs `rake build` with seeding. |
+
+## Stack
 
 Compose starts MySQL, Redis, and Silo. Silo emulates AWS S3 since
 devcontainers do not have access to AWS and CodeAI secrets. MySQL defaults
