@@ -237,7 +237,11 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
       // Read-only masks the error colours, as in the legacy dropdown.
       error={Boolean(errorMessage) && !readOnly}
     >
-      {isLabelVisible && <FormLabel component="span">{labelText}</FormLabel>}
+      {isLabelVisible && (
+        <FormLabel component="span" className={styles.label}>
+          {labelText}
+        </FormLabel>
+      )}
 
       <NativeSelect
         input={

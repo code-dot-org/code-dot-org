@@ -37,6 +37,12 @@
   text-overflow: ellipsis;
 }
 
+// Legacy's label text is a block. An inline span in a consumer's
+// `display: block` root sits on a taller line box and drops the select 2px.
+.label:global(.MuiFormLabel-root) {
+  display: block;
+}
+
 // The legacy arrow div. The chevron takes its weight from the label through
 // this inherited font, and the select sits on a line box this font sets.
 .inputRoot:global(.MuiInputBase-root),
