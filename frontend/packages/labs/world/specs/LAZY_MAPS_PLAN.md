@@ -1,7 +1,6 @@
 # Plan: build a map only when the game loads it
 
-STATUS: BUILT for maps and screens, December 2026; the thumbnail sandbox
-OPEN (step 5).
+STATUS: BUILT, December 2026.
 
 A project's maps and screens are named by file id, and the manifest holds
 each one's name beside its id (KIND_IDS_PLAN.md). The editor can list, name
@@ -101,9 +100,8 @@ What this says:
 3. A map-only change reloads without compiling. Done; as built below.
 4. Screen placements the same way; screen code unchanged. Done; as built
    below.
-5. The thumbnail sandbox (`getActorInfo`) takes the same data, so drawing a
-   place needs no compile either. OPEN: its manifest still compiles maps
-   stubbed empty (`thumbnailManifest.manifestFiles`).
+5. The thumbnail sandbox (`getActorInfo`) needs no compile for a placement
+   edit. Done before this plan, and kept; as built below.
 
 ## As built
 
@@ -141,6 +139,14 @@ What this says:
   loaded as `world.loadScreen(world.lentScreen(<id>, mainMap))`.
   `mapsSignature` reads a screen's placements alone, so a change to them
   reloads as a map's does, and a change to its code only compiles.
+- **Thumbnails.** The manifest compile already stubs every map and screen
+  (`thumbnailManifest.manifestFiles`): a map keeps its own workspace, a
+  screen all but its placements, and no placement is kept at all, since the
+  manifest draws placements from its request. A placement edit leaves its
+  inputs as they were and the build cache answers it. Its own cut is kept
+  rather than `compiledFiles`: it compiles from its own entry, so it would
+  share no bundle with the game, and `mapScript` keeps a scripted map's
+  placement ids, which would make adding a placement compile it.
 
 ## Measured, as built
 
@@ -167,6 +173,10 @@ A screen edit is the same: in Depths, a property of the Main Screen's
 Viewport, which has a stored camera and so code, changed in the
 inspector, compiles nothing and is applied live.
 
+Moving a placement on Depths' map sends the game no compile, and sends the
+thumbnail sandbox the same inputs it had on load, which the build cache
+answers.
+
 ## Tests
 
 - `projectMaps.test`: what compiles is unchanged by a move, with and
@@ -190,6 +200,5 @@ OPEN:
   map editor's live edit can be reused for this is open.
 - The mock backend cannot keep Many Maps' sources in localStorage (quota);
   only the scenario's saving is affected.
-- The thumbnail sandbox, step 5.
 - Adding, removing or changing the kind of a screen's placement still
   compiles, since the screen's code may name it.
