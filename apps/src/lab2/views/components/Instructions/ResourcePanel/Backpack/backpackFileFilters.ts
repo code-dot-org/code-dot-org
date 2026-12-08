@@ -1,4 +1,4 @@
-import {IconDropdownOption} from '@code-dot-org/component-library/dropdown/iconDropdown';
+import {MuiIconDropdownOption as IconDropdownOption} from '@code-dot-org/component-library/dropdown/iconDropdown';
 
 import {AudioExtension, ImageExtension} from '@cdo/apps/lab2/constants';
 import {getFileExtension} from '@cdo/apps/lab2/utils/multiFileSourceUtils';
