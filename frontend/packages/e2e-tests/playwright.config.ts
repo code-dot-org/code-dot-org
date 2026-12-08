@@ -6,6 +6,19 @@ import {visualProjects} from '@code-dot-org/playwright-support/visual';
 const provider = process.env.PLAYWRIGHT_PROVIDER; // 'drone' | 'dtt' | undefined
 const isAutomated = !!provider;
 const htmlReport = {outputFolder: 'playwright-report', open: 'never'} as const;
+const baseURL = process.env.TARGET_URL ?? 'https://test-studio.code.org';
+
+// Internal deployments sit behind a Basic Auth gate at CloudFront. Scoping the
+// credential to the target origin keeps it off every other host.
+const {EDGE_AUTH_USERNAME, EDGE_AUTH_PASSWORD} = process.env;
+const httpCredentials =
+  EDGE_AUTH_USERNAME && EDGE_AUTH_PASSWORD
+    ? {
+        username: EDGE_AUTH_USERNAME,
+        password: EDGE_AUTH_PASSWORD,
+        origin: new URL(baseURL).origin,
+      }
+    : undefined;
 
 // @visual tests run only under the visual-* projects (see visualProjects below).
 // @no_ci tests need backends Drone's freshly-built instance lacks (e.g. Javabuilder,
@@ -43,7 +56,8 @@ export default defineConfig({
   timeout: 90_000,
   expect: {timeout: 15_000},
   use: {
-    baseURL: process.env.TARGET_URL ?? 'https://test-studio.code.org',
+    baseURL,
+    httpCredentials,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

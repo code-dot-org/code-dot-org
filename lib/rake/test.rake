@@ -8,6 +8,7 @@ require 'cdo/lighthouse'
 require 'parallel'
 require 'aws-sdk-s3'
 require 'cdo/playwright_report'
+require 'cdo/edge_auth'
 require 'cdo/mysql_console_helper'
 require 'json'
 require lib_dir 'cdo/data/logging/rake_task_event_logger'
@@ -667,7 +668,7 @@ def run_playwright_suite(suite, blocking:, env: {}, env_secrets: {})
       env_prefix = ["TARGET_URL=#{target_url}"]
       env_prefix << "PLAYWRIGHT_PROVIDER=#{provider}" if provider
       env_prefix += env.map {|key, value| "#{key}=#{Shellwords.escape(value)}"}
-      RakeUtils.system_stream_output(*env_prefix, script, suite.to_s, env_secrets: env_secrets)
+      RakeUtils.system_stream_output(*env_prefix, script, suite.to_s, env_secrets: Cdo::EdgeAuth.env.merge(env_secrets))
       true
     rescue StandardError
       false
