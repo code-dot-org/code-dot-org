@@ -628,6 +628,83 @@ the entire view.
 `.trim(),
 };
 
+// ── look/knob ────────────────────────────────────────────────────────────────
+
+/** Fade's one knob, as the blocks that set and read it hold it. */
+const VISIBLE_KNOB = {
+  id: 'visible',
+  name: 'visible',
+  type: 'int',
+  defaultValue: 50,
+  min: 0,
+  max: 100,
+};
+
+const knob: WorldScenario = {
+  name: 'A knob turned as it plays',
+  description: 'A Coin faded to nothing, and the blocks that turn it back up.',
+  source: lessonSource({
+    screen: screenFile({
+      name: 'My World',
+      placed: [
+        placedAt(actorPath('hero'), 'hero', 120, 160),
+        placedAt(actorPath('coin'), 'coin', 220, 160),
+      ],
+      mapColor: '#1b2530',
+      actors: [
+        {
+          id: 'hero',
+          name: 'Hero',
+          sprite: 'player.png',
+        },
+        {
+          id: 'coin',
+          name: 'Coin',
+          sprite: 'coin.png',
+          effects: [
+            {
+              effect: 'effects/fade',
+              on: true,
+              row: {
+                type: 'world_add_effect',
+                fields: {EFFECT: 'effects/fade'},
+                extraState: {params: [VISIBLE_KNOB]},
+                inputs: {
+                  EPARAM_0_0: {
+                    block: {type: 'math_number', fields: {NUM: 0}},
+                  },
+                },
+              },
+            },
+          ],
+        },
+      ],
+    }),
+    sprites: ['player', 'coin'],
+    effects: ['fade'],
+  }),
+  instructions: `
+## A knob turned as it plays
+
+The Coin is painted through **Fade** with its one knob, **visible**, at 0, so
+there is nothing of it to see. Its Effects tab sets that knob once, as the
+game starts.
+
+A knob can also be turned while the game runs, and read back:
+
+- **set ⟨visible⟩ of effect ⟨Fade⟩ on ⟨this actor⟩ to ⟨…⟩** changes one knob
+  and keeps the effect's others.
+- **⟨visible⟩ of effect ⟨Fade⟩ on ⟨this actor⟩** is the knob's value now.
+
+### What you do
+
+1. Give the Coin an **each frame**.
+2. In it, set **visible** to **visible** plus a little.
+3. Run it. The Coin fades in. Past 100 it is as solid as it gets, though
+   the number keeps climbing; an **if** can stop it there.
+`.trim(),
+};
+
 // ── place/position ───────────────────────────────────────────────────────────
 
 const position: WorldScenario = {
@@ -6572,6 +6649,7 @@ const written: Readonly<Record<TileId, WorldScenario>> = {
   'look/background': background,
   'look/animation': animation,
   'look/effect': effect,
+  'look/knob': knob,
   'place/position': position,
   'place/edges': edges,
   'place/map': map,

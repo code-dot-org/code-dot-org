@@ -1089,6 +1089,48 @@ export const TILES: readonly Tile[] = [
       },
     },
   },
+  {
+    id: 'look/knob',
+    region: 'look',
+    at: at('look', 3, 1),
+    title: 'A knob turned as it plays',
+    teaches:
+      'An effect’s settings are values the game can read and change while it runs.',
+    task: 'A Coin painted through Fade at nothing, so it cannot be seen. Fade it in as the game runs.',
+    requires: ['look/effect'],
+    unlocks: [
+      {kind: 'block', type: 'world_set_effect_knob'},
+      {kind: 'block', type: 'world_effect_knob'},
+    ],
+    check: {
+      kind: 'outcome',
+      says: 'The Coin’s Fade climbs as the game runs.',
+      falsePass:
+        'Setting the knob to 100 once, in the Effects tab or with one block, which shows a solid Coin in a screenshot and never fades. The check samples the knob six times and asks that it climbed through them, which no single setting does.',
+      run: {
+        probes: {coin: {kind: 'effects', of: 'Coin'}},
+        trace: Array.from({length: 6}, () => ({seconds: 0.1})),
+      },
+      passes: ({samples}) => {
+        const seen = ((samples.coin ?? []) as unknown[][])
+          .map(
+            actors =>
+              actors[0] as
+                | {path: string; values: {visible?: unknown}}[]
+                | undefined,
+          )
+          .map(
+            effects =>
+              effects?.find(one => one.path.endsWith('fade'))?.values.visible,
+          )
+          .filter((visible): visible is number => typeof visible === 'number');
+        return (
+          new Set(seen).size >= 3 &&
+          seen.every((visible, i) => i === 0 || visible >= seen[i - 1])
+        );
+      },
+    },
+  },
 
   // ── Foundation: Place ─────────────────────────────────────────────────────
   {

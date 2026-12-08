@@ -1171,7 +1171,9 @@ from ⟨place⟩` (`world_add_place_effect`, `world_remove_place_effect`)
    which patch one knob and keep the rest. Setting a knob of an effect not
    playing there does nothing; reading one gives its default. The actor
    pair runs only while the game does, as `remove effect` does; reading a
-   place's knob needs the running world. BUILT.
+   place's knob needs the running world. BUILT. The actor pair is taught by
+   `look/knob`: a Coin faded to nothing, faded in a frame at a time; the
+   place pair by no lesson yet.
 
 Adding an effect already playing gives it the block's settings, an empty
 one its default (§15); the tooltips said it changed nothing, and now say

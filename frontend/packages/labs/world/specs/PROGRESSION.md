@@ -394,14 +394,14 @@ The first thing anybody wants is for something to move when they press a key.
 
 ### Foundation: Motion
 
-| Tile             | The lesson                                                                                                         | Unlocks                                 | Check                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------------------------------- |
-| `motion/speed`   | Setting a position every frame is not how things move. Elect Can Move, and give that one actor a speed of its own. | Physics rule; `Can Move`                | `[o]` position changes with no per-frame block in the workspace         |
-| `motion/units`   | A speed is units per second and a unit is 100 pixels. Make an actor cross the screen in exactly two seconds.       | `pixels per unit`; the vector blocks    | `[o]` the crossing takes 2s ± 0.2s on the scripted clock                |
-| `motion/force`   | A shove changes a speed; a speed changes a place. Push the actor with a force and watch the two steps.             | `apply force`                           | `[o]` velocity after the shove is within tolerance of the expected      |
-| `motion/drag`    | Nothing in space stops. Add Drag and turn a spaceship into a car.                                                  | Drag rule                               | `[o]` speed decays below a tenth within the scripted window             |
-| `motion/gravity` | Down. Two ticks in Enhance and a painted floor; then a hat, to hear it land.                                       | Gravity rule; `Acts as Ground`          | `[o]` y rises then holds at the ground; `[t]` "stops falling" fired     |
-| `motion/tween`   | Movement described once and played wherever: a door that opens, a platform that slides.                            | `play a tween on`                       | `[o]` the actor is at the tween's end position when it reports finished |
+| Tile             | The lesson                                                                                                         | Unlocks                              | Check                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------ | ----------------------------------------------------------------------- |
+| `motion/speed`   | Setting a position every frame is not how things move. Elect Can Move, and give that one actor a speed of its own. | Physics rule; `Can Move`             | `[o]` position changes with no per-frame block in the workspace         |
+| `motion/units`   | A speed is units per second and a unit is 100 pixels. Make an actor cross the screen in exactly two seconds.       | `pixels per unit`; the vector blocks | `[o]` the crossing takes 2s ± 0.2s on the scripted clock                |
+| `motion/force`   | A shove changes a speed; a speed changes a place. Push the actor with a force and watch the two steps.             | `apply force`                        | `[o]` velocity after the shove is within tolerance of the expected      |
+| `motion/drag`    | Nothing in space stops. Add Drag and turn a spaceship into a car.                                                  | Drag rule                            | `[o]` speed decays below a tenth within the scripted window             |
+| `motion/gravity` | Down. Two ticks in Enhance and a painted floor; then a hat, to hear it land.                                       | Gravity rule; `Acts as Ground`       | `[o]` y rises then holds at the ground; `[t]` "stops falling" fired     |
+| `motion/tween`   | Movement described once and played wherever: a door that opens, a platform that slides.                            | `play a tween on`                    | `[o]` the actor is at the tween's end position when it reports finished |
 
 ### Foundation: Logic
 
@@ -424,13 +424,14 @@ The first thing anybody wants is for something to move when they press a key.
 
 ### Foundation: Look
 
-| Tile              | The lesson                                                                                               | Unlocks                                   | Check                                                            |
-| ----------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------- |
-| `look/sprite`     | A picture is a file. Import one from the library, then paint your own and use that.                      | image editor; the sprite library          | `[o]` the actor draws a sprite the project holds                 |
-| `look/drawing`    | An actor with no picture paints itself: two bars, both full, and one that should not be.                 | Drawing drawer; Progress Bar; a color     | `[o]` the two Bars draw different pictures                       |
-| `look/background` | The backdrop is a LAYER's. Add one in the Layers list, tile it, slide it, and watch the actors stay put. | `set background`, repeat, offset, color   | `[o]` the world's backdrop is set, tiles, and has been slid      |
-| `look/animation`  | An animation is a file of rectangles cut out of one image. Give a sliding Hero a walk cycle.             | animation editor; `play animation`        | `[o]` the frame changes across half a second                     |
-| `look/effect`     | A shader is a description of how to paint. One file, on one actor and then over the whole view.          | effect editor; `add effect` (actor/world) | `[o]` the Coin carries one, the Hero does not, and the view does |
+| Tile              | The lesson                                                                                               | Unlocks                                            | Check                                                            |
+| ----------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
+| `look/sprite`     | A picture is a file. Import one from the library, then paint your own and use that.                      | image editor; the sprite library                   | `[o]` the actor draws a sprite the project holds                 |
+| `look/drawing`    | An actor with no picture paints itself: two bars, both full, and one that should not be.                 | Drawing drawer; Progress Bar; a color              | `[o]` the two Bars draw different pictures                       |
+| `look/background` | The backdrop is a LAYER's. Add one in the Layers list, tile it, slide it, and watch the actors stay put. | `set background`, repeat, offset, color            | `[o]` the world's backdrop is set, tiles, and has been slid      |
+| `look/animation`  | An animation is a file of rectangles cut out of one image. Give a sliding Hero a walk cycle.             | animation editor; `play animation`                 | `[o]` the frame changes across half a second                     |
+| `look/effect`     | A shader is a description of how to paint. One file, on one actor and then over the whole view.          | effect editor; `add effect` (actor/world)          | `[o]` the Coin carries one, the Hero does not, and the view does |
+| `look/knob`       | A knob turned while the game runs. A Coin faded to nothing, faded in a frame at a time.                  | `set ⟨knob⟩ of effect`, `⟨knob⟩ of effect` (actor) | `[o]` the Coin's Fade climbs across half a second                |
 
 ### Foundation: Place
 
@@ -483,15 +484,15 @@ any lesson.
 
 ### Genre: Story — entered from Memory and Look
 
-| Tile           | The lesson                                                                               | Unlocks                                         | Check                                                       |
-| -------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------- |
-| `story/text`   | Words on the screen, in a box, wrapped.                                                  | Writing rule; Speech Box, Label actors          | `[o]` the text drawn is the text set                        |
-| `story/reveal` | A few letters at a time, and a click that says "all of it now".                          | `add trait` (the Speech Box types itself out)   | `[o]` the line is partial at 0.2s and whole after the click |
-| `story/script` | A conversation is a place in a list. Each line is an event; what a line MEANS is yours.  | Conversation rule                               | `[t]` the line event fired once per advance                 |
-| `story/choice` | A question that sends the talk somewhere else, and a variable that remembers the answer. | `go to line`                                    | `[o]` two scripted runs reach two different endings         |
-| `story/screen` | A screen goes on top of what is showing and comes off again.                             | `show screen`; `go back`                        | `[o]` P shows the Pause Menu, and Resume takes it off       |
+| Tile           | The lesson                                                                                        | Unlocks                                         | Check                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------- |
+| `story/text`   | Words on the screen, in a box, wrapped.                                                           | Writing rule; Speech Box, Label actors          | `[o]` the text drawn is the text set                        |
+| `story/reveal` | A few letters at a time, and a click that says "all of it now".                                   | `add trait` (the Speech Box types itself out)   | `[o]` the line is partial at 0.2s and whole after the click |
+| `story/script` | A conversation is a place in a list. Each line is an event; what a line MEANS is yours.           | Conversation rule                               | `[t]` the line event fired once per advance                 |
+| `story/choice` | A question that sends the talk somewhere else, and a variable that remembers the answer.          | `go to line`                                    | `[o]` two scripted runs reach two different endings         |
+| `story/screen` | A screen goes on top of what is showing and comes off again.                                      | `show screen`; `go back`                        | `[o]` P shows the Pause Menu, and Resume takes it off       |
 | `story/watch`  | A screen's code hears any actor of a kind: the Main Screen fills the HUD bar from `any ⟨Player⟩`. | `subject actor`                                 | `[o]` the bar ends at the Player's health over three        |
-| `story/scene`  | Portrait, backdrop, music: the same script, staged.                                      | Portrait actor; `set music`; the story template | `[o]` the portrait and backdrop change on the right lines   |
+| `story/scene`  | Portrait, backdrop, music: the same script, staged.                                               | Portrait actor; `set music`; the story template | `[o]` the portrait and backdrop change on the right lines   |
 
 ### Genre: Adventure — entered from Look and Place
 

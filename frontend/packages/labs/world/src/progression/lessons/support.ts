@@ -24,6 +24,8 @@ import {
 } from '../../appearance/importStock';
 import {stockAnimation, stockSprite} from '../../appearance/stock';
 import {buildProject, type ProjectSpec} from '../../constants';
+import {importStockEffect} from '../../effect/importStockEffect';
+import {stockEffect} from '../../effect/stock';
 import {importStockMap} from '../../maps/importStockMap';
 import {stockMapById} from '../../maps/stock';
 import {importStockRule} from '../../rules/importStockRule';
@@ -81,6 +83,8 @@ export interface LessonSpec {
   animations?: readonly string[];
   /** Stock actors to import, by id. Each brings its rules and pictures. */
   stockActors?: readonly string[];
+  /** Stock effects to import, by id: `fade` becomes `effects/fade.effect`. */
+  effects?: readonly string[];
   /**
    * Stock screens to import, by id: `pauseMenu` becomes
    * `screens/pauseMenu.screen`. Imported after the Main Screen, whose data
@@ -184,6 +188,12 @@ export const lessonSource = (spec: LessonSpec): MultiFileSource => {
     source = importStockSprite(
       source,
       need(stockSprite(id), 'sprite', id),
+    ).source;
+  }
+  for (const id of spec.effects ?? []) {
+    source = importStockEffect(
+      source,
+      need(stockEffect(id), 'effect', id),
     ).source;
   }
   for (const id of spec.animations ?? []) {

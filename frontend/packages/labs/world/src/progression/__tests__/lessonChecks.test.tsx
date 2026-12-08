@@ -2317,6 +2317,77 @@ describe('the effect lesson’s check', () => {
   });
 });
 
+describe('the knob lesson’s check', () => {
+  const lesson = LESSONS['look/knob'];
+
+  /** Fade's knob, as the knob blocks hold it. */
+  const VISIBLE = {
+    id: 'visible',
+    name: 'visible',
+    type: 'int',
+    defaultValue: 50,
+    min: 0,
+    max: 100,
+  };
+  const knob = (type: string, value?: Row) => ({
+    type,
+    fields: {KNOB: 'visible', EFFECT: 'effects/fade'},
+    extraState: {knob: VISIBLE},
+    inputs: {
+      ACTOR: {block: {type: 'world_this_actor'}},
+      ...(value ? {EPARAM_0_0: {block: value}} : {}),
+    },
+  });
+  const number = (n: number): Row => ({
+    type: 'math_number',
+    fields: {NUM: n},
+  });
+
+  it('refuses a Coin left at nothing', async () => {
+    const {passes, result} = await check('look/knob', lesson.source);
+    expect(result.error).toBeUndefined();
+    expect(result.samples.coin?.[0]).toEqual([
+      [{path: 'effects/fade', values: {visible: 0}}],
+    ]);
+    expect(passes).toBe(false);
+  });
+
+  it('accepts a knob raised each frame from what it reads', async () => {
+    const raised = editing(lesson.source, GAME, contents =>
+      eachFrame(
+        contents,
+        knob('world_set_effect_knob', {
+          type: 'math_arithmetic',
+          fields: {OP: 'ADD'},
+          inputs: {
+            A: {block: knob('world_effect_knob')},
+            B: {block: number(2)},
+          },
+        }),
+        'decide',
+        'Coin',
+      ),
+    );
+    const {passes, result} = await check('look/knob', raised);
+    expect(result.error).toBeUndefined();
+    expect(passes).toBe(true);
+  });
+
+  // The false pass: solid at once, and the same in every sample.
+  it('refuses a knob set to 100 each frame', async () => {
+    const solid = editing(lesson.source, GAME, contents =>
+      eachFrame(
+        contents,
+        knob('world_set_effect_knob', number(100)),
+        'decide',
+        'Coin',
+      ),
+    );
+    const {passes} = await check('look/knob', solid);
+    expect(passes).toBe(false);
+  });
+});
+
 describe('the edges lesson’s check', () => {
   const lesson = LESSONS['place/edges'];
 

@@ -49,9 +49,6 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
   Actor: [
     'world_remove_trait',
     'world_remove_effect',
-    // No lesson turns one knob of an effect yet (specs/EFFECTS_PLAN.md §16).
-    'world_set_effect_knob',
-    'world_effect_knob',
     'world_actor_kind',
     'world_ordered_actors',
     'world_take_actors',
