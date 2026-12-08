@@ -271,6 +271,12 @@ describe('Design System - MuiActionDropdown', () => {
     });
     await user.click(triggerButton);
     expect(screen.getByRole('button', {name: 'option1'})).toBeDisabled();
+    expect(screen.getByText('option1').closest('li')).toHaveClass(
+      'disabledRow',
+    );
+    expect(screen.getByText('option2').closest('li')).not.toHaveClass(
+      'disabledRow',
+    );
     await user.click(screen.getByText('option1'));
     expect(allOptions[0].onClick).not.toHaveBeenCalled();
     expect(isOpen(triggerButton)).toBe(true);
