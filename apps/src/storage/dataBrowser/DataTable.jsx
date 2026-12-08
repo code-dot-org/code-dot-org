@@ -204,7 +204,7 @@ class DataTable extends React.Component {
 
     return (
       <div className={style.wrapper}>
-        <DataEntryError isVisible={this.state.showError} />
+        <DataEntryError isVisible={this.state.showError} overlay />
         <div className={style.scroll}>
           <table
             className={classNames(style.table, 'uitest-data-table-content')}

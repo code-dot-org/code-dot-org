@@ -102,6 +102,9 @@ $max-cell-width: 350px;
 }
 
 .buttonText {
+  // MUI fixes the button's height, so a wrapped label spills over its outline.
+  white-space: nowrap;
+
   & span {
     font-weight: 400 !important;
   }

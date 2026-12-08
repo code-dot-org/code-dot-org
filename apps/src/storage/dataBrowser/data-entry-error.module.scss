@@ -5,6 +5,20 @@
   box-sizing: border-box;
 }
 
+// Keeps a small gap above the table; the alert sits over the content above it.
+.overlayWrapper {
+  position: relative;
+  height: 8px;
+}
+
+.overlayAlert {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 11px;
+  z-index: 1;
+}
+
 // Renders backtick spans as brand-purple code chips.
 .alert code {
   color: var(--text-brand-purple-primary);
