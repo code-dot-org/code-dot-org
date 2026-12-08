@@ -203,9 +203,9 @@ class DataTable extends React.Component {
     }
 
     return (
-      <div>
+      <div className={style.wrapper}>
         <DataEntryError isVisible={this.state.showError} />
-        <div style={{overflow: 'auto', height: 'calc(100vh - 450px)'}}>
+        <div className={style.scroll}>
           <table
             className={classNames(style.table, 'uitest-data-table-content')}
           >

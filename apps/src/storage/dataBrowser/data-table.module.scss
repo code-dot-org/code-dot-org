@@ -1,3 +1,17 @@
+// Fills the rest of the panel so pagination sits at its bottom edge.
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
 .addColumnHeader {
   width: 40px;
 }
