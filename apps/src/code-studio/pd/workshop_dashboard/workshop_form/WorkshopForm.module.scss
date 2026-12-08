@@ -109,6 +109,11 @@
       border-color: var(--borders-neutral-strong);
     }
 
+    // Outranks the theme's (0,3,0) focus border, which legacy left alone.
+    > :where(:global(.MuiInputBase-root)) > button:focus-visible {
+      border-color: var(--borders-neutral-strong);
+    }
+
     &.error,
     .error {
       > div > label > div:first-of-type,

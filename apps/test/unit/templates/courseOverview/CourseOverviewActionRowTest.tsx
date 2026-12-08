@@ -124,9 +124,8 @@ describe('CourseOverviewActionRow', () => {
     const openSpy = jest.spyOn(window, 'open').mockImplementation();
     renderDefault({teacherResources: TEACHER_RESOURCES, isInstructor: true});
 
-    // MuiActionDropdown opens on a real click (mousedown→mouseup→click). Use
-    // userEvent to simulate that sequence; fireEvent.click on a text node
-    // doesn't dispatch the full chain.
+    // Opens the menu as a user would. The rows stay mounted while it is
+    // closed, so the lookup below does not depend on this click.
     const user = userEvent.setup();
     await user.click(
       screen.getByRole('button', {
