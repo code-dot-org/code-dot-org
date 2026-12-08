@@ -358,6 +358,14 @@ describe('Design System - MuiCustomDropdown', () => {
       expect(openState()).toBe('closed');
     });
 
+    it('does not dim the helper text of a read-only field', () => {
+      renderMui({readOnly: true, disabled: true, helperMessage: 'Locked'});
+
+      expect(
+        screen.getByText('Locked').closest('.MuiFormHelperText-root'),
+      ).not.toHaveClass('Mui-disabled');
+    });
+
     it('does not forward required', () => {
       renderMui({...({required: true} as object)});
 
