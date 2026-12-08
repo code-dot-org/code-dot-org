@@ -121,7 +121,7 @@ describe('QuestionBankPanel', () => {
 
     expect(getSpy).toHaveBeenCalledTimes(1);
     const hint = 'Type at least 3 characters to search.';
-    expect(screen.getByText(hint, {selector: 'p'})).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent(hint);
     expect(screen.getByRole('status')).toHaveTextContent(hint);
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
     expect(
