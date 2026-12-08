@@ -53,9 +53,9 @@ Coverage:
   non-CDN adhoc keeps working ungated, with a warning, until
   `rake adhoc:cdn:start` converts it.
 - `EDGE_AUTH=off` is the only exception, is refused outside adhoc, and is
-  kept in the stack's `Op:EdgeAuth` tag. Whether the Bugcrowd adhoc uses it,
-  or researchers receive the shared credential (which also opens Level
-  Builder), is undecided.
+  kept in the stack's `Op:EdgeAuth` tag. The Bugcrowd adhoc runs with it:
+  outside researchers must not get the shared credential, which also opens
+  Level Builder.
 - A gated stack's load balancer (or, without one, its daemon) uses
   `VPC-ALBSecurityGroup`, which admits only CloudFront on 443, so the
   `origin-*` hostname is not a way around the gate. `vpc.yml.erb` lets that
