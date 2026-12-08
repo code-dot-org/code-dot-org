@@ -1,6 +1,6 @@
 import {Box} from '@mui/material';
 
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import {Field, useField} from '@code-dot-org/component-library/form';
 import TextField from '@code-dot-org/component-library/textField';
 

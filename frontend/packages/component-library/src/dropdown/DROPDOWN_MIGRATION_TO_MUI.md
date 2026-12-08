@@ -517,9 +517,10 @@ counts include tests and stylesheets:
 | 5   | #77599: `templates/textResponses`, `frontend/packages/lesson-deep-dive`, `frontend/packages/users`; docs      | 9     | Not measured                                                                |
 
 PR 1 goes first because `FooterLocalePicker` renders on every page; its
-`white` select must match before anything else moves. The users and
-lesson-deep-dive packages render in `frontend/apps/studio`, which layers
-MUI, so they are checked through their Vitest suites and the twins. Per
+`white` select must match before anything else moves. The users
+package renders in `frontend/apps/studio`, which layers MUI, and is
+checked through its Vitest and Playwright suites. lesson-deep-dive's
+`ChallengeGallery` renders only in apps, on the tutor page. Per
 PR: `yarn build` the package, run the codemod on the scope and its tests,
 fix the residue, run jest or vitest for the touched tests, run
 `tools/hooks/lint.rb origin/staging <branch>`, and check the chunk's parity
@@ -551,11 +552,11 @@ Migrate (only when all 79 consumer files are moved):
   DSCO for" to "Use MUI for", via `MuiSimpleDropdown`. Dropdown stays under
   DSCO for the menu family.
 - `apps/.eslintrc.js`: `no-restricted-imports` paths entries for
-  `@code-dot-org/component-library/dropdown` with
-  `importNames: ['SimpleDropdown', 'SimpleDropdownProps']` and for
-  `@code-dot-org/component-library/dropdown/simpleDropdown` with
-  `importNames: ['default', 'SimpleDropdownProps']`, each with a message
-  naming the codemod.
+  `@code-dot-org/component-library/dropdown` and
+  `@code-dot-org/component-library/dropdown/simpleDropdown`, each with
+  `importNames: ['SimpleDropdown', 'SimpleDropdownProps', 'default']` (one
+  list covers both paths' legacy exports) and a message naming the codemod.
+  Only apps is guarded; `frontend/packages` has no such rule.
 
 ## Risks
 
