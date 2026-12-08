@@ -55,8 +55,6 @@ class Match < DSLDefined
     properties_camelized = super
     return properties_camelized if Policies::InlineAnswer.visible_for_script_level?(current_user, script_level)
 
-    # Match pairs answers[i] with questions[i], and Multi and EvaluationMulti
-    # grade on per-answer fields, so the answers go whole.
     properties_camelized.except('answers', 'teacherMarkdown')
   end
 
