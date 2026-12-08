@@ -13,6 +13,10 @@ class LevelsController < ApplicationController
   load_and_authorize_resource except: [:create]
 
   before_action :set_level, only: [:show, :edit, :update, :destroy, :build_quiz_questions]
+  before_action :refuse_engineering_owned_level_edits, only: [
+    :edit, :edit_blocks, :edit_exemplar,
+    :update, :update_blocks, :update_start_code, :update_exemplar_code, :update_bubble_choice_settings, :destroy
+  ]
 
   LEVELS_PER_PAGE = 30
 
@@ -187,7 +191,7 @@ class LevelsController < ApplicationController
     bubble_choice_parents = BubbleChoice.parent_levels(@level.name)
     any_parent_in_script = bubble_choice_parents.any? {|pl| pl.script_levels.any?}
     @in_script = @level.script_levels.any? || any_parent_in_script
-    @standalone = Policies::StandaloneProjects.project_level_name?(@level.name)
+    @standalone = Level.standalone_partition_name?(@level.name)
     # The header label shows only in a simple-progress unit's header.
     @show_header_label = @level.header_label.present? ||
       @level.script_levels.map(&:script).compact.any?(&:simple_progress?)
@@ -680,6 +684,20 @@ class LevelsController < ApplicationController
       script_level_path_links: script_level_path_links,
       parent_level_path_links: parent_level_path_links
     }
+  end
+
+  # Engineering-owned levels (UI test and standalone project partitions) are
+  # changed by pull request, never from levelbuilder's web application.
+  private def refuse_engineering_owned_level_edits
+    return unless @level&.immutable_on_levelbuilder?
+    # The widget2 editor borrows a project level's page and saves elsewhere.
+    return if action_name == 'edit_blocks' && params[:type] == WIDGET2_SOURCES_TYPE
+
+    if request.get?
+      render :engineering_owned, status: :forbidden
+    else
+      render plain: "#{@level.name} cannot be updated on levelbuilder. Changes are only made via pull requests.", status: :forbidden
+    end
   end
 
   # Use callbacks to share common setup or constraints between actions.

@@ -3,6 +3,10 @@
   = render partial: 'levels/editors/navigation_sidebar'
   %div{style: "flex: 1;"}
     %h1= @page_title = @level.new_record? ? "New #{@level.class.to_s} level" : "Editing #{@level.name}"
+    - if @standalone
+      .alert.alert-warning
+        %strong This is a standalone project level, maintained by engineers.
+        Changes made to this level must be submitted as a pull request.
 
     - content_for(:head) do
       = stylesheet_link_tag 'css/levelbuilder', media: 'all'
