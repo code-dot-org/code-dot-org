@@ -1,5 +1,5 @@
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Typography} from '@mui/material';
 import React, {useMemo} from 'react';
 
@@ -64,7 +64,7 @@ const ColumnFields: React.FunctionComponent<ColumnFieldsProps> = ({
       ),
     });
 
-  // Students cannot use the ID column, so it may have any number of values.
+  // An ID column has a different value in every row by design.
   const hasTooManyValues = (column: ColumnDraft) =>
     column.type === 'categorical' &&
     column.id !== draft.defaultIdColumn &&
@@ -121,7 +121,7 @@ const ColumnFields: React.FunctionComponent<ColumnFieldsProps> = ({
                 )}
               </td>
               <td>
-                <TextField
+                <MuiTextField
                   aria-label={`Description of ${column.id}`}
                   name={`column_description_${index}`}
                   value={column.description}

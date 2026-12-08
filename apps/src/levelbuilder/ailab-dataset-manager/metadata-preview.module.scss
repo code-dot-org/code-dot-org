@@ -8,10 +8,10 @@
   margin: 0;
   padding: var(--spacing-p-s);
   border: 1px solid var(--borders-neutral-primary);
-  border-radius: 0.25rem;
+  border-radius: var(--shape-sm);
   background: var(--background-neutral-secondary);
   color: var(--text-neutral-primary);
-  font-size: 0.8125rem;
+  font-size: var(--font-size-body-sm);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

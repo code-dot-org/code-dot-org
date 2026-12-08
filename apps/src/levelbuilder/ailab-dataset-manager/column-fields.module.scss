@@ -19,6 +19,7 @@
     background-color: transparent;
     text-align: left;
     vertical-align: middle;
+    overflow-wrap: anywhere;
   }
 
   thead th {
@@ -44,7 +45,7 @@
 
 // Duplicated class name to ensure precedence over MUI.
 .warning.warning {
-  margin: 0.25rem 0 0;
+  margin: var(--spacing-p-xxs) 0 0;
   color: var(--text-warning-primary);
 }
 
