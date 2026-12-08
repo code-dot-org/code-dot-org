@@ -1377,6 +1377,19 @@ describe('ImagesTab', () => {
       expect(screen.getByRole('button', {name: 'Upload image'})).toBeTruthy();
     });
 
+    it('says why instead of picking a file when uploads are blocked', () => {
+      renderTab({
+        editingOffered: true,
+        enableImageUpload: true,
+        uploadsBlocked: true,
+      });
+      fireEvent.click(screen.getByRole('button', {name: 'Upload image'}));
+      expect(screen.queryByRole('menu')).toBeNull();
+      expect(screen.getByRole('dialog').textContent).toContain(
+        'Uploads Disabled'
+      );
+    });
+
     it('stores a picked file as the kind the student chose', async () => {
       const onSaveProjectNow = jest.fn();
       const {container} = renderTab({
