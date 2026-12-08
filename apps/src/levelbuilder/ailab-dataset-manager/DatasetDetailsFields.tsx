@@ -3,7 +3,7 @@ import Checkbox from '@code-dot-org/component-library/checkbox';
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import TextField from '@code-dot-org/component-library/textField';
 import {Typography} from '@mui/material';
-import React, {useId} from 'react';
+import React, {useId, useMemo} from 'react';
 
 import type {DataRow} from '@cdo/apps/ailab/engine';
 
@@ -34,25 +34,52 @@ const NO_COLUMN = '';
 const columnOrNone = (value: string): string | undefined =>
   value === NO_COLUMN ? undefined : value;
 
+function idWarning(
+  id: string,
+  existingDatasets: ExistingDataset[]
+): string | undefined {
+  const sameId = existingDatasets.find(dataset => dataset.id === id);
+  if (sameId) {
+    return `This ID belongs to the dataset "${sameId.name}". Use it only to replace that dataset.`;
+  }
+  const sameIdButCase = existingDatasets.find(
+    dataset => dataset.id.toLowerCase() === id.toLowerCase()
+  );
+  if (sameIdButCase) {
+    return `The dataset "${sameIdButCase.name}" has the ID "${sameIdButCase.id}". Enter that ID to replace it, or choose another.`;
+  }
+}
+
 const DatasetDetailsFields: React.FunctionComponent<
   DatasetDetailsFieldsProps
 > = ({draft, rows, existingDatasets, onChange}) => {
   const pickerHintId = useId();
   const update = (changes: Partial<DatasetDraft>) =>
     onChange({...draft, ...changes});
-  const replacedDataset = existingDatasets.find(
-    dataset => dataset.id.toLowerCase() === draft.id.toLowerCase()
+  const warning = idWarning(draft.id, existingDatasets);
+
+  const {columns, defaultIdColumn} = draft;
+  const choices = useMemo(
+    () => labelChoices({columns, defaultIdColumn}, rows),
+    [columns, defaultIdColumn, rows]
+  );
+  const uniqueColumns = useMemo(
+    () =>
+      new Set(
+        columns.map(({id}) => id).filter(id => hasUniqueValues(rows, id))
+      ),
+    [columns, rows]
   );
 
   const labelItems = [
     {value: NO_COLUMN, text: 'None'},
-    ...labelChoices(draft, rows).map(column => ({value: column, text: column})),
+    ...choices.map(column => ({value: column, text: column})),
   ];
   const idColumnItem = (id: string) => {
     if (id === draft.defaultLabelColumn) {
       return {value: id, text: `${id} (label)`, disabled: true};
     }
-    if (!hasUniqueValues(rows, id)) {
+    if (!uniqueColumns.has(id)) {
       return {value: id, text: `${id} (values repeat)`, disabled: true};
     }
     return {value: id, text: id};
@@ -77,12 +104,12 @@ const DatasetDetailsFields: React.FunctionComponent<
         size="s"
         className={styles.fullWidth}
       />
-      {replacedDataset && (
+      {warning && (
         <Alert
           type="warning"
           size="s"
           isImmediateImportance={false}
-          text={`This ID belongs to the dataset "${replacedDataset.name}". Use it only to replace that dataset.`}
+          text={warning}
         />
       )}
       <TextField

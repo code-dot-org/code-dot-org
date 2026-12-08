@@ -69,7 +69,10 @@ export const hasUniqueValues = (rows: DataRow[], column: string): boolean =>
 const blankAsUndefined = (text: string): string | undefined =>
   text.trim() === '' ? undefined : text.trim();
 
-export function labelChoices(draft: DatasetDraft, rows: DataRow[]): string[] {
+export function labelChoices(
+  draft: Pick<DatasetDraft, 'columns' | 'defaultIdColumn'>,
+  rows: DataRow[]
+): string[] {
   const types = Object.fromEntries(
     draft.columns.map(column => [column.id, column.type])
   );

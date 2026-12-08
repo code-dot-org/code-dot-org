@@ -147,7 +147,9 @@ describe('DatasetDetailsFields', () => {
     renderFields();
 
     expect(
-      within(idColumn()).getByRole('option', {name: 'Activity (values repeat)'})
+      within(idColumn()).getByRole('option', {
+        name: 'Activity (values repeat)',
+      })
     ).toBeDisabled();
   });
 
@@ -165,10 +167,15 @@ describe('DatasetDetailsFields', () => {
     expect(screen.getByText(REPLACE_WARNING)).toBeInTheDocument();
   });
 
-  it('warns when the ID differs from another dataset only in case', () => {
+  it('gives the exact ID when the ID differs from another only in case', () => {
     renderFields({...DRAFT, id: 'Zoo'});
 
-    expect(screen.getByText(REPLACE_WARNING)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'The dataset "Zoo Animals" has the ID "zoo". Enter that ID to replace it, or choose another.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText(REPLACE_WARNING)).not.toBeInTheDocument();
   });
 
   it('asks for a name', () => {
