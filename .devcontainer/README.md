@@ -5,11 +5,10 @@ editor starts it from `devcontainer.json` and works inside it, so nothing
 needs to be installed on the host beyond Docker.
 
 Open the repository in VS Code or Codespaces, or run `devcontainer up` from
-the repository root. Start the servers as in `SETUP.md`:
-`bin/dashboard-server`, `yarn start` in `apps/`, and `yarn dev` in
-`frontend/` for the studio app. Open <http://localhost-studio.code.org:9000>
-when the apps server has compiled.
-Edits under `apps/src` hot reload. The studio app in
+the repository root. Start the servers as `SETUP.md`, `apps/README.md` and
+`frontend/apps/studio/README.md` describe. Open
+<http://localhost-studio.code.org:9000> when the
+apps server starts. Edits under `apps/src` hot reload. The studio app in
 `frontend/` is at <http://localhost-studio.code.org:3000/frontend-studio>
 and hot reloads too.
 
