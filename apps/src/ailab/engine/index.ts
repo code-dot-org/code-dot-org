@@ -28,7 +28,12 @@ export type {
 } from './types';
 export {INSTRUCTIONS_KEYS} from './types';
 export type {DataRow} from './types';
-export {getUniqueOptions, selectableColumns} from './helpers/columnDetails';
+export {
+  containsOnlyNumbers,
+  getUniqueOptions,
+  selectableColumns,
+  tooManyUniqueOptions,
+} from './helpers/columnDetails';
 export {inferColumnTypes} from './csvReaderWrapper';
 export type {Lab2Instructions} from './lab2Instructions';
 export {LAB2_INSTRUCTIONS} from './lab2Instructions';

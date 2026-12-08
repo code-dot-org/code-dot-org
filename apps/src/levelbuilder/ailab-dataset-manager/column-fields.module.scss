@@ -1,0 +1,41 @@
+@use '@code-dot-org/component-library-styles/typography.module.scss' as
+  typography;
+
+.columns {
+  @include typography.body-three;
+  width: 100%;
+  border-collapse: collapse;
+  // Keeps the type dropdown at its full width when a cell has a long warning.
+  table-layout: fixed;
+  color: var(--text-neutral-primary);
+
+  th,
+  td {
+    padding: var(--spacing-p-xs) var(--spacing-p-s) var(--spacing-p-xs) 0;
+    border-bottom: 1px solid var(--borders-neutral-primary);
+    text-align: left;
+    vertical-align: top;
+  }
+}
+
+.typeColumn {
+  width: 13rem;
+}
+
+.descriptionColumn {
+  width: 40%;
+}
+
+// Duplicated class name to ensure precedence over MUI.
+.warning.warning {
+  margin: 0.25rem 0 0;
+  color: var(--text-warning-primary);
+}
+
+.description {
+  width: 100%;
+
+  input {
+    width: 100%;
+  }
+}
