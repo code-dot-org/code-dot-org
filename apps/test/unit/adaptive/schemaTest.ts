@@ -11,6 +11,7 @@ import {
   findReferenceProblems,
   referencedSkillIds,
 } from '@cdo/apps/adaptive/schema';
+import {LevelProperties} from '@cdo/apps/lab2/types';
 
 const resolvedStandard = {
   framework: 'csta2026',
@@ -26,12 +27,18 @@ type RawSource = z.input<typeof pathwaySourceSchema>;
 type Step = Raw['checkpoints'][number]['steps'][number];
 
 // What the server inlines for a level it found.
-const levelProperties = (id: number, name: string, template?: string) => ({
+const levelProperties = (
+  id: number,
+  name: string,
+  template?: string,
+  extra: Partial<LevelProperties> = {}
+) => ({
   id,
   name,
   appName: 'weblab2' as const,
   longInstructions: `Instructions for ${name}.`,
   projectTemplateLevelName: template,
+  ...extra,
 });
 
 const panels = (id: string): Step => ({
@@ -844,6 +851,21 @@ describe('findReferenceProblems', () => {
     ]);
   });
 
+  it('flags a project step whose level uses no project', () => {
+    const raw = served();
+    const build = raw.checkpoints[1].steps[0];
+    if (build.kind !== 'level') throw new Error('fixture changed');
+    build.levelProperties = levelProperties(
+      2,
+      'web-project-basics',
+      'web-template',
+      {usesProjects: false}
+    );
+    expect(problemsOf(raw)).toEqual([
+      "checkpoints.basics.steps.build: marked project but level 'web-project-basics' uses no project (no_project)",
+    ]);
+  });
+
   it('flags a step that plays the project template level', () => {
     const raw = served();
     const build = raw.checkpoints[1].steps[0];
@@ -1104,7 +1126,18 @@ describe('evidence fields', () => {
     expect(problemsOf(raw)).toEqual([]);
   });
 
-  it('flags validation on a sandbox step, on a skill the checkpoint lacks, and on a skill with no evidence levels', () => {
+  it('accepts validation on a practice step', () => {
+    const raw = withEvidence();
+    Object.assign(raw.checkpoints[1].steps[1], {
+      validation: {
+        condition: 'Adds a heading.',
+        measures: {skillId: 'prompting'},
+      },
+    });
+    expect(problemsOf(raw)).toEqual([]);
+  });
+
+  it('flags validation on a skill the checkpoint lacks, and on a skill with no evidence levels', () => {
     const raw = withEvidence();
     const validation = {
       condition: 'Adds a heading.',
@@ -1112,7 +1145,6 @@ describe('evidence fields', () => {
     };
     Object.assign(raw.checkpoints[1].steps[1], {validation});
     expect(problemsOf(raw)).toEqual([
-      "checkpoints.basics.steps.practice: validation judges the student's project, so the step must be marked project",
       "checkpoints.basics.steps.practice.validation.measures: 'css' is not in skillIds",
     ]);
     delete raw.skills.prompting.evidenceLevels;
