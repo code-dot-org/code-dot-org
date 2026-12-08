@@ -5,7 +5,7 @@ A devcontainer represents the encapsulation of the CodeAI development environmen
 ## Getting Started
 
 Open the repository in VS Code or [Codespaces](https://github.com/codespaces/new), or run `devcontainer up` from
-the repository root to start locally. 
+the repository root to start locally.
 
 Then, start the development servers of your choice (refer to README.md).
 
@@ -15,10 +15,10 @@ To view your running application, use the `Ports` tab in the Codespace VSCode in
 
 ## Hooks
 
-| When | What runs |
-| --- | --- |
-| Container creation | `on-create.sh` installs Git hooks. `update-content.sh` then pulls the Git LFS files, installs Yarn dependencies in `apps/` and `frontend/`, and runs the builds the dev servers repeat at start, so their caches are warm. A Codespaces prebuild caches both, and a codespace made from one reruns `update-content.sh` for newer commits. |
-| Each devcontainer start | `post-start.sh` runs `rake build` with seeding. |
+| When                    | What runs                                                                                                                                                                                                                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Container creation      | `on-create.sh` installs Git hooks. `update-content.sh` then pulls the Git LFS files, installs Yarn dependencies in `apps/` and `frontend/`, and runs the builds the dev servers repeat at start, so their caches are warm. A Codespaces prebuild caches both, and a codespace made from one reruns `update-content.sh` for newer commits. |
+| Each devcontainer start | `post-start.sh` runs `rake build` with seeding.                                                                                                                                                                                                                                                                                           |
 
 ## Stack
 
