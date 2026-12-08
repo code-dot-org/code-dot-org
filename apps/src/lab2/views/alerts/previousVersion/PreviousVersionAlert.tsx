@@ -1,10 +1,9 @@
-import Alert from '@code-dot-org/component-library/alert';
 import React, {useMemo} from 'react';
 
 import currentLocale from '@cdo/apps/util/currentLocale';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
-import moduleStyles from './previous-version-alert.module.scss';
+import BannerAlert from '../bannerAlert';
 
 // Renders the warning banner shown in a lab2 workspace when the user is
 // viewing a previous version of their project loaded from version history.
@@ -47,14 +46,7 @@ const PreviousVersionAlert: React.FC = () => {
     "You're viewing the initial version of this project."
   );
 
-  return (
-    <Alert
-      className={moduleStyles.previousVersionBanner}
-      text={text}
-      type="warning"
-      size="xs"
-    />
-  );
+  return <BannerAlert inWorkspaceContainer text={text} type="warning" />;
 };
 
 export default PreviousVersionAlert;

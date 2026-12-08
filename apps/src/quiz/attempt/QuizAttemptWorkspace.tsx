@@ -1,4 +1,3 @@
-import Alert from '@code-dot-org/component-library/alert';
 import {Button as MuiButton, Typography} from '@mui/material';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 
@@ -9,6 +8,7 @@ import {
 import {nextLevelId} from '@cdo/apps/code-studio/progressReduxSelectors';
 import {navigateToNextLevelOrFinish} from '@cdo/apps/lab2/progress/continueOrFinishLesson';
 import {AppName} from '@cdo/apps/lab2/types';
+import BannerAlert from '@cdo/apps/lab2/views/alerts/bannerAlert';
 import TeacherViewingStudentProjectAlert from '@cdo/apps/lab2/views/alerts/teacherViewingStudentProject';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 
@@ -596,10 +596,9 @@ const QuizAttemptWorkspace: React.FunctionComponent<
         />
       )}
       {toBool(readOnly) && !isViewingStudent && (
-        <Alert
-          className={styles.readOnlyBanner}
+        <BannerAlert
+          inWorkspaceContainer
           type="info"
-          size="xs"
           isImmediateImportance={false}
           text="This quiz is read-only."
         />
