@@ -1,6 +1,6 @@
 /* Panel for choosing a model's label and features, then training it. */
 import {DropdownProviderWrapper} from '@code-dot-org/component-library/common/contexts';
-import CheckboxDropdown from '@code-dot-org/component-library/dropdown/checkboxDropdown';
+import {MuiCheckboxDropdown as CheckboxDropdown} from '@code-dot-org/component-library/dropdown/checkboxDropdown';
 import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import {Button, CircularProgress, Typography} from '@mui/material';
 import classNames from 'classnames';

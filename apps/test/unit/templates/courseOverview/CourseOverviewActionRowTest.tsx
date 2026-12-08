@@ -124,10 +124,8 @@ describe('CourseOverviewActionRow', () => {
     const openSpy = jest.spyOn(window, 'open').mockImplementation();
     renderDefault({teacherResources: TEACHER_RESOURCES, isInstructor: true});
 
-    // DSCO ActionDropdown options only render when the menu is open, and the
-    // open state is keyed off a real click (mousedown→mouseup→click). Use
-    // userEvent to simulate that sequence; fireEvent.click on a text node
-    // doesn't dispatch the full chain.
+    // Opens the menu as a user would. The rows stay mounted while it is
+    // closed, so the lookup below does not depend on this click.
     const user = userEvent.setup();
     await user.click(
       screen.getByRole('button', {
@@ -135,7 +133,7 @@ describe('CourseOverviewActionRow', () => {
       })
     );
 
-    // DSCO ActionDropdown renders each option as a <button> that calls
+    // MuiActionDropdown renders each option as a <button> that calls
     // `window.open` rather than as an <a href>. Verify the click forwards
     // the resource URL through window.open.
     fireEvent.click(screen.getByRole('button', {name: 'Curriculum'}));

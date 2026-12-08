@@ -1,7 +1,7 @@
 // Dropdown for theme selection that shows sample icons of what
 // each theme will look like
 import {useDropdownContext} from '@code-dot-org/component-library/common/contexts';
-import {CustomDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiCustomDropdown as CustomDropdown} from '@code-dot-org/component-library/dropdown';
 import {Typography as MuiTypography} from '@mui/material';
 import classNames from 'classnames';
 import React, {useState} from 'react';
