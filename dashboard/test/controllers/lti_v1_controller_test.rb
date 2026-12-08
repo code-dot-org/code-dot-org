@@ -621,6 +621,28 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
     assert_match 'Please try launching Code.org again from a <a href="https://github.com/code-dot-org/code-dot-org/blob/staging/docs/lti-integration.md#option-2-manual-entry">supported method</a>.', @response.body
   end
 
+  [nil, ''].each do |sub|
+    test "auth - launch with #{sub.inspect} sub renders the missing user id page" do
+      previous_user = create(:student)
+      sign_in previous_user
+      payload = get_valid_payload
+      payload[:sub] = sub
+      jwt = create_jwt_and_stub(payload.compact)
+
+      assert_no_difference ['User.count', 'LtiDeployment.count'] do
+        post '/lti/v1/authenticate', params: {id_token: jwt, state: @state}
+      end
+
+      assert_response :unauthorized
+      assert_match "We couldn't tell who you are", @response.body
+      assert_match 'Please sign in to your LMS, then launch CodeAI again.', @response.body
+      assert_nil session[PartialRegistration::SESSION_KEY]
+      assert_nil session[:lms_landing]
+      assert_nil session[:user_return_to]
+      assert_nil @controller.current_user
+    end
+  end
+
   test 'auth - error raised in decoding jwt' do
     jwt = create_valid_jwt_raise_error
     post '/lti/v1/authenticate', params: {id_token: jwt, state: @state}

@@ -312,6 +312,10 @@ export const AiChatProviders = {
   "OPENAI": "openai"
 } as const;
 
+export const AiChatRateLimitReasons = {
+  "DAILY_LIMIT": "daily_limit"
+} as const;
+
 export const AiChatProviderByModelId = {
   "gemini-2.0-flash": "google",
   "gemini-2.5-flash": "google",
@@ -633,6 +637,18 @@ export const AllowedHostnameSuffixes = [
   "hubblesite.org",
   "images-api.nasa.gov",
   "api.open-meteo.com",
+  "air-quality-api.open-meteo.com",
+  "archive-api.open-meteo.com",
+  "climate-api.open-meteo.com",
+  "ensemble-api.open-meteo.com",
+  "flood-api.open-meteo.com",
+  "geocoding-api.open-meteo.com",
+  "historical-forecast-api.open-meteo.com",
+  "marine-api.open-meteo.com",
+  "previous-runs-api.open-meteo.com",
+  "satellite-api.open-meteo.com",
+  "seasonal-api.open-meteo.com",
+  "single-runs-api.open-meteo.com",
   "api.weather.gov",
   "api.weatherapi.com",
   "api.openweathermap.org",
