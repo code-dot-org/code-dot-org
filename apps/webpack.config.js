@@ -561,7 +561,9 @@ function createWebpackConfig({
             '.preview.localhost.codeaiprojects.org',
             'localhost.codeaiprojects.org',
           ],
-          client: {overlay: false},
+          // The `:0` in this URL tells the client to use the page's own port.
+          // Behind a proxy such as Codespaces that is not WEBPACK_DEV_SERVER_PORT.
+          client: {overlay: false, webSocketURL: 'auto://0.0.0.0:0/ws'},
           port: WEBPACK_DEV_SERVER_PORT,
           proxy: [
             {
