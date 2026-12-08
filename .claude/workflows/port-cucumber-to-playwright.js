@@ -421,6 +421,9 @@ INPUTS (from Scout):
 ─── STEP 1 — Write a throwaway probe ──────────────────────────────────────────
   Vanilla Playwright (the 'playwright' library; @playwright/test not required).
   - Start tracing BEFORE navigation: context.tracing.start({screenshots:true, snapshots:true, sources:true}).
+  - test-studio.code.org is behind the edge auth gate: create the context with
+    httpCredentials {username, password} from EDGE_AUTH_USERNAME / EDGE_AUTH_PASSWORD
+    and origin 'https://test-studio.code.org', and never print them.
   - Navigate to the scenario URL on test-studio.code.org. If Scout says non-anonymous, do
     a rough sign-in (throwaway).
   - Walk the KEY TRANSITIONS (those with async readiness: load, actions that trigger
