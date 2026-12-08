@@ -18,6 +18,10 @@ import CustomDropdown, {
 
 import moduleStyles from './../customDropdown.module.scss';
 
+/**
+ * @deprecated Use `MuiCheckboxDropdownOption` from `@code-dot-org/component-library/dropdown/checkboxDropdown`.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ */
 export type CheckboxDropdownOption = CustomDropdownOption;
 
 interface BaseCheckboxDropdownProps
@@ -74,6 +78,10 @@ interface CheckboxDropdownWithControlsProps extends BaseCheckboxDropdownProps {
   doneText: string;
 }
 
+/**
+ * @deprecated Use `MuiCheckboxDropdownProps` from `@code-dot-org/component-library/dropdown`.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ */
 export type CheckboxDropdownProps =
   | CheckboxDropdownWithoutControlProps
   | CheckboxDropdownWithControlsProps;
@@ -144,6 +152,10 @@ const CheckboxDropdownActionRow: React.FunctionComponent<{
  *
  * Design System: Checkbox Dropdown Component.
  * Used to render checkbox (multiple choice) dropdowns.
+ *
+ * @deprecated Use `MuiCheckboxDropdown` from `@code-dot-org/component-library/dropdown`; it takes the same props.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ * See `src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
  */
 const CheckboxDropdown: React.FunctionComponent<CheckboxDropdownProps> = ({
   name,

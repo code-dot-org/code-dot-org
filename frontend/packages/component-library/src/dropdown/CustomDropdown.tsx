@@ -45,6 +45,11 @@ export interface TriggerComponentProps extends AriaAttributes {
   'data-toggle': string;
 }
 
+/**
+ * @deprecated Base of the legacy Option types; `MuiActionDropdownOption`,
+ * `MuiCheckboxDropdownOption` and `MuiIconDropdownOption` replace them.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ */
 export interface CustomDropdownOption {
   value: string;
   label: string;
@@ -54,6 +59,10 @@ export interface CustomDropdownOption {
 export type CustomDropdownMenuPlacement = 'left' | 'right';
 export type CustomDropdownMenuVerticalPlacement = 'top' | 'bottom';
 
+/**
+ * @deprecated Use `MuiCustomDropdownProps` from `@code-dot-org/component-library/dropdown`.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ */
 export interface CustomDropdownProps extends AriaAttributes {
   /** CustomDropdown name.
    * Name of the dropdown, used as unique identifier of the dropdown's HTML element */
@@ -116,6 +125,10 @@ export interface CustomDropdownProps extends AriaAttributes {
  *
  * Design System: CustomDropdown Component.
  * Renders CustomDropdown with content passed through props.
+ *
+ * @deprecated Use `MuiCustomDropdown` from `@code-dot-org/component-library/dropdown`; it takes the same props.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ * See `src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
  */
 const CustomDropdown: React.FunctionComponent<CustomDropdownProps> = ({
   name,
@@ -352,4 +365,8 @@ const WrappedCustomDropdown = (props: CustomDropdownProps) => (
   </DropdownProviderWrapper>
 );
 
+/**
+ * @deprecated Use `MuiCustomDropdown` from `@code-dot-org/component-library/dropdown`; it takes the same props.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ */
 export default memo(WrappedCustomDropdown);

@@ -18,6 +18,10 @@ import CustomDropdown, {
 
 import moduleStyles from './../customDropdown.module.scss';
 
+/**
+ * @deprecated Use `MuiActionDropdownOption` from `@code-dot-org/component-library/dropdown/actionDropdown`.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ */
 export interface ActionDropdownOption extends CustomDropdownOption {
   onClick: () => void;
   isOptionDestructive?: boolean;
@@ -26,6 +30,10 @@ export interface ActionDropdownOption extends CustomDropdownOption {
   tag?: string;
 }
 
+/**
+ * @deprecated Use `MuiActionDropdownProps` from `@code-dot-org/component-library/dropdown`.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ */
 export interface ActionDropdownProps extends AriaAttributes {
   /** ActionDropdown name.
    * Name of the dropdown, used as unique identifier of the dropdown's HTML element */
@@ -119,6 +127,10 @@ const ActionDropdownMenu: React.FunctionComponent<
  *
  * Design System: Action Dropdown Component.
  * Used to render dropdowns with a menu/list of different actions.
+ *
+ * @deprecated Use `MuiActionDropdown` from `@code-dot-org/component-library/dropdown`; it takes the same props.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ * See `src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
  */
 const ActionDropdown: React.FunctionComponent<ActionDropdownProps> = ({
   name,

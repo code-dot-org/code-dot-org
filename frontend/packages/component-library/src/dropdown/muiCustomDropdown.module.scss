@@ -1,0 +1,808 @@
+@use '@code-dot-org/component-library-styles/variables.scss' as variables;
+@use '@code-dot-org/component-library-styles/mixins.scss' as mixins;
+@use '@code-dot-org/component-library-styles/typography.module.scss' as
+  typography;
+
+// customDropdown.module.scss ported rule for rule onto MuiCustomDropdown's
+// parts. Where legacy agrees with the shared field overrides (the trigger's
+// border, background and error border; label and helper type) nothing is
+// restated, since Storybook layers emotion under every rule here. See
+// "Approach and exports (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
+
+// Dropdown common styles
+.dropdownContainer:global(.MuiFormControl-root) {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  // The shared FormControl override sets TextField's 18.75rem minimum.
+  min-width: auto;
+}
+
+// The legacy trigger is the root's child; this root draws no box around it.
+.inputRoot:global(.MuiInputBase-root),
+.inputRoot:global(.MuiInputBase-root.Mui-disabled) {
+  display: contents;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: inherit;
+}
+
+// Legacy's size rules turn the white helper text back to the default colour,
+// except at xs, which has none.
+.dropdownContainer-white.dropdownContainer {
+  --cdo-field-text: var(--text-neutral-primary);
+  --cdo-field-error-text: var(--text-error-primary);
+  --cdo-field-disabled-text: var(--neutral-gray-70);
+
+  &.dropdownContainer-xs {
+    --cdo-field-text: var(--text-neutral-inverse);
+  }
+}
+
+.dropdownContainer.styleAsFormField {
+  width: variables.$form-field-width;
+  text-wrap: nowrap;
+  text-overflow: ellipsis;
+
+  > button,
+  .dropdownButton {
+    width: 100%;
+    box-sizing: border-box;
+
+    span {
+      flex-grow: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: start;
+      white-space: nowrap;
+    }
+  }
+}
+
+.dropdownContainer {
+  .dropdownLabel {
+    display: block;
+    // Legacy's per-state rules give this span the trigger's colour.
+    color: inherit;
+  }
+
+  // The field label keeps the default text colour in every colour and state.
+  .dropdownFieldLabel:global(.MuiFormLabel-root) {
+    --cdo-field-text: var(--text-neutral-primary);
+    margin-bottom: 0.125rem;
+  }
+
+  // InputBase's <button> slot. Fixed heights and paddings by size stay as
+  // legacy has them; see "Deferred changes (menu family)" in
+  // DROPDOWN_MIGRATION_TO_MUI.md.
+  .dropdownButton {
+    display: inline-flex;
+    align-items: center;
+    align-self: stretch;
+    width: auto;
+    color: var(--text-neutral-primary);
+    box-shadow: none;
+    gap: 0.5rem;
+    margin: 0;
+    cursor: pointer;
+    transition:
+      150ms ease,
+      color 150ms ease;
+
+    -moz-appearance: none;
+    -webkit-appearance: none;
+    appearance: none;
+
+    &:disabled {
+      cursor: not-allowed;
+      color: var(--text-neutral-disabled);
+    }
+
+    i {
+      display: inline-block;
+    }
+  }
+
+  &.readOnly {
+    .dropdownButton {
+      opacity: 1;
+    }
+  }
+
+  .helperSection:global(.MuiFormHelperText-root) {
+    margin-top: 0.125rem;
+  }
+
+  // In place, never portaled, with legacy's z-index; see "Deferred changes
+  // (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
+  .dropdownMenuContainer {
+    position: absolute;
+    bottom: auto;
+    z-index: variables.$zindex-dropdown;
+    display: none;
+    float: left;
+    margin: 0.25rem 0;
+    list-style: none;
+    background-color: var(--background-neutral-primary);
+    border: 1px solid var(--borders-neutral-primary);
+    border-radius: 4px;
+    box-shadow: var(--shadow-md);
+    background-clip: padding-box;
+    box-sizing: border-box;
+    min-width: 100%;
+    white-space: nowrap;
+
+    // The input in :is() and :not() never matches an li; it keeps the
+    // specificity legacy's :has() had against the Checkbox's own rules.
+    ul {
+      margin: 0;
+      padding: 0.25rem 0 0.25rem 0;
+
+      li {
+        list-style-type: none;
+        display: flex;
+        align-items: flex-end;
+        align-self: stretch;
+        transition:
+          150ms ease,
+          color 150ms ease;
+
+        .dropdownMenuItem {
+          /* Reset's every elements apperance */
+          background: none repeat scroll 0 0 transparent;
+          border: none !important;
+          border-radius: 0;
+          border-spacing: 0;
+          list-style: none outside none;
+          margin: 0;
+          padding: 0;
+          text-decoration: none;
+          text-indent: 0;
+          box-shadow: none;
+
+          display: flex;
+          align-items: center;
+          cursor: pointer;
+          color: var(--text-neutral-primary);
+
+          &.destructiveDropdownMenuItem {
+            color: var(--text-error-primary);
+
+            i {
+              color: var(--text-error-primary);
+            }
+
+            &:hover {
+              background-color: var(--background-error-extra-light);
+            }
+
+            &:active {
+              background-color: var(--background-error-primary);
+              color: var(--text-neutral-white-fixed);
+
+              i::before {
+                background-color: var(--background-error-primary);
+                color: var(--text-neutral-white-fixed);
+              }
+            }
+          }
+
+          &:focus-visible {
+            outline: 2px solid var(--border-focused-primary);
+            outline-offset: -2px;
+          }
+
+          i {
+            display: inline-block;
+          }
+        }
+
+        label,
+        .dropdownMenuItem {
+          flex-grow: 1;
+          margin-bottom: 0;
+        }
+
+        &:hover {
+          background-color: var(--background-neutral-tertiary);
+        }
+
+        &:active,
+        &:is(.checkedRow, input[type='checkbox']:checked),
+        &.selectedRow {
+          background-color: var(--background-brand-teal-primary);
+
+          i::before {
+            background-color: var(--background-neutral-primary);
+            color: var(--text-brand-teal-primary);
+          }
+
+          span {
+            color: var(--text-neutral-white-fixed);
+          }
+
+          .dropdownMenuItem {
+            i::before {
+              background-color: var(--background-brand-teal-primary);
+              color: var(--text-neutral-white-fixed);
+            }
+
+            span {
+              color: var(--text-neutral-white-fixed);
+            }
+          }
+        }
+
+        &:is(.disabledCheckboxRow, input[type='checkbox']:disabled),
+        &.disabledRow {
+          color: var(--text-neutral-disabled);
+          background-color: unset;
+          cursor: not-allowed;
+
+          .dropdownMenuItem {
+            cursor: not-allowed;
+
+            i::before {
+              background-color: unset;
+              color: var(--text-neutral-disabled);
+            }
+          }
+
+          span,
+          .dropdownMenuItem span {
+            color: var(--text-neutral-disabled);
+          }
+        }
+      }
+    }
+  }
+
+  .bottomButtonsContainer {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding: 0.25rem;
+
+    border-radius: 0 0 0.25rem 0.25rem;
+    border-top: 1px solid var(--borders-neutral-primary);
+  }
+}
+
+// Children stay mounted while closed; see "Deferred changes (menu family)" in
+// DROPDOWN_MIGRATION_TO_MUI.md.
+.dropdownContainer.open {
+  .dropdownMenuContainer {
+    display: block;
+  }
+
+  // Pins the action row so it's always visible.
+  &.pinnedActions .dropdownMenuContainer {
+    display: flex;
+    flex-direction: column;
+    max-height: min(20rem, calc(100vh - 8rem));
+    overflow: hidden;
+
+    ul {
+      overflow-y: auto;
+      min-height: 0;
+      overscroll-behavior: contain;
+    }
+  }
+}
+
+// Dropdown Menu placements, with no flip or shift; see "Deferred changes (menu
+// family)" in DROPDOWN_MIGRATION_TO_MUI.md.
+
+.dropdownContainer-left-menuPlacement {
+  .dropdownMenuContainer {
+    inset-inline-start: 0;
+  }
+}
+
+.dropdownContainer-right-menuPlacement {
+  .dropdownMenuContainer {
+    inset-inline-end: 0;
+  }
+}
+
+// Dropdown Menu Vertical placements
+
+.dropdownContainer-bottom-menuVerticalPlacement {
+  .dropdownMenuContainer {
+    inset-block-start: 100%;
+  }
+}
+
+.dropdownContainer-top-menuVerticalPlacement {
+  .dropdownMenuContainer {
+    inset-block-end: 100%;
+  }
+}
+
+// Dropdown colors. Hover, pressed and read-only stay legacy's; see "Deferred
+// changes (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
+.dropdownContainer-black {
+  // inputBase.ts resets the border to the resting colour on focus.
+  &.hasError .dropdownButton:focus-visible {
+    border-color: var(--borders-error-primary);
+  }
+
+  .dropdownButton:hover:not(:disabled),
+  .activeDropdownButton:not(:disabled) {
+    color: var(--text-neutral-primary);
+    background-color: var(--background-neutral-tertiary);
+  }
+
+  .dropdownButton:active:not(:disabled) {
+    color: var(--text-neutral-primary);
+    background-color: var(--background-neutral-primary);
+  }
+
+  &.readOnly {
+    .dropdownButton:disabled {
+      @include mixins.field-read-only-black-colors;
+
+      .dropdownLabel {
+        @include mixins.field-read-only-black-colors;
+      }
+    }
+
+    .helperSection {
+      @include mixins.field-read-only-black-colors;
+    }
+  }
+}
+
+.dropdownContainer-gray {
+  .dropdownButton:hover:not(:disabled),
+  .activeDropdownButton:not(:disabled) {
+    color: var(--text-neutral-primary);
+    background-color: var(--background-neutral-tertiary);
+  }
+
+  .dropdownButton:active:not(:disabled) {
+    color: var(--text-neutral-primary);
+    background-color: var(--background-neutral-primary);
+  }
+
+  &.readOnly {
+    .dropdownButton:disabled {
+      @include mixins.field-read-only-black-colors;
+
+      .dropdownLabel {
+        @include mixins.field-read-only-black-colors;
+      }
+    }
+
+    .helperSection {
+      @include mixins.field-read-only-black-colors;
+    }
+  }
+}
+
+// Primitives kept as legacy has them; RE-211 audits them.
+.dropdownContainer-white {
+  &.dropdownContainer .dropdownButton {
+    color: var(--neutral-base-white);
+    background-color: var(--neutral-base-black);
+  }
+
+  &.hasError .dropdownButton,
+  &.hasError .dropdownButton:focus-visible {
+    border-color: var(--sentiment-error-50);
+  }
+
+  .dropdownButton:hover:not(:disabled),
+  .activeDropdownButton:not(:disabled) {
+    color: var(--neutral-base-white);
+    background-color: var(--neutral-gray-90);
+  }
+
+  .dropdownButton:active:not(:disabled) {
+    color: var(--neutral-base-white);
+  }
+
+  &.dropdownContainer .dropdownButton:disabled {
+    color: var(--neutral-gray-90);
+    border-color: var(--neutral-gray-90);
+  }
+
+  &.readOnly {
+    .dropdownButton:disabled {
+      @include mixins.field-read-only-white-colors;
+
+      .dropdownLabel {
+        @include mixins.field-read-only-white-colors;
+      }
+    }
+
+    .helperSection {
+      @include mixins.field-read-only-white-colors;
+    }
+  }
+}
+
+// Sizes
+.dropdownContainer-l {
+  .dropdownLabel-thick {
+    @include mixins.button-one-text;
+    margin-bottom: 0;
+  }
+
+  .dropdownLabel-thin {
+    @include typography.body-one;
+    margin-bottom: 0;
+    color: inherit;
+  }
+
+  .dropdownButton {
+    @include mixins.button-one-text;
+    height: 3rem;
+    padding: 0.625rem 1rem;
+    margin-bottom: 0;
+
+    i {
+      font-size: 1.1875rem;
+      line-height: 125%;
+      width: 1.5rem;
+    }
+  }
+
+  .dropdownMenuContainer {
+    ul {
+      li {
+        // Physical padding, mirrored wrong in RTL; see "Deferred changes (menu
+        // family)" in DROPDOWN_MIGRATION_TO_MUI.md.
+        label,
+        .dropdownMenuItem {
+          padding: 0.625rem 1rem 0.625rem 0.75rem;
+          gap: 0.75rem;
+        }
+
+        .dropdownMenuItem {
+          i {
+            font-size: 1.375rem;
+            line-height: 125%;
+            width: 1.75rem;
+          }
+
+          // Only the label: a tag after it keeps its own typography.
+          > span {
+            @include typography.body-one;
+            color: inherit;
+            margin-bottom: 0;
+          }
+        }
+      }
+    }
+  }
+}
+
+.dropdownContainer-m {
+  .dropdownLabel-thick {
+    @include mixins.button-two-text;
+    margin-bottom: 0;
+  }
+
+  .dropdownLabel-thin {
+    @include typography.body-two;
+    margin-bottom: 0;
+    color: inherit;
+  }
+
+  .dropdownButton {
+    @include mixins.button-two-text;
+    height: 2.5rem;
+    padding: 0.5rem 1rem;
+    margin-bottom: 0;
+
+    i {
+      font-size: 1rem;
+      line-height: 125%;
+      width: 1.25rem;
+    }
+  }
+
+  .dropdownMenuContainer {
+    ul {
+      li {
+        label,
+        .dropdownMenuItem {
+          padding: 0.5rem 1rem 0.5rem 0.75rem;
+          gap: 0.75rem;
+        }
+
+        .dropdownMenuItem {
+          i {
+            font-size: 1.1875rem;
+            line-height: 125%;
+            width: 1.5rem;
+          }
+
+          > span {
+            @include typography.body-two;
+            color: inherit;
+            margin-bottom: 0;
+          }
+        }
+      }
+    }
+  }
+}
+
+.dropdownContainer-s {
+  .dropdownLabel-thick {
+    @include mixins.button-three-text;
+    margin-bottom: 0;
+  }
+
+  .dropdownLabel-thin {
+    @include typography.body-three;
+    margin-bottom: 0;
+    color: inherit;
+  }
+
+  .dropdownButton {
+    @include mixins.button-three-text;
+    height: 2rem;
+    padding: 0.3125rem 1rem;
+    margin-bottom: 0;
+
+    i {
+      font-size: 0.875rem;
+      line-height: 125%;
+      width: 1.125rem;
+    }
+  }
+
+  .dropdownMenuContainer {
+    ul {
+      li {
+        label,
+        .dropdownMenuItem {
+          padding: 0.3125rem 0.875rem 0.3125rem 0.625rem;
+          gap: 0.5rem;
+        }
+
+        .dropdownMenuItem {
+          i {
+            font-size: 1rem;
+            line-height: 125%;
+            width: 1.25rem;
+          }
+
+          > span {
+            @include typography.body-three;
+            color: inherit;
+            margin-bottom: 0;
+          }
+        }
+      }
+    }
+  }
+}
+
+.dropdownContainer-xs {
+  .dropdownLabel-thick {
+    @include mixins.button-four-text;
+    margin-bottom: 0;
+  }
+
+  .dropdownLabel-thin {
+    @include typography.body-four;
+    margin-bottom: 0;
+    color: inherit;
+  }
+
+  .dropdownButton {
+    @include mixins.button-four-text;
+    height: 1.5rem;
+    padding: 0.125rem 0.5rem;
+    margin-bottom: 0;
+
+    i {
+      font-size: 0.8125rem;
+      line-height: 125%;
+      width: 1rem;
+    }
+  }
+
+  .dropdownMenuContainer {
+    ul {
+      li {
+        label,
+        .dropdownMenuItem {
+          padding: 0.125rem 0.625rem 0.125rem 0.5rem;
+          gap: 0.25rem;
+        }
+
+        .dropdownMenuItem {
+          i {
+            font-size: 0.8125rem;
+            line-height: 125%;
+            width: 1rem;
+          }
+
+          > span {
+            @include typography.body-four;
+            color: inherit;
+            margin-bottom: 0;
+          }
+        }
+      }
+    }
+  }
+}
+
+// CodeAI (CADS) brand overrides — see themes/README.md
+[data-brand='codeai-next'] {
+  .dropdownContainer {
+    .dropdownMenuContainer {
+      ul {
+        li {
+          // Pressed.
+          &:active {
+            background-color: var(--background-neutral-tertiary);
+
+            i::before {
+              background-color: var(--background-brand-light);
+              color: var(--text-neutral-primary);
+            }
+
+            span {
+              color: var(--text-neutral-primary);
+            }
+
+            .dropdownMenuItem {
+              i::before {
+                background-color: unset;
+                color: var(--text-neutral-primary);
+              }
+
+              span {
+                color: var(--text-neutral-primary);
+              }
+            }
+          }
+
+          // Selected.
+          &:is(.checkedRow, input[type='checkbox']:checked),
+          &.selectedRow {
+            background-color: var(--background-selected-primary);
+
+            i::before {
+              background-color: var(--background-selected-primary-inverse);
+              color: var(--text-selected-primary-inverse);
+              border-color: var(--background-selected-primary-inverse);
+            }
+
+            span {
+              color: var(--text-selected-primary);
+            }
+
+            .dropdownMenuItem {
+              i::before {
+                background-color: var(--background-selected-primary);
+                color: var(--text-selected-primary);
+              }
+
+              span {
+                color: var(--text-selected-primary);
+              }
+            }
+
+            .dropdownMenuItem:focus-visible {
+              outline-color: var(--border-focused-inverse);
+            }
+
+            // Checkbox items focus the hidden input and the Checkbox
+            // component draws the ring on the glyph — flip that ring
+            // to the inverse as well.
+            input[type='checkbox']:focus-visible + i::before {
+              outline-color: var(--border-focused-inverse);
+            }
+          }
+
+          // Selected + hover / pressed.
+          &:hover:is(.checkedRow, input[type='checkbox']:checked),
+          &:hover.selectedRow,
+          &:active:is(.checkedRow, input[type='checkbox']:checked),
+          &:active.selectedRow {
+            background-color: var(--background-selected-strong);
+
+            .dropdownMenuItem i::before {
+              background-color: var(--background-selected-strong);
+            }
+          }
+
+          .dropdownMenuItem:focus-visible {
+            outline-color: var(--border-focused-primary);
+          }
+
+          &:not(.checkedRow, .selectedRow, input[type='checkbox']:checked) {
+            .dropdownMenuItem:focus-visible {
+              background-color: var(--background-brand-light);
+            }
+          }
+
+          // Checkbox items focus the hidden input, not a
+          // .dropdownMenuItem, so the row focus fill comes via :has();
+          // the ring itself is drawn by the Checkbox component on the
+          // glyph.
+          &:has(input[type='checkbox']:focus-visible):not(
+              .checkedRow,
+              input[type='checkbox']:checked
+            ) {
+            background-color: var(--background-brand-light);
+          }
+
+          // Destructive item.
+          .dropdownMenuItem.destructiveDropdownMenuItem {
+            &:focus-visible {
+              outline-color: var(--border-error-primary);
+              background-color: var(--background-neutral-primary);
+            }
+
+            &:active {
+              i::before {
+                background-color: var(--background-error-primary);
+                color: var(--text-neutral-white-fixed);
+              }
+
+              span {
+                color: var(--text-neutral-white-fixed);
+              }
+            }
+          }
+
+          &:is(.disabledCheckboxRow, input[type='checkbox']:disabled),
+          &.disabledRow {
+            background-color: unset;
+
+            i::before {
+              background-color: unset;
+              color: var(--text-neutral-disabled);
+            }
+
+            span,
+            .dropdownMenuItem span {
+              color: var(--text-neutral-disabled);
+            }
+
+            .dropdownMenuItem i::before {
+              background-color: unset;
+              color: var(--text-neutral-disabled);
+            }
+          }
+
+          // Disabled + selected. Last so it outranks every state above.
+          &:is(
+              .checkedRow.disabledCheckboxRow,
+              input[type='checkbox']:disabled:checked
+            ),
+          &.selectedRow.disabledRow {
+            background-color: var(--background-disabled-neutral);
+
+            i::before {
+              background-color: unset;
+              color: var(--text-disabled-neutral-inverse);
+            }
+
+            span,
+            .dropdownMenuItem span {
+              color: var(--text-disabled-neutral-inverse);
+            }
+
+            .dropdownMenuItem i::before {
+              background-color: unset;
+              color: var(--text-disabled-neutral-inverse);
+            }
+          }
+        }
+      }
+    }
+  }
+}
