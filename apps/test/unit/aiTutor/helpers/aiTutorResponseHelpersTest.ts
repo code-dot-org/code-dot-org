@@ -154,6 +154,48 @@ describe('getMergedAiTutorCodeWithSource', () => {
       expect(result.files['2'].url).toBeUndefined();
     });
 
+    it('skips files whose contents the AI left unchanged', () => {
+      const source = createSource({
+        '1': createProjectFile('1', 'index.html', 'same', '0', true),
+        '2': createProjectFile('2', 'style.css', 'same css'),
+      });
+      const aiCode = [
+        createAiCodeFile('index.html', 'same'),
+        createAiCodeFile('style.css', 'same css'),
+      ];
+      const aiTutorVersionFiles: ProjectFile[] = [];
+
+      const result = getMergedAiTutorCodeWithSource(
+        aiCode,
+        source,
+        aiTutorVersionFiles
+      );
+
+      expect(aiTutorVersionFiles).toHaveLength(0);
+      expect(result.files['1'].isAiTutorVersionUpdated).toBeUndefined();
+      expect(result.files['2'].isAiTutorVersionUpdated).toBeUndefined();
+    });
+
+    it('replaces a url-backed file even when contents match', () => {
+      const source = createSource({
+        '1': {
+          ...createProjectFile('1', 'data.json', '{}', '0', true),
+          url: 'https://example.com/data.json',
+        },
+      });
+      const aiTutorVersionFiles: ProjectFile[] = [];
+
+      const result = getMergedAiTutorCodeWithSource(
+        [createAiCodeFile('data.json', '{}')],
+        source,
+        aiTutorVersionFiles
+      );
+
+      expect(aiTutorVersionFiles).toHaveLength(1);
+      expect(result.files['1'].url).toBeUndefined();
+      expect(result.files['1'].isAiTutorVersionUpdated).toBe(true);
+    });
+
     it('sets all original files to inactive', () => {
       const source = createSource({
         '1': createProjectFile('1', 'index.html', 'content', '0', true),

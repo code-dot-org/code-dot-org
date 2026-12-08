@@ -1,3 +1,4 @@
+import HttpClient from '@cdo/apps/util/HttpClient';
 import {acceptAiTutorVersion} from '@cdo/apps/weblab2/weblab2ReduxThunks';
 
 const mockSetAndSaveProjectSources = jest.fn();
@@ -11,36 +12,47 @@ jest.mock('@cdo/apps/aichat/redux/thunks/addChatEvent', () => ({
   addChatEvent: () => ({type: 'test/addChatEvent'}),
 }));
 jest.mock('@cdo/apps/lab2/utils', () => ({sendLab2AnalyticsEvent: jest.fn()}));
+let mockProjectManager:
+  | {getCurrentVersionId: jest.Mock; setForceNewVersion: jest.Mock}
+  | undefined;
 jest.mock('@cdo/apps/lab2/Lab2Registry', () => ({
   getInstance: () => ({
-    getProjectManager: () => undefined,
+    getProjectManager: () => mockProjectManager,
     getMetricsReporter: () => ({logError: jest.fn()}),
   }),
 }));
+jest.mock('@cdo/apps/util/HttpClient', () => ({post: jest.fn()}));
 
 const file = {id: '1', name: 'main.py', contents: 'new', folderId: '0'};
 const labConfig = {miniApp: {name: 'neighborhood'}};
+const state = {
+  lab: {channel: {id: 'channel'}},
+  lab2Project: {
+    projectSources: {
+      source: {files: {'1': {...file, isAiTutorVersionUpdated: true}}},
+      labConfig,
+    },
+    projectSourceBeforeAiTutorVersion: {
+      files: {'1': {...file, contents: 'old'}},
+    },
+  },
+};
+
+const accept = () =>
+  acceptAiTutorVersion({files: [file], commitDescription: 'x'})(
+    jest.fn(),
+    () => state as never,
+    undefined
+  );
 
 describe('acceptAiTutorVersion', () => {
-  it('keeps labConfig in both saved versions', async () => {
-    const state = {
-      lab: {channel: {id: 'channel'}},
-      lab2Project: {
-        projectSources: {
-          source: {files: {'1': {...file, isAiTutorVersionUpdated: true}}},
-          labConfig,
-        },
-        projectSourceBeforeAiTutorVersion: {
-          files: {'1': {...file, contents: 'old'}},
-        },
-      },
-    };
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockProjectManager = undefined;
+  });
 
-    await acceptAiTutorVersion({files: [file], commitDescription: 'x'})(
-      jest.fn(),
-      () => state as never,
-      undefined
-    );
+  it('keeps labConfig in both saved versions', async () => {
+    await accept();
 
     const saved = mockSetAndSaveProjectSources.mock.calls.map(([s]) => s);
     expect(saved).toHaveLength(2);
@@ -50,5 +62,33 @@ describe('acceptAiTutorVersion', () => {
     });
     expect(saved[1].labConfig).toEqual(labConfig);
     expect(saved[1].source.files['1'].isAiTutorVersionUpdated).toBe(false);
+  });
+
+  it('comments on the version the saves wrote', async () => {
+    mockProjectManager = {
+      getCurrentVersionId: jest
+        .fn()
+        .mockReturnValueOnce('before')
+        .mockReturnValue('after'),
+      setForceNewVersion: jest.fn(),
+    };
+
+    await accept();
+
+    expect(HttpClient.post).toHaveBeenCalledTimes(1);
+    const [url, body] = (HttpClient.post as jest.Mock).mock.calls[0];
+    expect(url).toBe('/project_commits');
+    expect(JSON.parse(body).version_id).toBe('after');
+  });
+
+  it('does not comment when the saves wrote no version', async () => {
+    mockProjectManager = {
+      getCurrentVersionId: jest.fn().mockReturnValue('before'),
+      setForceNewVersion: jest.fn(),
+    };
+
+    await accept();
+
+    expect(HttpClient.post).not.toHaveBeenCalled();
   });
 });

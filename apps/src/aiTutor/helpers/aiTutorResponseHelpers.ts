@@ -159,6 +159,11 @@ export const formatAcceptRejectResponse = (
   };
 };
 
+// A url-backed file runs from its url, so replacing it changes the project even
+// when the contents match.
+const isUnchangedByAi = (file: ProjectFile, aiFile: AiTutorCodeFile) =>
+  !file.url && file.contents === aiFile.contents;
+
 export const getMergedAiTutorCodeWithSource = (
   code: AiTutorCodeFile[],
   source: MultiFileSource,
@@ -185,6 +190,9 @@ export const getMergedAiTutorCodeWithSource = (
     // First check active file is the same as the AI code file.
     const activeFile = getActiveFileForSource(source);
     if (activeFile?.name === aiFile.name) {
+      if (isUnchangedByAi(activeFile, aiFile)) {
+        return;
+      }
       // Active file is the same as the AI code file - replace it.
       const aiTutorVersionFile: ProjectFile = {
         ...updatedSource.files[activeFile.id],
@@ -203,6 +211,9 @@ export const getMergedAiTutorCodeWithSource = (
       f => f.name === aiFile.name
     );
     if (matchingFiles.length === 1) {
+      if (isUnchangedByAi(matchingFiles[0], aiFile)) {
+        return;
+      }
       // One matching file found, replace it.
       updatedSource.files[matchingFiles[0].id] = {
         ...matchingFiles[0],
