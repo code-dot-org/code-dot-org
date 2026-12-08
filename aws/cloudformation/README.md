@@ -7,9 +7,66 @@ This directory contains CloudFormation stack templates, associated Custom Resour
 - `*.js, *.rb` (e.g., [`ami-manager.js`](ami-manager.js), [`count_asg.js`](count_asg.js), [`fast_snapshot_restore.rb`](fast_snapshot_restore.rb)) - Custom Resource Lambda function code.
 - `package.json`, `yarn.lock`, `test/*` -  Package definitions and test files related to Custom Resource Lambda functions.
 
-## Edge Auth (optional)
+## Edge auth
 
-Some internal stacks (adhoc and levelbuilder) attach a viewer-request CloudFront Function that enforces a simple Basic Auth gate at the edge, backed by a global CloudFront KeyValueStore. This reduces exposure of internal hosts (especially levelbuilder and adhocs) to public scanners while keeping friction low for engineers. The shared token is rotated via the infra repo’s `bin/edge_auth_rotate` and is not stored in this repo. See the related infra stack `aws/common/edge-auth-kvs.yml`.
+Level Builder, test, staging and adhoc stacks put one shared Basic Auth
+credential in front of the application, checked at CloudFront before the
+application's own login. It keeps scanners and casual traffic off internal
+hosts; it is not access control, and it fixes no vulnerability behind it.
+Production never has it: `AWS::CloudFront.distribution_config` refuses.
+
+Pieces:
+
+- [`edge-auth.js.erb`](edge-auth.js.erb), deployed by
+  [`edge-auth.yml.erb`](edge-auth.yml.erb) (`rake stack:edge-auth:start`) as
+  two account-wide CloudFront Functions: `EdgeAuth`, and
+  `EdgeAuthAcceptLanguage`, which also does what `AcceptLanguage` does. A
+  cache behavior takes one viewer-request function, so a gated behavior gets
+  `EdgeAuthAcceptLanguage` exactly where it would have had `AcceptLanguage`.
+  Its language tags ([`partials/accept_language_tags.json`](partials/accept_language_tags.json))
+  are the deployed `AcceptLanguage` function's, and a test holds the two equal.
+- The credential lives in a CloudFront KeyValueStore owned by the
+  infrastructure repository (`aws/common/edge-auth-kvs.yml`), which also
+  holds `bin/edge_auth_rotate` and the rotation and rollback procedure.
+- `Cdo::CloudFormation::CdoApp#edge_auth?` decides per stack.
+
+Behavior:
+
+- The current credential and, until retired, the previous one are accepted,
+  as an `Authorization: Basic` header or as the `cdo_edge_auth` cookie
+  (the base64 token; for automated browsers that cannot answer a prompt).
+  The gate removes whichever it consumed before the request reaches the origin.
+- No credential or a wrong one gets 401 with a Basic challenge. A missing,
+  empty or malformed current credential, or an unreadable store, gets 503:
+  the gate fails closed.
+- Unauthenticated: `GET`/`HEAD /health_check` (external uptime monitors) and
+  CORS preflights (`OPTIONS` with `Origin` and `Access-Control-Request-Method`),
+  which browsers never send credentials on.
+
+Coverage:
+
+- Adhocs default to CloudFront (`CDN_ENABLED`), since the gate runs there.
+  Creating a new adhoc without it fails unless `EDGE_AUTH=off`. An existing
+  non-CDN adhoc keeps working ungated, with a warning, until
+  `rake adhoc:cdn:start` converts it.
+- `EDGE_AUTH=off` is the only exception, is refused outside adhoc, and is
+  kept in the stack's `Op:EdgeAuth` tag. It exists for the Bugcrowd adhoc:
+  outside researchers must not get the credential, which also opens Level
+  Builder.
+- A gated stack's load balancer (or, without one, its daemon) uses
+  `VPC-ALBSecurityGroup`, which admits only CloudFront on 443, so the
+  `origin-*` hostname is not a way around the gate. `vpc.yml.erb` lets that
+  group reach the web servers.
+- Not covered: the Web Lab preview hosts (`*.preview.<stack>.codeprojects.org`,
+  `*.preview.<stack>.codeaiprojects.org`) reach the same origin through their
+  own distributions. Routing confines them to the preview controllers, but
+  Rack middleware ahead of routing (the Files API, `/v3/...`) still answers there.
+
+Automated callers read `CDO.edge_auth_credential` ("username:password"; an
+AWS Secret on test and staging) through `Cdo::EdgeAuth`: the UI test runner
+(cookie for remote browsers, Basic for its own HTTP requests), the Playwright
+suites (`EDGE_AUTH_USERNAME`/`EDGE_AUTH_PASSWORD`), and lesson-plan PDF
+generation on staging.
 
 ## See also
 
