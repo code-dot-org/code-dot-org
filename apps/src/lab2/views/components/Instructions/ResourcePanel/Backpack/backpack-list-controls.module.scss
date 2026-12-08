@@ -11,7 +11,7 @@
   width: auto;
 }
 
-// Outranks MuiIconDropdown's root min-width: auto at two classes.
-.controlDropdown.controlDropdown {
+// Outranks MuiIconDropdown's (0,2,0) root min-width: auto in any load order.
+.controlDropdown.controlDropdown:global(.MuiFormControl-root) {
   min-width: 0;
 }
