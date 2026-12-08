@@ -10,10 +10,13 @@ This directory contains CloudFormation stack templates, associated Custom Resour
 ## Edge auth
 
 Level Builder, test, staging and adhoc stacks put one shared Basic Auth
-credential in front of the application, checked at CloudFront before the
-application's own login. It keeps scanners and casual traffic off internal
-hosts; it is not access control, and it fixes no vulnerability behind it.
-Production never has it: `AWS::CloudFront.distribution_config` refuses.
+credential in front of the studio host (`<stack>-studio.code.org`, or
+`adhoc-<name>-studio.cdn-code.org`), checked at CloudFront before the
+application's own login. Main hosts such as `test.code.org` are not served by
+this template's distribution and are not gated. It keeps scanners and casual
+traffic off internal hosts; it is not access control, and it fixes no
+vulnerability behind it. Production never has it:
+`AWS::CloudFront.distribution_config` refuses.
 
 Pieces:
 
@@ -50,9 +53,9 @@ Coverage:
   non-CDN adhoc keeps working ungated, with a warning, until
   `rake adhoc:cdn:start` converts it.
 - `EDGE_AUTH=off` is the only exception, is refused outside adhoc, and is
-  kept in the stack's `Op:EdgeAuth` tag. It exists for the Bugcrowd adhoc:
-  outside researchers must not get the credential, which also opens Level
-  Builder.
+  kept in the stack's `Op:EdgeAuth` tag. Whether the Bugcrowd adhoc uses it,
+  or researchers receive the shared credential (which also opens Level
+  Builder), is undecided.
 - A gated stack's load balancer (or, without one, its daemon) uses
   `VPC-ALBSecurityGroup`, which admits only CloudFront on 443, so the
   `origin-*` hostname is not a way around the gate. `vpc.yml.erb` lets that
@@ -63,10 +66,15 @@ Coverage:
   Rack middleware ahead of routing (the Files API, `/v3/...`) still answers there.
 
 Automated callers read `CDO.edge_auth_credential` ("username:password"; an
-AWS Secret on test and staging) through `Cdo::EdgeAuth`: the UI test runner
-(cookie for remote browsers, Basic for its own HTTP requests), the Playwright
-suites (`EDGE_AUTH_USERNAME`/`EDGE_AUTH_PASSWORD`), and lesson-plan PDF
-generation on staging.
+AWS Secret on test, staging, levelbuilder and adhoc) through `Cdo::EdgeAuth`,
+which hands it out only for https requests to the gated studio hosts and
+never in production. Callers: the UI test runner and Playwright suites,
+lesson-plan and curriculum PDF generation, the `/xhr` and `/media` proxies,
+image moderation, the rubric job's stub AI proxy (as the cookie, since its
+Authorization header carries the proxy key) and `test:wait_for_test_server`.
+Java Builder cannot hold the credential, so behind the gate dashboard gives
+it presigned S3 links for assets. In the browser, Python Lab and Web Lab 2
+load assets through `apps/src/util/edgeAuth.ts`.
 
 ## See also
 
