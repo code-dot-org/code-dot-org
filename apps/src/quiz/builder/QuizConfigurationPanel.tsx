@@ -1,7 +1,8 @@
+import Alert from '@code-dot-org/component-library/alert';
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import TextField from '@code-dot-org/component-library/textField';
 import Toggle from '@code-dot-org/component-library/toggle';
-import {Alert, Tooltip} from '@mui/material';
+import {Tooltip} from '@mui/material';
 import React, {useEffect, useId, useState} from 'react';
 
 import {
@@ -197,11 +198,7 @@ const QuizConfigurationPanel: React.FunctionComponent<
 
   return (
     <div className={styles.panel}>
-      {error && (
-        <Alert severity="error" role="alert">
-          {error}
-        </Alert>
-      )}
+      {error && <Alert type="danger" size="xs" text={error} />}
 
       {!purpose && (
         <div className={styles.chooserSection}>
@@ -247,12 +244,12 @@ const QuizConfigurationPanel: React.FunctionComponent<
             />
             {purpose === 'exam' && (
               <Alert
-                severity="warning"
+                type="warning"
+                size="xs"
                 role="note"
                 id={examRequirementMessageId}
-              >
-                {EXAM_REQUIREMENT_REASON}
-              </Alert>
+                text={EXAM_REQUIREMENT_REASON}
+              />
             )}
           </div>
           <ConfigCard label="content">
@@ -370,7 +367,7 @@ const QuizConfigurationPanel: React.FunctionComponent<
                   aria-describedby={
                     isFeedbackLocked ? feedbackLockedMessageId : undefined
                   }
-                  checked={isFeedbackLocked ? false : showQuestionsAfterSubmit}
+                  checked={showQuestionsAfterSubmit}
                   onChange={handleShowQuestionsAfterSubmitChange}
                 />
               </div>
@@ -386,30 +383,32 @@ const QuizConfigurationPanel: React.FunctionComponent<
                   aria-describedby={
                     isFeedbackLocked ? feedbackLockedMessageId : undefined
                   }
-                  checked={isFeedbackLocked ? false : showCorrectness}
+                  checked={showCorrectness}
                   onChange={handleShowCorrectnessChange}
                 />
               </div>
-              {!isFeedbackLocked &&
-                showCorrectness &&
-                showQuestionsAfterSubmit && (
-                  <div className={styles.conditionalWrap}>
-                    <div className={styles.toggleRow}>
-                      <span className={styles.toggleLabel}>
-                        Reveal answer and explanation
-                      </span>
-                      <Toggle
-                        name="revealAnswerExplanation"
-                        aria-label="Reveal answer and explanation"
-                        size="s"
-                        checked={revealAnswerExplanation}
-                        onChange={e =>
-                          onChange({revealAnswerExplanation: e.target.checked})
-                        }
-                      />
-                    </div>
+              {showCorrectness && showQuestionsAfterSubmit && (
+                <div className={styles.conditionalWrap}>
+                  <div className={styles.toggleRow}>
+                    <span className={styles.toggleLabel}>
+                      Reveal answer and explanation
+                    </span>
+                    <Toggle
+                      name="revealAnswerExplanation"
+                      aria-label="Reveal answer and explanation"
+                      size="s"
+                      disabled={isFeedbackLocked}
+                      aria-describedby={
+                        isFeedbackLocked ? feedbackLockedMessageId : undefined
+                      }
+                      checked={revealAnswerExplanation}
+                      onChange={e =>
+                        onChange({revealAnswerExplanation: e.target.checked})
+                      }
+                    />
                   </div>
-                )}
+                </div>
+              )}
             </div>
           </ConfigCard>
         </>

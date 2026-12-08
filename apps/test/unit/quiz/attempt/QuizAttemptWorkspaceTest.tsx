@@ -1038,8 +1038,7 @@ describe('QuizAttemptWorkspace', () => {
         },
       ],
     };
-    const NOTICE =
-      'Your teacher has shared the answers. This quiz is read-only.';
+    const NOTICE = 'This quiz is read-only.';
 
     it('shows score, results and the explanation, without Try again', () => {
       renderWorkspace({

@@ -246,9 +246,9 @@ describe('QuizConfigurationPanel', () => {
     expect(screen.queryByText(EXAM_REQUIREMENT_REASON)).toBeNull();
   });
 
-  it('locks the feedback toggles off while exam is the purpose, leaving attempts editable', () => {
-    // Even if a stored exam somehow carries feedback on, the builder shows it
-    // off and uneditable.
+  it('disables the feedback toggles while exam is the purpose, showing their stored values, leaving attempts editable', () => {
+    // A stored exam that somehow carries feedback on shows the true values, but
+    // the controls stay uneditable.
     renderPanel({
       purpose: 'exam',
       showCorrectness: true,
@@ -258,17 +258,17 @@ describe('QuizConfigurationPanel', () => {
 
     const showCorrectness = screen.getByLabelText('Show correctness');
     const showQuestions = screen.getByLabelText('Show questions after submit');
-    expect(isChecked('Show correctness')).toBe(false);
+    const reveal = screen.getByLabelText('Reveal answer and explanation');
+    expect(isChecked('Show correctness')).toBe(true);
     expect(showCorrectness).toBeDisabled();
     expect(showCorrectness).toHaveAccessibleDescription(
       EXAM_FEEDBACK_LOCKED_REASON
     );
-    expect(isChecked('Show questions after submit')).toBe(false);
+    expect(isChecked('Show questions after submit')).toBe(true);
     expect(showQuestions).toBeDisabled();
-    // Both parents forced off, so the reveal toggle never renders.
-    expect(
-      screen.queryByLabelText('Reveal answer and explanation')
-    ).not.toBeInTheDocument();
+    // Both parents on, so the reveal toggle renders - also disabled.
+    expect(isChecked('Reveal answer and explanation')).toBe(true);
+    expect(reveal).toBeDisabled();
     // Multiple attempts stays togglable for an exam.
     expect(screen.getByLabelText('Allow multiple attempts')).not.toBeDisabled();
   });
