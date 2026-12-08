@@ -351,7 +351,7 @@
     }
 
     .helperSection {
-      background-color: var(--background-neutral-secondary);
+      @include mixins.field-read-only-black-colors;
     }
   }
 }
@@ -378,7 +378,7 @@
     }
 
     .helperSection {
-      background-color: var(--background-neutral-secondary);
+      @include mixins.field-read-only-black-colors;
     }
   }
 }
@@ -420,7 +420,7 @@
     }
 
     .helperSection {
-      background-color: var(--neutral-white-alpha-10);
+      @include mixins.field-read-only-white-colors;
     }
   }
 }
