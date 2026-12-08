@@ -14,3 +14,5 @@ Table below is horizontally scrollable, even if github's markdown renderer doesn
 ## What about my adhoc server?
 
 Output from the adhoc setup process can be found on the new machine at `/var/log/chef-bootstrap.log`.
+
+Requests refused by the edge auth gate (the shared-password prompt in front of internal environments) never reach the instance, so they appear only in the CloudFront logs. See [Edge auth](../aws/cloudformation/README.md#edge-auth).

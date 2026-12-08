@@ -1,0 +1,23 @@
+---
+AWSTemplateFormatVersion: 2010-09-09
+Description: CloudFront Functions enforcing the shared Basic Auth gate on internal (non-production) environments.
+# Deploy with `rake stack:edge-auth:start` after the infrastructure repository's
+# edge-auth-kvs stack has exported EdgeAuth-KVSArn in this account and region.
+# App stacks reference these functions by name; see AWS::CloudFront.cache_behavior.
+Resources:
+<% {
+     'EdgeAuth' => false,
+     'EdgeAuthAcceptLanguage' => true,
+   }.each do |name, normalize_accept_language| -%>
+  <%= name %>Function:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: <%= name %>
+      AutoPublish: true
+      FunctionCode: <%= js_erb 'edge-auth.js.erb', uglify: false, max: FUNCTION_MAX, vars: {normalize_accept_language: normalize_accept_language} %>
+      FunctionConfig:
+        Comment: <%= normalize_accept_language ? 'Basic Auth gate, then Accept-Language normalization' : 'Basic Auth gate' %>
+        Runtime: cloudfront-js-2.0
+        KeyValueStoreAssociations:
+          - KeyValueStoreARN: !ImportValue EdgeAuth-KVSArn
+<% end -%>

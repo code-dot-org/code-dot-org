@@ -1,6 +1,8 @@
 # Complete, external-facing Level Builder instructions live in this [wiki](https://github.com/code-dot-org/code-dot-org/wiki/For-Levelbuilders).
 This .md file should only contain information which is specific to Code.org engineers.
 
+Level Builder, like test, staging and adhocs, asks for a shared username and password before its own login page. Engineers and approved external Level Builder collaborators get it from #infrastructure; see [Edge auth](../aws/cloudformation/README.md#edge-auth).
+
 # How to update level builder
 
 ## To update levelbuilder to match test:

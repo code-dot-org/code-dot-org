@@ -15,4 +15,42 @@ class TestCloudFront < Minitest::Test
     behavior_count = JSON.parse(distribution_config)['CacheBehaviors'].length + 1
     assert behavior_count <= 60, "dashboard has #{behavior_count} cache behaviors (max is 60)"
   end
+
+  def behaviors(edge_auth:)
+    config = JSON.parse(
+      AWS::CloudFront.distribution_config(
+        :dashboard,
+        AWS::CloudFront::CONFIG[:dashboard][:origin],
+        AWS::CloudFront::CONFIG[:dashboard][:aliases],
+        edge_auth: edge_auth
+      )
+    )
+    [config['DefaultCacheBehavior'], *config['CacheBehaviors']]
+  end
+
+  def function_names(behavior)
+    behavior['FunctionAssociations'].map {|association| association.dig('FunctionARN', 'Fn::Sub')[%r{function/(\w+)\z}, 1]}
+  end
+
+  def test_edge_auth_replaces_each_viewer_request_function
+    ungated = behaviors(edge_auth: false)
+    gated = behaviors(edge_auth: true)
+    assert_equal ungated.length, gated.length
+    ungated.zip(gated).each do |before, after|
+      expected = function_names(before) == ['AcceptLanguage'] ? ['EdgeAuthAcceptLanguage'] : ['EdgeAuth']
+      assert_equal expected, function_names(after), before['PathPattern'] || 'default'
+      assert_equal before.except('FunctionAssociations'), after.except('FunctionAssociations')
+    end
+  end
+
+  def test_ungated_distribution_has_no_edge_auth
+    names = behaviors(edge_auth: false).flat_map {|behavior| function_names(behavior)}
+    assert_includes names, 'AcceptLanguage'
+    refute(names.any? {|name| name.start_with?('EdgeAuth')})
+  end
+
+  def test_edge_auth_is_refused_on_production
+    CDO.stubs(:rack_env).returns(:production)
+    assert_raises(RuntimeError) {behaviors(edge_auth: true)}
+  end
 end

@@ -1,0 +1,128 @@
+// CloudFront Function (viewer-request, cloudfront-js-2.0): shared Basic Auth gate
+// for internal environments. Credentials live in the EdgeAuth KeyValueStore,
+// maintained by bin/edge_auth_rotate in the infrastructure repository.
+// Rendered twice: EdgeAuthAcceptLanguage also does what AcceptLanguage does.
+var cf = require('cloudfront');
+var kvs = cf.kvs();
+
+var CURRENT_KEY = 'currentAuthB64';
+var PREVIOUS_KEY = 'previousAuthB64';
+// Automated browsers that cannot answer a Basic prompt send the base64 token here.
+var COOKIE_NAME = 'cdo_edge_auth';
+var STORED_PATTERN = /^Basic [A-Za-z0-9+\/]{4,}={0,2}$/;
+<% if normalize_accept_language -%>
+// The deployed AcceptLanguage function's tags (lambda.yml.erb), so gated and ungated hosts negotiate alike.
+var tags = <%= File.read('partials/accept_language_tags.json').strip %>;
+var defaultTag = 'en';
+<% end -%>
+
+async function handler(event) {
+    var request = event.request;
+    if (isExempt(request)) {
+        return forward(request);
+    }
+
+    var presented = presentedCredential(request);
+    if (!presented) {
+        return unauthorized();
+    }
+
+    var current;
+    try {
+        current = await kvs.get(CURRENT_KEY);
+    } catch (e) {
+        // Missing key and store failure alike: never open the gate.
+        return unavailable();
+    }
+    if (!isUsable(current)) {
+        return unavailable();
+    }
+    if (presented.value === current) {
+        return accept(request, presented);
+    }
+
+    try {
+        if (await kvs.exists(PREVIOUS_KEY)) {
+            var previous = await kvs.get(PREVIOUS_KEY);
+            if (isUsable(previous) && presented.value === previous) {
+                return accept(request, presented);
+            }
+        }
+    } catch (e) {
+        return unavailable();
+    }
+    return unauthorized();
+}
+
+function isExempt(request) {
+    var method = request.method;
+    if ((method === 'GET' || method === 'HEAD') && request.uri === '/health_check') {
+        return true;
+    }
+    // Browsers never attach credentials to a CORS preflight.
+    return method === 'OPTIONS' &&
+        !!request.headers['origin'] &&
+        !!request.headers['access-control-request-method'];
+}
+
+function presentedCredential(request) {
+    var header = request.headers['authorization'];
+    if (header && header.value) {
+        var match = /^basic\s+(\S+)\s*$/i.exec(header.value.trim());
+        if (match) {
+            return {value: 'Basic ' + match[1], via: 'header'};
+        }
+    }
+    var cookie = request.cookies[COOKIE_NAME];
+    if (cookie && cookie.value) {
+        return {value: 'Basic ' + cookie.value, via: 'cookie'};
+    }
+    return null;
+}
+
+function isUsable(stored) {
+    return typeof stored === 'string' && STORED_PATTERN.test(stored);
+}
+
+function accept(request, presented) {
+    if (presented.via === 'header') {
+        delete request.headers['authorization'];
+    }
+    return forward(request);
+}
+
+function forward(request) {
+    delete request.cookies[COOKIE_NAME];
+<% if normalize_accept_language -%>
+    var headers = request.headers;
+    var languageCookie = request.cookies.language_;
+    var languageHeader = headers['accept-language'] ? headers['accept-language'].value : '';
+    headers['accept-language'] = {value: languageCookie && languageCookie.value || lookup(languageHeader, tags, defaultTag)};
+<% end -%>
+    return request;
+}
+
+function unauthorized() {
+    return response(401, 'Unauthorized', 'Authentication required.\n', {
+        'www-authenticate': {value: 'Basic realm="Code.org internal", charset="UTF-8"'}
+    });
+}
+
+function unavailable() {
+    return response(503, 'Service Unavailable', 'Access gate is not configured.\n', {});
+}
+
+function response(statusCode, statusDescription, text, headers) {
+    headers['cache-control'] = {value: 'no-store'};
+    headers['content-type'] = {value: 'text/plain; charset=utf-8'};
+    return {
+        statusCode: statusCode,
+        statusDescription: statusDescription,
+        headers: headers,
+        body: {encoding: 'text', data: text}
+    };
+}
+<% if normalize_accept_language -%>
+
+<%= File.read('partials/accept_language_lookup.js') -%>
+<% end -%>

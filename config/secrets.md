@@ -15,6 +15,8 @@ We provision AWS Secrets for specific environment types (`adhoc`, `staging`, `te
   * The `Developer` role is also prevented from reading secrets outside of the `development` environment for a better security posture.
 * Certain environments (`development`, `adhoc`, and `test`-unit_test/CI) include a `<%= clear_secrets %>` line in their environment-specific config, which disables _all_ globally-defined secrets by default for that environment. These environments generally should not require secrets to function, since AWS credentials are not guaranteed. To add an exception, you can opt-in to a specific secret by re-defining it below the `clear_secrets` line. (Make sure the secret is really necessary and the usage scope limited, since use of the secret will require AWS credentials!)
 
+> The edge auth gate's credential (see [`aws/cloudformation/README.md`](../aws/cloudformation/README.md#edge-auth)) lives in a CloudFront KeyValueStore, not here. `edge_auth_credential` (`test/cdo/...`, `staging/cdo/...`) is a copy for automated callers, written only by the infrastructure repository's `bin/edge_auth_rotate`; don't set it with `bin/update_secrets`.
+
 ### Creating/updating a secret
 * Create a `config/secrets.yml` file (see [`secrets.yml.template`](secrets.yml.template) as a reference) containing the configuration for the secrets you wish to create/update, then run the [`bin/update_secrets`](../bin/update_secrets) helper script to apply the changes.
   * To confirm secrets were created, `aws secretsmanager list-secrets --query "SecretList[?contains(Name, 'my-secret')].[Name, LastChangedDate]"`

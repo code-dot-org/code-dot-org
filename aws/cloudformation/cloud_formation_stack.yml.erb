@@ -318,7 +318,8 @@ Resources:
     Type: AWS::ElasticLoadBalancingV2::LoadBalancer
     Properties:
       Name: !Ref AWS::StackName
-      SecurityGroups: [!ImportValue VPC-ELBSecurityGroup]
+      # Behind the edge auth gate, accept only CloudFront so the origin hostname is no bypass.
+      SecurityGroups: [!ImportValue <%= edge_auth? ? 'VPC-ALBSecurityGroup' : 'VPC-ELBSecurityGroup' %>]
       Subnets: <%= public_subnets(frontend_subnet_suffixes).to_json %>
       LoadBalancerAttributes:
         - Key: deletion_protection.enabled
@@ -798,7 +799,11 @@ Resources:
           - !ImportValue VPC-FrontendSecurityGroup
           - !ImportValue VPC-DaemonSecurityGroup # SSH access to frontends
 <%  unless load_balancer -%>
+<%    if edge_auth? -%>
+          - !ImportValue VPC-ALBSecurityGroup # Accept HTTPS from CloudFront only; the edge auth gate runs there
+<%    else -%>
           - !ImportValue VPC-ELBSecurityGroup # Accept HTTP traffic on daemon
+<%    end -%>
 <%  end -%>
       # Protect bugcrowd adhoc other non-adhoc instances from accidental termination
       DisableApiTermination: <%= rack_env?(:adhoc) ? stack_name.include?('bugcrowd') : true %>

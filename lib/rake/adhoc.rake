@@ -16,6 +16,7 @@ namespace :adhoc do
         database: ENV.fetch('DATABASE', nil),
         frontends: ENV.fetch('FRONTENDS', nil),
         cdn_enabled: ENV.fetch('CDN_ENABLED', nil),
+        edge_auth: ENV.fetch('EDGE_AUTH', nil),
         alarms: ENV.fetch('ALARMS', nil)
       )),
       log: CDO.log,
