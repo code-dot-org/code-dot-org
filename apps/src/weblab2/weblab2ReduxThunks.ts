@@ -140,8 +140,8 @@ export const acceptAiTutorVersion = createAsyncThunk<
     }
     const newVersionId = projectManager.getCurrentVersionId();
     const aiSavedCommentDescription = AI_SAVED_COMMENT + commitDescription;
-    // No version was written (nothing changed, or the save failed and was
-    // reported), so the current version may already carry a comment.
+    // Post only if the saves created a new version; otherwise the current
+    // version may already have a comment.
     if (newVersionId && newVersionId !== versionIdBeforeSave) {
       const payload = {
         storage_id: channelId,
