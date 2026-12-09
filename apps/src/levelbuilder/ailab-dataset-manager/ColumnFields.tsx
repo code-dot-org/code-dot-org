@@ -1,7 +1,7 @@
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Typography} from '@mui/material';
-import React, {useMemo} from 'react';
+import React, {useId, useMemo} from 'react';
 
 import {
   containsOnlyNumbers,
@@ -42,6 +42,7 @@ const ColumnFields: React.FunctionComponent<ColumnFieldsProps> = ({
   rows,
   onChange,
 }) => {
+  const warningIdPrefix = useId();
   const valuesByColumn = useMemo(
     () =>
       Object.fromEntries(
@@ -87,6 +88,8 @@ const ColumnFields: React.FunctionComponent<ColumnFieldsProps> = ({
       <tbody>
         {draft.columns.map((column, index) => {
           const {differentCount, hasOnlyNumbers} = valuesByColumn[column.id];
+          const warningId = `${warningIdPrefix}-warning-${index}`;
+          const isWarned = hasTooManyValues(column);
           return (
             <tr key={column.id}>
               <th scope="row">{column.id}</th>
@@ -107,18 +110,25 @@ const ColumnFields: React.FunctionComponent<ColumnFieldsProps> = ({
                       )
                     )
                   }
+                  aria-describedby={isWarned ? warningId : undefined}
                   size="s"
                   className={styles.type}
                 />
               </td>
               <td>
                 {differentCount}
-                {hasTooManyValues(column) && (
-                  <Typography variant="body4" className={styles.warning}>
-                    Too many values for a categorical column. Students cannot
-                    use this column.
-                  </Typography>
-                )}
+                <div role="status">
+                  {isWarned && (
+                    <Typography
+                      id={warningId}
+                      variant="body4"
+                      className={styles.warning}
+                    >
+                      Too many values for a categorical column. Students cannot
+                      use this column.
+                    </Typography>
+                  )}
+                </div>
               </td>
               <td>
                 <MuiTextField

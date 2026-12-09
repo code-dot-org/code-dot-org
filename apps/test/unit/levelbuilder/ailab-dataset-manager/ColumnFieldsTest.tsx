@@ -103,7 +103,11 @@ describe('ColumnFields', () => {
       SCORE_ROWS
     );
 
-    expect(within(rowOf('Score')).getByText(TOO_MANY_VALUES)).toBeVisible();
+    expect(within(rowOf('Score')).getByRole('status')).toHaveTextContent(
+      TOO_MANY_VALUES
+    );
+    expect(typeOf('Score')).toHaveAccessibleDescription(TOO_MANY_VALUES);
+    expect(typeOf('Player')).not.toHaveAccessibleDescription();
   });
 
   it('does not warn about a numerical column or the ID column', () => {
