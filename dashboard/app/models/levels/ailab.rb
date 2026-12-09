@@ -203,7 +203,7 @@ class Ailab < Level
     JSON.parse(localized_dynamic_instructions || '{}')
   end
 
-  # The lab bundles the other datasets. A level that names no dataset lets students choose any.
+  # Engineer-owned datasets ship with apps, so only levelbuilder-saved ones are sent. A level that names no dataset lets students choose any.
   private def lab2_stored_datasets
     return [] unless uses_lab2?
     named_ids = Array(lab2_mode['datasets'])
