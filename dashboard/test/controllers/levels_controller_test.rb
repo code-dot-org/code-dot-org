@@ -884,6 +884,8 @@ class LevelsControllerTest < ActionController::TestCase
 
     patch :update, params: {id: level.id, level: {notes: 'edited'}}
     assert_response :forbidden
+    post :update_properties, params: {id: level.id}, body: {long_instructions: 'edited'}.to_json
+    assert_response :forbidden
     post :update_start_code, params: {id: level.id}, body: {start_sources: {}}.to_json
     assert_response :forbidden
     delete :destroy, params: {id: level.id}

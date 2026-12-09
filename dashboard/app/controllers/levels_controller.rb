@@ -15,7 +15,7 @@ class LevelsController < ApplicationController
   before_action :set_level, only: [:show, :edit, :update, :destroy, :build_quiz_questions]
   before_action :refuse_engineering_owned_level_edits, only: [
     :edit, :edit_blocks, :edit_exemplar,
-    :update, :update_blocks, :update_start_code, :update_exemplar_code, :update_bubble_choice_settings, :destroy
+    :update, :update_blocks, :update_properties, :update_start_code, :update_exemplar_code, :update_bubble_choice_settings, :destroy
   ]
 
   LEVELS_PER_PAGE = 30
