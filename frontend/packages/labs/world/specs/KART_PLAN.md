@@ -155,12 +155,23 @@ Each step is checked in the browser on Kart.
   events. Its lesson is `motion/drag`'s, which now unlocks both.
 - **The kart.** `kartBack`, a stock sheet of five poses
   (`scripts/generate-sprites.mjs`). The Kart is a picture standing for the
-  Driver, half again the floor's size. One step of its own, in `react`,
-  picks its pose from the arrow keys and the Driver's `drifting`, lets its
-  `lift` fall back, counts down its own `wobble`, and sets the brightness
-  knob of an effect it wears from the Driver's `charge`. The Driver sets
-  the Kart's `lift` when it starts drifting and its `wobble` on a spike.
-  The Main Screen no longer holds a kart.
+  Driver, half again the floor's size. It has no step. Its five poses are
+  looks, Main among them; it takes keyboard input, and when the left or
+  right arrow goes down or comes up it plays the look for the arrow held,
+  further over while the Driver is `drifting`. Three more animations play
+  over the look: Hop moves `lift` up and back, Shake throws it between the
+  two hard poses for 0.8 seconds, and Charge raises the brightness knob of
+  an effect it wears over the 1.5 seconds a boost takes to charge. The
+  Driver plays Hop and Charge when it starts drifting, stops Charge when
+  it stops, and plays Shake on a spike. The Main Screen no longer holds a
+  kart.
+- **`stops drifting`**, an event of Kart Drive, raised when a drift ends
+  whether or not it earned a boost.
+- **`stop animation ⟨name⟩ on ⟨actor⟩`** (`rules/animation.stopAnimation`),
+  beside `play animation` and unlocked with it. One playing over the look
+  puts back what it moved, as at its end; a look stops where it is, with
+  any under it. Neither raises `animation ends`. Plays and stops asked for
+  in one frame are taken in the order asked.
 - **`lift`** on Stands on a Floor: how far above its spot a picture is
   drawn.
 - **Stands on a Floor** (`scripts/rules/floor.mjs`) is written in the rule
@@ -213,8 +224,13 @@ OPEN:
 
 - A spin was planned for a spike. The rule sets a picture's rotation each
   frame, so the Kart is thrown between two poses instead.
-- A pose is a cell chosen in a field, so a block cannot work one out from a
-  number; the Kart's step chooses among five rows.
+- Charge follows the clock, not the Driver's `charge`: a drift that slows
+  and stops charging goes on brightening.
+- Charge holds its brightness by a last key at 20 seconds. An animation
+  over the look cannot hold until stopped, and a look that stays cannot be
+  told to put back what it moved.
+- The lean is chosen in six handlers that hold the same blocks: four of the
+  Kart's for the arrows, two of the Driver's for a drift.
 - Kart Drive has no lesson of its own.
 - Kart's walls stop nothing: a kart drives through them, as before.
 - A picture is placed from the Driver's pose, not the camera's: a camera

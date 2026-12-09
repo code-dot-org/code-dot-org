@@ -102,6 +102,7 @@ const speed = kart.number('speed', 0, {readonly: true});
 
 const startsDrifting = kart.event(['starts drifting']);
 const boosts = kart.event(['boosts']);
+const stopsDrifting = kart.event(['stops drifting']);
 
 const steer = rule.local('steer', 'Number');
 const ahead = rule.local('ahead', 'Number');
@@ -256,6 +257,7 @@ kart.step('drive', 'decide', [
             ]),
             drifting.set(me(), no()),
             charge.set(me(), n(0)),
+            stopsDrifting({}, me()),
           ],
         ),
       ],

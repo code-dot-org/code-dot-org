@@ -317,7 +317,8 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- The Standing layer draws **lower in the view in front**, so a near ' +
       'coin covers a far one\n' +
       '- The Driver on the track is unseen too. The **Kart** is its picture, ' +
-      'and its own blocks lean it into a turn, hop it into a drift, brighten ' +
+      'and it has no **each frame** of its own: its poses, its hop, its shake ' +
+      'and its glow are animations, played and stopped from events. They lean it into a turn, hop it into a drift, brighten ' +
       'it as the boost charges, and shake it after a spike\n' +
       '- The **Sky** is a wide picture on a layer behind the track, placed ' +
       'by the map. **Is a Sky** (`sky.rule`) turns it with the driver, which ' +

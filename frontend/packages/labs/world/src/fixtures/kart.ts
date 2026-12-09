@@ -43,6 +43,7 @@ import {
 } from '../effect/model/constants';
 import type {EffectDocument} from '../effect/model/types';
 import {brightnessContrastEffect} from '../effect/stock/brightnessContrast';
+import {knobTrack} from '../engine/core/keyframes';
 import {referenceToStock} from '../rules/ruleReference';
 import {floorRule} from '../rules/stock/floor';
 import {skyRule} from '../rules/stock/sky';
@@ -529,13 +530,6 @@ const choose = (branches: Array<[Row, Row]>, otherwise: Row): Row => ({
   },
 });
 
-/** One pose of the kart: 0 hard left, 2 straight, 4 hard right. */
-const pose = (cell: number) => ({
-  type: 'world_set_sprite',
-  fields: {SPRITE: `kartBack.png#${cell}`},
-  inputs: {ACTOR: me()},
-});
-
 const driverIs = (property: string) => ({
   block: {
     type: `world_get_KartDrive_${property}Property`,
@@ -543,76 +537,101 @@ const driverIs = (property: string) => ({
   },
 });
 
-/** A pose by whether the Driver is drifting: further over when it is. */
-const lean = (drifting: number, steering: number): Row =>
-  choose([[driverIs('Drifting'), pose(drifting)]], pose(steering));
-
-const BRIGHTNESS = brightnessContrastEffect.parameters.find(
-  knob => knob.id === 'brightness',
-)!;
-
-const wobble = () => ({
-  block: {type: 'world_get_ActorsKart_WobbleProperty', inputs: {ACTOR: me()}},
-});
-const lift = () => ({
-  block: {type: 'world_get_Floor_LiftProperty', inputs: {ACTOR: me()}},
-});
-const lessEachFrame = (amount: Row, perSecond: number) => ({
-  block: {
-    type: 'math_constrain',
-    inputs: {
-      VALUE: {
-        block: {
-          type: 'math_arithmetic',
-          fields: {OP: 'MINUS'},
-          inputs: {
-            A: amount,
-            B: {
-              block: {
-                type: 'math_arithmetic',
-                fields: {OP: 'MULTIPLY'},
-                inputs: {
-                  A: num(perSecond),
-                  B: {block: {type: 'world_step_delta'}},
-                },
-              },
-            },
-          },
-        },
-      },
-      LOW: num(0),
-      HIGH: num(100),
-    },
-  },
+const play = (name: string, who: object) => ({
+  type: 'world_play_animation',
+  fields: {ANIMATION: name},
+  inputs: {ACTOR: who},
 });
 
 /**
+ * Play the look for how the kart leans now on `who`, the Kart: into the
+ * arrow held, further over while the Driver drifts, else straight.
+ */
+const leanNow = (who: object): Row =>
+  choose(
+    [
+      [
+        keyHeld('left arrow'),
+        choose(
+          [[driverIs('Drifting'), play('Hard Left', who)]],
+          play('Left', who),
+        ),
+      ],
+      [
+        keyHeld('right arrow'),
+        choose(
+          [[driverIs('Drifting'), play('Hard Right', who)]],
+          play('Right', who),
+        ),
+      ],
+    ],
+    play('Main', who),
+  );
+
+/** One pose of the kart as a look: cell 0 hard left, 2 straight, 4 hard right. */
+const pose = (cell: number) => ({
+  loop: true,
+  tracks: {
+    sprite: [
+      {
+        at: 0,
+        value: {
+          sprite: 'kartBack.png',
+          cell: {x: cell * 32, y: 0, width: 32, height: 32},
+        },
+      },
+    ],
+  },
+});
+
+/** Thrown hard left and hard right, a tenth of a second each. */
+const SHAKE_SECONDS = 0.8;
+const shake = {
+  tracks: {
+    sprite: Array.from({length: SHAKE_SECONDS * 10 + 1}, (_unused, index) => ({
+      at: index / 10,
+      value: pose(index % 2 === 0 ? 0 : 4).tracks.sprite[0].value,
+    })),
+  },
+};
+
+/**
  * What is seen of the Driver: a picture standing where the Driver is on the
- * track. Its reactions are its own blocks.
+ * track. It has no step: its poses are looks, played when an arrow goes down
+ * or comes up, and its hop, shake and glow are animations the Driver plays.
  */
 const KART_ACTOR = actorDocument({
   name: 'Kart',
   animations: {
-    Main: {
-      loop: true,
+    Main: pose(2),
+    'Hard Left': pose(0),
+    Left: pose(1),
+    Right: pose(3),
+    'Hard Right': pose(4),
+    // Up off its spot and back down.
+    Hop: {
       tracks: {
-        sprite: [
-          {
-            at: 0,
-            value: {
-              sprite: 'kartBack.png',
-              cell: {x: 64, y: 0, width: 32, height: 32},
-            },
-          },
+        'trait:Stands_on_a_Floor.lift': [
+          {at: 0, value: 0, ease: 'ease-out'},
+          {at: 0.08, value: 8, ease: 'ease-in'},
+          {at: 0.25, value: 0},
+        ],
+      },
+    },
+    Shake: shake,
+    // Brighter over the time a boost takes to charge, then held: the Driver
+    // stops it when the drift ends, long before its last key.
+    Charge: {
+      tracks: {
+        [knobTrack('effects/brightnessContrast', 'brightness')]: [
+          {at: 0, value: 0},
+          {at: 1.5, value: 60},
+          {at: 20, value: 60},
         ],
       },
     },
   },
-  traits: ['Floor#StandsOnAFloorTrait'],
-  properties: [
-    // Seconds left of shaking its head after a spike.
-    {name: 'wobble', type: 'number', access: 'writable', value: '0'},
-  ],
+  traits: ['Floor#StandsOnAFloorTrait', 'Input#TakesKeyboardInputTrait'],
   values: [
     {setter: 'world_set_Floor_SizeProperty', type: 'number', value: 1.5},
   ],
@@ -629,79 +648,13 @@ const KART_ACTOR = actorDocument({
       },
     },
   ],
-  steps: [
-    {
-      name: 'lean, hop, wobble and glow',
-      phase: 'react',
-      body: stack([
-        // Thrown side to side for as long as it wobbles; else into the turn.
-        choose(
-          [
-            [
-              {
-                block: {
-                  type: 'logic_compare',
-                  fields: {OP: 'GT'},
-                  inputs: {A: wobble(), B: num(0)},
-                },
-              },
-              choose(
-                [
-                  [
-                    {
-                      block: {
-                        type: 'logic_compare',
-                        fields: {OP: 'LT'},
-                        inputs: {
-                          A: {
-                            block: {
-                              type: 'math_modulo',
-                              inputs: {DIVIDEND: wobble(), DIVISOR: num(0.2)},
-                            },
-                          },
-                          B: num(0.1),
-                        },
-                      },
-                    },
-                    pose(0),
-                  ],
-                ],
-                pose(4),
-              ),
-            ],
-            [keyHeld('left arrow'), lean(0, 1)],
-            [keyHeld('right arrow'), lean(4, 3)],
-          ],
-          pose(2),
-        ),
-        {
-          type: 'world_set_ActorsKart_WobbleProperty',
-          inputs: {ACTOR: me(), VALUE: lessEachFrame(wobble(), 1)},
-        },
-        // A hop comes back down.
-        {
-          type: 'world_set_Floor_LiftProperty',
-          inputs: {ACTOR: me(), VALUE: lessEachFrame(lift(), 40)},
-        },
-        // Brighter the more boost the drift has charged.
-        {
-          type: 'world_set_effect_knob',
-          fields: {KNOB: 'brightness', EFFECT: 'effects/brightnessContrast'},
-          extraState: {knob: BRIGHTNESS},
-          inputs: {
-            ACTOR: me(),
-            EPARAM_0_0: {
-              block: {
-                type: 'math_arithmetic',
-                fields: {OP: 'MULTIPLY'},
-                inputs: {A: driverIs('Charge'), B: num(60)},
-              },
-            },
-          },
-        },
-      ]) as Row,
-    },
-  ],
+  code: ['left arrow', 'right arrow'].flatMap(key =>
+    ['Presses', 'Releases'].map(edge => ({
+      type: `world_on_Input_${edge}Event`,
+      fields: {FILTER0: key},
+      next: {block: leanNow(me())},
+    })),
+  ),
 });
 
 const DRIVER_ACTOR = actorDocument({
@@ -721,13 +674,28 @@ const DRIVER_ACTOR = actorDocument({
   variables: [PICTURE_VAR],
   code: [
     standsUpAs('actors/kart'),
+    // A drift: the Kart hops, leans further and starts to glow.
     {
       type: 'world_on_KartDrive_StartsDriftingEvent',
       next: {
-        block: {
-          type: 'world_set_Floor_LiftProperty',
-          inputs: {ACTOR: kind('actors/kart'), VALUE: num(8)},
-        },
+        block: stack([
+          play('Hop', kind('actors/kart')),
+          play('Charge', kind('actors/kart')),
+          leanNow(kind('actors/kart')),
+        ]),
+      },
+    },
+    {
+      type: 'world_on_KartDrive_StopsDriftingEvent',
+      next: {
+        block: stack([
+          {
+            type: 'world_stop_animation',
+            fields: {ANIMATION: 'Charge'},
+            inputs: {ACTOR: kind('actors/kart')},
+          },
+          leanNow(kind('actors/kart')),
+        ]),
       },
     },
     // The score: how many coins it holds, written on the screen's Label.
@@ -781,10 +749,7 @@ const DRIVER_ACTOR = actorDocument({
             type: 'world_set_Physics_VelocityProperty',
             inputs: {ACTOR: me(), VALUE: vector(0, 0)},
           },
-          {
-            type: 'world_set_ActorsKart_WobbleProperty',
-            inputs: {ACTOR: kind('actors/kart'), VALUE: num(0.8)},
-          },
+          play('Shake', kind('actors/kart')),
         ]),
       },
     },

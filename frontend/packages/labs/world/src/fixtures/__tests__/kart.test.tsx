@@ -3,6 +3,7 @@
 import {describe, expect, it} from 'vitest';
 
 import {compileProject} from '../../__tests__/support/compileProject';
+import {AnimationProperty} from '../../engine/rules/animation';
 import {
   IntrinsicSizeProperty,
   PositionProperty,
@@ -114,6 +115,40 @@ describe('Kart', () => {
     expect(apart()).toBeLessThan(resting - 3);
     run(0.5);
     expect(apart()).toBeCloseTo(resting, 3);
+  }, 60000);
+
+  it('poses, glows and shakes the kart by animations, with no step of its own', async () => {
+    const files = projectFiles(WORLD_SCENARIOS.kart.source);
+    const {world} = await compileProject(files);
+    const ofKind = (path: string) =>
+      [...world.actors].filter(actor => actor.type === refFor(files, path));
+    const run = (seconds: number) => {
+      for (let tick = 0; tick < Math.round(seconds * 60); tick++) {
+        world.tick(1 / 60);
+      }
+    };
+    run(0.1);
+    const [kart] = ofKind('actors/kart');
+    const look = () => kart.get(AnimationProperty);
+    const brightness = () => Number(kart.effects()[0].values?.brightness ?? 0);
+    expect(look()).toBe('Main');
+    // An arrow down leans it, and up again straightens it.
+    world.setInput(['up arrow', 'left arrow']);
+    run(0.1);
+    expect(look()).toBe('Left');
+    world.setInput(['up arrow']);
+    run(0.1);
+    expect(look()).toBe('Main');
+    // A drift leans it further and brightens it while it lasts.
+    run(1);
+    world.setInput(['up arrow', 'right arrow', 'space']);
+    run(0.75);
+    expect(look()).toBe('Hard Right');
+    expect(brightness()).toBeGreaterThan(20);
+    world.setInput(['up arrow', 'right arrow']);
+    run(0.1);
+    expect(look()).toBe('Right');
+    expect(brightness()).toBe(0);
   }, 60000);
 
   it('counts the Driver\u2019s coins on the screen', async () => {
