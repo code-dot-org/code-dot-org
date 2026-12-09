@@ -1352,6 +1352,32 @@ const worldStopAnimation = defineBlock({
   },
 });
 
+const worldResetAnimation = defineBlock({
+  type: 'world_reset_animation',
+  message0: 'reset animation %1 on %2',
+  args0: [
+    {type: 'field_dropdown', name: 'ANIMATION', options: ANIMATION_OPTIONS},
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+  ],
+  inputsInline: true,
+  extensions: [animationOptionsExtension, actorInputExtension],
+  previousStatement: true,
+  nextStatement: true,
+  style: 'default',
+  tooltip:
+    'Stop one of an actor’s animations and put back what it changed, as it was when the animation started. A value set since then is lost.',
+  generator: {
+    javascript(block, generator) {
+      const target = actorTarget(block, generator);
+      const animation = block.getFieldValue('ANIMATION');
+      return forEachActor(
+        target,
+        actor => `WorldLab.resetAnimation(${actor}, ${str(animation)})`,
+      );
+    },
+  },
+});
+
 // Event blocks are generated one-per-event from the rule library, not authored
 // by hand: each engine event becomes a `world_on_<id>` "when …" block, filed
 // under its rule's toolbox category. Like `when_run`, an event is a top-level
@@ -9917,6 +9943,7 @@ export const DOMAIN_BLOCKS = [
   worldSetSprite,
   worldPlayAnimation,
   worldStopAnimation,
+  worldResetAnimation,
   ...PROPERTY_BLOCKS,
   ...ACTION_BLOCKS,
   ...QUERY_BLOCKS,
@@ -10084,7 +10111,12 @@ const RULE_HAND_BLOCKS = new Map<string, string[]>([
   ],
   [
     'animation',
-    ['world_set_sprite', 'world_play_animation', 'world_stop_animation'],
+    [
+      'world_set_sprite',
+      'world_play_animation',
+      'world_stop_animation',
+      'world_reset_animation',
+    ],
   ],
 ]);
 

@@ -772,6 +772,12 @@ describe('domain block generators', () => {
     ).toBe('WorldLab.stopAnimation(touched, "switch");\n');
   });
 
+  it('world_reset_animation resets the animation on the ACTOR value', () => {
+    expect(emit('world_reset_animation', {ANIMATION: 'coinSpin'})).toBe(
+      'WorldLab.resetAnimation(actor, "coinSpin");\n',
+    );
+  });
+
   it('per-event blocks wrap the body chained below them (next), by event', () => {
     // Each engine event has its own `world_on_<id>` cap hat; the handler body is
     // the blocks connected below it (the next chain), wrapped in `.on(...)`.

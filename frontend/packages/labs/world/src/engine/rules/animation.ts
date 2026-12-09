@@ -222,6 +222,19 @@ const FromProperty = AppearanceTrait.addProperty(
   {readonly: true},
 );
 
+/**
+ * What each property a look moves was when the look last started, by the
+ * look's name, as JSON; empty when none is kept. Kept after the look ends or
+ * is taken over, since `reset animation` may come then. Not for Main, which
+ * an actor is made playing.
+ */
+const BeganProperty = AppearanceTrait.addProperty(
+  APPEARANCE.began,
+  'string',
+  '',
+  {readonly: true},
+);
+
 /** What a timeline's `current` first keys stand for on this actor, now. */
 type Starts = Record<string, unknown>;
 
@@ -425,6 +438,8 @@ function advanceMoments(
 
 /** What a line of `AskedProperty` starts with where it asks for a stop. */
 const STOP = '\t';
+/** …and where it asks for a reset. */
+const RESET = '\v';
 
 /**
  * Stop the animation `name` on an actor, where it is playing. A moment puts
@@ -459,6 +474,80 @@ function stopNamed(world: World, actor: Actor, name: string): void {
   }
 }
 
+type Began = Record<string, Record<string, unknown>>;
+
+const readBegan = (actor: Actor): Began => {
+  const held = actor.get(BeganProperty);
+  return held ? (JSON.parse(held) as Began) : {};
+};
+
+/** Keep what each property `timeline` moves is now, for a reset of `name`. */
+function noteBegan(
+  world: World,
+  actor: Actor,
+  name: string,
+  timeline: Timeline,
+): void {
+  const began = readBegan(actor);
+  began[name] = Object.fromEntries(
+    Object.keys(timeline.tracks).map(property => [
+      property,
+      readTrack(world, actor, property),
+    ]),
+  );
+  actor.set(BeganProperty, JSON.stringify(began));
+}
+
+/**
+ * Reset the animation `name` on an actor: stop it where it is playing, and
+ * put back what each property it moves was when it started. A moment does
+ * that as at its end. A look is taken off, the one under it becoming the
+ * look again, and a look that has ended is reset the same. A property that
+ * another animation is moving now is left to that one.
+ */
+function resetNamed(world: World, actor: Actor, name: string): void {
+  if (readOver(actor).moments.some(moment => moment.name === name)) {
+    stopNamed(world, actor, name);
+    return;
+  }
+  const under = readUnder(actor).filter(look => look.name !== name);
+  if (actor.get(AnimationProperty) === name) {
+    const next = under.pop();
+    actor.set(AnimationProperty, next?.name ?? '');
+    actor.set(PlayingProperty, next?.name ?? '');
+    actor.set(FrameProperty, next?.frame ?? 0);
+    actor.set(ElapsedProperty, (next?.t ?? 0) * 1000);
+    actor.set(DoneProperty, false);
+    actor.set(FromProperty, next?.from ? JSON.stringify(next.from) : '');
+  }
+  actor.set(UnderProperty, under.length ? JSON.stringify(under) : '');
+  const began = readBegan(actor);
+  const was = began[name];
+  if (!was) {
+    return;
+  }
+  const playing = [
+    actor.get(AnimationProperty),
+    ...under.map(look => look.name),
+    ...readOver(actor).moments.map(moment => moment.name),
+  ];
+  const moved = new Set(
+    playing.flatMap(one =>
+      Object.keys((one && world.timelineOf(actor, one)?.tracks) || {}),
+    ),
+  );
+  for (const [property, value] of Object.entries(was)) {
+    if (!moved.has(property)) {
+      applyTrack(world, actor, property, value);
+    }
+  }
+  delete began[name];
+  actor.set(
+    BeganProperty,
+    Object.keys(began).length ? JSON.stringify(began) : '',
+  );
+}
+
 export const AdvanceAnimationStep = rule.addStepIn(
   'advanceAnimation',
   'animate',
@@ -474,6 +563,10 @@ export const AdvanceAnimationStep = rule.addStepIn(
       if (asked) {
         actor.set(AskedProperty, '');
         for (const name of asked.split('\n')) {
+          if (name.startsWith(RESET)) {
+            resetNamed(world, actor, name.slice(RESET.length));
+            continue;
+          }
           if (name.startsWith(STOP)) {
             stopNamed(world, actor, name.slice(STOP.length));
             continue;
@@ -642,6 +735,9 @@ function startLook(
       });
     }
     actor.set(UnderProperty, under.length ? JSON.stringify(under) : '');
+  }
+  if (id && id !== MAIN && timeline) {
+    noteBegan(world, actor, id, timeline);
   }
   actor.set(PlayingProperty, id);
   actor.set(FrameProperty, 0);
@@ -956,6 +1052,22 @@ export function stopAnimation(target: AnimationTarget, id: string): void {
   }
   const asked = target.get(AskedProperty);
   target.set(AskedProperty, asked ? `${asked}\n${STOP}${id}` : `${STOP}${id}`);
+}
+
+/**
+ * Ask for an animation to be reset on an actor (written by the `reset
+ * animation` block): stopped, and what it moved put back as it was when the
+ * animation started. Taken in the order asked, as a stop is.
+ */
+export function resetAnimation(target: AnimationTarget, id: string): void {
+  if (!target.get) {
+    return;
+  }
+  const asked = target.get(AskedProperty);
+  target.set(
+    AskedProperty,
+    asked ? `${asked}\n${RESET}${id}` : `${RESET}${id}`,
+  );
 }
 
 /**

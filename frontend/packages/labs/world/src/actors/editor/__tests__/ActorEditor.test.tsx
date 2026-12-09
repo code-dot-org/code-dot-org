@@ -333,6 +333,7 @@ describe('the Actor Editor', () => {
       // Main loops, so there is no end to hear.
       'play animation Main on this actor',
       'stop animation Main on this actor',
+      'reset animation Main on this actor',
     ]);
   });
 

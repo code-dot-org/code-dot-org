@@ -24,6 +24,7 @@ import {
   Vector,
   WorldBuilder,
   playAnimation,
+  resetAnimation,
   stopAnimation,
   poseAnimation,
 } from '../index';
@@ -636,6 +637,89 @@ describe('an animation, stopped', () => {
     world.tick(0.1);
     expect(actor.get(AnimationProperty)).toBe('Spin');
     expect(actor.get(SpriteCellOriginProperty)).toEqual(new Vector(16, 0));
+  });
+});
+
+describe('an animation, reset', () => {
+  const playing = () => {
+    const made = coinWorld('Spin');
+    made.world.tick(0.05);
+    return made;
+  };
+
+  it('takes off a look still playing, and puts back what it found', () => {
+    const {world, actor} = playing();
+    actor.set(OpacityProperty, 0.8);
+    playAnimation(actor, 'Fade');
+    world.tick(0.1);
+    expect(actor.get(OpacityProperty)).toBeCloseTo(0.5);
+    resetAnimation(actor, 'Fade');
+    world.tick(0.01);
+    expect(actor.get(OpacityProperty)).toBe(0.8);
+    // The look under it is the look again, and goes on.
+    expect(actor.get(AnimationProperty)).toBe('Spin');
+    const drawn = actor.get(SpriteCellOriginProperty);
+    world.tick(0.1);
+    expect(actor.get(SpriteCellOriginProperty)).not.toEqual(drawn);
+  });
+
+  it('puts back what a look that ended and stayed had changed', () => {
+    const {world, actor} = playing();
+    playAnimation(actor, 'Fade');
+    world.tick(0.3);
+    expect(actor.get(OpacityProperty)).toBe(0);
+    // Another look since, so Fade is no longer playing anywhere.
+    playAnimation(actor, 'Still');
+    world.tick(0.1);
+    resetAnimation(actor, 'Fade');
+    world.tick(0.01);
+    expect(actor.get(OpacityProperty)).toBe(1);
+    expect(actor.get(AnimationProperty)).toBe('Still');
+  });
+
+  it('leaves a property another animation is moving to that one', () => {
+    const {world, actor} = playing();
+    actor.set(OpacityProperty, 0.2);
+    playAnimation(actor, 'Fade');
+    world.tick(0.1);
+    playAnimation(actor, 'Pulse');
+    world.tick(0.05);
+    resetAnimation(actor, 'Fade');
+    world.tick(0.01);
+    // Pulse runs from 1 to 0.5: not the 0.2 that Fade found.
+    expect(actor.get(OpacityProperty)).toBeGreaterThanOrEqual(0.5);
+    expect(actor.get(AnimationProperty)).toBe('Pulse');
+  });
+
+  it('puts back what one over the look moved, as a stop does', () => {
+    const {world, actor} = playing();
+    actor.set(OpacityProperty, 0.5);
+    playAnimation(actor, 'Glow');
+    world.tick(0.15);
+    resetAnimation(actor, 'Glow');
+    world.tick(0.01);
+    expect(actor.get(OpacityProperty)).toBe(0.5);
+    expect(actor.effects()).toEqual([]);
+  });
+
+  it('goes back to where the animation last started, when played twice', () => {
+    const {world, actor} = playing();
+    playAnimation(actor, 'Fade');
+    world.tick(0.3);
+    actor.set(OpacityProperty, 0.6);
+    playAnimation(actor, 'Fade');
+    world.tick(0.1);
+    resetAnimation(actor, 'Fade');
+    world.tick(0.01);
+    expect(actor.get(OpacityProperty)).toBe(0.6);
+  });
+
+  it('does nothing for one that never played', () => {
+    const {world, actor} = playing();
+    resetAnimation(actor, 'Fade');
+    world.tick(0.1);
+    expect(actor.get(OpacityProperty)).toBe(1);
+    expect(actor.get(AnimationProperty)).toBe('Spin');
   });
 });
 

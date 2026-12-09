@@ -299,7 +299,25 @@ BUILT (`AnimationBlocks`, `playAnimationOptions`).
 2026). An animation over the look puts back what it moved, as at its end.
 A look stops where it is, with any under it, and the actor stays as drawn.
 Neither raises `animation ends`. Plays and stops asked for in one frame are
-taken in the order asked. A rename of the animation rewrites both blocks.
+taken in the order asked.
+
+`reset animation ⟨name⟩ on ⟨actor⟩` is the third (BUILT, December 2026).
+It stops the animation where it is playing and puts each property it has a
+track for back to what it was when the animation last started. This holds
+for one over the look, for a look still playing, and for a look that ended
+and stayed, even after another look has taken its place. Rules:
+
+- A property another animation is moving at the time is left to that one.
+- A look taken off this way gives the look under it back, still playing.
+- The value put back is the one the animation found. A value set since by
+  a block is lost.
+- Main is not remembered, since an actor is made playing it. A reset of
+  Main stops it and puts nothing back.
+- It raises no `animation ends`.
+
+What each look found is kept on the actor by the look's name
+(`rules/animation`, `BeganProperty`) until it is reset or played again. A
+rename of the animation rewrites all three blocks.
 
 - **Under the chosen animation**, the two blocks drawn by
   `progression/BlockPreview`: `play animation ⟨name⟩ on ⟨this actor⟩`,

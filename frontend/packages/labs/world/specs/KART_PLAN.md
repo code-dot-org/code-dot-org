@@ -227,10 +227,9 @@ OPEN:
 
 - A spin was planned for a spike. The rule sets a picture's rotation each
   frame, so the Kart is thrown between two poses instead.
-- An animation over the look cannot hold its last key until stopped, and a
-  look that stays cannot be told to put back what it moved. A glow held
-  for as long as a drift lasts is therefore a knob set from an event, not
-  an animation.
+- The glow is a knob set from an event and not an animation, so that it
+  follows the Driver's `charge`. A timed glow could now be a look that
+  stays, taken off with `reset animation`.
 - The lean is chosen in six handlers that hold the same blocks: four of the
   Kart's for the arrows, two of the Driver's for a drift.
 - Kart Drive has no lesson of its own.

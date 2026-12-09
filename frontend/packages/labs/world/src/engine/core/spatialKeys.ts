@@ -66,4 +66,6 @@ export const APPEARANCE = {
   under: 'under',
   // What the newest look's `current` keys stand for (step 5).
   from: 'from',
+  // What each property a look moves was when that look started, by look.
+  began: 'began',
 } as const;

@@ -1032,6 +1032,7 @@ export const TILES: readonly Tile[] = [
     unlocks: [
       {kind: 'block', type: 'world_play_animation'},
       {kind: 'block', type: 'world_stop_animation'},
+      {kind: 'block', type: 'world_reset_animation'},
       {kind: 'asset', id: 'playerWalk'},
     ],
     check: {

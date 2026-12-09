@@ -37,6 +37,13 @@ export const AnimationBlocks = ({name, loop}: AnimationBlocksProps) => (
       block={{type: 'world_stop_animation', fields: {ANIMATION: name}}}
       words={`stop animation ${name} on this actor`}
     />
+    <Typography variant="body3" component="p" className={styles.note}>
+      To stop it and put back what it changed, use this one:
+    </Typography>
+    <Block
+      block={{type: 'world_reset_animation', fields: {ANIMATION: name}}}
+      words={`reset animation ${name} on this actor`}
+    />
     {!loop && (
       <>
         <Typography variant="body3" component="p" className={styles.note}>
