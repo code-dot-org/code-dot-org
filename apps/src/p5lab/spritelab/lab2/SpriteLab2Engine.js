@@ -91,6 +91,15 @@ import {
   synthPresetOf,
 } from './soundEffects';
 import {drawSpeechBubble} from './speechBubble';
+import {
+  cameraEyeSpan,
+  DEFAULT_EYE_PX,
+  drawCameraPair,
+  drawMono,
+  drawStereoPair,
+  layerShifts,
+  STEREO_GAP_PX,
+} from './stereo';
 import {cellSize, DEFAULT_SCENE_GRID_SIZE} from './world';
 
 // A burst from the player starts at its take-off spot this many frames
@@ -214,6 +223,11 @@ export default class SpriteLab2Engine extends SpriteLab {
     // frame of the next run is drawn (see onP5Setup and the draw loops).
     this.frameCaptureWaiters_ = [];
     this.frameCaptureArmed_ = false;
+    // Side-by-side stereo output (setStereoOutput): the display canvas, the
+    // eye offset and the two layers each frame is split into.
+    this.stereo_ = null;
+    // A frame being drawn for a capture is drawn whole, not split.
+    this.capturing_ = false;
     // A preview run draws its first frame and holds there: the clock and
     // the loop stop, so the frame shows what the program sets up and no
     // event fires until Play.
@@ -433,6 +447,7 @@ export default class SpriteLab2Engine extends SpriteLab {
    */
   createLibrary(args) {
     const library = super.createLibrary(args);
+    const engine = this;
     // Fixed for the run: the scene type is set before the run begins.
     const dimBackground = this.usesPlatformPhysics_;
     // Lab2's generated backgrounds (1024px) outresolve the canvas, unlike
@@ -480,8 +495,8 @@ export default class SpriteLab2Engine extends SpriteLab {
         this.p5.rect(0, 0, APP_WIDTH, APP_HEIGHT);
         this.p5.pop();
       }
+      engine.splitBackgroundLayer_(this.p5);
     };
-    const engine = this;
     // A costume name the scene-scoped preload never saw (one built
     // dynamically at runtime) decodes on demand: the sprite changes costume
     // when the decode lands, instead of p5.play throwing on the missing
@@ -587,6 +602,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     library.commands.executeDrawLoopAndCallbacks = function () {
       drawLoop.apply(this, arguments);
       engine.drawTitle_(this);
+      engine.composeStereoFrame_(this.p5);
       if (engine.frameCaptureArmed_) {
         engine.frameCaptureArmed_ = false;
         engine.settleFrameCaptures_(this.p5.canvas);
@@ -1300,6 +1316,114 @@ export default class SpriteLab2Engine extends SpriteLab {
     this.clearLateImagesWatch_();
     this.frameCaptureArmed_ = false;
     this.settleFrameCaptures_(null);
+    this.stereo_ = null;
+  }
+
+  /**
+   * Mirror every frame onto `canvas` as a side-by-side stereo pair (null
+   * stops). `eye` and `mode` are the fields of StereoSettings in
+   * stereo.ts.
+   */
+  setStereoOutput(canvas, eye, mode = 'layers') {
+    this.stereo_ = canvas
+      ? {
+          canvas,
+          eye,
+          mode,
+          layers: {
+            background: document.createElement('canvas'),
+            foreground: document.createElement('canvas'),
+          },
+          // 'camera' mode: each eye's picture of the world, and where each
+          // eye's camera looked this frame (null for a frame drawn without
+          // the camera).
+          eyes: [
+            document.createElement('canvas'),
+            document.createElement('canvas'),
+          ],
+          eyeFrame: null,
+        }
+      : null;
+  }
+
+  // The canvas copied into the layer, at the canvas's backing size.
+  copyLayer_(layer, canvas) {
+    if (layer.width !== canvas.width || layer.height !== canvas.height) {
+      layer.width = canvas.width;
+      layer.height = canvas.height;
+    }
+    const context = layer.getContext('2d');
+    context.clearRect(0, 0, layer.width, layer.height);
+    context.drawImage(canvas, 0, 0);
+  }
+
+  // The background pass just drew: keep it as the far layer and clear the
+  // canvas, so what draws next lands on a layer of its own.
+  splitBackgroundLayer_(p5) {
+    if (!this.stereo_ || this.capturing_ || this.stereo_.eyeFrame) {
+      return;
+    }
+    this.copyLayer_(this.stereo_.layers.background, p5.canvas);
+    p5.clear();
+  }
+
+  // The frame is drawn: keep the near layer, draw the pair, and put the
+  // plain frame back on the canvas for whoever reads it next.
+  composeStereoFrame_(p5) {
+    const stereo = this.stereo_;
+    if (!stereo || this.capturing_) {
+      return;
+    }
+    const {canvas} = p5;
+    const {width, height} = canvas;
+    this.copyLayer_(stereo.layers.foreground, canvas);
+    // The layers' eye offset, the spans and the gap are in logical px; the
+    // layers are at backing size.
+    const density = width / APP_WIDTH;
+    const gap = Math.round(STEREO_GAP_PX * density);
+    const pairWidth = 2 * width + gap;
+    if (stereo.canvas.width !== pairWidth || stereo.canvas.height !== height) {
+      stereo.canvas.width = pairWidth;
+      stereo.canvas.height = height;
+    }
+    if (stereo.eyeFrame) {
+      // The canvas holds only what was drawn after the eyes' pictures.
+      const {zoom, focusXs} = stereo.eyeFrame;
+      stereo.eyeFrame = null;
+      drawCameraPair(
+        stereo.canvas.getContext('2d'),
+        stereo.eyes,
+        stereo.layers.foreground,
+        focusXs.map(focusX => {
+          const span = cameraEyeSpan(zoom, focusX);
+          return {left: span.left * density, right: span.right * density};
+        }),
+        width,
+        height,
+        gap
+      );
+      // No frame is drawn from the middle, so the game's own canvas gets
+      // the left eye's picture.
+      drawMono(
+        p5.drawingContext,
+        {background: stereo.eyes[0], foreground: stereo.layers.foreground},
+        width,
+        height
+      );
+      return;
+    }
+    drawStereoPair(
+      stereo.canvas.getContext('2d'),
+      stereo.layers,
+      layerShifts(
+        (stereo.mode === 'camera' ? DEFAULT_EYE_PX : stereo.eye) * density,
+        this.cameraZoom_
+      ),
+      width,
+      height,
+      gap
+    );
+    drawMono(p5.drawingContext, stereo.layers, width, height);
   }
 
   // Backgrounds come from the Items tab, not backgrounds.json — and the base
@@ -1509,10 +1633,16 @@ export default class SpriteLab2Engine extends SpriteLab {
         // callbacks (synchronously), then painted over by the real frame
         // below, so nothing of it reaches the screen.
         engine.frameCaptureArmed_ = false;
+        engine.capturing_ = true;
         engine.drawWorld_(this, 1, cameraFocus(1, null));
         engine.settleFrameCaptures_(p5.canvas);
+        engine.capturing_ = false;
       }
-      engine.drawWorld_(this, zoom, focus, collisionBoxesShown());
+      if (engine.stereo_?.mode === 'camera') {
+        engine.drawCameraEyes_(this, zoom, focus, collisionBoxesShown());
+      } else {
+        engine.drawWorld_(this, zoom, focus, collisionBoxesShown());
+      }
       this.drawVariableBubbles();
       if (!this.isPreviewFrame()) {
         this.foregroundEffects.forEach(effect => effect.func());
@@ -1522,6 +1652,23 @@ export default class SpriteLab2Engine extends SpriteLab {
       }
       this.commands.drawStoryLabText.apply(this);
     };
+  }
+
+  // The world drawn once for each eye, with the camera moved to that eye,
+  // and each picture kept. The canvas is left clear, so that what draws
+  // next lands alone on it.
+  drawCameraEyes_(library, zoom, focus, withCollisionBoxes) {
+    const stereo = this.stereo_;
+    const focusXs = [focus.x - stereo.eye, focus.x + stereo.eye];
+    stereo.eyeFrame = {zoom, focusXs};
+    focusXs.forEach((x, index) => {
+      this.drawWorld_(library, zoom, {x, y: focus.y}, withCollisionBoxes);
+      this.copyLayer_(stereo.eyes[index], library.p5.canvas);
+    });
+    library.p5.clear();
+    // The next frame places the mouse from where the camera looked: the
+    // middle, not the last eye drawn.
+    library.p5.camera.position.x = focus.x;
   }
 
   /** Background, sprites and speech bubbles through the camera, and the
