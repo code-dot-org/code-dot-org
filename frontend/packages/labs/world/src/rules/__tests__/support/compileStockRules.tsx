@@ -60,6 +60,7 @@ import {
   inventoryRule,
   jetpackRule,
   jumpRule,
+  kartRule,
   motionRule,
   mouseRule,
   pathRule,
@@ -247,6 +248,7 @@ export const ALL_STOCK_SOURCES: Record<string, string> = {
   'rules/switches': switchesRule,
   'rules/digging': diggingRule,
   'rules/drive': driveRule,
+  'rules/kart': kartRule,
   'rules/mouse': mouseRule,
   // Needs nothing either: it reads the button edges off the World rather than
   // through Mouse's events, because an event is a tick late and a drag that

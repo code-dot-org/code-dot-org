@@ -367,7 +367,11 @@ export function actorsHere(world: World | {getWorld(): World}): Actor[] {
 
 export function inThisSpace(world: World, value: ActorSource): LazyActors {
   const space = world.here().space;
-  return filtered(value, actor => actor.space === space);
+  // A removed actor is in no space, though a value may still hold it.
+  return filtered(
+    value,
+    actor => actor.world !== undefined && actor.space === space,
+  );
 }
 
 /**

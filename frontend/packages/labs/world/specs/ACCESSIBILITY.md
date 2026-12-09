@@ -879,3 +879,7 @@ themes. Not seen with a screen reader.
   among them, up and down by where each is drawn, and Home and End go to
   the first and the last. Import and the other ways to get a picture keep
   a tab stop each.
+- **Kart's standing pictures** (specs/KART_PLAN.md). Each coin and
+  spike on the track has a second actor, its picture, so anything that
+  lists the game's actors lists each twice, once unseen. The layer
+  inspector's order is a labeled checkbox, "Lower in the view is in front".

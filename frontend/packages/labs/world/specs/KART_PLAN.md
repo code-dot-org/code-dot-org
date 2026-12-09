@@ -1,6 +1,6 @@
 # Plan: Kart as a kart racer
 
-STATUS: OPEN. Steps 1 and 2 are BUILT; the rest is not.
+STATUS: OPEN. Steps 1 to 4 are BUILT; the rest is not.
 
 Kart (`fixtures/kart.ts`) tips its track back with a layer effect,
 Perspective, and steers the view by turning that effect's `heading` knob.
@@ -8,7 +8,7 @@ It drives with Arrow Drive and Drag, which is a ship with grip; it draws its
 obstacles flat on the tipped track, and its kart is a ship sprite on the Main
 Screen that knows nothing of what the driver does. This plan makes it drive,
 look and react like a kart racer of the 16-bit period: a road seen from just
-behind and above the kart, posts and coins that stand up out of it, and a
+behind and above the kart, coins and spikes that stand up out of it, and a
 kart that leans, hops, drifts and spins.
 
 Kart is here to stress the lab's design, so it gets no engine feature of its
@@ -23,7 +23,7 @@ from effects, rules and blocks as a learner has them.
 - **A camera has no rotation.** It is a position and a zoom
   (`core/Camera`). Kart turns its view inside the effect instead.
 - **No draw order.** Everything in a layer is drawn in list order. Nothing
-  can put a near post in front of a far one.
+  can put a near coin in front of a far one.
 - **Collisions are per layer.**
 - **Driving.** Arrow Drive: turn rate fixed, thrust adds without limit,
   `grip` pulls velocity toward the nose. Drag slows it. A kart turns at no
@@ -54,12 +54,14 @@ A top-down game uses it to walk behind a tree.
 
 ### 3. Standing pictures
 
-The track's posts, coins and spikes stay on the Track layer, where they
-collide and are collected, and are not drawn (opacity 0). Each makes a
+The track's coins and spikes stay on the Track layer, where they collide
+and are collected, and are not drawn (opacity 0). Its walls are drawn there,
+flat: a wall reads better tipped back with the road than standing. Each of
+the others makes a
 second actor when it is created, its picture, on a Standing layer in front
 of the track whose order is `view`.
 
-A stock rule, **Stands on a Floor** (`scripts/rules/floor.mjs`), places a
+A rule, **Stands on a Floor** (`scripts/rules/floor.mjs`), places a
 picture each frame. Given the actor it stands for and the actor the view is
 seen from, it works out where that spot on the ground is drawn by
 Perspective, and sets the picture's position, scale and rotation to stand
@@ -71,7 +73,7 @@ numbers (`horizon`, `spread`, `reach`, `base`) and the layer's depth. The
 two must be kept in step by hand; that is the cost this plan is here to
 measure.
 
-The kart is a picture too, standing for the Driver, so a post nearer than
+The kart is a picture too, standing for the Driver, so a spike nearer than
 the kart is drawn over it.
 
 ### 4. Kart Drive, a stock rule
@@ -118,7 +120,7 @@ of effect`, taught by `look/knob`);
 1. Camera rotation, and Camera Follow's `turns with the actor`. Kart's
    `heading` knob and its timer go.
 2. The layer draw order.
-3. Stands on a Floor, and Kart's posts, coins and spikes standing.
+3. Stands on a Floor, and Kart's coins and spikes standing.
 4. Kart Drive.
 5. The `kartBack` sheet, the kart as a picture, and its reactions.
 
@@ -137,6 +139,31 @@ Each step is checked in the browser on Kart.
 - **Kart.** The effect's `heading` knob, its rotate node and the Driver's
   timer are gone.
 
+- **Kart Drive** (`scripts/rules/kart.mjs`), a stock rule beside Arrow
+  Drive, whose `how fast … is going forward` it uses. It keeps one speed,
+  along the nose, and moves it toward what the pedals ask at that pedal's
+  rate. The rest of the velocity is the slide; grip takes a share each
+  frame and adds it to the forward speed, so a turn or a drift costs none.
+  Eating the slide instead stalled the kart in a long turn. `speed`,
+  `drifting` and `charge` are readable; `starts drifting` and `boosts` are
+  events. Its lesson is `motion/drag`'s, which now unlocks both.
+- **Stands on a Floor** (`scripts/rules/floor.mjs`) is written in the rule
+  DSL and generated with the stock rules, but is Kart's own file and not on
+  the shelf: it means nothing without that project's effect. One step, in
+  `react`: after everything has moved and before the camera aims. Its
+  numbers default to Perspective's. `how far` is readable; `size` scales
+  the picture; `fades from` and `gone by` repeat the effect's haze.
+- **Kart's pictures.** Coin and Spike are at opacity 0 and each, when
+  created, adds a Coin Picture or Spike Picture, moves it to the
+  Standing layer and tells it what it stands for and that it is seen from
+  the Driver. The Standing layer's order is `view`.
+- **A removed actor is in no space.** A property went on holding a coin
+  after it was collected, and `any actors in` it said yes. `in this space`
+  now leaves a removed actor out, which is how the rule knows to go.
+- **What it cost.** No engine code for floors. The projection is written
+  twice, in the effect's graph and in the rule, with five numbers to keep
+  equal by hand; each thing on the track is two actors and two kinds; and a
+  picture's place in the World is a number that means nothing there.
 - **Layer order.** `Layer.order`, `list` or `view`, from `defineLayer` and
   the World's layer list, with a checkbox in the layer's inspector. On a
   `view` layer `renderSnapshot` gives each actor without a parent an
@@ -147,6 +174,12 @@ Each step is checked in the browser on Kart.
 
 OPEN:
 
+- Kart Drive has no lesson of its own.
+- Kart's walls stop nothing: a kart drives through them, as before.
+- A picture is placed from the Driver's pose, not the camera's: a camera
+  that eases or is confined would part them.
+- A value still holds an actor after it is removed; only `in this space`
+  leaves it out.
 - A `view` layer is sorted the frame after an actor moves.
 - The map editor's stage orders a `view` layer by each placement's place,
   not its foot.
@@ -160,4 +193,4 @@ OPEN:
 ## Accessibility
 
 A picture is announced as any actor is, so a screen reader is told of each
-post twice. Noted in ACCESSIBILITY.md when built.
+coin twice. Noted in ACCESSIBILITY.md when built.

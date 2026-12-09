@@ -447,7 +447,10 @@ export const TILES: readonly Tile[] = [
     teaches: 'What makes a car a car rather than a spaceship.',
     task: 'Add Drag beside anything that moves, and find the top speed it gives you for free.',
     requires: ['motion/force'],
-    unlocks: [{kind: 'rule', id: 'drag'}],
+    unlocks: [
+      {kind: 'rule', id: 'drag'},
+      {kind: 'rule', id: 'kart'},
+    ],
     check: {
       kind: 'outcome',
       says: 'The Ball travels a long way in the first half second and barely moves in the last one.',

@@ -23,6 +23,10 @@ const RULES = [
   'arrows',
   'drive',
   'drag',
+  'kart',
+  // Kart's own (`fixtures/kart`), and not on the shelf: it is the other half
+  // of that project's Perspective effect.
+  'floor',
   'zaps',
   'expires',
   'motion',

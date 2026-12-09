@@ -146,7 +146,7 @@ describe('what the references stand for', () => {
     // Screens went when screens were built in (specs/SCREEN_STACK_PLAN.md).
     const shelf = STOCK_RULES.map(rule => bytes(rule.contents));
 
-    expect(shelf).toHaveLength(45);
+    expect(shelf).toHaveLength(46);
     expect(shelf.reduce((sum, one) => sum + one, 0)).toBeLessThan(3_000_000);
   });
 });

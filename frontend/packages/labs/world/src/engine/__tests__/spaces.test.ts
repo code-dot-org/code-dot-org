@@ -897,6 +897,19 @@ describe('following, from a camera in a Viewport', () => {
   });
 });
 
+describe('`in this space`', () => {
+  it('leaves out an actor a value still holds after it was removed', () => {
+    const world = makeWorld();
+    const [a, b] = world.loadWorldMap(LEVEL);
+    const held = [a, b];
+    const here = () =>
+      world.withActor(b, () => [...inThisSpace(world, held)].length);
+    expect(here()).toBe(2);
+    world.removeActor(a);
+    expect(here()).toBe(1);
+  });
+});
+
 describe('when a Viewport shows a map', () => {
   // THE MOMENT ITS CAMERA CAN BE AIMED. `set actor to follow` in `on create`
   // runs before the map has loaded and stores a snapshot, so it freezes to the

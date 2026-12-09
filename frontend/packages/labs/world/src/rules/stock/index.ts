@@ -39,6 +39,7 @@ import {inputRule} from './input';
 import {inventoryRule} from './inventory';
 import {jetpackRule} from './jetpack';
 import {jumpRule} from './jump';
+import {kartRule} from './kart';
 import {motionRule} from './motion';
 import {mouseRule} from './mouse';
 import {pathRule} from './path';
@@ -471,6 +472,16 @@ export const STOCK_RULES: readonly StockRule[] = [
     contents: dragRule,
   },
   {
+    id: 'kart',
+    name: 'Kart Drive',
+    for: 'game',
+    ability: 'Drives Like a Kart',
+    description:
+      'The arrow keys as an arcade kart racer reads them: up to a top speed, steering that needs speed, a slide that grip pulls straight, and a drift on space that charges a boost.',
+    provides: ['Drives Like a Kart'],
+    contents: kartRule,
+  },
+  {
     id: 'zaps',
     name: 'Zapping',
     for: 'game',
@@ -600,6 +611,7 @@ export {
   spawnerRule,
   dragRule,
   driveRule,
+  kartRule,
   expiresRule,
   zapsRule,
   solidRule,

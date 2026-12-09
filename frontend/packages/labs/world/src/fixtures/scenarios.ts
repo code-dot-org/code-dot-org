@@ -299,8 +299,11 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'under a camera that turns with the driver.',
     source: withViewport(buildProject(KART_SPEC).source),
     instructions:
-      '## Kart\n\nUp to drive, left and right to turn. Round the island ' +
+      '## Kart\n\nUp to drive, down to brake, left and right to steer. Hold ' +
+      'space in a turn to drift, and let go for a boost. Round the island ' +
       'and back; spikes stop you.\n\n' +
+      '- The Driver **Drives Like a Kart** (`kart.rule`): a top speed, ' +
+      'steering that needs speed, and grip that pulls a slide straight\n' +
       '- The circuit is a top-down map on the **Track** layer, at depth 8, ' +
       'so the view holds eight times as much of it\n' +
       '- `perspective.effect` on that layer reads each row of the screen from ' +
@@ -308,6 +311,11 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'on the Track layer’s page\n' +
       '- The Viewport’s camera follows the driver and **turns with the ' +
       'actor**, so the way the driver faces is up the screen\n' +
+      '- Walls are drawn on the track. Coins and spikes are there unseen: each makes a ' +
+      'picture of itself on the **Standing** layer, and **Stands on a ' +
+      'Floor** puts the picture where the effect draws that spot, upright\n' +
+      '- The Standing layer draws **lower in the view in front**, so a near ' +
+      'coin covers a far one\n' +
       '- The driver on the track is invisible; the kart is a picture on the ' +
       'Main Screen, over the game, which the camera keeps above the driver',
   },

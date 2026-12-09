@@ -76,6 +76,18 @@ export const intrinsicSize = spacePoint('IntrinsicSize');
 /** How much bigger or smaller it is drawn than that. */
 export const scale = spacePoint('Scale');
 
+/** `set scale of <subject> x <…> y <…>`. */
+export const setScale = (subject, x, y) => ({
+  type: 'world_set_Space_ScaleProperty',
+  inputs: {ACTOR: value(subject), X: value(x), Y: value(y)},
+});
+
+/** `set opacity of <subject> to <…>`: 0 is unseen, 1 is solid. */
+export const setOpacity = (subject, amount) => ({
+  type: 'world_set_Appearance_OpacityProperty',
+  inputs: {ACTOR: value(subject), VALUE: value(amount)},
+});
+
 /** `layer of <subject>` — the name of the layer it is on. */
 export const layerOf = subject => ({
   type: 'world_layer_of',

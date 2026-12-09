@@ -38,6 +38,7 @@ import {
 } from '../effect/model/constants';
 import type {EffectDocument} from '../effect/model/types';
 import {referenceToStock} from '../rules/ruleReference';
+import {floorRule} from '../rules/stock/floor';
 import {TILE_SIZE, VIEWPORT_TILES} from '../runtime/viewport';
 
 import {me, vector} from './flappy';
@@ -378,8 +379,7 @@ const DRIVER_ACTOR = actorDocument({
   name: 'Driver',
   sprite: 'ship.png',
   traits: [
-    'Arrow Drive#DrivenByArrowKeysTrait',
-    'Drag#SlowsDownTrait',
+    'Kart Drive#DrivesLikeAKartTrait',
     'Input#TakesKeyboardInputTrait',
     'Collection#CollectsTrait',
   ],
@@ -406,19 +406,90 @@ const DRIVER_ACTOR = actorDocument({
   ],
 });
 
+/** The layer the standing pictures are on, in front of the track. */
+export const STANDING_LAYER = 'standing';
+
+/** The name a thing on the track gives the picture it makes. */
+const PICTURE_VAR = {id: 'kart_picture', name: 'picture', type: 'Actor'};
+const picture = () => ({
+  block: {type: 'variables_get_Actor', fields: {VAR: PICTURE_VAR}},
+});
+
+/**
+ * `when created → add actor ⟨kind⟩ as ⟨picture⟩`: on the Standing layer,
+ * standing for this actor, seen from the Driver.
+ */
+const standsUpAs = (kind: string) => ({
+  type: 'world_on_Space_CreatedEvent',
+  next: {
+    block: {
+      type: 'world_add_actor',
+      fields: {ACTOR: kind, NAMED: 'named', VAR: PICTURE_VAR},
+      extraState: {named: true},
+      inputs: {
+        DO: {
+          block: stack([
+            {
+              type: 'world_move_to_layer',
+              inputs: {
+                ACTOR: picture(),
+                LAYER: {block: {type: 'text', fields: {TEXT: 'Standing'}}},
+              },
+            },
+            {
+              type: 'world_set_Floor_StandsForProperty',
+              inputs: {ACTOR: picture(), VALUE: me()},
+            },
+            {
+              type: 'world_set_Floor_SeenFromProperty',
+              inputs: {
+                ACTOR: picture(),
+                VALUE: {
+                  block: {
+                    type: 'world_actor_kind',
+                    fields: {ACTOR: 'actors/driver'},
+                  },
+                },
+              },
+            },
+          ]),
+        },
+      },
+    },
+  },
+});
+
+/** Not drawn on the track: its picture, standing, is what is seen. */
+const UNSEEN = {
+  setter: 'world_set_Appearance_OpacityProperty',
+  type: 'number',
+  value: 0,
+} as const;
+
+/** Drawn on the track, tipped back with it: a wall reads better flat. */
 const WALL_ACTOR = actorDocument({name: 'Wall', sprite: 'wall.png'});
 
 const COIN_ACTOR = actorDocument({
   name: 'Coin',
   sprite: 'coin.png',
   traits: ['Collection#CanBeCollectedTrait'],
+  values: [UNSEEN],
+  variables: [PICTURE_VAR],
+  code: [standsUpAs('actors/coinPicture')],
 });
 
 const SPIKE_ACTOR = actorDocument({
   name: 'Spike',
   sprite: 'spike.png',
   traits: ['Collisions#CanCollideTrait'],
+  values: [UNSEEN],
+  variables: [PICTURE_VAR],
+  code: [standsUpAs('actors/spikePicture')],
 });
+
+/** A picture of something on the track, stood up where the floor shows it. */
+const standing = (name: string, sprite: string) =>
+  actorDocument({name, sprite, traits: ['Floor#StandsOnAFloorTrait']});
 
 /** What is seen of the driver: a picture on the screen, never scrolled. */
 const KART_ACTOR = actorDocument({name: 'Kart', sprite: 'ship.png'});
@@ -440,6 +511,7 @@ const KART_SCREEN = JSON.stringify(
     worldLayers: [
       {id: TRACK_LAYER, name: 'Track', depth: TRACK_DEPTH},
       {id: 'main'},
+      {id: STANDING_LAYER, name: 'Standing', order: 'view'},
     ],
     layout: {dock: 'Game'},
     actors: [
@@ -539,6 +611,18 @@ export const KART_SPEC: ProjectSpec = {
       contents: SPIKE_ACTOR,
       folderId: 'actors',
     },
+    coinPicture: {
+      name: 'coinPicture.actor',
+      language: 'actor',
+      contents: standing('Coin Picture', 'coin.png'),
+      folderId: 'actors',
+    },
+    spikePicture: {
+      name: 'spikePicture.actor',
+      language: 'actor',
+      contents: standing('Spike Picture', 'spike.png'),
+      folderId: 'actors',
+    },
     track: {
       name: 'track.map',
       language: 'map',
@@ -561,7 +645,14 @@ export const KART_SPEC: ProjectSpec = {
     motionRuleFile: rule('motion'),
     collisionsRuleFile: rule('collisions'),
     driveRuleFile: rule('drive'),
-    dragRuleFile: rule('drag'),
+    // The project's own, not the library's: it is Perspective's other half.
+    floorRuleFile: {
+      name: 'floor.rule',
+      language: 'rule',
+      contents: floorRule,
+      folderId: 'rules',
+    },
+    kartRuleFile: rule('kart'),
     inputRuleFile: rule('input'),
     collectRuleFile: rule('collect'),
     cameraRuleFile: rule('camera'),

@@ -33,6 +33,7 @@ import {inputDemo} from './input';
 import {inventoryDemo} from './inventory';
 import {jetpackDemo} from './jetpack';
 import {jumpDemo} from './jump';
+import {kartDemo} from './kart';
 import {mouseDemo} from './mouse';
 import {pathDemo} from './path';
 import {patrolDemo} from './patrol';
@@ -91,6 +92,7 @@ export const RULE_DEMOS: Readonly<Record<string, RuleDemo>> = {
   switches: switchesDemo,
   drive: driveDemo,
   drag: dragDemo,
+  kart: kartDemo,
   zaps: zapsDemo,
   expires: expiresDemo,
   bounds: boundsDemo,

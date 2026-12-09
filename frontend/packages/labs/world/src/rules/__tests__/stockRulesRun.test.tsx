@@ -1870,6 +1870,70 @@ describe('what the newer demos show', () => {
     expect(Math.hypot(at.x - 60, at.y - 92)).toBeLessThan(70);
   });
 
+  it('kart: reaches its top speed, drifts with space, and boosts out of it', () => {
+    const demo = RULE_DEMOS.kart;
+    const {world, cast} = demo.build(modules);
+    const kart = cast.kart as {get(p: unknown): unknown};
+    const speed = () => kart.get(of('rules/kart', 'SpeedProperty')) as number;
+    const drifting = () => kart.get(of('rules/kart', 'DriftingProperty'));
+    const until = (seconds: number, from: number) => {
+      for (let tick = from; tick < Math.round(seconds * 60); tick++) {
+        stepDemo(world, demo, tick);
+      }
+      return Math.round(seconds * 60);
+    };
+
+    // Straight, to its top speed and no further, without turning.
+    let tick = until(0.85, 0);
+    expect(speed()).toBeCloseTo(1.6, 3);
+    expect(kart.get(RotationProperty)).toBe(0);
+    // Space in a turn at speed is a drift, which charges.
+    tick = until(2, tick);
+    expect(drifting()).toBe(true);
+    expect(
+      kart.get(of('rules/kart', 'ChargeProperty')) as number,
+    ).toBeGreaterThan(0.9);
+    expect(kart.get(RotationProperty) as number).toBeGreaterThan(90);
+    // Letting go spends the charge as speed over the top.
+    tick = until(2.15, tick);
+    expect(drifting()).toBe(false);
+    let fastest = 0;
+    for (let seconds = 2.2; seconds <= 3; seconds += 0.1) {
+      tick = until(seconds, tick);
+      fastest = Math.max(fastest, speed());
+    }
+    expect(fastest).toBeGreaterThan(2.2);
+    // …which the pedal brings back down.
+    expect(speed()).toBeLessThan(fastest);
+    const at = kart.get(PositionProperty) as Vector;
+    expect(at.x).toBeGreaterThan(0);
+    expect(at.x).toBeLessThan(DEMO_SIZE.width);
+    expect(at.y).toBeGreaterThan(0);
+    expect(at.y).toBeLessThan(DEMO_SIZE.height);
+  });
+
+  it('kart: does not turn standing still, and backs up slowly', () => {
+    const world = new WorldBuilder({id: 'k', name: 'k'})
+      .useRules([rule('rules/motion'), rule('rules/drive'), rule('rules/kart')])
+      .instantiate();
+    const kart = new ActorBuilder({id: 'kart', name: 'kart'})
+      .useTraits([of('rules/kart', 'DrivesLikeAKartTrait')])
+      .set(PositionProperty, at(100, 100))
+      .instantiate('kart');
+    world.addActor(kart);
+    world.setInput(['right arrow']);
+    run(world, 0.5);
+    expect(kart.get(RotationProperty)).toBe(0);
+    world.setInput(['down arrow']);
+    run(world, 3);
+    expect(kart.get(of('rules/kart', 'SpeedProperty'))).toBeCloseTo(-3, 3);
+    expect((kart.get(PositionProperty) as Vector).y).toBeGreaterThan(100);
+    // Letting go rolls it to a stop.
+    world.setInput([]);
+    run(world, 2);
+    expect(kart.get(of('rules/kart', 'SpeedProperty'))).toBeCloseTo(0, 5);
+  });
+
   it('mouse: a click is a place, and the target answers twice', () => {
     // The bug this caught is worth the test on its own: `setPointer` speaks
     // VIEWPORT pixels, so a demo handing it world coordinates put the pointer
