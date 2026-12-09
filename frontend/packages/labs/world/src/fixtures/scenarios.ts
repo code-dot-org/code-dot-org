@@ -353,8 +353,11 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'rule: both elect `Can Be Collected` and neither knows what it is ' +
       'worth. One handler makes a coin a point\n' +
       '- The door keeps no state. "Unlocked" is "there are no gems left", ' +
-      'which the world can be asked at any moment — so the door watches the ' +
-      'count and the Pilot asks again when it walks in\n' +
+      'which the world can be asked at any moment — so the Pilot asks as it ' +
+      'takes a gem, to open the door, and asks again when it walks in\n' +
+      '- No actor here has an **each frame**. The shuriken spins by its ' +
+      'animation, a switched wall fades when it **opens**, and the gauge is ' +
+      'set when the Pilot’s **fuel changes**\n' +
       '- The belt carries you if you stand still, the ice will not let you ' +
       'turn round, and the sludge is the slow way across\n' +
       '- Try `thrust`, `top flying speed` and `fuel per second` on the Pilot — ' +
@@ -384,9 +387,9 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- `mouse position` is not an event at all: it is where the pointer is ' +
       'IN THE WORLD, a different number from where it is on the screen as soon ' +
       'as the camera moves, and it answers whenever you ask\n' +
-      '- `crosshair.actor` follows the pointer with `each frame`, which is work ' +
-      'a KIND of actor does without a rule to do it in — open it and change ' +
-      'which moment of the frame it runs in',
+      '- `crosshair.actor` follows the pointer from a handler of **sees the ' +
+      'pointer move**, which the Mouse rule raises from its own each frame: ' +
+      'an actor reacts, and a rule is where every frame is',
   },
   novel: {
     name: 'Visual Novel',

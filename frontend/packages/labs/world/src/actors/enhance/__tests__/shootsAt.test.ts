@@ -1,7 +1,7 @@
 // The enemy's gun — as edits, and then as a room where it fires unbidden.
 //
-// The row writes the player's sending and its own asking: an `each frame`
-// that asks to zap and lets the recharge answer. What reading cannot tell is
+// The row writes the player's sending and its own asking: a handler of
+// `has recharged` that asks to zap. What reading cannot tell is
 // whether a shot actually leaves, and keeps leaving at the rate, so the
 // second half places a shooter and watches.
 
@@ -48,9 +48,9 @@ describe('the shoots-whenever row, as edits', () => {
     expect(coin).toContain('Zapping#ZapsTrait');
     expect(coin).not.toContain('Input#TakesKeyboardInputTrait');
     expect(coin).toContain('world_set_Zapping_RechargeTimeProperty');
-    expect(JSON.parse(coin).steps).toEqual([
-      expect.objectContaining({name: 'fire when ready', phase: 'decide'}),
-    ]);
+    // The asking is a handler, and the actor has no step.
+    expect(JSON.parse(coin).steps ?? []).toEqual([]);
+    expect(coin).toContain('world_on_Zapping_HasRechargedEvent');
     expect(coin).toContain('world_do_Zapping_MakeZapAction');
     expect(coin).toContain('world_on_Zapping_ZapsEvent');
     expect(coin).toContain('"ACTOR": "actors/shot"');
@@ -78,7 +78,7 @@ describe('the shoots-whenever row, as edits', () => {
     const coin = at(again, 'actors/coin.actor')!;
 
     expect(coin.match(/world_on_Zapping_ZapsEvent/g)).toHaveLength(1);
-    expect(JSON.parse(coin).steps).toHaveLength(1);
+    expect(coin.match(/world_on_Zapping_HasRechargedEvent/g)).toHaveLength(1);
     expect(coin).toContain('"ACTOR": "actors/ground"');
     expect(shootsAt.applied(again, COIN, 'actors/shot')).toBe(false);
     expect(shootsAt.applied(again, COIN, 'actors/ground')).toBe(true);

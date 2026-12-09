@@ -1,16 +1,16 @@
 // "Shoots whenever it can" — the enemy's gun.
 //
 // The player's row (`enhance/shoots`) fires on a key. An enemy has no key, so
-// this row asks the Zapping rule to zap every frame and lets the recharge say
-// no: the rate an enemy fires at is Zapping's own `recharge time`, set here
-// to a number a learner can see and change. A timer would have said the same
+// this row asks the Zapping rule to zap each time it says it has recharged:
+// the rate an enemy fires at is Zapping's own `recharge time`, set here to a
+// number a learner can see and change. A timer would have said the same
 // thing in a second rule.
 //
 // WHAT IT WRITES, on the shooter:
 //
 //   use trait ⟨Zaps⟩
 //   set recharge time of ⟨this actor⟩ to ⟨1.5⟩
-//   each frame:                         make ⟨this actor⟩ zap
+//   when ⟨this actor⟩ has recharged:    make ⟨this actor⟩ zap
 //
 //   when ⟨this actor⟩ zaps:             (the player's sending, shared)
 //     add actor ⟨the shot⟩ as ⟨shot⟩ …
@@ -26,12 +26,20 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
-import type {ActorData, ActorStep, ActorValue} from '../actorData';
+import type {ActorData, ActorValue} from '../actorData';
 
 import {actorChoices, targetOf} from './actorChoices';
 import {actorAt, editActor, importRules, me} from './actorPatch';
 import type {Enhancement, EnhanceTarget} from './enhancements';
-import {addRoot, electTraits, wears, withValue, withVariable} from './patch';
+import {
+  addRoot,
+  electTraits,
+  rootsOf,
+  wears,
+  withValue,
+  withVariable,
+  type BlockJson,
+} from './patch';
 import {
   MAKE_ZAP,
   resend,
@@ -47,8 +55,8 @@ const RECHARGE = 'world_set_Zapping_RechargeTimeProperty';
 /** Seconds between shots. Slow enough to be dodged, which is the game. */
 const RECHARGE_TIME = 1.5;
 
-/** What the step is called, which is how it is found again. */
-const STEP_NAME = 'fire when ready';
+/** `when ⟨this actor⟩ has recharged`, which is how the asking is found again. */
+const RECHARGED = 'world_on_Zapping_HasRechargedEvent';
 
 /** `set recharge time of ⟨me⟩ to ⟨1.5⟩`. */
 const recharge = (): ActorValue => ({
@@ -57,16 +65,17 @@ const recharge = (): ActorValue => ({
   value: RECHARGE_TIME,
 });
 
-/** `each frame: make ⟨me⟩ zap` — the asking, which the recharge answers. */
-const firing = (): ActorStep => ({
-  name: STEP_NAME,
-  phase: 'decide',
-  body: {type: MAKE_ZAP, inputs: {VALUE: me()}},
+/** `when ⟨me⟩ has recharged: make ⟨me⟩ zap` — the asking. */
+const firing = (): BlockJson => ({
+  type: RECHARGED,
+  next: {block: {type: MAKE_ZAP, inputs: {VALUE: me()}}},
 });
 
-/** Whether the actor already fires: the step this row names. */
+/** Whether the actor already fires: a handler that zaps when recharged. */
 const fires = (data: ActorData | undefined) =>
-  (data?.steps ?? []).some(step => step.name === STEP_NAME);
+  rootsOf(data).some(
+    root => root.type === RECHARGED && root.next?.block?.type === MAKE_ZAP,
+  );
 
 export const shootsAtEnhancement: Enhancement = {
   id: 'shoots-at',
@@ -76,7 +85,7 @@ export const shootsAtEnhancement: Enhancement = {
     'Makes this actor fire on its own, as often as it has recharged: every second and a half it sends another actor of your choosing off the way it is facing — straight up for something that never turns, and the direction is a block in the handler. How often it fires and how fast a shot flies are blocks in its file. The thing it sends is given what a shot needs: a way of moving, something to hit with, and a few seconds to live.',
   brings: [
     'Zaps',
-    'an each-frame that fires when recharged, and a handler for the shot',
+    'a handler that fires when recharged, and a handler for the shot',
     'Can Move, Can Collide and Expires, on what it sends',
   ],
   asks: {label: 'Sending', options: actorChoices},
@@ -104,7 +113,7 @@ export const shootsAtEnhancement: Enhancement = {
       let next = withVariable(electTraits(data, [ZAPS]), SHOT_VAR);
       if (!fires(next)) {
         next = withValue(next, recharge());
-        next = {...next, steps: [...(next.steps ?? []), firing()]};
+        next = addRoot(next, firing());
       }
       return sends(next, target) === undefined
         ? addRoot(next, sending(target, answer))

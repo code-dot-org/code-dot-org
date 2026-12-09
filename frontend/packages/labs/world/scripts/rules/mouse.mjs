@@ -1,6 +1,7 @@
 import {
   allWithTrait,
   anyOf,
+  axisOf,
   both,
   defineRule,
   doc,
@@ -15,7 +16,13 @@ import {
   wheelTurned,
   when,
   equals,
+  either,
+  moreThan,
+  mousePosition,
   n,
+  vectorLength,
+  vectorMinus,
+  yes,
 } from './dsl.mjs';
 import {under} from './pointing.mjs';
 
@@ -68,6 +75,17 @@ const releases = takesMouse.event([
   'releases mouse button',
   param('button', BUTTON),
 ]);
+
+/** Raised when the pointer is somewhere in the world it was not last frame. */
+const pointerMoves = takesMouse.event(['sees the pointer move']);
+const pointerWasAt = takesMouse.point(
+  'pointer was at',
+  {x: 0, y: 0},
+  {readonly: true},
+);
+const sawPointer = takesMouse.boolean('has seen the pointer', 'false', {
+  readonly: true,
+});
 
 const clickable = rule
   .trait('Can Be Clicked')
@@ -173,6 +191,39 @@ rule.step('buttonEvents', 'sense', [
     ...clickTargets(),
   ]),
   forEachButton('RELEASED', button, announce(released, releases, 'button')),
+]);
+
+rule.step('pointerEvents', 'sense', [
+  doc(
+    'Where the pointer is in the WORLD, which moves when the camera does though the mouse is still. Each actor that asked is told when that place is not the one it was last told, the first frame included, so following the pointer is a handler.',
+  ),
+  forEach(each, {
+    from: allWithTrait(rule.traitRef('Takes Mouse Input')),
+    body: [
+      when([
+        [
+          either(
+            not(sawPointer.of(each.get())),
+            moreThan(
+              vectorLength(
+                vectorMinus(mousePosition(), pointerWasAt.of(each.get())),
+              ),
+              n(0),
+            ),
+          ),
+          [
+            sawPointer.set(each.get(), yes()),
+            pointerWasAt.set(
+              each.get(),
+              axisOf('x', mousePosition()),
+              axisOf('y', mousePosition()),
+            ),
+            pointerMoves({}, each.get()),
+          ],
+        ],
+      ]),
+    ],
+  }),
 ]);
 
 export default () => moduleFor(rule, 'mouse');

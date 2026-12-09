@@ -273,35 +273,32 @@ const SCOREBOARD_ACTOR = actorDocument({
 });
 
 /**
- * The crosshair, and the `each frame` that is the whole reason it exists.
- *
- * Before `each frame`, "keep doing this" meant writing a `.rule` — a rule with
- * one trait, elected by one actor, shared with nobody — for a crosshair that
- * follows the pointer.
+ * The crosshair, which follows the pointer by an event and has no step: the
+ * Mouse rule's own each frame says when the pointer has moved.
  */
 const CROSSHAIR_ACTOR = actorDocument({
   name: 'Crosshair',
   sprite: 'switch.png#1',
   traits: [
     // The same trait the coins carry, which is the whole of what a
-    // shared one is FOR: the crosshair's own `each frame` below
-    // belongs to the crosshair alone, and this belongs to anything
-    // that asks for it.
+    // shared one is FOR: it belongs to anything that asks for it.
     'Spin#SpinTrait',
+    // …and this one, to be told when the pointer moves.
+    'Mouse#TakesMouseInputTrait',
   ],
-  steps: [
-    // In `sense`, the first moment of the frame: the crosshair is reading
-    // the world rather than deciding anything, and everything that runs
-    // afterwards sees it where the pointer is.
+  code: [
+    // Raised in `sense`, the first moment of the frame, so everything that
+    // runs afterwards sees the crosshair where the pointer is.
     {
-      name: 'follow the pointer',
-      phase: 'sense',
-      body: {
-        type: 'world_set_position',
-        inputs: {
-          ACTOR: me(),
-          X: mouseAxis('x'),
-          Y: mouseAxis('y'),
+      type: 'world_on_Mouse_SeesThePointerMoveEvent',
+      next: {
+        block: {
+          type: 'world_set_position',
+          inputs: {
+            ACTOR: me(),
+            X: mouseAxis('x'),
+            Y: mouseAxis('y'),
+          },
         },
       },
     },

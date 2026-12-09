@@ -61,8 +61,10 @@ describe('rules/mouse.rule', () => {
     expect(own.map(event => event.name)).toEqual([
       'presses mouse button',
       'releases mouse button',
+      // …and where the pointer is, so following it needs no step.
+      'sees the pointer move',
     ]);
-    expect(own.map(event => event.scope)).toEqual(['actor', 'actor']);
+    expect(own.map(event => event.scope)).toEqual(['actor', 'actor', 'actor']);
   });
 
   it('offers a second trait for an actor that wants only its own clicks', () => {
@@ -101,9 +103,9 @@ describe('rules/mouse.rule', () => {
   });
 
   it('senses, before anything decides on what it found', () => {
-    // Both steps: the buttons, and the wheel beside them. Sensing is reading
-    // what the hand did, and neither decides anything about it.
-    expect(meta.steps).toHaveLength(2);
+    // All three: the buttons, the wheel beside them, and the pointer's place.
+    // Sensing is reading what the hand did, and none decides anything.
+    expect(meta.steps).toHaveLength(3);
     for (const step of meta.steps) {
       expect(step.order).toEqual({kind: 'phase', phase: 'sense'});
     }

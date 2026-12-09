@@ -283,15 +283,6 @@ describe('the jetpack level', () => {
     expect(pilot(world).get(PositionProperty).x).toBeGreaterThan(from);
   });
 
-  /** Take everything of one kind out of the world, as collecting it would. */
-  const clear = (world: World, id: RegExp) => {
-    for (const actor of [...world.actors]) {
-      if (id.test(actor.id)) {
-        world.removeActor(actor);
-      }
-    }
-  };
-
   /** Walk the Pilot to a place, without asking how it would get there. */
   const put = (world: World, column: number, row: number) =>
     pilot(world).set(
@@ -339,7 +330,8 @@ describe('the jetpack level', () => {
 
   it('opens the door and ends the level once the gems are gone', () => {
     // The whole goal structure, and neither half of it remembers anything:
-    // the Door asks how many gems are left and so does the Pilot.
+    // the Pilot asks how many gems are left as it takes one, and again at
+    // the Door.
     const {world} = project;
     let won = 0;
     world.on(
@@ -350,10 +342,14 @@ describe('the jetpack level', () => {
       },
     );
     play(world, 0.5);
-    clear(world, /^Gem\d/);
-    play(world, 0.2);
+    // Each gem brought to the Pilot, which takes it.
+    for (const gem of [...world.actors].filter(one => /^Gem\d/.test(one.id))) {
+      gem.set(PositionProperty, pilot(world).get(PositionProperty) as never);
+      play(world, 0.1);
+    }
+    expect([...world.actors].some(one => /^Gem\d/.test(one.id))).toBe(false);
 
-    // The Door's picture is the same fact, so it has changed by now too.
+    // Taking the last one opened the Door.
     const door = named(world, 'Door');
     expect((door as {get(p: unknown): string}).get(SpriteProperty)).toContain(
       'doorOpen',

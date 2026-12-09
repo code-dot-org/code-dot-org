@@ -553,6 +553,32 @@ const onlyIf = (test: object, body: object) => ({
   inputs: {IF0: test, DO0: {block: body}},
 });
 
+/** `dig towards` the arrows held: across by left and right, down by down. */
+const digTowardsTheArrows = () => ({
+  type: 'world_do_Digging_DigTowardsAction',
+  inputs: {
+    ACTOR: me(),
+    VALUE: {
+      block: {
+        type: 'world_vector_of',
+        inputs: {
+          X: {
+            block: {
+              type: 'math_arithmetic',
+              fields: {OP: 'MINUS'},
+              inputs: {
+                A: keyAsNumber('right arrow'),
+                B: keyAsNumber('left arrow'),
+              },
+            },
+          },
+          Y: keyAsNumber('down arrow'),
+        },
+      },
+    },
+  },
+});
+
 /**
  * How long an enemy's trip takes, in seconds.
  *
@@ -693,49 +719,19 @@ const PILOT_ACTOR = actorDocument({
     // which would leave the first two cans as scenery.
     {setter: 'world_set_Jetpack_FuelProperty', type: 'number', value: 50},
   ],
-  steps: [
-    // THE SHOVEL: `z` held, and whichever arrow is held with it — which is
-    // what JETPACK.md asks for ("in the direction they are also holding").
-    // With no arrow at all the direction is nothing, the aimed-at point is
-    // where the Pilot is standing, and the nearest diggable block to that is
-    // the one under its feet. Which is the right answer for a shovel.
-    //
-    // A STEP RATHER THAN A HAT, because holding a key is a state and not a
-    // moment; and polling costs nothing, since digging a block that is
-    // already a hole does nothing (`rules/digging`).
-    {
-      name: 'dig where it is pointing',
-      phase: 'touch',
-      body: onlyIf(
-        {block: {type: 'world_is_key_down', fields: {KEY: 'z'}}},
-        {
-          type: 'world_do_Digging_DigTowardsAction',
-          inputs: {
-            ACTOR: me(),
-            VALUE: {
-              block: {
-                type: 'world_vector_of',
-                inputs: {
-                  X: {
-                    block: {
-                      type: 'math_arithmetic',
-                      fields: {OP: 'MINUS'},
-                      inputs: {
-                        A: keyAsNumber('right arrow'),
-                        B: keyAsNumber('left arrow'),
-                      },
-                    },
-                  },
-                  Y: keyAsNumber('down arrow'),
-                },
-              },
-            },
-          },
-        },
-      ),
-    },
-  ],
   code: [
+    // THE SHOVEL: `z`, and whichever arrow is held with it — which is what
+    // JETPACK.md asks for ("in the direction they are also holding"). With no
+    // arrow the direction is nothing, the aimed-at point is where the Pilot
+    // stands, and the nearest diggable block to that is the one under it.
+    // Once on the press and again as the key repeats, as a held key types.
+    ...['world_on_Input_PressesEvent', 'world_on_Input_RepeatsEvent'].map(
+      hat => ({
+        type: hat,
+        fields: {FILTER0: 'z'},
+        next: {block: digTowardsTheArrows()},
+      }),
+    ),
     // THE LADDER, as four moments rather than a poll: up and down each
     // start a climb, and letting either go ends it. The same blocks
     // `actors/enhance/climbArrows` writes for a learner — shared rather than
@@ -818,6 +814,46 @@ const PILOT_ACTOR = actorDocument({
         block: {
           type: 'world_do_Scoring_AddToTheScoreAction',
           inputs: {VALUE: number(1)},
+        },
+      },
+    },
+    // The last gem opens the door. The gem being taken is in the World
+    // until the tick ends, so one left is none left.
+    {
+      type: 'world_on_Collection_CollectsEvent',
+      fields: {FILTER0: 'actors/gem'},
+      next: {
+        block: onlyIf(
+          {
+            block: {
+              type: 'logic_compare',
+              fields: {OP: 'LTE'},
+              inputs: {A: countOfKind('actors/gem'), B: number(1)},
+            },
+          },
+          {
+            type: 'world_set_sprite',
+            fields: {SPRITE: 'doorOpen.png'},
+            inputs: {ACTOR: kind('actors/door')},
+          },
+        ),
+      },
+    },
+    // The gauge: the Fuel Bar is told each time the tank's level moves.
+    {
+      type: 'world_on_Jetpack_FuelChangesEvent',
+      next: {
+        block: {
+          type: 'world_set_ActorsProgressBar_FractionProperty',
+          inputs: {
+            ACTOR: kind('actors/fuelBar'),
+            VALUE: {
+              block: {
+                type: 'world_query_Jetpack_FuelFractionQuery',
+                inputs: {ACTOR: me()},
+              },
+            },
+          },
         },
       },
     },
@@ -1100,9 +1136,8 @@ const enemyActor = (
  *
  * THE WALL SHOWS WHETHER IT IS THERE, at a quarter opacity when it is not,
  * because a wall that goes on looking like a wall while you walk through it is
- * a wall a player will keep not walking through. It reads its own `passes
- * through things` every frame rather than being told twice — the picture
- * cannot disagree with the behavior if there is only one fact.
+ * a wall a player will keep not walking through. The rule tells it when it
+ * `opens` and when it `closes`, and it changes how solid it is drawn then.
  */
 const switchedWallActor = (name: string, color: string) =>
   actorDocument({
@@ -1132,33 +1167,19 @@ const switchedWallActor = (name: string, color: string) =>
         rectangle(0, 0, 32, 32),
       ]) as Block,
     },
-    steps: [
-      {
-        name: 'look like what it is',
-        phase: 'react',
-        body: {
+    // Faint while it is open: told by the rule each time it flips.
+    code: [
+      ['Opens', 0.25],
+      ['Closes', 1],
+    ].map(([event, opacity]) => ({
+      type: `world_on_Switches_${event}Event`,
+      next: {
+        block: {
           type: 'world_set_Appearance_OpacityProperty',
-          inputs: {
-            ACTOR: me(),
-            VALUE: {
-              block: {
-                type: 'logic_ternary',
-                inputs: {
-                  IF: {
-                    block: {
-                      type: 'world_get_Collisions_PassesThroughThingsProperty',
-                      inputs: {ACTOR: me()},
-                    },
-                  },
-                  THEN: number(0.25),
-                  ELSE: number(1),
-                },
-              },
-            },
-          },
+          inputs: {ACTOR: me(), VALUE: number(opacity as number)},
         },
       },
-    ],
+    })),
   });
 
 const switchActor = (name: string, color: string) =>
@@ -1388,7 +1409,21 @@ const springActor = () =>
 const shurikenActor = () =>
   actorDocument({
     name: 'Shuriken',
-    sprite: 'shuriken.png',
+    // THE SPIN, which is the level's and not the rule's: `points where it
+    // goes` would aim it, and a shuriken does not point anywhere. Its look
+    // turns the picture once round every two thirds of a second.
+    animations: {
+      Main: {
+        loop: true,
+        tracks: {
+          sprite: [{at: 0, value: 'shuriken.png'}],
+          drawnTurn: [
+            {at: 0, value: 0},
+            {at: 0.667, value: 360},
+          ],
+        },
+      },
+    },
     traits: [
       'Turning#TurnsWhenItHitsSomethingTrait',
       'Health#DealsDamageTrait',
@@ -1408,36 +1443,6 @@ const shurikenActor = () =>
         setter: 'world_set_Turning_TravelSpeedProperty',
         type: 'number',
         value: 2,
-      },
-    ],
-    steps: [
-      // THE SPIN, which is the level's and not the rule's: `points where it
-      // goes` would aim it, and a shuriken does not point anywhere. Turning
-      // the drawing a little every frame is all a spin is.
-      {
-        name: 'spin',
-        phase: 'react',
-        body: {
-          type: 'world_set_Space_RotationProperty',
-          inputs: {
-            ACTOR: me(),
-            VALUE: {
-              block: {
-                type: 'math_arithmetic',
-                fields: {OP: 'ADD'},
-                inputs: {
-                  A: {
-                    block: {
-                      type: 'world_get_Space_RotationProperty',
-                      inputs: {ACTOR: me()},
-                    },
-                  },
-                  B: number(9),
-                },
-              },
-            },
-          },
-        },
       },
     ],
   });
@@ -1652,17 +1657,6 @@ const DOOR_ACTOR = actorDocument({
   name: 'Door',
   sprite: 'door.png',
   traits: ['Collisions#CanCollideTrait'],
-  steps: [
-    {
-      name: 'open when the gems are gone',
-      phase: 'react',
-      body: onlyIf(noneLeft('actors/gem'), {
-        type: 'world_set_sprite',
-        fields: {SPRITE: 'doorOpen.png'},
-        inputs: {ACTOR: me()},
-      }),
-    },
-  ],
 });
 
 /**
@@ -1783,31 +1777,6 @@ const FUEL_BAR_ACTOR = actorDocument({
       setter: 'world_set_Space_ScaleProperty',
       type: 'vector',
       value: {x: 1.5, y: 2},
-    },
-  ],
-  steps: [
-    {
-      name: 'follow the tank',
-      phase: 'react',
-      body: {
-        type: 'world_set_ActorsProgressBar_FractionProperty',
-        inputs: {
-          ACTOR: me(),
-          VALUE: {
-            block: {
-              type: 'world_query_Jetpack_FuelFractionQuery',
-              inputs: {
-                ACTOR: {
-                  block: {
-                    type: 'world_first_actor',
-                    inputs: {SOURCE: kind('actors/pilot')},
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
     },
   ],
 });

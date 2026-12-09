@@ -230,10 +230,8 @@ describe('the scenario catalogue', () => {
     expect(main).toContain('world_as_text');
     // …and the thing no keyboard can say: WHERE.
     expect(main).toContain('world_mouse_position');
-    // The crosshair is a FILE, and has to be: `each frame` compiles to
-    // `actor.defineStep`, which needs the const an actor module opens with.
-    // A RULE WITH ONE TRAIT — the one thing an actor's own `each frame`
-    // cannot be, which is shared. Two kinds carry this one, and the coins
+    // A RULE WITH ONE TRAIT, which is where an each frame goes: an actor has
+    // none, and a rule's is shared. Two kinds carry this one, and the coins
     // carry their own copy of its state, which is the whole claim.
     expect(named('spin.rule')).toBe(true);
     const carriers = files.filter(file =>
@@ -251,7 +249,11 @@ describe('the scenario catalogue', () => {
     expect(main).toContain('world_count_with');
 
     const crosshair = files.find(file => file.name === 'crosshair.actor')!;
-    expect(JSON.parse(crosshair.contents).steps).toHaveLength(1);
+    // It follows the pointer from a handler, and has no step.
+    expect(JSON.parse(crosshair.contents).steps ?? []).toHaveLength(0);
+    expect(crosshair.contents).toContain(
+      'world_on_Mouse_SeesThePointerMoveEvent',
+    );
     expect(crosshair.contents).toContain('world_mouse_position');
   });
 

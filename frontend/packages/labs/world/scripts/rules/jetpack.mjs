@@ -6,6 +6,7 @@ import {
   both,
   defineRule,
   doc,
+  equals,
   frameTime,
   give,
   lessThan,
@@ -137,6 +138,10 @@ const startedFlying = flies.event(['starts flying']);
 const stoppedFlying = flies.event(['stops flying']);
 /** Raised once, on the frame the tank reaches nothing. */
 const ranOut = flies.event(['runs out of fuel']);
+/** Raised on each frame its `fuel` is not what it was when last said. */
+const fuelChanges = flies.event(['fuel changes']);
+/** The fuel when `fuel changes` was last raised; no tank holds -1. */
+const fuelSaid = flies.number('fuel said', -1, {readonly: true});
 
 flies.block({
   returns: 'boolean',
@@ -307,6 +312,21 @@ flies.step('thrust', 'push', [
             ],
           ],
         ]),
+      ],
+    ],
+  ]),
+]);
+
+flies.step('say when the fuel changes', 'react', [
+  doc(
+    'Burning, a can picked up and a block setting it all change the fuel. This says so once for each frame it moved, the first frame included, so a gauge can be a handler and need not watch.',
+  ),
+  when([
+    [
+      not(equals(fuel.of(thisActor()), fuelSaid.of(thisActor()))),
+      [
+        fuelSaid.set(thisActor(), fuel.of(thisActor())),
+        fuelChanges({}, thisActor()),
       ],
     ],
   ]),

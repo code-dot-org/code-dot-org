@@ -463,7 +463,7 @@ one-liner; they read the shared ones now.
 
     actors/<target>.actor    use trait ⟨Zapping#Zaps⟩
                              set recharge time of ⟨this actor⟩ to ⟨1.5⟩
-                             each frame: make ⟨this actor⟩ zap
+                             when ⟨this actor⟩ has recharged: make ⟨this actor⟩ zap
 
                              when ⟨this actor⟩ zaps:   (the player's, shared)
                                add actor ⟨the shot⟩ as ⟨shot⟩ do:

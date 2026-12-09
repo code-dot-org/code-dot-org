@@ -1,13 +1,18 @@
 import {
   atLeast,
+  both,
   defineRule,
   doc,
   minus,
   moduleFor,
+  no,
+  not,
   note,
   param,
+  thisActor,
   time,
   when,
+  yes,
 } from './dsl.mjs';
 
 const rule = defineRule({
@@ -63,7 +68,19 @@ const recharge = zaps.number('recharge time', 0.25);
 // presents as "the key does not work yet", which is the worst kind.
 const lastZapped = zaps.number('last zapped', -1000, {readonly: true});
 
+// Whether `has recharged` has been said since the last zap.
+const saidReady = zaps.boolean('said it has recharged', 'false', {
+  readonly: true,
+});
+
 export const Zaps = rule.traitRef('Zaps');
+
+/**
+ * Raised once each time the recharge runs out, the first frame included: the
+ * moment a zap asked for would happen. An actor that fires on its own asks
+ * in a handler of this, and needs no step.
+ */
+const recharged = zaps.event(['has recharged']);
 
 /**
  * Raised when a zap actually happens — not when one is asked for.
@@ -107,11 +124,30 @@ export const makeZap = rule.block({
             'Write down when, BEFORE telling anyone: the handler may zap again.',
           ),
           lastZapped.set(who.get(), time()),
+          saidReady.set(who.get(), no()),
           zapsEvent({}, who.get()),
         ],
       ],
     ]),
   ],
 });
+
+zaps.step('say when it has recharged', 'decide', [
+  doc(
+    'The same subtraction the zap makes, asked each frame on the actor’s behalf, and said once: nothing is raised again until it has zapped and waited.',
+  ),
+  when([
+    [
+      both(
+        not(saidReady.of(thisActor())),
+        atLeast(
+          minus(time(), lastZapped.of(thisActor())),
+          recharge.of(thisActor()),
+        ),
+      ),
+      [saidReady.set(thisActor(), yes()), recharged({}, thisActor())],
+    ],
+  ]),
+]);
 
 export default () => moduleFor(rule, 'zaps');

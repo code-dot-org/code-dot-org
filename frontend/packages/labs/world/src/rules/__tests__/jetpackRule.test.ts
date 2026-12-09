@@ -57,7 +57,8 @@ describe('rules/jetpack.rule', () => {
       .filter(property => property.readonly)
       .map(property => property.id);
 
-    expect(own).toEqual(['flying']);
+    // …and what it last said the fuel was, which is the rule's own note.
+    expect(own).toEqual(['flying', 'fuel_said']);
   });
 
   it('measures fuel and thrust against the clock, not the frame', () => {
@@ -91,9 +92,10 @@ describe('rules/jetpack.rule', () => {
 
   it('says what happened rather than drawing it', () => {
     // The same seam Zaps draws. The flame, the sound and the animation are the
-    // project's; these three are how it hears about them, and the rule names
-    // no picture at all.
+    // project's; these are how it hears about them, a gauge among them, and
+    // the rule names no picture at all.
     expect(meta.events.map(event => event.name).sort()).toEqual([
+      'fuel changes',
       'runs out of fuel',
       'starts flying',
       'stops flying',
