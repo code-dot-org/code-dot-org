@@ -150,8 +150,8 @@ describe('Kart', () => {
     // Nothing measures a picture here, and the rule waits for a size.
     sky.set(IntrinsicSizeProperty, {x: 256, y: 32} as never);
     const drawn = sky.get(IntrinsicSizeProperty);
-    // Big enough to reach 0.52 of the way down the view.
-    const big = (0.52 * view.y) / drawn.y;
+    // Big enough to reach 0.445 of the way down the view.
+    const big = (0.445 * view.y) / drawn.y;
     const loop = (drawn.x * big) / 2;
     // One loop of it covers the view, so half a loop's slide leaves no gap.
     expect(loop).toBeGreaterThanOrEqual(view.x);
@@ -174,7 +174,7 @@ describe('Kart', () => {
       expect(sky.get(RotationProperty)).toBe(driver.get(RotationProperty));
       expect(sky.get(ScaleProperty).x).toBeCloseTo(big, 5);
       const {across, down} = seen();
-      expect(down).toBeCloseTo(view.y * (0.52 / 2 - 0.5), 3);
+      expect(down).toBeCloseTo(view.y * (0.445 / 2 - 0.5), 3);
       // Two loops to a turn, a right turn sliding it left, within half a loop.
       const through = (((((facing * 2) / 360 + 0.5) % 1) + 1) % 1) - 0.5;
       expect(across).toBeCloseTo(-through * loop, 3);

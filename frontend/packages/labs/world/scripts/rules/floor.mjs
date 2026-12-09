@@ -85,8 +85,8 @@ const reach = stands.number('reach', 0.125);
 const base = stands.number('base', 0.56);
 /** The floor layer's depth: how many views of it the picture holds. */
 const floorDepth = stands.number('floor depth', 8);
-/** Where the effect's haze begins and where nothing is left. */
-const fadesFrom = stands.number('fades from', 3.5);
+/** Where the floor's far edge begins and where nothing is left. */
+const fadesFrom = stands.number('fades from', 4.95);
 const goneBy = stands.number('gone by', 5);
 /** How big it is drawn for its place: 1 is the floor's own scale. */
 const size = stands.number('size', 1);
@@ -211,7 +211,7 @@ stands.step('stand on the floor', 'react', [
                 ),
                 rotation.set(me(), rotation.of(eye())),
                 setScale(me(), big.get(), big.get()),
-                note('Into the haze: all there before it, gone by its end.'),
+                note('At the far edge: all there before it, gone by its end.'),
                 setOpacity(
                   me(),
                   keptBetween(
@@ -226,7 +226,10 @@ stands.step('stand on the floor', 'react', [
               ],
             ],
           ],
-          [note('Behind the view, or past the haze.'), setOpacity(me(), n(0))],
+          [
+            note('Behind the view, or past the far edge.'),
+            setOpacity(me(), n(0)),
+          ],
         ),
       ],
     ],

@@ -205,8 +205,8 @@ export const perspectiveEffect: EffectDocument = {
       id: 'haze',
       type: 'smoothstep',
       position: {x: 1500, y: 450},
-      params: {edge0: 3.5, edge1: 5},
-      note: 'How far into the haze a row is: none near, all of it before the drawn track runs out.',
+      params: {edge0: 4.95, edge1: 5},
+      note: 'Whether a row is past the far edge: a line across the view, drawn before the track itself runs out.',
     },
     {
       id: 'clear',
@@ -218,7 +218,7 @@ export const perspectiveEffect: EffectDocument = {
       id: 'fade',
       type: 'multiply',
       position: {x: 1650, y: 150},
-      note: 'Far rows fade to nothing, so the edge of the drawn track never shows.',
+      note: 'Rows past the far edge are nothing, so the track ends in a level line and not at its own ragged edge.',
     },
     {
       id: 'split-uv',
@@ -475,8 +475,8 @@ const SKY_ACTOR = actorDocument({
   sprite: 'skyline.png',
   traits: ['Sky#IsASkyTrait'],
   values: [
-    // Past where the view runs out of track, which is below the horizon.
-    {setter: 'world_set_Sky_ReachesProperty', type: 'number', value: 0.52},
+    // To the track's far edge, five times as far as the bottom row: 0.3 + 0.7 / 5.
+    {setter: 'world_set_Sky_ReachesProperty', type: 'number', value: 0.445},
   ],
   code: [
     {

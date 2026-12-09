@@ -65,7 +65,7 @@ A rule, **Stands on a Floor** (`scripts/rules/floor.mjs`), places a
 picture each frame. Given the actor it stands for and the actor the view is
 seen from, it works out where that spot on the ground is drawn by
 Perspective, and sets the picture's position, scale and rotation to stand
-upright there. Far past the haze, or behind the view, it is hidden. When
+upright there. Past the floor's far edge, or behind the view, it is hidden. When
 what it stands for is gone, it removes itself.
 
 The rule repeats Perspective's arithmetic in blocks, with the same four
@@ -168,7 +168,7 @@ Each step is checked in the browser on Kart.
   the shelf: it means nothing without that project's effect. One step, in
   `react`: after everything has moved and before the camera aims. Its
   numbers default to Perspective's. `how far` is readable; `size` scales
-  the picture; `fades from` and `gone by` repeat the effect's haze.
+  the picture; `fades from` and `gone by` repeat the effect's far edge.
 - **The sky.** `skyline`, a stock picture eight cells wide that holds the
   same scene twice, is the sprite of a Sky actor that the track map places
   on a `sky` layer behind the track. Its rule, Is a Sky
@@ -181,6 +181,12 @@ Each step is checked in the browser on Kart.
   holds, `loops per turn` how many pass in a whole turn. The map owns it: a
   Viewport holding another map shows that map's sky, or none. The engine
   has no code for it.
+- **The far edge.** Perspective drew far rows fading to nothing from 3.5 to
+  5 times the bottom row's distance, to hide where the drawn layer runs
+  out. Over a sky that read as a dark band. It now cuts off between 4.95
+  and 5, a level line 0.44 of the way down the view, and the sky reaches
+  down to it. The track map's background color is the sky's near hills,
+  for where the map itself ends short of that line.
 - **The coin count.** A Label on the Main Screen, over the Viewport. The
   Driver sets its text to the number of coins it holds each time it
   collects one.
