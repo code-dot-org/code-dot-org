@@ -15,6 +15,7 @@ import {
   parseMap,
   withMapEffects,
   withPlacementEffects,
+  withPlacementCameraRotation,
   withPlacementCameraZoom,
   withPlacementCameraTrait,
   withPlacementCameraValue,
@@ -72,6 +73,15 @@ describe('a camera’s zoom', () => {
     expect(mini(wide).camera!.zoom).toBe(0.5);
     const back = withPlacementCameraZoom(wide, 'Mini', 1);
     expect(mini(back).camera).not.toHaveProperty('zoom');
+  });
+});
+
+describe('a camera’s rotation', () => {
+  it('is kept with the camera, and 0 is kept as nothing', () => {
+    const turned = withPlacementCameraRotation(MAP, 'Mini', 90);
+    expect(mini(turned).camera!.rotation).toBe(90);
+    const back = withPlacementCameraRotation(turned, 'Mini', 0);
+    expect(mini(back).camera).not.toHaveProperty('rotation');
   });
 });
 

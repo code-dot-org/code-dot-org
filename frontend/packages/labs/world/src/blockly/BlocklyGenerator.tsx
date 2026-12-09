@@ -256,6 +256,11 @@ function cameraCode(
       ...(camera.zoom !== undefined && camera.zoom !== 1
         ? [`zoom: ${camera.zoom}`]
         : []),
+      ...(typeof camera.rotation === 'number' &&
+      Number.isFinite(camera.rotation) &&
+      camera.rotation !== 0
+        ? [`rotation: ${camera.rotation}`]
+        : []),
     ].join(', ') +
     '})';
   const settings = workspace.getBlockById(CAMERA_SETTINGS_ID);

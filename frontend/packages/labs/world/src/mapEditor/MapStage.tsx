@@ -93,6 +93,7 @@ import {MapInspector} from './MapInspector';
 import {
   withPlacementCameraTrait,
   withPlacementCameraValue,
+  withPlacementCameraRotation,
   withPlacementCameraZoom,
   asVec,
   extentOf,
@@ -653,6 +654,9 @@ interface CameraEditor {
   /** Its zoom, 1 when it says none. */
   zoom: number;
   setZoom: (zoom: number) => void;
+  /** Its rotation in degrees, 0 when it says none. */
+  rotation: number;
+  setRotation: (rotation: number) => void;
 }
 
 export const MapStage = ({
@@ -3572,6 +3576,8 @@ export const MapStage = ({
       // minimap reads as one before the game runs.
       const zoom = owner.camera?.zoom ?? 1;
       ctx.scale(zoom, zoom);
+      // …and turned back by the way the camera's top points.
+      ctx.rotate(-(owner.camera?.rotation ?? 0) * DEG2RAD);
       ctx.translate(-hw, -hh);
       for (const inside of held.actors) {
         if (!positionOf(inside)) {
@@ -3919,6 +3925,11 @@ export const MapStage = ({
             zoom: held?.zoom ?? 1,
             setZoom: zoom =>
               commit(withPlacementCameraZoom(mapRef.current, actor.id, zoom)),
+            rotation: held?.rotation ?? 0,
+            setRotation: rotation =>
+              commit(
+                withPlacementCameraRotation(mapRef.current, actor.id, rotation),
+              ),
           };
         })()
       : undefined;
@@ -4089,6 +4100,8 @@ export const MapStage = ({
           onValue={cameraEditor.setValue}
           zoom={cameraEditor.zoom}
           onZoom={cameraEditor.setZoom}
+          rotation={cameraEditor.rotation}
+          onRotation={cameraEditor.setRotation}
           onClose={() => {
             setInspectingCamera(false);
             setCameraFocus('row');

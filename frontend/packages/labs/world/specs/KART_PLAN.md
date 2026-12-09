@@ -134,6 +134,10 @@ Each step is checked in the browser on Kart.
   its window's middle, and maps the pointer. The driver turns Phaser's
   camera the other way (`PhaserBinding`), and a layer's effects are applied
   after the turn, so Perspective needs no heading of its own.
+- **A stored camera's rotation.** A Viewport's camera inspector has a
+  Rotation field beside Zoom, kept on the placement (`camera.rotation`, 0
+  said by saying none) and compiled into `setViewportCamera`. The map
+  editor's stage draws the map a Viewport holds turned back by it.
 - **Camera Follow.** `turns with the actor`, set in the `aim` step with no
   easing: the pose has a goal for where it looks and none for its turn.
 - **Kart.** The effect's `heading` knob, its rotate node and the Driver's
@@ -198,9 +202,6 @@ OPEN:
 - The map editor's stage orders a `view` layer by each placement's place,
   not its foot.
 - An actor carried by a parent is drawn with its parent, in list order.
-- A stored camera has no rotation field in its inspector; a fixed turn is
-  set by a block.
-- The map editor's stage does not draw a camera's turn.
 - A turned camera shows past the corners of what a `Confined to the Map`
   camera keeps in view, and past a backdrop sized to the unturned view.
 

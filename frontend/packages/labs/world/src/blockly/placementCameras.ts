@@ -36,6 +36,8 @@ export interface PlacementCamera {
   values: CameraValue[];
   /** How much it magnifies; absent is 1 (`Camera.zoom`). */
   zoom?: number;
+  /** Which way its top points, in degrees; absent is 0 (`Camera.rotation`). */
+  rotation?: number;
 }
 
 /** A serialized block, as much of one as this writes. */

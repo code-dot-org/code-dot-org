@@ -1431,6 +1431,16 @@ describe('a level, with nothing selected', () => {
     fireEvent.blur(zoom);
     expect(written().actors[0].camera?.zoom).toBe(0.5);
     expect(zoom).toHaveValue(0.5);
+    // Which way up, kept the same way; nothing typed is not taken.
+    const rotation = view.container.querySelector(
+      'input[name="camera-rotation"]',
+    ) as HTMLInputElement;
+    fireEvent.change(rotation, {target: {value: '90'}});
+    fireEvent.blur(rotation);
+    expect(written().actors[0].camera?.rotation).toBe(90);
+    fireEvent.change(rotation, {target: {value: ''}});
+    fireEvent.blur(rotation);
+    expect(written().actors[0].camera?.rotation).toBe(90);
     // …and nothing written into its code.
     expect(written().actors[0].blocks).toBeUndefined();
     // Closed, the Viewport's inspector again.

@@ -72,6 +72,15 @@ describe('a Viewport’s camera set up in the map editor', () => {
     expect(world.cameraOf(mini)!.zoom).toBe(0.5);
   }, 60000);
 
+  it('takes the rotation the inspector gave it', async () => {
+    const {code, world} = await compileProject(
+      withMinimap({...FOLLOWING, rotation: 90}),
+    );
+    expect(code['screens/main']).toContain('rotation: 90');
+    const mini = [...world.actors].find(actor => actor.id === 'Mini')!;
+    expect(world.cameraOf(mini)!.rotation).toBe(90);
+  }, 60000);
+
   it('is set up before the learner’s own `when created` runs', async () => {
     const {code} = await compileProject(withMinimap());
     const screen = code['screens/main'];

@@ -41,6 +41,9 @@ export interface CameraInspectorProps {
   /** How much it magnifies (`Camera.zoom`). */
   zoom?: number;
   onZoom: (zoom: number) => void;
+  /** Which way its top points, in degrees (`Camera.rotation`). */
+  rotation?: number;
+  onRotation: (rotation: number) => void;
   onClose: () => void;
   isReadOnly: boolean;
 }
@@ -57,6 +60,8 @@ export const CameraInspector = ({
   onValue,
   zoom = 1,
   onZoom,
+  rotation = 0,
+  onRotation,
   onClose,
   isReadOnly,
 }: CameraInspectorProps) => {
@@ -64,6 +69,7 @@ export const CameraInspector = ({
   // when the camera changes from outside.
   const [draft, setDraft] = useState<Record<string, string>>({
     zoom: String(zoom),
+    rotation: String(rotation),
   });
   const blurOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
@@ -216,6 +222,30 @@ export const CameraInspector = ({
             }
           } else {
             setDraft(was => ({...was, zoom: String(zoom)}));
+          }
+        }}
+        onKeyDown={blurOnEnter}
+      />
+      {/* The way the top of the view points; the map is drawn turned back. */}
+      <TextField
+        name="camera-rotation"
+        label="Rotation"
+        helperMessage="Degrees clockwise. A rule that turns the camera sets this as the game runs"
+        inputType="number"
+        size="s"
+        value={draft.rotation}
+        disabled={isReadOnly}
+        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+          setDraft(was => ({...was, rotation: event.target.value}))
+        }
+        onBlur={() => {
+          const typed = Number(draft.rotation);
+          if (draft.rotation.trim() !== '' && Number.isFinite(typed)) {
+            if (typed !== rotation) {
+              onRotation(typed);
+            }
+          } else {
+            setDraft(was => ({...was, rotation: String(rotation)}));
           }
         }}
         onKeyDown={blurOnEnter}

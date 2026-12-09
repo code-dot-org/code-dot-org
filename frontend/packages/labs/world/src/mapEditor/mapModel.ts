@@ -1166,6 +1166,20 @@ export const withPlacementCameraZoom = (
     return next;
   });
 
+/** The map with a Viewport's camera turned; 0 is said by saying none. */
+export const withPlacementCameraRotation = (
+  doc: MapDoc,
+  actorId: string,
+  rotation: number,
+): MapDoc =>
+  withCamera(doc, actorId, camera => {
+    const next: PlacementCamera = {...camera, rotation};
+    if (rotation === 0) {
+      delete next.rotation;
+    }
+    return next;
+  });
+
 /** The map with a Viewport's camera electing a trait, or no longer. */
 export const withPlacementCameraTrait = (
   doc: MapDoc,
