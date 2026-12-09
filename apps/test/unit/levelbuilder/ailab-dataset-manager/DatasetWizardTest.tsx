@@ -162,4 +162,19 @@ describe('DatasetWizard', () => {
       })
     );
   });
+
+  it('warns about the ID of a dataset saved on this page', async () => {
+    jest.mocked(saveDataset).mockResolvedValue([]);
+    const upload = renderWizard();
+    upload(FITNESS_CSV, 'fitness.csv');
+    fireEvent.click(await screen.findByRole('button', {name: 'Save dataset'}));
+    await screen.findByText(/The dataset is saved/);
+
+    upload(PETS_CSV, 'fitness.csv');
+
+    await screen.findByRole('textbox', {name: 'Description of Legs'});
+    expect(
+      screen.getByText(/This ID belongs to the dataset "Fitness"/)
+    ).toBeInTheDocument();
+  });
 });

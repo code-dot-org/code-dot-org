@@ -54,12 +54,15 @@ const WizardSection: React.FunctionComponent<{
 const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   existingDatasets,
 }) => {
+  const [datasets, setDatasets] = useState(existingDatasets);
   const [upload, setUpload] = useState<Upload>();
   const [uploadError, setUploadError] = useState<DatasetError>();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const readFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files![0];
+    // Lets the same file be chosen again after it changes on disk.
+    event.target.value = '';
     const csv = await parseCsvFile(file);
     if (!csv.ok) {
       setUploadError(csv.reason);
@@ -75,6 +78,12 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   };
 
   const setDraft = (draft: DatasetDraft) => setUpload({...upload!, draft});
+
+  const addSavedDataset = ({id, name}: DatasetDraft) =>
+    setDatasets(known => [
+      ...known.filter(dataset => dataset.id !== id),
+      {id, name: name.trim()},
+    ]);
 
   return (
     <div className={styles.wizard}>
@@ -102,14 +111,12 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
               {upload.file.name}. A new upload replaces all values in the form.
             </Typography>
           )}
-          {/* An empty value lets the same file be chosen again after it changes on disk. */}
           <input
             ref={fileInputRef}
             className={styles.fileInput}
             type="file"
             accept=".csv,text/csv"
             onChange={readFile}
-            value=""
           />
         </div>
         {uploadError && (
@@ -143,7 +150,7 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
             <DatasetDetailsFields
               draft={upload.draft}
               rows={upload.rows}
-              existingDatasets={existingDatasets}
+              existingDatasets={datasets}
               onChange={setDraft}
             />
           </WizardSection>
@@ -156,7 +163,11 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
           </WizardSection>
           <WizardSection title="4. Review and save">
             <MetadataPreview draft={upload.draft} />
-            <SaveDataset csv={upload.file} draft={upload.draft} />
+            <SaveDataset
+              csv={upload.file}
+              draft={upload.draft}
+              onSaved={addSavedDataset}
+            />
           </WizardSection>
         </>
       )}
