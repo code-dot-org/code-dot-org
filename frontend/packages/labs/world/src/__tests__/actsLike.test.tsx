@@ -190,10 +190,12 @@ describe('an actor that acts like another', () => {
       )?.blocks;
 
     expect(drawer('Fuel Bar')).toEqual([
+      'world_on_ActorsBar_TicksChangesEvent',
       'world_set_ActorsBar_TicksProperty',
       'world_get_ActorsBar_TicksProperty',
     ]);
     expect(drawer('Bar')).toEqual([
+      'world_on_ActorsBar_TicksChangesEvent',
       'world_set_ActorsBar_TicksProperty',
       'world_get_ActorsBar_TicksProperty',
     ]);

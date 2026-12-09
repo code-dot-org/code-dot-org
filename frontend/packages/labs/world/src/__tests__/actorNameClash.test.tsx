@@ -140,18 +140,20 @@ describe('two actors declaring the same names', () => {
 
     expect(drawer('Foo')).toEqual([
       'world_do_ActorsFoo_GoAction',
+      'world_on_ActorsFoo_SpeedChangesEvent',
       'world_set_ActorsFoo_SpeedProperty',
       'world_get_ActorsFoo_SpeedProperty',
     ]);
     expect(drawer('Bar')).toEqual([
       'world_do_ActorsBar_GoAction',
+      'world_on_ActorsBar_SpeedChangesEvent',
       'world_set_ActorsBar_SpeedProperty',
       'world_get_ActorsBar_SpeedProperty',
     ]);
-    // …and six definitions, not three: a type minted twice is a definition
+    // …and eight definitions, not four: a type minted twice is a definition
     // silently replaced.
     const minted = blocks.filter(block => /Actors(Foo|Bar)_/.test(block.type));
-    expect(new Set(minted.map(block => block.type)).size).toBe(6);
+    expect(new Set(minted.map(block => block.type)).size).toBe(8);
   });
 
   it('says whose property it was when one is asked of the other', async () => {

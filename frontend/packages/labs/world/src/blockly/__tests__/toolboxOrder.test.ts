@@ -306,6 +306,10 @@ describe('an actor’s own blocks', () => {
     // blocks, not a second minting: a type carries the file that declared it.
     const bar = memberSlug(files, 'actors/progressBar');
     expect(drawer?.blocks).toEqual([
+      // Each property's change, to hear, ahead of the pairs.
+      `world_on_${bar}_FractionChangesEvent`,
+      `world_on_${bar}_BarColorChangesEvent`,
+      `world_on_${bar}_TrackColorChangesEvent`,
       `world_set_${bar}_FractionProperty`,
       `world_get_${bar}_FractionProperty`,
       `world_set_${bar}_BarColorProperty`,

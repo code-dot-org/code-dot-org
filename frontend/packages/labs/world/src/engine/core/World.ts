@@ -136,6 +136,8 @@ export interface ActorTemplate {
    * no opinion about steps, and neither did any template before this existed.
    */
   readonly ownSteps?: readonly ActorStep[];
+  /** The events that say this KIND's own properties changed (`defineChange`). */
+  readonly ownChanges?: readonly GameEvent[];
   /**
    * How this KIND draws itself — see `ActorBuilder.defineDrawing`. Optional for
    * the same structural reason `ownSteps` is.
@@ -909,6 +911,10 @@ export class World {
   // Which actor kinds have already contributed, by the TYPE they were placed
   // under: a kind contributes once however many of it there are.
   private readonly kindsWithSteps = new Set<string>();
+  /** Each kind's change events, by type (`ActorBuilder.defineChange`). */
+  private readonly kindChanges = new Map<string, readonly GameEvent[]>();
+  /** What each watched property was when last looked at, by actor. */
+  private readonly changeSeen = new WeakMap<Actor, Map<Property, unknown>>();
   /** How each kind that describes its own picture draws itself, by type. */
   private readonly kindDrawings = new Map<string, ActorDrawing>();
   /** Each kind's animations, and the effects they switch on, by type. */
@@ -1417,6 +1423,9 @@ export class World {
         timelines: template.ownAnimations,
         effects: template.animationEffects ?? {},
       });
+    }
+    if (template.ownChanges?.length && !this.kindChanges.has(type)) {
+      this.kindChanges.set(type, template.ownChanges);
     }
     const steps = template.ownSteps ?? [];
     if (!steps.length || this.kindsWithSteps.has(type)) {
@@ -4740,6 +4749,8 @@ export class World {
       // reads it (`settleCreations`).
       this.settleCreations();
       this.scheduler.run(this, delta, this.paused ? whilePaused : undefined);
+      // After the steps, and after last frame's handlers: what either changed.
+      this.raiseChanges();
       // Handlers run here, and a handler is where "remove that coin" comes
       // from — so the sweep below is after them, not before.
       this.events.flush(this);
@@ -4768,6 +4779,35 @@ export class World {
     // moment, not a state. A rule that missed the frame it happened in has
     // missed it, which is better than acting on it twice.
     this.keyboardArrived = false;
+  }
+
+  /**
+   * Raise each kind's change events (`ActorBuilder.defineChange`) for the
+   * actors whose watched property is not what it was when last looked at.
+   * An actor seen for the first time is noted and says nothing.
+   */
+  private raiseChanges(): void {
+    for (const [type, events] of this.kindChanges) {
+      for (const actor of this.actors.ofType(type)) {
+        let seen = this.changeSeen.get(actor);
+        for (const event of events) {
+          const property = event.watches;
+          if (!property || !actor.hasProperty(property)) {
+            continue;
+          }
+          const value = actor.get(property);
+          const now = changeKey(value);
+          if (!seen) {
+            seen = new Map();
+            this.changeSeen.set(actor, seen);
+          }
+          if (seen.has(property) && seen.get(property) !== now) {
+            this.emit(event, actor, value);
+          }
+          seen.set(property, now);
+        }
+      }
+    }
   }
 
   /** The resolved step order — for inspection and tests. */
@@ -5809,4 +5849,22 @@ export class World {
       actors,
     };
   }
+}
+
+/**
+ * A value as something `===` can compare, so a vector or a list set to an
+ * equal one is no change and one changed in place is.
+ */
+function changeKey(value: unknown): unknown {
+  if (value === null || typeof value !== 'object') {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map(item => String(changeKey(item))).join('\u0001')}]`;
+  }
+  const held = value as {x?: unknown; y?: unknown; id?: unknown};
+  if (typeof held.x === 'number' && typeof held.y === 'number') {
+    return `${held.x},${held.y}`;
+  }
+  return typeof held.id === 'string' ? `#${held.id}` : value;
 }

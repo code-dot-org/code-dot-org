@@ -274,6 +274,7 @@ describe('renaming', () => {
     );
     expect(typesFor('world_actor', 'Player', 'actors/player')).toEqual([
       'world_get_ActorsPlayer_ScoreProperty',
+      'world_on_ActorsPlayer_ScoreChangesEvent',
       'world_set_ActorsPlayer_ScoreProperty',
     ]);
   });

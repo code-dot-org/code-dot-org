@@ -215,7 +215,9 @@ describe('an actor’s own properties', () => {
     )!;
 
     expect(ownPropertyDeclarations(meta)).toBe(
-      'export const LastFiredProperty = actor.defineProperty("last_fired", "number", 0, {"name":"last fired"});\n',
+      'export const LastFiredProperty = actor.defineProperty("last_fired", "number", 0, {"name":"last fired"});\n' +
+        // …and the event the World raises when it changes.
+        'export const LastFiredChangesEvent = actor.defineChange(LastFiredProperty, {name: "last fired changes"});\n',
     );
   });
 
@@ -340,6 +342,7 @@ describe('the blocks an own property mints', () => {
     expect(named('Hero')).toEqual(named('Player'));
     expect(named('Player')).toEqual([
       'world_get_ActorsPlayer_MaxHealthProperty',
+      'world_on_ActorsPlayer_MaxHealthChangesEvent',
       'world_set_ActorsPlayer_MaxHealthProperty',
     ]);
   });

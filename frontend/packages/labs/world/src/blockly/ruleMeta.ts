@@ -236,6 +236,11 @@ export interface EventMeta {
   readonly scope: MemberScope;
   /** The trait that owns an actor-scoped event (absent for world-scoped). */
   readonly ownerTraitId?: string;
+  /**
+   * The own property, by its export name, whose changes this event says. The
+   * World raises it, so it has a hat and no `emit` (`defineChange`).
+   */
+  readonly watches?: string;
 }
 
 /** A reference to another Step, for ordering — its owning rule and its id, so

@@ -324,6 +324,24 @@ export function actorOwnMeta(modulePath: string, data: ActorData): OwnMeta {
         own: true,
       },
     });
+    // …and the event that says it changed, unless the kind named its own so.
+    const changes = `${declared} changes`;
+    if (!namedEvents.has(slug(changes))) {
+      namedEvents.add(slug(changes));
+      events.push({
+        id: slug(changes),
+        name: changes,
+        scope: 'actor',
+        watches: `${pascal(declared)}Property`,
+        ref: {
+          source: 'project',
+          exportName: `${pascal(changes)}Event`,
+          ruleName: name,
+          modulePath,
+          own: true,
+        },
+      });
+    }
   }
 
   const actsLike =
@@ -481,7 +499,17 @@ function designedEventOf(
  * rule's property already gives is the right one.
  */
 export function ownPropertyDeclarations(meta: OwnMeta): string {
-  return declarations(meta, 'actor');
+  return (
+    declarations(meta, 'actor') +
+    meta.events
+      .filter(event => event.watches)
+      .map(
+        event =>
+          `export const ${event.ref.exportName} = actor.defineChange(` +
+          `${event.watches}, {name: ${JSON.stringify(event.name)}});\n`,
+      )
+      .join('')
+  );
 }
 
 /**

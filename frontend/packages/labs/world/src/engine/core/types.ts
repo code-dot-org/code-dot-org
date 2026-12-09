@@ -284,6 +284,11 @@ export interface GameEvent {
   readonly id: string;
   readonly name?: string;
   readonly ownerId: string;
+  /**
+   * The property whose changes this event says, for one the World raises
+   * itself (`ActorBuilder.defineChange`); absent for every other event.
+   */
+  readonly watches?: Property;
 }
 
 /**

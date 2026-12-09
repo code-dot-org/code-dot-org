@@ -66,6 +66,7 @@ export class ActorBuilder {
   private readonly handlers: Array<[GameEvent, EventHandler]> = [];
   private readonly effects: AppliedEffectSpec[] = [];
   private readonly steps: ActorStep[] = [];
+  private readonly changes: GameEvent[] = [];
   private drawing: ActorDrawing | undefined;
   private animations: Record<string, Timeline> = {};
   private animationEffectSpecs: Record<string, AnimationEffect> = {};
@@ -172,6 +173,7 @@ export class ActorBuilder {
     this.overrides.push(...other.overrides);
     this.handlers.push(...other.handlers);
     this.steps.push(...other.steps);
+    this.changes.push(...other.changes);
     // Through `addEffect` rather than pushed, so one path is worn once: the
     // parent RETUNES an effect the child already wears rather than adding a
     // second copy of it, which is the rule that method already states.
@@ -412,6 +414,30 @@ export class ActorBuilder {
    */
   defineEvent(id: string, opts: {name?: string} = {}): GameEvent {
     return {id, name: opts.name, ownerId: this.id};
+  }
+
+  /**
+   * Declare the event that says one of this KIND's own properties changed.
+   *
+   * The World raises it, not the kind: each frame, after the steps and before
+   * the handlers, for each actor whose value is not what it was the frame
+   * before, carrying the new value. Not on the frame an actor is first seen.
+   * It is what an actor has in place of a step that watches its own state.
+   */
+  defineChange(property: Property, opts: {name?: string} = {}): GameEvent {
+    const event: GameEvent = {
+      id: `${property.id}_changes`,
+      name: opts.name,
+      ownerId: this.id,
+      watches: property,
+    };
+    this.changes.push(event);
+    return event;
+  }
+
+  /** The change events this kind declared, for the World to raise. */
+  get ownChanges(): readonly GameEvent[] {
+    return this.changes;
   }
 
   /** Respond to an event raised for this actor. */

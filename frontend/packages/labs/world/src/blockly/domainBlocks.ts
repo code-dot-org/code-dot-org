@@ -11251,6 +11251,10 @@ export function buildDomainPalette(
       if (event.scope === 'world') {
         ownWorldEventTypes.push(hat.type);
       }
+      // The World raises a property's change, so there is nothing to emit.
+      if (event.watches) {
+        continue;
+      }
       const emit = defineEmitBlock(event);
       ownBlocks.push(emit);
       types.push(emit.type);
