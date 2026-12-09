@@ -2102,6 +2102,14 @@ describe('the World’s layers on a map', () => {
     fireEvent.change(depth, {target: {value: '0'}});
     fireEvent.blur(depth);
     expect(depth.value).toBe('1');
+
+    fireEvent.click(
+      view.container.querySelector('input[name="layer-order"]') as HTMLElement,
+    );
+    expect(onWorldLayers).toHaveBeenLastCalledWith([
+      {id: 'layer1', name: 'Sky', order: 'view'},
+      {id: 'main'},
+    ]);
   });
 
   it('asks for the selected one to go, and never the default', () => {

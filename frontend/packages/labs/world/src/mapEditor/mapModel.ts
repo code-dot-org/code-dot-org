@@ -114,6 +114,8 @@ export interface WorldLayerDoc {
   name?: string;
   /** How far from the camera (core/Layer); 1 unless said. */
   depth?: number;
+  /** `view`: an actor lower in the view is in front (core/Layer). */
+  order?: 'view';
 }
 
 /** What one map says about one of the World's layers. */
@@ -277,6 +279,9 @@ export function withWorldLayer(
     if (next.depth === 1) {
       delete next.depth;
     }
+    if (next.order !== 'view') {
+      delete next.order;
+    }
     return next;
   });
 }
@@ -385,19 +390,28 @@ export function withPlacementAnchor(
 /**
  * The placements in the order they are drawn: by their layer's depth, then
  * as the document lists them — what the engine does, since a layer is a
- * container and placement order is draw order within one.
+ * container and placement order is draw order within one. On a layer ordered
+ * by `view`, the one further down the map is later; the engine measures at
+ * the foot, which the stage does not know.
  */
 export function drawOrder(
   doc: MapDoc,
   layers: readonly WorldLayerDoc[] = worldLayersOf(undefined, [doc]),
 ): Placement[] {
   const depth = new Map(layers.map((layer, index) => [layer.id, index]));
+  const byView = new Set(
+    layers.filter(layer => layer.order === 'view').map(layer => layer.id),
+  );
+  const down = (actor: Placement) =>
+    byView.has(layerOfPlacement(actor)) ? (positionOf(actor)?.y ?? 0) : 0;
   return doc.actors
     .map((actor, index) => ({actor, index}))
     .sort(
       (a, b) =>
         (depth.get(layerOfPlacement(a.actor)) ?? 0) -
-          (depth.get(layerOfPlacement(b.actor)) ?? 0) || a.index - b.index,
+          (depth.get(layerOfPlacement(b.actor)) ?? 0) ||
+        down(a.actor) - down(b.actor) ||
+        a.index - b.index,
     )
     .map(({actor}) => actor);
 }

@@ -425,6 +425,8 @@ const world = (held: {
   zoom?: number;
   /** The box's camera's rotation, in degrees. */
   rotation?: number;
+  /** The coin's order on a `view` layer. */
+  coinOrder?: number;
   /** A half-clear screen over the game, whose first actor is the Score. */
   screen?: boolean;
   /** Effects on the Viewport actor itself. */
@@ -476,7 +478,15 @@ const world = (held: {
         ? [state(WINDOW, 160, 160, {effects: held.windowEffects ?? []})]
         : []),
       ...(held.mini ? [state(MINI, 60, 60)] : []),
-      ...(held.spaces ? [state(COIN, 48, 48, {space: 'world', layer: 1})] : []),
+      ...(held.spaces
+        ? [
+            state(COIN, 48, 48, {
+              space: 'world',
+              layer: 1,
+              order: held.coinOrder,
+            }),
+          ]
+        : []),
       ...(held.inset
         ? [
             state(INSET, 300, 150, {space: 'world', layer: 1}),
@@ -681,6 +691,22 @@ describe('drawing the World through a Viewport', () => {
     runFrame();
 
     expect(box().turn).toBeCloseTo(-Math.PI / 2);
+  });
+
+  it('draws an actor on a `view` layer further forward the lower it is', () => {
+    const depthAt = (coinOrder: number | undefined) => {
+      nodes = [];
+      cameras = [];
+      mainIgnored = [];
+      new PhaserBinding(world({spaces: true, coinOrder}), pane());
+      runFrame();
+      const [, main] = inner()!.children;
+      return main.children.find(child => child.kind === 'image')!.depth;
+    };
+    expect(depthAt(undefined)).toBe(1);
+    expect(depthAt(100)).toBeGreaterThan(depthAt(-100));
+    expect(depthAt(-100000)).toBeGreaterThan(1);
+    expect(depthAt(100000)).toBeLessThan(2);
   });
 
   it('holds the World’s actors in a container the main camera ignores', () => {

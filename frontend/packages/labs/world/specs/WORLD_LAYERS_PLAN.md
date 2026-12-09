@@ -11,6 +11,9 @@ which of its placements are on which layer, and what each layer looks like
 while the map is loaded: its background and its effects. Adding a layer
 in any map adds it to the World, so every map has it.
 
+A layer also says how its actors are ordered, `list` or `view`
+(specs/KART_PLAN.md, "A layer's draw order").
+
 ## Why
 
 Today each map declares its own layers, and loading a map into the World

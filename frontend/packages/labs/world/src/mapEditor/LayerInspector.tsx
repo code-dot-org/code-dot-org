@@ -11,6 +11,7 @@ import {Typography} from '@mui/material';
 import type {ChangeEvent, KeyboardEvent} from 'react';
 import {useState} from 'react';
 
+import Checkbox from '@code-dot-org/component-library/checkbox';
 import TextField from '@code-dot-org/component-library/textField';
 
 import fields from '../formFields.module.css';
@@ -118,7 +119,8 @@ export const LayerInspector = ({
         component="p"
         className={styles.inspectorNote}
       >
-        The layer is the World’s. Its name and depth are the same on every map.
+        The layer is the World’s. Its name, depth and order are the same on
+        every map.
       </Typography>
       <TextField
         name="layer-name"
@@ -142,6 +144,15 @@ export const LayerInspector = ({
         onChange={type('depth')}
         onBlur={commitDepth}
         onKeyDown={blurOnEnter}
+      />
+      <Checkbox
+        name="layer-order"
+        label="Lower in the view is in front"
+        checked={layer.order === 'view'}
+        disabled={isReadOnly}
+        onChange={(event: ChangeEvent<HTMLInputElement>) =>
+          onChange({order: event.target.checked ? 'view' : undefined})
+        }
       />
     </div>
   );

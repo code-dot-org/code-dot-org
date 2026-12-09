@@ -1,6 +1,6 @@
 # Plan: Kart as a kart racer
 
-STATUS: OPEN. Step 1 is BUILT; the rest is not.
+STATUS: OPEN. Steps 1 and 2 are BUILT; the rest is not.
 
 Kart (`fixtures/kart.ts`) tips its track back with a layer effect,
 Perspective, and steers the view by turning that effect's `heading` knob.
@@ -137,8 +137,20 @@ Each step is checked in the browser on Kart.
 - **Kart.** The effect's `heading` knob, its rotate node and the Driver's
   timer are gone.
 
+- **Layer order.** `Layer.order`, `list` or `view`, from `defineLayer` and
+  the World's layer list, with a checkbox in the layer's inspector. On a
+  `view` layer `renderSnapshot` gives each actor without a parent an
+  `order`: how far down the view its foot is, its place plus half its drawn
+  height (`core/Layer.downTheView`), through the first Viewport's camera.
+  The driver turns that into a depth inside the layer and sorts it. A change
+  of order is patched into a running game (`World.setLayerOrder`).
+
 OPEN:
 
+- A `view` layer is sorted the frame after an actor moves.
+- The map editor's stage orders a `view` layer by each placement's place,
+  not its foot.
+- An actor carried by a parent is drawn with its parent, in list order.
 - A stored camera has no rotation field in its inspector; a fixed turn is
   set by a block.
 - The map editor's stage does not draw a camera's turn.

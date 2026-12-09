@@ -53,13 +53,16 @@ import {valueAt, type Timeline} from './keyframes';
 import {KEY_REPEAT_DELAY, KEY_REPEAT_INTERVAL, RESERVED_KEYS} from './keys';
 import {
   DEFAULT_LAYER_ID,
+  downTheView,
   layersFor,
   makeLayer,
   type Layer,
   type LayerInit,
+  type LayerOrder,
   type LayerSlot,
   type MapLayer,
   validDepth,
+  validOrder,
 } from './Layer';
 import {dockedIds, isLayout, layoutBoxes, type LayoutNode} from './layout';
 import {asList, isListType} from './lists';
@@ -459,7 +462,7 @@ export interface WorldSnapshot {
    */
   layers: string[];
   /** How each layer responds to the camera. A value, patched like a property. */
-  layerMotion: Record<string, {depth: number}>;
+  layerMotion: Record<string, {depth: number; order: LayerOrder}>;
   /**
    * Which cameras exist, in declaration order.
    *
@@ -655,6 +658,11 @@ export interface RenderState {
    * and resolving the id here keeps the layer list an engine concern.
    */
   layer: number;
+  /**
+   * How far down the view its foot is, on a layer ordered by `view` and with
+   * no parent; a greater one is drawn in front.
+   */
+  order?: number;
 }
 
 /** A described picture, and the identity that says whether it is a new one. */
@@ -1706,6 +1714,12 @@ export class World {
   /** How far from the camera a layer is (core/Layer); 1 if not drawable. */
   setLayerDepth(depth: number, layer?: string): this {
     this.layerHere(layer).depth = validDepth(depth);
+    return this;
+  }
+
+  /** How a layer's actors are ordered, `list` or `view` (core/Layer). */
+  setLayerOrder(order: LayerOrder, layer?: string): this {
+    this.layerHere(layer).order = validOrder(order);
     return this;
   }
 
@@ -5537,6 +5551,24 @@ export class World {
       };
     };
 
+    // A `view` layer orders by the foot: the actor's place, and half its
+    // height further down the view. The World is seen through the first
+    // Viewport's camera, as its layers' depth is; the screen is never turned.
+    const sizeProp = this.intrinsicSizeProperty();
+    const worldTurn =
+      this.viewportSpaces.find(space => space.camera)?.camera?.rotation ?? 0;
+    const orderOf = (actor: Actor, at: Vector, scale: Vector) => {
+      const root = actor.space === this.rootSpace;
+      const layer = this.layersOf(actor.space ?? this.worldSpace).find(
+        held => held.id === (actor.layer ?? DEFAULT_LAYER_ID),
+      );
+      if (layer?.order !== 'view') {
+        return {};
+      }
+      const height = sizeProp ? actor.get(sizeProp).y * Math.abs(scale.y) : 0;
+      return {order: downTheView(at, root ? 0 : worldTurn) + height / 2};
+    };
+
     const states: RenderState[] = [];
     // A screen under one that covers it is not drawn
     // (specs/SCREEN_STACK_PLAN.md).
@@ -5594,6 +5626,7 @@ export class World {
         drawing: drawingFor(actor),
         effects: actor.effects(),
         layer: this.drawIndexOf(actor.layer ?? DEFAULT_LAYER_ID, actor.space),
+        ...(parent ? {} : orderOf(actor, position, scale)),
         ...(actor.space && actor.space !== this.rootSpace
           ? {space: actor.space.id}
           : {}),
@@ -5720,7 +5753,10 @@ export class World {
       ),
       layers: this.worldSpace.layers.map(layer => layer.id),
       layerMotion: Object.fromEntries(
-        this.worldSpace.layers.map(layer => [layer.id, {depth: layer.depth}]),
+        this.worldSpace.layers.map(layer => [
+          layer.id,
+          {depth: layer.depth, order: layer.order},
+        ]),
       ),
       // By actor id so the list is stable, but NOT sorted within an actor:
       // handlers for one event run in registration order, so a reorder is a

@@ -675,6 +675,28 @@ describe('the World’s layers', () => {
     });
   });
 
+  it('keep an order of `view`, and say `list` by saying nothing', () => {
+    const sorted = withWorldLayer(WORLD, 'layer1', {order: 'view'});
+    expect(sorted[0].order).toBe('view');
+    expect(withWorldLayer(sorted, 'layer1', {order: undefined})[0]).toEqual({
+      id: 'layer1',
+      name: 'Sky',
+    });
+  });
+
+  it('draw a `view` layer’s placements from the top of the map down', () => {
+    const at = (id: string, y: number) => ({
+      type: 'actors/coin',
+      id,
+      properties: {positional: {position: {x: 0, y}}},
+    });
+    const doc = {...base(), actors: [at('low', 90), at('high', 10)]};
+    const ids = (layers: WorldLayerDoc[]) =>
+      drawOrder(doc, layers).map(actor => actor.id);
+    expect(ids([{id: 'main'}])).toEqual(['low', 'high']);
+    expect(ids([{id: 'main', order: 'view'}])).toEqual(['high', 'low']);
+  });
+
   it('draw by the World’s order, then as the document lists them', () => {
     expect(drawOrder(base(), WORLD).map(actor => actor.id)).toEqual([
       'b',

@@ -8,10 +8,11 @@
 import {describe, expect, it} from 'vitest';
 
 import type {EffectDocument} from '../../effect/model/types';
-import {DEFAULT_LAYER_ID} from '../core/Layer';
+import {DEFAULT_LAYER_ID, downTheView} from '../core/Layer';
 import {VIEWPORT_HEIGHT, VIEWPORT_WIDTH} from '../core/viewport';
 import {
   ActorBuilder,
+  IntrinsicSizeProperty,
   PositionProperty,
   Vector,
   ViewportTrait,
@@ -80,6 +81,44 @@ describe('a world that names no layers', () => {
     const [layer] = world().layers;
 
     expect(layer.depth).toBe(1);
+  });
+});
+
+describe('a layer ordered by `view`', () => {
+  const sized = (id: string, y: number, height: number) =>
+    new ActorBuilder({id, name: id})
+      .set(PositionProperty, new Vector(10, y))
+      .set(IntrinsicSizeProperty, new Vector(8, height))
+      .instantiate(id);
+  const orders = (built: World): Record<string, number | undefined> =>
+    Object.fromEntries(
+      built.renderSnapshot().map(state => [state.actor.id, state.order]),
+    );
+
+  it('is `list` unless it says `view`', () => {
+    const built = new WorldBuilder({id: 'w', name: 'W'})
+      .defineLayer({id: DEFAULT_LAYER_ID})
+      .defineLayer({id: 'trees', order: 'view'})
+      .instantiate();
+    expect(built.layers.map(layer => layer.order)).toEqual(['list', 'view']);
+  });
+
+  it('orders an actor by its foot, and only on that layer', () => {
+    const built = new WorldBuilder({id: 'w', name: 'W'})
+      .defineLayer({id: DEFAULT_LAYER_ID})
+      .defineLayer({id: 'trees', order: 'view'})
+      .instantiate();
+    built.addActor(sized('hero', 50, 20));
+    built.addActor(sized('tree', 40, 60), 'trees');
+    built.addActor(sized('bush', 60, 10), 'trees');
+    // The tree's middle is above the bush's and its foot below it.
+    expect(orders(built)).toEqual({hero: undefined, tree: 70, bush: 65});
+  });
+
+  it('measures down the view of a turned camera', () => {
+    // A camera whose top points along +x sees -x at the bottom.
+    expect(downTheView({x: -30, y: 5}, 90)).toBeCloseTo(30);
+    expect(downTheView({x: 4, y: 7}, 0)).toBe(7);
   });
 });
 

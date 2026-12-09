@@ -692,7 +692,7 @@ const worldLayerDeclarations = (layers: unknown): string[] =>
   (Array.isArray(layers) ? (layers as WorldLayerDoc[]) : [])
     .filter(layer => layer && typeof layer.id === 'string' && layer.id)
     .map(
-      ({id, name, depth}) =>
+      ({id, name, depth, order}) =>
         `world.defineLayer(${JSON.stringify({
           id,
           ...(typeof name === 'string' && name.trim()
@@ -701,6 +701,7 @@ const worldLayerDeclarations = (layers: unknown): string[] =>
           ...(typeof depth === 'number' && Number.isFinite(depth) && depth > 0
             ? {depth}
             : {}),
+          ...(order === 'view' ? {order} : {}),
         })});\n`,
     );
 

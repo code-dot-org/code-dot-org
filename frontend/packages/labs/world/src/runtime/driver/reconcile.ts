@@ -32,7 +32,7 @@ interface ReconcilableWorld {
     /** The World's layers in stack order — ids only (core/Layer). */
     layers: string[];
     /** How each responds to the camera. A value: read per frame, builds nothing. */
-    layerMotion: Record<string, {depth: number}>;
+    layerMotion: Record<string, {depth: number; order: 'list' | 'view'}>;
     /** Which cameras exist — structural, like the layers. */
     cameras: string[];
     /** Where each looks from — a value, written every tick by a follow step. */
@@ -74,6 +74,7 @@ interface ReconcilableWorld {
   setBackground(sprite: string | undefined, layer?: string): unknown;
   setCameraPosition(position: {x: number; y: number}): unknown;
   setLayerDepth(depth: number, layer?: string): unknown;
+  setLayerOrder?(order: 'list' | 'view', layer?: string): unknown;
   setBackgroundOffset(offset: {x: number; y: number}, layer?: string): unknown;
   setBackgroundRepeat(repeat: boolean, layer?: string): unknown;
   setBackgroundColor(color: readonly number[]): unknown;
@@ -255,6 +256,7 @@ export function reconcile(
     }
     for (const [id, motion] of Object.entries(snapshot.layerMotion)) {
       running.setLayerDepth(motion.depth, id);
+      running.setLayerOrder?.(motion.order, id);
     }
     for (const slot of snapshot.backdrops) {
       running.setBackground(slot.sprite, slot.layer);

@@ -497,6 +497,8 @@ export class PhaserBinding {
      */
     const containers: Array<Phaser.GameObjects.Container | undefined> = [];
     const unsorted = new Set<Phaser.GameObjects.Container>();
+    /** The `view` order each actor's object was last given a depth for. */
+    const ordered = new WeakMap<object, number>();
     const containerFor = (
       scene: Phaser.Scene,
       index: number,
@@ -1583,6 +1585,22 @@ export class PhaserBinding {
         const carrier: GameObject | Phaser.GameObjects.Container =
           group ?? object;
         into(hostFor(state), carrier, !state.parent);
+        // On a layer ordered by `view`, the lower in the view the nearer the
+        // front; the layer is sorted again at its next turn.
+        if (!state.parent && ordered.get(carrier) !== state.order) {
+          carrier.setDepth(
+            ACTOR_DEPTH +
+              (state.order === undefined
+                ? 0
+                : 0.5 + Math.atan(state.order / 4096) / Math.PI),
+          );
+          if (state.order === undefined) {
+            ordered.delete(carrier);
+          } else {
+            ordered.set(carrier, state.order);
+          }
+          unsorted.add(hostFor(state));
+        }
         const base = state.parent
           ? state.local!
           : {

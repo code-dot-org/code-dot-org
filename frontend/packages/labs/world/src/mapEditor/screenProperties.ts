@@ -132,7 +132,8 @@ export const writeScreenWorldLayers = (
       layers.length === 1 &&
       layers[0].id === DEFAULT_LAYER &&
       !layers[0].name &&
-      layers[0].depth === undefined;
+      layers[0].depth === undefined &&
+      layers[0].order === undefined;
     if (bare) {
       delete data.worldLayers;
     } else {

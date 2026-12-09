@@ -165,7 +165,10 @@ describe('the World’s layers', () => {
     ...FILES,
     'screens/main.screen': JSON.stringify({
       ...JSON.parse(SCREEN),
-      worldLayers: [{id: 'hills', name: 'Hills', depth: 2.5}, {id: 'main'}],
+      worldLayers: [
+        {id: 'hills', name: 'Hills', depth: 2.5},
+        {id: 'main', order: 'view'},
+      ],
     }),
     'effects/grayscale.effect': JSON.stringify(grayscaleEffect),
     'maps/level1.map': JSON.stringify({
@@ -200,6 +203,7 @@ describe('the World’s layers', () => {
     expect(js).toContain(
       'world.defineLayer({"id":"hills","name":"Hills","depth":2.5});',
     );
+    expect(js).toContain('world.defineLayer({"id":"main","order":"view"});');
     expect(js.indexOf('world.defineLayer(')).toBeLessThan(
       js.indexOf('world.loadWorldMap('),
     );

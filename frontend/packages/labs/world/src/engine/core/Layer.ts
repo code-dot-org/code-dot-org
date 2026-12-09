@@ -80,7 +80,31 @@ export interface LayerInit {
   name?: string;
   /** How far from the camera, the default layer being 1; defaults to 1. */
   depth?: number;
+  /** How its actors are ordered; `list` unless said. */
+  order?: LayerOrder;
 }
+
+/**
+ * How a layer orders its actors: as they are listed, or with one whose foot is
+ * lower in the view in front of one higher up (specs/KART_PLAN.md).
+ */
+export type LayerOrder = 'list' | 'view';
+
+/** An order a layer can have: `view`, or else `list`. */
+export const validOrder = (order: unknown): LayerOrder =>
+  order === 'view' ? 'view' : 'list';
+
+/**
+ * How far down the view a point is, through a camera turned `rotation`
+ * degrees: what a `view` layer orders by.
+ */
+export const downTheView = (
+  point: {x: number; y: number},
+  rotation: number,
+): number => {
+  const turn = (rotation * Math.PI) / 180;
+  return point.y * Math.cos(turn) - point.x * Math.sin(turn);
+};
 
 /** A layer, as the world holds it. */
 export interface Layer {
@@ -92,6 +116,8 @@ export interface Layer {
    * while the game runs without restarting anything.
    */
   depth: number;
+  /** How its actors are ordered. */
+  order: LayerOrder;
   /** Drawn behind this layer's actors. Mutable: a handler may change it. */
   readonly background: LayerSlot;
   /**
@@ -180,6 +206,7 @@ export function makeLayer(init: LayerInit): Layer {
     id: init.id,
     name: init.name ?? (init.id === DEFAULT_LAYER_ID ? 'Main' : init.id),
     depth: validDepth(init.depth),
+    order: validOrder(init.order),
     effects: [],
     background: emptySlot(),
   };
