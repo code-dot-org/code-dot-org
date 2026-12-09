@@ -2,14 +2,19 @@ require 'csv'
 
 class AilabDatasetsController < ApplicationController
   # Students load the files of a stored dataset, so `csv` and `metadata` need no sign-in.
-  before_action :authenticate_user!, only: [:create]
-  before_action :require_levelbuilder_mode, only: [:create]
-  authorize_resource class: false, only: [:create]
+  before_action :authenticate_user!, only: [:new, :create]
+  before_action :require_levelbuilder_mode, only: [:new, :create]
+  authorize_resource class: false, only: [:new, :create]
   before_action :require_stored_dataset, only: [:csv, :metadata]
 
   # The files go into the repository, so a very large upload is refused.
   MAX_CSV_BYTES = 5.megabytes
   MIN_ROW_COUNT = 2
+
+  # GET /ailab_datasets/new
+  def new
+    @datasets = AilabDatasets.all.map {|dataset| dataset.slice('id', 'name')}
+  end
 
   # POST /ailab_datasets
   def create
