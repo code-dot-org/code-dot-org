@@ -17,28 +17,32 @@ const FreeResponseAiStudentResponseHeader: React.FC<
     <div className={styles.headerRow}>
       <Typography
         className={styles.aiAnalysisNameColumn}
-        variant="h6"
+        variant="label1"
+        component="h6"
         gutterBottom
       >
         {i18n.studentName()}
       </Typography>
       <Typography
         className={styles.aiAnalysisResponseColumn}
-        variant="h6"
+        variant="label1"
+        component="h6"
         gutterBottom
       >
         {i18n.studentResponse()}
       </Typography>
       <Typography
         className={styles.aiAnalysisTagColumn}
-        variant="h6"
+        variant="label1"
+        component="h6"
         gutterBottom
       >
         {i18n.aiAnalysis()}
       </Typography>
       <Typography
         className={styles.aiAnalysisReasoningColumn}
-        variant="h6"
+        variant="label1"
+        component="h6"
         gutterBottom
       >
         {i18n.details()}
