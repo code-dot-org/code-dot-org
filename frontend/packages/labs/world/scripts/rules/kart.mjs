@@ -18,6 +18,7 @@ import {
   note,
   over,
   pick,
+  root,
   thisActor,
   times,
   vector,
@@ -152,7 +153,7 @@ kart.step('drive', 'decide', [
     ),
   ),
   note(
-    'Grip takes some of the slide each frame, all of it when grip is very high, and gives it to the way the kart points: a turn loses no speed.',
+    'Grip takes some of the slide each frame, all of it when grip is very high, and turns it into speed the way the kart points, so a turn neither loses speed nor gains it.',
   ),
   keep.let(
     minus(
@@ -168,12 +169,17 @@ kart.step('drive', 'decide', [
     ),
   ),
   ahead.set(
-    add(
-      ahead.get(),
-      times(
-        times(vectorLength(slide.get()), minus(n(1), keep.get())),
-        pick(moreThan(n(0), ahead.get()), n(-1), n(1)),
+    times(
+      root(
+        add(
+          times(ahead.get(), ahead.get()),
+          times(
+            times(vectorLength(slide.get()), vectorLength(slide.get())),
+            minus(n(1), times(keep.get(), keep.get())),
+          ),
+        ),
       ),
+      pick(moreThan(n(0), ahead.get()), n(-1), n(1)),
     ),
   ),
   note('The pedals: the speed it wants, and how fast it changes.'),

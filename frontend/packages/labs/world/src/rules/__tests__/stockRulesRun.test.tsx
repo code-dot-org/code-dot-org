@@ -1934,6 +1934,32 @@ describe('what the newer demos show', () => {
     expect(kart.get(of('rules/kart', 'SpeedProperty'))).toBeCloseTo(0, 5);
   });
 
+  it('kart: gains no speed from turning, gripping or drifting', () => {
+    const world = new WorldBuilder({id: 'k', name: 'k'})
+      .useRules([rule('rules/motion'), rule('rules/drive'), rule('rules/kart')])
+      .instantiate();
+    const kart = new ActorBuilder({id: 'kart', name: 'kart'})
+      .useTraits([of('rules/kart', 'DrivesLikeAKartTrait')])
+      .set(PositionProperty, at(100, 100))
+      .instantiate('kart');
+    world.addActor(kart);
+    const speed = () => kart.get(of('rules/kart', 'SpeedProperty')) as number;
+    for (const held of [
+      ['up arrow', 'right arrow'],
+      ['up arrow', 'right arrow', 'space'],
+    ]) {
+      world.setInput(held);
+      let fastest = 0;
+      for (let tick = 0; tick < 300; tick++) {
+        world.tick(1 / 60);
+        fastest = Math.max(fastest, speed());
+      }
+      expect(fastest).toBeLessThanOrEqual(3.0001);
+      // …and loses next to none: grip turns the slide into speed ahead.
+      expect(speed()).toBeGreaterThan(2.7);
+    }
+  });
+
   it('mouse: a click is a place, and the target answers twice', () => {
     // The bug this caught is worth the test on its own: `setPointer` speaks
     // VIEWPORT pixels, so a demo handing it world coordinates put the pointer
