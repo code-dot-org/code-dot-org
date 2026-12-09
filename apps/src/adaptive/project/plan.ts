@@ -30,6 +30,7 @@ export function planAnswers(
     const answers = progress.steps[step.id]?.answers;
     if (!answers) continue;
     for (const question of step.questions) {
+      if (question.type === 'scale') continue;
       const slot = question.plan;
       if (!slot) continue;
       const latest = answers[question.id]?.at(-1);
