@@ -295,6 +295,12 @@ names.
 
 BUILT (`AnimationBlocks`, `playAnimationOptions`).
 
+`stop animation ⟨name⟩ on ⟨actor⟩` is shown there too (BUILT, December
+2026). An animation over the look puts back what it moved, as at its end.
+A look stops where it is, with any under it, and the actor stays as drawn.
+Neither raises `animation ends`. Plays and stops asked for in one frame are
+taken in the order asked. A rename of the animation rewrites both blocks.
+
 - **Under the chosen animation**, the two blocks drawn by
   `progression/BlockPreview`: `play animation ⟨name⟩ on ⟨this actor⟩`,
   and, for one that does not loop, `when ⟨this actor⟩ animation ends`,

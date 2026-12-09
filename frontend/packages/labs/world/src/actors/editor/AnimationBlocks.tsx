@@ -30,6 +30,13 @@ export const AnimationBlocks = ({name, loop}: AnimationBlocksProps) => (
       block={{type: 'world_play_animation', fields: {ANIMATION: name}}}
       words={`play animation ${name} on this actor`}
     />
+    <Typography variant="body3" component="p" className={styles.note}>
+      To stop it before it ends, use this one:
+    </Typography>
+    <Block
+      block={{type: 'world_stop_animation', fields: {ANIMATION: name}}}
+      words={`stop animation ${name} on this actor`}
+    />
     {!loop && (
       <>
         <Typography variant="body3" component="p" className={styles.note}>

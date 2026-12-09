@@ -423,6 +423,42 @@ function advanceMoments(
   return playing;
 }
 
+/** What a line of `AskedProperty` starts with where it asks for a stop. */
+const STOP = '\t';
+
+/**
+ * Stop the animation `name` on an actor, where it is playing. A moment puts
+ * back what it moved, as at its end. A look stops where it is, with any
+ * under it, and the actor stays as drawn. Neither says it ended.
+ */
+function stopNamed(world: World, actor: Actor, name: string): void {
+  const over = readOver(actor);
+  if (over.moments.some(moment => moment.name === name)) {
+    over.moments = over.moments.filter(moment => moment.name !== name);
+    const moved = new Set(
+      over.moments.flatMap(moment =>
+        Object.keys(world.timelineOf(actor, moment.name)?.tracks ?? {}),
+      ),
+    );
+    for (const property of Object.keys(over.rest)) {
+      if (!moved.has(property)) {
+        applyTrack(world, actor, property, over.rest[property]);
+        delete over.rest[property];
+      }
+    }
+    writeOver(actor, over);
+  }
+  if (actor.get(AnimationProperty) === name) {
+    actor.set(AnimationProperty, '');
+    return;
+  }
+  const under = readUnder(actor);
+  if (under.some(look => look.name === name)) {
+    const kept = under.filter(look => look.name !== name);
+    actor.set(UnderProperty, kept.length ? JSON.stringify(kept) : '');
+  }
+}
+
 export const AdvanceAnimationStep = rule.addStepIn(
   'advanceAnimation',
   'animate',
@@ -438,6 +474,10 @@ export const AdvanceAnimationStep = rule.addStepIn(
       if (asked) {
         actor.set(AskedProperty, '');
         for (const name of asked.split('\n')) {
+          if (name.startsWith(STOP)) {
+            stopNamed(world, actor, name.slice(STOP.length));
+            continue;
+          }
           const wanted = world.timelineOf(actor, name);
           if (wanted && isMoment(name, wanted)) {
             startMoment(world, actor, name, wanted);
@@ -903,6 +943,19 @@ export function playAnimation(target: AnimationTarget, id: string): void {
   }
   const asked = target.get(AskedProperty);
   target.set(AskedProperty, asked ? `${asked}\n${id}` : id);
+}
+
+/**
+ * Ask for an animation to be stopped on an actor (written by the `stop
+ * animation` block). Taken in the order asked among the plays, so a play
+ * after a stop in one frame plays. On an ActorBuilder nothing is playing.
+ */
+export function stopAnimation(target: AnimationTarget, id: string): void {
+  if (!target.get) {
+    return;
+  }
+  const asked = target.get(AskedProperty);
+  target.set(AskedProperty, asked ? `${asked}\n${STOP}${id}` : `${STOP}${id}`);
 }
 
 /**

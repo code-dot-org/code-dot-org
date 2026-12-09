@@ -97,7 +97,7 @@ const ASKS_FOR: Partial<Record<TileId, readonly string[]>> = {
     'world_set_background_offset',
     'world_vector',
   ],
-  'look/animation': ['world_play_animation'],
+  'look/animation': ['world_play_animation', 'world_stop_animation'],
   'look/effect': ['world_add_effect', 'world_add_place_effect'],
   'look/knob': ['world_set_effect_knob', 'world_effect_knob'],
   'place/edges': [],

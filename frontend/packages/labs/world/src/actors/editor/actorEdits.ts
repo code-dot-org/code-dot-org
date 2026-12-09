@@ -406,7 +406,11 @@ export function renameAnimation(
       Object.entries(held).map(([key, value]) => [key, renamed(value)]),
     );
     const fields = held.fields as Record<string, unknown> | undefined;
-    if (held.type === 'world_play_animation' && fields?.ANIMATION === from) {
+    if (
+      (held.type === 'world_play_animation' ||
+        held.type === 'world_stop_animation') &&
+      fields?.ANIMATION === from
+    ) {
       next.fields = {...fields, ANIMATION: name};
     }
     return next;

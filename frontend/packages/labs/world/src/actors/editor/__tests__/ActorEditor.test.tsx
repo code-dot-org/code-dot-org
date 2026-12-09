@@ -332,6 +332,7 @@ describe('the Actor Editor', () => {
     expect(blocks.map(block => block.getAttribute('aria-label'))).toEqual([
       // Main loops, so there is no end to hear.
       'play animation Main on this actor',
+      'stop animation Main on this actor',
     ]);
   });
 

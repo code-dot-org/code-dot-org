@@ -1031,6 +1031,7 @@ export const TILES: readonly Tile[] = [
     requires: ['look/drawing'],
     unlocks: [
       {kind: 'block', type: 'world_play_animation'},
+      {kind: 'block', type: 'world_stop_animation'},
       {kind: 'asset', id: 'playerWalk'},
     ],
     check: {

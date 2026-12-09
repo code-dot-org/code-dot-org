@@ -24,6 +24,7 @@ import {
   Vector,
   WorldBuilder,
   playAnimation,
+  stopAnimation,
   poseAnimation,
 } from '../index';
 
@@ -573,6 +574,68 @@ describe('a moment, played over the look', () => {
     expect(() => world.tick(0.1)).not.toThrow();
     world.tick(0.2);
     expect(actor.get(OpacityProperty)).toBe(1);
+  });
+});
+
+describe('an animation, stopped', () => {
+  const playing = () => {
+    const made = coinWorld('Spin');
+    made.world.tick(0.05);
+    return made;
+  };
+
+  it('puts back what a moment moved, at once, and says nothing ended', () => {
+    const {world, actor} = playing();
+    actor.set(OpacityProperty, 0.5);
+    const ends: unknown[] = [];
+    actor.on(AnimationEndedEvent, (_world, _actor, name) => ends.push(name));
+    playAnimation(actor, 'Glow');
+    world.tick(0.15);
+    expect(actor.get(OpacityProperty)).toBeCloseTo(0.7);
+    stopAnimation(actor, 'Glow');
+    world.tick(0.01);
+    expect(actor.get(OpacityProperty)).toBe(0.5);
+    expect(actor.effects()).toEqual([]);
+    expect(ends).toEqual([]);
+    // The look went on under it, and goes on.
+    expect(actor.get(AnimationProperty)).toBe('Spin');
+  });
+
+  it('leaves another moment playing, with what that one moves', () => {
+    const {world, actor} = playing();
+    playAnimation(actor, 'Hop');
+    playAnimation(actor, 'Glow');
+    world.tick(0.1);
+    stopAnimation(actor, 'Glow');
+    world.tick(0.01);
+    expect(actor.get(OpacityProperty)).toBe(1);
+    expect(actor.get(DrawnOffsetProperty).y).not.toBe(0);
+  });
+
+  it('stops a look where it is, and leaves the actor as drawn', () => {
+    const {world, actor} = playing();
+    world.tick(0.1);
+    const drawn = actor.get(SpriteCellOriginProperty);
+    stopAnimation(actor, 'Spin');
+    world.tick(0.5);
+    expect(actor.get(AnimationProperty)).toBe('');
+    expect(actor.get(SpriteCellOriginProperty)).toEqual(drawn);
+  });
+
+  it('is taken in the order asked: a play after a stop plays', () => {
+    const {world, actor} = playing();
+    stopAnimation(actor, 'Glow');
+    playAnimation(actor, 'Glow');
+    world.tick(0.15);
+    expect(actor.get(OpacityProperty)).toBeCloseTo(0.7);
+  });
+
+  it('does nothing for one that is not playing', () => {
+    const {world, actor} = playing();
+    stopAnimation(actor, 'Hop');
+    world.tick(0.1);
+    expect(actor.get(AnimationProperty)).toBe('Spin');
+    expect(actor.get(SpriteCellOriginProperty)).toEqual(new Vector(16, 0));
   });
 });
 

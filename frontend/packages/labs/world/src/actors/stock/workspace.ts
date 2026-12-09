@@ -236,6 +236,13 @@ export const playAnimation = (name: string, who: object = me()) => ({
   inputs: {ACTOR: who},
 });
 
+/** `stop animation ⟨name⟩ on ⟨who⟩`; `this actor` where nobody is named. */
+export const stopAnimation = (name: string, who: object = me()) => ({
+  type: 'world_stop_animation',
+  fields: {ANIMATION: name},
+  inputs: {ACTOR: who},
+});
+
 /** `play a tween on ⟨who⟩`, a socket's contents, to the destinations given. */
 export const tweenOn = (
   who: object,
