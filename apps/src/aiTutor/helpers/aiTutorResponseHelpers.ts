@@ -159,8 +159,8 @@ export const formatAcceptRejectResponse = (
   };
 };
 
-// A url-backed file runs from its url, so replacing it changes the project even
-// when the contents match.
+// A file with a url is served from the url, not its contents, and replacing it
+// clears the url, so it changes even when the contents match.
 const isUnchangedByAi = (file: ProjectFile, aiFile: AiTutorCodeFile) =>
   !file.url && file.contents === aiFile.contents;
 
