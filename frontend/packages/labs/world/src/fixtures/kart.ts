@@ -18,10 +18,8 @@
 //   the horizon   is where the effect runs out of track to read: past the
 //                 drawn layer it reads nothing, and the sky shows through
 //
-//   turning       is the effect's too: the camera cannot rotate, so the
-//                 driver hands its heading to the effect's `heading` knob on
-//                 a timer (`set ⟨knob⟩ of effect … on the Track layer`), and
-//                 the effect turns where it reads about the kart
+//   turning       is the camera's: it follows the driver and turns with
+//                 it, so the way the driver faces is up the screen
 
 import {actorDocument} from '../actors/actorDocument';
 import {STOCK_SPRITES} from '../appearance/stock';
@@ -178,13 +176,6 @@ export const perspectiveEffect: EffectDocument = {
       description: 'How far up the picture each step into the distance reads.',
     },
     {
-      id: 'heading',
-      name: 'heading',
-      type: 'angle',
-      defaultValue: 0,
-      description: 'Which way is ahead, in degrees clockwise from up.',
-    },
-    {
       id: 'base',
       name: 'base',
       type: 'float',
@@ -201,7 +192,7 @@ export const perspectiveEffect: EffectDocument = {
       type: 'smoothstep',
       position: {x: 1500, y: 450},
       params: {edge0: 3.5, edge1: 5},
-      note: 'How far into the haze a row is: none near, all of it before the drawn track runs out, whichever way the kart faces.',
+      note: 'How far into the haze a row is: none near, all of it before the drawn track runs out.',
     },
     {
       id: 'clear',
@@ -214,19 +205,6 @@ export const perspectiveEffect: EffectDocument = {
       type: 'multiply',
       position: {x: 1650, y: 150},
       note: 'Far rows fade to nothing, so the edge of the drawn track never shows.',
-    },
-    {
-      id: 'radians',
-      type: 'multiply',
-      position: {x: 1100, y: 450},
-      params: {b: -Math.PI / 180},
-      note: 'Degrees to radians, turned the other way: ahead on the screen reads the way the kart faces.',
-    },
-    {
-      id: 'turn',
-      type: 'rotate',
-      position: {x: 1300, y: 300},
-      note: 'Turns where it reads about the middle of the picture, which is where the camera looks: under the kart.',
     },
     {
       id: 'split-uv',
@@ -382,13 +360,7 @@ export const perspectiveEffect: EffectDocument = {
       {node: INPUT_TEXTURE_NODE_ID, port: GHOST_PORT},
       {node: 'sample', port: 'texture'},
     ),
-    edge({node: 'readAt', port: 'out'}, {node: 'turn', port: 'uv'}),
-    edge(
-      {node: parameterNodeId('heading'), port: GHOST_PORT},
-      {node: 'radians', port: 'a'},
-    ),
-    edge({node: 'radians', port: 'out'}, {node: 'turn', port: 'angle'}),
-    edge({node: 'turn', port: 'out'}, {node: 'sample', port: 'uv'}),
+    edge({node: 'readAt', port: 'out'}, {node: 'sample', port: 'uv'}),
     edge({node: 'distance', port: 'out'}, {node: 'haze', port: 'x'}),
     edge({node: 'haze', port: 'out'}, {node: 'clear', port: 'b'}),
     edge({node: 'sample', port: 'color'}, {node: 'fade', port: 'a'}),
@@ -402,30 +374,6 @@ const say = (text: string) => ({
   inputs: {VALUE: {shadow: {type: 'text', fields: {TEXT: text}}}},
 });
 
-/** The perspective's `heading` knob, as the knob blocks hold it. */
-const HEADING_KNOB = {
-  id: 'heading',
-  name: 'heading',
-  type: 'angle',
-  defaultValue: 0,
-};
-
-/** `set heading of effect Perspective on the Track layer to ⟨rotation⟩`. */
-const steerTheView = {
-  type: 'world_set_place_effect_knob',
-  fields: {
-    KNOB: 'heading',
-    EFFECT: 'effects/perspective',
-    PLACE: `layer:${TRACK_LAYER}`,
-  },
-  extraState: {knob: HEADING_KNOB},
-  inputs: {
-    EPARAM_0_0: {
-      block: {type: 'world_get_Space_RotationProperty', inputs: {ACTOR: me()}},
-    },
-  },
-};
-
 const DRIVER_ACTOR = actorDocument({
   name: 'Driver',
   sprite: 'ship.png',
@@ -434,21 +382,14 @@ const DRIVER_ACTOR = actorDocument({
     'Drag#SlowsDownTrait',
     'Input#TakesKeyboardInputTrait',
     'Collection#CollectsTrait',
-    'Time#HasATimerTrait',
   ],
   values: [
     // The kart on the Main Screen is what is seen; this is what drives.
     {setter: 'world_set_Appearance_OpacityProperty', type: 'number', value: 0},
     // Facing along the bottom straight, clockwise round the island.
     {setter: 'world_set_Space_RotationProperty', type: 'number', value: 90},
-    // Every frame: a timer that is always due.
-    {setter: 'world_set_Time_TimerPeriodProperty', type: 'number', value: 0},
   ],
   code: [
-    {
-      type: 'world_on_Time_TimerFiresEvent',
-      next: {block: steerTheView},
-    },
     {
       type: 'world_on_Collisions_StartsTouchingEvent',
       fields: {FILTER0: 'actors/spike'},
@@ -487,7 +428,7 @@ const SCREEN = VIEWPORT_TILES * TILE_SIZE;
 
 /**
  * The Main Screen: the Viewport docked to all of it, its camera following
- * the driver; and over it, low and in the middle, the kart.
+ * the driver and turning with it; and over it, low and in the middle, the kart.
  */
 const KART_SCREEN = JSON.stringify(
   {
@@ -517,6 +458,11 @@ const KART_SCREEN = JSON.stringify(
               setter: 'world_set_CameraFollow_ActorToFollowProperty',
               type: 'actor',
               value: 'actors/driver',
+            },
+            {
+              setter: 'world_set_CameraFollow_TurnsWithTheActorProperty',
+              type: 'boolean',
+              value: 'true',
             },
           ],
         },
@@ -616,7 +562,6 @@ export const KART_SPEC: ProjectSpec = {
     collisionsRuleFile: rule('collisions'),
     driveRuleFile: rule('drive'),
     dragRuleFile: rule('drag'),
-    timeRuleFile: rule('time'),
     inputRuleFile: rule('input'),
     collectRuleFile: rule('collect'),
     cameraRuleFile: rule('camera'),

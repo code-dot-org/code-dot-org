@@ -1,0 +1,151 @@
+# Plan: Kart as a kart racer
+
+STATUS: OPEN. Step 1 is BUILT; the rest is not.
+
+Kart (`fixtures/kart.ts`) tips its track back with a layer effect,
+Perspective, and steers the view by turning that effect's `heading` knob.
+It drives with Arrow Drive and Drag, which is a ship with grip; it draws its
+obstacles flat on the tipped track, and its kart is a ship sprite on the Main
+Screen that knows nothing of what the driver does. This plan makes it drive,
+look and react like a kart racer of the 16-bit period: a road seen from just
+behind and above the kart, posts and coins that stand up out of it, and a
+kart that leans, hops, drifts and spins.
+
+Kart is here to stress the lab's design, so it gets no engine feature of its
+own. The engine gains two things any 2D game wants, and the rest is built
+from effects, rules and blocks as a learner has them.
+
+## What exists
+
+- **The floor.** Perspective reads each screen row from further up the
+  track the nearer the row is to the horizon (`perspectiveEffect`). The
+  projection lives in an effect graph, which the engine cannot read.
+- **A camera has no rotation.** It is a position and a zoom
+  (`core/Camera`). Kart turns its view inside the effect instead.
+- **No draw order.** Everything in a layer is drawn in list order. Nothing
+  can put a near post in front of a far one.
+- **Collisions are per layer.**
+- **Driving.** Arrow Drive: turn rate fixed, thrust adds without limit,
+  `grip` pulls velocity toward the nose. Drag slows it. A kart turns at no
+  speed, never reaches a top speed, and cannot drift.
+
+## The engine: two general additions
+
+### 1. A camera's rotation
+
+A camera's pose gains `rotation`, in degrees, as an actor's: the way its
+top points. The view is drawn turned the other way about the point the
+camera looks at, at every layer depth. `rotation of ⟨camera⟩` and its
+setter are the actor's own blocks, as `position` is. The pointer is mapped
+back through it.
+
+Camera Follow gains `turns with the actor`, off by default: the camera
+takes the followed actor's rotation each frame.
+
+### 2. A layer's draw order
+
+A layer says how its actors are ordered: `list`, as now, or `view`, in which
+an actor lower in the view is drawn in front of one higher up. `view` is
+measured down the screen, so it holds under a turned camera. It is a field of
+the World's layer list beside `depth`, and a choice in the layer's inspector.
+A top-down game uses it to walk behind a tree.
+
+## Kart, from the pieces
+
+### 3. Standing pictures
+
+The track's posts, coins and spikes stay on the Track layer, where they
+collide and are collected, and are not drawn (opacity 0). Each makes a
+second actor when it is created, its picture, on a Standing layer in front
+of the track whose order is `view`.
+
+A stock rule, **Stands on a Floor** (`scripts/rules/floor.mjs`), places a
+picture each frame. Given the actor it stands for and the actor the view is
+seen from, it works out where that spot on the ground is drawn by
+Perspective, and sets the picture's position, scale and rotation to stand
+upright there. Far past the haze, or behind the view, it is hidden. When
+what it stands for is gone, it removes itself.
+
+The rule repeats Perspective's arithmetic in blocks, with the same four
+numbers (`horizon`, `spread`, `reach`, `base`) and the layer's depth. The
+two must be kept in step by hand; that is the cost this plan is here to
+measure.
+
+The kart is a picture too, standing for the Driver, so a post nearer than
+the kart is drawn over it.
+
+### 4. Kart Drive, a stock rule
+
+`Drives Like a Kart`, in the rule DSL (`scripts/rules/kart.mjs`):
+
+- **Up accelerates** toward a top speed, **down brakes** and then reverses
+  slowly, and letting go rolls to a stop.
+- **Steering scales with speed**: no turning at a standstill, full turn
+  rate from a fraction of top speed up.
+- **Traction**: grip pulls the velocity toward the nose, as Arrow Drive's
+  does, so a kart at speed slides a little through a turn.
+- **Drift**: holding space while turning hops, lowers grip and tightens
+  the turn; holding it charges a boost, and letting go spends it as a burst
+  of speed. Events: `starts drifting`, `boosts`.
+
+Arrow Drive and Drag stay as they are; a ship still wants them.
+
+### 5. The kart, from behind
+
+A stock sheet, `kartBack`, drawn in `scripts/generate-sprites.mjs`: the
+back of a kart with its driver, in five frames: straight, leaning left and
+right a little and a lot.
+
+### 6. Reactions
+
+In the kart picture's own code, so a learner can read and change them:
+
+- leans with the arrow keys;
+- hops when a drift starts, and flashes as its boost charges (`set ⟨knob⟩
+of effect`, taught by `look/knob`);
+- spins a full turn when the Driver hits a spike.
+
+## Not in this plan
+
+- **A floor the engine knows.** A camera tilt with actors that stand up
+  would replace steps 3's rule and second actors. Held back until the
+  pieces above have been tried.
+- **Off-road.** Slower off the road needs the road to be something an
+  actor can ask about.
+
+## Order of work
+
+1. Camera rotation, and Camera Follow's `turns with the actor`. Kart's
+   `heading` knob and its timer go.
+2. The layer draw order.
+3. Stands on a Floor, and Kart's posts, coins and spikes standing.
+4. Kart Drive.
+5. The `kartBack` sheet, the kart as a picture, and its reactions.
+
+Each step is checked in the browser on Kart.
+
+## As built
+
+- **Camera rotation.** `Camera.rotation`, answered for Space's `rotation`
+  by key as `position` is, so the actor's own getter and setter work on a
+  camera. `core/Camera.seenAt` is the point a camera shows at an offset from
+  its window's middle, and maps the pointer. The driver turns Phaser's
+  camera the other way (`PhaserBinding`), and a layer's effects are applied
+  after the turn, so Perspective needs no heading of its own.
+- **Camera Follow.** `turns with the actor`, set in the `aim` step with no
+  easing: the pose has a goal for where it looks and none for its turn.
+- **Kart.** The effect's `heading` knob, its rotate node and the Driver's
+  timer are gone.
+
+OPEN:
+
+- A stored camera has no rotation field in its inspector; a fixed turn is
+  set by a block.
+- The map editor's stage does not draw a camera's turn.
+- A turned camera shows past the corners of what a `Confined to the Map`
+  camera keeps in view, and past a backdrop sized to the unturned view.
+
+## Accessibility
+
+A picture is announced as any actor is, so a screen reader is told of each
+post twice. Noted in ACCESSIBILITY.md when built.

@@ -233,6 +233,8 @@ interface OuterView {
   /** The point on the map it shows at its middle. */
   looks: {x: number; y: number};
   zoom: number;
+  /** Phaser's own turn of the camera, in radians. */
+  turn: number;
   viewport: Rect;
 }
 
@@ -1744,12 +1746,16 @@ export class PhaserBinding {
         host.camera.setViewport(...viewport);
         host.camera.setZoom(zoom);
         host.camera.centerOn(space.camera.x, space.camera.y);
+        // Phaser turns what the camera draws; ours is the way its top points.
+        const turn = -space.camera.rotation * DEGREES_TO_RADIANS;
+        host.camera.setRotation(turn);
         if (!through && !outerView && space.mirrors === worldSpace) {
           outerView = {
             id: space.id,
             middle,
             looks: {x: space.camera.x, y: space.camera.y},
             zoom,
+            turn,
             viewport,
           };
         }
@@ -1760,6 +1766,7 @@ export class PhaserBinding {
           host.after.setViewport(...through.viewport);
           host.after.setZoom(through.zoom);
           host.after.centerOn(through.looks.x, through.looks.y);
+          host.after.setRotation(through.turn);
         } else {
           host.after?.setVisible(false);
         }

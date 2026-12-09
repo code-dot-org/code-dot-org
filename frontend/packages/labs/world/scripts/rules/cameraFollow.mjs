@@ -1,4 +1,4 @@
-import {position} from './builtins.mjs';
+import {position, rotation} from './builtins.mjs';
 import {Aimed, goal} from './camera.mjs';
 import {
   add,
@@ -41,6 +41,10 @@ It needs **Has a Camera**, which is what actually moves the view.`,
 // slack against that point and \`confine\` keeps THAT inside the map. Add it
 // last and looking up at the top of a level would show off the top of it.
 //
+// \`turns with the actor\` gives the camera the actor's rotation, so the way
+// the actor faces is up the screen. It is set here and not eased: the pose has
+// a goal for where it looks and none for which way it is turned.
+//
 // It has no easing of its own, deliberately. A change to it is a change to the
 // goal like any other, so a camera with the Ease trait drifts to the new
 // framing for free (see Camera Ease's header) and one without snaps, which is
@@ -68,6 +72,8 @@ follows.uses(Aimed);
 const target = follows.actor('actor to follow');
 /** Where to look RELATIVE to the actor: up the level is negative y. */
 const look = follows.point('look offset', {x: 0, y: 0});
+/** Off, the view stays level whichever way the actor turns. */
+const turns = follows.boolean('turns with the actor', false);
 
 follows.step('aim at the actor', 'aim', [
   doc(
@@ -88,6 +94,17 @@ follows.step('aim at the actor', 'aim', [
             look.y(thisCamera()),
           ),
         ),
+        when([
+          [
+            turns.of(thisCamera()),
+            [
+              rotation.set(
+                thisCamera(),
+                rotation.of(inThisSpace(target.of(thisCamera()))),
+              ),
+            ],
+          ],
+        ]),
       ],
     ],
   ]),

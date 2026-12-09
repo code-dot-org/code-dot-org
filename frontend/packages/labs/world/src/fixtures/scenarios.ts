@@ -295,8 +295,8 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
     name: 'Kart',
     description:
       'An experiment: a racer seen from behind, its track an ordinary map ' +
-      'tipped back into the distance by an effect on the track’s layer, and ' +
-      'turned by a knob of that effect.',
+      'tipped back into the distance by an effect on the track’s layer, ' +
+      'under a camera that turns with the driver.',
     source: withViewport(buildProject(KART_SPEC).source),
     instructions:
       '## Kart\n\nUp to drive, left and right to turn. Round the island ' +
@@ -306,9 +306,8 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- `perspective.effect` on that layer reads each row of the screen from ' +
       'further up the track the nearer it is to the horizon. Try its knobs ' +
       'on the Track layer’s page\n' +
-      '- The camera cannot turn, so the effect does: on a timer, the driver ' +
-      'sets the effect’s **heading** to its own rotation, with `set ⟨heading⟩ ' +
-      'of effect ⟨Perspective⟩ on ⟨the Track layer⟩` in `driver.actor`\n' +
+      '- The Viewport’s camera follows the driver and **turns with the ' +
+      'actor**, so the way the driver faces is up the screen\n' +
       '- The driver on the track is invisible; the kart is a picture on the ' +
       'Main Screen, over the game, which the camera keeps above the driver',
   },

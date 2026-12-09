@@ -13,6 +13,7 @@ interface FakeCamera {
   visible: boolean;
   viewport: number[];
   zoom: number;
+  turn: number;
   center: number[];
   ignored: FakeNode[];
   removed: boolean;
@@ -216,6 +217,7 @@ vi.mock('phaser', () => {
       visible: true,
       viewport: [],
       zoom: 1,
+      turn: 0,
       center: [],
       ignored: [],
       removed: false,
@@ -234,6 +236,10 @@ vi.mock('phaser', () => {
       },
       centerOn(x: number, y: number) {
         record.center = [x, y];
+        return this;
+      },
+      setRotation(turn: number) {
+        record.turn = turn;
         return this;
       },
       setBackgroundColor() {
@@ -417,6 +423,8 @@ const world = (held: {
   mini?: boolean;
   /** The box's camera's zoom. */
   zoom?: number;
+  /** The box's camera's rotation, in degrees. */
+  rotation?: number;
   /** A half-clear screen over the game, whose first actor is the Score. */
   screen?: boolean;
   /** Effects on the Viewport actor itself. */
@@ -425,7 +433,12 @@ const world = (held: {
   inset?: boolean;
 }) => {
   const shown = () => held.window !== false;
-  const camera = () => ({x: 320, y: 160, zoom: held.zoom ?? 1});
+  const camera = () => ({
+    x: 320,
+    y: 160,
+    zoom: held.zoom ?? 1,
+    rotation: held.rotation ?? 0,
+  });
   return {
     useTextMetrics: () => {},
     setInput: () => {},
@@ -511,7 +524,7 @@ const world = (held: {
                     id: 'main/inset',
                     owner: 'inset',
                     mirrors: 'world',
-                    camera: {x: 50, y: 40, zoom: 1},
+                    camera: {x: 50, y: 40, zoom: 1, rotation: 0},
                     view: {x: 40, y: 30},
                     bounds: {x: 640, y: 320},
                     layers: [],
@@ -524,7 +537,7 @@ const world = (held: {
                     id: 'main/mini',
                     owner: 'mini',
                     mirrors: 'world',
-                    camera: {x: 50, y: 40, zoom: 1},
+                    camera: {x: 50, y: 40, zoom: 1, rotation: 0},
                     view: {x: 100, y: 80},
                     bounds: {x: 640, y: 320},
                     layers: [],
@@ -661,6 +674,13 @@ describe('drawing the World through a Viewport', () => {
     const [sky, main] = inner()!.children;
     expect([main.x, main.y, main.scale]).toEqual([0, 0, 1]);
     expect([sky.x, sky.y, sky.scale]).toEqual([160, 80, 0.5]);
+  });
+
+  it('turns the box’s camera the other way from the way its top points', () => {
+    new PhaserBinding(world({spaces: true, rotation: 90}), pane());
+    runFrame();
+
+    expect(box().turn).toBeCloseTo(-Math.PI / 2);
   });
 
   it('holds the World’s actors in a container the main camera ignores', () => {
@@ -938,6 +958,7 @@ describe('a Viewport placed in the World', () => {
     // The outer view again: the same rectangle, zoom and point.
     expect(after.viewport).toEqual(outer.viewport);
     expect(after.zoom).toBe(outer.zoom);
+    expect(after.turn).toBe(outer.turn);
     expect(after.center).toEqual(outer.center);
     expect(after.visible).toBe(true);
   });

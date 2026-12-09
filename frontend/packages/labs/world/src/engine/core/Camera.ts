@@ -64,6 +64,8 @@ export interface CameraInit {
   position?: Vector;
   /** How much it magnifies: 1 shows its window's worth, 2 half that. */
   zoom?: number;
+  /** Which way its top points, in degrees, as an actor's rotation; 0 if absent. */
+  rotation?: number;
   /** Traits it elects — how it behaves, authored in a rule. */
   traits?: Trait[];
   /** Initial values for the properties those traits declare. */
@@ -85,6 +87,10 @@ export interface CameraInit {
  */
 const isPosition = (property: Property): boolean =>
   property.ownerId === SPATIAL.trait && property.id === SPATIAL.position;
+
+/** Whether this is Spatial's `rotation`, which a camera answers as its pose. */
+const isRotation = (property: Property): boolean =>
+  property.ownerId === SPATIAL.trait && property.id === SPATIAL.rotation;
 
 /**
  * A camera, as the world holds it.
@@ -150,6 +156,11 @@ export class Camera {
    * (specs/MIRRORING_PLAN.md, step 7). Always above zero.
    */
   zoom: number;
+  /**
+   * Which way its top points, in degrees clockwise: the view is drawn turned
+   * the other way about `position` (specs/KART_PLAN.md).
+   */
+  rotation: number;
   private readonly traited: Traited;
 
   constructor(init: CameraInit) {
@@ -159,6 +170,7 @@ export class Camera {
       ? new Vector(init.position.x, init.position.y)
       : RESTING_POSITION();
     this.zoom = validZoom(init.zoom);
+    this.rotation = validRotation(init.rotation);
     this.traited = new Traited(
       `Camera '${init.id}'`,
       init.traits ?? [],
@@ -196,6 +208,9 @@ export class Camera {
     if (isPosition(property)) {
       return this.position as unknown as T;
     }
+    if (isRotation(property)) {
+      return this.rotation as unknown as T;
+    }
     return this.traited.get(property);
   }
 
@@ -209,19 +224,50 @@ export class Camera {
       this.position = new Vector(to.x, to.y);
       return this;
     }
+    if (isRotation(property)) {
+      this.rotation = validRotation(value as unknown as number);
+      return this;
+    }
     this.traited.set(property, value);
     return this;
   }
 
   /** Whether the slot exists at all — distinct from what is in it. */
   hasProperty(property: Property): boolean {
-    return isPosition(property) || this.traited.hasProperty(property);
+    return (
+      isPosition(property) ||
+      isRotation(property) ||
+      this.traited.hasProperty(property)
+    );
   }
 }
 
 /** A zoom a camera can hold: a finite number above zero, else 1. */
 export const validZoom = (zoom: number | undefined): number =>
   typeof zoom === 'number' && Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
+
+/** A rotation a camera can hold: a finite number, else 0. */
+export const validRotation = (rotation: number | undefined): number =>
+  typeof rotation === 'number' && Number.isFinite(rotation) ? rotation : 0;
+
+/**
+ * The point a camera shows `across` and `down` pixels from the middle of its
+ * window, on a layer at `depth`.
+ */
+export function seenAt(
+  camera: {position: {x: number; y: number}; zoom: number; rotation: number},
+  across: number,
+  down: number,
+  depth = 1,
+): Vector {
+  const turn = (camera.rotation * Math.PI) / 180;
+  const x = (across / camera.zoom) * depth;
+  const y = (down / camera.zoom) * depth;
+  return new Vector(
+    camera.position.x + x * Math.cos(turn) - y * Math.sin(turn),
+    camera.position.y + x * Math.sin(turn) + y * Math.cos(turn),
+  );
+}
 
 /** A camera with its defaults filled in. */
 export function makeCamera(init: CameraInit): Camera {

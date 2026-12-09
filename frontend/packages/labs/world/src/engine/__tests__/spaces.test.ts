@@ -19,6 +19,7 @@ import type {World, WorldMap} from '../core/World';
 import {
   IntrinsicSizeProperty,
   PositionProperty,
+  RotationProperty,
   ScaleProperty,
 } from '../rules/spatial';
 import {ViewportShowsMapEvent, ViewportTrait} from '../rules/viewport';
@@ -490,6 +491,49 @@ describe('a camera’s zoom', () => {
   });
 });
 
+describe('a camera’s rotation', () => {
+  // Which way its top points, in degrees (specs/KART_PLAN.md).
+
+  it('is read and set as an actor’s is', () => {
+    const world = makeWorld();
+    const camera = world.cameraOf(placeWindow(world))!;
+    expect(camera.get(RotationProperty)).toBe(0);
+    camera.set(RotationProperty, 90);
+    expect(camera.rotation).toBe(90);
+    expect(camera.hasProperty(RotationProperty)).toBe(true);
+  });
+
+  it('is told to the driver', () => {
+    const world = makeWorld();
+    const win = placeWindow(world);
+    world.setViewportCamera(win, {rotation: 45});
+    expect(world.spaceSnapshot()[0].camera.rotation).toBe(45);
+  });
+
+  it('maps the pointer through it', () => {
+    const world = makeWorld();
+    const window = placeWindow(world);
+    window.set(PositionProperty, new Vector(200, 160));
+    const [a] = world.loadWorldMap(LEVEL);
+    world.setViewportCamera(window, {
+      position: new Vector(320, 160),
+      rotation: 90,
+    });
+    // 10 above the window's middle: the top points along +x.
+    world.setPointer({x: 200, y: 150}, []);
+    const at = world.mousePosition(a);
+    expect(at.x).toBeCloseTo(330);
+    expect(at.y).toBeCloseTo(160);
+  });
+
+  it('is zero when not a number', () => {
+    const world = makeWorld();
+    const win = placeWindow(world);
+    world.setViewportCamera(win, {rotation: Number.NaN});
+    expect(world.cameraOf(win)!.rotation).toBe(0);
+  });
+});
+
 describe('what the driver is told', () => {
   it('names each actor’s space, and describes each Viewport’s', () => {
     const world = makeWorld();
@@ -515,7 +559,7 @@ describe('what the driver is told', () => {
         id: 'world',
         owner: '',
         mirrors: undefined,
-        camera: {x: 50, y: 40, zoom: 1},
+        camera: {x: 50, y: 40, zoom: 1, rotation: 0},
         view: {x: 100, y: 80},
         bounds: {x: 640, y: 320},
         clearColor: undefined,
@@ -529,7 +573,7 @@ describe('what the driver is told', () => {
         mirrors: 'world',
         // The middle of the window: a load leaves the camera there, and a map
         // no longer says to follow anything (specs/SPACE_CAMERAS_PLAN.md).
-        camera: {x: 50, y: 40, zoom: 1},
+        camera: {x: 50, y: 40, zoom: 1, rotation: 0},
         view: {x: 100, y: 80},
         bounds: {x: 640, y: 320},
         clearColor: undefined,

@@ -18,7 +18,14 @@ import type {Actor} from './Actor';
 import {all, type ActorValue} from './actorValue';
 import {anchoredIn, isAnchor, type Anchor} from './anchors';
 import type {FrameState} from './animationTypes';
-import {DEFAULT_CAMERA_ID, makeCamera, Camera, validZoom} from './Camera';
+import {
+  DEFAULT_CAMERA_ID,
+  makeCamera,
+  Camera,
+  seenAt,
+  validRotation,
+  validZoom,
+} from './Camera';
 import {
   isTimePart,
   NO_CLOCK,
@@ -1643,7 +1650,12 @@ export class World {
    */
   setViewportCamera(
     viewport: Actor,
-    init: {traits?: readonly Trait[]; zoom?: number; position?: Vector},
+    init: {
+      traits?: readonly Trait[];
+      zoom?: number;
+      rotation?: number;
+      position?: Vector;
+    },
   ): Camera {
     const camera = this.cameraOf(viewport);
     if (!camera) {
@@ -1659,6 +1671,9 @@ export class World {
     }
     if (init.zoom !== undefined) {
       camera.zoom = validZoom(init.zoom);
+    }
+    if (init.rotation !== undefined) {
+      camera.rotation = validRotation(init.rotation);
     }
     if (init.position) {
       camera.position = new Vector(init.position.x, init.position.y);
@@ -2764,7 +2779,7 @@ export class World {
     id: string;
     owner: string;
     mirrors: string | undefined;
-    camera: {x: number; y: number; zoom: number};
+    camera: {x: number; y: number; zoom: number; rotation: number};
     view: {x: number; y: number};
     bounds: {x: number; y: number};
     /** The color behind the World, or none for a see-through box. */
@@ -2801,6 +2816,7 @@ export class World {
             x: space.camera.position.x,
             y: space.camera.position.y,
             zoom: space.camera.zoom,
+            rotation: space.camera.rotation,
           },
           view: {x: view.x, y: view.y},
           bounds: {x: space.bounds.x, y: space.bounds.y},
@@ -2816,7 +2832,12 @@ export class World {
         id: world.id,
         owner: '',
         mirrors: undefined,
-        camera: first?.camera ?? {x: view.x / 2, y: view.y / 2, zoom: 1},
+        camera: first?.camera ?? {
+          x: view.x / 2,
+          y: view.y / 2,
+          zoom: 1,
+          rotation: 0,
+        },
         view: first?.view ?? {x: view.x, y: view.y},
         bounds: {x: world.bounds.x, y: world.bounds.y},
         clearColor: sky,
@@ -4395,19 +4416,18 @@ export class World {
       outer.x - (at.x - view.x / 2),
       outer.y - (at.y - view.y / 2),
     );
-    return new Vector(
-      camera.position.x + ((inside.x - view.x / 2) / camera.zoom) * depth,
-      camera.position.y + ((inside.y - view.y / 2) / camera.zoom) * depth,
-    );
+    return seenAt(camera, inside.x - view.x / 2, inside.y - view.y / 2, depth);
   }
 
   /** Where the pointer is in the root, through the world's own camera. */
   private rootPointer(depth = 1): Vector {
     const camera = this.activeCamera();
     const view = this.windowSize(camera);
-    return new Vector(
-      camera.position.x + ((this.pointer.x - view.x / 2) / camera.zoom) * depth,
-      camera.position.y + ((this.pointer.y - view.y / 2) / camera.zoom) * depth,
+    return seenAt(
+      camera,
+      this.pointer.x - view.x / 2,
+      this.pointer.y - view.y / 2,
+      depth,
     );
   }
 
@@ -5130,6 +5150,7 @@ export class World {
     id: string;
     position: {x: number; y: number};
     zoom: number;
+    rotation: number;
     /** Whether the view is taken through this one. Exactly one is. */
     active: boolean;
   }> {
@@ -5137,6 +5158,7 @@ export class World {
       id: camera.id,
       position: {x: camera.position.x, y: camera.position.y},
       zoom: camera.zoom,
+      rotation: camera.rotation,
       active: true,
     }));
   }

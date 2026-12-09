@@ -90,6 +90,7 @@ describe('Camera Follow — the first rule built on it', () => {
     expect(meta.properties.map(p => p.id)).toEqual([
       'actor_to_follow',
       'look_offset',
+      'turns_with_the_actor',
     ]);
   });
 
@@ -229,10 +230,10 @@ describe('Camera Follow — only what is in its own space', () => {
   it('reads its target through `in this space`, the guard included', () => {
     // A Viewport's camera set to follow `any ⟨Pilot⟩` took the Pilot in the
     // root and tracked a place that means nothing where it looks. Every read of
-    // the target is narrowed now — the guard and both axes — so a camera with
+    // the target is narrowed now — the guard, both axes and the turn — so a camera with
     // nothing of its own to follow stays put (specs/SPACE_CAMERAS_PLAN.md).
     const reads = cameraFollowRule.split('"world_in_this_space"').length - 1;
-    expect(reads).toBe(3);
+    expect(reads).toBe(4);
   });
 });
 

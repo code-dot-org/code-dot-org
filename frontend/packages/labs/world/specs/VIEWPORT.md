@@ -709,7 +709,8 @@ separating them is what makes minimaps and split screens fall out rather than be
 built:
 
 - a **Layer** is contents, and the coordinate space they live in;
-- a **Camera** is a pose — where you look from, and how far zoomed;
+- a **Camera** is a pose — where you look from, how far zoomed, and which
+  way up (`rotation`, specs/KART_PLAN.md);
 - a **Viewport** is a camera applied to a surface, drawing a selection of the
   layers.
 
