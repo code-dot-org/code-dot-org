@@ -438,6 +438,13 @@ export const STOCK_SPRITES: readonly StockSprite[] = [
     dataUrl: image('kartBack'),
     sheet: SQUARE_CELLS,
   },
+  {
+    id: 'skyline',
+    name: 'Skyline',
+    description:
+      'A wide sky over far hills, drawn twice side by side, so sliding it by half its width shows the same picture.',
+    dataUrl: image('skyline'),
+  },
 ];
 
 /** The animations, in the order the picker offers them. */

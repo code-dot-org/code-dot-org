@@ -7,6 +7,8 @@ export const ANIMATION_SPECS: Record<
   string,
   {frames: number; frameRate: number}
 >;
+/** Wide pictures, not grids: cells across, and copies of the scene in them. */
+export const WIDE_SPECS: Record<string, {cells: number; loops: number}>;
 /** Every stock drawing as RGBA pixels — what the encoder is handed. */
 export function stockPixels(): Record<
   string,

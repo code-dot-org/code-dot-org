@@ -22,6 +22,7 @@ describe('the stock appearance library', () => {
     const drawn = [
       ...generator.SPRITE_NAMES,
       ...Object.keys(generator.ANIMATION_SPECS),
+      ...Object.keys(generator.WIDE_SPECS),
     ];
     expect(STOCK_SPRITES.map(sprite => sprite.id).sort()).toEqual(
       [...drawn].sort(),
@@ -58,7 +59,8 @@ describe('the stock appearance library', () => {
 
     for (const sprite of STOCK_SPRITES) {
       const spec = generator.ANIMATION_SPECS[sprite.id];
-      const frames = spec ? spec.frames : 1;
+      const frames =
+        spec?.frames ?? generator.WIDE_SPECS[sprite.id]?.cells ?? 1;
 
       expect(sizeOf(sprite.dataUrl), sprite.id).toEqual({
         width: STOCK_CELL * frames,

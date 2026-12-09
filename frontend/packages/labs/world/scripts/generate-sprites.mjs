@@ -127,6 +127,12 @@ export const ANIMATION_SPECS = {
   kartBack: {frames: 5, frameRate: 8},
 };
 
+/** Wide pictures, not grids: how many cells wide each is drawn. */
+export const WIDE_SPECS = {
+  // The same skyline twice over, so half its width is one loop of it.
+  skyline: {cells: 8, loops: 2},
+};
+
 // ── A tiny RGBA canvas (w × h, h defaults to w) ──────────────────────────────
 function canvas(w, h = w) {
   const data = new Uint8Array(w * h * 4); // transparent
@@ -971,6 +977,57 @@ const STATIC = {
   },
 };
 
+/** A sky over far hills that meets itself at both ends of one loop. */
+function skyline(c, width, loops) {
+  const loop = width / loops;
+  const turn = x => (2 * Math.PI * x) / loop;
+  const high = [86, 148, 222];
+  const low = [196, 228, 246];
+  for (let y = 0; y < SPRITE_SIZE; y++) {
+    const t = y / (SPRITE_SIZE - 1);
+    c.rect(
+      0,
+      y,
+      width,
+      1,
+      high.map((from, i) => Math.round(from + (low[i] - from) * t)),
+    );
+  }
+  for (let copy = -1; copy <= loops; copy++) {
+    for (const [x, y, rx, ry] of [
+      [18, 8, 9, 3],
+      [26, 10, 7, 2.5],
+      [66, 15, 11, 3],
+      [100, 6, 8, 2.5],
+      [108, 8, 6, 2],
+    ]) {
+      c.ellipse(copy * loop + x, y, rx, ry, [246, 250, 255]);
+    }
+  }
+  for (let x = 0; x < width; x++) {
+    const far = 7 + 3 * Math.sin(turn(x)) + 2 * Math.sin(3 * turn(x) + 1);
+    const near = 4 + 2 * Math.sin(2 * turn(x) + 2) + Math.sin(5 * turn(x));
+    c.rect(
+      x,
+      SPRITE_SIZE - Math.round(far),
+      1,
+      Math.round(far),
+      [122, 160, 176],
+    );
+    c.rect(
+      x,
+      SPRITE_SIZE - Math.round(near),
+      1,
+      Math.round(near),
+      [84, 132, 112],
+    );
+  }
+}
+
+const WIDE = {
+  skyline,
+};
+
 // Each animation draws frame `t` (0..frames-1) into a SPRITE_SIZE canvas.
 const ANIMATION_FRAME = {
   // A coin spinning about its vertical axis: the disc squashes horizontally to
@@ -1136,6 +1193,15 @@ export function stockPixels() {
       width: SPRITE_SIZE * frames,
       height: SPRITE_SIZE,
       data: sheet.data,
+    };
+  }
+  for (const [name, {cells, loops}] of Object.entries(WIDE_SPECS)) {
+    const wide = canvas(SPRITE_SIZE * cells, SPRITE_SIZE);
+    WIDE[name](wide, SPRITE_SIZE * cells, loops);
+    pixels[name] = {
+      width: SPRITE_SIZE * cells,
+      height: SPRITE_SIZE,
+      data: wide.data,
     };
   }
   return pixels;
