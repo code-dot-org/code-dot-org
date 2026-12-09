@@ -1,20 +1,28 @@
 import React, {createContext} from 'react';
 
 /**
- * Navigation supplied from outside the lab, in place of continuing to the
- * next level of the lesson. Used when a lab is rendered in a nested or modular
- * context (e.g. Music Dance AI, Adaptive) so that navigation is owned by the host
- * rather than the Lab2 framework.
+ * Overrides for Continue from a host that renders a lab in a nested or
+ * modular context (Music Dance AI, Adaptive). Each field set here replaces
+ * what the lab would decide on its own; a field left out leaves the lab's
+ * own behavior in place. Submit is untouched.
  */
 export interface ExternalNavigation {
   /** Button text; defaults to Continue, or Finish on a lesson's last level. */
   label?: string;
-  enabled: boolean;
-  /** Shown on the disabled button. */
+  enabled?: boolean;
+  /** Shown when disabled. */
   tooltip?: string;
+  hasNextLevel?: boolean;
+  /**
+   * Whether the student already completed this level, which relaxes the run
+   * and edit rules on a revisit. Replaces the lesson's own record, which
+   * names the host's level, not this one. Default false.
+   */
+  completedBefore?: boolean;
   /** Icon after the label; defaults to the lesson's own, an arrow when a level follows. */
   endIcon?: React.ReactNode;
-  onContinue: () => void;
+  /** What Continue does; defaults to continuing the lesson. */
+  onContinue?: () => void;
   /**
    * When set, the continue button is rendered inside a bordered card with
    * a heading and body line above it (e.g. the adaptive project's skill-map

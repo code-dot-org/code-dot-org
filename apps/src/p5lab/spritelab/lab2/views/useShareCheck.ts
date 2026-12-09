@@ -1,14 +1,7 @@
 import {useCallback, useEffect, useLayoutEffect, useRef} from 'react';
 
-import {
-  setIsTeacherOfProjectOwner,
-  setShareCheckPending,
-  setShareFailure,
-} from '@cdo/apps/lab2/lab2Redux';
-import {
-  fetchIsTeacherOfProjectOwner,
-  fetchShareFailure,
-} from '@cdo/apps/lab2/projects/channelsApi';
+import {setShareCheckPending, setShareFailure} from '@cdo/apps/lab2/lab2Redux';
+import {fetchShareFailure} from '@cdo/apps/lab2/projects/channelsApi';
 import {LevelProperties} from '@cdo/apps/lab2/types';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 
@@ -60,14 +53,7 @@ export default function useShareCheck(
         requestId === newestRequestRef.current && id === channelIdRef.current;
       fetchShareFailure(id).then(
         async failure => {
-          // useSources does not look this up, unlike Lab2's own project load.
-          const isTeacher = failure
-            ? await fetchIsTeacherOfProjectOwner(id).catch(() => false)
-            : false;
           if (isNewest()) {
-            if (failure) {
-              dispatch(setIsTeacherOfProjectOwner(isTeacher));
-            }
             dispatch(setShareFailure(failure));
           }
           // In the same callback as the answer, so the dialog renders both

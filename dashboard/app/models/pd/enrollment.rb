@@ -197,18 +197,6 @@ class Pd::Enrollment < ApplicationRecord
     end
   end
 
-  # TODO: Once we're satisfied with the first/last name split data,
-  # remove the name field entirely.
-  def name=(value)
-    ActiveSupport::Deprecation.warn('name is deprecated. Use first_name & last_name instead.')
-    self.full_name = value
-  end
-
-  def name
-    ActiveSupport::Deprecation.warn('name is deprecated. Use first_name & last_name instead.')
-    full_name
-  end
-
   # Convenience method for combining first and last name into a full name
   # @return [String] Combined first_name last_name
   def full_name
