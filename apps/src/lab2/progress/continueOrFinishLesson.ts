@@ -9,6 +9,8 @@ import {shareLab2Project} from '@cdo/apps/lab2/header/lab2HeaderShare';
 import {LevelProperties} from '@cdo/apps/lab2/types';
 import {RootState} from '@cdo/apps/types/redux';
 
+const levelsWithPendingReport = new Set<string | null>();
+
 /**
  * Handles all logic for continuing lesson progression, either to the next level or finishing the lesson.
  */
@@ -32,12 +34,11 @@ export default (): ThunkAction<void, RootState, undefined, AnyAction> =>
       !levelProperties.predictSettings?.isPredictLevel &&
       levelProperties.appName !== 'bubble_choice'
     ) {
-      // Wait for the success report to complete before handling navigation,
-      // as navigation could cause a page reload (either switching to a non-lab2 level
-      // or redirecting to a finish URL).
-      dispatch(sendSuccessReport(levelProperties.appName)).then(() =>
-        handleNavigation(levelProperties, dispatch, getState)
-      );
+      const levelId = getState().progress.currentLevelId;
+      // A repeat report would add the level's time to its recorded total again.
+      if (!levelsWithPendingReport.has(levelId)) {
+        reportThenNavigate(levelId, levelProperties, dispatch, getState);
+      }
     } else {
       handleNavigation(levelProperties, dispatch, getState);
     }
@@ -54,6 +55,29 @@ export const navigateToNextLevelOrFinish =
     }
     handleNavigation(levelProperties, dispatch, getState);
   };
+
+async function reportThenNavigate(
+  levelId: string | null,
+  levelProperties: LevelProperties,
+  dispatch: ThunkDispatch<RootState, undefined, AnyAction>,
+  getState: () => RootState
+) {
+  levelsWithPendingReport.add(levelId);
+  try {
+    // Wait for the success report to complete before handling navigation,
+    // as navigation could cause a page reload (either switching to a non-lab2 level
+    // or redirecting to a finish URL).
+    await dispatch(sendSuccessReport(levelProperties.appName));
+    // Navigation goes to the level after the current one. If the user has left
+    // this level since they pressed Continue, that would skip the level they
+    // are on.
+    if (getState().progress.currentLevelId === levelId) {
+      handleNavigation(levelProperties, dispatch, getState);
+    }
+  } finally {
+    levelsWithPendingReport.delete(levelId);
+  }
+}
 
 function handleNavigation(
   levelProperties: LevelProperties,
