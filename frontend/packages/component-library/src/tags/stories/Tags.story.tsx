@@ -174,11 +174,7 @@ export const ColorsOfTags = SingleTemplate.bind({});
 ColorsOfTags.args = {
   tagsList: [
     {label: 'Default'},
-    {
-      label: 'Grey',
-      color: 'grey',
-      icon: {iconName: 'user-xmark', iconStyle: 'solid', placement: 'left'},
-    },
+    {label: 'Grey', color: 'grey'},
     {label: 'Pink', color: 'pink'},
   ],
   size: 's',
