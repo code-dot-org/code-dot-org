@@ -156,7 +156,6 @@ const memberHeadExtension = defineExtension(`${MEMBER_HEAD}_init`, {
     block.parts_ ??= [];
     block.setMovable(false);
     block.setDeletable(false);
-    block.hat = 'cap';
     // Before the getter's own listener: a capture on the head's group is the
     // only place a press on a block that cannot move can be taken.
     if (block instanceof Blockly.BlockSvg) {

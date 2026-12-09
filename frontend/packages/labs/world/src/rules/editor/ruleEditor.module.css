@@ -70,10 +70,38 @@
   gap: 0.25rem;
 }
 
+/* A property: where it starts, then its Edit and Delete level with the field. */
 .property {
   display: flex;
-  flex-direction: column;
+  align-items: flex-end;
   gap: 0.125rem;
+}
+
+.propertyValue {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.propertyActs {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.propertyActs button {
+  font-size: 0.75rem;
+}
+
+/* Under the accordion of definitions, clear of its last row. */
+.addTrait {
+  padding: 0.75rem 0.5rem;
+}
+
+/* A dropdown and the button that acts on its choice, level at the foot. */
+.pick {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
 }
 
 .note {
@@ -212,11 +240,16 @@
   flex-basis: 100%;
 }
 
-/* The crossed-out eye: only this rule sets the property. Said, not pressed. */
+/* The crossed-out eye: only this rule sets the property. Said, not pressed.
+   On the line of the property's name, at its right end. */
 .onlyRule {
+  position: absolute;
+  top: 0;
+  right: 0;
   display: inline-flex;
   align-items: center;
+  height: 1.25rem;
   padding: 0 0.25rem;
+  font-size: 0.75rem;
   color: var(--text-neutral-secondary, var(--text-neutral-primary));
 }
-

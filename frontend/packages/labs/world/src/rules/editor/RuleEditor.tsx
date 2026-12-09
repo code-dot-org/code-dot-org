@@ -287,7 +287,7 @@ const Uses = ({
         </Typography>
       )}
       {!isReadOnly && offered.length > 0 && (
-        <div className={styles.acts}>
+        <div className={styles.pick}>
           <SimpleDropdown
             name={`${title}-add`}
             labelText={`Add to ${title.toLowerCase()}`}
@@ -620,7 +620,7 @@ const AddTrait = ({
     }
   };
   return (
-    <div ref={root}>
+    <div ref={root} className={styles.addTrait}>
       {open ? (
         <div className={styles.add} role="group" aria-label="New trait">
           <TextField

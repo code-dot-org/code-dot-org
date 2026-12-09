@@ -1,12 +1,12 @@
 // One of a rule's properties in the Rule Editor's side panel: where it
-// starts, and an edit or a delete (specs/RULE_EDITOR_PLAN.md, step 2).
+// starts, with an edit and a delete beside it (specs/RULE_EDITOR_PLAN.md, step 2).
 //
 // Said in place, as an actor's own property is (`SelfProperty`), and in the
 // same form (`PropertyForm`): a name, a kind, and here whether only the rule
 // sets it. A rename rewrites every block that reads or sets the property, in
 // every file; a delete first says which files' code uses it.
 
-import {Button, Tooltip, Typography} from '@mui/material';
+import {Button, IconButton, Tooltip, Typography} from '@mui/material';
 import {useEffect, useRef, useState, type ChangeEvent} from 'react';
 
 import Checkbox from '@code-dot-org/component-library/checkbox';
@@ -192,68 +192,65 @@ export const RulePropertyRow = ({
     );
   }
 
+  const onlyRuleSets = property.access === 'readonly';
   return (
     <div ref={root} className={styles.property}>
-      {takesDefault(property.type) ? (
-        <ValueField
-          name={id}
-          label={capitalize(property.name)}
-          type={property.type}
-          value={defaultText(property)}
-          isReadOnly={isReadOnly}
-          pictures={pictures}
-          onValue={text =>
-            onEdit(setPropertyDefault(data, owner, property.name, text))
-          }
-        />
-      ) : (
-        <Typography variant="body3" component="p">
-          {capitalize(property.name)}, starts empty
-        </Typography>
-      )}
-      {(property.access === 'readonly' || !isReadOnly) && (
-        <div className={styles.acts}>
-          {property.access === 'readonly' && (
-            // Said, not pressed: Edit is where it changes.
-            <Tooltip title={ONLY_RULE}>
-              <span
-                role="img"
-                aria-label={ONLY_RULE}
-                className={styles.onlyRule}
-              >
-                <FontAwesomeV6Icon iconName="eye-slash" iconStyle="solid" />
-              </span>
-            </Tooltip>
-          )}
-          {!isReadOnly && (
-            <>
-              <Button
-                variant="text"
-                size="extraSmall"
-                aria-label={`Edit ${property.name}`}
-                data-act="edit"
-                onClick={() => {
-                  setOnlyRule(property.access === 'readonly');
-                  setMode('edit');
-                  setFocus('input');
-                }}
-              >
-                Edit
-              </Button>
-              <Button
-                variant="text"
-                size="extraSmall"
-                aria-label={`Delete ${property.name}`}
-                data-act="delete"
-                onClick={() => {
-                  setMode('delete');
-                  setFocus('[data-cancel]');
-                }}
-              >
-                Delete
-              </Button>
-            </>
-          )}
+      <div className={styles.propertyValue}>
+        {takesDefault(property.type) ? (
+          <ValueField
+            name={id}
+            label={capitalize(property.name)}
+            type={property.type}
+            value={defaultText(property)}
+            isReadOnly={isReadOnly}
+            pictures={pictures}
+            onValue={text =>
+              onEdit(setPropertyDefault(data, owner, property.name, text))
+            }
+          />
+        ) : (
+          <Typography variant="body3" component="p">
+            {capitalize(property.name)}, starts empty
+          </Typography>
+        )}
+        {onlyRuleSets && (
+          // Said, not pressed: Edit is where it changes.
+          <Tooltip title={ONLY_RULE}>
+            <span role="img" aria-label={ONLY_RULE} className={styles.onlyRule}>
+              <FontAwesomeV6Icon iconName="eye-slash" iconStyle="solid" />
+            </span>
+          </Tooltip>
+        )}
+      </div>
+      {!isReadOnly && (
+        <div className={styles.propertyActs}>
+          <Tooltip title="Edit">
+            <IconButton
+              size="small"
+              aria-label={`Edit ${property.name}`}
+              data-act="edit"
+              onClick={() => {
+                setOnlyRule(onlyRuleSets);
+                setMode('edit');
+                setFocus('input');
+              }}
+            >
+              <FontAwesomeV6Icon iconName="pen" iconStyle="solid" />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Delete">
+            <IconButton
+              size="small"
+              aria-label={`Delete ${property.name}`}
+              data-act="delete"
+              onClick={() => {
+                setMode('delete');
+                setFocus('[data-cancel]');
+              }}
+            >
+              <FontAwesomeV6Icon iconName="trash" iconStyle="solid" />
+            </IconButton>
+          </Tooltip>
         </div>
       )}
     </div>

@@ -20,7 +20,6 @@ const stepHeadExtension = defineExtension(`${STEP_HEAD}_init`, {
     const block = this as unknown as Blockly.BlockSvg;
     block.setMovable(false);
     block.setDeletable(false);
-    block.hat = 'cap';
   },
 });
 
