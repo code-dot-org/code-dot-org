@@ -158,15 +158,18 @@ Each step is checked in the browser on Kart.
   Driver, half again the floor's size. It has no step. Its five poses are
   looks, Main among them; it takes keyboard input, and when the left or
   right arrow goes down or comes up it plays the look for the arrow held,
-  further over while the Driver is `drifting`. Three more animations play
-  over the look: Hop moves `lift` up and back, Shake throws it between the
-  two hard poses for 0.8 seconds, and Charge raises the brightness knob of
-  an effect it wears over the 1.5 seconds a boost takes to charge. The
-  Driver plays Hop and Charge when it starts drifting, stops Charge when
-  it stops, and plays Shake on a spike. The Main Screen no longer holds a
+  further over while the Driver is `drifting`. Two more animations play
+  over the look: Hop moves `lift` up and back, and Shake throws it between
+  the two hard poses for 0.8 seconds. The Driver plays Hop when it starts
+  drifting and Shake on a spike. Its glow is not an animation: the Driver
+  sets the brightness knob of an effect the Kart wears from its own
+  `charge`, in a handler of `charge changes`. The Main Screen no longer holds a
   kart.
 - **`stops drifting`**, an event of Kart Drive, raised when a drift ends
   whether or not it earned a boost.
+- **`charge changes`**, an event of Kart Drive, raised on each frame its
+  `charge` differs from the frame before. A rule's step raises it so that
+  no actor needs a step of its own to watch the value.
 - **`stop animation ⟨name⟩ on ⟨actor⟩`** (`rules/animation.stopAnimation`),
   beside `play animation` and unlocked with it. One playing over the look
   puts back what it moved, as at its end; a look stops where it is, with
@@ -224,11 +227,10 @@ OPEN:
 
 - A spin was planned for a spike. The rule sets a picture's rotation each
   frame, so the Kart is thrown between two poses instead.
-- Charge follows the clock, not the Driver's `charge`: a drift that slows
-  and stops charging goes on brightening.
-- Charge holds its brightness by a last key at 20 seconds. An animation
-  over the look cannot hold until stopped, and a look that stays cannot be
-  told to put back what it moved.
+- An animation over the look cannot hold its last key until stopped, and a
+  look that stays cannot be told to put back what it moved. A glow held
+  for as long as a drift lasts is therefore a knob set from an event, not
+  an animation.
 - The lean is chosen in six handlers that hold the same blocks: four of the
   Kart's for the arrows, two of the Driver's for a drift.
 - Kart Drive has no lesson of its own.

@@ -117,7 +117,7 @@ describe('Kart', () => {
     expect(apart()).toBeCloseTo(resting, 3);
   }, 60000);
 
-  it('poses, glows and shakes the kart by animations, with no step of its own', async () => {
+  it('poses the kart by animations and glows it from an event, with no step of its own', async () => {
     const files = projectFiles(WORLD_SCENARIOS.kart.source);
     const {world} = await compileProject(files);
     const ofKind = (path: string) =>

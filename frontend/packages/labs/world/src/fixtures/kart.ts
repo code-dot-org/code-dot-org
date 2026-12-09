@@ -43,7 +43,6 @@ import {
 } from '../effect/model/constants';
 import type {EffectDocument} from '../effect/model/types';
 import {brightnessContrastEffect} from '../effect/stock/brightnessContrast';
-import {knobTrack} from '../engine/core/keyframes';
 import {referenceToStock} from '../rules/ruleReference';
 import {floorRule} from '../rules/stock/floor';
 import {skyRule} from '../rules/stock/sky';
@@ -537,6 +536,10 @@ const driverIs = (property: string) => ({
   },
 });
 
+const BRIGHTNESS = brightnessContrastEffect.parameters.find(
+  knob => knob.id === 'brightness',
+)!;
+
 const play = (name: string, who: object) => ({
   type: 'world_play_animation',
   fields: {ANIMATION: name},
@@ -598,7 +601,8 @@ const shake = {
 /**
  * What is seen of the Driver: a picture standing where the Driver is on the
  * track. It has no step: its poses are looks, played when an arrow goes down
- * or comes up, and its hop, shake and glow are animations the Driver plays.
+ * or comes up, its hop and shake are animations the Driver plays, and its
+ * glow is a knob the Driver sets when its charge changes.
  */
 const KART_ACTOR = actorDocument({
   name: 'Kart',
@@ -619,17 +623,6 @@ const KART_ACTOR = actorDocument({
       },
     },
     Shake: shake,
-    // Brighter over the time a boost takes to charge, then held: the Driver
-    // stops it when the drift ends, long before its last key.
-    Charge: {
-      tracks: {
-        [knobTrack('effects/brightnessContrast', 'brightness')]: [
-          {at: 0, value: 0},
-          {at: 1.5, value: 60},
-          {at: 20, value: 60},
-        ],
-      },
-    },
   },
   traits: ['Floor#StandsOnAFloorTrait', 'Input#TakesKeyboardInputTrait'],
   values: [
@@ -674,28 +667,47 @@ const DRIVER_ACTOR = actorDocument({
   variables: [PICTURE_VAR],
   code: [
     standsUpAs('actors/kart'),
-    // A drift: the Kart hops, leans further and starts to glow.
+    // A drift: the Kart hops and leans further, and straightens after.
     {
       type: 'world_on_KartDrive_StartsDriftingEvent',
       next: {
         block: stack([
           play('Hop', kind('actors/kart')),
-          play('Charge', kind('actors/kart')),
           leanNow(kind('actors/kart')),
         ]),
       },
     },
     {
       type: 'world_on_KartDrive_StopsDriftingEvent',
+      next: {block: leanNow(kind('actors/kart'))},
+    },
+    // The Kart is as bright as the boost is charged.
+    {
+      type: 'world_on_KartDrive_ChargeChangesEvent',
       next: {
-        block: stack([
-          {
-            type: 'world_stop_animation',
-            fields: {ANIMATION: 'Charge'},
-            inputs: {ACTOR: kind('actors/kart')},
+        block: {
+          type: 'world_set_effect_knob',
+          fields: {KNOB: 'brightness', EFFECT: 'effects/brightnessContrast'},
+          extraState: {knob: BRIGHTNESS},
+          inputs: {
+            ACTOR: kind('actors/kart'),
+            EPARAM_0_0: {
+              block: {
+                type: 'math_arithmetic',
+                fields: {OP: 'MULTIPLY'},
+                inputs: {
+                  A: {
+                    block: {
+                      type: 'world_get_KartDrive_ChargeProperty',
+                      inputs: {ACTOR: me()},
+                    },
+                  },
+                  B: num(60),
+                },
+              },
+            },
           },
-          leanNow(kind('actors/kart')),
-        ]),
+        },
       },
     },
     // The score: how many coins it holds, written on the screen's Label.

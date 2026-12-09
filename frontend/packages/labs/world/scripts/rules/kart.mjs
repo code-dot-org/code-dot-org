@@ -6,6 +6,7 @@ import {
   both,
   defineRule,
   doc,
+  equals,
   frameTime,
   keptBetween,
   keyDown,
@@ -103,6 +104,8 @@ const speed = kart.number('speed', 0, {readonly: true});
 const startsDrifting = kart.event(['starts drifting']);
 const boosts = kart.event(['boosts']);
 const stopsDrifting = kart.event(['stops drifting']);
+/** Raised on each frame its `charge` is not what it was the frame before. */
+const chargeChanges = kart.event(['charge changes']);
 
 const steer = rule.local('steer', 'Number');
 const ahead = rule.local('ahead', 'Number');
@@ -110,6 +113,7 @@ const want = rule.local('want', 'Number');
 const rate = rule.local('rate', 'Number');
 const slide = rule.local('slide', 'Vector');
 const keep = rule.local('keep', 'Number');
+const charged = rule.local('charged', 'Number');
 
 const me = () => thisActor();
 
@@ -215,6 +219,7 @@ kart.step('drive', 'decide', [
       ),
     ),
   ),
+  charged.let(charge.of(me())),
   note('A drift starts with space, a turn and some speed.'),
   when([
     [
@@ -276,6 +281,10 @@ kart.step('drive', 'decide', [
         startsDrifting({}, me()),
       ],
     ],
+  ]),
+  note('Say so when the charge moved, so nothing has to watch it.'),
+  when([
+    [not(equals(charge.of(me()), charged.get())), [chargeChanges({}, me())]],
   ]),
   speed.set(me(), ahead.get()),
   velocity.set(
