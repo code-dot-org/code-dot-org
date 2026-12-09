@@ -19,7 +19,10 @@ const PETS_CSV = ['Pet,Legs', 'Rex,4', 'Tweety,2'].join('\n');
 
 function renderWizard() {
   const {container} = render(
-    <DatasetWizard existingDatasets={[{id: 'pets', name: 'Pets'}]} />
+    <DatasetWizard
+      existingDatasets={[{id: 'pets', name: 'Pets'}]}
+      maxCsvBytes={5 * 2 ** 20}
+    />
   );
   return (csv: string, fileName: string) => {
     const file = new File([csv], fileName, {type: 'text/csv'});
@@ -84,6 +87,15 @@ describe('DatasetWizard', () => {
     renderWizard()(csv, 'bad.csv');
 
     expect(await screen.findByText(new RegExp(error))).toBeInTheDocument();
+    expect(screen.queryByText('2. Dataset details')).not.toBeInTheDocument();
+  });
+
+  it('refuses a CSV over the size limit without reading it', async () => {
+    renderWizard()(`Pet,Legs\n${'Rex,4\n'.repeat(900_000)}`, 'big.csv');
+
+    expect(
+      await screen.findByText('The CSV must be 5 MB or less.')
+    ).toBeInTheDocument();
     expect(screen.queryByText('2. Dataset details')).not.toBeInTheDocument();
   });
 

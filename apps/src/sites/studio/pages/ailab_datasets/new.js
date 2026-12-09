@@ -7,7 +7,10 @@ import getScriptData from '@cdo/apps/util/getScriptData';
 
 $(document).ready(function () {
   createReactRoot(
-    <DatasetWizard existingDatasets={getScriptData('datasets')} />,
+    <DatasetWizard
+      existingDatasets={getScriptData('datasets')}
+      maxCsvBytes={getScriptData('maxCsvBytes')}
+    />,
     document.getElementById('ailab-dataset-wizard')
   );
 });

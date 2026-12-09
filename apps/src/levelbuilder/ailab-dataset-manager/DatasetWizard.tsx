@@ -22,6 +22,7 @@ import styles from './dataset-wizard.module.scss';
 
 interface DatasetWizardProps {
   existingDatasets: ExistingDataset[];
+  maxCsvBytes: number;
 }
 
 interface Upload {
@@ -31,11 +32,13 @@ interface Upload {
   draft: DatasetDraft;
 }
 
-const UPLOAD_ERRORS: Record<DatasetError, string> = {
+const PARSE_ERRORS: Record<DatasetError, string> = {
   tooFewRows: `The CSV needs at least ${MIN_CSV_ROWS} rows with no empty cells.`,
   tooFewColumns: `The CSV needs at least ${MIN_CSV_COLUMNS} columns.`,
   loadFailed: 'The wizard could not read this file.',
 };
+
+const BYTES_PER_MB = 2 ** 20;
 
 const rowsText = (count: number) => (count === 1 ? '1 row' : `${count} rows`);
 
@@ -53,19 +56,26 @@ const WizardSection: React.FunctionComponent<{
 
 const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   existingDatasets,
+  maxCsvBytes,
 }) => {
   const [datasets, setDatasets] = useState(existingDatasets);
   const [upload, setUpload] = useState<Upload>();
-  const [uploadError, setUploadError] = useState<DatasetError>();
+  const [uploadError, setUploadError] = useState<string>();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const readFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files![0];
     // Lets the same file be chosen again after it changes on disk.
     event.target.value = '';
+    if (file.size > maxCsvBytes) {
+      setUploadError(
+        `The CSV must be ${maxCsvBytes / BYTES_PER_MB} MB or less.`
+      );
+      return;
+    }
     const csv = await parseCsvFile(file);
     if (!csv.ok) {
-      setUploadError(csv.reason);
+      setUploadError(PARSE_ERRORS[csv.reason]);
       return;
     }
     setUploadError(undefined);
@@ -125,8 +135,8 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
             size="s"
             text={
               upload
-                ? `${UPLOAD_ERRORS[uploadError]} The form still shows ${upload.file.name}.`
-                : UPLOAD_ERRORS[uploadError]
+                ? `${uploadError} The form still shows ${upload.file.name}.`
+                : uploadError
             }
             className={styles.alert}
           />
