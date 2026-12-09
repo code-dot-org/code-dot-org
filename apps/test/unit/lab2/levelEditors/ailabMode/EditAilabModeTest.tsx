@@ -7,11 +7,13 @@ import HttpClient from '@cdo/apps/util/HttpClient';
 
 jest.mock('@cdo/apps/util/HttpClient');
 
+const ASSET_PATH = '/blockly/media/skins/ailab/datasets/';
+
 const dataset = (id: string, name: string) => ({
   id,
   name,
-  path: `datasets/${id}.csv`,
-  metadataPath: `datasets/${id}.json`,
+  path: `${ASSET_PATH}${id}.csv`,
+  metadataPath: `${ASSET_PATH}${id}.json`,
 });
 
 const DATASETS = [
@@ -19,8 +21,6 @@ const DATASETS = [
   dataset('heart', 'Heart Disease'),
   {...dataset('pizza_toy', 'Pizza Toppings'), isToy: true},
 ];
-
-const ASSET_PATH = '/blockly/media/skins/ailab/datasets/';
 
 const FILES: Record<string, string | object> = {
   // `name` has no type in the metadata, so students cannot choose it.
