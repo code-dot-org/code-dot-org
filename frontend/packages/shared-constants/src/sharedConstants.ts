@@ -341,6 +341,10 @@ export const AiChatClientTypes = {
   "SPRITELAB_ASK_AI": "spritelab-ask-ai"
 } as const;
 
+export const AdaptivePromptKeys = {
+  "STEP_INSTRUCTIONS": "step-instructions"
+} as const;
+
 export const AiChatReadTimeouts = {
   "ai-chat-lab": 30,
   "ai-tutor": 30,

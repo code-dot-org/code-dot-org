@@ -47,6 +47,8 @@ export interface GeneratedContent {
   inputsHash: string;
   /** The Langfuse trace it was generated under. */
   traceId?: string;
+  /** Hash of the uncompiled template; absent on instructions saved before it was kept. */
+  templateHash?: string;
 }
 
 /**
