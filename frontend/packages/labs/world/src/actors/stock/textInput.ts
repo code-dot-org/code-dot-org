@@ -465,39 +465,43 @@ const caretWidth = () => widthTo(caretAt());
  * The third is what stops a field staying scrolled after its text is deleted,
  * which the two-case version did: it only ever pushed left.
  *
- * A STEP AND A PROPERTY rather than the same sums written into the drawing.
+ * HANDLERS AND A PROPERTY rather than the same sums written into the drawing.
  * The drawing needs the answer in two places (where the words start, and where
  * the bar goes), and a value the actor CARRIES is one an inspector can show.
  */
-const slidesToShowTheCaret = () => ({
-  name: 'keep the caret in the box',
-  phase: 'react',
-  body: {
-    type: 'controls_if',
-    extraState: {elseIfCount: 2},
-    inputs: {
-      // Off the left: the words have been pushed further than the bar.
-      IF0: compare('LT', caretWidth(), scrolled()),
-      DO0: {block: setScroll(caretWidth())},
-      // Off the right: past the far edge of the room the words have.
-      IF1: compare('GT', sum('MINUS', caretWidth(), scrolled()), column()),
-      DO1: {block: setScroll(sum('MINUS', caretWidth(), column()))},
-      // …and slack, which is the case that lets a shortened line come
-      // back. Nothing to come back to when the whole line fits, so the
-      // answer is zero rather than a negative push.
-      IF2: compare('LT', sum('MINUS', shown(), scrolled()), column()),
-      DO2: {
-        block: setScroll({
-          block: {
-            type: 'logic_ternary',
-            inputs: {
-              IF: compare('GT', shown(), column()),
-              THEN: sum('MINUS', shown(), column()),
-              ELSE: {block: {type: 'math_number', fields: {NUM: 0}}},
-            },
+const slidesToShowTheCaret = () =>
+  // Its words are the Label's and its caret is its own: either changing is
+  // when the bar may have left the box.
+  [
+    'world_on_ActorsLabel_TextChangesEvent',
+    'world_on_ActorsTextInput_CaretChangesEvent',
+  ].map(hat => ({type: hat, next: {block: keepsTheCaretInTheBox()}}));
+
+const keepsTheCaretInTheBox = () => ({
+  type: 'controls_if',
+  extraState: {elseIfCount: 2},
+  inputs: {
+    // Off the left: the words have been pushed further than the bar.
+    IF0: compare('LT', caretWidth(), scrolled()),
+    DO0: {block: setScroll(caretWidth())},
+    // Off the right: past the far edge of the room the words have.
+    IF1: compare('GT', sum('MINUS', caretWidth(), scrolled()), column()),
+    DO1: {block: setScroll(sum('MINUS', caretWidth(), column()))},
+    // …and slack, which is the case that lets a shortened line come
+    // back. Nothing to come back to when the whole line fits, so the
+    // answer is zero rather than a negative push.
+    IF2: compare('LT', sum('MINUS', shown(), scrolled()), column()),
+    DO2: {
+      block: setScroll({
+        block: {
+          type: 'logic_ternary',
+          inputs: {
+            IF: compare('GT', shown(), column()),
+            THEN: sum('MINUS', shown(), column()),
+            ELSE: {block: {type: 'math_number', fields: {NUM: 0}}},
           },
-        }),
-      },
+        },
+      }),
     },
   },
 });
@@ -540,7 +544,7 @@ export const textInputActor = actorDocument({
     // takes the character before it, and the arrows move it.
     property('number', 'caret', '0'),
     // …and how far left the words are pushed so it stays in the box. Kept by
-    // the step below, read twice by the drawing.
+    // the handlers below, read twice by the drawing.
     property('number', 'scroll', '0'),
     // WHAT BELONGS IN IT, said in the field rather than beside it. Drawn
     // while the field is empty and gone the moment anything is typed — it is
@@ -631,8 +635,8 @@ export const textInputActor = actorDocument({
       ]),
     ],
   }),
-  steps: [slidesToShowTheCaret()],
   code: [
+    ...slidesToShowTheCaret(),
     // A click chooses this field AND says where in it. Two statements for
     // two questions: which control the keyboard goes to, and where in this
     // one the next letter lands.

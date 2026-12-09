@@ -154,7 +154,14 @@ describe('every frame', () => {
   });
 
   it('is listed for an actor that has one', () => {
-    show(stock('textInput'));
+    // No stock actor has one (specs/ACTOR_STEPS_PLAN.md), so one is given.
+    const held = JSON.parse(stock('list')) as ActorData;
+    show(
+      JSON.stringify({
+        ...held,
+        steps: [{name: 'count', phase: 'decide', body: {type: 'world_print'}}],
+      }),
+    );
     expect(screen.getByRole('region', {name: 'Every frame'})).toBeTruthy();
   });
 });
