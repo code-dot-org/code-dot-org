@@ -4,6 +4,10 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {connect} from 'react-redux';
 
+import {useLocalization} from '@cdo/apps/localization';
+import {useBrowserTextToSpeech} from '@cdo/apps/sharedComponents/BrowserTextToSpeechWrapper';
+import {isBrowserTtsEnabledForLocale} from '@cdo/apps/util/BrowserTextToSpeech';
+import {languageOf} from '@cdo/apps/util/locale';
 import {Voices} from '@cdo/generated-scripts/sharedVoices';
 
 import {AudioQueueContext} from './AudioQueue';
@@ -11,6 +15,9 @@ import {AudioQueueContext} from './AudioQueue';
 import moduleStyles from './inline-audio.module.scss';
 
 const TTS_URL = 'https://tts.code.org';
+const LOCALIZE_SOURCE_LANGUAGE = 'source';
+// Error codes a speech gets when another button's speech cancels it.
+const SPEECH_INTERRUPTIONS = ['interrupted', 'canceled'];
 
 // pulled from the example here https://developers.google.com/web/updates/2018/11/web-audio-autoplay
 const AUDIO_ENABLING_DOM_EVENTS = [
@@ -33,6 +40,8 @@ class InlineAudio extends React.Component {
     textToSpeechEnabled: PropTypes.bool,
     src: PropTypes.string,
     message: PropTypes.string,
+    // Spoken when the MP3 fails to load; rendered text carries LocalizeJS translations.
+    contentRef: PropTypes.shape({current: PropTypes.instanceOf(Element)}),
     style: PropTypes.object,
     ttsAutoplayEnabled: PropTypes.bool,
     isRoundedVolumeIcon: PropTypes.bool,
@@ -50,6 +59,12 @@ class InlineAudio extends React.Component {
     puzzleNumber: PropTypes.number,
     userId: PropTypes.number,
     isOnCSFPuzzle: PropTypes.bool,
+
+    // Provided by useBrowserTextToSpeech and useLocalization
+    speechFallbackEnabled: PropTypes.bool,
+    displayedLocale: PropTypes.string,
+    speak: PropTypes.func,
+    cancelSpeech: PropTypes.func,
   };
 
   state = {
@@ -87,6 +102,7 @@ class InlineAudio extends React.Component {
       audio.removeAttribute('src');
       audio.load();
     }
+    this.cancelOwnSpeech();
     this.setState({
       audio: undefined,
       playing: false,
@@ -99,28 +115,24 @@ class InlineAudio extends React.Component {
     if (this.state.playing) isPlaying.current = false;
   }
 
-  UNSAFE_componentWillUpdate(nextProps) {
-    const audioTargetWillChange =
-      this.props.src !== nextProps.src ||
-      this.props.message !== nextProps.message;
+  componentDidUpdate(prevProps) {
+    const audioTargetChanged =
+      prevProps.src !== this.props.src ||
+      prevProps.message !== this.props.message;
 
-    if (audioTargetWillChange) {
-      // unload current Audio object
+    if (audioTargetChanged) {
       const audio = this.state.audio;
       if (audio) {
         audio.pause();
         audio.removeAttribute('src');
         audio.load();
       }
+      this.cancelOwnSpeech();
 
-      // remove reference to existing Audio object, so a new one will be
-      // created next time we try to play. Also clear the playing and error
-      // states, since we are essentially starting fresh.
-      this.setState({
-        audio: undefined,
-        playing: false,
-        error: false,
-      });
+      this.setState(
+        {audio: undefined, playing: false, error: false, loaded: false},
+        () => this.getAudioElement()
+      );
     }
   }
 
@@ -139,18 +151,7 @@ class InlineAudio extends React.Component {
       this.setState({loaded: true});
     });
 
-    audio.addEventListener('ended', e => {
-      this.setState({
-        playing: false,
-        autoplayed: this.props.ttsAutoplayEnabled,
-      });
-      if (this.props.ttsAutoplayEnabled) {
-        const {playNextAudio, isPlaying} = this.context;
-        isPlaying.current = this.state.playing;
-        playNextAudio();
-      }
-    });
-
+    audio.addEventListener('ended', this.playbackFinishedListener);
     audio.addEventListener('error', this.audioEndedListener);
 
     this.setState({audio});
@@ -168,11 +169,76 @@ class InlineAudio extends React.Component {
       const voice = Voices[this.props.locale];
       const voicePath = `${voice.VOICE}/${voice.SPEED}/${voice.SHAPE}`;
 
+      // Recorded MP3 paths hash this string, so only the first "???" is replaced.
       const message = this.props.message.replace('"???"', 'the question marks');
       const hash = md5(message).toString();
       const contentPath = `${hash}/${encodeURIComponent(message)}.mp3`;
 
       return `${TTS_URL}/${voicePath}/${contentPath}`;
+    }
+  }
+
+  getSpeechText() {
+    return this.props.contentRef?.current?.textContent
+      .trim()
+      .replaceAll('"???"', 'the question marks');
+  }
+
+  canSpeak() {
+    return this.props.speechFallbackEnabled && !!this.getSpeechText();
+  }
+
+  // Recordings are in the page's language; LocalizeJS may display another.
+  isPageTranslated() {
+    const {locale, displayedLocale} = this.props;
+    return (
+      displayedLocale !== LOCALIZE_SOURCE_LANGUAGE &&
+      languageOf(displayedLocale) !== languageOf(locale)
+    );
+  }
+
+  speechReplacesMp3() {
+    return this.canSpeak() && (this.state.error || this.isPageTranslated());
+  }
+
+  isPlayable() {
+    return this.speechReplacesMp3() || (!this.state.error && this.state.loaded);
+  }
+
+  speakText() {
+    const utterance = this.props.speak(this.getSpeechText());
+    this.utterance = utterance;
+    const whileOwned = handler => event => {
+      if (this.utterance === utterance) handler(event);
+    };
+    const release = handler =>
+      whileOwned(event => {
+        this.utterance = null;
+        handler(event);
+      });
+    utterance.addEventListener(
+      'start',
+      whileOwned(() => this.setState({playing: true}))
+    );
+    utterance.addEventListener('end', release(this.playbackFinishedListener));
+    utterance.addEventListener('error', release(this.speechErrorListener));
+  }
+
+  speechErrorListener = event => {
+    if (SPEECH_INTERRUPTIONS.includes(event.error)) {
+      this.stopPlayback();
+    } else if (event.error === 'not-allowed' && this.shouldAutoPlay()) {
+      this.setState({playing: false});
+      this.addAudioAutoplayTrigger();
+    } else {
+      this.playbackFinishedListener();
+    }
+  };
+
+  cancelOwnSpeech() {
+    if (this.utterance) {
+      this.utterance = null;
+      this.props.cancelSpeech();
     }
   }
 
@@ -198,19 +264,24 @@ class InlineAudio extends React.Component {
   }
 
   playAudio() {
-    return this.getAudioElement()
+    if (this.speechReplacesMp3()) {
+      this.speakText();
+      return Promise.resolve();
+    }
+
+    const audio = this.getAudioElement();
+    return audio
       .play()
       .then(() => {
         this.setState({playing: true});
       })
       .catch(err => {
-        const shouldAutoPlay =
-          this.props.ttsAutoplayEnabled && !this.state.autoplayed;
-
-        // there wasn't significant enough user interaction to play audio automatically
-        // for more information about this issue on Chrome, see
-        // https://developers.google.com/web/updates/2017/09/autoplay-policy-changes
-        if (err instanceof DOMException && shouldAutoPlay) {
+        if (audio.error && this.canSpeak()) {
+          this.speakText();
+        } else if (err instanceof DOMException && this.shouldAutoPlay()) {
+          // there wasn't significant enough user interaction to play audio automatically
+          // for more information about this issue on Chrome, see
+          // https://developers.google.com/web/updates/2017/09/autoplay-policy-changes
           this.addAudioAutoplayTrigger();
         } else {
           throw err;
@@ -218,12 +289,24 @@ class InlineAudio extends React.Component {
       });
   }
 
+  shouldAutoPlay() {
+    return this.props.ttsAutoplayEnabled && !this.state.autoplayed;
+  }
+
   autoplayAudio() {
     this.playAudio().then(() => this.removeAudioAutoplayTrigger());
   }
 
   pauseAudio() {
-    this.getAudioElement().pause();
+    if (this.utterance) {
+      this.cancelOwnSpeech();
+    } else {
+      this.getAudioElement().pause();
+    }
+    this.stopPlayback();
+  }
+
+  stopPlayback() {
     this.setState({playing: false});
     if (this.props.ttsAutoplayEnabled) {
       const {clearQueue} = this.context;
@@ -231,7 +314,23 @@ class InlineAudio extends React.Component {
     }
   }
 
+  playbackFinishedListener = () => {
+    this.setState({
+      playing: false,
+      autoplayed: this.props.ttsAutoplayEnabled,
+    });
+    if (this.props.ttsAutoplayEnabled) {
+      const {playNextAudio, isPlaying} = this.context;
+      isPlaying.current = this.state.playing;
+      playNextAudio();
+    }
+  };
+
   audioEndedListener = () => {
+    if (this.utterance) {
+      this.setState({error: true});
+      return;
+    }
     this.setState({
       playing: false,
       error: true,
@@ -245,10 +344,9 @@ class InlineAudio extends React.Component {
 
     if (
       this.props.textToSpeechEnabled &&
-      !this.state.error &&
-      this.state.loaded &&
       this.isLocaleSupported() &&
-      this.getAudioSrc()
+      this.getAudioSrc() &&
+      this.isPlayable()
     ) {
       return (
         <button
@@ -326,6 +424,23 @@ InlineAudio.defaultProps = {
 };
 InlineAudio.contextType = AudioQueueContext;
 
+function InlineAudioWithBrowserSpeech(props) {
+  const {isTtsAvailable, speak, cancel} = useBrowserTextToSpeech();
+  const locale = useLocalization();
+
+  return (
+    <InlineAudio
+      {...props}
+      speechFallbackEnabled={
+        isTtsAvailable && isBrowserTtsEnabledForLocale(locale)
+      }
+      displayedLocale={locale}
+      speak={speak}
+      cancelSpeech={cancel}
+    />
+  );
+}
+
 export const UnconnectedInlineAudio = InlineAudio;
 
 export default connect(function propsFromStore(state) {
@@ -339,4 +454,4 @@ export default connect(function propsFromStore(state) {
     isOnCSFPuzzle: !state.instructions.noInstructionsWhenCollapsed,
     ttsAutoplayEnabled: state.instructions.ttsAutoplayEnabledForLevel,
   };
-})(InlineAudio);
+})(InlineAudioWithBrowserSpeech);

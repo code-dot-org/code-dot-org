@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
-import React from 'react';
+import React, {useRef} from 'react';
 
 import ChatBubbleTip from './ChatBubbleTip';
 import InlineAudio from './InlineAudio';
@@ -35,6 +35,7 @@ const ChatBubble = ({
   ttsMessage,
   textToSpeechEnabled,
 }) => {
+  const contentRef = useRef(null);
   borderColor ||= 'var(--borders-neutral-white-fixed)';
   backgroundColor = isMinecraft
     ? MINECRAFT_VERY_DARK_GRAY_COLOR
@@ -50,6 +51,7 @@ const ChatBubble = ({
   return (
     <div className={styles.container}>
       <div
+        ref={contentRef}
         className={mainClassName}
         style={{
           borderColor,
@@ -68,7 +70,12 @@ const ChatBubble = ({
       </div>
       {showAudioControls && (
         <div className={styles.audioControls}>
-          <InlineAudio src={ttsUrl} message={ttsMessage} style={audioStyle} />
+          <InlineAudio
+            src={ttsUrl}
+            message={ttsMessage}
+            contentRef={contentRef}
+            style={audioStyle}
+          />
         </div>
       )}
     </div>
