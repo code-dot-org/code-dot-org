@@ -90,6 +90,8 @@ const fadesFrom = stands.number('fades from', 3.5);
 const goneBy = stands.number('gone by', 5);
 /** How big it is drawn for its place: 1 is the floor's own scale. */
 const size = stands.number('size', 1);
+/** How far above its spot it is drawn, in its own pixels: a hop, a hover. */
+const lift = stands.number('lift', 0);
 /** How many times further away than the bottom row; below 1 is nearer. */
 const howFar = stands.number('how far', 1, {readonly: true});
 /** Whether it has ever had something to stand for. */
@@ -192,8 +194,11 @@ stands.step('stand on the floor', 'react', [
                     vector(
                       across.get(),
                       minus(
-                        down.get(),
-                        over(times(intrinsicSize.y(me()), big.get()), n(2)),
+                        minus(
+                          down.get(),
+                          over(times(intrinsicSize.y(me()), big.get()), n(2)),
+                        ),
+                        times(lift.of(me()), big.get()),
                       ),
                     ),
                     rotation.of(eye()),

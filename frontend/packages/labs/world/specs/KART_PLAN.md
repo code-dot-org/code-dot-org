@@ -1,6 +1,6 @@
 # Plan: Kart as a kart racer
 
-STATUS: OPEN. Steps 1 to 4 are BUILT; the rest is not.
+STATUS: BUILT, December 2026, and seen working in the browser.
 
 Kart (`fixtures/kart.ts`) tips its track back with a layer effect,
 Perspective, and steers the view by turning that effect's `heading` knob.
@@ -105,7 +105,7 @@ In the kart picture's own code, so a learner can read and change them:
 - leans with the arrow keys;
 - hops when a drift starts, and flashes as its boost charges (`set ⟨knob⟩
 of effect`, taught by `look/knob`);
-- spins a full turn when the Driver hits a spike.
+- is thrown side to side when the Driver hits a spike.
 
 ## Not in this plan
 
@@ -147,6 +147,16 @@ Each step is checked in the browser on Kart.
   Eating the slide instead stalled the kart in a long turn. `speed`,
   `drifting` and `charge` are readable; `starts drifting` and `boosts` are
   events. Its lesson is `motion/drag`'s, which now unlocks both.
+- **The kart.** `kartBack`, a stock sheet of five poses
+  (`scripts/generate-sprites.mjs`). The Kart is a picture standing for the
+  Driver, half again the floor's size. One step of its own, in `react`,
+  picks its pose from the arrow keys and the Driver's `drifting`, lets its
+  `lift` fall back, counts down its own `wobble`, and sets the brightness
+  knob of an effect it wears from the Driver's `charge`. The Driver sets
+  the Kart's `lift` when it starts drifting and its `wobble` on a spike.
+  The Main Screen no longer holds a kart.
+- **`lift`** on Stands on a Floor: how far above its spot a picture is
+  drawn.
 - **Stands on a Floor** (`scripts/rules/floor.mjs`) is written in the rule
   DSL and generated with the stock rules, but is Kart's own file and not on
   the shelf: it means nothing without that project's effect. One step, in
@@ -174,6 +184,10 @@ Each step is checked in the browser on Kart.
 
 OPEN:
 
+- A spin was planned for a spike. The rule sets a picture's rotation each
+  frame, so the Kart is thrown between two poses instead.
+- A pose is a cell chosen in a field, so a block cannot work one out from a
+  number; the Kart's step chooses among five rows.
 - Kart Drive has no lesson of its own.
 - Kart's walls stop nothing: a kart drives through them, as before.
 - A picture is placed from the Driver's pose, not the camera's: a camera

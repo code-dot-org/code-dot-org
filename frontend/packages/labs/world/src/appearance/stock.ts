@@ -430,6 +430,14 @@ export const STOCK_SPRITES: readonly StockSprite[] = [
     dataUrl: image('asteroidSpin'),
     sheet: SQUARE_CELLS,
   },
+  {
+    id: 'kartBack',
+    name: 'Kart From Behind',
+    description:
+      'Five poses of a kart and its driver seen from behind, side by side: leaning hard left, left, straight, right, hard right.',
+    dataUrl: image('kartBack'),
+    sheet: SQUARE_CELLS,
+  },
 ];
 
 /** The animations, in the order the picker offers them. */

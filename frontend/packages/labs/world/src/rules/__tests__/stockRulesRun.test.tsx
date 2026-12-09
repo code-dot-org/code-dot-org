@@ -1926,7 +1926,7 @@ describe('what the newer demos show', () => {
     expect(kart.get(RotationProperty)).toBe(0);
     world.setInput(['down arrow']);
     run(world, 3);
-    expect(kart.get(of('rules/kart', 'SpeedProperty'))).toBeCloseTo(-3, 3);
+    expect(kart.get(of('rules/kart', 'SpeedProperty'))).toBeCloseTo(-1, 3);
     expect((kart.get(PositionProperty) as Vector).y).toBeGreaterThan(100);
     // Letting go rolls it to a stop.
     world.setInput([]);

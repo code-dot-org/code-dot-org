@@ -76,4 +76,43 @@ describe('Kart', () => {
     );
     expect([...world.actors]).not.toContain(picture);
   }, 60000);
+
+  // Its poses are cells of a sheet, which only a browser measures; they are
+  // checked there.
+  it('shows the Driver as a kart standing where the Driver is', async () => {
+    const files = projectFiles(WORLD_SCENARIOS.kart.source);
+    const {world} = await compileProject(files);
+    const ofKind = (path: string) =>
+      [...world.actors].filter(actor => actor.type === refFor(files, path));
+    const run = (seconds: number) => {
+      for (let tick = 0; tick < Math.round(seconds * 60); tick++) {
+        world.tick(1 / 60);
+      }
+    };
+    run(0.1);
+    const [kart] = ofKind('actors/kart');
+    const [driver] = ofKind('actors/driver');
+    expect(ofKind('actors/kart')).toHaveLength(1);
+    expect(kart.layer).toBe('standing');
+    // The Driver's own spot is 1.48 rows away, and the kart is half again
+    // the floor's size there.
+    const big = 1.5 / (8 * 0.1 * (1 + 0.06 / 0.125));
+    expect(kart.get(ScaleProperty).x).toBeCloseTo(big, 5);
+    // It stays under the camera as the Driver drives and drifts.
+    const apart = () => {
+      const a = kart.get(PositionProperty);
+      const b = driver.get(PositionProperty);
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+    const resting = apart();
+    world.setInput(['up arrow']);
+    run(1);
+    expect(apart()).toBeCloseTo(resting, 3);
+    // A drift starts with a hop: up the view, toward its middle, then back.
+    world.setInput(['up arrow', 'left arrow', 'space']);
+    run(4 / 60);
+    expect(apart()).toBeLessThan(resting - 3);
+    run(0.5);
+    expect(apart()).toBeCloseTo(resting, 3);
+  }, 60000);
 });

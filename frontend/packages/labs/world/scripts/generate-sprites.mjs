@@ -123,6 +123,8 @@ export const ANIMATION_SPECS = {
   switch: {frames: 6, frameRate: 12},
   shipThrust: {frames: 4, frameRate: 12},
   asteroidSpin: {frames: 8, frameRate: 10},
+  // Five poses, not a loop: hard left, left, straight, right, hard right.
+  kartBack: {frames: 5, frameRate: 8},
 };
 
 // ── A tiny RGBA canvas (w × h, h defaults to w) ──────────────────────────────
@@ -309,6 +311,43 @@ function shipFlame(c, length) {
     ],
     [255, 214, 120],
   );
+}
+
+/**
+ * A kart and its driver from behind, leaning `lean` steps into a turn: -2 hard
+ * left to 2 hard right. The rear wheels stay put, since the camera is behind
+ * them; the body, seat and helmet shift, and the front wheel on the inside of
+ * the turn shows past the body.
+ */
+function kartBack(c, lean) {
+  const tyre = [38, 40, 48];
+  const tread = [84, 88, 98];
+  const body = [214, 62, 62];
+  const shade = [150, 36, 40];
+  const seat = [60, 64, 76];
+  const dx = lean * 1.6;
+  if (lean !== 0) {
+    c.roundRect(lean < 0 ? 3 : 24, 12 - Math.abs(lean), 5, 8, 1, tyre);
+  }
+  for (const x of [2, 22]) {
+    c.roundRect(x, 17, 8, 13, 2, tyre);
+    for (const y of [20, 23, 26]) c.rect(x + 1, y, 6, 1, tread);
+  }
+  c.polygon(
+    [
+      [9 + dx, 13],
+      [23 + dx, 13],
+      [25, 27],
+      [7, 27],
+    ],
+    body,
+  );
+  c.rect(8, 25, 16, 3, shade); // bumper
+  c.disc(12, 26.5, 1.3, tyre); // exhausts
+  c.disc(20, 26.5, 1.3, tyre);
+  c.roundRect(Math.round(12 + dx), 11, 8, 6, 2, seat);
+  c.disc(16 + dx * 1.7, 7, 4.6, [244, 196, 48]); // helmet
+  c.rect(Math.round(12 + dx * 1.7), 7, 8, 2, [255, 255, 255]); // its stripe
 }
 
 // NINE radii turned by eighths of a circle: nine never maps onto itself at 45
@@ -984,6 +1023,9 @@ const ANIMATION_FRAME = {
     c.rect(22, 3 + reach / 2, 4, 7, limb); // …and the one coming down
     c.rect(11, 27, 4, 5 - reach / 2, limb); // legs, opposite the arms
     c.rect(17, 27, 4, 2 + reach / 2, limb);
+  },
+  kartBack(c, t) {
+    kartBack(c, t - 2);
   },
   // The rock turning. An eighth of a circle per frame, seven sides.
   asteroidSpin(c, t, frames) {

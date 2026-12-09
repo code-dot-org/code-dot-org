@@ -74,15 +74,16 @@ kart.uses(CanMove);
 
 export const DrivesLikeAKart = rule.traitRef('Drives Like a Kart');
 
-const topSpeed = kart.number('top speed', 9);
-const acceleration = kart.number('acceleration', 5);
-const braking = kart.number('braking', 14);
-const reverseSpeed = kart.number('reverse speed', 3);
+const topSpeed = kart.number('top speed', 3);
+const acceleration = kart.number('acceleration', 2);
+const braking = kart.number('braking', 5);
+const reverseSpeed = kart.number('reverse speed', 1);
+// Speeds are in the velocity's units, about three tiles a second each.
 /** How fast it loses speed with no pedal down. */
-const rolling = kart.number('rolling', 3);
+const rolling = kart.number('rolling', 1.2);
 const turnSpeed = kart.number('turn speed', 130);
 /** The speed from which it steers at its full turn speed. */
-const steersFullyAt = kart.number('steers fully at', 4);
+const steersFullyAt = kart.number('steers fully at', 1.2);
 /** How much of its slide goes each second; 1 is all of it in a second. */
 const grip = kart.number('grip', 5);
 const driftGrip = kart.number('drift grip', 1.2);
@@ -91,7 +92,7 @@ const driftTurn = kart.number('drift turn', 1.5);
 /** Seconds of drifting for a whole boost. */
 const chargeTime = kart.number('charge time', 1.5);
 /** The speed a whole boost adds. */
-const boost = kart.number('boost', 6);
+const boost = kart.number('boost', 2);
 const drifting = kart.boolean('drifting', false, {readonly: true});
 /** 0 to 1: how much of a boost the drift has earned. */
 const charge = kart.number('charge', 0, {readonly: true});

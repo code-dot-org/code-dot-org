@@ -316,8 +316,9 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'Floor** puts the picture where the effect draws that spot, upright\n' +
       '- The Standing layer draws **lower in the view in front**, so a near ' +
       'coin covers a far one\n' +
-      '- The driver on the track is invisible; the kart is a picture on the ' +
-      'Main Screen, over the game, which the camera keeps above the driver',
+      '- The Driver on the track is unseen too. The **Kart** is its picture, ' +
+      'and its own blocks lean it into a turn, hop it into a drift, brighten ' +
+      'it as the boost charges, and shake it after a spike',
   },
   jetpack: {
     name: 'Jetpack',

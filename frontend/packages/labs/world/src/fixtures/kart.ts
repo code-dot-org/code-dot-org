@@ -37,6 +37,7 @@ import {
   parameterNodeId,
 } from '../effect/model/constants';
 import type {EffectDocument} from '../effect/model/types';
+import {brightnessContrastEffect} from '../effect/stock/brightnessContrast';
 import {referenceToStock} from '../rules/ruleReference';
 import {floorRule} from '../rules/stock/floor';
 import {TILE_SIZE, VIEWPORT_TILES} from '../runtime/viewport';
@@ -375,37 +376,6 @@ const say = (text: string) => ({
   inputs: {VALUE: {shadow: {type: 'text', fields: {TEXT: text}}}},
 });
 
-const DRIVER_ACTOR = actorDocument({
-  name: 'Driver',
-  sprite: 'ship.png',
-  traits: [
-    'Kart Drive#DrivesLikeAKartTrait',
-    'Input#TakesKeyboardInputTrait',
-    'Collection#CollectsTrait',
-  ],
-  values: [
-    // The kart on the Main Screen is what is seen; this is what drives.
-    {setter: 'world_set_Appearance_OpacityProperty', type: 'number', value: 0},
-    // Facing along the bottom straight, clockwise round the island.
-    {setter: 'world_set_Space_RotationProperty', type: 'number', value: 90},
-  ],
-  code: [
-    {
-      type: 'world_on_Collisions_StartsTouchingEvent',
-      fields: {FILTER0: 'actors/spike'},
-      next: {
-        block: stack([
-          say('Bonk!'),
-          {
-            type: 'world_set_Physics_VelocityProperty',
-            inputs: {ACTOR: me(), VALUE: vector(0, 0)},
-          },
-        ]),
-      },
-    },
-  ],
-});
-
 /** The layer the standing pictures are on, in front of the track. */
 export const STANDING_LAYER = 'standing';
 
@@ -491,8 +461,252 @@ const SPIKE_ACTOR = actorDocument({
 const standing = (name: string, sprite: string) =>
   actorDocument({name, sprite, traits: ['Floor#StandsOnAFloorTrait']});
 
-/** What is seen of the driver: a picture on the screen, never scrolled. */
-const KART_ACTOR = actorDocument({name: 'Kart', sprite: 'ship.png'});
+type Row = Record<string, unknown>;
+
+const kind = (path: string) => ({
+  block: {type: 'world_actor_kind', fields: {ACTOR: path}},
+});
+const num = (value: number) => ({
+  block: {type: 'math_number', fields: {NUM: value}},
+});
+const keyHeld = (key: string) => ({
+  block: {type: 'world_is_key_down', fields: {KEY: key}},
+});
+/** `if … do … else if … do … else …`, as Blockly's own block holds it. */
+const choose = (branches: Array<[Row, Row]>, otherwise: Row): Row => ({
+  type: 'controls_if',
+  extraState: {elseIfCount: branches.length - 1, hasElse: true},
+  inputs: {
+    ...Object.fromEntries(
+      branches.flatMap(([test, body], index) => [
+        [`IF${index}`, test],
+        [`DO${index}`, {block: body}],
+      ]),
+    ),
+    ELSE: {block: otherwise},
+  },
+});
+
+/** One pose of the kart: 0 hard left, 2 straight, 4 hard right. */
+const pose = (cell: number) => ({
+  type: 'world_set_sprite',
+  fields: {SPRITE: `kartBack.png#${cell}`},
+  inputs: {ACTOR: me()},
+});
+
+const driverIs = (property: string) => ({
+  block: {
+    type: `world_get_KartDrive_${property}Property`,
+    inputs: {ACTOR: kind('actors/driver')},
+  },
+});
+
+/** A pose by whether the Driver is drifting: further over when it is. */
+const lean = (drifting: number, steering: number): Row =>
+  choose([[driverIs('Drifting'), pose(drifting)]], pose(steering));
+
+const BRIGHTNESS = brightnessContrastEffect.parameters.find(
+  knob => knob.id === 'brightness',
+)!;
+
+const wobble = () => ({
+  block: {type: 'world_get_ActorsKart_WobbleProperty', inputs: {ACTOR: me()}},
+});
+const lift = () => ({
+  block: {type: 'world_get_Floor_LiftProperty', inputs: {ACTOR: me()}},
+});
+const lessEachFrame = (amount: Row, perSecond: number) => ({
+  block: {
+    type: 'math_constrain',
+    inputs: {
+      VALUE: {
+        block: {
+          type: 'math_arithmetic',
+          fields: {OP: 'MINUS'},
+          inputs: {
+            A: amount,
+            B: {
+              block: {
+                type: 'math_arithmetic',
+                fields: {OP: 'MULTIPLY'},
+                inputs: {
+                  A: num(perSecond),
+                  B: {block: {type: 'world_step_delta'}},
+                },
+              },
+            },
+          },
+        },
+      },
+      LOW: num(0),
+      HIGH: num(100),
+    },
+  },
+});
+
+/**
+ * What is seen of the Driver: a picture standing where the Driver is on the
+ * track. Its reactions are its own blocks.
+ */
+const KART_ACTOR = actorDocument({
+  name: 'Kart',
+  animations: {
+    Main: {
+      loop: true,
+      tracks: {
+        sprite: [
+          {
+            at: 0,
+            value: {
+              sprite: 'kartBack.png',
+              cell: {x: 64, y: 0, width: 32, height: 32},
+            },
+          },
+        ],
+      },
+    },
+  },
+  traits: ['Floor#StandsOnAFloorTrait'],
+  properties: [
+    // Seconds left of shaking its head after a spike.
+    {name: 'wobble', type: 'number', access: 'writable', value: '0'},
+  ],
+  values: [
+    {setter: 'world_set_Floor_SizeProperty', type: 'number', value: 1.5},
+  ],
+  effects: [
+    {
+      effect: 'effects/brightnessContrast',
+      on: true,
+      row: {
+        type: 'world_add_effect',
+        fields: {EFFECT: 'effects/brightnessContrast'},
+        extraState: {params: brightnessContrastEffect.parameters},
+        // Brightness 0 and contrast 100 leave the picture as it is.
+        inputs: {EPARAM_0_0: num(0), EPARAM_1_0: num(100)},
+      },
+    },
+  ],
+  steps: [
+    {
+      name: 'lean, hop, wobble and glow',
+      phase: 'react',
+      body: stack([
+        // Thrown side to side for as long as it wobbles; else into the turn.
+        choose(
+          [
+            [
+              {
+                block: {
+                  type: 'logic_compare',
+                  fields: {OP: 'GT'},
+                  inputs: {A: wobble(), B: num(0)},
+                },
+              },
+              choose(
+                [
+                  [
+                    {
+                      block: {
+                        type: 'logic_compare',
+                        fields: {OP: 'LT'},
+                        inputs: {
+                          A: {
+                            block: {
+                              type: 'math_modulo',
+                              inputs: {DIVIDEND: wobble(), DIVISOR: num(0.2)},
+                            },
+                          },
+                          B: num(0.1),
+                        },
+                      },
+                    },
+                    pose(0),
+                  ],
+                ],
+                pose(4),
+              ),
+            ],
+            [keyHeld('left arrow'), lean(0, 1)],
+            [keyHeld('right arrow'), lean(4, 3)],
+          ],
+          pose(2),
+        ),
+        {
+          type: 'world_set_ActorsKart_WobbleProperty',
+          inputs: {ACTOR: me(), VALUE: lessEachFrame(wobble(), 1)},
+        },
+        // A hop comes back down.
+        {
+          type: 'world_set_Floor_LiftProperty',
+          inputs: {ACTOR: me(), VALUE: lessEachFrame(lift(), 40)},
+        },
+        // Brighter the more boost the drift has charged.
+        {
+          type: 'world_set_effect_knob',
+          fields: {KNOB: 'brightness', EFFECT: 'effects/brightnessContrast'},
+          extraState: {knob: BRIGHTNESS},
+          inputs: {
+            ACTOR: me(),
+            EPARAM_0_0: {
+              block: {
+                type: 'math_arithmetic',
+                fields: {OP: 'MULTIPLY'},
+                inputs: {A: driverIs('Charge'), B: num(60)},
+              },
+            },
+          },
+        },
+      ]) as Row,
+    },
+  ],
+});
+
+const DRIVER_ACTOR = actorDocument({
+  name: 'Driver',
+  sprite: 'ship.png',
+  traits: [
+    'Kart Drive#DrivesLikeAKartTrait',
+    'Input#TakesKeyboardInputTrait',
+    'Collection#CollectsTrait',
+  ],
+  values: [
+    // Its picture, the Kart, is what is seen; this is what drives.
+    UNSEEN,
+    // Facing along the bottom straight, clockwise round the island.
+    {setter: 'world_set_Space_RotationProperty', type: 'number', value: 90},
+  ],
+  variables: [PICTURE_VAR],
+  code: [
+    standsUpAs('actors/kart'),
+    {
+      type: 'world_on_KartDrive_StartsDriftingEvent',
+      next: {
+        block: {
+          type: 'world_set_Floor_LiftProperty',
+          inputs: {ACTOR: kind('actors/kart'), VALUE: num(8)},
+        },
+      },
+    },
+    {
+      type: 'world_on_Collisions_StartsTouchingEvent',
+      fields: {FILTER0: 'actors/spike'},
+      next: {
+        block: stack([
+          say('Bonk!'),
+          {
+            type: 'world_set_Physics_VelocityProperty',
+            inputs: {ACTOR: me(), VALUE: vector(0, 0)},
+          },
+          {
+            type: 'world_set_ActorsKart_WobbleProperty',
+            inputs: {ACTOR: kind('actors/kart'), VALUE: num(0.8)},
+          },
+        ]),
+      },
+    },
+  ],
+});
 
 /** The screen, in pixels. */
 const SCREEN = VIEWPORT_TILES * TILE_SIZE;
@@ -537,13 +751,6 @@ const KART_SCREEN = JSON.stringify(
               value: 'true',
             },
           ],
-        },
-      },
-      {
-        type: 'actors/kart',
-        id: 'Kart',
-        properties: {
-          positional: {position: {x: SCREEN / 2, y: SCREEN * 0.8}},
         },
       },
     ],
@@ -657,7 +864,13 @@ export const KART_SPEC: ProjectSpec = {
     collectRuleFile: rule('collect'),
     cameraRuleFile: rule('camera'),
     cameraFollowRuleFile: rule('cameraFollow'),
-    ...starterSprites(['ship', 'wall', 'coin', 'spike']),
+    brightnessContrast: {
+      name: 'brightnessContrast.effect',
+      language: 'effect',
+      contents: serializeEffectDocument(brightnessContrastEffect),
+      folderId: 'effects',
+    },
+    ...starterSprites(['ship', 'wall', 'coin', 'spike', 'kartBack']),
   },
   open: ['main'],
 };
