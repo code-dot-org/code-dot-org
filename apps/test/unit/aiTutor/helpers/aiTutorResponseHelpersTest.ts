@@ -154,7 +154,7 @@ describe('getMergedAiTutorCodeWithSource', () => {
       expect(result.files['2'].url).toBeUndefined();
     });
 
-    it('skips files whose contents the AI left unchanged', () => {
+    it('offers no files when the AI left every file unchanged', () => {
       const source = createSource({
         '1': createProjectFile('1', 'index.html', 'same', '0', true),
         '2': createProjectFile('2', 'style.css', 'same css'),
@@ -174,6 +174,31 @@ describe('getMergedAiTutorCodeWithSource', () => {
       expect(aiTutorVersionFiles).toHaveLength(0);
       expect(result.files['1'].isAiTutorVersionUpdated).toBeUndefined();
       expect(result.files['2'].isAiTutorVersionUpdated).toBeUndefined();
+    });
+
+    it('keeps unchanged files when another file changed', () => {
+      const source = createSource({
+        '1': createProjectFile('1', 'about.html', 'same', '0', true),
+        '2': createProjectFile('2', 'style.css', 'old css'),
+      });
+      const aiCode = [
+        createAiCodeFile('about.html', 'same'),
+        createAiCodeFile('style.css', 'new css'),
+      ];
+      const aiTutorVersionFiles: ProjectFile[] = [];
+
+      const result = getMergedAiTutorCodeWithSource(
+        aiCode,
+        source,
+        aiTutorVersionFiles
+      );
+
+      expect(aiTutorVersionFiles.map(f => f.name)).toEqual([
+        'about.html',
+        'style.css',
+      ]);
+      expect(result.files['1'].active).toBe(true);
+      expect(result.files['2'].contents).toBe('new css');
     });
 
     it('replaces a url-backed file even when contents match', () => {

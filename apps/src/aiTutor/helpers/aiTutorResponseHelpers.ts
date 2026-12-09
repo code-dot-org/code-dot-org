@@ -161,8 +161,8 @@ export const formatAcceptRejectResponse = (
 
 // A file with a url is served from the url, not its contents, and replacing it
 // clears the url, so it changes even when the contents match.
-const isUnchangedByAi = (file: ProjectFile, aiFile: AiTutorCodeFile) =>
-  !file.url && file.contents === aiFile.contents;
+const isChangedByAi = (file: ProjectFile, aiFile: AiTutorCodeFile) =>
+  !!file.url || file.contents !== aiFile.contents;
 
 export const getMergedAiTutorCodeWithSource = (
   code: AiTutorCodeFile[],
@@ -184,14 +184,16 @@ export const getMergedAiTutorCodeWithSource = (
     };
   });
 
+  let anyFileChanged = false;
+
   // For each AI code file, find and replace the updated file if the file already exists in student code.
   // If the AI code file is a new file, add it to updatedSource.
   code.forEach((aiFile: AiTutorCodeFile) => {
     // First check active file is the same as the AI code file.
     const activeFile = getActiveFileForSource(source);
     if (activeFile?.name === aiFile.name) {
-      if (isUnchangedByAi(activeFile, aiFile)) {
-        return;
+      if (isChangedByAi(activeFile, aiFile)) {
+        anyFileChanged = true;
       }
       // Active file is the same as the AI code file - replace it.
       const aiTutorVersionFile: ProjectFile = {
@@ -211,8 +213,8 @@ export const getMergedAiTutorCodeWithSource = (
       f => f.name === aiFile.name
     );
     if (matchingFiles.length === 1) {
-      if (isUnchangedByAi(matchingFiles[0], aiFile)) {
-        return;
+      if (isChangedByAi(matchingFiles[0], aiFile)) {
+        anyFileChanged = true;
       }
       // One matching file found, replace it.
       updatedSource.files[matchingFiles[0].id] = {
@@ -252,9 +254,18 @@ export const getMergedAiTutorCodeWithSource = (
       };
       updatedSource.files[newFileId] = aiTutorVersionFile;
       aiTutorVersionFiles.push(aiTutorVersionFile);
+      // A file the project did not have is always a change.
+      anyFileChanged = true;
       return;
     }
   });
+
+  // A response that matches the project offers nothing to review. One with any
+  // change keeps every file, so its unchanged pages can still be previewed.
+  if (!anyFileChanged) {
+    aiTutorVersionFiles.length = 0;
+    return source;
+  }
 
   // Sort AI-updated files by name alphabetically.
   aiTutorVersionFiles.sort((a, b) => a.name.localeCompare(b.name));
