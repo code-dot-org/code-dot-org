@@ -2208,6 +2208,15 @@ describe('the World’s layers on a map', () => {
       );
     expect(sprites).toHaveLength(2);
     expect(sprites.every(({index}) => index > backdrop)).toBe(true);
+    // The Sky is behind the layer edited, so it is darkened: drawn apart
+    // and put on the stage in one draw, not through a filter per sprite.
+    const darkened = frame.findIndex(
+      call =>
+        call.method === 'drawImage' &&
+        call.args[0] instanceof HTMLCanvasElement,
+    );
+    expect(darkened).toBeGreaterThan(sprites[0].index);
+    expect(darkened).toBeLessThan(sprites[1].index);
   });
 });
 

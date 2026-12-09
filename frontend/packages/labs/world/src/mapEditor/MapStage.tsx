@@ -3166,6 +3166,18 @@ export const MapStage = ({
    * Plain, it is the place as the game would show it, which is what its
    * picture in the switcher is (specs/SHELL_FINISH_PLAN.md, step 1).
    */
+  const scratch = useRef<HTMLCanvasElement | null>(null);
+  /** A cleared-by-the-caller canvas of the stage's size, kept between paints. */
+  const scratchFor = (width: number, height: number) => {
+    scratch.current ??= document.createElement('canvas');
+    if (scratch.current.width !== width) {
+      scratch.current.width = width;
+    }
+    if (scratch.current.height !== height) {
+      scratch.current.height = height;
+    }
+    return scratch.current.getContext('2d') ?? undefined;
+  };
   const paint = (
     canvas: HTMLCanvasElement,
     view: View,
@@ -3181,10 +3193,12 @@ export const MapStage = ({
     if (canvas.height !== bh) {
       canvas.height = bh;
     }
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
+    const stageCtx = canvas.getContext('2d');
+    if (!stageCtx) {
       return;
     }
+    // Reassigned to a scratch canvas while a darkened layer is drawn.
+    let ctx = stageCtx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = OUTSIDE_BG;
@@ -3493,8 +3507,18 @@ export const MapStage = ({
         decorate && shaded
           ? layerShade(layers, placingLayer, layer.id)
           : {alpha: 1, brightness: 1};
-      ctx.filter =
-        shade.brightness < 1 ? `brightness(${shade.brightness})` : 'none';
+      // A canvas filter is rasterized once per draw, which is slow on a map
+      // of many placements: the layer is drawn apart and darkened in one go.
+      const apart = shade.brightness < 1 ? scratchFor(bw, bh) : undefined;
+      if (apart) {
+        apart.resetTransform();
+        apart.globalCompositeOperation = 'source-over';
+        apart.globalAlpha = 1;
+        apart.clearRect(0, 0, bw, bh);
+        apart.imageSmoothingEnabled = false;
+        apart.setTransform(s, 0, 0, s, view.x * dpr, view.y * dpr);
+        ctx = apart;
+      }
       ctx.globalAlpha = shade.alpha;
       drawSlot(mapLayerOf(map, layer.id).background);
       for (const actor of map.actors) {
@@ -3513,8 +3537,20 @@ export const MapStage = ({
           (open && actor.id !== open.id ? OUTSIDE_ALPHA : 1) * shade.alpha,
         );
       }
+      if (apart && scratch.current) {
+        apart.resetTransform();
+        apart.globalCompositeOperation = 'source-atop';
+        apart.globalAlpha = 1 - shade.brightness;
+        apart.fillStyle = '#000';
+        apart.fillRect(0, 0, bw, bh);
+        ctx = stageCtx;
+        ctx.save();
+        ctx.resetTransform();
+        ctx.globalAlpha = 1;
+        ctx.drawImage(scratch.current, 0, 0);
+        ctx.restore();
+      }
     }
-    ctx.filter = 'none';
     ctx.globalAlpha = 1;
     // THE OPENED SCROLL VIEW: the whole of what it holds, on a backing the
     // color of the stage, with the window's foot marked, since what is above
