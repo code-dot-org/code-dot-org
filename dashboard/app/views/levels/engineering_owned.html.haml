@@ -1,0 +1,7 @@
+%h1= "#{@level.name} is maintained by engineers"
+
+%p
+  = Level.standalone_partition_name?(@level.name) ? 'Standalone project levels' : 'UI test levels'
+  cannot be updated on levelbuilder. Changes are only made via pull requests. To request a change, reach out to the engineering team.
+
+%p= link_to 'View the level', level_path(@level)

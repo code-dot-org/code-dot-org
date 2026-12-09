@@ -527,14 +527,19 @@ class Level < ApplicationRecord
   # allowing them to be modified by the seed task. The throw halts a destroy and
   # is harmless during validation. See dashboard/config/PARTITIONS.md.
   def non_production_levels_are_immutable_on_levelbuilder
-    return unless rack_env?(:levelbuilder) && CDO.running_web_application?
-    return if [name, name_was].none? {|n| Level.ui_test_partition_name?(n) || Level.standalone_partition_name?(n)}
+    return unless immutable_on_levelbuilder?
     errors.add(
       :base,
       'UI test and standalone project levels cannot be changed on levelbuilder; ' \
         'they are maintained by engineers.'
     )
     throw :abort
+  end
+
+  # Standalone levels cannot be modified on levelbuilder.
+  def immutable_on_levelbuilder?
+    return false unless rack_env?(:levelbuilder) && CDO.running_web_application?
+    [name, name_was].any? {|n| Level.ui_test_partition_name?(n) || Level.standalone_partition_name?(n)}
   end
 
   def name_matches_at_most_one_partition
