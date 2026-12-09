@@ -1410,13 +1410,16 @@ export default class SpriteLab2Engine extends SpriteLab {
     const scoped = this.referencedImages
       ? filterAnimationsToNames(animationList, this.referencedImages)
       : animationList;
+    const trimmed = await trimAnimationListImages(scoped, {
+      keepNames: animationNames(animationList),
+      upscalePixelArt: true,
+    });
+    // destroy() can land during the trim; it nulls p5.
+    if (this.destroyed_ || !this.p5Wrapper.p5) {
+      return;
+    }
     const preloaded = await this.p5Wrapper.preloadSpriteImages(
-      loadedAnimations(
-        await trimAnimationListImages(scoped, {
-          keepNames: animationNames(animationList),
-          upscalePixelArt: true,
-        })
-      ),
+      loadedAnimations(trimmed),
       {multiFrame: true}
     );
     this.pruneUnusedPreloads_(scoped);
