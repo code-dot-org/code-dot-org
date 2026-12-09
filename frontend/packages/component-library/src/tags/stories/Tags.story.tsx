@@ -170,6 +170,20 @@ TagsWithHTMLTooltipContent.args = {
   className: 'test',
 };
 
+export const ColorsOfTags = SingleTemplate.bind({});
+ColorsOfTags.args = {
+  tagsList: [
+    {label: 'Default'},
+    {
+      label: 'Grey',
+      color: 'grey',
+      icon: {iconName: 'user-xmark', iconStyle: 'solid', placement: 'left'},
+    },
+    {label: 'Pink', color: 'pink'},
+  ],
+  size: 's',
+};
+
 export const TagsWithOnCloseProp = SingleTemplateWithTagState.bind({});
 TagsWithOnCloseProp.args = {
   size: 'm',

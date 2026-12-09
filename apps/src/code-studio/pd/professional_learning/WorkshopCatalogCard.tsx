@@ -50,9 +50,30 @@ const workshopStartText = (sessions: SessionInfo[]) => {
   return sessions.length > 1 ? `${first} +${sessions.length - 1}` : first;
 };
 
+// For screen readers, e.g. "K through 2, 5": the band shows grades only by color.
+const gradeRangesText = (gradeLevels: string[]) => {
+  const runs: string[][] = [];
+  ALL_GRADES.forEach((grade, i) => {
+    if (!gradeLevels.includes(grade)) {
+      return;
+    }
+    const lastRun = runs[runs.length - 1];
+    if (lastRun && lastRun[lastRun.length - 1] === ALL_GRADES[i - 1]) {
+      lastRun.push(grade);
+    } else {
+      runs.push([grade]);
+    }
+  });
+  return runs
+    .map(run =>
+      run.length === 1 ? run[0] : `${run[0]} through ${run[run.length - 1]}`
+    )
+    .join(', ');
+};
+
 function GradeBand({gradeLevels}: {gradeLevels: string[]}) {
   return (
-    <div className={style.gradeBand}>
+    <div className={style.gradeBand} aria-hidden>
       {ALL_GRADES.map(grade => (
         <div
           key={grade}
@@ -137,8 +158,9 @@ export default function WorkshopCatalogCard({
                 ariaLabel: seatsText,
                 tooltipContent: seatsText,
                 tooltipId: `workshop-${id}-seats`,
+                color: isFull ? 'grey' : 'default',
                 icon: {
-                  iconName: isFull ? 'users' : 'user-plus',
+                  iconName: isFull ? 'user-xmark' : 'user-plus',
                   iconStyle: 'solid',
                   placement: 'left',
                 },
@@ -151,6 +173,9 @@ export default function WorkshopCatalogCard({
             <Typography variant="overline3" className={style.gradesLabel}>
               For teachers of grades:
             </Typography>
+            <span className={style.visuallyHidden}>
+              {gradeRangesText(grade_levels)}
+            </span>
             <GradeBand gradeLevels={grade_levels} />
           </div>
         )}

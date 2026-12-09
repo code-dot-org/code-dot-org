@@ -6,6 +6,7 @@ import React, {useState} from 'react';
 import style from './workshopCatalogHeader.module.scss';
 
 interface WorkshopCatalogHeaderProps {
+  // the ZIP text field value
   zipCode: string;
   zipErrorMessage?: string;
   onZipCodeChange: (zipCode: string) => void;
@@ -14,6 +15,8 @@ interface WorkshopCatalogHeaderProps {
   regionalPartnerText: string;
   regionalPartnerName?: string;
   regionalPartnerInfo?: string;
+  // The ZIP the current partner was found for
+  regionalPartnerZip?: string | null;
 }
 
 export default function WorkshopCatalogHeader({
@@ -25,6 +28,7 @@ export default function WorkshopCatalogHeader({
   regionalPartnerText,
   regionalPartnerName,
   regionalPartnerInfo,
+  regionalPartnerZip,
 }: WorkshopCatalogHeaderProps) {
   const [showRPInfoDialog, setShowRPInfoDialog] = useState(false);
 
@@ -115,7 +119,7 @@ export default function WorkshopCatalogHeader({
                   color="secondary"
                   size="extraSmall"
                   id="rpContactLink"
-                  href={`/professional-learning/contact-regional-partner?zip=${zipCode}`}
+                  href={`/professional-learning/contact-regional-partner?zip=${regionalPartnerZip}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

@@ -5,6 +5,7 @@ import {queryParams, updateQueryParam} from '@cdo/apps/code-studio/utils';
 import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import {ZIP_REGEX} from '@cdo/apps/signUpFlow/signUpFlowConstants';
+import HttpClient from '@cdo/apps/util/HttpClient';
 
 import WorkshopCatalogCard from './WorkshopCatalogCard';
 import WorkshopCatalogEmptyState from './WorkshopCatalogEmptyState';
@@ -23,8 +24,7 @@ interface WorkshopCatalogProps {
   zipFromSchoolInfo?: string;
 }
 
-// The workshop catalog page behind the unified-workshop-catalog experiment:
-// one list of national and regional workshops from workshop_catalog_data
+// One list of national and regional workshops from workshop_catalog_data.
 export default function WorkshopCatalog({
   zipFromSchoolInfo,
 }: WorkshopCatalogProps) {
@@ -40,29 +40,26 @@ export default function WorkshopCatalog({
   // The ZIP the shown workshops were loaded for; the field may differ.
   const [workshopsZip, setWorkshopsZip] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const isSubmittingRef = useRef(false);
+  // Only the most recent request may update the page.
+  const latestRequestIdRef = useRef(0);
 
   const loadWorkshops = useCallback(
     async (zip: string | null, analyticsEvent: string) => {
-      if (isSubmittingRef.current) {
-        return;
-      }
-      isSubmittingRef.current = true;
+      const requestId = ++latestRequestIdRef.current;
+      const isStale = () => requestId !== latestRequestIdRef.current;
       setIsSubmitting(true);
       try {
         const url = zip
           ? `/professional-learning/workshop_catalog_data?zip=${zip}`
           : '/professional-learning/workshop_catalog_data';
-        const response = await fetch(url, {
+        const {
+          value: {regional_partner: partner, workshops: newWorkshops},
+        } = await HttpClient.fetchJson<WorkshopCatalogDataResponse>(url, {
           headers: {Accept: 'application/json'},
         });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
+        if (isStale()) {
+          return;
         }
-        const {
-          regional_partner: partner,
-          workshops: newWorkshops,
-        }: WorkshopCatalogDataResponse = await response.json();
 
         setLoadFailed(false);
         setWorkshops(newWorkshops);
@@ -85,15 +82,20 @@ export default function WorkshopCatalog({
           'number of national workshops': numNational,
         });
       } catch (error) {
+        if (isStale()) {
+          return;
+        }
         console.error('Error fetching workshop catalog data:', error);
         setLoadFailed(true);
         setWorkshops([]);
+        setWorkshopsZip(null);
         setRegionalPartnerText(LOAD_FAILURE_TEXT);
         setRegionalPartnerName('');
         setRegionalPartnerInfo('');
       } finally {
-        isSubmittingRef.current = false;
-        setIsSubmitting(false);
+        if (!isStale()) {
+          setIsSubmitting(false);
+        }
       }
     },
     []
@@ -123,9 +125,17 @@ export default function WorkshopCatalog({
 
   const renderWorkshops = () => {
     if (loadFailed) {
-      return <Typography variant="body2">{LOAD_FAILURE_TEXT}</Typography>;
+      return (
+        <Typography variant="body2" role="alert">
+          {LOAD_FAILURE_TEXT}
+        </Typography>
+      );
     }
-    if (!workshops || workshops.length === 0) {
+    // Render nothing until the first response; the Submit button shows it is loading.
+    if (workshops === null) {
+      return null;
+    }
+    if (workshops.length === 0) {
       return <WorkshopCatalogEmptyState zipSearched={!!workshopsZip} />;
     }
     return (
@@ -148,8 +158,11 @@ export default function WorkshopCatalog({
         regionalPartnerText={regionalPartnerText}
         regionalPartnerName={regionalPartnerName}
         regionalPartnerInfo={regionalPartnerInfo}
+        regionalPartnerZip={workshopsZip}
       />
-      <section className={style.workshops}>{renderWorkshops()}</section>
+      <section className={style.workshops} aria-busy={isSubmitting}>
+        {renderWorkshops()}
+      </section>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React from 'react';
 
@@ -38,17 +38,26 @@ const buildWorkshop = (id, name, national) => ({
 const NATIONAL_WORKSHOP = buildWorkshop(1, 'National Virtual Workshop', true);
 const REGIONAL_WORKSHOP = buildWorkshop(2, 'North Seattle Workshop', false);
 
-const stubFetch = ({partner = {}, workshops = [], ok = true} = {}) =>
-  jest.spyOn(window, 'fetch').mockResolvedValue({
-    ok,
-    status: ok ? 200 : 500,
-    json: () =>
-      Promise.resolve({
-        status: 'ok',
-        regional_partner: {name: null, additional_info: null, ...partner},
-        workshops,
-      }),
+const fakeResponse = ({partner = {}, workshops = [], ok = true} = {}) => ({
+  ok,
+  status: ok ? 200 : 500,
+  json: () =>
+    Promise.resolve({
+      status: 'ok',
+      regional_partner: {name: null, additional_info: null, ...partner},
+      workshops,
+    }),
+});
+
+const stubFetch = options =>
+  jest.spyOn(window, 'fetch').mockResolvedValue(fakeResponse(options));
+
+const submitZip = zip => {
+  fireEvent.change(screen.getByRole('textbox', {name: 'zipSearch'}), {
+    target: {value: zip},
   });
+  fireEvent.click(screen.getByRole('button', {name: 'submitZip'}));
+};
 
 const renderCatalog = (props = {}) =>
   render(<WorkshopCatalog zipFromSchoolInfo="" {...props} />);
@@ -57,7 +66,7 @@ describe('WorkshopCatalog', () => {
   let fetchStub;
 
   afterEach(() => {
-    fetchStub?.mockRestore();
+    jest.restoreAllMocks();
     updateQueryParam('zip', null, true);
     resetWindowLocation();
   });
@@ -109,10 +118,7 @@ describe('WorkshopCatalog', () => {
     renderCatalog();
     await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(1));
 
-    fireEvent.change(screen.getByRole('textbox', {name: 'zipSearch'}), {
-      target: {value: '11111'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'submitZip'}));
+    submitZip('11111');
 
     await screen.findByText('No regional partner found');
     expect(fetchStub).toHaveBeenLastCalledWith(
@@ -126,10 +132,7 @@ describe('WorkshopCatalog', () => {
     renderCatalog();
     await screen.findByText(NATIONAL_WORKSHOP.name);
 
-    fireEvent.change(screen.getByRole('textbox', {name: 'zipSearch'}), {
-      target: {value: '123'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'submitZip'}));
+    submitZip('123');
 
     screen.getByText('Invalid ZIP code');
     expect(screen.getByRole('textbox', {name: 'zipSearch'})).toHaveAttribute(
@@ -185,17 +188,70 @@ describe('WorkshopCatalog', () => {
     );
   });
 
+  it('shows nothing in the list until the first response arrives', async () => {
+    fetchStub = jest
+      .spyOn(window, 'fetch')
+      .mockReturnValue(new Promise(() => {}));
+    renderCatalog({zipFromSchoolInfo: '98122'});
+
+    await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText('No workshops found')).toBeNull();
+  });
+
+  it('shows the zip submitted while the first load is still running', async () => {
+    let resolveFirstLoad;
+    fetchStub = jest
+      .spyOn(window, 'fetch')
+      .mockReturnValueOnce(
+        new Promise(resolve => {
+          resolveFirstLoad = resolve;
+        })
+      )
+      .mockResolvedValueOnce(
+        fakeResponse({
+          partner: {name: REGIONAL_PARTNER},
+          workshops: [REGIONAL_WORKSHOP],
+        })
+      );
+    renderCatalog();
+    await waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(1));
+
+    // Submit is disabled while loading; Enter in the field still submits.
+    const zipField = screen.getByRole('textbox', {name: 'zipSearch'});
+    fireEvent.change(zipField, {target: {value: '98122'}});
+    fireEvent.keyDown(zipField, {key: 'Enter'});
+    await screen.findByText(REGIONAL_WORKSHOP.name);
+
+    await act(async () => {
+      resolveFirstLoad(fakeResponse({workshops: [NATIONAL_WORKSHOP]}));
+    });
+    screen.getByText(REGIONAL_PARTNER);
+    expect(screen.queryByText(NATIONAL_WORKSHOP.name)).toBeNull();
+  });
+
+  it('links Contact to the zip the partner was found for, not the edited field', async () => {
+    fetchStub = stubFetch({partner: {name: REGIONAL_PARTNER}});
+    renderCatalog({zipFromSchoolInfo: '98122'});
+    await screen.findByText(REGIONAL_PARTNER);
+
+    fireEvent.change(screen.getByRole('textbox', {name: 'zipSearch'}), {
+      target: {value: '11111'},
+    });
+
+    expect(screen.getByRole('link', {name: 'Contact'})).toHaveAttribute(
+      'href',
+      '/professional-learning/contact-regional-partner?zip=98122'
+    );
+  });
+
   it('reports a failed load', async () => {
     fetchStub = stubFetch({ok: false});
     jest.spyOn(console, 'error').mockImplementation(() => {});
     renderCatalog();
 
-    await waitFor(() =>
-      expect(
-        screen.getAllByText('Unable to load workshops. Please try again.')
-      ).toHaveLength(2)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to load workshops. Please try again.'
     );
-    console.error.mockRestore();
   });
 
   it('opens and closes the regional partner info dialog', async () => {

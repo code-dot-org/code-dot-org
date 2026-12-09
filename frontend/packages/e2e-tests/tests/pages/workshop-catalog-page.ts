@@ -4,13 +4,12 @@ import {WorkshopCatalogCardComponent} from '../components/workshop-catalog-card'
 
 import {BasePage} from './base-page';
 
-/** DCDO key that switches /professional-learning/workshops to this page. */
 export const UNIFIED_WORKSHOP_CATALOG_DCDO_KEY = 'unified-workshop-catalog';
 
 /**
  * Page object for the professional learning workshop catalog
- * (/professional-learning/workshops) with unified-workshop-catalog on: one
- * list of national and regional workshops. Reachable signed out.
+ * (/professional-learning/workshops) with unified-workshop-catalog on:
+ * one list of national and regional workshops. Reachable signed out.
  */
 export class WorkshopCatalogPage extends BasePage {
   readonly heading: Locator;
@@ -53,7 +52,6 @@ export class WorkshopCatalogPage extends BasePage {
     });
   }
 
-  /** Navigate to the catalog, optionally with ?zip=. */
   async gotoCatalog({zip}: {zip?: string} = {}): Promise<void> {
     const query = zip ? `?${new URLSearchParams({zip}).toString()}` : '';
     await this.page.goto(`/professional-learning/workshops${query}`);

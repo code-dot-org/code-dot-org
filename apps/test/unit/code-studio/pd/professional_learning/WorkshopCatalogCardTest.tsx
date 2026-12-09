@@ -87,6 +87,12 @@ describe('WorkshopCatalogCard', () => {
     screen.getByText('12');
   });
 
+  it('spells out the listed grades, which the band shows only by color', () => {
+    renderCard({grade_levels: ['K', '1', '2', '5', '9', '10']});
+
+    screen.getByText('K through 2, 5, 9 through 10');
+  });
+
   it('shows the first session and how many more follow it', () => {
     renderCard({sessions: [SESSION_1, SESSION_2]});
 

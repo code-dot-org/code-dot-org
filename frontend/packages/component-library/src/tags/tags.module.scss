@@ -40,6 +40,11 @@
   // Colors. The default tag keeps whatever the base rule sets. Each color is
   // doubled up on .tag so it outranks `.tags .tag` above, which sets a
   // background of its own, on specificity rather than on source order.
+  .tag.tag-grey {
+    background: var(--background-neutral-tertiary);
+    color: var(--text-neutral-secondary);
+  }
+
   .tag.tag-pink {
     background: var(--background-accent-pink-light);
     color: var(--text-accent-pink-secondary);
@@ -129,6 +134,16 @@
 
     // Repeated here because this brand gives every tag a border and colors the
     // label on the span itself, both more specific than the block above.
+    .tag.tag-grey {
+      background: var(--background-neutral-tertiary);
+      border-color: var(--border-neutral-secondary);
+      color: var(--text-neutral-secondary);
+
+      span {
+        color: var(--text-neutral-secondary);
+      }
+    }
+
     .tag.tag-pink {
       background: var(--background-accent-pink-light);
       border-color: var(--border-accent-pink-primary);
