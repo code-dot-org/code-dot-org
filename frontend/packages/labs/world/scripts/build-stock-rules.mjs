@@ -27,6 +27,8 @@ const RULES = [
   // Kart's own (`fixtures/kart`), and not on the shelf: it is the other half
   // of that project's Perspective effect.
   'floor',
+  // …and Kart's own too: what keeps its sky level under a camera that turns.
+  'sky',
   'zaps',
   'expires',
   'motion',

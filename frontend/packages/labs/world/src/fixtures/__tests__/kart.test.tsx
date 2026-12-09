@@ -135,4 +135,50 @@ describe('Kart', () => {
     expect(coins()).toBe(laid - 2);
     expect(text()).toBe('COINS 2');
   }, 60000);
+
+  it('holds its sky level over the top of the view, and slides it as the Driver turns', async () => {
+    const files = projectFiles(WORLD_SCENARIOS.kart.source);
+    const {world} = await compileProject(files);
+    const ofKind = (path: string) =>
+      [...world.actors].filter(actor => actor.type === refFor(files, path));
+    world.tick(1 / 60);
+    world.tick(1 / 60);
+    const [driver] = ofKind('actors/driver');
+    const [sky] = ofKind('actors/sky');
+    expect(sky.layer).toBe('sky');
+    const view = world.viewSize(driver);
+    // Nothing measures a picture here, and the rule waits for a size.
+    sky.set(IntrinsicSizeProperty, {x: 256, y: 32} as never);
+    const drawn = sky.get(IntrinsicSizeProperty);
+    // Big enough to reach 0.52 of the way down the view.
+    const big = (0.52 * view.y) / drawn.y;
+    const loop = (drawn.x * big) / 2;
+    // One loop of it covers the view, so half a loop's slide leaves no gap.
+    expect(loop).toBeGreaterThanOrEqual(view.x);
+    /** Where the sky is on the screen, from the view's middle. */
+    const seen = () => {
+      const turn = (-driver.get(RotationProperty) * Math.PI) / 180;
+      const at = sky.get(PositionProperty);
+      const from = driver.get(PositionProperty);
+      const x = at.x - from.x;
+      const y = at.y - from.y;
+      return {
+        across: x * Math.cos(turn) - y * Math.sin(turn),
+        down: x * Math.sin(turn) + y * Math.cos(turn),
+      };
+    };
+    for (const facing of [90, 100, 200, -30, 359]) {
+      driver.set(RotationProperty, facing);
+      world.tick(1 / 60);
+      // Turned as the camera is, so level on the screen.
+      expect(sky.get(RotationProperty)).toBe(driver.get(RotationProperty));
+      expect(sky.get(ScaleProperty).x).toBeCloseTo(big, 5);
+      const {across, down} = seen();
+      expect(down).toBeCloseTo(view.y * (0.52 / 2 - 0.5), 3);
+      // Two loops to a turn, a right turn sliding it left, within half a loop.
+      const through = (((((facing * 2) / 360 + 0.5) % 1) + 1) % 1) - 0.5;
+      expect(across).toBeCloseTo(-through * loop, 3);
+      expect(Math.abs(across)).toBeLessThanOrEqual(loop / 2);
+    }
+  }, 60000);
 });

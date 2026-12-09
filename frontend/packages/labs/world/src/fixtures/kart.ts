@@ -17,6 +17,9 @@
 //                 driver is always under it
 //   the count     is a Label on the Main Screen, which the driver writes its
 //                 coins on each time it collects one
+//   the sky       is a wide picture on a layer behind the track, placed by
+//                 the map; `Is a Sky` (sky.rule) holds it level and slides
+//                 it as the driver turns
 //   the horizon   is where the effect runs out of track to read: past the
 //                 drawn layer it reads nothing, and the sky shows through
 //
@@ -42,12 +45,15 @@ import type {EffectDocument} from '../effect/model/types';
 import {brightnessContrastEffect} from '../effect/stock/brightnessContrast';
 import {referenceToStock} from '../rules/ruleReference';
 import {floorRule} from '../rules/stock/floor';
+import {skyRule} from '../rules/stock/sky';
 import {TILE_SIZE, VIEWPORT_TILES} from '../runtime/viewport';
 
 import {me, vector} from './flappy';
 
 /** The layer the track is on, as the World states it. */
 export const TRACK_LAYER = 'track';
+/** The layer behind the track, which shows above the horizon. */
+export const SKY_LAYER = 'sky';
 /** How far away the track is drawn, so the view holds more of it to tip back. */
 export const TRACK_DEPTH = 8;
 
@@ -107,6 +113,8 @@ const spikes = lane
   );
 
 export const KART_ACTORS = [
+  // The map's own sky: another map places another, or none.
+  {...place('actors/sky', 'Sky', START.column, START.row), layer: SKY_LAYER},
   place('actors/driver', 'Driver', START.column, START.row),
   ...ring('Out', 0, TRACK_SIZE - 1),
   ...ring('In', INNER, TRACK_SIZE - 1 - INNER),
@@ -119,6 +127,8 @@ const KART_MAP = JSON.stringify(
     type: 'map',
     size: {width: TRACK_SIZE, height: TRACK_SIZE},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
+    // The sky's near hills: what shows where the track stops short of the sky.
+    backgroundColor: '#548470',
     layers: [
       {
         id: TRACK_LAYER,
@@ -459,6 +469,36 @@ const SPIKE_ACTOR = actorDocument({
   code: [standsUpAs('actors/spikePicture')],
 });
 
+/** Level over the top of the view, sliding as the Driver turns. */
+const SKY_ACTOR = actorDocument({
+  name: 'Sky',
+  sprite: 'skyline.png',
+  traits: ['Sky#IsASkyTrait'],
+  values: [
+    // Past where the view runs out of track, which is below the horizon.
+    {setter: 'world_set_Sky_ReachesProperty', type: 'number', value: 0.52},
+  ],
+  code: [
+    {
+      type: 'world_on_Space_CreatedEvent',
+      next: {
+        block: {
+          type: 'world_set_Sky_SeenFromProperty',
+          inputs: {
+            ACTOR: me(),
+            VALUE: {
+              block: {
+                type: 'world_actor_kind',
+                fields: {ACTOR: 'actors/driver'},
+              },
+            },
+          },
+        },
+      },
+    },
+  ],
+});
+
 /** A picture of something on the track, stood up where the floor shows it. */
 const standing = (name: string, sprite: string) =>
   actorDocument({name, sprite, traits: ['Floor#StandsOnAFloorTrait']});
@@ -766,6 +806,7 @@ const KART_SCREEN = JSON.stringify(
     tile: {width: TILE_SIZE, height: TILE_SIZE},
     worldMap: 'maps/track',
     worldLayers: [
+      {id: SKY_LAYER, name: 'Sky'},
       {id: TRACK_LAYER, name: 'Track', depth: TRACK_DEPTH},
       {id: 'main'},
       {id: STANDING_LAYER, name: 'Standing', order: 'view'},
@@ -869,6 +910,12 @@ export const KART_SPEC: ProjectSpec = {
       contents: SPIKE_ACTOR,
       folderId: 'actors',
     },
+    sky: {
+      name: 'sky.actor',
+      language: 'actor',
+      contents: SKY_ACTOR,
+      folderId: 'actors',
+    },
     coinPicture: {
       name: 'coinPicture.actor',
       language: 'actor',
@@ -910,6 +957,13 @@ export const KART_SPEC: ProjectSpec = {
       contents: floorRule,
       folderId: 'rules',
     },
+    // …and so is this: what keeps the sky level under a camera that turns.
+    skyRuleFile: {
+      name: 'sky.rule',
+      language: 'rule',
+      contents: skyRule,
+      folderId: 'rules',
+    },
     kartRuleFile: rule('kart'),
     inputRuleFile: rule('input'),
     collectRuleFile: rule('collect'),
@@ -921,7 +975,7 @@ export const KART_SPEC: ProjectSpec = {
       contents: serializeEffectDocument(brightnessContrastEffect),
       folderId: 'effects',
     },
-    ...starterSprites(['ship', 'wall', 'coin', 'spike', 'kartBack']),
+    ...starterSprites(['ship', 'wall', 'coin', 'spike', 'kartBack', 'skyline']),
   },
   open: ['main'],
 };

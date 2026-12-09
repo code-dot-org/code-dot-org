@@ -319,6 +319,9 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- The Driver on the track is unseen too. The **Kart** is its picture, ' +
       'and its own blocks lean it into a turn, hop it into a drift, brighten ' +
       'it as the boost charges, and shake it after a spike\n' +
+      '- The **Sky** is a wide picture on a layer behind the track, placed ' +
+      'by the map. **Is a Sky** (`sky.rule`) turns it with the driver, which ' +
+      'holds it level on the screen, and slides it as the driver turns\n' +
       '- The count is a **Label** on the Main Screen. The Driver sets its ' +
       'text each time it **collects**',
   },

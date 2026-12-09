@@ -169,6 +169,18 @@ Each step is checked in the browser on Kart.
   `react`: after everything has moved and before the camera aims. Its
   numbers default to Perspective's. `how far` is readable; `size` scales
   the picture; `fades from` and `gone by` repeat the effect's haze.
+- **The sky.** `skyline`, a stock picture eight cells wide that holds the
+  same scene twice, is the sprite of a Sky actor that the track map places
+  on a `sky` layer behind the track. Its rule, Is a Sky
+  (`scripts/rules/sky.mjs`), is Kart's own like Stands on a Floor, and is
+  not on the shelf. Each frame it takes the Driver's position and rotation,
+  which leaves it still and level under a camera that follows and turns
+  with the Driver, and slides across the view by the Driver's rotation,
+  wrapped to half a loop either way. `reaches` is how far down the view it
+  is scaled to cover, `loops` how many copies of the scene the picture
+  holds, `loops per turn` how many pass in a whole turn. The map owns it: a
+  Viewport holding another map shows that map's sky, or none. The engine
+  has no code for it.
 - **The coin count.** A Label on the Main Screen, over the Viewport. The
   Driver sets its text to the number of coins it holds each time it
   collects one.
@@ -203,6 +215,10 @@ OPEN:
   that eases or is confined would part them.
 - A value still holds an actor after it is removed; only `in this space`
   leaves it out.
+- The sky reads the Driver's rotation, as a standing picture does: a camera
+  that eases its turn would tilt it.
+- The sky is not at the layer's depth of 1 by any rule of its own; a `sky`
+  layer given another depth would scroll it.
 - A `view` layer is sorted the frame after an actor moves.
 - The map editor's stage orders a `view` layer by each placement's place,
   not its foot.
