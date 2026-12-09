@@ -13,6 +13,8 @@ export const getRosterSyncErrorMessage = (syncResult: LtiSectionSyncResult) => {
       return i18n.ltiSectionSyncDialogErrorNoSectionFound();
     case 'nrps_error':
       return i18n.ltiSectionSyncDialogError();
+    case 'sync_in_progress':
+      return i18n.ltiSectionSyncDialogErrorSyncInProgress();
     default:
       return syncResult.message
         ? syncResult.message

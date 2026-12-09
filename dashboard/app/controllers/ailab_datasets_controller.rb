@@ -66,6 +66,7 @@ class AilabDatasetsController < ApplicationController
     return ['Metadata: must be a JSON object'] unless parsed_metadata.is_a?(Hash)
     return ["Metadata: the name #{parsed_metadata['name'].inspect} is not the dataset ID"] unless parsed_metadata['name'] == params[:id]
     return ['Metadata: fields must be a list of objects'] unless metadata_fields.is_a?(Array) && metadata_fields.all?(Hash)
+    return ['Metadata: card must be an object'] unless parsed_metadata['card'].is_a?(Hash)
     []
   rescue JSON::ParserError
     ['Metadata: is not valid JSON']

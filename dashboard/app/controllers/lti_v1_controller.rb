@@ -274,8 +274,8 @@ class LtiV1Controller < ApplicationController
     JSON::JWT.decode(id_token, jwk_set)
   end
 
-  def render_sync_course_error(reason, status, error = nil, message: nil)
-    error_id = capture_sync_course_error_id(reason, message)
+  def render_sync_course_error(reason, status, error = nil, message: nil, report: true)
+    error_id = capture_sync_course_error_id(reason, message) if report
     Clients::LtiLogger.log_event(
       message,
       {
@@ -392,14 +392,20 @@ class LtiV1Controller < ApplicationController
     had_changes = false
     total_sections = 0
     total_students = 0
-    ActiveRecord::Base.transaction do
-      result = Services::Lti.sync_course_roster(lti_integration: lti_integration, lti_course: lti_course, nrps_sections: nrps_sections, current_user: current_user)
-      had_changes ||= !result[:changed].empty?
+    begin
+      # One sync per course at a time: overlapping syncs of a course deadlock and create duplicate rows.
+      lti_course.with_lock_nowait do
+        result = Services::Lti.sync_course_roster(lti_integration: lti_integration, lti_course: lti_course, nrps_sections: nrps_sections, current_user: current_user)
+        had_changes ||= !result[:changed].empty?
 
-      result[:changed].each_value do |section|
-        total_sections += 1
-        total_students += section[:size]
+        result[:changed].each_value do |section|
+          total_sections += 1
+          total_students += section[:size]
+        end
       end
+    rescue LockNowait::RowLocked
+      # Expected under load, so it is logged but not reported as an error.
+      return render_sync_course_error('Roster sync already in progress', :conflict, 'sync_in_progress', report: false)
     end
     metadata = {
       'number_of_sections' => total_sections,

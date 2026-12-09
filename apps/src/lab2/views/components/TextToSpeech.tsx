@@ -3,9 +3,9 @@ import classNames from 'classnames';
 import React, {useEffect, useState, MutableRefObject} from 'react';
 
 import {queryParams} from '@cdo/apps/code-studio/utils';
-import DCDO from '@cdo/apps/dcdo';
 import {useLocalization} from '@cdo/apps/localization';
 import {useBrowserTextToSpeech} from '@cdo/apps/sharedComponents/BrowserTextToSpeechWrapper';
+import {isBrowserTtsEnabledForLocale} from '@cdo/apps/util/BrowserTextToSpeech';
 import i18n from '@cdo/locale';
 
 import moduleStyles from './TextToSpeech.module.scss';
@@ -20,10 +20,6 @@ interface TextToSpeechProps {
 const usePause = queryParams('tts-play-pause') === 'true';
 const playIcon = (queryParams('tts-play-icon') as string) || 'volume';
 const stopIcon = (queryParams('tts-stop-icon') as string) || 'circle-stop';
-// If the list of enabled locales is set to true, enable all locales.
-const enabledLocales = DCDO.get('browser-tts-button-enabled-locales', []) as
-  | string[]
-  | boolean;
 
 /**
  * TextToSpeech play button.
@@ -51,10 +47,7 @@ const TextToSpeech: React.FunctionComponent<TextToSpeechProps> = ({
   // Determine, whenever the locale is set on the first time or updated, if the
   // text-to-speech engine is available for that locale.
   useEffect(() => {
-    setTtsButtonEnabled(
-      enabledLocales === true ||
-        (Array.isArray(enabledLocales) && enabledLocales.includes(locale))
-    );
+    setTtsButtonEnabled(isBrowserTtsEnabledForLocale(locale));
   }, [locale]);
 
   const playText = () => {
