@@ -1,4 +1,6 @@
+import animationList from '@cdo/apps/p5lab/redux/animationList';
 import SpriteLab2Engine from '@cdo/apps/p5lab/spritelab/lab2/SpriteLab2Engine';
+import {registerReducers, restoreRedux, stubRedux} from '@cdo/apps/redux';
 
 import createP5Wrapper from '../../../../util/gamelab/TestableP5Wrapper';
 import {sandboxDocumentBody} from '../../../../util/testUtils';
@@ -73,5 +75,51 @@ describe('SpriteLab2Engine preload after teardown', () => {
     engine.destroyed_ = true;
     engine.p5Wrapper.resetExecution();
     expect(pending).toBeInstanceOf(Promise);
+  });
+
+  // What SpriteLab2View's effect cleanup does on level navigation:
+  // destroy() -> reset() -> p5Wrapper.resetExecution() nulls p5.
+  const tearDownMidTrim = () => {
+    engine.destroyed_ = true;
+    engine.p5Wrapper.resetExecution();
+    finishTrim();
+  };
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  // The callers must also stop: initInterpreter reads p5.Sprite and throws
+  // "Cannot read properties of null (reading 'Sprite')" once p5 is gone.
+  describe('callers', () => {
+    beforeEach(() => {
+      // Set by the Code tab's Blockly in the real app.
+      global.Blockly = {JavaScript: {nameDB_: {}}};
+      stubRedux();
+      registerReducers({animationList});
+      engine.whenAnimationsAreReadyOrGivenUp_ = () => Promise.resolve();
+      jest.spyOn(engine, 'initInterpreter');
+    });
+
+    afterEach(() => {
+      delete global.Blockly;
+      restoreRedux();
+    });
+
+    it('first run: does not start the interpreter after teardown', async () => {
+      engine.onP5Preload();
+      await settle(); // now parked inside the trim
+      tearDownMidTrim();
+      await settle();
+
+      expect(engine.initInterpreter).not.toHaveBeenCalled();
+      expect(unhandled).toEqual([]);
+    });
+
+    it('rerun: does not start the interpreter after teardown', async () => {
+      const rerun = engine.doRerun_();
+      await settle(); // now parked inside the trim
+      tearDownMidTrim();
+
+      await expect(rerun).resolves.toBeUndefined();
+      expect(engine.initInterpreter).not.toHaveBeenCalled();
+    });
   });
 });
