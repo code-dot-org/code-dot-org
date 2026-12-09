@@ -197,7 +197,8 @@ def thumbnail(data, content_type)
     c.strip
     c.quality 85 unless content_type == 'image/png'
   end
-  image.to_blob
+  # Re-encoding an already well-compressed PNG can make it larger.
+  [image.to_blob, data].min_by(&:bytesize)
 end
 
 def rehost(url)
