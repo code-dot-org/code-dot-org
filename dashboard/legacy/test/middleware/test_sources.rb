@@ -881,7 +881,7 @@ class SourcesTest < FilesApiTestBase
   def test_rejects_source_nested_deeper_than_the_limit
     file_headers = {'CONTENT_TYPE' => 'application/json'}
 
-    # 500 blocks nest 1003 levels deep, past ShareFiltering::JSON_MAX_DEPTH.
+    # 500 blocks nest 1003 levels deep, past ProjectJson::MAX_DEPTH.
     @api.put_object(MAIN_JSON, main_json_with_stack(500), file_headers)
     assert_equal 413, last_response.status
 
@@ -893,7 +893,7 @@ class SourcesTest < FilesApiTestBase
     # the one this test is about.
     DCDO.stubs(:get).with('s3_timeout', 15).returns(15)
     DCDO.stubs(:get).with('s3_slow_request', 15).returns(15)
-    DCDO.stubs(:get).with('share_filtering_blockly_json_max_depth', ShareFiltering::JSON_MAX_DEPTH).returns(100)
+    DCDO.stubs(:get).with('share_filtering_blockly_json_max_depth', ProjectJson::MAX_DEPTH).returns(100)
     file_headers = {'CONTENT_TYPE' => 'application/json'}
 
     @api.put_object(MAIN_JSON, main_json_with_stack(60), file_headers)

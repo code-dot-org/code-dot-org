@@ -1,3 +1,5 @@
+require 'cdo/project_json'
+
 # Internal playtest-review page (project validators only): the most recently
 # used Sprite Lab in Lab2 projects, each with every AI-generated image and
 # the prompt that made it. The assets bucket is versioned, so deleted and
@@ -88,7 +90,7 @@ class SpritelabLab2ImagesReviewController < ApplicationController
   # Parses a manifest into {asset filename => animation props}.
   private def animation_entries(manifest_json)
     manifest = begin
-      JSON.parse(manifest_json)
+      ProjectJson.parse(manifest_json)
     rescue JSON::ParserError
       nil
     end
