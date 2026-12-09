@@ -301,7 +301,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
     instructions:
       '## Kart\n\nUp to drive, down to brake, left and right to steer. Hold ' +
       'space in a turn to drift, and let go for a boost. Round the island ' +
-      'and back; spikes stop you.\n\n' +
+      'and back; spikes stop you, and the corner counts your coins.\n\n' +
       '- The Driver **Drives Like a Kart** (`kart.rule`): a top speed, ' +
       'steering that needs speed, and grip that pulls a slide straight\n' +
       '- The circuit is a top-down map on the **Track** layer, at depth 8, ' +
@@ -318,7 +318,9 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'coin covers a far one\n' +
       '- The Driver on the track is unseen too. The **Kart** is its picture, ' +
       'and its own blocks lean it into a turn, hop it into a drift, brighten ' +
-      'it as the boost charges, and shake it after a spike',
+      'it as the boost charges, and shake it after a spike\n' +
+      '- The count is a **Label** on the Main Screen. The Driver sets its ' +
+      'text each time it **collects**',
   },
   jetpack: {
     name: 'Jetpack',

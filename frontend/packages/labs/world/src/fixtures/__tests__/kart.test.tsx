@@ -115,4 +115,24 @@ describe('Kart', () => {
     run(0.5);
     expect(apart()).toBeCloseTo(resting, 3);
   }, 60000);
+
+  it('counts the Driver\u2019s coins on the screen', async () => {
+    const files = projectFiles(WORLD_SCENARIOS.kart.source);
+    const {world, modules} = await compileProject(files);
+    const score = [...world.actors].find(actor => actor.id === 'Score')!;
+    const text = () => score.get(modules['actors/label'].TextProperty as never);
+    const coins = () =>
+      [...world.actors].filter(
+        actor => actor.type === refFor(files, 'actors/coin'),
+      ).length;
+    world.tick(1 / 60);
+    expect(text()).toBe('COINS 0');
+    const laid = coins();
+    world.setInput(['up arrow']);
+    for (let tick = 0; tick < 120 && coins() > laid - 2; tick++) {
+      world.tick(1 / 60);
+    }
+    expect(coins()).toBe(laid - 2);
+    expect(text()).toBe('COINS 2');
+  }, 60000);
 });

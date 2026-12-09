@@ -15,6 +15,8 @@
 //   the kart      is a picture on the Main Screen, over the Viewport, so it
 //                 never scrolls; the camera follows the driver, so the
 //                 driver is always under it
+//   the count     is a Label on the Main Screen, which the driver writes its
+//                 coins on each time it collects one
 //   the horizon   is where the effect runs out of track to read: past the
 //                 drawn layer it reads nothing, and the sky shows through
 //
@@ -688,6 +690,47 @@ const DRIVER_ACTOR = actorDocument({
         },
       },
     },
+    // The score: how many coins it holds, written on the screen's Label.
+    {
+      type: 'world_on_Collection_CollectsEvent',
+      next: {
+        block: {
+          type: 'world_set_ActorsLabel_TextProperty',
+          inputs: {
+            ACTOR: kind('actors/label'),
+            VALUE: {
+              block: {
+                type: 'text',
+                fields: {TEXT: 'COINS '},
+                inputs: {
+                  ADD: {
+                    block: {
+                      type: 'world_as_text',
+                      inputs: {
+                        VALUE: {
+                          block: {
+                            type: 'world_count_of_kind',
+                            fields: {TYPE: 'actors/coin'},
+                            inputs: {
+                              LIST: {
+                                block: {
+                                  type: 'world_get_Collection_CollectedProperty',
+                                  inputs: {ACTOR: me()},
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
     {
       type: 'world_on_Collisions_StartsTouchingEvent',
       fields: {FILTER0: 'actors/spike'},
@@ -713,7 +756,7 @@ const SCREEN = VIEWPORT_TILES * TILE_SIZE;
 
 /**
  * The Main Screen: the Viewport docked to all of it, its camera following
- * the driver and turning with it; and over it, low and in the middle, the kart.
+ * the driver and turning with it; and over it, in a corner, the coin count.
  */
 const KART_SCREEN = JSON.stringify(
   {
@@ -751,6 +794,14 @@ const KART_SCREEN = JSON.stringify(
               value: 'true',
             },
           ],
+        },
+      },
+      {
+        type: 'actors/label',
+        id: 'Score',
+        properties: {
+          positional: {position: {x: TILE_SIZE * 1.5, y: TILE_SIZE / 2}},
+          Label: {text: 'COINS 0'},
         },
       },
     ],

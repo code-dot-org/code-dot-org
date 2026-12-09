@@ -147,8 +147,10 @@ Each step is checked in the browser on Kart.
   Drive, whose `how fast … is going forward` it uses. It keeps one speed,
   along the nose, and moves it toward what the pedals ask at that pedal's
   rate. The rest of the velocity is the slide; grip takes a share each
-  frame and adds it to the forward speed, so a turn or a drift costs none.
-  Eating the slide instead stalled the kart in a long turn. `speed`,
+  frame and turns it into forward speed at the same total speed, so a turn
+  or a drift neither costs speed nor adds any. Eating the slide stalled the
+  kart in a long turn; adding it to the forward speed as it was sped the
+  kart up through every turn, without limit. `speed`,
   `drifting` and `charge` are readable; `starts drifting` and `boosts` are
   events. Its lesson is `motion/drag`'s, which now unlocks both.
 - **The kart.** `kartBack`, a stock sheet of five poses
@@ -167,6 +169,9 @@ Each step is checked in the browser on Kart.
   `react`: after everything has moved and before the camera aims. Its
   numbers default to Perspective's. `how far` is readable; `size` scales
   the picture; `fades from` and `gone by` repeat the effect's haze.
+- **The coin count.** A Label on the Main Screen, over the Viewport. The
+  Driver sets its text to the number of coins it holds each time it
+  collects one.
 - **Kart's pictures.** Coin and Spike are at opacity 0 and each, when
   created, adds a Coin Picture or Spike Picture, moves it to the
   Standing layer and tells it what it stands for and that it is seen from
