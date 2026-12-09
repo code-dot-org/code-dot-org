@@ -899,6 +899,11 @@ module SharedConstants
     SPRITELAB_ASK_AI: "spritelab-ask-ai",
   }
 
+  # Prompts the adaptive shell may fetch; AdaptivePromptsController maps each to a Langfuse prompt.
+  ADAPTIVE_PROMPT_KEYS = {
+    STEP_INSTRUCTIONS: "step-instructions",
+  }.freeze
+
   AI_CHAT_READ_TIMEOUTS = {
     AI_CHAT_CLIENT_TYPES[:AI_CHAT_LAB] => 30,
     AI_CHAT_CLIENT_TYPES[:AI_TUTOR] => 30,

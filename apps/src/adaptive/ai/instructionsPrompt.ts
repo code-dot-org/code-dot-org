@@ -1,6 +1,7 @@
 import {z} from 'zod';
 
 import {hashString} from '@cdo/apps/utils';
+import {AdaptivePromptKeys} from '@cdo/generated-scripts/sharedConstants';
 
 import {reportAdaptiveError} from '../observability';
 import {Checkpoint, LevelStep, Pathway, PathwayProjectInfo} from '../types';
@@ -11,7 +12,8 @@ import {PromptVariables, compilePrompt} from './langfuse/compilePrompt';
 import {LangfusePromptTemplate, PromptKey} from './langfuse/prompt';
 import {LangfusePromptRef} from './langfuse/trace';
 
-export const INSTRUCTIONS_PROMPT_KEY: PromptKey = 'step-instructions';
+export const INSTRUCTIONS_PROMPT_KEY: PromptKey =
+  AdaptivePromptKeys.STEP_INSTRUCTIONS;
 
 /** Version 1, which compiles to the pre-Langfuse prompt so saved inputsHashes still match. */
 export const INSTRUCTIONS_PROMPT_FALLBACK = [

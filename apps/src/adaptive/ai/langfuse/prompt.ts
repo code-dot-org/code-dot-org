@@ -1,4 +1,5 @@
 import HttpClient from '@cdo/apps/util/HttpClient';
+import {AdaptivePromptKeys} from '@cdo/generated-scripts/sharedConstants';
 
 import {
   countAdaptive,
@@ -9,8 +10,8 @@ import {withTimeout} from '../withTimeout';
 
 import {LangfusePromptRef} from './trace';
 
-/** Must match AdaptivePromptsController::PROMPTS. */
-export type PromptKey = 'step-instructions';
+export type PromptKey =
+  (typeof AdaptivePromptKeys)[keyof typeof AdaptivePromptKeys];
 
 export interface LangfusePromptTemplate extends LangfusePromptRef {
   text: string;

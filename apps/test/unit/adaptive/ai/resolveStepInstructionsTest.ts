@@ -219,12 +219,14 @@ describe('resolveStepInstructions', () => {
     expect(mockFetchTemplate).toHaveBeenCalledWith('step-instructions', 1);
   });
 
-  it('uses the fallback template without asking when the shell has no level', async () => {
-    mockGenerate.mockResolvedValue({});
-    await resolve({aichatContext: {...context, currentLevelId: null}}).result;
+  it('shows the authored text and generates nothing when the shell has no level', async () => {
+    const {result} = resolve({
+      aichatContext: {...context, currentLevelId: null},
+    });
 
+    expect(await result).toBe('Authored.');
     expect(mockFetchTemplate).not.toHaveBeenCalled();
-    expect(mockGenerate).toHaveBeenCalledTimes(1);
+    expect(mockGenerate).not.toHaveBeenCalled();
   });
 
   it('compiles the Langfuse template, links the trace to its version, and saves its hash', async () => {

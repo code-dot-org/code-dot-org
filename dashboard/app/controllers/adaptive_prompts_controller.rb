@@ -3,7 +3,7 @@ class AdaptivePromptsController < ApplicationController
   before_action :authenticate_user!
 
   PROMPTS = {
-    'step-instructions' => 'adaptive/step-instructions',
+    SharedConstants::ADAPTIVE_PROMPT_KEYS[:STEP_INSTRUCTIONS] => 'adaptive/step-instructions',
   }.freeze
   HIT_TTL = 60.minutes
   # Misses are cached too, so a down Langfuse costs a request a minute, not one per page load.

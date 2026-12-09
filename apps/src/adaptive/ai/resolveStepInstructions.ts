@@ -77,12 +77,12 @@ export async function resolveStepInstructions({
     return generatedInstructions?.instructions ?? authoredInstructions;
   }
   if (sources === undefined) return authoredInstructions;
-  if (!isAdaptiveAiAvailable()) {
+  const levelId = aichatContext.currentLevelId;
+  if (!isAdaptiveAiAvailable() || levelId === null) {
     sendAiStaticFallbackUsed('instructions', 'aiUnavailable', checkpoint, step);
     return authoredInstructions;
   }
 
-  const levelId = aichatContext.currentLevelId;
   const {prompt, templateHash, langfusePrompt} = buildInstructionsPrompt(
     {
       pathway,
@@ -91,9 +91,7 @@ export async function resolveStepInstructions({
       project: {...projectInfo, sourceCode: summarizeProjectFiles(sources)},
       fallback: authoredInstructions,
     },
-    levelId === null
-      ? undefined
-      : await fetchPromptTemplate(INSTRUCTIONS_PROMPT_KEY, levelId)
+    await fetchPromptTemplate(INSTRUCTIONS_PROMPT_KEY, levelId)
   );
   const inputsHash = generateInputsHash(prompt);
   const sendGenerated = (result: {
