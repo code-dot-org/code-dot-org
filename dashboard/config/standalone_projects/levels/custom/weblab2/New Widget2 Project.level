@@ -1,0 +1,15 @@
+<Weblab2>
+  <config><![CDATA[{
+  "game_id": 74,
+  "created_at": "2026-12-09T00:00:00.000Z",
+  "level_num": "custom",
+  "user_id": 6959,
+  "properties": {
+    "encrypted": "false",
+    "ai_tutor_available": "true",
+    "long_instructions": "**This level is only the page that the widget2 editor runs on.** It is not a widget.\n\nTo create or edit a widget2, go to the [Widget2 library](/widget2). Changes made here will **not** update any widget."
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-09T00:00:00.000Z\",\"changed\":[\"cloned from \\\"New Web Lab 2 Project\\\"\"],\"cloned_from\":\"New Web Lab 2 Project\"}]"
+}]]></config>
+</Weblab2>

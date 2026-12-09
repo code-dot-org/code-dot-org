@@ -231,7 +231,6 @@ class LevelsController < ApplicationController
   # Expects params[:type] which can be either 'toolbox_blocks' or 'start_blocks'
   # Javalab also uses this route to edit starter code, and sets the type param
   # to 'start_sources'.
-  # Widget2 also uses this route to edit widget2 starter code, with type "widget2_sources'.
   def edit_blocks
     type = params[:type]
     blocks_xml = @level.properties[type].presence || @level[type] || EMPTY_XML
@@ -690,8 +689,6 @@ class LevelsController < ApplicationController
   # changed by pull request, never from levelbuilder's web application.
   private def refuse_engineering_owned_level_edits
     return unless @level&.immutable_on_levelbuilder?
-    # The widget2 editor borrows a project level's page and saves elsewhere.
-    return if action_name == 'edit_blocks' && params[:type] == WIDGET2_SOURCES_TYPE
 
     if request.get?
       render :engineering_owned, status: :forbidden

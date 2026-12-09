@@ -1,15 +1,22 @@
 module Widget2Helper
   WIDGET2_BASE_DIRECTORY = "#{Rails.root}/config/widget2".freeze
-  # The edit_blocks type under which a project level's page edits a widget2.
+  # The edit_blocks mode in which Web Lab 2 edits a widget2 instead of a level.
   WIDGET2_SOURCES_TYPE = 'widget2_sources'.freeze
+  # The level whose page the widget2 editor renders. Nothing is saved to it;
+  # its start sources are what a widget2 with no files yet opens on.
+  WIDGET2_HOST_LEVEL_NAME = 'New Widget2 Project'.freeze
 
   # Ids and source names are single path segments: a separator or ".." would escape the
   # widget2 tree.
   WIDGET2_ID_PATTERN = /\A[a-z0-9][a-z0-9_-]*\z/
   WIDGET2_SOURCE_NAME_PATTERN = /\A[A-Za-z0-9][A-Za-z0-9_-]*\.(html|css|js|json)\z/
 
-  def valid_widget2_id?(widget2_id)
+  def self.valid_widget2_id?(widget2_id)
     WIDGET2_ID_PATTERN.match?(widget2_id.to_s)
+  end
+
+  def valid_widget2_id?(widget2_id)
+    Widget2Helper.valid_widget2_id?(widget2_id)
   end
 
   # Retrieve widget2 sources from the file system.  Returns nil when there are none to
@@ -85,8 +92,7 @@ module Widget2Helper
   # Returns the edit URL for a widget2.
   private def get_widget2_edit_url(widget2_id)
     check_widget2_id!(widget2_id)
-    new_weblab2_project_level_id = Level.find_by_name("New Web Lab 2 Project")&.id
-    "/levels/#{new_weblab2_project_level_id}/edit_blocks/#{WIDGET2_SOURCES_TYPE}?widget2=#{widget2_id}"
+    "/widget2/#{widget2_id}/edit"
   end
 
   private def get_widget2_directory(widget2_id)

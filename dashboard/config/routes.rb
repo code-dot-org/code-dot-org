@@ -456,6 +456,11 @@ Dashboard::Application.routes.draw do
       member do
         get 'get_rubric'
         get 'embed_level'
+        # The widget2 editor's old address; see Widget2Controller#edit.
+        get 'edit_blocks/widget2_sources', to: redirect {|_, request|
+          id = request.params[:widget2]
+          Widget2Helper.valid_widget2_id?(id) ? "/widget2/#{id}/edit" : '/widget2'
+        }
         get 'edit_blocks/:type', to: 'levels#edit_blocks', as: 'edit_blocks'
         get 'edit_exemplar', to: 'levels#edit_exemplar', as: 'edit_exemplar'
         get 'build_quiz_questions'
@@ -1430,6 +1435,7 @@ Dashboard::Application.routes.draw do
     get '/form/:path', to: 'foorm/simple_survey_forms#show'
 
     get 'widget2', to: 'widget2#index'
+    get 'widget2/:widget2_id/edit', to: 'widget2#edit'
     post 'widget2/:widget2_id/update_code', to: 'widget2#update_code'
     post 'widget2/new', to: 'widget2#new'
 

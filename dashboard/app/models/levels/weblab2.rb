@@ -99,6 +99,9 @@ class Weblab2 < Level
       properties_camelized[:usesProjects] = false
     end
 
+    # The widget2 editor borrows this level's page; its instructions describe the level, not the widget2.
+    properties_camelized.delete('longInstructions') if widget2_start_sources
+
     # And if this is a widget2 level, then show it as a widget.
     if properties.dig("widget2", "id")
       properties_camelized[:widgetView] = true

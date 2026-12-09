@@ -13,6 +13,12 @@ under `scripts/`.
 
 Their naming and partition rules are in `dashboard/config/PARTITIONS.md`.
 
+One level here is not behind `/projects/<key>` and has no entry in
+`standalone_projects.yml`: `New Widget2 Project`, the level whose page the
+widget2 editor (`/widget2/<id>/edit`) renders. It lives in this partition
+because the editor must work in every environment and writers must not be able
+to change it. Its start sources are what a new widget2 opens on.
+
 ## Adding a project
 
 Work locally with `levelbuilder_mode` on. Following the naming rules puts each
