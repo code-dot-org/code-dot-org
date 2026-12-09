@@ -11,10 +11,6 @@ import React, {
 import {AnyAction} from 'redux';
 
 import {
-  GUIDE_BOTTOM_OFFSET_PX,
-  GUIDE_RIGHT_OFFSET_PX,
-} from '@cdo/apps/lab2/views/components/guide/Guide';
-import {
   isPickingLocation,
   selectLocation,
   updateLocation,
@@ -68,21 +64,6 @@ const CROSS_SIZE = {
 const PREVIEW_CROSS_GAP = 2 * MARGIN;
 // The preview column's share of the browser's width.
 const PREVIEW_WIDTH_SHARE = 1 / 3;
-// Under PREVIEW_MIN_PX the column widens, up to the max share, and the
-// instructions move beside the box.
-const PREVIEW_MIN_PX = 200;
-const PREVIEW_WIDTH_MAX_SHARE = 0.45;
-const BESIDE_TEXT_MIN_PX = 260;
-const BESIDE_BOX_MIN_PX = 280;
-// A student can read beside a small preview, not beside no text.
-const BELOW_MIN_PX = 150;
-const CARD_BORDER_PX = 1;
-// Under this height the instructions take the blocks' smaller type.
-const COMPACT_BELOW_PX = 560;
-// The column's two cards' inset from its edges and from each other.
-const CARD_GAP = 12;
-// While playing the instructions' card narrows so the game can center.
-const PLAY_CARD_WIDTH_PX = BESIDE_TEXT_MIN_PX;
 // The box's slide between its two placements, and the fade of whatever
 // appears in place.
 const SLIDE_MS = 450;
@@ -113,80 +94,19 @@ function centeredIn(area: Size): Placement {
 }
 
 /**
- * Where the play view goes in an overlay of `size`, clear of a guide hung
- * from a bottom corner: centered when that clears the guide, else beside or
- * above it, whichever leaves the box bigger. `reserveBelow` is room kept
- * under the box (the play bar).
+ * The box centered and scaled to fill the part of `size` that is left after
+ * `reserveBelow` is kept clear under the box and `reserveLeft` to its left.
  */
 export function playPlacement(
   size: Size,
-  guideSize?: {width: number; height: number} | null,
   reserveBelow = 0,
-  reserveLeft = 0,
-  guideSide: 'left' | 'right' = 'right'
+  reserveLeft = 0
 ): Placement {
-  if (reserveLeft) {
-    // Place within the area right of the reserve, then shift back.
-    const inner = playPlacement(
-      {w: size.w - reserveLeft, h: size.h},
-      guideSize,
-      reserveBelow,
-      0,
-      guideSide
-    );
-    return {...inner, x: inner.x + reserveLeft};
-  }
-  const whole = centeredIn({w: size.w, h: size.h - reserveBelow});
-  if (!guideSize) {
-    return whole;
-  }
-  const guideTop = size.h - guideSize.height - GUIDE_BOTTOM_OFFSET_PX;
-  const clearsAbove =
-    whole.y + CANVAS * whole.scale + reserveBelow <= guideTop - MARGIN;
-  // Beside the guide: as near the center as clearing it allows, not centered
-  // in the room left, which would push the box further out.
-  if (guideSide === 'left') {
-    // The guide hangs from the left: the box clears it to its right.
-    const guideRight = GUIDE_RIGHT_OFFSET_PX + guideSize.width;
-    if (whole.x >= guideRight + MARGIN || clearsAbove) {
-      return whole;
-    }
-    const inner = centeredIn({
-      w: size.w - guideRight - MARGIN,
-      h: size.h - reserveBelow,
-    });
-    const beside = {
-      ...inner,
-      x: Math.max((size.w - CANVAS * inner.scale) / 2, guideRight + MARGIN),
-    };
-    const above = centeredIn({
-      w: size.w,
-      h: guideTop - MARGIN - reserveBelow,
-    });
-    return above.scale > beside.scale ? above : beside;
-  }
-  const guideLeft = size.w - guideSize.width - GUIDE_RIGHT_OFFSET_PX;
-  const clearsGuide =
-    whole.x + CANVAS * whole.scale <= guideLeft - MARGIN || clearsAbove;
-  if (clearsGuide) {
-    return whole;
-  }
-  const inner = centeredIn({
-    w: guideLeft - MARGIN,
+  const placement = centeredIn({
+    w: size.w - reserveLeft,
     h: size.h - reserveBelow,
   });
-  const beside = {
-    ...inner,
-    x: Math.min(
-      (size.w - CANVAS * inner.scale) / 2,
-      guideLeft - MARGIN - CANVAS * inner.scale
-    ),
-  };
-  const above = centeredIn({
-    w: size.w,
-    h: guideTop - MARGIN - reserveBelow,
-  });
-  return above.scale > beside.scale ? above : beside;
+  return {...placement, x: placement.x + reserveLeft};
 }
 
 type PlayLayout = {box: Placement; cross: {x: number; y: number} | null};
@@ -200,44 +120,26 @@ type PlayLayout = {box: Placement; cross: {x: number; y: number} | null};
  */
 export function playLayout(
   size: Size,
-  guideSize: {width: number; height: number} | null,
-  guideSide: 'left' | 'right',
   reserveBottom: number,
   cross: Size | null
 ): PlayLayout {
   if (!cross) {
-    return {
-      box: playPlacement(size, guideSize, reserveBottom, 0, guideSide),
-      cross: null,
-    };
+    return {box: playPlacement(size, reserveBottom), cross: null};
   }
-  // Beside: the box centered as it would be alone. When the room right of
-  // it is too narrow for the cross, the box gives that room up on both
-  // sides, so it stays centered; the guide, hung from the stage's corner,
-  // then stands that much nearer the narrowed edge.
+  // With the cross beside the box, the box is centered as it would be with
+  // no cross. When the room right of the box is narrower than the cross
+  // plus its margins, the stage is narrowed by that width on each side
+  // before the box is placed, so the box stays centered.
   const edge = cross.w + 2 * MARGIN;
-  let beside = playPlacement(size, guideSize, reserveBottom, 0, guideSide);
+  let beside = playPlacement(size, reserveBottom);
   if (size.w - (beside.x + CANVAS * beside.scale) < edge) {
-    const guideIn =
-      guideSize && guideSize.width > edge
-        ? {...guideSize, width: guideSize.width - edge}
-        : null;
     const inner = playPlacement(
       {w: size.w - 2 * edge, h: size.h},
-      guideIn,
-      reserveBottom,
-      0,
-      guideSide
+      reserveBottom
     );
     beside = {...inner, x: inner.x + edge};
   }
-  const stacked = playPlacement(
-    size,
-    guideSize,
-    reserveBottom + cross.h + MARGIN,
-    0,
-    guideSide
-  );
+  const stacked = playPlacement(size, reserveBottom + cross.h + MARGIN);
   if (stacked.scale > beside.scale) {
     const boxSide = CANVAS * stacked.scale;
     return {
@@ -268,19 +170,15 @@ export function playLayout(
 export function playLayoutClearOf(
   corner: Size | null,
   size: Size,
-  guideSize: {width: number; height: number} | null,
-  guideSide: 'left' | 'right',
   reserveBottom: number,
   cross: Size | null
 ): PlayLayout {
-  const layout = playLayout(size, guideSize, guideSide, reserveBottom, cross);
+  const layout = playLayout(size, reserveBottom, cross);
   if (!corner || layout.box.x >= corner.w || layout.box.y >= corner.h) {
     return layout;
   }
   const lowered = playLayout(
     {w: size.w, h: size.h - corner.h},
-    guideSize,
-    guideSide,
     reserveBottom,
     cross
   );
@@ -318,8 +216,6 @@ interface PlayspaceProps {
   arrows?: React.ReactNode;
   // Across the top of the column in preview; the box is placed under it.
   columnHeader?: React.ReactNode;
-  // Under the bar in preview; the preview shrinks to leave it BELOW_MIN_PX.
-  below?: React.ReactNode;
   /** Which edge the preview column sits at; the code keeps the rest. */
   side?: 'left' | 'right';
   /** The column's share of the browser's width; PREVIEW_WIDTH_SHARE
@@ -350,7 +246,6 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
   bottomBar,
   arrows,
   columnHeader,
-  below,
   side = 'right',
   columnShare = PREVIEW_WIDTH_SHARE,
   onColumnWidth,
@@ -396,24 +291,6 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
   const overlayRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({w: 0, h: 0});
-  // The height the docked instructions need, from their content.
-  const [belowNeed, setBelowNeed] = useState(0);
-  const belowObserver = useRef<ResizeObserver | null>(null);
-  const belowContentRef = useCallback((el: HTMLDivElement | null) => {
-    belowObserver.current?.disconnect();
-    belowObserver.current = null;
-    // The last need stands while the card is away: a stale number beats a
-    // 0 that shrinks the card for a frame.
-    if (!el || typeof ResizeObserver === 'undefined') {
-      return;
-    }
-    const observer = new ResizeObserver(entries => {
-      setBelowNeed(Math.ceil(entries[0].contentRect.height));
-    });
-    observer.observe(el);
-    belowObserver.current = observer;
-  }, []);
-  useEffect(() => () => belowObserver.current?.disconnect(), []);
   // The bar at the stage's foot is measured, because its buttons stack in
   // a narrow column and the bar grows taller to hold them.
   const [bottomBarHeight, setBottomBarHeight] = useState(FOOT_BAR_PX);
@@ -624,127 +501,31 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
     return () => observer.disconnect();
   }, [playClearOfId, size]);
 
-  // Worked out in every mode: while playing, the card keeps the place the
-  // editing view gave it. The browser's width, not the playspace's: the
-  // panels left of the workspace count against the code, not the preview.
+  // The column is a share of the browser's width, not of the playspace's,
+  // so a panel left of the workspace takes its width from the code
+  // workspace and the preview column keeps its width.
   const browserWidth = window.innerWidth || size.w;
-  const share = Math.round(browserWidth * columnShare);
-  // The room under the box: the cross, the card and its gap, then the bar
-  // at the foot.
+  const columnWidth = Math.round(browserWidth * columnShare);
+  const columnLeft = side === 'left' ? 0 : size.w - columnWidth;
   const bottomRoom = bottomBar ? bottomBarHeight : 0;
-  const cardRoomFor = (card: number) =>
-    bottomRoom + (below ? CARD_GAP + card : 0);
-  // A taller need shrinks the box, never widens the column, which would
-  // reflow the text taller again.
-  let columnWidth = share;
   const topRoom = columnHeader ? EDITOR_STRIP_PX : 0;
-  const need = Math.max(BELOW_MIN_PX, belowNeed + 2 * CARD_BORDER_PX);
   const crossSize = arrows ? CROSS_SIZE : null;
   const crossRoom = crossSize ? crossSize.h + PREVIEW_CROSS_GAP : 0;
-  const belowRoomFor = (card: number) => cardRoomFor(card) + crossRoom;
   const inColumn = playPlacement(
     {w: size.w, h: size.h - topRoom},
-    null,
-    belowRoomFor(need),
+    bottomRoom + crossRoom,
     size.w - columnWidth
   );
-  let boxWidth = CANVAS * inColumn.scale;
-  let previewPlacement: Placement = {
+  const previewBoxSide = CANVAS * inColumn.scale;
+  const previewPlacement: Placement = {
     scale: inColumn.scale,
-    x:
-      (side === 'left' ? 0 : size.w - columnWidth) +
-      (columnWidth - boxWidth) / 2,
-    y: topRoom + CARD_GAP,
+    x: columnLeft + (columnWidth - previewBoxSide) / 2,
+    y: topRoom + MARGIN,
   };
-  // The box pushed under its floor: the instructions move beside it, in a
-  // wider column, if that gives the box more.
-  let beside = false;
-  if (below && boxWidth < PREVIEW_MIN_PX) {
-    const maxColumn = Math.round(browserWidth * PREVIEW_WIDTH_MAX_SHARE);
-    const besideWidth = Math.min(
-      size.h - topRoom - 2 * CARD_GAP - bottomRoom - crossRoom,
-      maxColumn - BESIDE_TEXT_MIN_PX - 3 * CARD_GAP
-    );
-    if (besideWidth > boxWidth && besideWidth >= BESIDE_BOX_MIN_PX) {
-      beside = true;
-      boxWidth = besideWidth;
-      columnWidth = Math.min(
-        maxColumn,
-        Math.round(boxWidth + BESIDE_TEXT_MIN_PX + 3 * CARD_GAP)
-      );
-      previewPlacement = {
-        scale: boxWidth / CANVAS,
-        x: side === 'left' ? CARD_GAP : size.w - CARD_GAP - boxWidth,
-        y: topRoom + CARD_GAP,
-      };
-    }
-  }
-
-  // The instructions' card: under the box, beside it on its inner side, or
-  // above it when it comes first.
-  const previewBoxSide = CANVAS * previewPlacement.scale;
-  const columnLeft = side === 'left' ? 0 : size.w - columnWidth;
-  const belowLeft =
-    beside && side === 'left'
-      ? previewPlacement.x + previewBoxSide + CARD_GAP
-      : columnLeft + CARD_GAP;
-  const belowRoomTop =
-    previewPlacement.y + previewBoxSide + crossRoom + CARD_GAP;
-  const belowRoom = size.h - belowRoomTop - CARD_GAP - bottomRoom;
-  const belowHeight = Math.min(belowNeed + 2 * CARD_BORDER_PX, belowRoom);
-  const belowCard: React.CSSProperties = beside
-    ? {
-        left: belowLeft,
-        top: topRoom + CARD_GAP,
-        width: columnWidth - 3 * CARD_GAP - previewBoxSide,
-        bottom: CARD_GAP + bottomRoom,
-      }
-    : belowNeed > 0
-    ? {
-        left: belowLeft,
-        top: belowRoomTop + (belowRoom - belowHeight) / 2,
-        width: columnWidth - 2 * CARD_GAP,
-        height: belowHeight,
-      }
-    : {
-        left: belowLeft,
-        top: belowRoomTop,
-        width: columnWidth - 2 * CARD_GAP,
-        bottom: CARD_GAP + bottomRoom,
-      };
-  const playCardWidth = Math.min(belowCard.width as number, PLAY_CARD_WIDTH_PX);
-  const playCard: React.CSSProperties = {
-    ...belowCard,
-    width: playCardWidth,
-    left: side === 'left' ? belowCard.left : size.w - CARD_GAP - playCardWidth,
-  };
-  const cardStyle = mode === 'play' ? playCard : belowCard;
-  // The card's edges for the game to clear, as the corner-hung guide
-  // playPlacement models.
-  const cardTop = cardStyle.top as number;
-  const cardLeft = cardStyle.left as number;
-  const cardRight = cardLeft + (cardStyle.width as number);
-  const cardGuide =
-    below && measured
-      ? {
-          width:
-            side === 'left'
-              ? cardRight - GUIDE_RIGHT_OFFSET_PX
-              : size.w - cardLeft - GUIDE_RIGHT_OFFSET_PX,
-          height: size.h - cardTop - GUIDE_BOTTOM_OFFSET_PX,
-        }
-      : null;
 
   const playing =
     mode === 'play'
-      ? playLayoutClearOf(
-          clearCorner,
-          size,
-          cardGuide,
-          side,
-          bottomRoom,
-          crossSize
-        )
+      ? playLayoutClearOf(clearCorner, size, bottomRoom, crossSize)
       : null;
   const placement: Placement = playing ? playing.box : previewPlacement;
   const {x, y, scale} = placement;
@@ -769,8 +550,8 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
   // The bar spans the column in preview and the stage in play.
   const barLeft = mode === 'play' ? 0 : columnLeft;
   const barWidth = mode === 'play' ? size.w : columnWidth;
-  const compact = size.h < COMPACT_BELOW_PX;
-  // Hidden settles after the fade, so the card and the bar stay through it.
+  // Becomes true HIDE_MS after the mode changes to hidden, so the overlay's
+  // contents stay shown while the overlay fades out.
   const [settledHidden, setSettledHidden] = useState(mode === 'hidden');
   useEffect(() => {
     if (mode !== 'hidden') {
@@ -800,47 +581,6 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
       );
     }
     // Only a mode change moves them; animate is derived for that render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
-
-  // The card fades between its two sizes rather than sliding, which would
-  // reflow its text: a copy at the old size fades out.
-  const cardRef = useRef<HTMLDivElement>(null);
-  const cardCompact = compact || mode === 'play';
-  const cardClassName = classNames(
-    moduleStyles.previewBelow,
-    cardCompact && moduleStyles.previewBelowCompact
-  );
-  const lastCard = useRef<{style: React.CSSProperties; className: string}>();
-  useEffect(() => {
-    lastCard.current = {style: cardStyle, className: cardClassName};
-  });
-  useLayoutEffect(() => {
-    const card = cardRef.current;
-    const last = lastCard.current;
-    if (!animate || !card || !last || isEqual(last.style, cardStyle)) {
-      return;
-    }
-    const copy = card.cloneNode(true) as HTMLElement;
-    copy.className = last.className;
-    copy.setAttribute('aria-hidden', 'true');
-    copy.style.pointerEvents = 'none';
-    for (const [key, value] of Object.entries(last.style)) {
-      copy.style.setProperty(
-        key,
-        typeof value === 'number' ? `${value}px` : String(value)
-      );
-    }
-    card.parentElement?.appendChild(copy);
-    const fade = {duration: SLIDE_MS, easing: 'ease'};
-    const out = copy.animate?.([{opacity: 1}, {opacity: 0}], fade);
-    if (out) {
-      out.onfinish = () => copy.remove();
-    } else {
-      copy.remove();
-    }
-    card.animate?.([{opacity: 0}, {opacity: 1}], fade);
-    // Only a mode change resizes the card; animate is derived for that render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
@@ -1046,16 +786,6 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
           }}
         >
           {bottomBar}
-        </div>
-      )}
-      {below && visible && (
-        <div ref={cardRef} className={cardClassName} style={cardStyle}>
-          <div
-            ref={belowContentRef}
-            className={moduleStyles.previewBelowContent}
-          >
-            {below}
-          </div>
         </div>
       )}
     </div>

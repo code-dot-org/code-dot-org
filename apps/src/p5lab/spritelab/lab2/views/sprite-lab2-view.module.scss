@@ -664,23 +664,6 @@ $arrow-gap: 6px;
   transform: translateY(-100%);
 }
 
-// The instructions' card under the preview; a long step scrolls inside.
-.previewBelow {
-  position: absolute;
-  box-sizing: border-box;
-  overflow: auto;
-  pointer-events: auto;
-  border-radius: 14px;
-  background: var(--background-neutral-tertiary);
-  border: 1px solid var(--borders-neutral-primary);
-}
-
-// The measured wrapper: its own formatting context, so a child's margin
-// cannot collapse through it and escape the measurement.
-.previewBelowContent {
-  display: flow-root;
-}
-
 .playspaceCanvas {
   width: 400px;
   height: 400px;
