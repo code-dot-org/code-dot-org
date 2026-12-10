@@ -129,6 +129,42 @@ class QuizTest < ActiveSupport::TestCase
     refute quiz.summarize_for_lab2_properties(nil, nil, student)[:readOnly], 'outside a unit'
   end
 
+  test "summarize_for_lab2_properties withholds questions in a unit while the lesson is locked" do
+    student = create(:student)
+    quiz = create(:quiz, purpose: 'exam')
+    create(:quiz_question_placement, level: quiz, quiz_question: create(:multiple_choice_question))
+    unit = create(:unit)
+    lesson = create(:lesson, script: unit, lockable: true)
+    script_level = create(:script_level, script: unit, lesson: lesson, levels: [quiz], assessment: true)
+
+    assert_empty quiz.summarize_for_lab2_properties(unit, script_level, nil)[:quizQuestions], 'signed out'
+    assert_empty quiz.summarize_for_lab2_properties(unit, script_level, student)[:quizQuestions], 'locked'
+    UserLevel.update_lockable_state(student.id, quiz.id, unit.id, false, false)
+    assert_equal 1, quiz.summarize_for_lab2_properties(unit, script_level, student)[:quizQuestions].size, 'editable'
+    UserLevel.update_lockable_state(student.id, quiz.id, unit.id, false, true)
+    assert_equal 1, quiz.summarize_for_lab2_properties(unit, script_level, student)[:quizQuestions].size, 'read-only'
+  end
+
+  test "summarize_for_lab2_properties outside a unit withholds questions of a Quiz in a lockable lesson from all but levelbuilders" do
+    quiz = create(:quiz, purpose: 'exam')
+    create(:quiz_question_placement, level: quiz, quiz_question: create(:multiple_choice_question))
+    lesson = create(:lesson, lockable: true)
+    create(:script_level, script: lesson.script, lesson: lesson, levels: [quiz], assessment: true)
+
+    assert_empty quiz.summarize_for_lab2_properties(nil, nil, nil)[:quizQuestions], 'signed out'
+    assert_empty quiz.summarize_for_lab2_properties(nil, nil, create(:student))[:quizQuestions], 'student'
+    assert_equal 1, quiz.summarize_for_lab2_properties(nil, nil, create(:levelbuilder))[:quizQuestions].size, 'levelbuilder'
+    assert_empty quiz.summarize_for_lab2_properties(nil, nil, create(:authorized_teacher))[:quizQuestions], 'verified teacher'
+  end
+
+  test "summarize_for_lab2_properties outside a unit shows questions of a Quiz in no lockable lesson" do
+    quiz = create(:quiz)
+    create(:quiz_question_placement, level: quiz, quiz_question: create(:multiple_choice_question))
+    create(:script_level, levels: [quiz])
+
+    assert_equal 1, quiz.summarize_for_lab2_properties(nil, nil, nil)[:quizQuestions].size
+  end
+
   test "questions come from placements" do
     quiz = create(:quiz)
     question = create(:quiz_question)
