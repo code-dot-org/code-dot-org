@@ -143,6 +143,11 @@ class QuizTest < ActiveSupport::TestCase
     assert_equal 1, quiz.summarize_for_lab2_properties(unit, script_level, student)[:quizQuestions].size, 'editable'
     UserLevel.update_lockable_state(student.id, quiz.id, unit.id, false, true)
     assert_equal 1, quiz.summarize_for_lab2_properties(unit, script_level, student)[:quizQuestions].size, 'read-only'
+    # The read-only flag outlives the automatic relock.
+    travel(UserLevel::AUTOLOCK_PERIOD + 1.minute) do
+      assert_empty quiz.summarize_for_lab2_properties(unit, script_level, student)[:quizQuestions], 'relocked after read-only'
+    end
+    assert_equal 1, quiz.summarize_for_lab2_properties(unit, script_level, create(:authorized_teacher))[:quizQuestions].size, 'verified teacher'
   end
 
   test "summarize_for_lab2_properties outside a unit withholds questions of a Quiz in a lockable lesson from all but levelbuilders" do

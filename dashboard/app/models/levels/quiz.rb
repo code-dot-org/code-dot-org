@@ -204,21 +204,20 @@ class Quiz < Level
   def summarize_for_lab2_properties(script, script_level = nil, current_user = nil, unit_group_unit: nil)
     properties_camelized = super
     properties_camelized[:scriptId] = script&.id
-    properties_camelized[:quizQuestions] = questions_visible_to?(current_user, script, script_level) ? question_summaries : []
+    properties_camelized[:quizQuestions] = questions_visible_to?(current_user, script) ? question_summaries : []
     properties_camelized[:readOnly] = !!(script && current_user && lesson_lock_readonly_for?(current_user, script.id))
     properties_camelized
   end
 
-  # Whoever may see the answers may see the questions. Otherwise, in a unit, this
-  # matches levels/show.html.haml, which shows the locked-lesson page instead of
-  # a level whose lockable lesson is locked for the viewer; outside a unit there
-  # is no lock to check, so a Quiz that any lockable lesson holds is withheld.
-  private def questions_visible_to?(user, script, script_level)
-    return true if Policies::InlineAnswer.visible_for_script_level?(user, script_level)
+  # In a unit, this matches levels/show.html.haml, which shows the locked-lesson
+  # page instead of a level whose lockable lesson is locked for the viewer.
+  # Outside a unit there is no lock to check, so only levelbuilders see the
+  # questions of a Quiz that any lockable lesson holds.
+  private def questions_visible_to?(user, script)
     if script
       lockable_script_levels(script.id).none? {|sl| !user || sl.locked?(user)}
     else
-      script_levels.includes(:lesson).none? {|sl| sl.lesson&.lockable?}
+      !!user&.levelbuilder? || script_levels.includes(:lesson).none? {|sl| sl.lesson&.lockable?}
     end
   end
 
