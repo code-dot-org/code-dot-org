@@ -16,7 +16,7 @@ module Cdo
 
     # Carried on the connection itself, so `checkin` finds the mark whatever pool, role or thread ran the statement.
     module Pinnable
-      attr_accessor :rds_proxy_pin_reason
+      attr_accessor :rds_proxy_pin_reason, :rds_proxy_pin_detail
     end
 
     # Teaches every connection to carry a pin reason, and closes the marked ones as the pool takes them back.
@@ -32,43 +32,51 @@ module Cdo
       end
     end
 
-    # Records that `reason` pinned this connection's session. A session already pinned stays pinned, so a second
-    # reason changes nothing and the first one is the one worth reporting.
-    def self.pin(connection, reason)
-      return unless connection
+    # Records that `reason` pinned this connection's session, and takes `detail`, the caller's log fields, to report
+    # when the connection is checked in. Returns whether it took them; when it returns false, the caller logs them.
+    def self.pin(connection, reason, detail)
+      return false unless connection
       pool = connection.pool
       # Only RDS Proxy pins a session, so a connection made directly to a database instance is never marked. The
       # `NullPool` of a connection made outside any pool has no role.
-      return unless pool.respond_to?(:role) && Cdo::DatabaseProxy.use_rds_proxy?(pool.role)
-      connection.rds_proxy_pin_reason ||= reason # A session already pinned stays pinned, a 2nd reason changes nothing.
+      return false unless pool.respond_to?(:role) && Cdo::DatabaseProxy.use_rds_proxy?(pool.role)
+      # A session already pinned stays pinned, so a second reason changes nothing.
+      return false if connection.rds_proxy_pin_reason
+      connection.rds_proxy_pin_reason = reason
+      connection.rds_proxy_pin_detail = detail
+      true
     end
 
-    # Closes a pinned connection. Invoked by the pool's `checkin` callback, which holds both the connection's lock and the
-    # pool's, so no other thread can be using the connection and none can take it until this returns.
+    # Closes a pinned connection, logging the statement that pinned it. Invoked by the pool's `checkin` callback, which
+    # holds both the connection's lock and the pool's, so no other thread can be using the connection and none can take
+    # it until this returns.
     def self.close_if_pinned(connection)
       reason = connection.rds_proxy_pin_reason
       return unless reason
       # `checkin` runs after the transaction has ended, so this guards a connection checked in by hand, not a path that
       # an ActiveRecord pool itself takes.
       return if connection.transaction_open?
-      return unless DCDO.get(ENABLED_KEY, false)
 
-      # A connection that loses the throttle stays pinned, which is where it would have been without this module, and
-      # is marked again by the next statement that pins it. Clearing the mark either way keeps a throttled process
-      # from reading the shared cache on every checkin, which is once per request.
+      # A connection left open stays pinned, which is where it would have been without this module, and is marked again
+      # by the next statement that pins it. Clearing the mark either way keeps a throttled process from reading the
+      # shared cache on every checkin, which is once per request.
+      detail = connection.rds_proxy_pin_detail
       connection.rds_proxy_pin_reason = nil
-      return if Cdo::Throttle.throttle(throttle_id, CLOSE_LIMIT, CLOSE_PERIOD)
+      connection.rds_proxy_pin_detail = nil
+      fields = "reason=#{reason} pool=#{connection.pool&.db_config&.name.inspect} #{detail}"
+      if !DCDO.get(ENABLED_KEY, false) || Cdo::Throttle.throttle(throttle_id, CLOSE_LIMIT, CLOSE_PERIOD)
+        CDO.log.info("event=kept_pinned_sql_connection #{fields}")
+        return
+      end
 
       # Disconnect this database connection's socket to RDS Proxy. The next SQL statement that checks out this
       # connection from the pool will verify and reconnect it to RDS Proxy.
       connection.disconnect!
-      CDO.log.warn(
-        "event=closed_pinned_sql_connection reason=#{reason} pool=#{connection.pool&.db_config&.name.inspect}"
-      )
+      CDO.log.warn("event=closed_pinned_sql_connection #{fields}")
     rescue StandardError => exception
       # Raising here would break `checkin` and with it the pool. The connection stays pinned if any error is raised while
       # trying to close it.
-      CDO.log.error("event=close_pinned_sql_connection_failed error=#{exception.message.inspect}")
+      CDO.log.error("event=close_pinned_sql_connection_failed error=#{exception.message.inspect} #{fields}")
     end
 
     # One budget per host, shared by every reason a connection on it gets closed. `gethostname` names the unit that

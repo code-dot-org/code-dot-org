@@ -10,6 +10,7 @@ class OversizedSqlStatementsTest < ActiveSupport::TestCase
 
   teardown do
     ActiveRecord::Base.connection.rds_proxy_pin_reason = nil
+    ActiveRecord::Base.connection.rds_proxy_pin_detail = nil
   end
 
   test 'names the table a write statement targets' do
@@ -33,14 +34,17 @@ class OversizedSqlStatementsTest < ActiveSupport::TestCase
       Cdo::OversizedSqlStatements::SELF_BASENAME
   end
 
-  test 'pins a connection to RDS Proxy that ran an oversized statement' do
+  test 'pins a connection to RDS Proxy that ran an oversized statement, leaving the log line to the closer' do
     connection = ActiveRecord::Base.connection
     connection.rds_proxy_pin_reason = nil
     Cdo::DatabaseProxy.stubs(:use_rds_proxy?).with(:writing).returns(true)
+    CDO.log.stubs(:info)
+    CDO.log.expects(:info).with {|message| message.start_with?('event=oversized_sql_statement ')}.never
 
     connection.execute("SELECT '#{'x' * (Cdo::OversizedSqlStatements::LIMIT_BYTES + 1)}'")
 
     assert_equal Cdo::OversizedSqlStatements::PIN_REASON, connection.rds_proxy_pin_reason
+    assert connection.rds_proxy_pin_detail.start_with?('bytes=')
   end
 
   test 'leaves a connection made directly to the database unpinned after an oversized statement' do
@@ -53,7 +57,8 @@ class OversizedSqlStatementsTest < ActiveSupport::TestCase
     assert_nil connection.rds_proxy_pin_reason
   end
 
-  test 'logs an oversized statement as info' do
+  test 'logs an oversized statement on a connection made directly to the database as info' do
+    Cdo::DatabaseProxy.stubs(:use_rds_proxy?).with(:writing).returns(false)
     CDO.log.stubs(:info)
     CDO.log.expects(:info).with {|message| message.start_with?('event=oversized_sql_statement ')}
     CDO.log.expects(:warn).never
