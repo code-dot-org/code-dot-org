@@ -90,7 +90,7 @@ import {
   stopSoundEffects,
   synthPresetOf,
 } from './soundEffects';
-import {drawSpeechBubble} from './speechBubble';
+import {drawSpeechBubbles, newBubbleMotion} from './speechBubble';
 import {cellSize, DEFAULT_SCENE_GRID_SIZE} from './world';
 
 // A burst from the player starts at its take-off spot this many frames
@@ -571,6 +571,9 @@ export default class SpriteLab2Engine extends SpriteLab {
     // The world the camera shows, set by each zoomed frame; null until then,
     // for a scene drawn without the camera.
     this.bubbleView_ = null;
+    // What the speech bubbles keep between frames (see BubbleMotion in
+    // speechBubble.ts).
+    this.bubbleMotion_ = newBubbleMotion();
     // Not reset per run: a restart re-runs the program, and zeroing this here
     // would let the next frame restart again immediately.
     this.lastRestartAt_ = this.lastRestartAt_ || 0;
@@ -783,15 +786,31 @@ export default class SpriteLab2Engine extends SpriteLab {
     };
     // The say and think bubbles, drawn this lab's way (speechBubble.ts),
     // inside the part of the world the camera shows.
-    library.drawSpeechBubble = (text, spriteX, spriteY, bubbleType) =>
-      drawSpeechBubble(
+    library.drawSpeechBubbles = () => {
+      library.removeExpiredSpeechBubbles();
+      if (library.speechBubbles.length === 0 || library.isPreviewFrame()) {
+        this.bubbleMotion_ = newBubbleMotion();
+        return;
+      }
+      drawSpeechBubbles(
         library.p5,
-        text,
-        spriteX,
-        spriteY,
-        bubbleType,
-        this.bubbleView_ || undefined
+        library.speechBubbles.map(({text, sprite, bubbleType}) => {
+          const half = Math.round(sprite.getScaledHeight() / 2);
+          return {
+            text,
+            bubbleType,
+            key: sprite,
+            speaker: {
+              x: sprite.x,
+              top: sprite.y - half,
+              bottom: sprite.y + half,
+            },
+          };
+        }),
+        this.bubbleView_ || undefined,
+        this.bubbleMotion_
       );
+    };
     // A say block in a repeating event re-adds its bubble every frame, so
     // only a change in what the sprite says is reported.
     const addSpeechBubble = library.addSpeechBubble;
