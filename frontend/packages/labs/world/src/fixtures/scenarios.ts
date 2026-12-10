@@ -38,6 +38,7 @@ import {stockMapById} from '../maps/stock';
 
 import {notesApp} from './app';
 import {BREAKOUT_SPEC} from './breakout';
+import {COLLECTOR_SOURCE} from './collector';
 import {DEPTHS_SPEC} from './depths';
 import {FLAPPY_SPEC} from './flappy';
 import {interfaceKit} from './interfaceKit';
@@ -516,17 +517,19 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
   starter: {
     name: 'Starter',
     description:
-      'The Platformer behind the starter mode\u2019s second tier: the ' +
-      'stage, and a card of what each actor can do, for a younger learner ' +
+      'Collector, a project written for the starter mode: a room, a Hero, ' +
+      'gems and a Bat that do nothing until each is given what it can do ' +
       '(specs/STARTER_MODE_PLAN.md).',
-    source: DEFAULT_PROJECT.source,
+    source: COLLECTOR_SOURCE,
     levelData: {interface: 'verbs'},
     instructions:
-      '## Starter\n\nPut things on the stage, then play.\n\n' +
-      '- Pick a picture on the left, then click the stage to put one down\n' +
-      '- Drag one to move it\n' +
-      '- Tick what it can do, under its picture\n' +
-      '- Press Restart to play your game',
+      '## Collector\n\nMake a game where the Hero gathers the gems.\n\n' +
+      '- Click the **Hero** on the left. Under its picture, press **Add** ' +
+      'and pick what it can do\n' +
+      '- Make it move, then make it collect things\n' +
+      '- Click the **Bat**. Make it chase the Hero\n' +
+      '- Click a picture, then click the stage, to put another one down\n' +
+      '- Press **Restart** to play your game',
   },
 };
 

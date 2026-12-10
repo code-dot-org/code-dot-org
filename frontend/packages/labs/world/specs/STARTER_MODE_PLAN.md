@@ -1,7 +1,8 @@
 # Plan: a starter mode, the whole project behind a narrower way in
 
-STATUS: PROPOSED, with the **place** tier and the card's Can list BUILT
-(see Build order). The rest is not built. This says what a mode for younger
+STATUS: PROPOSED, with the **place** tier, the card's Can list and one
+project written for the mode BUILT (see Build order, and "Collector, and
+what it found"). The rest is not built. This says what a mode for younger
 learners would offer, what it would write, and what the lab lacks to build
 it. What was asked and answered is under Decided; what is still to be
 answered is under Open.
@@ -336,6 +337,43 @@ in practice: nothing stops it opening in the mode again, but a project
 edited in the full editor will hold things the card lists as "more
 things". The learner's other starter games stay in the mode until upgraded
 themselves.
+
+## Collector, and what it found
+
+BUILT, December 2026 (`fixtures/collector`): a project written for the
+mode, and the `starter` scenario. A walled room seen from above with a
+Hero, three Gems and a Bat. No actor has code or a verb, so nothing moves.
+Two things are written in, since the card has no verb for either: a Gem
+can be collected and a Wall is solid.
+
+Played through in a browser from the card alone. Hero: Moves with the
+arrow keys, Collects things, Has health. Bat: Chases the Hero, Hurts what
+it touches. It is a game: the Hero moves, stops at the walls and takes a
+gem, and the Bat comes after it and drains its health bar.
+
+What that found, in the order a child would meet it. All OPEN.
+
+1. **Nothing happens when health runs out.** The bar empties and the Hero
+   plays on. "Has health" needs an end: the actor goes, or the game stops.
+   In the full lab that is a handler of `runs out of health`.
+2. **Nothing says the game is won.** Three gems taken and the room is
+   empty and silent. Winning is Sprite Lab's "when all are collected".
+3. **The score is counted and not shown.** Collects things scores, and the
+   scoreboard is the game's, with no card to be added from.
+4. **The Bat is on the Hero within seconds.** Chases has one speed. This
+   is the case for words for numbers (slow, medium, fast), and it is the
+   first thing a child will want to change.
+5. **A Gem cannot be made by the child.** "Can be picked up" is a trait
+   written into the Gem's file. A second kind of treasure made with New
+   actor cannot be collected. It wants a verb.
+6. **A wall likewise.** "Is solid ground" gives a new wall what it needs,
+   but its sentence is a platformer's. Seen from above it wants to read
+   "Is a wall".
+
+1, 2 and 3 are one missing idea: the GAME has things to say and the mode
+has only actors' cards. A card for the game, with its own short list
+(shows the score, ends when the Hero is gone, is won when the gems are),
+would answer all three and is where the scoreboard belongs.
 
 ## Taking a verb away
 
