@@ -310,6 +310,19 @@ function draw(
         context.stroke();
       }
       return;
+    case 'triangle':
+      context.beginPath();
+      context.moveTo(command.x1, command.y1);
+      context.lineTo(command.x2, command.y2);
+      context.lineTo(command.x3, command.y3);
+      context.closePath();
+      if (command.fill !== undefined) {
+        shaded(context, command.shadow, () => context.fill());
+      }
+      if (command.stroke !== undefined) {
+        context.stroke();
+      }
+      return;
     case 'line':
       // A line has no interior, so it is drawn only when there is a color to
       // draw it in — which the pen guarantees by falling back to the fill.

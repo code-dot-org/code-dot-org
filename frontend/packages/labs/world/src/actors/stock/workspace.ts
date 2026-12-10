@@ -389,6 +389,17 @@ export const weight = (of: 'bold' | 'normal') => ({
   fields: {WEIGHT: of},
 });
 
+/** `draw triangle from x ⟨⟩ y ⟨⟩ to x ⟨⟩ y ⟨⟩ to x ⟨⟩ y ⟨⟩`. */
+export const triangle = (...points: Array<number | object>) => ({
+  type: 'world_draw_triangle',
+  inputs: Object.fromEntries(
+    ['X1', 'Y1', 'X2', 'Y2', 'X3', 'Y3'].map((name, i) => [
+      name,
+      typeof points[i] === 'number' ? num(points[i] as number) : points[i],
+    ]),
+  ),
+});
+
 /** `draw rectangle at x ⟨⟩ y ⟨⟩ size ⟨⟩ by ⟨⟩`. */
 export const rectangle = (
   x: number | object,

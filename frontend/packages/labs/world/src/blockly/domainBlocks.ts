@@ -8584,6 +8584,28 @@ registerValueShadows(
   })),
 );
 
+const worldDrawTriangle = drawBlock(
+  'world_draw_triangle',
+  'draw triangle from x %1 y %2 to x %3 y %4 to x %5 y %6',
+  [
+    numberArg('X1'),
+    numberArg('Y1'),
+    numberArg('X2'),
+    numberArg('Y2'),
+    numberArg('X3'),
+    numberArg('Y3'),
+  ],
+  'Draw a triangle between three points.',
+  read =>
+    `pen.triangle(${['X1', 'Y1', 'X2', 'Y2', 'X3', 'Y3'].map(read).join(', ')});\n`,
+);
+registerValueShadows(
+  'world_draw_triangle',
+  Object.entries({X1: 0, Y1: 16, X2: 16, Y2: 16, X3: 8, Y3: 0}).map(
+    ([name, NUM]) => ({name, shadow: {type: 'math_number', fields: {NUM}}}),
+  ),
+);
+
 const worldDrawText = defineBlock({
   type: 'world_draw_text',
   message0: 'draw text %1 at x %2 y %3 size %4 anchored %5',
@@ -10070,6 +10092,7 @@ export const DOMAIN_BLOCKS = [
   worldDrawRectangle,
   worldDrawCircle,
   worldDrawLine,
+  worldDrawTriangle,
   worldDrawText,
   worldDrawParagraph,
   worldTextAnchor,
@@ -10162,10 +10185,11 @@ export const DRAWING_CATEGORY: ToolboxCategory = {
     'world_pen_shadow',
     'world_pen_no_shadow',
     'world_pen_weight',
-    // …and the five things there are to draw.
+    // …and the things there are to draw.
     'world_draw_rectangle',
     'world_draw_circle',
     'world_draw_line',
+    'world_draw_triangle',
     'world_draw_text',
     // …and several lines of it, broken to fit a column.
     'world_draw_paragraph',

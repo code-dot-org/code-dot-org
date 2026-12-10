@@ -110,6 +110,7 @@ no outline
 draw rectangle at ⟨0, 0⟩ size ⟨64, 8⟩
 draw circle at ⟨16, 16⟩ radius ⟨12⟩
 draw line from ⟨0, 0⟩ to ⟨32, 32⟩
+draw triangle from ⟨0, 16⟩ to ⟨16, 16⟩ to ⟨8, 0⟩
 draw text ⟨"Score"⟩ at ⟨32, 8⟩ size ⟨12⟩ anchored ⟨center⟩
 draw image ⟨button.png⟩ at ⟨0, 0⟩
 ```

@@ -721,6 +721,18 @@ export function readDrawing(
             ...paint(),
           });
           break;
+        case 'world_draw_triangle':
+          commands.push({
+            op: 'triangle',
+            x1: number(row, 'X1'),
+            y1: number(row, 'Y1'),
+            x2: number(row, 'X2'),
+            y2: number(row, 'Y2'),
+            x3: number(row, 'X3'),
+            y3: number(row, 'Y3'),
+            ...paint(),
+          });
+          break;
         case 'world_draw_text':
         case 'world_draw_paragraph':
           commands.push({

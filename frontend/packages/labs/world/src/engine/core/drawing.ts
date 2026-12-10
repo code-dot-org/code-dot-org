@@ -97,6 +97,15 @@ export type DrawCommand =
   | ({op: 'circle'; x: number; y: number; radius: number} & Paint)
   | ({op: 'line'; x1: number; y1: number; x2: number; y2: number} & Paint)
   | ({
+      op: 'triangle';
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      x3: number;
+      y3: number;
+    } & Paint)
+  | ({
       op: 'text';
       text: string;
       x: number;
@@ -174,6 +183,14 @@ export interface Pen {
   rectangle(x: number, y: number, width: number, height: number): void;
   circle(x: number, y: number, radius: number): void;
   line(x1: number, y1: number, x2: number, y2: number): void;
+  triangle(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    x3: number,
+    y3: number,
+  ): void;
   text(
     text: string,
     x: number,
@@ -400,6 +417,26 @@ export class CommandPen implements Pen {
 
   circle(x: number, y: number, radius: number): void {
     this.commands.push({op: 'circle', x, y, radius, ...this.paint()});
+  }
+
+  triangle(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    x3: number,
+    y3: number,
+  ): void {
+    this.commands.push({
+      op: 'triangle',
+      x1,
+      y1,
+      x2,
+      y2,
+      x3,
+      y3,
+      ...this.paint(),
+    });
   }
 
   /**

@@ -363,6 +363,58 @@ export function drawStrip(
         continue;
       }
 
+      if (command.op === 'triangle') {
+        const corners = [
+          at(command.x1, command.y1),
+          at(command.x2, command.y2),
+          at(command.x3, command.y3),
+        ];
+        if (fill) {
+          const color = colorOf(fill);
+          const [[ax, ay], [bx, by], [cx, cy]] = corners;
+          // Which side of an edge a point is on; inside is the same side of all three.
+          const side = (
+            px: number,
+            py: number,
+            x0: number,
+            y0: number,
+            x1: number,
+            y1: number,
+          ) => (px - x0) * (y1 - y0) - (py - y0) * (x1 - x0);
+          const xs = corners.map(([x]) => x);
+          const ys = corners.map(([, y]) => y);
+          for (let y = Math.min(...ys); y <= Math.max(...ys); y++) {
+            for (let x = Math.min(...xs); x <= Math.max(...xs); x++) {
+              const a = side(x, y, ax, ay, bx, by);
+              const b = side(x, y, bx, by, cx, cy);
+              const c = side(x, y, cx, cy, ax, ay);
+              if (
+                (a >= 0 && b >= 0 && c >= 0) ||
+                (a <= 0 && b <= 0 && c <= 0)
+              ) {
+                blend(x, y, offset, color, opacity);
+              }
+            }
+          }
+        }
+        if (stroke) {
+          const color = colorOf(stroke);
+          corners.forEach(([x0, y0], i) => {
+            const [x1, y1] = corners[(i + 1) % 3];
+            const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+            for (let step = 0; step <= steps; step++) {
+              spot(
+                Math.round(x0 + ((x1 - x0) * step) / steps),
+                Math.round(y0 + ((y1 - y0) * step) / steps),
+                color,
+                weight,
+              );
+            }
+          });
+        }
+        continue;
+      }
+
       if (command.op === 'line') {
         if (!stroke) {
           continue;
