@@ -54,6 +54,7 @@ class QuizQuestion < ApplicationRecord
         question = source['type'].constantize.find_or_initialize_by(key: source['key'])
         question.skip_write_to_file = true
         question.name = source['name']
+        standards = (source['standards'] || []).map {|s| find_seeded_standard(s, source['key'])}
         begin
           decrypted = Encryption.decrypt_object(source['encrypted_content'])
           question.content = decrypted['content']
@@ -64,6 +65,7 @@ class QuizQuestion < ApplicationRecord
           question.content = question.placeholder_content
         end
         question.save! if question.changed?
+        question.standards = standards
       rescue JSON::ParserError
         raise format('failed to parse %s', path)
       end
@@ -75,6 +77,9 @@ class QuizQuestion < ApplicationRecord
       'key' => key,
       'type' => type,
       'name' => name,
+      'standards' => standards.includes(:framework).
+        map {|s| {'framework' => s.framework.shortcode, 'shortcode' => s.shortcode}}.
+        sort_by {|s| [s['framework'], s['shortcode']]},
       'encrypted_content' => Encryption.encrypt_object('content' => content, 'explanation' => explanation)
     )
   end
@@ -215,5 +220,10 @@ class QuizQuestion < ApplicationRecord
 
   private def levelbuilder_mode?
     Rails.application.config.levelbuilder_mode
+  end
+
+  private_class_method def self.find_seeded_standard(entry, question_key)
+    Standard.joins(:framework).find_by(frameworks: {shortcode: entry['framework']}, shortcode: entry['shortcode']) ||
+      raise("quiz question #{question_key}: unknown standard #{entry['framework']}/#{entry['shortcode']}")
   end
 end
