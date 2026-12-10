@@ -35,7 +35,7 @@ import {ConsolePanel} from '../debug/ConsolePanel';
 import {ShowCodeContext} from '../debug/showCode';
 import {FileMenus} from '../files/FileMenus';
 import {useWorldSources} from '../files/useWorldSources';
-import {buildsApps, type WorldLevelProperties} from '../levelData';
+import {buildsApps, starterTier, type WorldLevelProperties} from '../levelData';
 import {LibraryImports} from '../library/LibraryImports';
 import {entryFileOf} from '../mainWorld';
 import {WorldPreview} from '../preview/WorldPreview';
@@ -100,6 +100,9 @@ const WorldLayout = () => {
   // Whether this is App Builder, for the code that is not a component — the
   // AI tutor's context (`appBuilder`, `activeAppBuilder`).
   const app = buildsApps(level);
+  // A starter level has the instructions, the editor and the game, and
+  // none of what is around them (`starterMode`).
+  const starter = starterTier(level) !== undefined;
   useEffect(() => {
     setActiveAppBuilder(app);
     return () => setActiveAppBuilder(false);
@@ -325,19 +328,19 @@ const WorldLayout = () => {
           >
             <InfoPanel
               className={styles.instructions}
-              documentationUrl="/docs/ide/world"
+              documentationUrl={starter ? undefined : '/docs/ide/world'}
               hasConsole={false}
               // Read-only: it reads the generated code and the console, and answers
               // in blocks. It offers no file edits, because a model cannot author a
               // Blockly workspace safely (`aiTutor/useWorldTutor`).
-              aiTutor={aiTutor}
+              aiTutor={starter ? undefined : aiTutor}
               // "Show me": a link in a lesson's instructions names a place, and
               // pressing it points there (`callouts/pointAt`).
               onInstructionsTextClick={showMe}
-              extraSettings={[blocklyThemeSetting]}
+              extraSettings={starter ? [] : [blocklyThemeSetting]}
               // The way into the progression map, in the panel's bottom icon strip
               // (specs/PROGRESSION_UI.md).
-              extraLinks={<ProgressionButton />}
+              extraLinks={starter ? undefined : <ProgressionButton />}
             />
             {!isInstructionsCollapsed && (
               <ResizeHandle
@@ -419,7 +422,7 @@ const WorldLayout = () => {
                   >
                     <WorldPreview />
                     {/* The console lives under the preview. */}
-                    <ConsolePanel />
+                    {!starter && <ConsolePanel />}
                   </div>
                 </div>
               </PanelContainer>

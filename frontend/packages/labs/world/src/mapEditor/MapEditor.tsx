@@ -1216,7 +1216,12 @@ export const MapEditor = ({
               // press away.
               key={document.scriptKind === 'screen' ? 'interface' : 'game'}
               startTab={document.scriptKind === 'screen' ? 'interface' : 'game'}
-              actors={paletteActors}
+              // A starter level's stage is the game: no interface actors.
+              actors={
+                starter
+                  ? paletteActors.filter(actor => actor.purpose !== 'interface')
+                  : paletteActors
+              }
               selected={selected}
               // Entering place mode clears any placed-actor selection — the
               // stage does that itself, since that selection is its state.

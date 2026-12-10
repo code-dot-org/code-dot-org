@@ -422,9 +422,14 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      to the next scene" would follow, is not built.
    - OPEN: New scene asks for a name in the lab's "New map" dialog. A
      scene cannot be renamed, copied or removed from the strip.
-   - OPEN: the lab's own rail, console and instructions are as they were.
-   - OPEN: the palette lists every actor of the project, the interface
-     ones among them. A starter level's project decides what is there.
+   - BUILT: the lab around the stage. A starter level has the
+     instructions, the editor and the game. The console, the AI tutor's
+     tab, the documentation link, the block color setting and the way to
+     the older progression's map are left out.
+   - BUILT: the palette lists the actors that are for a game. One that
+     says it is for an interface is left out. The `starter` scenario's
+     Label and Progress Bar say nothing, which reads as a game's, so they
+     are listed; a project written for the mode would say.
 2. The card with Looks like and Can: the
    **verbs** tier.
 3. Events that bring their traits, the When list, the flat toolbox: the
