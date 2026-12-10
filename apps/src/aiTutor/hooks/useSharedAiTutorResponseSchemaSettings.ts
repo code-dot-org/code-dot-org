@@ -49,7 +49,8 @@ export const useSharedAiTutorResponseSchemaSettings = ({
   onAiTutorVersionLoaded,
 }: AiTutorResponseSchemaSettingsOptions): ResponseSchemaSettings => {
   const dispatch = useAppDispatch();
-  // A non-owner or frozen project cannot save the tutor's changes either.
+  // AI Tutor's changes cannot be saved to a project the user does not own,
+  // or to a frozen one.
   const isReadOnly = useAppSelector(isPermanentlyReadOnlyWorkspace);
   // The chat keeps the handler from when the message was sent, so read the
   // project as it is when the answer arrives.
