@@ -6,10 +6,14 @@ import {
 } from '@cdo/apps/code-studio/progressRedux';
 import {nextLevelId} from '@cdo/apps/code-studio/progressReduxSelectors';
 import {shareLab2Project} from '@cdo/apps/lab2/header/lab2HeaderShare';
+import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import {LevelProperties} from '@cdo/apps/lab2/types';
 import {RootState} from '@cdo/apps/types/redux';
 
-const levelsWithPendingReport = new Set<string | null>();
+// Continue is accepted again after this long, in case the report never returns.
+const repeatReportAfterMs = 5000;
+
+const pendingReportSentAt = new Map<string | null, number>();
 
 /**
  * Handles all logic for continuing lesson progression, either to the next level or finishing the lesson.
@@ -17,8 +21,9 @@ const levelsWithPendingReport = new Set<string | null>();
 export default (): ThunkAction<void, RootState, undefined, AnyAction> =>
   (dispatch, getState) => {
     const levelProperties = getState().lab.levelProperties;
-    if (!levelProperties) {
-      // Level has not been set up yet.
+    const levelId = getState().progress.currentLevelId;
+    // levelProperties belongs to the previous level until the current level has loaded.
+    if (!levelProperties || String(levelProperties.id) !== levelId) {
       return;
     }
 
@@ -34,10 +39,15 @@ export default (): ThunkAction<void, RootState, undefined, AnyAction> =>
       !levelProperties.predictSettings?.isPredictLevel &&
       levelProperties.appName !== 'bubble_choice'
     ) {
-      const levelId = getState().progress.currentLevelId;
+      const sentAt = pendingReportSentAt.get(levelId);
       // A repeat report would add the level's time to its recorded total again.
-      if (!levelsWithPendingReport.has(levelId)) {
-        reportThenNavigate(levelId, levelProperties, dispatch, getState);
+      if (sentAt === undefined || Date.now() - sentAt >= repeatReportAfterMs) {
+        reportThenNavigate(levelId, levelProperties, dispatch, getState).catch(
+          error =>
+            Lab2Registry.getInstance()
+              .getMetricsReporter()
+              .logError('Error continuing from a level', error)
+        );
       }
     } else {
       handleNavigation(levelProperties, dispatch, getState);
@@ -62,20 +72,22 @@ async function reportThenNavigate(
   dispatch: ThunkDispatch<RootState, undefined, AnyAction>,
   getState: () => RootState
 ) {
-  levelsWithPendingReport.add(levelId);
+  const sentAt = Date.now();
+  pendingReportSentAt.set(levelId, sentAt);
   try {
     // Wait for the success report to complete before handling navigation,
     // as navigation could cause a page reload (either switching to a non-lab2 level
     // or redirecting to a finish URL).
     await dispatch(sendSuccessReport(levelProperties.appName));
-    // Navigation goes to the level after the current one. If the user has left
-    // this level since they pressed Continue, that would skip the level they
-    // are on.
+    // Navigating after the level changed would skip the level the student is on.
     if (getState().progress.currentLevelId === levelId) {
       handleNavigation(levelProperties, dispatch, getState);
     }
   } finally {
-    levelsWithPendingReport.delete(levelId);
+    // A later report for this level may have replaced this one.
+    if (pendingReportSentAt.get(levelId) === sentAt) {
+      pendingReportSentAt.delete(levelId);
+    }
   }
 }
 
