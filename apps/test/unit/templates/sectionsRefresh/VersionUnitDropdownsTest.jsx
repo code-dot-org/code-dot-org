@@ -2,6 +2,7 @@ import {mount} from 'enzyme'; // eslint-disable-line no-restricted-imports
 import React from 'react';
 
 import VersionUnitDropdowns from '@cdo/apps/templates/sectionsRefresh/VersionUnitDropdowns';
+import AssignmentVersionSelector from '@cdo/apps/templates/teacherDashboard/AssignmentVersionSelector';
 
 import {highSchoolCourseOfferings} from './CourseOfferingsTestData';
 
@@ -51,6 +52,29 @@ describe('VersionUnitDropdowns', () => {
       displayName: 'Computer Science Discoveries',
       versionId: 737,
       unitId: 5080,
+      lessonExtrasAvailable: false,
+      textToSpeechEnabled: true,
+    });
+  });
+
+  it('selects the first unit of a newly chosen version', () => {
+    const updateSpy = jest.fn();
+    const wrapper = setUpMount({
+      updateCourse: updateSpy,
+      sectionCourse: {
+        courseOfferingId: 74,
+        displayName: 'Computer Science Discoveries',
+        versionId: 737,
+        unitId: 5089,
+      },
+    });
+
+    wrapper.find(AssignmentVersionSelector).prop('onChangeVersion')(736);
+    expect(updateSpy).toHaveBeenCalledWith({
+      courseOfferingId: 74,
+      displayName: 'Computer Science Discoveries',
+      versionId: 736,
+      unitId: 182,
       lessonExtrasAvailable: false,
       textToSpeechEnabled: true,
     });

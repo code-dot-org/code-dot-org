@@ -6,6 +6,8 @@ import i18n from '@cdo/locale';
 
 import AssignmentVersionSelector from '../teacherDashboard/AssignmentVersionSelector';
 
+import {defaultUnitFields} from './QuickAssignTableHelpers';
+
 import moduleStyles from './sections-refresh.module.scss';
 
 export default function VersionUnitDropdowns({
@@ -14,14 +16,14 @@ export default function VersionUnitDropdowns({
   sectionCourse,
 }) {
   const VERSION_ID = 'versionId';
-  const UNIT_ID = 'unitId';
   const noAssignment = '__noAssignment__';
 
-  // When selecting a new version, remove the outdated assigned unit
   const updateCourseVersion = id => {
-    sectionCourse[VERSION_ID] = id;
-    sectionCourse[UNIT_ID] = null;
-    updateCourse(sectionCourse);
+    updateCourse({
+      ...sectionCourse,
+      [VERSION_ID]: id,
+      ...defaultUnitFields(prepareCourseVersions()[id]),
+    });
   };
 
   const prepareCourseVersions = () => {

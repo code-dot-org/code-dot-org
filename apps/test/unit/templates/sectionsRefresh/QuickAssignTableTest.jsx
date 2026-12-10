@@ -54,6 +54,31 @@ describe('QuickAssignTable', () => {
     expect(updateSpy).toHaveBeenCalled();
   });
 
+  it('selects the first unit when a multi-unit course is chosen', () => {
+    const updateSpy = jest.fn();
+    setUpRtl({updateCourse: updateSpy});
+
+    fireEvent.click(screen.getByLabelText('Computer Science A'));
+    expect(updateSpy).toHaveBeenCalledWith({
+      displayName: 'Computer Science A',
+      courseOfferingId: 73,
+      versionId: 726,
+      unitId: 3159,
+      lessonExtrasAvailable: false,
+      textToSpeechEnabled: true,
+    });
+  });
+
+  it('selects no unit when a single-unit course is chosen', () => {
+    const updateSpy = jest.fn();
+    setUpRtl({updateCourse: updateSpy});
+
+    fireEvent.click(screen.getByLabelText('AI and Machine Learning Module'));
+    expect(updateSpy).toHaveBeenCalledWith(
+      expect.objectContaining({courseOfferingId: 5, unitId: null})
+    );
+  });
+
   it('correctly falls back when a course has no recommended version', () => {
     const updateSpy = jest.fn();
     setUpRtl({
