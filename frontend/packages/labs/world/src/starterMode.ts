@@ -33,18 +33,30 @@ export const showsVerbs = (tier: StarterTier | undefined): boolean =>
 export const showsCode = (tier: StarterTier | undefined): boolean =>
   tier === 'events';
 
+/** A block a starter drawer offers: its type, or the block as a toolbox holds it. */
+export type StarterBlock =
+  | string
+  | {kind: 'block'; type: string; inputs: object};
+
+const number = (value: number) => ({
+  shadow: {type: 'math_number', fields: {NUM: value}},
+});
+
 /**
  * What a starter level's workspace offers, in two drawers: what can happen,
  * and what to do about it. An allowlist, as the verbs are. A block of a rule
  * the project does not hold is not offered.
+ *
+ * `subject actor` and its like are not here: a hat's own `+` offers them
+ * where they have a name and a picture.
  */
 export const STARTER_BLOCKS: ReadonlyArray<{
   name: string;
-  types: readonly string[];
+  blocks: readonly StarterBlock[];
 }> = [
   {
     name: 'When',
-    types: [
+    blocks: [
       'world_on_Collection_IsCollectedByEvent',
       'world_on_Collection_CollectsEvent',
       'world_on_Collisions_StartsTouchingEvent',
@@ -57,19 +69,24 @@ export const STARTER_BLOCKS: ReadonlyArray<{
   },
   {
     name: 'Do',
-    types: [
-      'world_do_Scoring_AddToTheScoreAction',
+    blocks: [
+      {
+        kind: 'block',
+        type: 'world_do_Scoring_AddToTheScoreAction',
+        inputs: {VALUE: number(10)},
+      },
       'world_play_sound',
       'world_do_Speech_MakeSayForSecondsAction',
-      'world_remove_actor',
+      {
+        kind: 'block',
+        type: 'world_remove_actor',
+        // The game's code has no `this actor`.
+        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
+      },
       'world_do_Health_HealAction',
       'world_do_Health_TakeDamageAction',
       'world_do_Goals_WinTheGameAction',
       'world_do_Goals_LoseTheGameAction',
-      'world_subject_actor',
-      'world_object_actor',
-      'math_number',
-      'text',
     ],
   },
 ];

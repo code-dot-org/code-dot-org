@@ -405,9 +405,9 @@ Both endings are the Goals rule's (`win the game`, `lose the game`), and
 both bring one Banner: an actor over the middle of the screen that says
 YOU WIN or GAME OVER. The actor that ran out of health is removed.
 
-Winning counts what is not yet taken, not what is left in the world. A
-thing collected stays in the world until the tick ends, and two can be
-collected in one tick.
+Winning asks Collection `every ⟨kind⟩ is collected?`, which goes by what
+is not yet taken, not what is left in the world. A thing collected stays
+in the world until the tick ends, and two can be collected in one tick.
 
 Taking one away takes its handler from the screen, and the Banner with the
 last ending, and the Scoreboard with the bar it sat in (see "Taking a verb
@@ -633,13 +633,17 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
    - OPEN: an event does not bring its trait or its rule. The drawers hold
      what the project's rules already offer, so a project written for the
      mode imports them (Collector imports Scoring).
-   - OPEN: the words are the full lab's. `subject actor`, `object actor`
-     and `some actor` want a child's words, and `remove actor` starts on
-     `this actor`, which the game's code has none of.
-   - OPEN: "Is won when every ⟨Gem⟩ is collected" reads as a filter inside
-     a count inside an `if`. It wants one block that asks the question.
-   - OPEN: `add ⟨0⟩ to the score` starts at 0. Collector has no sounds, so
-     `play sound` offers none.
+   - BUILT: the win verb reads as one question. Collection has a block
+     for it, `every ⟨kind⟩ is collected?`, and the stack is "when any
+     ⟨Gem⟩ is collected: if every ⟨Gem⟩ is collected?, win the game".
+   - BUILT: the Do drawer's own starting values. `add ⟨10⟩ to the score`,
+     and `remove actor ⟨subject actor⟩`, since the game's code has no
+     `this actor`. `subject actor` is not in the drawer by itself: a hat's
+     `+` offers it where it has a picture.
+   - OPEN: the words are the full lab's. A hat reads "is collected by
+     some ⟨actor⟩", and `subject actor` loose in the drawer has no picture
+     until it is under a hat.
+   - OPEN: Collector has no sounds, so `play sound` offers none.
    - OPEN: `when ⟨this scene⟩ starts`, for what one scene alone does.
    - OPEN: Wait, and the rest of "Blocks under an event".
 4. Wait, after its own assessment. Say is built.

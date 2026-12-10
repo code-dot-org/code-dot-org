@@ -625,8 +625,8 @@ and offered on the Main Screen's shelf under its own heading.
   `when any ⟨kind⟩ runs out of health: lose the game, remove actor ⟨it⟩`.
 - **Won when everything is collected** (`won-when-collected`). Asks which
   kind, of those that can be collected. Writes
-  `when any ⟨kind⟩ is collected: if how many ⟨kind⟩ in ⟨what can be
-collected and is not yet taken⟩ = 0, win the game`.
+  `when any ⟨kind⟩ is collected: if every ⟨kind⟩ is collected?, win the
+game`. The question is a block of the Collection rule's, added for this.
 
 Each imports Goals and brings a Banner: an actor of its own acting like the
 Label, electing Watches the Ending, placed over the middle of the screen in

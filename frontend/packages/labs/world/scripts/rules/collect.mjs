@@ -1,11 +1,16 @@
 import {CanCollide, contacts} from './collisions.mjs';
 import {
+  allWithTrait,
+  anyOf,
   both,
   defineRule,
   doc,
+  equals,
   filter,
   forEach,
+  give,
   hasTrait,
+  kindOf,
   moduleFor,
   not,
   note,
@@ -134,5 +139,36 @@ collects.step('pick things up', 'react', [
     ],
   }),
 ]);
+
+const left = rule.local('left', 'Actor');
+
+/**
+ * `every ⟨Gem⟩ is collected?` — the question a game won by its gems asks.
+ *
+ * By what is not yet TAKEN, not by what is still in the world: a thing
+ * collected stays until the tick ends, and two can be collected in one tick.
+ */
+export const everyCollected = rule.block({
+  returns: 'boolean',
+  description:
+    'Whether every thing of a kind that can be collected has been. Ask it when one is collected, to say the game is won.',
+  say: ['every', param('what', 'kind'), 'is collected?'],
+  body: ({what}) => [
+    note('None of that kind is left that nobody has taken.'),
+    give(
+      not(
+        anyOf(
+          filter(left, {
+            from: allWithTrait(CanBeCollected),
+            where: both(
+              equals(kindOf(left.get()), what.get()),
+              not(taken.of(left.get())),
+            ),
+          }),
+        ),
+      ),
+    ),
+  ],
+});
 
 export default () => moduleFor(rule, 'collect');

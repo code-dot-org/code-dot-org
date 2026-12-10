@@ -10,7 +10,7 @@
 //                            remove actor ⟨the subject⟩
 //
 //                          when any ⟨Gem⟩ is collected:
-//                            if how many ⟨Gem⟩ in ⟨what is not yet taken⟩ = 0
+//                            if every ⟨Gem⟩ is collected?
 //                              win the game
 //
 //   actors/banner.actor    (new) Banner, acting like the Label
@@ -21,9 +21,8 @@
 // ON THE SCREEN, since which kind ends the game is a fact about the game. A
 // kind heard from a screen's code is heard wherever its actors are.
 //
-// COUNTED BY WHAT IS NOT YET TAKEN. A thing collected is in the world until
-// the tick ends, and two may be collected in one tick. Counting those left
-// in the world would then read two at each, and the game would never be won.
+// THE QUESTION IS COLLECTION'S (`every ⟨kind⟩ is collected?`), which goes
+// by what is not yet taken, not by what is left in the world.
 //
 // THE GAME GOES ON. Goals says which ending it was and stops nothing.
 
@@ -41,7 +40,7 @@ import {labelValue} from '../stock/workspace';
 
 import {actorAt, importRules, me} from './actorPatch';
 import type {EnhanceChoice, Enhancement, EnhanceTarget} from './enhancements';
-import {addRoot, rootsOf, wears, withVariable} from './patch';
+import {addRoot, rootsOf, wears} from './patch';
 import type {BlockJson} from './patch';
 import {codeOf, editScreen, screenAt, type ScreenData} from './screenPatch';
 
@@ -53,16 +52,11 @@ const OUT_HAT = 'world_on_Health_RunsOutOfHealthEvent';
 const COLLECTED_HAT = 'world_on_Collection_IsCollectedByEvent';
 const LOSE = 'world_do_Goals_LoseTheGameAction';
 const WIN = 'world_do_Goals_WinTheGameAction';
+const EVERY_COLLECTED = 'world_query_Collection_EveryIsCollectedQuery';
 
 const BANNER_PATH = 'actors/banner';
 const BANNER_NAME = 'Banner';
 const BANNER = {width: 256, height: 64, text: 32};
-
-/** The variable the count walks the world with. */
-const EACH = {id: 'endings_each', name: 'each', type: 'Actor'};
-const each = () => ({
-  block: {type: 'variables_get_Actor', fields: {VAR: EACH}},
-});
 
 /** The kinds wearing `trait`, as a question's choices: a path and a name. */
 const kindsWearing = (
@@ -201,7 +195,7 @@ const lostWhenOut = (kind: string): BlockJson => ({
   },
 });
 
-/** `when any ⟨kind⟩ is collected: win the game if none is left to take`. */
+/** `when any ⟨kind⟩ is collected: if every ⟨kind⟩ is collected, win the game`. */
 const wonWhenCollected = (kind: string): BlockJson => ({
   type: COLLECTED_HAT,
   fields: {SUBJECT: kind},
@@ -209,51 +203,7 @@ const wonWhenCollected = (kind: string): BlockJson => ({
     block: {
       type: 'controls_if',
       inputs: {
-        IF0: {
-          block: {
-            type: 'logic_compare',
-            fields: {OP: 'EQ'},
-            inputs: {
-              A: {
-                block: {
-                  type: 'world_count_of_kind',
-                  fields: {TYPE: kind},
-                  inputs: {
-                    LIST: {
-                      block: {
-                        type: 'world_filter_actors',
-                        fields: {VAR: EACH},
-                        inputs: {
-                          // Asked only of what can be taken: no other has it.
-                          SOURCE: {
-                            block: {
-                              type: 'world_actors_with_trait',
-                              fields: {TRAIT: CAN_BE_COLLECTED},
-                            },
-                          },
-                          WHERE: {
-                            block: {
-                              type: 'logic_negate',
-                              inputs: {
-                                BOOL: {
-                                  block: {
-                                    type: 'world_get_Collection_TakenProperty',
-                                    inputs: {ACTOR: each()},
-                                  },
-                                },
-                              },
-                            },
-                          },
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-              B: {block: {type: 'math_number', fields: {NUM: 0}}},
-            },
-          },
-        },
+        IF0: {block: {type: EVERY_COLLECTED, fields: {WHAT: kind}}},
         DO0: {block: {type: WIN}},
       },
     },
@@ -307,16 +257,11 @@ const ending = (spec: {
       return source;
     }
     const handler = spec.handler(answer);
-    const counts = spec.hat === COLLECTED_HAT;
     return editScreen(
       withEnding(source, target, [spec.rule]),
       target,
       screen => {
-        const code = addRoot(codeOf(screen), handler);
-        return {
-          ...screen,
-          blocks: (counts ? withVariable(code, EACH) : code).blocks,
-        };
+        return {...screen, blocks: addRoot(codeOf(screen), handler).blocks};
       },
     );
   },

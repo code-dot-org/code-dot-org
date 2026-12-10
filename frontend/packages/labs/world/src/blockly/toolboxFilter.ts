@@ -120,24 +120,27 @@ export function withoutEmptyHeadings(toolbox: Toolbox): Toolbox {
 }
 
 /**
- * A toolbox of the drawers named, each holding the blocks of `toolbox`
- * whose types it lists, in its own order. A type `toolbox` does not offer
- * is left out, and a drawer left empty with it.
- *
- * Each block as `toolbox` gives it, so one with shadows keeps them.
+ * A toolbox of the drawers named, each holding its blocks in its own order.
+ * A block named by type is as `toolbox` gives it, so one with shadows keeps
+ * them; one given whole is as given. Either is left out where `toolbox` does
+ * not offer its type, and a drawer left empty with it.
  */
 export function onlyBlocks(
   toolbox: Toolbox,
-  drawers: ReadonlyArray<{name: string; types: readonly string[]}>,
+  drawers: ReadonlyArray<{
+    name: string;
+    blocks: ReadonlyArray<string | {type: string}>;
+  }>,
 ): Toolbox {
   if (!Array.isArray(toolbox)) {
     return toolbox;
   }
+  const typeOf = (item: unknown): string | undefined =>
+    typeof item === 'string' ? item : (item as {type?: string})?.type;
   const offered = new Map<string, unknown>();
   for (const category of toolbox as ToolboxCategory[]) {
     for (const item of category.blocks ?? []) {
-      const type =
-        typeof item === 'string' ? item : (item as {type?: string}).type;
+      const type = typeOf(item);
       if (type && !offered.has(type)) {
         offered.set(type, item);
       }
@@ -146,9 +149,9 @@ export function onlyBlocks(
   return drawers
     .map(drawer => ({
       name: drawer.name,
-      blocks: drawer.types
-        .filter(type => offered.has(type))
-        .map(type => offered.get(type)),
+      blocks: drawer.blocks
+        .filter(item => offered.has(typeOf(item) ?? ''))
+        .map(item => (typeof item === 'string' ? offered.get(item) : item)),
     }))
     .filter(drawer => drawer.blocks.length > 0) as Toolbox;
 }

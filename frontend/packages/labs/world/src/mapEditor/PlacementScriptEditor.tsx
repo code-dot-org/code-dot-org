@@ -113,7 +113,10 @@ export interface PlacementScriptEditorProps {
   pickOn?: string;
   onPickPlacement?: (blockId: string) => void;
   /** The drawers to offer in place of the lab's, for a starter level. */
-  drawers?: ReadonlyArray<{name: string; types: readonly string[]}>;
+  drawers?: ReadonlyArray<{
+    name: string;
+    blocks: ReadonlyArray<string | {type: string}>;
+  }>;
   isReadOnly: boolean;
 }
 

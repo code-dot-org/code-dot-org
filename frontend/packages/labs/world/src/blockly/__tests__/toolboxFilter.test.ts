@@ -117,11 +117,20 @@ describe('onlyBlocks', () => {
   it('makes the drawers named, each block as the toolbox gave it', () => {
     expect(
       onlyBlocks(toolbox, [
-        {name: 'Do', types: ['text', 'math_x', 'not_offered']},
-        {name: 'Empty', types: ['not_offered']},
+        {name: 'Do', blocks: ['text', 'math_x', 'not_offered']},
+        {name: 'Empty', blocks: ['not_offered']},
       ]),
     ).toEqual([
       {name: 'Do', blocks: ['text', {kind: 'block', type: 'math_x'}]},
     ]);
+  });
+
+  it('takes a block given whole as given, where its type is offered', () => {
+    const whole = {kind: 'block', type: 'text', inputs: {}};
+    expect(
+      onlyBlocks(toolbox, [
+        {name: 'Do', blocks: [whole, {type: 'not_offered'}]},
+      ]),
+    ).toEqual([{name: 'Do', blocks: [whole]}]);
   });
 });
