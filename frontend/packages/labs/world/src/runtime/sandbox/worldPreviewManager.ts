@@ -158,6 +158,7 @@ export class WorldPreviewManager {
   async thumbnails(
     moduleUrl: string,
     placements: readonly PlacementRequest[] = [],
+    assets?: Record<string, string>,
   ): Promise<ActorInfo> {
     await this.ready;
     const id = crypto.randomUUID();
@@ -168,7 +169,7 @@ export class WorldPreviewManager {
       });
     });
     this.iframe.contentWindow?.postMessage(
-      {type: ToPreviewMessage.THUMBNAILS, id, moduleUrl, placements},
+      {type: ToPreviewMessage.THUMBNAILS, id, moduleUrl, placements, assets},
       this.sandboxOrigin,
     );
     return result;

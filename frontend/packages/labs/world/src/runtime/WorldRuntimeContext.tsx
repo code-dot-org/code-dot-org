@@ -61,6 +61,9 @@ import {getAssetBaseUrl, getSandboxUrl} from './worldConfig';
  */
 const isBlocklyPath = (path: string): boolean => fileKindOf(path) !== undefined;
 
+/** A project's pictures by file name, or none where they could not be had. */
+type Assets = Record<string, string> | undefined;
+
 export type {ConsoleLine} from './consoleCollapse';
 
 export type RuntimeStatus = 'idle' | 'compiling' | 'running' | 'error';
@@ -549,6 +552,24 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
    * editable property schema — independent of the running game.
    */
   const keptManifest = useRef<{as: string; url: string}>();
+  // The project's pictures, fetched again only when the set of them changes.
+  const keptAssets = useRef<{of: string; assets: Promise<Assets>}>();
+  const assetsNow = (): Promise<Assets> => {
+    const source = currentSources.source;
+    const of = Object.values(source.files)
+      .filter(file => file.url)
+      .map(file => `${file.name}:${file.url}`)
+      .sort()
+      .join('|');
+    if (keptAssets.current?.of !== of) {
+      // A picture that cannot be fetched leaves the last load's in use.
+      keptAssets.current = {
+        of,
+        assets: projectAssets(source).catch(() => undefined),
+      };
+    }
+    return keptAssets.current.assets;
+  };
   const getActorInfo = async (
     actorPaths: string[],
     worldPath: string,
@@ -557,7 +578,11 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
   ): Promise<ActorInfo> => {
     const pair = managers.current;
     if (pair && compiledAs && keptManifest.current?.as === compiledAs) {
-      return pair.preview.thumbnails(keptManifest.current.url, placements);
+      return pair.preview.thumbnails(
+        keptManifest.current.url,
+        placements,
+        await assetsNow(),
+      );
     }
     // No guard on `actorPaths` being empty, which this used to have: a project
     // with no actor files has nothing to introspect and the manifest says so.
@@ -621,7 +646,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     if (compiledAs) {
       keptManifest.current = {as: compiledAs, url: moduleUrl};
     }
-    return pair.preview.thumbnails(moduleUrl, placements);
+    return pair.preview.thumbnails(moduleUrl, placements, await assetsNow());
   };
 
   /**

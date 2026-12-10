@@ -265,7 +265,12 @@ export async function start(): Promise<void> {
     if (data?.type === ToPreviewMessage.LOAD) {
       void load(data);
     } else if (data?.type === ToPreviewMessage.THUMBNAILS) {
-      void sendThumbnails(data.id, data.moduleUrl, data.placements);
+      void sendThumbnails(
+        data.id,
+        data.moduleUrl,
+        data.placements,
+        data.assets,
+      );
     } else if (data?.type === ToPreviewMessage.CHECK) {
       void runCheck(data);
     } else if (data?.type === ToPreviewMessage.STOP) {
@@ -353,7 +358,9 @@ export async function start(): Promise<void> {
     id: string,
     moduleUrl: string,
     requested: readonly PlacementRequest[] = [],
+    assets?: Record<string, string>,
   ) {
+    lastAssets = assets ?? lastAssets;
     const thumbnails: Record<string, string> = {};
     const schemas: Record<string, ActorSchema> = {};
     // What a kind's picture is, for the kinds that declare one. See

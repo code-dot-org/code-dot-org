@@ -167,6 +167,11 @@ export interface ThumbnailsMessage {
    * compiled and the overrides change on every keystroke in the inspector.
    */
   placements?: readonly PlacementRequest[];
+  /**
+   * The project's pictures as they are now. The last load's where absent:
+   * a kind made since then draws from a picture that load never had.
+   */
+  assets?: Record<string, string>;
 }
 
 /** One placement to draw: what kind it is, and what it overrides. */
