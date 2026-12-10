@@ -1,6 +1,7 @@
 import RadioButton from '@code-dot-org/component-library/radioButton';
 import {Typography} from '@mui/material';
 import classnames from 'classnames';
+import _ from 'lodash';
 import React from 'react';
 
 import taImage from '@cdo/apps/templates/rubrics/images/ai-teaching-assistant-assign.png';
@@ -123,17 +124,28 @@ function updateSectionCourse(updateCourse, course) {
 
   const courseVersion = courseVersions[courseVersionId];
 
-  const hasLessonExtras = Object.values(courseVersion.units)[0]
-    .lesson_extras_available;
-  const hasTextToSpeech = Object.values(courseVersion.units)[0]
-    .text_to_speech_enabled;
-
   updateCourse({
     displayName: course.display_name,
     courseOfferingId: course.id,
     versionId: courseVersionId,
-    unitId: null,
-    lessonExtrasAvailable: hasLessonExtras,
-    textToSpeechEnabled: hasTextToSpeech,
+    ...defaultUnitFields(courseVersion),
   });
+}
+
+/*
+  The unit a newly chosen course version starts on, and the settings that
+  come from it.
+*/
+export function defaultUnitFields(courseVersion) {
+  // Same order as the unit dropdown in VersionUnitDropdowns.
+  const orderedUnits = _.orderBy(courseVersion?.units, 'position');
+  const firstUnit = orderedUnits[0];
+  // The unit dropdown is shown only for multi-unit courses.
+  const isMultiUnit = orderedUnits.length > 1;
+
+  return {
+    unitId: isMultiUnit ? firstUnit.id : null,
+    lessonExtrasAvailable: firstUnit?.lesson_extras_available,
+    textToSpeechEnabled: firstUnit?.text_to_speech_enabled,
+  };
 }
