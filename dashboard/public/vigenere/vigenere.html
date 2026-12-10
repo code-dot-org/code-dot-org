@@ -3,8 +3,8 @@
 
 <div class="container-fluid vigenere">
 
-  <div class="row-fluid">
-    <div class="span4" id="left-column">
+  <div class="row">
+    <div class="col-xs-4" id="left-column">
 
       <div id="controls">
         <form>
@@ -35,13 +35,15 @@
           <fieldset>
             <label id="speed-slider-label" style="margin-bottom: 10px">Encryption speed</label>
 
-            <div class="span2"><label>Slow</label></div>
+            <div class="row">
+              <div class="col-xs-2"><label>Slow</label></div>
 
-            <div class="span7">
-              <div id="speedSlider" style="width: 100%"></div>
+              <div class="col-xs-7">
+                <div id="speedSlider" style="width: 100%"></div>
+              </div>
+
+              <div class="col-xs-2 pull-right"><label>Fast</label></div>
             </div>
-
-            <div class="span2 pull-right"><label>Fast</label></div>
           </fieldset>
 
         </form>
@@ -74,7 +76,7 @@
 
     </div>
 
-    <div class="span8" id="vigenere-table">
+    <div class="col-xs-8" id="vigenere-table">
     </div>
   </div>
 
