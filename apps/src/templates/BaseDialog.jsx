@@ -107,7 +107,6 @@ export default class BaseDialog extends React.Component {
         ...dialogStyle,
         height: '80%',
       };
-      // .modal-body is height: 100% in CSS, which needs a height here.
       contentStyle = {...contentStyle, height: '100%'};
       modalBodyStyle = {
         ...modalBodyStyle,
