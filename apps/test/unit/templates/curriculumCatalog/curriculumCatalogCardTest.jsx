@@ -384,10 +384,10 @@ describe('CurriculumCatalogCard', () => {
       });
     });
 
-    it('clicking Assign calls onAssignClick instead of opening the sections dialog', () => {
+    it('clicking Assign calls onRecommendedAssignClick instead of opening the sections dialog', () => {
       store.dispatch(setSections(sections));
-      const onAssignClick = jest.fn();
-      renderCurriculumCard({...recommendedProps(), onAssignClick});
+      const onRecommendedAssignClick = jest.fn();
+      renderCurriculumCard({...recommendedProps(), onRecommendedAssignClick});
 
       fireEvent.click(
         screen.getByRole('button', {
@@ -397,7 +397,7 @@ describe('CurriculumCatalogCard', () => {
         })
       );
 
-      expect(onAssignClick).toHaveBeenCalledTimes(1);
+      expect(onRecommendedAssignClick).toHaveBeenCalledTimes(1);
       sections.forEach(section =>
         expect(screen.queryByText(section.name)).toBeNull()
       );
