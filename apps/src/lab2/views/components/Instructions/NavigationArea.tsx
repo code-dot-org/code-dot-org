@@ -97,12 +97,12 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
     disableEditRunForSubmission,
     offerBrowserTts,
   } = levelProperties;
-  // Navigation from outside the lab takes over Continue: its label, whether
-  // it is enabled, and what it does. Submit is untouched.
+  // A host's overrides for Continue, each applied over the lab's own value
+  // only when set.
   const externalNavigation = useContext(ExternalNavigationContext);
   const dispatch = useAppDispatch();
   const handleContinue = useCallback(() => {
-    if (externalNavigation) {
+    if (externalNavigation?.onContinue) {
       externalNavigation.onContinue();
     } else {
       dispatch(continueOrFinishLesson());
@@ -121,9 +121,10 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
     state => state.lab.validationState?.satisfied
   );
   // Determine what level is next in the progression
-  const hasNextLevel = useAppSelector(
+  const lessonHasNextLevel = useAppSelector(
     state => getNextLevel(state)?.id !== undefined
   );
+  const hasNextLevel = externalNavigation?.hasNextLevel ?? lessonHasNextLevel;
 
   // Determine lesson count. We don't want to say 'Finish Lesson' if the unit
   // only has one lesson. It's just 'Finish'!
@@ -135,8 +136,9 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
   // For when we are already at the end of a lesson, say 'Finish Lesson'
   const text = useAppSelector(state => {
     // If there's no level after this one, print 'Finish Lesson' or 'Finish'
-    // depending on if there is another lesson in the unit
-    if (!hasNextLevel) {
+    // depending on if there is another lesson in the unit. Reads the
+    // lesson's own record: a host supplies its own label instead.
+    if (!lessonHasNextLevel) {
       return lessonCount > 1 ? commonI18n.finishLesson() : commonI18n.finish();
     }
     const nextLevel = getNextLevel(state);
@@ -187,9 +189,12 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
   const hasSubmitted = useAppSelector(
     state => getCurrentLevel(state)?.status === LevelStatus.submitted
   );
-  const hasContinued = useAppSelector(
+  const lessonCompletedBefore = useAppSelector(
     state => getCurrentLevel(state)?.status === LevelStatus.perfect
   );
+  const hasContinued = externalNavigation
+    ? externalNavigation.completedBefore ?? false
+    : lessonCompletedBefore;
 
   // The secondary finish button avoids a reappearance animation by not using
   // the unique index.
@@ -250,14 +255,9 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
     hasEdited,
   ]);
 
-  // Determines if the continue/finish button should be enabled and what tooltip to show if any.
-  const [continueEnabled, continueTooltip] = useMemo(() => {
-    if (submittable) {
-      return [false, undefined] as const;
-    }
-    if (externalNavigation) {
-      return [externalNavigation.enabled, externalNavigation.tooltip] as const;
-    }
+  // The lab's own rules on Continue: whether it is allowed, and what to
+  // tell the student if not.
+  const [labCanContinue, labTooltip] = useMemo(() => {
     let action:
       | 'Validate'
       | 'SubmitPrediction'
@@ -291,15 +291,13 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
       }
     }
     if (action === 'Validate' && validationTooltip) {
-      return [canContinue, validationTooltip];
+      return [canContinue, validationTooltip] as const;
     }
     const key = action
       ? (`to${hasNextLevel ? 'Continue' : 'Finish'}${action}` as const)
       : undefined;
-    return [canContinue, key ? lab2I18n[key]() : undefined];
+    return [canContinue, key ? lab2I18n[key]() : undefined] as const;
   }, [
-    submittable,
-    externalNavigation,
     isPredictLevel,
     hasValidationConditions,
     validationTooltip,
@@ -314,6 +312,17 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
     hasRun,
     hasEdited,
   ]);
+  // Determines if the continue/finish button should be enabled and what
+  // tooltip to show if any: the host's word when it gives one, else the lab's.
+  const [continueEnabled, continueTooltip] = useMemo(() => {
+    if (submittable) {
+      return [false, undefined] as const;
+    }
+    if (externalNavigation?.enabled !== undefined) {
+      return [externalNavigation.enabled, externalNavigation.tooltip] as const;
+    }
+    return [labCanContinue, labTooltip] as const;
+  }, [submittable, externalNavigation, labCanContinue, labTooltip]);
 
   // Only a finished checklist is announced, both when it is completed and
   // when its level is opened.

@@ -75,6 +75,18 @@ describe('CurriculumQuickAssign', () => {
     expect(wrapper.find('input[type="checkbox"]').length).toBe(1);
   });
 
+  it('hides recommendations when the DCDO and experiment flags are off', () => {
+    const wrapper = render({
+      updateSection: () => {},
+      sectionCourse: {},
+      isNewSection: true,
+    });
+
+    expect(wrapper.text()).not.toContain(
+      'We recommend assigning curriculum focused on AI.'
+    );
+  });
+
   it('updates caret direction when clicked', () => {
     const wrapper = render({
       updateSection: () => {},

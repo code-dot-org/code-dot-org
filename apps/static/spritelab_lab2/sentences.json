@@ -76,13 +76,13 @@
       {
         "id": "axolotl",
         "text": "axolotl",
-        "icon": "frog",
+        "icon": "axolotl",
         "bodyPlan": "quadruped"
       },
       {
         "id": "penguin",
         "text": "penguin",
-        "icon": "kiwi-bird",
+        "icon": "penguin",
         "bodyPlan": "bird"
       },
       {
@@ -106,12 +106,12 @@
       {
         "id": "dumpling",
         "text": "dumpling",
-        "icon": "bowl-chopsticks"
+        "icon": "dumpling"
       },
       {
         "id": "blob",
         "text": "blob",
-        "icon": "splotch"
+        "icon": "blob"
       },
       {
         "id": "dragon",

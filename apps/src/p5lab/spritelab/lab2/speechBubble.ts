@@ -429,3 +429,15 @@ export function drawSpeechBubble(
   p5.pop();
   return layout;
 }
+
+/** A bubble as a screen reader hears it: who speaks, then the words. */
+export function spokenBubble(
+  speaker: string | undefined,
+  text: string,
+  bubbleType?: string
+): string {
+  if (!speaker || !text.trim()) {
+    return text;
+  }
+  return `${speaker} ${bubbleType === 'think' ? 'thinks' : 'says'}: ${text}`;
+}

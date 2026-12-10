@@ -218,14 +218,6 @@ pusher_app_id:             !Secret
 pusher_application_key:    !Secret
 pusher_application_secret: !Secret
 
-# Configuration options for Acapela-Group.com integration
-use_acapela:
-acapela_login:
-acapela_storage_app:
-acapela_storage_password:
-acapela_ephemeral_app:
-acapela_ephemeral_password:
-
 # Enables OpenTelemetry instrumentation and exporting to the OpenTelemetry Collector. See `dashboard/engines/observability/` for more details.
 enable_opentelemetry: false
 
@@ -718,6 +710,11 @@ active_job_queue_adapter: :delayed_job
 # Number of workers to start when running `rake build:start_active_job_workers`:
 active_job_backend_n_workers_to_start: 10
 active_job_backend_rolling_restart_in_n_batches: 2
+
+# Which platform this process runs on: "ec2" by default, set to "eks" by the
+# Helm chart (k8s/helm/templates/locals.yml.yaml). Used as the Platform
+# dimension of the ActiveJob PerformCount metric.
+compute_platform: ec2
 
 # aiproxy credentials
 aiproxy_api_key: !Secret

@@ -113,7 +113,9 @@ class DCDO < DynamicConfigBase
       'adaptive-challenge-url': DCDO.get('adaptive-challenge-url', nil),
       'adaptive-challenge-description': DCDO.get('adaptive-challenge-description', nil),
       'adaptive-challenge-button-text': DCDO.get('adaptive-challenge-button-text', nil),
-      'statsig-plugin-enabled': DCDO.get('statsig-plugin-enabled', false)
+      'statsig-plugin-enabled': DCDO.get('statsig-plugin-enabled', false),
+      # Shows recommended courses in the curriculum quick assign section.
+      'curriculum-quick-assign-recs-enabled': DCDO.get('curriculum-quick-assign-recs-enabled', false)
     }
   end
 end

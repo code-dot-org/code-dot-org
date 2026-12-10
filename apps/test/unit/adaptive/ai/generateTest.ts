@@ -137,6 +137,17 @@ describe('generate', () => {
     });
   });
 
+  it('passes the Langfuse prompt version on to the trace', async () => {
+    mockGenerateText.mockResolvedValue(gatewayResult);
+    const langfusePrompt = {name: 'adaptive/step-instructions', version: 2};
+
+    await generate({...options, langfusePrompt});
+
+    expect(mockStartTrace.mock.calls[0][0].langfusePrompt).toEqual(
+      langfusePrompt
+    );
+  });
+
   it('returns nothing and traces nothing while the shell may not call AI', async () => {
     mockAvailable.mockReturnValue(false);
 
