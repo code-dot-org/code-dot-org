@@ -988,3 +988,9 @@
 .verbAsks {
   max-width: 16rem;
 }
+
+/* A starter level's way to a new actor, under the card. */
+.starterNew {
+  padding: 0.5rem;
+  border-top: var(--lab-border-default);
+}

@@ -9,7 +9,7 @@
 // The canvas and the inspector live in `MapStage`. What this adds is the
 // palette and the file.
 
-import {IconButton, Typography} from '@mui/material';
+import {Button, IconButton, Typography} from '@mui/material';
 import {
   useCallback,
   useEffect,
@@ -29,9 +29,11 @@ import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
 import {requestActorDelete} from '../actors/actorDelete';
 import {purposeOf, type PaletteTab} from '../actors/actorPurpose';
 import {requestActorCreate} from '../actors/create/actorCreate';
+import {lookOf} from '../actors/create/actorLook';
 import {requestActorEnhance} from '../actors/enhance/actorEnhance';
 import {useAppBuilder} from '../appBuilder';
 import {isBackgroundPath} from '../appearance/backgroundsFolder';
+import {usePicturePicker} from '../appearance/usePicturePicker';
 import {useProjectImages} from '../appearance/useProjectImages';
 import {projectActorIcons} from '../blockly/actorIconMeta';
 import {actorIconImage} from '../blockly/actorIcons';
@@ -113,6 +115,7 @@ import {placesOf} from './PlaceSwitcher';
 import {SceneStrip} from './SceneStrip';
 import {screenPropertyUses, writeScreenWorldLayers} from './screenProperties';
 import {StarterCard} from './StarterCard';
+import {withPicture} from './starterPicture';
 import {
   starterVerbsFor,
   withoutStarterVerb,
@@ -188,6 +191,11 @@ export const MapEditor = ({
   const appBuilder = useAppBuilder();
   // …and a starter level, most of the editor (`starterMode`).
   const starterTier = useStarterTier();
+  const pictures = usePicturePicker(currentSources.source, {
+    title: 'Choose a picture',
+  });
+  const sourcesRef = useRef(currentSources);
+  sourcesRef.current = currentSources;
   const starter = starterTier !== undefined;
   // A starter level's scenes are the project's maps (`SceneStrip`).
   const scenes = starter ? placesOf(currentSources.source, 'maps') : [];
@@ -1092,8 +1100,65 @@ export const MapEditor = ({
           source: withoutStarterVerb(currentSources.source, cardTarget, id),
         })
       }
+      onPicture={() => {
+        const id = fileIdForModule(currentSources.source, selected ?? '');
+        const file = id ? currentSources.source.files[id] : undefined;
+        if (!id || !file) {
+          return;
+        }
+        void pictures.pick(lookOf(file.contents ?? '')?.value).then(picked => {
+          const now = sourcesRef.current;
+          const held = now.source.files[id];
+          if (!picked || !held) {
+            return;
+          }
+          updateSources({
+            ...now,
+            source: {
+              ...now.source,
+              files: {
+                ...now.source.files,
+                [id]: {
+                  ...held,
+                  contents: withPicture(held.contents ?? '', picked),
+                },
+              },
+            },
+          });
+          // Asked for again: the picture this editor holds is the old one.
+          const kind = selected ?? '';
+          setThumbnails(held =>
+            Object.fromEntries(
+              // Its placements' own pictures too, which are keyed under it.
+              Object.entries(held).filter(([path]) => !path.startsWith(kind)),
+            ),
+          );
+        });
+      }}
       isReadOnly={isReadOnly}
     />
+  );
+  // …and under it, the way to a new one: the lab's Actor Creator.
+  const starterFoot = starter && (
+    <>
+      {starterCard}
+      {showsVerbs(starterTier) && !isReadOnly && (
+        <div className={styles.starterNew}>
+          <Button
+            variant="outlined"
+            color="secondary"
+            size="small"
+            fullWidth
+            aria-haspopup="dialog"
+            startIcon={<FontAwesomeV6Icon iconName="plus" iconStyle="solid" />}
+            onClick={() => newActor('game')}
+          >
+            New actor
+          </Button>
+        </div>
+      )}
+      {pictures.dialog}
+    </>
   );
 
   /** The kinds, as the palette draws them, each with what it is for. */
@@ -1294,7 +1359,7 @@ export const MapEditor = ({
               // has the one list.
               fixedTab={starter || document.scriptKind === 'screen'}
               bare={starter}
-              foot={starterCard}
+              foot={starterFoot}
             />
             <div className={styles.properties} hidden={side !== 'properties'}>
               <div ref={setPropertiesSlot} className={styles.propertiesBody} />

@@ -106,6 +106,13 @@ describe('a starter level’s card', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it('asks for another picture', () => {
+    const onPicture = vi.fn();
+    card({onPicture});
+    fireEvent.click(screen.getByRole('button', {name: 'Change picture'}));
+    expect(onPicture).toHaveBeenCalled();
+  });
+
   it('changes nothing in a project that is read only', () => {
     card({isReadOnly: true});
     expect(screen.queryByRole('button')).toBeNull();

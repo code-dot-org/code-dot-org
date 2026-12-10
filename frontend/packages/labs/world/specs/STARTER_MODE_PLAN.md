@@ -475,13 +475,24 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      with the mode's own sentence, line and picture.
    - BUILT: taking a verb away, for any enhancement
      (`actors/enhance/unenhance`). See below.
-   - OPEN: Looks like. The card shows the picture and does not change it.
+   - BUILT: Looks like. Change picture opens the lab's picture palette
+     (`appearance/usePicturePicker`): the project's pictures, a sheet as
+     its cells, and Import for the library's. The one chosen is the
+     actor's Main as one still picture; a Main that moved is replaced.
+     The palette, the card and the stage draw it at once.
+   - OPEN: painting one. The image editor is another page, and the mode
+     has no way to it and back.
    - OPEN: words for numbers (slow, medium, fast).
    - OPEN: Shoots and Shows the score. Shoots asks what to shoot, which
      wants a sentence of its own; the scoreboard is the game's, not an
      actor's, and has no card to sit on.
    - OPEN: Has health and Hurts what it touches share one picture.
-   - OPEN: making a new actor.
+   - BUILT, in part: New actor, under the card, opens the lab's Actor
+     Creator for a game's actor, and the one made is in hand.
+   - OPEN: the Creator is the full lab's. It asks where the actor comes
+     from in the lab's words and offers the whole Enhance shelf at its
+     last step, not the mode's eleven verbs.
+   - OPEN: an actor cannot be renamed or removed from the project.
 3. Events that bring their traits, the When list, the flat toolbox: the
    **events** tier, without Wait.
 4. Wait, after its own assessment. Say is built.

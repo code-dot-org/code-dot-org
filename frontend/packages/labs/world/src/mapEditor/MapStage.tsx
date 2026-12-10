@@ -938,17 +938,25 @@ export const MapStage = ({
     }
   }, [placing]);
 
-  // Decode thumbnail data URLs to images for canvas drawing.
+  // Decode thumbnail data URLs to images for canvas drawing. By the URL each
+  // was decoded from, so a kind whose picture changes is decoded again.
+  const decodedFrom = useRef<Record<string, string>>({});
   useEffect(() => {
     for (const [type, url] of Object.entries(thumbnails)) {
-      if (images[type]) {
+      if (decodedFrom.current[type] === url) {
         continue;
       }
+      decodedFrom.current[type] = url;
       const image = new Image();
-      image.onload = () => setImages(prev => ({...prev, [type]: image}));
+      image.onload = () => {
+        // Not one overtaken by a newer picture while it loaded.
+        if (decodedFrom.current[type] === url) {
+          setImages(prev => ({...prev, [type]: image}));
+        }
+      };
       image.src = url;
     }
-  }, [thumbnails, images]);
+  }, [thumbnails]);
 
   // Track the pane size; the canvas buffer follows it so the map fills the space.
   useEffect(() => {

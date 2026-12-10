@@ -23,6 +23,8 @@ export interface StarterCardProps {
   /** Give the actor a verb, told `answer` where the verb asks. */
   onGive: (id: string, answer?: string) => void;
   onTake: (id: string) => void;
+  /** Choose what it looks like. Absent leaves the way to out. */
+  onPicture?: () => void;
   isReadOnly: boolean;
 }
 
@@ -32,6 +34,7 @@ export const StarterCard = ({
   verbs,
   onGive,
   onTake,
+  onPicture,
   isReadOnly,
 }: StarterCardProps) => {
   const [adding, setAdding] = useState(false);
@@ -47,6 +50,19 @@ export const StarterCard = ({
           {name}
         </Typography>
       </div>
+      {onPicture && !isReadOnly && (
+        <Button
+          variant="outlined"
+          color="secondary"
+          size="small"
+          fullWidth
+          aria-haspopup="dialog"
+          startIcon={<FontAwesomeV6Icon iconName="image" iconStyle="solid" />}
+          onClick={onPicture}
+        >
+          Change picture
+        </Button>
+      )}
       {verbs.length > 0 && (
         <>
           <Typography variant="overline1" component="h3">
