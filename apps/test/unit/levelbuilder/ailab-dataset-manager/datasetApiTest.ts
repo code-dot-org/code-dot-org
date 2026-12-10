@@ -26,12 +26,12 @@ const DRAFT = draftFromCsv('fitness.csv', [
 
 const CSV = new File(['ID,Steps,Day Type'], 'fitness.csv');
 
-// jsdom has no File#text.
-const readText = (file: File) =>
-  new Promise<string>(resolve => {
+// jsdom has no File#arrayBuffer.
+const readBytes = (file: File) =>
+  new Promise<Uint8Array>(resolve => {
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.readAsText(file);
+    reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer));
+    reader.readAsArrayBuffer(file);
   });
 
 const failWith = (status: number, json: () => Promise<object>) =>
@@ -42,11 +42,16 @@ const failWith = (status: number, json: () => Promise<object>) =>
     );
 
 describe('fetchSavedDataset', () => {
-  it('fetches the CSV and the metadata from their URLs', async () => {
+  it('fetches the CSV bytes unchanged and the metadata from their URLs', async () => {
     const metadata = {name: 'fitness', card: {}};
-    jest
-      .mocked(HttpClient.get)
-      .mockResolvedValue(new Response('ID,Steps\nA1,4000\n'));
+    const latin1Csv = new Uint8Array([
+      ...new TextEncoder().encode('ID,Steps\nCaf'),
+      0xe9,
+      ...new TextEncoder().encode(',4000\n'),
+    ]);
+    jest.mocked(HttpClient.get).mockResolvedValue({
+      blob: () => Promise.resolve(new Blob([latin1Csv])),
+    } as Response);
     jest
       .mocked(HttpClient.fetchJson)
       .mockResolvedValue({value: metadata, response: {} as Response});
@@ -66,7 +71,7 @@ describe('fetchSavedDataset', () => {
     );
     expect(saved.metadata).toBe(metadata);
     expect(saved.csv.name).toBe('fitness.csv');
-    expect(await readText(saved.csv)).toBe('ID,Steps\nA1,4000\n');
+    expect(await readBytes(saved.csv)).toEqual(latin1Csv);
   });
 });
 

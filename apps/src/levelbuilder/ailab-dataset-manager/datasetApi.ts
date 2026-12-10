@@ -14,7 +14,7 @@ export async function fetchSavedDataset(
     HttpClient.get(dataset.path),
     HttpClient.fetchJson<Metadata>(dataset.metadataPath),
   ]);
-  const csv = new File([await csvResponse.text()], `${dataset.id}.csv`, {
+  const csv = new File([await csvResponse.blob()], `${dataset.id}.csv`, {
     type: 'text/csv',
   });
   return {csv, metadata};

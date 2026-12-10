@@ -109,14 +109,14 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
       return;
     }
     setUploadError(undefined);
-    setUpload({
+    setUpload(current => ({
       file,
       rows: csv.rows,
       removedRowsCount: csv.removedRowsCount,
       draft: savedDataset
-        ? withCsv(upload!.draft, csv.rows)
+        ? withCsv(current!.draft, csv.rows)
         : draftFromCsv(file.name, csv.rows),
-    });
+    }));
   };
 
   const setDraft = (draft: DatasetDraft) => setUpload({...upload!, draft});

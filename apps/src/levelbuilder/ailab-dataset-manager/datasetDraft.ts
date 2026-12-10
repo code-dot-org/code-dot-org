@@ -147,7 +147,6 @@ export function setColumnType(
   return withoutInvalidLabel(changed, rows);
 }
 
-// Keeps the draft's details, and the settings of the columns the rows still have.
 export function withCsv(draft: DatasetDraft, rows: DataRow[]): DatasetDraft {
   const kept = new Map(draft.columns.map(column => [column.id, column]));
   const columns = columnsFromRows(rows).map(column => {
