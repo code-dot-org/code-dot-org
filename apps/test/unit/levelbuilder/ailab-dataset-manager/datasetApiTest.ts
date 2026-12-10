@@ -70,8 +70,8 @@ describe('fetchSavedDataset', () => {
       '/ailab_datasets/fitness/metadata?v=1'
     );
     expect(saved.metadata).toBe(metadata);
-    expect(saved.csv.name).toBe('fitness.csv');
-    expect(await readBytes(saved.csv)).toEqual(latin1Csv);
+    expect(saved.file.name).toBe('fitness.csv');
+    expect(await readBytes(saved.file)).toEqual(latin1Csv);
   });
 });
 

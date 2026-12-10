@@ -147,10 +147,10 @@ export function setColumnType(
   return withoutInvalidLabel(changed, rows);
 }
 
-export function withCsv(draft: DatasetDraft, rows: DataRow[]): DatasetDraft {
-  const kept = new Map(draft.columns.map(column => [column.id, column]));
+export function withRows(draft: DatasetDraft, rows: DataRow[]): DatasetDraft {
+  const oldColumns = new Map(draft.columns.map(column => [column.id, column]));
   const columns = columnsFromRows(rows).map(column => {
-    const old = kept.get(column.id);
+    const old = oldColumns.get(column.id);
     if (!old) {
       return column;
     }
@@ -196,7 +196,7 @@ export function draftFromSaved(
       })
     ),
   };
-  return withCsv(draft, rows);
+  return withRows(draft, rows);
 }
 
 export function buildMetadata(draft: DatasetDraft): Metadata {

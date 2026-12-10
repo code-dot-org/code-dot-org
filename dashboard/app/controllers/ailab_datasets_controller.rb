@@ -19,7 +19,7 @@ class AilabDatasetsController < ApplicationController
   # GET /ailab_datasets/:id/edit
   def edit
     @datasets = dataset_names
-    @dataset = AilabDatasets.stored(params[:id])
+    @saved_dataset = AilabDatasets.stored(params[:id])
     render :new
   end
 

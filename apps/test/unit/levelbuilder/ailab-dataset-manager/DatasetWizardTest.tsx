@@ -219,7 +219,7 @@ describe('DatasetWizard', () => {
     const renderEditor = () => {
       jest
         .mocked(fetchSavedDataset)
-        .mockResolvedValue({csv: savedCsv, metadata: PETS_METADATA});
+        .mockResolvedValue({file: savedCsv, metadata: PETS_METADATA});
       return renderWizard(SAVED_PETS);
     };
 

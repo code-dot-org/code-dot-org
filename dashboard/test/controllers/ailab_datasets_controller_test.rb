@@ -144,15 +144,15 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     get '/ailab_datasets/birds/edit'
     assert_response :success
 
-    script = css_select('script[data-dataset]').first
-    assert_equal AilabDatasets.stored('birds'), JSON.parse(script['data-dataset'])
+    script = css_select('script[data-saveddataset]').first
+    assert_equal AilabDatasets.stored('birds'), JSON.parse(script['data-saveddataset'])
     assert_includes JSON.parse(script['data-datasets']), {'id' => 'birds', 'name' => 'Birds'}
   end
 
   test "new gives the wizard no stored dataset" do
     sign_in create(:levelbuilder)
     get '/ailab_datasets/new'
-    assert_nil JSON.parse(css_select('script[data-dataset]').first['data-dataset'])
+    assert_nil JSON.parse(css_select('script[data-saveddataset]').first['data-saveddataset'])
   end
 
   test "edit 404s for a dataset that is not stored" do

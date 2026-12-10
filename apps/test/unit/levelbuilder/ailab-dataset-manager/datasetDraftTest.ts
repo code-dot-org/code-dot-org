@@ -8,7 +8,7 @@ import {
   isValidId,
   labelChoices,
   setColumnType,
-  withCsv,
+  withRows,
 } from '@cdo/apps/levelbuilder/ailab-dataset-manager/datasetDraft';
 
 const FITNESS_ROWS = [
@@ -167,7 +167,7 @@ describe('draftFromSaved', () => {
   });
 });
 
-describe('withCsv', () => {
+describe('withRows', () => {
   it('keeps the details and the settings of the columns the CSV still has', () => {
     const rows = FITNESS_ROWS.map(({ID, Steps, Activity}) => ({
       Activity,
@@ -175,7 +175,7 @@ describe('withCsv', () => {
       Steps,
       Minutes: '30',
     }));
-    const draft = withCsv({...savedDraft(), name: 'Renamed'}, rows);
+    const draft = withRows({...savedDraft(), name: 'Renamed'}, rows);
 
     expect(draft).toMatchObject({
       name: 'Renamed',
@@ -194,7 +194,7 @@ describe('withCsv', () => {
 
   it('makes a numerical column that now has text categorical', () => {
     const rows = FITNESS_ROWS.map(row => ({...row, Steps: 'many'}));
-    expect(withCsv(savedDraft(), rows).columns[1]).toEqual({
+    expect(withRows(savedDraft(), rows).columns[1]).toEqual({
       id: 'Steps',
       type: 'categorical',
       description: 'Steps counted.',
@@ -203,7 +203,7 @@ describe('withCsv', () => {
 
   it('keeps a categorical column that now has only numbers categorical', () => {
     const rows = FITNESS_ROWS.map(row => ({...row, Activity: '1'}));
-    expect(withCsv(savedDraft(), rows).columns[2].type).toBe('categorical');
+    expect(withRows(savedDraft(), rows).columns[2].type).toBe('categorical');
   });
 
   it('clears a label or ID column that the CSV no longer has', () => {
@@ -211,7 +211,7 @@ describe('withCsv', () => {
       Steps,
       'Day Type': dayType,
     }));
-    const draft = withCsv(savedDraft(), rows);
+    const draft = withRows(savedDraft(), rows);
 
     expect(draft.defaultLabelColumn).toBeUndefined();
     expect(draft.defaultIdColumn).toBeUndefined();
@@ -219,7 +219,7 @@ describe('withCsv', () => {
 
   it('clears an ID column whose values now repeat', () => {
     const rows = FITNESS_ROWS.map(row => ({...row, ID: 'A1'}));
-    expect(withCsv(savedDraft(), rows).defaultIdColumn).toBeUndefined();
+    expect(withRows(savedDraft(), rows).defaultIdColumn).toBeUndefined();
   });
 
   it('clears a label column that now has too many values', () => {
@@ -232,7 +232,7 @@ describe('withCsv', () => {
       Score,
     }));
 
-    expect(withCsv(draft, rows).defaultLabelColumn).toBeUndefined();
+    expect(withRows(draft, rows).defaultLabelColumn).toBeUndefined();
   });
 });
 

@@ -9,15 +9,15 @@ import {
 
 export async function fetchSavedDataset(
   dataset: SavedDataset
-): Promise<{csv: File; metadata: Metadata}> {
+): Promise<{file: File; metadata: Metadata}> {
   const [csvResponse, {value: metadata}] = await Promise.all([
     HttpClient.get(dataset.path),
     HttpClient.fetchJson<Metadata>(dataset.metadataPath),
   ]);
-  const csv = new File([await csvResponse.blob()], `${dataset.id}.csv`, {
+  const file = new File([await csvResponse.blob()], `${dataset.id}.csv`, {
     type: 'text/csv',
   });
-  return {csv, metadata};
+  return {file, metadata};
 }
 
 // Resolves to the problems that stopped the save; an empty list means it saved.

@@ -20,7 +20,7 @@ import {
   draftFromCsv,
   draftFromSaved,
   type SavedDataset,
-  withCsv,
+  withRows,
 } from './datasetDraft';
 import MetadataPreview from './MetadataPreview';
 import SaveDataset from './SaveDataset';
@@ -51,7 +51,7 @@ const BYTES_PER_MB = 2 ** 20;
 const rowsText = (count: number) => (count === 1 ? '1 row' : `${count} rows`);
 
 async function readSavedDataset(dataset: SavedDataset): Promise<Upload> {
-  const {csv: file, metadata} = await fetchSavedDataset(dataset);
+  const {file, metadata} = await fetchSavedDataset(dataset);
   const csv = await parseCsvFile(file);
   if (!csv.ok) {
     throw new Error(csv.reason);
@@ -114,7 +114,7 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
       rows: csv.rows,
       removedRowsCount: csv.removedRowsCount,
       draft: savedDataset
-        ? withCsv(current!.draft, csv.rows)
+        ? withRows(current!.draft, csv.rows)
         : draftFromCsv(file.name, csv.rows),
     }));
   };
