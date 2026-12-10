@@ -1,4 +1,5 @@
 import $ from 'jquery';
+import 'qtip2';
 import queryString from 'query-string';
 
 import * as callouts from '@cdo/apps/code-studio/callouts';

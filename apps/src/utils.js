@@ -1,5 +1,6 @@
 import Immutable from 'immutable';
 import $ from 'jquery';
+import 'qtip2';
 import md5 from 'md5';
 import RGBColor from 'rgbcolor';
 
