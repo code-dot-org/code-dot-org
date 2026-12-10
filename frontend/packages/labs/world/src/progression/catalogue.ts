@@ -532,7 +532,7 @@ export const TILES: readonly Tile[] = [
       {kind: 'block', type: 'controls_if'},
       {kind: 'block', type: 'logic_compare'},
       // …and what the question asks: where the actor is. It is asked under
-      // the Ball's `timer fires`, which the lesson's project starts with.
+      // the Ball's `frame ends`, which the lesson's project starts with.
       {kind: 'block', type: 'world_get_Space_PositionProperty'},
     ],
     check: {

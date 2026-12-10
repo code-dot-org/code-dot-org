@@ -29,6 +29,7 @@ actor handles that.
 - **Mouse**: `sees the pointer move`, on Takes Mouse Input. The place is
   the pointer's in the World, so it is raised when the camera moves under
   a still mouse.
+- **Time**: the trait Hears Each Frame and its event `frame ends`, below.
 - **Zapping**: `has recharged`, once each time the recharge runs out, the
   first frame included. The rule had no step before; it has one now, for
   every actor that Zaps.
@@ -70,21 +71,35 @@ not.
 Fourteen lessons gave an actor a step, or had the learner add one. Each
 now starts from one of three things. None of them is new to the engine.
 
-| Lesson                                                            | Now                                                                                                                                         |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `motion/speed`                                                    | the shuffle is a trait of `rules/shuffle.rule`, which the learner removes                                                                   |
-| `arcade/paddle`                                                   | the hand-written fence is a trait of `rules/fence.rule`, which the learner removes                                                          |
-| `making/rule`                                                     | the bob is written twice, in a rule for the Fish and a rule for the Bird; the learner writes one both elect                                 |
-| `logic/if`, `logic/and-or`, `look/knob`, `arcade/bricks`          | the actor has a timer and a handler of `timer fires`, which the learner writes under                                                        |
-| `simulation/emergent`, `simulation/dials`, `simulation/neighbors` | the loops are under the actor's `timer fires`; they stay on the actor because `dials` reads a value of the Main Screen, which a rule cannot |
-| `platformer/pads`                                                 | `presses ⟨down arrow⟩`                                                                                                                      |
-| `platformer/digging`                                              | `presses` and `repeats ⟨down arrow⟩`                                                                                                        |
-| `platformer/walls`                                                | Switches' `opens` and `closes`                                                                                                              |
-| `platformer/hunter`, `platformer/flier`                           | `is created` says who to chase                                                                                                              |
+| Lesson                                                            | Now                                                                                                                                        |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `motion/speed`                                                    | the shuffle is a trait of `rules/shuffle.rule`, which the learner removes                                                                  |
+| `arcade/paddle`                                                   | the hand-written fence is a trait of `rules/fence.rule`, which the learner removes                                                         |
+| `making/rule`                                                     | the bob is written twice, in a rule for the Fish and a rule for the Bird; the learner writes one both elect                                |
+| `logic/if`, `logic/and-or`, `look/knob`, `arcade/bricks`          | the actor Hears Each Frame and has a handler of `frame ends`, which the learner writes under                                               |
+| `simulation/emergent`, `simulation/dials`, `simulation/neighbors` | the loops are under the actor's `frame ends`; they stay on the actor because `dials` reads a value of the Main Screen, which a rule cannot |
+| `platformer/pads`                                                 | `presses ⟨down arrow⟩`                                                                                                                     |
+| `platformer/digging`                                              | `presses` and `repeats ⟨down arrow⟩`                                                                                                       |
+| `platformer/walls`                                                | Switches' `opens` and `closes`                                                                                                             |
+| `platformer/hunter`, `platformer/flier`                           | `is created` says who to chase                                                                                                             |
 
-A timer fires at most once a frame. One whose period is shorter than a
-frame (`0.01`) fires on every frame, which is what these lessons use to
-ask something again and again. `look/knob` uses a tenth of a second.
+## Hears Each Frame
+
+A trait of the Time rule. An actor that elects it is raised `frame ends`
+once a frame, carrying the frame's length in seconds: `when ⟨this actor⟩
+frame ends`.
+
+- The rule's step raises it, in `decide`, for each actor with the trait. A
+  paused game ends no frames.
+- Its handler runs with the frame's other handlers, after every step. What
+  it changes is acted on in the next frame.
+- The seconds are carried because a handler has no frame time of its own:
+  a rate is that rate times the seconds.
+- It is a trait apart from Has a Timer, so an actor with a timer is not
+  told of every frame.
+
+It is what an actor has where it would have had a step, and it differs in
+three ways: it is elected, it has no choice of phase, and it is an event.
 
 The check of `making/rule` asks that the Fish and the Bird elect the same
 trait with a step in it, and no other such trait. The check of
@@ -110,8 +125,8 @@ OPEN:
   until its text or caret next changes.
 - The lean of Kart's Kart is the same blocks in six handlers. An actor may
   define a block of its own (`define block`), which would hold them once.
-- A timer set to fire on every frame is how a lesson's actor asks a question
-  repeatedly. It reads as a workaround, and a lesson that needs it may be a
-  lesson that belongs after rules are taught.
+- `logic/if` is the second lesson of the progression and starts from an
+  actor that Hears Each Frame, a trait of a rule the learner has not met.
+  The starter elects it and writes the hat, so the lesson does not teach it.
 - specs/DRAWING_PAGE_PLAN.md and specs/ACTORS_AS_DATA_PLAN.md describe the
   step as built. They are records of when it was.

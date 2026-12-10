@@ -4,11 +4,13 @@ import {
   both,
   defineRule,
   doc,
+  frameTime,
   give,
   moduleFor,
   no,
   not,
   note,
+  param,
   thisActor,
   time,
   when,
@@ -63,7 +65,12 @@ Both raise events, so what happens on the beat is yours.`,
 // again" and a cooldown answers "not yet" — it needs no step at all, just a
 // time to compare against and two blocks to ask and to start it. Shooting,
 // dashing, drinking a potion: the question is always \`is ready?\` and the
-// answer is always \`start the cooldown\`.`,
+// answer is always \`start the cooldown\`.
+//
+// EACH FRAME is the third, and the plainest: an actor that elects \`Hears Each
+// Frame\` is told as each frame ends, with how long it lasted. An actor has no
+// step of its own (specs/ACTOR_STEPS_PLAN.md), so this is how one asks a
+// question again and again.`,
 });
 
 const timed = rule
@@ -165,5 +172,32 @@ cooling.block({
   say: ['start the cooldown'],
   body: () => [readyAt.set(thisActor(), add(time(), cooldown.of(thisActor())))],
 });
+
+/**
+ * Told when each frame ends: the event an actor has in place of a step.
+ *
+ * A trait of its own, apart from the timer, so only the actors that asked are
+ * told. An actor with a timer for some other reason hears nothing of this.
+ */
+const framed = rule
+  .trait('Hears Each Frame')
+  .describe('Is told when each frame ends, and how long it lasted.');
+
+export const HearsEachFrame = rule.traitRef('Hears Each Frame');
+
+/**
+ * `when ⟨Ball⟩ frame ends`, carrying the frame's length in seconds.
+ *
+ * The length is carried because a handler has no frame time of its own:
+ * anything said as a rate is that rate times these seconds.
+ */
+const frameEnds = framed.event(['frame ends', param('seconds', 'number')]);
+
+// In `decide`, as the timer is, so a paused game ends no frames. What it
+// raises is handled after every step of the frame: a change a handler makes
+// is acted on in the next one.
+framed.step('say the frame ended', 'decide', [
+  frameEnds({seconds: frameTime()}, thisActor()),
+]);
 
 export default () => moduleFor(rule, 'time');

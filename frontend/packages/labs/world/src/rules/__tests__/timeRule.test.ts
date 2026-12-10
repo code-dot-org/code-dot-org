@@ -70,8 +70,24 @@ describe('rules/time.rule', () => {
     // A timer is game time, and a pause stops it. What it raises is handled
     // after every step of the frame, so firing here rather than in `sense` is
     // heard in the same frame.
-    expect(meta.steps).toHaveLength(1);
-    expect(meta.steps[0].order).toMatchObject({phase: 'decide'});
+    // …and so is the frame's end, for the same reason.
+    expect(meta.steps).toHaveLength(2);
+    for (const step of meta.steps) {
+      expect(step.order).toMatchObject({phase: 'decide'});
+    }
+  });
+
+  it('tells an actor that asked when each frame ends, and how long it was', () => {
+    // A trait of its own: an actor with a timer is not told of every frame.
+    expect(trait('Hears Each Frame')).toBeDefined();
+    const event = meta.events.find(one => one.name === 'frame ends');
+    expect(event?.scope).toBe('actor');
+    expect(event?.ownerTraitId).toBe(trait('Hears Each Frame')?.id);
+    expect(event?.parts).toEqual([
+      {kind: 'label', text: 'frame ends'},
+      expect.objectContaining({kind: 'param', name: 'seconds', type: 'number'}),
+    ]);
+    expect(timeRule).toContain('world_step_delta');
   });
 
   it('answers a cooldown with a question and a start', () => {
@@ -87,10 +103,14 @@ describe('rules/time.rule', () => {
     expect(propertyOf('Has a Cooldown', 'ready at')?.default).toBe(0);
   });
 
-  it('is on the shelf, with both abilities named', () => {
+  it('is on the shelf, with its abilities named', () => {
     const shelved = stockRule('time');
 
-    expect(shelved?.provides).toEqual(['Has a Timer', 'Has a Cooldown']);
+    expect(shelved?.provides).toEqual([
+      'Has a Timer',
+      'Has a Cooldown',
+      'Hears Each Frame',
+    ]);
     expect(shelved?.description).toContain('cooldown');
   });
 });

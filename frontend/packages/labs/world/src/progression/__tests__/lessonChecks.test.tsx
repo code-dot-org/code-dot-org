@@ -1324,23 +1324,23 @@ describe('the tween lesson’s check', () => {
  * `traitStepDefinition`) — which is a project that compiles, runs, and quietly
  * does none of the lesson.
  */
-const TIMER_FIRES = 'world_on_Time_TimerFiresEvent';
+const FRAME_ENDS = 'world_on_Time_FrameEndsEvent';
 
-/** The handler of `timer fires` a lesson's starter gives one of its actors. */
-const timerOf = (workspace: {blocks: {blocks: Row[]}}): Row => {
+/** The handler of `frame ends` a lesson's starter gives one of its actors. */
+const frameOf = (workspace: {blocks: {blocks: Row[]}}): Row => {
   const handler = workspace.blocks.blocks.find(
-    block => block.type === TIMER_FIRES,
+    block => block.type === FRAME_ENDS,
   );
   if (!handler) {
-    throw new Error('no handler of timer fires');
+    throw new Error('no handler of frame ends');
   }
   return handler;
 };
 
-/** Put `body` under the starter's `when ⟨this actor⟩ timer fires`. */
-const onTimer = (contents: string, body: Row): string => {
+/** Put `body` under the starter's `when ⟨this actor⟩ frame ends`. */
+const onFrame = (contents: string, body: Row): string => {
   const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-  timerOf(workspace).next = {block: body};
+  frameOf(workspace).next = {block: body};
   return JSON.stringify(workspace);
 };
 
@@ -1383,7 +1383,7 @@ describe('the if lesson’s check', () => {
 
   it('accepts one that stops at the middle', async () => {
     const solved = editing(lesson.source, GAME, contents =>
-      onTimer(contents, {
+      onFrame(contents, {
         type: 'controls_if',
         inputs: {IF0: past('x', 160), DO0: {block: HALT}},
       }),
@@ -1397,7 +1397,7 @@ describe('the if lesson’s check', () => {
   // stops it where it started, which is not the middle of anything.
   it('refuses one that never starts', async () => {
     const halted = editing(lesson.source, GAME, contents =>
-      onTimer(contents, HALT),
+      onFrame(contents, HALT),
     );
     const {passes} = await check('logic/if', halted);
     expect(passes).toBe(false);
@@ -1433,8 +1433,8 @@ describe('the and-or lesson’s check', () => {
   it('accepts two conditions joined by and', async () => {
     const solved = editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      // The `if` under the Ball's `timer fires`.
-      const branch = timerOf(workspace).next!.block!;
+      // The `if` under the Ball's `frame ends`.
+      const branch = frameOf(workspace).next!.block!;
       branch.inputs!.IF0 = {
         block: {
           type: 'logic_operation',
@@ -1454,7 +1454,7 @@ describe('the and-or lesson’s check', () => {
   it('refuses two conditions joined by or', async () => {
     const wrong = editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      timerOf(workspace).next!.block!.inputs!.IF0 = {
+      frameOf(workspace).next!.block!.inputs!.IF0 = {
         block: {
           type: 'logic_operation',
           fields: {OP: 'OR'},
@@ -2312,9 +2312,9 @@ describe('the knob lesson’s check', () => {
     expect(passes).toBe(false);
   });
 
-  it('accepts a knob raised on each beat from what it reads', async () => {
+  it('accepts a knob raised as each frame ends from what it reads', async () => {
     const raised = editing(lesson.source, GAME, contents =>
-      onTimer(
+      onFrame(
         contents,
         knob('world_set_effect_knob', {
           type: 'math_arithmetic',
@@ -2332,9 +2332,9 @@ describe('the knob lesson’s check', () => {
   });
 
   // The false pass: solid at once, and the same in every sample.
-  it('refuses a knob set to 100 on each beat', async () => {
+  it('refuses a knob set to 100 as each frame ends', async () => {
     const solid = editing(lesson.source, GAME, contents =>
-      onTimer(contents, knob('world_set_effect_knob', number(100))),
+      onFrame(contents, knob('world_set_effect_knob', number(100))),
     );
     const {passes} = await check('look/knob', solid);
     expect(passes).toBe(false);
@@ -3573,7 +3573,7 @@ describe('the bricks lesson’s check', () => {
         },
       };
       if (options.where === 'frame') {
-        timerOf(workspace).next = {block: done};
+        frameOf(workspace).next = {block: done};
       } else {
         const hat = workspace.blocks.blocks.find(
           block => block.type === 'world_on_Collisions_StartsTouchingEvent',
@@ -5208,7 +5208,7 @@ describe('the neighborhood lesson’s check', () => {
   const looking = (reach: number) =>
     editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      const second = timerOf(workspace).next!.block!.next!.block!;
+      const second = frameOf(workspace).next!.block!.next!.block!;
       second.inputs!.SOURCE = {
         block: {
           type: 'world_actors_within',
@@ -5330,8 +5330,8 @@ describe('the flocking lesson’s check', () => {
   const flocking = (options: {rules: Row[]; aligned?: boolean}) =>
     editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      // The second loop under the Boid's `timer fires`.
-      const second = timerOf(workspace).next!.block!.next!.block!;
+      // The second loop under the Boid's `frame ends`.
+      const second = frameOf(workspace).next!.block!.next!.block!;
       if (options.rules.length) {
         second.inputs!.DO = {block: chained(options.rules)};
       }
@@ -5389,7 +5389,7 @@ describe('the dials lesson’s check', () => {
       const workspace = JSON.parse(contents) as GameView;
       declaring(workspace, {name: 'too close', type: 'number', value: '30'});
       if (read) {
-        const crowding = timerOf(workspace).next!.block!;
+        const crowding = frameOf(workspace).next!.block!;
         crowding.inputs!.SOURCE!.block!.inputs!.DISTANCE = {
           block: {type: 'world_get_ScreensMain_TooCloseProperty'},
         };

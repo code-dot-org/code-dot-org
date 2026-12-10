@@ -193,18 +193,11 @@ by itself: an actor has to *elect* what it offers.
 `.trim(),
 };
 
-/** `Has a Timer` at `period` seconds: a beat an actor's handler can hang on. */
-const TIMER = 'Time#HasATimerTrait';
-const timerPeriod = (period: number) => ({
-  setter: 'world_set_Time_TimerPeriodProperty',
-  type: 'number' as const,
-  value: period,
-});
-/** A period shorter than any frame: a timer fires at most once a frame. */
-const EVERY_FRAME = 0.01;
-/** `when ⟨this actor⟩ timer fires`, with what it does, or nothing yet. */
-const onTimer = (body?: object) => ({
-  type: 'world_on_Time_TimerFiresEvent',
+/** `Hears Each Frame`: told as each frame ends, which is when to ask again. */
+const FRAMES = 'Time#HearsEachFrameTrait';
+/** `when ⟨this actor⟩ frame ends`, with what it does, or nothing yet. */
+const onFrame = (body?: object) => ({
+  type: 'world_on_Time_FrameEndsEvent',
   ...(body ? {next: {block: body}} : {}),
 });
 
@@ -701,10 +694,9 @@ const knob: WorldScenario = {
           id: 'coin',
           name: 'Coin',
           sprite: 'coin.png',
-          // A beat to turn the knob on: ten times a second.
-          traits: [TIMER],
-          values: [timerPeriod(0.1)],
-          code: [onTimer()],
+          // Told as each frame ends, which is when to turn the knob.
+          traits: [FRAMES],
+          code: [onFrame()],
           effects: [
             {
               effect: 'effects/fade',
@@ -743,8 +735,8 @@ A knob can also be turned while the game runs, and read back:
 
 ### What you do
 
-1. Open the Coin, and on its **Blocks** tab find **when ⟨this actor⟩ timer
-   fires**. The Coin has a timer that fires ten times a second.
+1. Open the Coin, and on its **Blocks** tab find **when ⟨this actor⟩ frame
+   ends**. The Coin is told as each frame ends, sixty times a second or so.
 2. Under it, set **visible** to **visible** plus a little.
 3. Run it. The Coin fades in. Past 100 it is as solid as it gets, though
    the number keeps climbing; an **if** can stop it there.
@@ -1219,10 +1211,9 @@ const conditional: WorldScenario = {
           id: 'ball',
           name: 'Ball',
           sprite: BALL.sprite,
-          // A beat to ask on, which is every frame.
-          traits: [...BALL.traits, TIMER],
-          values: [timerPeriod(EVERY_FRAME)],
-          code: [onTimer()],
+          // Told as each frame ends, which is when to ask.
+          traits: [...BALL.traits, FRAMES],
+          code: [onFrame()],
         },
       ],
     }),
@@ -1241,9 +1232,9 @@ the other. The question here is "am I past the middle?" — the middle of a worl
 
 ### What you do
 
-1. Open the Ball, and on its **Blocks** tab find **when ⟨this actor⟩ timer
-   fires**. The Ball has a timer set to fire on every frame, so what is under
-   that block is asked again and again.
+1. Open the Ball, and on its **Blocks** tab find **when ⟨this actor⟩ frame
+   ends**. The Ball is told as each frame ends, so what is under that block
+   is asked again and again.
 2. Under it, put an **if**, and ask whether **⟨get position x of this actor⟩**
    is greater than **160**.
 3. When it is, **set its speed to 0**. The Ball rolls to the middle and waits
@@ -1327,11 +1318,10 @@ const andOr: WorldScenario = {
           id: 'ball',
           name: 'Ball',
           sprite: BALL.sprite,
-          traits: [...BALL.traits, TIMER],
-          values: [timerPeriod(EVERY_FRAME)],
-          // Asked on every frame.
+          traits: [...BALL.traits, FRAMES],
+          // Asked as each frame ends.
           code: [
-            onTimer({
+            onFrame({
               type: 'controls_if',
               inputs: {
                 IF0: {
@@ -1384,7 +1374,7 @@ The world is 320 pixels down, so halfway down is 160.
 ### What you do
 
 1. Open the Ball, and on its **Blocks** tab find the **if** under **when
-   ⟨this actor⟩ timer fires**. Its timer fires on every frame.
+   ⟨this actor⟩ frame ends**, which is asked as each frame ends.
 2. Wrap its question in an **and**, and add a second question: is
    **⟨get position y of this actor⟩** greater than **160**?
 3. Run it. The low Ball stops in the middle; the high one carries on and leaves.
@@ -3534,10 +3524,13 @@ const bricks: WorldScenario = {
           id: 'ball',
           name: 'Ball',
           sprite: 'ball.png',
-          traits: ['Physics#CanMoveTrait', 'Collisions#CanCollideTrait', TIMER],
-          // A beat to ask on, which is every frame.
-          values: [timerPeriod(EVERY_FRAME)],
-          code: [onTimer()],
+          traits: [
+            'Physics#CanMoveTrait',
+            'Collisions#CanCollideTrait',
+            FRAMES,
+          ],
+          // Told as each frame ends, which is when to ask.
+          code: [onFrame()],
         },
         {
           id: 'brick',
@@ -3575,8 +3568,8 @@ actors**. Ask it after each one goes, and the answer is eventually zero.
 
 ### What you do
 
-1. On the Ball's **Blocks** tab, find **when ⟨this actor⟩ timer fires**. Its
-   timer fires on every frame. Ask under it
+1. On the Ball's **Blocks** tab, find **when ⟨this actor⟩ frame ends**,
+   which is asked as each frame ends. Ask under it
    **if ⟨how many ⟨Brick⟩ in ⟨all actors⟩⟩ = ⟨0⟩**.
 2. Inside that, set **cleared** to true and print something.
 3. Run it. Nothing is said for the first two Bricks, and one thing is said
@@ -5775,13 +5768,12 @@ const emergent: WorldScenario = {
             'Physics#CanMoveTrait',
             'Screen Wrap#WrapsAcrossTrait',
             'Screen Wrap#WrapsDownTrait',
-            TIMER,
+            FRAMES,
           ],
-          values: [timerPeriod(EVERY_FRAME)],
-          // Asked on every frame.
+          // Asked as each frame ends.
           code: [
             // Keep apart: the one of the three that is written for you.
-            onTimer(
+            onFrame(
               chain([
                 forEachNear('crowding', 30, [
                   nudge(
@@ -5815,7 +5807,7 @@ than the ones on top of you:
 
 Each of them is one **set velocity** block, the same shape as the one already
 there. Both loops are on the Boid's **Blocks** tab, under **when ⟨this actor⟩
-timer fires**: a Boid's timer fires on every frame.
+frame ends**, which each Boid is told as each frame ends.
 
 ### What you do
 
@@ -5866,12 +5858,11 @@ const dials: WorldScenario = {
             'Physics#CanMoveTrait',
             'Screen Wrap#WrapsAcrossTrait',
             'Screen Wrap#WrapsDownTrait',
-            TIMER,
+            FRAMES,
           ],
-          values: [timerPeriod(EVERY_FRAME)],
-          // Asked on every frame.
+          // Asked as each frame ends.
           code: [
-            onTimer(
+            onFrame(
               chain([
                 forEachNear('crowding', 30, [
                   nudge(
@@ -5893,7 +5884,7 @@ const dials: WorldScenario = {
 ## The properties are the experiment
 
 The flock works. Now try to answer a question about it: **how close is too
-close?** Thirty is typed into the first loop under the Boid's **timer fires**, and the only way to try forty is
+close?** Thirty is typed into the first loop under the Boid's **frame ends**, and the only way to try forty is
 to stop, edit, and start again — by which time the flock you were watching is
 gone and you are comparing two things you never saw together.
 
@@ -5982,12 +5973,11 @@ const neighbors: WorldScenario = {
             // unit a second the Walker is off a 320-pixel world in three, and
             // a patch that has already gone past is a patch nobody saw.
             'Screen Wrap#WrapsAcrossTrait',
-            TIMER,
+            FRAMES,
           ],
-          values: [timerPeriod(EVERY_FRAME)],
-          // Asked on every frame.
+          // Asked as each frame ends.
           code: [
-            onTimer(
+            onFrame(
               chain([
                 // Every frame, all of them dim and then some light up.
                 // Without the first loop a Dot walked past stays lit, and
@@ -6007,7 +5997,7 @@ const neighbors: WorldScenario = {
 ## Everything near me
 
 The Walker drifts across twenty-five Dots and every one of them is lit, because
-the second loop under its **when ⟨this actor⟩ timer fires** asks for **every
+the second loop under its **when ⟨this actor⟩ frame ends** asks for **every
 Dot**. What it should ask for is the ones near
 it — and "near" is a question about distance, which nothing you have met can
 ask.

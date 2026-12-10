@@ -217,8 +217,8 @@ export const STOCK_RULES: readonly StockRule[] = [
     for: 'both',
     ability: 'Keeps Time',
     description:
-      'Lets things happen every so often, and lets things be done only every so often. A timer belongs to an actor and raises an event on its own beat \u2014 a spawner, a blinking lamp, a bomb \u2014 and each one starts, stops and restarts on its own. A cooldown is the same idea with the sides swapped: ask whether it is ready, and start the wait when it is used.',
-    provides: ['Has a Timer', 'Has a Cooldown'],
+      'Lets things happen every so often, and lets things be done only every so often. A timer belongs to an actor and raises an event on its own beat \u2014 a spawner, a blinking lamp, a bomb \u2014 and each one starts, stops and restarts on its own. A cooldown is the same idea with the sides swapped: ask whether it is ready, and start the wait when it is used. And an actor can ask to be told as each frame ends, with how long it lasted.',
+    provides: ['Has a Timer', 'Has a Cooldown', 'Hears Each Frame'],
     contents: timeRule,
   },
   {
