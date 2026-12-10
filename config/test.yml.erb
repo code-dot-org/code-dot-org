@@ -64,8 +64,6 @@ db_endpoint_proxy_reporting_port: 3306
 db_credential_admin: {"username":"root", "password":""}
 db_credential_writer: {"username":"writer", "password":""}
 db_credential_reader: {"username":"reader", "password":""}
-
-db_writer: 'mysql://root@localhost/'
 <%   end -%>
 <% end -%>
 
@@ -158,8 +156,6 @@ netsim_redis_groups:
 - master: redis://ci-tests-redis:6379
 
 # Use custom database hostname and password for continuous integration environment, as specified by .drone.yml.
-db_writer: 'mysql://root:not-a-secret@ci-tests-mysql/'
-db_reader: 'mysql://root:not-a-secret@ci-tests-mysql/'
 db_endpoint_writer: ci-tests-mysql
 db_endpoint_proxy_writer: ci-tests-mysql
 db_endpoint_proxy_reader: ci-tests-mysql
