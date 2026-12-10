@@ -654,8 +654,9 @@ collected?`, `has health remaining?`). Asked for by the user,
      2026-12-10.
    - OPEN: `if` and `repeat` are offered to every level at the tier. They
      are to be locked until a lesson of the progression has taught each.
-   - OPEN: an `if` has two questions to ask and no comparison, so "if the
-     score is more than 50" cannot be said.
+   - BUILT: the lab's logic blocks in Control: compare, and/or, not, a
+     number, and `the score` once the game has one. "If the score is more
+     than 50" can be said. Asked for by the user, 2026-12-10.
    - OPEN: the words are the full lab's. A hat reads "is collected by
      some ⟨actor⟩", and `subject actor` loose in the drawer has no picture
      until it is under a hat.

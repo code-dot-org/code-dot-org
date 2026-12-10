@@ -44,8 +44,8 @@ const number = (value: number) => ({
 
 /**
  * What a starter level's workspace offers, in three drawers: what can
- * happen, what to do about it, and `if` and `repeat` with the questions an
- * `if` can ask. An allowlist, as the verbs are. A block of a rule
+ * happen, what to do about it, and `if` and `repeat` with what an `if` can
+ * ask: the rules' questions, comparisons, and the score to compare. An allowlist, as the verbs are. A block of a rule
  * the project does not hold is not offered.
  *
  * `subject actor` and its like are not here: a hat's own `+` offers them
@@ -108,6 +108,16 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       },
       'world_query_Collection_EveryIsCollectedQuery',
       'world_query_Health_HasHealthRemainingQuery',
+      {
+        kind: 'block',
+        type: 'logic_compare',
+        // Left open for a value such as the score; a number to compare it to.
+        inputs: {B: number(50)},
+      },
+      'logic_operation',
+      'logic_negate',
+      'world_get_Scoring_ScoreProperty',
+      'math_number',
     ],
   },
 ];
