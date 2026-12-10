@@ -2,7 +2,7 @@ import * as BlocklyCore from 'blockly/core';
 
 import BlocklyModeErrorHandler from '@cdo/apps/BlocklyModeErrorHandler';
 import {injectErrorHandler} from '@cdo/apps/lib/util/javascriptMode';
-import {APP_HEIGHT, APP_WIDTH} from '@cdo/apps/p5lab/constants';
+import {APP_HEIGHT, APP_WIDTH, BubbleType} from '@cdo/apps/p5lab/constants';
 import {
   isLoadFromSourceSettled,
   setRetainBlobsOnLoad,
@@ -812,12 +812,12 @@ export default class SpriteLab2Engine extends SpriteLab {
     };
     const addSpeechBubble = library.addSpeechBubble;
     library.addSpeechBubble = function (sprite, text, seconds, bubbleType) {
-      const type = bubbleType || 'say';
+      const type = bubbleType || BubbleType.SAY;
       const repeated = this.speechBubbles.some(
         bubble =>
           bubble.sprite === sprite &&
           bubble.text === text &&
-          (bubble.bubbleType || 'say') === type
+          (bubble.bubbleType || BubbleType.SAY) === type
       );
       const id = addSpeechBubble.apply(this, arguments);
       if (!repeated && engine.onSpeech) {
