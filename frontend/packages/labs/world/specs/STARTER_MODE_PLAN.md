@@ -207,7 +207,8 @@ About twenty, in one flat list with no drawers.
 - Waiting: wait ⟨n⟩ seconds (missing; see below).
 
 No expressions beyond a number, a dropdown and a place picked on the
-stage. No variables, conditions or loops at this tier.
+stage. No variables. `if` and `repeat` are in, by the user's word
+(2026-12-10), and are to be unlocked by the lessons that teach them.
 
 ### Pictures and sound
 
@@ -626,7 +627,7 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      the game, the Main Screen's, shown from whichever scene is on the
      stage. A stack there names a kind, "when any ⟨Hero⟩ collects ⟨some
      actor⟩", and is heard in every scene. See "One workspace" below.
-   - BUILT: its toolbox is two drawers, When and Do (`STARTER_BLOCKS`), an
+   - BUILT: its toolbox is drawers of When and Do (`STARTER_BLOCKS`), an
      allowlist of the blocks the project's rules bring.
    - BUILT: the card's game verbs are stacks in it, since that is where
      they write. One edited there is kept when the verb is taken away.
@@ -640,6 +641,14 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      and `remove actor ⟨subject actor⟩`, since the game's code has no
      `this actor`. `subject actor` is not in the drawer by itself: a hat's
      `+` offers it where it has a picture.
+   - BUILT: a third drawer, Control: `if`, `repeat ⟨3⟩ times`, and the
+     questions an `if` can ask of the project's rules (`every ⟨kind⟩ is
+collected?`, `has health remaining?`). Asked for by the user,
+     2026-12-10.
+   - OPEN: `if` and `repeat` are offered to every level at the tier. They
+     are to be locked until a lesson of the progression has taught each.
+   - OPEN: an `if` has two questions to ask and no comparison, so "if the
+     score is more than 50" cannot be said.
    - OPEN: the words are the full lab's. A hat reads "is collected by
      some ⟨actor⟩", and `subject actor` loose in the drawer has no picture
      until it is under a hat.
