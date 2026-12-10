@@ -33,8 +33,19 @@ export interface DatasetDraft {
 const VALID_ID = /^[A-Za-z0-9_-]+$/;
 const MANIFEST_NAME = 'manifest';
 
-export const isValidId = (id: string): boolean =>
-  VALID_ID.test(id) && id.toLowerCase() !== MANIFEST_NAME;
+export function idError(id: string): string | undefined {
+  if (id === '') {
+    return 'Enter an ID.';
+  }
+  if (!VALID_ID.test(id)) {
+    return 'Use only letters, numbers, hyphens and underscores.';
+  }
+  if (id.toLowerCase() === MANIFEST_NAME) {
+    return 'The list of datasets uses this name. Choose another ID.';
+  }
+}
+
+export const isValidId = (id: string): boolean => idError(id) === undefined;
 
 export const isReadyToSave = (draft: DatasetDraft): boolean =>
   isValidId(draft.id) && draft.name.trim() !== '';
@@ -52,13 +63,16 @@ const nameFromId = (id: string): string =>
     .map(word => word[0].toUpperCase() + word.slice(1))
     .join(' ');
 
-const hasUniqueValues = (rows: DataRow[], column: string): boolean =>
+export const hasUniqueValues = (rows: DataRow[], column: string): boolean =>
   getUniqueOptions(rows, column).length === rows.length;
 
 const blankAsUndefined = (text: string): string | undefined =>
   text.trim() === '' ? undefined : text.trim();
 
-export function labelChoices(draft: DatasetDraft, rows: DataRow[]): string[] {
+export function labelChoices(
+  draft: Pick<DatasetDraft, 'columns' | 'defaultIdColumn'>,
+  rows: DataRow[]
+): string[] {
   const types = Object.fromEntries(
     draft.columns.map(column => [column.id, column.type])
   );

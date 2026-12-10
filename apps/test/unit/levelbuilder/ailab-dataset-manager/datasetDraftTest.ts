@@ -1,6 +1,7 @@
 import {
   buildMetadata,
   draftFromCsv,
+  idError,
   isReadyToSave,
   isValidId,
   labelChoices,
@@ -139,6 +140,16 @@ describe('isValidId', () => {
   it.each(['', 'fitness app', 'fitness.csv', 'café', '../fitness', 'Manifest'])(
     'rejects "%s"',
     id => expect(isValidId(id)).toBe(false)
+  );
+});
+
+describe('idError', () => {
+  it.each([
+    ['', 'Enter an ID.'],
+    ['fitness app', 'Use only letters, numbers, hyphens and underscores.'],
+    ['Manifest', 'The list of datasets uses this name. Choose another ID.'],
+  ])('explains why "%s" is not valid', (id, error) =>
+    expect(idError(id)).toBe(error)
   );
 });
 
