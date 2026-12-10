@@ -30,7 +30,6 @@ import {
   buildProject,
   DEFAULT_PROJECT,
   gameScreen,
-  STARTER_SPEC,
   type ProjectSpec,
 } from '../constants';
 import type {WorldLevelData} from '../levelData';
@@ -519,18 +518,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
     description:
       'The Platformer behind the starter mode\u2019s first tier: the stage ' +
       'and the preview, for a younger learner (specs/STARTER_MODE_PLAN.md).',
-    // Opened on its map: the mode has no way from a Screen to one.
-    source: withViewport(
-      buildProject({
-        ...STARTER_SPEC,
-        files: {
-          ...STARTER_SPEC.files,
-          main: {...STARTER_SPEC.files.main, active: false, open: false},
-          level: {...STARTER_SPEC.files.level, active: true, open: true},
-        },
-        open: ['level'],
-      }).source,
-    ),
+    source: DEFAULT_PROJECT.source,
     levelData: {interface: 'place'},
     instructions:
       '## Starter\n\nPut things on the stage, then play.\n\n' +

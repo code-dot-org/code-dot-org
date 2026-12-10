@@ -183,6 +183,14 @@ import {
   cursorStep,
   zoomToward,
 } from './stageGeometry';
+import {
+  starterFacingOf,
+  starterSizeOf,
+  withQuarterTurn,
+  withStarterFacing,
+  withStarterSize,
+} from './starterChoices';
+import {StarterChoices} from './StarterChoices';
 import {useAfterImport} from './useAfterImport';
 import {VectorInput} from './VectorInput';
 import {
@@ -1115,6 +1123,17 @@ export const MapStage = ({
   const deleteActor = (id: string) => {
     commit(withoutPlacement(mapRef.current, id));
     setSelectedId(null);
+  };
+
+  /** One change to the selected placement, as one step of undo. */
+  const changeSelected = (change: (actor: Placement) => Placement) => {
+    const id = selectedRef.current;
+    commit({
+      ...mapRef.current,
+      actors: mapRef.current.actors.map(one =>
+        one.id === id ? change(one) : one,
+      ),
+    });
   };
 
   /** Whether two placements share any of the map, as drawn. */
@@ -4683,13 +4702,17 @@ export const MapStage = ({
             ? `Map, placing ${kinds?.[selected]?.name ?? kindName(selected)}. ` +
               'Arrow keys move a cursor a cell at a time. Enter or Space ' +
               'places one there, or takes away the one already there.'
-            : 'Map. Arrow keys move between the actors on it. Shift and an ' +
-              'arrow moves the selected one, Alt and an arrow resizes it, and ' +
-              'the square brackets turn it. Enter opens its code, and Delete ' +
-              'removes it.' +
-              (propertiesSlot !== undefined
-                ? ' I goes to its properties, and Escape lets go of it.'
-                : '')
+            : starter
+              ? 'Stage. Arrow keys move between the actors on it. Shift and ' +
+                'an arrow moves the selected one, and Delete removes it. Its ' +
+                'size and which way it faces are chosen after the stage.'
+              : 'Map. Arrow keys move between the actors on it. Shift and an ' +
+                'arrow moves the selected one, Alt and an arrow resizes it, and ' +
+                'the square brackets turn it. Enter opens its code, and Delete ' +
+                'removes it.' +
+                (propertiesSlot !== undefined
+                  ? ' I goes to its properties, and Escape lets go of it.'
+                  : '')
         }
       />
       <div
@@ -4797,6 +4820,30 @@ export const MapStage = ({
             </>
           ))}
       </div>
+      {starter && selectedActor && !selected && !isReadOnly && (
+        <StarterChoices
+          name={
+            kinds?.[selectedActor.type]?.name ?? kindName(selectedActor.type)
+          }
+          size={starterSizeOf(selectedActor, scales?.[selectedActor.type])}
+          facing={starterFacingOf(selectedActor, scales?.[selectedActor.type])}
+          onSize={to =>
+            changeSelected(one => withStarterSize(one, to, scales?.[one.type]))
+          }
+          onFacing={to =>
+            changeSelected(one =>
+              withStarterFacing(one, to, scales?.[one.type]),
+            )
+          }
+          onTurn={() => {
+            changeSelected(withQuarterTurn);
+            say(`${selectedActor.id} turned a quarter`);
+          }}
+          onFront={() => reorder(selectedActor.id, 'front')}
+          onBack={() => reorder(selectedActor.id, 'back')}
+          onRemove={() => deleteActor(selectedActor.id)}
+        />
+      )}
       {withheldPopover}
       {/* ONE COLUMN down the left: the panels at the top and whichever
           inspector is open at the foot, taking only the height the panels

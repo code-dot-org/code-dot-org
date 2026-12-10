@@ -53,6 +53,7 @@ import {
 import {parseScreenData} from '../blockly/screenData';
 import {setRevealer} from '../callouts/reveal';
 import {JavaScriptButton} from '../debug/JavaScriptButton';
+import {requestFileAct} from '../files/fileActs';
 import {fileLabel} from '../files/fileLabel';
 import {useWorldSources} from '../files/useWorldSources';
 import {useOpenShortcuts} from '../layout/ShortcutsContext';
@@ -108,6 +109,8 @@ import {
 import {MapStage, type MapPage} from './MapStage';
 import {PlaceHeading} from './PlaceHeading';
 import {PlacementScriptEditor} from './PlacementScriptEditor';
+import {placesOf} from './PlaceSwitcher';
+import {SceneStrip} from './SceneStrip';
 import {screenPropertyUses, writeScreenWorldLayers} from './screenProperties';
 import {projectWorldLayers} from './worldLayers';
 import type {WorldProperty} from './worldProperties';
@@ -179,6 +182,24 @@ export const MapEditor = ({
   const appBuilder = useAppBuilder();
   // …and a starter level, most of the editor (`starterMode`).
   const starter = useStarterTier() !== undefined;
+  // A starter level's scenes are the project's maps (`SceneStrip`).
+  const scenes = starter ? placesOf(currentSources.source, 'maps') : [];
+  const openScene = (id: string) =>
+    updateSources({
+      ...currentSources,
+      source: activateFile(currentSources.source, id),
+    });
+  // …and it is always on one: it has no way from a Screen to a map.
+  const firstScene = scenes[0]?.fileId;
+  const onScreen = document.scriptKind === 'screen';
+  useEffect(() => {
+    if (starter && onScreen && firstScene) {
+      openScene(firstScene);
+    }
+    // Asked again when the project changes under it: the first project a
+    // level hands over can arrive after this has mounted.
+  }, [starter, onScreen, firstScene, currentSources.source]);
+
   const withheld = useMemo(
     () =>
       new Set(
@@ -1322,6 +1343,17 @@ export const MapEditor = ({
           backgroundImages={images}
         />
       </div>
+      {starter && (
+        <SceneStrip
+          scenes={scenes}
+          currentId={fileId}
+          onOpen={openScene}
+          onNew={() =>
+            void requestFileAct({act: 'make', folder: 'maps', answer: 'id'})
+          }
+          isReadOnly={isReadOnly}
+        />
+      )}
     </div>
   );
 };

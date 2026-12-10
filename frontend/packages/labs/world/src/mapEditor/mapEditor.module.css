@@ -753,3 +753,89 @@
   padding-right: 0.4rem;
   border-right: var(--lab-border-default);
 }
+
+/* A starter level's choices about the selected placement, along the foot of
+   the stage, clear of the zoom at its head (`StarterChoices`). */
+.starterChoices {
+  position: absolute;
+  left: 50%;
+  bottom: 0.5rem;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: var(--background-neutral-primary);
+  border: var(--lab-border-default);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+}
+
+.starterChoice {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* A starter level's scenes, in a row under the stage (`SceneStrip`). */
+.sceneStrip {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-top: var(--lab-border-default);
+  overflow-x: auto;
+}
+
+.scenes {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-neutral-primary);
+  cursor: pointer;
+}
+
+.scene:focus-visible {
+  outline: 2px solid var(--borders-brand-teal-primary);
+  outline-offset: 2px;
+}
+
+.sceneCurrent {
+  border-color: var(--borders-brand-teal-primary);
+  cursor: default;
+}
+
+.scenePicture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 3.25rem;
+  border-radius: 4px;
+  background: var(--background-neutral-secondary);
+  overflow: hidden;
+}
+
+.scenePicture img {
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: pixelated;
+}

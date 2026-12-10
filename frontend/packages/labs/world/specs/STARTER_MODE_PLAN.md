@@ -90,7 +90,8 @@ toggle, docking, the map's size fields, the inspector's trait fields, the
 World page, placement scripts, and the resize and turn grips.
 
 **A placed actor is changed by choices, not handles.** Selecting one on the
-stage shows a small row beside it in place of the inspector and the grips:
+stage shows a bar along the stage's foot in place of the inspector and the
+grips:
 
 | Choice | Offers             | Writes                               |
 | ------ | ------------------ | ------------------------------------ |
@@ -407,10 +408,23 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      fields, pages, tabs, Open, Delete, Add New Actor, layers, code,
      order bar, records, inspector or grips, and a placement on any layer
      can be clicked. The `starter` scenario shows it.
-   - OPEN: the choices row and the scene strip.
-   - OPEN: a starter project must open on a map. The mode has no way from
-     a Screen to one, and the lab's own rail, console and instructions
-     are as they were.
+   - BUILT: the choices (`StarterChoices`, `starterChoices`). With a
+     placement selected, a bar along the foot of the stage offers Size
+     (small, medium, big), Facing (left, right), Turn (a quarter on), To
+     front, To back and Remove. A bar at the foot, not a row beside the
+     actor: beside it, it covered the neighbours and moved as the actor
+     was dragged. Front and behind are two buttons, since "in front" is
+     against whatever overlaps, not a state to mark.
+   - BUILT: the scene strip (`SceneStrip`). The project's maps as a row of
+     pictures under the stage, the one on the stage marked, and New scene.
+     A starter level opened on a Screen goes to its first scene.
+   - OPEN: scenes are in name order. An order a learner sets, which "go
+     to the next scene" would follow, is not built.
+   - OPEN: New scene asks for a name in the lab's "New map" dialog. A
+     scene cannot be renamed, copied or removed from the strip.
+   - OPEN: the lab's own rail, console and instructions are as they were.
+   - OPEN: the palette lists every actor of the project, the interface
+     ones among them. A starter level's project decides what is there.
 2. The card with Looks like and Can: the
    **verbs** tier.
 3. Events that bring their traits, the When list, the flat toolbox: the

@@ -865,6 +865,16 @@ themes. Not seen with a screen reader.
   cut off otherwise. Its ink
   on its paper is #1c1c28 on #ffffff, which passes for contrast.
 
+- **The starter mode's stage** (specs/STARTER_MODE_PLAN.md). The choices
+  bar is a named group of ordinary buttons, reached by Tab after the
+  stage; nothing moves focus to it when a placement is selected, and no
+  key on the stage stands for a choice. Size and Facing say which is
+  picked; a size that is none of the three says nothing is. Turn, To
+  front and To back say what happened through the stage's announcer. The
+  scene strip is a navigation landmark of buttons, the current one marked
+  `aria-current`. The stage's spoken name says what a starter level's
+  keys do. Not tried with a screen reader.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

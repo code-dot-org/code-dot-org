@@ -732,4 +732,17 @@ describe('a starter level (specs/STARTER_MODE_PLAN.md)', () => {
     }
     expect(screen.getByRole('button', {name: 'Undo'})).toBeInTheDocument();
   });
+
+  it('shows the project’s scenes under the stage, and only there', () => {
+    openScreen();
+    expect(screen.queryByRole('navigation', {name: 'Scenes'})).toBeNull();
+  });
+
+  it('shows them on a starter level', () => {
+    levelData = {interface: 'place'};
+    openScreen();
+    expect(
+      screen.getByRole('navigation', {name: 'Scenes'}),
+    ).toBeInTheDocument();
+  });
 });
