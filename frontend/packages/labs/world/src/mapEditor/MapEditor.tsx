@@ -76,7 +76,7 @@ import {
   projectImagePaths,
 } from '../runtime/projectFiles';
 import {useWorldRuntime} from '../runtime/WorldRuntimeContext';
-import {useStarterTier} from '../starterMode';
+import {showsVerbs, useStarterTier} from '../starterMode';
 
 import {ActorPalette, type PaletteActor} from './ActorPalette';
 import {atSize, fitLayout} from './docking';
@@ -112,6 +112,12 @@ import {PlacementScriptEditor} from './PlacementScriptEditor';
 import {placesOf} from './PlaceSwitcher';
 import {SceneStrip} from './SceneStrip';
 import {screenPropertyUses, writeScreenWorldLayers} from './screenProperties';
+import {StarterCard} from './StarterCard';
+import {
+  starterVerbsFor,
+  withoutStarterVerb,
+  withStarterVerb,
+} from './starterVerbs';
 import {projectWorldLayers} from './worldLayers';
 import type {WorldProperty} from './worldProperties';
 import {cameraTraitChoices, worldRuleProperties} from './worldRuleProperties';
@@ -181,7 +187,8 @@ export const MapEditor = ({
   // (`appBuilder`).
   const appBuilder = useAppBuilder();
   // …and a starter level, most of the editor (`starterMode`).
-  const starter = useStarterTier() !== undefined;
+  const starterTier = useStarterTier();
+  const starter = starterTier !== undefined;
   // A starter level's scenes are the project's maps (`SceneStrip`).
   const scenes = starter ? placesOf(currentSources.source, 'maps') : [];
   const openScene = (id: string) =>
@@ -1049,6 +1056,46 @@ export const MapEditor = ({
     },
   };
 
+  // A starter level's card, for the actor in hand: what it can do.
+  const cardKind = starter && selected ? kinds[selected] : undefined;
+  const cardTarget =
+    cardKind && selected
+      ? {
+          kind: 'actor' as const,
+          path: pathAt(currentSources.source, selected),
+          name: cardKind.name,
+        }
+      : undefined;
+  const starterCard = cardTarget && (
+    <StarterCard
+      name={cardTarget.name}
+      picture={selected ? pictureOf(selected) : undefined}
+      verbs={
+        showsVerbs(starterTier)
+          ? starterVerbsFor(currentSources.source, cardTarget)
+          : []
+      }
+      onGive={(id, answer) =>
+        updateSources({
+          ...currentSources,
+          source: withStarterVerb(
+            currentSources.source,
+            cardTarget,
+            id,
+            answer,
+          ),
+        })
+      }
+      onTake={id =>
+        updateSources({
+          ...currentSources,
+          source: withoutStarterVerb(currentSources.source, cardTarget, id),
+        })
+      }
+      isReadOnly={isReadOnly}
+    />
+  );
+
   /** The kinds, as the palette draws them, each with what it is for. */
   const paletteActors: PaletteActor[] = actorOptions.map(([name, path]) => ({
     name,
@@ -1247,6 +1294,7 @@ export const MapEditor = ({
               // has the one list.
               fixedTab={starter || document.scriptKind === 'screen'}
               bare={starter}
+              foot={starterCard}
             />
             <div className={styles.properties} hidden={side !== 'properties'}>
               <div ref={setPropertiesSlot} className={styles.propertiesBody} />

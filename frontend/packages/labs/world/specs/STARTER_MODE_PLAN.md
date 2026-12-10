@@ -1,7 +1,7 @@
 # Plan: a starter mode, the whole project behind a narrower way in
 
-STATUS: PROPOSED, with the first of the **place** tier BUILT (see Build
-order). The rest is not built. This says what a mode for younger
+STATUS: PROPOSED, with the **place** tier and the card's Can list BUILT
+(see Build order). The rest is not built. This says what a mode for younger
 learners would offer, what it would write, and what the lab lacks to build
 it. What was asked and answered is under Decided; what is still to be
 answered is under Open.
@@ -337,6 +337,35 @@ edited in the full editor will hold things the card lists as "more
 things". The learner's other starter games stay in the mode until upgraded
 themselves.
 
+## Taking a verb away
+
+A learner in the full lab who regrets an enhancement opens the actor and
+deletes what it wrote. A learner here cannot open the actor, so the mode
+has to take it back for them.
+
+No enhancement says how to undo itself, and there are thirty. So one
+function undoes any of them (`withoutEnhancement`):
+
+1. It asks what the enhancement WRITES, by applying it to a copy of the
+   actor with nothing in it: the traits, the properties, the handlers, the
+   values and the variables.
+2. It works out the same for every other enhancement the actor has, and
+   holds those back. Walks and jumps elects the trait Falls elects, so
+   taking Falls from an actor that still walks and jumps leaves the trait.
+3. It takes the rest out of the real actor.
+
+A handler is taken out only where it is, block for block, what the
+enhancement writes. One changed since is the learner's and stays. That
+cannot happen in the mode, and matters when the project is opened in the
+full editor after graduating.
+
+The files an enhancement brought stay: its rules, and an actor such as the
+Speech Bubble. A rule nobody elects does nothing, and another actor may
+still use them.
+
+The full lab's Enhance checklist could untick with the same function. It
+does not yet.
+
 ## What exists, and what is missing
 
 Exists: the map editor and its keyboard placing; the Actor Palette; the
@@ -430,8 +459,29 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      says it is for an interface is left out. The `starter` scenario's
      Label and Progress Bar say nothing, which reads as a game's, so they
      are listed; a project written for the mode would say.
-2. The card with Looks like and Can: the
-   **verbs** tier.
+2. The card with Looks like and Can: the **verbs** tier.
+   - BUILT, December 2026: the card (`StarterCard`, `starterVerbs`), at
+     the foot of the palette for the actor in hand. Its picture and name,
+     and under Can the verbs the actor HAS, each with a button that takes
+     it away. Only what it has: a list of everything, mostly unticked,
+     was eleven lines to read to learn that a Ball does nothing.
+   - BUILT: Add opens a pop-up of what the actor could be given
+     (`StarterVerbDialog`). Each is a tile with a moving picture, the
+     sentence, and one line about it. The picture is a rule's demo strip
+     (RULE_DEMOS.md), still until the tile is looked at or picked.
+     Picking one and pressing Add gives it at once and the game restarts
+     with it. Chases asks whom, under the tiles, once it is picked. The
+     verbs are an allowlist, `STARTER_VERBS`: eleven enhancements, each
+     with the mode's own sentence, line and picture.
+   - BUILT: taking a verb away, for any enhancement
+     (`actors/enhance/unenhance`). See below.
+   - OPEN: Looks like. The card shows the picture and does not change it.
+   - OPEN: words for numbers (slow, medium, fast).
+   - OPEN: Shoots and Shows the score. Shoots asks what to shoot, which
+     wants a sentence of its own; the scoreboard is the game's, not an
+     actor's, and has no card to sit on.
+   - OPEN: Has health and Hurts what it touches share one picture.
+   - OPEN: making a new actor.
 3. Events that bring their traits, the When list, the flat toolbox: the
    **events** tier, without Wait.
 4. Wait, after its own assessment. Say is built.

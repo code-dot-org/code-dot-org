@@ -24,3 +24,97 @@ import {
 export function useStarterTier(): StarterTier | undefined {
   return starterTier(useMaybeLevelProperties<WorldLevelProperties>());
 }
+
+/** Whether a tier shows the card's Can list: every tier past `place`. */
+export const showsVerbs = (tier: StarterTier | undefined): boolean =>
+  tier === 'verbs' || tier === 'events';
+
+/** One thing a starter level's card can give an actor. */
+export interface StarterVerbSpec {
+  /** The enhancement it is (`actors/enhance`). */
+  id: string;
+  /** What the card says the actor can do. */
+  sentence: string;
+  /** One line more, for whoever is choosing. */
+  about: string;
+  /** The rule demo that shows it (`rules/demos`), by stock rule id. */
+  demo: string;
+}
+
+/**
+ * What an actor can be given on a starter level's card, in the order the
+ * pop-up lists it: an enhancement under the sentence the card says.
+ *
+ * AN ALLOWLIST, as App Builder's are: an enhancement added to the shelf
+ * tomorrow stays off the card until somebody decides it belongs. The words
+ * are the mode's own, shorter than the shelf's. The picture is a rule's
+ * demo, since a verb is what a rule does, seen on one actor.
+ */
+export const STARTER_VERBS: readonly StarterVerbSpec[] = [
+  {
+    id: 'top-down-controls',
+    sentence: 'Moves with the arrow keys',
+    about: 'Press an arrow key and it goes that way.',
+    demo: 'arrows',
+  },
+  {
+    id: 'platformer-controls',
+    sentence: 'Walks and jumps',
+    about: 'Left and right to walk. Up to jump.',
+    demo: 'jump',
+  },
+  {
+    id: 'falls',
+    sentence: 'Falls',
+    about: 'It drops until something solid stops it.',
+    demo: 'gravity',
+  },
+  {
+    id: 'holds-things-up',
+    sentence: 'Is solid ground',
+    about: 'Things land on it and cannot go through it.',
+    demo: 'solid',
+  },
+  {
+    id: 'collects',
+    sentence: 'Collects things',
+    about: 'It picks up what it touches and scores points.',
+    demo: 'collect',
+  },
+  {
+    id: 'patrols',
+    sentence: 'Walks back and forth',
+    about: 'It walks one way, turns round, and walks back.',
+    demo: 'patrol',
+  },
+  {
+    id: 'chases',
+    sentence: 'Chases',
+    about: 'It goes after somebody. You say who.',
+    demo: 'steering',
+  },
+  {
+    id: 'health',
+    sentence: 'Has health',
+    about: 'It can be hurt a few times before it is gone.',
+    demo: 'health',
+  },
+  {
+    id: 'deals-damage',
+    sentence: 'Hurts what it touches',
+    about: 'Anything with health loses some when they touch.',
+    demo: 'health',
+  },
+  {
+    id: 'expires',
+    sentence: 'Disappears after a while',
+    about: 'It is there for a moment, then it is gone.',
+    demo: 'expires',
+  },
+  {
+    id: 'says-things',
+    sentence: 'Says things',
+    about: 'Words pop up over its head.',
+    demo: 'speech',
+  },
+];

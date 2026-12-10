@@ -875,6 +875,17 @@ themes. Not seen with a screen reader.
   `aria-current`. The stage's spoken name says what a starter level's
   keys do. Not tried with a screen reader.
 
+- **The starter mode's card** (specs/STARTER_MODE_PLAN.md). A labeled
+  section. What the actor can do is a named list, each line with a button
+  named "Take away ⟨verb⟩". Add says it opens a dialog. In the dialog each
+  tile is a toggle button named by its sentence and its line; its picture
+  is hidden from a screen reader, and plays on hover, focus or when
+  picked, and not at all for a reader who asks for less motion. A tile
+  picked by keyboard needs Tab on to Add; a double press adds, and has no
+  key. Giving or taking a verb restarts the game and says nothing, and
+  taking one away drops focus, since its button is gone. Not tried with a
+  screen reader.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

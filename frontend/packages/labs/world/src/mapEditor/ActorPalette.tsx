@@ -11,7 +11,13 @@
 // does not take it as the brush. A HUD bar is placed once, not painted.
 
 import {Button, Tooltip} from '@mui/material';
-import {useEffect, useRef, useState, type DragEvent} from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type ReactNode,
+} from 'react';
 
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import SegmentedButtons from '@code-dot-org/component-library/segmentedButtons';
@@ -80,6 +86,8 @@ export interface ActorPaletteProps {
   onPage?: (id: string) => void;
   /** Tiles only: no Open, Delete or Add New Actor (`starterMode`). */
   bare?: boolean;
+  /** What stands at the foot when bare: a starter level's card. */
+  foot?: ReactNode;
 }
 
 export const ActorPalette = ({
@@ -100,6 +108,7 @@ export const ActorPalette = ({
   pages = [],
   onPage,
   bare = false,
+  foot,
 }: ActorPaletteProps) => {
   const [tab, setTab] = useState<PaletteTab>(startTab);
   const withheldSentence = useWithheldSentence();
@@ -250,6 +259,7 @@ export const ActorPalette = ({
           );
         })}
       </ul>
+      {bare && foot}
       {!bare && (inHandActor || !isReadOnly) && (
         <div className={styles.foot}>
           {/* What can be done with the actor in hand, by name, here rather

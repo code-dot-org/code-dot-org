@@ -516,14 +516,16 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
   starter: {
     name: 'Starter',
     description:
-      'The Platformer behind the starter mode\u2019s first tier: the stage ' +
-      'and the preview, for a younger learner (specs/STARTER_MODE_PLAN.md).',
+      'The Platformer behind the starter mode\u2019s second tier: the ' +
+      'stage, and a card of what each actor can do, for a younger learner ' +
+      '(specs/STARTER_MODE_PLAN.md).',
     source: DEFAULT_PROJECT.source,
-    levelData: {interface: 'place'},
+    levelData: {interface: 'verbs'},
     instructions:
       '## Starter\n\nPut things on the stage, then play.\n\n' +
       '- Pick a picture on the left, then click the stage to put one down\n' +
       '- Drag one to move it\n' +
+      '- Tick what it can do, under its picture\n' +
       '- Press Restart to play your game',
   },
 };
