@@ -608,6 +608,20 @@ What "best effort" leaves out, all OPEN:
 - A speaker no camera sees gets its bubble where it would be anyway.
 - Two speakers closer than their bubbles are wide overlap.
 
+## Taking one away
+
+BUILT, December 2026, for the starter mode's card, whose learner cannot open
+the actor to delete what was written (specs/STARTER_MODE_PLAN.md, "Taking a
+verb away"). `withoutEnhancement(source, target, id)` works for every
+enhancement with no code of its own: it applies the enhancement to an empty
+copy of the actor to learn what it writes, holds back what the actor's other
+enhancements also write, and removes the rest. A handler changed since it
+was written is kept. Imported files are kept.
+
+OPEN: the Enhance checklist does not untick with it. An enhancement that
+writes animations or a drawing would leave those behind; none of the thirty
+does today, and nothing checks that.
+
 ## How to write one
 
 This document is the design: what an enhancement is, which ideas earn a row,
