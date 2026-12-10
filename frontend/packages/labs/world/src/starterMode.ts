@@ -76,6 +76,12 @@ export const STARTER_BLOCKS: ReadonlyArray<{
         type: 'world_do_Scoring_AddToTheScoreAction',
         inputs: {VALUE: number(10)},
       },
+      {
+        kind: 'block',
+        type: 'world_do_Scoring_TakeFromTheScoreAction',
+        inputs: {VALUE: number(10)},
+      },
+      'world_do_Scoring_ResetTheScoreAction',
       'world_play_sound',
       'world_do_Speech_MakeSayForSecondsAction',
       {
@@ -209,8 +215,8 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   },
   {
     id: 'scoreboard',
-    sentence: 'Shows the score',
-    about: 'The score sits at the top of the screen.',
+    sentence: 'Has a score',
+    about: 'It sits at the top of the screen. Your code adds to it.',
     demo: 'score',
   },
   {

@@ -163,7 +163,7 @@ describe('a starter level’s card', () => {
       name: 'The game',
       game: true,
       verbs: [
-        verb('scoreboard', 'Shows the score', {has: true}),
+        verb('scoreboard', 'Has a score', {has: true}),
         verb('lost-when-out', 'Is over when somebody is out of health', {
           question: 'Who?',
           choices: [{value: 'actors/hero', name: 'Hero'}],
@@ -173,7 +173,7 @@ describe('a starter level’s card', () => {
     expect(screen.getByRole('heading', {name: 'Does'})).toBeInTheDocument();
     expect(
       within(screen.getByRole('list', {name: 'What the game does'})).getByText(
-        'Shows the score',
+        'Has a score',
       ),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', {name: 'Add'}));

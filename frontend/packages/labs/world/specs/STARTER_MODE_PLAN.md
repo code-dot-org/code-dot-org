@@ -165,7 +165,7 @@ From the enhancement shelf (`actors/enhance/enhancements.ts`), by group.
 | Hurts what it touches     | `dealsDamageEnhancement`        |
 | Disappears after a while  | `expiresEnhancement`            |
 | Shoots                    | `shootsEnhancement`             |
-| Shows the score           | `scoreboardEnhancement`         |
+| Has a score               | `scoreboardEnhancement`         |
 
 Not offered: surfaces, conveyors, carrying, teleport pads, switches,
 jetpack, driving, wrapping, camera follow. Each is one lesson's worth of
@@ -391,7 +391,7 @@ actor's are:
 
 | The card says                        | Asks       | What it writes (`actors/enhance`)                  |
 | ------------------------------------ | ---------- | -------------------------------------------------- |
-| Shows the score                      |            | `scoreboard`: a Scoreboard in a bar over the game  |
+| Has a score                          |            | `scoreboard`: a Scoreboard in a bar over the game  |
 | Is won when every ⟨Gem⟩ is collected | Every what | `won-when-collected`: a handler on the Main Screen |
 | Is over when ⟨Hero⟩ is out of health | Who        | `lost-when-out`: a handler on the Main Screen      |
 
@@ -610,7 +610,7 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
    - OPEN: painting one. The image editor is another page, and the mode
      has no way to it and back.
    - OPEN: words for numbers (slow, medium, fast).
-   - BUILT: the game's card, with Shows the score and the two endings.
+   - BUILT: the game's card, with Has a score and the two endings.
      See "The game's card".
    - OPEN: Shoots. It asks what to shoot, which wants a sentence of its
      own.
@@ -631,9 +631,16 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      allowlist of the blocks the project's rules bring.
    - BUILT: the card's game verbs are stacks in it, since that is where
      they write. One edited there is kept when the verb is taken away.
-   - OPEN: an event does not bring its trait or its rule. The drawers hold
-     what the project's rules already offer, so a project written for the
-     mode imports them (Collector imports Scoring).
+   - BUILT: the score's blocks come with the game's verb. "Has a score"
+     on the game's card brings the Scoring rule and the Scoreboard, and
+     then the Do drawer offers `add ⟨10⟩ to the score`, `take ⟨10⟩ from
+the score` and `reset the score`. What scores is the learner's
+     stacks. Asked for by the user, 2026-12-10. Collector no longer
+     imports Scoring. `take … from the score` is new in the rule.
+   - OPEN: taking "Has a score" away leaves the rule, so its blocks stay
+     in the drawer and stacks that use them still run, with nothing shown.
+   - OPEN: other events do not bring their trait or rule. The drawers
+     hold what the project's rules already offer.
    - BUILT: the win verb reads as one question. Collection has a block
      for it, `every ⟨kind⟩ is collected?`, and the stack is "when any
      ⟨Gem⟩ is collected: if every ⟨Gem⟩ is collected?, win the game".
@@ -692,9 +699,7 @@ Answered by the user, 2026-12-10, after the game's card.
   one.
 - **Solid and ground stay two traits.** Each alone has a use.
 
-So until the events tier is built, a starter game shows a score that does
-not move. That makes "When it is collected" with `add ⟨n⟩ to the score`
-the first event worth building.
+A starter game below the events tier shows a score that does not move.
 
 ## Open
 

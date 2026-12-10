@@ -82,6 +82,8 @@ describe('Collector', () => {
   it('scores by a stack in the game’s code, and not without one', async () => {
     let source = withStarterVerb(COLLECTOR_SOURCE, HERO, 'collects');
     source = withStarterVerb(source, target('gem', 'Gem'), 'can-be-collected');
+    // "Has a score" is what brings the score, and its blocks.
+    source = withStarterVerb(source, GAME, 'scoreboard');
     const play = async (stacked: boolean) => {
       const {world, modules} = await compileProject(
         projectFiles(

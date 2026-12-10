@@ -4,6 +4,7 @@ import {
   atLeast,
   both,
   defineRule,
+  minus,
   doc,
   forEach,
   moduleFor,
@@ -136,6 +137,17 @@ export const addToScore = rule.block({
         [won.set(yes()), ...announce(targetReached, seesWin)],
       ],
     ]),
+  ],
+});
+
+export const takeFromScore = rule.block({
+  returns: 'none',
+  description:
+    'Take from the score: a penalty. The score may go below nothing. It does not undo a target already reached.',
+  say: ['take', param('points'), 'from the score'],
+  body: ({points}) => [
+    score.set(minus(score.of(), points.get())),
+    ...announce(scoreChanged, seesChange),
   ],
 });
 
