@@ -46,6 +46,9 @@ export interface PlayerProgressReport {
   x: number;
   /** How far the player walks in a frame, in px. */
   speed: number;
+  /** How far (px, signed) the physics moved the player sideways this frame
+      to clear a wall overhead (see clearOfCorners in platformPhysics.ts). */
+  nudge: number;
 }
 
 /**
@@ -104,11 +107,12 @@ export function usePlayProgress(
       }
       if (needs.move) {
         let run = runRef.current;
-        // A frame's move past any walk is a teleport (restart, go to
-        // scene): the run starts over there.
+        // A frame's move past any walk, apart from a nudge, is a teleport
+        // (restart, go to scene): the run starts over there.
         const teleport =
           run &&
-          Math.abs(report.x - run.lastX) > report.speed + TELEPORT_SLACK_PX;
+          Math.abs(report.x - run.lastX - report.nudge) >
+            report.speed + TELEPORT_SLACK_PX;
         if (!run || teleport) {
           run = {x: report.x, lastX: report.x, lowest: report.height};
           runRef.current = run;

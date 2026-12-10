@@ -1838,6 +1838,7 @@ export default class SpriteLab2Engine extends SpriteLab {
       height: Math.max(0, Math.min(1, (view.height - feet) / view.height)),
       x: player.position.x,
       speed: player.speed,
+      nudge: player.__slab2Nudge || 0,
     });
   }
 

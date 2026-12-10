@@ -285,6 +285,22 @@ describe('platformPhysics', () => {
       });
     });
 
+    it('does not move a body back out of an opening it is walking into', () => {
+      // A ceiling in row 6 from column 4 leaves a 50px opening over the
+      // floor. The body hops as it walks in under the ceiling's corner.
+      const walls = [4, 5, 6, 7].map(col => wallAt(col, 6));
+      [1, 2, 3, 5].forEach(speed => {
+        for (let x = 150; x <= 190; x++) {
+          const player = makeSprite(x, 375);
+          run(player, walls, 5);
+          player.velocity.y = -13.5;
+          const nudges: number[] = [];
+          run(player, walls, 40, speed, s => nudges.push(s.__slab2Nudge ?? 0));
+          expect(nudges.filter(nudge => nudge !== 0)).toEqual([]);
+        }
+      });
+    });
+
     it('does not move a body off the block it stands on', () => {
       // The body (x 184 to 204) stands with 4px of its width on the block in
       // row 6. The block in row 3 of the same column is above those same 4px,
