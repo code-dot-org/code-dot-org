@@ -57,6 +57,34 @@ module RegistrationsControllerTests
       created_user&.destroy!
     end
 
+    test "a second browser beginning sign-up with the same email does not set the password" do
+      email = Faker::Internet.unique.email
+
+      post '/users/begin_sign_up', params: begin_sign_up_params(email, 'firstpassword')
+      other_browser = open_second_browser
+      other_browser.post '/users/begin_sign_up', params: begin_sign_up_params(email, 'otherpassword')
+      other_browser.assert_response :success
+
+      assert_creates(User) {finish_email_sign_up(User::TYPE_STUDENT, email)}
+
+      created_user = User.find signed_in_user_id
+      assert created_user.valid_password?('firstpassword')
+      refute created_user.valid_password?('otherpassword')
+    ensure
+      created_user&.destroy!
+    end
+
+    test "cancelling sign-up in a second browser leaves the first in progress" do
+      email = Faker::Internet.unique.email
+
+      post '/users/begin_sign_up', params: begin_sign_up_params(email, 'firstpassword')
+      other_browser = open_second_browser
+      other_browser.post '/users/begin_sign_up', params: begin_sign_up_params(email, 'otherpassword')
+      other_browser.get '/users/cancel'
+
+      assert PartialRegistration.in_progress? session
+    end
+
     describe "disallowed email domain" do
       let(:domain) {'testdomain.com'}
       let(:disallowed_domains) {{domain => {provider_exceptions: []}}}
@@ -81,6 +109,25 @@ module RegistrationsControllerTests
           /Emails from #{Regexp.escape(domain)} are not allowed to sign up with email and password\. Please use your LMS to sign in\./
         )
       end
+    end
+
+    # open_session does not inherit the host that the test setup gives the default session.
+    private def open_second_browser
+      open_session.tap do |browser|
+        browser.host! host
+        browser.https! if https?
+      end
+    end
+
+    private def begin_sign_up_params(email, password)
+      {
+        user: {
+          email: email,
+          password: password,
+          password_confirmation: password,
+          user_type: User::TYPE_STUDENT,
+        }
+      }
     end
 
     private def finish_email_sign_up(user_type, email)

@@ -14,7 +14,7 @@ class PartialRegistrationTest < ActiveSupport::TestCase
 
     PartialRegistration.persist_attributes @session, user
 
-    cache_contents = CDO.shared_cache.read(PartialRegistration.cache_key(user))
+    cache_contents = CDO.shared_cache.read(@session[PartialRegistration::SESSION_KEY])
     deserialized = JSON.parse cache_contents
     refute deserialized.values.any?(&:nil?)
   end
@@ -41,7 +41,7 @@ class PartialRegistrationTest < ActiveSupport::TestCase
   test 'in_progress? becomes false if attributes are lost from the cache' do
     user = build(:user)
     PartialRegistration.persist_attributes @session, user
-    CDO.shared_cache.delete(PartialRegistration.cache_key(user))
+    CDO.shared_cache.delete(@session[PartialRegistration::SESSION_KEY])
     refute PartialRegistration.in_progress? @session
   end
 
@@ -82,7 +82,7 @@ class PartialRegistrationTest < ActiveSupport::TestCase
   test 'new_from_partial_registration raises on a missing cache entry' do
     user = build(:student)
     PartialRegistration.persist_attributes @session, user
-    CDO.shared_cache.delete(PartialRegistration.cache_key(user))
+    CDO.shared_cache.delete(@session[PartialRegistration::SESSION_KEY])
 
     exception = assert_raise RuntimeError do
       User.new_from_partial_registration @session
@@ -93,7 +93,7 @@ class PartialRegistrationTest < ActiveSupport::TestCase
   test 'new_from_partial_registration raises on a malformed cache entry' do
     user = build(:student)
     PartialRegistration.persist_attributes @session, user
-    CDO.shared_cache.write(PartialRegistration.cache_key(user), '{malformed_json:')
+    CDO.shared_cache.write(@session[PartialRegistration::SESSION_KEY], '{malformed_json:')
 
     assert_raise JSON::ParserError do
       User.new_from_partial_registration @session
@@ -151,7 +151,7 @@ class PartialRegistrationTest < ActiveSupport::TestCase
     Timecop.freeze do
       PartialRegistration.persist_attributes @session, user
 
-      cache_key = PartialRegistration.cache_key(user)
+      cache_key = @session[PartialRegistration::SESSION_KEY]
       normalized_key = CDO.shared_cache.send(:normalize_key, cache_key, {})
       cache_entry = CDO.shared_cache.send(:read_entry, normalized_key)
 
@@ -182,6 +182,20 @@ class PartialRegistrationTest < ActiveSupport::TestCase
     assert_equal user.oauth_token, result_user.oauth_token
     assert_equal user.oauth_token_expiration, result_user.oauth_token_expiration
     assert_equal user.oauth_refresh_token, result_user.oauth_refresh_token
+  end
+
+  test 'two sessions persisting the same email keep separate entries' do
+    email = 'same-email@code.org'
+    first_user = build(:student, email: email, password: 'firstpassword')
+    other_user = build(:student, email: email, password: 'otherpassword')
+    other_session = {}
+
+    PartialRegistration.persist_attributes @session, first_user
+    PartialRegistration.persist_attributes other_session, other_user
+
+    refute_equal @session[PartialRegistration::SESSION_KEY], other_session[PartialRegistration::SESSION_KEY]
+    assert_equal first_user.encrypted_password, User.new_from_partial_registration(@session).encrypted_password
+    assert_equal other_user.encrypted_password, User.new_from_partial_registration(other_session).encrypted_password
   end
 
   test 'delete removes the partial registration from the session and cache' do
