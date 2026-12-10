@@ -1,11 +1,14 @@
+import type {Metadata} from '@cdo/apps/ailab/engine';
 import {
   buildMetadata,
   draftFromCsv,
+  draftFromSaved,
   idError,
   isReadyToSave,
   isValidId,
   labelChoices,
   setColumnType,
+  withCsv,
 } from '@cdo/apps/levelbuilder/ailab-dataset-manager/datasetDraft';
 
 const FITNESS_ROWS = [
@@ -96,6 +99,127 @@ describe('setColumnType', () => {
     const changed = setColumnType(draft, FITNESS_ROWS, 'Steps', 'categorical');
     expect(changed.columns[1].type).toBe('categorical');
     expect(changed.defaultLabelColumn).toBe('Day Type');
+  });
+});
+
+const SAVED_FITNESS = {
+  id: 'fitness',
+  name: 'Fitness App',
+  path: '/ailab_datasets/fitness/csv?v=1',
+  metadataPath: '/ailab_datasets/fitness/metadata?v=1',
+};
+
+const FITNESS_METADATA: Metadata = {
+  name: 'fitness',
+  card: {
+    description: 'Days from a fitness app.',
+    lastUpdated: '2025',
+    context: {createdBy: 'A class'},
+  },
+  defaultLabelColumn: 'Activity',
+  defaultIdColumn: 'ID',
+  fields: [
+    {id: 'ID', type: 'categorical'},
+    {id: 'Steps', type: 'numerical', description: 'Steps counted.'},
+    {id: 'Activity', type: 'categorical', description: 'What they did.'},
+    {id: 'Day Type', type: 'categorical'},
+  ],
+};
+
+const savedDraft = () =>
+  draftFromSaved(SAVED_FITNESS, FITNESS_METADATA, FITNESS_ROWS);
+
+describe('draftFromSaved', () => {
+  it('fills the draft from the manifest entry, the metadata and the rows', () => {
+    expect(savedDraft()).toEqual({
+      id: 'fitness',
+      name: 'Fitness App',
+      isToy: false,
+      rowCount: 3,
+      description: 'Days from a fitness app.',
+      source: '',
+      lastUpdated: '2025',
+      createdBy: 'A class',
+      potentialUses: '',
+      potentialMisuses: '',
+      defaultLabelColumn: 'Activity',
+      defaultIdColumn: 'ID',
+      columns: [
+        {id: 'ID', type: 'categorical', description: ''},
+        {id: 'Steps', type: 'numerical', description: 'Steps counted.'},
+        {id: 'Activity', type: 'categorical', description: 'What they did.'},
+        {id: 'Day Type', type: 'categorical', description: ''},
+      ],
+    });
+  });
+});
+
+describe('withCsv', () => {
+  it('keeps the details and the settings of the columns the CSV still has', () => {
+    const rows = FITNESS_ROWS.map(({ID, Steps, Activity}) => ({
+      Activity,
+      ID,
+      Steps,
+      Minutes: '30',
+    }));
+    const draft = withCsv({...savedDraft(), name: 'Renamed'}, rows);
+
+    expect(draft).toMatchObject({
+      name: 'Renamed',
+      description: 'Days from a fitness app.',
+      rowCount: 3,
+      defaultLabelColumn: 'Activity',
+      defaultIdColumn: 'ID',
+    });
+    expect(draft.columns).toEqual([
+      {id: 'Activity', type: 'categorical', description: 'What they did.'},
+      {id: 'ID', type: 'categorical', description: ''},
+      {id: 'Steps', type: 'numerical', description: 'Steps counted.'},
+      {id: 'Minutes', type: 'numerical', description: ''},
+    ]);
+  });
+
+  it('makes a numerical column that now has text categorical', () => {
+    const rows = FITNESS_ROWS.map(row => ({...row, Steps: 'many'}));
+    expect(withCsv(savedDraft(), rows).columns[1]).toEqual({
+      id: 'Steps',
+      type: 'categorical',
+      description: 'Steps counted.',
+    });
+  });
+
+  it('keeps a categorical column that now has only numbers categorical', () => {
+    const rows = FITNESS_ROWS.map(row => ({...row, Activity: '1'}));
+    expect(withCsv(savedDraft(), rows).columns[2].type).toBe('categorical');
+  });
+
+  it('clears a label or ID column that the CSV no longer has', () => {
+    const rows = FITNESS_ROWS.map(({Steps, 'Day Type': dayType}) => ({
+      Steps,
+      'Day Type': dayType,
+    }));
+    const draft = withCsv(savedDraft(), rows);
+
+    expect(draft.defaultLabelColumn).toBeUndefined();
+    expect(draft.defaultIdColumn).toBeUndefined();
+  });
+
+  it('clears an ID column whose values now repeat', () => {
+    const rows = FITNESS_ROWS.map(row => ({...row, ID: 'A1'}));
+    expect(withCsv(savedDraft(), rows).defaultIdColumn).toBeUndefined();
+  });
+
+  it('clears a label column that now has too many values', () => {
+    const draft = {
+      ...draftFromCsv('scores.csv', MANY_VALUE_ROWS),
+      defaultLabelColumn: 'Size',
+    };
+    const rows = MANY_VALUE_ROWS.map(({Score}) => ({
+      Size: `Size ${Score}`,
+      Score,
+    }));
+
+    expect(withCsv(draft, rows).defaultLabelColumn).toBeUndefined();
   });
 });
 

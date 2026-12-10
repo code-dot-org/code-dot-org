@@ -30,6 +30,15 @@ export interface DatasetDraft {
   columns: ColumnDraft[];
 }
 
+// The manifest entry of a dataset that a levelbuilder saved. The paths are URLs.
+export interface SavedDataset {
+  id: string;
+  name: string;
+  isToy?: boolean;
+  path: string;
+  metadataPath: string;
+}
+
 const VALID_ID = /^[A-Za-z0-9_-]+$/;
 const MANIFEST_NAME = 'manifest';
 
@@ -81,10 +90,19 @@ export function labelChoices(
   );
 }
 
+function columnsFromRows(rows: DataRow[]): ColumnDraft[] {
+  const types = inferColumnTypes(rows);
+  return Object.keys(rows[0]).map(id => ({
+    id,
+    type: types[id] as ColumnType,
+    description: '',
+  }));
+}
+
 export function draftFromCsv(fileName: string, rows: DataRow[]): DatasetDraft {
   const id = idFromFileName(fileName);
-  const columnIds = Object.keys(rows[0]);
-  const types = inferColumnTypes(rows);
+  const columns = columnsFromRows(rows);
+  const firstColumn = columns[0].id;
   const draft: DatasetDraft = {
     id,
     name: nameFromId(id),
@@ -96,16 +114,22 @@ export function draftFromCsv(fileName: string, rows: DataRow[]): DatasetDraft {
     createdBy: '',
     potentialUses: '',
     potentialMisuses: '',
-    defaultIdColumn: hasUniqueValues(rows, columnIds[0])
-      ? columnIds[0]
+    defaultIdColumn: hasUniqueValues(rows, firstColumn)
+      ? firstColumn
       : undefined,
-    columns: columnIds.map(column => ({
-      id: column,
-      type: types[column] as ColumnType,
-      description: '',
-    })),
+    columns,
   };
   return {...draft, defaultLabelColumn: labelChoices(draft, rows).at(-1)};
+}
+
+function withoutInvalidLabel(
+  draft: DatasetDraft,
+  rows: DataRow[]
+): DatasetDraft {
+  const label = draft.defaultLabelColumn;
+  return label && !labelChoices(draft, rows).includes(label)
+    ? {...draft, defaultLabelColumn: undefined}
+    : draft;
 }
 
 export function setColumnType(
@@ -120,10 +144,60 @@ export function setColumnType(
       column.id === columnId ? {...column, type} : column
     ),
   };
-  const label = changed.defaultLabelColumn;
-  return label && !labelChoices(changed, rows).includes(label)
-    ? {...changed, defaultLabelColumn: undefined}
-    : changed;
+  return withoutInvalidLabel(changed, rows);
+}
+
+// Keeps the draft's details, and the settings of the columns the rows still have.
+export function withCsv(draft: DatasetDraft, rows: DataRow[]): DatasetDraft {
+  const kept = new Map(draft.columns.map(column => [column.id, column]));
+  const columns = columnsFromRows(rows).map(column => {
+    const old = kept.get(column.id);
+    if (!old) {
+      return column;
+    }
+    return column.type === 'categorical' ? {...old, type: column.type} : old;
+  });
+  const idColumn = draft.defaultIdColumn;
+  const isIdColumnUsable =
+    !!idColumn && idColumn in rows[0] && hasUniqueValues(rows, idColumn);
+  return withoutInvalidLabel(
+    {
+      ...draft,
+      rowCount: rows.length,
+      columns,
+      defaultIdColumn: isIdColumnUsable ? idColumn : undefined,
+    },
+    rows
+  );
+}
+
+export function draftFromSaved(
+  dataset: SavedDataset,
+  {card, defaultLabelColumn, defaultIdColumn, fields = []}: Metadata,
+  rows: DataRow[]
+): DatasetDraft {
+  const draft: DatasetDraft = {
+    id: dataset.id,
+    name: dataset.name,
+    isToy: !!dataset.isToy,
+    rowCount: rows.length,
+    description: card.description ?? '',
+    source: card.source ?? '',
+    lastUpdated: card.lastUpdated ?? '',
+    createdBy: card.context?.createdBy ?? '',
+    potentialUses: card.context?.potentialUses ?? '',
+    potentialMisuses: card.context?.potentialMisuses ?? '',
+    defaultLabelColumn,
+    defaultIdColumn,
+    columns: fields.map(
+      ({id = '', type = 'categorical', description = ''}) => ({
+        id,
+        type,
+        description,
+      })
+    ),
+  };
+  return withCsv(draft, rows);
 }
 
 export function buildMetadata(draft: DatasetDraft): Metadata {
