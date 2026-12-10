@@ -125,6 +125,11 @@ module Cdo
       # pinning the connection.
       db_options[:auto_is_null] = true
 
+      # Suppress Sequel's `SET @@wait_timeout = 2147483` so that the session uses the database server's setting. This
+      # ensures our Sequel connection to RDS Proxy has the same configuration (and thus can borrow) as the connections
+      # RDS Proxy opens to a database instance.
+      db_options[:timeout] = nil
+
       if query_timeout
         db_options[:read_timeout] = query_timeout
         db_options[:init_command] = "SET SESSION MAX_EXECUTION_TIME = #{query_timeout * 1000}"
