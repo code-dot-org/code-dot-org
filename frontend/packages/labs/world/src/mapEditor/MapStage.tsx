@@ -816,10 +816,15 @@ export const MapStage = ({
   // The placed actor under the cursor in select mode, highlighted so a heavily
   // skewed sprite (drawn far from a naive center point) is easy to find and grab.
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [hover, setHover] = useState<Vec | null>(null);
+  const [hover, setHoverTo] = useState<Vec | null>(null);
   /** Where a kind dragged from the palette would land, while it is over. */
-  const [dropAt, setDropAt] = useState<Vec | null>(null);
+  const [dropAt, setDropAtTo] = useState<Vec | null>(null);
   /** Which way a draggable line under the pointer runs, for the cursor. */
+  // A point snapped to the same place is the same point: no render, no paint.
+  const samePoint = (to: Vec | null) => (was: Vec | null) =>
+    was && to && was.x === to.x && was.y === to.y ? was : to;
+  const setHover = (to: Vec | null) => setHoverTo(samePoint(to));
+  const setDropAt = (to: Vec | null) => setDropAtTo(samePoint(to));
   const [overLine, setOverLine] = useState<'across' | 'down' | null>(null);
   const [size, setSize] = useState<Size>({w: 0, h: 0});
   const [view, setView] = useState<View | null>(null);
@@ -3178,6 +3183,33 @@ export const MapStage = ({
     }
     return scratch.current.getContext('2d') ?? undefined;
   };
+  /** The stage's scene as last painted, and what it was painted from. */
+  const sceneRef = useRef<{
+    canvas: HTMLCanvasElement;
+    from: readonly unknown[];
+    transforms: Map<string, Transform>;
+    keys: Map<string, string | undefined>;
+  } | null>(null);
+  /** Everything the scene is drawn from, but the view and the stage's size. */
+  const sceneFrom = [
+    map,
+    layers,
+    images,
+    pictures,
+    sizes,
+    placementSizes,
+    scales,
+    schemas,
+    visible,
+    showIcons,
+    heldMaps,
+    backgroundImages,
+    skyColor,
+    shaded,
+    layerView,
+    placingLayer,
+    openedScroll,
+  ];
   const paint = (
     canvas: HTMLCanvasElement,
     view: View,
@@ -3197,23 +3229,49 @@ export const MapStage = ({
     if (!stageCtx) {
       return;
     }
+    // THE SCENE IS KEPT: the stage's placements are drawn to a canvas of
+    // their own, and a paint that changes only what is over them (the hover,
+    // the selection, a ghost) copies that canvas instead of drawing them all.
+    const from = [bw, bh, ...sceneFrom, view.scale, view.x, view.y];
+    const kept = decorate ? sceneRef.current : null;
+    const fresh =
+      !kept ||
+      kept.from.length !== from.length ||
+      kept.from.some((one, i) => one !== from[i]);
+    const scene =
+      decorate && fresh
+        ? {
+            canvas: kept?.canvas ?? document.createElement('canvas'),
+            from,
+            transforms: new Map<string, Transform>(),
+            keys: new Map<string, string | undefined>(),
+          }
+        : kept;
+    if (scene && scene.canvas.width !== bw) {
+      scene.canvas.width = bw;
+    }
+    if (scene && scene.canvas.height !== bh) {
+      scene.canvas.height = bh;
+    }
+    const base = (scene && scene.canvas.getContext('2d')) || stageCtx;
     // Reassigned to a scratch canvas while a darkened layer is drawn.
-    let ctx = stageCtx;
+    let ctx = base;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = OUTSIDE_BG;
-    ctx.fillRect(0, 0, bw, bh);
-
     // World transform (device pixels): world → scaled + offset, DPR folded in.
     const s = view.scale * dpr;
-    ctx.setTransform(s, 0, 0, s, view.x * dpr, view.y * dpr);
+    if (fresh) {
+      ctx.fillStyle = OUTSIDE_BG;
+      ctx.fillRect(0, 0, bw, bh);
+      ctx.setTransform(s, 0, 0, s, view.x * dpr, view.y * dpr);
 
-    // The map's own color, or the world's where it sets one, as the game
-    // paints behind everything; the editor's own dark otherwise.
-    ctx.fillStyle = skyColor;
-    ctx.fillRect(0, 0, extent.w, extent.h);
+      // The map's own color, or the world's where it sets one, as the game
+      // paints behind everything; the editor's own dark otherwise.
+      ctx.fillStyle = skyColor;
+      ctx.fillRect(0, 0, extent.w, extent.h);
+    }
 
-    if (decorate) {
+    if (decorate && fresh) {
       ctx.strokeStyle = GRID;
       ctx.lineWidth = 1 / view.scale; // ~1 CSS px regardless of zoom
       ctx.beginPath();
@@ -3411,15 +3469,9 @@ export const MapStage = ({
       ctx.fillText(label, midX, midY);
       ctx.restore();
     };
-    // Written by `drawPlacement`, a closure, which narrowing cannot see.
-    let selectedTransform = null as Transform | null;
-    let selectedType = '';
-    let selectedKey: string | undefined;
-    let hoveredTransform = null as Transform | null;
-    let hoveredType = '';
-    let hoveredKey: string | undefined;
-    const transformById = new Map<string, Transform>();
-    const keyById = new Map<string, string | undefined>();
+    // Where each placement was drawn, which the marks over the scene need.
+    const transformById = scene?.transforms ?? new Map<string, Transform>();
+    const keyById = scene?.keys ?? new Map<string, string | undefined>();
     // LAYER BY LAYER, back to front, which is how the game draws them
     // (specs/LAYERS_PLAN.md): a layer's background, then what is placed on
     // it in the document's order. A placement naming a
@@ -3482,18 +3534,8 @@ export const MapStage = ({
       if (decorate && showIcons && hasScript(actor.blocks)) {
         markScripted(t, actor.type, key, actor.id);
       }
-      if (actor.id === selectedId) {
-        selectedTransform = t;
-        selectedType = actor.type;
-        selectedKey = key;
-      }
-      if (actor.id === hoveredId) {
-        hoveredTransform = t;
-        hoveredType = actor.type;
-        hoveredKey = key;
-      }
     };
-    for (const layer of layers) {
+    for (const layer of fresh ? layers : []) {
       // Plain in a picture, which is the place as it is.
       if (
         decorate &&
@@ -3543,7 +3585,7 @@ export const MapStage = ({
         apart.globalAlpha = 1 - shade.brightness;
         apart.fillStyle = '#000';
         apart.fillRect(0, 0, bw, bh);
-        ctx = stageCtx;
+        ctx = base;
         ctx.save();
         ctx.resetTransform();
         ctx.globalAlpha = 1;
@@ -3555,7 +3597,7 @@ export const MapStage = ({
     // THE OPENED SCROLL VIEW: the whole of what it holds, on a backing the
     // color of the stage, with the window's foot marked, since what is above
     // it is what shows first.
-    if (open) {
+    if (open && fresh) {
       const clip = openedClip(open, map.actors, boxSizeOf, scales);
       const corners = clipCorners(clip);
       ctx.save();
@@ -3591,7 +3633,7 @@ export const MapStage = ({
     // What each Viewport holds, drawn inside its box: the held map's
     // placements at their own positions from the box's top-left corner,
     // clipped to the box and dimmed, over the Viewport's own face.
-    for (const [id, held] of Object.entries(heldMaps ?? {})) {
+    for (const [id, held] of Object.entries(fresh ? (heldMaps ?? {}) : {})) {
       const t = transformById.get(id);
       const owner = map.actors.find(actor => actor.id === id);
       if (!t || !owner) {
@@ -3631,9 +3673,39 @@ export const MapStage = ({
       ctx.restore();
     }
     // The rest is the editor's, not the place's.
-    if (!decorate) {
+    if (!decorate || !scene) {
       return;
     }
+    sceneRef.current = scene;
+    ctx = stageCtx;
+    // An identity `setTransform` opens a frame; the copy must not open another.
+    if (fresh) {
+      ctx.resetTransform();
+    } else {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    ctx.globalAlpha = 1;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(scene.canvas, 0, 0);
+    ctx.setTransform(s, 0, 0, s, view.x * dpr, view.y * dpr);
+    const drawn = (id: string | null) => {
+      const t = id ? transformById.get(id) : undefined;
+      return {
+        t: t ?? null,
+        type: (t && map.actors.find(one => one.id === id)?.type) || '',
+        key: id ? keyById.get(id) : undefined,
+      };
+    };
+    const {
+      t: selectedTransform,
+      type: selectedType,
+      key: selectedKey,
+    } = drawn(selectedId);
+    const {
+      t: hoveredTransform,
+      type: hoveredType,
+      key: hoveredKey,
+    } = drawn(hoveredId);
     // Hover highlight (a lighter outline), drawn under the selection outline and
     // skipped when the hovered actor is already the selected one.
     if (hoveredTransform && hoveredId !== selectedId) {
@@ -3827,6 +3899,8 @@ export const MapStage = ({
     size,
     map,
     images,
+    pictures,
+    placementSizes,
     hover,
     selected,
     selectedId,

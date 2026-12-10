@@ -800,6 +800,15 @@ export const parentIdOf = (actor: Placement): string | undefined => {
   return typeof value === 'string' && value !== '' ? value : undefined;
 };
 
+/** The placement that carries `actor`, where the map holds it. */
+export const parentOf = (
+  actor: Placement,
+  actors: readonly Placement[],
+): Placement | undefined => {
+  const id = parentIdOf(actor);
+  return id ? actors.find(other => other.id === id) : undefined;
+};
+
 const DEG = Math.PI / 180;
 
 /** A component-wise division that answers 0 where the parent's scale is 0. */
@@ -885,7 +894,7 @@ export const isCarriedBy = (
   for (
     let at: Placement | undefined = candidate;
     at && !seen.has(at.id);
-    at = actors.find(other => other.id === parentIdOf(at!))
+    at = parentOf(at, actors)
   ) {
     if (at.id === actor.id) {
       return true;

@@ -9,6 +9,7 @@
 import {
   isCarriedBy,
   parentIdOf,
+  parentOf,
   transformOf,
   worldTransformOf,
   type Placement,
@@ -42,9 +43,9 @@ export function scrollViewsHolding(
   const held: Placement[] = [];
   const seen = new Set([actor.id]);
   for (
-    let parent = actors.find(one => one.id === parentIdOf(actor));
+    let parent = parentOf(actor, actors);
     parent && !seen.has(parent.id);
-    parent = actors.find(one => one.id === parentIdOf(parent!))
+    parent = parentOf(parent, actors)
   ) {
     seen.add(parent.id);
     if (scrolls(parent)) {
