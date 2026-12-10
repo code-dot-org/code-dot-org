@@ -20,17 +20,15 @@ describe('BaseDialog', function () {
   });
 
   describe('fullHeight option', function () {
-    it('passes the dialog height down to the modal body', function () {
+    it('passes the dialog height down to .modal-content', function () {
       const result = mount(<BaseDialog isOpen fullHeight />);
       expect(result.find('.modal-dialog').props().style.height).toBe('80%');
       expect(result.find('.modal-content').props().style.height).toBe('100%');
-      expect(result.find('.modal-body').props().style.height).toBe('100%');
     });
 
-    it('sets no heights by default', function () {
+    it('sets no height by default', function () {
       const result = mount(<BaseDialog isOpen />);
       expect(result.find('.modal-content').props().style).toEqual({});
-      expect(result.find('.modal-body').props().style).toBeUndefined();
     });
   });
 
