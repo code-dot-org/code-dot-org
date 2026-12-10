@@ -1399,7 +1399,10 @@ export default class P5Lab {
       callback();
       measure(name, `${name}_start`);
       clearMarks(`${name}_start`);
-      this.spriteTotalCount += this.p5Wrapper.p5.allSprites.length;
+      // The callback can end the run, which removes p5.
+      if (this.p5Wrapper.p5) {
+        this.spriteTotalCount += this.p5Wrapper.p5.allSprites.length;
+      }
     } else {
       callback();
     }
