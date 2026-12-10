@@ -4,7 +4,7 @@
 
 import {hashString} from '@cdo/apps/utils';
 
-import {Checkpoint, Step} from '../types';
+import {Checkpoint, QuestionsStep, Step} from '../types';
 
 export type CheckpointStatus =
   | 'locked'
@@ -192,6 +192,23 @@ export function stepIdToResume(
   return visibleSteps(checkpoint, progress).find(
     step => progress.steps[step.id]?.status !== 'complete'
   )?.id;
+}
+
+export function questionIndexToResume(
+  step: QuestionsStep,
+  entry: StepProgress | undefined
+): number {
+  if (entry?.status === 'complete') return 0;
+  const index = step.questions.findIndex(question => {
+    const latest = entry?.answers?.[question.id]?.at(-1);
+    if (!latest) return true;
+    return (
+      question.type === 'MultipleChoiceQuestion' &&
+      !!question.correctChoiceId &&
+      !latest.isCorrect
+    );
+  });
+  return index >= 0 ? index : Math.max(0, step.questions.length - 1);
 }
 
 /** Seconds the student has spent on steps, over every step with progress. */

@@ -13,6 +13,7 @@ import {
 import {
   Answer,
   Progress,
+  questionIndexToResume,
   StepAnswers,
   totalTimeSpent,
   studentWorkSteps,
@@ -278,6 +279,11 @@ const StepPlayer: React.FunctionComponent<StepPlayerProps> = ({
             key={step.id}
             step={step}
             answers={progress.steps[step.id]?.answers ?? NO_ANSWERS}
+            initialIndex={
+              isViewingStudent
+                ? 0
+                : questionIndexToResume(step, progress.steps[step.id])
+            }
             onSaveAnswers={saveAnswers}
             onComplete={advance}
           />
