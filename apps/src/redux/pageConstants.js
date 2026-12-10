@@ -7,6 +7,8 @@ var ALLOWED_KEYS = new Set([
   'showNextHint',
   'ttsShortInstructionsUrl',
   'ttsLongInstructionsUrl',
+  'shortInstructionsUntranslated',
+  'longInstructionsUntranslated',
   'assetUrl',
   'canHaveFeedbackReviewState',
   'exampleSolutions',

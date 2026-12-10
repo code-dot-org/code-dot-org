@@ -7,6 +7,7 @@ import {createStore} from 'redux';
 import sinon from 'sinon'; // eslint-disable-line no-restricted-imports
 
 import DCDO from '@cdo/apps/dcdo';
+import localization from '@cdo/apps/localization/Localization';
 import {
   AudioQueue,
   AudioQueueContext,
@@ -29,7 +30,7 @@ const DEFAULT_PROPS = {
   assetUrl: () => {},
   isK1: true,
   locale: 'it_it',
-  displayedLocale: 'it-IT',
+  speechLocale: 'it-IT',
   src: 'test_source',
   textToSpeechEnabled: true,
   style: {
@@ -222,6 +223,8 @@ describe('InlineAudio', function () {
           playNextAudio: () => {},
           clearQueue: () => {},
           isPlaying: {current: false},
+          claimPlayback: () => {},
+          releasePlayback: () => {},
         }}
       >
         <InlineAudio {...DEFAULT_PROPS} ttsAutoplayEnabled={true} />
@@ -240,6 +243,8 @@ describe('InlineAudio', function () {
           playNextAudio: () => {},
           clearQueue: () => {},
           isPlaying: {current: false},
+          claimPlayback: () => {},
+          releasePlayback: () => {},
         }}
       >
         <InlineAudio {...DEFAULT_PROPS} />
@@ -357,7 +362,7 @@ describe('InlineAudio', function () {
     });
 
     it('keeps speaking when the MP3 fails after speech started', () => {
-      renderWithSpeech({displayedLocale: 'es-MX'});
+      renderWithSpeech({speechLocale: 'es-MX'});
       clickPlay();
       fireUtterance('start');
       failMp3();
@@ -383,6 +388,8 @@ describe('InlineAudio', function () {
             playNextAudio,
             clearQueue,
             isPlaying: {current: false},
+            claimPlayback: () => {},
+            releasePlayback: () => {},
           }}
         >
           <InlineAudio
@@ -536,24 +543,41 @@ describe('InlineAudio', function () {
       expect(speak).not.to.have.been.called;
     }
 
-    it('speaks a LocalizeJS translation instead of the recording', () => {
-      playLoadedRecording({displayedLocale: 'es-MX'});
-      expect(speak).to.have.been.calledOnceWith('Arrastra un bloque.');
+    it('speaks text in another language than the recording instead of playing it', () => {
+      playLoadedRecording({speechLocale: 'es-MX'});
+      expect(speak).to.have.been.calledOnceWith('Arrastra un bloque.', 'es-MX');
     });
 
-    it("plays the recording when the page shows the recording's language", async () => {
-      playLoadedRecording({displayedLocale: 'it-IT'});
+    it("plays the recording when the text is in the recording's language", async () => {
+      playLoadedRecording({speechLocale: 'it-IT'});
       await expectRecordingPlayed();
     });
 
-    it('plays the recording when LocalizeJS shows the untranslated source', async () => {
-      playLoadedRecording({displayedLocale: 'source'});
-      await expectRecordingPlayed();
+    it('speaks on a page whose locale has no recorded voice', () => {
+      playLoadedRecording({locale: 'uk_ua', speechLocale: 'en-US'});
+      expect(speak).to.have.been.calledOnceWith('Arrastra un bloque.', 'en-US');
     });
 
-    it('plays the recording when the translation has no browser speech', async () => {
+    it('hides controls on a page whose locale has no recorded voice when speech is off', () => {
+      render(
+        <AudioQueue>
+          <InlineAudio
+            {...DEFAULT_PROPS}
+            locale="uk_ua"
+            contentRef={renderedContent('Arrastra un bloque.')}
+            speechFallbackEnabled={false}
+          />
+        </AudioQueue>
+      );
+      act(() => {
+        fakeAudios[0].dispatchEvent(new Event('canplay'));
+      });
+      expect(screen.queryByRole('button')).to.be.null;
+    });
+
+    it('plays the recording when the other language has no browser speech', async () => {
       playLoadedRecording({
-        displayedLocale: 'es-MX',
+        speechLocale: 'es-MX',
         speechFallbackEnabled: false,
       });
       await expectRecordingPlayed();
@@ -566,9 +590,10 @@ describe('InlineAudio', function () {
     afterEach(() => {
       DCDO.reset();
       mockBrowserTts.isTtsAvailable = true;
+      jest.restoreAllMocks();
     });
 
-    function renderConnected() {
+    function renderConnected(props = {}) {
       const store = createStore(() => ({
         pageConstants: {
           assetUrl: () => {},
@@ -586,6 +611,7 @@ describe('InlineAudio', function () {
             <ConnectedInlineAudio
               src="test_source"
               contentRef={renderedContent('Drag a block.')}
+              {...props}
             />
           </AudioQueue>
         </Provider>
@@ -611,11 +637,119 @@ describe('InlineAudio', function () {
       expect(screen.queryByRole('button')).to.be.null;
     });
 
+    function showLocale(locale) {
+      jest.spyOn(localization, 'locale', 'get').mockReturnValue(locale);
+    }
+
+    function expectSpokenIn(locale, props) {
+      const speak = sinon
+        .stub(mockBrowserTts, 'speak')
+        .returns(new EventTarget());
+      try {
+        renderConnected(props);
+        fireEvent.click(screen.getByRole('button', {name: 'Play audio'}));
+        expect(speak).to.have.been.calledOnceWith('Drag a block.', locale);
+      } finally {
+        speak.restore();
+      }
+    }
+
+    it('speaks untranslated text in English on a page in another language', () => {
+      DCDO.set(KEY, ['en-US']);
+      showLocale('es-MX');
+      expectSpokenIn('en-US', {untranslated: true});
+    });
+
+    it('speaks the untranslated LocalizeJS source in English', () => {
+      DCDO.set(KEY, ['en-US']);
+      showLocale('source');
+      expectSpokenIn('en-US');
+    });
+
     it('withholds speech when the browser has no voices', () => {
       DCDO.set(KEY, true);
       mockBrowserTts.isTtsAvailable = false;
       renderConnected();
       expect(screen.queryByRole('button')).to.be.null;
+    });
+  });
+
+  describe('with several controls on the page', () => {
+    const SPEECH = {speechLocale: 'en-US'};
+    const RECORDING = {};
+    let utterance, speak, cancelSpeech;
+
+    beforeEach(() => {
+      utterance = new EventTarget();
+      speak = sinon.stub().returns(utterance);
+      cancelSpeech = sinon.spy();
+    });
+
+    function renderControls(...controls) {
+      render(
+        <AudioQueue>
+          {controls.map((props, index) => (
+            <InlineAudio
+              key={index}
+              {...DEFAULT_PROPS}
+              contentRef={renderedContent('Drag a block.')}
+              speechFallbackEnabled
+              speak={speak}
+              cancelSpeech={cancelSpeech}
+              {...props}
+            />
+          ))}
+        </AudioQueue>
+      );
+      fakeAudios.forEach(audio =>
+        act(() => {
+          audio.dispatchEvent(new Event('canplay'));
+        })
+      );
+    }
+
+    function press(index) {
+      fireEvent.click(screen.getAllByRole('button')[index]);
+    }
+
+    function labelOf(index) {
+      return screen.getAllByRole('button')[index].getAttribute('aria-label');
+    }
+
+    async function expectPlaying(index) {
+      await waitFor(() => expect(labelOf(index)).to.equal('Pause audio'));
+    }
+
+    it('stops speech when another control plays its recording', async () => {
+      renderControls(SPEECH, RECORDING);
+      press(0);
+      act(() => {
+        utterance.dispatchEvent(new Event('start'));
+      });
+      press(1);
+      await expectPlaying(1);
+      expect(cancelSpeech).to.have.been.calledOnce;
+      expect(labelOf(0)).to.equal('Play audio');
+    });
+
+    it('pauses a recording when another control speaks', async () => {
+      renderControls(RECORDING, SPEECH);
+      const pause = sinon.spy(fakeAudios[0], 'pause');
+      press(0);
+      await expectPlaying(0);
+      press(1);
+      expect(pause).to.have.been.calledOnce;
+      expect(speak).to.have.been.calledOnce;
+    });
+
+    it('pauses a recording when another control plays its own', async () => {
+      renderControls(RECORDING, RECORDING);
+      const pause = sinon.spy(fakeAudios[0], 'pause');
+      press(0);
+      await expectPlaying(0);
+      press(1);
+      await expectPlaying(1);
+      expect(pause).to.have.been.calledOnce;
     });
   });
 });

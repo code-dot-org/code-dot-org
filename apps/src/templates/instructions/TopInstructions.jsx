@@ -88,6 +88,7 @@ class TopInstructions extends Component {
     dynamicInstructionsKey: PropTypes.string,
     overlayVisible: PropTypes.bool,
     ttsLongInstructionsUrl: PropTypes.string,
+    longInstructionsUntranslated: PropTypes.bool,
     isCollapsed: PropTypes.bool.isRequired,
     noVisualization: PropTypes.bool.isRequired,
     setInstructionsRenderedHeightAndCollapsed: PropTypes.func,
@@ -616,6 +617,7 @@ class TopInstructions extends Component {
       resizable,
       documentationUrl,
       ttsLongInstructionsUrl,
+      longInstructionsUntranslated,
       standalone,
       displayDocumentationTab,
       displayReviewTab,
@@ -693,6 +695,7 @@ class TopInstructions extends Component {
     const passThroughHeaderProps = {
       isMinecraft,
       ttsLongInstructionsUrl,
+      longInstructionsUntranslated,
       hasContainedLevels,
       exampleSolutions,
       isViewingAsInstructorInTraining,
@@ -934,6 +937,8 @@ export default connect(
     ),
     longInstructions: state.instructions.longInstructions,
     ttsLongInstructionsUrl: state.pageConstants.ttsLongInstructionsUrl,
+    longInstructionsUntranslated:
+      state.pageConstants.longInstructionsUntranslated,
     noVisualization: state.pageConstants.noVisualization,
     isCollapsed: state.instructions.isCollapsed,
     documentationUrl: state.pageConstants.documentationUrl,

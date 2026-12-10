@@ -121,7 +121,7 @@ module TextToSpeech
 
   def tts_short_instructions_text(locale: I18n.locale)
     I18n.with_locale(locale) do
-      localized_short_instructions = try(:localized_short_instructions) || ''
+      localized_short_instructions = try(:localized_short_instructions) || short_instructions || ''
       return TextToSpeech.sanitize(localized_short_instructions) unless I18n.locale == I18n.default_locale
 
       # We still have to try localized instructions here for the levels.js-defined levels
