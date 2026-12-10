@@ -200,7 +200,7 @@ const CustomizableCurriculumCatalogCard = ({
   recommendedStretchCurriculum,
   wide,
   isRecommendedCard,
-  onAssignClick,
+  onRecommendedAssignClick,
   aiChatToolsDependency,
   ...props
 }) => {
@@ -398,7 +398,7 @@ const CustomizableCurriculumCatalogCard = ({
                     className={classNames(isEnglish && style.buttonFlex)}
                     onClick={
                       isRecommendedCard
-                        ? () => onAssignClick?.()
+                        ? () => onRecommendedAssignClick?.()
                         : () => handleClickAssign('top-card')
                     }
                     aria-label={assignButtonDescription}
@@ -508,9 +508,9 @@ CustomizableCurriculumCatalogCard.propTypes = {
   recommendedStretchCurriculum: PropTypes.object,
   wide: PropTypes.bool,
   // Section creation's variant: Assign is the only action, and its click goes
-  // to onAssignClick instead of the catalog's choose-sections dialog.
+  // to onRecommendedAssignClick instead of the catalog's choose-sections dialog.
   isRecommendedCard: PropTypes.bool,
-  onAssignClick: PropTypes.func,
+  onRecommendedAssignClick: PropTypes.func,
 };
 
 export default connect(
