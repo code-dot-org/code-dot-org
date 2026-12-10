@@ -146,13 +146,11 @@ class SequelTest < Minitest::Test
     db&.disconnect
   end
 
-  def test_database_connection_pool_does_not_assert_sql_auto_is_null
+  # RDS Proxy pins a session that sets SQL_AUTO_IS_NULL, and lends a session only connections whose settings match its
+  # own, so Sequel must leave every session setting but the character set at the server's value.
+  def test_database_connection_pool_keeps_the_server_session_settings
     db = Cdo::Sequel.database_connection_pool('mysql2://root@localhost/dashboard')
-    connection_setting_sqls = db.send(:mysql_connection_setting_sqls)
-
-    assert_empty connection_setting_sqls.grep(/SQL_AUTO_IS_NULL/i)
-    # The rest of the connection setup is untouched.
-    refute_empty connection_setting_sqls.grep(/wait_timeout/i)
+    assert_empty db.send(:mysql_connection_setting_sqls)
   ensure
     db&.disconnect
   end
