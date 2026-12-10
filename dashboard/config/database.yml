@@ -57,7 +57,7 @@ db_connection_settings = {
     hash[:primary] = hash[:primary].merge(writer_endpoint)
     hash[:primary_replica] = hash[:primary_replica].merge(writer_endpoint)
   else
-    hash[:primary] = hash[:primary].merge(writer_endpoint) unless Cdo::DatabaseProxy.rds_proxy_for_writes?
+    hash[:primary] = hash[:primary].merge(writer_endpoint) unless Cdo::DatabaseProxy.use_rds_proxy?(:writing)
   end
 end
 %>

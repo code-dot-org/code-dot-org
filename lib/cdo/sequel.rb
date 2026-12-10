@@ -42,7 +42,7 @@ module Cdo
       return CDO.dashboard_db_writer if Cdo::DatabaseProxy.selected == Cdo::DatabaseProxy::PROXYSQL
 
       host, port =
-        if Cdo::DatabaseProxy.rds_proxy_for_writes?
+        if Cdo::DatabaseProxy.use_rds_proxy?(:writing)
           [CDO.db_endpoint_proxy_writer, CDO.db_endpoint_proxy_writer_port]
         else
           [CDO.db_endpoint_writer, CDO.db_endpoint_writer_port]

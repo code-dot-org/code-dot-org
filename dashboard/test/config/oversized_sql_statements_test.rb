@@ -33,13 +33,24 @@ class OversizedSqlStatementsTest < ActiveSupport::TestCase
       Cdo::OversizedSqlStatements::SELF_BASENAME
   end
 
-  test 'pins the connection that ran an oversized statement' do
+  test 'pins a connection to RDS Proxy that ran an oversized statement' do
     connection = ActiveRecord::Base.connection
     connection.rds_proxy_pin_reason = nil
+    Cdo::DatabaseProxy.stubs(:use_rds_proxy?).with(:writing).returns(true)
 
     connection.execute("SELECT '#{'x' * (Cdo::OversizedSqlStatements::LIMIT_BYTES + 1)}'")
 
     assert_equal Cdo::OversizedSqlStatements::PIN_REASON, connection.rds_proxy_pin_reason
+  end
+
+  test 'leaves a connection made directly to the database unpinned after an oversized statement' do
+    connection = ActiveRecord::Base.connection
+    connection.rds_proxy_pin_reason = nil
+    Cdo::DatabaseProxy.stubs(:use_rds_proxy?).with(:writing).returns(false)
+
+    connection.execute("SELECT '#{'x' * (Cdo::OversizedSqlStatements::LIMIT_BYTES + 1)}'")
+
+    assert_nil connection.rds_proxy_pin_reason
   end
 
   test 'leaves the connection unpinned for a statement within the limit' do

@@ -17,11 +17,19 @@ module Cdo
       proxy
     end
 
-    # Whether this process sends its writes through RDS Proxy. Connection multiplexing is for optimizing connections
-    # when multiple processes are executing requests concurrently. Build jobs and administrative Ruby shell
-    # scripts should talk directly to the cluster's writer endpoint to minimize complexity and risk.
-    def self.rds_proxy_for_writes?
-      selected == RDSPROXY && CDO.running_web_application?
+    # Whether this process connects through RDS Proxy for the ActiveRecord connection `role`.
+    def self.use_rds_proxy?(role)
+      return false unless selected == RDSPROXY
+      case role
+      # Connection multiplexing is for optimizing connections when multiple processes are executing requests
+      # concurrently. Build jobs and administrative Ruby shell scripts should talk directly to the cluster's writer
+      # endpoint to minimize complexity and risk.
+      when :writing then CDO.running_web_application?
+      # Reporting queries always go to the reporting endpoint, which can be an RDS Proxy even where `db_proxy` selects
+      # none, so this can say no to a reporting connection that is proxied.
+      when :reading, :reporting then true
+      else false
+      end
     end
   end
 end
