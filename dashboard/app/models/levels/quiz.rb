@@ -209,16 +209,12 @@ class Quiz < Level
     properties_camelized
   end
 
-  # In a unit, this matches levels/show.html.haml, which shows the locked-lesson
-  # page instead of a level whose lockable lesson is locked for the viewer.
-  # Outside a unit there is no lock to check, so only levelbuilders see the
-  # questions of a Quiz that any lockable lesson holds.
+  # Matches levels/show.html.haml, which shows the locked-lesson page instead of
+  # a level whose lockable lesson is locked for the viewer. Outside a unit there
+  # is no lock to check, and attempts are not allowed there, so none are sent.
   private def questions_visible_to?(user, script)
-    if script
-      lockable_script_levels(script.id).none? {|sl| !user || sl.locked?(user)}
-    else
-      !!user&.levelbuilder? || script_levels.includes(:lesson).none? {|sl| sl.lesson&.lockable?}
-    end
+    return false unless script
+    lockable_script_levels(script.id).none? {|sl| !user || sl.locked?(user)}
   end
 
   # Placements, not questions, so each question carries its page; ordered by

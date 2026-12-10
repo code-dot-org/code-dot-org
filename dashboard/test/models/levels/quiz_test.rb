@@ -107,8 +107,9 @@ class QuizTest < ActiveSupport::TestCase
     quiz = create(:quiz)
     question = create(:multiple_select_question)
     create(:quiz_question_placement, level: quiz, quiz_question: question)
+    script_level = create(:script_level, levels: [quiz])
 
-    quiz_question = quiz.summarize_for_lab2_properties(nil, nil, nil)[:quizQuestions].sole
+    quiz_question = quiz.summarize_for_lab2_properties(script_level.script, script_level, nil)[:quizQuestions].sole
     assert_equal 'MultipleSelectQuestion', quiz_question[:type]
     assert_equal %w(a b c), (quiz_question[:choices].map {|c| c['id']})
     refute quiz_question.key?(:correctChoiceIds)
@@ -150,24 +151,13 @@ class QuizTest < ActiveSupport::TestCase
     assert_equal 1, quiz.summarize_for_lab2_properties(unit, script_level, create(:authorized_teacher))[:quizQuestions].size, 'verified teacher'
   end
 
-  test "summarize_for_lab2_properties outside a unit withholds questions of a Quiz in a lockable lesson from all but levelbuilders" do
-    quiz = create(:quiz, purpose: 'exam')
-    create(:quiz_question_placement, level: quiz, quiz_question: create(:multiple_choice_question))
-    lesson = create(:lesson, lockable: true)
-    create(:script_level, script: lesson.script, lesson: lesson, levels: [quiz], assessment: true)
-
-    assert_empty quiz.summarize_for_lab2_properties(nil, nil, nil)[:quizQuestions], 'signed out'
-    assert_empty quiz.summarize_for_lab2_properties(nil, nil, create(:student))[:quizQuestions], 'student'
-    assert_equal 1, quiz.summarize_for_lab2_properties(nil, nil, create(:levelbuilder))[:quizQuestions].size, 'levelbuilder'
-    assert_empty quiz.summarize_for_lab2_properties(nil, nil, create(:authorized_teacher))[:quizQuestions], 'verified teacher'
-  end
-
-  test "summarize_for_lab2_properties outside a unit shows questions of a Quiz in no lockable lesson" do
+  test "summarize_for_lab2_properties sends no questions outside a unit" do
     quiz = create(:quiz)
     create(:quiz_question_placement, level: quiz, quiz_question: create(:multiple_choice_question))
     create(:script_level, levels: [quiz])
 
-    assert_equal 1, quiz.summarize_for_lab2_properties(nil, nil, nil)[:quizQuestions].size
+    assert_empty quiz.summarize_for_lab2_properties(nil, nil, nil)[:quizQuestions], 'signed out'
+    assert_empty quiz.summarize_for_lab2_properties(nil, nil, create(:levelbuilder))[:quizQuestions], 'levelbuilder'
   end
 
   test "questions come from placements" do
