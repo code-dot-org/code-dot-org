@@ -3,15 +3,22 @@ require 'cdo/pinned_sql_connections'
 
 class PinnedSqlConnectionsTest < Minitest::Test
   REASON = :oversized_statement
+  ROLES = [:writing, :reading, :reporting].freeze
+
+  FakePool = Struct.new(:role, :db_config)
+  # ActiveRecord's `NullPool`, which holds a connection made outside any pool, has no role.
+  RolelessPool = Struct.new(:db_config)
+  FakeDbConfig = Struct.new(:name)
 
   # Stands in for a checked-in connection. The real pool holds the connection's lock and its own across checkin, so a
   # test driving a live connection would be exercising those locks rather than the decision made inside them.
   class FakeConnection
     include Cdo::PinnedSqlConnections::Pinnable
 
-    attr_reader :disconnect_count
+    attr_reader :disconnect_count, :pool
 
-    def initialize(transaction_open: false, disconnect_raises: false)
+    def initialize(role: :writing, pool: nil, transaction_open: false, disconnect_raises: false)
+      @pool = pool || FakePool.new(role, FakeDbConfig.new('primary'))
       @transaction_open = transaction_open
       @disconnect_raises = disconnect_raises
       @disconnect_count = 0
@@ -25,10 +32,17 @@ class PinnedSqlConnectionsTest < Minitest::Test
       raise IOError, 'socket already closed' if @disconnect_raises
       @disconnect_count += 1
     end
+  end
 
-    def pool
-      nil
-    end
+  def setup
+    stub_process(db_proxy: Cdo::DatabaseProxy::RDSPROXY, execution_context: :web_application)
+  end
+
+  # `db_proxy_admin` is nil because ProxySQL is not installed.
+  def stub_process(db_proxy:, execution_context:)
+    CDO.stubs(:db_proxy).returns(db_proxy)
+    CDO.stubs(:db_proxy_admin).returns(nil)
+    CDO.stubs(:execution_context).returns(execution_context)
   end
 
   def allow_closing(throttled: false)
@@ -58,6 +72,50 @@ class PinnedSqlConnectionsTest < Minitest::Test
 
   def test_pin_ignores_a_missing_connection
     assert_nil Cdo::PinnedSqlConnections.pin(nil, REASON)
+  end
+
+  def test_pin_marks_a_connection_in_each_role_routed_through_rds_proxy
+    ROLES.each do |role|
+      assert_equal REASON, pinned_connection(role: role).rds_proxy_pin_reason, role
+    end
+  end
+
+  def test_pin_skips_a_connection_in_each_role_where_no_rds_proxy_is_selected
+    stub_process(db_proxy: Cdo::DatabaseProxy::NONE, execution_context: :web_application)
+
+    ROLES.each do |role|
+      assert_nil pinned_connection(role: role).rds_proxy_pin_reason, role
+    end
+  end
+
+  def test_pin_skips_a_write_connection_outside_the_web_application
+    [nil, :active_job_worker].each do |context|
+      stub_process(db_proxy: Cdo::DatabaseProxy::RDSPROXY, execution_context: context)
+
+      assert_nil pinned_connection(role: :writing).rds_proxy_pin_reason, context.inspect
+      assert_equal REASON, pinned_connection(role: :reading).rds_proxy_pin_reason, context.inspect
+      assert_equal REASON, pinned_connection(role: :reporting).rds_proxy_pin_reason, context.inspect
+    end
+  end
+
+  def test_pin_skips_a_connection_in_a_role_it_does_not_know
+    assert_nil pinned_connection(role: :admin).rds_proxy_pin_reason
+  end
+
+  def test_pin_skips_a_connection_whose_pool_has_no_role
+    connection = pinned_connection(pool: RolelessPool.new(nil))
+
+    assert_nil connection.rds_proxy_pin_reason
+  end
+
+  def test_a_direct_connection_is_never_closed
+    allow_closing
+    stub_process(db_proxy: Cdo::DatabaseProxy::NONE, execution_context: :web_application)
+    connection = pinned_connection
+
+    Cdo::PinnedSqlConnections.close_if_pinned(connection)
+
+    assert_equal 0, connection.disconnect_count
   end
 
   def test_closes_a_pinned_connection_and_clears_the_reason
