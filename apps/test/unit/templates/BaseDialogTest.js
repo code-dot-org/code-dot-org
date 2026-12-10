@@ -19,6 +19,21 @@ describe('BaseDialog', function () {
     });
   });
 
+  describe('fullHeight option', function () {
+    it('passes the dialog height down to the modal body', function () {
+      const result = mount(<BaseDialog isOpen fullHeight />);
+      expect(result.find('.modal-dialog').props().style.height).toBe('80%');
+      expect(result.find('.modal-content').props().style.height).toBe('100%');
+      expect(result.find('.modal-body').props().style.height).toBe('100%');
+    });
+
+    it('sets no heights by default', function () {
+      const result = mount(<BaseDialog isOpen />);
+      expect(result.find('.modal-content').props().style).toEqual({});
+      expect(result.find('.modal-body').props().style).toBeUndefined();
+    });
+  });
+
   describe('style option', function () {
     it('applies box styles to the visible .modal-content box', function () {
       const result = mount(
