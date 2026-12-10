@@ -89,8 +89,14 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
   continueButtonColor,
   ...feedbackProps
 }) => {
-  const {longInstructions, predictSettings, offerBrowserTts, appName} =
-    levelProperties;
+  const {
+    longInstructions,
+    longInstructionsUntranslated,
+    predictSettings,
+    offerBrowserTts,
+    appName,
+    ttsLongInstructionsOverride,
+  } = levelProperties;
   const isPredictLevel = predictSettings?.isPredictLevel;
   const showTts = offerBrowserTts || queryParams('show-tts') === 'true';
   const {theme: defaultTheme} = useTheme();
@@ -116,6 +122,11 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
     return null;
   }
   const checklist = objectives?.items.length ? objectives.items : undefined;
+  // The override stands in for the long instructions alone.
+  const ttsOverride =
+    displayInstructions === longInstructions && !checklist
+      ? ttsLongInstructionsOverride
+      : undefined;
 
   return (
     <div
@@ -170,7 +181,14 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
           </div>
           {showTts && (
             <div className={moduleStyles.ttsContainer}>
-              <TextToSpeech contentRef={ref} />
+              <TextToSpeech
+                contentRef={ref}
+                untranslated={
+                  displayInstructions === longInstructions &&
+                  longInstructionsUntranslated
+                }
+                ttsOverride={ttsOverride}
+              />
             </div>
           )}
           {bottomComponent && (

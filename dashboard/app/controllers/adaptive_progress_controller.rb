@@ -227,9 +227,21 @@ class AdaptiveProgressController < ApplicationController
     when 'freeResponse'
       return nil unless entries.all? {|entry| entry['text'].is_a?(String) && entry['text'].length <= MAX_TEXT_LENGTH}
       list = entries.map {|entry| {'text' => entry['text']}}
+    when 'scale'
+      return nil unless entries.all? {|entry| scale_value?(question, entry['value'])}
+      list = entries.map {|entry| {'value' => entry['value']}}
     else
       return nil
     end
     {question_id => list}
+  end
+
+  # Whether the scale offers value: within min..max, a whole number of steps from min.
+  private def scale_value?(question, value)
+    min = question['min']
+    max = question['max']
+    step = question['step'] || 1
+    return false unless [value, min, max, step].all?(Integer) && step > 0
+    value.between?(min, max) && ((value - min) % step).zero?
   end
 end

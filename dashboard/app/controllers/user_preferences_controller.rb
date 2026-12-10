@@ -1,9 +1,6 @@
 class UserPreferencesController < ApplicationController
   before_action :authenticate_user!
 
-  # MySQL error for a FOR UPDATE NOWAIT that finds the row already locked.
-  ER_LOCK_NOWAIT = 3572
-
   def update
     preference = UserPreference.find_or_initialize_by(user_id: current_user.id)
     section_order = update_params[:section_order]
@@ -11,12 +8,11 @@ class UserPreferencesController < ApplicationController
     # Section order saves for one user arrive in concurrent bursts; fail fast if another database connection has a lock
     # on the rows we want to update instead of waiting for the other connection to release its lock.
     if preference.persisted? && section_order && section_order != preference.section_order
-      preference.with_lock('FOR UPDATE NOWAIT') {apply_update(preference)}
+      preference.with_lock_nowait {apply_update(preference)}
     else
       apply_update(preference)
     end
-  rescue ActiveRecord::StatementInvalid => exception
-    raise unless exception.cause.is_a?(Mysql2::Error) && exception.cause.error_number == ER_LOCK_NOWAIT
+  rescue LockNowait::RowLocked
     head :conflict
   end
 

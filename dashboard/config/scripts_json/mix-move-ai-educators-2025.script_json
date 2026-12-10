@@ -8,12 +8,14 @@
       "curriculum_umbrella": "Self-paced PL - AI for teachers",
       "is_migrated": true,
       "topic_tags": [
-        "ai"
-      ]
+        "ai",
+        "music_lab"
+      ],
+      "tts": true
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2025-11-12 22:21:42 UTC",
+    "serialized_at": "2026-11-30 18:58:38 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -496,6 +498,9 @@
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "HoAI-Mix-Move-Educators-dance-freeplay"
+        ],
         "progression": "Move"
       },
       "bonus": false,
@@ -768,10 +773,16 @@
   "objectives": [
 
   ],
+  "objectives_script_levels": [
+
+  ],
   "lessons_standards": [
 
   ],
   "lessons_opportunity_standards": [
+
+  ],
+  "jit_pl_concepts_lessons": [
 
   ],
   "rubrics": [
