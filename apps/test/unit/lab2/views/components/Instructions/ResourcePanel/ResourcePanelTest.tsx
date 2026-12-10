@@ -22,6 +22,8 @@ jest.mock('@cdo/apps/lab2/redux/lab2ReduxSelectors', () => ({
   isReadOnlyWorkspace: () => false,
   isPermanentlyReadOnlyWorkspace: () => false,
   isReadOnlyPredictLevel: () => false,
+  isProjectOwner: (state: {lab: {channel?: {isOwner?: boolean}}}) =>
+    !!state.lab.channel?.isOwner,
 }));
 
 // lab2Redux drags in the same transitive chain. Stub for safety.
@@ -37,6 +39,10 @@ jest.mock('@cdo/apps/lab2/redux/lab2ProjectRedux', () => ({
 jest.mock('@cdo/apps/lab2/redux/lab2ViewRedux', () => ({
   __esModule: true,
   default: (state = {}) => state,
+  setIsStandaloneCollapsed: (payload: boolean) => ({
+    type: 'lab2View/setIsStandaloneCollapsed',
+    payload,
+  }),
 }));
 jest.mock('@cdo/apps/lab2/redux/predictLevelRedux', () => ({
   __esModule: true,
@@ -227,7 +233,8 @@ describe('ResourcePanel — tabs', () => {
       // Minimal stubs — the real reducers pull transitive deps that fail at
       // module eval time (makeEnum, etc.). The ResourcePanel only reads a few
       // fields; defaults here cover them all.
-      lab: (state = {}) => state,
+      lab: (state = {}, action: {type: string; payload?: object}) =>
+        action.type === 'test/setLab' ? action.payload : state,
       lab2Project: (state = {channelId: null, projectType: 'weblab2'}) => state,
       lab2View: (state = {}) => state,
       predictLevel: (state = {}) => state,
@@ -335,6 +342,28 @@ describe('ResourcePanel — tabs', () => {
       expect(mockTutorDrawer).not.toHaveBeenCalledWith(
         expect.objectContaining({initialWelcomeMessage: 'Hi!'})
       );
+    });
+
+    it("drops the AI Tutor tab on another user's standalone project", () => {
+      store.dispatch({
+        type: 'test/setLab',
+        payload: {channel: {isOwner: false}},
+      });
+      renderPanel({isProjectLevel: true}, tutorProps);
+      expect(
+        screen.queryByRole('button', {name: 'AI Tutor'})
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows the AI Tutor tab on the user's own standalone project", () => {
+      store.dispatch({
+        type: 'test/setLab',
+        payload: {channel: {isOwner: true}},
+      });
+      renderPanel({isProjectLevel: true}, tutorProps);
+      expect(
+        screen.getByRole('button', {name: 'AI Tutor'})
+      ).toBeInTheDocument();
     });
 
     it('drops the AI Tutor tab when the level hides it', () => {

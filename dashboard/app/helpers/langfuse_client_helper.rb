@@ -18,7 +18,7 @@ module LangfuseClientHelper
       @public_key = public_key
     end
 
-    def fetch_prompt(prompt_name, label: nil)
+    def fetch_prompt(prompt_name, label: nil, timeout: nil)
       headers = {
         "Content-Type" => "application/json",
       }
@@ -30,6 +30,7 @@ module LangfuseClientHelper
         },
         headers: headers,
         query: label ? {label: label} : {},
+        **(timeout ? {timeout: timeout} : {}),
       )
       response
     end

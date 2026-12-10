@@ -621,6 +621,28 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
     assert_match 'Please try launching Code.org again from a <a href="https://github.com/code-dot-org/code-dot-org/blob/staging/docs/lti-integration.md#option-2-manual-entry">supported method</a>.', @response.body
   end
 
+  [nil, ''].each do |sub|
+    test "auth - launch with #{sub.inspect} sub renders the missing user id page" do
+      previous_user = create(:student)
+      sign_in previous_user
+      payload = get_valid_payload
+      payload[:sub] = sub
+      jwt = create_jwt_and_stub(payload.compact)
+
+      assert_no_difference ['User.count', 'LtiDeployment.count'] do
+        post '/lti/v1/authenticate', params: {id_token: jwt, state: @state}
+      end
+
+      assert_response :unauthorized
+      assert_match "We couldn't tell who you are", @response.body
+      assert_match 'Please sign in to your LMS, then launch CodeAI again.', @response.body
+      assert_nil session[PartialRegistration::SESSION_KEY]
+      assert_nil session[:lms_landing]
+      assert_nil session[:user_return_to]
+      assert_nil @controller.current_user
+    end
+  end
+
   test 'auth - error raised in decoding jwt' do
     jwt = create_valid_jwt_raise_error
     post '/lti/v1/authenticate', params: {id_token: jwt, state: @state}
@@ -1029,6 +1051,39 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
         Services::Lti.expects(:parse_nrps_response).never
         Services::Lti.expects(:sync_course_roster).never
         sync_course
+      end
+    end
+
+    context 'when another sync of the course holds the lock' do
+      before do
+        Clients::LtiAdvantageClient.any_instance.
+          expects(:get_context_membership).
+          with(params[:nrps_url], params[:rlid]).
+          returns({})
+        Services::Lti.expects(:parse_nrps_response).returns(@parsed_nrps_sections)
+        LtiCourse.any_instance.stubs(:with_lock_nowait).raises(LockNowait::RowLocked)
+      end
+
+      it 'returns conflict without syncing or reporting an error' do
+        Services::Lti.expects(:sync_course_roster).never
+        Observability::Errors.expects(:report).never
+
+        sign_in user
+        sync_course
+
+        assert_response :conflict
+      end
+
+      context 'when requesting JSON' do
+        subject(:sync_course) {get '/lti/v1/sync_course', params: params, as: :json}
+
+        it 'returns the sync_in_progress error' do
+          sign_in user
+          sync_course
+
+          assert_response :conflict
+          assert_equal 'sync_in_progress', response.parsed_body['error']
+        end
       end
     end
 

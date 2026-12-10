@@ -259,6 +259,7 @@ const MusicDanceAi: React.FC<MusicDanceAiProps> = ({
   // report would name this bubble choice level, then continues the lesson.
   const sublevelNavigation = useMemo(
     () => ({
+      // Overrides the sublevel's own gate: Continue is always open here.
       enabled: true,
       onContinue: () => {
         const sublevel =

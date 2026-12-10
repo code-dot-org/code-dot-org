@@ -24,6 +24,9 @@ export const hasPageError = (state: {lab: LabState}) => {
 export const isProjectTemplateLevel = (state: {lab: LabState}) =>
   !!state.lab.levelProperties?.projectTemplateLevelName;
 
+export const isProjectOwner = (state: RootState) =>
+  !!state.lab.channel?.isOwner;
+
 const isWorkspaceAlwaysEditable = () =>
   !!getAppOptionsEditBlocks() || !!getAppOptionsEditingExemplar();
 

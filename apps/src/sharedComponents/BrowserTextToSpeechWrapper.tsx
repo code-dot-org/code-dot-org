@@ -9,8 +9,11 @@ import React, {
 import {useLocalization} from '@cdo/apps/localization';
 
 import {
+  cancel,
   isTtsAvailable,
   onTtsAvailable,
+  pause,
+  resume,
   speak,
 } from '../util/BrowserTextToSpeech';
 
@@ -40,12 +43,7 @@ type BrowserTtsContextType = {
   isTtsAvailable: boolean;
 } & typeof ttsApi;
 
-const ttsApi = {
-  speak,
-  cancel: () => speechSynthesis.cancel(),
-  pause: () => speechSynthesis.pause(),
-  resume: () => speechSynthesis.resume(),
-};
+const ttsApi = {speak, cancel, pause, resume};
 
 const BrowserTtsContext = createContext<BrowserTtsContextType>({
   isTtsAvailable: isTtsAvailable(),

@@ -441,7 +441,7 @@ Dashboard::Application.routes.draw do
       end
     end
 
-    resources :ailab_datasets, only: [:create], constraints: {id: /[A-Za-z0-9_-]+/} do
+    resources :ailab_datasets, only: [:new, :create], constraints: {id: /[A-Za-z0-9_-]+/} do
       member do
         get :csv
         get :metadata
@@ -501,6 +501,7 @@ Dashboard::Application.routes.draw do
     resources :course_offerings, only: [:edit, :update], param: 'key' do
       collection do
         get 'quick_assign_course_offerings'
+        get 'recommended_course_offerings'
       end
     end
 
@@ -1513,6 +1514,7 @@ Dashboard::Application.routes.draw do
     get '/ai_prompt_management/get_prompt', to: 'ai_prompt_management#get_prompt'
     post '/ai_observability/add_internal_ai_tutor_dataset_item', to: 'ai_observability#add_internal_ai_tutor_dataset_item'
     post '/adaptive/traces', to: 'adaptive_traces#create'
+    get '/adaptive/prompts/:key', to: 'adaptive_prompts#show'
 
     resources :aichat_requests, only: [:create, :update]
     post '/aichat_request/start_chat_completion', to: 'aichat_requests#start_chat_completion'
