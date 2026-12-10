@@ -184,18 +184,24 @@ class PartialRegistrationTest < ActiveSupport::TestCase
     assert_equal user.oauth_refresh_token, result_user.oauth_refresh_token
   end
 
-  test 'two sessions persisting the same email keep separate entries' do
-    email = 'same-email@code.org'
-    first_user = build(:student, email: email, password: 'firstpassword')
-    other_user = build(:student, email: email, password: 'otherpassword')
-    other_session = {}
+  describe '.persist_attributes' do
+    context 'with two sessions and one email' do
+      let(:email) {'same-email@code.org'}
+      let(:first_user) {build(:student, email: email, password: 'firstpassword')}
+      let(:other_user) {build(:student, email: email, password: 'otherpassword')}
+      let(:other_session) {{}}
 
-    PartialRegistration.persist_attributes @session, first_user
-    PartialRegistration.persist_attributes other_session, other_user
+      before do
+        PartialRegistration.persist_attributes @session, first_user
+        PartialRegistration.persist_attributes other_session, other_user
+      end
 
-    refute_equal @session[PartialRegistration::SESSION_KEY], other_session[PartialRegistration::SESSION_KEY]
-    assert_equal first_user.encrypted_password, User.new_from_partial_registration(@session).encrypted_password
-    assert_equal other_user.encrypted_password, User.new_from_partial_registration(other_session).encrypted_password
+      it 'gives each session its own entry' do
+        _(@session[PartialRegistration::SESSION_KEY]).wont_equal other_session[PartialRegistration::SESSION_KEY]
+        _(User.new_from_partial_registration(@session).encrypted_password).must_equal first_user.encrypted_password
+        _(User.new_from_partial_registration(other_session).encrypted_password).must_equal other_user.encrypted_password
+      end
+    end
   end
 
   test 'delete removes the partial registration from the session and cache' do

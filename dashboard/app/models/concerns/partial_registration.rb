@@ -64,7 +64,7 @@ module PartialRegistration
     elsif user.uid.present?
       "#{user.provider}-#{user.uid}-partial-sso"
     else
-      # Random, so a second browser submitting the same email cannot address this entry.
+      # Unique per sign-up; the session holds the only reference.
       "#{SecureRandom.hex(16)}-partial-email"
     end
   end
