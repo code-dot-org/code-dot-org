@@ -354,4 +354,53 @@ describe('CurriculumCatalogCard', () => {
       name: 'Sign in or create account to assign a curriculum',
     });
   });
+
+  describe('as a recommended card', () => {
+    const recommendedProps = () => ({
+      ...defaultProps,
+      isSignedOut: false,
+      isTeacher: true,
+      onQuickViewClick: undefined,
+      isRecommendedCard: true,
+    });
+
+    it('renders Assign as the only action', () => {
+      renderCurriculumCard(recommendedProps());
+
+      expect(
+        screen.queryByLabelText(
+          new RegExp(`View details about ${defaultProps.courseDisplayName}`)
+        )
+      ).toBeNull();
+      expect(
+        screen.queryByLabelText(
+          `Learn more about ${defaultProps.courseDisplayName}`
+        )
+      ).toBeNull();
+      screen.getByRole('button', {
+        name: new RegExp(
+          `Assign ${defaultProps.courseDisplayName} to your classroom`
+        ),
+      });
+    });
+
+    it('clicking Assign calls onAssignClick instead of opening the sections dialog', () => {
+      store.dispatch(setSections(sections));
+      const onAssignClick = jest.fn();
+      renderCurriculumCard({...recommendedProps(), onAssignClick});
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: new RegExp(
+            `Assign ${defaultProps.courseDisplayName} to your classroom`
+          ),
+        })
+      );
+
+      expect(onAssignClick).toHaveBeenCalledTimes(1);
+      sections.forEach(section =>
+        expect(screen.queryByText(section.name)).toBeNull()
+      );
+    });
+  });
 });

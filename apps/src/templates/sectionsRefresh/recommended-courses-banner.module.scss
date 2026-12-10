@@ -1,0 +1,24 @@
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: var(--shape-lg);
+  background-color: var(--background-brand-light);
+  width: 975px;
+
+  // Nested so it outranks MUI's injected Typography class, which ties with a
+  // single class selector and is inserted later.
+  .heading {
+    margin: 0;
+    font-weight: 600;
+    color: var(--text-neutral-primary);
+  }
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
