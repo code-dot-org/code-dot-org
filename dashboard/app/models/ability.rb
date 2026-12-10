@@ -25,6 +25,7 @@ class Ability
       :reports,
       :widget2, # levelbuilder only, see override below
       :adaptive_pathway, # levelbuilder only, see override below
+      :ailab_dataset, # levelbuilder only, see override below
       User,
       UserPermission,
       Follower,
@@ -537,7 +538,7 @@ class Ability
 
       can [:edit_manifest, :update_manifest, :index, :show, :update, :destroy], :dataset
 
-      can [:create, :edit], :ailab_dataset
+      can [:index, :create, :edit, :destroy], :ailab_dataset
 
       can :manage, :widget2
 

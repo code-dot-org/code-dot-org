@@ -102,6 +102,19 @@ class AilabDatasetsTest < ActiveSupport::TestCase
     )
   end
 
+  test "delete removes the files and the manifest entry of one dataset" do
+    save_dataset('ants')
+    save_dataset('zoo', name: 'New Zoo')
+
+    AilabDatasets.delete('zoo')
+
+    assert_equal %w[ants], AilabDatasets.stored_entries.pluck('id')
+    refute AilabDatasets.csv_file('zoo').exist?
+    refute AilabDatasets.metadata_file('zoo').exist?
+    assert AilabDatasets.csv_file('ants').exist?
+    assert_equal 'Zoo', AilabDatasets.all.first['name']
+  end
+
   test "a file path raises for an ID that is not valid" do
     assert_raises(ArgumentError) {AilabDatasets.csv_file('../zoo')}
     assert_raises(ArgumentError) {AilabDatasets.metadata_file('zoo toy')}
