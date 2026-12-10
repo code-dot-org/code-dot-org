@@ -46,4 +46,41 @@ class LegacyApiStackTest < ActiveSupport::TestCase
       _(body.join).must_equal ''
     end
   end
+
+  describe 'IP spoofing protection' do
+    let(:rails_app) {->(env) {[200, {}, [env['rack.session']['user'].to_s]]}}
+
+    around do |test|
+      codespaces = ENV.fetch('CODESPACES', nil)
+      test.call
+    ensure
+      ENV['CODESPACES'] = codespaces
+    end
+
+    # The Codespaces tunnel can send an internal X-Real-IP absent from X-Forwarded-For.
+    def get_with_mismatched_ips
+      env = Rack::MockRequest.env_for('/', 'HTTP_X_FORWARDED_FOR' => '203.0.113.7', 'HTTP_X_REAL_IP' => '10.0.0.1')
+      env['rack.session'] = {'user' => 'teacher'}
+      _, _, body = Middleware::LegacyApiStack.new(rails_app).call(env)
+      body.join
+    end
+
+    it 'keeps the session in development on Codespaces' do
+      Rails.env.stubs(:development?).returns(true)
+      ENV['CODESPACES'] = 'true'
+      _(get_with_mismatched_ips).must_equal 'teacher'
+    end
+
+    it 'drops the session on Codespaces outside development' do
+      Rails.env.stubs(:development?).returns(false)
+      ENV['CODESPACES'] = 'true'
+      _(get_with_mismatched_ips).must_equal ''
+    end
+
+    it 'drops the session in development outside Codespaces' do
+      Rails.env.stubs(:development?).returns(true)
+      ENV.delete('CODESPACES')
+      _(get_with_mismatched_ips).must_equal ''
+    end
+  end
 end
