@@ -60,6 +60,19 @@ class AdaptivePromptsControllerTest < ActionController::TestCase
     )
   end
 
+  test 'serves the project-generation template' do
+    sign_in(@student)
+    allow_adaptive_ai(true)
+    LangfuseHelper.expects(:fetch_adaptive_prompt).
+      with('adaptive/project-generation', label: 'staging', timeout: 3).
+      returns(langfuse_returns(prompt: 'Build {{step_prompt}}.', version: 1))
+
+    get :show, params: @params.merge(key: 'project-generation')
+
+    assert_response :success
+    assert_equal 'adaptive/project-generation', JSON.parse(response.body)['name']
+  end
+
   test 'reads the production label in production, development in development, and staging elsewhere' do
     {production: 'production', development: 'development', test: 'staging', levelbuilder: 'staging', staging: 'staging'}.each do |env, label|
       CDO.stubs(:rack_env?).with {|asked| asked != env}.returns(false)

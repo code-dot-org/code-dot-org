@@ -21,9 +21,10 @@ import {Checkpoint, LevelStep, Pathway} from '../types';
 
 import {isAdaptiveAiAvailable} from './access';
 import {generate, moderateInput, moderateOutput} from './generate';
+import {fetchPromptTemplate} from './langfuse/prompt';
 import {ADAPTIVE_MODELS} from './models';
 import {
-  PROJECT_PROMPT_VERSION,
+  PROJECT_PROMPT_KEY,
   buildProjectPrompt,
   projectOutputSchema,
 } from './projectPrompt';
@@ -45,6 +46,7 @@ export interface GeneratedProject {
   sources: ProjectSources;
   /** The Langfuse trace it was built under. */
   traceId: string;
+  templateHash: string;
 }
 
 /**
@@ -63,7 +65,8 @@ export async function generateProject({
   aichatContext,
 }: GenerateProjectOptions): Promise<GeneratedProject | undefined> {
   if (!step.projectPrompt || !step.project) return undefined;
-  if (!isAdaptiveAiAvailable()) {
+  const levelId = aichatContext.currentLevelId;
+  if (!isAdaptiveAiAvailable() || levelId === null) {
     sendAiStaticFallbackUsed('project', 'aiUnavailable', checkpoint, step);
     return undefined;
   }
@@ -71,13 +74,10 @@ export async function generateProject({
   const files = editableFiles(sources);
   if (plan.answers.length === 0 || files.length === 0) return undefined;
 
-  const prompt = buildProjectPrompt({
-    pathway,
-    checkpoint,
-    step,
-    plan,
-    files,
-  });
+  const {prompt, templateHash, langfusePrompt} = buildProjectPrompt(
+    {pathway, checkpoint, step, plan, files},
+    await fetchPromptTemplate(PROJECT_PROMPT_KEY, levelId)
+  );
   const startedAt = Date.now();
   const sendGenerated = (errorType?: string) => {
     sendAdaptiveEvent(EVENTS.ADAPTIVE_PROJECT_GENERATED, {
@@ -121,9 +121,9 @@ export async function generateProject({
         pathwayId: pathway.id,
         checkpointId: checkpoint.id,
         stepId: step.id,
-        promptVersion: PROJECT_PROMPT_VERSION,
       },
     },
+    langfusePrompt,
   });
   if (!output || !traceId) {
     sendGenerated('modelErrorOrInvalidOutput');
@@ -162,5 +162,6 @@ export async function generateProject({
     description: output.description,
     sources: seeded,
     traceId,
+    templateHash,
   };
 }

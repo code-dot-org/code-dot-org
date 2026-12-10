@@ -41,7 +41,7 @@ const mockAvailable = isAdaptiveAiAvailable as jest.Mock;
 const mockGenerate = generate as jest.Mock;
 const mockModerateOutput = moderateOutput as jest.Mock;
 const mockFetchTemplate = fetchPromptTemplate as jest.Mock;
-const fallbackHash = hashString(INSTRUCTIONS_PROMPT_FALLBACK);
+const fallbackHash = INSTRUCTIONS_PROMPT_FALLBACK.hash;
 const langfuseTemplate = {
   text: 'Write for {{step_title}}.',
   name: 'adaptive/step-instructions',

@@ -221,8 +221,17 @@ describe('buildInstructionsPrompt', () => {
     }
   });
 
+  // Saved instructions carry this hash; it must not change when the text moves.
+  it('hashes the fallback as it was hashed before it moved to a .md file', () => {
+    expect(INSTRUCTIONS_PROMPT_FALLBACK.hash).toBe(
+      '0ce75db70d55f10f5debf39b420ab680'
+    );
+  });
+
   it('puts only bare names in braces, as Langfuse requires', () => {
-    for (const [tag] of INSTRUCTIONS_PROMPT_FALLBACK.matchAll(/\{\{.*?\}\}/g)) {
+    for (const [tag] of INSTRUCTIONS_PROMPT_FALLBACK.text.matchAll(
+      /\{\{.*?\}\}/g
+    )) {
       expect(tag).toMatch(/^\{\{[A-Za-z][A-Za-z_]*\}\}$/);
     }
   });
@@ -252,7 +261,7 @@ describe('buildInstructionsPrompt', () => {
 
     expect(built).toEqual({
       prompt: legacyBuildInstructionsPrompt(fullInput),
-      templateHash: hashString(INSTRUCTIONS_PROMPT_FALLBACK),
+      templateHash: INSTRUCTIONS_PROMPT_FALLBACK.hash,
     });
     expect(mockLogError).toHaveBeenCalledWith(
       'Adaptive prompt template did not compile',
@@ -300,7 +309,7 @@ describe('buildInstructionsPrompt', () => {
 describe('savedTemplateHash', () => {
   it('counts instructions saved without a template hash as made from the fallback', () => {
     expect(savedTemplateHash(undefined)).toBe(
-      hashString(INSTRUCTIONS_PROMPT_FALLBACK)
+      INSTRUCTIONS_PROMPT_FALLBACK.hash
     );
     expect(savedTemplateHash('abc')).toBe('abc');
   });

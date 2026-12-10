@@ -12,7 +12,6 @@ import {
   GenerateProjectOptions,
   generateProject,
 } from '../../ai/generateProject';
-import {PROJECT_PROMPT_VERSION} from '../../ai/projectPrompt';
 import {GENERATION_TRACE_KEY} from '../../project/projectGeneration';
 
 export interface ProjectGenerationState {
@@ -84,7 +83,7 @@ export function useGenerateProject({
                 ...channel.labConfig?.adaptive,
                 description: generated.description,
                 [GENERATION_TRACE_KEY]: generated.traceId,
-                generationPromptVersion: PROJECT_PROMPT_VERSION,
+                generationTemplateHash: generated.templateHash,
               },
             },
           },
