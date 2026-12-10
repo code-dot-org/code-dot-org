@@ -29,19 +29,31 @@ module Middleware
       origins = [CDO.code_org_url('', 'https:'), *CDO.marketing_sites_hosts]
       # Codespaces rewrites the Origin header to `http://localhost:[port]`,
       # the forwarded port. These are permitted only when running in Codespaces.
-      origins += %w[http://localhost:3000 http://localhost:9000] if ENV['CODESPACES']
+      origins += %w[http://localhost:3000 http://localhost:9000] if codespaces?
       origins
     end
 
+    def self.protection
+      options = {permitted_origins: permitted_origins}
+      # The Codespaces tunnel can send an X-Real-IP absent from X-Forwarded-For,
+      # which IPSpoofing takes for an attack and answers by clearing the session.
+      options[:except] = [:ip_spoofing] if codespaces?
+      options
+    end
+
+    def self.codespaces?
+      Rails.env.development? && ENV['CODESPACES'].present?
+    end
+
     def initialize(app)
-      permitted_origins = self.class.permitted_origins
+      protection = self.class.protection
       @app = Rack::Builder.new do
         APPS.each do |middleware|
           # Prevent Sinatra from converting downstream exceptions into generic 500
           # responses before Rails has a chance to handle them appropriately.
           middleware.set :raise_errors, true
           middleware.set :show_exceptions, false
-          middleware.set :protection, permitted_origins: permitted_origins
+          middleware.set :protection, protection
 
           use middleware
         end
