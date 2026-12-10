@@ -7,6 +7,7 @@ import {
   matchesEntry,
   missingBlocks,
   placeBelow,
+  savedX,
   stackHolds,
   syncOutlines,
   syncStackOutline,
@@ -95,7 +96,13 @@ describe('addBlocks', () => {
     });
   });
 
-  it('places a block a small gap under the lowest stack, at the leftmost x', () => {
+  it('counts a saved x from the right edge only when right-to-left', () => {
+    const getWidth = () => 559;
+    expect(savedX({RTL: false, getWidth}, 20)).toBe(20);
+    expect(savedX({RTL: true, getWidth}, 539)).toBe(20);
+  });
+
+  it('places a block a gap under the lowest stack, at the smallest x', () => {
     const at = placeBelow([
       {x: 20, y: 20, height: 100},
       {x: 300, y: 60, height: 200},
