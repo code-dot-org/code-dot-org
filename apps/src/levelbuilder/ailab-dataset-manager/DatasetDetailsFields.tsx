@@ -103,7 +103,7 @@ const DatasetDetailsFields: React.FunctionComponent<
         readOnly={isIdLocked}
         helperMessage={
           isIdLocked
-            ? 'Levels use this ID, so it cannot change.'
+            ? 'Levels refer to datasets by this ID, so it cannot change.'
             : "Levels and the dataset's file names use this ID."
         }
         errorMessage={idError(draft.id)}
