@@ -266,6 +266,7 @@ const GenerateCode: React.FunctionComponent<GenerateCodeProps> = ({
             markdownClassName={styles.markdown}
             showTts={showTts}
             untranslated={levelProperties.longInstructionsUntranslated}
+            ttsOverride={levelProperties.ttsLongInstructionsOverride}
           />
         )}
 

@@ -11,6 +11,7 @@ import {
   speechLocaleFor,
 } from '@cdo/apps/util/BrowserTextToSpeech';
 import {languageOf} from '@cdo/apps/util/locale';
+import {DefaultLocale} from '@cdo/generated-scripts/sharedConstants';
 import {Voices} from '@cdo/generated-scripts/sharedVoices';
 
 import {AudioQueueContext} from './AudioQueue';
@@ -67,6 +68,7 @@ class InlineAudio extends React.Component {
     // Provided by useBrowserTextToSpeech and useLocalization
     speechFallbackEnabled: PropTypes.bool,
     speechLocale: PropTypes.string,
+    speechText: PropTypes.string,
     speak: PropTypes.func,
     cancelSpeech: PropTypes.func,
   };
@@ -185,9 +187,9 @@ class InlineAudio extends React.Component {
   }
 
   getSpeechText() {
-    return this.props.contentRef?.current?.textContent
-      .trim()
-      .replaceAll('"???"', 'the question marks');
+    const text =
+      this.props.speechText ?? this.props.contentRef?.current?.textContent;
+    return text?.trim().replaceAll('"???"', 'the question marks');
   }
 
   canSpeak() {
@@ -438,9 +440,14 @@ InlineAudio.defaultProps = {
 };
 InlineAudio.contextType = AudioQueueContext;
 
-function InlineAudioWithBrowserSpeech(props) {
+function InlineAudioWithBrowserSpeech({ttsOverride, ...props}) {
   const {isTtsAvailable, speak, cancel} = useBrowserTextToSpeech();
   const speechLocale = speechLocaleFor(useLocalization(), props.untranslated);
+  // Levelbuilders write overrides in English.
+  const speechText =
+    languageOf(speechLocale) === languageOf(DefaultLocale)
+      ? ttsOverride
+      : undefined;
 
   return (
     <InlineAudio
@@ -449,6 +456,7 @@ function InlineAudioWithBrowserSpeech(props) {
         isTtsAvailable && isBrowserTtsEnabledForLocale(speechLocale)
       }
       speechLocale={speechLocale}
+      speechText={speechText}
       speak={speak}
       cancelSpeech={cancel}
     />
@@ -457,6 +465,7 @@ function InlineAudioWithBrowserSpeech(props) {
 
 InlineAudioWithBrowserSpeech.propTypes = {
   untranslated: PropTypes.bool,
+  ttsOverride: PropTypes.string,
 };
 
 export const UnconnectedInlineAudio = InlineAudio;

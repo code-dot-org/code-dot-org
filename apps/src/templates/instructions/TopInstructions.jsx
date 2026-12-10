@@ -89,6 +89,7 @@ class TopInstructions extends Component {
     overlayVisible: PropTypes.bool,
     ttsLongInstructionsUrl: PropTypes.string,
     longInstructionsUntranslated: PropTypes.bool,
+    ttsLongInstructionsOverride: PropTypes.string,
     isCollapsed: PropTypes.bool.isRequired,
     noVisualization: PropTypes.bool.isRequired,
     setInstructionsRenderedHeightAndCollapsed: PropTypes.func,
@@ -618,6 +619,7 @@ class TopInstructions extends Component {
       documentationUrl,
       ttsLongInstructionsUrl,
       longInstructionsUntranslated,
+      ttsLongInstructionsOverride,
       standalone,
       displayDocumentationTab,
       displayReviewTab,
@@ -696,6 +698,7 @@ class TopInstructions extends Component {
       isMinecraft,
       ttsLongInstructionsUrl,
       longInstructionsUntranslated,
+      ttsLongInstructionsOverride,
       hasContainedLevels,
       exampleSolutions,
       isViewingAsInstructorInTraining,
@@ -939,6 +942,8 @@ export default connect(
     ttsLongInstructionsUrl: state.pageConstants.ttsLongInstructionsUrl,
     longInstructionsUntranslated:
       state.pageConstants.longInstructionsUntranslated,
+    ttsLongInstructionsOverride:
+      state.pageConstants.ttsLongInstructionsOverride,
     noVisualization: state.pageConstants.noVisualization,
     isCollapsed: state.instructions.isCollapsed,
     documentationUrl: state.pageConstants.documentationUrl,
