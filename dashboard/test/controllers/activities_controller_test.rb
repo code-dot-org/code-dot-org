@@ -70,7 +70,7 @@ class ActivitiesControllerTest < ActionController::TestCase
 
     # set up params for testing rubric evaluation
     @teacher = create(:authorized_teacher)
-    @section = create(:section, teacher: @teacher)
+    @section = create(:section, user: @teacher)
     @student = create(:student)
     create(:follower, section: @section, student_user: @student)
     @milestone_rubric_params = @milestone_params.merge(
@@ -79,7 +79,7 @@ class ActivitiesControllerTest < ActionController::TestCase
     )
 
     @unauthorized_teacher = create(:teacher)
-    @unauth_teacher_section = create(:section, teacher: @unauthorized_teacher)
+    @unauth_teacher_section = create(:section, user: @unauthorized_teacher)
     @unauth_teacher_student = create(:student)
     create(:follower, section: @unauth_teacher_section, student_user: @unauth_teacher_student)
     @unauth_milestone_rubric_params = @milestone_params.merge(
@@ -1259,7 +1259,7 @@ class ActivitiesControllerTest < ActionController::TestCase
   end
 
   test 'milestone triggers AI rubric eval job' do
-    section = create(:section, teacher: @teacher, script: @script)
+    section = create(:section, user: @teacher, script: @script)
     create(:follower, section: section, student_user: @student)
 
     Metrics::Events.stubs(:log_event).once
@@ -1274,7 +1274,7 @@ class ActivitiesControllerTest < ActionController::TestCase
   test 'milestone where teacher disables AI does not triggers rubric eval job' do
     @teacher.ai_rubrics_disabled = true
     @teacher.save!
-    section = create(:section, teacher: @teacher, script: @script)
+    section = create(:section, user: @teacher, script: @script)
     create(:follower, section: section, student_user: @student)
     Metrics::Events.stubs(:log_event).never
     AiRubricConfig.stubs(:ai_enabled?).with(@script_level).returns(true)
@@ -1286,7 +1286,7 @@ class ActivitiesControllerTest < ActionController::TestCase
   end
 
   test 'milestone with student on non ai level does not trigger rubric eval job' do
-    section = create(:section, teacher: @teacher, script: @script)
+    section = create(:section, user: @teacher, script: @script)
     create(:follower, section: section, student_user: @student)
     Metrics::Events.stubs(:log_event).never
     AiRubricConfig.stubs(:ai_enabled?).with(@script_level).returns(false)

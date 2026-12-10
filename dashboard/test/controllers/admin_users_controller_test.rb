@@ -561,7 +561,7 @@ class AdminUsersControllerTest < ActionController::TestCase
 
     teacher = create(:teacher)
     student = create(:student)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.add_student(student)
 
     TeacherFeedback.create!(teacher: teacher, student: student, script: @script, level: @level1)

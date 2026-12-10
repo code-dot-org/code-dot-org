@@ -34,7 +34,7 @@ class Api::V1::TeacherScoresControllerTest < ActionDispatch::IntegrationTest
 
   test 'score_lessons_for_section succeeds with only one lesson' do
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << create(:student)
     sign_in teacher
 
@@ -56,7 +56,7 @@ class Api::V1::TeacherScoresControllerTest < ActionDispatch::IntegrationTest
 
   test 'score_lessons_for_section fails if lesson is not found' do
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << create(:student)
     sign_in teacher
 
@@ -91,7 +91,7 @@ class Api::V1::TeacherScoresControllerTest < ActionDispatch::IntegrationTest
 
   test 'get_teacher_scores_for_script succeeds for teacher' do
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     student = create(:student)
     section.students << student
     sign_in teacher
@@ -119,7 +119,7 @@ class Api::V1::TeacherScoresControllerTest < ActionDispatch::IntegrationTest
 
   test 'get_teacher_scores_for_script query count' do
     teacher = create(:teacher)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     10.times do
       student = create(:student)
       section.students << student

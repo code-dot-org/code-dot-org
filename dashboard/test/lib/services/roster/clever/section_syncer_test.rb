@@ -5,7 +5,7 @@ class Services::Roster::Clever::SectionSyncerTest < ActiveSupport::TestCase
   subject(:described_instance) {described_class.new(teacher:, section:)}
 
   let(:teacher) {create(:teacher, :with_clever_authentication_option)}
-  let(:section) {create(:section, :from_clever, teacher:)}
+  let(:section) {create(:section, :from_clever, user: teacher)}
 
   it 'inherits from Services::Base' do
     _(described_class.superclass).must_equal ::Services::Base

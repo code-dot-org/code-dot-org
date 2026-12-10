@@ -88,14 +88,4 @@ class Pd::RegionalPartnerCohortTest < ActiveSupport::TestCase
     cohort = create(:pd_regional_partner_cohort, regional_partner: regional_partner)
     assert_equal regional_partner, cohort.reload.regional_partner
   end
-
-  test 'members' do
-    cohort = create(:pd_regional_partner_cohort)
-    5.times do
-      cohort.members << create(:teacher)
-    end
-
-    assert_equal 5, cohort.reload.members.count
-    assert_equal 5, cohort.reload.users.count
-  end
 end

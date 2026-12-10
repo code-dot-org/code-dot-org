@@ -24,7 +24,7 @@ class ProgrammingClassesController < ApplicationController
   def edit
     @programming_class = ProgrammingClass.find_by_id(params[:id])
     return render :not_found unless @programming_class
-    @environment_categories = @programming_class.programming_environment.categories.map {|c| {key: c.key, name: c.name}}
+    @environment_categories = @programming_class.programming_environment.programming_environment_categories.map {|c| {key: c.key, name: c.name}}
   end
 
   # GET /programming_classes/get_filtered_results
@@ -53,7 +53,7 @@ class ProgrammingClassesController < ApplicationController
       return
     end
     @programming_class.assign_attributes(programming_class_params.except(:category_key, :methods))
-    programming_environment_category = @programming_class.programming_environment.categories.find_by_key(programming_class_params[:category_key])
+    programming_environment_category = @programming_class.programming_environment.category_by_key(programming_class_params[:category_key])
     @programming_class.programming_environment_category_id = programming_environment_category&.id
     if programming_class_params[:methods]
       @programming_class.programming_methods = programming_class_params[:methods].each_with_index.map do |method_params, i|

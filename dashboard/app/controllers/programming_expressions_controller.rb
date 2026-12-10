@@ -66,7 +66,7 @@ class ProgrammingExpressionsController < ApplicationController
   def edit
     @programming_expression = ProgrammingExpression.find_by_id(params[:id])
     return render :not_found unless @programming_expression
-    @environment_categories = @programming_expression.programming_environment.categories.map {|c| {key: c.key, name: c.name}}
+    @environment_categories = @programming_expression.programming_environment.programming_environment_categories.map {|c| {key: c.key, name: c.name}}
   end
 
   def update
@@ -77,7 +77,7 @@ class ProgrammingExpressionsController < ApplicationController
     end
     programming_expression.assign_attributes(programming_expression_params.except(:category_key, :parameters))
     programming_expression.palette_params = programming_expression_params[:parameters]
-    programming_environment_category = programming_expression.programming_environment.categories.find_by_key(programming_expression_params[:category_key])
+    programming_environment_category = programming_expression.programming_environment.category_by_key(programming_expression_params[:category_key])
     programming_expression.programming_environment_category_id = programming_environment_category&.id
     # TODO: get rid of this when we remove the category column
     programming_expression.category = programming_environment_category&.name || programming_expression_params[:category_key]

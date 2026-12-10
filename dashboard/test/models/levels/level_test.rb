@@ -1286,7 +1286,7 @@ class LevelTest < ActiveSupport::TestCase
   test "get_level_for_progress returns the sublevel with keepWorking feedback if one has keepWorking feedback" do
     teacher = create(:teacher)
     student = create(:student)
-    section = create(:section, teacher: teacher)
+    section = create(:section, user: teacher)
     section.students << student # we query for feedback where student is currently in section
 
     sublevel1 = create(:level)

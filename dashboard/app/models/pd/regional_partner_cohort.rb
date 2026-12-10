@@ -51,8 +51,6 @@ class Pd::RegionalPartnerCohort < ApplicationRecord
   has_and_belongs_to_many :users, join_table: 'pd_regional_partner_cohorts_users',
     foreign_key: 'pd_regional_partner_cohort_id', association_foreign_key: 'user_id'
 
-  alias_attribute :members, :users
-
   belongs_to :regional_partner, optional: true
   belongs_to :summer_workshop, class_name: 'Pd::Workshop', optional: true
 

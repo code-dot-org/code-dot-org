@@ -4,7 +4,7 @@ class AiStudentSnapshotHelperTest < ActiveSupport::TestCase
   setup do
     @student = create(:student)
     @teacher = create(:teacher)
-    @section = create(:section, teacher: @teacher)
+    @section = create(:section, user: @teacher)
     @unit = create(:unit)
     @lesson_group = create(:lesson_group, script: @unit)
     @lesson = create(:lesson, script: @unit, lesson_group: @lesson_group)

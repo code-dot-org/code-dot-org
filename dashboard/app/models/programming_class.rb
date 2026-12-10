@@ -40,7 +40,7 @@ class ProgrammingClass < ApplicationRecord
     environment_name = File.basename(File.dirname(path))
     programming_environment = ProgrammingEnvironment.find_by(name: environment_name)
     throw "Cannot find ProgrammingEnvironment #{environment_name}" unless programming_environment
-    env_category = programming_environment.categories.find_by_key(expression_config['category_key'])
+    env_category = programming_environment.category_by_key(expression_config['category_key'])
     expression_config.symbolize_keys.except(:category_key).merge(
       {
         programming_environment_id: programming_environment.id,

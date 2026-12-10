@@ -6,7 +6,7 @@ class SectionTest < ActiveSupport::TestCase
   setup_all do
     @student = create(:student)
     @teacher = create(:teacher)
-    @section = create(:section, teacher: @teacher)
+    @section = create(:section, user: @teacher)
 
     @default_attrs = {user: @teacher, name: 'test-section'}
 
@@ -1780,7 +1780,7 @@ class SectionTest < ActiveSupport::TestCase
 
   test 'add_teacher_to_mailjet_course_list is called when matching course is assigned' do
     unit_group = create(:unit_group, name: 'hoai-web-design-pilot-v2')
-    section = create(:section, teacher: @teacher)
+    section = create(:section, user: @teacher)
 
     MailJet.expects(:create_contact_and_add_to_course_list).with(@teacher, 'hoai-web-design-pilot-v2').once
 
@@ -1789,7 +1789,7 @@ class SectionTest < ActiveSupport::TestCase
 
   test 'add_teacher_to_mailjet_course_list is not called when course_id does not change' do
     unit_group = create(:unit_group, name: 'hoai-web-design-pilot-v2')
-    section = create(:section, teacher: @teacher, course_id: unit_group.id)
+    section = create(:section, user: @teacher, course_id: unit_group.id)
 
     MailJet.expects(:create_contact_and_add_to_course_list).never
 
@@ -1801,7 +1801,7 @@ class SectionTest < ActiveSupport::TestCase
 
     MailJet.expects(:create_contact_and_add_to_course_list).with(@teacher, 'hoai-web-design-pilot-v2').once
 
-    create(:section, teacher: @teacher, course_id: unit_group.id)
+    create(:section, user: @teacher, course_id: unit_group.id)
   end
 
   # suggested_lesson
@@ -1842,7 +1842,7 @@ class SectionTest < ActiveSupport::TestCase
 
   test 'compute_suggested_lesson does nothing when section has no students' do
     unit = create(:script, :in_single_unit_course)
-    section = create(:section, teacher: @teacher, script: unit)
+    section = create(:section, user: @teacher, script: unit)
     section.compute_suggested_lesson
     assert_nil section.reload.suggested_lesson
   end
@@ -1870,7 +1870,7 @@ class SectionTest < ActiveSupport::TestCase
     sl1 = create(:script_level, lesson: lesson1, script: unit)
     create(:script_level, lesson: lesson2, script: unit)
     create(:script_level, lesson: lesson3, script: unit)
-    section = create(:section, teacher: @teacher, script: unit)
+    section = create(:section, user: @teacher, script: unit)
     student = create(:follower, section: section).student_user
     create(:user_level, user: student, level: sl1.oldest_active_level, script_id: unit.id, best_result: ActivityConstants::MINIMUM_PASS_RESULT)
 
@@ -1902,7 +1902,7 @@ class SectionTest < ActiveSupport::TestCase
     lesson1 = create(:lesson, script: unit, lesson_group: lesson_group, has_lesson_plan: true)
     sl_pre = create(:script_level, lesson: pre_assessment, script: unit)
     create(:script_level, lesson: lesson1, script: unit)
-    section = create(:section, teacher: @teacher, script: unit)
+    section = create(:section, user: @teacher, script: unit)
     student = create(:follower, section: section).student_user
 
     # Student passed the pre-assessment but not lesson1
@@ -2064,7 +2064,7 @@ class SectionTest < ActiveSupport::TestCase
     unit = create(:script, :in_single_unit_course, name: 'csd2-2026')
     lesson = create(:lesson, :with_lesson_group, script: unit)
     create(:script_level, script: unit, lesson: lesson, levels: [create(:weblab2)])
-    section = create(:section, teacher: @teacher, script: unit)
+    section = create(:section, user: @teacher, script: unit)
 
     assert_equal SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:AVAILABLE], section.assigned_ai_chat_tools_dependency
   end
@@ -2081,9 +2081,9 @@ class SectionTest < ActiveSupport::TestCase
     openai_lesson = create(:lesson, :with_lesson_group, script: openai_unit)
     create(:script_level, script: openai_unit, lesson: openai_lesson, levels: [openai_level])
 
-    us_only_section = create(:section, teacher: @teacher, script: us_only_unit)
-    openai_section = create(:section, teacher: @teacher, script: openai_unit)
-    no_course_section = create(:section, teacher: @teacher)
+    us_only_section = create(:section, user: @teacher, script: us_only_unit)
+    openai_section = create(:section, user: @teacher, script: openai_unit)
+    no_course_section = create(:section, user: @teacher)
 
     # The instructor can use US only models, so nothing is inaccessible. The
     # assigned unit is still asked; it is the one that returns early without
@@ -2115,15 +2115,15 @@ class SectionTest < ActiveSupport::TestCase
     User.any_instance.stubs(:blocked_aichat_providers).returns(SharedConstants::AI_CHAT_US_ONLY_PROVIDERS)
 
     # Assigned the whole course, so any blocked unit in it counts.
-    course_section = create(:section, teacher: @teacher, unit_group: unit_group)
+    course_section = create(:section, user: @teacher, unit_group: unit_group)
     assert course_section.required_inaccessible_ai_models?
 
     # Assigned one unit of that course. The section works through that unit
     # alone, so its sibling's blocked models are not this section's problem.
-    reachable_section = create(:section, teacher: @teacher, unit_group: unit_group, script: reachable_unit)
+    reachable_section = create(:section, user: @teacher, unit_group: unit_group, script: reachable_unit)
     refute reachable_section.required_inaccessible_ai_models?
 
-    blocked_section = create(:section, teacher: @teacher, unit_group: unit_group, script: blocked_unit)
+    blocked_section = create(:section, user: @teacher, unit_group: unit_group, script: blocked_unit)
     assert blocked_section.required_inaccessible_ai_models?
   end
 
@@ -2134,7 +2134,7 @@ class SectionTest < ActiveSupport::TestCase
     lesson2 = create(:lesson, script: unit, lesson_group: lesson_group, has_lesson_plan: true)
     sl1 = create(:script_level, lesson: lesson1, script: unit)
     sl2 = create(:script_level, lesson: lesson2, script: unit)
-    section = create(:section, teacher: @teacher, script: unit)
+    section = create(:section, user: @teacher, script: unit)
     student = create(:follower, section: section).student_user
     [unit, lesson1, lesson2, sl1, sl2, section, student]
   end

@@ -58,7 +58,7 @@ class ProgrammingExpression < ApplicationRecord
     environment_name = File.basename(File.dirname(path)) == 'GamelabJr' ? 'spritelab' : File.basename(File.dirname(path))
     programming_environment = ProgrammingEnvironment.find_by(name: environment_name)
     throw "Cannot find ProgrammingEnvironment #{environment_name}" unless programming_environment
-    env_category = programming_environment.categories.find_by_key(expression_config['category_key'])
+    env_category = programming_environment.category_by_key(expression_config['category_key'])
     color =
       if env_category
         nil
@@ -393,10 +393,10 @@ class ProgrammingExpression < ApplicationRecord
     # stop there. It won't appear in navigation but will still be valid
     new_category = nil
     if new_category_key
-      new_category = new_env.categories.find_by_key(new_category_key)
+      new_category = new_env.category_by_key(new_category_key)
     else
-      new_category ||= new_env.categories.find_by_key(programming_environment_category&.key)
-      new_category ||= new_env.categories.find_by_name(programming_environment_category&.name)
+      new_category ||= new_env.category_by_key(programming_environment_category&.key)
+      new_category ||= new_env.programming_environment_categories.find_by_name(programming_environment_category&.name)
     end
 
     new_exp = dup

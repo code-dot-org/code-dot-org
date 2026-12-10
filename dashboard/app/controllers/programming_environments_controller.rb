@@ -32,12 +32,12 @@ class ProgrammingEnvironmentsController < ApplicationController
     @programming_environment.assign_attributes(programming_environment_params.except(:categories))
     begin
       if programming_environment_params[:categories]
-        @programming_environment.categories =
+        @programming_environment.programming_environment_categories =
           programming_environment_params[:categories].each_with_index.map do |category, i|
             if category['id'].blank?
               ProgrammingEnvironmentCategory.create!(category.merge(programming_environment_id: @programming_environment.id, position: i))
             else
-              existing_category = @programming_environment.categories.find(category['id'])
+              existing_category = @programming_environment.programming_environment_categories.find(category['id'])
               existing_category.assign_attributes(category.except('id'))
               existing_category.position = i
               existing_category.save! if existing_category.changed?

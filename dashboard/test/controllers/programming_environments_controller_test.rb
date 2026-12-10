@@ -115,10 +115,10 @@ class ProgrammingEnvironmentsControllerTest < ActionController::TestCase
     assert_response :ok
 
     programming_environment.reload
-    assert_includes(programming_environment.categories, category_to_keep)
-    refute_includes(programming_environment.categories, category_to_destroy)
-    assert_equal 2, programming_environment.categories.count
-    assert_equal ['brand new category', category_to_keep.name], programming_environment.categories.map(&:name)
+    assert_includes(programming_environment.programming_environment_categories, category_to_keep)
+    refute_includes(programming_environment.programming_environment_categories, category_to_destroy)
+    assert_equal 2, programming_environment.programming_environment_categories.count
+    assert_equal ['brand new category', category_to_keep.name], programming_environment.programming_environment_categories.map(&:name)
   end
 
   test 'returns not_found if updating a non-existant programming environment' do

@@ -6,7 +6,7 @@ class StudentSnapshotPromptHelperTest < ActiveSupport::TestCase
   setup do
     @student = create(:student)
     @teacher = create(:teacher)
-    @section = create(:section, teacher: @teacher)
+    @section = create(:section, user: @teacher)
     @section.students << @student
     @unit = create(:unit)
     @lesson_group = create(:lesson_group, script: @unit)
