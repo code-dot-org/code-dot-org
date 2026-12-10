@@ -608,6 +608,16 @@ What "best effort" leaves out, all OPEN:
 - A speaker no camera sees gets its bubble where it would be anyway.
 - Two speakers closer than their bubbles are wide overlap.
 
+## Being collected
+
+BUILT, December 2026 (`enhance/canBeCollected`): **Can be collected**, the
+other end of Collects things. It elects Can Be Collected and imports
+Collection, and writes nothing else. Asked for by the starter mode, whose
+learner cannot open an actor to elect a trait.
+
+Taken away from an actor that could be collected before it was given, it
+takes the trait all the same: nothing records which of the two wrote it.
+
 ## How the game ends
 
 BUILT, December 2026 (`enhance/endings`), for the starter mode's game card

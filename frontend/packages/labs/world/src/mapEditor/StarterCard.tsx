@@ -9,7 +9,10 @@
 import {Button, IconButton, Tooltip, Typography} from '@mui/material';
 import {useState} from 'react';
 
+import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+
+import {STARTER_VERBS} from '../starterMode';
 
 import styles from './mapEditor.module.css';
 import {StarterVerbDialog} from './StarterVerbDialog';
@@ -26,6 +29,8 @@ export interface StarterCardProps {
   /** Give the actor a verb, told `answer` where the verb asks. */
   onGive: (id: string, answer?: string) => void;
   onTake: (id: string) => void;
+  /** Tell a held verb somebody else. Absent leaves whom it was told as words. */
+  onTell?: (id: string, answer: string) => void;
   /** Choose what it looks like. Absent leaves the way to out. */
   onPicture?: () => void;
   isReadOnly: boolean;
@@ -38,6 +43,7 @@ export const StarterCard = ({
   verbs,
   onGive,
   onTake,
+  onTell,
   onPicture,
   isReadOnly,
 }: StarterCardProps) => {
@@ -80,9 +86,30 @@ export const StarterCard = ({
             >
               {held.map(verb => (
                 <li key={verb.id} className={styles.starterVerb}>
-                  <Typography variant="body3" component="span">
-                    {verb.sentence}
-                  </Typography>
+                  {onTell && !isReadOnly && verb.choices && verb.answer ? (
+                    <span className={styles.starterVerbTold}>
+                      <Typography variant="body3" component="span">
+                        {STARTER_VERBS.find(one => one.id === verb.id)
+                          ?.sentence ?? verb.sentence}
+                      </Typography>
+                      <SimpleDropdown
+                        name={`starter-verb-${verb.id}-told`}
+                        labelText={verb.question ?? 'Whom?'}
+                        isLabelVisible={false}
+                        size="xs"
+                        selectedValue={verb.answer}
+                        items={verb.choices.map(choice => ({
+                          value: choice.value,
+                          text: choice.name,
+                        }))}
+                        onChange={event => onTell(verb.id, event.target.value)}
+                      />
+                    </span>
+                  ) : (
+                    <Typography variant="body3" component="span">
+                      {verb.sentence}
+                    </Typography>
+                  )}
                   {!isReadOnly && (
                     <Tooltip title="Take away">
                       <IconButton

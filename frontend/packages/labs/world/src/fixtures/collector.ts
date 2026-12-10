@@ -7,10 +7,11 @@
 // learner's work, a tick at a time on each actor's card:
 //
 //   Hero   Moves with the arrow keys, Collects things, Has health
+//   Gem    Can be picked up
 //   Bat    Chases ⟨Hero⟩, Hurts what it touches
 //
-// TWO THINGS ARE WRITTEN IN, because the card has no verb for either yet:
-// a Gem can be collected and a Wall is solid. Each is one trait in its file.
+// ONE THING IS WRITTEN IN: a Wall is solid, by one trait in its file. The
+// card's verb for it reads as a platformer's ("Is solid ground").
 //
 // NO CODE IN ANY ACTOR, and no interface actor in the project, so the card
 // shows the whole of every actor and the palette lists only what goes on the
@@ -102,12 +103,7 @@ export const COLLECTOR_SPEC: ProjectSpec = {
     ),
     gem: actorFile(
       'gem',
-      actorDocument({
-        name: 'Gem',
-        for: 'game',
-        sprite: 'gem.png',
-        traits: ['Collection#CanBeCollectedTrait'],
-      }),
+      actorDocument({name: 'Gem', for: 'game', sprite: 'gem.png'}),
     ),
     bat: actorFile(
       'bat',
@@ -127,11 +123,8 @@ export const COLLECTOR_SPEC: ProjectSpec = {
   open: ['main'],
 };
 
-/** The project: the spec, the two rules its traits come from, and the Viewport. */
+/** The project: the spec, the rule the Wall's trait comes from, and the Viewport. */
 export const COLLECTOR_SOURCE: MultiFileSource = importStockActor(
-  importRules(buildProject(COLLECTOR_SPEC).source, [
-    'Collection',
-    'Solid Bodies',
-  ]),
+  importRules(buildProject(COLLECTOR_SPEC).source, ['Solid Bodies']),
   stockActorById('viewport')!,
 ).source;

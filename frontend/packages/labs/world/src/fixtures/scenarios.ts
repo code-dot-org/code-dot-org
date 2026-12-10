@@ -527,6 +527,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- Click the **Hero** on the left. Under its picture, press **Add** ' +
       'and pick what it can do\n' +
       '- Make it move, then make it collect things\n' +
+      '- Click a **Gem**. Make it something that can be picked up\n' +
       '- Click the **Bat**. Make it chase the Hero\n' +
       '- Click a picture, then click the stage, to put another one down\n' +
       '- Press **Restart** to play your game',

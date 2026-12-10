@@ -883,7 +883,10 @@ themes. Not seen with a screen reader.
   picked, and not at all for a reader who asks for less motion. A tile
   picked by keyboard needs Tab on to Add; a double press adds, and has no
   key. Giving or taking a verb restarts the game and says nothing, and
-  taking one away drops focus, since its button is gone. Change picture
+  taking one away drops focus, since its button is gone. A held verb's
+  list of whom is a select named by its question ("Chases whom?"), with no
+  visible label; choosing from it restarts the game and says nothing.
+  Change picture
   and New actor each say they open a dialog, and those dialogs are the
   full lab's, with the gaps recorded for them. Not tried with a screen
   reader.

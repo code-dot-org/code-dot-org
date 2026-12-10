@@ -39,6 +39,7 @@ const game = () => {
   let source = COLLECTOR_SOURCE;
   source = give(source, actor('hero'), 'collects');
   source = give(source, actor('hero'), 'health');
+  source = give(source, actor('gem'), 'can-be-collected');
   source = give(source, actor('bat'), 'deals-damage');
   return source;
 };

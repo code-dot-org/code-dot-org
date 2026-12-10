@@ -343,16 +343,15 @@ themselves.
 BUILT, December 2026 (`fixtures/collector`): a project written for the
 mode, and the `starter` scenario. A walled room seen from above with a
 Hero, three Gems and a Bat. No actor has code or a verb, so nothing moves.
-Two things are written in, since the card has no verb for either: a Gem
-can be collected and a Wall is solid.
+One thing is written in: a Wall is solid.
 
 Played through in a browser from the card alone. Hero: Moves with the
-arrow keys, Collects things, Has health. Bat: Chases the Hero, Hurts what
-it touches. It is a game: the Hero moves, stops at the walls and takes a
+arrow keys, Collects things, Has health. Gem: Can be picked up. Bat: Chases
+the Hero, Hurts what it touches. It is a game: the Hero moves, stops at the walls and takes a
 gem, and the Bat comes after it and drains its health bar.
 
 What that found, in the order a child would meet it. 1, 2 and 3 are
-answered by the game's card, below. The rest are OPEN.
+answered by the game's card, below, and 5 by a verb. The rest are OPEN.
 
 1. **Nothing happened when health ran out.** The bar emptied and the Hero
    played on.
@@ -363,9 +362,10 @@ answered by the game's card, below. The rest are OPEN.
 4. **The Bat is on the Hero within seconds.** Chases has one speed. This
    is the case for words for numbers (slow, medium, fast), and it is the
    first thing a child will want to change.
-5. **A Gem cannot be made by the child.** "Can be picked up" is a trait
-   written into the Gem's file. A second kind of treasure made with New
-   actor cannot be collected. It wants a verb.
+5. **A Gem could not be made by the child.** That a Gem can be collected
+   was a trait written into its file, so a second kind of treasure made
+   with New actor could not be. BUILT: "Can be picked up" is a verb
+   (`can-be-collected`), and the Gem starts without it.
 6. **A wall likewise.** "Is solid ground" gives a new wall what it needs,
    but its sentence is a platformer's. Seen from above it wants to read
    "Is a wall".
@@ -395,8 +395,7 @@ has. "Is won when" lists the actors that can be collected.
 
 Both endings are the Goals rule's (`win the game`, `lose the game`), and
 both bring one Banner: an actor over the middle of the screen that says
-YOU WIN or GAME OVER. The actor that ran out of health is removed. A held
-verb that asked says whom it was told: "Chases Hero".
+YOU WIN or GAME OVER. The actor that ran out of health is removed.
 
 Winning counts what is not yet taken, not what is left in the world. A
 thing collected stays in the world until the tick ends, and two can be
@@ -564,8 +563,13 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      (RULE_DEMOS.md), still until the tile is looked at or picked.
      Picking one and pressing Add gives it at once and the game restarts
      with it. Chases asks whom, under the tiles, once it is picked. The
-     verbs are an allowlist, `STARTER_VERBS`: eleven enhancements, each
-     with the mode's own sentence, line and picture.
+     verbs are an allowlist, `STARTER_VERBS`: twelve enhancements for an
+     actor, each with the mode's own sentence, line and picture.
+   - BUILT: a held verb that asked keeps its answer as a list on its
+     line, "Chases ⟨Hero ▾⟩", and choosing another tells it that one. The
+     same for the game's two endings. The list holds the game's actors:
+     one that says it is for an interface is left out. Read-only, the
+     line is words: "Chases Hero".
    - BUILT: taking a verb away, for any enhancement
      (`actors/enhance/unenhance`). See below.
    - BUILT: Looks like. Change picture opens the lab's picture palette
@@ -585,7 +589,7 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      Creator for a game's actor, and the one made is in hand.
    - OPEN: the Creator is the full lab's. It asks where the actor comes
      from in the lab's words and offers the whole Enhance shelf at its
-     last step, not the mode's eleven verbs.
+     last step, not the mode's twelve verbs.
    - OPEN: an actor cannot be renamed or removed from the project.
 3. Events that bring their traits, the When list, the flat toolbox: the
    **events** tier, without Wait.

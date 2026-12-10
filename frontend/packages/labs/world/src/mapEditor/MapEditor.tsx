@@ -120,6 +120,7 @@ import {
   starterVerbsFor,
   withoutStarterVerb,
   withStarterVerb,
+  withStarterVerbTold,
 } from './starterVerbs';
 import {projectWorldLayers} from './worldLayers';
 import type {WorldProperty} from './worldProperties';
@@ -1100,6 +1101,17 @@ export const MapEditor = ({
           source: withoutStarterVerb(currentSources.source, cardTarget, id),
         })
       }
+      onTell={(id, answer) =>
+        updateSources({
+          ...currentSources,
+          source: withStarterVerbTold(
+            currentSources.source,
+            cardTarget,
+            id,
+            answer,
+          ),
+        })
+      }
       onPicture={() => {
         const id = fileIdForModule(currentSources.source, selected ?? '');
         const file = id ? currentSources.source.files[id] : undefined;
@@ -1165,6 +1177,17 @@ export const MapEditor = ({
         updateSources({
           ...currentSources,
           source: withoutStarterVerb(currentSources.source, gameTarget, id),
+        })
+      }
+      onTell={(id, answer) =>
+        updateSources({
+          ...currentSources,
+          source: withStarterVerbTold(
+            currentSources.source,
+            gameTarget,
+            id,
+            answer,
+          ),
         })
       }
       isReadOnly={isReadOnly}

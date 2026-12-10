@@ -65,6 +65,7 @@ import {referByIds} from '../../files/referByIds';
 import type {OfferedTo} from '../actorPurpose';
 
 import {cameraFollowEnhancement} from './cameraFollow';
+import {canBeCollectedEnhancement} from './canBeCollected';
 import {carriesEnhancement} from './carries';
 import {chasesEnhancement} from './chases';
 import {climbArrowsEnhancement} from './climbArrows';
@@ -300,6 +301,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
     members: [
       healthEnhancement,
       collectsEnhancement,
+      canBeCollectedEnhancement,
       // …and the other half of picking things up: a bag holds what a running
       // total cannot give back.
       carriesThingsEnhancement,

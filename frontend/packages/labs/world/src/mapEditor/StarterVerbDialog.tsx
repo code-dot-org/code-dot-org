@@ -107,7 +107,7 @@ export const StarterVerbDialog = ({
             <div className={styles.verbAsks}>
               <SimpleDropdown
                 name={`starter-verb-${chosen.id}-whom`}
-                labelText={chosen.question ?? `${chosen.sentence} whom?`}
+                labelText={chosen.question ?? 'Whom?'}
                 size="s"
                 selectedValue={answerOf(chosen)}
                 items={chosen.choices.map(choice => ({

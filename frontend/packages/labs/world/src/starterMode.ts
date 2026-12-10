@@ -37,7 +37,7 @@ export interface StarterVerbSpec {
   sentence: string;
   /** The sentence once it has been told whom, for one that asks. */
   told?: (whom: string) => string;
-  /** What it asks, for one that asks. "⟨sentence⟩ whom?" where absent. */
+  /** What it asks, for one that asks. */
   question?: string;
   /** One line more, for whoever is choosing. */
   about: string;
@@ -87,6 +87,12 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'collect',
   },
   {
+    id: 'can-be-collected',
+    sentence: 'Can be picked up',
+    about: 'Anything that collects things takes it.',
+    demo: 'collect',
+  },
+  {
     id: 'patrols',
     sentence: 'Walks back and forth',
     about: 'It walks one way, turns round, and walks back.',
@@ -96,6 +102,7 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     id: 'chases',
     sentence: 'Chases',
     told: whom => `Chases ${whom}`,
+    question: 'Chases whom?',
     about: 'It goes after somebody. You say who.',
     demo: 'steering',
   },

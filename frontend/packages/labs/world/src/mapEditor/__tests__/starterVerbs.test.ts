@@ -11,6 +11,7 @@ import {
   starterVerbsFor,
   withoutStarterVerb,
   withStarterVerb,
+  withStarterVerbTold,
 } from '../starterVerbs';
 
 const withActors = () => {
@@ -47,6 +48,36 @@ describe('a starter level’s verbs', () => {
     expect(ids(withActors())).toEqual(['scoreboard', 'won-when-collected']);
     const hurtable = withStarterVerb(withActors(), PLAYER, 'health');
     expect(ids(hurtable)).toContain('lost-when-out');
+  });
+
+  it('tells a held one somebody else, and offers only the game’s actors', () => {
+    const source = importStockActor(
+      withActors(),
+      stockActorById('ground')!,
+    ).source;
+    const chases = withStarterVerb(source, COIN, 'chases', 'actors/player');
+    const held = starterVerbsFor(chases, COIN).find(
+      verb => verb.id === 'chases',
+    )!;
+    expect(held.answer).toBe('actors/player');
+    // The Label and the Viewport are the screen's, and nobody chases them.
+    expect(held.choices!.map(one => one.name)).not.toContain('Label');
+
+    const retold = withStarterVerbTold(chases, COIN, 'chases', 'actors/ground');
+    expect(
+      starterVerbsFor(retold, COIN).find(verb => verb.id === 'chases'),
+    ).toMatchObject({has: true, answer: 'actors/ground'});
+  });
+
+  it('makes an actor something a collector takes', () => {
+    const given = withStarterVerb(withActors(), PLAYER, 'can-be-collected');
+    expect(
+      given.files[fileIdAt(given, 'actors/player.actor')!].contents,
+    ).toContain('Collection#CanBeCollectedTrait');
+    const taken = withoutStarterVerb(given, PLAYER, 'can-be-collected');
+    expect(
+      taken.files[fileIdAt(taken, 'actors/player.actor')!].contents,
+    ).not.toContain('Collection#CanBeCollectedTrait');
   });
 
   it('says whom an asking one was told, once it is held', () => {

@@ -31,7 +31,9 @@ describe('taking an enhancement away', () => {
   // An actor's. The game's are taken from its screen (`endings.test`).
   it.each(
     STARTER_VERBS.map(verb => verb.id).filter(
-      id => enhancementById(id)?.subject === 'actor',
+      // Not the one a Coin has as it comes (`mapEditor/starterVerbs.test`).
+      id =>
+        enhancementById(id)?.subject === 'actor' && id !== 'can-be-collected',
     ),
   )('leaves the actor as it was before %s', id => {
     const before = project();

@@ -214,9 +214,9 @@ describe('the enhancement shelf', () => {
       const {missing, wroteNothing, skipped} = checkShelf(base, COIN);
       expect(missing).toEqual([]);
       expect(wroteNothing).toEqual([]);
-      // A guard on the guard: nothing about a Coin is already done, and the
-      // one row that steps aside does so because a Coin has no words to type.
-      expect(skipped).toEqual(['typesOutText']);
+      // A guard on the guard: two rows step aside. A Coin can be collected
+      // as it comes, and has no words to type.
+      expect(skipped).toEqual(['can-be-collected', 'typesOutText']);
     });
   });
 

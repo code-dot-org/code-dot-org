@@ -7,6 +7,7 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
+import {purposeOf} from '../actors/actorPurpose';
 import {
   enhancementById,
   enhanceWith,
@@ -14,15 +15,27 @@ import {
   type EnhanceTarget,
 } from '../actors/enhance/enhancements';
 import {hasEnhancement, withoutEnhancement} from '../actors/enhance/unenhance';
-import {refAt} from '../runtime/projectFiles';
+import {fileIdAt, refAt} from '../runtime/projectFiles';
 import {STARTER_VERBS, type StarterVerbSpec} from '../starterMode';
 
 export interface StarterVerb extends StarterVerbSpec {
   /** Whether the actor has it. */
   has: boolean;
-  /** Whom or what, where one to be given needs telling: "Chases ⟨whom⟩". */
+  /** Whom or what it may be told, for one that asks: "Chases ⟨whom⟩". */
   choices?: readonly EnhanceChoice[];
+  /** Which of them a held one was told. */
+  answer?: string;
 }
+
+/** The choices that are a game's actors: no Label, no Viewport. */
+const ofTheGame = (
+  source: MultiFileSource,
+  choices: readonly EnhanceChoice[] | undefined,
+): EnhanceChoice[] | undefined =>
+  choices?.filter(choice => {
+    const id = fileIdAt(source, `${choice.value}.actor`);
+    return !id || purposeOf(source.files[id].contents) !== 'interface';
+  });
 
 export const starterVerbsFor = (
   source: MultiFileSource,
@@ -35,18 +48,18 @@ export const starterVerbsFor = (
     }
     if (hasEnhancement(source, target, one)) {
       // Whom it was told, named by path as given or by id as saved.
-      const whom = one.asks
-        ?.options(source, target)
-        .find(
-          choice =>
-            one.applied(source, target, choice.value) ||
-            one.applied(source, target, refAt(source, choice.value)),
-        );
+      const choices = ofTheGame(source, one.asks?.options(source, target));
+      const whom = choices?.find(
+        choice =>
+          one.applied(source, target, choice.value) ||
+          one.applied(source, target, refAt(source, choice.value)),
+      );
       return [
         {
           ...spec,
           sentence: whom && spec.told ? spec.told(whom.name) : spec.sentence,
           has: true,
+          ...(whom && choices ? {choices, answer: whom.value} : {}),
         },
       ];
     }
@@ -56,7 +69,7 @@ export const starterVerbsFor = (
     ) {
       return [];
     }
-    const choices = one.asks?.options(source, target);
+    const choices = ofTheGame(source, one.asks?.options(source, target));
     // One that must be told whom, in a project with nobody to tell it.
     if (one.asks && !choices?.length) {
       return [];
@@ -75,6 +88,15 @@ export const withStarterVerb = (
     picked: [id],
     answers: answer === undefined ? {} : {[id]: answer},
   });
+
+/** The project with the held verb `id` told `answer` in place of whom it was. */
+export const withStarterVerbTold = (
+  source: MultiFileSource,
+  target: EnhanceTarget,
+  id: string,
+  answer: string,
+): MultiFileSource =>
+  withStarterVerb(withoutEnhancement(source, target, id), target, id, answer);
 
 /** The project with the verb `id` taken from `target`. */
 export const withoutStarterVerb = withoutEnhancement;

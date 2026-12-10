@@ -67,6 +67,7 @@ describe('Collector', () => {
     source = withStarterVerb(source, HERO, 'top-down-controls');
     source = withStarterVerb(source, HERO, 'collects');
     source = withStarterVerb(source, HERO, 'health');
+    source = withStarterVerb(source, target('gem', 'Gem'), 'can-be-collected');
     source = withStarterVerb(source, BAT, 'chases', 'actors/hero');
     source = withStarterVerb(source, BAT, 'deals-damage');
     expect(

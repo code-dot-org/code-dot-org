@@ -898,6 +898,14 @@
   border-radius: 4px;
 }
 
+.starterVerbTold {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
 .starterVerb button {
   font-size: 0.75rem;
 }

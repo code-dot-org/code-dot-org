@@ -21,6 +21,7 @@ const VERBS = [
   verb('falls', 'Falls'),
   verb('collects', 'Collects things', {has: true}),
   verb('chases', 'Chases', {
+    question: 'Chases whom?',
     choices: [
       {value: 'actors/player', name: 'Player'},
       {value: 'actors/coin', name: 'Coin'},
@@ -117,6 +118,44 @@ describe('a starter level’s card', () => {
     card({isReadOnly: true});
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByText('Collects things')).toBeInTheDocument();
+  });
+
+  it('tells a held one somebody else, from a list on its line', () => {
+    const onTell = vi.fn();
+    card({
+      onTell,
+      verbs: [
+        verb('chases', 'Chases Player', {
+          has: true,
+          question: 'Chases whom?',
+          answer: 'actors/player',
+          choices: [
+            {value: 'actors/player', name: 'Player'},
+            {value: 'actors/coin', name: 'Coin'},
+          ],
+        }),
+      ],
+    });
+    const whom = screen.getByLabelText('Chases whom?');
+    expect(whom).toHaveValue('actors/player');
+    fireEvent.change(whom, {target: {value: 'actors/coin'}});
+    expect(onTell).toHaveBeenCalledWith('chases', 'actors/coin');
+  });
+
+  it('says whom in words where it cannot be changed', () => {
+    card({
+      isReadOnly: true,
+      onTell: vi.fn(),
+      verbs: [
+        verb('chases', 'Chases Player', {
+          has: true,
+          answer: 'actors/player',
+          choices: [{value: 'actors/player', name: 'Player'}],
+        }),
+      ],
+    });
+    expect(screen.getByText('Chases Player')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).toBeNull();
   });
 
   it('is the game’s, said as what the game does', () => {
