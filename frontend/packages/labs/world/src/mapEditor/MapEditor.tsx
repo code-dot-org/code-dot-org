@@ -1074,7 +1074,7 @@ export const MapEditor = ({
           name: cardKind.name,
         }
       : undefined;
-  const starterCard = cardTarget && (
+  const actorCard = cardTarget && (
     <StarterCard
       name={cardTarget.name}
       picture={selected ? pictureOf(selected) : undefined}
@@ -1138,9 +1138,59 @@ export const MapEditor = ({
       isReadOnly={isReadOnly}
     />
   );
+  // With no actor in hand the card is the game's: what is on the screen, and
+  // how the game ends.
+  const gameTarget = {
+    kind: 'game' as const,
+    path: MAIN_SCREEN_PATH,
+    name: 'The game',
+  };
+  const gameCard = starter && !cardTarget && showsVerbs(starterTier) && (
+    <StarterCard
+      name={gameTarget.name}
+      game
+      verbs={starterVerbsFor(currentSources.source, gameTarget)}
+      onGive={(id, answer) =>
+        updateSources({
+          ...currentSources,
+          source: withStarterVerb(
+            currentSources.source,
+            gameTarget,
+            id,
+            answer,
+          ),
+        })
+      }
+      onTake={id =>
+        updateSources({
+          ...currentSources,
+          source: withoutStarterVerb(currentSources.source, gameTarget, id),
+        })
+      }
+      isReadOnly={isReadOnly}
+    />
+  );
+  const starterCard = actorCard || gameCard;
   // …and under it, the way to a new one: the lab's Actor Creator.
   const starterFoot = starter && (
     <>
+      {actorCard && showsVerbs(starterTier) && (
+        <div className={styles.starterNew}>
+          <Button
+            variant="text"
+            color="secondary"
+            size="small"
+            fullWidth
+            startIcon={
+              <FontAwesomeV6Icon iconName="gamepad" iconStyle="solid" />
+            }
+            // Putting the actor down leaves the game's card in its place.
+            onClick={() => setSelected(null)}
+          >
+            The game
+          </Button>
+        </div>
+      )}
       {starterCard}
       {showsVerbs(starterTier) && !isReadOnly && (
         <div className={styles.starterNew}>

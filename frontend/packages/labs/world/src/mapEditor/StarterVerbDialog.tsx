@@ -17,8 +17,8 @@ import styles from './mapEditor.module.css';
 import type {StarterVerb} from './starterVerbs';
 
 export interface StarterVerbDialogProps {
-  /** The actor being given one. */
-  name: string;
+  /** What the pop-up asks: "What can Hero do?". */
+  title: string;
   /** What it has not got and may be given. */
   verbs: readonly StarterVerb[];
   onGive: (id: string, answer?: string) => void;
@@ -26,7 +26,7 @@ export interface StarterVerbDialogProps {
 }
 
 export const StarterVerbDialog = ({
-  name,
+  title,
   verbs,
   onGive,
   onCancel,
@@ -40,7 +40,7 @@ export const StarterVerbDialog = ({
     <Dialog
       // A picker, not an alert (`rules/ImportRuleDialog`).
       role="dialog"
-      title={`What can ${name} do?`}
+      title={title}
       description="Pick one to add."
       onClose={onCancel}
       closeLabel="Close"
@@ -107,7 +107,7 @@ export const StarterVerbDialog = ({
             <div className={styles.verbAsks}>
               <SimpleDropdown
                 name={`starter-verb-${chosen.id}-whom`}
-                labelText={`${chosen.sentence} whom?`}
+                labelText={chosen.question ?? `${chosen.sentence} whom?`}
                 size="s"
                 selectedValue={answerOf(chosen)}
                 items={chosen.choices.map(choice => ({

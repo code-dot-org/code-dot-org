@@ -118,4 +118,29 @@ describe('a starter level’s card', () => {
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByText('Collects things')).toBeInTheDocument();
   });
+
+  it('is the game’s, said as what the game does', () => {
+    card({
+      name: 'The game',
+      game: true,
+      verbs: [
+        verb('scoreboard', 'Shows the score', {has: true}),
+        verb('lost-when-out', 'Is over when somebody is out of health', {
+          question: 'Who?',
+          choices: [{value: 'actors/hero', name: 'Hero'}],
+        }),
+      ],
+    });
+    expect(screen.getByRole('heading', {name: 'Does'})).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', {name: 'What the game does'})).getByText(
+        'Shows the score',
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Add'}));
+    const dialog = screen.getByRole('dialog', {name: 'What does the game do?'});
+    fireEvent.click(within(dialog).getByRole('button', {name: /^Is over/}));
+    // Its own question, where "⟨sentence⟩ whom?" would not read.
+    expect(within(dialog).getByLabelText('Who?')).toBeInTheDocument();
+  });
 });

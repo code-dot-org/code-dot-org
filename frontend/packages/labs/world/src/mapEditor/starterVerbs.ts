@@ -1,5 +1,5 @@
-// What a starter level's card says an actor can do, and what it could be
-// given: the mode's verbs, each read off the project
+// What a starter level's card says an actor or the game can do, and what it
+// could be given: the mode's verbs, each read off the project
 // (specs/STARTER_MODE_PLAN.md).
 //
 // A verb is an enhancement under a shorter sentence. One the enhancement
@@ -14,6 +14,7 @@ import {
   type EnhanceTarget,
 } from '../actors/enhance/enhancements';
 import {hasEnhancement, withoutEnhancement} from '../actors/enhance/unenhance';
+import {refAt} from '../runtime/projectFiles';
 import {STARTER_VERBS, type StarterVerbSpec} from '../starterMode';
 
 export interface StarterVerb extends StarterVerbSpec {
@@ -33,7 +34,21 @@ export const starterVerbsFor = (
       return [];
     }
     if (hasEnhancement(source, target, one)) {
-      return [{...spec, has: true}];
+      // Whom it was told, named by path as given or by id as saved.
+      const whom = one.asks
+        ?.options(source, target)
+        .find(
+          choice =>
+            one.applied(source, target, choice.value) ||
+            one.applied(source, target, refAt(source, choice.value)),
+        );
+      return [
+        {
+          ...spec,
+          sentence: whom && spec.told ? spec.told(whom.name) : spec.sentence,
+          has: true,
+        },
+      ];
     }
     if (
       one.refuse?.(source, target) ||

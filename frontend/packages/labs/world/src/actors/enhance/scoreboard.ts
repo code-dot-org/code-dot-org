@@ -167,6 +167,8 @@ const writeBoard = (source: MultiFileSource): MultiFileSource => {
   // (`ActorBuilder.actsLike`).
   const contents = actorDocument({
     name: BOARD_NAME,
+    // The screen's, so no level's palette offers it.
+    for: 'interface',
     actsLike: 'actors/label',
     traits: [WATCHES],
     values: [labelValue('TextProperty', {type: 'string', value: SEED})],

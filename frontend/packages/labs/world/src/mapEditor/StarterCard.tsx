@@ -1,5 +1,6 @@
 // A starter level's card for the actor in hand: what it looks like and what
 // it can do (specs/STARTER_MODE_PLAN.md). In place of the Actor Editor.
+// With no actor in hand it is the game's, which has no picture.
 //
 // Under Can, only what the actor has, each with a way to take it back. What
 // it could be given is behind Add, where each has a picture and a line
@@ -15,9 +16,11 @@ import {StarterVerbDialog} from './StarterVerbDialog';
 import type {StarterVerb} from './starterVerbs';
 
 export interface StarterCardProps {
-  /** What the actor is called. */
+  /** What the actor is called, or "The game". */
   name: string;
   picture?: string;
+  /** Whether it is the game's: an icon for a picture, and "Does" for "Can". */
+  game?: boolean;
   /** The verbs it has and could be given; none on a level with no Can list. */
   verbs: readonly StarterVerb[];
   /** Give the actor a verb, told `answer` where the verb asks. */
@@ -31,6 +34,7 @@ export interface StarterCardProps {
 export const StarterCard = ({
   name,
   picture,
+  game = false,
   verbs,
   onGive,
   onTake,
@@ -45,6 +49,7 @@ export const StarterCard = ({
       <div className={styles.starterCardHead}>
         <span className={styles.starterCardPicture}>
           {picture && <img src={picture} alt="" />}
+          {game && <FontAwesomeV6Icon iconName="gamepad" iconStyle="solid" />}
         </span>
         <Typography variant="subtitle2" component="h2">
           {name}
@@ -66,12 +71,12 @@ export const StarterCard = ({
       {verbs.length > 0 && (
         <>
           <Typography variant="overline1" component="h3">
-            Can
+            {game ? 'Does' : 'Can'}
           </Typography>
           {held.length > 0 ? (
             <ul
               className={styles.starterVerbs}
-              aria-label={`What ${name} can do`}
+              aria-label={game ? 'What the game does' : `What ${name} can do`}
             >
               {held.map(verb => (
                 <li key={verb.id} className={styles.starterVerb}>
@@ -116,7 +121,7 @@ export const StarterCard = ({
       )}
       {adding && (
         <StarterVerbDialog
-          name={name}
+          title={game ? 'What does the game do?' : `What can ${name} do?`}
           verbs={offered}
           onGive={(id, answer) => {
             setAdding(false);

@@ -74,6 +74,8 @@ describe('what the shelves hold is for', () => {
       'is-a-switched-wall': 'game',
       cameraFollow: 'game',
       scoreboard: 'both',
+      'lost-when-out': 'game',
+      'won-when-collected': 'game',
     });
   });
 

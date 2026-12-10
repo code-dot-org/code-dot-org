@@ -18,13 +18,66 @@ const withActors = () => {
   return importStockActor(one.source, stockActorById('coin')!).source;
 };
 const COIN = {kind: 'actor' as const, path: 'actors/coin', name: 'Coin'};
+const PLAYER = {kind: 'actor' as const, path: 'actors/player', name: 'Player'};
+const GAME = {kind: 'game' as const, path: 'screens/main', name: 'The game'};
 
 describe('a starter level’s verbs', () => {
-  it('names enhancements that exist, each an actor’s, and a demo each', () => {
+  it('names enhancements that exist, and a demo each', () => {
     for (const {id, demo} of STARTER_VERBS) {
-      expect(enhancementById(id)?.subject, id).toBe('actor');
+      expect(enhancementById(id), id).toBeDefined();
       expect(demoUrl(demo), id).toBeTruthy();
     }
+  });
+
+  it('lists an actor its own and the game the game’s', () => {
+    const subjects = (target: typeof COIN | typeof GAME) =>
+      new Set(
+        starterVerbsFor(withActors(), target).map(
+          verb => enhancementById(verb.id)?.subject,
+        ),
+      );
+    expect([...subjects(COIN)]).toEqual(['actor']);
+    expect([...subjects(GAME)]).toEqual(['game']);
+  });
+
+  it('offers the game an ending only where something can bring it', () => {
+    const ids = (source: ReturnType<typeof withActors>) =>
+      starterVerbsFor(source, GAME).map(verb => verb.id);
+    // A Coin can be collected. Nobody has health to run out of.
+    expect(ids(withActors())).toEqual(['scoreboard', 'won-when-collected']);
+    const hurtable = withStarterVerb(withActors(), PLAYER, 'health');
+    expect(ids(hurtable)).toContain('lost-when-out');
+  });
+
+  it('says whom an asking one was told, once it is held', () => {
+    const chases = withStarterVerb(
+      withActors(),
+      COIN,
+      'chases',
+      'actors/player',
+    );
+    expect(
+      starterVerbsFor(chases, COIN).find(verb => verb.id === 'chases')
+        ?.sentence,
+    ).toBe('Chases Platformer Player');
+    const won = withStarterVerb(
+      withActors(),
+      GAME,
+      'won-when-collected',
+      'actors/coin',
+    );
+    expect(
+      starterVerbsFor(won, GAME).find(verb => verb.id === 'won-when-collected'),
+    ).toMatchObject({
+      has: true,
+      sentence: 'Is won when every Coin is collected',
+    });
+    expect(
+      starterVerbsFor(
+        withoutStarterVerb(won, GAME, 'won-when-collected'),
+        GAME,
+      ).find(verb => verb.id === 'won-when-collected')?.has,
+    ).toBe(false);
   });
 
   it('lists what an actor can be given, none of it held yet', () => {

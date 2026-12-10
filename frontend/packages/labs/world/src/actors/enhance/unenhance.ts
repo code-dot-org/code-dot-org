@@ -1,4 +1,4 @@
-// Taking an enhancement away from an actor.
+// Taking an enhancement away from an actor, or from the game.
 //
 // An enhancement is a patch (`Enhancement.apply`) and says nothing of how to
 // undo itself. This undoes any of them the same way: it asks what the
@@ -16,6 +16,9 @@
 //
 // THE FILES IT BROUGHT STAY: the rules, and an actor such as the Speech
 // Bubble. A rule nobody elects does nothing, and another actor may use them.
+//
+// THE GAME'S ARE TAKEN FROM ITS SCREEN the same way, where what is written
+// is a placement, the region it is docked in, a handler and a camera's aim.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
@@ -31,6 +34,13 @@ import {
   type EnhanceTarget,
 } from './enhancements';
 import {rootsOf, type BlockJson} from './patch';
+import {
+  codeOf,
+  editScreen,
+  screenAt,
+  withoutDocked,
+  type ScreenData,
+} from './screenPatch';
 
 /** A block as written, without where and under what id a workspace keeps it. */
 const shape = (value: unknown): unknown => {
@@ -138,6 +148,9 @@ export const withoutEnhancement = (
   if (!one || !hasEnhancement(source, target, one)) {
     return source;
   }
+  if (target.kind === 'game') {
+    return withoutGameEnhancement(source, target, one);
+  }
   const written = nothing();
   noteWritten(written, one, source, target);
   const kept = nothing();
@@ -193,6 +206,152 @@ export const withoutEnhancement = (
               blocks: {
                 languageVersion: 0,
                 ...data.blocks.blocks,
+                blocks: roots as BlockJson[],
+              },
+            },
+          }
+        : {}),
+    };
+  });
+};
+
+/** `held` without the key `key`. */
+const omit = <T extends object>(held: T, key: keyof T): T => {
+  const rest = {...held};
+  delete rest[key];
+  return rest;
+};
+
+/** What one or more enhancements write into the game's screen. */
+interface WrittenOnScreen {
+  /** The kinds placed, as a placement names one. */
+  placed: Set<string>;
+  roots: Set<string>;
+  variables: Set<string>;
+  /** What the Viewports' cameras elect, and the values set on them. */
+  cameraTraits: Set<string>;
+  cameraValues: Set<string>;
+}
+
+const nothingOnScreen = (): WrittenOnScreen => ({
+  placed: new Set(),
+  roots: new Set(),
+  variables: new Set(),
+  cameraTraits: new Set(),
+  cameraValues: new Set(),
+});
+
+/** Adds to `into` what `one` writes on the screen, told each answer it may be. */
+const noteWrittenOnScreen = (
+  into: WrittenOnScreen,
+  one: Enhancement,
+  source: MultiFileSource,
+  target: EnhanceTarget,
+) => {
+  const viewport = refAt(source, 'actors/viewport');
+  // The screen with nothing on it but the game: its Viewports, as placed.
+  const blank = editScreen(source, target, screen => {
+    const views = (screen.actors ?? [])
+      .filter(actor => actor.type === viewport)
+      .map(view => omit(view, 'camera'));
+    return {
+      ...omit(screen, 'blocks'),
+      actors: views,
+      ...(views[0]?.id ? {layout: {dock: views[0].id}} : {}),
+    };
+  });
+  const before = new Set(
+    (screenAt(blank, target)?.actors ?? []).map(actor => actor.type),
+  );
+  for (const answer of answersOf(one, source, target)) {
+    let made: ScreenData | undefined;
+    try {
+      made = screenAt(referByIds(one.apply(blank, target, answer)), target);
+    } catch {
+      continue;
+    }
+    for (const actor of made?.actors ?? []) {
+      if (actor.type && !before.has(actor.type)) {
+        into.placed.add(actor.type);
+      }
+      actor.camera?.traits?.forEach(trait => into.cameraTraits.add(trait));
+      actor.camera?.values?.forEach(value =>
+        into.cameraValues.add(String(value.setter)),
+      );
+    }
+    rootsOf(codeOf(made)).forEach(root => into.roots.add(said(root)));
+    made?.blocks?.variables?.forEach(variable =>
+      into.variables.add(variableId(variable)),
+    );
+  }
+};
+
+/** The project with `one` taken from the game's screen. */
+const withoutGameEnhancement = (
+  source: MultiFileSource,
+  target: EnhanceTarget,
+  one: Enhancement,
+): MultiFileSource => {
+  const written = nothingOnScreen();
+  noteWrittenOnScreen(written, one, source, target);
+  const kept = nothingOnScreen();
+  for (const other of enhancementsFor(target)) {
+    if (other.id !== one.id && hasEnhancement(source, target, other)) {
+      noteWrittenOnScreen(kept, other, source, target);
+    }
+  }
+  const gone = {
+    placed: less(written.placed, kept.placed),
+    roots: less(written.roots, kept.roots),
+    variables: less(written.variables, kept.variables),
+    cameraTraits: less(written.cameraTraits, kept.cameraTraits),
+    cameraValues: less(written.cameraValues, kept.cameraValues),
+  };
+  return editScreen(source, target, screen => {
+    const leaving = new Set(
+      (screen.actors ?? [])
+        .filter(actor => actor.type && gone.placed.has(actor.type))
+        .map(actor => String(actor.id)),
+    );
+    const actors = (screen.actors ?? [])
+      .filter(actor => !leaving.has(String(actor.id)))
+      .map(actor => {
+        if (!actor.camera) {
+          return actor;
+        }
+        const traits = (actor.camera.traits ?? []).filter(
+          trait => !gone.cameraTraits.has(trait),
+        );
+        const values = (actor.camera.values ?? []).filter(
+          value => !gone.cameraValues.has(String(value.setter)),
+        );
+        // A camera left with nothing is no camera.
+        return traits.length || values.length
+          ? {...actor, camera: {...actor.camera, traits, values}}
+          : omit(actor, 'camera');
+      });
+    const roots = rootsOf(codeOf(screen)).filter(
+      root => !gone.roots.has(said(root)),
+    );
+    const left = JSON.stringify(roots);
+    const variables = screen.blocks?.variables?.filter(
+      variable =>
+        !gone.variables.has(variableId(variable)) ||
+        left.includes(JSON.stringify(variableId(variable))),
+    );
+    const layout = withoutDocked(screen.layout, leaving);
+    return {
+      ...omit(screen, 'layout'),
+      ...(layout ? {layout} : {}),
+      actors,
+      ...(screen.blocks
+        ? {
+            blocks: {
+              ...screen.blocks,
+              ...(variables ? {variables} : {}),
+              blocks: {
+                languageVersion: 0,
+                ...screen.blocks.blocks,
                 blocks: roots as BlockJson[],
               },
             },

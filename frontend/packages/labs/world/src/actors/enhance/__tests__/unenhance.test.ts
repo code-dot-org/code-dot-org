@@ -28,28 +28,30 @@ const given = (source: ReturnType<typeof project>, id: string) => {
 };
 
 describe('taking an enhancement away', () => {
-  it.each(STARTER_VERBS.map(verb => verb.id))(
-    'leaves the actor as it was before %s',
-    id => {
-      const before = project();
-      const withIt = given(before, id);
-      const one = enhancementById(id)!;
-      expect(hasEnhancement(withIt, COIN, one), 'given').toBe(true);
+  // An actor's. The game's are taken from its screen (`endings.test`).
+  it.each(
+    STARTER_VERBS.map(verb => verb.id).filter(
+      id => enhancementById(id)?.subject === 'actor',
+    ),
+  )('leaves the actor as it was before %s', id => {
+    const before = project();
+    const withIt = given(before, id);
+    const one = enhancementById(id)!;
+    expect(hasEnhancement(withIt, COIN, one), 'given').toBe(true);
 
-      const after = withoutEnhancement(withIt, COIN, id);
+    const after = withoutEnhancement(withIt, COIN, id);
 
-      expect(hasEnhancement(after, COIN, one), 'taken').toBe(false);
-      const was = coinOf(before);
-      const is = coinOf(after);
-      expect(is.traits ?? []).toEqual(was.traits ?? []);
-      expect(is.properties ?? []).toEqual(was.properties ?? []);
-      expect(is.values ?? []).toEqual(was.values ?? []);
-      expect(is.blocks?.blocks?.blocks ?? []).toEqual(
-        was.blocks?.blocks?.blocks ?? [],
-      );
-      expect(is.blocks?.variables ?? []).toEqual(was.blocks?.variables ?? []);
-    },
-  );
+    expect(hasEnhancement(after, COIN, one), 'taken').toBe(false);
+    const was = coinOf(before);
+    const is = coinOf(after);
+    expect(is.traits ?? []).toEqual(was.traits ?? []);
+    expect(is.properties ?? []).toEqual(was.properties ?? []);
+    expect(is.values ?? []).toEqual(was.values ?? []);
+    expect(is.blocks?.blocks?.blocks ?? []).toEqual(
+      was.blocks?.blocks?.blocks ?? [],
+    );
+    expect(is.blocks?.variables ?? []).toEqual(was.blocks?.variables ?? []);
+  });
 
   it('keeps what another enhancement the actor has also wrote', () => {
     const both = given(given(project(), 'platformer-controls'), 'falls');

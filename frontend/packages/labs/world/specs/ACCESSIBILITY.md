@@ -888,6 +888,14 @@ themes. Not seen with a screen reader.
   full lab's, with the gaps recorded for them. Not tried with a screen
   reader.
 
+- **The starter mode's game card** (specs/STARTER_MODE_PLAN.md). The same
+  section, named "The game", with its list named "What the game does".
+  It takes the actor's card's place when the actor is put down, and
+  nothing says so; The game, the button that puts the actor down, is
+  removed as it is pressed and drops focus. The Banner's YOU WIN and GAME
+  OVER are drawn on the game's canvas and are not spoken. They are white
+  with no panel behind, so their contrast is the level's floor's.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

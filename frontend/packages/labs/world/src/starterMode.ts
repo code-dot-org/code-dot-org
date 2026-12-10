@@ -29,12 +29,16 @@ export function useStarterTier(): StarterTier | undefined {
 export const showsVerbs = (tier: StarterTier | undefined): boolean =>
   tier === 'verbs' || tier === 'events';
 
-/** One thing a starter level's card can give an actor. */
+/** One thing a starter level's card can give an actor, or the game. */
 export interface StarterVerbSpec {
   /** The enhancement it is (`actors/enhance`). */
   id: string;
   /** What the card says the actor can do. */
   sentence: string;
+  /** The sentence once it has been told whom, for one that asks. */
+  told?: (whom: string) => string;
+  /** What it asks, for one that asks. "⟨sentence⟩ whom?" where absent. */
+  question?: string;
   /** One line more, for whoever is choosing. */
   about: string;
   /** The rule demo that shows it (`rules/demos`), by stock rule id. */
@@ -42,8 +46,9 @@ export interface StarterVerbSpec {
 }
 
 /**
- * What an actor can be given on a starter level's card, in the order the
- * pop-up lists it: an enhancement under the sentence the card says.
+ * What an actor or the game can be given on a starter level's card, in the
+ * order the pop-up lists it: an enhancement under the sentence the card
+ * says. Whose each is, the enhancement says (`Enhancement.subject`).
  *
  * AN ALLOWLIST, as App Builder's are: an enhancement added to the shelf
  * tomorrow stays off the card until somebody decides it belongs. The words
@@ -90,6 +95,7 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   {
     id: 'chases',
     sentence: 'Chases',
+    told: whom => `Chases ${whom}`,
     about: 'It goes after somebody. You say who.',
     demo: 'steering',
   },
@@ -116,5 +122,27 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     sentence: 'Says things',
     about: 'Words pop up over its head.',
     demo: 'speech',
+  },
+  {
+    id: 'scoreboard',
+    sentence: 'Shows the score',
+    about: 'The score sits at the top of the screen.',
+    demo: 'score',
+  },
+  {
+    id: 'won-when-collected',
+    sentence: 'Is won when everything is collected',
+    told: whom => `Is won when every ${whom} is collected`,
+    question: 'Every what?',
+    about: 'The screen says YOU WIN when the last one is picked up.',
+    demo: 'goals',
+  },
+  {
+    id: 'lost-when-out',
+    sentence: 'Is over when somebody is out of health',
+    told: whom => `Is over when ${whom} is out of health`,
+    question: 'Who?',
+    about: 'They disappear, and the screen says GAME OVER.',
+    demo: 'goals',
   },
 ];

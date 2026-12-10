@@ -745,4 +745,16 @@ describe('a starter level (specs/STARTER_MODE_PLAN.md)', () => {
       screen.getByRole('navigation', {name: 'Scenes'}),
     ).toBeInTheDocument();
   });
+
+  it('shows the game’s card with no actor in hand, past the place tier', () => {
+    levelData = {interface: 'place'};
+    openScreen();
+    expect(screen.queryByRole('region', {name: 'The game'})).toBeNull();
+  });
+
+  it('shows it on a level with verbs', () => {
+    levelData = {interface: 'verbs'};
+    openScreen();
+    expect(screen.getByRole('region', {name: 'The game'})).toBeInTheDocument();
+  });
 });

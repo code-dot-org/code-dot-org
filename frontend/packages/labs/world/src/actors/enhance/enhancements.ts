@@ -71,6 +71,7 @@ import {climbArrowsEnhancement} from './climbArrows';
 import {collectsEnhancement} from './collects';
 import {dealsDamageEnhancement} from './dealsDamage';
 import {drivesEnhancement} from './drives';
+import {lostWhenOutEnhancement, wonWhenCollectedEnhancement} from './endings';
 import {expiresEnhancement} from './expires';
 import {fallsEnhancement} from './falls';
 import {healthEnhancement} from './health';
@@ -348,6 +349,10 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
     // …and last, what the screen says about all of it. Both are the game's.
     name: 'What the screen shows',
     members: [cameraFollowEnhancement, scoreboardEnhancement],
+  },
+  {
+    name: 'How the game ends',
+    members: [lostWhenOutEnhancement, wonWhenCollectedEnhancement],
   },
 ];
 

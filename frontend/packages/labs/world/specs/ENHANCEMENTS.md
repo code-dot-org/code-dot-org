@@ -608,6 +608,30 @@ What "best effort" leaves out, all OPEN:
 - A speaker no camera sees gets its bubble where it would be anyway.
 - Two speakers closer than their bubbles are wide overlap.
 
+## How the game ends
+
+BUILT, December 2026 (`enhance/endings`), for the starter mode's game card
+and offered on the Main Screen's shelf under its own heading.
+
+- **Lost when somebody runs out of health** (`lost-when-out`). Asks which
+  kind, of those that have health. Writes on the Main Screen
+  `when any ⟨kind⟩ runs out of health: lose the game, remove actor ⟨it⟩`.
+- **Won when everything is collected** (`won-when-collected`). Asks which
+  kind, of those that can be collected. Writes
+  `when any ⟨kind⟩ is collected: if how many ⟨kind⟩ in ⟨what can be
+collected and is not yet taken⟩ = 0, win the game`.
+
+Each imports Goals and brings a Banner: an actor of its own acting like the
+Label, electing Watches the Ending, placed over the middle of the screen in
+no region of the layout. It says YOU WIN or GAME OVER.
+
+The handlers are the screen's, not the actor's: which kind ends the game is
+a fact about the game, and a second kind is a second handler beside the
+first. Neither stops the game, as Goals does not.
+
+The Banner and the Scoreboard now say they are for an interface, so a
+level's palette of game actors leaves them out.
+
 ## Taking one away
 
 BUILT, December 2026, for the starter mode's card, whose learner cannot open
@@ -617,6 +641,11 @@ enhancement with no code of its own: it applies the enhancement to an empty
 copy of the actor to learn what it writes, holds back what the actor's other
 enhancements also write, and removes the rest. A handler changed since it
 was written is kept. Imported files are kept.
+
+The game's are taken from the Main Screen the same way
+(`enhance/screenPatch`): the placements an enhancement adds, the region of
+the layout each is docked in, its handlers, and what it sets on a
+Viewport's camera. A split left with one side is that side.
 
 OPEN: the Enhance checklist does not untick with it. An enhancement that
 writes animations or a drawing would leave those behind; none of the thirty

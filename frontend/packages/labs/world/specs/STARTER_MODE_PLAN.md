@@ -1,8 +1,8 @@
 # Plan: a starter mode, the whole project behind a narrower way in
 
-STATUS: PROPOSED, with the **place** tier, the card's Can list and one
-project written for the mode BUILT (see Build order, and "Collector, and
-what it found"). The rest is not built. This says what a mode for younger
+STATUS: PROPOSED, with the **place** tier, the card's Can list, the game's
+card and one project written for the mode BUILT (see Build order, "The
+game's card" and "Collector, and what it found"). The rest is not built. This says what a mode for younger
 learners would offer, what it would write, and what the lab lacks to build
 it. What was asked and answered is under Decided; what is still to be
 answered is under Open.
@@ -351,15 +351,15 @@ arrow keys, Collects things, Has health. Bat: Chases the Hero, Hurts what
 it touches. It is a game: the Hero moves, stops at the walls and takes a
 gem, and the Bat comes after it and drains its health bar.
 
-What that found, in the order a child would meet it. All OPEN.
+What that found, in the order a child would meet it. 1, 2 and 3 are
+answered by the game's card, below. The rest are OPEN.
 
-1. **Nothing happens when health runs out.** The bar empties and the Hero
-   plays on. "Has health" needs an end: the actor goes, or the game stops.
-   In the full lab that is a handler of `runs out of health`.
-2. **Nothing says the game is won.** Three gems taken and the room is
-   empty and silent. Winning is Sprite Lab's "when all are collected".
-3. **The score is counted and not shown.** Collects things scores, and the
-   scoreboard is the game's, with no card to be added from.
+1. **Nothing happened when health ran out.** The bar emptied and the Hero
+   played on.
+2. **Nothing said the game was won.** Three gems taken and the room was
+   empty and silent.
+3. **The score was counted and not shown.** Collects things scores, and the
+   scoreboard is the game's, which had no card to be added from.
 4. **The Bat is on the Hero within seconds.** Chases has one speed. This
    is the case for words for numbers (slow, medium, fast), and it is the
    first thing a child will want to change.
@@ -370,10 +370,60 @@ What that found, in the order a child would meet it. All OPEN.
    but its sentence is a platformer's. Seen from above it wants to read
    "Is a wall".
 
-1, 2 and 3 are one missing idea: the GAME has things to say and the mode
-has only actors' cards. A card for the game, with its own short list
-(shows the score, ends when the Hero is gone, is won when the gems are),
-would answer all three and is where the scoreboard belongs.
+1, 2 and 3 were one missing idea: the GAME has things to say and the mode
+had only actors' cards.
+
+## The game's card
+
+BUILT, December 2026. With no actor in hand, the card at the foot of the
+palette is the game's. It has no picture and no Change picture. Its list
+is headed Does, and holds the game's verbs, added and taken away as an
+actor's are:
+
+| The card says                        | Asks       | What it writes (`actors/enhance`)                  |
+| ------------------------------------ | ---------- | -------------------------------------------------- |
+| Shows the score                      |            | `scoreboard`: a Scoreboard in a bar over the game  |
+| Is won when every ⟨Gem⟩ is collected | Every what | `won-when-collected`: a handler on the Main Screen |
+| Is over when ⟨Hero⟩ is out of health | Who        | `lost-when-out`: a handler on the Main Screen      |
+
+With an actor in hand, a button named The game, over the actor's card,
+puts the actor down.
+
+An ending is offered only where something can bring it. "Is over when"
+lists the actors that have health, and is left off the pop-up when none
+has. "Is won when" lists the actors that can be collected.
+
+Both endings are the Goals rule's (`win the game`, `lose the game`), and
+both bring one Banner: an actor over the middle of the screen that says
+YOU WIN or GAME OVER. The actor that ran out of health is removed. A held
+verb that asked says whom it was told: "Chases Hero".
+
+Winning counts what is not yet taken, not what is left in the world. A
+thing collected stays in the world until the tick ends, and two can be
+collected in one tick.
+
+Taking one away takes its handler from the screen, and the Banner with the
+last ending, and the Scoreboard with the bar it sat in (see "Taking a verb
+away").
+
+Played in a browser on Collector: the score shows and counts, the Hero
+goes and the screen says GAME OVER. YOU WIN is checked by a test that
+plays the game, two gems taken in one tick.
+
+OPEN:
+
+- **The game goes on after it ends.** The Bat still flies and a Hero that
+  has won can still be hurt. Goals stops nothing, by design: what stopping
+  means differs by game. The mode wants one answer, and has none.
+- **Nothing starts the game again** but Restart over the preview.
+- **An ending is the whole game's.** The last Gem of one scene wins the
+  game though another scene holds more. It waits on an order of scenes and
+  "go to the next scene".
+- **One of each.** The game is won by one kind and lost by one kind.
+- **The Banner is white words with nothing behind them.** It reads on
+  Collector's dark floor and would not on a pale one.
+- **The words are fixed.** A learner cannot change what the Banner says
+  until the events tier, or the full lab.
 
 ## Taking a verb away
 
@@ -396,6 +446,11 @@ A handler is taken out only where it is, block for block, what the
 enhancement writes. One changed since is the learner's and stays. That
 cannot happen in the mode, and matters when the project is opened in the
 full editor after graduating.
+
+The game's verbs are taken from the Main Screen the same way. What one
+writes there is a placement, the region of the layout it is docked in, a
+handler and a camera's aim. The screen with nothing on it is the screen
+with only its Viewports.
 
 The files an enhancement brought stay: its rules, and an actor such as the
 Speech Bubble. A rule nobody elects does nothing, and another actor may
@@ -521,9 +576,10 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
    - OPEN: painting one. The image editor is another page, and the mode
      has no way to it and back.
    - OPEN: words for numbers (slow, medium, fast).
-   - OPEN: Shoots and Shows the score. Shoots asks what to shoot, which
-     wants a sentence of its own; the scoreboard is the game's, not an
-     actor's, and has no card to sit on.
+   - BUILT: the game's card, with Shows the score and the two endings.
+     See "The game's card".
+   - OPEN: Shoots. It asks what to shoot, which wants a sentence of its
+     own.
    - OPEN: Has health and Hurts what it touches share one picture.
    - BUILT, in part: New actor, under the card, opens the lab's Actor
      Creator for a game's actor, and the one made is in hand.
