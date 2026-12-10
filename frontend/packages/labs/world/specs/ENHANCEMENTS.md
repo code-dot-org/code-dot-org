@@ -533,6 +533,81 @@ wants both; a wall wants only the second, and a cloud platform you jump up
 through wants only the first. The Ground the library ships elects exactly this
 pair.
 
+## Saying things, in a bubble
+
+    actors/<target>.actor    use trait ⟨Speech#Speaks⟩
+                             define property ⟨speech bubble⟩ (actor)
+
+                             when ⟨this actor⟩ is created:
+                               add actor ⟨Speech Bubble⟩ as ⟨bubble⟩ do:
+                                 set opacity of ⟨bubble⟩ to 0
+                                 set parent of ⟨bubble⟩ to ⟨this actor⟩
+                                 set ⟨speech bubble⟩ of ⟨this actor⟩ to ⟨bubble⟩
+
+                             when ⟨this actor⟩ starts saying:
+                               set text of ⟨speech bubble⟩ to ⟨saying⟩
+                               set height of ⟨speech bubble⟩ to fit the words
+                               set opacity of ⟨speech bubble⟩ to 1
+
+                             when ⟨this actor⟩ stops saying:
+                               set opacity of ⟨speech bubble⟩ to 0
+
+What Sprite Lab calls `say`. BUILT, December 2026, for the starter mode
+(specs/STARTER_MODE_PLAN.md) and offered to everybody.
+
+**The Health enhancement's shape**: the actor brings a companion when it is
+created, remembers it in a property of its own, and fills it in its own code.
+
+**The wait is the rule's.** Nothing in the engine pauses, so `make ⟨actor⟩
+say ⟨words⟩ for ⟨seconds⟩ seconds` writes the words and a time to stop at.
+The Speech rule's step compares the clock each frame and raises `stops
+saying`. Saying something else meanwhile replaces the words and raises
+`starts saying` again, with no `stops saying` between. No words is silence.
+
+**The rule draws nothing.** A rule cannot add an actor. It raises two events
+and the project answers them: here with a bubble, elsewhere with a caption or
+a sound.
+
+**The bubble is the actor's child, and level.** A child is in its parent's
+space and goes when its parent goes, which a bubble wants. A child also turns
+and grows with its parent, which it does not: over a spinning coin it spun.
+So the Speech Bubble elects `Shows Speech`, the rule's second trait, whose
+step sets its turn to 0, its scale to 1 and its place to over its parent's
+head, each frame, in the world's terms. The engine works those back into the
+parent's frame. The place is half the parent's drawn height up, half the
+bubble's own, and a gap, so the bubble's foot stays put as it grows.
+
+**The size is a guess.** Nothing measures drawn text from blocks, so the
+handler takes a letter to be 6 wide. A short line gets a bubble as wide as
+its words, no narrower than 36; a long one gets the widest, 120, and a line
+for every eighteen letters. A sentence of long or wide words can run over.
+OPEN: a measured size wants a `size of ⟨words⟩ at ⟨width⟩` block, which
+nothing else has asked for yet.
+
+**The tail is a triangle**, its point toward the speaker. `draw triangle`
+was added to the drawing blocks for it, as a block any drawing can use. It
+is filled with no outline over the panel's edge, and its two sloping sides
+are then drawn as lines from that edge: an outlined triangle's corners stood
+proud of the edge.
+
+**It is kept in view, as a best effort.** The same step looks for the first
+camera whose view holds the speaker and keeps the bubble inside that view. A
+bubble at a side edge slides inward and its tail slides back along it, so the
+tail still points at the speaker. A bubble with no room above goes under the
+speaker with its tail on top. The rule says where the tail is in two
+properties of `Shows Speech`, `tail at` and `tail side`, and the bubble's
+drawing reads them.
+
+What "best effort" leaves out, all OPEN:
+
+- A view is taken as level and unzoomed. A rule cannot read a camera's zoom,
+  and the step does not turn the view's rectangle. Under a zoomed or turned
+  camera the bubble can still be cut.
+- With several Viewports onto the World, the first camera that sees the
+  speaker decides. The bubble may be cut in another.
+- A speaker no camera sees gets its bubble where it would be anyway.
+- Two speakers closer than their bubbles are wide overlap.
+
 ## How to write one
 
 This document is the design: what an enhancement is, which ideas earn a row,

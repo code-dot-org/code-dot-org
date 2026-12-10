@@ -47,6 +47,7 @@ import {
   collectRule,
   collisionsRule,
   conversationRule,
+  speechRule,
   dragRule,
   driveRule,
   expiresRule,
@@ -259,6 +260,7 @@ export const ALL_STOCK_SOURCES: Record<string, string> = {
   // way Input does, rather than through another rule's events.
   'rules/tabNavigation': tabNavigationRule,
   'rules/conversation': conversationRule,
+  'rules/speech': speechRule,
   'rules/score': scoreRule,
   'rules/goals': goalsRule,
   'rules/history': historyRule,

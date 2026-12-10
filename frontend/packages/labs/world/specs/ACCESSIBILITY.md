@@ -855,6 +855,16 @@ themes. Not seen with a screen reader.
 - **Untested**: no screen reader; seen by mouse, unit tests and a headless
   browser.
 
+- **Speech Bubbles** (specs/ENHANCEMENTS.md, "Saying things, in a
+  bubble"). What an actor says is drawn text on the game's canvas and is
+  said to nobody: no live region carries it, so a screen reader's user
+  does not learn that anything was said. The Speech Box has the same gap.
+  A bubble lasts the seconds it is given and cannot be held open or read
+  again, which fails a slow reader; nothing pauses or repeats it. It is
+  kept inside the view where the camera is level and unzoomed, and can be
+  cut off otherwise. Its ink
+  on its paper is #1c1c28 on #ffffff, which passes for contrast.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

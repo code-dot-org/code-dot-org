@@ -56,6 +56,7 @@ const RULES = [
   'score',
   'patrol',
   'conversation',
+  'speech',
   'camera',
   'cameraFollow',
   'cameraEase',

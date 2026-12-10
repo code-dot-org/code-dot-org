@@ -81,6 +81,7 @@ import {jetpackEnhancement} from './jetpack';
 import {patrolsEnhancement} from './patrols';
 import {platformerControlsEnhancement} from './platformerControls';
 import {ridesEnhancement} from './rides';
+import {saysThingsEnhancement} from './saysThings';
 import {scoreboardEnhancement} from './scoreboard';
 import {shootsEnhancement} from './shoots';
 import {shootsAtEnhancement} from './shootsAt';
@@ -302,6 +303,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       // total cannot give back.
       carriesThingsEnhancement,
       canBeCarriedEnhancement,
+      saysThingsEnhancement,
       typesOutTextEnhancement,
     ],
   },
@@ -356,6 +358,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
  * a new one is a choice made rather than a default taken.
  */
 const PURPOSES: Readonly<Record<string, OfferedTo>> = {
+  'says-things': 'both',
   typesOutText: 'interface',
   scoreboard: 'both',
 };

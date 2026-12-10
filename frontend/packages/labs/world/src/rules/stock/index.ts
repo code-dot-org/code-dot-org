@@ -48,6 +48,7 @@ import {prowlingRule} from './prowling';
 import {scoreRule} from './score';
 import {solidRule} from './solid';
 import {spawnerRule} from './spawner';
+import {speechRule} from './speech';
 import {steeringRule} from './steering';
 import {surfacesRule} from './surfaces';
 import {switchesRule} from './switches';
@@ -240,6 +241,16 @@ export const STOCK_RULES: readonly StockRule[] = [
       'Keeps a place in a script and moves through it. It raises an event each time it moves, so the project decides what each line is — a portrait, a sound, a question — and `go to line` is how a choice sends the talk somewhere else.',
     provides: ['Has a Conversation'],
     contents: conversationRule,
+  },
+  {
+    id: 'speech',
+    name: 'Speech',
+    for: 'both',
+    ability: 'Speaks',
+    description:
+      'Holds the words an actor is saying and how long for. "make \u2026 say" starts it, and the rule raises "starts saying" and "stops saying" \u2014 it draws nothing, so a bubble or a caption is whatever answers those. The Speech Bubble enhancement answers them with a bubble over the actor.',
+    provides: ['Speaks'],
+    contents: speechRule,
   },
   {
     id: 'score',
@@ -635,5 +646,6 @@ export {
   turnsRule,
   gridRule,
   conversationRule,
+  speechRule,
   inventoryRule,
 };

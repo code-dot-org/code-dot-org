@@ -42,6 +42,7 @@ import {prowlingDemo} from './prowling';
 import {scoreDemo} from './score';
 import {solidDemo} from './solid';
 import {spawnerDemo} from './spawner';
+import {speechDemo} from './speech';
 import {steeringDemo} from './steering';
 import {surfacesDemo} from './surfaces';
 import {switchesDemo} from './switches';
@@ -70,6 +71,7 @@ export const RULE_DEMOS: Readonly<Record<string, RuleDemo>> = {
   time: timeDemo,
   spawner: spawnerDemo,
   conversation: conversationDemo,
+  speech: speechDemo,
   score: scoreDemo,
   goals: goalsDemo,
   history: historyDemo,

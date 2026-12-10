@@ -29,6 +29,7 @@ import {scrollViewActor} from './scrollView';
 import {shotActor} from './shot';
 import {sliderActor} from './slider';
 import {speechBoxActor} from './speechBox';
+import {speechBubbleActor} from './speechBubble';
 import {textAreaActor} from './textArea';
 import {textInputActor} from './textInput';
 import {toggleActor} from './toggle';
@@ -243,6 +244,17 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     requires: ['Time'],
     actors: ['label'],
     contents: speechBoxActor,
+  },
+  {
+    id: 'speechBubble',
+    for: 'interface',
+    name: 'Speech Bubble',
+    description:
+      'A small bubble of words with a stub pointing down, for over an actor\u2019s head. It has no code: \u201cSays things\u201d in Enhance gives an actor one of its own and shows what the actor says in it.',
+    // Speech for staying over its speaker, and the Label it IS.
+    requires: ['Speech'],
+    actors: ['label'],
+    contents: speechBubbleActor,
   },
   {
     id: 'panel',

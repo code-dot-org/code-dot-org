@@ -195,7 +195,7 @@ About twenty, in one flat list with no drawers.
 
 - Move: move ⟨steps⟩ ⟨direction⟩, go to ⟨place on the stage⟩, turn.
 - Look: set picture, play animation, show, hide, set size.
-- Say: show words over the actor for a moment (missing; see below).
+- Say: show words over the actor for a moment (the Speech rule's block).
 - Sound: play sound (`world_play_sound`).
 - Things: make a ⟨kind⟩ here, remove this actor.
 - Score: add ⟨n⟩ to the score.
@@ -359,10 +359,10 @@ Missing, each checked against the code:
    (`needsRules`); events do not.
 5. **Words for numbers.** Slow, medium and fast over a speed, per
    enhancement choice.
-6. **Say.** Sprite Lab's most used block. The lab has the Speech Box, an
-   interface actor with a subject, and no "say ⟨words⟩ for a moment" on an
-   actor. A stock enhancement could add one from existing parts; to be
-   assessed.
+6. ~~**Say.**~~ BUILT, December 2026: the Speech rule, the Speech Bubble
+   and the "Says things in a bubble" enhancement (specs/ENHANCEMENTS.md).
+   `make ⟨actor⟩ say ⟨words⟩ for ⟨seconds⟩ seconds` is the block. The mode
+   still has to offer it with the actor and the seconds filled in.
 7. **Wait.** No block pauses a stack. A timer and a second handler is the
    lab's answer and is too much for this tier. To be assessed; it may be a
    reason to leave waiting out.
@@ -406,8 +406,8 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
 2. Reading a verb back, then the card with Looks like and Can: the
    **verbs** tier.
 3. Events that bring their traits, the When list, the flat toolbox: the
-   **events** tier, without Say and Wait.
-4. Say and Wait, each after its own assessment. Story waits on Say.
+   **events** tier, without Wait.
+4. Wait, after its own assessment. Say is built.
 5. The second catalogue, grants that are rows of the card, and a project
    carried between lessons.
 6. One path, Collector, written end to end and tried with learners of the

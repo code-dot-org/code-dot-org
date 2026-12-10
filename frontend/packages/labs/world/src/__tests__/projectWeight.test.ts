@@ -137,7 +137,7 @@ describe('what the references stand for', () => {
   });
 
   it('has a library that no longer sets a ceiling on a project', () => {
-    // 45 rules. This used to be "the reason the ceiling rises every time a
+    // 47 rules. This used to be "the reason the ceiling rises every time a
     // rule is added", because a project copied from it. It does not any more:
     // what a project holds is one line per rule, so the shelf can grow without
     // a project growing with it. The number is kept because it is still what
@@ -146,7 +146,7 @@ describe('what the references stand for', () => {
     // Screens went when screens were built in (specs/SCREEN_STACK_PLAN.md).
     const shelf = STOCK_RULES.map(rule => bytes(rule.contents));
 
-    expect(shelf).toHaveLength(46);
-    expect(shelf.reduce((sum, one) => sum + one, 0)).toBeLessThan(3_000_000);
+    expect(shelf).toHaveLength(47);
+    expect(shelf.reduce((sum, one) => sum + one, 0)).toBeLessThan(3_250_000);
   });
 });

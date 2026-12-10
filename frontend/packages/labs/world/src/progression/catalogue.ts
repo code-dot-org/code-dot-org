@@ -2513,6 +2513,8 @@ export const TILES: readonly Tile[] = [
     requires: ['memory/world-state', 'look/drawing'],
     unlocks: [
       {kind: 'actor', id: 'speechBox'},
+      {kind: 'rule', id: 'speech'},
+      {kind: 'actor', id: 'speechBubble'},
       {kind: 'block', type: 'world_draw_paragraph'},
     ],
     check: {
