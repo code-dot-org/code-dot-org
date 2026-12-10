@@ -1182,9 +1182,20 @@ export default class P5Lab {
    *         loading the game.
    */
   onP5Preload() {
-    this.preloadLabAssets()
-      .then(() => this.runPreloadEventHandler_())
-      .then(() => this.p5Wrapper.notifyPreloadPhaseComplete());
+    const p5 = this.p5Wrapper.p5;
+    // A p5 removed before the page finished loading still starts once it has.
+    if (!p5) {
+      return false;
+    }
+    this.preloadLabAssets().then(() => {
+      // reset() removes p5, and a later run makes another one.
+      if (this.p5Wrapper.p5 !== p5) {
+        return;
+      }
+      return this.runPreloadEventHandler_().then(() =>
+        this.p5Wrapper.notifyPreloadPhaseComplete()
+      );
+    });
     return false;
   }
 
