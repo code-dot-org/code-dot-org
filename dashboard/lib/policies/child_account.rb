@@ -142,6 +142,7 @@ class Policies::ChildAccount
   end
 
   def self.personal_account_linking_enabled?(user, request_in_usa:)
+    return true if user.student? && !Policies::User.personal_account?(user)
     return false if user.student? && request_in_usa && user.country_code.nil?
 
     can_link_new_personal_account?(user) && !partially_locked_out?(user)
