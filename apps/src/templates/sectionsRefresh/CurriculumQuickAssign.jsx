@@ -74,6 +74,7 @@ export default function CurriculumQuickAssign({
   const [isLoading, setIsLoading] = useState(true);
   const [isSelectionAvailableInLocale, setIsSelectionAvailableInLocale] =
     useState(true);
+  const [recommendedCourses, setRecommendedCourses] = useState(null);
 
   const participantType = isNewSection
     ? queryParams('participantType')
@@ -98,6 +99,13 @@ export default function CurriculumQuickAssign({
       .then(response => response.json())
       .then(data => setCourseOfferings(data));
   }, [participantType]);
+
+  useEffect(() => {
+    if (!showAiAssignRecommendations) return;
+    fetch('/course_offerings/recommended_course_offerings')
+      .then(response => response.json())
+      .then(data => setRecommendedCourses(data));
+  }, [showAiAssignRecommendations]);
 
   useEffect(() => {
     // Filter the offerings based on the filters provided
@@ -374,7 +382,12 @@ export default function CurriculumQuickAssign({
               {i18n.assignCurriculum()}
             </Typography>
             {showAiAssignRecommendations && (
-              <div>We recommend assigning curriculum focused on AI.</div>
+              <div>
+                Recommended Courses:
+                {recommendedCourses?.map(course => (
+                  <div key={course.key}>{course.display_name}</div>
+                ))}
+              </div>
             )}
             <Typography variant="body2" gutterBottom>
               {i18n.useDropdownMessage()}

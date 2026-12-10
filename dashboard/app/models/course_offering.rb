@@ -88,6 +88,8 @@ class CourseOffering < ApplicationRecord
     'K5 Workshops': 'https://code.org/professional-development-workshops',
     '6-12 Workshops': 'https://code.org/apply',
   }
+  # Default for the DCDO flag curriculum-quick-assign-recs-keys.
+  QUICK_ASSIGN_RECOMMENDED_KEYS = %w[ai-foundations-year1 ai-discoveries k5-ai-data].freeze
 
   # Subdirectory paths for course offering files, relative to root_path
   COURSE_OFFERING_DIRECTORY = 'config/course_offerings'
@@ -243,6 +245,14 @@ class CourseOffering < ApplicationRecord
   # - For students (associated unit group or unit 'participant_audience' setting is student)
   def self.assignable_published_for_students_course_offerings
     all_course_offerings.select {|co| co.assignable? && co.any_version_is_in_published_state? && co.get_participant_audience == 'student'}
+  end
+
+  # Keys missing from the catalog's offerings are dropped, so an invalid key in the DCDO flag
+  #  hides just that one card, instead of breaking the wholelist.
+  def self.quick_assign_recommended_course_offerings
+    keys = DCDO.get('curriculum-quick-assign-recs-keys', QUICK_ASSIGN_RECOMMENDED_KEYS)
+    offerings_by_key = assignable_published_for_students_course_offerings.index_by(&:key)
+    Array(keys).filter_map {|key| offerings_by_key[key]}
   end
 
   def self.assignable_course_offerings(user)
