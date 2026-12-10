@@ -27,8 +27,12 @@ module ImageLib
       params[:foreground_blob]
     )
     background.geometry('154x154+0+0')
+    # ImageMagick versions disagree by a pixel on where the center is.
+    left = (background.width / 2) - (foreground.width / 2)
+    top = (background.height / 2) - (foreground.height / 2)
     background.composite(foreground) do |c|
-      c.gravity('Center')
+      c.gravity('NorthWest')
+      c.geometry(format('%+d%+d', left, top))
       c.compose('Over')
     end
   ensure
