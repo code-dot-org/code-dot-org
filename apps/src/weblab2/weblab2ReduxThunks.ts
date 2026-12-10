@@ -106,9 +106,6 @@ export const acceptAiTutorVersion = createAsyncThunk<
       ...sources,
       source: updatedSource,
     };
-    const versionIdBeforeSave = Lab2Registry.getInstance()
-      .getProjectManager()
-      ?.getCurrentVersionId();
     // Save sources before AI Tutor version if there were any changes to the project since the last saved version.
     await thunkAPI.dispatch(
       setAndSaveProjectSources(
@@ -117,6 +114,9 @@ export const acceptAiTutorVersion = createAsyncThunk<
         /* forceNewVersion */ true
       )
     );
+    const versionIdBeforeAiTutorSave = Lab2Registry.getInstance()
+      .getProjectManager()
+      ?.getCurrentVersionId();
     // Save AI Tutor version sources.
     await thunkAPI.dispatch(
       setAndSaveProjectSources(
@@ -140,9 +140,9 @@ export const acceptAiTutorVersion = createAsyncThunk<
     }
     const newVersionId = projectManager.getCurrentVersionId();
     const aiSavedCommentDescription = AI_SAVED_COMMENT + commitDescription;
-    // Post only if the saves created a new version; otherwise the current
-    // version may already have a comment.
-    if (newVersionId && newVersionId !== versionIdBeforeSave) {
+    // Post only if the AI Tutor version was saved; otherwise the current
+    // version may already have a comment, or not hold the tutor's change.
+    if (newVersionId && newVersionId !== versionIdBeforeAiTutorSave) {
       const payload = {
         storage_id: channelId,
         version_id: newVersionId,

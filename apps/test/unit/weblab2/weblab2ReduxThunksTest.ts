@@ -81,6 +81,22 @@ describe('acceptAiTutorVersion', () => {
     expect(JSON.parse(body).version_id).toBe('after');
   });
 
+  it('does not comment when only the save before the tutor change wrote', async () => {
+    // Entry n is the version after n saves: the first writes v1, the second
+    // writes nothing.
+    const versionAfterSaves = ['v0', 'v1', 'v1'];
+    mockProjectManager = {
+      getCurrentVersionId: jest.fn(
+        () => versionAfterSaves[mockSetAndSaveProjectSources.mock.calls.length]
+      ),
+      setForceNewVersion: jest.fn(),
+    };
+
+    await accept();
+
+    expect(HttpClient.post).not.toHaveBeenCalled();
+  });
+
   it('does not comment when the saves wrote no version', async () => {
     mockProjectManager = {
       getCurrentVersionId: jest.fn().mockReturnValue('before'),
