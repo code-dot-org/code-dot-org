@@ -2813,6 +2813,28 @@ class ScriptLevelsControllerTest < ActionController::TestCase
     assert_equal 'student answer', responses.first.first.level_source.data
   end
 
+  test 'summary view embeds the section student count' do
+    level = create(:free_response)
+    unit = create(:script, :in_single_unit_course)
+    lesson_group = create(:lesson_group, script: unit)
+    lesson = create(:lesson, script: unit, lesson_group: lesson_group, absolute_position: 1, relative_position: '1')
+    script_level = create(:script_level, script: unit, lesson: lesson, levels: [level])
+
+    sign_in @teacher
+    get :show, params: {
+      course_course_name: unit.reload.original_unit_group.name,
+      unit_position: 1,
+      lesson_position: 1,
+      id: script_level.position,
+      view: 'summary',
+      section_id: @section.id
+    }
+    assert_response :success
+
+    summary = JSON.parse(css_select('script[data-summary]').first['data-summary'])
+    assert_equal @section.students.count, summary['student_count']
+  end
+
   # Teacher-only content gating. Two consumers of a level's teacher_markdown
   # defer to Policies::InlineAnswer.visible_for_script_level?: LevelsHelper
   # sets appOptions['teacherMarkdown'] at the top level of the options hash,

@@ -79,6 +79,20 @@ describe('SummaryResponses', () => {
     expect(screen.getAllByRole('option')).toHaveLength(2);
   });
 
+  it('counts students from scriptData before the roster has loaded', () => {
+    renderDefault(
+      {
+        teacherSections: {
+          ...INITIAL_STATE.teacherSections,
+          selectedStudents: [],
+        },
+      },
+      {student_count: 3}
+    );
+
+    screen.getByText('1/3 students answered');
+  });
+
   it('does not render response counter/text if no section selected', () => {
     renderDefault({
       teacherSections: {
