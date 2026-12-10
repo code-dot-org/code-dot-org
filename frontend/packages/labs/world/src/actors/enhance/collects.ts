@@ -1,84 +1,32 @@
-// "Collects things, and scores for them" — what the starter's player does, in
-// one act.
+// "Collects things": an actor that takes whatever it touches that says it
+// can be taken (`enhance/canBeCollected` is the other end).
 //
-// Two halves that are useless apart. `Collects` is what makes an actor able to
-// take a Coin: the coin already declares `Can Be Collected` and nothing
-// happens until something can do the collecting. And taking one is worth
-// nothing until a handler says what it is worth — collection knows nothing
-// about scoring and scoring knows nothing about coins, which is the whole
-// point of both rules and the reason the wiring belongs to the project
-// (`actors/stock/coin` says the same thing from the coin's side).
-//
-// WHAT IT WRITES, all of it in the actor:
-//
-//   actors/<target>.actor    use trait ⟨Collection#Collects⟩
-//
-//                            when ⟨this actor⟩ collects ⟨any⟩:
-//                              add ⟨10⟩ to the score
-//
-// TEN, WITHOUT ASKING, and the number is the starter's own. A shelf that
-// stopped to ask would be asking about the one thing already sitting in the
-// learner's file in a block they can read and change — which is what an
-// enhancement is FOR: work they could have done by hand, done for them, left
-// where they can edit it.
-//
-// THE SCORE IS THE WORLD'S, not the actor's: `add to the score` is a world
-// action, so two players collecting add to one number. That is what a score
-// is, and a game that wants one each wants a property of its own.
+// THE TRAIT AND NOTHING ELSE. What taking one is worth, or sounds like, is a
+// handler of `collects` or of the item's `is collected by`, and is the
+// learner's to write. This once wrote `add ⟨10⟩ to the score` there for
+// them. It was taken out (2026-12-10): collecting is not scoring, and a
+// handler nobody asked for is one a learner on a starter level cannot see.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
-import type {ActorData} from '../actorData';
-
 import {actorAt, editActor, importRules} from './actorPatch';
 import type {Enhancement, EnhanceTarget} from './enhancements';
-import {addRoot, electTraits, hasRoot, wears, type BlockJson} from './patch';
+import {electTraits, wears} from './patch';
 
 const COLLECTS = 'Collection#CollectsTrait';
-/** `when ⟨…⟩ collects ⟨any⟩` — the event the Collection rule raises. */
-const COLLECTS_HAT = 'world_on_Collection_CollectsEvent';
-/** What one thing is worth, which is what the starter says a coin is worth. */
-const WORTH = 10;
-
-/** `when ⟨this actor⟩ collects ⟨any⟩: add ten to the score`. */
-const handler = (): BlockJson => ({
-  type: COLLECTS_HAT,
-  next: {
-    block: {
-      type: 'world_do_Scoring_AddToTheScoreAction',
-      inputs: {
-        VALUE: {block: {type: 'math_number', fields: {NUM: WORTH}}},
-      },
-    },
-  },
-});
-
-/** Whether this actor already scores for what it takes. */
-const scores = (data: ActorData | undefined): boolean =>
-  hasRoot(data, block => block.type === COLLECTS_HAT);
 
 export const collectsEnhancement: Enhancement = {
   id: 'collects',
-  // The ACTOR's: the trait and the handler both land in its own file, and what
-  // it collects is whatever declares itself collectable.
   subject: 'actor',
-  name: 'Collects things, and scores for them',
+  name: 'Collects things',
   description:
-    'Lets this actor pick up anything that can be collected — a Coin, say — and adds ten to the score each time it does. The ten is a block in its file, so change it to whatever a coin is worth in your game.',
-  brings: ['Collects Things', 'Keeps Score'],
+    'Lets this actor pick up anything that can be collected, a Coin, say, by touching it. What happens then is yours to say: handle “collects” in this actor, or “is collected by” in the thing taken, to add to the score or play a sound.',
+  brings: ['Collects Things'],
   applied(source: MultiFileSource, target: EnhanceTarget) {
-    const actor = actorAt(source, target);
-    return wears(actor, COLLECTS) && scores(actor);
+    return wears(actorAt(source, target), COLLECTS);
   },
   apply(source: MultiFileSource, target: EnhanceTarget) {
-    const current = importRules(source, ['Collection', 'Scoring']);
-
-    return editActor(current, target, data => {
-      let next = electTraits(data, [COLLECTS]);
-      if (!scores(next)) {
-        next = addRoot(next, handler());
-      }
-      return next;
-    });
+    const current = importRules(source, ['Collection']);
+    return editActor(current, target, data => electTraits(data, [COLLECTS]));
   },
 };

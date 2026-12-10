@@ -276,24 +276,21 @@ ordering is no longer something to get right.
 
 ## The pair: collecting, and the number it adds up to
 
-The starter's own wiring, which every project that keeps a score writes again.
-Two enhancements, one of each subject, and neither is worth much alone.
+Two enhancements, one of each subject, and the handler between them is the
+learner's.
 
-**Collects things, and scores for them** (an actor's):
+**Collects things** (an actor's):
 
     actors/<target>.actor    use trait ⟨Collection#Collects⟩
-                             when ⟨this actor⟩ collects ⟨any⟩:
-                               add ⟨10⟩ to the score
 
-`Collects` is what lets an actor take a Coin — the coin already declares `Can
-Be Collected`, and nothing happens until something can do the collecting. And
-taking one is worth nothing until a handler says what it is worth: collection
-knows nothing about scoring and scoring knows nothing about coins, which is why
-the line between them belongs to the project.
+`Collects` is what lets an actor take a Coin. The coin declares `Can Be
+Collected`, and nothing happens until something can do the collecting.
 
-**Ten, without asking.** The number is the starter's own, and it lands in a
-block in the learner's file that they can read and change. A shelf that stopped
-to ask would be asking about the one thing already in front of them.
+**It writes no handler.** Until 2026-12-10 it also wrote `when ⟨this actor⟩
+collects ⟨any⟩: add ⟨10⟩ to the score`. That was taken out: collecting is
+not scoring, and what taking a thing is worth, or sounds like, is a handler
+the learner writes, of `collects` here or of `is collected by` in the thing
+taken. The scoreboard below shows a score that such a handler moves.
 
 **A scoreboard** (the game's):
 

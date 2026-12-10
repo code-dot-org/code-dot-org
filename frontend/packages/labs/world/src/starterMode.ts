@@ -65,7 +65,7 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   {
     id: 'platformer-controls',
     sentence: 'Walks and jumps',
-    about: 'Left and right to walk. Up to jump.',
+    about: 'Left and right to walk. Space to jump.',
     demo: 'jump',
   },
   {
@@ -76,14 +76,14 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   },
   {
     id: 'holds-things-up',
-    sentence: 'Is solid ground',
-    about: 'Things land on it and cannot go through it.',
+    sentence: 'Is a wall or a floor',
+    about: 'Nothing goes through it, and things can stand on it.',
     demo: 'solid',
   },
   {
     id: 'collects',
     sentence: 'Collects things',
-    about: 'It picks up what it touches and scores points.',
+    about: 'It picks up what it touches that can be picked up.',
     demo: 'collect',
   },
   {

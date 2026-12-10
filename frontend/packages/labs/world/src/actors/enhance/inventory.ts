@@ -32,7 +32,7 @@ export const carriesThingsEnhancement: Enhancement = {
   subject: 'actor',
   name: 'Has a bag to put things in',
   description:
-    'Gives this actor a bag: it picks up what it touches, holds it, and can spend it later — a key that opens one door and is then gone, a potion that is drunk. Different from “Collects things, and scores for them”, which keeps a running total that only ever goes up. The thing it picks up is told it may be carried, which is a line in ITS file.',
+    'Gives this actor a bag: it picks up what it touches, holds it, and can spend it later — a key that opens one door and is then gone, a potion that is drunk. Different from “Collects things”, where what is taken is gone. The thing it picks up is told it may be carried, which is a line in ITS file.',
   brings: ['Carries', 'Can Be Carried, on the thing'],
   asks: {
     label: 'Picking up',
@@ -68,7 +68,7 @@ export const canBeCarriedEnhancement: Enhancement = {
   subject: 'actor',
   name: 'Can be picked up and carried',
   description:
-    'Lets this actor be put in somebody’s bag: touched, taken, held, and spent later. It names no carrier, so whoever has a bag can pick it up. Different from “Collects things, and scores for them”, where what is picked up becomes a number and cannot be put back down.',
+    'Lets this actor be put in somebody’s bag: touched, taken, held, and spent later. It names no carrier, so whoever has a bag can pick it up. Different from “Can be collected”, where what is picked up is gone and cannot be put back down.',
   brings: ['Can Be Carried'],
   applied(source: MultiFileSource, target: EnhanceTarget) {
     const actor = actorAt(source, target);

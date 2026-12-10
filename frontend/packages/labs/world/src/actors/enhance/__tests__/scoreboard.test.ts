@@ -13,7 +13,9 @@ import {WORLD_SCENARIOS} from '../../../fixtures/scenarios';
 import {fileIdAt, projectFiles, refAt} from '../../../runtime/projectFiles';
 import {importStockActor} from '../../importStockActor';
 import {stockActorById} from '../../stock';
+import {editActor, importRules} from '../actorPatch';
 import {enhanceWith, type EnhanceTarget} from '../enhancements';
+import {addRoot} from '../patch';
 import {boardPath, scoreboardEnhancement} from '../scoreboard';
 
 const GAME = {kind: 'game' as const, path: 'screens/main', name: 'My Game'};
@@ -109,6 +111,20 @@ describe('the scoreboard enhancement, as edits', () => {
   });
 });
 
+/** `when this actor collects: add ten to the score`, as a learner writes it. */
+const scoring = (source: ReturnType<typeof withActors>) =>
+  editActor(importRules(source, ['Scoring']), PLAYER, data =>
+    addRoot(data, {
+      type: 'world_on_Collection_CollectsEvent',
+      next: {
+        block: {
+          type: 'world_do_Scoring_AddToTheScoreAction',
+          inputs: {VALUE: {block: {type: 'math_number', fields: {NUM: 10}}}},
+        },
+      },
+    }),
+  );
+
 describe('the pair, played', () => {
   const place = (type: string, id: string, x: number, y: number) => ({
     type,
@@ -118,7 +134,7 @@ describe('the pair, played', () => {
 
   /** A player standing on a coin, on the map, with a scoreboard watching. */
   const game = () => {
-    let source = enhance(withActors(), PLAYER, 'collects');
+    let source = scoring(enhance(withActors(), PLAYER, 'collects'));
     source = enhance(source, GAME, 'scoreboard');
     const mapId = fileIdAt(source, 'maps/main.map')!;
     const map = JSON.parse(source.files[mapId].contents);

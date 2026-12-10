@@ -6,6 +6,7 @@ import {describe, expect, it} from 'vitest';
 import {compileProject} from '../../__tests__/support/compileProject';
 import {purposeOf} from '../../actors/actorPurpose';
 import {PositionProperty} from '../../engine';
+import {keyName} from '../../engine/core/keys';
 import {starterVerbsFor, withStarterVerb} from '../../mapEditor/starterVerbs';
 import {filePath, projectFiles} from '../../runtime/projectFiles';
 import {COLLECTOR_SOURCE} from '../collector';
@@ -50,6 +51,31 @@ describe('Collector', () => {
       expect(verbs.length, one.name).toBeGreaterThan(5);
     }
   });
+
+  it('lets a Hero that walks and jumps jump from the wall it lands on', async () => {
+    const source = withStarterVerb(
+      COLLECTOR_SOURCE,
+      HERO,
+      'platformer-controls',
+    );
+    const {world} = await compileProject(projectFiles(source));
+    const hero = [...world.actors].find(actor => actor.id === 'hero')!;
+    const play = (frames: number, keys: string[] = []) => {
+      for (let frame = 0; frame < frames; frame++) {
+        world.setInput(keys.map(keyName));
+        world.tick(1 / 60);
+      }
+    };
+    play(180);
+    const floor = hero.get(PositionProperty).y;
+    play(1, [' ']);
+    let highest = floor;
+    for (let frame = 0; frame < 60; frame++) {
+      play(1);
+      highest = Math.min(highest, hero.get(PositionProperty).y);
+    }
+    expect(highest).toBeLessThan(floor - 8);
+  }, 60000);
 
   it('stands still as it is given', async () => {
     const {world} = await compileProject(projectFiles(COLLECTOR_SOURCE));

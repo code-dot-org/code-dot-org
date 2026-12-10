@@ -13,7 +13,9 @@ import {EMPTY_APP_PROJECT} from '../../../fixtures/scenarios';
 import {fileIdAt, projectFiles} from '../../../runtime/projectFiles';
 import {importStockActor} from '../../importStockActor';
 import {stockActorById} from '../../stock';
+import {editActor, importRules} from '../actorPatch';
 import {collectsEnhancement} from '../collects';
+import {addRoot} from '../patch';
 
 const PLAYER = {
   kind: 'actor' as const,
@@ -35,17 +37,29 @@ const at = (source: ReturnType<typeof withActors>, path: string) => {
   return id ? source.files[id].contents : undefined;
 };
 
+/** `when this actor collects: add ten to the score`, as a learner writes it. */
+const scoring = (source: ReturnType<typeof withActors>) =>
+  editActor(importRules(source, ['Scoring']), PLAYER, data =>
+    addRoot(data, {
+      type: 'world_on_Collection_CollectsEvent',
+      next: {
+        block: {
+          type: 'world_do_Scoring_AddToTheScoreAction',
+          inputs: {VALUE: {block: {type: 'math_number', fields: {NUM: 10}}}},
+        },
+      },
+    }),
+  );
+
 describe('the collects enhancement, as edits', () => {
-  it('gives the actor the trait and the handler that pays for it', () => {
+  it('gives the actor the trait, and no handler: taking is not scoring', () => {
+    const before = at(withActors(), 'actors/player.actor')!;
     const after = collectsEnhancement.apply(withActors(), PLAYER);
     const actor = at(after, 'actors/player.actor')!;
 
     expect(actor).toContain('Collection#CollectsTrait');
-    expect(actor).toContain('world_on_Collection_CollectsEvent');
-    expect(actor).toContain('world_do_Scoring_AddToTheScoreAction');
-    // Both rules, because neither half works alone.
+    expect(JSON.parse(actor).blocks).toEqual(JSON.parse(before).blocks);
     expect(at(after, 'rules/collect.rule')).toBeTruthy();
-    expect(at(after, 'rules/score.rule')).toBeTruthy();
   });
 
   it('does nothing the second time', () => {
@@ -68,7 +82,7 @@ describe('the collects enhancement, played', () => {
 
   /** The enhanced project, with a player standing on a coin. */
   const played = () => {
-    const source = collectsEnhancement.apply(withActors(), PLAYER);
+    const source = scoring(collectsEnhancement.apply(withActors(), PLAYER));
     const screenId = fileIdAt(source, 'screens/main.screen')!;
     const screen = JSON.parse(source.files[screenId].contents);
     // The coin where the player is, so the two touch on the first frame.
@@ -90,7 +104,7 @@ describe('the collects enhancement, played', () => {
     };
   };
 
-  it('takes the coin, and the score goes up by ten', async () => {
+  it('takes the coin, and a handler of it scores', async () => {
     const {world, modules} = await compileProject(projectFiles(played()));
     const scoring = modules['rules/score'] as unknown as {
       ScoreProperty: never;

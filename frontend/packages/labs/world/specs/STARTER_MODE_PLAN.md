@@ -157,7 +157,7 @@ From the enhancement shelf (`actors/enhance/enhancements.ts`), by group.
 | Moves with the arrow keys | `topDownControlsEnhancement`    |
 | Walks and jumps           | `platformerControlsEnhancement` |
 | Falls                     | `fallsEnhancement`              |
-| Is solid ground           | `holdsThingsUpEnhancement`      |
+| Is a wall or a floor      | `holdsThingsUpEnhancement`      |
 | Collects things           | `collectsEnhancement`           |
 | Walks back and forth      | `patrolsEnhancement`            |
 | Chases ⟨somebody⟩         | `chasesEnhancement`             |
@@ -183,6 +183,7 @@ the full lab should take the shorter sentences too is under Open.
 | When ⟨key⟩ is pressed      | Input, `presses ⟨key⟩`                               |
 | When it touches ⟨kind⟩     | Collisions, its starts-touching event                |
 | When it collects something | Collection, its collects event                       |
+| When it is collected       | Collection, `is collected by`, on the thing taken    |
 | Every ⟨n⟩ seconds          | Time, `timer fires`, with the timer set for them     |
 | When it runs out of health | Health, `runs out of health`                         |
 
@@ -343,7 +344,8 @@ themselves.
 BUILT, December 2026 (`fixtures/collector`): a project written for the
 mode, and the `starter` scenario. A walled room seen from above with a
 Hero, three Gems and a Bat. No actor has code or a verb, so nothing moves.
-One thing is written in: a Wall is solid.
+One thing is written in: a Wall is a wall or a floor, the card's verb, held
+from the start.
 
 Played through in a browser from the card alone. Hero: Moves with the
 arrow keys, Collects things, Has health. Gem: Can be picked up. Bat: Chases
@@ -357,8 +359,10 @@ answered by the game's card, below, and 5 by a verb. The rest are OPEN.
    played on.
 2. **Nothing said the game was won.** Three gems taken and the room was
    empty and silent.
-3. **The score was counted and not shown.** Collects things scores, and the
-   scoreboard is the game's, which had no card to be added from.
+3. **The score was counted and not shown.** Collects things scored then,
+   and the scoreboard is the game's, which had no card to be added from.
+   Collecting no longer scores (see Decided), so until the events tier the
+   score shown stays at 0.
 4. **The Bat is on the Hero within seconds.** Chases has one speed. This
    is the case for words for numbers (slow, medium, fast), and it is the
    first thing a child will want to change.
@@ -366,9 +370,13 @@ answered by the game's card, below, and 5 by a verb. The rest are OPEN.
    was a trait written into its file, so a second kind of treasure made
    with New actor could not be. BUILT: "Can be picked up" is a verb
    (`can-be-collected`), and the Gem starts without it.
-6. **A wall likewise.** "Is solid ground" gives a new wall what it needs,
-   but its sentence is a platformer's. Seen from above it wants to read
-   "Is a wall".
+6. **A wall was solid and not ground.** A Hero given Walks and jumps fell
+   to the wall, stood on it and could not jump: a jump is from ground, and
+   the Wall elected Solid alone. BUILT: the Wall holds the card's verb,
+   which elects both, and the verb reads "Is a wall or a floor" for a room
+   seen from above or from the side. Solid and not ground is meant, in
+   the full lab: a surface nothing may jump from. So is ground and not
+   solid: a platform jumped through from below.
 
 1, 2 and 3 were one missing idea: the GAME has things to say and the mode
 had only actors' cards.
@@ -405,8 +413,9 @@ Taking one away takes its handler from the screen, and the Banner with the
 last ending, and the Scoreboard with the bar it sat in (see "Taking a verb
 away").
 
-Played in a browser on Collector: the score shows and counts, the Hero
-goes and the screen says GAME OVER. YOU WIN is checked by a test that
+Played in a browser on Collector: the score shows, the Hero goes and the
+screen says GAME OVER. The score counted then; it no longer does without
+a handler (see Decided). YOU WIN is checked by a test that
 plays the game, two gems taken in one tick.
 
 OPEN:
@@ -616,6 +625,23 @@ Answered by the user, 2026-12-10.
 - **Several game types**, each a path, so a learner has a choice and a
   reason to come back.
 - **Graduating by upgrading a game** into the older progression.
+
+Answered by the user, 2026-12-10, after the game's card.
+
+- **Collecting does not score.** Collects things gives the trait and
+  nothing else. What happens when a thing is taken is the learner's to
+  say, under "When it is collected" or "When it collects something":
+  play a sound, add points, with the blocks the game's rules bring.
+- **Points are blocks, not a verb.** No "Awards points ⟨amount⟩" trait and
+  no amount on Can be picked up. `add ⟨n⟩ to the score` under an event.
+- **Whom a verb was told stays a list on the card**, to be changed there.
+- **What can be collected is a verb**, given to an actor, not assumed of
+  one.
+- **Solid and ground stay two traits.** Each alone has a use.
+
+So until the events tier is built, a starter game shows a score that does
+not move. That makes "When it is collected" with `add ⟨n⟩ to the score`
+the first event worth building.
 
 ## Open
 

@@ -10,8 +10,9 @@
 //   Gem    Can be picked up
 //   Bat    Chases ⟨Hero⟩, Hurts what it touches
 //
-// ONE THING IS WRITTEN IN: a Wall is solid, by one trait in its file. The
-// card's verb for it reads as a platformer's ("Is solid ground").
+// ONE THING IS WRITTEN IN: a Wall is a wall or a floor, the card's verb,
+// held from the start. Solid alone stops a Hero and is not ground, and a
+// Hero that walks and jumps cannot jump from what is not ground.
 //
 // NO CODE IN ANY ACTOR, and no interface actor in the project, so the card
 // shows the whole of every actor and the palette lists only what goes on the
@@ -115,7 +116,7 @@ export const COLLECTOR_SPEC: ProjectSpec = {
         name: 'Wall',
         for: 'game',
         sprite: 'wall.png',
-        traits: ['Solid Bodies#SolidTrait'],
+        traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
       }),
     ),
     ...starterSprites(['player', 'gem', 'bat', 'wall']),
@@ -123,8 +124,8 @@ export const COLLECTOR_SPEC: ProjectSpec = {
   open: ['main'],
 };
 
-/** The project: the spec, the rule the Wall's trait comes from, and the Viewport. */
+/** The project: the spec, the rules the Wall's traits come from, and the Viewport. */
 export const COLLECTOR_SOURCE: MultiFileSource = importStockActor(
-  importRules(buildProject(COLLECTOR_SPEC).source, ['Solid Bodies']),
+  importRules(buildProject(COLLECTOR_SPEC).source, ['Gravity', 'Solid Bodies']),
   stockActorById('viewport')!,
 ).source;
