@@ -433,6 +433,26 @@ OPEN:
 - **The words are fixed.** A learner cannot change what the Banner says
   until the events tier, or the full lab.
 
+## One workspace
+
+Decided by the user, 2026-12-10. A starter game has one workspace, the
+game's. It is not one per scene and not one per actor.
+
+- **Per game, not per scene.** A stack in a scene's own code would be
+  written again in each scene, and a second scene would score nothing
+  until it was. The Main Screen's code hears a kind wherever its actors
+  are, across scene loads.
+- **An actor's code is hidden.** What a verb writes into an actor's file is
+  not shown. Verbs are on cards; events are in the workspace.
+- **Later**: an actor's code shown read-only, and a rule opened to be read.
+  Not designed here.
+- **For one scene alone**, an event in the same workspace, `when ⟨this
+scene⟩ starts`, and no second workspace.
+
+In the full lab the opposite holds, and stays: most code is an actor's own.
+A stack that names a kind from the screen is ordinary World Lab code, so a
+starter project opens there as it is.
+
 ## Taking a verb away
 
 A learner in the full lab who regrets an enhancement opens the actor and
@@ -600,8 +620,28 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      from in the lab's words and offers the whole Enhance shelf at its
      last step, not the mode's twelve verbs.
    - OPEN: an actor cannot be renamed or removed from the project.
-3. Events that bring their traits, the When list, the flat toolbox: the
-   **events** tier, without Wait.
+3. The **events** tier: the game's code.
+   - BUILT, December 2026: Stage and Code, a toggle at the right over the
+     editor, as the full lab's Editor and Code. Code is ONE workspace for
+     the game, the Main Screen's, shown from whichever scene is on the
+     stage. A stack there names a kind, "when any ⟨Hero⟩ collects ⟨some
+     actor⟩", and is heard in every scene. See "One workspace" below.
+   - BUILT: its toolbox is two drawers, When and Do (`STARTER_BLOCKS`), an
+     allowlist of the blocks the project's rules bring.
+   - BUILT: the card's game verbs are stacks in it, since that is where
+     they write. One edited there is kept when the verb is taken away.
+   - OPEN: an event does not bring its trait or its rule. The drawers hold
+     what the project's rules already offer, so a project written for the
+     mode imports them (Collector imports Scoring).
+   - OPEN: the words are the full lab's. `subject actor`, `object actor`
+     and `some actor` want a child's words, and `remove actor` starts on
+     `this actor`, which the game's code has none of.
+   - OPEN: "Is won when every ⟨Gem⟩ is collected" reads as a filter inside
+     a count inside an `if`. It wants one block that asks the question.
+   - OPEN: `add ⟨0⟩ to the score` starts at 0. Collector has no sounds, so
+     `play sound` offers none.
+   - OPEN: `when ⟨this scene⟩ starts`, for what one scene alone does.
+   - OPEN: Wait, and the rest of "Blocks under an event".
 4. Wait, after its own assessment. Say is built.
 5. The second catalogue, grants that are rows of the card, and a project
    carried between lessons.

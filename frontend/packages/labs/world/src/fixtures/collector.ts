@@ -126,6 +126,11 @@ export const COLLECTOR_SPEC: ProjectSpec = {
 
 /** The project: the spec, the rules the Wall's traits come from, and the Viewport. */
 export const COLLECTOR_SOURCE: MultiFileSource = importStockActor(
-  importRules(buildProject(COLLECTOR_SPEC).source, ['Gravity', 'Solid Bodies']),
+  importRules(buildProject(COLLECTOR_SPEC).source, [
+    'Gravity',
+    'Solid Bodies',
+    // For the workspace's `add ⟨n⟩ to the score`, before a scoreboard is asked for.
+    'Scoring',
+  ]),
   stockActorById('viewport')!,
 ).source;

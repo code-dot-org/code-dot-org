@@ -752,6 +752,25 @@ describe('a starter level (specs/STARTER_MODE_PLAN.md)', () => {
     expect(screen.queryByRole('region', {name: 'The game'})).toBeNull();
   });
 
+  it('shows the game’s code from a scene, on a level with events', () => {
+    levelData = {interface: 'verbs'};
+    openScreen();
+    expect(screen.queryByRole('button', {name: 'Code'})).toBeNull();
+  });
+
+  it('offers Stage and Code there, the code the Main Screen’s', () => {
+    levelData = {interface: 'events'};
+    openScreen();
+    fireEvent.click(screen.getByRole('button', {name: 'Code'}));
+    const script = screen.getByTestId('script');
+    expect(script).toHaveAttribute('data-kind', 'screen');
+    expect(script).toHaveAttribute('data-module', 'screens/main');
+    expect(screen.getByText('The game')).toBeInTheDocument();
+    // The way back is the same toggle.
+    fireEvent.click(screen.getByRole('button', {name: 'Stage'}));
+    expect(screen.queryByTestId('script')).toBeNull();
+  });
+
   it('shows it on a level with verbs', () => {
     levelData = {interface: 'verbs'};
     openScreen();

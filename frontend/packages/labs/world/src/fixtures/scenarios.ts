@@ -521,7 +521,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'gems and a Bat that do nothing until each is given what it can do ' +
       '(specs/STARTER_MODE_PLAN.md).',
     source: COLLECTOR_SOURCE,
-    levelData: {interface: 'verbs'},
+    levelData: {interface: 'events'},
     instructions:
       '## Collector\n\nMake a game where the Hero gathers the gems.\n\n' +
       '- Click the **Hero** on the left. Under its picture, press **Add** ' +

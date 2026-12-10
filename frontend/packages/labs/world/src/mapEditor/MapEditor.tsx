@@ -78,7 +78,12 @@ import {
   projectImagePaths,
 } from '../runtime/projectFiles';
 import {useWorldRuntime} from '../runtime/WorldRuntimeContext';
-import {showsVerbs, useStarterTier} from '../starterMode';
+import {
+  showsCode,
+  showsVerbs,
+  STARTER_BLOCKS,
+  useStarterTier,
+} from '../starterMode';
 
 import {ActorPalette, type PaletteActor} from './ActorPalette';
 import {atSize, fitLayout} from './docking';
@@ -133,6 +138,17 @@ const PICTURE_DEBOUNCE_MS = 150;
 const VIEWPORT_TRAIT_REF = 'Viewport#ViewportTrait';
 
 /** Which workspace the editor is showing instead of the map, if any. */
+
+/** A screen's placements and code, or neither where its file does not read. */
+const screenHeld = (
+  contents: string | undefined,
+): {actors?: Array<{id: string}>; blocks?: WorkspaceState} => {
+  try {
+    return JSON.parse(contents ?? '') ?? {};
+  } catch {
+    return {};
+  }
+};
 
 export interface MapEditorProps extends CustomEditorProps {
   /**
@@ -955,6 +971,7 @@ export const MapEditor = ({
     step: NonNullable<typeof script>;
     blockId: string;
   } | null>(null);
+  const [starterCode, setStarterCode] = useState(false);
   const pickOn = document.scriptKind === 'screen' ? 'screen' : 'map';
   // Code opened any other way ends a pick that was waiting.
   useEffect(() => {
@@ -999,6 +1016,45 @@ export const MapEditor = ({
       ),
     });
   };
+  // A starter level's code: the game's one workspace, the Main Screen's,
+  // shown from whichever scene is on the stage.
+  const codeToggle = starter && showsCode(starterTier) && (
+    <div className={styles.starterToggle}>
+      <SegmentedButtons
+        size="s"
+        selectedButtonValue={starterCode ? 'code' : 'stage'}
+        onChange={value => setStarterCode(value === 'code')}
+        buttons={[
+          {label: 'Stage', value: 'stage'},
+          {label: 'Code', value: 'code'},
+        ]}
+      />
+    </div>
+  );
+  if (starterCode && codeToggle) {
+    const game = screenHeld(files[mainScreenPath]);
+    return (
+      <div className={styles.editor}>
+        <div className={styles.picker}>{codeToggle}</div>
+        <PlacementScriptEditor
+          key="game"
+          memoryKey="starter#game"
+          title="The game"
+          kind="screen"
+          mapModule={MAIN_SCREEN_PATH}
+          placements={(game.actors ?? []).map(actor => actor.id)}
+          contents={game.blocks}
+          onChange={next =>
+            writeMainScreen(contents =>
+              JSON.stringify({...screenHeld(contents), blocks: next}, null, 2),
+            )
+          }
+          drawers={STARTER_BLOCKS}
+          isReadOnly={isReadOnly}
+        />
+      </div>
+    );
+  }
   if (script && (script.kind === 'map' || scripted)) {
     return (
       <PlacementScriptEditor
@@ -1334,6 +1390,7 @@ export const MapEditor = ({
             </div>
           </div>
         )}
+        {codeToggle}
         {/*
           WHAT IS NOT HERE: whether the map covers what is under it, and what it
           is painted out of. Both were, beside the sizes — and neither is about

@@ -898,6 +898,11 @@
   border-radius: 4px;
 }
 
+/* Stage or code, at the right of the strip over the editor. */
+.starterToggle {
+  margin-left: auto;
+}
+
 .starterVerbTold {
   display: flex;
   flex-wrap: wrap;

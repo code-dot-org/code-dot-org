@@ -118,3 +118,37 @@ export function withoutEmptyHeadings(toolbox: Toolbox): Toolbox {
   });
   return kept.length === rows.length ? toolbox : kept;
 }
+
+/**
+ * A toolbox of the drawers named, each holding the blocks of `toolbox`
+ * whose types it lists, in its own order. A type `toolbox` does not offer
+ * is left out, and a drawer left empty with it.
+ *
+ * Each block as `toolbox` gives it, so one with shadows keeps them.
+ */
+export function onlyBlocks(
+  toolbox: Toolbox,
+  drawers: ReadonlyArray<{name: string; types: readonly string[]}>,
+): Toolbox {
+  if (!Array.isArray(toolbox)) {
+    return toolbox;
+  }
+  const offered = new Map<string, unknown>();
+  for (const category of toolbox as ToolboxCategory[]) {
+    for (const item of category.blocks ?? []) {
+      const type =
+        typeof item === 'string' ? item : (item as {type?: string}).type;
+      if (type && !offered.has(type)) {
+        offered.set(type, item);
+      }
+    }
+  }
+  return drawers
+    .map(drawer => ({
+      name: drawer.name,
+      blocks: drawer.types
+        .filter(type => offered.has(type))
+        .map(type => offered.get(type)),
+    }))
+    .filter(drawer => drawer.blocks.length > 0) as Toolbox;
+}

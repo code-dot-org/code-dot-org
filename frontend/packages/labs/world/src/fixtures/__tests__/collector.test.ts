@@ -5,10 +5,11 @@ import {describe, expect, it} from 'vitest';
 
 import {compileProject} from '../../__tests__/support/compileProject';
 import {purposeOf} from '../../actors/actorPurpose';
+import {editScreen} from '../../actors/enhance/screenPatch';
 import {PositionProperty} from '../../engine';
 import {keyName} from '../../engine/core/keys';
 import {starterVerbsFor, withStarterVerb} from '../../mapEditor/starterVerbs';
-import {filePath, projectFiles} from '../../runtime/projectFiles';
+import {filePath, projectFiles, refAt} from '../../runtime/projectFiles';
 import {COLLECTOR_SOURCE} from '../collector';
 
 const target = (stem: string, name: string) => ({
@@ -18,6 +19,7 @@ const target = (stem: string, name: string) => ({
 });
 const HERO = target('hero', 'Hero');
 const BAT = target('bat', 'Bat');
+const GAME = {kind: 'game' as const, path: 'screens/main', name: 'Game'};
 
 /**
  * The actors the palette lists: those for a game. The Viewport and the Label
@@ -75,6 +77,58 @@ describe('Collector', () => {
       highest = Math.min(highest, hero.get(PositionProperty).y);
     }
     expect(highest).toBeLessThan(floor - 8);
+  }, 60000);
+
+  it('scores by a stack in the game’s code, and not without one', async () => {
+    let source = withStarterVerb(COLLECTOR_SOURCE, HERO, 'collects');
+    source = withStarterVerb(source, target('gem', 'Gem'), 'can-be-collected');
+    const play = async (stacked: boolean) => {
+      const {world, modules} = await compileProject(
+        projectFiles(
+          stacked
+            ? editScreen(source, GAME, held => ({
+                ...held,
+                blocks: {
+                  blocks: {
+                    languageVersion: 0,
+                    blocks: [
+                      {
+                        type: 'world_on_Collection_IsCollectedByEvent',
+                        fields: {SUBJECT: refAt(source, 'actors/gem')},
+                        next: {
+                          block: {
+                            type: 'world_do_Scoring_AddToTheScoreAction',
+                            inputs: {
+                              VALUE: {
+                                block: {
+                                  type: 'math_number',
+                                  fields: {NUM: 10},
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              }))
+            : source,
+        ),
+      );
+      const named = (id: string) =>
+        [...world.actors].find(actor => actor.id === id)!;
+      named('gem1').set(PositionProperty, named('hero').get(PositionProperty));
+      for (let frame = 0; frame < 5; frame++) {
+        world.tick(1 / 60);
+      }
+      const scoring = modules['rules/score'] as unknown as {
+        ScoreProperty: never;
+      };
+      return world.get(scoring.ScoreProperty);
+    };
+    expect(await play(false)).toBe(0);
+    expect(await play(true)).toBe(10);
   }, 60000);
 
   it('stands still as it is given', async () => {

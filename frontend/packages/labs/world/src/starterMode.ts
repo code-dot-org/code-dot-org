@@ -29,6 +29,51 @@ export function useStarterTier(): StarterTier | undefined {
 export const showsVerbs = (tier: StarterTier | undefined): boolean =>
   tier === 'verbs' || tier === 'events';
 
+/** Whether a tier shows the game's code: the events tier. */
+export const showsCode = (tier: StarterTier | undefined): boolean =>
+  tier === 'events';
+
+/**
+ * What a starter level's workspace offers, in two drawers: what can happen,
+ * and what to do about it. An allowlist, as the verbs are. A block of a rule
+ * the project does not hold is not offered.
+ */
+export const STARTER_BLOCKS: ReadonlyArray<{
+  name: string;
+  types: readonly string[];
+}> = [
+  {
+    name: 'When',
+    types: [
+      'world_on_Collection_IsCollectedByEvent',
+      'world_on_Collection_CollectsEvent',
+      'world_on_Collisions_StartsTouchingEvent',
+      'world_on_Health_IsDamagedEvent',
+      'world_on_Health_RunsOutOfHealthEvent',
+      'world_on_Space_CreatedEvent',
+      'world_on_Goals_TheGameIsWonEvent',
+      'world_on_Goals_TheGameIsLostEvent',
+    ],
+  },
+  {
+    name: 'Do',
+    types: [
+      'world_do_Scoring_AddToTheScoreAction',
+      'world_play_sound',
+      'world_do_Speech_MakeSayForSecondsAction',
+      'world_remove_actor',
+      'world_do_Health_HealAction',
+      'world_do_Health_TakeDamageAction',
+      'world_do_Goals_WinTheGameAction',
+      'world_do_Goals_LoseTheGameAction',
+      'world_subject_actor',
+      'world_object_actor',
+      'math_number',
+      'text',
+    ],
+  },
+];
+
 /** One thing a starter level's card can give an actor, or the game. */
 export interface StarterVerbSpec {
   /** The enhancement it is (`actors/enhance`). */

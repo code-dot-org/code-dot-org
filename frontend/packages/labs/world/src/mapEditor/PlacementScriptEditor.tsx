@@ -51,7 +51,11 @@ import {setCurrentPlacements} from '../blockly/moduleOptions';
 import {setPlacementPicker} from '../blockly/placementPick';
 import {projectOwnMetas, projectRuleMetas} from '../blockly/projectModules';
 import {standInBlocks} from '../blockly/standInBlocks';
-import {withoutBlocks, withoutEmptyHeadings} from '../blockly/toolboxFilter';
+import {
+  onlyBlocks,
+  withoutBlocks,
+  withoutEmptyHeadings,
+} from '../blockly/toolboxFilter';
 import {DesignSystemToolboxPlugin, withAddRules} from '../blockly/toolboxStyle';
 import {useSectionWorkspace} from '../blockly/useSectionWorkspace';
 import {markCode} from '../blockly/workspaceRoots';
@@ -108,6 +112,8 @@ export interface PlacementScriptEditorProps {
    */
   pickOn?: string;
   onPickPlacement?: (blockId: string) => void;
+  /** The drawers to offer in place of the lab's, for a starter level. */
+  drawers?: ReadonlyArray<{name: string; types: readonly string[]}>;
   isReadOnly: boolean;
 }
 
@@ -125,6 +131,7 @@ export const PlacementScriptEditor = ({
   backLabel = 'Map',
   pickOn,
   onPickPlacement,
+  drawers,
   isReadOnly,
 }: PlacementScriptEditorProps) => {
   const {currentSources} = useWorldSources();
@@ -169,12 +176,14 @@ export const PlacementScriptEditor = ({
           paths: Object.keys(files),
         }),
       ],
-      toolbox: withAddRules(
-        withoutEmptyHeadings(withoutBlocks(palette.toolbox, unheard)),
-      ),
+      toolbox: drawers
+        ? onlyBlocks(palette.toolbox, drawers)
+        : withAddRules(
+            withoutEmptyHeadings(withoutBlocks(palette.toolbox, unheard)),
+          ),
       unheard,
     };
-  }, [files, kind, mapModule, actorKind]);
+  }, [files, kind, mapModule, actorKind, drawers]);
   const localizedBlocks = useMemo(
     () => localizeBlocks(blocks),
     [blocks, locale],

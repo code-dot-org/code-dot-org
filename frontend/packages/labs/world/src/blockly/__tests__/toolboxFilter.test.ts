@@ -7,8 +7,14 @@
 
 import {describe, expect, it} from 'vitest';
 
+import type {Toolbox} from '@code-dot-org/blockly';
+
 import {buildDomainPalette} from '../domainBlocks';
-import {withoutCategories, withoutEmptyHeadings} from '../toolboxFilter';
+import {
+  onlyBlocks,
+  withoutCategories,
+  withoutEmptyHeadings,
+} from '../toolboxFilter';
 import {TOOLBOX_HEADING} from '../toolboxStyle';
 
 const names = (toolbox: unknown) =>
@@ -99,5 +105,23 @@ describe('withoutEmptyHeadings', () => {
     // given: the toolbox is a prop.
     const kept = rows('Math', '— Rules —', 'Spin');
     expect(withoutEmptyHeadings(kept)).toBe(kept);
+  });
+});
+
+describe('onlyBlocks', () => {
+  const toolbox = [
+    {name: 'Math', blocks: ['math_number', {kind: 'block', type: 'math_x'}]},
+    {name: 'Text', blocks: ['text']},
+  ] as unknown as Toolbox;
+
+  it('makes the drawers named, each block as the toolbox gave it', () => {
+    expect(
+      onlyBlocks(toolbox, [
+        {name: 'Do', types: ['text', 'math_x', 'not_offered']},
+        {name: 'Empty', types: ['not_offered']},
+      ]),
+    ).toEqual([
+      {name: 'Do', blocks: ['text', {kind: 'block', type: 'math_x'}]},
+    ]);
   });
 });

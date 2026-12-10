@@ -891,6 +891,12 @@ themes. Not seen with a screen reader.
   full lab's, with the gaps recorded for them. Not tried with a screen
   reader.
 
+- **The starter mode's code** (specs/STARTER_MODE_PLAN.md). Stage and
+  Code are the design system's segmented buttons, as the full lab's Editor
+  and Code. Choosing one replaces the editor and moves no focus. The
+  workspace is the lab's, with the gaps recorded for it. Not tried with a
+  screen reader.
+
 - **The starter mode's game card** (specs/STARTER_MODE_PLAN.md). The same
   section, named "The game", with its list named "What the game does".
   It takes the actor's card's place when the actor is put down, and
