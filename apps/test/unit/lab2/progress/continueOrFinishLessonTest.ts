@@ -2,7 +2,9 @@ import {
   navigateToNextLevel,
   sendSuccessReport,
 } from '@cdo/apps/code-studio/progressRedux';
-import continueOrFinishLesson from '@cdo/apps/lab2/progress/continueOrFinishLesson';
+import continueOrFinishLesson, {
+  navigateToNextLevelOrFinish,
+} from '@cdo/apps/lab2/progress/continueOrFinishLesson';
 import {RootState} from '@cdo/apps/types/redux';
 
 jest.mock('@cdo/apps/code-studio/progressRedux', () => ({
@@ -195,5 +197,23 @@ describe('continueOrFinishLesson', () => {
     continueLesson();
 
     expect(navigationCount()).toBe(1);
+  });
+
+  describe('navigateToNextLevelOrFinish', () => {
+    const navigate = () =>
+      navigateToNextLevelOrFinish()(dispatch as never, getState, undefined);
+
+    it('navigates once when repeated before the next level has loaded', () => {
+      navigate();
+      navigate();
+
+      expect(sendSuccessReport).not.toHaveBeenCalled();
+      expect(navigationCount()).toBe(1);
+
+      loadedLevelId = 2;
+      navigate();
+
+      expect(navigationCount()).toBe(2);
+    });
   });
 });

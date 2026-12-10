@@ -20,12 +20,11 @@ const pendingReportSentAt = new Map<string | null, number>();
  */
 export default (): ThunkAction<void, RootState, undefined, AnyAction> =>
   (dispatch, getState) => {
-    const levelProperties = getState().lab.levelProperties;
-    const levelId = getState().progress.currentLevelId;
-    // levelProperties belongs to the previous level until the current level has loaded.
-    if (!levelProperties || String(levelProperties.id) !== levelId) {
+    const levelProperties = loadedLevelProperties(getState());
+    if (!levelProperties) {
       return;
     }
+    const levelId = getState().progress.currentLevelId;
 
     // If there are no validation conditions and the level is not submittable, predict, or bubble choice level,
     // go ahead and send a success report when we continue.
@@ -59,12 +58,20 @@ export default (): ThunkAction<void, RootState, undefined, AnyAction> =>
 export const navigateToNextLevelOrFinish =
   (): ThunkAction<void, RootState, undefined, AnyAction> =>
   (dispatch, getState) => {
-    const levelProperties = getState().lab.levelProperties;
+    const levelProperties = loadedLevelProperties(getState());
     if (!levelProperties) {
       return;
     }
     handleNavigation(levelProperties, dispatch, getState);
   };
+
+// lab.levelProperties belongs to the previous level until the current level has loaded.
+function loadedLevelProperties(state: RootState) {
+  const {levelProperties} = state.lab;
+  return String(levelProperties?.id) === state.progress.currentLevelId
+    ? levelProperties
+    : undefined;
+}
 
 async function reportThenNavigate(
   levelId: string | null,
