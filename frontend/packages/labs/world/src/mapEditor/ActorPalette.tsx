@@ -78,6 +78,8 @@ export interface ActorPaletteProps {
    */
   pages?: ReadonlyArray<{id: string; name: string; icon: string}>;
   onPage?: (id: string) => void;
+  /** Tiles only: no Open, Delete or Add New Actor (`starterMode`). */
+  bare?: boolean;
 }
 
 export const ActorPalette = ({
@@ -97,6 +99,7 @@ export const ActorPalette = ({
   hidden,
   pages = [],
   onPage,
+  bare = false,
 }: ActorPaletteProps) => {
   const [tab, setTab] = useState<PaletteTab>(startTab);
   const withheldSentence = useWithheldSentence();
@@ -247,7 +250,7 @@ export const ActorPalette = ({
           );
         })}
       </ul>
-      {(inHandActor || !isReadOnly) && (
+      {!bare && (inHandActor || !isReadOnly) && (
         <div className={styles.foot}>
           {/* What can be done with the actor in hand, by name, here rather
               than in its tile, so a tile is the same size held or not. */}

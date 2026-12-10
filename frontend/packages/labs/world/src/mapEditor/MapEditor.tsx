@@ -75,6 +75,7 @@ import {
   projectImagePaths,
 } from '../runtime/projectFiles';
 import {useWorldRuntime} from '../runtime/WorldRuntimeContext';
+import {useStarterTier} from '../starterMode';
 
 import {ActorPalette, type PaletteActor} from './ActorPalette';
 import {atSize, fitLayout} from './docking';
@@ -176,6 +177,8 @@ export const MapEditor = ({
   // …and what App Builder leaves out altogether: layers and cameras
   // (`appBuilder`).
   const appBuilder = useAppBuilder();
+  // …and a starter level, most of the editor (`starterMode`).
+  const starter = useStarterTier() !== undefined;
   const withheld = useMemo(
     () =>
       new Set(
@@ -412,10 +415,13 @@ export const MapEditor = ({
   const [selectedKind, setSelectedKind] = useState<string | undefined>();
   /** Counts the times the column let go of the selection. */
   const [letGoAsked, setLetGoAsked] = useState(0);
+  const starterRef = useRef(starter);
+  starterRef.current = starter;
   const onSelection = useCallback((label: string | null, kind?: string) => {
     setSelection(label);
     setSelectedKind(label ? kind : undefined);
-    if (label) {
+    // A starter level has no inspector: the column stays the palette.
+    if (label && !starterRef.current) {
       pageChosen.current = false;
       setSide('properties');
     } else if (!pageChosen.current) {
@@ -1033,10 +1039,10 @@ export const MapEditor = ({
   return (
     <div className={styles.editor}>
       <div className={styles.picker}>
-        <PlaceHeading fileId={fileId} isReadOnly={isReadOnly} />
+        {!starter && <PlaceHeading fileId={fileId} isReadOnly={isReadOnly} />}
         {/* The Main Screen's size is the game's; another screen is shown at
             it, and a level's is how far its camera can scroll. */}
-        {!otherScreen && (
+        {!otherScreen && !starter && (
           <>
             <div className={styles.sizeField}>
               <TextField
@@ -1101,7 +1107,7 @@ export const MapEditor = ({
             >
               <FontAwesomeV6Icon iconName="rotate-right" iconStyle="solid" />
             </IconButton>
-            {openShortcuts && (
+            {openShortcuts && !starter && (
               <IconButton
                 size="small"
                 aria-label="Keyboard shortcuts"
@@ -1133,9 +1139,11 @@ export const MapEditor = ({
           inside rather than a property of the finished thing, and they are
           adjusted while looking at the canvas.
         */}
-        <div className={styles.toolbarEnd}>
-          <JavaScriptButton />
-        </div>
+        {!starter && (
+          <div className={styles.toolbarEnd}>
+            <JavaScriptButton />
+          </div>
+        )}
       </div>
       <div className={styles.body}>
         <div className={styles.side}>
@@ -1207,10 +1215,12 @@ export const MapEditor = ({
               }}
               focusTile={tileFocus}
               hidden={side !== 'toolbox'}
-              pages={pages}
+              pages={starter ? [] : pages}
               onPage={id => choosePage(id as MapPage)}
-              // A screen holds an interface, and only that.
-              fixedTab={document.scriptKind === 'screen'}
+              // A screen holds an interface, and only that; a starter level
+              // has the one list.
+              fixedTab={starter || document.scriptKind === 'screen'}
+              bare={starter}
             />
             <div className={styles.properties} hidden={side !== 'properties'}>
               <div ref={setPropertiesSlot} className={styles.propertiesBody} />
@@ -1273,11 +1283,16 @@ export const MapEditor = ({
                 }
               : undefined
           }
-          onEditScript={id => {
-            setScript(
-              id !== undefined ? {kind: 'placement', id} : {kind: 'map'},
-            );
-          }}
+          onEditScript={
+            starter
+              ? undefined
+              : id => {
+                  setScript(
+                    id !== undefined ? {kind: 'placement', id} : {kind: 'map'},
+                  );
+                }
+          }
+          starter={starter}
           withheld={withheld}
           appBuilder={appBuilder}
           eventsFor={eventsFor}

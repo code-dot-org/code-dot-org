@@ -1,6 +1,7 @@
 # Plan: a starter mode, the whole project behind a narrower way in
 
-STATUS: PROPOSED. Nothing here is built. This says what a mode for younger
+STATUS: PROPOSED, with the first of the **place** tier BUILT (see Build
+order). The rest is not built. This says what a mode for younger
 learners would offer, what it would write, and what the lab lacks to build
 it. What was asked and answered is under Decided; what is still to be
 answered is under Open.
@@ -351,9 +352,8 @@ Missing, each checked against the code:
    meaning full.
 2. **The card.** A new view. Its Can list is `EnhancementChecklist` with an
    allowlist and other sentences; its When list is new.
-3. **Reading a verb back.** Enhance writes a patch and does not say later
-   whether an actor still has it. The card needs "is this enhancement
-   wholly present", per enhancement.
+3. ~~**Reading a verb back.**~~ Exists: every enhancement answers
+   `applied(source, target)`, which the Enhance checklist ticks from.
 4. **An event that brings its trait.** Adding a handler from a list has to
    elect the trait and import the rule. Enhance does this for verbs
    (`needsRules`); events do not.
@@ -400,10 +400,18 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
 
 ## Build order
 
-1. The setting, and the **place** tier: the map editor with its chrome
-   left out, the choices row, and the scene strip. Seen in a browser on a
-   tablet-sized window.
-2. Reading a verb back, then the card with Looks like and Can: the
+1. The setting, and the **place** tier.
+   - BUILT, December 2026: `levelData.interface` (`starterMode`), and the
+     map editor with its chrome left out. A starter level's stage has the
+     palette's tiles, undo, redo and the zoom. It has no breadcrumb, size
+     fields, pages, tabs, Open, Delete, Add New Actor, layers, code,
+     order bar, records, inspector or grips, and a placement on any layer
+     can be clicked. The `starter` scenario shows it.
+   - OPEN: the choices row and the scene strip.
+   - OPEN: a starter project must open on a map. The mode has no way from
+     a Screen to one, and the lab's own rail, console and instructions
+     are as they were.
+2. The card with Looks like and Can: the
    **verbs** tier.
 3. Events that bring their traits, the When list, the flat toolbox: the
    **events** tier, without Wait.

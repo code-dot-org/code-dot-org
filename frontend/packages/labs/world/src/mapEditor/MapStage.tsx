@@ -467,6 +467,12 @@ export interface MapStageProps {
    */
   appBuilder?: boolean;
   /**
+   * A starter level (`starterMode`): the stage, its zoom and nothing else.
+   * No layers, code, order bar, records or grips, and every layer's
+   * placements can be clicked.
+   */
+  starter?: boolean;
+  /**
    * The kinds that have a file of their own, by type, with the name each
    * declares: what `Enhance ⟨Hero⟩…` and `Open ⟨Hero⟩` say and act on.
    */
@@ -684,6 +690,7 @@ export const MapStage = ({
   cameraChoices,
   withheld,
   appBuilder = false,
+  starter = false,
   kinds,
   onEnhanceKind,
   onOpenKind,
@@ -781,7 +788,9 @@ export const MapStage = ({
     }
   }, [layers, selectedLayer]);
   /** How the layers other than the selected one are drawn. */
-  const [layerView, setLayerView] = useState<LayerView>('dimmed');
+  const [layerView, setLayerView] = useState<LayerView>(
+    starter ? 'all' : 'dimmed',
+  );
   /** Whether the selected Viewport's camera is open in its inspector. */
   const [inspectingCamera, setInspectingCamera] = useState(false);
   // Opening the camera's inspector removes the row pressed, and closing it
@@ -1497,7 +1506,7 @@ export const MapStage = ({
    * everything below knows to draw and grab nothing.
    */
   const selectedBox: Box | undefined = (() => {
-    if (!selectedActor) {
+    if (!selectedActor || starter) {
       return undefined;
     }
     const size = boxOf(selectedActor);
@@ -3010,7 +3019,7 @@ export const MapStage = ({
     // …and Alt+arrow RESIZES it, which is the same arrows with the modifier
     // Shift already took. Only for a kind that has a box; for anything else
     // the arrows go on cycling the selection.
-    if (step && event.altKey && selectedId && !isReadOnly) {
+    if (step && event.altKey && selectedId && !isReadOnly && !starter) {
       event.preventDefault();
       resizeSelection(step.dx * RESIZE_STEP, step.dy * RESIZE_STEP);
       return;
@@ -3018,7 +3027,12 @@ export const MapStage = ({
     // …and the two brackets turn it. A quarter turn is six presses, which is
     // what a fifteen-degree step is for: the angles somebody wants are mostly
     // multiples of it, and the inspector has the exact number.
-    if ((event.key === '[' || event.key === ']') && selectedId && !isReadOnly) {
+    if (
+      (event.key === '[' || event.key === ']') &&
+      selectedId &&
+      !isReadOnly &&
+      !starter
+    ) {
       event.preventDefault();
       turnSelection(event.key === ']' ? TURN_STEP : -TURN_STEP);
       return;
@@ -4740,7 +4754,7 @@ export const MapStage = ({
         {/* Not on a Screen, which has panels and docking instead of
             layers (SIMPLE_INTERFACE.md, "Map Layers"); a Screen is the one
             place that docks. */}
-        {!appBuilder && !canDock && (
+        {!appBuilder && !starter && !canDock && (
           <ToolbarIcon
             label="Layers"
             icon="layer-group"
@@ -4748,7 +4762,7 @@ export const MapStage = ({
             onClick={() => togglePanel('layers')}
           />
         )}
-        {!appBuilder && !canDock && layers.length > 1 && (
+        {!appBuilder && !starter && !canDock && layers.length > 1 && (
           <ToolbarIcon
             label={LAYER_VIEWS[layerView].label}
             icon={LAYER_VIEWS[layerView].icon}
@@ -4789,7 +4803,7 @@ export const MapStage = ({
           leave. Positioned apart, a tall inspector ran up over the camera
           list and took its clicks. */}
       <div className={styles.leftColumn}>
-        {selectedActor && (
+        {selectedActor && !starter && (
           // Not disabled at either end: a button that goes dead under the
           // press drops keyboard focus, and the words say it is there.
           <div className={styles.orderBar} role="group" aria-label="Order">
@@ -4857,18 +4871,20 @@ export const MapStage = ({
                 isReadOnly={isReadOnly || !onWorldLayers}
               />
             ))}
-          <RecordPanel
-            records={records}
-            kinds={recordKinds}
-            selected={selectedId}
-            onSelect={id => {
-              setSelectedId(id);
-            }}
-            onAdd={addRecord}
-            onRemove={deleteActor}
-            isReadOnly={isReadOnly}
-            nameOf={kindName}
-          />
+          {!starter && (
+            <RecordPanel
+              records={records}
+              kinds={recordKinds}
+              selected={selectedId}
+              onSelect={id => {
+                setSelectedId(id);
+              }}
+              onAdd={addRecord}
+              onRemove={deleteActor}
+              isReadOnly={isReadOnly}
+              nameOf={kindName}
+            />
+          )}
         </div>
         {propertiesSlot === undefined && selectionInspectors}
         {propertiesSlot === undefined && !inspecting && propertiesInspector}

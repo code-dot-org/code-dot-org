@@ -30,6 +30,7 @@ import {
   buildProject,
   DEFAULT_PROJECT,
   gameScreen,
+  STARTER_SPEC,
   type ProjectSpec,
 } from '../constants';
 import type {WorldLevelData} from '../levelData';
@@ -74,6 +75,7 @@ export const WORLD_SCENARIO_TAGS = [
   'app',
   'empty',
   'many-maps',
+  'starter',
 ] as const;
 
 export type WorldScenarioTag = (typeof WORLD_SCENARIO_TAGS)[number];
@@ -511,6 +513,30 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- Actors are files under `actors/`; add one and place it in ' +
       '`maps/main.map`, the level the screen shows\n' +
       '- Upload a picture into `sprites/` to draw with, or `backgrounds/` for a backdrop',
+  },
+  starter: {
+    name: 'Starter',
+    description:
+      'The Platformer behind the starter mode\u2019s first tier: the stage ' +
+      'and the preview, for a younger learner (specs/STARTER_MODE_PLAN.md).',
+    // Opened on its map: the mode has no way from a Screen to one.
+    source: withViewport(
+      buildProject({
+        ...STARTER_SPEC,
+        files: {
+          ...STARTER_SPEC.files,
+          main: {...STARTER_SPEC.files.main, active: false, open: false},
+          level: {...STARTER_SPEC.files.level, active: true, open: true},
+        },
+        open: ['level'],
+      }).source,
+    ),
+    levelData: {interface: 'place'},
+    instructions:
+      '## Starter\n\nPut things on the stage, then play.\n\n' +
+      '- Pick a picture on the left, then click the stage to put one down\n' +
+      '- Drag one to move it\n' +
+      '- Press Restart to play your game',
   },
 };
 

@@ -108,6 +108,16 @@ export function buildsApps(
   return properties?.levelData?.mode === 'app';
 }
 
+/** A starter level's tier (`starterMode`, specs/STARTER_MODE_PLAN.md). */
+export type StarterTier = NonNullable<WorldLevelData['interface']>;
+
+/** Which starter tier this level shows, or undefined for the whole editor. */
+export function starterTier(
+  properties: WorldLevelProperties | undefined,
+): StarterTier | undefined {
+  return properties?.levelData?.interface;
+}
+
 export function gatesShelf(
   properties: WorldLevelProperties | undefined,
 ): boolean {

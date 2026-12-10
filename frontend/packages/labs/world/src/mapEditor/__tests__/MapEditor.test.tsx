@@ -7,7 +7,7 @@
 // outside it.
 
 import {fireEvent, render, screen, within} from '@testing-library/react';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
@@ -168,7 +168,9 @@ const SOURCE: MultiFileSource = {
 
 const updateSources = vi.fn();
 /** What the level says; no level is a game, the default (`appBuilder`). */
-let levelData: {worldView?: 'map' | 'world'} | undefined;
+let levelData:
+  | {worldView?: 'map' | 'world'; interface?: 'place' | 'verbs' | 'events'}
+  | undefined;
 vi.mock('@code-dot-org/lab/contexts', () => ({
   useSources: () => ({
     currentSources: {source: SOURCE},
@@ -687,5 +689,47 @@ describe('the column beside the stage (specs/PROPERTIES_PANEL_PLAN.md)', () => {
         screen.getByRole('button', {name: 'Unselect Screen'}),
       ).toBeInTheDocument();
     });
+  });
+});
+
+describe('a starter level (specs/STARTER_MODE_PLAN.md)', () => {
+  const openScreen = () =>
+    render(
+      <MapEditor
+        fileId="4"
+        initialContents={CONTENTS}
+        language="screen"
+        isReadOnly={false}
+        onChange={vi.fn()}
+        document={screenFileDocument}
+      />,
+    );
+  /** The controls the mode leaves out, by the names they are found by. */
+  const chrome = () => ({
+    width: screen.queryByLabelText('Width'),
+    add: screen.queryByRole('button', {name: 'Add New Actor'}),
+    height: screen.queryByLabelText('Height'),
+  });
+
+  afterEach(() => {
+    levelData = undefined;
+  });
+
+  it('has them in the lab as it is', () => {
+    levelData = undefined;
+    openScreen();
+    for (const [name, found] of Object.entries(chrome())) {
+      expect(found, name).not.toBeNull();
+    }
+    expect(screen.getByRole('button', {name: 'Undo'})).toBeInTheDocument();
+  });
+
+  it('leaves out the editor’s chrome, and keeps undo', () => {
+    levelData = {interface: 'place'};
+    openScreen();
+    for (const [name, found] of Object.entries(chrome())) {
+      expect(found, name).toBeNull();
+    }
+    expect(screen.getByRole('button', {name: 'Undo'})).toBeInTheDocument();
   });
 });

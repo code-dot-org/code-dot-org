@@ -70,6 +70,12 @@ export const WorldLevelDataSchema = z.object({
   // layers and cameras, and their blocks — without refusing a project that
   // already has them (`appBuilder`, specs/APPS.md, "App Builder").
   mode: z.enum(['game', 'app']).optional(),
+  // How much of the editor a level shows. Absent is all of it. A tier is a
+  // narrower way in to the same project, for a younger learner: `place` is
+  // the stage and the preview, `verbs` adds what an actor can do, `events`
+  // adds what it does when something happens (`starterMode`,
+  // specs/STARTER_MODE_PLAN.md). Not `mode`, which says what is made.
+  interface: z.enum(['place', 'verbs', 'events']).optional(),
 });
 
 /**
