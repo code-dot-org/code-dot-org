@@ -2,8 +2,8 @@
 
 STATUS: PROPOSED. Nothing here is built. This says what a mode for younger
 learners would offer, what it would write, and what the lab lacks to build
-it. The choices marked OPEN are the user's to make before any of it is
-built.
+it. What was asked and answered is under Decided; what is still to be
+answered is under Open.
 
 Not SIMPLE_INTERFACE.md, which is the shell every learner has now. This is
 a second, smaller way in to the same project.
@@ -17,8 +17,8 @@ handing them over one at a time. It does not make the editor itself
 smaller: a learner on their first tile sees the same chrome as one on their
 sixtieth.
 
-Sprite Lab and Sprite Lab 2 are what a seven-to-ten-year-old is given
-today. Both are one screen, a handful of verbs and a handful of events. A
+The mode is for third grade, readers of about eight to ten. Sprite Lab and
+Sprite Lab 2 are what that learner is given today. Both are one screen, a handful of verbs and a handful of events. A
 learner who outgrows them starts World Lab from nothing, and nothing they
 made comes with them.
 
@@ -77,15 +77,48 @@ a wide one.
 
 ### Stage
 
-The map editor, with one map the size of the window.
+The map editor, on one scene at a time, each the size of the window.
 
 Kept: the palette of the project's actors as pictures; click to pick one up
 and click to put it down; drag to move; an eraser; undo and redo; the
-keyboard cursor that places a cell at a time.
+keyboard cursor that places a cell at a time; a strip of the project's
+scenes.
 
 Left out: the breadcrumb and switcher, layers, cameras, the layer view
 toggle, docking, the map's size fields, the inspector's trait fields, the
-World page, placement scripts, resize and turn grips (OPEN, below).
+World page, placement scripts, and the resize and turn grips.
+
+**A placed actor is changed by choices, not handles.** Selecting one on the
+stage shows a small row beside it in place of the inspector and the grips:
+
+| Choice | Offers             | Writes                               |
+| ------ | ------------------ | ------------------------------------ |
+| Size   | small, medium, big | the placement's scale                |
+| Facing | left, right        | the placement's scale, mirrored in x |
+| Turned | four quarter turns | the placement's rotation             |
+| Front  | in front, behind   | the placement's order in the map     |
+
+A grip is a small target that a drag meant as a move hits by accident, and
+a free resize produces sizes no two actors share. Three sizes line up with
+each other and with the grid. Each choice writes the property the full
+inspector shows, at a value the full inspector could have typed.
+
+A placement holding a value no choice names (a scale of 1.3, a turn of 20
+degrees) shows that choice with nothing picked. Picking one replaces the
+value.
+
+### Scenes
+
+A scene is a map. The strip under the stage shows a picture of each, in
+order, with a button to add one. Picking a scene edits it.
+
+Scenes are why a story or a game of several levels is possible at this age
+without a variable: the next thing that happens is the next scene. The
+strip is the switcher's job done with pictures and no menu, so the Stage
+still has no breadcrumb.
+
+Left out: a scene's size, which is the window's; Screens, of which a
+starter project has the one; maps loaded into Viewports.
 
 ### Card
 
@@ -136,7 +169,7 @@ jetpack, driving, wrapping, camera follow. Each is one lesson's worth of
 idea and none is a first game.
 
 The sentences are the mode's own words over the same enhancement. Whether
-the full lab should take the shorter sentences too is OPEN.
+the full lab should take the shorter sentences too is under Open.
 
 ### Events
 
@@ -166,7 +199,7 @@ About twenty, in one flat list with no drawers.
 - Sound: play sound (`world_play_sound`).
 - Things: make a ⟨kind⟩ here, remove this actor.
 - Score: add ⟨n⟩ to the score.
-- Game: go to the next map, start again.
+- Game: go to the next scene, go to ⟨scene⟩, start again.
 - Waiting: wait ⟨n⟩ seconds (missing; see below).
 
 No expressions beyond a number, a dropdown and a place picked on the
@@ -189,7 +222,7 @@ A level picks one. Each is the one before it with more offered.
 | **events** | The card's When list and its blocks.             | Sprite Lab                 |
 | **full**   | The lab as it is, gated or not.                  |                            |
 
-OPEN: a fifth tier between events and full, adding `if`, `repeat`, random
+Open: a fifth tier between events and full, adding `if`, `repeat`, random
 numbers and one number of the actor's own. Recommended, since the jump
 from events to the full toolbox is the largest of the four.
 
@@ -197,15 +230,17 @@ from events to the full toolbox is the largest of the four.
 
 Nothing here is a new write path.
 
-| In the mode               | In the project                                                    |
-| ------------------------- | ----------------------------------------------------------------- |
-| Put an actor on the stage | a placement in `main.map`                                         |
-| Make a new actor          | an `.actor` file, as the Actor Creator writes it                  |
-| Choose a picture          | the actor's Main look                                             |
-| Tick a verb               | the enhancement's patch: traits on the actor, rule files imported |
-| Add an event              | a handler in the actor's document, and the trait that raises it   |
-| Add a block under it      | that handler's blocks                                             |
-| Add a second stage        | a second `.map` file, and the first map's link to it              |
+| In the mode                   | In the project                                                    |
+| ----------------------------- | ----------------------------------------------------------------- |
+| Put an actor on the stage     | a placement in `main.map`                                         |
+| Make a new actor              | an `.actor` file, as the Actor Creator writes it                  |
+| Choose a picture              | the actor's Main look                                             |
+| Tick a verb                   | the enhancement's patch: traits on the actor, rule files imported |
+| Add an event                  | a handler in the actor's document, and the trait that raises it   |
+| Add a block under it          | that handler's blocks                                             |
+| Add a scene                   | a `.map` file                                                     |
+| Pick a size, a facing, a turn | the placement's scale or rotation                                 |
+| "Go to the next scene"        | the block that loads the next map, in the scenes' order           |
 
 So a starter project opened in the full editor shows a Main Screen, a
 Viewport, a map, actors with traits and handlers, and the rules they use.
@@ -224,6 +259,81 @@ in the twenty.
   deleted. That is how the toolbox gate behaves now.
 - A verb is shown ticked only where everything its enhancement writes is
   present. Half of one is "more things", not a tick.
+
+## The progression
+
+The mode has a progression of its own: a second catalogue beside the
+World Lab one (`progression/catalogues`, `levelData.catalogue`), with its
+own tiles and its own record of what a learner has finished. It is not the
+older tree with tiles taken out. The older tree hands over rules to a
+learner who can read a trait; this one hands over rows of the card to a
+learner who cannot yet.
+
+### One game, built a lesson at a time
+
+A path is a sequence of guided lessons that build one game. The learner's
+project is carried from lesson to lesson. Each lesson asks for one more
+thing in it and grants what that thing needed: a verb for the Can list, an
+event for the When list, a block, a choice on the stage, the scene strip.
+
+So the unlock is real in the sense PROGRESSION.md requires, and it is felt
+at once: the card has a row it did not have, and the game on screen does
+something it did not do.
+
+This is a different shape from the older tree, where a lesson is its own
+small project and the reward goes on a shelf for later. At this age a
+finished game is the reason to do the next lesson, and a shelf is not.
+
+### Several game types, several paths
+
+The catalogue holds a few paths, each a kind of game. A learner picks one
+and may come back for another. Suggested first three, chosen to share as
+little of their middle as possible:
+
+| Path          | The game                                              | Leans on                                     |
+| ------------- | ----------------------------------------------------- | -------------------------------------------- |
+| **Collector** | walk a room from above, gather things, avoid a chaser | arrow movement, Collects, Chases, score      |
+| **Jumper**    | a side view, platforms, a goal at the far end         | Walks and jumps, Falls, solid ground, scenes |
+| **Story**     | characters who speak when clicked, scene by scene     | When clicked, Say, scenes                    |
+
+A fourth, a shooter (Shoots, health, things that disappear), is the
+natural next. It waits on whether Shoots reads well as one sentence.
+
+Paths share their first lessons (put an actor on the stage, give it a
+picture, press Play) and their last (a title scene, an ending). A learner
+on a second path is not asked to repeat the shared ones. What they have
+been granted stays granted, so a second game starts with a fuller card
+than the first did, and may use the first path's verbs in the second
+path's game. That is the replay value: the second game is not the same
+lessons with other pictures.
+
+Tiers still exist and are what a single level sets. A path walks them: its
+first lessons are **place**, its middle is **verbs**, its end is
+**events**.
+
+### Graduating
+
+A finished game is upgraded into the older progression. The learner's
+project is the same files, so the upgrade changes two settings and no
+file: the interface becomes full, and the catalogue becomes World Lab's.
+
+What the learner sees first in the full editor is their own game: the
+actors they made, now with the traits their ticks elected and the handlers
+their events wrote, and the rules those brought. The first older lessons
+can therefore be about reading what they already built, which is a better
+first lesson in traits than a stranger's project.
+
+What they keep. A learner who used Falls for a month has not learned what
+Gravity's properties are, but should not be made to earn the rule their
+own game already runs on. So graduating grants, in the older catalogue,
+every stock rule and actor the upgraded project holds. It does not mark
+the lessons that teach them as done. The tiles stay open to take.
+
+Graduating is offered at the end of a path and is one-way for that project
+in practice: nothing stops it opening in the mode again, but a project
+edited in the full editor will hold things the card lists as "more
+things". The learner's other starter games stay in the mode until upgraded
+themselves.
 
 ## What exists, and what is missing
 
@@ -260,6 +370,21 @@ Missing, each checked against the code:
    works.
 9. **A flat toolbox.** One list with no drawers, from an allowlist of
    block types.
+10. **The choices row on the stage.** New. It reads and writes placement
+    properties the inspector already does.
+11. **The scene strip.** The switcher's pictures of each map exist
+    (SHELL_FINISH_PLAN.md); the strip, and an order among maps that "next
+    scene" can follow, do not.
+12. **Grants that are rows of the card.** An unlock names a rule, an
+    actor, a block, a category or an affordance (`progression/types`).
+    None names an enhancement or an event offered on the card.
+13. **A project carried between lessons.** A lesson today opens on its own
+    starting project. A path needs the learner's project from the lesson
+    before, and a check that reads it.
+14. **One catalogue leading to another.** `catalogues.ts` says outright
+    that no tree requires another and no learner is on two. Graduating
+    asks for both: a grant made in one catalogue from a project made in
+    another.
 
 ## Accessibility
 
@@ -269,39 +394,64 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
   events, and stacks edited from the keyboard as any workspace is.
 - Words for numbers must be a real choice control, not a styled slider.
 - Reading level is part of the interface. Every sentence on the card is
-  read aloud on request; OPEN whether that is built with the mode or
+  read aloud on request; undecided whether that is built with the mode or
   after.
 - Play's touch controls need names, and must not be the only way to play.
 
 ## Build order
 
 1. The setting, and the **place** tier: the map editor with its chrome
-   left out. No new view. Seen in a browser on a tablet-sized window.
+   left out, the choices row, and the scene strip. Seen in a browser on a
+   tablet-sized window.
 2. Reading a verb back, then the card with Looks like and Can: the
    **verbs** tier.
 3. Events that bring their traits, the When list, the flat toolbox: the
    **events** tier, without Say and Wait.
-4. Say and Wait, each after its own assessment.
-5. One short course of levels written for the mode, to find what the lists
-   got wrong.
+4. Say and Wait, each after its own assessment. Story waits on Say.
+5. The second catalogue, grants that are rows of the card, and a project
+   carried between lessons.
+6. One path, Collector, written end to end and tried with learners of the
+   age. Then Jumper and Story.
+7. Graduating.
+
+## Decided
+
+Answered by the user, 2026-12-10.
+
+- **Who it is for.** Third grade, readers of about eight to ten. A
+  pre-reader mode is a different design and is not this one.
+- **A level's setting.** The mode is set by a level, not chosen by a
+  learner at New Project.
+- **Several maps, as scenes.**
+- **Choices, not handles**, for the size and other properties of an actor
+  on the stage.
+- **Its own progression**, of guided lessons that build a game a piece at
+  a time, unlocking parts of the full lab as they go.
+- **Several game types**, each a path, so a learner has a choice and a
+  reason to come back.
+- **Graduating by upgrading a game** into the older progression.
 
 ## Open
 
-- **Who it is for.** The lists above assume readers of about eight to ten.
-  A pre-reader mode is a different design (pictures for verbs, no text
-  blocks) and is not this one.
-- **Resize and turn on the stage.** Sprite Lab has a size block and no
-  handles. Handles are easy to hit by accident; a size choice on the card
-  (small, medium, big) may be better.
-- **One map or several.** Scenes are Sprite Lab 2's best idea for story
-  projects. Several maps cost a switcher, which the Stage otherwise
-  leaves out.
-- **Whether the mode is a level's or a learner's.** A level setting is
-  simplest. A learner's own project would need the choice at New Project
-  and a way to leave it ("Open in the full editor"), which is one-way in
-  practice even though nothing converts.
-- **The progression.** A starter course could be its own catalogue
-  (`levelData.catalogue`), with tiles that grant verbs and events to the
-  card rather than rules to the shelf.
+- **A fifth tier** between events and full: `if`, `repeat`, random
+  numbers, one number of the actor's own. Recommended. It may instead be
+  the last lessons of each path.
+- **Which paths, and how many at first.** Three are suggested. One built
+  and tried is worth more than three written.
+- **How a path is chosen.** A picture of each finished game, played before
+  it is picked, is the suggestion.
+- **What graduating grants.** The suggestion is every stock rule and actor
+  the project holds, with no lesson marked done. The alternative is
+  nothing, and the older tree's first lessons hand them over.
+- **Where a carried project lives** between lessons, and what a teacher
+  sees of it. This is the host's question as much as the lab's.
+- **Free play in the mode.** Whether a learner who has finished a path can
+  start a game of their own with the card they have earned. It would make
+  the mode a learner's as well as a level's, which Decided says it is not
+  yet.
 - **Free-form text.** Whether a learner at this tier types an actor's
   name, or picks from words.
+- **Reading aloud.** Whether the card's sentences are spoken on request
+  from the first build or after.
+- **The shorter sentences.** Whether the full lab's Enhance list takes the
+  mode's wording.
