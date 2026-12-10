@@ -19,12 +19,13 @@ import SchoolDataInputs from '@cdo/apps/templates/SchoolDataInputs';
 import GradeLevelChips from '@cdo/apps/templates/sectionsRefresh/GradeLevelChips';
 import {getAuthenticityToken} from '@cdo/apps/util/AuthenticityTokenStore';
 import trackEvent from '@cdo/apps/util/trackEvent';
-import {UserTypes, EducatorRoles} from '@cdo/generated-scripts/sharedConstants';
+import {UserTypes} from '@cdo/generated-scripts/sharedConstants';
 
 import {useSchoolInfo} from '../schoolInfo/hooks/useSchoolInfo';
 import {buildSchoolData} from '../schoolInfo/utils/buildSchoolData';
 import {navigateToHref} from '../utils';
 
+import {roleItemGroups} from './educatorRoleItemGroups';
 import locale from './locale';
 import {
   ACCOUNT_TYPE_SESSION_KEY,
@@ -45,22 +46,6 @@ export const NAME_TYPES = {
   FamilyName: locale.last_name(),
   DisplayName: locale.display_name(),
 };
-
-export const roleItemGroups = [
-  {
-    label: '',
-    groupItems: [{value: '', text: locale.select_a_role()}],
-  },
-  ...Object.entries(
-    EducatorRoles.reduce((groups, {category, value}) => {
-      const text = locale[value]?.() ?? '';
-      const categoryLabel = locale[category]?.() ?? '';
-      groups[categoryLabel] = groups[categoryLabel] ?? [];
-      groups[categoryLabel].push({value, text});
-      return groups;
-    }, {} as Record<string, {value: string; text: string}[]>)
-  ).map(([label, groupItems]) => ({label, groupItems})),
-];
 
 const SIGNUP_SOURCE_OPTIONS = {
   search: locale.found_on_search(),
