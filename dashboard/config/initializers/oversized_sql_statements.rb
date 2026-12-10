@@ -21,10 +21,13 @@ module Cdo
         bytes = sql.bytesize
         next unless bytes > LIMIT_BYTES
 
-        Cdo::PinnedSqlConnections.pin(payload[:connection], PIN_REASON)
+        rds_proxy = Cdo::PinnedSqlConnections.pin(payload[:connection], PIN_REASON)
 
-        CDO.log.warn(
+        # A statement sent directly to a database instance pins nothing, so it is worth knowing about but not a warning.
+        CDO.log.public_send(
+          rds_proxy ? :warn : :info,
           'event=oversized_sql_statement ' \
+            "rds_proxy=#{rds_proxy} " \
             "bytes=#{bytes} " \
             "name=#{payload[:name].inspect} " \
             "table=#{target_table(sql).inspect} " \

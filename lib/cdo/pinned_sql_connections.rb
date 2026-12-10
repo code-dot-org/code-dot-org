@@ -32,15 +32,17 @@ module Cdo
       end
     end
 
-    # Records that `reason` pinned this connection's session. A session already pinned stays pinned, so a second
-    # reason changes nothing and the first one is the one worth reporting.
+    # Records that `reason` pinned this connection's session, and returns whether the connection is through RDS Proxy. A
+    # session already pinned stays pinned, so a second reason changes nothing and the first one is the one worth
+    # reporting.
     def self.pin(connection, reason)
-      return unless connection
+      return false unless connection
       pool = connection.pool
       # Only RDS Proxy pins a session, so a connection made directly to a database instance is never marked. The
       # `NullPool` of a connection made outside any pool has no role.
-      return unless pool.respond_to?(:role) && Cdo::DatabaseProxy.use_rds_proxy?(pool.role)
+      return false unless pool.respond_to?(:role) && Cdo::DatabaseProxy.use_rds_proxy?(pool.role)
       connection.rds_proxy_pin_reason ||= reason # A session already pinned stays pinned, a 2nd reason changes nothing.
+      true
     end
 
     # Closes a pinned connection. Invoked by the pool's `checkin` callback, which holds both the connection's lock and the

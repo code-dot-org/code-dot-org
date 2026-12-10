@@ -57,7 +57,7 @@ class PinnedSqlConnectionsTest < Minitest::Test
   def test_pin_records_the_reason
     connection = FakeConnection.new
 
-    Cdo::PinnedSqlConnections.pin(connection, REASON)
+    assert Cdo::PinnedSqlConnections.pin(connection, REASON)
 
     assert_equal REASON, connection.rds_proxy_pin_reason
   end
@@ -65,13 +65,19 @@ class PinnedSqlConnectionsTest < Minitest::Test
   def test_pin_keeps_the_first_reason
     connection = pinned_connection
 
-    Cdo::PinnedSqlConnections.pin(connection, :named_lock)
+    assert Cdo::PinnedSqlConnections.pin(connection, :named_lock)
 
     assert_equal REASON, connection.rds_proxy_pin_reason
   end
 
   def test_pin_ignores_a_missing_connection
-    assert_nil Cdo::PinnedSqlConnections.pin(nil, REASON)
+    refute Cdo::PinnedSqlConnections.pin(nil, REASON)
+  end
+
+  def test_pin_reports_a_connection_made_directly_to_the_database
+    stub_process(db_proxy: Cdo::DatabaseProxy::NONE, execution_context: :web_application)
+
+    refute Cdo::PinnedSqlConnections.pin(FakeConnection.new, REASON)
   end
 
   def test_pin_marks_a_connection_in_each_role_routed_through_rds_proxy
