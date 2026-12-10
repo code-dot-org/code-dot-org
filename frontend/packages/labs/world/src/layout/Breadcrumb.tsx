@@ -7,8 +7,7 @@ import {Fragment} from 'react';
 
 import {useCodebridgeConfig} from '@code-dot-org/codebridge';
 
-import {actorDataOf, memberName} from '../actors/actorData';
-import {actorStepAt} from '../actors/actorSteps';
+import {memberName} from '../actors/actorData';
 import {JavaScriptButton, readsAsJavaScript} from '../debug/JavaScriptButton';
 import {useWorldSources} from '../files/useWorldSources';
 import {ruleDataOf} from '../rules/ruleEdits';
@@ -36,11 +35,6 @@ export const Breadcrumb = () => {
     const file = currentSources.source.files[step.fileId];
     if (step.script?.kind === 'drawing') {
       return 'Drawing';
-    }
-    if (step.script?.kind === 'step' && file?.name.endsWith('.actor')) {
-      const data = actorDataOf(file.contents ?? '');
-      const at = data && actorStepAt(data, step.script.id);
-      return (at !== undefined && data?.steps?.[at]?.name) || 'Step';
     }
     if (step.script?.kind === 'step') {
       const data = ruleDataOf(file?.contents ?? '');

@@ -129,18 +129,11 @@ const whilePaused = (step: Step): boolean =>
 export interface ActorTemplate {
   readonly id: string;
   instantiate(id?: string, type?: string): Actor;
-  /**
-   * Per-frame bodies this KIND of actor carries — see `ActorBuilder.defineStep`.
-   *
-   * Optional because the shape is structural: a stand-in template in a test has
-   * no opinion about steps, and neither did any template before this existed.
-   */
-  readonly ownSteps?: readonly ActorStep[];
   /** The events that say this KIND's own properties changed (`defineChange`). */
   readonly ownChanges?: readonly GameEvent[];
   /**
-   * How this KIND draws itself — see `ActorBuilder.defineDrawing`. Optional for
-   * the same structural reason `ownSteps` is.
+   * How this KIND draws itself — see `ActorBuilder.defineDrawing`. Optional
+   * because the shape is structural: a stand-in template in a test has none.
    */
   readonly ownDrawing?: ActorDrawing;
   /** This KIND's animations, by name — see `ActorBuilder.useAnimations`. */
@@ -421,13 +414,6 @@ export class MapLoad {
   onUnload(handler: (world: World) => void): void {
     this.unloadHandlers.push(handler);
   }
-}
-
-/** One per-frame body an actor kind declares, before it is bound to a kind. */
-export interface ActorStep {
-  readonly id: string;
-  readonly phase: string;
-  readonly run: (actor: Actor, world: World, delta: number) => void;
 }
 
 /**
@@ -901,16 +887,9 @@ export class World {
    * over one run.
    */
   private readonly nextOrdinal = new Map<string, number>();
-  // Not readonly: an actor KIND can contribute per-frame steps of its own, and
-  // a kind is not known until one of its actors is placed (`useActorKind`).
-  private scheduler: Scheduler;
-  // Every step the world runs, rules' and actor kinds' alike, in the order they
-  // were contributed — kept so a kind arriving later can be folded in without
-  // asking the rules again.
+  private readonly scheduler: Scheduler;
+  /** Every step the world runs: the rules', in the order they were given. */
   private readonly stepList: Step[] = [];
-  // Which actor kinds have already contributed, by the TYPE they were placed
-  // under: a kind contributes once however many of it there are.
-  private readonly kindsWithSteps = new Set<string>();
   /** Each kind's change events, by type (`ActorBuilder.defineChange`). */
   private readonly kindChanges = new Map<string, readonly GameEvent[]>();
   /** What each watched property was when last looked at, by actor. */
@@ -1226,8 +1205,7 @@ export class World {
       camera.world = this;
     }
 
-    // The per-tick order starts as the active rules' steps. An actor kind may
-    // add to it later, which is what makes the order a `let` (`useActorKind`).
+    // The per-tick order is the active rules' steps.
     for (const rule of rules) {
       this.stepList.push(...Object.values(rule.steps));
     }
@@ -1382,29 +1360,10 @@ export class World {
   }
 
   /**
-   * Let an actor KIND contribute its own per-frame steps.
-   *
-   * The steps an `.actor` file may declare (`ActorData.steps`), and the
-   * counterpart to `defineProperty`: state a kind carries without a rule, and
-   * now behavior a kind runs without one. A rule is still what you write when
-   * the behavior is shared, elected or answerable — this is for the case where
-   * it is none of those and a whole `.rule` file is more ceremony than the thing
-   * deserves.
-   *
-   * PER KIND, NOT PER ACTOR. One step is added however many of the kind there
-   * are, and it walks `actors.ofType(type)` — so thirty-one ground tiles are one
-   * entry in the order rather than thirty-one, and an actor placed later is
-   * swept up without anything being registered again.
-   *
-   * Called where the template and the TYPE it is being placed under are both in
-   * hand, which is `addActor` here and `loadMap` on the builder. The type is
-   * what binds them: it is what `any ⟨Coin⟩` means everywhere else, so a step
-   * declared by the coin runs for exactly the actors a learner would point at.
-   *
-   * The scheduler is rebuilt, not appended to — the order is a topological sort
-   * and a new step may belong anywhere in it. A rebuild during a tick is safe:
-   * `Scheduler.run` is iterating the array it started with, so a kind spawned
-   * mid-frame joins the order on the next one.
+   * Take what an actor KIND declares for all of its actors: its drawing, its
+   * animations and its change events. Once per type, however many of the
+   * kind there are. Called where the template and the TYPE it is placed
+   * under are both in hand: `addActor` here and `loadMap` on the builder.
    */
   useActorKind(type: string, template: ActorTemplate): void {
     // A kind's picture, remembered against the same type its steps are bound
@@ -1427,24 +1386,6 @@ export class World {
     if (template.ownChanges?.length && !this.kindChanges.has(type)) {
       this.kindChanges.set(type, template.ownChanges);
     }
-    const steps = template.ownSteps ?? [];
-    if (!steps.length || this.kindsWithSteps.has(type)) {
-      return;
-    }
-    this.kindsWithSteps.add(type);
-    for (const step of steps) {
-      this.stepList.push({
-        id: `${type}.${step.id}`,
-        ownerId: type,
-        order: {kind: 'phase', phase: step.phase},
-        run: (world, delta) => {
-          for (const actor of world.actors.ofType(type)) {
-            world.withActor(actor, () => step.run(actor, world, delta));
-          }
-        },
-      });
-    }
-    this.scheduler = new Scheduler(this.stepList);
   }
 
   /**
@@ -3408,9 +3349,9 @@ export class World {
           actor.set(property, value);
         }
       }
-      // The kind's own per-frame steps (`World.useActorKind`). Here rather
-      // than inside `addActor` because this path builds the actor itself, so
-      // the World never sees the template it came from.
+      // What the kind declares for all of its actors (`useActorKind`). Here
+      // rather than inside `addActor` because this path builds the actor
+      // itself, so the World never sees the template it came from.
       this.useActorKind(entry.type, builder);
       this.place(actor, entry.layer ?? layer, space);
       if (isAnchor(entry.anchor)) {

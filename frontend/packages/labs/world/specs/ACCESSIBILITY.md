@@ -537,6 +537,10 @@ below, and are listed last.
 
 ### An actor's drawing and steps on pages (DRAWING_PAGE_PLAN.md)
 
+An actor's steps, their list and their page were removed in December 2026
+(specs/ACTOR_STEPS_PLAN.md). The notes on them below describe a rule's
+steps, which use the same list and page.
+
 - **Every frame is a headed list on the Blocks tab**, as Events and Blocks
   are: each step a list item that says its name and its moment in words
   ("blink", "each frame, during react"), with Edit and Delete named for it

@@ -1,7 +1,7 @@
 # Plan: no each frame on an actor
 
-STATUS: OPEN, December 2026. Nothing stock has a step on an actor. The
-step itself is still there.
+STATUS: BUILT, December 2026. An actor has no step: not in its data, the
+Actor Editor, the compiler or the engine.
 
 An actor reacts: it has handlers and animations. What happens every frame
 is a rule's. Where an actor needed to watch a value, the rule that owns the
@@ -65,15 +65,53 @@ hat and no `emit`: `when ⟨this actor⟩ text changes`. The World raises it
 It is compared for every actor of a kind with own properties, heard or
 not.
 
+## The lessons
+
+Fourteen lessons gave an actor a step, or had the learner add one. Each
+now starts from one of three things. None of them is new to the engine.
+
+| Lesson                                                            | Now                                                                                                                                         |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `motion/speed`                                                    | the shuffle is a trait of `rules/shuffle.rule`, which the learner removes                                                                   |
+| `arcade/paddle`                                                   | the hand-written fence is a trait of `rules/fence.rule`, which the learner removes                                                          |
+| `making/rule`                                                     | the bob is written twice, in a rule for the Fish and a rule for the Bird; the learner writes one both elect                                 |
+| `logic/if`, `logic/and-or`, `look/knob`, `arcade/bricks`          | the actor has a timer and a handler of `timer fires`, which the learner writes under                                                        |
+| `simulation/emergent`, `simulation/dials`, `simulation/neighbors` | the loops are under the actor's `timer fires`; they stay on the actor because `dials` reads a value of the Main Screen, which a rule cannot |
+| `platformer/pads`                                                 | `presses ⟨down arrow⟩`                                                                                                                      |
+| `platformer/digging`                                              | `presses` and `repeats ⟨down arrow⟩`                                                                                                        |
+| `platformer/walls`                                                | Switches' `opens` and `closes`                                                                                                              |
+| `platformer/hunter`, `platformer/flier`                           | `is created` says who to chase                                                                                                              |
+
+A timer fires at most once a frame. One whose period is shorter than a
+frame (`0.01`) fires on every frame, which is what these lessons use to
+ask something again and again. `look/knob` uses a tenth of a second.
+
+The check of `making/rule` asks that the Fish and the Bird elect the same
+trait with a step in it, and no other such trait. The check of
+`motion/speed` asks that the Hero no longer elects Shuffles Right.
+
+## What was removed
+
+- `steps` in an actor's data (`ActorData`, `ActorSpec`), and
+  `actors/actorSteps`.
+- The step's page and the Every frame list in the Actor Editor.
+- The step piece of an actor's sheet and `actor.defineStep` in what it
+  compiles to.
+- `ActorBuilder.defineStep`, `ownSteps` and the part of
+  `World.useActorKind` that scheduled them. The World's step order is the
+  rules' alone and is fixed when the World is made.
+
+A file that still holds `steps` loads, and the key is ignored.
+
 OPEN:
 
-- **The step itself.** `steps` in an actor's data, its section in the Actor
-  Editor (shown only for an actor that has one), its head block and its
-  compile path are still there. The lesson `each frame` on the Coin
-  (`progression/lessons`) teaches it, and needs something to teach in its
-  place before the step can go.
 - The Text Input does not hear its box change width, which is Boxed's
   property and not its own: a field resized while scrolled stays as it was
   until its text or caret next changes.
 - The lean of Kart's Kart is the same blocks in six handlers. An actor may
   define a block of its own (`define block`), which would hold them once.
+- A timer set to fire on every frame is how a lesson's actor asks a question
+  repeatedly. It reads as a workaround, and a lesson that needs it may be a
+  lesson that belongs after rules are taught.
+- specs/DRAWING_PAGE_PLAN.md and specs/ACTORS_AS_DATA_PLAN.md describe the
+  step as built. They are records of when it was.

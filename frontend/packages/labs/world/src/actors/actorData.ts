@@ -4,7 +4,7 @@
 // A data-shaped actor file is a document, as a map is: what the actor IS —
 // its traits, its own properties, the values set on it, its look, its icon,
 // what it acts like, the blocks and events it adds to the language, its
-// drawing and its every-frame steps — as keys, and the events it handles as a
+// drawing — as keys, and the events it handles as a
 // workspace whose roots are its handlers.
 //
 // The compiler lays the data out as blocks (`blockly/actorSheet`), and a
@@ -123,8 +123,6 @@ export interface ActorData {
   members?: ActorMember[];
   /** What it looks like, when it draws itself (specs/DRAWING_PAGE_PLAN.md). */
   drawing?: ActorDrawing;
-  /** What it does every frame. */
-  steps?: ActorStep[];
   /** The handlers and the code, as roots of the workspace. */
   blocks?: SavedWorkspace;
   [key: string]: unknown;
@@ -145,13 +143,6 @@ export interface Socket {
 export interface ActorDrawing {
   width: Socket;
   height: Socket;
-  body?: Block;
-}
-
-/** Work the actor does every frame, in one moment of it (`engine/core/phases`). */
-export interface ActorStep {
-  name: string;
-  phase?: string;
   body?: Block;
 }
 

@@ -10,6 +10,7 @@
 import {describe, expect, it} from 'vitest';
 
 import {ActorBuilder} from '../builders/ActorBuilder';
+import {RuleBuilder} from '../builders/RuleBuilder';
 import {WorldBuilder} from '../builders/WorldBuilder';
 import {CreatedEvent, PositionalTrait, RemovedEvent} from '../rules/spatial';
 
@@ -47,10 +48,13 @@ describe('an actor being created', () => {
       .on(CreatedEvent, () => {
         ready = true;
       });
-    template.defineStep('look', 'decide', () => {
+    const looking = new RuleBuilder({id: 'looking', name: 'Looking'});
+    looking.addStepIn('look', 'decide', () => {
       seen.push(ready);
     });
-    const world = new WorldBuilder({id: 'w', name: 'w'}).getWorld();
+    const world = new WorldBuilder({id: 'w', name: 'w'})
+      .useRules([looking.build()])
+      .getWorld();
     world.addActor(template, 'one', 'things');
 
     world.tick(1 / 60);

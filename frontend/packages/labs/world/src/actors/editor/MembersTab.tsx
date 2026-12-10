@@ -1,8 +1,7 @@
 // The Actor Editor's Blocks tab: the events and blocks an actor adds to the
 // language, each drawn as the block it makes (specs/ACTOR_BLOCKS_PLAN.md,
-// step 2). What it does every frame (specs/DRAWING_PAGE_PLAN.md) is listed
-// only for an actor that has some: steps are not offered for new work, and
-// an actor that has them keeps a way to them.
+// step 2). An actor has no step of its own: what happens every frame is a
+// rule's (specs/ACTOR_STEPS_PLAN.md).
 
 import {Button, Typography} from '@mui/material';
 import {useEffect, useMemo, useRef} from 'react';
@@ -10,7 +9,6 @@ import {useEffect, useMemo, useRef} from 'react';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 
 import type {ActorData, ActorMember} from '../actorData';
-import {actorMoment} from '../actorSteps';
 
 import styles from './actorEditor.module.css';
 import {
@@ -29,13 +27,10 @@ export interface MembersTabProps {
   onEdit?: (member: ActorMember) => void;
   onDelete?: (member: ActorMember) => void;
   onNew?: (kind: ActorMember['kind']) => void;
-  onEditStep?: (at: number) => void;
-  onDeleteStep?: (at: number) => void;
-  onNewStep?: () => void;
   /**
    * The member whose Edit takes focus, coming back from its page or after
    * the one before it was deleted; `new-event` or `new-block` for that
-   * button; `step-⟨at⟩` or `new-step` for a step's.
+   * button.
    */
   focusEdit?: string | null;
   onFocused?: () => void;
@@ -73,9 +68,6 @@ export const MembersTab = ({
   onEdit,
   onDelete,
   onNew,
-  onEditStep,
-  onDeleteStep,
-  onNewStep,
   focusEdit,
   onFocused,
 }: MembersTabProps) => {
@@ -88,7 +80,6 @@ export const MembersTab = ({
     }
   }, [focusEdit, onFocused]);
   const members = data.members ?? [];
-  const steps = data.steps ?? [];
   // By the file's text: the data is parsed afresh on every render, and
   // minting a palette is not cheap.
   const palette = useMemo(
@@ -115,26 +106,6 @@ export const MembersTab = ({
           newKey={`new-${group.kind}`}
         />
       ))}
-      {steps.length > 0 && (
-        <NamedList
-          heading="Every frame"
-          headingId={`${modulePath}-steps-heading`}
-          empty={`Nothing yet. A step is work every ${data.name} does once a frame, in the moment it names.`}
-          rows={steps.map((step, at) => ({
-            key: `${at}:${step.name}`,
-            name: step.name,
-            detail: actorMoment(step),
-            focus: `step-${at}`,
-            edit: onEditStep && (() => onEditStep(at)),
-            remove: onDeleteStep && (() => onDeleteStep(at)),
-          }))}
-          add={
-            onNewStep && {label: 'New step', focus: 'new-step', act: onNewStep}
-          }
-          isReadOnly={isReadOnly}
-          refs={edits.current}
-        />
-      )}
     </div>
   );
 };

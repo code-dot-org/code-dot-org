@@ -18,7 +18,6 @@ import {
   type ActorDrawing,
   type ActorLiteral,
   type ActorMember,
-  type ActorStep,
   type ActorProperty,
   type ActorValue,
   type Block,
@@ -263,17 +262,6 @@ export const tweenOn = (
     SECONDS: num(seconds),
     DO: {block: chain(destinations)},
   },
-});
-
-/** What a kind does every frame, in the moment named, as data. */
-export const everyFrame = (
-  name: string,
-  phase: string,
-  commands: object[],
-): ActorStep => ({
-  name,
-  phase,
-  ...(commands.length ? {body: chain(commands) as Block} : {}),
 });
 
 /**

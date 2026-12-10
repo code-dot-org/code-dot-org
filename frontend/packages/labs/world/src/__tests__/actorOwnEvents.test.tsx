@@ -39,17 +39,17 @@ const BEACON = actorDocument({
   properties: [
     {name: 'flashes seen', type: 'number', access: 'writable', value: '0'},
   ],
-  steps: [
+  code: [
+    // It flashes once, when it is made.
     {
-      name: 'flash',
-      phase: 'act',
-      body: {
-        type: 'world_emit_ActorsBeacon_FlashesEvent',
-        inputs: {ACTOR: me()},
+      type: 'world_on_Space_CreatedEvent',
+      next: {
+        block: {
+          type: 'world_emit_ActorsBeacon_FlashesEvent',
+          inputs: {ACTOR: me()},
+        },
       },
     },
-  ],
-  code: [
     // The hat, a root of its own as every hat is.
     {
       type: 'world_on_ActorsBeacon_FlashesEvent',
@@ -162,7 +162,7 @@ describe('an actor that declares its own event', () => {
       world.tick(1 / 60);
     }
 
-    expect(beacon.get(seen as never)).toBe(3);
+    expect(beacon.get(seen as never)).toBe(1);
   });
 
   it('is heard by a screen that only imports the actor', async () => {
@@ -180,7 +180,7 @@ describe('an actor that declares its own event', () => {
       world.tick(1 / 60);
     }
 
-    expect(world.get(flashes as never)).toBe(3);
+    expect(world.get(flashes as never)).toBe(1);
   });
 
   it('exports the event, so anything that imports the actor can name it', async () => {

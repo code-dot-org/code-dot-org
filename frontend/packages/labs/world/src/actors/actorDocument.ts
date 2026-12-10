@@ -12,7 +12,6 @@ import {
   type ActorEffect,
   type ActorMember,
   type ActorProperty,
-  type ActorStep,
   type ActorValue,
   type Block,
 } from './actorData';
@@ -34,7 +33,6 @@ export interface ActorSpec {
   sprite?: string;
   animations?: Record<string, Timeline>;
   drawing?: ActorDrawing;
-  steps?: ActorStep[];
   /** Its handlers, in reading order. */
   code?: Block[];
   /** The variables its code's blocks name. */

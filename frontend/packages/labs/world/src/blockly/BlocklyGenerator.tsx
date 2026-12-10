@@ -483,11 +483,6 @@ function actorCode(
       code +=
         `actor.defineDrawing(${measure('WIDTH')}, ${measure('HEIGHT')}, ` +
         `(actor, pen, world) => {\n${bodyBelow(piece.head)}});\n`;
-    } else if (piece.kind === 'step') {
-      code +=
-        `actor.defineStep(${JSON.stringify(slug(piece.name || 'do something'))}, ` +
-        `${JSON.stringify(piece.phase || 'decide')}, ` +
-        `(actor, world, delta) => {\n${bodyBelow(piece.head)}});\n`;
     } else {
       const named = designedName(piece.parts);
       const first = piece.head

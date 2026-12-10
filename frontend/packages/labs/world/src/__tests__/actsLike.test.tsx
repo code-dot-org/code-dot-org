@@ -7,7 +7,7 @@
 // can do rather than what it is called.
 //
 // COMPILED AND RUN, because everything here is a fact about a built actor: a
-// slot present, a step scheduled, a picture drawn, a `.type` that did not
+// slot present, a handler heard, a picture drawn, a `.type` that did not
 // change. A file reads correctly whichever way any of those went.
 
 import {describe, expect, it} from 'vitest';
@@ -26,31 +26,33 @@ const me = () => ({block: {type: 'world_this_actor'}});
  * The parent: a kind that keeps a number, counts every frame, and has a size.
  *
  * The three things a builder holds separately — an own property's SLOT, a
- * step, and a drawing — so a child missing any one of them fails differently.
+ * handler, and a drawing — so a child missing any one of them fails differently.
  */
 const BAR = actorDocument({
   name: 'Bar',
   properties: [{name: 'ticks', type: 'number', access: 'writable', value: '0'}],
-  steps: [
+  // Counted once, when it is made: a handler, which a child inherits.
+  code: [
     {
-      name: 'count',
-      phase: 'act',
-      body: {
-        type: 'world_set_ActorsBar_TicksProperty',
-        inputs: {
-          ACTOR: me(),
-          VALUE: {
-            block: {
-              type: 'math_arithmetic',
-              fields: {OP: 'ADD'},
-              inputs: {
-                A: {
-                  block: {
-                    type: 'world_get_ActorsBar_TicksProperty',
-                    inputs: {ACTOR: me()},
+      type: 'world_on_Space_CreatedEvent',
+      next: {
+        block: {
+          type: 'world_set_ActorsBar_TicksProperty',
+          inputs: {
+            ACTOR: me(),
+            VALUE: {
+              block: {
+                type: 'math_arithmetic',
+                fields: {OP: 'ADD'},
+                inputs: {
+                  A: {
+                    block: {
+                      type: 'world_get_ActorsBar_TicksProperty',
+                      inputs: {ACTOR: me()},
+                    },
                   },
+                  B: {block: {type: 'math_number', fields: {NUM: 1}}},
                 },
-                B: {block: {type: 'math_number', fields: {NUM: 1}}},
               },
             },
           },
@@ -115,17 +117,16 @@ describe('an actor that acts like another', () => {
   it('carries the parent’s property, and its own slot for it', async () => {
     // The slot is the point. An inherited property whose slot did not come
     // across throws on first READ naming the kind that declared it
-    // (`Traited.get`) — from a step, every frame, with nothing on screen
-    // saying which block did it.
+    // (`Traited.get`) — from a handler, with nothing on screen saying which
+    // block did it.
     const {world, modules} = await compileProject(project);
     const ticks = modules['actors/bar'].TicksProperty;
 
     expect(placed(world, 'actors/fuelBar').get(ticks)).toBe(0);
   });
 
-  it('runs the parent’s per-frame work, on itself', async () => {
-    // Two actors, two counts, and the child's is its own — a step folded in
-    // by kind runs once per actor of that kind (`World.useActorKind`).
+  it('runs the parent’s handlers, on itself', async () => {
+    // Two actors, two counts, and the child's is its own.
     const {world, modules} = await compileProject(project);
     const ticks = modules['actors/bar'].TicksProperty;
 
@@ -133,8 +134,8 @@ describe('an actor that acts like another', () => {
       world.tick(1 / 60);
     }
 
-    expect(placed(world, 'actors/bar').get(ticks)).toBe(5);
-    expect(placed(world, 'actors/fuelBar').get(ticks)).toBe(5);
+    expect(placed(world, 'actors/bar').get(ticks)).toBe(1);
+    expect(placed(world, 'actors/fuelBar').get(ticks)).toBe(1);
   });
 
   it('is drawn as the parent is, having said nothing about a picture', async () => {

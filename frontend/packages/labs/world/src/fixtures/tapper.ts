@@ -306,10 +306,10 @@ const CROSSHAIR_ACTOR = actorDocument({
 });
 
 /**
- * A RULE WITH ONE TRAIT — the one thing an actor's own `each frame` cannot
- * be: shared.
+ * A RULE WITH ONE TRAIT, which is where an each frame goes: an actor has
+ * none, and a rule's is shared.
  *
- * The crosshair's step belongs to the crosshair and to nothing else, which is
+ * The crosshair's handler belongs to the crosshair and to nothing else, which is
  * right for a crosshair. Spinning is not like that: the coins do it and so does
  * the crosshair, and writing it twice would be two copies to keep in step.
  *

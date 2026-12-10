@@ -237,7 +237,7 @@ export function standInBlocks(
         actors?: Array<{blocks?: unknown} | undefined>;
       };
       // An actor names blocks in its code, its values' setters, its effects,
-      // its blocks' bodies, its drawing and its steps.
+      // its blocks' bodies and its drawing.
       const roots = isActorData(parsed)
         ? ([
             ...rootsOf(parsed.blocks),
@@ -261,9 +261,6 @@ export function standInBlocks(
                   },
                 ]
               : []),
-            ...(parsed.steps ?? []).flatMap(one =>
-              one.body ? [one.body] : [],
-            ),
           ] as BlockState[])
         : // …and a rule in the bodies of its blocks and steps.
           isRuleData(parsed)

@@ -431,7 +431,7 @@ The first thing anybody wants is for something to move when they press a key.
 | `look/background` | The backdrop is a LAYER's. Add one in the Layers list, tile it, slide it, and watch the actors stay put. | `set background`, repeat, offset, color            | `[o]` the world's backdrop is set, tiles, and has been slid      |
 | `look/animation`  | An animation is a file of rectangles cut out of one image. Give a sliding Hero a walk cycle.             | animation editor; `play animation`                 | `[o]` the frame changes across half a second                     |
 | `look/effect`     | A shader is a description of how to paint. One file, on one actor and then over the whole view.          | effect editor; `add effect` (actor/world)          | `[o]` the Coin carries one, the Hero does not, and the view does |
-| `look/knob`       | A knob turned while the game runs. A Coin faded to nothing, faded in a frame at a time.                  | `set ⟨knob⟩ of effect`, `⟨knob⟩ of effect` (actor) | `[o]` the Coin's Fade climbs across half a second                |
+| `look/knob`       | A knob turned while the game runs. A Coin faded to nothing, faded in on the beat of its timer.           | `set ⟨knob⟩ of effect`, `⟨knob⟩ of effect` (actor) | `[o]` the Coin's Fade climbs across half a second                |
 
 ### Foundation: Place
 

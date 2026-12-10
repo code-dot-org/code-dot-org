@@ -148,21 +148,9 @@ describe('memberPalette', () => {
 });
 
 describe('every frame', () => {
-  it('is not offered to an actor that has no step', () => {
-    show(stock('list'), {onNewStep: vi.fn()});
+  it('is not an actor’s: what happens every frame is a rule’s', () => {
+    show(stock('list'));
     expect(screen.queryByRole('region', {name: 'Every frame'})).toBeNull();
-  });
-
-  it('is listed for an actor that has one', () => {
-    // No stock actor has one (specs/ACTOR_STEPS_PLAN.md), so one is given.
-    const held = JSON.parse(stock('list')) as ActorData;
-    show(
-      JSON.stringify({
-        ...held,
-        steps: [{name: 'count', phase: 'decide', body: {type: 'world_print'}}],
-      }),
-    );
-    expect(screen.getByRole('region', {name: 'Every frame'})).toBeTruthy();
   });
 });
 

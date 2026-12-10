@@ -1,4 +1,4 @@
-// An actor's drawing and its steps, compiled from its data
+// An actor's drawing, compiled from its data
 // (specs/DRAWING_PAGE_PLAN.md, step 1).
 
 import {render} from '@testing-library/react';
@@ -24,10 +24,6 @@ const pen = {
     COLOR: {shadow: {type: 'colour_picker', fields: {COLOUR: '#ff0000'}}},
   },
 };
-const work = {
-  type: 'world_print',
-  inputs: {VALUE: {shadow: {type: 'text', fields: {TEXT: 'hi'}}}},
-};
 
 const generate = async (data: ActorData): Promise<string> => {
   const ref = createRef<BlocklyGeneratorHandle>();
@@ -36,13 +32,12 @@ const generate = async (data: ActorData): Promise<string> => {
   return ref.current!.generate(JSON.stringify(data), 'actors/stamp.actor');
 };
 
-describe('an actor’s drawing and steps, as data', () => {
-  it('compile to the drawing and the step, each closing over the actor', async () => {
+describe('an actor’s drawing, as data', () => {
+  it('compiles to the drawing, closing over the actor', async () => {
     const js = await generate({
       type: 'actor',
       name: 'Stamp',
       drawing: {width: widthOfMe, height: eight, body: pen},
-      steps: [{name: 'blink', phase: 'react', body: work}],
     });
 
     // `actor` is the closure's own in each: `this actor` compiles to it.
@@ -51,24 +46,18 @@ describe('an actor’s drawing and steps, as data', () => {
         '(actor, world) => 8, (actor, pen, world) => {\n' +
         "  pen.fill('#ff0000');\n});\n",
     );
-    expect(js).toContain(
-      'actor.defineStep("blink", "react", (actor, world, delta) => {\n' +
-        '  console.log("hi");\n});\n',
-    );
   });
 
-  it('draw and step with nothing below the head', async () => {
+  it('draws with nothing below the head', async () => {
     const js = await generate({
       type: 'actor',
       name: 'Stamp',
       drawing: {width: eight, height: eight},
-      steps: [{name: 'wait'}],
     });
 
     expect(js).toContain(
       'actor.defineDrawing((actor, world) => 8, (actor, world) => 8, ' +
         '(actor, pen, world) => {\n});',
     );
-    expect(js).toContain('actor.defineStep("wait", "decide", ');
   });
 });

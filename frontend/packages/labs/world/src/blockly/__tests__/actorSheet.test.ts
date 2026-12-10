@@ -5,7 +5,7 @@ import {describe, expect, it} from 'vitest';
 
 import {stillAnimation, type ActorData} from '../../actors/actorData';
 import {actorSheet} from '../actorSheet';
-import {DRAWING_HEAD, MEMBER_HEAD, STEP_HEAD} from '../pageHeads';
+import {DRAWING_HEAD, MEMBER_HEAD} from '../pageHeads';
 
 const say = {type: 'world_say'};
 const pen = {type: 'world_pen_fill'};
@@ -51,7 +51,6 @@ const ball: ActorData = {
     },
   ],
   drawing: {width: eight, height: eight, body: pen},
-  steps: [{name: 'roll', phase: 'act', body: say}],
   blocks: {
     variables: [{id: 'v1', name: 'amount', type: 'Number'}],
     blocks: {
@@ -94,7 +93,6 @@ describe('an actor’s sheet', () => {
       'block',
       'block',
       'drawing',
-      'step',
     ]);
     expect(sheet.pieces[0]).toEqual({kind: 'actsLike', actor: 'actors/toy'});
     expect(sheet.pieces[4]).toEqual({
@@ -137,7 +135,7 @@ describe('an actor’s sheet', () => {
     expect(sheet.pieces[9]).not.toHaveProperty('head');
   });
 
-  it('hangs the drawing and each step under a head of its own', () => {
+  it('hangs the drawing under a head of its own', () => {
     const headOf = (at: number) =>
       rootsOf(sheet.workspace).find(
         root => root.id === (sheet.pieces[at] as {head: string}).head,
@@ -147,12 +145,6 @@ describe('an actor’s sheet', () => {
       inputs: {WIDTH: eight, HEIGHT: eight},
       next: {block: pen},
     });
-    expect(sheet.pieces[11]).toMatchObject({
-      kind: 'step',
-      name: 'roll',
-      phase: 'act',
-    });
-    expect(headOf(11)).toMatchObject({type: STEP_HEAD, next: {block: say}});
   });
 
   it('keeps the handlers beside the actor, and the variables', () => {

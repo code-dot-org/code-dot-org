@@ -28,7 +28,6 @@ import {
   type ActorData,
   type ActorMember,
   type ActorProperty,
-  type ActorStep,
   type Block,
   type Socket,
 } from '../../actors/actorData';
@@ -147,14 +146,13 @@ const FROM = '__from';
 const DATA = '__data';
 
 /**
- * How the view shows an actor's drawing and its steps: as the rows they were
- * written as before they were data, chained under its `define actor`, which
+ * How the view shows an actor's drawing: as the row it was written as before
+ * it was data, chained under its `define actor`, which
  * is where the edits here reach for them.
  */
 const DRAWING_ROW = 'world_define_drawing';
-const STEP_ROW = 'world_trait_step';
 
-/** An actor's drawing and steps as the view's rows. */
+/** An actor's drawing as the view's row. */
 const codeRowsOf = (data: ActorData): Row[] =>
   [
     ...(data.drawing
@@ -169,32 +167,19 @@ const codeRowsOf = (data: ActorData): Row[] =>
           },
         ]
       : []),
-    ...(data.steps ?? []).map(step => ({
-      type: STEP_ROW,
-      fields: {PHASE: step.phase ?? 'decide', NAME: step.name},
-      ...(step.body ? {inputs: {DO: {block: step.body}}} : {}),
-    })),
   ] as unknown as Row[];
 
 /** …and back. */
 const fromCodeRow = (data: ActorData, row: Row): ActorData => {
   const body = row.inputs?.DO?.block as Block | undefined;
-  if (row.type === DRAWING_ROW) {
-    return {
-      ...data,
-      drawing: {
-        width: (row.inputs?.WIDTH ?? {}) as Socket,
-        height: (row.inputs?.HEIGHT ?? {}) as Socket,
-        ...(body ? {body} : {}),
-      },
-    };
-  }
-  const step: ActorStep = {
-    name: String(row.fields?.NAME ?? ''),
-    phase: String(row.fields?.PHASE ?? 'decide'),
-    ...(body ? {body} : {}),
+  return {
+    ...data,
+    drawing: {
+      width: (row.inputs?.WIDTH ?? {}) as Socket,
+      height: (row.inputs?.HEIGHT ?? {}) as Socket,
+      ...(body ? {body} : {}),
+    },
   };
-  return {...data, steps: [...(data.steps ?? []), step]};
 };
 
 /** Rows chained under a root, as its `next`. */
@@ -226,9 +211,8 @@ const dataOf = (root: Row, handlers: readonly Row[]): ActorData => {
     name: String(root.fields?.NAME ?? ''),
   };
   delete data.drawing;
-  delete data.steps;
   for (let at = root.next?.block; at; at = at.next?.block) {
-    if (at.type === DRAWING_ROW || at.type === STEP_ROW) {
+    if (at.type === DRAWING_ROW) {
       data = fromCodeRow(data, withoutPlace(at));
     } else {
       data = place(data, withoutPlace(at), 'last');
@@ -495,7 +479,7 @@ const actorIn = (workspace: {blocks: {blocks: Row[]}}, name: string): Row => {
  */
 const under = (actor: Row, row: Row): void => {
   const held = actor as Record<string, unknown>;
-  if (held[DATA] && row.type !== DRAWING_ROW && row.type !== STEP_ROW) {
+  if (held[DATA] && row.type !== DRAWING_ROW) {
     held[DATA] = place(held[DATA] as ActorData, row, 'first');
     return;
   }

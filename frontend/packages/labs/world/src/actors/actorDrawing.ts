@@ -12,7 +12,6 @@ import {
   type Block,
   type Socket,
 } from './actorData';
-import {withVariables} from './actorSteps';
 import {ancestry} from './preview/drawingReader';
 
 /** A drawing's size before anything asks the actor. */
@@ -156,4 +155,15 @@ export function drawOwn(data: ActorData, inherited?: Inherited): ActorData {
       ? {blocks: {...data.blocks, variables: [...held, ...brought]}}
       : {}),
   };
+}
+
+/** The data with the workspace's variables, when it saved any that differ. */
+function withVariables(
+  data: ActorData,
+  variables: unknown[] | undefined,
+): ActorData {
+  return !variables ||
+    JSON.stringify(variables) === JSON.stringify(data.blocks?.variables)
+    ? data
+    : {...data, blocks: {...data.blocks, variables}};
 }

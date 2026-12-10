@@ -451,7 +451,7 @@ const blinking = () => ({
 const caretWidth = () => widthTo(caretAt());
 
 /**
- * `each frame`: slide the words so the CARET is inside the box.
+ * Slide the words so the CARET is inside the box.
  *
  * Not the end of the text — that was enough while the caret could only be at
  * the end, and stops being enough the moment an arrow key walks it back. Three

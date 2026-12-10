@@ -17,7 +17,7 @@ import type {
   Property,
   PropertyType,
 } from '../core/types';
-import type {AnimationEffect, ActorStep, World} from '../core/World';
+import type {AnimationEffect, World} from '../core/World';
 import {AppearanceTrait} from '../rules/animation';
 import {PositionalTrait} from '../rules/spatial';
 
@@ -65,7 +65,6 @@ export class ActorBuilder {
   private readonly overrides: Array<[Property, unknown]> = [];
   private readonly handlers: Array<[GameEvent, EventHandler]> = [];
   private readonly effects: AppliedEffectSpec[] = [];
-  private readonly steps: ActorStep[] = [];
   private readonly changes: GameEvent[] = [];
   private drawing: ActorDrawing | undefined;
   private animations: Record<string, Timeline> = {};
@@ -91,7 +90,7 @@ export class ActorBuilder {
    * place (specs/RECORDS_PLAN.md).
    *
    * EVERYTHING ELSE IS UNCHANGED. It has its own properties, it has an age,
-   * it raises and hears events, it runs its own steps, and it is in
+   * it raises and hears events, and it is in
    * `all actors` — which is how a project finds its records at all. It is a
    * live object; it is not a LOCATED one.
    */
@@ -145,7 +144,7 @@ export class ActorBuilder {
    *
    * `acts like ⟨Progress Bar⟩` — the whole of subclassing here. What comes
    * across is the DESCRIPTION: the traits it elects, the slots its properties
-   * sit in, the work it does each frame, the picture it paints, the handlers it
+   * sit in, the picture it paints, the handlers it
    * registers and the effects it wears. What does not is its identity.
    *
    * SO A KIND IS NOT INHERITED, and that is the interesting half. `is a
@@ -172,7 +171,6 @@ export class ActorBuilder {
     this.data = this.data || other.data;
     this.overrides.push(...other.overrides);
     this.handlers.push(...other.handlers);
-    this.steps.push(...other.steps);
     this.changes.push(...other.changes);
     // Through `addEffect` rather than pushed, so one path is worn once: the
     // parent RETUNES an effect the child already wears rather than adding a
@@ -241,42 +239,10 @@ export class ActorBuilder {
   }
 
   /**
-   * Declare something this KIND of actor does every frame.
-   *
-   * The behavior half of `defineProperty`, and the same bargain: state a kind
-   * carries without a rule, and now work a kind does without one. A rule is
-   * still the answer when the behavior is SHARED between kinds, elected, or
-   * answerable by `has trait` — this is for the case where it is none of those
-   * and a `.rule` file is more ceremony than the thing deserves.
-   *
-   * `run` is handed the actor, so a body written in an `.actor` file means what
-   * it says: `this actor` is this one, and the step runs once per actor of the
-   * kind rather than once for the kind.
-   *
-   * NOT A SYNTHESIZED TRAIT, for the reason `defineProperty` gives: a trait is
-   * elected and shareable and askable, and this is none of them. What carries
-   * it is the World, which folds a kind's steps into the tick order the first
-   * time one of its actors is placed (`World.useActorKind`).
-   */
-  defineStep(
-    id: string,
-    phase: string,
-    run: (actor: Actor, world: World, delta: number) => void,
-  ): this {
-    this.steps.push({id, phase, run});
-    return this;
-  }
-
-  /** The per-frame bodies this kind declared, for the World to schedule. */
-  get ownSteps(): readonly ActorStep[] {
-    return this.steps;
-  }
-
-  /**
    * Declare a thing this KIND of actor does, by name — `define block`.
    *
-   * The third of the same bargain `defineProperty` and `defineStep` make: state
-   * a kind carries, work it does every frame, and now a NAMED thing it does.
+   * The same bargain `defineProperty` makes: state a kind carries, and now a
+   * NAMED thing it does.
    * A rule is still the answer when the behavior is shared between kinds,
    * elected, or answerable by `has trait`; this is for the case where the
    * honest motivation is that the same six blocks were written twice.
@@ -311,8 +277,8 @@ export class ActorBuilder {
   /**
    * Declare what this KIND of actor looks like, by describing it.
    *
-   * `defineStep`'s sibling and its opposite. A step is handed the world and may
-   * change it; a drawing is handed a pen and may not — it says how the actor
+   * A handler is handed the world and may change it; a drawing is handed a
+   * pen and may not — it says how the actor
    * looks GIVEN what it currently is, and nothing else. That purity is what
    * lets the picture be identified by what it describes, which is what makes it
    * possible to draw nine actors with one texture and to draw an unchanging
@@ -396,9 +362,9 @@ export class ActorBuilder {
   /**
    * Declare an event this KIND of actor raises — `define event`.
    *
-   * The fourth of the bargain `defineProperty`, `defineStep` and `defineAction`
-   * make: state a kind carries, work it does every frame, a named thing it
-   * does, and now something that HAPPENS to it. A rule is still the answer when
+   * The third of the bargain `defineProperty` and `defineAction` make: state
+   * a kind carries, a named thing it does, and now something that HAPPENS to
+   * it. A rule is still the answer when
    * the event is shared between kinds or elected; this is for the case where
    * one kind of actor has a moment worth telling the rest of the project about
    * — a speech box finishing, a door reaching the top of its travel.

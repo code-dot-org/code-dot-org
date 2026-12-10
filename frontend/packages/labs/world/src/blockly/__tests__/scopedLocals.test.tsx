@@ -48,21 +48,22 @@ const number = (value: number) => ({
   block: {type: 'math_number', fields: {NUM: value}},
 });
 
-/** An `.actor` whose per-frame body is `rows`, and the variables it declares. */
+/** An `.actor` whose handler of `is created` is `rows`, and the variables it declares. */
 const actorWith = (
   rows: object[],
   variables: Array<{id: string; name: string; type: string}> = [COUNT],
 ) =>
   actorDocument({
     name: 'Scribe',
-    steps: [
+    code: [
       {
-        name: 'count',
-        phase: 'react',
-        body: rows.reduceRight((next, row) => ({
-          ...(row as object),
-          next: {block: next},
-        })) as Block,
+        type: 'world_on_Space_CreatedEvent',
+        next: {
+          block: rows.reduceRight((next, row) => ({
+            ...(row as object),
+            next: {block: next},
+          })) as Block,
+        },
       },
     ],
     variables,
@@ -82,8 +83,8 @@ const generate = async (contents: string): Promise<string> => {
 };
 
 describe('let ⟨number n⟩ be ⟨…⟩', () => {
-  /** The step's body, which is where a local has to land. */
-  const bodyOf = (js: string) => js.slice(js.indexOf('defineStep'));
+  /** The handler's body, which is where a local has to land. */
+  const bodyOf = (js: string) => js.slice(js.indexOf('actor.on('));
 
   it('declares the name inside a block of its own', async () => {
     const js = await generate(

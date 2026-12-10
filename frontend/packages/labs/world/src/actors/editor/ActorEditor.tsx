@@ -59,7 +59,6 @@ import {showsRuleSource, type WorldLevelProperties} from '../../levelData';
 import {gameModuleOf} from '../../mainWorld';
 import mapStyles from '../../mapEditor/mapEditor.module.css';
 import {useAfterImport} from '../../mapEditor/useAfterImport';
-import {StepPageView} from '../../rules/editor/StepPage';
 import {pathFor, refFor} from '../../runtime/fileIds';
 import type {PlacementLook} from '../../runtime/messages';
 import {
@@ -79,17 +78,6 @@ import {
 } from '../actorData';
 import {drawOwn, inheritedDrawing} from '../actorDrawing';
 import {purposeOf} from '../actorPurpose';
-import {
-  ACTOR_PHASES,
-  actorStepAt,
-  actorStepDocument,
-  actorStepId,
-  actorStepProblem,
-  addActorStep,
-  removeActorStep,
-  setActorStep,
-  withActorStepDocument,
-} from '../actorSteps';
 import {requestActorEnhance} from '../enhance/actorEnhance';
 import {ActorHeading} from '../switch/ActorHeading';
 
@@ -726,24 +714,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
     return true;
   };
 
-  const deleteStep = async (at: number): Promise<boolean> => {
-    const step = data?.steps?.[at];
-    if (
-      !data ||
-      !step ||
-      !(await confirm({
-        title: 'Delete step',
-        message: `Delete “${step.name}”? ${data.name} stops doing it every frame.`,
-      }))
-    ) {
-      return false;
-    }
-    const left = (data.steps ?? []).length - 1;
-    edit(removeActorStep(data, at));
-    setReturnTo(left ? `step-${Math.min(at, left - 1)}` : 'new-step');
-    return true;
-  };
-
   /** Deleted from its own page: back to the Blocks tab, on what took its row. */
   const deleteFromPage = async (deleted: Promise<boolean>) => {
     if (await deleted) {
@@ -1044,43 +1014,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
           fileId={fileId}
           isReadOnly={isReadOnly}
           onUpdate={update}
-        />
-      </div>
-    );
-  }
-
-  const stepAt =
-    data && script?.kind === 'step' ? actorStepAt(data, script.id) : undefined;
-  const step = stepAt === undefined ? undefined : data?.steps?.[stepAt];
-  if (data && step && stepAt !== undefined) {
-    return (
-      <div className={styles.code}>
-        {backToActor}
-        <StepPageView
-          name={step.name}
-          phase={step.phase}
-          phases={ACTOR_PHASES}
-          everyTick={false}
-          problem={name => actorStepProblem(data, stepAt, name)}
-          fileId={fileId}
-          language="actor"
-          isReadOnly={isReadOnly}
-          editorKey={`${stepAt}:${step.phase ?? ''}`}
-          document={actorStepDocument(data, stepAt)}
-          onRename={name =>
-            update(now => setActorStep(now, stepAt, one => ({...one, name})))
-          }
-          onPhase={phase =>
-            update(now =>
-              setActorStep(now, stepAt, one =>
-                phase === undefined ? one : {...one, phase},
-              ),
-            )
-          }
-          onDocument={saved =>
-            update(now => withActorStepDocument(now, stepAt, saved))
-          }
-          onDelete={() => void deleteFromPage(deleteStep(stepAt))}
         />
       </div>
     );
@@ -1594,17 +1527,6 @@ export const ActorEditor = (props: CustomEditorProps) => {
                   edit(addMember(data, member));
                   setFresh(member.id);
                   openMember(member.id);
-                }}
-                onEditStep={at => {
-                  setReturnTo(`step-${at}`);
-                  setScript({kind: 'step', id: actorStepId(at)});
-                }}
-                onDeleteStep={at => void deleteStep(at)}
-                onNewStep={() => {
-                  const made = addActorStep(data);
-                  edit(made.data);
-                  setReturnTo(`step-${made.at}`);
-                  setScript({kind: 'step', id: actorStepId(made.at)});
                 }}
                 focusEdit={returnTo}
                 onFocused={() => setReturnTo(null)}
