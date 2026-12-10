@@ -22,6 +22,8 @@ jest.mock('@cdo/apps/lab2/redux/lab2ReduxSelectors', () => ({
   isReadOnlyWorkspace: () => false,
   isPermanentlyReadOnlyWorkspace: () => false,
   isReadOnlyPredictLevel: () => false,
+  isProjectOwner: (state: {lab: {channel?: {isOwner?: boolean}}}) =>
+    !!state.lab.channel?.isOwner,
 }));
 
 // lab2Redux drags in the same transitive chain. Stub for safety.
@@ -37,6 +39,10 @@ jest.mock('@cdo/apps/lab2/redux/lab2ProjectRedux', () => ({
 jest.mock('@cdo/apps/lab2/redux/lab2ViewRedux', () => ({
   __esModule: true,
   default: (state = {}) => state,
+  setIsStandaloneCollapsed: (payload: boolean) => ({
+    type: 'lab2View/setIsStandaloneCollapsed',
+    payload,
+  }),
 }));
 jest.mock('@cdo/apps/lab2/redux/predictLevelRedux', () => ({
   __esModule: true,
