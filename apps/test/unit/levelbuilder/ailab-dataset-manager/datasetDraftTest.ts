@@ -152,6 +152,19 @@ describe('draftFromSaved', () => {
       ],
     });
   });
+
+  it('takes the columns from the rows when the metadata has null fields', () => {
+    const metadata = {...FITNESS_METADATA, fields: null} as unknown as Metadata;
+
+    expect(
+      draftFromSaved(SAVED_FITNESS, metadata, FITNESS_ROWS).columns
+    ).toEqual([
+      {id: 'ID', type: 'categorical', description: ''},
+      {id: 'Steps', type: 'numerical', description: ''},
+      {id: 'Activity', type: 'categorical', description: ''},
+      {id: 'Day Type', type: 'categorical', description: ''},
+    ]);
+  });
 });
 
 describe('withCsv', () => {

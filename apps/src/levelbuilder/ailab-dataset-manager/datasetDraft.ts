@@ -172,7 +172,7 @@ export function withCsv(draft: DatasetDraft, rows: DataRow[]): DatasetDraft {
 
 export function draftFromSaved(
   dataset: SavedDataset,
-  {card, defaultLabelColumn, defaultIdColumn, fields = []}: Metadata,
+  {card, defaultLabelColumn, defaultIdColumn, fields}: Metadata,
   rows: DataRow[]
 ): DatasetDraft {
   const draft: DatasetDraft = {
@@ -188,7 +188,7 @@ export function draftFromSaved(
     potentialMisuses: card.context?.potentialMisuses ?? '',
     defaultLabelColumn,
     defaultIdColumn,
-    columns: fields.map(
+    columns: (fields ?? []).map(
       ({id = '', type = 'categorical', description = ''}) => ({
         id,
         type,
