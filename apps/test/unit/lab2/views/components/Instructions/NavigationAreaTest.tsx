@@ -1,11 +1,12 @@
 import {ThemeProvider} from '@code-dot-org/component-library/common/contexts';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React from 'react';
 import {Provider} from 'react-redux';
 import {Store} from 'redux';
 
 import lab, {setValidationState} from '@cdo/apps/lab2/lab2Redux';
+import lab2I18n from '@cdo/apps/lab2/locale';
 import continueOrFinishLesson from '@cdo/apps/lab2/progress/continueOrFinishLesson';
 import lab2Project, {
   setViewingAiTutorVersion,
@@ -36,6 +37,7 @@ interface ContinueButtonMockProps {
   hideIfDisabled?: boolean;
   endIcon?: React.ReactNode;
   buttonColor?: string;
+  size?: string;
   onContinue: () => void;
 }
 interface SubmitButtonMockProps {
@@ -55,6 +57,7 @@ jest.mock(
       tooltipMessage,
       endIcon,
       buttonColor,
+      size,
       onContinue,
     }: ContinueButtonMockProps) => (
       <button
@@ -62,6 +65,7 @@ jest.mock(
         data-disabled={String(disabled)}
         data-tooltip={tooltipMessage}
         data-button-color={buttonColor}
+        data-size={size}
         onClick={onContinue}
       >
         {endIcon}
@@ -221,8 +225,8 @@ describe('NavigationArea', () => {
       );
     });
 
-    it("follows the host's gate instead of the level's rules", () => {
-      // Validation unsatisfied would disable Continue without a host.
+    it("replaces the level's gate with the host's when the host gives one", () => {
+      // Validation unsatisfied would disable Continue on the level's own.
       store.dispatch(
         setValidationState({
           hasConditions: true,
@@ -248,6 +252,70 @@ describe('NavigationArea', () => {
       expect(button).toHaveAttribute('data-tooltip', 'Check your work first');
     });
 
+    it("leaves the level's gate in place when the host gives none", () => {
+      const {unmount} = renderWithHost(
+        {label: 'Next step', onContinue: jest.fn()},
+        {objectivesDone: false}
+      );
+      const blocked = screen.getByRole('button');
+      expect(blocked).toHaveAttribute('data-disabled', 'true');
+      expect(blocked).toHaveAttribute(
+        'data-tooltip',
+        lab2I18n.toContinueObjectives()
+      );
+      unmount();
+
+      renderWithHost(
+        {label: 'Next step', onContinue: jest.fn()},
+        {objectivesDone: true}
+      );
+      expect(screen.getByRole('button')).toHaveAttribute(
+        'data-disabled',
+        'false'
+      );
+    });
+
+    it("relaxes the edit rule on the host's word, not the lesson's record", () => {
+      // The lesson's record names the host's level, so it is ignored.
+      mockGetCurrentLevel.mockReturnValue({
+        id: '1',
+        levelNumber: 1,
+        status: LevelStatus.perfect,
+      });
+      const props = {
+        levelProperties: makeLevelProperties({requireEditToContinue: true}),
+        hasEdited: false,
+      };
+      const {unmount} = renderWithHost({onContinue: jest.fn()}, props);
+      expect(screen.getByRole('button')).toHaveAttribute(
+        'data-disabled',
+        'true'
+      );
+      unmount();
+
+      renderWithHost({completedBefore: true, onContinue: jest.fn()}, props);
+      expect(screen.getByRole('button')).toHaveAttribute(
+        'data-disabled',
+        'false'
+      );
+    });
+
+    it("takes the host's word on whether a level follows", () => {
+      // The lesson says a level follows; the host says this is the end.
+      const {unmount} = renderWithHost({hasNextLevel: false});
+      expect(screen.getByRole('button')).toHaveTextContent(commonI18n.finish());
+      unmount();
+
+      mockGetNextLevel.mockReturnValue(undefined);
+      renderWithHost({hasNextLevel: true}, {objectivesDone: false});
+      const button = screen.getByRole('button');
+      expect(button).toHaveTextContent(commonI18n.continue());
+      expect(button).toHaveAttribute(
+        'data-tooltip',
+        lab2I18n.toContinueObjectives()
+      );
+    });
+
     it("shows the host's end icon, or the lesson's own without one", () => {
       const {unmount} = renderWithHost({
         enabled: true,
@@ -270,6 +338,14 @@ describe('NavigationArea', () => {
 
       expect(hostContinue).toHaveBeenCalledTimes(1);
       expect(continueOrFinishLesson).not.toHaveBeenCalled();
+    });
+
+    it('continues the lesson when the host gives no action', () => {
+      renderWithHost({label: 'Onward'});
+
+      fireEvent.click(screen.getByRole('button'));
+
+      expect(continueOrFinishLesson).toHaveBeenCalledTimes(1);
     });
 
     it('leaves a submittable level to its Submit button', () => {
@@ -334,6 +410,68 @@ describe('NavigationArea', () => {
     });
   });
 
+  describe('announcing Continue', () => {
+    const READY = /Level complete! The .+ button is ready\./;
+    const nextFrame = () =>
+      new Promise(resolve => requestAnimationFrame(resolve));
+    const atLevel = (props: Partial<Parameters<typeof NavigationArea>[0]>) => (
+      <ThemeProvider>
+        <Provider store={store}>
+          <NavigationArea
+            levelProperties={makeLevelProperties()}
+            isRunning={false}
+            hasRun={false}
+            hasEdited={false}
+            {...props}
+          />
+        </Provider>
+      </ThemeProvider>
+    );
+
+    it('announces Continue once the checklist is done', async () => {
+      const {rerender} = render(
+        atLevel({objectivesDone: false, hideContinueIfDisabled: true})
+      );
+      expect(screen.queryByText(READY)).toBeNull();
+      rerender(atLevel({objectivesDone: true, hideContinueIfDisabled: true}));
+      expect(await screen.findByText(READY)).toBeInTheDocument();
+    });
+
+    it('announces on opening a level whose checklist is done', async () => {
+      render(atLevel({objectivesDone: true}));
+      expect(await screen.findByText(READY)).toBeInTheDocument();
+    });
+
+    it('announces again on entering another finished level', async () => {
+      const {rerender} = render(
+        atLevel({
+          levelProperties: makeLevelProperties({id: 1}),
+          objectivesDone: true,
+        })
+      );
+      expect(await screen.findByText(READY)).toBeInTheDocument();
+      rerender(
+        atLevel({
+          levelProperties: makeLevelProperties({id: 2}),
+          objectivesDone: true,
+        })
+      );
+      expect(screen.queryByText(READY)).toBeNull();
+      expect(await screen.findByText(READY)).toBeInTheDocument();
+    });
+
+    it('says nothing when Continue turns on without a checklist', async () => {
+      const {rerender} = render(atLevel({requireRun: true}));
+      rerender(atLevel({requireRun: true, hasRun: true}));
+      await act(nextFrame);
+      expect(screen.getByRole('button')).toHaveAttribute(
+        'data-disabled',
+        'false'
+      );
+      expect(screen.queryByText(READY)).toBeNull();
+    });
+  });
+
   describe('null rendering', () => {
     it('returns null when hideContinueIfDisabled=true, continue disabled, no feedback', () => {
       // requireRun=true and hasRun=false disables the continue button.
@@ -365,6 +503,16 @@ describe('NavigationArea', () => {
       expect(
         screen.queryByRole('button', {name: 'Submit'})
       ).not.toBeInTheDocument();
+    });
+
+    it('renders Continue small unless told otherwise', () => {
+      renderDefault();
+      expect(screen.getByRole('button')).toHaveAttribute('data-size', 'small');
+    });
+
+    it('renders Continue at the size it is given', () => {
+      renderDefault({continueButtonSize: 'medium'});
+      expect(screen.getByRole('button')).toHaveAttribute('data-size', 'medium');
     });
 
     it('renders SubmitButton when submittable=true', () => {

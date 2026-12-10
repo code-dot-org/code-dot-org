@@ -309,6 +309,7 @@ export interface LevelProperties {
   levelData?: LevelData;
   appName: AppName;
   longInstructions?: string;
+  longInstructionsUntranslated?: boolean;
   freePlay?: boolean;
   edit_blocks?: string;
   isK1?: boolean;
@@ -340,6 +341,7 @@ export interface LevelProperties {
   finishUrl?: string;
   finishDialog?: ShareDialogId;
   offerBrowserTts?: boolean;
+  ttsLongInstructionsOverride?: string;
   useSecondaryFinishButton?: boolean;
   // Python Lab/Codebridge specific properties
   validationFile?: ProjectFile;
@@ -367,6 +369,8 @@ export interface LevelProperties {
   spotlightInstructions?: boolean;
   // Suppress every product tour, automatic or replayed from student resources.
   disableProductTours?: boolean;
+  // Don't open the AI Tutor chat with the lab's welcome message.
+  disableAiTutorWelcome?: boolean;
   // Properties added for parity with non-lab2 AI Tutor levels
   aiTutorAvailable?: boolean;
   hideAiTutor?: boolean;

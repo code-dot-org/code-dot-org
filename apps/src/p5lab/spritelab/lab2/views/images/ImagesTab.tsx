@@ -37,6 +37,7 @@ import {
   FREEPLAY_TOOLS,
   PAINT_BRUSH_SIZES,
   PAINT_COLORS,
+  PAINT_START_COLOR,
   PAINT_TOOLBAR,
   PAINT_TOOLS,
 } from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/paintTools';
@@ -45,6 +46,8 @@ import {Verdict} from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/verdict';
 import {readWordLayout} from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/wordLayout';
 import PixelEditor from '@cdo/apps/pixelEditor/PixelEditor';
 import FlaggedImageModal from '@cdo/apps/sharedComponents/FlaggedImageModal';
+import UploadsDisabledModal from '@cdo/apps/sharedComponents/UploadsDisabledModal';
+import ImageUploadModal from '@cdo/apps/templates/imageUploadWarning/ImageUploadModal';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
 import AdvancedPopover, {
@@ -69,6 +72,12 @@ import useImageUpload, {MODERATION_APP_NAME} from './useImageUpload';
 import useImageWriter, {ImageTarget, UploadedImage} from './useImageWriter';
 
 import styles from './images-tab.module.scss';
+
+export interface UploadWarningSettings {
+  alreadyAgreed: boolean;
+  isTeacher: boolean;
+  onConfirm: () => void;
+}
 
 interface ImagesTabProps {
   uploadImage?: UploadImageFunction;
@@ -97,6 +106,7 @@ interface ImagesTabProps {
   generationsLeft?: number;
   /** Called when a generation request is sent to the model. */
   onGenerate?: () => void;
+  onGenerateFailed?: () => void;
   /** Students may add images, draw on them and delete them. */
   editingOffered?: boolean;
   /** No New button, even where `editingOffered` would show one: the
@@ -111,14 +121,15 @@ interface ImagesTabProps {
   imageKinds?: ImageType[];
   /** Enable the user to upload their own images. */
   enableImageUpload?: boolean;
+  /** Uploads are blocked: the button stays visible but explains why when pressed. */
+  uploadsBlocked?: boolean;
+  uploadWarningSettings?: UploadWarningSettings;
   /** Any image can be chosen and looked at; nothing can be changed. */
   viewOnly?: boolean;
   /** Width of the right pane in px; it equals the preview column's width
       so the pane sits under that column's header. */
   paneWidth: number;
-  /** A generated or drawn picture has just been stored as a project image;
-      the host should save the project now. */
-  onImageLanded?: () => void;
+  onSaveProjectNow?: () => void;
   /** The tab is the one showing; a drawing saves itself when it is not. */
   active?: boolean;
   /** The drawing's undo and redo, for the host's own buttons; null once
@@ -162,15 +173,18 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
   levelId,
   generationsLeft,
   onGenerate,
+  onGenerateFailed,
   editingOffered,
   noNewImages,
   noDeletingImages,
   limitedPaintTools,
   imageKinds,
   enableImageUpload,
+  uploadsBlocked,
+  uploadWarningSettings,
   viewOnly,
   paneWidth,
-  onImageLanded,
+  onSaveProjectNow,
   active = true,
   onDrawingHistory,
   advancedOffered,
@@ -206,8 +220,8 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
   const [advanced, setAdvanced] = useState<AdvancedSettings>(DEFAULT_ADVANCED);
   const [draft, setDraft] = useState<DraftEntry | null>(null);
   const [chosenId, setChosenId] = useState<string | null>(null);
-  // A session is one image's run of generations. The sentence scene is
-  // remounted, and its state reset, when this number changes.
+  // A session is one image's run of generations and drawings. The sentence
+  // scene is remounted, and its state reset, when this number changes.
   const [session, setSession] = useState(0);
   const startSession = useCallback(
     (id: string | null) => {
@@ -271,27 +285,30 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
   // made it.
   const chosenKeyRef = useRef(chosenId);
   chosenKeyRef.current = chosenImage?.key ?? null;
-  const landedRef = useRef(onImageLanded);
-  landedRef.current = onImageLanded;
-  // `saveNow`: a generated picture triggers an immediate project save; a
-  // drawing's saves wait for the project's throttled save.
+  const saveProjectNowRef = useRef(onSaveProjectNow);
+  saveProjectNowRef.current = onSaveProjectNow;
+  // `saveNow`: whether the project is saved at once after the picture is
+  // stored; false leaves it to the project's throttled save.
   const storePicture = useCallback(
     async (
       target: ImageTarget,
       write: () => Promise<string>,
-      saveNow = true
+      saveNow = true,
+      stillOpen: () => boolean = () => true
     ) => {
       const key = await write();
-      if (!target.key) {
+      if (!target.key && stillOpen()) {
         // The student may have moved to another image while the upload was
         // in progress; only a draft still chosen becomes the new image's
-        // tile. The choice moves before the draft goes, so no render sees
-        // a chosen draft that no longer exists.
+        // tile. If the student left this new drawing for another new one,
+        // both are chosen as DRAFT_ID; `stillOpen` keeps the left one from
+        // taking the new one's tile. The choice moves before the draft
+        // goes, so no render sees a chosen draft that no longer exists.
         setChosenId(id => (id === DRAFT_ID ? key : id));
         setDraft(null);
       }
       if (saveNow) {
-        landedRef.current?.();
+        saveProjectNowRef.current?.();
       }
       return key;
     },
@@ -319,9 +336,18 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
     storePicture,
     active,
     onDrawingHistory,
+    saveProjectNow: () => saveProjectNowRef.current?.(),
   });
   const {drawing, startDrawing, leaveDrawing, stopDrawing, adoptGeneration} =
     tools;
+  const {closedPicture, releaseClosedPicture} = tools;
+  // The canvas copy kept when Done closed the tools is for one image, so it
+  // is dropped when another image is chosen.
+  useEffect(() => {
+    if (closedPicture && closedPicture.key !== chosenId) {
+      releaseClosedPicture();
+    }
+  }, [chosenId, closedPicture, releaseClosedPicture]);
 
   const [uploadError, setUploadError] = useState<{text: string} | null>(null);
   const [uploadStatus, setUploadStatus] = useState('');
@@ -332,6 +358,15 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
     const timer = setTimeout(() => setUploadError(null), UPLOAD_ERROR_SHOWN_MS);
     return () => clearTimeout(timer);
   }, [uploadError]);
+  // Save the project at once: the deleted picture's file is removed only
+  // after a saved project no longer names it.
+  const handleDelete = useCallback(
+    (key: string) => {
+      writer.deleteImage(key);
+      saveProjectNowRef.current?.();
+    },
+    [writer]
+  );
   const handleUploaded = useCallback(
     async (kind: ImageKind, image: UploadedImage) => {
       const target: ImageTarget = {
@@ -343,7 +378,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
       leaveDrawing();
       setDraft(null);
       startSession(key);
-      landedRef.current?.();
+      saveProjectNowRef.current?.();
       setUploadStatus(`${imageKindLabel(kind.imageType, kind.subject)} added.`);
     },
     [leaveDrawing, startSession, writer]
@@ -353,13 +388,40 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
     onError: message => setUploadError({text: message}),
     onProgress: setUploadStatus,
   });
+
+  const [pendingUpload, setPendingUpload] = useState<{
+    kind: ImageKind;
+    trigger: HTMLElement | null;
+  } | null>(null);
+
+  const [uploadsBlockedShown, setUploadsBlockedShown] = useState(false);
+
   const handleUpload = useCallback(
     (kind: ImageKind, trigger: HTMLElement | null) => {
       setUploadError(null);
+      if (uploadWarningSettings && !uploadWarningSettings.alreadyAgreed) {
+        setPendingUpload({kind, trigger});
+        return;
+      }
       upload.pickFile(kind, trigger);
     },
-    [upload]
+    [upload, uploadWarningSettings]
   );
+
+  const cancelPendingUpload = useCallback(() => {
+    setPendingUpload(null);
+    pendingUpload?.trigger?.focus();
+  }, [pendingUpload]);
+
+  const confirmPendingUpload = useCallback(() => {
+    if (!pendingUpload) {
+      return;
+    }
+    setPendingUpload(null);
+    uploadWarningSettings?.onConfirm();
+    upload.pickFile(pendingUpload.kind, pendingUpload.trigger);
+  }, [pendingUpload, upload, uploadWarningSettings]);
+
   const handleKeep = useCallback(
     async (result: GeneratedImageResult) => {
       const target: ImageTarget = {
@@ -539,6 +601,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
   const newOffered =
     !viewOnly && !noNewImages && (!!editingOffered || !ownImageMade);
   const chooseOffered = !!editingOffered;
+  const uploadOffered = !!enableImageUpload && newOffered;
 
   return (
     <div className={styles.tab}>
@@ -599,10 +662,15 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
         chooseOffered={chooseOffered}
         heading={viewOnly ? 'Images' : undefined}
         newKind={lockedKind}
-        onUpload={enableImageUpload && newOffered ? handleUpload : undefined}
+        onUpload={uploadOffered && !uploadsBlocked ? handleUpload : undefined}
+        onUploadBlocked={
+          uploadOffered && uploadsBlocked
+            ? () => setUploadsBlockedShown(true)
+            : undefined
+        }
         notice={uploadError?.text}
         onNoticeClose={() => setUploadError(null)}
-        onDelete={deleteOffered ? writer.deleteImage : undefined}
+        onDelete={deleteOffered ? handleDelete : undefined}
       />
       {sceneKind ? (
         <SentenceScene
@@ -620,6 +688,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
           ratingRequired={ratingRequired}
           generationsLeft={generationsLeft}
           onGenerateStart={onGenerate}
+          onGenerateFailed={onGenerateFailed}
           onBusyChange={setBusy}
           onKeep={handleKeep}
           onReady={offerStory}
@@ -642,6 +711,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
               : undefined
           }
           method="tab"
+          replacesGenerated={!!chosenImage?.props.generation}
           stillFrame={shownFrame}
           layout={parts => {
             const generating = parts.mode === 'generating';
@@ -685,6 +755,15 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
                 frame={shownFrame}
                 workspaceClassName={live ? styles.paintFrame : undefined}
                 above={above}
+                reserveAbove={!viewOnly}
+                cover={
+                  !live &&
+                  !generating &&
+                  closedPicture?.key === chosenImage?.key
+                    ? closedPicture?.canvas
+                    : undefined
+                }
+                onCoverDone={releaseClosedPicture}
                 live={
                   generating
                     ? parts.frame
@@ -799,6 +878,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
                   }
                   tools={limitedTools ? PAINT_TOOLS : FREEPLAY_TOOLS}
                   palette={limitedTools ? PAINT_COLORS : undefined}
+                  startColor={limitedTools ? PAINT_START_COLOR : undefined}
                   brushSizes={
                     limitedTools ? PAINT_BRUSH_SIZES : FREEPLAY_BRUSH_SIZES
                   }
@@ -885,7 +965,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
         />
       ) : (
         <>
-          <ImageFrame image={null} />
+          <ImageFrame image={null} reserveAbove={!viewOnly} />
           {!viewOnly && (
             <section
               className={styles.pane}
@@ -918,6 +998,18 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
           onDone={endStory}
           onClose={story.asked ? endStory : undefined}
         />
+      )}
+      {pendingUpload && (
+        <ImageUploadModal
+          isOpen
+          isTeacher={!!uploadWarningSettings?.isTeacher}
+          cancelUpload={cancelPendingUpload}
+          confirmUploadWarning={confirmPendingUpload}
+          hasVersionHistory={false}
+        />
+      )}
+      {uploadsBlockedShown && (
+        <UploadsDisabledModal onClose={() => setUploadsBlockedShown(false)} />
       )}
       <upload.FileInput />
       {upload.flaggedImage && (

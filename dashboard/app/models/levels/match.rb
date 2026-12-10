@@ -49,6 +49,15 @@ class Match < DSLDefined
     properties['answers'] || []
   end
 
+  # Match is not a lab2 level, but it overrides this to keep the endpoint from
+  # sharing properties that are not meant to be shared.
+  def summarize_for_lab2_properties(script, script_level = nil, current_user = nil, unit_group_unit: nil)
+    properties_camelized = super
+    return properties_camelized if Policies::InlineAnswer.visible_for_script_level?(current_user, script_level)
+
+    properties_camelized.except('answers', 'teacherMarkdown')
+  end
+
   def height
     properties['height'] || '40'
   end

@@ -104,6 +104,21 @@ class AilabTest < ActiveSupport::TestCase
     end
   end
 
+  test 'lab2 level tests on a whole number of rows or a percentage of them' do
+    [{count: 1}, {count: 30}, {percent: 0.5}, {percent: 25}, {percent: 99.5}].each do |test_rows|
+      level = build(:ailab, uses_lab2: 'true', mode: {datasets: ['zoo'], testRows: test_rows}.to_json)
+      assert level.valid?, "expected testRows #{test_rows.inspect} to be valid: #{level.errors.full_messages.join(', ')}"
+    end
+  end
+
+  test 'lab2 level rejects test rows that are not one count or percentage in range' do
+    [{count: 0}, {count: 2.5}, {count: '5'}, {percent: 0}, {percent: 100}, {count: 5, percent: 10}, {}, {rows: 5}, 5, nil].each do |test_rows|
+      level = build(:ailab, uses_lab2: 'true', mode: {datasets: ['zoo'], testRows: test_rows}.to_json)
+      refute level.valid?, "expected testRows #{test_rows.inspect} to be invalid"
+      assert_equal ['must test on a whole number of rows of at least 1, or a percentage of rows above 0 and below 100.'], level.errors[:mode]
+    end
+  end
+
   test 'lab2 level pretrains only on a locked label and features, with no random rows or required accuracy' do
     pretrained = {datasets: ['zoo'], pretrained: true, hideSelectLabel: true, lockFeatures: true, reserveLastRows: true, label: 'Type', features: ['Legs']}
     assert build(:ailab, uses_lab2: 'true', mode: pretrained.to_json).valid?
@@ -189,6 +204,41 @@ class AilabTest < ActiveSupport::TestCase
     assert_includes Ailab.dataset_ids, 'shapes_v1_toy'
   end
 
+  test 'lab2 level can use a dataset that a levelbuilder saved' do
+    with_stored_datasets('birds') do
+      level = build(:ailab, uses_lab2: 'true', mode: '{"datasets": ["birds"]}')
+      assert level.valid?, level.errors.full_messages.join(', ')
+    end
+  end
+
+  test 'lab2 properties carry the saved dataset that the mode names' do
+    with_stored_datasets('birds', 'cats') do
+      level = build(:ailab, uses_lab2: 'true', mode: '{"datasets": ["birds"]}')
+      assert_equal [AilabDatasets.stored('birds')], level.summarize_for_lab2_properties(nil)[:storedDatasets]
+    end
+  end
+
+  test 'lab2 properties carry every saved dataset when students choose the dataset' do
+    with_stored_datasets('birds', 'cats') do
+      level = build(:ailab, uses_lab2: 'true', mode: '{"hideSave": true}')
+      assert_equal AilabDatasets.stored_entries, level.summarize_for_lab2_properties(nil)[:storedDatasets]
+    end
+  end
+
+  test 'lab2 properties leave out storedDatasets when the level needs no saved dataset' do
+    with_stored_datasets do
+      students_choose = build(:ailab, uses_lab2: 'true', mode: '{"hideSave": true}')
+      refute students_choose.summarize_for_lab2_properties(nil).key?(:storedDatasets)
+    end
+    with_stored_datasets('birds') do
+      bundled = build(:ailab, uses_lab2: 'true', mode: '{"datasets": ["zoo"]}')
+      legacy = build(:ailab, mode: '{"hideSave": true}')
+      [bundled, legacy].each do |level|
+        refute level.summarize_for_lab2_properties(nil).key?(:storedDatasets), level.mode
+      end
+    end
+  end
+
   test 'generated_long_instructions lists each screen, using defaults for screens left blank' do
     level = build(:ailab, uses_lab2: 'true', dynamic_instructions: '{"results": "**Do This:** Test your model!"}')
     expected = <<~MARKDOWN.chomp
@@ -253,6 +303,16 @@ class AilabTest < ActiveSupport::TestCase
     [nil, 'false'].each do |uses_lab2|
       legacy_level = create(:ailab, uses_lab2: uses_lab2, long_instructions: 'Stored.')
       assert_equal 'Stored.', legacy_level.reload.long_instructions
+    end
+  end
+
+  private def with_stored_datasets(*ids)
+    Dir.mktmpdir do |dir|
+      AilabDatasets.stubs(:content_dir).returns(Pathname.new(dir))
+      ids.each do |id|
+        AilabDatasets.save(id: id, name: id.capitalize, is_toy: false, row_count: 2, csv: "Name,Legs\nRobin,2\nDog,4\n", metadata: {name: id})
+      end
+      yield
     end
   end
 end

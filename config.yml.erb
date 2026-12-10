@@ -165,8 +165,6 @@ github_webhook_secret:
 google_maps_client_id:    !Secret
 google_maps_api_key:
 google_maps_secret:       !Secret
-ga_account:               !Secret
-ga_profile_id:            !Secret
 google_safe_browsing_key: !Secret
 gdrive_export_secret:     !Secret
 
@@ -220,14 +218,6 @@ pusher_app_id:             !Secret
 pusher_application_key:    !Secret
 pusher_application_secret: !Secret
 
-# Configuration options for Acapela-Group.com integration
-use_acapela:
-acapela_login:
-acapela_storage_app:
-acapela_storage_password:
-acapela_ephemeral_app:
-acapela_ephemeral_password:
-
 # Enables OpenTelemetry instrumentation and exporting to the OpenTelemetry Collector. See `dashboard/engines/observability/` for more details.
 enable_opentelemetry: false
 
@@ -257,9 +247,9 @@ google_client_secret:
 aws_region: us-east-1
 
 # Override the endpoint used for S3, typically to point to an emulated local
-# instance of the service; LocalStack, MinIO, etc. Particularly useful for
+# instance of the service; LocalStack, MinIO, SILO, etc. Particularly useful for
 # developers without AWS credentials; see `/docker/developers` for more,
-# particularly `docker-compose.minio.yml`
+# particularly `docker-compose.silo.yml`
 aws_s3_endpoint:
 aws_s3_access_key_id:
 aws_s3_secret_access_key:
@@ -720,6 +710,11 @@ active_job_queue_adapter: :delayed_job
 # Number of workers to start when running `rake build:start_active_job_workers`:
 active_job_backend_n_workers_to_start: 10
 active_job_backend_rolling_restart_in_n_batches: 2
+
+# Which platform this process runs on: "ec2" by default, set to "eks" by the
+# Helm chart (k8s/helm/templates/locals.yml.yaml). Used as the Platform
+# dimension of the ActiveJob PerformCount metric.
+compute_platform: ec2
 
 # aiproxy credentials
 aiproxy_api_key: !Secret

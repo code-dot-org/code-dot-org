@@ -21,9 +21,22 @@ class AdaptiveProgressController < ApplicationController
   # SkipReason in apps/src/adaptive/progress/model.ts; absent on a check of work.
   SKIP_REASONS = %w[effortDemonstrated limitReached].freeze
 
-  # GET /adaptive_progress?scriptId=&levelId=
+  # GET /adaptive_progress?scriptId=&levelId=[&user_id=]
+  # With user_id, a teacher reads one of their students' progress; writes are
+  # always the caller's own.
   def show
-    render json: @level.progress_json(user_id: current_user.id, script_id: @unit.id)
+    user = viewed_user
+    return head :forbidden unless user
+    render json: @level.progress_json(user_id: user.id, script_id: @unit.id)
+  end
+
+  # Retrieve metrics about the current user's AI use on the adaptive tutorial.
+  # This is used for the wrap up settings.
+  # GET /adaptive_progress/ai_metrics?scriptId=&levelId=[&user_id=]
+  def ai_metrics
+    user = viewed_user
+    return head :forbidden unless user
+    render json: @level.ai_metrics(user_id: user.id, script_id: @unit.id)
   end
 
   # PUT /adaptive_progress/steps/:step_id/progress
@@ -95,6 +108,13 @@ class AdaptiveProgressController < ApplicationController
       context: {reason: reason, step_id: params[:step_id], level_id: @level.id, script_id: @unit.id}
     )
     head :unprocessable_entity
+  end
+
+  # The caller, or with user_id, a student of theirs; nil if they teach no such student.
+  private def viewed_user
+    return current_user if params[:user_id].blank?
+    user = User.find_by(id: params[:user_id])
+    user if user&.student_of?(current_user)
   end
 
   private def load_adaptive
@@ -207,9 +227,21 @@ class AdaptiveProgressController < ApplicationController
     when 'freeResponse'
       return nil unless entries.all? {|entry| entry['text'].is_a?(String) && entry['text'].length <= MAX_TEXT_LENGTH}
       list = entries.map {|entry| {'text' => entry['text']}}
+    when 'scale'
+      return nil unless entries.all? {|entry| scale_value?(question, entry['value'])}
+      list = entries.map {|entry| {'value' => entry['value']}}
     else
       return nil
     end
     {question_id => list}
+  end
+
+  # Whether the scale offers value: within min..max, a whole number of steps from min.
+  private def scale_value?(question, value)
+    min = question['min']
+    max = question['max']
+    step = question['step'] || 1
+    return false unless [value, min, max, step].all?(Integer) && step > 0
+    value.between?(min, max) && ((value - min) % step).zero?
   end
 end

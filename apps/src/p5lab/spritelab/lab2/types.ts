@@ -51,10 +51,16 @@ export interface SerializedAnimationProps {
   edited?: boolean;
   /** Present on AI-generated images. */
   generation?: ImageGenerationMetadata;
+  /** True for an image that began as an AI-generated picture. Kept through
+      a hand edit, which clears `generation`. */
+  fromGeneration?: boolean;
   /** Present on a character set: where each pose lives in the sheet. */
   poses?: AnimationPoses;
   /** An upload moderation flagged and the student kept anyway. */
   flagged?: boolean;
+  /** Set while the image has drawn pixels that the project's next save
+      uploads before writing the sources; never present in saved sources. */
+  pendingUpload?: boolean;
 }
 
 // Mirrors the JSDoc `SerializedAnimationList` typedef in p5lab/shapes.js.
@@ -67,6 +73,11 @@ export interface SerializedAnimationList {
 // the loaded image. dataURI is stripped on save.
 export interface RuntimeAnimationProps extends SerializedAnimationProps {
   dataURI?: string;
+  /** True after the most recent load of the image's file failed. Cleared
+      when a new load starts. */
+  loadFailed?: boolean;
+  /** Why the image's file did not load, once loading it has failed. */
+  loadFailure?: {reason: 'httpError' | 'network' | 'notImage'; status?: number};
 }
 
 export interface RuntimeAnimationList {
@@ -105,6 +116,8 @@ export interface Sources extends ProjectSources {
   chosenBlocks?: string[];
   /** The free play intro has been dismissed. */
   freeplayIntroSeen?: boolean;
+  inRestrictedShareMode?: boolean;
+  teacherHasConfirmedUploadWarning?: boolean;
 }
 
 /** A single-frame image a level gives the project: a lab asset by URL. */
@@ -129,8 +142,9 @@ export interface SpriteLab2LevelProperties extends BlocklyLevelProperties {
   /** The one scene this level edits, created on first load if the project
       lacks it. The id is the key the go-to-scene block stores; the name is
       what the student sees, applied only at creation. The id 'scene-1' is
-      the default scene a scene-less project synthesizes from its top-level
-      code: a pin with that id adopts it instead of adding a scene. */
+      the default scene that getScenes makes from a scene-less project's
+      top-level code; a pinned scene with that id uses it instead of adding
+      a scene. */
   pinnedScene?: {
     id: string;
     name: string;
@@ -167,9 +181,12 @@ export interface SpriteLab2LevelProperties extends BlocklyLevelProperties {
       these roles can be erased or painted over only after another has been
       placed. Unset, no role is kept this way. */
   worldKeepsRoles?: string[];
-  /** The new blocks start out of the toolbox, offered through the new-block
-      catalog instead (blockCatalog.ts). */
+  /** The blocks no earlier level of the lesson required start out of the
+      toolbox, and the student adds them from the block catalog
+      (blockCatalog.ts). The ones in blocksAlwaysInToolbox are in the toolbox
+      from the start. */
   blockCatalog?: boolean;
+  blocksAlwaysInToolbox?: string[];
   /** Blocks built on earlier levels cannot be deleted here, in any scene
       the level opens (blockLocks.ts). The blocks under a stack this level adds can,
       and so can the toolbox blocks no earlier level required. */

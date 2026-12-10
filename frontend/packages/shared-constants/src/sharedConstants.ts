@@ -65,6 +65,8 @@ export const StatsigStableIdKey = 'statsig_stable_id' as const;
 
 export const StatsigStableIdPattern = '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}' as const;
 
+export const MobileAppName = 'CodeAIMobileApp' as const;
+
 export const ArtistAutorunOptions = {
   "full_auto_run": "FULL_AUTO_RUN"
 } as const;
@@ -139,68 +141,10 @@ export const PostMilestoneMode = {
   "final_level_only": "final_level_only"
 } as const;
 
-export const AlwaysPublishableProjectTypes = [
-  "artist",
-  "frozen",
-  "playlab",
-  "gumball",
-  "iceage",
-  "infinity",
-  "minecraft_adventurer",
-  "minecraft_designer",
-  "minecraft_hero",
-  "minecraft_aquatic",
-  "starwars",
-  "starwarsblocks",
-  "starwarsblocks_hour",
-  "flappy",
-  "bounce",
-  "sports",
-  "basketball",
-  "artist_k1",
-  "playlab_k1",
-  "dance",
-  "poetry",
-  "poetry_hoc",
-  "thebadguys",
-  "music",
-  "pythonlab"
-] as const;
-
 export const AllPublishableProjectTypes = [
-  "artist",
-  "frozen",
-  "playlab",
-  "gumball",
-  "iceage",
-  "infinity",
-  "minecraft_adventurer",
-  "minecraft_designer",
-  "minecraft_hero",
-  "minecraft_aquatic",
-  "starwars",
-  "starwarsblocks",
-  "starwarsblocks_hour",
-  "flappy",
-  "bounce",
-  "sports",
-  "basketball",
-  "artist_k1",
-  "playlab_k1",
-  "dance",
-  "poetry",
-  "poetry_hoc",
-  "thebadguys",
   "music",
   "pythonlab",
-  "applab",
-  "gamelab",
-  "spritelab"
-] as const;
-
-export const ConditionallyPublishableProjectTypes = [
-  "applab",
-  "gamelab"
+  "quest_builder"
 ] as const;
 
 export const AbuseConstants = {
@@ -256,7 +200,7 @@ export const ChildAccountComplianceStates = {
   "PERMISSION_GRANTED": "g"
 } as const;
 
-export const DanceSongManifestFilename = 'songManifest2026.json' as const;
+export const DanceSongManifestFilename = 'songManifest2026_v2.json' as const;
 
 export const AiEvaluationTypes = {
   "SINGLE_STUDENT": "single_student",
@@ -368,6 +312,10 @@ export const AiChatProviders = {
   "OPENAI": "openai"
 } as const;
 
+export const AiChatRateLimitReasons = {
+  "DAILY_LIMIT": "daily_limit"
+} as const;
+
 export const AiChatProviderByModelId = {
   "gemini-2.0-flash": "google",
   "gemini-2.5-flash": "google",
@@ -391,6 +339,10 @@ export const AiChatClientTypes = {
   "THEATER_DESCRIPTION": "theater-description",
   "CURRICULUM_GENERATOR": "curriculum-generator",
   "SPRITELAB_ASK_AI": "spritelab-ask-ai"
+} as const;
+
+export const AdaptivePromptKeys = {
+  "STEP_INSTRUCTIONS": "step-instructions"
 } as const;
 
 export const AiChatReadTimeouts = {
@@ -689,12 +641,25 @@ export const AllowedHostnameSuffixes = [
   "hubblesite.org",
   "images-api.nasa.gov",
   "api.open-meteo.com",
+  "air-quality-api.open-meteo.com",
+  "archive-api.open-meteo.com",
+  "climate-api.open-meteo.com",
+  "ensemble-api.open-meteo.com",
+  "flood-api.open-meteo.com",
+  "geocoding-api.open-meteo.com",
+  "historical-forecast-api.open-meteo.com",
+  "marine-api.open-meteo.com",
+  "previous-runs-api.open-meteo.com",
+  "satellite-api.open-meteo.com",
+  "seasonal-api.open-meteo.com",
+  "single-runs-api.open-meteo.com",
   "api.weather.gov",
   "api.weatherapi.com",
   "api.openweathermap.org",
   "api.waqi.info",
   "dataservice.accuweather.com",
   "data.weather.gov.hk",
+  "opendataapi.dmi.dk",
   "noaa.gov",
   "api.foursquare.com",
   "api.opencagedata.com",

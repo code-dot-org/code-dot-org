@@ -34,7 +34,11 @@ import {ADAPTIVE_MODELS} from '../../ai/models';
 import {buildTutorContext} from '../../ai/tutorContext';
 import {workAdapterFor} from '../../ai/validation/adapters';
 import {chatThresholds} from '../../ai/validation/chatThresholds';
-import {continueUnlockReason, latestValidation} from '../../progress/model';
+import {
+  continueUnlockReason,
+  latestValidation,
+  workAttempts,
+} from '../../progress/model';
 import {projectInfoFromChannel} from '../../project/projectInfo';
 import {LevelStep as LevelStepContent} from '../../types';
 import {usePathwayContext} from '../PathwayContext';
@@ -76,7 +80,7 @@ const LevelStep: React.FunctionComponent<LevelStepProps> = ({
         <MuiTypography variant="body3" className={shared.muted}>
           {step.levelProperties
             ? `No lab here can play '${step.levelProperties.appName}' levels.`
-            : `Level '${step.level}' was not found.`}
+            : `Level '${step.level}' was not found, or does not run on Lab2.`}
         </MuiTypography>
         <MuiButton variant="contained" onClick={onComplete}>
           {continueLabel}
@@ -119,6 +123,14 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
   onComplete,
 }) => {
   const {levelProperties} = step;
+  // If the lab manages its own project via useSources, we don't need to
+  // register the manager here.
+  const managesOwnProject =
+    !!lab2EntryPoints[levelProperties.appName]?.managesOwnProject;
+  // We load the lab's project via useSources here for the work that happens
+  // before the lab is mounted (generating instructions and project code);
+  // only code generation writes back to the project. After the lab is up,
+  // nothing here should write to the project, as the lab manages its own.
   const {
     currentSources,
     channel,
@@ -130,6 +142,7 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
   } = useSources({
     levelProperties,
     defaultSources: EMPTY_SOURCES,
+    registerProjectManager: !managesOwnProject,
   });
 
   const {
@@ -137,6 +150,7 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
     checkpoint,
     statusMap,
     progress,
+    isReadonly,
     saveGeneratedInstructions,
     recordValidation,
     aiContext,
@@ -201,26 +215,34 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
     saveGeneratedInstructions,
     aichatContext: aiContext,
   });
-  // The lab's own Continue button advances the step. A step whose work is
-  // checked waits for work that passes, for enough failed checks that the
-  // judge may be at fault, or for the chat to reach its reply limit, unless no
-  // judge can run: the shell makes no AI calls, or the lab takes no part in
-  // checking.
   const entry = progress.steps[step.id];
   const unlockReason = continueUnlockReason(entry);
   const aiAvailable = isAdaptiveAiAvailable();
-  const continueEnabled =
-    !step.validation ||
-    !aiAvailable ||
-    !workAdapterFor(levelProperties.appName) ||
-    unlockReason !== undefined;
+  const continueLocked =
+    !isReadonly &&
+    !!step.validation &&
+    aiAvailable &&
+    !!workAdapterFor(levelProperties.appName) &&
+    unlockReason === undefined;
+  const continueEnabled = !continueLocked;
   // Each build the student accepts is checked against the step's condition,
   // the verdict recorded on the step and told in the chat, through the
   // handle the lab's chat hands back. The chat's replies open Continue on
   // the reply limit alone.
   const [chat, setChat] = useState<ChatHandle>();
-  const chatHost = useMemo(() => ({onChatReady: setChat}), []);
+  const chatHost = useMemo(
+    () => ({
+      onChatReady: setChat,
+      analyticsProperties: {
+        pathwayId: pathway.id,
+        checkpointId: checkpoint.id,
+        stepId: step.id,
+      },
+    }),
+    [pathway.id, checkpoint.id, step.id]
+  );
   const latestValidationAttempt = latestValidation(entry);
+  const checkedBuilds = workAttempts(entry).length;
   const recordStepValidation = useCallback(
     (attempt: Parameters<typeof recordValidation>[1]) =>
       recordValidation(step, attempt),
@@ -246,8 +268,8 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
   // Assemble the level properties to provide to the lab: the level's own, plus
   // adaptive-specific overrides: step-specific instructions, always hide share
   // and remix, spotlight the instructions on a first visit in place of the
-  // lab's product tours, and pathway-specific tutor context that gets appendd
-  // to the level system prompt.
+  // lab's product tours and tutor welcome, and pathway-specific tutor context
+  // that gets appended to the level system prompt.
   const viewProperties = useMemo<LevelProperties>(() => {
     const context = buildTutorContext({
       pathway,
@@ -259,6 +281,7 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
         : undefined,
       instructions,
       latestValidationAttempt,
+      checkedBuilds,
       continueUnlocked: unlockReason,
       chatThresholds: chatThresholds(),
     });
@@ -271,6 +294,7 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
       hideNonInstructionTabs: true,
       spotlightInstructions: firstVisit,
       disableProductTours: true,
+      disableAiTutorWelcome: true,
       longInstructions: instructions,
       levelSystemPrompt: own ? `${own}\n\n${context}` : context,
       // The tutor on the shell's own model, through the gateway; stock otherwise.
@@ -290,23 +314,29 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
     projectDescription,
     instructions,
     latestValidationAttempt,
+    checkedBuilds,
     unlockReason,
     firstVisit,
     aiAvailable,
   ]);
 
+  const completedBefore = entry?.status === 'complete';
   const navigation = useMemo(
     () => ({
       label: continueLabel,
-      enabled: continueEnabled,
-      tooltip: continueEnabled
-        ? undefined
-        : 'Continue unlocks once your work on this step meets its goal.',
+      // Override enabled if we've locked it or are read-only; otherwise defer to the lab.
+      enabled: continueLocked ? false : isReadonly ? true : undefined,
+      tooltip: continueLocked
+        ? 'Continue unlocks once your work on this step meets its goal.'
+        : undefined,
+      completedBefore,
+      // A step always leads on, to the next step or back to the map.
+      hasNextLevel: true,
       endIcon: <FontAwesomeV6Icon iconName="arrow-right" iconStyle="solid" />,
       onContinue: onComplete,
       callout: undefined,
     }),
-    [continueLabel, continueEnabled, onComplete]
+    [continueLabel, continueLocked, isReadonly, completedBefore, onComplete]
   );
 
   // Stands in for ProjectContainer's level-change reset, which steps bypass.
@@ -330,12 +360,14 @@ const LevelPlayer: React.FunctionComponent<LevelPlayerProps> = ({
   const initialSources =
     currentSources === EMPTY_SOURCES ? undefined : currentSources;
 
-  const ready =
-    currentSources !== undefined && projectReady && instructionsReady;
+  // A level that uses no project loads none; the lab seeds its own sources.
+  const sourcesReady =
+    levelProperties.usesProjects === false || currentSources !== undefined;
+  const ready = sourcesReady && projectReady && instructionsReady;
   // The project and the instructions can each take a model call; say so
   // instead of "slow".
   const loadingText =
-    currentSources !== undefined && !(projectReady && instructionsReady)
+    sourcesReady && !(projectReady && instructionsReady)
       ? 'Preparing your workspace...'
       : undefined;
   return (

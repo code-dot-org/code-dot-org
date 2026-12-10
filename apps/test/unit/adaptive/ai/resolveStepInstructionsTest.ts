@@ -1,14 +1,16 @@
 import {isAdaptiveAiAvailable} from '@cdo/apps/adaptive/ai/access';
 import {generate, moderateOutput} from '@cdo/apps/adaptive/ai/generate';
 import {
-  INSTRUCTIONS_PROMPT_VERSION,
+  INSTRUCTIONS_PROMPT_FALLBACK,
   buildInstructionsPrompt,
 } from '@cdo/apps/adaptive/ai/instructionsPrompt';
+import {fetchPromptTemplate} from '@cdo/apps/adaptive/ai/langfuse/prompt';
 import {resolveStepInstructions} from '@cdo/apps/adaptive/ai/resolveStepInstructions';
 import {sendAiStaticFallbackUsed} from '@cdo/apps/adaptive/metricsHelpers';
 import {generateInputsHash} from '@cdo/apps/adaptive/progress/model';
 import {Checkpoint, LevelStep, Pathway} from '@cdo/apps/adaptive/types';
 import {AichatContext} from '@cdo/apps/aichat/types';
+import {hashString} from '@cdo/apps/utils';
 import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
 jest.mock('@cdo/apps/adaptive/ai/access', () => ({
@@ -17,6 +19,10 @@ jest.mock('@cdo/apps/adaptive/ai/access', () => ({
 jest.mock('@cdo/apps/adaptive/ai/generate', () => ({
   generate: jest.fn(),
   moderateOutput: jest.fn(async () => 'ok'),
+}));
+jest.mock('@cdo/apps/adaptive/ai/langfuse/prompt', () => ({
+  ...jest.requireActual('@cdo/apps/adaptive/ai/langfuse/prompt'),
+  fetchPromptTemplate: jest.fn(),
 }));
 jest.mock('@cdo/apps/adaptive/metricsHelpers', () => ({
   ...jest.requireActual('@cdo/apps/adaptive/metricsHelpers'),
@@ -34,6 +40,13 @@ jest.mock('@cdo/apps/lab2/Lab2Registry', () => ({
 const mockAvailable = isAdaptiveAiAvailable as jest.Mock;
 const mockGenerate = generate as jest.Mock;
 const mockModerateOutput = moderateOutput as jest.Mock;
+const mockFetchTemplate = fetchPromptTemplate as jest.Mock;
+const fallbackHash = hashString(INSTRUCTIONS_PROMPT_FALLBACK);
+const langfuseTemplate = {
+  text: 'Write for {{step_title}}.',
+  name: 'adaptive/step-instructions',
+  version: 2,
+};
 
 const step: LevelStep = {
   id: 'build',
@@ -75,7 +88,7 @@ const inputsHash = generateInputsHash(
     step,
     project: {...projectInfo, sourceCode: ''},
     fallback: 'Authored.',
-  })
+  }).prompt
 );
 
 const resolve = (
@@ -101,6 +114,7 @@ describe('resolveStepInstructions', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockAvailable.mockReturnValue(true);
+    mockFetchTemplate.mockResolvedValue(undefined);
   });
 
   it('returns the authored text for a step without a prompt, without generating', async () => {
@@ -131,6 +145,24 @@ describe('resolveStepInstructions', () => {
     expect(mockGenerate).not.toHaveBeenCalled();
   });
 
+  it("shows a viewed student's saved instructions, stale or not, without generating", async () => {
+    const {result, saveGeneratedInstructions} = resolve({
+      isReadonly: true,
+      generatedInstructions: {instructions: 'Theirs.', inputsHash: 'old'},
+    });
+
+    expect(await result).toBe('Theirs.');
+    expect(mockGenerate).not.toHaveBeenCalled();
+    expect(saveGeneratedInstructions).not.toHaveBeenCalled();
+  });
+
+  it('shows the authored text to a teacher viewing a student with none saved, without generating', async () => {
+    const {result} = resolve({isReadonly: true});
+
+    expect(await result).toBe('Authored.');
+    expect(mockGenerate).not.toHaveBeenCalled();
+  });
+
   it('returns cached instructions whose hash matches, without generating', async () => {
     const {result} = resolve({
       generatedInstructions: {instructions: 'Cached.', inputsHash},
@@ -154,6 +186,7 @@ describe('resolveStepInstructions', () => {
       instructions: 'Fresh.',
       inputsHash,
       traceId: 'trace-1',
+      templateHash: fallbackHash,
     });
   });
 
@@ -162,7 +195,8 @@ describe('resolveStepInstructions', () => {
     const {result} = resolve();
     await result;
 
-    expect(mockGenerate.mock.calls[0][0]).toMatchObject({
+    const options = mockGenerate.mock.calls[0][0];
+    expect(options).toMatchObject({
       model: 'gemini-3.1-flash-lite',
       trace: {
         name: 'adaptive-instructions',
@@ -171,10 +205,101 @@ describe('resolveStepInstructions', () => {
           checkpointId: 'basics',
           stepId: 'build',
           inputsHash,
-          promptVersion: INSTRUCTIONS_PROMPT_VERSION,
         },
       },
     });
+    expect(options.trace.metadata).not.toHaveProperty('promptVersion');
+    expect(options.langfusePrompt).toBeUndefined();
+  });
+
+  it("asks for the template as the shell's level", async () => {
+    mockGenerate.mockResolvedValue({});
+    await resolve().result;
+
+    expect(mockFetchTemplate).toHaveBeenCalledWith('step-instructions', 1);
+  });
+
+  it('shows the authored text and generates nothing when the shell has no level', async () => {
+    const {result} = resolve({
+      aichatContext: {...context, currentLevelId: null},
+    });
+
+    expect(await result).toBe('Authored.');
+    expect(mockFetchTemplate).not.toHaveBeenCalled();
+    expect(mockGenerate).not.toHaveBeenCalled();
+  });
+
+  it('compiles the Langfuse template, links the trace to its version, and saves its hash', async () => {
+    mockFetchTemplate.mockResolvedValue(langfuseTemplate);
+    mockGenerate.mockResolvedValue({
+      output: {instructions: 'Fresh.'},
+      traceId: 'trace-1',
+    });
+    const {result, saveGeneratedInstructions} = resolve();
+
+    expect(await result).toBe('Fresh.');
+    expect(mockGenerate.mock.calls[0][0]).toMatchObject({
+      prompt: 'Write for Build.',
+      langfusePrompt: {name: 'adaptive/step-instructions', version: 2},
+    });
+    expect(saveGeneratedInstructions).toHaveBeenCalledWith('build', {
+      instructions: 'Fresh.',
+      inputsHash: generateInputsHash('Write for Build.'),
+      traceId: 'trace-1',
+      templateHash: hashString(langfuseTemplate.text),
+    });
+  });
+
+  it('regenerates instructions saved from an older template while Langfuse is up', async () => {
+    mockFetchTemplate.mockResolvedValue(langfuseTemplate);
+    mockGenerate.mockResolvedValue({output: {instructions: 'Fresh.'}});
+    const {result} = resolve({
+      generatedInstructions: {
+        instructions: 'Old.',
+        inputsHash: 'stale',
+        templateHash: 'older',
+      },
+    });
+
+    expect(await result).toBe('Fresh.');
+  });
+
+  it('keeps instructions saved from a Langfuse template while only the fallback is at hand', async () => {
+    const {result, saveGeneratedInstructions} = resolve({
+      generatedInstructions: {
+        instructions: 'From Langfuse.',
+        inputsHash: 'other',
+        templateHash: hashString(langfuseTemplate.text),
+      },
+    });
+
+    expect(await result).toBe('From Langfuse.');
+    expect(mockGenerate).not.toHaveBeenCalled();
+    expect(saveGeneratedInstructions).not.toHaveBeenCalled();
+  });
+
+  it('regenerates on the fallback when the project, not the template, changed', async () => {
+    mockGenerate.mockResolvedValue({output: {instructions: 'Fresh.'}});
+
+    for (const templateHash of [fallbackHash, undefined]) {
+      const {result} = resolve({
+        generatedInstructions: {
+          instructions: 'Old.',
+          inputsHash: 'stale',
+          templateHash,
+        },
+      });
+      expect(await result).toBe('Fresh.');
+    }
+    expect(mockGenerate).toHaveBeenCalledTimes(2);
+  });
+
+  it('fetches no template for a viewed student or while the shell makes no AI calls', async () => {
+    await resolve({isReadonly: true}).result;
+    mockAvailable.mockReturnValue(false);
+    await resolve().result;
+
+    expect(mockFetchTemplate).not.toHaveBeenCalled();
   });
 
   it('moderates the generated text before showing it, and returns the authored text, caching nothing, when it does not clear', async () => {

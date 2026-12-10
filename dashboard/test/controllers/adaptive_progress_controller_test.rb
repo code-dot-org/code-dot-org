@@ -19,7 +19,7 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
             {'id' => 2, 'type' => 'MultipleChoiceQuestion', 'choices' => [{'id' => 'a'}, {'id' => 'b'}]},
             {'id' => 3, 'type' => 'MultipleChoiceQuestion', 'choices' => [{'id' => 'a'}, {'id' => 'b'}], 'allowOther' => {}},
             {'id' => 'why', 'type' => 'freeResponse', 'text' => 'Why?'},
-            {'id' => 'how', 'type' => 'scale', 'text' => 'How much?', 'scale' => {'min' => 1, 'max' => 5}},
+            {'id' => 'how', 'type' => 'scale', 'text' => 'How much?', 'min' => 1, 'max' => 9, 'step' => 2, 'lowLabel' => 'Little', 'highLabel' => 'Lots'},
           ]},
           {'id' => 'review', 'kind' => 'review', 'questionId' => 4},
           {'id' => 'try', 'kind' => 'level', 'level' => 'adaptive-progress-sandbox', 'project' => true, 'instructionsPrompt' => 'Build on their page.',
@@ -145,6 +145,12 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
     assert_equal [{'text' => 'Because.'}], steps['quiz']['answers']['why']
   end
 
+  test "scale answers are stored as their value alone" do
+    put_step 'quiz', answers: {questionId: 'how', list: [{answerId: '', value: 7, text: 'dropped'}]}
+
+    assert_equal [{'value' => 7}], steps['quiz']['answers']['how']
+  end
+
   test "refuses invalid saves and stores nothing" do
     [
       ['nowhere', {started: true}],
@@ -153,6 +159,10 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
       ['quiz', {answers: {list: [{answerId: 'a'}]}}],
       ['quiz', {answers: {questionId: 9, list: [{answerId: 'a'}]}}],
       ['quiz', {answers: {questionId: 'how', list: [{answerId: '3'}]}}],
+      ['quiz', {answers: {questionId: 'how', list: [{value: '3'}]}}],
+      ['quiz', {answers: {questionId: 'how', list: [{value: 4}]}}],
+      ['quiz', {answers: {questionId: 'how', list: [{value: 11}]}}],
+      ['quiz', {answers: {questionId: 'how', list: [{value: 3.5}]}}],
       ['quiz', {answers: {questionId: 1, list: [{answerId: 'z'}]}}],
       ['quiz', {answers: {questionId: 1, list: [{text: 'a'}]}}],
       ['quiz', {answers: {questionId: 2, list: [{answerId: 'other', text: 'no typing here'}]}}],
@@ -365,6 +375,92 @@ class AdaptiveProgressControllerTest < ActionController::TestCase
     sign_in create(:student)
 
     assert_empty steps
+  end
+
+  test "a teacher reads their student's progress, level steps included" do
+    put_step 'read', started: true
+    create(:user_level, user: @student, level: @sandbox, script: @unit, best_result: ActivityConstants::BEST_PASS_RESULT)
+    teacher = create(:teacher)
+    create(:follower, section: create(:section, user: teacher), student_user: @student)
+    sign_out @student
+    sign_in teacher
+
+    get :show, params: {**params, user_id: @student.id}
+
+    assert_response :success
+    entries = JSON.parse(response.body)['steps']
+    assert_equal 'started', entries['read']['status']
+    assert_equal 'complete', entries['retry']['status']
+  end
+
+  test "a teacher cannot read the progress of someone who is not their student" do
+    put_step 'read', started: true
+    sign_out @student
+    sign_in create(:teacher)
+
+    get :show, params: {**params, user_id: @student.id}
+
+    assert_response :forbidden
+  end
+
+  test "a student cannot read another student's progress by id" do
+    other = create(:student)
+    sign_out @student
+    sign_in other
+    put_step 'read', started: true
+    sign_out other
+    sign_in @student
+
+    get :show, params: {**params, user_id: other.id}
+
+    assert_response :forbidden
+  end
+
+  test "ai metrics are zero for a student with no chat" do
+    get :ai_metrics, params: params
+
+    assert_response :success
+    assert_equal({'accepted' => 0, 'rejected' => 0}, JSON.parse(response.body))
+  end
+
+  test "ai metrics count the student's decisions in this pathway's level steps and unit" do
+    log_chat_event @sandbox, 'aiTutorVersionActionAccept'
+    log_chat_event @sandbox, 'aiTutorVersionActionAccept'
+    log_chat_event @template, 'aiTutorVersionActionReject'
+    log_chat_event @sandbox, 'success'
+    log_chat_event create(:weblab2), 'aiTutorVersionActionAccept'
+    log_chat_event @sandbox, 'aiTutorVersionActionReject', script_id: create(:unit).id
+    log_chat_event @sandbox, 'aiTutorVersionActionReject', user: create(:student)
+
+    get :ai_metrics, params: params
+
+    assert_equal({'accepted' => 2, 'rejected' => 1}, JSON.parse(response.body))
+  end
+
+  test "a teacher reads their student's ai metrics, and no one else's" do
+    log_chat_event @sandbox, 'aiTutorVersionActionAccept'
+    teacher = create(:teacher)
+    create(:follower, section: create(:section, user: teacher), student_user: @student)
+    sign_out @student
+    sign_in teacher
+
+    get :ai_metrics, params: {**params, user_id: @student.id}
+    assert_equal({'accepted' => 1, 'rejected' => 0}, JSON.parse(response.body))
+
+    get :ai_metrics, params: {**params, user_id: create(:student).id}
+    assert_response :forbidden
+  end
+
+  test "ai metrics refuse an adaptive level that is not in the unit" do
+    get :ai_metrics, params: {scriptId: create(:unit).id, levelId: @level.id}
+
+    assert_response :not_found
+  end
+
+  private def log_chat_event(level, notification_type, user: @student, script_id: @unit.id)
+    create(:aichat_event, user: user, level_id: level.id, script_id: script_id,
+      aichat_event: {'notificationType' => notification_type, 'text' => 'Done.', 'timestamp' => 1}
+    )
   end
 
   private def params

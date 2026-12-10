@@ -70,8 +70,8 @@ export interface PhysicsSprite extends PhysicsBox {
   __slab2Prev?: {x: number; y: number};
 }
 
-// A player with its position snapshotted before any stock collide pass
-// this frame: the movement reconstruction must not see that pass's shove.
+// A player with the position this frame's movement left it at, which the
+// resolver reconstructs the movement from.
 export interface MovedPlayer {
   sprite: PhysicsSprite;
   x: number;
@@ -116,27 +116,156 @@ export function wallBox(wall: PhysicsBox): CollisionBox {
   return {x: wall.position.x, y: wall.position.y, halfW: half, halfH: half};
 }
 
-/** The box a character or object occupies for collision: its feet-anchored
-    body, as the resolver measures a player. */
-export function bodyBox(sprite: PhysicsBox): CollisionBox {
+/** The box a character or object occupies for collision: its body, as the
+    resolver measures a player. The body is anchored at the feet, which are
+    at the picture's top under upward gravity. */
+export function bodyBox(
+  sprite: PhysicsBox,
+  gravity: number = PLATFORM_GRAVITY
+): CollisionBox {
   const {halfW, halfH, drop} = playerBody(sprite);
-  return {x: sprite.position.x, y: sprite.position.y + drop, halfW, halfH};
+  return {
+    x: sprite.position.x,
+    y: sprite.position.y + (gravity < 0 ? -drop : drop),
+    halfW,
+    halfH,
+  };
 }
 
-// How close a body and a wall may be, in playfield pixels, and still count
-// as touching: resting contact is exact, so a strict overlap test would
-// miss it.
-export const TOUCH_SLACK = 1;
+/**
+ * Pushes a sprite's body out of each wall it overlaps, the short way, and
+ * drops the sprite's speed into that wall. A body that rests on a wall does
+ * not overlap it and stays put.
+ */
+export function pushBodyOutOfWalls(
+  sprite: PhysicsSprite,
+  walls: PhysicsBox[]
+): void {
+  walls.forEach(wall => {
+    const body = bodyBox(sprite);
+    const box = wallBox(wall);
+    const overlapX = body.halfW + box.halfW - Math.abs(body.x - box.x);
+    const overlapY = body.halfH + box.halfH - Math.abs(body.y - box.y);
+    if (overlapX <= 0 || overlapY <= 0) {
+      return;
+    }
+    if (overlapX <= overlapY) {
+      const out = body.x < box.x ? -1 : 1;
+      sprite.position.x += out * overlapX;
+      if (sprite.velocity.x * out < 0) {
+        sprite.velocity.x = 0;
+      }
+    } else {
+      const out = body.y < box.y ? -1 : 1;
+      sprite.position.y += out * overlapY;
+      if (sprite.velocity.y * out < 0) {
+        sprite.velocity.y = 0;
+      }
+    }
+  });
+}
 
-/** Whether a sprite's body touches a wall, from any side: the boxes meet
-    or overlap, within TOUCH_SLACK. */
-export function touchesWall(sprite: PhysicsBox, wall: PhysicsBox): boolean {
-  const body = bodyBox(sprite);
+// Two boxes meet firmly when they share at least this fraction of the
+// narrower one along the face where they meet. Boxes that meet only near
+// a corner share less.
+export const FIRM_TOUCH_SHARE = 0.25;
+
+/** Whether a sprite's body touches a wall, from any side. They touch when
+    they meet or overlap, within CONTACT_EPSILON, along a firm share of a
+    face (see FIRM_TOUCH_SHARE). When `others` is given, a smaller share is
+    also a touch if the body's top or bottom edge rests against the wall,
+    unless one of `others` extends past that same edge and meets or
+    overlaps the body along a firm share of the edge. */
+export function touchesWall(
+  sprite: PhysicsBox,
+  wall: PhysicsBox,
+  gravity: number = PLATFORM_GRAVITY,
+  others?: () => CollisionBox[]
+): boolean {
+  const body = bodyBox(sprite, gravity);
   const box = wallBox(wall);
+  if (meetFirmly(body, box)) {
+    return true;
+  }
+  if (!others) {
+    return false;
+  }
+  // A wall that the body's top or bottom edge rests against stops the
+  // body's fall or jump, however little of that edge meets the wall.
+  const shared = overlapOf(body, box);
+  if (Math.abs(shared.y) > CONTACT_EPSILON || shared.x <= CONTACT_EPSILON) {
+    return false;
+  }
+  const side = Math.sign(box.y - body.y);
+  const edge = body.y + side * body.halfH;
+  return !others().some(other => {
+    const withOther = overlapOf(body, other);
+    return (
+      side * (other.y - edge) + other.halfH > CONTACT_EPSILON &&
+      withOther.y >= -CONTACT_EPSILON &&
+      withOther.x >= FIRM_TOUCH_SHARE * 2 * Math.min(body.halfW, other.halfW)
+    );
+  });
+}
+
+// How far two boxes overlap along each axis. A negative number is a gap.
+function overlapOf(a: CollisionBox, b: CollisionBox): {x: number; y: number} {
+  return {
+    x: a.halfW + b.halfW - Math.abs(a.x - b.x),
+    y: a.halfH + b.halfH - Math.abs(a.y - b.y),
+  };
+}
+
+function meetFirmly(a: CollisionBox, b: CollisionBox): boolean {
+  const shared = overlapOf(a, b);
+  if (shared.x < -CONTACT_EPSILON || shared.y < -CONTACT_EPSILON) {
+    return false;
+  }
   return (
-    Math.abs(body.x - box.x) <= body.halfW + box.halfW + TOUCH_SLACK &&
-    Math.abs(body.y - box.y) <= body.halfH + box.halfH + TOUCH_SLACK
+    shared.x >= FIRM_TOUCH_SHARE * 2 * Math.min(a.halfW, b.halfW) ||
+    shared.y >= FIRM_TOUCH_SHARE * 2 * Math.min(a.halfH, b.halfH)
   );
+}
+
+/** Whether two sprites' bodies touch: they overlap, or they rest against
+    each other along a firm share of a face (see FIRM_TOUCH_SHARE). Resting
+    counts because a wall can stop one body exactly at the other's edge,
+    when that edge is level with the wall's face, so the two never
+    overlap. */
+export function bodiesTouch(a: CollisionBox, b: CollisionBox): boolean {
+  const shared = overlapOf(a, b);
+  return (shared.x > 0 && shared.y > 0) || meetFirmly(a, b);
+}
+
+// How many frames a player may be off its footing and still start a jump,
+// so a press just after walking off a ledge is not lost: about 0.1 s at the
+// game's 30 frames a second.
+export const JUMP_GRACE_FRAMES = 3;
+
+// The furthest a player can fall in the grace period. A player further than
+// this below where it last stood was moved there by the program.
+export const MAX_GRACE_DROP =
+  JUMP_GRACE_FRAMES * (TERMINAL_FALL_SPEED + PLATFORM_GRAVITY);
+
+/** Whether a jump may start: with footing, or within JUMP_GRACE_FRAMES of
+    losing it while falling. `fallSpeed` is the speed along gravity; a
+    sprite moving against gravity is in a jump already. */
+export function canStartJump(
+  supported: boolean,
+  airborneFrames: number,
+  fallSpeed: number
+): boolean {
+  return supported || (fallSpeed >= 0 && airborneFrames <= JUMP_GRACE_FRAMES);
+}
+
+/** The take-off speed for a jump that starts `drop` pixels below where a
+    jump at `speed` would start, and reaches the same height. */
+export function jumpSpeedFromBelow(
+  speed: number,
+  drop: number,
+  gravity: number
+): number {
+  return Math.sqrt(speed * speed + 2 * Math.abs(gravity) * Math.max(0, drop));
 }
 
 function flipWallsY(walls: PhysicsBox[], view: View): PhysicsBox[] {

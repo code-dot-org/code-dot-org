@@ -22,10 +22,12 @@ import {Checkpoint, LevelStep, Pathway, PathwayProjectInfo} from '../types';
 import {isAdaptiveAiAvailable} from './access';
 import {generate, moderateOutput} from './generate';
 import {
-  INSTRUCTIONS_PROMPT_VERSION,
+  INSTRUCTIONS_PROMPT_KEY,
   buildInstructionsPrompt,
   generatedInstructionsSchema,
+  savedTemplateHash,
 } from './instructionsPrompt';
+import {fetchPromptTemplate} from './langfuse/prompt';
 import {ADAPTIVE_MODELS} from './models';
 
 // Saving fresh instructions reruns the caller's effect, which then hits the
@@ -49,6 +51,8 @@ export interface StepInstructionsOptions {
   ) => void;
   /** The shell's own context, not the mounted chat's. */
   aichatContext: AichatContext;
+  /** Shows what was saved and generates nothing. */
+  isReadonly?: boolean;
 }
 
 /**
@@ -66,21 +70,29 @@ export async function resolveStepInstructions({
   generatedInstructions,
   saveGeneratedInstructions,
   aichatContext,
+  isReadonly = false,
 }: StepInstructionsOptions): Promise<string | undefined> {
   if (!step.instructionsPrompt || !step.project) return authoredInstructions;
+  if (isReadonly) {
+    return generatedInstructions?.instructions ?? authoredInstructions;
+  }
   if (sources === undefined) return authoredInstructions;
-  if (!isAdaptiveAiAvailable()) {
+  const levelId = aichatContext.currentLevelId;
+  if (!isAdaptiveAiAvailable() || levelId === null) {
     sendAiStaticFallbackUsed('instructions', 'aiUnavailable', checkpoint, step);
     return authoredInstructions;
   }
 
-  const prompt = buildInstructionsPrompt({
-    pathway,
-    checkpoint,
-    step,
-    project: {...projectInfo, sourceCode: summarizeProjectFiles(sources)},
-    fallback: authoredInstructions,
-  });
+  const {prompt, templateHash, langfusePrompt} = buildInstructionsPrompt(
+    {
+      pathway,
+      checkpoint,
+      step,
+      project: {...projectInfo, sourceCode: summarizeProjectFiles(sources)},
+      fallback: authoredInstructions,
+    },
+    await fetchPromptTemplate(INSTRUCTIONS_PROMPT_KEY, levelId)
+  );
   const inputsHash = generateInputsHash(prompt);
   const sendGenerated = (result: {
     cacheHit: boolean;
@@ -94,6 +106,15 @@ export async function resolveStepInstructions({
   if (generatedInstructions?.inputsHash === inputsHash) {
     if (justGeneratedHash === inputsHash) justGeneratedHash = undefined;
     else sendGenerated({cacheHit: true, success: true});
+    return generatedInstructions.instructions;
+  }
+  // On the fallback, keep text from a Langfuse template; it would be redone again once Langfuse is back.
+  if (
+    !langfusePrompt &&
+    generatedInstructions &&
+    savedTemplateHash(generatedInstructions.templateHash) !== templateHash
+  ) {
+    sendGenerated({cacheHit: true, success: true});
     return generatedInstructions.instructions;
   }
 
@@ -110,9 +131,9 @@ export async function resolveStepInstructions({
         checkpointId: checkpoint.id,
         stepId: step.id,
         inputsHash,
-        promptVersion: INSTRUCTIONS_PROMPT_VERSION,
       },
     },
+    langfusePrompt,
   });
   sendGenerated({
     cacheHit: false,
@@ -153,6 +174,7 @@ export async function resolveStepInstructions({
     instructions: output.instructions,
     inputsHash,
     traceId,
+    templateHash,
   });
   return output.instructions;
 }

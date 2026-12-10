@@ -1,10 +1,15 @@
+import Alert from '@code-dot-org/component-library/alert';
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import TextField from '@code-dot-org/component-library/textField';
 import Toggle from '@code-dot-org/component-library/toggle';
-import {Alert, Tooltip} from '@mui/material';
+import {Tooltip} from '@mui/material';
 import React, {useEffect, useId, useState} from 'react';
 
-import {INTRO_SCREEN_LOCKED_REASON} from './constants';
+import {
+  EXAM_FEEDBACK_LOCKED_REASON,
+  EXAM_REQUIREMENT_REASON,
+  INTRO_SCREEN_LOCKED_REASON,
+} from './constants';
 import {configError, timeLimitError} from './quizConfig';
 import {QuizConfigurationData} from './types';
 
@@ -22,14 +27,15 @@ const PURPOSE_OPTIONS = [
     chooserDescription: 'For building skill on the content.',
   },
   {
-    value: 'exam',
-    text: 'Exam',
-    chooserDescription: 'A formal assessment of learning.',
-  },
-  {
     value: 'exam_simulation',
     text: 'Exam simulation',
     chooserDescription: 'Cert-style timed exam practice.',
+  },
+  {
+    value: 'exam',
+    text: 'Exam',
+    chooserDescription:
+      'A formal assessment, locked until a teacher releases it. Only for lockable lessons.',
   },
 ];
 
@@ -76,6 +82,14 @@ const PURPOSE_DEFAULTS: Record<string, QuizConfigurableFields> = {
     revealAnswerExplanation: false,
     showQuestionsAfterSubmit: false,
   },
+};
+
+// An exam withholds every in-quiz feedback signal until a teacher releases
+// the lesson, so these stay off and uneditable while the purpose is Exam.
+const EXAM_LOCKED_FEEDBACK = {
+  showCorrectness: false,
+  revealAnswerExplanation: false,
+  showQuestionsAfterSubmit: false,
 };
 
 const ConfigCard: React.FunctionComponent<{
@@ -125,6 +139,9 @@ const QuizConfigurationPanel: React.FunctionComponent<
     values.timeLimitMinutes !== null &&
     showIntroScreen;
   const introScreenLockedMessageId = useId();
+  const examRequirementMessageId = useId();
+  const feedbackLockedMessageId = useId();
+  const isFeedbackLocked = purpose === 'exam';
   const error = configError(values);
   const fieldTimeLimitError = timeLimitError(values);
 
@@ -134,6 +151,16 @@ const QuizConfigurationPanel: React.FunctionComponent<
       purpose: purposeValue,
       ...defaults,
       timeLimitMinutes: timeLimitMinutes ?? undefined,
+    });
+  };
+
+  // The feedback toggles become uneditable for an exam, so pin them off when
+  // the dropdown switches to it; the dropdown applies no purpose defaults,
+  // unlike the first-time chooser.
+  const handlePurposeChange = (purposeValue: string) => {
+    onChange({
+      purpose: purposeValue,
+      ...(purposeValue === 'exam' ? EXAM_LOCKED_FEEDBACK : {}),
     });
   };
 
@@ -169,19 +196,9 @@ const QuizConfigurationPanel: React.FunctionComponent<
     });
   };
 
-  // Exam is not offered until exam quizzes are locked like legacy
-  // assessments; a quiz already saved as one still shows it.
-  const purposeOptions = PURPOSE_OPTIONS.filter(
-    option => option.value !== 'exam' || purpose === 'exam'
-  );
-
   return (
     <div className={styles.panel}>
-      {error && (
-        <Alert severity="error" role="alert">
-          {error}
-        </Alert>
-      )}
+      {error && <Alert type="danger" size="xs" text={error} />}
 
       {!purpose && (
         <div className={styles.chooserSection}>
@@ -192,7 +209,7 @@ const QuizConfigurationPanel: React.FunctionComponent<
             </p>
           </div>
           <div className={styles.optionsList}>
-            {purposeOptions.map(option => (
+            {PURPOSE_OPTIONS.map(option => (
               <button
                 key={option.value}
                 type="button"
@@ -216,12 +233,24 @@ const QuizConfigurationPanel: React.FunctionComponent<
               size="s"
               color="gray"
               labelText="Purpose"
-              items={purposeOptions}
+              items={PURPOSE_OPTIONS}
               selectedValue={purpose}
-              onChange={e => onChange({purpose: e.target.value})}
+              onChange={e => handlePurposeChange(e.target.value)}
+              aria-describedby={
+                purpose === 'exam' ? examRequirementMessageId : undefined
+              }
               styleAsFormField
               className={styles.fullWidthDropdown}
             />
+            {purpose === 'exam' && (
+              <Alert
+                type="warning"
+                size="xs"
+                role="note"
+                id={examRequirementMessageId}
+                text={EXAM_REQUIREMENT_REASON}
+              />
+            )}
           </div>
           <ConfigCard label="content">
             <div className={styles.cardRow}>
@@ -315,6 +344,16 @@ const QuizConfigurationPanel: React.FunctionComponent<
             </div>
           </ConfigCard>
           <ConfigCard label="feedback">
+            {isFeedbackLocked && (
+              <div className={styles.cardRow}>
+                <p
+                  id={feedbackLockedMessageId}
+                  className={styles.cardHelperText}
+                >
+                  {EXAM_FEEDBACK_LOCKED_REASON}
+                </p>
+              </div>
+            )}
             <div className={styles.cardRow}>
               <div className={styles.toggleRow}>
                 <span className={styles.toggleLabel}>
@@ -324,6 +363,10 @@ const QuizConfigurationPanel: React.FunctionComponent<
                   name="showQuestionsAfterSubmit"
                   aria-label="Show questions after submit"
                   size="s"
+                  disabled={isFeedbackLocked}
+                  aria-describedby={
+                    isFeedbackLocked ? feedbackLockedMessageId : undefined
+                  }
                   checked={showQuestionsAfterSubmit}
                   onChange={handleShowQuestionsAfterSubmitChange}
                 />
@@ -336,6 +379,10 @@ const QuizConfigurationPanel: React.FunctionComponent<
                   name="showCorrectness"
                   aria-label="Show correctness"
                   size="s"
+                  disabled={isFeedbackLocked}
+                  aria-describedby={
+                    isFeedbackLocked ? feedbackLockedMessageId : undefined
+                  }
                   checked={showCorrectness}
                   onChange={handleShowCorrectnessChange}
                 />
@@ -350,6 +397,10 @@ const QuizConfigurationPanel: React.FunctionComponent<
                       name="revealAnswerExplanation"
                       aria-label="Reveal answer and explanation"
                       size="s"
+                      disabled={isFeedbackLocked}
+                      aria-describedby={
+                        isFeedbackLocked ? feedbackLockedMessageId : undefined
+                      }
                       checked={revealAnswerExplanation}
                       onChange={e =>
                         onChange({revealAnswerExplanation: e.target.checked})
