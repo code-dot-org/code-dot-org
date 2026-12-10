@@ -94,6 +94,10 @@ mysql_defaults: &mysql_defaults
   idle_timeout: 240
   reaping_frequency: 60
 
+  # Match the database Cluster Parameter Group's `wait_timeout`, which RDS Proxy's own connections to the database use.
+  # RDS Proxy lends a connection only to an inbound session whose settings match it; Rails would otherwise set 2147483.
+  wait_timeout: 28800
+
   # `mysql_options` client options forwarded through the mysql2 adapter:
   # See: https://dev.mysql.com/doc/c-api/8.0/en/mysql-options.html
 
