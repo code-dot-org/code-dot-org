@@ -188,7 +188,7 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     get '/ailab_datasets'
     assert_response :success
 
-    rows = css_select('table.table tbody tr').map {|row| row.css('td').first(4).map(&:text)}
+    rows = css_select('tbody tr').map {|row| row.css('td').first(4).map(&:text)}
     assert_equal [['ants', 'Ant Farm', '2', 'Shown'], ['birds', 'Backyard Birds', '2', 'Hidden']], rows
     assert_select 'a[href=?]', AilabDatasets.stored('ants')['path'], 'CSV'
     assert_select 'a[href=?]', AilabDatasets.stored('ants')['metadataPath'], 'Metadata'
@@ -295,7 +295,7 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private def listed_ids
-    css_select('table.table tbody tr td:first-child').map(&:text)
+    css_select('tbody tr td:first-child').map(&:text)
   end
 
   private def upload(text)

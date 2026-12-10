@@ -1,59 +1,61 @@
+- content_for(:head) do
+  = stylesheet_link_tag 'css/levelbuilder', media: 'all'
 - is_filtered = params.values_at(:q, :picker, :usage).any?(&:present?)
 
-%h1 Saved AI Lab Datasets
-%p= link_to 'Add a dataset with the Dataset Wizard', new_ailab_dataset_path
+.ailab-dataset-list
+  %h1 Saved AI Lab Datasets
+  %p= link_to 'Add a dataset with the Dataset Wizard', new_ailab_dataset_path
 
-= form_tag ailab_datasets_path, method: :get do
-  %table
-    %tr
-      %td= label_tag :q, 'Search by dataset ID, dataset name or level name'
-      %td= label_tag :picker, 'Dataset picker'
-      %td= label_tag :usage, 'Used by levels'
-      %td
-    %tr
-      %td= search_field_tag :q, params[:q]
-      %td= select_tag :picker, options_for_select([['All', ''], ['Shown', 'shown'], ['Hidden', 'hidden']], params[:picker])
-      %td= select_tag :usage, options_for_select([['All', ''], ['Used', 'used'], ['Unused', 'unused']], params[:usage])
-      %td
-        = submit_tag 'Search', name: nil
-        - if is_filtered
-          = link_to 'Show all datasets', ailab_datasets_path
+  = form_tag ailab_datasets_path, method: :get, class: 'filters' do
+    .search
+      = label_tag :q, 'Search by dataset ID, dataset name or level name'
+      = search_field_tag :q, params[:q]
+    %div
+      = label_tag :picker, 'Dataset picker'
+      = select_tag :picker, options_for_select([['All', ''], ['Shown', 'shown'], ['Hidden', 'hidden']], params[:picker])
+    %div
+      = label_tag :usage, 'Used by levels'
+      = select_tag :usage, options_for_select([['All', ''], ['Used', 'used'], ['Unused', 'unused']], params[:usage])
+    = submit_tag 'Search', name: nil, class: 'btn btn-default'
+    - if is_filtered
+      = link_to 'Show all datasets', ailab_datasets_path
 
-- if @datasets.empty?
-  %p= is_filtered ? 'No datasets match this search.' : 'No datasets have been saved yet.'
-- else
-  %table.table.table-hover.table-condensed
-    %thead
-      %tr
-        %th ID
-        %th Name
-        %th Rows
-        %th Dataset picker
-        %th Files
-        %th Used by
-        %th Actions
-    %tbody
-      - @datasets.each do |dataset|
-        - levels = levels_using(dataset['id'])
+  - if @datasets.empty?
+    %p= is_filtered ? 'No datasets match this search.' : 'No datasets have been saved yet.'
+  - else
+    %table
+      %thead
         %tr
-          %td= dataset['id']
-          %td= dataset['name']
-          %td= dataset['rowCount']
-          %td= dataset['isToy'] ? 'Hidden' : 'Shown'
-          %td
-            = link_to 'CSV', dataset['path']
-            |
-            = link_to 'Metadata', dataset['metadataPath']
-          %td
-            - if levels.empty?
-              No levels
-            - else
-              = safe_join(levels.map {|level| link_to level.name, edit_level_path(level)}, ', ')
-          %td
-            = link_to 'Edit', edit_ailab_dataset_path(dataset['id'])
-            = button_to 'Delete',
-              ailab_dataset_path(dataset['id']),
-              method: :delete,
-              disabled: levels.any?,
-              form: {style: 'display: inline-block; margin-left: 8px'},
-              data: {confirm: "Delete #{dataset['name']}? This removes its CSV and metadata files."}
+          %th ID
+          %th Name
+          %th Rows
+          %th Dataset picker
+          %th Files
+          %th Used by
+          %th Actions
+      %tbody
+        - @datasets.each do |dataset|
+          - levels = levels_using(dataset['id'])
+          %tr
+            %td= dataset['id']
+            %td= dataset['name']
+            %td= dataset['rowCount']
+            %td= dataset['isToy'] ? 'Hidden' : 'Shown'
+            %td
+              = link_to 'CSV', dataset['path']
+              |
+              = link_to 'Metadata', dataset['metadataPath']
+            %td
+              - if levels.empty?
+                No levels
+              - else
+                = safe_join(levels.map {|level| link_to level.name, edit_level_path(level)}, ', ')
+            %td
+              = link_to 'Edit', edit_ailab_dataset_path(dataset['id']), class: 'btn btn-default'
+              = button_to 'Delete',
+                ailab_dataset_path(dataset['id']),
+                method: :delete,
+                disabled: levels.any?,
+                class: 'btn btn-danger',
+                form: {style: 'display: inline-block; margin-left: 8px'},
+                data: {confirm: "Delete #{dataset['name']}? This removes its CSV and metadata files."}

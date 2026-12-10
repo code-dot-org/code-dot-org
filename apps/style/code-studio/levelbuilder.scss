@@ -201,3 +201,63 @@ table.checkboxes {
   font-weight: bold;
   padding: 2% 2% 2% 0%;
 }
+
+.ailab-dataset-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-p-m);
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--spacing-p-s) var(--spacing-p-xs) var(--spacing-p-xl);
+  color: var(--text-neutral-primary);
+
+  h1,
+  p,
+  form {
+    margin: 0;
+  }
+
+  h1 {
+    color: inherit;
+    font-size: 1.75rem;
+    font-weight: var(--font-weight-semi-bold);
+    line-height: 1.29;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-p-xs);
+  }
+
+  .search {
+    flex: 1;
+
+    input {
+      width: 100%;
+    }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: var(--spacing-p-xs) var(--spacing-p-s) var(--spacing-p-xs) 0;
+    border: none;
+    border-bottom: 1px solid var(--borders-neutral-primary);
+    background-color: transparent;
+    font-size: var(--font-size-body-sm);
+    line-height: 1.57;
+    vertical-align: middle;
+  }
+
+  th {
+    border-bottom-color: var(--borders-neutral-solid);
+    color: var(--text-neutral-secondary);
+    font-weight: var(--font-weight-semi-bold);
+  }
+}
