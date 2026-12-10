@@ -50,10 +50,11 @@
 // `requires` names a neighbor, that no two tiles share a cell, that every tile
 // is reachable from Origin, and that a region's tiles touch each other.
 
-import {actorDataOf, type ActorStep} from '../actors/actorData';
+import {actorDataOf} from '../actors/actorData';
 import {pathSlug} from '../blockly/ruleRegistry';
 import {projectWorldLayers} from '../mapEditor/worldLayers';
 import {isRuleData, type RuleData} from '../rules/ruleData';
+import {traitReference} from '../rules/ruleEdits';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {stockRule} from '../rules/stock';
 import {refFor} from '../runtime/fileIds';
@@ -321,10 +322,10 @@ export const TILES: readonly Tile[] = [
       // moving by PLACE — so that is what the shape half looks for.
       //
       // Not "no `set position` anywhere": placing the Hero to begin with is
-      // one. What the lesson replaces is a `set position` in an actor's step.
+      // one. What the lesson replaces is the trait whose step sets it.
       inspect: files =>
-        !actorSteps(files).some(step =>
-          JSON.stringify(step.body ?? {}).includes('"world_set_position"'),
+        !(actorDataOf(files['actors/hero.actor'] ?? '')?.traits ?? []).includes(
+          'Shuffle#ShufflesRightTrait',
         ),
     },
   },
@@ -530,8 +531,8 @@ export const TILES: readonly Tile[] = [
     unlocks: [
       {kind: 'block', type: 'controls_if'},
       {kind: 'block', type: 'logic_compare'},
-      // …and what the question asks: where the actor is. It is asked in a
-      // step, which is made on the actor's Blocks tab.
+      // …and what the question asks: where the actor is. It is asked under
+      // the Ball's `timer fires`, which the lesson's project starts with.
       {kind: 'block', type: 'world_get_Space_PositionProperty'},
     ],
     check: {
@@ -3682,7 +3683,7 @@ export const TILES: readonly Tile[] = [
       kind: 'outcome',
       says: 'Both still bob, and neither of them carries a copy of the bobbing any more.',
       falsePass:
-        'A rule written and used by one of them, with the other left as it was — which bobs, and is the duplication the lesson is about. The shape half asks that NO actor holds a step of its own, so one copy left behind is one too many.',
+        'A rule written and used by one of them, with the other left as it was — which bobs, and is the duplication the lesson is about. The shape half asks that both elect the SAME trait with a step in it and no other, so one copy left behind is one too many.',
       run: {
         probes: {
           fish: {kind: 'positions', of: 'Fish'},
@@ -3691,18 +3692,25 @@ export const TILES: readonly Tile[] = [
         trace: Array.from({length: 8}, () => ({seconds: 0.15})),
       },
       inspect: files => {
-        // A rule that offers a trait with a step in it — the shape `New rule`
-        // seeds, and the shape a bob that moved out of both actors lands in.
-        const shared = Object.keys(files).some(
-          path =>
-            path.startsWith('rules/') &&
-            path.endsWith('.rule') &&
-            (ruleIn(files, path)?.traits ?? []).some(
-              trait => (trait.steps ?? []).length > 0,
-            ),
+        // The traits with a step in them, which is the shape `New rule`
+        // seeds, and which of those each of the two elects.
+        const stepped = new Set(
+          Object.keys(files)
+            .filter(path => path.startsWith('rules/') && path.endsWith('.rule'))
+            .flatMap(path => {
+              const rule = ruleIn(files, path);
+              return (rule?.traits ?? [])
+                .filter(trait => (trait.steps ?? []).length > 0)
+                .map(trait => traitReference(rule!.name, trait.name));
+            }),
         );
-        const copies = actorSteps(files).length > 0;
-        return shared && !copies;
+        const elected = (stem: string) =>
+          (actorDataOf(files[`actors/${stem}.actor`] ?? '')?.traits ?? [])
+            .filter(trait => stepped.has(trait))
+            .sort();
+        const fish = elected('fish');
+        const bird = elected('bird');
+        return fish.length > 0 && fish.join('\n') === bird.join('\n');
       },
       passes: ({samples}) => {
         const bobbed = (name: string) => {
@@ -3778,16 +3786,6 @@ export const TILES: readonly Tile[] = [
 interface Point {
   x: number;
   y: number;
-}
-
-/** Every step of every actor the project holds; a file mid-edit holds none. */
-function actorSteps(files: Record<string, string>): ActorStep[] {
-  return Object.entries(files).flatMap(([path, contents]) => {
-    if (!path.endsWith('.actor')) {
-      return [];
-    }
-    return actorDataOf(contents)?.steps ?? [];
-  });
 }
 
 /**

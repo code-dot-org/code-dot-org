@@ -24,7 +24,7 @@ import {LABEL_PROPERTIES} from '../../actors/stock/label';
 import {
   chain as chainRows,
   drawing as actorDrawing,
-  everyFrame,
+  chain,
   drawText,
   fill,
   labelValue,
@@ -193,7 +193,84 @@ by itself: an actor has to *elect* what it offers.
 `.trim(),
 };
 
+/** `Has a Timer` at `period` seconds: a beat an actor's handler can hang on. */
+const TIMER = 'Time#HasATimerTrait';
+const timerPeriod = (period: number) => ({
+  setter: 'world_set_Time_TimerPeriodProperty',
+  type: 'number' as const,
+  value: period,
+});
+/** A period shorter than any frame: a timer fires at most once a frame. */
+const EVERY_FRAME = 0.01;
+/** `when ⟨this actor⟩ timer fires`, with what it does, or nothing yet. */
+const onTimer = (body?: object) => ({
+  type: 'world_on_Time_TimerFiresEvent',
+  ...(body ? {next: {block: body}} : {}),
+});
+
+/**
+ * A rule small enough to read at once: one trait, whose steps are the ones
+ * given. What an actor keeps doing is a rule's, and the actor elects it.
+ */
+const stepsRule = (
+  name: string,
+  trait: string,
+  steps: NonNullable<RuleTrait['steps']>,
+): string =>
+  JSON.stringify(
+    {
+      type: 'rule',
+      name,
+      ability: trait,
+      uses: ['Space'],
+      traits: [{name: trait, uses: ['Space#PositionalTrait'], steps}],
+    } satisfies RuleData,
+    null,
+    2,
+  );
+
 // ── motion/speed ─────────────────────────────────────────────────────────────
+
+// In `move`, the moment of the frame when things go somewhere — which is
+// exactly the moment the Physics rule would have done this, and is the point
+// of the lesson.
+const SHUFFLE_RULE = stepsRule('Shuffle', 'Shuffles Right', [
+  {
+    name: 'shuffle right',
+    phase: 'move',
+    body: {
+      type: 'world_set_position',
+      inputs: {
+        ACTOR: {block: {type: 'world_this_actor'}},
+        X: {
+          block: {
+            type: 'math_arithmetic',
+            fields: {OP: 'ADD'},
+            inputs: {
+              A: {
+                block: {
+                  type: 'world_get_Space_PositionProperty',
+                  fields: {COMPONENT: 'x'},
+                  inputs: {
+                    ACTOR: {block: {type: 'world_this_actor'}},
+                  },
+                },
+              },
+              B: num(2),
+            },
+          },
+        },
+        Y: {
+          block: {
+            type: 'world_get_Space_PositionProperty',
+            fields: {COMPONENT: 'y'},
+            inputs: {ACTOR: {block: {type: 'world_this_actor'}}},
+          },
+        },
+      },
+    },
+  },
+]);
 
 const speed: WorldScenario = {
   // ON THE MAP, THEN IN BLOCKS (specs/INPUT_MOTION_PLAN.md). Electing is
@@ -211,59 +288,22 @@ const speed: WorldScenario = {
           id: 'hero',
           name: 'Hero',
           sprite: 'player.png',
-          steps: [
-            // In `move`, the moment of the frame when things go somewhere —
-            // which is exactly the moment the Physics rule would have done this
-            // for it, and is the point of the lesson.
-            {
-              name: 'shuffle right',
-              phase: 'move',
-              body: {
-                type: 'world_set_position',
-                inputs: {
-                  ACTOR: {block: {type: 'world_this_actor'}},
-                  X: {
-                    block: {
-                      type: 'math_arithmetic',
-                      fields: {OP: 'ADD'},
-                      inputs: {
-                        A: {
-                          block: {
-                            type: 'world_get_Space_PositionProperty',
-                            fields: {COMPONENT: 'x'},
-                            inputs: {
-                              ACTOR: {block: {type: 'world_this_actor'}},
-                            },
-                          },
-                        },
-                        B: num(2),
-                      },
-                    },
-                  },
-                  Y: {
-                    block: {
-                      type: 'world_get_Space_PositionProperty',
-                      fields: {COMPONENT: 'y'},
-                      inputs: {ACTOR: {block: {type: 'world_this_actor'}}},
-                    },
-                  },
-                },
-              },
-            },
-          ],
+          traits: ['Shuffle#ShufflesRightTrait'],
         },
       ],
     }),
     sprites: ['player'],
     rules: ['motion'],
+    ruleFiles: {shuffle: SHUFFLE_RULE},
   }),
   instructions: `
 ## Speed is not a place
 
 The Hero crosses the screen, and it does it the way everybody writes first:
 **every frame, put it two pixels further right**. Press
-[Open Hero](#clickable=map.openKind:Hero), open its **Blocks** tab, and **Edit**
-its step under **Every frame**, which is the whole of how it does it.
+[Open Hero](#clickable=map.openKind:Hero): it has one trait, **Shuffles
+Right**, from a rule this project holds, \`rules/shuffle.rule\`. That rule's one
+step is the whole of how it does it.
 
 That works, and it is not how things move. It ties the speed to the frame rate,
 it cannot be pushed, and nothing else can affect it.
@@ -275,8 +315,8 @@ it cannot be pushed, and nothing else can affect it.
 2. Go back to [main.map](#clickable=level) and click the Hero. It has a
    **Can Move** group in its properties now, with a **Velocity** in it. Open
    the Velocity and put **2** in the first box.
-3. **Delete that step** on the Hero's Blocks tab. It should still
-   cross the screen.
+3. Press **Remove** on **Shuffles Right** in the Hero's traits. It should
+   still cross the screen.
 
 Nothing is moving it now. It has a speed, and having a speed is what moving is.
 The speed is on THAT Hero, not on Heroes: a second one placed beside it stands
@@ -661,6 +701,10 @@ const knob: WorldScenario = {
           id: 'coin',
           name: 'Coin',
           sprite: 'coin.png',
+          // A beat to turn the knob on: ten times a second.
+          traits: [TIMER],
+          values: [timerPeriod(0.1)],
+          code: [onTimer()],
           effects: [
             {
               effect: 'effects/fade',
@@ -682,6 +726,7 @@ const knob: WorldScenario = {
     }),
     sprites: ['player', 'coin'],
     effects: ['fade'],
+    rules: ['time'],
   }),
   instructions: `
 ## A knob turned as it plays
@@ -698,8 +743,9 @@ A knob can also be turned while the game runs, and read back:
 
 ### What you do
 
-1. Give the Coin an **each frame**.
-2. In it, set **visible** to **visible** plus a little.
+1. Open the Coin, and on its **Blocks** tab find **when ⟨this actor⟩ timer
+   fires**. The Coin has a timer that fires ten times a second.
+2. Under it, set **visible** to **visible** plus a little.
 3. Run it. The Coin fades in. Past 100 it is as solid as it gets, though
    the number keeps climbing; an **if** can stop it there.
 `.trim(),
@@ -1168,10 +1214,20 @@ const conditional: WorldScenario = {
           Can_Move: {velocity: {x: 1.6, y: 0}},
         }),
       ],
-      actors: [{id: 'ball', name: 'Ball', ...BALL}],
+      actors: [
+        {
+          id: 'ball',
+          name: 'Ball',
+          sprite: BALL.sprite,
+          // A beat to ask on, which is every frame.
+          traits: [...BALL.traits, TIMER],
+          values: [timerPeriod(EVERY_FRAME)],
+          code: [onTimer()],
+        },
+      ],
     }),
     sprites: ['ball'],
-    rules: ['motion'],
+    rules: ['motion', 'time'],
   }),
   instructions: `
 ## Asking a question
@@ -1185,8 +1241,10 @@ the other. The question here is "am I past the middle?" — the middle of a worl
 
 ### What you do
 
-1. Open the Ball, and on its **Blocks** tab press **New step**.
-2. Under the step's head, put an **if**, and ask whether **⟨get position x of this actor⟩**
+1. Open the Ball, and on its **Blocks** tab find **when ⟨this actor⟩ timer
+   fires**. The Ball has a timer set to fire on every frame, so what is under
+   that block is asked again and again.
+2. Under it, put an **if**, and ask whether **⟨get position x of this actor⟩**
    is greater than **160**.
 3. When it is, **set its speed to 0**. The Ball rolls to the middle and waits
    there.
@@ -1268,49 +1326,48 @@ const andOr: WorldScenario = {
         {
           id: 'ball',
           name: 'Ball',
-          ...BALL,
-          steps: [
-            {
-              name: 'stop in the middle',
-              phase: 'decide',
-              body: {
-                type: 'controls_if',
-                inputs: {
-                  IF0: {
-                    block: {
-                      type: 'logic_compare',
-                      fields: {OP: 'GT'},
-                      inputs: {
-                        A: myPosition('x'),
-                        B: {
-                          shadow: {type: 'math_number', fields: {NUM: 192}},
-                        },
+          sprite: BALL.sprite,
+          traits: [...BALL.traits, TIMER],
+          values: [timerPeriod(EVERY_FRAME)],
+          // Asked on every frame.
+          code: [
+            onTimer({
+              type: 'controls_if',
+              inputs: {
+                IF0: {
+                  block: {
+                    type: 'logic_compare',
+                    fields: {OP: 'GT'},
+                    inputs: {
+                      A: myPosition('x'),
+                      B: {
+                        shadow: {type: 'math_number', fields: {NUM: 192}},
                       },
                     },
                   },
-                  DO0: {
-                    block: {
-                      type: 'world_set_Physics_VelocityProperty',
-                      inputs: {
-                        ACTOR: {block: {type: 'world_this_actor'}},
-                        VALUE: {
-                          block: {
-                            type: 'world_vector',
-                            fields: {VECTOR: {x: 0, y: 0}},
-                          },
+                },
+                DO0: {
+                  block: {
+                    type: 'world_set_Physics_VelocityProperty',
+                    inputs: {
+                      ACTOR: {block: {type: 'world_this_actor'}},
+                      VALUE: {
+                        block: {
+                          type: 'world_vector',
+                          fields: {VECTOR: {x: 0, y: 0}},
                         },
                       },
                     },
                   },
                 },
               },
-            },
+            }),
           ],
         },
       ],
     }),
     sprites: ['ball'],
-    rules: ['motion'],
+    rules: ['motion', 'time'],
   }),
   instructions: `
 ## Two questions at once
@@ -1326,8 +1383,8 @@ The world is 320 pixels down, so halfway down is 160.
 
 ### What you do
 
-1. Open the Ball, **Edit** its step on the **Blocks** tab, and find the
-   **if** in it.
+1. Open the Ball, and on its **Blocks** tab find the **if** under **when
+   ⟨this actor⟩ timer fires**. Its timer fires on every frame.
 2. Wrap its question in an **and**, and add a second question: is
    **⟨get position y of this actor⟩** greater than **160**?
 3. Run it. The low Ball stops in the middle; the high one carries on and leaves.
@@ -2234,29 +2291,16 @@ const pads: WorldScenario = {
             // anywhere to go, which is the lesson.
             'Teleport#UsesTeleportPadsTrait',
           ],
-          steps: [
-            // The key, as a step rather than a hat. Polling costs nothing
-            // here — `use the pad` does nothing off a pad, mid-trip, or on
-            // the pad it just arrived at, so holding the key down is one trip
-            // and not sixty.
+          // `use the pad` does nothing off a pad, mid-trip, or on the pad it
+          // just arrived at, so one press is one trip.
+          code: [
             {
-              name: 'use a pad when asked',
-              phase: 'touch',
-              body: {
-                type: 'controls_if',
-                inputs: {
-                  IF0: {
-                    block: {
-                      type: 'world_is_key_down',
-                      fields: {KEY: 'down arrow'},
-                    },
-                  },
-                  DO0: {
-                    block: {
-                      type: 'world_do_Teleport_UseThePadAction',
-                      inputs: {ACTOR: me()},
-                    },
-                  },
+              type: 'world_on_Input_PressesEvent',
+              fields: {FILTER0: 'down arrow'},
+              next: {
+                block: {
+                  type: 'world_do_Teleport_UseThePadAction',
+                  inputs: {ACTOR: me()},
                 },
               },
             },
@@ -2373,36 +2417,24 @@ const switchedWall = (color: string): ActorSpec => ({
       rectangle(0, 0, 32, 32),
     ],
   }),
-  steps: [
-    // FAINT WHEN IT IS NOT THERE. A wall that goes on looking like a wall
-    // while you walk through it teaches the wrong thing twice: that it is
-    // still in the way, and that the rule did nothing.
-    {
-      name: 'look like what it is',
-      phase: 'react',
-      body: {
+  // FAINT WHEN IT IS NOT THERE. A wall that goes on looking like a wall
+  // while you walk through it teaches the wrong thing twice: that it is
+  // still in the way, and that the rule did nothing. The rule says when.
+  code: [
+    ['Opens', 0.25],
+    ['Closes', 1],
+  ].map(([event, opacity]) => ({
+    type: `world_on_Switches_${event}Event`,
+    next: {
+      block: {
         type: 'world_set_Appearance_OpacityProperty',
         inputs: {
           ACTOR: me(),
-          VALUE: {
-            block: {
-              type: 'logic_ternary',
-              inputs: {
-                IF: {
-                  block: {
-                    type: 'world_get_Collisions_PassesThroughThingsProperty',
-                    inputs: {ACTOR: me()},
-                  },
-                },
-                THEN: {block: {type: 'math_number', fields: {NUM: 0.25}}},
-                ELSE: {block: {type: 'math_number', fields: {NUM: 1}}},
-              },
-            },
-          },
+          VALUE: {block: {type: 'math_number', fields: {NUM: opacity}}},
         },
       },
     },
-  ],
+  })),
 });
 
 const walls: WorldScenario = {
@@ -2533,41 +2565,29 @@ const digging: WorldScenario = {
             'Arrow Keys#MovesAcrossTrait',
             'Digging#DigsTrait',
           ],
-          steps: [
-            {
-              name: 'dig when asked',
-              phase: 'touch',
-              body: {
-                type: 'controls_if',
+          // Once on the press and again as the key repeats.
+          code: ['Presses', 'Repeats'].map(edge => ({
+            type: `world_on_Input_${edge}Event`,
+            fields: {FILTER0: 'down arrow'},
+            next: {
+              block: {
+                type: 'world_do_Digging_DigTowardsAction',
                 inputs: {
-                  IF0: {
+                  ACTOR: me(),
+                  VALUE: {
                     block: {
-                      type: 'world_is_key_down',
-                      fields: {KEY: 'down arrow'},
-                    },
-                  },
-                  DO0: {
-                    block: {
-                      type: 'world_do_Digging_DigTowardsAction',
+                      type: 'world_vector_of',
                       inputs: {
-                        ACTOR: me(),
-                        VALUE: {
+                        X: {
                           block: {
-                            type: 'world_vector_of',
-                            inputs: {
-                              X: {
-                                block: {
-                                  type: 'math_number',
-                                  fields: {NUM: 0},
-                                },
-                              },
-                              Y: {
-                                block: {
-                                  type: 'math_number',
-                                  fields: {NUM: 1},
-                                },
-                              },
-                            },
+                            type: 'math_number',
+                            fields: {NUM: 0},
+                          },
+                        },
+                        Y: {
+                          block: {
+                            type: 'math_number',
+                            fields: {NUM: 1},
                           },
                         },
                       },
@@ -2576,7 +2596,7 @@ const digging: WorldScenario = {
                 },
               },
             },
-          ],
+          })),
         },
         {
           id: 'ground',
@@ -2828,26 +2848,21 @@ const hunter: WorldScenario = {
             'Boundaries#StaysAcrossTrait',
             'Steering#ChasesTrait',
           ],
-          steps: [
-            // WHO IT IS AFTER, in a step of the Robot's own.
-            //
-            // Not a row beside the traits: a row under `define actor` is a
-            // DECLARATION, and `first ⟨Hero⟩` there has no world to ask. Not a
-            // row in the world either: that runs while the world is being
-            // built, when the list of Heroes is still empty. A step has a
-            // world and runs after everything is in it, and re-answering the
-            // same question every frame costs nothing worth counting.
+          // WHO IT IS AFTER, said once it exists: a row under `define actor`
+          // is a declaration, and `first ⟨Hero⟩` there has no world to ask.
+          code: [
             {
-              name: 'know who to chase',
-              phase: 'sense',
-              body: {
-                type: 'world_set_Steering_ActorToChaseProperty',
-                inputs: {
-                  ACTOR: me(),
-                  VALUE: {
-                    block: {
-                      type: 'world_first_actor',
-                      inputs: {SOURCE: anyKind('hero')},
+              type: 'world_on_Space_CreatedEvent',
+              next: {
+                block: {
+                  type: 'world_set_Steering_ActorToChaseProperty',
+                  inputs: {
+                    ACTOR: me(),
+                    VALUE: {
+                      block: {
+                        type: 'world_first_actor',
+                        inputs: {SOURCE: anyKind('hero')},
+                      },
                     },
                   },
                 },
@@ -2956,18 +2971,21 @@ const flier: WorldScenario = {
           // the fix means anything.
           sprite: 'bat.png',
           traits: ['Steering#ChasesTrait'],
-          steps: [
+          // WHO IT IS AFTER, said once it exists: a row under `define actor`
+          // is a declaration, and `first ⟨Hero⟩` there has no world to ask.
+          code: [
             {
-              name: 'know who to hunt',
-              phase: 'sense',
-              body: {
-                type: 'world_set_Steering_ActorToChaseProperty',
-                inputs: {
-                  ACTOR: me(),
-                  VALUE: {
-                    block: {
-                      type: 'world_first_actor',
-                      inputs: {SOURCE: anyKind('hero')},
+              type: 'world_on_Space_CreatedEvent',
+              next: {
+                block: {
+                  type: 'world_set_Steering_ActorToChaseProperty',
+                  inputs: {
+                    ACTOR: me(),
+                    VALUE: {
+                      block: {
+                        type: 'world_first_actor',
+                        inputs: {SOURCE: anyKind('hero')},
+                      },
                     },
                   },
                 },
@@ -3352,6 +3370,33 @@ const myX = () => ({
   },
 });
 
+// The hand-written fence: keep the paddle's POSITION on screen, which is not
+// the same as keeping the paddle on screen.
+const FENCE_RULE = stepsRule('Fence', 'Fenced by Hand', [
+  {
+    name: 'keep it on screen',
+    phase: 'decide',
+    body: {
+      type: 'controls_if',
+      inputs: {
+        IF0: {
+          block: {
+            type: 'logic_compare',
+            fields: {OP: 'LT'},
+            inputs: {A: myX(), B: num(0)},
+          },
+        },
+        DO0: {
+          block: {
+            type: 'world_set_position',
+            inputs: {ACTOR: me(), X: num(0), Y: num(280)},
+          },
+        },
+      },
+    },
+  },
+]);
+
 const paddle: WorldScenario = {
   name: 'A thing you steer',
   description: 'A paddle kept on screen by hand, with half of it hanging off.',
@@ -3363,42 +3408,17 @@ const paddle: WorldScenario = {
         {
           id: 'paddle',
           name: 'Paddle',
-          traits: ['Arrow Keys#MovesAcrossTrait'],
+          traits: ['Arrow Keys#MovesAcrossTrait', 'Fence#FencedByHandTrait'],
           drawing: actorDrawing({
             width: 96,
             height: 16,
             commands: [fill(swatch('#5b8def')), rectangle(0, 0, 96, 16)],
           }),
-          steps: [
-            // The hand-written fence: keep the paddle's POSITION on screen,
-            // which is not the same as keeping the paddle on screen.
-            {
-              name: 'keep it on screen',
-              phase: 'decide',
-              body: {
-                type: 'controls_if',
-                inputs: {
-                  IF0: {
-                    block: {
-                      type: 'logic_compare',
-                      fields: {OP: 'LT'},
-                      inputs: {A: myX(), B: num(0)},
-                    },
-                  },
-                  DO0: {
-                    block: {
-                      type: 'world_set_position',
-                      inputs: {ACTOR: me(), X: num(0), Y: num(280)},
-                    },
-                  },
-                },
-              },
-            },
-          ],
         },
       ],
     }),
     rules: ['arrows', 'bounds'],
+    ruleFiles: {fence: FENCE_RULE},
   }),
   instructions: `
 ## A thing you steer
@@ -3412,8 +3432,9 @@ number if the Paddle ever changes size. Or you could say what you actually mean.
 
 ### What you do
 
-1. Open the Paddle and delete its step on the **Blocks** tab. It now walks
-   off the screen entirely, which is honest.
+1. Open the Paddle and press **Remove** on **Fenced by Hand**, the trait
+   that does the stopping. It now walks off the screen entirely, which is
+   honest.
 2. Give it **Stays Across** from **Enhance Actor**. Hold left
    again: it stops with its EDGE against the side, and nothing anywhere says
    48.
@@ -3513,7 +3534,10 @@ const bricks: WorldScenario = {
           id: 'ball',
           name: 'Ball',
           sprite: 'ball.png',
-          traits: ['Physics#CanMoveTrait', 'Collisions#CanCollideTrait'],
+          traits: ['Physics#CanMoveTrait', 'Collisions#CanCollideTrait', TIMER],
+          // A beat to ask on, which is every frame.
+          values: [timerPeriod(EVERY_FRAME)],
+          code: [onTimer()],
         },
         {
           id: 'brick',
@@ -3536,7 +3560,7 @@ const bricks: WorldScenario = {
       ],
     }),
     sprites: ['ball', 'box'],
-    rules: ['motion', 'collisions'],
+    rules: ['motion', 'collisions', 'time'],
   }),
   instructions: `
 ## Many, and then none
@@ -3551,8 +3575,8 @@ actors**. Ask it after each one goes, and the answer is eventually zero.
 
 ### What you do
 
-1. Give the Ball a **New step** on its **Blocks** tab, running **during
-   decide**, and ask in it
+1. On the Ball's **Blocks** tab, find **when ⟨this actor⟩ timer fires**. Its
+   timer fires on every frame. Ask under it
    **if ⟨how many ⟨Brick⟩ in ⟨all actors⟩⟩ = ⟨0⟩**.
 2. Inside that, set **cleared** to true and print something.
 3. Run it. Nothing is said for the first two Bricks, and one thing is said
@@ -4952,30 +4976,35 @@ const ownRule: WorldScenario = {
           id: 'fish',
           name: 'Fish',
           sprite: 'coin.png',
-          steps: [bobStep()],
+          traits: ['Fish Bob#BobsLikeAFishTrait'],
         },
         {
           id: 'bird',
           name: 'Bird',
           sprite: 'ball.png',
-          steps: [bobStep()],
+          traits: ['Bird Bob#BobsLikeABirdTrait'],
         },
       ],
     }),
     sprites: ['coin', 'ball'],
+    // The same step, written out once for each of them.
+    ruleFiles: {
+      fishBob: stepsRule('Fish Bob', 'Bobs Like a Fish', [bobStep()]),
+      birdBob: stepsRule('Bird Bob', 'Bobs Like a Bird', [bobStep()]),
+    },
   }),
   instructions: `
 ## Shared, without a copy
 
-A Fish and a Bird, both bobbing, and the bob is written twice — once in the
-Fish's code and once in the Bird's. Change your mind about how it should
-feel and you have two files to change, and a third the day something else
-bobs.
+A Fish and a Bird, both bobbing, and the bob is written twice — once in a
+rule only the Fish uses, \`rules/fishBob.rule\`, and once in one only the Bird
+uses, \`rules/birdBob.rule\`. Change your mind about how it should feel and you
+have two files to change, and a third the day something else bobs.
 
-What both of them want is one copy, somewhere either can reach. That is what a
+What both of them want is one copy, which either can elect. That is what a
 **rule** is for: it offers a **trait**, and any actor that elects the trait does
 what the trait does. Gravity is one — several kinds share it, and none of them
-holds a copy.
+holds a copy. A rule written for one actor is a rule used wrongly.
 
 A rule is three sentences before it does anything: what it is called, what
 carrying it is called, and when it runs. A new rule opens with all three
@@ -4989,9 +5018,9 @@ what is left to you is what the step does.
    \`rules/bob.rule\`, with a trait called **Bob** and a step called **do
    something** under it.
 2. Open **Bob**, **Edit** the step, set it to run **during move**, and move
-   the bobbing into it.
-3. Delete the step on both actors' **Blocks** tabs and give each **Bob**
-   from **Enhance Actor** instead.
+   the bobbing into it from either of the two rules.
+3. On both actors, press **Remove** on the trait each has and give each
+   **Bob** from **Enhance Actor** instead.
 4. Change the bob once. Both change.
 `.trim(),
 };
@@ -5746,50 +5775,29 @@ const emergent: WorldScenario = {
             'Physics#CanMoveTrait',
             'Screen Wrap#WrapsAcrossTrait',
             'Screen Wrap#WrapsDownTrait',
+            TIMER,
           ],
-          steps: [
+          values: [timerPeriod(EVERY_FRAME)],
+          // Asked on every frame.
+          code: [
             // Keep apart: the one of the three that is written for you.
-            everyFrame('flock', 'decide', [
-              forEachNear('crowding', 30, [
-                nudge(
-                  toward(held('crowding'), {type: 'world_this_actor'}),
-                  0.05,
-                ),
+            onTimer(
+              chain([
+                forEachNear('crowding', 30, [
+                  nudge(
+                    toward(held('crowding'), {type: 'world_this_actor'}),
+                    0.05,
+                  ),
+                ]),
+                forEachNear('other', 80, []),
               ]),
-              forEachNear('other', 80, []),
-            ]),
-            // Always the same speed, so the only thing that can differ between
-            // two Boids is which way they are pointing. Given, not written: it
-            // is what keeps the sums from running away, and it is not what the
-            // lesson is about.
-            {
-              name: 'keep flying',
-              phase: 'push',
-              body: setVelocityTo({
-                type: 'world_vector_from_angle',
-                inputs: {
-                  LENGTH: {
-                    shadow: {type: 'math_number', fields: {NUM: 0.6}},
-                  },
-                  DEGREES: {
-                    block: {
-                      type: 'world_vector_direction',
-                      inputs: {
-                        VECTOR: {
-                          block: velocityOf({type: 'world_this_actor'}),
-                        },
-                      },
-                    },
-                  },
-                },
-              }),
-            },
+            ),
           ],
         },
       ],
     }),
     sprites: ['ball'],
-    rules: ['motion', 'wrap', 'steering'],
+    rules: ['motion', 'wrap', 'steering', 'time'],
   }),
   instructions: `
 ## Three rules, and behavior nobody wrote
@@ -5806,7 +5814,8 @@ than the ones on top of you:
 - **stay together**: steer toward it, a very little.
 
 Each of them is one **set velocity** block, the same shape as the one already
-there.
+there. Both loops are on the Boid's **Blocks** tab, under **when ⟨this actor⟩
+timer fires**: a Boid's timer fires on every frame.
 
 ### What you do
 
@@ -5857,51 +5866,34 @@ const dials: WorldScenario = {
             'Physics#CanMoveTrait',
             'Screen Wrap#WrapsAcrossTrait',
             'Screen Wrap#WrapsDownTrait',
+            TIMER,
           ],
-          steps: [
-            everyFrame('flock', 'decide', [
-              forEachNear('crowding', 30, [
-                nudge(
-                  toward(held('crowding'), {type: 'world_this_actor'}),
-                  0.05,
-                ),
+          values: [timerPeriod(EVERY_FRAME)],
+          // Asked on every frame.
+          code: [
+            onTimer(
+              chain([
+                forEachNear('crowding', 30, [
+                  nudge(
+                    toward(held('crowding'), {type: 'world_this_actor'}),
+                    0.05,
+                  ),
+                ]),
+                forEachNear('other', 80, [alignmentRule(), cohesionRule()]),
               ]),
-              forEachNear('other', 80, [alignmentRule(), cohesionRule()]),
-            ]),
-            {
-              name: 'keep flying',
-              phase: 'push',
-              body: setVelocityTo({
-                type: 'world_vector_from_angle',
-                inputs: {
-                  LENGTH: {
-                    shadow: {type: 'math_number', fields: {NUM: 0.6}},
-                  },
-                  DEGREES: {
-                    block: {
-                      type: 'world_vector_direction',
-                      inputs: {
-                        VECTOR: {
-                          block: velocityOf({type: 'world_this_actor'}),
-                        },
-                      },
-                    },
-                  },
-                },
-              }),
-            },
+            ),
           ],
         },
       ],
     }),
     sprites: ['ball'],
-    rules: ['motion', 'wrap', 'steering'],
+    rules: ['motion', 'wrap', 'steering', 'time'],
   }),
   instructions: `
 ## The properties are the experiment
 
 The flock works. Now try to answer a question about it: **how close is too
-close?** Thirty is typed into the first loop, and the only way to try forty is
+close?** Thirty is typed into the first loop under the Boid's **timer fires**, and the only way to try forty is
 to stop, edit, and start again — by which time the flock you were watching is
 gone and you are comparing two things you never saw together.
 
@@ -5990,27 +5982,33 @@ const neighbors: WorldScenario = {
             // unit a second the Walker is off a 320-pixel world in three, and
             // a patch that has already gone past is a patch nobody saw.
             'Screen Wrap#WrapsAcrossTrait',
+            TIMER,
           ],
-          steps: [
-            everyFrame('look around', 'decide', [
-              // Every frame, all of them dim and then some light up.
-              // Without the first loop a Dot walked past stays lit, and
-              // the picture is a trail rather than a neighborhood.
-              paint('dot', anyKind('dot').block, 'box.png'),
-              paint('near', anyKind('dot').block, 'coin.png'),
-            ]),
+          values: [timerPeriod(EVERY_FRAME)],
+          // Asked on every frame.
+          code: [
+            onTimer(
+              chain([
+                // Every frame, all of them dim and then some light up.
+                // Without the first loop a Dot walked past stays lit, and
+                // the picture is a trail rather than a neighborhood.
+                paint('dot', anyKind('dot').block, 'box.png'),
+                paint('near', anyKind('dot').block, 'coin.png'),
+              ]),
+            ),
           ],
         },
       ],
     }),
     sprites: ['player', 'box', 'coin'],
-    rules: ['motion', 'wrap'],
+    rules: ['motion', 'wrap', 'time'],
   }),
   instructions: `
 ## Everything near me
 
 The Walker drifts across twenty-five Dots and every one of them is lit, because
-the second loop asks for **every Dot**. What it should ask for is the ones near
+the second loop under its **when ⟨this actor⟩ timer fires** asks for **every
+Dot**. What it should ask for is the ones near
 it — and "near" is a question about distance, which nothing you have met can
 ask.
 

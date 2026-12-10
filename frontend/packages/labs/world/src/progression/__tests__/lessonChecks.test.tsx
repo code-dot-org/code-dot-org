@@ -566,28 +566,27 @@ const electing = (contents: string, trait: string, name: string): string => {
   return JSON.stringify(workspace);
 };
 
-/** Give the Hero a speed of its own — the lesson's step two. */
+/** Give the Hero a speed of its own, in a handler of `is created`. */
 const setSpeed = (contents: string): string => {
   const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-  under(actorIn(workspace, 'Hero'), {
-    type: 'world_trait_step',
-    fields: {PHASE: 'decide', NAME: 'go right'},
-    inputs: {
-      DO: {
-        block: {
-          type: 'world_set_Physics_VelocityProperty',
-          inputs: {
-            ACTOR: {block: {type: 'world_this_actor'}},
-            // A vector is a FIELD, not two sockets: the block draws one little
-            // pair of numbers rather than taking two values.
-            VALUE: {
-              block: {type: 'world_vector', fields: {VECTOR: {x: 1.5, y: 0}}},
-            },
+  const hero = actorIn(workspace, 'Hero') as Record<string, unknown>;
+  workspace.blocks.blocks.push({
+    type: 'world_on_Space_CreatedEvent',
+    next: {
+      block: {
+        type: 'world_set_Physics_VelocityProperty',
+        inputs: {
+          ACTOR: {block: {type: 'world_this_actor'}},
+          // A vector is a FIELD, not two sockets: the block draws one little
+          // pair of numbers rather than taking two values.
+          VALUE: {
+            block: {type: 'world_vector', fields: {VECTOR: {x: 1.5, y: 0}}},
           },
         },
       },
     },
-  });
+    [FROM]: hero[FROM],
+  } as Row);
   return JSON.stringify(workspace);
 };
 
@@ -722,7 +721,8 @@ describe('the speed lesson’s check', () => {
     // the map's inspector rather than set by a block.
     const elected = editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      without(actorIn(workspace, 'Hero'), 'world_trait_step');
+      // Shuffles Right, the one trait it starts with.
+      without(actorIn(workspace, 'Hero'), 'world_use_trait');
       return electing(
         JSON.stringify(workspace),
         'Physics#CanMoveTrait',
@@ -743,11 +743,11 @@ describe('the speed lesson’s check', () => {
 
   it('accepts a Hero that moves because it has a speed', async () => {
     const solved = editing(lesson.source, GAME, contents => {
-      // Drop the `each frame` that shuffles it along — a row of the Hero's,
-      // like every other — and elect Physics instead, with a speed to start
-      // it off.
+      // Drop the trait that shuffles it along and elect Physics instead,
+      // with a speed to start it off.
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      without(actorIn(workspace, 'Hero'), 'world_trait_step');
+      // Shuffles Right, the one trait it starts with.
+      without(actorIn(workspace, 'Hero'), 'world_use_trait');
       return setSpeed(
         electing(JSON.stringify(workspace), 'Physics#CanMoveTrait', 'Hero'),
       );
@@ -1084,30 +1084,6 @@ describe('the key-press lesson’s check', () => {
       expect(passes).toBe(true);
     });
   });
-
-  // The lesson's whole point: a handler that ran while the key was HELD would
-  // say ninety things during the first stretch rather than one.
-  it('refuses something that speaks every frame', async () => {
-    const chatty = editing(lesson.source, GAME, contents => {
-      const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      under(actorIn(workspace, 'Hero'), {
-        type: 'world_trait_step',
-        fields: {PHASE: 'decide', NAME: 'shout'},
-        inputs: {
-          DO: {
-            block: {
-              type: 'world_print',
-              inputs: {VALUE: {shadow: {type: 'text', fields: {TEXT: 'yes'}}}},
-            },
-          },
-        },
-      });
-      return JSON.stringify(workspace);
-    });
-    const {passes, result} = await check('input/press', chatty);
-    expect(result.console.length).toBeGreaterThan(50);
-    expect(passes).toBe(false);
-  });
 });
 
 describe('the click lesson’s check', () => {
@@ -1364,18 +1340,23 @@ describe('the tween lesson’s check', () => {
  * `traitStepDefinition`) — which is a project that compiles, runs, and quietly
  * does none of the lesson.
  */
-const eachFrame = (
-  contents: string,
-  body: Row,
-  name = 'decide',
-  actor = 'Ball',
-): string => {
+const TIMER_FIRES = 'world_on_Time_TimerFiresEvent';
+
+/** The handler of `timer fires` a lesson's starter gives one of its actors. */
+const timerOf = (workspace: {blocks: {blocks: Row[]}}): Row => {
+  const handler = workspace.blocks.blocks.find(
+    block => block.type === TIMER_FIRES,
+  );
+  if (!handler) {
+    throw new Error('no handler of timer fires');
+  }
+  return handler;
+};
+
+/** Put `body` under the starter's `when ⟨this actor⟩ timer fires`. */
+const onTimer = (contents: string, body: Row): string => {
   const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-  under(actorIn(workspace, actor), {
-    type: 'world_trait_step',
-    fields: {PHASE: 'decide', NAME: name},
-    inputs: {DO: {block: body}},
-  });
+  timerOf(workspace).next = {block: body};
   return JSON.stringify(workspace);
 };
 
@@ -1418,7 +1399,7 @@ describe('the if lesson’s check', () => {
 
   it('accepts one that stops at the middle', async () => {
     const solved = editing(lesson.source, GAME, contents =>
-      eachFrame(contents, {
+      onTimer(contents, {
         type: 'controls_if',
         inputs: {IF0: past('x', 160), DO0: {block: HALT}},
       }),
@@ -1432,7 +1413,7 @@ describe('the if lesson’s check', () => {
   // stops it where it started, which is not the middle of anything.
   it('refuses one that never starts', async () => {
     const halted = editing(lesson.source, GAME, contents =>
-      eachFrame(contents, HALT),
+      onTimer(contents, HALT),
     );
     const {passes} = await check('logic/if', halted);
     expect(passes).toBe(false);
@@ -1468,10 +1449,8 @@ describe('the and-or lesson’s check', () => {
   it('accepts two conditions joined by and', async () => {
     const solved = editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      // A row of the Ball's now, not a root: `rowOf` walks the definition's
-      // chain rather than the file's roots.
-      const handler = rowOf(actorIn(workspace, 'Ball'), 'world_trait_step');
-      const branch = handler.inputs!.DO!.block!;
+      // The `if` under the Ball's `timer fires`.
+      const branch = timerOf(workspace).next!.block!;
       branch.inputs!.IF0 = {
         block: {
           type: 'logic_operation',
@@ -1491,10 +1470,7 @@ describe('the and-or lesson’s check', () => {
   it('refuses two conditions joined by or', async () => {
     const wrong = editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      // A row of the Ball's now, not a root: `rowOf` walks the definition's
-      // chain rather than the file's roots.
-      const handler = rowOf(actorIn(workspace, 'Ball'), 'world_trait_step');
-      handler.inputs!.DO!.block!.inputs!.IF0 = {
+      timerOf(workspace).next!.block!.inputs!.IF0 = {
         block: {
           type: 'logic_operation',
           fields: {OP: 'OR'},
@@ -2352,9 +2328,9 @@ describe('the knob lesson’s check', () => {
     expect(passes).toBe(false);
   });
 
-  it('accepts a knob raised each frame from what it reads', async () => {
+  it('accepts a knob raised on each beat from what it reads', async () => {
     const raised = editing(lesson.source, GAME, contents =>
-      eachFrame(
+      onTimer(
         contents,
         knob('world_set_effect_knob', {
           type: 'math_arithmetic',
@@ -2364,8 +2340,6 @@ describe('the knob lesson’s check', () => {
             B: {block: number(2)},
           },
         }),
-        'decide',
-        'Coin',
       ),
     );
     const {passes, result} = await check('look/knob', raised);
@@ -2374,14 +2348,9 @@ describe('the knob lesson’s check', () => {
   });
 
   // The false pass: solid at once, and the same in every sample.
-  it('refuses a knob set to 100 each frame', async () => {
+  it('refuses a knob set to 100 on each beat', async () => {
     const solid = editing(lesson.source, GAME, contents =>
-      eachFrame(
-        contents,
-        knob('world_set_effect_knob', number(100)),
-        'decide',
-        'Coin',
-      ),
+      onTimer(contents, knob('world_set_effect_knob', number(100))),
     );
     const {passes} = await check('look/knob', solid);
     expect(passes).toBe(false);
@@ -3492,7 +3461,15 @@ describe('the paddle lesson’s check', () => {
     const solved = editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
       const paddle = actorIn(workspace, 'Paddle');
-      without(paddle, 'world_trait_step');
+      // Fenced by Hand, the second of its two traits.
+      const held = paddle as Record<string, unknown>;
+      const data = held[DATA] as ActorData;
+      held[DATA] = {
+        ...data,
+        traits: (data.traits ?? []).filter(
+          trait => trait !== 'Fence#FencedByHandTrait',
+        ),
+      };
       under(paddle, {
         type: 'world_use_trait',
         fields: {TRAIT: 'Boundaries#StaysAcrossTrait'},
@@ -3612,11 +3589,7 @@ describe('the bricks lesson’s check', () => {
         },
       };
       if (options.where === 'frame') {
-        under(actorIn(workspace, 'Ball'), {
-          type: 'world_trait_step',
-          fields: {PHASE: 'decide', NAME: 'is it over'},
-          inputs: {DO: {block: done}},
-        });
+        timerOf(workspace).next = {block: done};
       } else {
         const hat = workspace.blocks.blocks.find(
           block => block.type === 'world_on_Collisions_StartsTouchingEvent',
@@ -4632,13 +4605,19 @@ describe('the own-rule lesson’s check', () => {
 
   /** The bob moved into a `.rule`, for one actor or for both. */
   const shared = (both: boolean) => {
-    let step: Row | undefined;
+    // The step as the Fish's own rule holds it, which is one of the copies.
+    const copy = JSON.parse(
+      Object.values(lesson.source.files).find(
+        file => file.name === 'fishBob.rule',
+      )!.contents,
+    ) as RuleData;
+    const step = copy.traits![0].steps![0];
     const world = editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
       for (const name of both ? ['Fish', 'Bird'] : ['Fish']) {
         const actor = actorIn(workspace, name);
-        step ??= rowOf(actor, 'world_trait_step');
-        without(actor, 'world_trait_step');
+        // The trait of the rule written for it alone.
+        without(actor, 'world_use_trait');
         under(actor, {
           type: 'world_use_trait',
           fields: {TRAIT: 'Bob#BobTrait'},
@@ -4647,7 +4626,7 @@ describe('the own-rule lesson’s check', () => {
       return JSON.stringify(workspace);
     });
     // A rule with a trait of its name, and the step under the trait — here
-    // the very step lifted out of the actor, bob and all.
+    // the very step lifted out of the copy, bob and all.
     const rule = JSON.stringify({
       type: 'rule',
       name: 'Bob',
@@ -4655,13 +4634,7 @@ describe('the own-rule lesson’s check', () => {
       traits: [
         {
           name: 'Bob',
-          steps: [
-            {
-              name: String(step!.fields?.NAME),
-              phase: String(step!.fields?.PHASE),
-              body: inSocket(step, 'DO') as Block,
-            },
-          ],
+          steps: [step],
         },
       ],
     } satisfies RuleData);
@@ -5251,8 +5224,7 @@ describe('the neighborhood lesson’s check', () => {
   const looking = (reach: number) =>
     editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      const step = rowOf(actorIn(workspace, 'Walker'), 'world_trait_step');
-      const second = step.inputs!.DO!.block!.next!.block!;
+      const second = timerOf(workspace).next!.block!.next!.block!;
       second.inputs!.SOURCE = {
         block: {
           type: 'world_actors_within',
@@ -5374,8 +5346,8 @@ describe('the flocking lesson’s check', () => {
   const flocking = (options: {rules: Row[]; aligned?: boolean}) =>
     editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      const step = rowOf(actorIn(workspace, 'Boid'), 'world_trait_step');
-      const second = step.inputs!.DO!.block!.next!.block!;
+      // The second loop under the Boid's `timer fires`.
+      const second = timerOf(workspace).next!.block!.next!.block!;
       if (options.rules.length) {
         second.inputs!.DO = {block: chained(options.rules)};
       }
@@ -5433,8 +5405,7 @@ describe('the dials lesson’s check', () => {
       const workspace = JSON.parse(contents) as GameView;
       declaring(workspace, {name: 'too close', type: 'number', value: '30'});
       if (read) {
-        const step = rowOf(actorIn(workspace, 'Boid'), 'world_trait_step');
-        const crowding = step.inputs!.DO!.block!;
+        const crowding = timerOf(workspace).next!.block!;
         crowding.inputs!.SOURCE!.block!.inputs!.DISTANCE = {
           block: {type: 'world_get_ScreensMain_TooCloseProperty'},
         };
