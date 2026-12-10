@@ -11,18 +11,23 @@ import ScenePicture from '../ScenePicture';
 
 import moduleStyles from '../sprite-lab2-view.module.scss';
 
+const DEFAULT_ID_PREFIX = 'scene';
+
 // CustomDropdown derives its element ids from this.
-const SCENE_DROPDOWN_NAME = 'scene-dropdown';
+const dropdownName = (idPrefix: string): string => `${idPrefix}-dropdown`;
 
 /** The id of the button that opens the scene menu. */
-export const sceneDropdownButtonId = (): string =>
-  `${SCENE_DROPDOWN_NAME}-dropdown-button`;
+export const sceneDropdownButtonId = (idPrefix = DEFAULT_ID_PREFIX): string =>
+  `${dropdownName(idPrefix)}-dropdown-button`;
 
 /** The id of a scene's entry in the open menu. */
-export const sceneMenuItemId = (sceneId: string): string =>
-  `scene-option-${sceneId}`;
+export const sceneMenuItemId = (
+  sceneId: string,
+  idPrefix = DEFAULT_ID_PREFIX
+): string => `${idPrefix}-option-${sceneId}`;
 
 interface SceneMenuProps {
+  idPrefix: string;
   scenes: SceneMetadata[];
   activeSceneId: string | null;
   onSelectScene: (sceneId: string) => void;
@@ -36,6 +41,7 @@ interface SceneMenuProps {
 
 // Rendered inside the dropdown, where its context closes the menu.
 const SceneMenu: React.FunctionComponent<SceneMenuProps> = ({
+  idPrefix,
   scenes,
   activeSceneId,
   onSelectScene,
@@ -54,19 +60,32 @@ const SceneMenu: React.FunctionComponent<SceneMenuProps> = ({
   // document and a click on the blocks leaves the menu open. Listen in the
   // capture phase, ahead of Blockly.
   useEffect(() => {
-    if (activeDropdownName !== SCENE_DROPDOWN_NAME) {
+    const name = dropdownName(idPrefix);
+    if (activeDropdownName !== name) {
       return;
     }
     const closeOnOutsidePress = (event: PointerEvent) => {
       const target = event.target as Element | null;
-      if (!target?.closest?.(`#${SCENE_DROPDOWN_NAME}-dropdown`)) {
+      if (!target?.closest?.(`#${name}-dropdown`)) {
         setActiveDropdownName('');
       }
     };
+    // Escape closes only this menu. The key is stopped here so that a dialog
+    // around the dropdown does not close with it.
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setActiveDropdownName('');
+        document.getElementById(sceneDropdownButtonId(idPrefix))?.focus();
+      }
+    };
     document.addEventListener('pointerdown', closeOnOutsidePress, true);
-    return () =>
+    document.addEventListener('keydown', closeOnEscape, true);
+    return () => {
       document.removeEventListener('pointerdown', closeOnOutsidePress, true);
-  }, [activeDropdownName, setActiveDropdownName]);
+      document.removeEventListener('keydown', closeOnEscape, true);
+    };
+  }, [idPrefix, activeDropdownName, setActiveDropdownName]);
   const option = (text: string, icon: string, action: () => void) => (
     <li>
       <button
@@ -89,7 +108,7 @@ const SceneMenu: React.FunctionComponent<SceneMenuProps> = ({
         <li key={scene.id}>
           <button
             type="button"
-            id={sceneMenuItemId(scene.id)}
+            id={sceneMenuItemId(scene.id, idPrefix)}
             aria-current={scene.id === activeSceneId ? 'true' : undefined}
             className={classNames(
               moduleStyles.sceneMenuItem,
@@ -123,12 +142,15 @@ export interface SceneDropdownProps {
   allowCreate?: boolean;
   onSelectScene: (sceneId: string) => void;
   /** Starts a new scene, which the host names. */
-  onNewScene: () => void;
+  onNewScene?: () => void;
   /** Opens All scenes from the menu; left out, the menu has no such
       option. */
   onManageScenes?: () => void;
   /** Where the menu opens. */
   menuPlacement?: 'top' | 'bottom';
+  /** The start of every element id. Two scene dropdowns on one page need
+      different prefixes. */
+  idPrefix?: string;
 }
 
 /**
@@ -147,6 +169,7 @@ const SceneDropdown: React.FunctionComponent<SceneDropdownProps> = ({
   onNewScene,
   onManageScenes,
   menuPlacement = 'bottom',
+  idPrefix = DEFAULT_ID_PREFIX,
 }) => {
   const active = scenes.find(scene => scene.id === activeSceneId);
   const label = (
@@ -186,7 +209,7 @@ const SceneDropdown: React.FunctionComponent<SceneDropdownProps> = ({
   }
   return (
     <CustomDropdown
-      name={SCENE_DROPDOWN_NAME}
+      name={dropdownName(idPrefix)}
       className={moduleStyles.sceneDropdown}
       size="s"
       labelText="Scene"
@@ -210,6 +233,7 @@ const SceneDropdown: React.FunctionComponent<SceneDropdownProps> = ({
       }}
     >
       <SceneMenu
+        idPrefix={idPrefix}
         scenes={scenes}
         activeSceneId={activeSceneId}
         onSelectScene={onSelectScene}

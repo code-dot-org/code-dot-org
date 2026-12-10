@@ -11991,6 +11991,7 @@ __metadata:
     "@excalidraw/excalidraw": "npm:^0.17.6"
     "@fortawesome/free-solid-svg-icons": "npm:6.7.2"
     "@lezer/highlight": "npm:^1.2.0"
+    "@lezer/javascript": "npm:^1.0.0"
     "@magenta/music": "npm:^1.23.1"
     "@mapbox/search-js-react": "npm:^1.0.0"
     "@microbit/microbit-fs": "npm:^0.9.2"
