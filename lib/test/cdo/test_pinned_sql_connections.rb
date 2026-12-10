@@ -3,6 +3,7 @@ require 'cdo/pinned_sql_connections'
 
 class PinnedSqlConnectionsTest < Minitest::Test
   REASON = :oversized_statement
+  DETAIL = 'bytes=16385 name="SQL" table="level_sources" source="app/models/level_source.rb:1"'.freeze
   ROLES = [:writing, :reading, :reporting].freeze
 
   FakePool = Struct.new(:role, :db_config)
@@ -51,27 +52,33 @@ class PinnedSqlConnectionsTest < Minitest::Test
   end
 
   def pinned_connection(**options)
-    FakeConnection.new(**options).tap {|connection| Cdo::PinnedSqlConnections.pin(connection, REASON)}
+    FakeConnection.new(**options).tap {|connection| Cdo::PinnedSqlConnections.pin(connection, REASON, DETAIL)}
   end
 
-  def test_pin_records_the_reason
+  def kept_open_message
+    %(event=kept_pinned_sql_connection reason=#{REASON} pool="primary" #{DETAIL})
+  end
+
+  def test_pin_records_the_reason_and_takes_the_detail
     connection = FakeConnection.new
 
-    Cdo::PinnedSqlConnections.pin(connection, REASON)
+    assert Cdo::PinnedSqlConnections.pin(connection, REASON, DETAIL)
 
     assert_equal REASON, connection.rds_proxy_pin_reason
+    assert_equal DETAIL, connection.rds_proxy_pin_detail
   end
 
-  def test_pin_keeps_the_first_reason
+  def test_pin_keeps_the_first_reason_and_returns_the_second_detail
     connection = pinned_connection
 
-    Cdo::PinnedSqlConnections.pin(connection, :named_lock)
+    refute Cdo::PinnedSqlConnections.pin(connection, :named_lock, 'lock="report"')
 
     assert_equal REASON, connection.rds_proxy_pin_reason
+    assert_equal DETAIL, connection.rds_proxy_pin_detail
   end
 
   def test_pin_ignores_a_missing_connection
-    assert_nil Cdo::PinnedSqlConnections.pin(nil, REASON)
+    refute Cdo::PinnedSqlConnections.pin(nil, REASON, DETAIL)
   end
 
   def test_pin_marks_a_connection_in_each_role_routed_through_rds_proxy
@@ -84,7 +91,10 @@ class PinnedSqlConnectionsTest < Minitest::Test
     stub_process(db_proxy: Cdo::DatabaseProxy::NONE, execution_context: :web_application)
 
     ROLES.each do |role|
-      assert_nil pinned_connection(role: role).rds_proxy_pin_reason, role
+      connection = FakeConnection.new(role: role)
+
+      refute Cdo::PinnedSqlConnections.pin(connection, REASON, DETAIL), role
+      assert_nil connection.rds_proxy_pin_reason, role
     end
   end
 
@@ -118,14 +128,17 @@ class PinnedSqlConnectionsTest < Minitest::Test
     assert_equal 0, connection.disconnect_count
   end
 
-  def test_closes_a_pinned_connection_and_clears_the_reason
+  def test_closes_a_pinned_connection_and_warns_once
     allow_closing
     connection = pinned_connection
+    CDO.log.expects(:warn).with(%(event=closed_pinned_sql_connection reason=#{REASON} pool="primary" #{DETAIL}))
 
+    Cdo::PinnedSqlConnections.close_if_pinned(connection)
     Cdo::PinnedSqlConnections.close_if_pinned(connection)
 
     assert_equal 1, connection.disconnect_count
     assert_nil connection.rds_proxy_pin_reason
+    assert_nil connection.rds_proxy_pin_detail
   end
 
   def test_leaves_an_unpinned_connection_alone
@@ -145,22 +158,27 @@ class PinnedSqlConnectionsTest < Minitest::Test
 
     assert_equal 0, connection.disconnect_count
     assert_equal REASON, connection.rds_proxy_pin_reason
+    assert_equal DETAIL, connection.rds_proxy_pin_detail
   end
 
-  def test_does_not_close_anything_while_disabled
+  def test_keeps_a_pinned_connection_open_while_disabled_and_logs_it_once
     DCDO.stubs(:get).with(Cdo::PinnedSqlConnections::ENABLED_KEY, false).returns(false)
     connection = pinned_connection
+    CDO.log.expects(:info).with(kept_open_message)
 
+    Cdo::PinnedSqlConnections.close_if_pinned(connection)
     Cdo::PinnedSqlConnections.close_if_pinned(connection)
 
     assert_equal 0, connection.disconnect_count
-    assert_equal REASON, connection.rds_proxy_pin_reason
+    assert_nil connection.rds_proxy_pin_reason
   end
 
-  def test_does_not_close_when_throttled_and_does_not_reconsult_the_throttle
+  def test_keeps_a_pinned_connection_open_when_throttled_and_does_not_reconsult_the_throttle
     allow_closing(throttled: true)
     connection = pinned_connection
+    CDO.log.expects(:info).with(kept_open_message)
 
+    Cdo::PinnedSqlConnections.close_if_pinned(connection)
     Cdo::PinnedSqlConnections.close_if_pinned(connection)
 
     assert_equal 0, connection.disconnect_count
@@ -170,6 +188,7 @@ class PinnedSqlConnectionsTest < Minitest::Test
   def test_does_not_raise_when_closing_the_connection_fails
     allow_closing
     connection = pinned_connection(disconnect_raises: true)
+    CDO.log.expects(:error).with {|message| message.start_with?('event=close_pinned_sql_connection_failed ')}
 
     Cdo::PinnedSqlConnections.close_if_pinned(connection)
 
