@@ -201,6 +201,9 @@ class ProjectsController < ApplicationController
 
       # Find the channel for the user and level, if it exists.
       channel_token = ChannelToken.find_channel_token(level, user_storage_id, script_id)
+
+      # level_started? is true for non-channel-backed levels with saved progress, which need not have a channel.
+      return render(status: :ok, json: {started: false}) unless channel_token
     else
       # get_storage_id works for signed out users as well; it uses the cookie to determine
       # the storage id.
