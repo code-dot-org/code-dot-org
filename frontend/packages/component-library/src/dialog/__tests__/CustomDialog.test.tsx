@@ -128,7 +128,17 @@ describe('CustomDialog Component', () => {
     render(<CustomDialog {...defaultProps} />);
 
     expect(document.body.style.overflow).toBe('hidden');
+    // MUI pads only a container it measures as overflowing, and the detached container never is.
     expect(document.body.style.paddingRight).toBe('');
+  });
+
+  it('should keep a body lock the page had already set', () => {
+    document.body.style.overflow = 'hidden';
+    const {unmount} = render(<CustomDialog {...defaultProps} />);
+
+    unmount();
+
+    expect(document.body.style.overflow).toBe('hidden');
   });
 
   it('should call the onClose handler when the escape key is pressed', () => {
@@ -514,6 +524,15 @@ describe('CustomDialog Component', () => {
         expect(document.body.style.paddingRight).toBe('');
       },
     );
+
+    it('should release body scroll when both close at once', () => {
+      document.body.style.overflow = 'auto';
+      const {rerender} = render(<Host first second />);
+
+      rerender(<Host first={false} second={false} />);
+
+      expect(document.body.style.overflow).toBe('auto');
+    });
 
     it.each([
       ['first', {first: false, second: true}, {first: true, second: false}],
