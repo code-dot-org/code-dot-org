@@ -2,7 +2,7 @@ import {act, fireEvent, screen, within} from '@testing-library/react';
 import {createElement} from 'react';
 import {createStore} from 'redux';
 
-import {getAssetPath} from '@cdo/apps/ailab/engine/assetPath';
+import {setAssetPath} from '@cdo/apps/ailab/engine/assetPath';
 import {getAvailableDatasets} from '@cdo/apps/ailab/engine/datasetManifest';
 import I18n from '@cdo/apps/ailab/engine/i18n';
 import {
@@ -159,11 +159,19 @@ describe('SelectDataset', () => {
     );
   });
 
-  test('keeps the image of the bundled dataset that a saved dataset replaces', () => {
+  test('loads a bundled image from the asset path and a saved image from its URL', () => {
+    setAssetPath('/assets/');
     const bundled = getAvailableDatasets().find(dataset => dataset.imagePath);
-    renderPicker(undefined, undefined, [savedDataset(bundled.id)]);
+    const imagePath = '/blockly/media/skins/ailab/datasets/zoo.jpg';
+    renderPicker(undefined, undefined, [{...savedDataset('birds'), imagePath}]);
+    setAssetPath('');
+
+    const bundledTile = screen.getByText(bundled.name).closest('button');
+    expect(within(bundledTile).getByRole('img').getAttribute('src')).toBe(
+      '/assets/' + bundled.imagePath
+    );
     expect(within(savedTile()).getByRole('img').getAttribute('src')).toBe(
-      getAssetPath() + bundled.imagePath
+      imagePath
     );
   });
 

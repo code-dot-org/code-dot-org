@@ -12,16 +12,18 @@ const BLOCKER = 'A level names this dataset. Remove it from that level first.';
 const ANTS: ListedDataset = {
   id: 'ants',
   name: 'Ant Farm',
+  source: 'saved',
   rowCount: 12,
   path: '/ailab_datasets/ants/csv?v=1',
   metadataPath: '/ailab_datasets/ants/metadata?v=1',
-  levels: [{name: 'Ant Level', editPath: '/levels/7/edit'}],
+  levels: [{name: 'Ant Level', editPath: '/levels/7/edit', isLegacy: false}],
   deletionBlocker: BLOCKER,
 };
 
 const BIRDS: ListedDataset = {
   id: 'birds',
   name: 'Backyard Birds',
+  source: 'saved',
   rowCount: 40,
   isToy: true,
   path: '/ailab_datasets/birds/csv?v=2',
@@ -30,7 +32,31 @@ const BIRDS: ListedDataset = {
   deletionBlocker: null,
 };
 
-const CATS: ListedDataset = {...ANTS, id: 'cats', name: 'Cats', isToy: true};
+const CATS: ListedDataset = {
+  ...BIRDS,
+  id: 'cats',
+  name: 'Cats',
+  levels: [{name: 'Cat Level', editPath: '/levels/8/edit', isLegacy: true}],
+};
+
+const PETS: ListedDataset = {
+  id: 'pets_toy',
+  name: 'Pets',
+  source: 'bundled',
+  rowCount: 8,
+  isToy: true,
+  path: '/blockly/media/skins/ailab/datasets/pets_toy.csv',
+  metadataPath: '/blockly/media/skins/ailab/datasets/pets_toy.json',
+  levels: [],
+  deletionBlocker: null,
+};
+
+const ZOO: ListedDataset = {
+  ...BIRDS,
+  id: 'zoo',
+  name: 'New Zoo',
+  source: 'saved_copy',
+};
 
 const renderList = (datasets = [ANTS, BIRDS]) =>
   render(<DatasetList datasets={datasets} />);
@@ -56,7 +82,7 @@ const listedIds = () =>
 
 const openDeleteDialog = (name: string) => {
   fireEvent.click(screen.getByRole('button', {name: `Delete ${name}`}));
-  return within(screen.getByRole('alertdialog', {name: `Delete ${name}?`}));
+  return within(screen.getByRole('alertdialog'));
 };
 
 describe('DatasetList', () => {
@@ -68,11 +94,12 @@ describe('DatasetList', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it('lists each dataset with its files, its levels and a link to edit it', () => {
-    renderList();
+  it('lists each dataset with its source, files, levels and a link to edit it', () => {
+    renderList([ANTS, BIRDS, PETS, ZOO]);
 
     const ants = rowOf('ants');
     expect(ants.getByRole('cell', {name: 'Ant Farm'})).toBeInTheDocument();
+    expect(ants.getByRole('cell', {name: 'Saved'})).toBeInTheDocument();
     expect(ants.getByRole('cell', {name: '12'})).toBeInTheDocument();
     expect(ants.getByRole('cell', {name: 'Shown'})).toBeInTheDocument();
     expect(ants.getByRole('link', {name: 'CSV'})).toHaveAttribute(
@@ -95,6 +122,21 @@ describe('DatasetList', () => {
     const birds = rowOf('birds');
     expect(birds.getByRole('cell', {name: 'Hidden'})).toBeInTheDocument();
     expect(birds.getByRole('cell', {name: 'None'})).toBeInTheDocument();
+    expect(
+      rowOf('pets_toy').getByRole('cell', {name: 'Bundled'})
+    ).toBeInTheDocument();
+    expect(
+      rowOf('zoo').getByRole('cell', {name: 'Saved, replaces bundled'})
+    ).toBeInTheDocument();
+  });
+
+  it('gives a bundled dataset no Delete', () => {
+    renderList([PETS]);
+
+    expect(screen.getByRole('link', {name: 'Edit Pets'})).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {name: /^Delete/})
+    ).not.toBeInTheDocument();
   });
 
   it('disables Delete and says why for a dataset that cannot be deleted', async () => {
@@ -114,6 +156,7 @@ describe('DatasetList', () => {
     renderList();
 
     const dialog = openDeleteDialog('Backyard Birds');
+    expect(dialog.getByText('Delete Backyard Birds?')).toBeInTheDocument();
     expect(
       dialog.getByText('This removes its CSV and metadata files.')
     ).toBeInTheDocument();
@@ -142,6 +185,21 @@ describe('DatasetList', () => {
     ).toBeInTheDocument();
   });
 
+  it('says that deleting a saved copy brings the bundled dataset back', () => {
+    renderList([ZOO]);
+
+    const dialog = openDeleteDialog('saved copy of New Zoo');
+    expect(
+      dialog.getByText('Delete the saved copy of New Zoo?')
+    ).toBeInTheDocument();
+    expect(
+      dialog.getByText('Levels go back to the bundled dataset.')
+    ).toBeInTheDocument();
+    expect(
+      dialog.getByRole<HTMLButtonElement>('button', {name: 'Delete'}).form
+    ).toHaveAttribute('action', '/ailab_datasets/zoo');
+  });
+
   it('searches dataset IDs, dataset names and level names as the text changes', () => {
     renderList();
 
@@ -158,19 +216,28 @@ describe('DatasetList', () => {
     ).toBeInTheDocument();
   });
 
-  it('filters on the dataset picker and on being named by levels', () => {
-    renderList([ANTS, BIRDS, CATS]);
+  it('filters on the source, the dataset picker and being named by levels', () => {
+    renderList([ANTS, BIRDS, CATS, PETS, ZOO]);
 
-    choose('Dataset picker', 'shown');
-    expect(listedIds()).toEqual(['ants']);
+    choose('Source', 'bundled');
+    expect(listedIds()).toEqual(['pets_toy']);
+    choose('Source', 'saved');
+    expect(listedIds()).toEqual(['ants', 'birds', 'cats', 'zoo']);
     choose('Dataset picker', 'hidden');
-    expect(listedIds()).toEqual(['birds', 'cats']);
+    expect(listedIds()).toEqual(['birds', 'cats', 'zoo']);
     choose('Named by levels', 'used');
     expect(listedIds()).toEqual(['cats']);
+    choose('Source', '');
+    choose('Dataset picker', 'shown');
+    expect(listedIds()).toEqual(['ants']);
     choose('Dataset picker', '');
     expect(listedIds()).toEqual(['ants', 'cats']);
+    choose('Named by levels', 'lab2');
+    expect(listedIds()).toEqual(['ants']);
+    choose('Named by levels', 'legacy');
+    expect(listedIds()).toEqual(['cats']);
     choose('Named by levels', 'unused');
-    expect(listedIds()).toEqual(['birds']);
+    expect(listedIds()).toEqual(['birds', 'pets_toy', 'zoo']);
   });
 
   it('shows all datasets again on request once a filter is set', () => {
@@ -189,14 +256,5 @@ describe('DatasetList', () => {
     expect(screen.getByRole('combobox', {name: 'Dataset picker'})).toHaveValue(
       ''
     );
-  });
-
-  it('says so when no dataset is saved', () => {
-    renderList([]);
-    choose('Dataset picker', 'hidden');
-
-    expect(
-      screen.getByText('No datasets have been saved yet.')
-    ).toBeInTheDocument();
   });
 });

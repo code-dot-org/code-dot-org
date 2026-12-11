@@ -1,0 +1,8 @@
+.levels {
+  margin-top: var(--spacing-p-xxs);
+  margin-bottom: 0;
+
+  li + li {
+    margin-top: var(--spacing-p-xxs);
+  }
+}
