@@ -90,7 +90,7 @@ jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/sentence/SentenceScene', () => {
           mode: generating ? 'generating' : 'edit',
           busy: generating,
           complete: false,
-          panelRef: {current: null},
+          panelRef: jest.fn(),
           frame: generating ? <span>spinner</span> : null,
           frameFilled: false,
           behindTheScenes: null,
@@ -101,6 +101,7 @@ jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/sentence/SentenceScene', () => {
           error: null,
           tip: null,
           rating: {
+            ref: jest.fn(),
             offered: false,
             required: false,
             verdict: null,
@@ -771,7 +772,7 @@ describe('ImagesTab', () => {
     expect(screen.getByText('words')).toBeTruthy();
     // The made image has its words from the start; back on the edited
     // one, the guard is up again.
-    fireEvent.click(screen.getByRole('button', {name: 'Sprite 2'}));
+    fireEvent.click(screen.getByRole('button', {name: 'A cat (Sprite 2)'}));
     expect(screen.getByText('words')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Sprite 1'}));
     expect(screen.getByText('Your edited image')).toBeTruthy();
@@ -859,7 +860,7 @@ describe('ImagesTab', () => {
     // So does the made one: the student can draw on it or make a picture
     // over it.
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', {name: 'Sprite 2'}));
+      fireEvent.click(screen.getByRole('button', {name: 'A cat (Sprite 2)'}));
     });
     expect(screen.getByText('canvas')).toBeTruthy();
     expect(screen.getByText('words')).toBeTruthy();
@@ -1010,6 +1011,7 @@ describe('ImagesTab', () => {
       frameFilled: true,
       frame: <span>scene copy</span>,
       rating: {
+        ref: jest.fn(),
         offered: true,
         required: false,
         verdict: null,
@@ -1038,6 +1040,7 @@ describe('ImagesTab', () => {
 
   it('holds Edit this image until a required rating has been given', () => {
     const rating = {
+      ref: jest.fn(),
       offered: true,
       required: true,
       verdict: null,
@@ -1375,6 +1378,19 @@ describe('ImagesTab', () => {
         enableImageUpload: true,
       });
       expect(screen.getByRole('button', {name: 'Upload image'})).toBeTruthy();
+    });
+
+    it('says why instead of picking a file when uploads are blocked', () => {
+      renderTab({
+        editingOffered: true,
+        enableImageUpload: true,
+        uploadsBlocked: true,
+      });
+      fireEvent.click(screen.getByRole('button', {name: 'Upload image'}));
+      expect(screen.queryByRole('menu')).toBeNull();
+      expect(screen.getByRole('dialog').textContent).toContain(
+        'Uploads Disabled'
+      );
     });
 
     it('stores a picked file as the kind the student chose', async () => {

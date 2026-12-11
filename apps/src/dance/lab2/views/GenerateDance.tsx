@@ -281,6 +281,8 @@ const GenerateDance: React.FunctionComponent<GenerateCodeProps> = ({
           instructionsText={levelProperties.longInstructions}
           markdownClassName={styles.markdown}
           showTts={showTts}
+          untranslated={levelProperties.longInstructionsUntranslated}
+          ttsOverride={levelProperties.ttsLongInstructionsOverride}
         />
       )}
 

@@ -6,9 +6,9 @@
   "user_id": 1,
   "properties": {
     "encrypted": "false",
-    "show_correctness": true,
-    "reveal_answer_explanation": true,
-    "show_questions_after_submit": true,
+    "show_correctness": false,
+    "reveal_answer_explanation": false,
+    "show_questions_after_submit": false,
     "purpose": "exam",
     "allow_multiple_attempts": true
   },

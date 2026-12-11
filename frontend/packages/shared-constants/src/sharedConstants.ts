@@ -141,70 +141,10 @@ export const PostMilestoneMode = {
   "final_level_only": "final_level_only"
 } as const;
 
-export const AlwaysPublishableProjectTypes = [
-  "artist",
-  "frozen",
-  "playlab",
-  "gumball",
-  "iceage",
-  "infinity",
-  "minecraft_adventurer",
-  "minecraft_designer",
-  "minecraft_hero",
-  "minecraft_aquatic",
-  "starwars",
-  "starwarsblocks",
-  "starwarsblocks_hour",
-  "flappy",
-  "bounce",
-  "sports",
-  "basketball",
-  "artist_k1",
-  "playlab_k1",
-  "dance",
-  "poetry",
-  "poetry_hoc",
-  "thebadguys",
+export const AllPublishableProjectTypes = [
   "music",
   "pythonlab",
   "quest_builder"
-] as const;
-
-export const AllPublishableProjectTypes = [
-  "artist",
-  "frozen",
-  "playlab",
-  "gumball",
-  "iceage",
-  "infinity",
-  "minecraft_adventurer",
-  "minecraft_designer",
-  "minecraft_hero",
-  "minecraft_aquatic",
-  "starwars",
-  "starwarsblocks",
-  "starwarsblocks_hour",
-  "flappy",
-  "bounce",
-  "sports",
-  "basketball",
-  "artist_k1",
-  "playlab_k1",
-  "dance",
-  "poetry",
-  "poetry_hoc",
-  "thebadguys",
-  "music",
-  "pythonlab",
-  "quest_builder",
-  "applab",
-  "gamelab",
-  "spritelab"
-] as const;
-
-export const ConditionallyPublishableProjectTypes = [
-  "applab",
-  "gamelab"
 ] as const;
 
 export const AbuseConstants = {
@@ -372,6 +312,10 @@ export const AiChatProviders = {
   "OPENAI": "openai"
 } as const;
 
+export const AiChatRateLimitReasons = {
+  "DAILY_LIMIT": "daily_limit"
+} as const;
+
 export const AiChatProviderByModelId = {
   "gemini-2.0-flash": "google",
   "gemini-2.5-flash": "google",
@@ -395,6 +339,10 @@ export const AiChatClientTypes = {
   "THEATER_DESCRIPTION": "theater-description",
   "CURRICULUM_GENERATOR": "curriculum-generator",
   "SPRITELAB_ASK_AI": "spritelab-ask-ai"
+} as const;
+
+export const AdaptivePromptKeys = {
+  "STEP_INSTRUCTIONS": "step-instructions"
 } as const;
 
 export const AiChatReadTimeouts = {
@@ -693,6 +641,18 @@ export const AllowedHostnameSuffixes = [
   "hubblesite.org",
   "images-api.nasa.gov",
   "api.open-meteo.com",
+  "air-quality-api.open-meteo.com",
+  "archive-api.open-meteo.com",
+  "climate-api.open-meteo.com",
+  "ensemble-api.open-meteo.com",
+  "flood-api.open-meteo.com",
+  "geocoding-api.open-meteo.com",
+  "historical-forecast-api.open-meteo.com",
+  "marine-api.open-meteo.com",
+  "previous-runs-api.open-meteo.com",
+  "satellite-api.open-meteo.com",
+  "seasonal-api.open-meteo.com",
+  "single-runs-api.open-meteo.com",
   "api.weather.gov",
   "api.weatherapi.com",
   "api.openweathermap.org",

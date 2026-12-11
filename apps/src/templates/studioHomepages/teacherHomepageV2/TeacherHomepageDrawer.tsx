@@ -243,13 +243,20 @@ export const TeacherHomepageDrawer: React.FC<TeacherHomepageDrawerProps> = ({
           variant="outlined"
           color="tertiary"
           size="medium"
-          onClick={() => onDrawerClose()}
+          onClick={() => onDismissClick()}
           type="button"
         >
           {i18n.dismiss()}
         </MuiButton>
       );
     }
+  };
+
+  const onDismissClick = () => {
+    if (NPSOpen && !schoolInfoInterstitialOpen && npsProps) {
+      submitNpsSurveyDismissal(npsProps).catch(error => console.error(error));
+    }
+    onDrawerClose();
   };
 
   const tryUpdateSchoolInfo = async () => {
@@ -328,8 +335,6 @@ export const TeacherHomepageDrawer: React.FC<TeacherHomepageDrawerProps> = ({
           'Content-Type': 'application/json',
         }
       ).catch(error => console.error(error));
-    } else if (NPSOpen && !schoolInfoSubmissionSuccess && npsProps) {
-      submitNpsSurveyDismissal(npsProps).catch(error => console.error(error));
     }
     setSchoolInfoInterstitialOpen(false);
     setSchoolInfoConfirmationOpen(false);

@@ -68,6 +68,12 @@ describe('parseCsvText', () => {
     });
   });
 
+  test('drops cells beyond the header', () => {
+    expect(
+      read([{...ANIMALS[0], __parsed_extra: ['extra']}, ANIMALS[1]])
+    ).toEqual({ok: true, rows: ANIMALS, removedRowsCount: 0});
+  });
+
   test('declines a file with too few usable rows', () => {
     expect(read([ANIMALS[0]])).toEqual({ok: false, reason: 'tooFewRows'});
   });

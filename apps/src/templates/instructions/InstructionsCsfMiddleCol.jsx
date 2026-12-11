@@ -50,6 +50,10 @@ class InstructionsCsfMiddleCol extends React.Component {
     showNextHint: PropTypes.func.isRequired,
     ttsShortInstructionsUrl: PropTypes.string,
     ttsLongInstructionsUrl: PropTypes.string,
+    shortInstructionsUntranslated: PropTypes.bool,
+    longInstructionsUntranslated: PropTypes.bool,
+    ttsShortInstructionsOverride: PropTypes.string,
+    ttsLongInstructionsOverride: PropTypes.string,
     textToSpeechEnabled: PropTypes.bool,
     shortInstructions: PropTypes.string,
     shortInstructions2: PropTypes.string,
@@ -127,6 +131,12 @@ class InstructionsCsfMiddleCol extends React.Component {
     const ttsUrl = this.shouldDisplayShortInstructions()
       ? this.props.ttsShortInstructionsUrl
       : this.props.ttsLongInstructionsUrl;
+    const ttsUntranslated = this.shouldDisplayShortInstructions()
+      ? this.props.shortInstructionsUntranslated
+      : this.props.longInstructionsUntranslated;
+    const ttsOverride = this.shouldDisplayShortInstructions()
+      ? this.props.ttsShortInstructionsOverride
+      : this.props.ttsLongInstructionsOverride;
 
     const tipsStyle = shouldDisplayChatTips(this.props.skinId)
       ? this.props.isRtl
@@ -144,6 +154,8 @@ class InstructionsCsfMiddleCol extends React.Component {
       >
         <ChatBubble
           ttsUrl={ttsUrl}
+          ttsUntranslated={ttsUntranslated}
+          ttsOverride={ttsOverride}
           textToSpeechEnabled={this.props.textToSpeechEnabled}
           isMinecraft={this.props.isMinecraft}
           skinId={this.props.skinId}
@@ -193,6 +205,7 @@ class InstructionsCsfMiddleCol extends React.Component {
               markdown={hint.markdown}
               ttsUrl={hint.ttsUrl}
               ttsMessage={hint.ttsMessage}
+              untranslated={hint.untranslated}
               block={hint.block}
               video={hint.hintVideo}
               isRtl={this.props.isRtl}
@@ -268,6 +281,14 @@ export default connect(
       showNextHint: state.pageConstants.showNextHint,
       ttsShortInstructionsUrl: state.pageConstants.ttsShortInstructionsUrl,
       ttsLongInstructionsUrl: state.pageConstants.ttsLongInstructionsUrl,
+      shortInstructionsUntranslated:
+        state.pageConstants.shortInstructionsUntranslated,
+      longInstructionsUntranslated:
+        state.pageConstants.longInstructionsUntranslated,
+      ttsShortInstructionsOverride:
+        state.pageConstants.ttsShortInstructionsOverride,
+      ttsLongInstructionsOverride:
+        state.pageConstants.ttsLongInstructionsOverride,
       textToSpeechEnabled:
         state.pageConstants.textToSpeechEnabled || state.pageConstants.isK1,
       shortInstructions: state.instructions.shortInstructions,

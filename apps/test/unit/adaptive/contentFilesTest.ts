@@ -109,6 +109,32 @@ describe('adaptive content files', () => {
       expect(referenced.filter(name => !levelFiles.has(name))).toEqual([]);
     });
 
+    // Level types that always run on Lab2; the others only when the level
+    // file says so, as the server's uses_lab2? does.
+    const LAB2_TYPES = new Set([
+      'Adaptive',
+      'Aichat',
+      'Music',
+      'Panels',
+      'Pythonlab',
+      'Quiz',
+      'Sketchlab',
+      'Weblab2',
+    ]);
+    it('names only levels that run on Lab2', () => {
+      const classic = levelSteps().flatMap(({step}) => {
+        const file = levelFiles.get(step.level);
+        if (!file) return [];
+        const {type, properties} = readLevelFile(file);
+        const usesLab2 =
+          LAB2_TYPES.has(type) ||
+          properties.uses_lab2 === true ||
+          properties.uses_lab2 === 'true';
+        return usesLab2 ? [] : [step.level];
+      });
+      expect(classic).toEqual([]);
+    });
+
     it('names a template level that is not itself templated', () => {
       const template = levelFiles.get(source().project.templateLevel);
       if (!template) return;

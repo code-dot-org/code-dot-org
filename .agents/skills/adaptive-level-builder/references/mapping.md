@@ -11,7 +11,7 @@
 | Video | `video` step whose `videoKey` is the video's key in levelbuilder's video list (`dashboard/config/videos.csv`); with no video there yet, a `panels` step of stand-in panels and a task to add the video and send its key |
 | Multiple choice, self check, CFU | `questions` step, `MultipleChoiceQuestion`; `correctChoiceId` only where the source gives an answer |
 | Short written answer | `questions` step, `freeResponse` |
-| Rating on a scale | `questions` step, `MultipleChoiceQuestion` with one choice per point of the scale, no `correctChoiceId`; there is no scale question |
+| Rating on a scale, a slider | `questions` step, `scale`: `text`, whole-number `min`, `max` and `step` (default 1), `lowLabel`, `highLabel`; `start` (`none`, `min`, `mid`, `high`) only where the source says where it starts; `numberLabels` (`all`, `ends`, `none`) only where the source shows numbers on the scale; no `plan` |
 | Practice on a given page | `level` step on a sandbox level |
 | "Apply to project", work on the student's own page | `level` step, `project: true`, on a project level |
 | "Unlock X after Y", "Opens after Y" | `X.requires` includes `Y` |

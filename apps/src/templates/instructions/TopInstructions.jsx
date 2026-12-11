@@ -10,6 +10,7 @@ import {connect} from 'react-redux';
 import {queryParams} from '@cdo/apps/code-studio/utils';
 import {ViewType} from '@cdo/apps/code-studio/viewAsRedux';
 import Button from '@cdo/apps/legacySharedComponents/Button';
+import BrowserTextToSpeechWrapper from '@cdo/apps/sharedComponents/BrowserTextToSpeechWrapper';
 import TeacherFeedbackTab from '@cdo/apps/templates/instructions/teacherFeedback/TeacherFeedbackTab';
 import {rubricShape} from '@cdo/apps/templates/rubrics/rubricShapes';
 import StudentRubricView from '@cdo/apps/templates/rubrics/StudentRubricView';
@@ -87,6 +88,8 @@ class TopInstructions extends Component {
     dynamicInstructionsKey: PropTypes.string,
     overlayVisible: PropTypes.bool,
     ttsLongInstructionsUrl: PropTypes.string,
+    longInstructionsUntranslated: PropTypes.bool,
+    ttsLongInstructionsOverride: PropTypes.string,
     isCollapsed: PropTypes.bool.isRequired,
     noVisualization: PropTypes.bool.isRequired,
     setInstructionsRenderedHeightAndCollapsed: PropTypes.func,
@@ -509,6 +512,8 @@ class TopInstructions extends Component {
     this.instructions = ref;
   };
 
+  longInstructionsRef = React.createRef();
+
   renderInstructions(isCSF) {
     const {
       longInstructions,
@@ -564,16 +569,18 @@ class TopInstructions extends Component {
         );
       } else {
         return (
-          <Instructions
-            ref={this.setInstructionsRef}
-            instructions={longInstructions}
-            onResize={this.adjustMaxNeededHeight}
-            inTopPane
-            isImmersiveButtonHasRoundBorders
-            isLegacyImmersiveStyles={isOldPurpleColorHeader}
-            isBlockly={isBlockly}
-            noInstructionsWhenCollapsed={noInstructionsWhenCollapsed}
-          />
+          <div ref={this.longInstructionsRef}>
+            <Instructions
+              ref={this.setInstructionsRef}
+              instructions={longInstructions}
+              onResize={this.adjustMaxNeededHeight}
+              inTopPane
+              isImmersiveButtonHasRoundBorders
+              isLegacyImmersiveStyles={isOldPurpleColorHeader}
+              isBlockly={isBlockly}
+              noInstructionsWhenCollapsed={noInstructionsWhenCollapsed}
+            />
+          </div>
         );
       }
     }
@@ -611,6 +618,8 @@ class TopInstructions extends Component {
       resizable,
       documentationUrl,
       ttsLongInstructionsUrl,
+      longInstructionsUntranslated,
+      ttsLongInstructionsOverride,
       standalone,
       displayDocumentationTab,
       displayReviewTab,
@@ -688,6 +697,8 @@ class TopInstructions extends Component {
     const passThroughHeaderProps = {
       isMinecraft,
       ttsLongInstructionsUrl,
+      longInstructionsUntranslated,
+      ttsLongInstructionsOverride,
       hasContainedLevels,
       exampleSolutions,
       isViewingAsInstructorInTraining,
@@ -707,129 +718,136 @@ class TopInstructions extends Component {
         className={classNames({'editor-column': !standalone})}
         ref={ref => (this.topInstructions = ref)}
       >
-        <AudioQueue>
-          <TopInstructionsHeader
-            teacherOnly={teacherOnly}
-            isOldPurpleColor={isOldPurpleColorHeader}
-            tabSelected={tabSelected}
-            isCSDorCSP={isCSDorCSP}
-            displayHelpTab={displayHelpTab}
-            displayFeedback={displayFeedbackTab}
-            levelHasMiniRubric={!!miniRubric}
-            displayDocumentationTab={displayDocumentationTab}
-            displayTaRubricTab={displayTaRubricTab}
-            displayReviewTab={displayReviewTab}
-            isViewingAsTeacher={this.isViewingAsTeacher}
-            hasBackgroundMusic={hasBackgroundMusic}
-            fetchingData={fetchingData}
-            handleDocumentationClick={this.handleDocumentationClick}
-            handleInstructionTabClick={() =>
-              this.handleTabClick(TabType.INSTRUCTIONS)
-            }
-            handleHelpTabClick={this.handleHelpTabClick}
-            handleCommentTabClick={this.handleCommentTabClick}
-            handleDocumentationTabClick={() =>
-              this.handleTabClick(TabType.DOCUMENTATION)
-            }
-            handleTaRubricTabClick={() =>
-              this.handleTabClick(TabType.TA_RUBRIC)
-            }
-            handleReviewTabClick={() => this.handleTabClick(TabType.REVIEW)}
-            handleTeacherOnlyTabClick={this.handleTeacherOnlyTabClick}
-            collapsible={this.props.collapsible}
-            handleClickCollapser={this.handleClickCollapser}
-            {...passThroughHeaderProps}
-          />
-          <div
-            style={isCollapsed && isCSDorCSP ? commonStyles.hidden : undefined}
-          >
-            <div style={instructionsContainerStyle} id="scroll-container">
-              {this.renderInstructions(isCSF)}
-              {tabSelected === TabType.RESOURCES && (
-                <HelpTabContents
-                  ref={ref => (this.helpTab = ref)}
-                  videoData={levelVideos ? levelVideos[0] : []}
-                  mapReference={mapReference}
-                  referenceLinks={referenceLinks}
-                  openReferenceLinksInNewTab={
-                    this.props.openReferenceLinksInNewTab
-                  }
-                />
-              )}
-              {!fetchingData && displayFeedbackTab && (
-                <TeacherFeedbackTab
-                  teacherViewingStudentWork={teacherViewingStudentWork}
-                  visible={tabSelected === TabType.COMMENTS}
-                  rubric={miniRubric}
-                  innerRef={ref => (this.commentTab = ref)}
-                  latestFeedback={latestFeedback}
-                  token={token}
-                  serverScriptId={this.props.serverScriptId}
-                  serverLevelId={this.props.serverLevelId}
-                  teacher={user}
-                  allowUnverified={isCSF}
-                />
-              )}
-              {tabSelected === TabType.DOCUMENTATION && (
-                <DocumentationTab ref={ref => (this.documentationTab = ref)} />
-              )}
-              {tabSelected === TabType.REVIEW && (
-                <CommitsAndReviewTab
-                  ref={ref => (this.reviewTab = ref)}
-                  onLoadComplete={this.forceTabResizeToMaxOrAvailableHeight}
-                />
-              )}
-              {tabSelected === TabType.TEACHER_ONLY &&
-                exampleSolutions.length > 0 && (
-                  <div style={styles.exampleSolutions}>
-                    {exampleSolutions.map((example, index) => (
-                      <Button
-                        __useDeprecatedTag
-                        key={index}
-                        text={i18n.exampleSolution({number: index + 1})}
-                        color={Button.ButtonColor.blue}
-                        href={example}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        ref={ref => (this.teacherOnlyTab = ref)}
-                        style={styles.exampleSolutionButton}
-                      />
-                    ))}
-                  </div>
+        <BrowserTextToSpeechWrapper>
+          <AudioQueue>
+            <TopInstructionsHeader
+              teacherOnly={teacherOnly}
+              isOldPurpleColor={isOldPurpleColorHeader}
+              tabSelected={tabSelected}
+              isCSDorCSP={isCSDorCSP}
+              displayHelpTab={displayHelpTab}
+              displayFeedback={displayFeedbackTab}
+              levelHasMiniRubric={!!miniRubric}
+              displayDocumentationTab={displayDocumentationTab}
+              displayTaRubricTab={displayTaRubricTab}
+              displayReviewTab={displayReviewTab}
+              isViewingAsTeacher={this.isViewingAsTeacher}
+              hasBackgroundMusic={hasBackgroundMusic}
+              fetchingData={fetchingData}
+              handleDocumentationClick={this.handleDocumentationClick}
+              handleInstructionTabClick={() =>
+                this.handleTabClick(TabType.INSTRUCTIONS)
+              }
+              handleHelpTabClick={this.handleHelpTabClick}
+              handleCommentTabClick={this.handleCommentTabClick}
+              handleDocumentationTabClick={() =>
+                this.handleTabClick(TabType.DOCUMENTATION)
+              }
+              handleTaRubricTabClick={() =>
+                this.handleTabClick(TabType.TA_RUBRIC)
+              }
+              handleReviewTabClick={() => this.handleTabClick(TabType.REVIEW)}
+              handleTeacherOnlyTabClick={this.handleTeacherOnlyTabClick}
+              collapsible={this.props.collapsible}
+              handleClickCollapser={this.handleClickCollapser}
+              longInstructionsRef={this.longInstructionsRef}
+              {...passThroughHeaderProps}
+            />
+            <div
+              style={
+                isCollapsed && isCSDorCSP ? commonStyles.hidden : undefined
+              }
+            >
+              <div style={instructionsContainerStyle} id="scroll-container">
+                {this.renderInstructions(isCSF)}
+                {tabSelected === TabType.RESOURCES && (
+                  <HelpTabContents
+                    ref={ref => (this.helpTab = ref)}
+                    videoData={levelVideos ? levelVideos[0] : []}
+                    mapReference={mapReference}
+                    referenceLinks={referenceLinks}
+                    openReferenceLinksInNewTab={
+                      this.props.openReferenceLinksInNewTab
+                    }
+                  />
                 )}
-              {tabSelected === TabType.TA_RUBRIC && (
-                <StudentRubricView
-                  rubric={this.props.taRubric}
-                  submittedEvaluation={this.state.taRubricEvaluation}
+                {!fetchingData && displayFeedbackTab && (
+                  <TeacherFeedbackTab
+                    teacherViewingStudentWork={teacherViewingStudentWork}
+                    visible={tabSelected === TabType.COMMENTS}
+                    rubric={miniRubric}
+                    innerRef={ref => (this.commentTab = ref)}
+                    latestFeedback={latestFeedback}
+                    token={token}
+                    serverScriptId={this.props.serverScriptId}
+                    serverLevelId={this.props.serverLevelId}
+                    teacher={user}
+                    allowUnverified={isCSF}
+                  />
+                )}
+                {tabSelected === TabType.DOCUMENTATION && (
+                  <DocumentationTab
+                    ref={ref => (this.documentationTab = ref)}
+                  />
+                )}
+                {tabSelected === TabType.REVIEW && (
+                  <CommitsAndReviewTab
+                    ref={ref => (this.reviewTab = ref)}
+                    onLoadComplete={this.forceTabResizeToMaxOrAvailableHeight}
+                  />
+                )}
+                {tabSelected === TabType.TEACHER_ONLY &&
+                  exampleSolutions.length > 0 && (
+                    <div style={styles.exampleSolutions}>
+                      {exampleSolutions.map((example, index) => (
+                        <Button
+                          __useDeprecatedTag
+                          key={index}
+                          text={i18n.exampleSolution({number: index + 1})}
+                          color={Button.ButtonColor.blue}
+                          href={example}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          ref={ref => (this.teacherOnlyTab = ref)}
+                          style={styles.exampleSolutionButton}
+                        />
+                      ))}
+                    </div>
+                  )}
+                {tabSelected === TabType.TA_RUBRIC && (
+                  <StudentRubricView
+                    rubric={this.props.taRubric}
+                    submittedEvaluation={this.state.taRubricEvaluation}
+                  />
+                )}
+                {(this.isViewingAsTeacher || isViewingAsInstructorInTraining) &&
+                  (hasContainedLevels || teacherMarkdown) && (
+                    <div>
+                      {hasContainedLevels && (
+                        <ContainedLevelAnswer
+                          ref={ref => (this.teacherOnlyTab = ref)}
+                          hidden={tabSelected !== TabType.TEACHER_ONLY}
+                        />
+                      )}
+                      {tabSelected === TabType.TEACHER_ONLY && (
+                        <TeacherOnlyMarkdown
+                          ref={ref => (this.teacherOnlyTab = ref)}
+                          content={teacherMarkdown}
+                        />
+                      )}
+                    </div>
+                  )}
+              </div>
+              {!isEmbedView && resizable && !dynamicInstructions && (
+                <HeightResizer
+                  resizeItemTop={this.getItemTop}
+                  position={height}
+                  onResize={this.handleHeightResize}
                 />
               )}
-              {(this.isViewingAsTeacher || isViewingAsInstructorInTraining) &&
-                (hasContainedLevels || teacherMarkdown) && (
-                  <div>
-                    {hasContainedLevels && (
-                      <ContainedLevelAnswer
-                        ref={ref => (this.teacherOnlyTab = ref)}
-                        hidden={tabSelected !== TabType.TEACHER_ONLY}
-                      />
-                    )}
-                    {tabSelected === TabType.TEACHER_ONLY && (
-                      <TeacherOnlyMarkdown
-                        ref={ref => (this.teacherOnlyTab = ref)}
-                        content={teacherMarkdown}
-                      />
-                    )}
-                  </div>
-                )}
             </div>
-            {!isEmbedView && resizable && !dynamicInstructions && (
-              <HeightResizer
-                resizeItemTop={this.getItemTop}
-                position={height}
-                onResize={this.handleHeightResize}
-              />
-            )}
-          </div>
-        </AudioQueue>
+          </AudioQueue>
+        </BrowserTextToSpeechWrapper>
       </div>
     );
   }
@@ -922,6 +940,10 @@ export default connect(
     ),
     longInstructions: state.instructions.longInstructions,
     ttsLongInstructionsUrl: state.pageConstants.ttsLongInstructionsUrl,
+    longInstructionsUntranslated:
+      state.pageConstants.longInstructionsUntranslated,
+    ttsLongInstructionsOverride:
+      state.pageConstants.ttsLongInstructionsOverride,
     noVisualization: state.pageConstants.noVisualization,
     isCollapsed: state.instructions.isCollapsed,
     documentationUrl: state.pageConstants.documentationUrl,
