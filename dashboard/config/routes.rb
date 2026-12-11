@@ -1513,6 +1513,7 @@ Dashboard::Application.routes.draw do
     post '/openai/match_teaching_profile', to: 'openai_personalization#match_teaching_profile'
 
     get '/ai_prompt_management/get_prompt', to: 'ai_prompt_management#get_prompt'
+    get '/ai_prompt_management/get_arize_prompt', to: 'ai_prompt_management#get_arize_prompt'
     post '/ai_observability/add_internal_ai_tutor_dataset_item', to: 'ai_observability#add_internal_ai_tutor_dataset_item'
     post '/adaptive/traces', to: 'adaptive_traces#create'
     get '/adaptive/prompts/:key', to: 'adaptive_prompts#show'

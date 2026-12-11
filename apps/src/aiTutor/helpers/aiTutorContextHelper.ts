@@ -1,3 +1,5 @@
+import {renderTemplate} from '@cdo/apps/aiTutor/arize/arizePromptClient';
+
 import {AiTutorContext, MaybePromise} from '../types';
 
 export const MAX_CONSOLE_LINES = 50;
@@ -48,38 +50,63 @@ export abstract class AiTutorContextHelper<AiTutorParams extends object> {
       hasEdited,
     } = await this.getAiTutorContext();
 
-    const validationNotRun = validationContents && !validationResults;
+    const validationNotRun = !!(validationContents && !validationResults);
 
-    const hiddenContextString = [
-      sourceCode ? `${SOURCE_CODE_INTRO} ${sourceCode}` : '',
-      hasRun === false ? HAS_NOT_RUN : '',
-      hasEdited === false ? HAS_NOT_EDITED : '',
-      hiddenSourceCode ? `${HIDDEN_SOURCE_CODE_INTRO} ${hiddenSourceCode}` : '',
-      readOnlySourceCode
-        ? `${READ_ONLY_SOURCE_CODE_INTRO} ${readOnlySourceCode}`
-        : '',
-      validationNotRun ? VALIDATION_NOT_RUN : '',
-      validationContents
-        ? `${VALIDATION_CONTENTS_INTRO} ${validationContents}`
-        : '',
-      validationResults
-        ? `${VALIDATION_RESULTS_INTRO} ${validationResults}`
-        : '',
-      longInstructions ? `${INSTRUCTIONS_INTRO} ${longInstructions}` : '',
-      documentation ? `${DOCUMENTATION_INTRO} ${documentation}` : '',
-      this.documentationLocation
-        ? `${DOCUMENTATION_LOCATION_INTRO} ${this.documentationLocation}`
-        : '',
-      this.examplesLocation
-        ? `${EXAMPLES_LOCATION_INTRO} ${this.examplesLocation}`
-        : '',
-      consoleOutput ? `${CONSOLE_OUTPUT_INTRO} ${consoleOutput}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n\n');
+    // If an Arize editorContext template was loaded, render it with Mustache.
+    const arizeTemplate = (
+      window as Window & {__arizeEditorContextTemplate?: string}
+    ).__arizeEditorContextTemplate;
 
-    // TODO: This log is a bit chatty, but useful while we're working on this feature.
-    // remove once tutor context is more stable, or if it gets annoying.
+    let hiddenContextString: string;
+
+    if (arizeTemplate) {
+      hiddenContextString = renderTemplate(arizeTemplate, {
+        sourceCode: sourceCode ?? '',
+        hasNotRun: hasRun === false,
+        hasNotEdited: hasEdited === false,
+        hiddenSourceCode: hiddenSourceCode ?? '',
+        readOnlySourceCode: readOnlySourceCode ?? '',
+        validationNotRun,
+        validationContents: validationContents ?? '',
+        validationResults: validationResults ?? '',
+        longInstructions: longInstructions ?? '',
+        documentation: documentation ?? '',
+        documentationLocation: this.documentationLocation,
+        examplesLocation: this.examplesLocation,
+        consoleOutput: consoleOutput ?? '',
+      });
+    } else {
+      hiddenContextString = [
+        sourceCode ? `${SOURCE_CODE_INTRO} ${sourceCode}` : '',
+        hasRun === false ? HAS_NOT_RUN : '',
+        hasEdited === false ? HAS_NOT_EDITED : '',
+        hiddenSourceCode
+          ? `${HIDDEN_SOURCE_CODE_INTRO} ${hiddenSourceCode}`
+          : '',
+        readOnlySourceCode
+          ? `${READ_ONLY_SOURCE_CODE_INTRO} ${readOnlySourceCode}`
+          : '',
+        validationNotRun ? VALIDATION_NOT_RUN : '',
+        validationContents
+          ? `${VALIDATION_CONTENTS_INTRO} ${validationContents}`
+          : '',
+        validationResults
+          ? `${VALIDATION_RESULTS_INTRO} ${validationResults}`
+          : '',
+        longInstructions ? `${INSTRUCTIONS_INTRO} ${longInstructions}` : '',
+        documentation ? `${DOCUMENTATION_INTRO} ${documentation}` : '',
+        this.documentationLocation
+          ? `${DOCUMENTATION_LOCATION_INTRO} ${this.documentationLocation}`
+          : '',
+        this.examplesLocation
+          ? `${EXAMPLES_LOCATION_INTRO} ${this.examplesLocation}`
+          : '',
+        consoleOutput ? `${CONSOLE_OUTPUT_INTRO} ${consoleOutput}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+    }
+
     console.log(`🤖: Tutor context:`, hiddenContextString);
     return hiddenContextString;
   }
