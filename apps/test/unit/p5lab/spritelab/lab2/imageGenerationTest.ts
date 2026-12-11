@@ -15,9 +15,14 @@ import {
   removeBackground,
   removeKeyColor,
 } from '@cdo/apps/p5lab/spritelab/lab2/ai/images/removeBackground';
+import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
 jest.mock('@cdo/apps/aiGateway', () => ({
   generateText: jest.fn(),
+}));
+
+jest.mock('@cdo/apps/p5lab/spritelab/lab2/ai/aichatContext', () => ({
+  labAichatContext: (clientType: string) => ({clientType}),
 }));
 
 // The safety checks have their own suite; here they pass silently so the
@@ -199,6 +204,14 @@ describe('generateImage', () => {
         soft: true,
       });
       expect(removeKeyColor).not.toHaveBeenCalled();
+    });
+  });
+
+  it('sends the INTERNAL client type with a request', async () => {
+    await requestImage('a frame', {seed: 1});
+    expect(mockGenerateText.mock.calls[0][1]).toEqual({
+      phase: 'generation',
+      aichatContext: {clientType: AiChatClientTypes.INTERNAL},
     });
   });
 

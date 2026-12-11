@@ -1,6 +1,7 @@
 import {type GeneratedFile} from 'ai';
 
 import {generateText} from '@cdo/apps/aiGateway';
+import {labAichatContext} from '@cdo/apps/p5lab/spritelab/lab2/ai/aichatContext';
 import {AnimationPoses} from '@cdo/apps/p5lab/spritelab/lab2/characterAnimations';
 import {
   NATIVE_PIXEL_GRID,
@@ -8,6 +9,7 @@ import {
 } from '@cdo/apps/pixelEditor/pixelArt';
 import HttpClient from '@cdo/apps/util/HttpClient';
 import {createUuid} from '@cdo/apps/utils';
+import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
 import {CachedImage} from './imageCache';
 import {checkImageSafety, checkPromptSafety, markHandled} from './imageSafety';
@@ -174,10 +176,8 @@ export interface ImageRequest {
 }
 
 /**
- * One image request through the AI Gateway (which logs/attributes via
- * AichatContextManager). Returns the finished image: a thinking image model
- * emits interim drafts as image files ahead of the final render, so the
- * last image file is the one to keep.
+ * Returns the last image file: a thinking image model emits interim drafts
+ * as image files ahead of the final render.
  */
 export async function requestImage(
   text: string,
@@ -206,7 +206,10 @@ export async function requestImage(
         request.imageSize || SINGLE_IMAGE_SIZE
       ),
     },
-    {phase: 'generation'}
+    {
+      phase: 'generation',
+      aichatContext: labAichatContext(AiChatClientTypes.INTERNAL),
+    }
   );
 
   const images = files.filter(f => f.mediaType.startsWith('image/'));

@@ -6,7 +6,6 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {shallowEqual} from 'react-redux';
 import {AnyAction, Reducer} from 'redux';
 
-import AichatContextManager from '@cdo/apps/aichat/aichatContextManager';
 import {WorkspaceSerialization} from '@cdo/apps/blockly/types';
 import {applyBlockIdOverrides} from '@cdo/apps/blockly/utils';
 import {SHARE_LOGO_IMAGE_ID} from '@cdo/apps/code-studio/components/shareLogo/shareLogoImageId';
@@ -53,7 +52,6 @@ import runState, {setIsRunning} from '@cdo/apps/redux/runState';
 import {isTargetEditable} from '@cdo/apps/util/isTargetEditable';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 import {
-  AiChatClientTypes,
   LevelStatus,
   SpritelabAskAiRefusals,
 } from '@cdo/generated-scripts/sharedConstants';
@@ -438,14 +436,8 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const blocklySettings = useBlocklySettings();
   const themeSetting = useThemeSetting('spritelab');
   // Seed the page constants the animationList logic + engine read (we bypass
-  // StudioApp.init) and the AichatContextManager the aiGateway calls read.
+  // StudioApp.init).
   useEffect(() => {
-    AichatContextManager.setContext({
-      clientType: AiChatClientTypes.INTERNAL,
-      currentLevelId: currentLevelId ? parseInt(currentLevelId, 10) : null,
-      scriptId: scriptId ?? null,
-      channelId,
-    });
     dispatch(
       setPageConstants({
         isBlockly: true,
@@ -456,7 +448,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     return () => {
       dispatch({type: RESET_PAGE_CONSTANTS});
     };
-  }, [dispatch, channelId, currentLevelId, scriptId]);
+  }, [dispatch, channelId]);
 
   // Blocks rendered before an image finished trimming show the untrimmed
   // thumbnail; refresh the costume dropdowns as trims land.
