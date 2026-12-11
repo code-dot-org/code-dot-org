@@ -32,6 +32,61 @@ const BlocklySourceResponseValidator: ResponseValidator<
   return sourceValidatorHelper(response, blocklyValidator);
 };
 
+// A Blockly workspace as the lab saves it: JSON, or a JSON string, with a
+// `blocks` field. Anything else, such as classic Sprite Lab's XML string,
+// is refused.
+function assertWorkspace(workspace: unknown, where: string) {
+  let parsed = workspace;
+  if (typeof workspace === 'string') {
+    try {
+      parsed = JSON.parse(workspace);
+    } catch (e) {
+      throw new ValidationError(`${where} is not JSON: ${e}`);
+    }
+  }
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    (parsed as BlocklySource).blocks === undefined
+  ) {
+    throw new ValidationError(`${where} is not a Blockly workspace`);
+  }
+}
+
+// Validator for Sprite Lab 2 sources: a workspace under `source`, or one per
+// scene under `scenes`, each scene with an id. Only Lab2 Sprite Lab levels
+// load through the Lab2 sources store, so classic levels never reach this.
+const SpriteLab2SourceResponseValidator: ResponseValidator<
+  ProjectSources
+> = response => {
+  if (Array.isArray(response)) {
+    throw new Error('Source response should be an object (received array).');
+  }
+  const {source, scenes} = response;
+  if (scenes !== undefined) {
+    if (!Array.isArray(scenes)) {
+      throw new ValidationError('scenes must be an array');
+    }
+    scenes.forEach((scene, index) => {
+      if (typeof scene !== 'object' || scene === null) {
+        throw new ValidationError(`scenes[${index}] is not an object`);
+      }
+      if (typeof scene.id !== 'string' || !scene.id) {
+        throw missingFieldError(`scenes[${index}].id`);
+      }
+      if (scene.source !== undefined) {
+        assertWorkspace(scene.source, `scenes[${index}].source`);
+      }
+    });
+  }
+  if (source !== undefined) {
+    assertWorkspace(source, 'source');
+  } else if (!Array.isArray(scenes) || scenes.length === 0) {
+    throw missingFieldError('source');
+  }
+  return response as unknown as ProjectSources;
+};
+
 // Validator for Codebridge sources.
 const CodebridgeSourceResponseValidator: ResponseValidator<
   ProjectSources
@@ -80,6 +135,8 @@ export function sourceResponseValidatorFor(
 ): ResponseValidator<ProjectSources> {
   if (appName === 'pythonlab' || appName === 'weblab2') {
     return CodebridgeSourceResponseValidator;
+  } else if (appName === 'spritelab') {
+    return SpriteLab2SourceResponseValidator;
   } else if (appName && BLOCKLY_LABS.includes(appName)) {
     return BlocklySourceResponseValidator;
   } else if (appName && LABS_WITH_JSON_SOURCES.includes(appName)) {

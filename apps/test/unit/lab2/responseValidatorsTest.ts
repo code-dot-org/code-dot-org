@@ -22,6 +22,58 @@ describe('sourceResponseValidatorFor', () => {
     ).toThrow('Missing required field: blocks');
   });
 
+  describe('for Sprite Lab 2', () => {
+    const validate = sourceResponseValidatorFor('spritelab');
+    const workspace = {blocks: {blocks: [{type: 'spritelab2_whenRun'}]}};
+
+    it('accepts a workspace under source, plain or stringified', () => {
+      const plain = {source: workspace, animations: {}};
+      expect(validate(plain)).toBe(plain);
+      const stringified = {source: JSON.stringify(workspace)};
+      expect(validate(stringified)).toBe(stringified);
+    });
+
+    it('accepts scenes, each with an id and a workspace of its own', () => {
+      const scenes = {
+        source: workspace,
+        scenes: [
+          {id: 'scene-1', name: 'Scene 1', source: workspace},
+          {id: 'scene-2', name: 'Scene 2'},
+        ],
+      };
+      expect(validate(scenes)).toBe(scenes);
+      const scenesOnly = {scenes: [{id: 'scene-1', source: workspace}]};
+      expect(validate(scenesOnly)).toBe(scenesOnly);
+    });
+
+    it("rejects classic Sprite Lab's XML string, as a colliding channel holds", () => {
+      expect(() =>
+        validate({source: '<xml><block type="when_run"></block></xml>'})
+      ).toThrow('source is not JSON');
+    });
+
+    it('rejects a source or scene that is not a Blockly workspace', () => {
+      expect(() => validate({source: {}})).toThrow(
+        'source is not a Blockly workspace'
+      );
+      expect(() =>
+        validate({source: workspace, scenes: [{id: 's', source: 'nope'}]})
+      ).toThrow('scenes[0].source is not JSON');
+    });
+
+    it('rejects a scene without an id, and sources with neither source nor scenes', () => {
+      expect(() =>
+        validate({source: workspace, scenes: [{name: 'Scene 1'}]})
+      ).toThrow('Missing required field: scenes[0].id');
+      expect(() => validate({animations: {}})).toThrow(
+        'Missing required field: source'
+      );
+      expect(() => validate({scenes: []})).toThrow(
+        'Missing required field: source'
+      );
+    });
+  });
+
   it('checks only that a source exists for other labs and for no lab', () => {
     expect(sourceResponseValidatorFor('adaptive')(stringified)).toBe(
       stringified
