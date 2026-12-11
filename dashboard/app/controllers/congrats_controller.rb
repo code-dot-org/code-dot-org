@@ -15,7 +15,9 @@ class CongratsController < ApplicationController
     @random_donor_name = nil
 
     begin
-      @course_name = params[:s] && Base64.urlsafe_decode64(params[:s])
+      # Decoded bytes are ASCII-8BIT; tag as UTF-8 so invalid input is rejected here rather than in a DB query.
+      @course_name = params[:s] && Base64.urlsafe_decode64(params[:s]).force_encoding(Encoding::UTF_8)
+      raise ArgumentError if @course_name && !@course_name.valid_encoding?
     rescue ArgumentError, OpenSSL::Cipher::CipherError
       return render status: :bad_request, json: {message: 'invalid base64'}
     end
