@@ -86,6 +86,7 @@ class AilabDatasetsController < ApplicationController
   end
 
   private def deletion_blocker(dataset)
+    return if source_of(dataset) == :saved_copy
     'A level names this dataset. Remove it from that level first.' if levels_naming(dataset['id']).any?
   end
 
