@@ -21,6 +21,7 @@ import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 import {isAdaptiveAiAvailable, isAdaptiveAiEnabled} from '../ai/access';
 import {INSTRUCTIONS_PROMPT_KEY} from '../ai/instructionsPrompt';
 import {fetchPromptTemplate} from '../ai/langfuse/prompt';
+import {PROJECT_PROMPT_KEY} from '../ai/projectPrompt';
 import {
   sendAdaptiveEvent,
   sendFinalProjectClicked,
@@ -111,12 +112,23 @@ const PathwayApp: React.FunctionComponent<PathwayAppProps> = ({
       }),
     [pathway.id, progressKey.levelId, progressKey.scriptId]
   );
-  // A level step's lab waits on instructions, which need this template.
+  const buildsProject = useMemo(
+    () =>
+      pathway.checkpoints.some(checkpoint =>
+        checkpoint.steps.some(
+          step => step.kind === 'level' && !!step.projectPrompt
+        )
+      ),
+    [pathway]
+  );
   useEffect(() => {
     if (isAdaptiveAiAvailable()) {
       void fetchPromptTemplate(INSTRUCTIONS_PROMPT_KEY, progressKey.levelId);
+      if (buildsProject) {
+        void fetchPromptTemplate(PROJECT_PROMPT_KEY, progressKey.levelId);
+      }
     }
-  }, [progressKey.levelId]);
+  }, [progressKey.levelId, buildsProject]);
   const reportLevelStep = useCallback(
     (levelId: number, appType: string, result: number, timeMs: number) =>
       dispatch(sendAdaptiveStepReport(levelId, appType, result, timeMs)),

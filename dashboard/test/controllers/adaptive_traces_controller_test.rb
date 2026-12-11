@@ -109,6 +109,16 @@ class AdaptiveTracesControllerTest < ActionController::TestCase
     assert_equal 4, opts[:prompt_version]
   end
 
+  test 'links a project build to the project-generation prompt' do
+    sign_in(@student)
+    allow_adaptive_ai(true)
+
+    opts = capture_trace(traceName: 'adaptive-project', langfusePrompt: {name: 'adaptive/project-generation', version: 1})
+
+    assert_equal 'adaptive/project-generation', opts[:prompt_name]
+    assert_equal 1, opts[:prompt_version]
+  end
+
   test 'drops a Langfuse prompt it does not serve or a malformed version' do
     sign_in(@student)
     allow_adaptive_ai(true)

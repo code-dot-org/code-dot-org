@@ -907,6 +907,7 @@ module SharedConstants
   # Prompts the adaptive shell may fetch; AdaptivePromptsController maps each to a Langfuse prompt.
   ADAPTIVE_PROMPT_KEYS = {
     STEP_INSTRUCTIONS: "step-instructions",
+    PROJECT_GENERATION: "project-generation",
   }.freeze
 
   AI_CHAT_READ_TIMEOUTS = {

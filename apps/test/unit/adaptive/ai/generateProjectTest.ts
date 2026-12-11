@@ -5,12 +5,14 @@ import {
   moderateOutput,
 } from '@cdo/apps/adaptive/ai/generate';
 import {generateProject} from '@cdo/apps/adaptive/ai/generateProject';
-import {PROJECT_PROMPT_VERSION} from '@cdo/apps/adaptive/ai/projectPrompt';
+import {fetchPromptTemplate} from '@cdo/apps/adaptive/ai/langfuse/prompt';
+import {PROJECT_PROMPT_FALLBACK} from '@cdo/apps/adaptive/ai/projectPrompt';
 import {sendAiStaticFallbackUsed} from '@cdo/apps/adaptive/metricsHelpers';
 import {Progress} from '@cdo/apps/adaptive/progress/model';
 import {Checkpoint, LevelStep, Pathway} from '@cdo/apps/adaptive/types';
 import {AichatContext} from '@cdo/apps/aichat/types';
 import {ProjectSources} from '@cdo/apps/lab2/types';
+import {hashString} from '@cdo/apps/utils';
 import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
 jest.mock('@cdo/apps/adaptive/ai/access', () => ({
@@ -20,6 +22,10 @@ jest.mock('@cdo/apps/adaptive/ai/generate', () => ({
   generate: jest.fn(),
   moderateInput: jest.fn(async () => 'ok'),
   moderateOutput: jest.fn(async () => 'ok'),
+}));
+jest.mock('@cdo/apps/adaptive/ai/langfuse/prompt', () => ({
+  ...jest.requireActual('@cdo/apps/adaptive/ai/langfuse/prompt'),
+  fetchPromptTemplate: jest.fn(),
 }));
 const mockLogWarning = jest.fn();
 jest.mock('@cdo/apps/adaptive/metricsHelpers', () => ({
@@ -38,6 +44,7 @@ const mockGenerate = generate as jest.Mock;
 const mockAvailable = isAdaptiveAiAvailable as jest.Mock;
 const mockModerate = moderateInput as jest.Mock;
 const mockModerateOutput = moderateOutput as jest.Mock;
+const mockFetchTemplate = fetchPromptTemplate as jest.Mock;
 
 const step: LevelStep = {
   id: 'generated',
@@ -135,6 +142,7 @@ beforeEach(() => {
   mockAvailable.mockReturnValue(true);
   mockModerate.mockResolvedValue('ok');
   mockModerateOutput.mockResolvedValue('ok');
+  mockFetchTemplate.mockResolvedValue(undefined);
 });
 
 describe('generateProject', () => {
@@ -145,6 +153,7 @@ describe('generateProject', () => {
       name: 'Rex Rules',
       description: 'A site about Rex.',
       traceId: 't1',
+      templateHash: PROJECT_PROMPT_FALLBACK.hash,
       sources: {
         source: {
           folders: {},
@@ -169,12 +178,47 @@ describe('generateProject', () => {
             pathwayId: 'p',
             checkpointId: 'intro',
             stepId: 'generated',
-            promptVersion: PROJECT_PROMPT_VERSION,
           },
         },
+        langfusePrompt: undefined,
       })
     );
     expect(mockGenerate.mock.calls[0][0].prompt).toContain('A: Rex');
+    expect(mockFetchTemplate).toHaveBeenCalledWith('project-generation', 1);
+  });
+
+  it('builds from the Langfuse template and links its version', async () => {
+    const text = 'Build {{step_prompt}} for {{student_answers}}';
+    mockFetchTemplate.mockResolvedValue({
+      text,
+      name: 'adaptive/project-generation',
+      version: 2,
+    });
+    mockGenerate.mockResolvedValue({output, traceId: 't1'});
+
+    const generated = await resolve();
+
+    expect(generated?.templateHash).toBe(hashString(text));
+    expect(mockGenerate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        prompt: 'Build A one-page site. for Q: What will you make?\nA: Rex',
+        langfusePrompt: {name: 'adaptive/project-generation', version: 2},
+      })
+    );
+  });
+
+  it('asks nothing and counts the fallback without a level', async () => {
+    expect(
+      await resolve({aichatContext: {...context, currentLevelId: null}})
+    ).toBeUndefined();
+    expect(mockFetchTemplate).not.toHaveBeenCalled();
+    expect(mockGenerate).not.toHaveBeenCalled();
+    expect(sendAiStaticFallbackUsed).toHaveBeenCalledWith(
+      'project',
+      'aiUnavailable',
+      checkpoint,
+      step
+    );
   });
 
   it('is nothing without a generated prompt, answers or text files', async () => {
@@ -183,6 +227,7 @@ describe('generateProject', () => {
     ).toBeUndefined();
     expect(await resolve({progress: {steps: {}}})).toBeUndefined();
     expect(await resolve({sources: {source: ''}})).toBeUndefined();
+    expect(mockFetchTemplate).not.toHaveBeenCalled();
     expect(mockGenerate).not.toHaveBeenCalled();
   });
 
