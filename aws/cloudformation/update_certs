@@ -23,6 +23,8 @@ require 'active_support/core_ext/module/remove_method'
 
 require 'acmesmith/command'
 
+RENEWAL_WINDOW_DAYS = 30
+
 unless ARGV.length >= 1
   puts "Usage: #{$0} common_name [san_1] [san_2] [...]"
   exit 1
@@ -52,14 +54,22 @@ begin
 
   CDO.log.info "Existing certificate found, checking expiration..."
   expiration_date = get_certificate_expiration(common_name)
-  raise 'cert expired' if expiration_date < DateTime.now
+  now = DateTime.now
+  raise 'cert expired' if expiration_date <= now
   CDO.log.info "Existing certificate for #{common_name} is valid until #{expiration_date}."
+
+  renewal_date = expiration_date - RENEWAL_WINDOW_DAYS
+  raise 'renewal window open' if now >= renewal_date
+
+  CDO.log.info "Skipping renewal for #{common_name}. Renewal opens at #{renewal_date}."
 rescue => exception
   case exception.message
   when 'cert not found'
     CDO.log.info "No existing certificate found for #{common_name}."
   when 'cert expired'
     CDO.log.info "Existing certificate for #{common_name} is expired."
+  when 'renewal window open'
+    CDO.log.info "Existing certificate for #{common_name} expires within #{RENEWAL_WINDOW_DAYS} days."
   when 'new cert'
     CDO.log.info "'new cert' error manually raised."
   else
