@@ -3,6 +3,10 @@ import $ from 'jquery';
 
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import HttpClient from '@cdo/apps/util/HttpClient';
+// editor_settings is shallow-merged on save, so a nested per-app hash would
+// drop other apps' layouts; each app gets its own top-level key instead.
+const layoutSettingKey = appName => `${appName}Layout`;
+
 export default class UserPreferences extends Record({userId: 'me'}) {
   /**
    * Save the using_text_mode user preference
@@ -226,6 +230,43 @@ export default class UserPreferences extends Record({userId: 'me'}) {
     return HttpClient.put(
       '/user_preference',
       JSON.stringify({editorSettings: {autocomplete: autocompleteEnabled}}),
+      true,
+      {'Content-Type': 'application/json'}
+    );
+  }
+
+  /**
+   * Fetch the user's codebridge layout choice for an app, or null if they
+   * never made one.
+   * @param {string} appName
+   */
+  async getCodebridgeLayout(appName) {
+    try {
+      const response = await HttpClient.fetchJson(
+        '/user_preference/editor_settings'
+      );
+      return response.value.editor_settings[layoutSettingKey(appName)] ?? null;
+    } catch (error) {
+      // 404 means the user has not saved any editor settings yet.
+      if (error?.response?.status !== 404) {
+        Lab2Registry.getInstance()
+          .getMetricsReporter()
+          .logError('Error fetching codebridge layout setting', undefined, {
+            message: error.response,
+          });
+      }
+      return null;
+    }
+  }
+
+  /**
+   * @param {string} layout 'horizontal' or 'vertical'
+   * @param {string} appName
+   */
+  setCodebridgeLayout(layout, appName) {
+    return HttpClient.put(
+      '/user_preference',
+      JSON.stringify({editorSettings: {[layoutSettingKey(appName)]: layout}}),
       true,
       {'Content-Type': 'application/json'}
     );

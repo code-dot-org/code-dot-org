@@ -1,5 +1,9 @@
 import {CodebridgeContextProvider} from '@codebridge/codebridgeContext';
-import {useSyncValidationOverride, useZoomTracker} from '@codebridge/hooks';
+import {
+  useSavedLayout,
+  useSyncValidationOverride,
+  useZoomTracker,
+} from '@codebridge/hooks';
 import {setWidgetViewShowCode} from '@codebridge/redux/workspaceRedux';
 import {
   ConfigType,
@@ -184,6 +188,8 @@ export const Codebridge = React.memo(
       isStartMode,
       isWidgetView,
     ]);
+
+    useSavedLayout(appName, config, setConfig);
 
     // Send analytics when user zooms in/out (will be compared to user updating font size via settings).
     useZoomTracker(appName);

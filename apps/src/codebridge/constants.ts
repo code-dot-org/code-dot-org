@@ -7,7 +7,8 @@ export enum MiniApps {
 
 export const MAZE_FILE_NAME = 'serialized_maze.txt';
 
-export type LayoutKey = 'horizontal' | 'vertical';
+export const LAYOUT_KEYS = ['horizontal', 'vertical'] as const;
+export type LayoutKey = (typeof LAYOUT_KEYS)[number];
 
 export const codebridgeLabsWithConsole = ['pythonlab', 'javalab'];
 
