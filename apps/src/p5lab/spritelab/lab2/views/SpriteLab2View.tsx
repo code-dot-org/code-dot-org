@@ -2558,7 +2558,6 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                   catalogOffered && (
                     <DiscoverBlocksButton
                       remaining={heldBackBlocks.size}
-                      className={moduleStyles.barButton}
                       onClick={openBlockCatalog}
                     />
                   )
@@ -2646,9 +2645,9 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                 learning={levelProperties.levelMode?.learning}
                 enableImageUpload={
                   !!levelProperties.levelMode?.enableImageUpload &&
-                  !!uploadImage &&
-                  !isBlockedAbuse
+                  !!uploadImage
                 }
+                uploadsBlocked={isBlockedAbuse}
                 uploadWarningSettings={uploadWarningSettings}
                 levelId={levelProperties.id}
                 generationsLeft={generationsLeft}

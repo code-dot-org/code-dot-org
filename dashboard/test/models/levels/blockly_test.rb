@@ -564,6 +564,90 @@ class BlocklyTest < ActiveSupport::TestCase
     assert_equal localized_hints[1]["tts_url"], "https://tts.code.org/rosa22k/180/100/62885e459602efbd236f324c4796acc9/test_localize_authored_hints.mp3"
   end
 
+  test 'marks authored hints without a translation as untranslated' do
+    level_name = 'test_untranslated_authored_hints'
+    I18n.locale = :'es-MX'
+    I18n.backend.store_translations :'es-MX', {'data' => {'authored_hints' => {level_name => {first: 'pista traducida'}}}}
+    level = create(
+      :level, :blockly,
+      name: level_name,
+      level_num: 'custom',
+      authored_hints: JSON.generate(
+        [
+          {hint_markdown: 'translated hint', hint_id: 'first'},
+          {hint_markdown: 'untranslated hint', hint_id: 'second'},
+        ]
+      )
+    )
+
+    translated, untranslated = JSON.parse(level.localized_authored_hints)
+
+    refute translated.key?('untranslated')
+    assert untranslated['untranslated']
+  end
+
+  test 'marks instructions without a translation as untranslated' do
+    I18n.locale = :'es-MX'
+    level = create(:level, :blockly, level_num: 'custom', short_instructions: 'Drag a block.', long_instructions: 'Drag a block, then run.')
+
+    options = level.localized_blockly_level_options({})
+
+    assert options['shortInstructionsUntranslated']
+    assert options['longInstructionsUntranslated']
+  end
+
+  test 'marks English copies with embedded blocks as untranslated' do
+    DCDO.stubs(:get).with(Blockly::BLOCKLY_I18N_IN_TEXT_DCDO_KEY, false).returns(true)
+    DCDO.stubs(:get).with(TextToSpeech::UPDATED_TTS_PATH_DCDO_KEY, false).returns(true)
+    level_name = 'test_untranslated_embedded_blocks'
+    text = 'Use the <xml><block type="sprite_parameter_get"><title name="VAR">this sprite</title></block></xml> block.'
+    I18n.locale = :'es-MX'
+    I18n.backend.store_translations :'es-MX', {
+      'data' => {
+        'short_instructions' => {level_name => text},
+        'long_instructions' => {level_name => text},
+        'authored_hints' => {level_name => {first: text}},
+      },
+      'behaviors' => {this_sprite: 'Este sprite'},
+    }
+    I18n.backend.store_translations :en, behaviors: {this_sprite: 'this sprite'}
+    level = create(
+      :level, :blockly,
+      name: level_name,
+      level_num: 'custom',
+      short_instructions: text,
+      long_instructions: text,
+      authored_hints: JSON.generate([{hint_markdown: text, hint_id: 'first'}])
+    )
+
+    options = level.localized_blockly_level_options({})
+
+    assert options['shortInstructionsUntranslated']
+    assert options['longInstructionsUntranslated']
+    assert JSON.parse(options['authoredHints']).first['untranslated']
+  end
+
+  test 'leaves translated instructions unmarked' do
+    level_name = 'test_translated_instructions'
+    I18n.locale = :'es-MX'
+    I18n.backend.store_translations :'es-MX', {'data' => {'short_instructions' => {level_name => 'Arrastra un bloque.'}, 'long_instructions' => {level_name => 'Arrastra un bloque y ejecuta.'}}}
+    level = create(:level, :blockly, name: level_name, level_num: 'custom', short_instructions: 'Drag a block.', long_instructions: 'Drag a block, then run.')
+
+    options = level.localized_blockly_level_options({})
+
+    refute options.key?('shortInstructionsUntranslated')
+    refute options.key?('longInstructionsUntranslated')
+  end
+
+  test 'leaves English instructions unmarked' do
+    level = create(:level, :blockly, level_num: 'custom', short_instructions: 'Drag a block.', long_instructions: 'Drag a block, then run.')
+
+    options = level.localized_blockly_level_options({})
+
+    refute options.key?('shortInstructionsUntranslated')
+    refute options.key?('longInstructionsUntranslated')
+  end
+
   test 'localizes authored hints with embedded behavior block' do
     DCDO.stubs(:get).with(Blockly::BLOCKLY_I18N_IN_TEXT_DCDO_KEY, false).returns(true)
     DCDO.stubs(:get).with(TextToSpeech::UPDATED_TTS_PATH_DCDO_KEY, false).returns(true)

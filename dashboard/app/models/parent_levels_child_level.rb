@@ -92,7 +92,7 @@ class ParentLevelsChildLevel < ApplicationRecord
     if child_level.is_a?(Quiz) && child_level.exam?
       add_child_error("exam Quiz #{child_level.name.dump} cannot be a child of #{parent_level&.name.inspect}")
     end
-    # The lesson lock doesn't reach a Quiz that is only a sublevel; see Quiz#locked_for?.
+    # The lesson lock doesn't reach a Quiz that is only a sublevel; see Quiz#lesson_lock_closed_attempts_for?.
     if kind == SUBLEVEL && child_level.is_a?(Quiz) && parent_level&.script_levels&.any? {|script_level| script_level.lesson&.lockable}
       add_child_error("Quiz #{child_level.name.dump} cannot be a sublevel of #{parent_level.name.dump}, which is in a lockable lesson")
     end

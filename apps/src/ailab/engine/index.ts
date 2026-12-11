@@ -27,7 +27,19 @@ export type {
   TestRows,
 } from './types';
 export {INSTRUCTIONS_KEYS} from './types';
-export {selectableColumns} from './helpers/columnDetails';
+export type {DataRow, DatasetError} from './types';
+export {
+  containsOnlyNumbers,
+  getUniqueOptions,
+  selectableColumns,
+  tooManyUniqueOptions,
+} from './helpers/columnDetails';
+export {
+  inferColumnTypes,
+  MIN_CSV_COLUMNS,
+  MIN_CSV_ROWS,
+  parseCsvFile,
+} from './csvReaderWrapper';
 export type {Lab2Instructions} from './lab2Instructions';
 export {LAB2_INSTRUCTIONS} from './lab2Instructions';
 export type {Dataset} from './datasetManifest';

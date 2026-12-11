@@ -92,14 +92,9 @@ $card-radius: 4px;
 }
 
 // A landscape tablet shows every card at once, five to a row, as the design
-// does; the images take the height the text leaves. Sizes are in rem, and the
-// root font size grows with the screen past the Fire HD 8's 962 pixels, so a
-// larger tablet draws the same screen larger.
+// does; the images take the height the text leaves. Sizes are in rem, which
+// -appRoot.css scales with the screen.
 @media (orientation: landscape) and (min-width: 720px) and (min-height: 440px) {
-  :global(html) {
-    font-size: clamp(16px, calc(100vw / 962 * 16), 26px);
-  }
-
   .launcher {
     height: 100vh;
   }

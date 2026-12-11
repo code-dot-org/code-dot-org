@@ -12,7 +12,6 @@ import {
 } from '../shared/auth';
 import {analyze, WCAG_AA_TAGS} from '../shared/axe';
 import {setCountryOverride} from '../shared/geolocation';
-import {expectElementHasI18nText} from '../shared/i18n';
 
 // Pre-existing WCAG AA debt on the CAP lockout surfaces this feature owns,
 // locked as a regression baseline: scope -> {rule id -> failing node count}.
@@ -21,17 +20,13 @@ import {expectElementHasI18nText} from '../shared/i18n';
 // shared header/footer chrome. A new or fixed violation breaks the test and
 // prompts a re-baseline. Counts measured against test-studio, deterministic
 // across chromium/firefox/webkit after settle(). Sibling lockout-phase.spec.ts
-// already covers #account-information; these three surfaces are unique here.
+// already covers #account-information; these two surfaces are unique here.
 // lockoutPanelForm (#lockout-panel-form) and manageLinkedAccounts
 // (#manage-linked-accounts) are clean today — the empty map locks that in and
-// fails if any violation appears. personalLoginForm
-// (#edit_user_create_personal_account) ships one serious color-contrast
-// failure: the greyed section heading (.MuiTypography-h6), #cacbcd on #f0f2f5 =
-// 1.44:1 (needs 4.5:1), dimmed while the form is gated.
+// fails if any violation appears.
 const EXPECTED_VIOLATIONS: Record<string, Record<string, number>> = {
   lockoutPanelForm: {},
   manageLinkedAccounts: {},
-  personalLoginForm: {'color-contrast': 1},
 };
 
 // CO lockout date pinned into the past so every CO account sits in the all-user
@@ -64,10 +59,8 @@ const LOCKED_STUDENT = {
 
 /**
  * Submit a parental-permission request from an inline lockout form and simulate
- * the parent approving it. Shared by the two /users/edit unlock flows, which are
- * otherwise identical here. The nag modal shadows the inline form's parent-email
- * field and can intercept clicks with its backdrop, so it is dismissed first;
- * keeping that in one place means neither scenario can forget it.
+ * the parent approving it. The nag modal shadows the inline form's parent-email
+ * field and can intercept clicks with its backdrop, so it is dismissed first.
  */
 async function submitAndAcceptParentalRequest(
   page: Page,
@@ -212,13 +205,14 @@ test.describe('Policy Compliance', () => {
   /**
    * Migration status: COMPLETED
    * Source: platform/policy_compliance/policy_compliance.feature
-   * "Sponsored student should not be able to add a personal email on an account until providing a state"
+   * "Sponsored student can add a personal login without a state"
    */
   test(
-    'Sponsored student should not be able to add a personal email on an account until providing a state',
+    'Sponsored student can add a personal login without a state',
     {tag: ['@no_mobile']},
     async ({page}) => {
       const accountEdit = new AccountEditPage(page);
+      const lockout = new LockoutPage(page);
       await createTeacherAssociatedStudent(page, {
         studentName: 'Tandy',
         authorized: true,
@@ -226,82 +220,21 @@ test.describe('Policy Compliance', () => {
         age: '10',
         createdAt: AFTER_CAP_START,
       });
-
-      await page.goto('/users/edit');
-      await expect(accountEdit.personalLoginForm).toBeVisible();
-      await expect(accountEdit.personalLoginPasswordInput).toBeDisabled();
-      await expectElementHasI18nText({
-        locator: accountEdit.personalLoginDescription,
-        locale: 'en-US',
-        key: 'user.create_personal_login_state_required',
-      });
-
-      expect(
-        await analyze(page, {
-          include: '#edit_user_create_personal_account',
-          tags: WCAG_AA_TAGS,
-        }),
-      ).toEqual(EXPECTED_VIOLATIONS.personalLoginForm);
-
-      await accountEdit.usStateSelect.selectOption({label: 'Alabama'});
-      await accountEdit.submitUpdateButton.click();
-      await expect(accountEdit.updateSuccessBanner).toBeVisible();
 
       await page.goto('/users/edit');
       await expect(accountEdit.personalLoginForm).toBeVisible();
       await expect(accountEdit.personalLoginPasswordInput).toBeEnabled();
+      await expect(lockout.linkedAccountsForm).toHaveCount(0);
     },
   );
 
   /**
    * Migration status: COMPLETED
    * Source: platform/policy_compliance/policy_compliance.feature
-   * "Sponsored student should not be able to add a personal email when they supply a policy state"
+   * "Sponsored student in a policy state can add a personal login without parent permission"
    */
   test(
-    'Sponsored student should not be able to add a personal email when they supply a policy state',
-    {tag: ['@no_mobile']},
-    async ({page}) => {
-      const accountEdit = new AccountEditPage(page);
-      await createTeacherAssociatedStudent(page, {
-        studentName: 'Tandy',
-        authorized: true,
-        sponsored: true,
-        age: '10',
-        createdAt: AFTER_CAP_START,
-      });
-
-      await page.goto('/users/edit');
-      await expect(accountEdit.personalLoginForm).toBeVisible();
-      await expect(accountEdit.personalLoginPasswordInput).toBeDisabled();
-      await expectElementHasI18nText({
-        locator: accountEdit.personalLoginDescription,
-        locale: 'en-US',
-        key: 'user.create_personal_login_state_required',
-      });
-
-      await accountEdit.usStateSelect.selectOption({label: 'Colorado'});
-      await accountEdit.submitUpdateButton.click();
-      await expect(accountEdit.updateSuccessBanner).toBeVisible();
-
-      await page.goto('/users/edit');
-      await expect(accountEdit.personalLoginForm).toBeVisible();
-      await expect(accountEdit.personalLoginPasswordInput).toBeDisabled();
-      await expectElementHasI18nText({
-        locator: accountEdit.personalLoginDescription,
-        locale: 'en-US',
-        key: 'user.create_personal_login_parental_permission_required',
-      });
-    },
-  );
-
-  /**
-   * Migration status: COMPLETED
-   * Source: platform/policy_compliance/policy_compliance.feature
-   * "Sponsored student is able to add a personal email on an unlocked account"
-   */
-  test(
-    'Sponsored student is able to add a personal email on an unlocked account',
+    'Sponsored student in a policy state can add a personal login without parent permission',
     {tag: ['@no_mobile']},
     async ({page}) => {
       const accountEdit = new AccountEditPage(page);
@@ -316,13 +249,9 @@ test.describe('Policy Compliance', () => {
       });
 
       await page.goto('/users/edit');
-      await expect(lockout.linkedAccountsForm).toBeVisible();
-      await submitAndAcceptParentalRequest(page, lockout);
-
-      await page.goto('/users/edit');
       await expect(accountEdit.personalLoginForm).toBeVisible();
       await expect(accountEdit.personalLoginPasswordInput).toBeEnabled();
-      await expect(lockout.permissionStatus).toContainText('Granted');
+      await expect(lockout.linkedAccountsForm).toHaveCount(0);
     },
   );
 });

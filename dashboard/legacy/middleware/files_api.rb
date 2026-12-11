@@ -489,7 +489,14 @@ class FilesApi < Sinatra::Base
 
     # Don't allow project to be saved if it contains non-UTF-8 characters (causing error / project to not load when opened).
     if endpoint == 'sources'
-      body_json = JSON.parse(body)
+      # A stack of Blockly blocks saved as JSON nests two levels per block,
+      # so a stack of about 50 blocks is deeper than JSON.parse's default
+      # limit of 100.
+      begin
+        body_json = JSON.parse(body, max_nesting: DCDO.get('share_filtering_blockly_json_max_depth', ShareFiltering::JSON_MAX_DEPTH))
+      rescue JSON::NestingError
+        return file_too_large(endpoint)
+      end
       source = body_json["source"]
       html = body_json["html"]
 
@@ -1190,18 +1197,16 @@ class FilesApi < Sinatra::Base
     content_type :json
     dont_cache
 
-    # Read the raw bytes and wrap in an IO.
-    raw = request.body.read
-    if raw.empty?
+    image_data = request.body.read
+    if image_data.empty?
       status 400
       return {error: 'No image data provided.'}.to_json
     end
-    image_stream = StringIO.new(raw)
 
     # Determine reported MIME type (e.g. "image/png", "image/jpeg", "image/webp", "image/gif").
     content_type_header = request.content_type
 
-    result = ImageModeration.moderate_image(image_stream, content_type_header)
+    result = ImageModeration.moderate_image(image_data, content_type_header)
     result.to_json
   rescue AzureAiContentSafety::UnsupportedContentType
     status 400
@@ -1283,8 +1288,8 @@ class FilesApi < Sinatra::Base
       return {error: 'No image URL provided.'}.to_json
     end
 
-    raw, fetched_content_type = fetch_image_for_moderation(image_url)
-    result = ImageModeration.moderate_image(StringIO.new(raw), fetched_content_type)
+    image_data, fetched_content_type = fetch_image_for_moderation(image_url)
+    result = ImageModeration.moderate_image(image_data, fetched_content_type)
     result.to_json
   # SecurityError is not a StandardError (inherits Exception directly).
   rescue SecurityError, StandardError
