@@ -49,6 +49,14 @@ class DatabaseConfigurationTest < ActiveSupport::TestCase
     end
   end
 
+  test 'sets the server sql_mode' do
+    # The cluster parameter group sets the same value.
+    CONFIGS.each do |config|
+      assert_equal 'NO_AUTO_VALUE_ON_ZERO,STRICT_ALL_TABLES', config.configuration_hash.dig(:variables, 'sql_mode'),
+        "#{config.name} must set the server's sql_mode"
+    end
+  end
+
   RDS_PROXY_WRITER = 'rds-proxy-writer.example.com'.freeze
   DATABASE_WRITER = 'database-writer.example.com'.freeze
   PROXYSQL_HOST = '127.0.0.1'.freeze

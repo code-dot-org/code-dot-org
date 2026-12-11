@@ -175,6 +175,7 @@
         # Align with session settings in dashboard/config/database.yml so that ActiveRecord connections to RDS Proxy
         # can use connections that RDS Proxy opens to the database (session configuration must match).
         wait_timeout: 28800
+        sql_mode: NO_AUTO_VALUE_ON_ZERO,STRICT_ALL_TABLES
 
         # Prevent a slow query from degrading instance or cluster performance.
         # https://dev.mysql.com/doc/refman/8.0/en/server-system-variables.html#sysvar_max_execution_time
