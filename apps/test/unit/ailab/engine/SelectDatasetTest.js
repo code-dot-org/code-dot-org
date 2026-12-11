@@ -58,6 +58,7 @@ describe('SelectDataset', () => {
   beforeEach(() => I18n.initI18n());
   afterEach(() => {
     I18n.reset();
+    setAssetPath('');
     jest.clearAllMocks();
   });
 
@@ -164,7 +165,6 @@ describe('SelectDataset', () => {
     const bundled = getAvailableDatasets().find(dataset => dataset.imagePath);
     const imagePath = '/blockly/media/skins/ailab/datasets/zoo.jpg';
     renderPicker(undefined, undefined, [{...savedDataset('birds'), imagePath}]);
-    setAssetPath('');
 
     const bundledTile = screen.getByText(bundled.name).closest('button');
     expect(within(bundledTile).getByRole('img').getAttribute('src')).toBe(
