@@ -121,6 +121,7 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     // Scale and rotation by a word, for a starter level's drawer.
     'world_make_size',
     'world_turn',
+    'world_face',
     'world_local_scale',
     'world_children_of',
     'world_set_Space_ScaleProperty',

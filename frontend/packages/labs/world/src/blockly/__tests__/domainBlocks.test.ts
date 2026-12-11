@@ -2695,12 +2695,25 @@ describe('world block generators', () => {
 });
 
 describe('the size and turn blocks', () => {
-  it('scales an actor by a word, the same both ways', () => {
+  it('scales an actor by a word, keeping which way it is mirrored', () => {
     expect(emit('world_make_size', {SIZE: 'large'}, {}, {ACTOR: 'me'})).toBe(
-      'me.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(2, 2));\n',
+      'me.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(' +
+        '(Math.sign(me.local(WorldLab.ScaleProperty).x) || 1) * 2, ' +
+        '(Math.sign(me.local(WorldLab.ScaleProperty).y) || 1) * 2));\n',
     );
-    expect(emit('world_make_size', {SIZE: 'small'}, {}, {ACTOR: 'me'})).toBe(
-      'me.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(0.5, 0.5));\n',
+    expect(
+      emit('world_make_size', {SIZE: 'small'}, {}, {ACTOR: 'me'}),
+    ).toContain('* 0.5');
+  });
+
+  it('faces an actor left by mirroring it, and right by not', () => {
+    expect(emit('world_face', {WAY: 'left'}, {}, {ACTOR: 'me'})).toBe(
+      'me.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(' +
+        '-Math.abs(me.local(WorldLab.ScaleProperty).x), ' +
+        'me.local(WorldLab.ScaleProperty).y));\n',
+    );
+    expect(emit('world_face', {WAY: 'right'}, {}, {ACTOR: 'me'})).toContain(
+      'Vector(Math.abs(',
     );
   });
 

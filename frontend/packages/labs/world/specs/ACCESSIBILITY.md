@@ -875,6 +875,11 @@ themes. Not seen with a screen reader.
   `aria-current`. The stage's spoken name says what a starter level's
   keys do. Not tried with a screen reader.
 
+- **The starter mode's size for what is put down**
+  (specs/STARTER_MODE_PLAN.md). A named group of three buttons over the
+  palette, the picked one pressed. Nothing announces the size when an
+  actor is placed by key. Not tried with a screen reader.
+
 - **The starter mode's card** (specs/STARTER_MODE_PLAN.md). A labeled
   section. What the actor can do is a named list, each line with a button
   named "Take away ⟨verb⟩". Add says it opens a dialog. In the dialog each

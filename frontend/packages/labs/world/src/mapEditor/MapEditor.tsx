@@ -121,6 +121,7 @@ import {placesOf} from './PlaceSwitcher';
 import {SceneStrip} from './SceneStrip';
 import {screenPropertyUses, writeScreenWorldLayers} from './screenProperties';
 import {StarterCard} from './StarterCard';
+import {STARTER_SIZES, type StarterSize} from './starterChoices';
 import {withPicture} from './starterPicture';
 import {
   starterVerbsFor,
@@ -974,6 +975,8 @@ export const MapEditor = ({
     blockId: string;
   } | null>(null);
   const [starterCode, setStarterCode] = useState(false);
+  // How big the next thing put down on a starter level's stage is.
+  const [placeSize, setPlaceSize] = useState<StarterSize>('medium');
   const pickOn = document.scriptKind === 'screen' ? 'screen' : 'map';
   // Code opened any other way ends a pick that was waiting.
   useEffect(() => {
@@ -1480,6 +1483,24 @@ export const MapEditor = ({
                 />
               </div>
             )}
+            {side === 'toolbox' && starter && !isReadOnly && (
+              <div
+                className={styles.sideTabs}
+                role="group"
+                aria-label="Size of what you put down"
+              >
+                <SegmentedButtons
+                  size="xs"
+                  selectedButtonValue={placeSize}
+                  onChange={value => setPlaceSize(value as StarterSize)}
+                  buttons={[
+                    {value: 'small', label: 'Small'},
+                    {value: 'medium', label: 'Medium'},
+                    {value: 'big', label: 'Large'},
+                  ]}
+                />
+              </div>
+            )}
             <ActorPalette
               // A screen holds an interface, a map a game; either tab is a
               // press away.
@@ -1524,6 +1545,7 @@ export const MapEditor = ({
           </PanelContainer>
         </div>
         <MapStage
+          placeScale={starter ? STARTER_SIZES[placeSize] : 1}
           propertiesSlot={propertiesSlot}
           page={shownPage}
           onSelection={onSelection}

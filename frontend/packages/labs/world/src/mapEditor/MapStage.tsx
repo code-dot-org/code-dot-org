@@ -177,7 +177,9 @@ import {
   scriptButtonAt,
   worldToScreen,
   snapPoint,
+  placementSize,
   snapToTile,
+  type SnapBox,
   steppedBy,
   cellAt,
   cursorStep,
@@ -480,6 +482,8 @@ export interface MapStageProps {
    * placements can be clicked.
    */
   starter?: boolean;
+  /** How many times its kind's size a new placement is made: 1 unless said. */
+  placeScale?: number;
   /**
    * The kinds that have a file of their own, by type, with the name each
    * declares: what `Enhance ⟨Hero⟩…` and `Open ⟨Hero⟩` say and act on.
@@ -699,6 +703,7 @@ export const MapStage = ({
   withheld,
   appBuilder = false,
   starter = false,
+  placeScale = 1,
   kinds,
   onEnhanceKind,
   onOpenKind,
@@ -894,8 +899,8 @@ export const MapStage = ({
     offY: number;
     pointerId: number;
     moved: boolean;
-    /** What its edges snap by, or nothing if it snaps by its middle. */
-    box?: {width: number; height: number};
+    /** What it snaps by (`snapBoxOf`). */
+    box?: SnapBox;
     /** Where the pointer last was, for the zone it is let go in. */
     last?: Vec;
   } | null>(null);
@@ -1019,11 +1024,8 @@ export const MapStage = ({
   // Put a position on the grid unless Alt frees it. WITH a box, the box's
   // edges land on the grid lines; without one, the actor's middle lands on a
   // cell's middle, which is what a tile-sized thing wants (`snapToTile`).
-  const snap = (
-    pos: Vec,
-    free: boolean,
-    box?: {width: number; height: number},
-  ): Vec => snapToTile(pos, map.tile, free, box);
+  const snap = (pos: Vec, free: boolean, box?: SnapBox): Vec =>
+    snapToTile(pos, map.tile, free, box);
 
   // How big a kind is drawn — the size the outline hugs and the hit test
   // reaches for (`stageGeometry.drawnSize`).
@@ -1258,13 +1260,24 @@ export const MapStage = ({
    * The map with one more of `type` at `pos`: a child of the opened Scroll
    * View, where one is open.
    */
+  /** The scale a new placement of a kind is made at: the kind's, times `placeScale`. */
+  const placedScale = (type: string): Vec => {
+    const own = scales?.[type] ?? {x: 1, y: 1};
+    return {x: own.x * placeScale, y: own.y * placeScale};
+  };
+
   const withNewPlacement = (map: MapDoc, type: string, pos: Vec): MapDoc => {
     const name = type.split('/').pop() ?? type;
     const made = withPlacementLayer(
       {
         type,
         id: `${name}-${crypto.randomUUID().slice(0, 8)}`,
-        properties: {positional: {position: pos}},
+        properties: {
+          positional: {
+            position: pos,
+            ...(placeScale === 1 ? {} : {scale: placedScale(type)}),
+          },
+        },
       },
       placingLayer,
     );
@@ -1502,14 +1515,30 @@ export const MapStage = ({
    * line, so there is nothing to put on one — a quarter turn does, with the
    * width and the height swapped.
    */
-  const snapBoxOf = (
-    actor: Placement,
-  ): {width: number; height: number} | undefined => {
+  /** The middle snap of a thing with no box, if it is small along an axis. */
+  const smallSnapBox = (
+    drawn: {width: number; height: number},
+    scale: Vec,
+  ): SnapBox | undefined => {
+    const width = drawn.width * Math.abs(scale.x);
+    const height = drawn.height * Math.abs(scale.y);
+    const {tile} = mapRef.current;
+    return width <= tile.width / 2 || height <= tile.height / 2
+      ? {width, height, middle: true}
+      : undefined;
+  };
+
+  const snapBoxOf = (actor: Placement): SnapBox | undefined => {
+    const at = worldTransformOf(actor, mapRef.current.actors, scales);
     const size = boxOf(actor);
     if (!size) {
-      return undefined;
+      // Its middle, by the size it is drawn at: half a tile or less snaps
+      // by the quarter tile (`snapToTile`).
+      return smallSnapBox(
+        placementSize(actor, sizes, placementSizes),
+        at.scale,
+      );
     }
-    const at = worldTransformOf(actor, mapRef.current.actors, scales);
     const quarter = normalizeRotation(at.rotation) / 90;
     if (Math.abs(quarter - Math.round(quarter)) > 1e-6) {
       return undefined;
@@ -1525,7 +1554,9 @@ export const MapStage = ({
    * The box of the kind that is about to be PLACED, at the size its file was
    * built at — so the ghost sits where the click will leave it.
    */
-  const ghostBox = selected ? boxOf({type: selected, id: 'ghost'}) : undefined;
+  const kindSnapBox = (type: string): SnapBox | undefined =>
+    boxOf({type, id: 'ghost'}) ?? smallSnapBox(sizeOf(type), placedScale(type));
+  const ghostBox = selected ? kindSnapBox(selected) : undefined;
 
   /**
    * The selection as a box in WORLD space — what the grips are placed around
@@ -3115,9 +3146,7 @@ export const MapStage = ({
    * Not the brush — the drag is for the one, a HUD bar or a panel, and the
    * brush is for painting rows (specs/DOCKING_PLAN.md, step 9).
    */
-  const incomingBox = incoming
-    ? boxOf({type: incoming, id: 'incoming'})
-    : undefined;
+  const incomingBox = incoming ? kindSnapBox(incoming) : undefined;
   const handleDragOver = (event: ReactDragEvent) => {
     if (!incoming || isReadOnly || !view) {
       return;
@@ -3879,7 +3908,12 @@ export const MapStage = ({
     if (selected && hover) {
       drawSprite(
         selected,
-        {pos: hover, scale: {x: 1, y: 1}, rotation: 0, skew: 0},
+        {
+          pos: hover,
+          scale: placedScale(selected),
+          rotation: 0,
+          skew: 0,
+        },
         0.5,
       );
     }
@@ -3888,7 +3922,12 @@ export const MapStage = ({
     if (incoming && dropAt && !dockZone) {
       drawSprite(
         incoming,
-        {pos: dropAt, scale: {x: 1, y: 1}, rotation: 0, skew: 0},
+        {
+          pos: dropAt,
+          scale: placedScale(incoming),
+          rotation: 0,
+          skew: 0,
+        },
         0.5,
       );
     }

@@ -1163,7 +1163,7 @@ registerValueShadows('world_set_local_scale', [
 /** How big each word of `make ⟨actor⟩ ⟨size⟩` is, beside the picture as drawn. */
 const SIZES: Record<string, number> = {small: 0.5, medium: 1, large: 2};
 
-/** `make ⟨actor⟩ ⟨small⟩` — `set local scale` by a word, the same both ways. */
+/** `make ⟨actor⟩ ⟨small⟩` — `set local scale` by a word, mirrored as it was. */
 const worldMakeSize = defineBlock({
   type: 'world_make_size',
   message0: 'make %1 %2',
@@ -1186,10 +1186,48 @@ const worldMakeSize = defineBlock({
     javascript(block, generator) {
       const target = actorTarget(block, generator, Order.MEMBER);
       const scale = SIZES[block.getFieldValue('SIZE')] ?? 1;
+      const was = (actor: string, axis: 'x' | 'y') =>
+        `(Math.sign(${actor}.local(WorldLab.ScaleProperty).${axis}) || 1)`;
       return forEachActor(
         target,
         actor =>
-          `${actor}.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(${scale}, ${scale}))`,
+          `${actor}.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(${was(actor, 'x')} * ${scale}, ${was(actor, 'y')} * ${scale}))`,
+      );
+    },
+  },
+});
+
+/** `face ⟨actor⟩ ⟨left⟩` — right is as it was drawn, left is that mirrored. */
+const worldFace = defineBlock({
+  type: 'world_face',
+  message0: 'face %1 %2',
+  args0: [
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+    {
+      type: 'field_dropdown',
+      name: 'WAY',
+      options: [
+        ['left', 'left'],
+        ['right', 'right'],
+      ],
+    },
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [actorInputExtension],
+  style: 'default',
+  tooltip:
+    'Which way an actor faces: right is as its picture was drawn, left is ' +
+    'the picture mirrored.',
+  generator: {
+    javascript(block, generator) {
+      const target = actorTarget(block, generator, Order.MEMBER);
+      const sign = block.getFieldValue('WAY') === 'left' ? '-' : '';
+      return forEachActor(
+        target,
+        actor =>
+          `${actor}.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(${sign}Math.abs(${actor}.local(WorldLab.ScaleProperty).x), ${actor}.local(WorldLab.ScaleProperty).y))`,
       );
     },
   },
@@ -10112,6 +10150,7 @@ export const DOMAIN_BLOCKS = [
   worldSetLocalScale,
   worldMakeSize,
   worldTurn,
+  worldFace,
   worldLocalScale,
   worldChildrenOf,
   worldPicture,
@@ -10288,6 +10327,7 @@ const RULE_HAND_BLOCKS = new Map<string, string[]>([
       'world_local_scale',
       'world_make_size',
       'world_turn',
+      'world_face',
       'world_children_of',
     ],
   ],

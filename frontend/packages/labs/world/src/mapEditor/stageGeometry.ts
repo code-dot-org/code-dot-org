@@ -107,8 +107,29 @@ export function zoomToward(
 }
 
 /**
+ * What a placement snaps by: a box's edges, or, with `middle`, the middle of
+ * a thing with no box, whose drawn size this then is (`snapToTile`).
+ */
+export interface SnapBox {
+  width: number;
+  height: number;
+  middle?: true;
+}
+
+/** How many places along a tile a small thing snaps to. */
+const SMALL_STEPS = 4;
+
+/** Whether a thing this long fits twice in a tile this long. */
+const small = (length: number, tile: number): boolean =>
+  length > 0 && length <= tile / 2;
+
+/**
  * Where a dropped actor lands: the center of the tile cell under `pos`, or
  * — free — the nearest whole pixel.
+ *
+ * A thing with no box that is half a tile or less along an axis lands on
+ * the nearest quarter tile along it: a cell's quadrants, its center, its
+ * edges and its corners, so two of them can sit side by side in one cell.
  *
  * The center rather than the corner, because an actor's position IS its
  * center (the engine draws it centered, the hit test measures from it), so
@@ -118,10 +139,20 @@ export function snapToTile(
   pos: Vec,
   tile: Tile,
   free: boolean,
-  box?: {width: number; height: number},
+  box?: SnapBox,
 ): Vec {
   if (free) {
     return {x: Math.round(pos.x), y: Math.round(pos.y)};
+  }
+  const cell = (at: number, length: number) =>
+    Math.floor(at / length) * length + length / 2;
+  if (box?.middle) {
+    const quarter = (at: number, length: number) =>
+      (Math.round(at / (length / SMALL_STEPS)) * length) / SMALL_STEPS;
+    return {
+      x: (small(box.width, tile.width) ? quarter : cell)(pos.x, tile.width),
+      y: (small(box.height, tile.height) ? quarter : cell)(pos.y, tile.height),
+    };
   }
   // A BOXED ACTOR SNAPS BY ITS EDGES, not by its middle. A Ground block is a
   // tile and sits in a cell, so the cell's centre is exactly where it wants to
@@ -139,10 +170,7 @@ export function snapToTile(
       Math.round((pos.y - box.height / 2) / tile.height) * tile.height;
     return {x: left + box.width / 2, y: top + box.height / 2};
   }
-  return {
-    x: Math.floor(pos.x / tile.width) * tile.width + tile.width / 2,
-    y: Math.floor(pos.y / tile.height) * tile.height + tile.height / 2,
-  };
+  return {x: cell(pos.x, tile.width), y: cell(pos.y, tile.height)};
 }
 
 /** One point put on the nearest grid crossing — what a resize handle lands on. */
@@ -157,7 +185,8 @@ export function snapPoint(pos: Vec, tile: Tile, free: boolean): Vec {
 
 /**
  * One keyboard step from `pos`: a whole tile in the direction given, landing
- * on that cell's center, or — free — a single pixel.
+ * on that cell's center, or — free — a single pixel. A small thing with no
+ * box steps a quarter tile, which is what it snaps by.
  *
  * Snapped AFTER the move rather than before, so an actor placed off-grid is
  * brought onto it by its first nudge, which is what a nudge means; the free
@@ -169,16 +198,22 @@ export function steppedBy(
   dx: number,
   dy: number,
   free: boolean,
-  box?: {width: number; height: number},
+  box?: SnapBox,
 ): Vec {
-  return free
-    ? snapToTile({x: pos.x + dx, y: pos.y + dy}, tile, true)
-    : snapToTile(
-        {x: pos.x + dx * tile.width, y: pos.y + dy * tile.height},
-        tile,
-        false,
-        box,
-      );
+  if (free) {
+    return snapToTile({x: pos.x + dx, y: pos.y + dy}, tile, true);
+  }
+  const step = (length: number, of: number) =>
+    box?.middle && small(length, of) ? of / SMALL_STEPS : of;
+  return snapToTile(
+    {
+      x: pos.x + dx * step(box?.width ?? 0, tile.width),
+      y: pos.y + dy * step(box?.height ?? 0, tile.height),
+    },
+    tile,
+    false,
+    box,
+  );
 }
 
 /**
@@ -194,7 +229,7 @@ export function cursorStep(
   extent: Size,
   dx: number,
   dy: number,
-  box?: {width: number; height: number},
+  box?: SnapBox,
 ): Vec {
   const half = {
     x: (box?.width ?? tile.width) / 2,
@@ -229,7 +264,7 @@ export function cursorStep(
 export function cellAt(
   pos: Vec,
   tile: Tile,
-  box?: {width: number; height: number},
+  box?: SnapBox,
 ): {column: number; row: number} {
   const width = box?.width ?? tile.width;
   const height = box?.height ?? tile.height;

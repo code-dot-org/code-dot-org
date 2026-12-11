@@ -53,7 +53,7 @@ export const StarterChoices = ({
         buttons={[
           {value: 'small', label: 'Small'},
           {value: 'medium', label: 'Medium'},
-          {value: 'big', label: 'Big'},
+          {value: 'big', label: 'Large'},
         ]}
       />
     </div>

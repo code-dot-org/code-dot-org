@@ -182,7 +182,12 @@ the pointer agree.
 
 Two cases keep the older snap, both because they have no edge to offer:
 
-- **A kind with no box.** A Coin wants to sit in a cell, and does.
+- **A kind with no box.** A Coin wants to sit in a cell, and does. BUILT,
+  December 2026: one drawn half a tile or less along an axis snaps along
+  it by the quarter tile, its middle on a cell's quadrants, center, edges
+  and corners, so small things sit side by side in one cell. An arrow key
+  steps it a quarter tile. The size is the one it is drawn at, scale and
+  all.
 - **A box turned off the axes.** A quarter turn has sides along the grid, with
   the width and the height swapped, and takes the edge snap. Forty-five
   degrees has no side parallel to a line, so there is nothing to put on one.

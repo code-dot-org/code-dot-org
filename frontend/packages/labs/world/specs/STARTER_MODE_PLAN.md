@@ -691,8 +691,16 @@ current map is ⟨map⟩ ?`. Asked for by the user, 2026-12-10.
    - BUILT: `make ⟨actor⟩ ⟨small/medium/large⟩` (half, its own, twice)
      and `turn ⟨actor⟩ ⟨left/right⟩` (a quarter turn) in Do. Both are the
      lab's, in its Space drawer too. Asked for by the user, 2026-12-10.
-   - OPEN: `turn` rotates the picture. Facing the other way, a picture
-     mirrored, is not a thing the engine has.
+   - BUILT: `face ⟨actor⟩ ⟨left/right⟩` in Do, the block for the stage's
+     Facing: right is as drawn, left is mirrored. `make ⟨size⟩` keeps
+     which way an actor faces.
+   - BUILT: Small, Medium, Large over the palette, between the Toolbox
+     head and the actors, Medium unless said. What is put down next is
+     that many times its kind's size (`STARTER_SIZES`), and the ghost
+     shows it. A starter level's alone. The selection's Size says Large
+     for what it called Big. Asked for by the user, 2026-12-10.
+   - BUILT: a small thing snaps by the quarter tile (specs/BOXES_PLAN.md,
+     "A kind with no box"). In the full lab too.
    - OPEN: undo over the scene does not take back what the card did,
      which is written to an actor's file and not the map's.
    - OPEN: the blocks say "map" and the strip says "scene".

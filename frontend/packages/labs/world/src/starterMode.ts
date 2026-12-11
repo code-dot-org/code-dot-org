@@ -100,6 +100,11 @@ export const STARTER_BLOCKS: ReadonlyArray<{
         type: 'world_turn',
         inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
       },
+      {
+        kind: 'block',
+        type: 'world_face',
+        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
+      },
       'world_do_Health_HealAction',
       'world_do_Health_TakeDamageAction',
       'world_do_Goals_WinTheGameAction',

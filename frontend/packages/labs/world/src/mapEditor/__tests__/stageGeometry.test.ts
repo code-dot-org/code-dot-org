@@ -143,6 +143,41 @@ describe('snapToTile', () => {
     });
   });
 
+  it('lands a small thing with no box on the nearest quarter tile', () => {
+    // 16 square on a 32 grid: a cell's quadrants (8, 24), its middle (16),
+    // its edges and its corners (0, 32).
+    const pebble = {width: 16, height: 16, middle: true} as const;
+    expect(snapToTile({x: 9, y: 22}, TILE, false, pebble)).toEqual({
+      x: 8,
+      y: 24,
+    });
+    expect(snapToTile({x: 17, y: 45}, TILE, false, pebble)).toEqual({
+      x: 16,
+      y: 48,
+    });
+    expect(snapToTile({x: 30, y: 62}, TILE, false, pebble)).toEqual({
+      x: 32,
+      y: 64,
+    });
+  });
+
+  it('quarters only the axis it is small along', () => {
+    // A post 16 wide and a tile tall: by the quarter across, in a cell down.
+    const post = {width: 16, height: 32, middle: true} as const;
+    expect(snapToTile({x: 25, y: 30}, TILE, false, post)).toEqual({
+      x: 24,
+      y: 16,
+    });
+  });
+
+  it('steps a small thing a quarter tile on an arrow', () => {
+    const pebble = {width: 16, height: 16, middle: true} as const;
+    expect(steppedBy({x: 16, y: 16}, TILE, 1, 0, false, pebble)).toEqual({
+      x: 24,
+      y: 16,
+    });
+  });
+
   it('leaves a box alone when freed, like anything else', () => {
     expect(
       snapToTile({x: 33.4, y: 63.6}, TILE, true, {
