@@ -56,6 +56,10 @@ class Ailab < Level
     end
   end
 
+  def self.levels_offering_any_dataset
+    all.select(&:offers_any_dataset?)
+  end
+
   def self.lab2_instructions
     @lab2_instructions ||= JSON.parse(File.read(LAB2_INSTRUCTIONS_PATH))
   end
@@ -166,6 +170,11 @@ class Ailab < Level
     Array(lab2_mode['datasets'])
   end
 
+  # Its dataset picker shows every dataset that is not hidden.
+  def offers_any_dataset?
+    uses_lab2? && mode_dataset_ids.empty?
+  end
+
   def channel_backed?
     super || uses_lab2?
   end
@@ -217,9 +226,8 @@ class Ailab < Level
   # Engineer-owned datasets ship with apps, so only levelbuilder-saved ones are sent. A level that names no dataset lets students choose any.
   private def lab2_stored_datasets
     return [] unless uses_lab2?
-    named_ids = mode_dataset_ids
-    return AilabDatasets.stored_entries if named_ids.empty?
-    named_ids.filter_map {|id| AilabDatasets.stored(id)}
+    return AilabDatasets.stored_entries if offers_any_dataset?
+    mode_dataset_ids.filter_map {|id| AilabDatasets.stored(id)}
   end
 
   private def lab2_mode

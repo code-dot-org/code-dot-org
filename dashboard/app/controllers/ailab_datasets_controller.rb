@@ -6,7 +6,7 @@ class AilabDatasetsController < ApplicationController
   before_action :require_levelbuilder_mode, except: [:csv, :metadata]
   authorize_resource class: false, except: [:csv, :metadata]
   before_action :require_stored_dataset, only: [:edit, :destroy, :csv, :metadata]
-  helper_method :levels_using
+  helper_method :levels_naming, :deletion_blocker
 
   # The files go into the repository, so a very large upload is refused.
   MAX_CSV_BYTES = 5.megabytes
@@ -49,12 +49,13 @@ class AilabDatasetsController < ApplicationController
 
   # DELETE /ailab_datasets/:id
   def destroy
-    name = AilabDatasets.stored(params[:id])['name']
-    if levels_using(params[:id]).any?
-      redirect_to ailab_datasets_path, alert: "#{name} was not deleted because a level uses it."
+    dataset = AilabDatasets.stored(params[:id])
+    blocker = deletion_blocker(dataset)
+    if blocker
+      redirect_to ailab_datasets_path, alert: "#{dataset['name']} was not deleted. #{blocker}"
     else
       AilabDatasets.delete(params[:id])
-      redirect_to ailab_datasets_path, notice: "#{name} was deleted."
+      redirect_to ailab_datasets_path, notice: "#{dataset['name']} was deleted."
     end
   end
 
@@ -68,14 +69,27 @@ class AilabDatasetsController < ApplicationController
     send_dataset_file AilabDatasets.metadata_file(params[:id]), 'application/json'
   end
 
-  private def levels_using(dataset_id)
+  private def levels_naming(dataset_id)
     @levels_by_dataset_id ||= Ailab.levels_by_dataset_id
     @levels_by_dataset_id.fetch(dataset_id, [])
   end
 
+  # Why the dataset cannot be deleted, or nil if it can.
+  private def deletion_blocker(dataset)
+    if levels_naming(dataset['id']).any?
+      'A level names this dataset. Remove it from that level first.'
+    elsif !dataset['isToy'] && levels_offer_any_dataset?
+      'Levels that name no dataset let students choose this one. Hide it from the dataset picker first.'
+    end
+  end
+
+  private def levels_offer_any_dataset?
+    (@levels_offering_any_dataset ||= Ailab.levels_offering_any_dataset).any?
+  end
+
   private def matches_search?(dataset)
     query = params[:q].to_s.strip.downcase
-    searched = [dataset['id'], dataset['name'], *levels_using(dataset['id']).map(&:name)]
+    searched = [dataset['id'], dataset['name'], *levels_naming(dataset['id']).map(&:name)]
     searched.any? {|text| text.downcase.include?(query)}
   end
 
@@ -89,8 +103,8 @@ class AilabDatasetsController < ApplicationController
 
   private def matches_usage_filter?(dataset)
     case params[:usage]
-    when 'used' then levels_using(dataset['id']).any?
-    when 'unused' then levels_using(dataset['id']).empty?
+    when 'used' then levels_naming(dataset['id']).any?
+    when 'unused' then levels_naming(dataset['id']).empty?
     else true
     end
   end

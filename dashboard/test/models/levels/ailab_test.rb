@@ -217,6 +217,17 @@ class AilabTest < ActiveSupport::TestCase
     refute_includes levels.values.flatten, students_choose_level
   end
 
+  test 'levels_offering_any_dataset finds the lab2 levels that name no dataset' do
+    students_choose_level = create(:ailab, uses_lab2: 'true', mode: '{"hideSave": true}')
+    create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["zoo"]}')
+    legacy_level = create(:ailab, mode: '{}')
+
+    levels = Ailab.levels_offering_any_dataset
+    assert_includes levels, students_choose_level
+    refute_includes levels, legacy_level
+    assert levels.all?(&:offers_any_dataset?)
+  end
+
   test 'lab2 level can use a dataset that a levelbuilder saved' do
     with_stored_datasets('birds') do
       level = build(:ailab, uses_lab2: 'true', mode: '{"datasets": ["birds"]}')

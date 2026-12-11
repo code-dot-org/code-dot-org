@@ -5,6 +5,7 @@
 .ailab-dataset-list
   %h1 Saved AI Lab Datasets
   %p= link_to 'Add a dataset with the Dataset Wizard', new_ailab_dataset_path
+  %p A dataset can't be deleted while a level names it or the dataset picker shows it. To delete a dataset the picker shows, hide it from the picker first.
 
   = form_tag ailab_datasets_path, method: :get, class: 'filters' do
     .search
@@ -14,8 +15,8 @@
       = label_tag :picker, 'Dataset picker'
       = select_tag :picker, options_for_select([['All', ''], ['Shown', 'shown'], ['Hidden', 'hidden']], params[:picker])
     %div
-      = label_tag :usage, 'Used by levels'
-      = select_tag :usage, options_for_select([['All', ''], ['Used', 'used'], ['Unused', 'unused']], params[:usage])
+      = label_tag :usage, 'Named by levels'
+      = select_tag :usage, options_for_select([['All', ''], ['Named', 'used'], ['Not named', 'unused']], params[:usage])
     = submit_tag 'Search', name: nil, class: 'btn btn-default'
     - if is_filtered
       = link_to 'Show all datasets', ailab_datasets_path
@@ -31,11 +32,12 @@
           %th Rows
           %th Dataset picker
           %th Files
-          %th Used by
+          %th Named by levels
           %th Actions
       %tbody
         - @datasets.each do |dataset|
-          - levels = levels_using(dataset['id'])
+          - levels = levels_naming(dataset['id'])
+          - blocker = deletion_blocker(dataset)
           %tr
             %td= dataset['id']
             %td= dataset['name']
@@ -47,7 +49,7 @@
               = link_to 'Metadata', dataset['metadataPath']
             %td
               - if levels.empty?
-                No levels
+                None
               - else
                 = safe_join(levels.map {|level| link_to level.name, edit_level_path(level)}, ', ')
             %td
@@ -55,7 +57,8 @@
               = button_to 'Delete',
                 ailab_dataset_path(dataset['id']),
                 method: :delete,
-                disabled: levels.any?,
+                disabled: blocker.present?,
+                title: blocker,
                 class: 'btn btn-danger',
                 form: {style: 'display: inline-block; margin-left: 8px'},
                 data: {confirm: "Delete #{dataset['name']}? This removes its CSV and metadata files."}
