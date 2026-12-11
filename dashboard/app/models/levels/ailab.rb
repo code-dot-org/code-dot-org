@@ -49,6 +49,13 @@ class Ailab < Level
     AilabDatasets.all.pluck('id')
   end
 
+  # The levels whose mode names each dataset, legacy levels included.
+  def self.levels_by_dataset_id
+    all.each_with_object({}) do |level, levels|
+      level.mode_dataset_ids.each {|id| (levels[id] ||= []) << level}
+    end
+  end
+
   def self.lab2_instructions
     @lab2_instructions ||= JSON.parse(File.read(LAB2_INSTRUCTIONS_PATH))
   end
@@ -155,6 +162,10 @@ class Ailab < Level
     JSONValue.value(uses_lab2) == true
   end
 
+  def mode_dataset_ids
+    Array(lab2_mode['datasets'])
+  end
+
   def channel_backed?
     super || uses_lab2?
   end
@@ -206,7 +217,7 @@ class Ailab < Level
   # Engineer-owned datasets ship with apps, so only levelbuilder-saved ones are sent. A level that names no dataset lets students choose any.
   private def lab2_stored_datasets
     return [] unless uses_lab2?
-    named_ids = Array(lab2_mode['datasets'])
+    named_ids = mode_dataset_ids
     return AilabDatasets.stored_entries if named_ids.empty?
     named_ids.filter_map {|id| AilabDatasets.stored(id)}
   end

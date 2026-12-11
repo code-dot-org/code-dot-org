@@ -179,6 +179,136 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "index lists the stored datasets with their files and the levels that use them" do
+    save_dataset('birds', name: 'Backyard Birds', is_toy: true)
+    save_dataset('ants', name: 'Ant Farm')
+    lab2_level = create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["ants"]}')
+    legacy_level = create(:ailab, mode: '{"datasets": ["ants"]}')
+    sign_in create(:levelbuilder)
+    get '/ailab_datasets'
+    assert_response :success
+
+    rows = css_select('tbody tr').map {|row| row.css('td').first(4).map(&:text)}
+    assert_equal [['ants', 'Ant Farm', '2', 'Shown'], ['birds', 'Backyard Birds', '2', 'Hidden']], rows
+    assert_select 'a[href=?]', AilabDatasets.stored('ants')['path'], 'CSV'
+    assert_select 'a[href=?]', AilabDatasets.stored('ants')['metadataPath'], 'Metadata'
+    assert_select 'a[href=?]', '/ailab_datasets/ants/edit', 'Edit'
+    assert_select 'a[href=?]', edit_level_path(lab2_level), lab2_level.name
+    assert_select 'a[href=?]', edit_level_path(legacy_level), legacy_level.name
+  end
+
+  test "index disables Delete for a dataset that a level uses" do
+    save_dataset('birds')
+    save_dataset('ants')
+    create(:ailab, mode: '{"datasets": ["ants"]}')
+    sign_in create(:levelbuilder)
+    get '/ailab_datasets'
+    assert_select 'form[action=?] button[disabled][title=?]', '/ailab_datasets/ants', 'A level names this dataset. Remove it from that level first.', 'Delete'
+    assert_select 'form[action=?] button:not([disabled])[data-confirm^=?]', '/ailab_datasets/birds', 'Delete Birds?', 'Delete'
+  end
+
+  test "index searches dataset IDs, dataset names and the names of the levels that use them" do
+    save_dataset('birds', name: 'Backyard Birds')
+    save_dataset('ants', name: 'Ant Farm')
+    level = create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["ants"]}')
+    sign_in create(:levelbuilder)
+
+    {'BACKYARD' => %w[birds], ' ants ' => %w[ants], level.name => %w[ants], 'whales' => []}.each do |query, ids|
+      get '/ailab_datasets', params: {q: query}
+      assert_equal ids, listed_ids, query
+    end
+    assert_select 'p', 'No datasets match this search.'
+    assert_select 'form[method=get] input[name=q][value=?]', 'whales'
+  end
+
+  test "index filters on the dataset picker and on use by levels" do
+    save_dataset('birds')
+    save_dataset('ants', is_toy: true)
+    save_dataset('cats', is_toy: true)
+    create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["ants"]}')
+    create(:ailab, mode: '{"datasets": ["birds"]}')
+    sign_in create(:levelbuilder)
+
+    {
+      {} => %w[ants birds cats],
+      {picker: 'shown'} => %w[birds],
+      {picker: 'hidden'} => %w[ants cats],
+      {usage: 'used'} => %w[ants birds],
+      {usage: 'unused'} => %w[cats],
+      {picker: 'hidden', usage: 'used'} => %w[ants],
+      {picker: 'shown', usage: 'unused'} => [],
+    }.each do |filters, ids|
+      get '/ailab_datasets', params: filters
+      assert_equal ids, listed_ids, filters.to_s
+    end
+  end
+
+  test "destroy deletes a dataset that no level uses" do
+    save_dataset('birds')
+    sign_in create(:levelbuilder)
+    delete '/ailab_datasets/birds'
+    assert_redirected_to '/ailab_datasets'
+    assert_equal 'Birds was deleted.', flash[:notice]
+    assert_nil AilabDatasets.stored('birds')
+  end
+
+  test "destroy refuses a dataset that a level uses" do
+    save_dataset('birds')
+    create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["birds"]}')
+    sign_in create(:levelbuilder)
+    delete '/ailab_datasets/birds'
+    assert_redirected_to '/ailab_datasets'
+    assert_equal 'Birds was not deleted. A level names this dataset. Remove it from that level first.', flash[:alert]
+    refute_nil AilabDatasets.stored('birds')
+  end
+
+  test "Delete warns about student projects for a dataset the picker shows" do
+    save_dataset('birds')
+    save_dataset('ants', is_toy: true)
+    sign_in create(:levelbuilder)
+    get '/ailab_datasets'
+
+    warning = 'Student projects that chose it in the dataset picker may be lost.'
+    assert_select 'form[action=?] button[data-confirm$=?]', '/ailab_datasets/birds', warning
+    assert_select 'form[action=?] button[data-confirm$=?]', '/ailab_datasets/ants', 'This removes its CSV and metadata files.'
+  end
+
+  test "destroy 404s for a dataset that is not stored" do
+    sign_in create(:levelbuilder)
+    delete '/ailab_datasets/zoo'
+    assert_response :not_found
+  end
+
+  test "index and destroy require a levelbuilder in levelbuilder mode" do
+    save_dataset('birds')
+    get '/ailab_datasets'
+    assert_redirected_to '/users/sign_in'
+    delete '/ailab_datasets/birds'
+    assert_redirected_to '/users/sign_in'
+
+    sign_in create(:teacher)
+    get '/ailab_datasets'
+    assert_response :forbidden
+    delete '/ailab_datasets/birds'
+    assert_response :forbidden
+
+    sign_in create(:levelbuilder)
+    Rails.application.config.stubs(:levelbuilder_mode).returns(false)
+    get '/ailab_datasets'
+    assert_response :forbidden
+    delete '/ailab_datasets/birds'
+    assert_response :forbidden
+    refute_nil AilabDatasets.stored('birds')
+  end
+
+  private def save_dataset(id, name: 'Birds', is_toy: false)
+    AilabDatasets.save(id: id, name: name, is_toy: is_toy, row_count: 2, csv: CSV, metadata: METADATA.merge(name: id))
+  end
+
+  private def listed_ids
+    css_select('tbody tr td:first-child').map(&:text)
+  end
+
   private def upload(text)
     file = @dir.join("upload-#{SecureRandom.hex(4)}.csv")
     file.write(text)
