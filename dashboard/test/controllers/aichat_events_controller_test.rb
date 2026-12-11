@@ -76,6 +76,20 @@ class AichatEventsControllerTest < ActionController::TestCase
     assert_response :forbidden
   end
 
+  test 'internal log_chat_event is forbidden unless the user is a levelbuilder' do
+    internal_context = @valid_params_log_chat_event[:aichatContext].merge(clientType: SharedConstants::AI_CHAT_CLIENT_TYPES[:INTERNAL])
+    internal_params = @valid_params_log_chat_event.merge(aichatContext: internal_context)
+
+    sign_in(@authorized_teacher1)
+    post :log_chat_event, params: internal_params, as: :json
+    assert_response :forbidden
+    sign_out(@authorized_teacher1)
+
+    sign_in(create(:levelbuilder))
+    post :log_chat_event, params: internal_params, as: :json
+    assert_response :success
+  end
+
   test 'authorized teacher has access to log_chat_event' do
     sign_in(@authorized_teacher1)
     post :log_chat_event, params: @valid_params_log_chat_event, as: :json

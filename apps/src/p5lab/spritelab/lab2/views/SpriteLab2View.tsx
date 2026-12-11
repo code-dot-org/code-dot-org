@@ -441,7 +441,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // StudioApp.init) and the AichatContextManager the aiGateway calls read.
   useEffect(() => {
     AichatContextManager.setContext({
-      clientType: AiChatClientTypes.EXPERIMENTAL,
+      clientType: AiChatClientTypes.INTERNAL,
       currentLevelId: currentLevelId ? parseInt(currentLevelId, 10) : null,
       scriptId: scriptId ?? null,
       channelId,
