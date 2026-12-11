@@ -1,20 +1,12 @@
 module Cdo
   # Which database proxy, if any, a process connects through. ActiveRecord and Sequel both use this module to initialize.
   module DatabaseProxy
-    PROXYSQL = 'proxysql'.freeze
     RDSPROXY = 'rdsproxy'.freeze
     NONE = 'none'.freeze # No proxy: connect to the database endpoints directly.
 
-    # The proxy this process uses, reconciled against what is actually installed.
+    # The proxy this process uses.
     def self.selected
-      proxysql_installed = !CDO.db_proxy_admin.nil?
-      proxy = CDO.db_proxy.to_s.strip
-      # An unset `CDO.db_proxy` preserves the current production functionality, rather than silently moving
-      # connections off ProxySQL.
-      proxy = proxysql_installed ? PROXYSQL : NONE if proxy.empty?
-      # ProxySQL serves connections only where the Chef recipe installed it.
-      proxy = NONE if proxy == PROXYSQL && !proxysql_installed
-      proxy
+      CDO.db_proxy.to_s.strip == RDSPROXY ? RDSPROXY : NONE
     end
 
     # Whether this process sends its writes through RDS Proxy. Connection multiplexing is for optimizing connections

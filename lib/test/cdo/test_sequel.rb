@@ -82,19 +82,13 @@ class SequelTest < Minitest::Test
     db&.disconnect
   end
 
-  PROXYSQL_URI = 'mysql://dashboard:not-a-secret@127.0.0.1:6033/dashboard_production'.freeze
-  PEGASUS_PROXYSQL_URI = 'mysql://dashboard:not-a-secret@127.0.0.1:6033/pegasus'.freeze
   RDS_PROXY_WRITER = 'rds-proxy-writer.example.com'.freeze
   DATABASE_WRITER = 'database-writer.example.com'.freeze
 
-  # Stub the settings the writer URIs compose from. `db_proxy_admin` stands in for ProxySQL being installed, which is
-  # what `Cdo::DatabaseProxy` reconciles the configured proxy against.
-  def stub_endpoints(db_proxy:, execution_context: nil, proxysql_installed: false)
+  # Stub the settings the writer URIs compose from.
+  def stub_endpoints(db_proxy:, execution_context: nil)
     CDO.stubs(:db_proxy).returns(db_proxy)
     CDO.stubs(:execution_context).returns(execution_context)
-    CDO.stubs(:db_proxy_admin).returns(proxysql_installed ? 'mysql://admin:not-a-secret@127.0.0.1:6032/' : nil)
-    CDO.stubs(:dashboard_db_writer).returns(PROXYSQL_URI)
-    CDO.stubs(:pegasus_db_writer).returns(PEGASUS_PROXYSQL_URI)
     CDO.stubs(:db_endpoint_proxy_writer).returns(RDS_PROXY_WRITER)
     CDO.stubs(:db_endpoint_proxy_writer_port).returns(3306)
     CDO.stubs(:db_endpoint_writer).returns(DATABASE_WRITER)
@@ -104,16 +98,13 @@ class SequelTest < Minitest::Test
     CDO.stubs(:pegasus_db_name).returns('pegasus')
   end
 
-  def test_dashboard_writer_uri_connects_through_proxysql
-    stub_endpoints(db_proxy: 'proxysql', proxysql_installed: true)
-    assert_equal PROXYSQL_URI, Cdo::Sequel.dashboard_writer_uri
-  end
-
-  # ProxySQL is installed by a Chef recipe, so a stack can name it before the recipe has run, or on a host that never
-  # runs it at all. Composing its URI anyway would point Sequel at a listener that is not there.
-  def test_dashboard_writer_uri_falls_back_when_proxysql_is_not_installed
-    stub_endpoints(db_proxy: 'proxysql', proxysql_installed: false)
-    assert_equal DATABASE_WRITER, URI.parse(Cdo::Sequel.dashboard_writer_uri).host
+  # A stack's `db_proxy` secret can still name ProxySQL, which no longer exists.
+  def test_dashboard_writer_uri_connects_directly_unless_rds_proxy_is_configured
+    [nil, '', 'proxysql'].each do |db_proxy|
+      stub_endpoints(db_proxy: db_proxy, execution_context: :web_application)
+      assert_equal DATABASE_WRITER, URI.parse(Cdo::Sequel.dashboard_writer_uri).host,
+        "db_proxy #{db_proxy.inspect} must connect directly to the database writer endpoint"
+    end
   end
 
   def test_dashboard_writer_uri_connects_through_rds_proxy_from_the_web_application
@@ -121,8 +112,6 @@ class SequelTest < Minitest::Test
     assert_equal RDS_PROXY_WRITER, URI.parse(Cdo::Sequel.dashboard_writer_uri).host
   end
 
-  # Active Job workers run on the `daemon` instance, which has never had ProxySQL installed, so they have always
-  # connected directly to the cluster's writer endpoint.
   def test_dashboard_writer_uri_connects_directly_from_every_other_process
     [nil, :active_job_worker].each do |context|
       stub_endpoints(db_proxy: 'rdsproxy', execution_context: context)
@@ -139,11 +128,6 @@ class SequelTest < Minitest::Test
       assert_equal '/dashboard_production', uri.path
       assert_equal 'writer', uri.user
     end
-  end
-
-  def test_pegasus_writer_uri_connects_through_proxysql
-    stub_endpoints(db_proxy: 'proxysql', proxysql_installed: true)
-    assert_equal PEGASUS_PROXYSQL_URI, Cdo::Sequel.pegasus_writer_uri
   end
 
   def test_pegasus_writer_uri_connects_through_rds_proxy_only_from_the_web_application
