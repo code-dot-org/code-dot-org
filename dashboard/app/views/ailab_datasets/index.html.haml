@@ -54,12 +54,12 @@
               - else
                 = safe_join(levels.map {|level| link_to level.name, edit_level_path(level)}, ', ')
             %td
-              = link_to 'Edit', edit_ailab_dataset_path(dataset['id']), class: 'btn btn-default'
-              = button_to 'Delete',
-                ailab_dataset_path(dataset['id']),
-                method: :delete,
-                disabled: blocker.present?,
-                title: blocker,
-                class: 'btn btn-danger',
-                form: {style: 'display: inline-block; margin-left: 8px'},
-                data: {confirm: "Delete #{dataset['name']}? This removes its CSV and metadata files.#{picker_warning}"}
+              .actions
+                = link_to 'Edit', edit_ailab_dataset_path(dataset['id']), class: 'btn btn-default'
+                = button_to 'Delete',
+                  ailab_dataset_path(dataset['id']),
+                  method: :delete,
+                  disabled: blocker.present?,
+                  title: blocker,
+                  class: 'btn btn-danger',
+                  data: {confirm: "Delete #{dataset['name']}? This removes its CSV and metadata files.#{picker_warning}"}

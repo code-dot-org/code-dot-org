@@ -260,4 +260,10 @@ table.checkboxes {
     color: var(--text-neutral-secondary);
     font-weight: var(--font-weight-semi-bold);
   }
+
+  .actions {
+    display: flex;
+    gap: var(--spacing-p-xs);
+    align-items: center;
+  }
 }
