@@ -618,11 +618,38 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      has no way to it and back.
    - BUILT: words for numbers. A card verb may list settings, each a
      value of the actor chosen from a short list on the held verb's line.
-     Chases has one, its speed: slow, medium, fast (0.5, 1, 1.5), fast
-     being the rule's own. Taking the verb away takes the value. Asked
-     for by the user, 2026-12-10.
-   - OPEN: no other verb has a setting yet (walking speed, jump height,
-     health).
+     Taking the verb away takes the value. Asked for by the user,
+     2026-12-10.
+   - BUILT, 2026-12-11: the words are the rule's, and the rule says which
+     of its blocks are simple. Asked for by the user: one flag, and
+     gravity's settings on the card and as blocks alike.
+     - In `scripts/rules`, an event, a block or a property may say
+       `simple: true`, and a number property may say `words`, its values
+       by name in order. Both are kept in the rule's document and in its
+       rows' `data`, which Blockly saves with the block, so an edited rule
+       keeps them.
+     - A worded property has a block of its words, `⟨high ▾⟩`, reporting
+       the number.
+     - A starter level's drawers take every held rule's simple members
+       after their own: events under When, actions and settings under Do,
+       questions and a simple true-or-false property under Control. A
+       socket that takes an actor starts on `subject actor`; a worded
+       setting starts on its default's word.
+     - A card verb names a setting by rule and property (`settingsFrom`);
+       its words, its default and its setter are read from the project's
+       copy of the rule. A project without the rule offers no list.
+     - Marked: Gravity's `starts falling`, `stops falling`, `is on the
+ground?`, `falling`, `Invert Gravity`, and `gravity scale` (slow 0.5,
+       medium 1, fast 2); Jumping's `jumps`, `can jump?`, `make ⟨actor⟩
+jump`, `jump strength` (low 3.5, medium 5, high 6) and `jumps
+allowed` (once, twice, three times); Steering's `chase speed` (slow
+       0.5, medium 1, fast 1.5).
+     - On the card: Chases' Speed, Falls' Speed, and Walks and jumps'
+       Jump and Jumps.
+   - OPEN: a simple block says what its rule says: "set gravity scale of",
+     "Invert Gravity", "get falling of". A rule cannot yet give a simple
+     block words of its own.
+   - OPEN: no other rule is marked yet: walking speed, health, patrolling.
    - BUILT: the game's card, with Has a score and the two endings.
      See "The game's card".
    - OPEN: Shoots. It asks what to shoot, which wants a sentence of its
@@ -690,26 +717,19 @@ collected?`, `has health remaining?`). Asked for by the user,
 current map is ⟨map⟩ ?`. Asked for by the user, 2026-12-10.
    - BUILT: a fourth drawer, Look, between Do and Control, and a Look
      category after Actor in the full lab (`engine/rules/looks`). Asked for
-     by the user, 2026-12-10 and 2026-12-11.
-     - Size: `make ⟨actor⟩ ⟨small/medium/large⟩` (half, its own, twice),
-       `grow ⟨actor⟩` and `shrink ⟨actor⟩` (a quarter bigger, and back),
-       `make ⟨actor⟩ the same size as ⟨actor⟩`.
-     - Turning: `turn ⟨actor⟩ ⟨left/right⟩` (a quarter turn), `turn
+     by the user, 2026-12-10 and 2026-12-11. - Size: `make ⟨actor⟩ ⟨small/medium/large⟩` (half, its own, twice),
+     `grow ⟨actor⟩` and `shrink ⟨actor⟩` (a quarter bigger, and back),
+     `make ⟨actor⟩ the same size as ⟨actor⟩`. - Turning: `turn ⟨actor⟩ ⟨left/right⟩` (a quarter turn), `turn
 ⟨actor⟩ toward ⟨up/down/left/right⟩` (pointing that way whatever way
-       it pointed), `turn ⟨actor⟩ the same direction as ⟨actor⟩`.
-     - Facing: `face ⟨actor⟩ ⟨left/right⟩` (the stage's Facing: right as
-       drawn, left mirrored), `face ⟨actor⟩ the same way as ⟨actor⟩`.
-     - Questions: `⟨actor⟩ is ⟨small/medium/large⟩ ?`, `⟨actor⟩ is turned
+     it pointed), `turn ⟨actor⟩ the same direction as ⟨actor⟩`. - Facing: `face ⟨actor⟩ ⟨left/right⟩` (the stage's Facing: right as
+     drawn, left mirrored), `face ⟨actor⟩ the same way as ⟨actor⟩`. - Questions: `⟨actor⟩ is ⟨small/medium/large⟩ ?`, `⟨actor⟩ is turned
 ⟨up/down/left/right⟩ ?` (to the nearest quarter turn), `⟨actor⟩ is
-facing ⟨left/right⟩ ?`.
-     - Size is a range when asked, since grow and shrink leave sizes no word
-       names: large is large's size or bigger, small is small's or smaller,
-       medium is everything between.
-     - Each acts on the actor's own transform, so size keeps facing, facing
-       keeps size, and a carried actor is asked about itself. The size words
-       are against the actor's scale, not its kind's.
-     - In the starter drawer each starts on `subject actor`, and a copy
-       from another on `object actor`.
+facing ⟨left/right⟩ ?`. - Size is a range when asked, since grow and shrink leave sizes no word
+     names: large is large's size or bigger, small is small's or smaller,
+     medium is everything between. - Each acts on the actor's own transform, so size keeps facing, facing
+     keeps size, and a carried actor is asked about itself. The size words
+     are against the actor's scale, not its kind's. - In the starter drawer each starts on `subject actor`, and a copy
+     from another on `object actor`.
    - BUILT: Small, Medium, Large over the palette, between the Toolbox
      head and the actors, Medium unless said. What is put down next is
      that many times its kind's size (`STARTER_SIZES`), and the ghost

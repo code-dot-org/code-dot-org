@@ -759,7 +759,11 @@ const EMPTY_BY_NATURE = new Set([
   'vectors',
 ]);
 
-function property(ruleName, traitId, {name, type, value: initial, readonly}) {
+function property(
+  ruleName,
+  traitId,
+  {name, type, value: initial, readonly, simple, words},
+) {
   const exportName = `${PASCAL(name)}Property`;
   const key = `${RULE_SLUG(ruleName)}_${exportName}`;
   // A world property belongs to the rule and has nobody to name, so its blocks
@@ -786,6 +790,11 @@ function property(ruleName, traitId, {name, type, value: initial, readonly}) {
           : type === 'point'
             ? {value: initial?.x ?? 0, valueY: initial?.y ?? 0}
             : {value: String(initial ?? '')}),
+      // Offered in a starter level's drawers, and the words a learner picks
+      // its value by there and on the card (specs/STARTER_MODE_PLAN.md).
+      // After the value, where reading the rule back puts them.
+      ...(simple ? {simple: true} : {}),
+      ...(words ? {words} : {}),
     },
     /** `get <name> of <subject>` — for everything but a point. */
     of: who => withInputs({type: `world_get_${key}`}, {...subject(who)}),
@@ -853,7 +862,7 @@ function property(ruleName, traitId, {name, type, value: initial, readonly}) {
  * written down twice.
  */
 function declareBlock(ruleSlug, into, variables, spec, scoped) {
-  const {returns = 'number', description, say, body} = spec;
+  const {returns = 'number', description, say, body, simple} = spec;
   const params = say.filter(part => typeof part !== 'string');
   const refs = {};
   params.forEach(part => {
@@ -888,6 +897,7 @@ function declareBlock(ruleSlug, into, variables, spec, scoped) {
       ...(description ? {description} : {}),
       ...(reports ? {returns} : {}),
       ...(does ? {body: does} : {}),
+      ...(simple ? {simple: true} : {}),
     },
   });
 
@@ -924,7 +934,7 @@ function declareBlock(ruleSlug, into, variables, spec, scoped) {
  * The emit's type is built from the event's wording, exactly as the hat's is —
  * one declaration, so raising an event a rule declares needs no string.
  */
-function declareEvent(rule, ruleSlug, into, say, scope, variables) {
+function declareEvent(rule, ruleSlug, into, say, scope, variables, opts = {}) {
   // AS MANY VALUES AS THE SIGNATURE NAMES. This used to refuse a second value
   // that was not a set of choices, because the transport was a single
   // `eventValue` and a second name would have been a second name for the same
@@ -944,7 +954,9 @@ function declareEvent(rule, ruleSlug, into, say, scope, variables) {
     }
     return {kind: 'param', type: part.type, var: id};
   });
-  into.push({member: {kind: 'event', parts}});
+  into.push({
+    member: {kind: 'event', parts, ...(opts.simple ? {simple: true} : {})},
+  });
   const wording = say
     .filter(part => typeof part === 'string')
     .join(' ')
@@ -1022,8 +1034,16 @@ export function defineRule({name, ability, header, purpose}) {
      * Declared on the RULE it is the world's — raised once, handled with no
      * actor. Declared under a trait it is that subject's.
      */
-    event(say) {
-      return declareEvent(rule, ruleSlug, declared, say, 'world', variables);
+    event(say, opts) {
+      return declareEvent(
+        rule,
+        ruleSlug,
+        declared,
+        say,
+        'world',
+        variables,
+        opts,
+      );
     },
 
     /**
@@ -1168,8 +1188,16 @@ export function defineRule({name, ability, header, purpose}) {
         /** A block this trait adds, asked OF whatever elected it. */
         block: spec => declareBlock(ruleSlug, members, variables, spec, true),
         /** An event about whatever elected this trait. */
-        event(say) {
-          return declareEvent(rule, ruleSlug, members, say, 'actor', variables);
+        event(say, opts) {
+          return declareEvent(
+            rule,
+            ruleSlug,
+            members,
+            say,
+            'actor',
+            variables,
+            opts,
+          );
         },
         /** Runs once a frame for each subject that has this trait. */
         step(stepName, phase, body) {

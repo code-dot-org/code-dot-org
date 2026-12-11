@@ -9,6 +9,8 @@
 // (`ruleKeyRows`). A rule written in `define rule` rows cannot be read.
 
 import {
+  marksData,
+  marksOf,
   readMember,
   writeMember,
   type ActorMember,
@@ -26,6 +28,10 @@ export interface RuleProperty {
   value?: unknown;
   /** …and a vector's second half, which the block holds in a field of its own. */
   valueY?: unknown;
+  /** Offered in a starter level's drawers (specs/STARTER_MODE_PLAN.md). */
+  simple?: true;
+  /** A number's values by the words a starter level picks them by. */
+  words?: Record<string, number>;
 }
 
 /**
@@ -117,7 +123,7 @@ function bodyOf(row: Block): Block | undefined | false {
 function readProperty(row: Block): RuleProperty | undefined {
   const fields = fieldsOf(row);
   if (
-    !only(row, ['type', 'fields', 'next']) ||
+    !only(row, ['type', 'fields', 'data', 'next']) ||
     !Object.keys(fields).every(key =>
       ['TYPE', 'ACCESS', 'NAME', 'DEFAULT', 'DEFAULT_Y'].includes(key),
     ) ||
@@ -136,11 +142,13 @@ function readProperty(row: Block): RuleProperty | undefined {
     access: fields.ACCESS ?? 'writable',
     ...('DEFAULT' in fields ? {value: fields.DEFAULT} : {}),
     ...('DEFAULT_Y' in fields ? {valueY: fields.DEFAULT_Y} : {}),
+    ...marksOf(row),
   };
 }
 
 const writeProperty = (property: RuleProperty): Block => ({
   type: PROPERTY,
+  ...marksData({simple: property.simple, words: property.words}),
   fields: {
     TYPE: property.type,
     ACCESS: property.access,

@@ -160,7 +160,10 @@ rule.block({
 /** Who to go after. Empty until something says, which is the usual first frame. */
 const quarry = chases.actor('actor to chase');
 /** How fast, in units per second — `1.5` is a brisk walk. */
-const chaseSpeed = chases.number('chase speed', 1.5);
+const chaseSpeed = chases.number('chase speed', 1.5, {
+  simple: true,
+  words: {slow: 0.5, medium: 1, fast: 1.5},
+});
 /**
  * How close is close enough, in pixels.
  *

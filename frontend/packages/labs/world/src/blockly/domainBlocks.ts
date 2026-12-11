@@ -3589,6 +3589,43 @@ const defineGetPropertyBlock = (property: PropertyMeta) => {
   });
 };
 
+/** The words block of a property that has words: `⟨high ▾⟩`. */
+export const wordsBlockType = (property: PropertyMeta): string =>
+  `world_words_${memberKey(property.ref)}`;
+
+/**
+ * A number by the words its property declares (`PropertyMeta.words`): a
+ * dropdown that reports the number its word stands for. It goes in the
+ * property's own setter in a starter level, where `set jump strength of
+ * ⟨Hero⟩ to ⟨high⟩` is said without a number.
+ */
+const defineWordsBlock = (property: PropertyMeta) =>
+  defineBlock({
+    type: wordsBlockType(property),
+    message0: '%1',
+    args0: [
+      {
+        type: 'field_dropdown',
+        name: 'WORD',
+        options: (property.words ?? []).map(
+          ([word, value]): [string, string] => [word, String(value)],
+        ),
+      },
+    ],
+    output: 'Number',
+    style: 'math_blocks',
+    tooltip: `A ${property.name}, in words.`,
+    generator: {
+      javascript(block) {
+        const value = Number(block.getFieldValue('WORD'));
+        return [String(Number.isFinite(value) ? value : 0), Order.ATOMIC] as [
+          string,
+          number,
+        ];
+      },
+    },
+  });
+
 /**
  * What a list plugs into — Blockly's own name, so the core literal fits.
  *
@@ -10447,6 +10484,101 @@ const RULE_HAND_BLOCKS = new Map<string, string[]>([
   ],
 ]);
 
+/** A drawer entry: a block by its type, or with what its sockets start with. */
+export type DrawerItem =
+  | string
+  | {kind: 'block'; type: string; inputs: Record<string, object>};
+
+/** The value a worded setting starts on: its default's word, else the first. */
+const startingWord = (property: PropertyMeta): number => {
+  const words = property.words ?? [];
+  const held = Number(property.default);
+  return (words.find(([, value]) => value === held) ?? words[0])[1];
+};
+
+/** `subject actor`, which the game's code says in place of `this actor`. */
+const SUBJECT = {shadow: {type: 'world_subject_actor'}};
+
+/**
+ * What the rules mark simple, by the starter drawer each belongs in: events
+ * under When, actions and settings under Do, questions under Control. A
+ * socket that takes an actor starts on `subject actor`; a setting's value
+ * starts on its words, where it has them.
+ */
+export function simpleBlocksOf(rules: readonly RuleMeta[]): {
+  when: DrawerItem[];
+  do: DrawerItem[];
+  control: DrawerItem[];
+} {
+  const when: DrawerItem[] = [];
+  const doing: DrawerItem[] = [];
+  const control: DrawerItem[] = [];
+  const subjectOf = (scope: MemberScope): Record<string, object> =>
+    scope === 'world' ? {} : {ACTOR: SUBJECT};
+  const item = (type: string, inputs: Record<string, object>): DrawerItem =>
+    Object.keys(inputs).length ? {kind: 'block', type, inputs} : type;
+  for (const rule of rules) {
+    for (const event of rule.events) {
+      if (event.simple) {
+        when.push(eventBlockType(event));
+      }
+    }
+    for (const action of rule.actions) {
+      if (!action.simple) {
+        continue;
+      }
+      const sockets = Object.fromEntries(
+        action.params
+          .filter(param => param.type === 'actor')
+          .map(param => [
+            action.params.length === 1 ? 'VALUE' : param.name.toUpperCase(),
+            SUBJECT,
+          ]),
+      );
+      doing.push(
+        item(callBlockType(action), {...subjectOf(action.scope), ...sockets}),
+      );
+    }
+    for (const property of rule.properties) {
+      if (!property.simple) {
+        continue;
+      }
+      if (isSettable(property)) {
+        doing.push(
+          item(setPropertyBlockType(memberKey(property.ref)), {
+            ...subjectOf(property.scope),
+            ...(property.words?.length
+              ? {
+                  VALUE: {
+                    shadow: {
+                      type: wordsBlockType(property),
+                      fields: {WORD: String(startingWord(property))},
+                    },
+                  },
+                }
+              : {}),
+          }),
+        );
+      } else if (property.type === 'boolean' && isGettable(property)) {
+        control.push(
+          item(
+            getPropertyBlockType(memberKey(property.ref)),
+            subjectOf(property.scope),
+          ),
+        );
+      }
+    }
+    for (const query of rule.queries) {
+      if (query.simple && query.ref.exportName !== '') {
+        control.push(
+          item(queryBlockType(memberKey(query.ref)), subjectOf(query.scope)),
+        );
+      }
+    }
+  }
+  return {when, do: doing, control};
+}
+
 // A rule's category: its hand-authored blocks, the generated set/get property
 // blocks, the generated query reporters, the generated action blocks, then the
 // generated event hats. A rule with none of these is dropped.
@@ -11331,6 +11463,11 @@ function generateRulePalette(
         const getBlock = defineGetPropertyBlock(property);
         blocks.push(getBlock);
         propTypes.push(getBlock.type);
+      }
+      if (property.words?.length) {
+        const words = defineWordsBlock(property);
+        blocks.push(words);
+        propTypes.push(words.type);
       }
     }
     for (const query of rule.queries) {

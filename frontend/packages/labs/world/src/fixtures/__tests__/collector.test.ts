@@ -85,6 +85,45 @@ describe('Collector', () => {
     expect(highest).toBeLessThan(floor - 8);
   }, 60000);
 
+  it('sets how high the Hero jumps by a worded block in the game’s code', async () => {
+    let source = withStarterVerb(COLLECTOR_SOURCE, HERO, 'platformer-controls');
+    source = editScreen(source, GAME, held => ({
+      ...held,
+      blocks: {
+        blocks: {
+          languageVersion: 0,
+          blocks: [
+            {
+              type: 'world_on_Space_CreatedEvent',
+              fields: {SUBJECT: refAt(source, 'actors/hero')},
+              next: {
+                block: {
+                  type: 'world_set_Jumping_JumpStrengthProperty',
+                  inputs: {
+                    ACTOR: {block: {type: 'world_subject_actor'}},
+                    VALUE: {
+                      block: {
+                        type: 'world_words_Jumping_JumpStrengthProperty',
+                        fields: {WORD: '6'},
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+      },
+    }));
+    const {world, modules} = await compileProject(projectFiles(source));
+    world.tick(1 / 60);
+    const jumping = modules['rules/jump'] as unknown as {
+      JumpStrengthProperty: never;
+    };
+    const hero = [...world.actors].find(actor => actor.id === 'hero')!;
+    expect(hero.get(jumping.JumpStrengthProperty)).toBe(6);
+  }, 60000);
+
   it('scores by a stack in the game’s code, and not without one', async () => {
     let source = withStarterVerb(COLLECTOR_SOURCE, HERO, 'collects');
     source = withStarterVerb(source, target('gem', 'Gem'), 'can-be-collected');

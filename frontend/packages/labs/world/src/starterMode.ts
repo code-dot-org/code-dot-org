@@ -162,8 +162,21 @@ export const STARTER_BLOCKS: ReadonlyArray<{
   },
 ];
 
-/** One thing a starter level's card can give an actor, or the game. */
-/** One thing a held verb can be set to: a value of the actor, from a short list. */
+/**
+ * One thing a held verb can be set to: a number property of a rule, by the
+ * words the rule gives it (`words` on the property, `scripts/rules`). The
+ * same words are the property's simple block.
+ */
+export interface StarterVerbSettingSpec {
+  /** What the list is called: "Speed". */
+  label: string;
+  /** The rule, by name: "Steering". */
+  rule: string;
+  /** Its property, by name: "chase speed". */
+  property: string;
+}
+
+/** A setting as the card offers it, read from the project's rule. */
 export interface StarterVerbSetting {
   /** What the list is called: "Speed". */
   label: string;
@@ -184,7 +197,7 @@ export interface StarterVerbSpec {
   /** What it asks, for one that asks. */
   question?: string;
   /** What a held one can be set to, each a list on its line of the card. */
-  settings?: readonly StarterVerbSetting[];
+  settingsFrom?: readonly StarterVerbSettingSpec[];
   /** One line more, for whoever is choosing. */
   about: string;
   /** The rule demo that shows it (`rules/demos`), by stock rule id. */
@@ -211,12 +224,19 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   {
     id: 'platformer-controls',
     sentence: 'Walks and jumps',
+    settingsFrom: [
+      {label: 'Jump', rule: 'Jumping', property: 'jump strength'},
+      {label: 'Jumps', rule: 'Jumping', property: 'jumps allowed'},
+    ],
     about: 'Left and right to walk. Space to jump.',
     demo: 'jump',
   },
   {
     id: 'falls',
     sentence: 'Falls',
+    settingsFrom: [
+      {label: 'Speed', rule: 'Gravity', property: 'gravity scale'},
+    ],
     about: 'It drops until something solid stops it.',
     demo: 'gravity',
   },
@@ -249,18 +269,7 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     sentence: 'Chases',
     told: whom => `Chases ${whom}`,
     question: 'Chases whom?',
-    settings: [
-      {
-        label: 'Speed',
-        setter: 'world_set_Steering_ChaseSpeedProperty',
-        choices: [
-          {name: 'slow', value: 0.5},
-          {name: 'medium', value: 1},
-          {name: 'fast', value: 1.5},
-        ],
-        unset: 1.5,
-      },
-    ],
+    settingsFrom: [{label: 'Speed', rule: 'Steering', property: 'chase speed'}],
     about: 'It goes after somebody. You say who.',
     demo: 'steering',
   },
@@ -311,3 +320,36 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'goals',
   },
 ];
+
+/** A drawer entry's block type. */
+const typeOfItem = (item: string | {type: string}): string =>
+  typeof item === 'string' ? item : item.type;
+
+/**
+ * The starter drawers with the blocks the project's rules mark simple added
+ * after each drawer's own: events under When, actions and settings under Do,
+ * questions under Control. One a drawer lists already is not listed twice.
+ */
+export function withSimpleBlocks<Item extends string | {type: string}>(
+  drawers: ReadonlyArray<{name: string; blocks: ReadonlyArray<Item>}>,
+  simple: {
+    when: readonly Item[];
+    do: readonly Item[];
+    control: readonly Item[];
+  },
+): ReadonlyArray<{name: string; blocks: ReadonlyArray<Item>}> {
+  const extra: Record<string, readonly Item[]> = {
+    When: simple.when,
+    Do: simple.do,
+    Control: simple.control,
+  };
+  return drawers.map(drawer => {
+    const held = new Set(drawer.blocks.map(typeOfItem));
+    const more = (extra[drawer.name] ?? []).filter(
+      item => !held.has(typeOfItem(item)),
+    );
+    return more.length
+      ? {...drawer, blocks: [...drawer.blocks, ...more]}
+      : drawer;
+  });
+}

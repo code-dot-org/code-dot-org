@@ -176,6 +176,8 @@ export interface ActorMember {
   /** What a block reports, by its type; absent for one that does something. */
   returns?: string;
   body?: Block;
+  /** Offered in a starter level's drawers (specs/STARTER_MODE_PLAN.md). */
+  simple?: true;
 }
 
 const ROOT = 'world_actor';
@@ -471,6 +473,52 @@ const isPart = (part: unknown): part is ActorMemberPart =>
       typeof part.var === 'string'));
 
 /**
+ * What a rule says of a member or a property beyond its row's fields: that
+ * it is simple, and the words a number is picked by
+ * (specs/STARTER_MODE_PLAN.md). Kept in the row's `data`, which Blockly
+ * saves and loads with the block, so no block needs a field for them.
+ */
+export interface RowMarks {
+  simple?: true;
+  words?: Record<string, number>;
+}
+
+/** The marks a row's `data` holds; none for a row with none, or with other data. */
+export function marksOf(row: Block): RowMarks {
+  if (typeof row.data !== 'string') {
+    return {};
+  }
+  try {
+    const held = JSON.parse(row.data) as unknown;
+    if (!isObject(held)) {
+      return {};
+    }
+    const words = isObject(held.words)
+      ? Object.fromEntries(
+          Object.entries(held.words).filter(
+            (pair): pair is [string, number] => typeof pair[1] === 'number',
+          ),
+        )
+      : undefined;
+    return {
+      ...(held.simple === true ? {simple: true as const} : {}),
+      ...(words && Object.keys(words).length ? {words} : {}),
+    };
+  } catch {
+    return {};
+  }
+}
+
+/** A row's `data` for its marks, or nothing to write. */
+export function marksData(marks: RowMarks): {data?: string} {
+  const said = {
+    ...(marks.simple ? {simple: true} : {}),
+    ...(marks.words ? {words: marks.words} : {}),
+  };
+  return Object.keys(said).length ? {data: JSON.stringify(said)} : {};
+}
+
+/**
  * `define block` or `define event` as data, or nothing for one the data
  * cannot hold whole: a row with anything the data has no key for, or a
  * block that reports a value unless `reports` allows one. An actor cannot
@@ -499,16 +547,17 @@ export function readMember(
   }
   const id = typeof row.id === 'string' ? row.id : `${kind}-${made}`;
   const parts = state.parts.map(part => ({...part}));
+  const simple = marksOf(row).simple ? {simple: true as const} : {};
   if (kind === 'event') {
-    return only(row, ['type', 'extraState', 'next'])
-      ? {id, kind, parts}
+    return only(row, ['type', 'extraState', 'data', 'next'])
+      ? {id, kind, parts, ...simple}
       : undefined;
   }
   const fields = fieldsOf(row);
   const inputs = isObject(row.inputs) ? row.inputs : {};
   const body = inSocket(inputs.DO);
   if (
-    !only(row, ['type', 'fields', 'extraState', 'inputs', 'next']) ||
+    !only(row, ['type', 'fields', 'extraState', 'inputs', 'data', 'next']) ||
     !Object.keys(fields).every(key =>
       ['RETURNS', 'DESCRIPTION', 'ACCESS'].includes(key),
     ) ||
@@ -532,6 +581,7 @@ export function readMember(
       ? {returns: fields.RETURNS}
       : {}),
     ...(body ? {body} : {}),
+    ...simple,
   };
 }
 
@@ -559,12 +609,14 @@ export function memberName(contents: string | undefined, id: string): string {
 /** The row a member stands for. */
 export function writeMember(member: ActorMember): Block {
   const extraState = {parts: member.parts};
+  const marks = marksData({simple: member.simple});
   if (member.kind === 'event') {
-    return {type: MEMBER_ROWS.event, id: member.id, extraState};
+    return {type: MEMBER_ROWS.event, id: member.id, extraState, ...marks};
   }
   return {
     type: MEMBER_ROWS.block,
     id: member.id,
+    ...marks,
     fields: {
       RETURNS: member.returns ?? 'none',
       DESCRIPTION: member.description ?? '',

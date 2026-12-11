@@ -125,6 +125,10 @@ export interface PropertyMeta {
   /** The trait that owns an actor-scoped property (absent for world-scoped). */
   readonly ownerTraitId?: string;
   readonly ref: MemberRef;
+  /** Offered in a starter level's drawers (specs/STARTER_MODE_PLAN.md). */
+  readonly simple?: boolean;
+  /** A number's values by the words a starter level picks them by, in order. */
+  readonly words?: ReadonlyArray<readonly [string, number]>;
 }
 
 /**
@@ -172,6 +176,8 @@ export interface EditorParam {
 }
 
 export interface ActionMeta {
+  /** Offered in a starter level's drawers (specs/STARTER_MODE_PLAN.md). */
+  readonly simple?: boolean;
   readonly id: string;
   readonly name: string;
   readonly params: readonly EditorParam[];
@@ -195,6 +201,8 @@ export interface ActionMeta {
 }
 
 export interface QueryMeta {
+  /** Offered in a starter level's drawers (specs/STARTER_MODE_PLAN.md). */
+  readonly simple?: boolean;
   readonly id: string;
   readonly name: string;
   readonly returns?: PropertyType;
@@ -209,6 +217,8 @@ export interface QueryMeta {
 }
 
 export interface EventMeta {
+  /** Offered in a starter level's drawers (specs/STARTER_MODE_PLAN.md). */
+  readonly simple?: boolean;
   readonly id: string;
   readonly name: string;
   readonly ref: MemberRef;
@@ -319,6 +329,20 @@ export interface RuleMeta {
   readonly queries: readonly QueryMeta[];
   readonly events: readonly EventMeta[];
   readonly steps: readonly StepMeta[];
+}
+
+/** A number's words as a document holds them, numbers only, in order. */
+function wordsOf(
+  words: unknown,
+): ReadonlyArray<readonly [string, number]> | undefined {
+  if (!words || typeof words !== 'object' || Array.isArray(words)) {
+    return undefined;
+  }
+  const pairs = Object.entries(words as Record<string, unknown>).filter(
+    (pair): pair is [string, number] =>
+      typeof pair[1] === 'number' && Number.isFinite(pair[1]),
+  );
+  return pairs.length ? pairs : undefined;
 }
 
 /**
@@ -687,6 +711,8 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
       scope: ownerTraitId ? ownerSubject : 'world',
       ownerTraitId,
       ref: ref(`${pascal(name)}Property`),
+      ...(property.simple ? {simple: true} : {}),
+      ...(wordsOf(property.words) ? {words: wordsOf(property.words)} : {}),
     });
   };
 
@@ -729,6 +755,7 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
     events.push({
       id: slug(name),
       name,
+      ...(member.simple ? {simple: true} : {}),
       ref: ref(`${pascal(name)}Event`),
       scope: ownerTraitId ? ownerSubject : 'world',
       ...(ownerTraitId ? {ownerTraitId} : {}),
@@ -772,6 +799,7 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
       description: member.description || undefined,
       scope: (ownerTraitId ? ownerSubject : 'world') as MemberScope,
       ownerTraitId,
+      ...(member.simple ? {simple: true} : {}),
     };
     if (returns && returns !== 'none' && QUERY_RETURN_TYPES.has(returns)) {
       queries.push({

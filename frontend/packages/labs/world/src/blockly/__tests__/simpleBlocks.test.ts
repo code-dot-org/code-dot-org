@@ -1,0 +1,145 @@
+// What a rule marks simple, and the words it gives a number: read from the
+// project's rule, offered in a starter level's drawers and on its card.
+
+import * as Blockly from 'blockly/core';
+import {javascriptGenerator} from 'blockly/javascript';
+import {describe, expect, it} from 'vitest';
+
+import {importRules} from '../../actors/enhance/actorPatch';
+import {EMPTY_APP_PROJECT} from '../../fixtures/scenarios';
+import {resolveSetting, settingSetter} from '../../mapEditor/starterVerbs';
+import {projectFiles} from '../../runtime/projectFiles';
+import {STARTER_BLOCKS, withSimpleBlocks} from '../../starterMode';
+import {buildDomainPalette, simpleBlocksOf} from '../domainBlocks';
+import {projectRuleMetas} from '../projectModules';
+
+const SOURCE = importRules(EMPTY_APP_PROJECT, ['Gravity', 'Jumping']);
+const RULES = projectRuleMetas(projectFiles(SOURCE));
+
+const typeOf = (item: string | {type: string}) =>
+  typeof item === 'string' ? item : item.type;
+
+describe('a rule’s simple members', () => {
+  it('are read from the project’s rule, words in order', () => {
+    const gravity = RULES.find(rule => rule.name === 'Gravity')!;
+    const scale = gravity.properties.find(p => p.name === 'gravity scale')!;
+    expect(scale.simple).toBe(true);
+    expect(scale.words).toEqual([
+      ['slow', 0.5],
+      ['medium', 1],
+      ['fast', 2],
+    ]);
+    expect(gravity.events.find(e => e.name === 'starts falling')?.simple).toBe(
+      true,
+    );
+    expect(
+      gravity.properties.find(p => p.name === 'amount of gravity')?.simple,
+    ).toBeUndefined();
+  });
+
+  it('are gathered by the drawer each belongs in', () => {
+    const simple = simpleBlocksOf(RULES);
+    expect(simple.when.map(typeOf)).toEqual(
+      expect.arrayContaining([
+        'world_on_Gravity_StartsFallingEvent',
+        'world_on_Gravity_StopsFallingEvent',
+        'world_on_Jumping_JumpsEvent',
+      ]),
+    );
+    expect(simple.do.map(typeOf)).toEqual(
+      expect.arrayContaining([
+        'world_do_Gravity_InvertGravityAction',
+        'world_do_Jumping_MakeJumpAction',
+        'world_set_Gravity_GravityScaleProperty',
+        'world_set_Jumping_JumpStrengthProperty',
+        'world_set_Jumping_JumpsAllowedProperty',
+      ]),
+    );
+    expect(simple.control.map(typeOf)).toEqual(
+      expect.arrayContaining([
+        'world_query_Gravity_IsOnTheGroundQuery',
+        'world_get_Gravity_FallingProperty',
+        'world_query_Jumping_CanJumpQuery',
+      ]),
+    );
+    // Machinery stays out.
+    expect(simple.do.map(typeOf)).not.toContain(
+      'world_set_Physics_VelocityProperty',
+    );
+  });
+
+  it('start their actor sockets on the subject, and a setting on its words', () => {
+    const simple = simpleBlocksOf(RULES);
+    const strength = simple.do.find(
+      item => typeOf(item) === 'world_set_Jumping_JumpStrengthProperty',
+    ) as {inputs: Record<string, {shadow: {type: string; fields?: object}}>};
+    expect(strength.inputs.ACTOR.shadow.type).toBe('world_subject_actor');
+    expect(strength.inputs.VALUE.shadow).toEqual({
+      type: 'world_words_Jumping_JumpStrengthProperty',
+      fields: {WORD: '5'},
+    });
+    const jump = simple.do.find(
+      item => typeOf(item) === 'world_do_Jumping_MakeJumpAction',
+    ) as {inputs: Record<string, {shadow: {type: string}}>};
+    expect(jump.inputs.VALUE.shadow.type).toBe('world_subject_actor');
+  });
+
+  it('join a starter level’s drawers after their own, once each', () => {
+    const drawers = withSimpleBlocks(STARTER_BLOCKS, simpleBlocksOf(RULES));
+    const when = drawers.find(d => d.name === 'When')!.blocks.map(typeOf);
+    expect(when).toContain('world_on_Jumping_JumpsEvent');
+    expect(new Set(when).size).toBe(when.length);
+    expect(drawers.find(d => d.name === 'Look')).toEqual(
+      STARTER_BLOCKS.find(d => d.name === 'Look'),
+    );
+  });
+});
+
+describe('a number’s words', () => {
+  it('are a block that reports the number its word stands for', () => {
+    const palette = buildDomainPalette(RULES);
+    const words = palette.blocks.find(
+      block => block.type === 'world_words_Jumping_JumpStrengthProperty',
+    );
+    expect(words).toBeDefined();
+    Blockly.common.defineBlocksWithJsonArray([words as never]);
+    const workspace = new Blockly.Workspace();
+    const block = workspace.newBlock(
+      'world_words_Jumping_JumpStrengthProperty',
+    );
+    block.setFieldValue('6', 'WORD');
+    javascriptGenerator.init(workspace);
+    const generate = (
+      words as {
+        generator: {
+          javascript: (
+            block: Blockly.Block,
+            generator: typeof javascriptGenerator,
+          ) => [string, number];
+        };
+      }
+    ).generator.javascript;
+    expect(generate(block, javascriptGenerator)[0]).toBe('6');
+    workspace.dispose();
+  });
+
+  it('are the card’s setting, with the property’s default', () => {
+    const setting = {label: 'Jump', rule: 'Jumping', property: 'jump strength'};
+    expect(resolveSetting(SOURCE, setting)).toEqual({
+      label: 'Jump',
+      setter: 'world_set_Jumping_JumpStrengthProperty',
+      choices: [
+        {name: 'low', value: 3.5},
+        {name: 'medium', value: 5},
+        {name: 'high', value: 6},
+      ],
+      unset: 5,
+    });
+    expect(settingSetter(setting)).toBe(
+      'world_set_Jumping_JumpStrengthProperty',
+    );
+    expect(
+      resolveSetting(EMPTY_APP_PROJECT, {...setting, rule: 'Nothing'}),
+    ).toBeUndefined();
+  });
+});

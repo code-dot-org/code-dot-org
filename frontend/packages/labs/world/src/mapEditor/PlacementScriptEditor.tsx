@@ -37,7 +37,7 @@ import ToolboxTrashcanPlugin from '@code-dot-org/blockly/plugins/toolboxTrashcan
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {useLocalization} from '@code-dot-org/core/plugins/localization';
 
-import {buildDomainPalette} from '../blockly/domainBlocks';
+import {buildDomainPalette, simpleBlocksOf} from '../blockly/domainBlocks';
 import {setEditingActor} from '../blockly/editingRule';
 import {type EventChoice} from '../blockly/eventChoices';
 import type {FileKind} from '../blockly/fileKind';
@@ -64,6 +64,7 @@ import {useWorldSources} from '../files/useWorldSources';
 import {refreshFor} from '../library/refreshRegistries';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 import {projectFiles} from '../runtime/projectFiles';
+import {withSimpleBlocks} from '../starterMode';
 
 import styles from './mapEditor.module.css';
 
@@ -187,7 +188,10 @@ export const PlacementScriptEditor = ({
         }),
       ],
       toolbox: drawers
-        ? onlyBlocks(palette.toolbox, drawers)
+        ? onlyBlocks(
+            palette.toolbox,
+            withSimpleBlocks(drawers, simpleBlocksOf(rules)),
+          )
         : withAddRules(
             withoutEmptyHeadings(withoutBlocks(palette.toolbox, unheard)),
           ),

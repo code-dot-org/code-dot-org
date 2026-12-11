@@ -17,8 +17,15 @@ import {
 } from '../actors/enhance/enhancements';
 import {valueOf, withValue} from '../actors/enhance/patch';
 import {hasEnhancement, withoutEnhancement} from '../actors/enhance/unenhance';
+import type {RuleData} from '../rules/ruleData';
+import {ruleDataOf} from '../rules/ruleEdits';
 import {fileIdAt, refAt} from '../runtime/projectFiles';
-import {STARTER_VERBS, type StarterVerbSpec} from '../starterMode';
+import {
+  STARTER_VERBS,
+  type StarterVerbSetting,
+  type StarterVerbSettingSpec,
+  type StarterVerbSpec,
+} from '../starterMode';
 
 export interface StarterVerb extends StarterVerbSpec {
   /** Whether the actor has it. */
@@ -27,22 +34,85 @@ export interface StarterVerb extends StarterVerbSpec {
   choices?: readonly EnhanceChoice[];
   /** Which of them a held one was told. */
   answer?: string;
+  /** Its settings, as the project's rules word them. */
+  settings?: readonly StarterVerbSetting[];
   /** What each setting of a held one is set to, by setter. */
   set?: Readonly<Record<string, number>>;
 }
+
+/** A name as an export spells it: "chase speed" is `ChaseSpeed`. */
+const pascal = (name: string) =>
+  name
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean)
+    .map(word => word[0].toUpperCase() + word.slice(1))
+    .join('');
+
+/** The setter block a setting writes, from its rule's and property's names. */
+export const settingSetter = (setting: StarterVerbSettingSpec): string =>
+  `world_set_${pascal(setting.rule)}_${pascal(setting.property)}Property`;
+
+/** The project's copy of a rule, by its name. */
+const ruleNamed = (
+  source: MultiFileSource,
+  name: string,
+): RuleData | undefined =>
+  Object.values(source.files)
+    .filter(file => file.name.endsWith('.rule'))
+    .map(file => ruleDataOf(file.contents ?? ''))
+    .find(data => data?.name === name);
+
+/**
+ * A setting as the card offers it: its words and its default, from the
+ * project's rule. Nothing when the project has not got the rule, or the rule
+ * gives the property no words.
+ */
+export function resolveSetting(
+  source: MultiFileSource,
+  setting: StarterVerbSettingSpec,
+): StarterVerbSetting | undefined {
+  const rule = ruleNamed(source, setting.rule);
+  const property = [
+    ...(rule?.properties ?? []),
+    ...(rule?.traits ?? []).flatMap(trait => trait.properties ?? []),
+  ].find(one => one.name === setting.property);
+  const choices = Object.entries(property?.words ?? {})
+    .filter((pair): pair is [string, number] => typeof pair[1] === 'number')
+    .map(([name, value]) => ({name, value}));
+  if (!property || !choices.length) {
+    return undefined;
+  }
+  const unset = Number(property.value);
+  return {
+    label: setting.label,
+    setter: settingSetter(setting),
+    choices,
+    unset: Number.isFinite(unset) ? unset : choices[0].value,
+  };
+}
+
+/** A verb's settings the project's rules can word. */
+const settingsFor = (
+  source: MultiFileSource,
+  spec: StarterVerbSpec,
+): StarterVerbSetting[] =>
+  (spec.settingsFrom ?? []).flatMap(setting => {
+    const resolved = resolveSetting(source, setting);
+    return resolved ? [resolved] : [];
+  });
 
 /** What each of a verb's settings is: the choice nearest what the actor sets. */
 const settingsOf = (
   source: MultiFileSource,
   target: EnhanceTarget,
-  spec: StarterVerbSpec,
+  settings: readonly StarterVerbSetting[],
 ): Record<string, number> | undefined => {
-  if (!spec.settings?.length || target.kind !== 'actor') {
+  if (!settings.length || target.kind !== 'actor') {
     return undefined;
   }
   const data = actorAt(source, target);
   return Object.fromEntries(
-    spec.settings.map(setting => {
+    settings.map(setting => {
       const held = valueOf(data, setting.setter);
       const value =
         held?.type === 'number' ? Number(held.value) : setting.unset;
@@ -83,14 +153,15 @@ export const starterVerbsFor = (
           one.applied(source, target, choice.value) ||
           one.applied(source, target, refAt(source, choice.value)),
       );
-      const set = settingsOf(source, target, spec);
+      const settings = settingsFor(source, spec);
+      const set = settingsOf(source, target, settings);
       return [
         {
           ...spec,
           sentence: whom && spec.told ? spec.told(whom.name) : spec.sentence,
           has: true,
           ...(whom && choices ? {choices, answer: whom.value} : {}),
-          ...(set ? {set} : {}),
+          ...(set ? {settings, set} : {}),
         },
       ];
     }
@@ -148,8 +219,8 @@ export const withoutStarterVerb = (
 ): MultiFileSource => {
   const taken = withoutEnhancement(source, target, id);
   const setters = new Set(
-    STARTER_VERBS.find(spec => spec.id === id)?.settings?.map(
-      setting => setting.setter,
+    STARTER_VERBS.find(spec => spec.id === id)?.settingsFrom?.map(
+      settingSetter,
     ),
   );
   return setters.size && target.kind === 'actor'

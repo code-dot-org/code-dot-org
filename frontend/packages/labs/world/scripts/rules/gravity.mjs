@@ -223,6 +223,7 @@ rule.block({
   description:
     'Turns gravity upside down: things fall the other way from now on.',
   say: ['Invert Gravity'],
+  simple: true,
   body: () => [
     // 180° is the socket's default, not something typed in.
     directionOfGravity.set(rotated(directionOfGravity.of(), shadow(n(180)))),
@@ -236,8 +237,16 @@ const affected = rule
   .describe('Falls, and lands on whatever acts as ground.');
 affected.uses(CanMove);
 affected.uses(CanCollide);
-const gravityScale = affected.number('gravity scale', 1);
-export const falling = affected.boolean('falling', 'false', {readonly: true});
+// Simple, with words, so a starter level's card and blocks say how fast it
+// falls without a number.
+const gravityScale = affected.number('gravity scale', 1, {
+  simple: true,
+  words: {slow: 0.5, medium: 1, fast: 2},
+});
+export const falling = affected.boolean('falling', 'false', {
+  readonly: true,
+  simple: true,
+});
 /**
  * Fall THROUGH what would otherwise hold this actor up.
  *
@@ -259,14 +268,15 @@ export const falling = affected.boolean('falling', 'false', {readonly: true});
  */
 export const ignoresGround = affected.boolean('ignores ground', 'false');
 
-const startsFalling = affected.event(['starts falling']);
-const stopsFalling = affected.event(['stops falling']);
+const startsFalling = affected.event(['starts falling'], {simple: true});
+const stopsFalling = affected.event(['stops falling'], {simple: true});
 
 affected.block({
   returns: 'boolean',
   description:
     'Whether this actor is standing on something, rather than falling.',
   say: ['is on the ground?'],
+  simple: true,
   body: () => [
     note('The landing step keeps "falling" up to date, so this just reads it.'),
     give(not(falling.of(thisActor()))),

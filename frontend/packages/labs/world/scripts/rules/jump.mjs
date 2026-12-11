@@ -94,13 +94,22 @@ jumps.uses(AffectedByGravity);
 // of 4.2; a rounder-looking 4 clears 89 and lands the player just under the
 // ledge, forever. A default that ALMOST reaches the canonical platform is the
 // worst of the available numbers, so this one clears it with a tile to spare.
-const strength = jumps.number('jump strength', 5);
+//
+// Its words are the starter level's: a jump of about two tiles, the four and
+// a bit above, and six, since a jump's height goes with the square.
+const strength = jumps.number('jump strength', 5, {
+  simple: true,
+  words: {low: 3.5, medium: 5, high: 6},
+});
 // Seconds of grace after the ground goes. A tenth is the number most
 // platformers land on: long enough to forgive a late press, short enough that
 // nobody notices it as flight.
 const coyote = jumps.number('coyote time', 0.1);
 // Two is a double jump. There is no third thing to build.
-const allowed = jumps.number('jumps allowed', 1);
+const allowed = jumps.number('jumps allowed', 1, {
+  simple: true,
+  words: {once: 1, twice: 2, 'three times': 3},
+});
 // Spent so far since last standing. Read-only: the rule's own action and its
 // bookkeeping step are what write it, and a project setting it by hand would
 // be setting a tally, which is never a thing to mean.
@@ -117,13 +126,14 @@ const lastGround = jumps.number('last on ground', -1000, {readonly: true});
 export const Jumps = rule.traitRef('Jumps');
 
 /** Raised when a jump actually happens — not when one is asked for. */
-export const jumped = jumps.event(['jumps']);
+export const jumped = jumps.event(['jumps'], {simple: true});
 
 jumps.block({
   returns: 'boolean',
   description:
     'Whether this actor has a jump left — on the ground, inside the coyote grace, or with an air jump unspent.',
   say: ['can jump?'],
+  simple: true,
   body: () => [give(lessThan(used.of(thisActor()), allowed.of(thisActor())))],
 });
 
@@ -171,6 +181,7 @@ export const makeJump = rule.block({
   description:
     'Jump, if this actor has a jump left. Does nothing if it is in the air with none — handle "jumps" to say what a jump sounds or looks like.',
   say: ['make', param('who', 'actor'), 'jump'],
+  simple: true,
   body: ({who}) => [
     note('A jump left? Then this one happens.'),
     when([
