@@ -110,7 +110,7 @@ describe('a number’s words', () => {
     block.setFieldValue('6', 'WORD');
     javascriptGenerator.init(workspace);
     const generate = (
-      words as {
+      words as unknown as {
         generator: {
           javascript: (
             block: Blockly.Block,
