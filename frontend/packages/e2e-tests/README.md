@@ -15,6 +15,11 @@ From `frontend/`:
 `TARGET_URL` overrides the default target (`test-studio.code.org`). With no
 `TARGET_URL`, `test:ui` runs against test-studio.
 
+Deployed environments other than production sit behind a shared Basic Auth
+gate. Set `EDGE_AUTH_USERNAME` and `EDGE_AUTH_PASSWORD` to the shared
+credential (ask in #infrastructure); the config sends it only to the
+`TARGET_URL` origin. The rake tasks set both from `CDO.edge_auth_credential`.
+
 ## functional and eyes
 
 - **functional** — every test without the `@visual` tag. A failure stops the build.

@@ -261,6 +261,7 @@ def get_browser(test_run_name)
   unless ENV['MOBILE'] == 'true'
     browser.manage.window.resize_to(1280, 1024)
   end
+  present_edge_auth_credential(browser)
   browser
 end
 

@@ -28,6 +28,7 @@ require 'cdo/rake_utils'
 require 'cdo/test_flakiness'
 require 'cdo/ci_utils'
 require 'cdo/playwright_report'
+require 'cdo/edge_auth'
 
 require 'haml'
 require 'json'
@@ -882,6 +883,8 @@ def run_feature(browser, feature, options)
   run_environment['MOBILE'] = mobile_browser?(browser) ? "true" : "false"
   run_environment['TEST_RUN_NAME'] = test_run_string
   run_environment['SAUCELABS_PRIORITY'] = options.saucelabs_priority
+  # Remote browsers reach the target through the edge auth gate; see features/support/edge_auth.rb.
+  run_environment.merge!(Cdo::EdgeAuth.env) unless options.local
 
   # disable some stuff to make require_rails_env run faster within cucumber.
   # These things won't be disabled in the dashboard instance we're testing against.

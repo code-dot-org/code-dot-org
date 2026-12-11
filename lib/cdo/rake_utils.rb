@@ -304,10 +304,12 @@ module RakeUtils
     (rack_env?(:development, :test) && !CDO.chef_managed) || rack_env?(:adhoc)
   end
 
-  # Wait for 3 minutes by default
-  def self.wait_for_url(url, tries: 36, sleep_secs: 5)
+  # Wait for 3 minutes by default. Without require_ok, any HTTP response ends the wait.
+  def self.wait_for_url(url, tries: 36, sleep_secs: 5, headers: {}, require_ok: false)
     Retryable.retryable(tries: tries, sleep: sleep_secs) do
-      Net::HTTP.get(URI(url))
+      response = Net::HTTP.get_response(URI(url), headers)
+      raise "#{url} returned #{response.code}" if require_ok && response.code.to_i >= 400
+      response
     end
   end
 

@@ -35,7 +35,14 @@ const puppeteer = require("puppeteer");
   };
 
   if (argv.url) {
-    await page.goto(argv.url, pageOptions);
+    await presentEdgeAuthCredential(page, argv.url);
+    const response = await page.goto(argv.url, pageOptions);
+    // Never turn an error page (e.g. the edge auth 401) into a PDF.
+    if (!response || !response.ok()) {
+      throw new Error(
+        `GET ${argv.url} returned ${response ? response.status() : "no response"}`
+      );
+    }
   } else if (argv.html) {
     await page.setContent(argv.html, pageOptions);
   }
@@ -53,3 +60,20 @@ const puppeteer = require("puppeteer");
 
   await browser.close();
 })();
+
+// Internal environments sit behind a Basic Auth gate at CloudFront; the gate
+// also accepts the credential as a host-only cookie, which keeps it off other hosts.
+async function presentEdgeAuthCredential(page, url) {
+  const {EDGE_AUTH_USERNAME: username, EDGE_AUTH_PASSWORD: password} =
+    process.env;
+  if (!username || !password) {
+    return;
+  }
+  await page.setCookie({
+    name: "cdo_edge_auth",
+    value: Buffer.from(`${username}:${password}`).toString("base64"),
+    url: new URL(url).origin,
+    secure: true,
+    httpOnly: true,
+  });
+}

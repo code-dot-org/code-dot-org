@@ -1,6 +1,7 @@
 # Sending token usage to CloudWatch
 require 'cdo/aws/metrics'
 require 'csv'
+require 'cdo/edge_auth'
 
 class EvaluateRubricJob < ApplicationJob
   STUB_AI_PROXY_PATH = '/api/test/ai_proxy'.freeze
@@ -315,10 +316,14 @@ class EvaluateRubricJob < ApplicationJob
   private def get_openai_evaluations(openai_params)
     origin = get_ai_proxy_origin
     uri = URI.parse("#{origin}/assessment")
+    headers = {'Content-Type' => 'application/x-www-form-urlencoded', 'Authorization' => CDO.aiproxy_api_key}
+    # Authorization carries the AI proxy key, so the edge gate gets its cookie instead.
+    edge_auth_cookie = Cdo::EdgeAuth.cookie_for(uri)
+    headers['Cookie'] = edge_auth_cookie if edge_auth_cookie
     response = HTTParty.post(
       uri,
       body: URI.encode_www_form(openai_params),
-      headers: {'Content-Type' => 'application/x-www-form-urlencoded', 'Authorization' => CDO.aiproxy_api_key},
+      headers: headers,
       timeout: AIPROXY_API_TIMEOUT
     )
 

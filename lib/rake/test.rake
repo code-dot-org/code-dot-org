@@ -8,6 +8,7 @@ require 'cdo/lighthouse'
 require 'parallel'
 require 'aws-sdk-s3'
 require 'cdo/playwright_report'
+require 'cdo/edge_auth'
 require 'cdo/mysql_console_helper'
 require 'json'
 require lib_dir 'cdo/data/logging/rake_task_event_logger'
@@ -172,7 +173,9 @@ namespace :test do
   end
 
   timed_task_with_logging :wait_for_test_server do
-    RakeUtils.wait_for_url CDO.studio_url('')
+    url = CDO.studio_url('')
+    # A 401 from the edge gate would otherwise count as the server being up.
+    RakeUtils.wait_for_url url, headers: Cdo::EdgeAuth.headers_for(url), require_ok: true
   end
 
   timed_task_with_logging ui_live: [
@@ -667,7 +670,7 @@ def run_playwright_suite(suite, blocking:, env: {}, env_secrets: {})
       env_prefix = ["TARGET_URL=#{target_url}"]
       env_prefix << "PLAYWRIGHT_PROVIDER=#{provider}" if provider
       env_prefix += env.map {|key, value| "#{key}=#{Shellwords.escape(value)}"}
-      RakeUtils.system_stream_output(*env_prefix, script, suite.to_s, env_secrets: env_secrets)
+      RakeUtils.system_stream_output(*env_prefix, script, suite.to_s, env_secrets: Cdo::EdgeAuth.env.merge(env_secrets))
       true
     rescue StandardError
       false

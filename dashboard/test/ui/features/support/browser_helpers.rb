@@ -18,7 +18,7 @@ module BrowserHelpers
     # grab text from the browser, replacing non-breaking spaces with regular ones
     text = @browser.execute_script("return $(\"#{selector}\").text().replace(/\u00a0/g, ' ');").strip
     # Get localized text from server
-    response = HTTParty.get(replace_hostname("http://studio.code.org/api/test/get_i18n_t?key=#{loc_key}&locale=#{language}")).parsed_response
+    response = HTTParty.get(replace_hostname("http://studio.code.org/api/test/get_i18n_t?key=#{loc_key}&locale=#{language}"), **edge_auth_http_options).parsed_response
     # RTL text can include the RLM character, which can be safely ignored here
     if rtl
       text.should include response.strip
@@ -39,7 +39,7 @@ module BrowserHelpers
     html = @browser.execute_script("return $(\"#{selector}\").html();")
 
     # Get localized markdown from server.
-    response = HTTParty.get(replace_hostname("http://studio.code.org/api/test/get_i18n_t?key=#{loc_key}&locale=#{language}")).parsed_response
+    response = HTTParty.get(replace_hostname("http://studio.code.org/api/test/get_i18n_t?key=#{loc_key}&locale=#{language}"), **edge_auth_http_options).parsed_response
 
     # Render the markdown and remove whitespace.
     renderer = Redcarpet::Markdown.new(Redcarpet::Render::HTML.new(filter_html: true))
