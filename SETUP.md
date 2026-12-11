@@ -79,11 +79,14 @@ You can do Code.org development using macOS, Ubuntu, or Windows (running Ubuntu 
         <code>bundle exec rake install</code> must always be called from the local project's root directory, or it won't work.
     </details>
     <details>
-        <summary>About the non-root <code>writer</code> and <code>reader</code> MySQL users</summary>
+        <summary>About the non-root <code>writer</code> and <code>reader</code> MySQL users and global variables</summary>
         As part of <code>rake install</code>, <code>bin/provision-sql-users</code> creates two non-root application
         users, mirroring the ones the Custom::SQLUser CloudFormation Lambda provisions in AWS. Run it again at any
         time; it only ever grants. These users live in MySQL's internal <code>mysql</code> database, so
         <code>rake db:reset</code> does not disturb them.
+        It also sets the global <code>sql_mode</code> and <code>wait_timeout</code> to the Aurora cluster parameter
+        group's values (<code>lib/cdo/database_server_variables.rb</code>) with <code>SET PERSIST</code>. These apply to
+        every database on your MySQL server and survive restarts.
     </details>
 
 1. fix your database timezone to match our servers

@@ -7,4 +7,4 @@ innodb_flush_method             = O_DIRECT
 max_connections                 = 500
 max_allowed_packet              = 256M
 innodb_log_file_size            = 512M
-sql_mode                        = NO_ENGINE_SUBSTITUTION
+# `bin/provision-sql-users` persists sql_mode and wait_timeout, which take precedence over this file.
