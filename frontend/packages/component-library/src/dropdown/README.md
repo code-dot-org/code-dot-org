@@ -17,3 +17,12 @@ offer, [visit Storybook](https://code-dot-org.github.io/dsco_)
 (link to be updated once code-dot-org storybook will be public.).
 Or run storybook locally and go
 to [Design System / Action Dropdown](http://localhost:9001/?path=/story/designsystem-dropdown-icon-dropdown--default-icon-dropdown).
+
+## Migration to MUI
+
+The entry point moves to MUI in two runs. `SimpleDropdown` is migrating now:
+use [MuiSimpleDropdown](simpleDropdown/README.md), which takes the same props.
+The menu family, `CustomDropdown`, `ActionDropdown`, `IconDropdown` and
+`CheckboxDropdown`, follows in a second run and stays on DSCO until then. See
+[DROPDOWN_MIGRATION_TO_MUI.md](DROPDOWN_MIGRATION_TO_MUI.md) and the
+[codemod](../../codemods/README.md#simpledropdown-to-muits).

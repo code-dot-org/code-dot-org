@@ -35,6 +35,23 @@ TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/textField-to-mui.ts \
   --parser=tsx --extensions=js,jsx,ts,tsx --require ts-node/register <path>
 ```
 
+### `simpleDropdown-to-mui.ts`
+
+Moves `SimpleDropdown` imports from `@code-dot-org/component-library/dropdown`
+and its `simpleDropdown` subpath to `MuiSimpleDropdown`. The props are
+unchanged, so only imports and mock factories change; see
+`src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
+
+- Rewrites `SimpleDropdown`, the subpath's default import and `SimpleDropdownProps`, keeping local names
+- Leaves the menu family's specifiers (`ActionDropdown`, `CheckboxDropdown`, ...) alone
+- Adds the `MuiSimpleDropdown` key to `jest.mock`, `vi.mock` and `doMock` factories
+- Reports Enzyme string selectors and import shapes it cannot rewrite
+
+```bash
+TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/simpleDropdown-to-mui.ts \
+  --parser=tsx --extensions=js,jsx,ts,tsx --require ts-node/register <path>
+```
+
 ## Usage
 
 Codemods are one-off migration scripts. Run `jscodeshift` from the `component-library` package directory.
