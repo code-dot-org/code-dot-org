@@ -236,7 +236,10 @@ describe('ResourcePanel — tabs', () => {
       lab: (state = {}, action: {type: string; payload?: object}) =>
         action.type === 'test/setLab' ? action.payload : state,
       lab2Project: (state = {channelId: null, projectType: 'weblab2'}) => state,
-      lab2View: (state = {}) => state,
+      lab2View: (state = {}, action: {type: string; payload?: boolean}) =>
+        action.type === 'lab2View/setIsStandaloneCollapsed'
+          ? {...state, isStandaloneCollapsed: action.payload}
+          : state,
       predictLevel: (state = {}) => state,
       currentUser: (
         state = {isTeacher: false, userId: null, userType: 'student'}
@@ -282,6 +285,20 @@ describe('ResourcePanel — tabs', () => {
       </Provider>
     );
   }
+
+  it('starts open, with no collapse control, on a level that is not a project', () => {
+    renderPanel();
+    expect(store.getState().lab2View.isStandaloneCollapsed).toBeFalsy();
+    expect(
+      screen.queryByRole('button', {name: /^(expand|collapse)$/i})
+    ).not.toBeInTheDocument();
+  });
+
+  it('starts collapsed, with a control to expand it, when initiallyCollapsed and collapsible are set', () => {
+    renderPanel({}, {initiallyCollapsed: true, collapsible: true});
+    expect(store.getState().lab2View.isStandaloneCollapsed).toBe(true);
+    expect(screen.getByRole('button', {name: /^expand$/i})).toBeInTheDocument();
+  });
 
   it('shows Backpack and Version History tabs by default', () => {
     renderPanel();

@@ -1,6 +1,7 @@
 import React, {useMemo} from 'react';
 
 import codebridgeI18n from '@cdo/apps/codebridge/locale';
+import {getAppOptionsWidget2Id} from '@cdo/apps/lab2/projects/utils';
 import {
   createNewFileThunk,
   saveFileThunk,
@@ -139,6 +140,9 @@ export const InfoPanel: React.FunctionComponent<InfoPanelProps> = ({
     }
   };
 
+  // The widget2 editor has no instructions of its own, so its panel starts collapsed.
+  const isEditingWidget2 = !!getAppOptionsWidget2Id();
+
   const documentationUrl = useMemo(() => {
     if (appName === 'pythonlab') {
       return '/docs/ide/pythonlab';
@@ -178,6 +182,8 @@ export const InfoPanel: React.FunctionComponent<InfoPanelProps> = ({
         onAssetUploaded={onAssetUploaded}
         onAssetRemoved={onAssetRemoved}
         initialWelcomeMessage={aiTutorInitialWelcomeMessage}
+        collapsible={isEditingWidget2 || undefined}
+        initiallyCollapsed={isEditingWidget2}
       />
     </div>
   );

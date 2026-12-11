@@ -9,6 +9,7 @@ import {MultiFileSource, ProjectFile, ProjectFileType} from '../types';
 export interface PartialAppOptions {
   channel: string;
   editBlocks: string;
+  widget2Id?: string;
   levelId: number;
   share: boolean;
   isEditingExemplar: boolean;
@@ -58,6 +59,14 @@ export function getAppOptionsEditBlocks(): string | undefined {
 
 export function getIsStartMode() {
   return getAppOptionsEditBlocks() === START_SOURCES;
+}
+
+/** The id of the widget2 being edited, set only on the widget2 editor page. */
+export function getAppOptionsWidget2Id(): string | undefined {
+  if (hasScriptData('script[data-appoptions]')) {
+    const appOptions = getScriptData('appoptions') as PartialAppOptions;
+    return appOptions.widget2Id;
+  }
 }
 
 /** Whether a levelbuilder is editing the level's start sources, toolbox or

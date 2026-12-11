@@ -37,6 +37,8 @@ See [partitioned curriculum data proposal](https://docs.google.com/document/d/1i
   - `Calc Free Play` or `Eval Free Play`: two legacy project levels
   - `... Subproject`, e.g. `Dancer AI Subproject`: the form for a sublevel of a
     project level
+  - `Widget2 Editor`: not a project. The level whose page the widget2 editor
+    renders, listed by name because the platform needs it in every environment
 - Production: everything else.
 
 Levels name patterns are matched case-insensitively.

@@ -717,6 +717,7 @@ module LevelsHelper
     if level_options[:edit_blocks]
       app_options[:edit_blocks] = level_options[:edit_blocks]
     end
+    app_options[:widget2_id] = level_options[:widget2_id] if level_options[:widget2_id]
     # Also pass through if we are in exemplar edit or view mode.
     if level_options[:is_editing_exemplar] || level_options[:is_viewing_exemplar]
       app_options[:is_editing_exemplar] = level_options[:is_editing_exemplar] || false
