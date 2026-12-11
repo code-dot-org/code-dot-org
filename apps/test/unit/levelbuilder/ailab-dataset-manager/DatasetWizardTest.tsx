@@ -2,7 +2,11 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React from 'react';
 
-import {saveDataset} from '@cdo/apps/levelbuilder/ailab-dataset-manager/datasetApi';
+import {
+  fetchSavedDataset,
+  saveDataset,
+} from '@cdo/apps/levelbuilder/ailab-dataset-manager/datasetApi';
+import type {SavedDataset} from '@cdo/apps/levelbuilder/ailab-dataset-manager/datasetDraft';
 import DatasetWizard from '@cdo/apps/levelbuilder/ailab-dataset-manager/DatasetWizard';
 
 jest.mock('@cdo/apps/levelbuilder/ailab-dataset-manager/datasetApi');
@@ -17,11 +21,30 @@ const FITNESS_CSV = [
 
 const PETS_CSV = ['Pet,Legs', 'Rex,4', 'Tweety,2'].join('\n');
 
-function renderWizard() {
+const SAVED_PETS: SavedDataset = {
+  id: 'pets',
+  name: 'Pets',
+  path: '/ailab_datasets/pets/csv?v=1',
+  metadataPath: '/ailab_datasets/pets/metadata?v=1',
+};
+
+const PETS_METADATA = {
+  name: 'pets',
+  card: {source: 'A pet shop'},
+  defaultIdColumn: 'Pet',
+  defaultLabelColumn: 'Legs',
+  fields: [
+    {id: 'Pet', type: 'categorical' as const},
+    {id: 'Legs', type: 'numerical' as const, description: 'Number of legs'},
+  ],
+};
+
+function renderWizard(savedDataset?: SavedDataset) {
   const {container} = render(
     <DatasetWizard
       existingDatasets={[{id: 'pets', name: 'Pets'}]}
       maxCsvBytes={5 * 2 ** 20}
+      savedDataset={savedDataset}
     />
   );
   return (csv: string, fileName: string) => {
@@ -188,5 +211,87 @@ describe('DatasetWizard', () => {
     expect(
       screen.getByText(/This ID belongs to the dataset "Fitness"/)
     ).toBeInTheDocument();
+  });
+
+  describe('editing a saved dataset', () => {
+    const savedCsv = new File([PETS_CSV], 'pets.csv', {type: 'text/csv'});
+
+    const renderEditor = () => {
+      jest
+        .mocked(fetchSavedDataset)
+        .mockResolvedValue({file: savedCsv, metadata: PETS_METADATA});
+      return renderWizard(SAVED_PETS);
+    };
+
+    it('fills every field from the saved files and locks the ID', async () => {
+      renderEditor();
+
+      expect(screen.getByText('Loading the dataset...')).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', {name: 'Edit Pets'})
+      ).toBeInTheDocument();
+      expect(
+        await screen.findByRole('textbox', {name: /^Dataset ID/})
+      ).toHaveValue('pets');
+      expect(fetchSavedDataset).toHaveBeenCalledWith(SAVED_PETS);
+      expect(textField('Dataset ID')).toHaveAttribute('readonly');
+      expect(textField('Name')).toHaveValue('Pets');
+      expect(textField('Source')).toHaveValue('A pet shop');
+      expect(
+        screen.getByRole('textbox', {name: 'Description of Legs'})
+      ).toHaveValue('Number of legs');
+      expect(screen.queryByText(/This ID belongs/)).not.toBeInTheDocument();
+      expect(shownMetadata()).toMatchObject({
+        defaultIdColumn: 'Pet',
+        defaultLabelColumn: 'Legs',
+      });
+    });
+
+    it('keeps the values when a corrected CSV is uploaded, and saves it', async () => {
+      jest.mocked(saveDataset).mockResolvedValue([]);
+      const upload = renderEditor();
+      fireEvent.change(await screen.findByRole('textbox', {name: /^Source/}), {
+        target: {value: 'A zoo'},
+      });
+
+      const corrected = upload(
+        'Pet,Legs,Color\nRex,4,Brown\nTweety,2,Yellow\nNemo,0,Orange',
+        'pets-fixed.csv'
+      );
+
+      expect(
+        await screen.findByText('This CSV has 3 rows and 3 columns.')
+      ).toBeInTheDocument();
+      expect(textField('Dataset ID')).toHaveValue('pets');
+      expect(textField('Source')).toHaveValue('A zoo');
+      expect(
+        screen.getByRole('textbox', {name: 'Description of Legs'})
+      ).toHaveValue('Number of legs');
+
+      fireEvent.click(screen.getByRole('button', {name: 'Save dataset'}));
+
+      expect(
+        await screen.findByText(/The dataset is saved/)
+      ).toBeInTheDocument();
+      expect(saveDataset).toHaveBeenCalledWith(
+        corrected,
+        expect.objectContaining({id: 'pets', source: 'A zoo', rowCount: 3})
+      );
+    });
+
+    it('reports a dataset that could not be loaded', async () => {
+      jest.mocked(fetchSavedDataset).mockRejectedValue(new Error('404'));
+      renderWizard(SAVED_PETS);
+
+      expect(
+        await screen.findByText(/The wizard could not load this dataset/)
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText('Loading the dataset...')
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', {name: /Upload/})
+      ).not.toBeInTheDocument();
+    });
   });
 });

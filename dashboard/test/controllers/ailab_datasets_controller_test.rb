@@ -138,6 +138,47 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "edit opens the wizard on a stored dataset" do
+    AilabDatasets.save(id: 'birds', name: 'Birds', is_toy: false, row_count: 2, csv: CSV, metadata: METADATA)
+    sign_in create(:levelbuilder)
+    get '/ailab_datasets/birds/edit'
+    assert_response :success
+
+    script = css_select('script[data-saveddataset]').first
+    assert_equal AilabDatasets.stored('birds'), JSON.parse(script['data-saveddataset'])
+    assert_includes JSON.parse(script['data-datasets']), {'id' => 'birds', 'name' => 'Birds'}
+  end
+
+  test "new gives the wizard no stored dataset" do
+    sign_in create(:levelbuilder)
+    get '/ailab_datasets/new'
+    assert_nil JSON.parse(css_select('script[data-saveddataset]').first['data-saveddataset'])
+  end
+
+  test "edit 404s for a dataset that is not stored" do
+    bundled_id = AilabDatasets.all.first['id']
+    sign_in create(:levelbuilder)
+    [bundled_id, 'zoo'].each do |id|
+      get "/ailab_datasets/#{id}/edit"
+      assert_response :not_found, id
+    end
+  end
+
+  test "edit requires a levelbuilder in levelbuilder mode" do
+    AilabDatasets.save(id: 'birds', name: 'Birds', is_toy: false, row_count: 2, csv: CSV, metadata: METADATA)
+    get '/ailab_datasets/birds/edit'
+    assert_redirected_to '/users/sign_in'
+
+    sign_in create(:teacher)
+    get '/ailab_datasets/birds/edit'
+    assert_response :forbidden
+
+    sign_in create(:levelbuilder)
+    Rails.application.config.stubs(:levelbuilder_mode).returns(false)
+    get '/ailab_datasets/birds/edit'
+    assert_response :forbidden
+  end
+
   private def upload(text)
     file = @dir.join("upload-#{SecureRandom.hex(4)}.csv")
     file.write(text)
