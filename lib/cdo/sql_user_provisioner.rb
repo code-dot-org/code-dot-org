@@ -75,24 +75,28 @@ module Cdo
       !cluster_id.empty? && cluster_id != NO_DB_CLUSTER
     end
 
-    # Provision the application writer and reader SQL users, or return nil where CloudFormation provisions them.
-    def self.provision_from_config!
-      return nil if aurora_cluster?
-
+    # A connection to this deployment's MySQL server as the admin user.
+    def self.admin_client
       admin_credential = CDO.db_credential_admin
       unless admin_credential.is_a?(Hash) && !admin_credential['username'].to_s.empty?
-        raise 'No `db_credential_admin` configured, and no Aurora cluster whose Custom::SQLUser Resources would ' \
-          'provision the writer and reader users instead.'
+        raise 'No `db_credential_admin` configured, and no Aurora cluster whose CloudFormation Resources would ' \
+          'provision the SQL users and server variables instead.'
       end
 
       require 'mysql2'
-      admin_client = Mysql2::Client.new(
+      Mysql2::Client.new(
         host: CDO.db_endpoint_writer,
         port: CDO.db_endpoint_writer_port,
         username: admin_credential['username'],
         password: admin_credential['password']
       )
+    end
 
+    # Provision the application writer and reader SQL users, or return nil where CloudFormation provisions them.
+    def self.provision_from_config!
+      return nil if aurora_cluster?
+
+      client = admin_client
       users = {writer: CDO.db_credential_writer, reader: CDO.db_credential_reader}.map do |role, credential|
         {
           role: role,
@@ -103,9 +107,9 @@ module Cdo
       end
 
       begin
-        provision!(admin_client: admin_client, admin_username: admin_credential['username'], users: users)
+        provision!(admin_client: client, admin_username: CDO.db_credential_admin['username'], users: users)
       ensure
-        admin_client.close
+        client.close
       end
     end
 

@@ -1,4 +1,5 @@
 require 'test_helper'
+require 'cdo/database_server_variables'
 
 # Guards the invariant that config/database.yml declares every database ApplicationRecord connects to, in every
 # environment. Read splitting used to be conditional: `primary_replica` was omitted wherever the reader and writer
@@ -37,9 +38,10 @@ class DatabaseConfigurationTest < ActiveSupport::TestCase
   end
 
   test 'keeps the server wait_timeout' do
-    # The cluster parameter group sets the same value.
+    expected = Cdo::DatabaseServerVariables::VALUES.fetch('wait_timeout')
     CONFIGS.each do |config|
-      assert_equal 28800, config.configuration_hash[:wait_timeout], "#{config.name} must keep the server's wait_timeout"
+      assert_equal expected, config.configuration_hash[:wait_timeout],
+        "#{config.name} must keep the server's wait_timeout"
     end
   end
 
@@ -50,11 +52,17 @@ class DatabaseConfigurationTest < ActiveSupport::TestCase
   end
 
   test 'sets the server sql_mode' do
-    # The cluster parameter group sets the same value.
+    expected = Cdo::DatabaseServerVariables::VALUES.fetch('sql_mode')
     CONFIGS.each do |config|
-      assert_equal 'NO_AUTO_VALUE_ON_ZERO,STRICT_ALL_TABLES', config.configuration_hash.dig(:variables, 'sql_mode'),
+      assert_equal expected, config.configuration_hash.dig(:variables, 'sql_mode'),
         "#{config.name} must set the server's sql_mode"
     end
+  end
+
+  test 'connects to a MySQL server with the cluster parameter group global variables' do
+    connection = ActiveRecord::Base.connection
+    mismatched = Cdo::DatabaseServerVariables.mismatches {|name| connection.select_value("SELECT @@GLOBAL.#{name}")}
+    assert_empty mismatched, 'Run `bin/provision-sql-users` to set them.'
   end
 
   RDS_PROXY_WRITER = 'rds-proxy-writer.example.com'.freeze
