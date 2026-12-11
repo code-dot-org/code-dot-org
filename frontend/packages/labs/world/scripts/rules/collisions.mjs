@@ -312,13 +312,14 @@ const noLongerTouching = canCollide.actors('no longer touching', {
   readonly: true,
 });
 
+// `touched`: what the hat's other actor is called, the one touched.
 export const startsTouching = canCollide.event([
   'starts touching',
-  param('other', 'actor'),
+  param('touched', 'actor'),
 ]);
 export const stopsTouching = canCollide.event([
   'stops touching',
-  param('other', 'actor'),
+  param('touched', 'actor'),
 ]);
 
 const met = rule.local('met', 'Actor');
@@ -361,11 +362,11 @@ canCollide.step('notice contacts', 'react', [
   note('One event per contact, carrying the actor it is about.'),
   forEach(told, {
     from: arrived.get(),
-    body: [startsTouching({other: told.get()}, thisActor())],
+    body: [startsTouching({touched: told.get()}, thisActor())],
   }),
   forEach(untold, {
     from: left.get(),
-    body: [stopsTouching({other: untold.get()}, thisActor())],
+    body: [stopsTouching({touched: untold.get()}, thisActor())],
   }),
   note('Last of all, move the goalposts for the next comparison.'),
   contactsBefore.set(thisActor(), contacts.of(thisActor())),

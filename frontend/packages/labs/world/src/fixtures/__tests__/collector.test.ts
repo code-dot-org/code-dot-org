@@ -124,6 +124,40 @@ describe('Collector', () => {
     expect(hero.get(jumping.JumpStrengthProperty)).toBe(6);
   }, 60000);
 
+  it('runs a stack each time a map loads, the first included', async () => {
+    const source = withStarterVerb(COLLECTOR_SOURCE, GAME, 'scoreboard');
+    const stacked = editScreen(source, GAME, held => ({
+      ...held,
+      blocks: {
+        blocks: {
+          languageVersion: 0,
+          blocks: [
+            {
+              type: 'world_on_a_map_loads',
+              next: {
+                block: {
+                  type: 'world_do_Scoring_AddToTheScoreAction',
+                  inputs: {
+                    VALUE: {block: {type: 'math_number', fields: {NUM: 10}}},
+                  },
+                },
+              },
+            },
+          ],
+        },
+      },
+    }));
+    const {world, modules} = await compileProject(projectFiles(stacked));
+    const scoring = modules['rules/score'] as unknown as {
+      ScoreProperty: never;
+    };
+    world.tick(1 / 60);
+    expect(world.get(scoring.ScoreProperty)).toBe(10);
+    world.reloadWorldMap();
+    world.tick(1 / 60);
+    expect(world.get(scoring.ScoreProperty)).toBe(20);
+  }, 60000);
+
   it('scores by a stack in the game’s code, and not without one', async () => {
     let source = withStarterVerb(COLLECTOR_SOURCE, HERO, 'collects');
     source = withStarterVerb(source, target('gem', 'Gem'), 'can-be-collected');

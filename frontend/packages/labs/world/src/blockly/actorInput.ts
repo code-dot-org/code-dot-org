@@ -21,13 +21,21 @@
 // "when any Coin is touched → hide THIS ACTOR" is the sentence a learner
 // means: the handler is about a kind, and the row inside it about the one
 // coin the event happened to. So a row here still defaults to `this actor`.
+//
+// WHERE THERE IS NO "THIS", ALL ACTORS. The game's code has no actor of its
+// own: under a hat about an actor its row is about `subject actor`, and under
+// one about nobody (`when a map loads`, `when this screen loads`, a world
+// event), it is about every actor there is. Every other file keeps `this
+// actor`, and so does a block on its own.
 
 import type {Block, WorkspaceSvg} from 'blockly';
 
 import {defineExtension, type Extension} from '@code-dot-org/blockly';
 
+import {SUBJECT_FIELD} from './eventSubject';
 import {addOnChange, isStructuralChange} from './extensions/onChange';
 import {subjectOfTraitValue} from './traitOptions';
+import {holdsGameCode, workspaceOfBlock} from './workspaceRoots';
 
 export const ACTOR_INPUT_EXTENSION = 'world_actor_input';
 export const CAMERA_INPUT_EXTENSION = 'world_camera_input';
@@ -66,7 +74,23 @@ export const subjectShadow = (block: Block): string => {
   if (named && subjectOfTraitValue(String(named)) === 'camera') {
     return cameraShadow();
   }
-  return 'world_this_actor';
+  // Only the game's code, which says so (`markCode`): a workspace that says
+  // nothing may be an actor's, built headless to generate it, where `this
+  // actor` is what a socket without a default has always meant.
+  const workspace = workspaceOfBlock(block);
+  if (!holdsGameCode(workspace)) {
+    return 'world_this_actor';
+  }
+  // A block not yet attached is being made or loaded, before anything says
+  // where it is: `this actor`, as it always was. It is chosen again once the
+  // block is moved somewhere (`reseedShadow`).
+  const root = block.getRootBlock?.();
+  if (!root || root === block) {
+    return 'world_this_actor';
+  }
+  return root.getField(SUBJECT_FIELD)
+    ? 'world_subject_actor'
+    : 'world_all_actors';
 };
 
 /**

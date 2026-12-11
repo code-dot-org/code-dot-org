@@ -62,6 +62,7 @@ export const ROOT_HOMES: ReadonlyMap<string, ReadonlySet<FileKind>> = new Map([
   ['world_on_map_loads', new Set<FileKind>(['map'])],
   ['world_on_map_unloads', new Set<FileKind>(['map'])],
   ['world_on_screen_loads', new Set<FileKind>(['screen'])],
+  ['world_on_a_map_loads', new Set<FileKind>(['screen'])],
 ]);
 
 /**

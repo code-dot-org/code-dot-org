@@ -30,6 +30,7 @@ import {
   TopLeftMetricsManager,
   TriangleInputPlugin,
   type BlocklySerialization,
+  type ToolboxCategory,
 } from '@code-dot-org/blockly';
 import DisableOrphansPlugin from '@code-dot-org/blockly/plugins/disableOrphans';
 import ScrollOptionsPlugin from '@code-dot-org/blockly/plugins/scrollOptions';
@@ -64,7 +65,7 @@ import {useWorldSources} from '../files/useWorldSources';
 import {refreshFor} from '../library/refreshRegistries';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 import {projectFiles} from '../runtime/projectFiles';
-import {withSimpleBlocks} from '../starterMode';
+import {withAnyKind, withoutLoneLeads, withSimpleBlocks} from '../starterMode';
 
 import styles from './mapEditor.module.css';
 
@@ -188,9 +189,11 @@ export const PlacementScriptEditor = ({
         }),
       ],
       toolbox: drawers
-        ? onlyBlocks(
-            palette.toolbox,
-            withSimpleBlocks(drawers, simpleBlocksOf(rules)),
+        ? withoutLoneLeads(
+            onlyBlocks(
+              palette.toolbox,
+              withAnyKind(withSimpleBlocks(drawers, simpleBlocksOf(rules))),
+            ) as ToolboxCategory[],
           )
         : withAddRules(
             withoutEmptyHeadings(withoutBlocks(palette.toolbox, unheard)),

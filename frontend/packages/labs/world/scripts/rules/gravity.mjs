@@ -243,10 +243,7 @@ const gravityScale = affected.number('gravity scale', 1, {
   simple: true,
   words: {slow: 0.5, medium: 1, fast: 2},
 });
-export const falling = affected.boolean('falling', 'false', {
-  readonly: true,
-  simple: true,
-});
+export const falling = affected.boolean('falling', 'false', {readonly: true});
 /**
  * Fall THROUGH what would otherwise hold this actor up.
  *
@@ -270,6 +267,16 @@ export const ignoresGround = affected.boolean('ignores ground', 'false');
 
 const startsFalling = affected.event(['starts falling'], {simple: true});
 const stopsFalling = affected.event(['stops falling'], {simple: true});
+
+// `falling` asked as a question, which is how a starter level offers it.
+affected.block({
+  returns: 'boolean',
+  description:
+    'Whether this actor is falling, rather than standing on something.',
+  say: ['is falling?'],
+  simple: true,
+  body: () => [give(falling.of(thisActor()))],
+});
 
 affected.block({
   returns: 'boolean',

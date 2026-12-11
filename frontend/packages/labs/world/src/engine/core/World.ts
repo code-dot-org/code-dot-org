@@ -66,6 +66,7 @@ import {
 } from './Layer';
 import {dockedIds, isLayout, layoutBoxes, type LayoutNode} from './layout';
 import {asList, isListType} from './lists';
+import {WorldMapLoadsEvent} from './mapEvents';
 import {parentingKeys} from './parenting';
 import {phaseIndex} from './phases';
 import {ruleContentHash} from './ruleIds';
@@ -2665,6 +2666,9 @@ export class World {
       return [];
     }
     const added = this.loadInto(world, held, layer);
+    if (path !== undefined) {
+      this.emitToWorld(WorldMapLoadsEvent, path);
+    }
     // A map that says no size leaves the World one window big rather than
     // nowhere.
     if (world.bounds.x === 0 && world.bounds.y === 0) {

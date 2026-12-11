@@ -50,11 +50,12 @@ const number = (value: number) => ({
 });
 
 /**
- * What a starter level's workspace offers, in four drawers: what can
- * happen, what to do about it, how an actor looks, and `if` and `repeat`
- * with what an `if` can ask: the rules' questions, comparisons, and the
- * score to compare. An allowlist, as the verbs are. A block of a rule the
- * project does not hold is not offered.
+ * What a starter level's workspace offers, by what each block is: what can
+ * happen (When), actions (Do), setters (Change), how an actor looks (Look),
+ * questions (Ask), values (Know), and `if`, `repeat` and the logic to join
+ * them (Control). An allowlist, as the verbs are. A block of a rule the
+ * project does not hold is not offered, and a drawer with nothing offered is
+ * not shown.
  *
  * `subject actor` and its like are not drawers' own blocks: a hat's own `+`
  * offers them where they have a name and a picture. They stand in sockets.
@@ -72,6 +73,8 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_on_Health_IsDamagedEvent',
       'world_on_Health_RunsOutOfHealthEvent',
       'world_on_Space_CreatedEvent',
+      // Where a scene starts: each map the World loads, the first included.
+      'world_on_a_map_loads',
       'world_on_Goals_TheGameIsWonEvent',
       'world_on_Goals_TheGameIsLostEvent',
     ],
@@ -109,6 +112,12 @@ export const STARTER_BLOCKS: ReadonlyArray<{
     ],
   },
   {
+    // What changes an actor or the game's value outright. Filled by the
+    // rules' simple settings (`withSimpleBlocks`); it has none of its own.
+    name: 'Change',
+    blocks: [],
+  },
+  {
     // How an actor looks. The game's code has no `this actor`, so each
     // starts on the subject, and a copy from another on the object.
     name: 'Look',
@@ -131,8 +140,23 @@ export const STARTER_BLOCKS: ReadonlyArray<{
           },
         }),
       ),
+    ],
+  },
+  {
+    // Questions, true or false, for an `if` to ask.
+    name: 'Ask',
+    blocks: [
+      'world_query_Collection_EveryIsCollectedQuery',
+      'world_query_Health_HasHealthRemainingQuery',
+      'world_on_last_map',
+      'world_map_is',
       ...['world_is_size', 'world_is_turned', 'world_is_facing'].map(subjectOf),
     ],
+  },
+  {
+    // What the game knows: a value to compare or show.
+    name: 'Know',
+    blocks: ['world_get_Scoring_ScoreProperty'],
   },
   {
     // Offered to all for now. To be locked until a lesson has taught each.
@@ -144,10 +168,6 @@ export const STARTER_BLOCKS: ReadonlyArray<{
         type: 'controls_repeat_ext',
         inputs: {TIMES: number(3)},
       },
-      'world_query_Collection_EveryIsCollectedQuery',
-      'world_query_Health_HasHealthRemainingQuery',
-      'world_on_last_map',
-      'world_map_is',
       {
         kind: 'block',
         type: 'logic_compare',
@@ -156,7 +176,6 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       },
       'logic_operation',
       'logic_negate',
-      'world_get_Scoring_ScoreProperty',
       'math_number',
     ],
   },
@@ -327,21 +346,26 @@ const typeOfItem = (item: string | {type: string}): string =>
 
 /**
  * The starter drawers with the blocks the project's rules mark simple added
- * after each drawer's own: events under When, actions and settings under Do,
- * questions under Control. One a drawer lists already is not listed twice.
+ * after each drawer's own: events under When, actions under Do, setters under
+ * Change, questions under Ask and getters under Know. One a drawer lists
+ * already is not listed twice.
  */
 export function withSimpleBlocks<Item extends string | {type: string}>(
   drawers: ReadonlyArray<{name: string; blocks: ReadonlyArray<Item>}>,
   simple: {
     when: readonly Item[];
     do: readonly Item[];
-    control: readonly Item[];
+    change: readonly Item[];
+    ask: readonly Item[];
+    know: readonly Item[];
   },
 ): ReadonlyArray<{name: string; blocks: ReadonlyArray<Item>}> {
   const extra: Record<string, readonly Item[]> = {
     When: simple.when,
     Do: simple.do,
-    Control: simple.control,
+    Change: simple.change,
+    Ask: simple.ask,
+    Know: simple.know,
   };
   return drawers.map(drawer => {
     const held = new Set(drawer.blocks.map(typeOfItem));
@@ -352,4 +376,38 @@ export function withSimpleBlocks<Item extends string | {type: string}>(
       ? {...drawer, blocks: [...drawer.blocks, ...more]}
       : drawer;
   });
+}
+
+/** Leads the drawers that act on actors, so one can name a set of them. */
+export const ANY_KIND = 'world_actor_kind';
+
+/** The drawers that begin with `any ⟨kind⟩`. */
+const LED_BY_ANY_KIND = new Set(['Look', 'Change', 'Ask', 'Know']);
+
+/**
+ * The drawers with `any ⟨kind⟩` first where they act on actors: without it
+ * a stack can say one actor, or all of them, and never a kind's.
+ */
+export function withAnyKind<Item extends string | {type: string}>(
+  drawers: ReadonlyArray<{name: string; blocks: ReadonlyArray<Item>}>,
+): ReadonlyArray<{name: string; blocks: ReadonlyArray<Item | string>}> {
+  return drawers.map(drawer =>
+    LED_BY_ANY_KIND.has(drawer.name)
+      ? {...drawer, blocks: [ANY_KIND, ...drawer.blocks]}
+      : drawer,
+  );
+}
+
+/** The toolbox without a drawer that holds nothing but its lead. */
+export function withoutLoneLeads<
+  Category extends {name?: string; blocks?: unknown[]},
+>(toolbox: readonly Category[]): Category[] {
+  const typeOf = (item: unknown) =>
+    typeof item === 'string' ? item : (item as {type?: string})?.type;
+  return toolbox.filter(
+    category =>
+      !(
+        category.blocks?.length === 1 && typeOf(category.blocks[0]) === ANY_KIND
+      ),
+  );
 }

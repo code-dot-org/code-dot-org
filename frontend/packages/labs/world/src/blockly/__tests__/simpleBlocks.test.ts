@@ -46,31 +46,33 @@ describe('a rule’s simple members', () => {
         'world_on_Jumping_JumpsEvent',
       ]),
     );
-    expect(simple.do.map(typeOf)).toEqual(
-      expect.arrayContaining([
-        'world_do_Gravity_InvertGravityAction',
-        'world_do_Jumping_MakeJumpAction',
-        'world_set_Gravity_GravityScaleProperty',
-        'world_set_Jumping_JumpStrengthProperty',
-        'world_set_Jumping_JumpsAllowedProperty',
-      ]),
+    // Actions only.
+    expect(simple.do.map(typeOf).sort()).toEqual([
+      'world_do_Gravity_InvertGravityAction',
+      'world_do_Jumping_MakeJumpAction',
+    ]);
+    expect(simple.change.map(typeOf).sort()).toEqual([
+      'world_set_Gravity_GravityScaleProperty',
+      'world_set_Jumping_JumpStrengthProperty',
+      'world_set_Jumping_JumpsAllowedProperty',
+    ]);
+    expect(simple.ask.map(typeOf).sort()).toEqual([
+      'world_query_Gravity_IsFallingQuery',
+      'world_query_Gravity_IsOnTheGroundQuery',
+      'world_query_Jumping_CanJumpQuery',
+    ]);
+    expect(simple.know.map(typeOf)).toEqual(
+      expect.arrayContaining(['world_get_Gravity_GravityScaleProperty']),
     );
-    expect(simple.control.map(typeOf)).toEqual(
-      expect.arrayContaining([
-        'world_query_Gravity_IsOnTheGroundQuery',
-        'world_get_Gravity_FallingProperty',
-        'world_query_Jumping_CanJumpQuery',
-      ]),
-    );
-    // Machinery stays out.
-    expect(simple.do.map(typeOf)).not.toContain(
-      'world_set_Physics_VelocityProperty',
+    // Machinery stays out, and `falling` is asked rather than got.
+    expect(simple.know.map(typeOf)).not.toContain(
+      'world_get_Gravity_FallingProperty',
     );
   });
 
   it('start their actor sockets on the subject, and a setting on its words', () => {
     const simple = simpleBlocksOf(RULES);
-    const strength = simple.do.find(
+    const strength = simple.change.find(
       item => typeOf(item) === 'world_set_Jumping_JumpStrengthProperty',
     ) as {inputs: Record<string, {shadow: {type: string; fields?: object}}>};
     expect(strength.inputs.ACTOR.shadow.type).toBe('world_subject_actor');

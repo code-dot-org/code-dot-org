@@ -3,6 +3,7 @@
 import {describe, expect, it} from 'vitest';
 
 import {WorldBuilder} from '../builders/WorldBuilder';
+import {WorldMapLoadsEvent} from '../core/mapEvents';
 
 const RED = [1, 0, 0, 1];
 const BLUE = [0, 0, 1, 1];
@@ -92,5 +93,30 @@ describe('reload the current map', () => {
     world.loadWorldMap({actors: []});
 
     expect(world.reloadWorldMap()).toBe(false);
+  });
+});
+
+describe('when a map loads', () => {
+  it('is heard each time the World loads a map by its id, with the id', () => {
+    const {world} = fresh();
+    const heard: unknown[] = [];
+    world.on(WorldMapLoadsEvent, (_world, map) => void heard.push(map));
+    world.loadWorldMap('maps/one');
+    world.tick(1 / 60);
+    world.loadNextWorldMap();
+    world.reloadWorldMap();
+    world.tick(1 / 60);
+
+    expect(heard).toEqual(['maps/one', 'maps/two', 'maps/two']);
+  });
+
+  it('is not heard for a map given by value', () => {
+    const {world} = fresh();
+    let heard = 0;
+    world.on(WorldMapLoadsEvent, () => void heard++);
+    world.loadWorldMap({actors: []});
+    world.tick(1 / 60);
+
+    expect(heard).toBe(0);
   });
 });

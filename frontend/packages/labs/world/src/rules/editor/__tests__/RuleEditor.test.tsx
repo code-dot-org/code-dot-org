@@ -235,8 +235,16 @@ describe('a rule’s member', () => {
     fireEvent.change(reports, {target: {value: 'number'}});
 
     const block = (
-      traitOf(written()).members as Array<{kind: string; returns?: string}>
-    ).find(one => one.kind === 'block')!;
+      traitOf(written()).members as Array<{
+        kind: string;
+        returns?: string;
+        parts: Array<{text?: string}>;
+      }>
+    ).find(
+      one =>
+        one.kind === 'block' &&
+        one.parts.some(part => part.text === 'is on the ground?'),
+    )!;
     expect(block.returns).toBe('number');
   });
 

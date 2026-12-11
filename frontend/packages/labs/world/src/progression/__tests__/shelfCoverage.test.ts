@@ -125,6 +125,8 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_on_map_loads',
     'world_on_map_unloads',
     'world_on_screen_loads',
+    // The World's map loading, heard from the game's code.
+    'world_on_a_map_loads',
   ],
   // Parenting, and the engine's own transform vocabulary. `is created` is on
   // this list, which is worth noticing: it is where an app restores what it

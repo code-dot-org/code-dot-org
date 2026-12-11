@@ -622,30 +622,43 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      2026-12-10.
    - BUILT, 2026-12-11: the words are the rule's, and the rule says which
      of its blocks are simple. Asked for by the user: one flag, and
-     gravity's settings on the card and as blocks alike.
-     - In `scripts/rules`, an event, a block or a property may say
-       `simple: true`, and a number property may say `words`, its values
-       by name in order. Both are kept in the rule's document and in its
-       rows' `data`, which Blockly saves with the block, so an edited rule
-       keeps them.
-     - A worded property has a block of its words, `⟨high ▾⟩`, reporting
-       the number.
-     - A starter level's drawers take every held rule's simple members
-       after their own: events under When, actions and settings under Do,
-       questions and a simple true-or-false property under Control. A
-       socket that takes an actor starts on `subject actor`; a worded
-       setting starts on its default's word.
-     - A card verb names a setting by rule and property (`settingsFrom`);
-       its words, its default and its setter are read from the project's
-       copy of the rule. A project without the rule offers no list.
-     - Marked: Gravity's `starts falling`, `stops falling`, `is on the
+     gravity's settings on the card and as blocks alike. - In `scripts/rules`, an event, a block or a property may say
+     `simple: true`, and a number property may say `words`, its values
+     by name in order. Both are kept in the rule's document and in its
+     rows' `data`, which Blockly saves with the block, so an edited rule
+     keeps them. - A worded property has a block of its words, `⟨high ▾⟩`, reporting
+     the number. - A starter level's drawers take every held rule's simple members
+     after their own: events under When, actions and settings under Do,
+     questions and a simple true-or-false property under Control. A
+     socket that takes an actor starts on `subject actor`; a worded
+     setting starts on its default's word. - A card verb names a setting by rule and property (`settingsFrom`);
+     its words, its default and its setter are read from the project's
+     copy of the rule. A project without the rule offers no list. - Marked: Gravity's `starts falling`, `stops falling`, `is on the
 ground?`, `falling`, `Invert Gravity`, and `gravity scale` (slow 0.5,
-       medium 1, fast 2); Jumping's `jumps`, `can jump?`, `make ⟨actor⟩
+     medium 1, fast 2); Jumping's `jumps`, `can jump?`, `make ⟨actor⟩
 jump`, `jump strength` (low 3.5, medium 5, high 6) and `jumps
 allowed` (once, twice, three times); Steering's `chase speed` (slow
-       0.5, medium 1, fast 1.5).
-     - On the card: Chases' Speed, Falls' Speed, and Walks and jumps'
-       Jump and Jumps.
+     0.5, medium 1, fast 1.5). - On the card: Chases' Speed, Falls' Speed, and Walks and jumps'
+     Jump and Jumps.
+   - BUILT, 2026-12-11: the drawers by what a block is, at the user's
+     word. When (events), Do (actions only), Change (setters), Look (size,
+     turn, face), Ask (questions), Know (getters), Control (`if`, `repeat`,
+     compare, and/or/not, a number). Look, Change, Ask and Know begin with
+     `any ⟨kind⟩`, so a stack can act on a kind and not only on one actor or
+     all of them. A drawer with nothing offered is not shown, and nor is one
+     holding only that.
+   - BUILT: `⟨actor⟩ is falling?`, Gravity's question for its `falling`,
+     marked simple in its place, so it is asked rather than got.
+   - BUILT: `when a map loads`, a hat for the game's code: each time the
+     World loads a map by its id, the first at the start included
+     (`engine/core/mapEvents`). It is under When, and in the lab's Map
+     drawer.
+   - BUILT: the touching events' other actor is called `touched`, not
+     `other`.
+   - BUILT: in the game's code an actor socket starts on `subject actor`
+     under a hat about an actor, and on `all actors` under one about nobody
+     (`when a map loads`, a world event). It moves with the
+     block. Every other file keeps `this actor`.
    - OPEN: a simple block says what its rule says: "set gravity scale of",
      "Invert Gravity", "get falling of". A rule cannot yet give a simple
      block words of its own.

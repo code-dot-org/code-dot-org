@@ -125,6 +125,7 @@ export type {
 // Animation).
 export * from './rules/spatial';
 export * from './rules/looks';
+export {WorldMapLoadsEvent} from './core/mapEvents';
 export * from './rules/animation';
 export * from './rules/boxed';
 // …and which theme it is painted out of (specs/STYLES_PLAN.md).

@@ -2309,8 +2309,9 @@ export const ROOT_BLOCK_TYPES: ReadonlySet<string> = new Set([
   // A map's own hats (specs/MAP_FIRST.md): the body chains below them.
   'world_on_map_loads',
   'world_on_map_unloads',
-  // …and a screen's.
+  // …and a screen's, and the World's map as the game's code hears it.
   'world_on_screen_loads',
+  'world_on_a_map_loads',
   // …and a map's definition root (specs/MAP_EVENTS_PLAN.md). It generates
   // nothing and has no body today, so this changes no output; it is here
   // because it is a definition root, and one whose body the default `scrub_`
@@ -5433,6 +5434,31 @@ const worldOnMapLoads = defineBlock({
   generator: {
     javascript(block, generator) {
       return `(() => {\n${nextChainCode(block, generator)}})();\n`;
+    },
+  },
+});
+
+/**
+ * `when a map loads`: each time the World loads a map, the first one at the
+ * start included (`engine/core/mapEvents`). The game's own code says it, as a
+ * place to start a scene from; a map's own code has `when this map loads`.
+ */
+export const A_MAP_LOADS = 'world_on_a_map_loads';
+
+const worldOnAMapLoads = defineBlock({
+  type: A_MAP_LOADS,
+  message0: 'when a map loads',
+  nextStatement: true,
+  style: 'event_blocks',
+  tooltip:
+    'Run the blocks below each time a map is loaded: the first one, when ' +
+    'the game starts, and every one after.',
+  generator: {
+    javascript(block, generator) {
+      return onWorldHandler(
+        'WorldLab.WorldMapLoadsEvent',
+        nextChainCode(block, generator),
+      );
     },
   },
 });
@@ -10350,6 +10376,7 @@ export const DOMAIN_BLOCKS = [
   worldGoBack,
   worldOnMapLoads,
   worldOnMapUnloads,
+  worldOnAMapLoads,
   worldOnScreenLoads,
   ActorVariable.getterBlock,
   worldAllActors,
@@ -10501,18 +10528,22 @@ const SUBJECT = {shadow: {type: 'world_subject_actor'}};
 
 /**
  * What the rules mark simple, by the starter drawer each belongs in: events
- * under When, actions and settings under Do, questions under Control. A
- * socket that takes an actor starts on `subject actor`; a setting's value
- * starts on its words, where it has them.
+ * under When, actions under Do, setters under Change, questions under Ask and
+ * getters under Know. A socket that takes an actor starts on `subject actor`;
+ * a setter's value starts on its words, where it has them.
  */
 export function simpleBlocksOf(rules: readonly RuleMeta[]): {
   when: DrawerItem[];
   do: DrawerItem[];
-  control: DrawerItem[];
+  change: DrawerItem[];
+  ask: DrawerItem[];
+  know: DrawerItem[];
 } {
   const when: DrawerItem[] = [];
   const doing: DrawerItem[] = [];
-  const control: DrawerItem[] = [];
+  const change: DrawerItem[] = [];
+  const ask: DrawerItem[] = [];
+  const know: DrawerItem[] = [];
   const subjectOf = (scope: MemberScope): Record<string, object> =>
     scope === 'world' ? {} : {ACTOR: SUBJECT};
   const item = (type: string, inputs: Record<string, object>): DrawerItem =>
@@ -10544,7 +10575,7 @@ export function simpleBlocksOf(rules: readonly RuleMeta[]): {
         continue;
       }
       if (isSettable(property)) {
-        doing.push(
+        change.push(
           item(setPropertyBlockType(memberKey(property.ref)), {
             ...subjectOf(property.scope),
             ...(property.words?.length
@@ -10559,8 +10590,9 @@ export function simpleBlocksOf(rules: readonly RuleMeta[]): {
               : {}),
           }),
         );
-      } else if (property.type === 'boolean' && isGettable(property)) {
-        control.push(
+      }
+      if (isGettable(property)) {
+        know.push(
           item(
             getPropertyBlockType(memberKey(property.ref)),
             subjectOf(property.scope),
@@ -10570,13 +10602,13 @@ export function simpleBlocksOf(rules: readonly RuleMeta[]): {
     }
     for (const query of rule.queries) {
       if (query.simple && query.ref.exportName !== '') {
-        control.push(
+        ask.push(
           item(queryBlockType(memberKey(query.ref)), subjectOf(query.scope)),
         );
       }
     }
   }
-  return {when, do: doing, control};
+  return {when, do: doing, change, ask, know};
 }
 
 // A rule's category: its hand-authored blocks, the generated set/get property
@@ -10825,6 +10857,7 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       'world_on_map_loads',
       'world_on_map_unloads',
       'world_on_screen_loads',
+      A_MAP_LOADS,
     ],
   },
   {
