@@ -1,9 +1,9 @@
 require 'json'
 require 'dynamic_config/dcdo'
 
-# Reads and writes the JSON of a project's saved files, which can nest deeper
-# than JSON's default limit of 100: Blockly saves a stack of blocks two levels
-# deeper for each block.
+# Reads and writes the JSON of a project's saved files. Blockly saves each
+# block of a stack inside the block above it, under `next` and `block`, so a
+# stack of 50 blocks nests deeper than JSON's default limit of 100.
 module ProjectJson
   MAX_DEPTH = 999
 
