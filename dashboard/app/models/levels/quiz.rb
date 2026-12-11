@@ -204,9 +204,23 @@ class Quiz < Level
   def summarize_for_lab2_properties(script, script_level = nil, current_user = nil, unit_group_unit: nil)
     properties_camelized = super
     properties_camelized[:scriptId] = script&.id
-    # Placements, not questions, so each question carries its page; ordered
-    # by page, then position.
-    properties_camelized[:quizQuestions] = placements.includes(:quiz_question).map do |placement|
+    properties_camelized[:quizQuestions] = questions_visible_to?(current_user, script) ? question_summaries : []
+    properties_camelized[:readOnly] = !!(script && current_user && lesson_lock_readonly_for?(current_user, script.id))
+    properties_camelized
+  end
+
+  # Matches levels/show.html.haml, which shows the locked-lesson page instead of
+  # a level whose lockable lesson is locked for the viewer. Outside a unit there
+  # is no lock to check, and attempts are not allowed there, so none are sent.
+  private def questions_visible_to?(user, script)
+    return false unless script
+    lockable_script_levels(script.id).none? {|sl| !user || sl.locked?(user)}
+  end
+
+  # Placements, not questions, so each question carries its page; ordered by
+  # page, then position.
+  private def question_summaries
+    placements.includes(:quiz_question).map do |placement|
       question = placement.quiz_question
       {
         id: question.id,
@@ -216,8 +230,6 @@ class Quiz < Level
         page: placement.page,
       }
     end
-    properties_camelized[:readOnly] = !!(script && current_user && lesson_lock_readonly_for?(current_user, script.id))
-    properties_camelized
   end
 
   private def lockable_script_levels(unit_id)
