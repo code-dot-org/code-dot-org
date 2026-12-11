@@ -1,7 +1,8 @@
 """Loads a fresh Phoenix with the Python Lab tutor prompt, the test cases and the check.
 
 The cases test the box of extra instructions a levelbuilder can fill in for each answer type.
-The extra text says to end the reply with the word red, and the check looks for that word.
+The extra text says to end the reply with the word red. The check passes a reply when its last
+word is red exactly when the case expects that, so the average shown in Phoenix is a pass rate.
 
 usage: seed.py [phoenix url, default http://127.0.0.1:6006]
 """
@@ -117,21 +118,21 @@ graphql(
     {
         "input": {
             "datasetId": dataset.id,
-            "name": "red",
+            "name": "red_as_expected",
             "source": {"definition": {"sourceCode": (HERE / "red_check.py").read_text(), "language": "PYTHON", "sandboxConfigId": sandbox["id"]}},
             # Empty: the scorer's arguments are named after the fields Phoenix passes by default.
             "inputMapping": {"literalMapping": {}, "pathMapping": {}},
             "outputConfigs": [
                 {
                     "categorical": {
-                        "name": "red",
-                        "optimizationDirection": "NONE",
-                        "values": [{"label": "red", "score": 1}, {"label": "no red", "score": 0}],
+                        "name": "red_as_expected",
+                        "optimizationDirection": "MAXIMIZE",
+                        "values": [{"label": "pass", "score": 1}, {"label": "fail", "score": 0}],
                     }
                 }
             ],
         }
     },
 )
-print(f"evaluator red on sandbox {sandbox['name']}")
+print(f"evaluator red_as_expected on sandbox {sandbox['name']}")
 print(f"Open {playground_url(dataset.id)} and press Run")

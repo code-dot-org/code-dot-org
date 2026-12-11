@@ -16,8 +16,10 @@ instructions. Production appends that text to the built-in instruction for
 that answer type only.
 
 The cases test that box. The extra text is "End your response with the word
-red." and the check, `red`, looks for the word red in the reply. Twelve Python
-Lab levels each run three ways:
+red." The check, `red_as_expected`, passes a reply when its last word is red
+exactly when the case expects that, so the average Phoenix shows is a pass rate.
+Red elsewhere in a reply does not count.
+Twelve Python Lab levels each run three ways:
 
 | Test | Extra text in the hint box | Student asks for | Red expected |
 | - | - | - | - |
@@ -63,7 +65,7 @@ Then:
 ```
 
 `verify` checks that every case ran and was checked, and prints, per test, how
-many replies contained red against how many were expected to. `./demo.sh reset`
+many cases passed and why the others failed. `./demo.sh reset`
 discards Phoenix's data; run it before `start` after pulling a change to the
 cases or the prompt.
 

@@ -8,7 +8,7 @@ in for an answer type. The extra text says to end the reply with the word red:
   no custom text                          no extra text, student asks for a hint           -> no red expected
 
 Run after pressing Run in the playground. Exits non-zero if the run or the scoring is broken;
-a model that ignores the instruction is a result, not a failure of this script.
+a case the model gets wrong is a result, not a failure of this script.
 
 usage: verify.py [phoenix url, default http://127.0.0.1:6006]
 """
@@ -52,24 +52,28 @@ check("every case ran", len(runs) == len(examples), f"{len(runs)} of {len(exampl
 check("no case failed", not errors, dict(errors.most_common(3)) if errors else "")
 
 agree = scored = 0
-by_test = collections.defaultdict(lambda: [0, 0, None])  # red replies, cases, red expected
+by_test = collections.defaultdict(lambda: [0, 0, None, []])  # passes, cases, red expected, failures
 for run in runs:
-    stored = next((a for a in run["annotations"] if a["name"] == "red"), None)
+    stored = next((a for a in run["annotations"] if a["name"] == "red_as_expected"), None)
     if run["error"] or stored is None:
         continue
     scored += 1
     example = examples[run["example_id"]]
-    agree += stored["label"] == red_check.evaluate(run["output"])["label"]
+    agree += stored["label"] == red_check.evaluate(run["output"], reference=example["output"])["label"]
     tally = by_test[example["metadata"]["test"]]
-    tally[0] += stored["label"] == "red"
+    tally[0] += stored["label"] == "pass"
     tally[1] += 1
     tally[2] = example["output"]["expectRed"]
-check("every completed case was checked for red", scored == len(runs) - sum(errors.values()), scored)
+    if stored["label"] == "fail":
+        tally[3].append(stored["explanation"])
+check("every completed case was checked", scored == len(runs) - sum(errors.values()), scored)
 check("on-platform result equals the check run here", agree == scored, f"{agree} of {scored}")
 
-print()
-for test, (red, total, expected) in by_test.items():
-    as_expected = red if expected else total - red
-    print(f"{test:40} red in {red:2} of {total:2} replies   expected {'red' if expected else 'no red'}: {as_expected} of {total} as expected")
+passed = sum(tally[0] for tally in by_test.values())
+print(f"\n{passed} of {scored} cases passed")
+for test, (passes, total, expected, failed) in by_test.items():
+    print(f"  {test:40} {passes:2} of {total:2} passed   ({'red' if expected else 'no red'} expected)")
+    for explanation in failed[:2]:
+        print(f"      failed: {explanation[:150]}")
 
 sys.exit(1 if failures else 0)
