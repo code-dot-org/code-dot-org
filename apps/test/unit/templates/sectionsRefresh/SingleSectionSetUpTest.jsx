@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import {MuiChips as Chips} from '@code-dot-org/component-library/chips';
+import {Chips} from '@code-dot-org/component-library/chips';
 import TextField from '@code-dot-org/component-library/textField';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {shallow, mount} from 'enzyme'; // eslint-disable-line no-restricted-imports
