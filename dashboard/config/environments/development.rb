@@ -25,6 +25,16 @@ Dashboard::Application.configure do
   config.hosts << "localhost.codeaiprojects.org"
   config.hosts << /[^.]+\.preview\.localhost\.codeaiprojects\.org/
 
+  if ENV['CODESPACES']
+    # Codespaces rewrites the Origin header to localhost, which never matches
+    # the forwarded host. The authenticity token is still checked.
+    config.action_controller.forgery_protection_origin_check = false
+
+    # Each forwarded port has its own hostname, such as
+    # my-codespace-3000.app.github.dev.
+    config.hosts << ".#{ENV.fetch('GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN', nil)}"
+  end
+
   # Do not eager load code on boot.
   config.eager_load = false
 
