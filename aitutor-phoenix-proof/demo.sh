@@ -7,6 +7,10 @@
 #   SIGNING_KEY   RSA private key that signs gateway tokens; the gateway must hold its public half.
 #   GATEWAY_URL   gateway to call (default: the preview of code-dot-org/ai-gateway#70).
 set -euo pipefail
+# Resolved before changing directory, so a path relative to where the caller stands still works.
+if [ -f "${SIGNING_KEY:-}" ]; then
+  SIGNING_KEY=$(cd "$(dirname "$SIGNING_KEY")" && pwd)/$(basename "$SIGNING_KEY")
+fi
 cd "$(dirname "$0")"
 HERE=$PWD
 VENV=$HERE/work/venv
@@ -45,7 +49,7 @@ case "${1:-}" in
     setup
     stop
     export CODEORG_GATEWAY_URL=$GATEWAY_URL CODEORG_GATEWAY_KID=arize
-    export CODEORG_GATEWAY_SIGNING_KEY=$(cd "$(dirname "$SIGNING_KEY")" && pwd)/$(basename "$SIGNING_KEY")
+    export CODEORG_GATEWAY_SIGNING_KEY=$SIGNING_KEY
     echo "Model calls go to $GATEWAY_URL"
     "$VENV/bin/python" codeorg_gateway.py check
     PHOENIX_WORKING_DIR=$HERE/work/phoenix PHOENIX_HOST=127.0.0.1 PHOENIX_PORT=6006 nohup "$VENV/bin/python" codeorg_gateway.py serve > work/phoenix.out 2>&1 &
