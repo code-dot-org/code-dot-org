@@ -5,7 +5,7 @@ import {Button, Divider, Typography} from '@mui/material';
 import classNames from 'classnames';
 import React, {useRef, useState} from 'react';
 
-import {datasetFileUrl, getAssetPath} from '../assetPath';
+import {datasetFileUrl} from '../assetPath';
 import {MIN_CSV_ROWS, MIN_CSV_COLUMNS} from '../csvReaderWrapper';
 import {invalidatePendingDatasetLoads} from '../datasetLoad';
 import {
@@ -128,8 +128,6 @@ const SelectDataset = () => {
   const invalidDataMessage = getInvalidDataMessage();
   const datasets = getAvailableDatasets(specifiedDatasets, storedDatasets);
 
-  const assetPath = getAssetPath();
-
   return (
     <div id="select-dataset" className={styles.panel}>
       <div className={styles.header}>
@@ -142,7 +140,7 @@ const SelectDataset = () => {
           <DatasetTile
             key={dataset.id}
             name={dataset.name}
-            imageSrc={dataset.imagePath && assetPath + dataset.imagePath}
+            imageSrc={dataset.imagePath && datasetFileUrl(dataset.imagePath)}
             rowCount={dataset.rowCount}
             isSelected={isSelected(dataset)}
             onClick={() => handleDatasetClick(dataset.id)}

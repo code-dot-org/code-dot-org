@@ -7,6 +7,16 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @dir = Pathname.new(Dir.mktmpdir)
     AilabDatasets.stubs(:content_dir).returns(@dir.join('stored'))
+    bundled_manifest = @dir.join('bundled-manifest.json')
+    bundled_manifest.write(
+      {
+        datasets: [
+          {id: 'zoo', name: 'Zoo', path: 'datasets/zoo.csv', metadataPath: 'datasets/zoo.json', imagePath: 'datasets/zoo.jpg', rowCount: 101},
+          {id: 'pets_toy', name: 'Pets', path: 'datasets/pets_toy.csv', metadataPath: 'datasets/pets_toy.json', isToy: true, rowCount: 8},
+        ]
+      }.to_json
+    )
+    AilabDatasets.stubs(:bundled_manifest_file).returns(bundled_manifest)
     AilabDatasets.reset_cache!
     Rails.application.config.stubs(:levelbuilder_mode).returns(true)
     @upload = @dir.join('upload.csv')
@@ -146,7 +156,29 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
 
     script = css_select('script[data-saveddataset]').first
     assert_equal AilabDatasets.stored('birds'), JSON.parse(script['data-saveddataset'])
+    assert_equal false, JSON.parse(script['data-isbundled'])
+    assert_nil JSON.parse(script['data-legacylevelnames'])
     assert_includes JSON.parse(script['data-datasets']), {'id' => 'birds', 'name' => 'Birds'}
+  end
+
+  test "edit opens the wizard on a bundled dataset and names the legacy levels that keep it" do
+    create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["zoo"]}')
+    legacy_level = create(:ailab, mode: '{"datasets": ["zoo"]}')
+    sign_in create(:levelbuilder)
+    get '/ailab_datasets/zoo/edit'
+    assert_response :success
+
+    script = css_select('script[data-saveddataset]').first
+    assert_equal '/blockly/media/skins/ailab/datasets/zoo.csv', JSON.parse(script['data-saveddataset'])['path']
+    assert_equal true, JSON.parse(script['data-isbundled'])
+    assert_equal [legacy_level.name], JSON.parse(script['data-legacylevelnames'])
+
+    save_dataset('zoo')
+    get '/ailab_datasets/zoo/edit'
+    script = css_select('script[data-saveddataset]').first
+    assert_equal AilabDatasets.stored('zoo'), JSON.parse(script['data-saveddataset'])
+    assert_equal false, JSON.parse(script['data-isbundled'])
+    assert_equal [legacy_level.name], JSON.parse(script['data-legacylevelnames'])
   end
 
   test "new gives the wizard no stored dataset" do
@@ -155,13 +187,10 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_nil JSON.parse(css_select('script[data-saveddataset]').first['data-saveddataset'])
   end
 
-  test "edit 404s for a dataset that is not stored" do
-    bundled_id = AilabDatasets.all.first['id']
+  test "edit 404s for an unknown dataset" do
     sign_in create(:levelbuilder)
-    [bundled_id, 'zoo'].each do |id|
-      get "/ailab_datasets/#{id}/edit"
-      assert_response :not_found, id
-    end
+    get '/ailab_datasets/whales/edit'
+    assert_response :not_found
   end
 
   test "edit requires a levelbuilder in levelbuilder mode" do
@@ -179,22 +208,50 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
-  test "index lists the stored datasets with their files and the levels that use them" do
-    save_dataset('birds', name: 'Backyard Birds', is_toy: true)
+  test "index lists bundled and saved datasets in ID order with their sources, files and levels" do
+    save_dataset('Birds', name: 'Backyard Birds', is_toy: true)
     save_dataset('ants', name: 'Ant Farm')
+    save_dataset('zoo', name: 'New Zoo')
     lab2_level = create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["ants"]}')
     legacy_level = create(:ailab, mode: '{"datasets": ["ants"]}')
+    only_level = create(:ailab, mode: '{"datasets": ["zoo"]}')
     sign_in create(:levelbuilder)
     get '/ailab_datasets'
     assert_response :success
 
-    rows = css_select('tbody tr').map {|row| row.css('td').first(4).map(&:text)}
-    assert_equal [['ants', 'Ant Farm', '2', 'Shown'], ['birds', 'Backyard Birds', '2', 'Hidden']], rows
+    assert_select 'h1', 'AI Lab Datasets'
+    rows = css_select('tbody tr').map {|row| row.css('td').first(5).map(&:text)}
+    assert_equal(
+      [
+        ['ants', 'Ant Farm', 'Saved', '2', 'Shown'],
+        ['Birds', 'Backyard Birds', 'Saved', '2', 'Hidden'],
+        ['pets_toy', 'Pets', 'Bundled', '8', 'Hidden'],
+        ['zoo', 'New Zoo', 'Saved, replaces bundled', '2', 'Shown'],
+      ],
+      rows
+    )
     assert_select 'a[href=?]', AilabDatasets.stored('ants')['path'], 'CSV'
     assert_select 'a[href=?]', AilabDatasets.stored('ants')['metadataPath'], 'Metadata'
+    assert_select 'a[href=?]', '/blockly/media/skins/ailab/datasets/pets_toy.csv', 'CSV'
     assert_select 'a[href=?]', '/ailab_datasets/ants/edit', 'Edit'
-    assert_select 'a[href=?]', edit_level_path(lab2_level), lab2_level.name
-    assert_select 'a[href=?]', edit_level_path(legacy_level), legacy_level.name
+    assert_select 'a[href=?]', '/ailab_datasets/pets_toy/edit', 'Edit'
+    assert_select 'details', count: 1
+    assert_select 'details summary', '2 levels'
+    assert_select 'details a[href=?]', edit_level_path(lab2_level), lab2_level.name
+    assert_select 'details a[href=?]', edit_level_path(legacy_level), "#{legacy_level.name} (legacy)"
+    assert_select 'td > a[href=?]', edit_level_path(only_level), "#{only_level.name} (legacy)"
+  end
+
+  test "index gives bundled datasets no Delete and saved copies their own" do
+    save_dataset('birds')
+    save_dataset('zoo', name: 'New Zoo')
+    sign_in create(:levelbuilder)
+    get '/ailab_datasets'
+
+    assert_select 'form[action=?]', '/ailab_datasets/pets_toy', count: 0
+    assert_select 'form[action=?] button', '/ailab_datasets/birds', 'Delete'
+    assert_select 'form[action=?] button[data-confirm=?]', '/ailab_datasets/zoo',
+      'Delete the saved copy of New Zoo? Levels go back to the bundled dataset.', 'Delete saved copy'
   end
 
   test "index disables Delete for a dataset that a level uses" do
@@ -221,22 +278,26 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'form[method=get] input[name=q][value=?]', 'whales'
   end
 
-  test "index filters on the dataset picker and on use by levels" do
+  test "index filters on the source, the dataset picker and use by levels" do
     save_dataset('birds')
     save_dataset('ants', is_toy: true)
-    save_dataset('cats', is_toy: true)
+    save_dataset('zoo')
     create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["ants"]}')
     create(:ailab, mode: '{"datasets": ["birds"]}')
     sign_in create(:levelbuilder)
 
     {
-      {} => %w[ants birds cats],
-      {picker: 'shown'} => %w[birds],
-      {picker: 'hidden'} => %w[ants cats],
+      {} => %w[ants birds pets_toy zoo],
+      {source: 'bundled'} => %w[pets_toy],
+      {source: 'saved'} => %w[ants birds zoo],
+      {picker: 'shown'} => %w[birds zoo],
+      {picker: 'hidden'} => %w[ants pets_toy],
       {usage: 'used'} => %w[ants birds],
-      {usage: 'unused'} => %w[cats],
-      {picker: 'hidden', usage: 'used'} => %w[ants],
-      {picker: 'shown', usage: 'unused'} => [],
+      {usage: 'lab2'} => %w[ants],
+      {usage: 'legacy'} => %w[birds],
+      {usage: 'unused'} => %w[pets_toy zoo],
+      {source: 'saved', picker: 'hidden', usage: 'used'} => %w[ants],
+      {picker: 'shown', usage: 'lab2'} => [],
     }.each do |filters, ids|
       get '/ailab_datasets', params: filters
       assert_equal ids, listed_ids, filters.to_s
@@ -273,10 +334,12 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'form[action=?] button[data-confirm$=?]', '/ailab_datasets/ants', 'This removes its CSV and metadata files.'
   end
 
-  test "destroy 404s for a dataset that is not stored" do
+  test "destroy 404s for a bundled or unknown dataset" do
     sign_in create(:levelbuilder)
-    delete '/ailab_datasets/zoo'
-    assert_response :not_found
+    %w[zoo whales].each do |id|
+      delete "/ailab_datasets/#{id}"
+      assert_response :not_found, id
+    end
   end
 
   test "index and destroy require a levelbuilder in levelbuilder mode" do

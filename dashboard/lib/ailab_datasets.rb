@@ -41,6 +41,15 @@ module AilabDatasets
     bundled_entries.reject {|entry| stored_ids.include?(entry['id'])} + stored
   end
 
+  # The manifest entry of a bundled or saved dataset. Nil for an unknown ID.
+  def self.find(id)
+    all.find {|entry| entry['id'] == id}
+  end
+
+  def self.bundled?(id)
+    bundled_entry(id).present?
+  end
+
   # The manifest entry of a dataset that a levelbuilder saved. Nil for a bundled or unknown ID.
   def self.stored(id)
     entry = manifest_entries.find {|existing| existing['id'] == id}
@@ -110,9 +119,11 @@ module AilabDatasets
     File.file?(manifest_file) ? read_json(manifest_file)['datasets'] : []
   end
 
+  # A saved copy keeps the picker image of the bundled dataset that it replaces.
   private_class_method def self.with_file_urls(entry)
     id = entry['id']
     entry.merge(
+      bundled_entry(id).to_h.slice('imagePath'),
       'path' => file_url(id, 'csv', csv_file(id)),
       'metadataPath' => file_url(id, 'metadata', metadata_file(id))
     )
@@ -128,6 +139,10 @@ module AilabDatasets
       paths = entry.slice('path', 'metadataPath', 'imagePath')
       entry.merge(paths.transform_values {|path| BUNDLED_FILES_URL + path})
     end
+  end
+
+  private_class_method def self.bundled_entry(id)
+    bundled_entries.find {|entry| entry['id'] == id}
   end
 
   private_class_method def self.read_json(file)

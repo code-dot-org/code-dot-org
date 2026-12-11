@@ -39,12 +39,21 @@ const PETS_METADATA = {
   ],
 };
 
-function renderWizard(savedDataset?: SavedDataset) {
+type BundledProps = Pick<
+  React.ComponentProps<typeof DatasetWizard>,
+  'isBundled' | 'legacyLevelNames'
+>;
+
+function renderWizard(
+  savedDataset?: SavedDataset,
+  bundledProps?: BundledProps
+) {
   const {container} = render(
     <DatasetWizard
       existingDatasets={[{id: 'pets', name: 'Pets'}]}
       maxCsvBytes={5 * 2 ** 20}
       savedDataset={savedDataset}
+      {...bundledProps}
     />
   );
   return (csv: string, fileName: string) => {
@@ -216,11 +225,11 @@ describe('DatasetWizard', () => {
   describe('editing a saved dataset', () => {
     const savedCsv = new File([PETS_CSV], 'pets.csv', {type: 'text/csv'});
 
-    const renderEditor = () => {
+    const renderEditor = (bundledProps?: BundledProps) => {
       jest
         .mocked(fetchSavedDataset)
         .mockResolvedValue({file: savedCsv, metadata: PETS_METADATA});
-      return renderWizard(SAVED_PETS);
+      return renderWizard(SAVED_PETS, bundledProps);
     };
 
     it('fills every field from the saved files and locks the ID', async () => {
@@ -277,6 +286,30 @@ describe('DatasetWizard', () => {
         corrected,
         expect.objectContaining({id: 'pets', source: 'A zoo', rowCount: 3})
       );
+    });
+
+    it('says that saving a bundled dataset makes a saved copy', async () => {
+      renderEditor({isBundled: true});
+      await screen.findByRole('textbox', {name: /^Dataset ID/});
+
+      expect(
+        screen.getByText(/Saving makes a saved copy of this bundled dataset/)
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Legacy levels/)).not.toBeInTheDocument();
+    });
+
+    it('lists the legacy levels that keep the bundled version of a saved copy', async () => {
+      renderEditor({legacyLevelNames: ['Pets Intro', 'Pets Quiz']});
+      await screen.findByRole('textbox', {name: /^Dataset ID/});
+
+      expect(
+        screen.getByText(
+          'Legacy levels keep the bundled version of this dataset: Pets Intro, Pets Quiz.'
+        )
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Saving replaces the files of this dataset/)
+      ).toBeInTheDocument();
     });
 
     it('reports a dataset that could not be loaded', async () => {

@@ -1,34 +1,41 @@
 - content_for(:head) do
   = stylesheet_link_tag 'css/levelbuilder', media: 'all'
-- is_filtered = params.values_at(:q, :picker, :usage).any?(&:present?)
+- is_filtered = params.values_at(:q, :source, :picker, :usage).any?(&:present?)
+- source_labels = {bundled: 'Bundled', saved: 'Saved', saved_copy: 'Saved, replaces bundled'}
+- usage_options = [['All', ''], ['Named', 'used'], ['Named by lab2 levels', 'lab2'], ['Named by legacy levels', 'legacy'], ['Not named', 'unused']]
 
 .ailab-dataset-list
-  %h1 Saved AI Lab Datasets
+  %h1 AI Lab Datasets
   %p= link_to 'Add a dataset with the Dataset Wizard', new_ailab_dataset_path
-  %p A dataset can't be deleted while a level names it.
+  %p Bundled datasets come with AI Lab and can't be deleted. Editing one saves a copy, which lab2 levels use in its place.
+  %p A saved dataset can't be deleted while a level names it.
 
   = form_tag ailab_datasets_path, method: :get, class: 'filters' do
     .search
       = label_tag :q, 'Search by dataset ID, dataset name or level name'
       = search_field_tag :q, params[:q]
     %div
+      = label_tag :source, 'Source'
+      = select_tag :source, options_for_select([['All', ''], ['Bundled', 'bundled'], ['Saved', 'saved']], params[:source])
+    %div
       = label_tag :picker, 'Dataset picker'
       = select_tag :picker, options_for_select([['All', ''], ['Shown', 'shown'], ['Hidden', 'hidden']], params[:picker])
     %div
       = label_tag :usage, 'Named by levels'
-      = select_tag :usage, options_for_select([['All', ''], ['Named', 'used'], ['Not named', 'unused']], params[:usage])
+      = select_tag :usage, options_for_select(usage_options, params[:usage])
     = submit_tag 'Search', name: nil, class: 'btn btn-default'
     - if is_filtered
       = link_to 'Show all datasets', ailab_datasets_path
 
   - if @datasets.empty?
-    %p= is_filtered ? 'No datasets match this search.' : 'No datasets have been saved yet.'
+    %p No datasets match this search.
   - else
     %table
       %thead
         %tr
           %th ID
           %th Name
+          %th Source
           %th Rows
           %th Dataset picker
           %th Files
@@ -37,11 +44,14 @@
       %tbody
         - @datasets.each do |dataset|
           - levels = levels_naming(dataset['id'])
+          - level_links = levels.map {|level| link_to level.uses_lab2? ? level.name : "#{level.name} (legacy)", edit_level_path(level)}
+          - source = source_of(dataset)
           - blocker = deletion_blocker(dataset)
           - picker_warning = dataset['isToy'] ? '' : ' Student projects that chose it in the dataset picker may be lost.'
           %tr
             %td= dataset['id']
             %td= dataset['name']
+            %td= source_labels[source]
             %td= dataset['rowCount']
             %td= dataset['isToy'] ? 'Hidden' : 'Shown'
             %td
@@ -51,15 +61,28 @@
             %td
               - if levels.empty?
                 None
+              - elsif levels.one?
+                = level_links.first
               - else
-                = safe_join(levels.map {|level| link_to level.name, edit_level_path(level)}, ', ')
+                %details
+                  %summary= "#{levels.length} levels"
+                  %ul
+                    - level_links.each do |level_link|
+                      %li= level_link
             %td
               .actions
                 = link_to 'Edit', edit_ailab_dataset_path(dataset['id']), class: 'btn btn-default'
-                = button_to 'Delete',
-                  ailab_dataset_path(dataset['id']),
-                  method: :delete,
-                  disabled: blocker.present?,
-                  title: blocker,
-                  class: 'btn btn-danger',
-                  data: {confirm: "Delete #{dataset['name']}? This removes its CSV and metadata files.#{picker_warning}"}
+                - unless source == :bundled
+                  - if source == :saved_copy
+                    - delete_label = 'Delete saved copy'
+                    - delete_confirm = "Delete the saved copy of #{dataset['name']}? Levels go back to the bundled dataset."
+                  - else
+                    - delete_label = 'Delete'
+                    - delete_confirm = "Delete #{dataset['name']}? This removes its CSV and metadata files.#{picker_warning}"
+                  = button_to delete_label,
+                    ailab_dataset_path(dataset['id']),
+                    method: :delete,
+                    disabled: blocker.present?,
+                    title: blocker,
+                    class: 'btn btn-danger',
+                    data: {confirm: delete_confirm}

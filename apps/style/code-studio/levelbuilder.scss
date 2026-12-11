@@ -261,6 +261,15 @@ table.checkboxes {
     font-weight: var(--font-weight-semi-bold);
   }
 
+  ul {
+    margin-top: var(--spacing-p-xxs);
+    margin-bottom: 0;
+  }
+
+  li + li {
+    margin-top: var(--spacing-p-xxs);
+  }
+
   .actions {
     display: flex;
     gap: var(--spacing-p-xs);
