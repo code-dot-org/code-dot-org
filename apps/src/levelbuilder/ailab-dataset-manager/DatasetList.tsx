@@ -3,9 +3,10 @@ import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import Link from '@code-dot-org/component-library/link';
 import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Button, Tooltip, Typography} from '@mui/material';
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 
 import RailsAuthenticityToken from '@cdo/apps/lib/util/RailsAuthenticityToken';
+import useElementSize from '@cdo/apps/util/hooks/useElementSize';
 
 import type {SavedDataset} from './datasetDraft';
 import LevelLinks, {type NamingLevel} from './LevelLinks';
@@ -105,6 +106,8 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [datasetToDelete, setDatasetToDelete] = useState<ListedDataset>();
   const [isDeleting, setIsDeleting] = useState(false);
+  const filtersRef = useRef<HTMLDivElement>(null);
+  const [, filtersHeight] = useElementSize(filtersRef);
 
   const matchingDatasets = datasets.filter(dataset =>
     matchesFilters(dataset, filters)
@@ -117,7 +120,11 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
   const closeDeleteDialog = () => setDatasetToDelete(undefined);
 
   return (
-    <div className={styles.list}>
+    <div
+      className={styles.list}
+      // The table header sticks below the filters, whose height changes as they wrap.
+      style={{'--filters-height': `${filtersHeight}px`} as React.CSSProperties}
+    >
       <header className={styles.header}>
         <Typography component="h1" variant="h3">
           AI Lab Datasets
@@ -135,7 +142,7 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
         </Typography>
       </header>
 
-      <div className={styles.filters}>
+      <div ref={filtersRef} className={styles.filters}>
         <MuiTextField
           label="Search by dataset ID, dataset name or level name"
           name="q"

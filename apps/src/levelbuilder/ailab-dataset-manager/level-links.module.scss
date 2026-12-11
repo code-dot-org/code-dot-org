@@ -1,6 +1,8 @@
 .levels {
+  display: inline-block;
   margin-top: var(--spacing-p-xxs);
   margin-bottom: 0;
+  text-align: left;
 
   li + li {
     margin-top: var(--spacing-p-xxs);
