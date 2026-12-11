@@ -188,6 +188,7 @@ import {
 import Playspace, {PlayspaceMode} from './Playspace';
 import ScenesDialog from './ScenesDialog';
 import useBlocklyWorkspace, {BLOCKLY_DIV_ID} from './useBlocklyWorkspace';
+import useCleanUpRemovedImages from './useCleanUpRemovedImages';
 import useDocumentHidden from './useDocumentHidden';
 import {useFlyoutDots, useBlockTypesUsedThisVisit} from './useFlyoutDots';
 import useLevelAnalytics from './useLevelAnalytics';
@@ -196,7 +197,6 @@ import {useObjectives, usePlayProgress} from './useObjectives';
 import usePicturesSheet from './usePicturesSheet';
 import usePreviewRefresh from './usePreviewRefresh';
 import useProjectPicture from './useProjectPicture';
-import useReleaseRemovedImages from './useReleaseRemovedImages';
 import useReportImageLoadFailures from './useReportImageLoadFailures';
 import useSceneEditing from './useSceneEditing';
 import useSceneMusic from './useSceneMusic';
@@ -420,7 +420,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   );
   const isRunning = useAppSelector(state => state.runState.isRunning);
   const isBlockedAbuse = useAppSelector(state => state.lab.isBlockedAbuse);
-  const releaseRemovedImages = useReleaseRemovedImages();
+  const cleanUpRemovedImages = useCleanUpRemovedImages();
   const hasRun = useAppSelector(state => state.spriteLab2.hasRun);
   // Analytics only for a student working on their own level: not for someone
   // playing or viewing another person's project, nor in level edit mode.
@@ -1341,7 +1341,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     seededReinitCountRef.current = sourcesReinitializedCount;
     const dropped = droppedImages(currentSources.animations);
     seedAnimationList(currentSources.animations);
-    releaseRemovedImages(dropped);
+    cleanUpRemovedImages(dropped);
     // The stage's scene belongs to the pre-reset sources; restart-scene
     // falls back to the first scene.
     setCurrentPlaying(null);
@@ -1353,7 +1353,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     rerunWhenAnimationsLoaded,
     setCurrentPlaying,
     droppedImages,
-    releaseRemovedImages,
+    cleanUpRemovedImages,
   ]);
 
   // Instantiate the engine once per level. No legacy default-sprite library:
