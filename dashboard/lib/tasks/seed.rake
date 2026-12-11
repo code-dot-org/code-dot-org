@@ -405,6 +405,21 @@ namespace :seed do
     MegaSection.seed
   end
 
+  desc "replace the sample workshops for the PL workshop catalog"
+  timed_task_with_logging sample_workshops: :environment do
+    # FactoryBot, which the seeder needs, is not installed in integration.
+    next puts "Skipping sample workshops in #{CDO.rack_env}" unless [:development, :adhoc, :test].include?(CDO.rack_env)
+    # autoload_lib in config/application.rb ignores lib/devtools, so it does not autoload.
+    require Rails.root.join('lib/devtools/sample_workshops').to_s
+    SampleWorkshops.seed
+  end
+
+  desc "remove the sample workshops for the PL workshop catalog"
+  timed_task_with_logging clean_sample_workshops: :environment do
+    require Rails.root.join('lib/devtools/sample_workshops').to_s
+    SampleWorkshops.clean
+  end
+
   # Seeds shared tables in datablock storage
   timed_task_with_logging datablock_storage: :environment do
     DatablockStorageLibraryManifest.seed_all
@@ -494,7 +509,7 @@ namespace :seed do
   end
 
   PRODUCTION_SEED_TASKS = [:check_migrations, :videos, :concepts, :scripts, :json_videos, :practice_problems, :challenges, :courses, :reference_guides, :data_docs, :jit_pl_concepts, :callouts, :school_districts, :schools, :census_summaries, :secret_words, :secret_pictures, :foorms, :datablock_storage, :validate_ai_rubrics].freeze
-  UI_TEST_SEED_TASKS = [:check_migrations, :videos, :concepts, :scripts_ui_tests, :courses_ui_tests, :jit_pl_concepts, :reseed_scripts_ui_tests, :json_videos_ui_tests, :callouts_ui_tests, :school_districts, :schools, :secret_words, :secret_pictures, :datablock_storage].freeze
+  UI_TEST_SEED_TASKS = [:check_migrations, :videos, :concepts, :scripts_ui_tests, :courses_ui_tests, :jit_pl_concepts, :reseed_scripts_ui_tests, :json_videos_ui_tests, :callouts_ui_tests, :school_districts, :schools, :secret_words, :secret_pictures, :datablock_storage, :sample_workshops].freeze
 
   # Only the environments that serve production curriculum seed it. The rest
   # seed the UI test partition, which is enough to run the UI tests and the
