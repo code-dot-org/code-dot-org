@@ -75,6 +75,17 @@ video_files = data["videoFiles"]
 input_keys = ["studentMessage", "sourceCode", "hasNotRun", "hasNotEdited", "longInstructions", "consoleOutput", "validationResults"]
 metadata_keys = ["levelId", "state", "videoRequested"]
 
+def playground_url(dataset_id):
+    prompts = json.loads(opener.open(PHOENIX + "/v1/prompts").read())["data"]
+    prompt_id = next(prompt["id"] for prompt in prompts if prompt["name"] == "ai-tutor")
+    return f"{PHOENIX}/playground?datasetId={dataset_id}&promptId={prompt_id}"
+
+
+existing = [d for d in json.loads(opener.open(PHOENIX + "/v1/datasets").read())["data"] if d["name"] == "ai-tutor-video-cases"]
+if existing:
+    print(f"Open {playground_url(existing[0]['id'])} and press Run")
+    sys.exit(0)
+
 client = Client(base_url=PHOENIX)
 dataset = client.datasets.create_dataset(
     name="ai-tutor-video-cases",
@@ -101,9 +112,7 @@ version = client.prompts.create(
     ),
 )
 client.prompts.tags.create(prompt_version_id=version.id, name="production", description="Live")
-prompts = json.loads(opener.open(PHOENIX + "/v1/prompts").read())["data"]
-prompt_id = next(prompt["id"] for prompt in prompts if prompt["name"] == "ai-tutor")
-print(f"prompt ai-tutor {prompt_id}: version {version.id} tagged production")
+print(f"prompt ai-tutor: version {version.id} tagged production")
 
 sandboxes = [config for provider in graphql("{ sandboxProviders { configs { id name language enabled } } }")["sandboxProviders"] for config in provider["configs"]]
 sandbox = next(config for config in sandboxes if config["language"] == "PYTHON" and config["enabled"])
@@ -129,4 +138,4 @@ graphql(
     },
 )
 print(f"evaluator video_check on sandbox {sandbox['name']}")
-print(f"open {PHOENIX}/playground?datasetId={dataset.id}&promptId={prompt_id} and press Run")
+print(f"Open {playground_url(dataset.id)} and press Run")

@@ -28,22 +28,23 @@ Phoenix playground ──gateway request, token signed with the Arize key──�
 
 ## Run it
 
-Needs Python 3.11+ and OpenSSL.
+Needs Python 3.11 or newer and OpenSSL.
 
 ```
-./demo.sh setup            # virtualenv with Phoenix 22.1.0 and two test key pairs, all under work/
 ./demo.sh start
-work/venv/bin/python seed.py
 ```
 
-Open the URL `seed.py` prints and press Run. When the 348 rows finish:
+The first run installs Phoenix 22.1.0 into `work/`, generates a test signing
+key, starts Phoenix with a local stand-in gateway, and loads the prompt, the
+dataset and the scorer. It prints a playground URL: open it and press Run. When
+the 348 rows finish:
 
 ```
-work/venv/bin/python verify.py
+./demo.sh verify
 ./demo.sh stop
 ```
 
-`verify.py` checks that every request reaching the gateway carries the three
+`verify` checks that every request reaching the gateway carries the three
 system messages and the user message, each equal to an independent Mustache
 render; that the on-platform scores equal the scorer run locally; that every
 request carried its own short-lived token; and that bad tokens are refused.
@@ -51,17 +52,21 @@ request carried its own short-lived token; and that bad tokens are refused.
 
 ## Against a real gateway
 
-`GATEWAY_URL=https://<preview-url>/ ./demo.sh start` sends the calls to a real
-deployment. `verify.py` reads the stand-in's log, so it does not apply. The
-gateway needs, per environment in `wrangler.jsonc`:
+```
+GATEWAY_URL=https://<worker-url>/ SIGNING_KEY=/path/to/arize.pem ./demo.sh start
+```
 
-- `AI_GATEWAY_JWT_AUTH_PUBLIC_KEY_ARIZE`: the public half of the signing key
-  (`work/keys/arize.pub.pem` for a test). No code change; the worker finds the
-  key by the token's key ID.
+`verify` reads the stand-in's log, so it does not apply. The gateway needs, in
+the vars of the environment being called in `wrangler.jsonc`:
+
+- `AI_GATEWAY_JWT_AUTH_PUBLIC_KEY_ARIZE`: the public half of `SIGNING_KEY`. No
+  code change; the worker finds the key by the token's key ID.
 - `VERTEX_PROJECTS["arize-ai-tutor"]`, and a stored provider key under that
   alias in Cloudflare AI Gateway. The worker fails with "No Vertex project for
   stored key" otherwise.
-- A rate limit that fits an eval run. See below.
+
+code-dot-org/ai-gateway#70 adds both for the development worker. Runs are
+limited to 30 requests a minute; see "For later discussion".
 
 The worker's own code was run locally (`wrangler dev`) with those two config
 entries. A token from this client passed its checks and reached the outbound
