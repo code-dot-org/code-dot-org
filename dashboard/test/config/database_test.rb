@@ -43,6 +43,12 @@ class DatabaseConfigurationTest < ActiveSupport::TestCase
     end
   end
 
+  test "takes the character set's default collation" do
+    CONFIGS.each do |config|
+      refute config.configuration_hash.key?(:collation), "#{config.name} must not set a collation"
+    end
+  end
+
   RDS_PROXY_WRITER = 'rds-proxy-writer.example.com'.freeze
   DATABASE_WRITER = 'database-writer.example.com'.freeze
   PROXYSQL_HOST = '127.0.0.1'.freeze
