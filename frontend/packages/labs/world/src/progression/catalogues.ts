@@ -19,7 +19,9 @@ export const WORLD_CATALOGUE: Catalogue = {
   version: 1,
   tiles: TILES,
   // Cameras are taught in the map editor (`place/camera`), not as blocks.
-  withheld: ['Cameras'],
+  // Look is taught by no lesson yet; until one grants its blocks, a gated
+  // lesson shows none of them, as it did while they were in Space.
+  withheld: ['Cameras', 'Look'],
 };
 
 export const CATALOGUES: readonly Catalogue[] = [WORLD_CATALOGUE];

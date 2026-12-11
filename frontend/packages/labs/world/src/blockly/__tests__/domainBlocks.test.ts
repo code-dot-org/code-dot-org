@@ -2694,35 +2694,50 @@ describe('world block generators', () => {
   });
 });
 
-describe('the size and turn blocks', () => {
-  it('scales an actor by a word, keeping which way it is mirrored', () => {
+describe('the Look blocks', () => {
+  it('are the engine’s look functions, by name', () => {
     expect(emit('world_make_size', {SIZE: 'large'}, {}, {ACTOR: 'me'})).toBe(
-      'me.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(' +
-        '(Math.sign(me.local(WorldLab.ScaleProperty).x) || 1) * 2, ' +
-        '(Math.sign(me.local(WorldLab.ScaleProperty).y) || 1) * 2));\n',
+      'WorldLab.makeSize(me, "large");\n',
     );
-    expect(
-      emit('world_make_size', {SIZE: 'small'}, {}, {ACTOR: 'me'}),
-    ).toContain('* 0.5');
-  });
-
-  it('faces an actor left by mirroring it, and right by not', () => {
-    expect(emit('world_face', {WAY: 'left'}, {}, {ACTOR: 'me'})).toBe(
-      'me.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(' +
-        '-Math.abs(me.local(WorldLab.ScaleProperty).x), ' +
-        'me.local(WorldLab.ScaleProperty).y));\n',
+    expect(emit('world_grow', {}, {}, {ACTOR: 'me'})).toBe(
+      'WorldLab.grow(me);\n',
     );
-    expect(emit('world_face', {WAY: 'right'}, {}, {ACTOR: 'me'})).toContain(
-      'Vector(Math.abs(',
+    expect(emit('world_shrink', {}, {}, {ACTOR: 'me'})).toBe(
+      'WorldLab.grow(me, false);\n',
     );
-  });
-
-  it('turns an actor a quarter turn from where it is', () => {
     expect(emit('world_turn', {WAY: 'left'}, {}, {ACTOR: 'me'})).toBe(
-      'me.setLocal(WorldLab.RotationProperty, me.local(WorldLab.RotationProperty) - 90);\n',
+      'WorldLab.turnBy(me, "left");\n',
     );
-    expect(emit('world_turn', {WAY: 'right'}, {}, {ACTOR: 'me'})).toContain(
-      '+ 90',
+    expect(emit('world_turn_toward', {WAY: 'up'}, {}, {ACTOR: 'me'})).toBe(
+      'WorldLab.turnToward(me, "up");\n',
+    );
+    expect(emit('world_face', {WAY: 'left'}, {}, {ACTOR: 'me'})).toBe(
+      'WorldLab.face(me, "left");\n',
+    );
+  });
+
+  it('copy from another actor, or do nothing without one', () => {
+    expect(emit('world_size_like', {}, {}, {ACTOR: 'me', OTHER: 'you'})).toBe(
+      'WorldLab.makeSizeLike(me, WorldLab.one(you));\n',
+    );
+    expect(emit('world_turn_like', {}, {}, {ACTOR: 'me', OTHER: 'you'})).toBe(
+      'WorldLab.turnLike(me, WorldLab.one(you));\n',
+    );
+    expect(emit('world_face_like', {}, {}, {ACTOR: 'me', OTHER: 'you'})).toBe(
+      'WorldLab.faceLike(me, WorldLab.one(you));\n',
+    );
+    expect(emit('world_face_like', {}, {}, {ACTOR: 'me'})).toBe('');
+  });
+
+  it('ask a word of an actor', () => {
+    expect(emitValue('world_is_size', {WORD: 'large'}, {ACTOR: 'me'})[0]).toBe(
+      'WorldLab.sizeOfLook(me) === "large"',
+    );
+    expect(emitValue('world_is_turned', {WORD: 'up'}, {ACTOR: 'me'})[0]).toBe(
+      'WorldLab.turnOf(me) === "up"',
+    );
+    expect(emitValue('world_is_facing', {WORD: 'left'}, {ACTOR: 'me'})[0]).toBe(
+      'WorldLab.facingOf(me) === "left"',
     );
   });
 });

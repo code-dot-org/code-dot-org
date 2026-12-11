@@ -1160,113 +1160,212 @@ registerValueShadows('world_set_local_scale', [
   {name: 'Y', shadow: {type: 'math_number', fields: {NUM: 1}}},
 ]);
 
-/** How big each word of `make ⟨actor⟩ ⟨size⟩` is, beside the picture as drawn. */
-const SIZES: Record<string, number> = {small: 0.5, medium: 1, large: 2};
+// ── Look ─────────────────────────────────────────────────────────────────────
+// How an actor looks, in words: its size, which way it is turned, which way
+// it faces (`engine/rules/looks`). Each is its own transform; the blocks are
+// the engine's functions by name, so the JavaScript reads as the block does.
 
-/** `make ⟨actor⟩ ⟨small⟩` — `set local scale` by a word, mirrored as it was. */
-const worldMakeSize = defineBlock({
-  type: 'world_make_size',
-  message0: 'make %1 %2',
-  args0: [
-    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
-    {
-      type: 'field_dropdown',
-      name: 'SIZE',
-      options: Object.keys(SIZES).map(size => [size, size]),
-    },
-  ],
-  inputsInline: true,
-  previousStatement: true,
-  nextStatement: true,
-  extensions: [actorInputExtension],
-  style: 'default',
-  tooltip:
-    'How big an actor is: half its size, its own size, or twice its size.',
-  generator: {
-    javascript(block, generator) {
-      const target = actorTarget(block, generator, Order.MEMBER);
-      const scale = SIZES[block.getFieldValue('SIZE')] ?? 1;
-      const was = (actor: string, axis: 'x' | 'y') =>
-        `(Math.sign(${actor}.local(WorldLab.ScaleProperty).${axis}) || 1)`;
-      return forEachActor(
-        target,
-        actor =>
-          `${actor}.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(${was(actor, 'x')} * ${scale}, ${was(actor, 'y')} * ${scale}))`,
-      );
-    },
-  },
-});
+/** A dropdown of words, each its own value. */
+const words = (...values: string[]): Array<[string, string]> =>
+  values.map(value => [value, value]);
 
-/** `face ⟨actor⟩ ⟨left⟩` — right is as it was drawn, left is that mirrored. */
-const worldFace = defineBlock({
-  type: 'world_face',
-  message0: 'face %1 %2',
-  args0: [
-    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
-    {
-      type: 'field_dropdown',
-      name: 'WAY',
-      options: [
-        ['left', 'left'],
-        ['right', 'right'],
-      ],
+const SIZE_WORDS = words('small', 'medium', 'large');
+const FACING_WORDS = words('left', 'right');
+const TURN_WORDS = words('up', 'down', 'left', 'right');
+
+/** A statement doing `call(actor, …)` to every actor its ACTOR socket names. */
+const lookAction = (
+  type: string,
+  message0: string,
+  args0: BlockArgDefinition[],
+  tooltip: string,
+  call: (actor: string, block: Block, generator: JavascriptGenerator) => string,
+  /** Whether the block says enough to do anything; a missing socket writes nothing. */
+  ready: (block: Block, generator: JavascriptGenerator) => boolean = () => true,
+) =>
+  defineBlock({
+    type,
+    message0,
+    args0: [{type: 'input_value', name: 'ACTOR', check: 'Actor'}, ...args0],
+    inputsInline: true,
+    previousStatement: true,
+    nextStatement: true,
+    extensions: [actorInputExtension],
+    style: 'default',
+    tooltip,
+    generator: {
+      javascript(block, generator) {
+        if (!ready(block, generator)) {
+          return '';
+        }
+        return forEachActor(
+          actorTarget(block, generator, Order.MEMBER),
+          actor => call(actor, block, generator),
+        );
+      },
     },
-  ],
-  inputsInline: true,
-  previousStatement: true,
-  nextStatement: true,
-  extensions: [actorInputExtension],
-  style: 'default',
-  tooltip:
-    'Which way an actor faces: right is as its picture was drawn, left is ' +
+  });
+
+/** A statement copying something of OTHER's onto ACTOR. */
+const lookLike = (
+  type: string,
+  message0: string,
+  tooltip: string,
+  fn: string,
+) =>
+  lookAction(
+    type,
+    message0,
+    [{type: 'input_value', name: 'OTHER', check: 'Actor'}],
+    tooltip,
+    (actor, block, generator) =>
+      `WorldLab.${fn}(${actor}, WorldLab.one(${generator.valueToCode(block, 'OTHER', Order.NONE)}))`,
+    (block, generator) => !!generator.valueToCode(block, 'OTHER', Order.NONE),
+  );
+
+/** A question of the first actor ACTOR names, against the word in WORD. */
+const lookQuestion = (
+  type: string,
+  message0: string,
+  options: Array<[string, string]>,
+  tooltip: string,
+  fn: string,
+) =>
+  defineBlock({
+    type,
+    message0,
+    args0: [
+      {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+      {type: 'field_dropdown', name: 'WORD', options},
+    ],
+    inputsInline: true,
+    output: 'Boolean',
+    extensions: [actorInputExtension],
+    style: 'logic_blocks',
+    tooltip,
+    generator: {
+      javascript(block, generator) {
+        const target = actorTarget(block, generator, Order.NONE);
+        return [
+          `WorldLab.${fn}(${oneActor(target)}) === ${JSON.stringify(block.getFieldValue('WORD'))}`,
+          Order.EQUALITY,
+        ] as [string, number];
+      },
+    },
+  });
+
+/** `make ⟨actor⟩ ⟨small⟩`: half its size, its own, or twice, facing as it was. */
+const worldMakeSize = lookAction(
+  'world_make_size',
+  'make %1 %2',
+  [{type: 'field_dropdown', name: 'SIZE', options: SIZE_WORDS}],
+  'How big an actor is: half its size, its own size, or twice its size.',
+  (actor, block) =>
+    `WorldLab.makeSize(${actor}, ${JSON.stringify(block.getFieldValue('SIZE'))})`,
+);
+
+/** `grow ⟨actor⟩`: a quarter bigger. */
+const worldGrow = lookAction(
+  'world_grow',
+  'grow %1',
+  [],
+  'Make an actor a quarter bigger than it is.',
+  actor => `WorldLab.grow(${actor})`,
+);
+
+/** `shrink ⟨actor⟩`: a quarter smaller, which `grow` undoes. */
+const worldShrink = lookAction(
+  'world_shrink',
+  'shrink %1',
+  [],
+  'Make an actor smaller, by as much as grow makes it bigger.',
+  actor => `WorldLab.grow(${actor}, false)`,
+);
+
+/** `make ⟨actor⟩ the same size as ⟨other⟩`, facing as it was. */
+const worldSizeLike = lookLike(
+  'world_size_like',
+  'make %1 the same size as %2',
+  'Make an actor as big as another, still facing the way it faced.',
+  'makeSizeLike',
+);
+
+/** `⟨actor⟩ is ⟨small⟩ ?`: small or smaller, large or bigger, or between. */
+const worldIsSize = lookQuestion(
+  'world_is_size',
+  '%1 is %2 ?',
+  SIZE_WORDS,
+  'Whether an actor is small (small or smaller), large (large or bigger), ' +
+    'or medium (anything between).',
+  'sizeOfLook',
+);
+
+/** `turn ⟨actor⟩ ⟨left⟩`: a quarter turn from where it is turned. */
+const worldTurn = lookAction(
+  'world_turn',
+  'turn %1 %2',
+  [{type: 'field_dropdown', name: 'WAY', options: FACING_WORDS}],
+  'Turn an actor a quarter of the way round, to its left or right.',
+  (actor, block) =>
+    `WorldLab.turnBy(${actor}, ${JSON.stringify(block.getFieldValue('WAY'))})`,
+);
+
+/** `turn ⟨actor⟩ toward ⟨up⟩`: pointing that way, whatever way it pointed. */
+const worldTurnToward = lookAction(
+  'world_turn_toward',
+  'turn %1 toward %2',
+  [{type: 'field_dropdown', name: 'WAY', options: TURN_WORDS}],
+  'Turn an actor to point up, down, left or right, whichever way it ' +
+    'pointed before.',
+  (actor, block) =>
+    `WorldLab.turnToward(${actor}, ${JSON.stringify(block.getFieldValue('WAY'))})`,
+);
+
+/** `turn ⟨actor⟩ the same direction as ⟨other⟩`. */
+const worldTurnLike = lookLike(
+  'world_turn_like',
+  'turn %1 the same direction as %2',
+  'Turn an actor to point the way another points.',
+  'turnLike',
+);
+
+/** `⟨actor⟩ is turned ⟨up⟩ ?`, to the nearest quarter turn. */
+const worldIsTurned = lookQuestion(
+  'world_is_turned',
+  '%1 is turned %2 ?',
+  TURN_WORDS,
+  'Whether an actor points up, down, left or right, to the nearest ' +
+    'quarter turn.',
+  'turnOf',
+);
+
+/** `face ⟨actor⟩ ⟨left⟩`: right is as drawn, left is that mirrored. */
+const worldFace = lookAction(
+  'world_face',
+  'face %1 %2',
+  [{type: 'field_dropdown', name: 'WAY', options: FACING_WORDS}],
+  'Which way an actor faces: right is as its picture was drawn, left is ' +
     'the picture mirrored.',
-  generator: {
-    javascript(block, generator) {
-      const target = actorTarget(block, generator, Order.MEMBER);
-      const sign = block.getFieldValue('WAY') === 'left' ? '-' : '';
-      return forEachActor(
-        target,
-        actor =>
-          `${actor}.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(${sign}Math.abs(${actor}.local(WorldLab.ScaleProperty).x), ${actor}.local(WorldLab.ScaleProperty).y))`,
-      );
-    },
-  },
-});
+  (actor, block) =>
+    `WorldLab.face(${actor}, ${JSON.stringify(block.getFieldValue('WAY'))})`,
+);
 
-/** `turn ⟨actor⟩ ⟨left⟩` — a quarter turn from where it is turned now. */
-const worldTurn = defineBlock({
-  type: 'world_turn',
-  message0: 'turn %1 %2',
-  args0: [
-    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
-    {
-      type: 'field_dropdown',
-      name: 'WAY',
-      options: [
-        ['left', 'left'],
-        ['right', 'right'],
-      ],
-    },
-  ],
-  inputsInline: true,
-  previousStatement: true,
-  nextStatement: true,
-  extensions: [actorInputExtension],
-  style: 'default',
-  tooltip: 'Turn an actor a quarter of the way round, to its left or right.',
-  generator: {
-    javascript(block, generator) {
-      const target = actorTarget(block, generator, Order.MEMBER);
-      // Degrees grow clockwise, which is to the right.
-      const by = block.getFieldValue('WAY') === 'left' ? '- 90' : '+ 90';
-      return forEachActor(
-        target,
-        actor =>
-          `${actor}.setLocal(WorldLab.RotationProperty, ${actor}.local(WorldLab.RotationProperty) ${by})`,
-      );
-    },
-  },
-});
+/** `face ⟨actor⟩ the same way as ⟨other⟩`. */
+const worldFaceLike = lookLike(
+  'world_face_like',
+  'face %1 the same way as %2',
+  'Face an actor the way another faces.',
+  'faceLike',
+);
+
+/** `⟨actor⟩ is facing ⟨left⟩ ?`. */
+const worldIsFacing = lookQuestion(
+  'world_is_facing',
+  '%1 is facing %2 ?',
+  FACING_WORDS,
+  'Whether an actor faces left (its picture mirrored) or right (as drawn).',
+  'facingOf',
+);
 
 const worldLocalScale = defineBlock({
   type: 'world_local_scale',
@@ -10149,8 +10248,17 @@ export const DOMAIN_BLOCKS = [
   worldLocalRotation,
   worldSetLocalScale,
   worldMakeSize,
+  worldGrow,
+  worldShrink,
+  worldSizeLike,
+  worldIsSize,
   worldTurn,
+  worldTurnToward,
+  worldTurnLike,
+  worldIsTurned,
   worldFace,
+  worldFaceLike,
+  worldIsFacing,
   worldLocalScale,
   worldChildrenOf,
   worldPicture,
@@ -10325,9 +10433,6 @@ const RULE_HAND_BLOCKS = new Map<string, string[]>([
       'world_local_rotation',
       'world_set_local_scale',
       'world_local_scale',
-      'world_make_size',
-      'world_turn',
-      'world_face',
       'world_children_of',
     ],
   ],
@@ -10493,6 +10598,25 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // looking for it had no reason to open that drawer. It belongs beside the
       // block that answers the other question a handler asks.
       'world_event_value',
+    ],
+  },
+  // How an actor looks: its size, which way it is turned, which way it
+  // faces, and the questions of each (`engine/rules/looks`).
+  {
+    name: 'Look',
+    blocks: [
+      'world_make_size',
+      'world_grow',
+      'world_shrink',
+      'world_size_like',
+      'world_turn',
+      'world_turn_toward',
+      'world_turn_like',
+      'world_face',
+      'world_face_like',
+      'world_is_size',
+      'world_is_turned',
+      'world_is_facing',
     ],
   },
   // THE WORLD'S BLOCKS, BY TOPIC. One drawer held all of these, sixty-odd

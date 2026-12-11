@@ -85,6 +85,22 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_remove_camera_trait',
     'world_this_camera',
   ],
+  // Withheld whole until a lesson teaches how an actor looks; the three that
+  // were in Space were hidden there too.
+  Look: [
+    'world_face',
+    'world_face_like',
+    'world_grow',
+    'world_is_facing',
+    'world_is_size',
+    'world_is_turned',
+    'world_make_size',
+    'world_shrink',
+    'world_size_like',
+    'world_turn',
+    'world_turn_like',
+    'world_turn_toward',
+  ],
   // Taking an effect off a place, and its knobs; putting one on is taught
   // (`look/effect`).
   Backgrounds: [
@@ -118,10 +134,6 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_set_local_rotation',
     'world_local_rotation',
     'world_set_local_scale',
-    // Scale and rotation by a word, for a starter level's drawer.
-    'world_make_size',
-    'world_turn',
-    'world_face',
     'world_local_scale',
     'world_children_of',
     'world_set_Space_ScaleProperty',

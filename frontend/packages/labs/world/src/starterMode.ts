@@ -38,18 +38,26 @@ export type StarterBlock =
   | string
   | {kind: 'block'; type: string; inputs: object};
 
+/** A block whose ACTOR starts on the subject: the game's code has no `this actor`. */
+const subjectOf = (type: string) => ({
+  kind: 'block' as const,
+  type,
+  inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
+});
+
 const number = (value: number) => ({
   shadow: {type: 'math_number', fields: {NUM: value}},
 });
 
 /**
- * What a starter level's workspace offers, in three drawers: what can
- * happen, what to do about it, and `if` and `repeat` with what an `if` can
- * ask: the rules' questions, comparisons, and the score to compare. An allowlist, as the verbs are. A block of a rule
- * the project does not hold is not offered.
+ * What a starter level's workspace offers, in four drawers: what can
+ * happen, what to do about it, how an actor looks, and `if` and `repeat`
+ * with what an `if` can ask: the rules' questions, comparisons, and the
+ * score to compare. An allowlist, as the verbs are. A block of a rule the
+ * project does not hold is not offered.
  *
- * `subject actor` and its like are not here: a hat's own `+` offers them
- * where they have a name and a picture.
+ * `subject actor` and its like are not drawers' own blocks: a hat's own `+`
+ * offers them where they have a name and a picture. They stand in sockets.
  */
 export const STARTER_BLOCKS: ReadonlyArray<{
   name: string;
@@ -90,21 +98,6 @@ export const STARTER_BLOCKS: ReadonlyArray<{
         // The game's code has no `this actor`.
         inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
       },
-      {
-        kind: 'block',
-        type: 'world_make_size',
-        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
-      },
-      {
-        kind: 'block',
-        type: 'world_turn',
-        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
-      },
-      {
-        kind: 'block',
-        type: 'world_face',
-        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
-      },
       'world_do_Health_HealAction',
       'world_do_Health_TakeDamageAction',
       'world_do_Goals_WinTheGameAction',
@@ -113,6 +106,32 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_load_next_map',
       'world_load_map',
       'world_reload_map',
+    ],
+  },
+  {
+    // How an actor looks. The game's code has no `this actor`, so each
+    // starts on the subject, and a copy from another on the object.
+    name: 'Look',
+    blocks: [
+      ...[
+        'world_make_size',
+        'world_grow',
+        'world_shrink',
+        'world_turn',
+        'world_turn_toward',
+        'world_face',
+      ].map(subjectOf),
+      ...['world_size_like', 'world_turn_like', 'world_face_like'].map(
+        type => ({
+          kind: 'block' as const,
+          type,
+          inputs: {
+            ACTOR: {shadow: {type: 'world_subject_actor'}},
+            OTHER: {shadow: {type: 'world_object_actor'}},
+          },
+        }),
+      ),
+      ...['world_is_size', 'world_is_turned', 'world_is_facing'].map(subjectOf),
     ],
   },
   {

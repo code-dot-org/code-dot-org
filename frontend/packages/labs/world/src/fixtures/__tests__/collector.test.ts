@@ -6,7 +6,13 @@ import {describe, expect, it} from 'vitest';
 import {compileProject} from '../../__tests__/support/compileProject';
 import {purposeOf} from '../../actors/actorPurpose';
 import {editScreen} from '../../actors/enhance/screenPatch';
-import {PositionProperty} from '../../engine';
+import {
+  facingOf,
+  PositionProperty,
+  ScaleProperty,
+  sizeOfLook,
+  turnOf,
+} from '../../engine';
 import {keyName} from '../../engine/core/keys';
 import {starterVerbsFor, withStarterVerb} from '../../mapEditor/starterVerbs';
 import {filePath, projectFiles, refAt} from '../../runtime/projectFiles';
@@ -131,6 +137,61 @@ describe('Collector', () => {
     };
     expect(await play(false)).toBe(0);
     expect(await play(true)).toBe(10);
+  }, 60000);
+
+  it('changes how the Hero looks by a stack in the game’s code', async () => {
+    let source = withStarterVerb(COLLECTOR_SOURCE, HERO, 'collects');
+    source = withStarterVerb(source, target('gem', 'Gem'), 'can-be-collected');
+    const subject = {ACTOR: {block: {type: 'world_subject_actor'}}};
+    const then = (type: string, more: object = {}) => ({
+      type,
+      inputs: subject,
+      ...more,
+    });
+    source = editScreen(source, GAME, held => ({
+      ...held,
+      blocks: {
+        blocks: {
+          languageVersion: 0,
+          blocks: [
+            {
+              type: 'world_on_Collection_CollectsEvent',
+              fields: {SUBJECT: refAt(source, 'actors/hero')},
+              next: {
+                block: then('world_make_size', {
+                  fields: {SIZE: 'large'},
+                  next: {
+                    block: then('world_grow', {
+                      next: {
+                        block: then('world_turn_toward', {
+                          fields: {WAY: 'up'},
+                          next: {
+                            block: then('world_face', {fields: {WAY: 'left'}}),
+                          },
+                        }),
+                      },
+                    }),
+                  },
+                }),
+              },
+            },
+          ],
+        },
+      },
+    }));
+    const {world} = await compileProject(projectFiles(source));
+    const named = (id: string) =>
+      [...world.actors].find(actor => actor.id === id)!;
+    named('gem1').set(PositionProperty, named('hero').get(PositionProperty));
+    for (let frame = 0; frame < 5; frame++) {
+      world.tick(1 / 60);
+    }
+
+    const hero = named('hero');
+    expect(sizeOfLook(hero)).toBe('large');
+    expect(turnOf(hero)).toBe('up');
+    expect(facingOf(hero)).toBe('left');
+    expect(Math.abs(hero.local(ScaleProperty).x)).toBeCloseTo(2.5);
   }, 60000);
 
   it('starts the level over by a stack that reloads the map', async () => {

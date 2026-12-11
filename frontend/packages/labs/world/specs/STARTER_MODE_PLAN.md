@@ -688,12 +688,28 @@ collected?`, `has health remaining?`). Asked for by the user,
 
    - BUILT: two questions in Control, `this is the last map?` and `the
 current map is ⟨map⟩ ?`. Asked for by the user, 2026-12-10.
-   - BUILT: `make ⟨actor⟩ ⟨small/medium/large⟩` (half, its own, twice)
-     and `turn ⟨actor⟩ ⟨left/right⟩` (a quarter turn) in Do. Both are the
-     lab's, in its Space drawer too. Asked for by the user, 2026-12-10.
-   - BUILT: `face ⟨actor⟩ ⟨left/right⟩` in Do, the block for the stage's
-     Facing: right is as drawn, left is mirrored. `make ⟨size⟩` keeps
-     which way an actor faces.
+   - BUILT: a fourth drawer, Look, between Do and Control, and a Look
+     category after Actor in the full lab (`engine/rules/looks`). Asked for
+     by the user, 2026-12-10 and 2026-12-11.
+     - Size: `make ⟨actor⟩ ⟨small/medium/large⟩` (half, its own, twice),
+       `grow ⟨actor⟩` and `shrink ⟨actor⟩` (a quarter bigger, and back),
+       `make ⟨actor⟩ the same size as ⟨actor⟩`.
+     - Turning: `turn ⟨actor⟩ ⟨left/right⟩` (a quarter turn), `turn
+⟨actor⟩ toward ⟨up/down/left/right⟩` (pointing that way whatever way
+       it pointed), `turn ⟨actor⟩ the same direction as ⟨actor⟩`.
+     - Facing: `face ⟨actor⟩ ⟨left/right⟩` (the stage's Facing: right as
+       drawn, left mirrored), `face ⟨actor⟩ the same way as ⟨actor⟩`.
+     - Questions: `⟨actor⟩ is ⟨small/medium/large⟩ ?`, `⟨actor⟩ is turned
+⟨up/down/left/right⟩ ?` (to the nearest quarter turn), `⟨actor⟩ is
+facing ⟨left/right⟩ ?`.
+     - Size is a range when asked, since grow and shrink leave sizes no word
+       names: large is large's size or bigger, small is small's or smaller,
+       medium is everything between.
+     - Each acts on the actor's own transform, so size keeps facing, facing
+       keeps size, and a carried actor is asked about itself. The size words
+       are against the actor's scale, not its kind's.
+     - In the starter drawer each starts on `subject actor`, and a copy
+       from another on `object actor`.
    - BUILT: Small, Medium, Large over the palette, between the Toolbox
      head and the actors, Medium unless said. What is put down next is
      that many times its kind's size (`STARTER_SIZES`), and the ghost

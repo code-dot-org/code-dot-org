@@ -30,6 +30,13 @@ The two drawers are six, each named for its topic:
 
 Every block is in exactly one of them, the same sixty-eight as before.
 
+**Look**, after Actor, is a drawer of the actor's own: its size, which way
+it is turned, which way it faces, and the questions of each
+(`engine/rules/looks`). Its first three blocks came out of Space, the
+spatial rule's drawer, which keeps the transform's numbers. No lesson teaches
+it yet, so the default catalogue withholds it (`catalogues.ts`): a gated
+lesson shows none of its blocks, as it showed none of the three in Space.
+
 ## Decisions
 
 - **Names a rule's drawer cannot also have.** A drawer is found by its name
