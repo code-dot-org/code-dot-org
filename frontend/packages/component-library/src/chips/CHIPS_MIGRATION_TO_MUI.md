@@ -505,11 +505,12 @@ and stories; the per-option `MuiChipOption` is now `ChipOption`). `index.ts`
 exports `Chips`, `ChipsProps` and `default` (`Chips`), and nothing else; a
 test pins that list. The plan kept the `Mui` names as aliases until consumers
 dropped them. They dropped them in the same change, so the aliases went too;
-`default` stays, as the policy says. The codemod now moves `MuiChips` and
-`MuiChipsProps` to the plain names; its forward transforms are gone, since
-`Chips` and the default export already resolve to the wrapper. One run over
-the six consumer files rewrote each import to `{Chips}`, reported nothing, and
-needed no hand edits; a second run rewrote none. `apps/.eslintrc.js` no
+`default` stays, as the policy says. The codemod, turned to move `MuiChips`
+and `MuiChipsProps` to the plain names, rewrote each of the six consumer
+files' imports to `{Chips}` in one run, reported nothing, and needed no hand
+edits; a second run rewrote none. It was then deleted, ahead of the step-5
+rows: nothing imports the `Mui` names, and typecheck flags a stale import on
+an older branch. `apps/.eslintrc.js` no
 longer restricts imports from the entry point. Behavior is unchanged: the DOM,
 the label slot override, the `data-testid` and `name[]` hooks and the four
 Deferred changes rows are as they were, and the built CSS is byte for byte the

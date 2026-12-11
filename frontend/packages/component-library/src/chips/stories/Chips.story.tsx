@@ -215,9 +215,6 @@ GroupOfSizesOfChips.args = {
   ],
 };
 
-//
-// STATES WITHOUT A DSCO TWIN
-//
 type GroupsArgs = {groups: ChipsProps[]};
 type PinnedGroupsArgs = {groups: (ChipsProps & {states: PseudoState[]})[]};
 

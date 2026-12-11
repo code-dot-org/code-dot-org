@@ -89,7 +89,6 @@ const ChipOption: React.FunctionComponent<ChipOptionProps> = ({
                 onCheckedChange(e.target.checked);
                 e.target.setCustomValidity('');
               }}
-              // Native bubble, not FormHelperText; see "Deferred changes" in CHIPS_MIGRATION_TO_MUI.md.
               onInvalid={e => {
                 (e.target as HTMLInputElement).setCustomValidity(
                   requiredMessageText || 'Please choose at least one option',
@@ -144,7 +143,6 @@ const Chips: React.FunctionComponent<ChipsProps> = ({
       )}
       data-testid={`chips-${name}`}
     >
-      {/* Plain fieldset and <label>, not FormControl and FormLabel; see "Deferred changes" in CHIPS_MIGRATION_TO_MUI.md. */}
       <fieldset aria-labelledby={label ? labelId : undefined}>
         {label && (
           <label id={labelId} className={moduleStyles.groupLabel}>

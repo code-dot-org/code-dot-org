@@ -7,21 +7,9 @@ This directory contains automated code transformation scripts (codemods) for mig
 A component's codemod outlives its DSCO source, so branches cut earlier can
 still move their imports, and is deleted with the component's last Deferred
 changes row, or at step 4 when it has none. The `button` and `dialog`
-codemods predate this rule and went at step 4.
-
-### `chips-to-mui-chips.ts`
-
-Moves `MuiChips` and `MuiChipsProps` imports from `@code-dot-org/component-library/chips` to `Chips` and `ChipsProps`, the names the MUI wrapper ships under now that the DSCO source is deleted. Only imports and `jest.mock` factories change. Before the deletion it moved the legacy names the other way; that direction is gone, since `Chips` and the default export now resolve to the wrapper. See `src/chips/CHIPS_MIGRATION_TO_MUI.md`.
-
-**What it does:**
-
-- Rewrites named `MuiChips` / `MuiChipsProps` imports, values and types, keeping local names: `{MuiChips as Chips}` becomes `{Chips}`, and `{MuiChips}` becomes `{Chips as MuiChips}`, so the file's references still resolve; rename such a local by hand if you want the plain name throughout
-- Leaves default imports alone
-- Renames the `MuiChips` key in `jest.mock`, `jest.doMock`, `vi.mock` and `vi.doMock` factories that return one object literal to `Chips`, or drops it when a `Chips` key already holds the same identifier; any other `Chips` key, including an equal-looking call such as a second `jest.fn()`, or a return inside a branch, is reported instead
-- Reports Enzyme string selectors that name `MuiChips` (`find('MuiChips')`, `w?.find('.x MuiChips')`), namespace imports, re-exports of the `Mui` names and `require()` / `import()` of the entry point, for hand work
-- Idempotent; parses `.ts` files with the `ts` parser
-
-Build the package first with `yarn build`, then run it as shown under Usage.
+codemods predate this rule and went at step 4. The `chips` codemod went at
+step 4 too: nothing imported the `Mui` names by then, and typecheck flags a
+stale import on an older branch.
 
 ### `textField-to-mui.ts`
 
