@@ -3,7 +3,6 @@
  * A source is the code of a project.
  */
 
-import {fetchWithTimeout} from '@cdo/apps/util/fetchWithTimeout';
 import HttpClient, {
   GetResponse,
   ResponseValidator,
@@ -35,9 +34,11 @@ export async function update(
   options?: SaveSourceOptions
 ): Promise<Response> {
   const url = rootUrl(channelId) + stringifyQueryParams(options);
-  return fetchWithTimeout(
+  return HttpClient.put(
     url,
-    {method: 'PUT', body: JSON.stringify(sources)},
+    JSON.stringify(sources),
+    false,
+    {},
     SAVE_REQUEST_TIMEOUT_MS
   );
 }
