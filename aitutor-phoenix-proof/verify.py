@@ -21,10 +21,9 @@ import pystache
 HERE = Path(__file__).parent
 PHOENIX = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:6006"
 # This script's own probes use a model name no run uses, so they can be told apart in the gateway log.
-PROBE_MODEL = "verify-probe"
-PROXY = f"http://127.0.0.1:7001/ai_eval_proxy/v1beta/models/{PROBE_MODEL}:generateContent"
+PROBE_MODEL = "gemini-verify-probe"
 GATEWAY = "http://127.0.0.1:7002/"
-KID = "eval-development"
+KID = "arize"
 
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 failures = []
@@ -68,8 +67,7 @@ check("every case ran", len(runs) == len(examples) and all(run["error"] is None 
 check("the gateway served one request per case", len(served) >= len(examples), len(served))
 
 print("Tokens the gateway saw")
-check("all signed under the eval kid", {entry["kid"] for entry in served} == {KID})
-check("all carry the eval client type", {entry["claims"]["aichat_client_type"] for entry in served} == {"eval"})
+check("all signed under the Arize key ID", {entry["kid"] for entry in served} == {KID})
 check("each request had its own token", len({entry["claims"]["token_id"] for entry in served}) == len(served))
 check("no token lived longer than 60 seconds", max(entry["claims"]["expiration_time"] - entry["at"] for entry in served) <= 60)
 
@@ -80,11 +78,14 @@ renderer = pystache.Renderer(escape=lambda value: value)
 system_templates = [text(m) for m in template if m["role"] == "system"]
 user_template = next(text(m) for m in template if m["role"] == "user")
 expected = collections.Counter(
-    json.dumps(["\n".join(renderer.render(t, e["input"]) for t in system_templates), renderer.render(user_template, e["input"])])
+    json.dumps(
+        [{"role": "system", "content": renderer.render(t, e["input"])} for t in system_templates]
+        + [{"role": "user", "content": renderer.render(user_template, e["input"])}]
+    )
     for e in examples.values()
 )
-sent = collections.Counter(json.dumps([entry["request"].get("system", ""), entry["request"]["messages"][-1]["content"]]) for entry in served[-len(examples):])
-check("every prompt that reached the gateway equals an independent Mustache render", sent == expected)
+sent = collections.Counter(json.dumps(entry["request"]["messages"]) for entry in served[-len(examples):])
+check("every request has the three system messages and the user message, each equal to an independent Mustache render", sent == expected)
 
 print("Scores")
 agree = 0
@@ -98,16 +99,10 @@ check("on-platform scores equal the scorer run here", agree == len(runs), f"{agr
 
 print("Refusals")
 now = int(time.time())
-proof = lambda signer, exp: jwt.encode({"iss": "phoenix", "aud": "dashboard-ai-eval-proxy", "exp": exp}, key(signer), algorithm="RS256")
-gemini_body = {"contents": [{"role": "user", "parts": [{"text": "hi"}]}]}
-check("proxy refuses a missing proof", post_status(PROXY, gemini_body, {}) == 401)
-check("proxy refuses a proof signed by another key", post_status(PROXY, gemini_body, {"x-goog-api-key": proof("other", now + 60)}) == 401)
-check("proxy refuses an expired proof", post_status(PROXY, gemini_body, {"x-goog-api-key": proof("client", now - 10)}) == 401)
-check("proxy accepts a valid proof", post_status(PROXY, gemini_body, {"x-goog-api-key": proof("client", now + 60)}) == 200)
 
 
-def gateway_status(signer="signing", kid=KID, lifetime=60, client_type="eval", token=True):
-    claims = {"issued_at_time": now, "expiration_time": int(time.time()) + lifetime, "token_id": str(uuid.uuid4()), "aichat_client_type": client_type}
+def gateway_status(signer="arize", kid=KID, lifetime=60, token=True):
+    claims = {"issued_at_time": now - 5, "expiration_time": int(time.time()) + lifetime, "token_id": str(uuid.uuid4()), "user_log_token": "verify", "aichat_client_type": "ai-tutor"}
     body = {"model": PROBE_MODEL, "messages": [{"role": "user", "content": "hi"}]}
     if token:
         body["token"] = jwt.encode(claims, key(signer), algorithm="RS256", headers={"kid": kid})
@@ -115,11 +110,9 @@ def gateway_status(signer="signing", kid=KID, lifetime=60, client_type="eval", t
 
 
 check("gateway refuses a request with no token", gateway_status(token=False) == 401)
-check("gateway refuses an unknown kid", gateway_status(kid="something-else") == 401)
-check("gateway refuses the eval kid signed by another key", gateway_status(signer="other") == 401)
+check("gateway refuses an unknown key ID", gateway_status(kid="something-else") == 401)
+check("gateway refuses the Arize key ID signed by another key", gateway_status(signer="other") == 401)
 check("gateway refuses an expired token", gateway_status(lifetime=-5) == 401)
-check("gateway refuses a token that outlives 60 seconds", gateway_status(lifetime=600) == 401)
-check("gateway refuses the eval key vouching for a student client", gateway_status(client_type="ai-tutor") == 401)
-check("gateway accepts a valid eval token", gateway_status() == 200)
+check("gateway accepts a valid token", gateway_status() == 200)
 
 sys.exit(1 if failures else 0)

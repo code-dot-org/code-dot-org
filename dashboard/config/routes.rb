@@ -1405,8 +1405,6 @@ Dashboard::Application.routes.draw do
     post '/javabuilder/access_token_with_override_sources_and_validation', to: 'javabuilder_sessions#access_token_with_override_sources_and_validation'
 
     post '/ai_gateway/access_token', to: 'ai_gateway_auth#get_access_token'
-    # The Gemini SDK sends "<model>:<method>" as one segment; the constraint keeps its dot out of :format.
-    post '/ai_eval_proxy/v1beta/models/:model_action', to: 'ai_eval_proxy#generate', constraints: {model_action: /[^\/]+/}
 
     resources :sprites, only: [:index], controller: 'sprite_management' do
       collection do

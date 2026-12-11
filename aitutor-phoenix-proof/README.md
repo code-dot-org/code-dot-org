@@ -1,39 +1,37 @@
 # AI Tutor prompt evaluation on Phoenix: proof of concept
 
 Shows that AI Tutor prompts can be stored, run over a dataset and scored in
-[Phoenix](https://github.com/Arize-ai/phoenix), with model calls going through
-the AI gateway instead of a provider key held by Phoenix.
+[Phoenix](https://github.com/Arize-ai/phoenix), with Phoenix calling the AI
+gateway the way a browser does: the gateway's own request shape, and a fresh
+60-second access token on every request.
 
-Nothing here is used by dashboard. The model and the gateway are stand-ins, so
-the replies and the pass rate mean nothing; the demo checks everything around
-them.
+Nothing here is used by dashboard. Unless `GATEWAY_URL` is set the gateway is a
+local stand-in with canned replies, so the replies and the pass rate mean
+nothing; the demo checks everything around them.
 
 ## What runs
 
 ```
-Phoenix playground ──Gemini REST──▶ eval proxy ──gateway contract──▶ gateway stand-in
-   (port 6006)                      (port 7001)                        (port 7002)
+Phoenix playground ──gateway request, token signed with the Arize key──▶ AI gateway
+   (port 6006)                                                    (stand-in on port 7002, or GATEWAY_URL)
 ```
 
 - **Phoenix** holds one prompt, `ai-tutor` (persona, video prompt and editor
   context as Mustache templates, tagged `production`), a dataset of 348 student
   cases, and a Python scorer that runs on every row.
-- **Eval proxy** is what dashboard would serve at `/ai_eval_proxy`. Phoenix can
-  only send a fixed credential, so it sends a proof signed with the eval
-  client's private key. The proxy checks the proof, mints a 60-second gateway
-  token under the `eval-development` key ID, and translates the Gemini request
-  into the gateway's request and the reply back. `eval_proxy.ru` is a
-  stand-in for `AiEvalProxyController`; both call `AiGatewayEvalHelper`.
-- **Gateway stand-in** follows `apps/src/aiGateway/contract/gatewaySchemas.ts`:
-  one POST with the token in the body, one JSON reply. It verifies the token
-  against the public key its key ID names.
+- **`codeorg_gateway.py`** starts Phoenix with one addition: a model client that
+  sends what `apps/src/aiGateway` sends (model, messages with their roles,
+  temperature, token in the body) instead of a provider's API. It signs each
+  token with its own private key under the key ID `arize`.
+- **`gateway_standin.py`** mirrors the token checks in
+  `code-dot-org/ai-gateway` `src/auth.ts` and returns canned replies.
 
 ## Run it
 
-Needs Python 3.11+, Ruby and OpenSSL.
+Needs Python 3.11+ and OpenSSL.
 
 ```
-./demo.sh setup            # virtualenv with Phoenix 22.1.0, gems, three test key pairs; all under work/
+./demo.sh setup            # virtualenv with Phoenix 22.1.0 and two test key pairs, all under work/
 ./demo.sh start
 work/venv/bin/python seed.py
 ```
@@ -45,36 +43,50 @@ work/venv/bin/python verify.py
 ./demo.sh stop
 ```
 
-`verify.py` checks that every prompt reaching the gateway equals an
-independent Mustache render, that the on-platform scores equal the scorer run
-locally, that every request carried its own short-lived eval token, and that
-bad proofs and bad tokens are refused. `./demo.sh reset` discards Phoenix's
-data.
+`verify.py` checks that every request reaching the gateway carries the three
+system messages and the user message, each equal to an independent Mustache
+render; that the on-platform scores equal the scorer run locally; that every
+request carried its own short-lived token; and that bad tokens are refused.
+`./demo.sh reset` discards Phoenix's data.
 
-To put a running dashboard in the middle instead of the stand-in, set the three
-`ai_*eval*` keys from `config.yml.erb` in `locals.yml` using the keys in
-`work/keys`, then start with
-`EVAL_PROXY_URL=http://localhost:3000/ai_eval_proxy ./demo.sh start`.
-This path has not been run.
+## Against a real gateway
+
+`GATEWAY_URL=https://<preview-url>/ ./demo.sh start` sends the calls to a real
+deployment. `verify.py` reads the stand-in's log, so it does not apply. The
+gateway needs, per environment in `wrangler.jsonc`:
+
+- `AI_GATEWAY_JWT_AUTH_PUBLIC_KEY_ARIZE`: the public half of the signing key
+  (`work/keys/arize.pub.pem` for a test). No code change; the worker finds the
+  key by the token's key ID.
+- `VERTEX_PROJECTS["arize-ai-tutor"]`, and a stored provider key under that
+  alias in Cloudflare AI Gateway. The worker fails with "No Vertex project for
+  stored key" otherwise.
+- A rate limit that fits an eval run. See below.
+
+The worker's own code was run locally (`wrangler dev`) with those two config
+entries. A token from this client passed its checks and reached the outbound
+provider call; a missing token, an unknown key ID, a wrong signature and an
+expired token were each refused with 401.
 
 ## What is not real
 
-- The gateway. Whether the real one accepts a token with no student in it, a
-  new key ID, or the `eval` client type is unknown. The rule that the eval key
-  may only vouch for the eval client is a proposal.
-- The model. Replies are canned and chosen by a hash of the student message.
+- The model. Stand-in replies are canned and chosen by a hash of the student
+  message. No request has reached a provider.
 - Hosting. Phoenix runs as one local process with no login and a file database.
 
 ## Findings
 
 - Phoenix renders Mustache sections from dataset columns. A list typed into the
   playground's input box is treated as text, so loops only fill from a dataset.
-- Phoenix merges the three system messages into Gemini's single system
-  instruction, joined by newlines.
-- Phoenix's provider settings take a fixed key and address only. It cannot
-  fetch or refresh a token, which is why the proxy mints one per request.
-- The gateway does not speak Gemini's format and does not stream, so the proxy
-  translates both ways and answers a streaming call with a single event.
-- The translation covers text messages, temperature and max tokens. Structured
-  output, tools and file parts are refused with a 400.
+- Phoenix's model clients are replaceable. `codeorg_gateway.py` swaps the one
+  that serves Google and OpenAI models; it depends on Phoenix internals, so the
+  version is pinned.
+- The gateway allows 30 requests a minute per `user_log_token`, and this client
+  sends one fixed value. With the stand-in limited to 120 a minute, Phoenix
+  slowed itself to about 24 a minute after the first refusals, had finished 152
+  of 348 rows after six minutes, and failed 2 rows with "rate limit after 3
+  retries".
+- Phoenix stops an experiment after 5 consecutive failed rows.
+- The client refuses tools and response formats, so levels that use a JSON
+  response schema are not covered.
 - Phoenix contacts `static.scarf.sh` while running.
