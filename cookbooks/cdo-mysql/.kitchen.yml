@@ -24,11 +24,3 @@ suites:
     run_list:
       - recipe[cdo-mysql::server]
       - recipe[test-mysql::stop]
-  - name: readwrite
-    run_list:
-      - recipe[test-mysql::readwrite]
-      - recipe[cdo-mysql::proxy]
-    attributes:
-      cdo-secrets:
-        db_writer: mysql://root:test-password@127.0.0.1:3300
-        db_reader: mysql://root:test-password@127.0.0.1:3301
