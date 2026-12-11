@@ -178,6 +178,16 @@
   color: #555555;
 }
 
+/* Bootstrap's pressed .btn-primary is too close to the unpressed blue to tell apart. */
+#sort-toggle .btn.active,
+#sort-toggle .btn.active:hover,
+#sort-toggle .btn.active:focus {
+  background-color: #5b6770;
+  background-image: none;
+  border-color: #47525a;
+  color: #ffffff;
+}
+
 #finished {
   margin-bottom: 10px;
 }

@@ -7,9 +7,55 @@
   margin-right: 0;
 }
 
+/* Bootstrap's only .btn.active rule is a faint inset shadow, far under the 3:1
+   that WCAG 1.4.11 asks of a control that signals which option is selected. */
+.vigenere .btn.active,
+.vigenere .btn.active:hover,
+.vigenere .btn.active:focus,
+.vigenere .btn.active:active {
+  background-color: #5b6770;
+  background-image: none;
+  border-color: #47525a;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+/* Bootstrap zeroes the outline on .btn.active and restores it with a -webkit-only
+   value that Firefox drops; the plain blue is the fallback Firefox lands on. */
+.vigenere .btn:focus-visible {
+  outline: 2px solid #0075ff;
+  outline: 5px auto -webkit-focus-ring-color;
+  outline-offset: -2px;
+}
+
+/* Blue is unreadable on the active button's slate fill. Chrome ignores
+   outline-color under `auto`, so this recolors only Firefox's fallback. */
+.vigenere .btn.active:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* The slate fill also covers jQuery UI's .ui-state-focus background, which was
+   the handle's only focus cue, so the ring below has to replace it. */
+.vigenere #speedSlider .ui-slider-handle {
+  background: #5b6770;
+  border-color: #47525a;
+}
+
+.vigenere #speedSlider .ui-slider-handle:focus-visible {
+  outline: 2px solid #0075ff;
+  outline: 5px auto -webkit-focus-ring-color;
+  outline-offset: 2px;
+}
+
 .vigenere #left-column fieldset {
   margin-bottom: 5px;
   margin-left: 0px;
+}
+
+.vigenere .input-block-level {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .vigenere #inputs {
@@ -24,7 +70,21 @@
   margin-bottom: 0;
 }
 
-.vigenere p.textarea {
+.vigenere .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.vigenere .textarea {
+  display: block;
+  margin-bottom: 10px;
   word-wrap: break-word;
   overflow-wrap: break-word;
   word-break: break-all;

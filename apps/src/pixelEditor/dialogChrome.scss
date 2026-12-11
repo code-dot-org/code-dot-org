@@ -35,7 +35,6 @@ $panel-text: var(--dialog-panel-text);
     var(--text-error-primary) 10%,
     transparent
   );
-  --dialog-focus-ring: var(--text-neutral-primary);
   // Transparency checkerboard on the panel's own color: white on a light
   // panel, panel-colored on a dark one.
   --dialog-checker-bg: var(--background-neutral-primary);
@@ -57,9 +56,10 @@ $panel-text: var(--dialog-panel-text);
 }
 
 // One high-contrast keyboard focus ring for everything in the panel; UA
-// defaults are hard to see against the panel background.
+// defaults are hard to see against the panel background. Read at the
+// focused element, so a section in another theme gets its own color.
 @mixin focus-ring {
-  outline: 2px solid var(--dialog-focus-ring);
+  outline: 2px solid var(--text-neutral-primary);
   outline-offset: 2px;
 }
 

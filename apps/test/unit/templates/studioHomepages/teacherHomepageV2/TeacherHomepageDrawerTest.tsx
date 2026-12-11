@@ -281,7 +281,7 @@ describe('TeacherHomepageDrawer', () => {
     expect(posts[0][2]).toBe(true);
   });
 
-  it('posts an nps_value of -1 when the NPS survey is closed', async () => {
+  it('does not post an NPS dismissal when the survey is closed with the X', async () => {
     schoolInfoSpy.mockReturnValue(mockSchoolInfo);
     postSpy.mockResolvedValue(new Response());
     renderComponent(false, false, false, true, schoolInfo);
@@ -290,9 +290,19 @@ describe('TeacherHomepageDrawer', () => {
       async () => await fireEvent.click(screen.getByLabelText('close button'))
     );
 
-    const posts = npsSubmissionPosts();
-    expect(posts).toHaveLength(1);
-    expect(JSON.parse(posts[0][1])).toEqual(npsDismissal);
+    expect(npsSubmissionPosts()).toHaveLength(0);
+  });
+
+  it('does not post an NPS dismissal when the school info interstitial is dismissed', async () => {
+    schoolInfoSpy.mockReturnValue(mockSchoolInfo);
+    postSpy.mockResolvedValue(new Response());
+    renderComponent(true, false, false, true, schoolInfo);
+    await act(async () => await new Promise(process.nextTick));
+    await act(
+      async () => await fireEvent.click(screen.getByText(i18n.dismiss()))
+    );
+
+    expect(npsSubmissionPosts()).toHaveLength(0);
   });
 
   it('does not post an NPS dismissal when the survey was never shown', async () => {

@@ -7,12 +7,14 @@ import React, {useState, useEffect, useCallback} from 'react';
 import AssigningAvailableAiChatToolsAlert from '@cdo/apps/aiComponentLibrary/aiChatToolsDependencyAlerts/AssigningAvailableAiChatToolsAlert';
 import AssigningEssentialAiChatToolsAlert from '@cdo/apps/aiComponentLibrary/aiChatToolsDependencyAlerts/AssigningEssentialAiChatToolsAlert';
 import {queryParams} from '@cdo/apps/code-studio/utils';
+import DCDO from '@cdo/apps/dcdo';
 import {
   CourseOfferingCurriculumTypes as curriculumTypes,
   ParticipantAudience,
 } from '@cdo/apps/generated/curriculum/sharedCourseConstants';
 import {useLocalization} from '@cdo/apps/localization';
 import Spinner from '@cdo/apps/sharedComponents/Spinner';
+import experiments from '@cdo/apps/util/experiments';
 import {
   AiChatToolsDependency,
   LocalizeToI18nLocales,
@@ -72,12 +74,17 @@ export default function CurriculumQuickAssign({
   const [isLoading, setIsLoading] = useState(true);
   const [isSelectionAvailableInLocale, setIsSelectionAvailableInLocale] =
     useState(true);
+  const [recommendedCourses, setRecommendedCourses] = useState(null);
 
   const participantType = isNewSection
     ? queryParams('participantType')
     : initialParticipantType;
 
   const showPlOfferings = participantType !== ParticipantAudience.student;
+
+  const showAiAssignRecommendations =
+    DCDO.get('curriculum-quick-assign-recs-enabled', false) &&
+    experiments.isEnabled('show-curriculum-recs');
 
   const updateCourse = useCallback(
     course => updateSection('course', course),
@@ -92,6 +99,13 @@ export default function CurriculumQuickAssign({
       .then(response => response.json())
       .then(data => setCourseOfferings(data));
   }, [participantType]);
+
+  useEffect(() => {
+    if (!showAiAssignRecommendations) return;
+    fetch('/course_offerings/recommended_course_offerings')
+      .then(response => response.json())
+      .then(data => setRecommendedCourses(data));
+  }, [showAiAssignRecommendations]);
 
   useEffect(() => {
     // Filter the offerings based on the filters provided
@@ -367,6 +381,14 @@ export default function CurriculumQuickAssign({
             <Typography variant="h3" gutterBottom>
               {i18n.assignCurriculum()}
             </Typography>
+            {showAiAssignRecommendations && (
+              <div>
+                Recommended Courses:
+                {recommendedCourses?.map(course => (
+                  <div key={course.key}>{course.display_name}</div>
+                ))}
+              </div>
+            )}
             <Typography variant="body2" gutterBottom>
               {i18n.useDropdownMessage()}
             </Typography>
