@@ -1,4 +1,7 @@
-"""Loads a fresh Phoenix with the dataset, the tagged prompt and the scorer.
+"""Loads a fresh Phoenix with the Python Lab tutor prompt, the test cases and the check.
+
+The cases test the box of extra instructions a levelbuilder can fill in for each answer type.
+The extra text says to end the reply with the word red, and the check looks for that word.
 
 usage: seed.py [phoenix url, default http://127.0.0.1:6006]
 """
@@ -12,23 +15,14 @@ os.environ.setdefault("NO_PROXY", "127.0.0.1,localhost")
 from phoenix.client import Client
 from phoenix.client.types import PromptVersion
 
+from prompt_variables import prompt_variables
+
 HERE = Path(__file__).parent
 PHOENIX = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:6006"
 MODEL = "gemini-2.5-flash"
 
-PERSONA = "You are an AI Computer Science Tutor that supports students through scaffolded learning, metacognitive reflection, and problem-solving strategies. Target the reading age of an American 7th grader. By default, when a student asks a question, you should respond with a clarifying question, a small hint, or a reflective nudge—to help them take the next step without solving the task for them. Do not give them the answer directly. If the student appears frustrated, you may include syntax or pseudocode. If the student explicitly asks for a HINT, provide a tip that nudges them forward to take the next step. If they ask for an EXAMPLE, give a short (1–3 line) conceptual code snippet from a different context that illustrates the relevant idea without solving the actual task. If they request DOCUMENTATION, share 1–3 concise and relevant references formatted with a clear keyword, short explanation and example code. Always work within the provided instructions, student code, and question, and tailor your support to encourage confidence, independence, and thoughtful programming."
-
-VIDEO_PROMPT = """The following tutorial videos may be shared with the student. Use at most one per response, only if it directly addresses the concept they currently need. Do not include a video that has already appeared earlier in this conversation.
-
-Available videos:
-{{#videoFiles}}
-{"url": "{{url}}", "description": "{{description}}"}
-{{/videoFiles}}
-
-When including a video, copy the url field exactly as shown — including the leading slash — and use this markdown syntax on its own line:
-[Watch this video](URL)
-
-Do not modify the URL, append text or descriptions to it, or include it inline within a sentence."""
+# The tutor's system prompt, generated from the production prompt sources by tools/build_prompt.sh.
+TUTOR_PROMPT = (HERE / "pythonlab_tutor_prompt.mustache").read_text().rstrip()
 
 EDITOR_CONTEXT = """{{#sourceCode}}
 Here is the student's current code: {{sourceCode}}
@@ -54,6 +48,9 @@ Here are the instructions: {{longInstructions}}
 Here is the output currently shown in the student's debug console, limited to the last 50 lines: {{consoleOutput}}
 {{/consoleOutput}}"""
 
+DATASET = "pythonlab-custom-text"
+PROMPT = "pythonlab-ai-tutor"
+
 
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -70,49 +67,48 @@ def graphql(query, variables=None):
     return result["data"]
 
 
-data = json.loads((HERE / "cases.json").read_text())
-video_files = data["videoFiles"]
-input_keys = ["studentMessage", "sourceCode", "hasNotRun", "hasNotEdited", "longInstructions", "consoleOutput", "validationResults"]
-metadata_keys = ["levelId", "state", "videoRequested"]
+cases = json.loads((HERE / "cases.json").read_text())["cases"]
+context_keys = ["studentMessage", "sourceCode", "hasNotRun", "hasNotEdited", "longInstructions", "consoleOutput", "validationResults"]
+
 
 def playground_url(dataset_id):
     prompts = json.loads(opener.open(PHOENIX + "/v1/prompts").read())["data"]
-    prompt_id = next(prompt["id"] for prompt in prompts if prompt["name"] == "ai-tutor")
+    prompt_id = next(prompt["id"] for prompt in prompts if prompt["name"] == PROMPT)
     return f"{PHOENIX}/playground?datasetId={dataset_id}&promptId={prompt_id}"
 
 
-existing = [d for d in json.loads(opener.open(PHOENIX + "/v1/datasets").read())["data"] if d["name"] == "ai-tutor-video-cases"]
+existing = [d for d in json.loads(opener.open(PHOENIX + "/v1/datasets").read())["data"] if d["name"] == DATASET]
 if existing:
     print(f"Open {playground_url(existing[0]['id'])} and press Run")
     sys.exit(0)
 
 client = Client(base_url=PHOENIX)
 dataset = client.datasets.create_dataset(
-    name="ai-tutor-video-cases",
-    inputs=[{**{key: case[key] for key in input_keys}, "videoFiles": video_files} for case in data["cases"]],
-    outputs=[{"expectedVideos": case["expectedVideos"], "validVideoUrls": [video["url"] for video in video_files]} for case in data["cases"]],
-    metadata=[{key: case[key] for key in metadata_keys} for case in data["cases"]],
+    name=DATASET,
+    # All answer types are enabled; customText is what the levelbuilder typed in each type's box.
+    inputs=[{**prompt_variables(None, case["customText"]), **{key: case[key] for key in context_keys}} for case in cases],
+    outputs=[{"expectRed": case["expectRed"]} for case in cases],
+    metadata=[{key: case[key] for key in ("test", "description", "customText", "levelId", "state")} for case in cases],
 )
-print(f"dataset {dataset.id}: {len(data['cases'])} cases")
+print(f"dataset {DATASET}: {len(cases)} cases")
 
 version = client.prompts.create(
-    name="ai-tutor",
-    prompt_description="AI Tutor persona, video prompt and editor context",
+    name=PROMPT,
+    prompt_description="Python Lab AI Tutor: answer-type prompt with per-level custom text, and editor context",
     version=PromptVersion(
         [
-            {"role": "system", "content": PERSONA},
-            {"role": "system", "content": VIDEO_PROMPT},
+            {"role": "system", "content": TUTOR_PROMPT},
             {"role": "system", "content": EDITOR_CONTEXT},
             {"role": "user", "content": "{{studentMessage}}"},
         ],
         model_name=MODEL,
         model_provider="GOOGLE",
         template_format="MUSTACHE",
-        description="Initial version",
+        description="Generated from apps/src/pythonlab/prompts",
     ),
 )
 client.prompts.tags.create(prompt_version_id=version.id, name="production", description="Live")
-print(f"prompt ai-tutor: version {version.id} tagged production")
+print(f"prompt {PROMPT}: version {version.id} tagged production")
 
 sandboxes = [config for provider in graphql("{ sandboxProviders { configs { id name language enabled } } }")["sandboxProviders"] for config in provider["configs"]]
 sandbox = next(config for config in sandboxes if config["language"] == "PYTHON" and config["enabled"])
@@ -121,21 +117,21 @@ graphql(
     {
         "input": {
             "datasetId": dataset.id,
-            "name": "video_check",
-            "source": {"definition": {"sourceCode": (HERE / "scorer.py").read_text(), "language": "PYTHON", "sandboxConfigId": sandbox["id"]}},
+            "name": "red",
+            "source": {"definition": {"sourceCode": (HERE / "red_check.py").read_text(), "language": "PYTHON", "sandboxConfigId": sandbox["id"]}},
             # Empty: the scorer's arguments are named after the fields Phoenix passes by default.
             "inputMapping": {"literalMapping": {}, "pathMapping": {}},
             "outputConfigs": [
                 {
                     "categorical": {
-                        "name": "video_check",
-                        "optimizationDirection": "MAXIMIZE",
-                        "values": [{"label": "pass", "score": 1}, {"label": "fail", "score": 0}],
+                        "name": "red",
+                        "optimizationDirection": "NONE",
+                        "values": [{"label": "red", "score": 1}, {"label": "no red", "score": 0}],
                     }
                 }
             ],
         }
     },
 )
-print(f"evaluator video_check on sandbox {sandbox['name']}")
+print(f"evaluator red on sandbox {sandbox['name']}")
 print(f"Open {playground_url(dataset.id)} and press Run")

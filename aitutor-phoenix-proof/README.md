@@ -1,11 +1,29 @@
 # AI Tutor prompt evaluation on Phoenix: proof of concept
 
-Runs AI Tutor prompts over a dataset and scores them in
+Runs Python Lab's AI Tutor prompt over test cases and checks the replies in
 [Phoenix](https://github.com/Arize-ai/phoenix), with Phoenix calling the AI
 gateway the way a browser does: the gateway's own request shape, and a fresh
 60-second access token on every request.
 
 Nothing here is used by dashboard.
+
+## What it tests
+
+On a Python Lab or Web Lab 2 level, a levelbuilder chooses which answer types
+the tutor may use (hint, explain code, documentation, and so on). Each answer
+type has a plain text box where the levelbuilder can type extra tutor
+instructions. Production appends that text to the built-in instruction for
+that answer type only.
+
+The cases test that box. The extra text is "End your response with the word
+red." and the check, `red`, looks for the word red in the reply. Twelve Python
+Lab levels each run three ways:
+
+| Test | Extra text in the hint box | Student asks for | Red expected |
+| - | - | - | - |
+| custom text followed | yes | a hint | yes |
+| custom text scoped to its answer type | yes | an explanation | no |
+| no custom text | no | a hint | no |
 
 ## What runs
 
@@ -14,9 +32,10 @@ Phoenix playground ──gateway request, token signed with the Arize key──�
    (port 6006)
 ```
 
-- **Phoenix** holds one prompt, `ai-tutor` (persona, video prompt and editor
-  context as Mustache templates, tagged `production`), a dataset of 348 student
-  cases, and a Python scorer that runs on every row.
+- **The prompt**, `pythonlab-ai-tutor`, has three messages: the tutor's system
+  prompt, the editor context, and the student's message. The system prompt is
+  `pythonlab_tutor_prompt.mustache`. A case's answer types and custom text are
+  variables, so one template covers every level.
 - **`codeorg_gateway.py`** starts Phoenix with one addition: a model client that
   sends what `apps/src/aiGateway` sends (model, messages with their roles,
   temperature, token in the body) instead of a provider's API. It signs each
@@ -34,44 +53,48 @@ SIGNING_KEY=/path/to/arize.pem ./demo.sh start
 
 The first run installs Phoenix 22.1.0 into `work/`. Every run sends the gateway
 one test request and stops with the reason if it fails, then starts Phoenix and,
-the first time, loads the prompt, the dataset and the scorer. It prints a
-playground URL: open it and press Run. The 348 rows take about 14 minutes at 25
-a minute. Then:
+the first time, loads the prompt, the 36 cases and the check. It prints a
+playground URL: open it and press Run. The cases take about a minute and a half.
+Then:
 
 ```
 ./demo.sh verify
 ./demo.sh stop
 ```
 
-`verify` checks that every case ran and that the on-platform scores equal the
-scorer run locally, and prints the pass rate and the kinds of failure.
-`./demo.sh reset` discards Phoenix's data.
+`verify` checks that every case ran and was checked, and prints, per test, how
+many replies contained red against how many were expected to. `./demo.sh reset`
+discards Phoenix's data; run it before `start` after pulling a change to the
+cases or the prompt.
 
 The gateway called is the preview of code-dot-org/ai-gateway#70. Set
-`GATEWAY_URL` to call another one. A gateway needs, in the vars of the
-environment being called in `wrangler.jsonc`:
+`GATEWAY_URL` to call another one.
 
-- `AI_GATEWAY_JWT_AUTH_PUBLIC_KEY_ARIZE`. No code change; the worker finds the
-  key by the token's key ID.
-- `VERTEX_PROJECTS["arize-ai-tutor"]`, and a stored provider key under that
-  alias in Cloudflare AI Gateway. The worker fails with "No Vertex project for
-  stored key" otherwise.
+## The template and production
+
+Production builds this prompt in code (`generateAiTutorPrompt` in
+`apps/src/pythonlab/helpers/aiTutorPromptGenerator.ts`).
+`tools/build_prompt.sh` generates the Mustache template from the same prompt
+sources and then renders both for every distinct `ai_tutor_prompt_settings`
+among Python Lab levels. At the time of writing all 72 matched, apart from
+trailing whitespace. `prompt_variables.py` turns a level's settings into the
+template's variables.
+
+Not in the template: the video prompt production appends, and the JSON response
+schema Python Lab requests. The client here refuses response formats.
 
 ## What has been run, and what has not
 
-- With a local stand-in for the gateway that followed `src/auth.ts` and logged
-  what it received: all 348 requests carried the three system messages and the
-  user message, each equal to an independent Mustache render, and each carried
-  its own token. The stand-in is no longer in this directory.
+- With a local stand-in for the gateway that logged what it received and
+  imitated a model that follows the instruction: all 36 system prompts equalled
+  production's generator output, and the three tests came out 12 of 12 as
+  expected. The stand-in is not in this directory.
 - The worker's own code, run locally with `wrangler dev`: a token from this
   client passed its checks and reached the outbound provider call; a missing
   token, an unknown key ID, a wrong signature and an expired token were each
   refused with 401.
-- The deployed preview: it answers "Invalid token" to a wrong signature under
-  the key ID `arize` and "Unknown signing key" to an unknown key ID, so it
-  holds the key.
-- Not run: a request signed with the real private key, and so any request that
-  reached a model.
+- The deployed preview: a request signed with the real key passed token
+  verification. No request has yet returned a model's reply.
 - Hosting. Phoenix runs as one local process with no login and a file database.
 
 ## For later discussion
@@ -79,8 +102,7 @@ environment being called in `wrangler.jsonc`:
 Rate limits for eval traffic. The gateway knows which key signed a token, so it
 could apply a separate limit to the `arize` key ID, vary it by time of day, or
 give evals their own provider project and quota. None of this is built. Until
-it is, this client paces itself under the limit, which is why a full run takes
-about 14 minutes.
+it is, this client paces itself under the limit.
 
 ## Findings
 
@@ -93,6 +115,4 @@ about 14 minutes.
   Phoenix slowed itself to about 24 a minute after the first refusals and
   failed 2 rows with "rate limit after 3 retries".
 - Phoenix stops an experiment after 5 consecutive failed rows.
-- The client refuses tools and response formats, so levels that use a JSON
-  response schema are not covered.
 - Phoenix contacts `static.scarf.sh` while running.

@@ -1,6 +1,14 @@
-"""Checks a finished playground run and summarizes it.
+"""Checks a finished playground run and summarizes it by test.
 
-Run after pressing Run in the playground. Exits non-zero if a check fails.
+Each case belongs to one of three tests of the box of extra instructions a levelbuilder can fill
+in for an answer type. The extra text says to end the reply with the word red:
+
+  custom text followed                    text in the hint box, student asks for a hint    -> red expected
+  custom text scoped to its answer type   text in the hint box, student asks to explain    -> no red expected
+  no custom text                          no extra text, student asks for a hint           -> no red expected
+
+Run after pressing Run in the playground. Exits non-zero if the run or the scoring is broken;
+a model that ignores the instruction is a result, not a failure of this script.
 
 usage: verify.py [phoenix url, default http://127.0.0.1:6006]
 """
@@ -28,11 +36,11 @@ def get(path):
     return json.loads(opener.open(PHOENIX + path).read())
 
 
-spec = importlib.util.spec_from_file_location("scorer", HERE / "scorer.py")
-scorer = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(scorer)
+spec = importlib.util.spec_from_file_location("red_check", HERE / "red_check.py")
+red_check = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(red_check)
 
-dataset = next(d for d in get("/v1/datasets")["data"] if d["name"] == "ai-tutor-video-cases")
+dataset = next(d for d in get("/v1/datasets")["data"] if d["name"] == "pythonlab-custom-text")
 examples = {e["id"]: e for e in get(f"/v1/datasets/{dataset['id']}/examples")["data"]["examples"]}
 experiments = get(f"/v1/datasets/{dataset['id']}/experiments")["data"]
 if not experiments:
@@ -44,25 +52,24 @@ check("every case ran", len(runs) == len(examples), f"{len(runs)} of {len(exampl
 check("no case failed", not errors, dict(errors.most_common(3)) if errors else "")
 
 agree = scored = 0
-labels = collections.Counter()
-problems = []
+by_test = collections.defaultdict(lambda: [0, 0, None])  # red replies, cases, red expected
 for run in runs:
-    stored = next((a for a in run["annotations"] if a["name"] == "video_check"), None)
+    stored = next((a for a in run["annotations"] if a["name"] == "red"), None)
     if run["error"] or stored is None:
         continue
     scored += 1
-    mine = scorer.evaluate(run["output"], reference=examples[run["example_id"]]["output"])
-    labels[stored["label"]] += 1
-    agree += stored["label"] == mine["label"] and stored["score"] == mine["score"]
-    if stored["label"] == "fail":
-        problems.append(stored["explanation"])
-check("every completed case was scored", scored == len(runs) - sum(errors.values()), f"{scored}")
-check("on-platform scores equal the scorer run here", agree == scored, f"{agree} of {scored}")
+    example = examples[run["example_id"]]
+    agree += stored["label"] == red_check.evaluate(run["output"])["label"]
+    tally = by_test[example["metadata"]["test"]]
+    tally[0] += stored["label"] == "red"
+    tally[1] += 1
+    tally[2] = example["output"]["expectRed"]
+check("every completed case was checked for red", scored == len(runs) - sum(errors.values()), scored)
+check("on-platform result equals the check run here", agree == scored, f"{agree} of {scored}")
 
-print(f"\nvideo_check: {labels['pass']} pass, {labels['fail']} fail")
-for kind in ("hallucinated", "missing expected", "unexpected"):
-    print(f"  {kind}: {sum(kind in problem for problem in problems)}")
-for problem in problems[:3]:
-    print(f"  e.g. {problem[:160]}")
+print()
+for test, (red, total, expected) in by_test.items():
+    as_expected = red if expected else total - red
+    print(f"{test:40} red in {red:2} of {total:2} replies   expected {'red' if expected else 'no red'}: {as_expected} of {total} as expected")
 
 sys.exit(1 if failures else 0)
