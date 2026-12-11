@@ -170,6 +170,8 @@ type ResourcePanelProps = InstructionsProps & {
   footerButtons?: React.ReactNode;
   /** Show the collapse/expand control. Defaults to standalone project levels. */
   collapsible?: boolean;
+  /** Start collapsed, whatever the level is. */
+  initiallyCollapsed?: boolean;
   hideCollapsedTabBorder?: boolean;
   backpackProps?: BackpackProps;
   hasInstructionsDrawer?: boolean;
@@ -208,6 +210,7 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
   sidebarOnly = false,
   footerButtons,
   collapsible,
+  initiallyCollapsed = false,
   hideCollapsedTabBorder = false,
   backpackProps,
   hasInstructionsDrawer,
@@ -529,11 +532,14 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     // On a standalone project, auto-collapse the panel on initial mount unless
     // it offers the AI Tutor tab, which is worth keeping open by default.
     // Only run this once to allow the user to toggle the panel.
-    if (!hasAutoCollapsed.current && isProjectLevel && !hasAiTutorTab) {
+    if (
+      !hasAutoCollapsed.current &&
+      (initiallyCollapsed || (isProjectLevel && !hasAiTutorTab))
+    ) {
       dispatch(setIsStandaloneCollapsed(true));
       hasAutoCollapsed.current = true;
     }
-  }, [isProjectLevel, hasAiTutorTab, dispatch]);
+  }, [initiallyCollapsed, isProjectLevel, hasAiTutorTab, dispatch]);
 
   useEffect(() => {
     if (currentTab === undefined && Object.keys(availableTabs).length > 0) {

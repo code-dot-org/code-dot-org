@@ -7,6 +7,7 @@
   "properties": {
     "encrypted": "false",
     "ai_tutor_available": "true",
+    "hide_ai_tutor": "true",
     "long_instructions": "**This level is only the page that the widget2 editor runs on.** It is not a widget.\n\nTo create or edit a widget2, go to the [Widget2 library](/widget2). Changes made here will **not** update any widget."
   },
   "published": true,
