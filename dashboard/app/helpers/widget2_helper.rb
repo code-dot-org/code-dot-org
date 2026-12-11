@@ -3,8 +3,9 @@ module Widget2Helper
   # The edit_blocks mode in which Web Lab 2 edits a widget2 instead of a level.
   WIDGET2_SOURCES_TYPE = 'widget2_sources'.freeze
   # The level whose page the widget2 editor renders. Nothing is saved to it;
-  # its start sources are what a widget2 with no files yet opens on.
-  WIDGET2_HOST_LEVEL_NAME = 'New Widget2 Project'.freeze
+  # its start sources are what a widget2 with no files yet opens on. Listed in
+  # Policies::StandaloneProjects::PLATFORM_LEVEL_NAMES.
+  WIDGET2_HOST_LEVEL_NAME = 'Widget2 Editor'.freeze
 
   # Ids and source names are single path segments: a separator or ".." would escape the
   # widget2 tree.

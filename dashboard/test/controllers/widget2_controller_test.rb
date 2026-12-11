@@ -113,6 +113,7 @@ class Widget2ControllerTest < ActionController::TestCase
     sign_in @levelbuilder
     # Seeded by seed:standalone_project_levels.
     level = Level.find_by_name!(Widget2Helper::WIDGET2_HOST_LEVEL_NAME)
+    assert Level.standalone_partition_name?(level.name)
     refute Policies::StandaloneProjects.project_level_name?(level.name)
 
     get :edit, params: {widget2_id: 'mywidget'}
