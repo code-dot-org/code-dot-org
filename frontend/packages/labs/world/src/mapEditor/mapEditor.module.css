@@ -79,6 +79,13 @@
   border-left: var(--lab-border-default);
 }
 
+/* The same in a panel's header, with nothing before it to be divided from. */
+.historyPlain {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
 /* A control a gated lab withholds: there, focusable, and not to be used.
    Its own icon is dimmed and its lock is not, since the lock is what says
    so; dimming the whole button took the lock to 2.4:1 on white. Its

@@ -18,8 +18,8 @@
 // workspace as sections (`blockly/useSectionWorkspace`): collapsible, reordered
 // by dragging, a "+" between them, the map's own definition first.
 
-import {Button, Typography} from '@mui/material';
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {Button, IconButton, Typography} from '@mui/material';
+import {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 
 import {
   Blockly,
@@ -117,6 +117,11 @@ export interface PlacementScriptEditorProps {
     name: string;
     blocks: ReadonlyArray<string | {type: string}>;
   }>;
+  /**
+   * What goes round the workspace in place of this header, handed the
+   * workspace's undo and redo buttons: a starter level's panel.
+   */
+  frame?: (history: ReactNode, workspace: ReactNode) => ReactNode;
   isReadOnly: boolean;
 }
 
@@ -135,8 +140,10 @@ export const PlacementScriptEditor = ({
   pickOn,
   onPickPlacement,
   drawers,
+  frame,
   isReadOnly,
 }: PlacementScriptEditorProps) => {
+  const [steps, setSteps] = useState({undo: false, redo: false});
   const {currentSources} = useWorldSources();
   // `locale` is not read; it is the signal to translate again, as in the
   // file editor (`BlocklyFileEditor.localizedBlocks`).
@@ -275,15 +282,96 @@ export const PlacementScriptEditor = ({
         // the quick add put first is first — and in view.
         sections.layOut(workspace);
         workspace.scroll(0, 0);
+        // Laying out is not a step a learner took.
+        workspace.clearUndo();
       }
       return;
     }
     sections.handleEvent(event, workspace);
+    if (frame) {
+      const next = {
+        undo: workspace.getUndoStack().length > 0,
+        redo: workspace.getRedoStack().length > 0,
+      };
+      setSteps(was =>
+        was.undo === next.undo && was.redo === next.redo ? was : next,
+      );
+    }
     if (event.isUiEvent) {
       return;
     }
     onChangeRef.current(sections.save(workspace));
   };
+
+  const history = !isReadOnly && (
+    <div className={styles.historyPlain}>
+      <IconButton
+        size="small"
+        aria-label="Undo"
+        title="Undo (Ctrl+Z)"
+        disabled={!steps.undo}
+        onClick={() => workspaceRef.current?.undo(false)}
+      >
+        <FontAwesomeV6Icon iconName="rotate-left" iconStyle="solid" />
+      </IconButton>
+      <IconButton
+        size="small"
+        aria-label="Redo"
+        title="Redo (Ctrl+Shift+Z)"
+        disabled={!steps.redo}
+        onClick={() => workspaceRef.current?.undo(true)}
+      >
+        <FontAwesomeV6Icon iconName="rotate-right" iconStyle="solid" />
+      </IconButton>
+    </div>
+  );
+  const workspace = (
+    <div className={styles.scriptBlocks} data-notranslate>
+      <BlocklyProvider blocks={localizedBlocks} plugins={plugins} theme={theme}>
+        <BlocklyWorkspace
+          key={isReadOnly ? 'read-only' : 'editable'}
+          className={styles.scriptWorkspace}
+          onInject={workspace => {
+            // The Main Screen's code is the game's (`markCode`).
+            markCode(
+              workspace,
+              kind === 'screen' && mapModule === MAIN_SCREEN_PATH
+                ? 'game'
+                : undefined,
+            );
+            // Which actor a placement's code is about: what `this actor`
+            // draws, and that its hats hear only that actor
+            // (`eventSubject`).
+            setEditingActor(
+              workspace,
+              kind === 'placement' ? actorKind : undefined,
+            );
+            // …and which hats here the placed actor never hears.
+            if (kind === 'placement') {
+              setFileContext(workspace, {
+                kind,
+                offered: new Set(blocks.map(block => block.type)),
+                unheard,
+                actorName,
+              });
+            }
+            sections.onInject(workspace);
+          }}
+          startBlocks={startBlocks}
+          toolbox={localizedToolbox}
+          options={options}
+          theme={theme}
+          workspaceRef={workspaceRef}
+          onChange={handleChange}
+        />
+      </BlocklyProvider>
+      {sections.menu}
+      {sections.outlineButton}
+    </div>
+  );
+  if (frame) {
+    return <>{frame(history, workspace)}</>;
+  }
 
   return (
     <div className={styles.script}>
@@ -304,52 +392,7 @@ export const PlacementScriptEditor = ({
           {title}
         </Typography>
       </div>
-      <div className={styles.scriptBlocks} data-notranslate>
-        <BlocklyProvider
-          blocks={localizedBlocks}
-          plugins={plugins}
-          theme={theme}
-        >
-          <BlocklyWorkspace
-            key={isReadOnly ? 'read-only' : 'editable'}
-            className={styles.scriptWorkspace}
-            onInject={workspace => {
-              // The Main Screen's code is the game's (`markCode`).
-              markCode(
-                workspace,
-                kind === 'screen' && mapModule === MAIN_SCREEN_PATH
-                  ? 'game'
-                  : undefined,
-              );
-              // Which actor a placement's code is about: what `this actor`
-              // draws, and that its hats hear only that actor
-              // (`eventSubject`).
-              setEditingActor(
-                workspace,
-                kind === 'placement' ? actorKind : undefined,
-              );
-              // …and which hats here the placed actor never hears.
-              if (kind === 'placement') {
-                setFileContext(workspace, {
-                  kind,
-                  offered: new Set(blocks.map(block => block.type)),
-                  unheard,
-                  actorName,
-                });
-              }
-              sections.onInject(workspace);
-            }}
-            startBlocks={startBlocks}
-            toolbox={localizedToolbox}
-            options={options}
-            theme={theme}
-            workspaceRef={workspaceRef}
-            onChange={handleChange}
-          />
-        </BlocklyProvider>
-        {sections.menu}
-        {sections.outlineButton}
-      </div>
+      {workspace}
     </div>
   );
 };

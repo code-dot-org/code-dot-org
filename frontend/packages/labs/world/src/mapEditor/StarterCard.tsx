@@ -31,6 +31,8 @@ export interface StarterCardProps {
   onTake: (id: string) => void;
   /** Tell a held verb somebody else. Absent leaves whom it was told as words. */
   onTell?: (id: string, answer: string) => void;
+  /** Set a held verb's setting. Absent leaves its settings off the card. */
+  onSet?: (setter: string, value: number) => void;
   /** Choose what it looks like. Absent leaves the way to out. */
   onPicture?: () => void;
   isReadOnly: boolean;
@@ -44,6 +46,7 @@ export const StarterCard = ({
   onGive,
   onTake,
   onTell,
+  onSet,
   onPicture,
   isReadOnly,
 }: StarterCardProps) => {
@@ -86,24 +89,51 @@ export const StarterCard = ({
             >
               {held.map(verb => (
                 <li key={verb.id} className={styles.starterVerb}>
-                  {onTell && !isReadOnly && verb.choices && verb.answer ? (
+                  {!isReadOnly &&
+                  ((onTell && verb.choices && verb.answer) ||
+                    (onSet && verb.set)) ? (
                     <span className={styles.starterVerbTold}>
                       <Typography variant="body3" component="span">
-                        {STARTER_VERBS.find(one => one.id === verb.id)
-                          ?.sentence ?? verb.sentence}
+                        {onTell && verb.choices && verb.answer
+                          ? (STARTER_VERBS.find(one => one.id === verb.id)
+                              ?.sentence ?? verb.sentence)
+                          : verb.sentence}
                       </Typography>
-                      <SimpleDropdown
-                        name={`starter-verb-${verb.id}-told`}
-                        labelText={verb.question ?? 'Whom?'}
-                        isLabelVisible={false}
-                        size="xs"
-                        selectedValue={verb.answer}
-                        items={verb.choices.map(choice => ({
-                          value: choice.value,
-                          text: choice.name,
-                        }))}
-                        onChange={event => onTell(verb.id, event.target.value)}
-                      />
+                      {onTell && verb.choices && verb.answer && (
+                        <SimpleDropdown
+                          name={`starter-verb-${verb.id}-told`}
+                          labelText={verb.question ?? 'Whom?'}
+                          isLabelVisible={false}
+                          size="xs"
+                          selectedValue={verb.answer}
+                          items={verb.choices.map(choice => ({
+                            value: choice.value,
+                            text: choice.name,
+                          }))}
+                          onChange={event =>
+                            onTell(verb.id, event.target.value)
+                          }
+                        />
+                      )}
+                      {onSet &&
+                        verb.set &&
+                        (verb.settings ?? []).map(setting => (
+                          <SimpleDropdown
+                            key={setting.setter}
+                            name={`starter-verb-${verb.id}-${setting.label}`}
+                            labelText={`${verb.sentence}: ${setting.label}`}
+                            isLabelVisible={false}
+                            size="xs"
+                            selectedValue={String(verb.set?.[setting.setter])}
+                            items={setting.choices.map(choice => ({
+                              value: String(choice.value),
+                              text: choice.name,
+                            }))}
+                            onChange={event =>
+                              onSet(setting.setter, Number(event.target.value))
+                            }
+                          />
+                        ))}
                     </span>
                   ) : (
                     <Typography variant="body3" component="span">

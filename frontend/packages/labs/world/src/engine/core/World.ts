@@ -2572,6 +2572,17 @@ export class World {
     return true;
   }
 
+  /** Whether the World's map is the one `named` names — `the current map is`. */
+  worldMapIs(named: string): boolean {
+    return this.worldSpace.shown === this.mapKeyFor(named);
+  }
+
+  /** Whether no map comes after the World's — `this is the last map?`. */
+  onLastWorldMap(): boolean {
+    const at = this.worldMaps.indexOf(this.worldSpace.shown ?? '');
+    return at >= 0 && at === this.worldMaps.length - 1;
+  }
+
   /**
    * Load the World's map again, as it was placed — `reload the current map`.
    * A World given its map by value, not by id, has none to load again.

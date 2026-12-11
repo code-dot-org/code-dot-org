@@ -575,6 +575,16 @@ export class WorldBuilder {
     return this.readyWorld().loadNextWorldMap();
   }
 
+  /** See {@link World.worldMapIs}. */
+  worldMapIs(named: string): boolean {
+    return this.readyWorld().worldMapIs(named);
+  }
+
+  /** See {@link World.onLastWorldMap}. */
+  onLastWorldMap(): boolean {
+    return this.readyWorld().onLastWorldMap();
+  }
+
   /** See {@link World.reloadWorldMap}. */
   reloadWorldMap(): boolean {
     return this.readyWorld().reloadWorldMap();

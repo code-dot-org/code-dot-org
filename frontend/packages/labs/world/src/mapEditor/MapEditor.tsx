@@ -17,6 +17,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type ReactNode,
 } from 'react';
 
 import {activateFile, type CustomEditorProps} from '@code-dot-org/codebridge';
@@ -125,6 +126,7 @@ import {
   starterVerbsFor,
   withoutStarterVerb,
   withStarterVerb,
+  withStarterVerbSet,
   withStarterVerbTold,
 } from './starterVerbs';
 import {projectWorldLayers} from './worldLayers';
@@ -1025,21 +1027,32 @@ export const MapEditor = ({
         selectedButtonValue={starterCode ? 'code' : 'stage'}
         onChange={value => setStarterCode(value === 'code')}
         buttons={[
-          {label: 'Stage', value: 'stage'},
+          {label: 'Scene', value: 'stage'},
           {label: 'Code', value: 'code'},
         ]}
       />
     </div>
   );
+  // The lab's panel head over a starter level's stage and its code alike.
+  const starterPanel = (history: ReactNode, body: ReactNode) => (
+    <PanelContainer
+      id="starter-workspace"
+      headerContent="Workspace"
+      leftHeaderContent={history}
+      rightHeaderContent={codeToggle}
+    >
+      {body}
+    </PanelContainer>
+  );
   if (starterCode && codeToggle) {
     const game = screenHeld(files[mainScreenPath]);
     return (
       <div className={styles.editor}>
-        <div className={styles.picker}>{codeToggle}</div>
         <PlacementScriptEditor
           key="game"
           memoryKey="starter#game"
           title="The game"
+          frame={starterPanel}
           kind="screen"
           mapModule={MAIN_SCREEN_PATH}
           placements={(game.actors ?? []).map(actor => actor.id)}
@@ -1165,6 +1178,17 @@ export const MapEditor = ({
             cardTarget,
             id,
             answer,
+          ),
+        })
+      }
+      onSet={(setter, value) =>
+        updateSources({
+          ...currentSources,
+          source: withStarterVerbSet(
+            currentSources.source,
+            cardTarget,
+            setter,
+            value,
           ),
         })
       }
@@ -1298,100 +1322,102 @@ export const MapEditor = ({
     purpose: purposeOf(files[`${pathFor(files, path)}.actor`]),
   }));
 
-  return (
+  const historyButtons = (plain: boolean) =>
+    !isReadOnly && (
+      <div className={plain ? styles.historyPlain : styles.history}>
+        <IconButton
+          size="small"
+          aria-label="Undo"
+          title="Undo (Ctrl+Z)"
+          disabled={!history.past.length}
+          onClick={undoEdit}
+        >
+          <FontAwesomeV6Icon iconName="rotate-left" iconStyle="solid" />
+        </IconButton>
+        <IconButton
+          size="small"
+          aria-label="Redo"
+          title="Redo (Ctrl+Shift+Z)"
+          disabled={!history.future.length}
+          onClick={redoEdit}
+        >
+          <FontAwesomeV6Icon iconName="rotate-right" iconStyle="solid" />
+        </IconButton>
+        {openShortcuts && !starter && (
+          <IconButton
+            size="small"
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (/)"
+            aria-haspopup="dialog"
+            onClick={openShortcuts}
+          >
+            <FontAwesomeV6Icon iconName="keyboard" iconStyle="solid" />
+          </IconButton>
+        )}
+        <div
+          className={styles.announcer}
+          role="status"
+          aria-live="polite"
+          data-testid="history-announcer"
+        >
+          {historySaid}
+        </div>
+      </div>
+    );
+  const stage = (
     <div className={styles.editor}>
-      <div className={styles.picker}>
-        {!starter && <PlaceHeading fileId={fileId} isReadOnly={isReadOnly} />}
-        {/* The Main Screen's size is the game's; another screen is shown at
+      {!starter && (
+        <div className={styles.picker}>
+          {!starter && <PlaceHeading fileId={fileId} isReadOnly={isReadOnly} />}
+          {/* The Main Screen's size is the game's; another screen is shown at
             it, and a level's is how far its camera can scroll. */}
-        {!otherScreen && !starter && (
-          <>
-            <div className={styles.sizeField}>
-              <TextField
-                name="map-width"
-                label="Width"
-                inputType="number"
-                size="s"
-                min={MIN_MAP_TILES}
-                max={MAX_MAP_TILES}
-                step={1}
-                value={map.size.width}
-                disabled={isReadOnly}
-                {...sizeFieldFocus}
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                  resize('width', event.target.value)
-                }
-              />
-            </div>
-            <div className={styles.sizeField}>
-              <TextField
-                name="map-height"
-                label="Height"
-                inputType="number"
-                size="s"
-                min={MIN_MAP_TILES}
-                max={MAX_MAP_TILES}
-                step={1}
-                value={map.size.height}
-                disabled={isReadOnly}
-                {...sizeFieldFocus}
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                  resize('height', event.target.value)
-                }
-              />
-            </div>
-            <Typography
-              variant="body4"
-              component="span"
-              className={styles.sizeUnit}
-            >
-              tiles
-            </Typography>
-          </>
-        )}
-        {!isReadOnly && (
-          <div className={styles.history}>
-            <IconButton
-              size="small"
-              aria-label="Undo"
-              title="Undo (Ctrl+Z)"
-              disabled={!history.past.length}
-              onClick={undoEdit}
-            >
-              <FontAwesomeV6Icon iconName="rotate-left" iconStyle="solid" />
-            </IconButton>
-            <IconButton
-              size="small"
-              aria-label="Redo"
-              title="Redo (Ctrl+Shift+Z)"
-              disabled={!history.future.length}
-              onClick={redoEdit}
-            >
-              <FontAwesomeV6Icon iconName="rotate-right" iconStyle="solid" />
-            </IconButton>
-            {openShortcuts && !starter && (
-              <IconButton
-                size="small"
-                aria-label="Keyboard shortcuts"
-                title="Keyboard shortcuts (/)"
-                aria-haspopup="dialog"
-                onClick={openShortcuts}
+          {!otherScreen && !starter && (
+            <>
+              <div className={styles.sizeField}>
+                <TextField
+                  name="map-width"
+                  label="Width"
+                  inputType="number"
+                  size="s"
+                  min={MIN_MAP_TILES}
+                  max={MAX_MAP_TILES}
+                  step={1}
+                  value={map.size.width}
+                  disabled={isReadOnly}
+                  {...sizeFieldFocus}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    resize('width', event.target.value)
+                  }
+                />
+              </div>
+              <div className={styles.sizeField}>
+                <TextField
+                  name="map-height"
+                  label="Height"
+                  inputType="number"
+                  size="s"
+                  min={MIN_MAP_TILES}
+                  max={MAX_MAP_TILES}
+                  step={1}
+                  value={map.size.height}
+                  disabled={isReadOnly}
+                  {...sizeFieldFocus}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    resize('height', event.target.value)
+                  }
+                />
+              </div>
+              <Typography
+                variant="body4"
+                component="span"
+                className={styles.sizeUnit}
               >
-                <FontAwesomeV6Icon iconName="keyboard" iconStyle="solid" />
-              </IconButton>
-            )}
-            <div
-              className={styles.announcer}
-              role="status"
-              aria-live="polite"
-              data-testid="history-announcer"
-            >
-              {historySaid}
-            </div>
-          </div>
-        )}
-        {codeToggle}
-        {/*
+                tiles
+              </Typography>
+            </>
+          )}
+          {historyButtons(false)}
+          {/*
           WHAT IS NOT HERE: whether the map covers what is under it, and what it
           is painted out of. Both were, beside the sizes — and neither is about
           where things are, which is what this strip is for. They are properties
@@ -1402,12 +1428,13 @@ export const MapEditor = ({
           inside rather than a property of the finished thing, and they are
           adjusted while looking at the canvas.
         */}
-        {!starter && (
-          <div className={styles.toolbarEnd}>
-            <JavaScriptButton />
-          </div>
-        )}
-      </div>
+          {!starter && (
+            <div className={styles.toolbarEnd}>
+              <JavaScriptButton />
+            </div>
+          )}
+        </div>
+      )}
       <div className={styles.body}>
         <div className={styles.side}>
           {/* The lab's own panel head: what the column is about, and, for
@@ -1604,6 +1631,7 @@ export const MapEditor = ({
       )}
     </div>
   );
+  return starter ? starterPanel(historyButtons(true), stage) : stage;
 };
 
 export default MapEditor;

@@ -891,9 +891,13 @@ themes. Not seen with a screen reader.
   full lab's, with the gaps recorded for them. Not tried with a screen
   reader.
 
-- **The starter mode's code** (specs/STARTER_MODE_PLAN.md). Stage and
+- **The starter mode's code** (specs/STARTER_MODE_PLAN.md). Scene and
   Code are the design system's segmented buttons, as the full lab's Editor
-  and Code. Choosing one replaces the editor and moves no focus. The
+  and Code, in the head of a panel whose heading is Workspace. Choosing
+  one replaces the editor and moves no focus. Undo and Redo in that head
+  are named buttons; over the code nothing announces what a step undid,
+  as the scene's do. A held verb's setting is a select named by the verb
+  and the setting, "Chases Hero: Speed". The
   workspace is the lab's, with the gaps recorded for it. Not tried with a
   screen reader.
 

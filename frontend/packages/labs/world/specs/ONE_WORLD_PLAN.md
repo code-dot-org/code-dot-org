@@ -47,6 +47,9 @@ this map unloads` and the new one `when this map loads`. A level change,
   the World's map again. Neither does anything in a World given its map by
   value, which has no id. An actor's id is not used twice in a run, so a
   reloaded `hero` is `hero#2`.
+- **`this is the last map?` and `the current map is ⟨map⟩ ?`** ask which
+  map the World is. BUILT. Last is by the same order as next. Both are
+  false in a World given its map by value.
 - **The Main Screen's data names the World's first map.** It replaces what
   the Game Viewport's `map` property says now.
 - **Cameras are the game's, and each Viewport has exactly one.** A camera is

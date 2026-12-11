@@ -1160,6 +1160,76 @@ registerValueShadows('world_set_local_scale', [
   {name: 'Y', shadow: {type: 'math_number', fields: {NUM: 1}}},
 ]);
 
+/** How big each word of `make ⟨actor⟩ ⟨size⟩` is, beside the picture as drawn. */
+const SIZES: Record<string, number> = {small: 0.5, medium: 1, large: 2};
+
+/** `make ⟨actor⟩ ⟨small⟩` — `set local scale` by a word, the same both ways. */
+const worldMakeSize = defineBlock({
+  type: 'world_make_size',
+  message0: 'make %1 %2',
+  args0: [
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+    {
+      type: 'field_dropdown',
+      name: 'SIZE',
+      options: Object.keys(SIZES).map(size => [size, size]),
+    },
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [actorInputExtension],
+  style: 'default',
+  tooltip:
+    'How big an actor is: half its size, its own size, or twice its size.',
+  generator: {
+    javascript(block, generator) {
+      const target = actorTarget(block, generator, Order.MEMBER);
+      const scale = SIZES[block.getFieldValue('SIZE')] ?? 1;
+      return forEachActor(
+        target,
+        actor =>
+          `${actor}.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(${scale}, ${scale}))`,
+      );
+    },
+  },
+});
+
+/** `turn ⟨actor⟩ ⟨left⟩` — a quarter turn from where it is turned now. */
+const worldTurn = defineBlock({
+  type: 'world_turn',
+  message0: 'turn %1 %2',
+  args0: [
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+    {
+      type: 'field_dropdown',
+      name: 'WAY',
+      options: [
+        ['left', 'left'],
+        ['right', 'right'],
+      ],
+    },
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [actorInputExtension],
+  style: 'default',
+  tooltip: 'Turn an actor a quarter of the way round, to its left or right.',
+  generator: {
+    javascript(block, generator) {
+      const target = actorTarget(block, generator, Order.MEMBER);
+      // Degrees grow clockwise, which is to the right.
+      const by = block.getFieldValue('WAY') === 'left' ? '- 90' : '+ 90';
+      return forEachActor(
+        target,
+        actor =>
+          `${actor}.setLocal(WorldLab.RotationProperty, ${actor}.local(WorldLab.RotationProperty) ${by})`,
+      );
+    },
+  },
+});
+
 const worldLocalScale = defineBlock({
   type: 'world_local_scale',
   message0: 'local scale of %1',
@@ -5925,6 +5995,7 @@ for (const type of [
   registerValueShadows(type, [{name: 'LAYER', shadow: layerShadow}]);
 }
 registerValueShadows('world_load_map', [{name: 'MAP', shadow: mapShadow()}]);
+registerValueShadows('world_map_is', [{name: 'MAP', shadow: mapShadow()}]);
 
 /**
  * Put an actor where another is, and on its layer — a teleport to a thing
@@ -7440,6 +7511,47 @@ const worldReloadMap = defineBlock({
   generator: {
     javascript() {
       return 'world.reloadWorldMap();\n';
+    },
+  },
+});
+
+/** `the current map is ⟨map⟩?` — whether the World's map is the one named. */
+const worldMapIs = defineBlock({
+  type: 'world_map_is',
+  message0: 'the current map is %1 ?',
+  args0: [{type: 'input_value', name: 'MAP', check: 'String'}],
+  inputsInline: true,
+  output: 'Boolean',
+  extensions: [worldContextExtension, valueShadowExtension],
+  style: 'logic_blocks',
+  tooltip: 'Whether the map the World is now is this one.',
+  generator: {
+    javascript(block, generator) {
+      const map = generator.valueToCode(block, 'MAP', Order.NONE);
+      return [
+        map ? `world.worldMapIs(${map})` : 'false',
+        map ? Order.FUNCTION_CALL : Order.ATOMIC,
+      ] as [string, number];
+    },
+  },
+});
+
+/** `this is the last map?` — whether `load the next map` has none to load. */
+const worldOnLastMap = defineBlock({
+  type: 'world_on_last_map',
+  message0: 'this is the last map?',
+  output: 'Boolean',
+  extensions: [worldContextExtension],
+  style: 'logic_blocks',
+  tooltip:
+    'Whether the map the World is now is the last one, so there is no ' +
+    'next map to load.',
+  generator: {
+    javascript() {
+      return ['world.onLastWorldMap()', Order.FUNCTION_CALL] as [
+        string,
+        number,
+      ];
     },
   },
 });
@@ -9998,6 +10110,8 @@ export const DOMAIN_BLOCKS = [
   worldSetLocalRotation,
   worldLocalRotation,
   worldSetLocalScale,
+  worldMakeSize,
+  worldTurn,
   worldLocalScale,
   worldChildrenOf,
   worldPicture,
@@ -10095,6 +10209,8 @@ export const DOMAIN_BLOCKS = [
   worldLoadMap,
   worldLoadNextMap,
   worldReloadMap,
+  worldMapIs,
+  worldOnLastMap,
   memberHead,
   stepHead,
   drawingHead,
@@ -10170,6 +10286,8 @@ const RULE_HAND_BLOCKS = new Map<string, string[]>([
       'world_local_rotation',
       'world_set_local_scale',
       'world_local_scale',
+      'world_make_size',
+      'world_turn',
       'world_children_of',
     ],
   ],
@@ -10398,6 +10516,8 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       'world_load_map',
       'world_load_next_map',
       'world_reload_map',
+      'world_map_is',
+      'world_on_last_map',
       // …and the screens the game shows (specs/SCREEN_STACK_PLAN.md).
       'world_show_screen',
       'world_go_back',

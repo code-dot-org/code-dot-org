@@ -90,6 +90,16 @@ export const STARTER_BLOCKS: ReadonlyArray<{
         // The game's code has no `this actor`.
         inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
       },
+      {
+        kind: 'block',
+        type: 'world_make_size',
+        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
+      },
+      {
+        kind: 'block',
+        type: 'world_turn',
+        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
+      },
       'world_do_Health_HealAction',
       'world_do_Health_TakeDamageAction',
       'world_do_Goals_WinTheGameAction',
@@ -112,6 +122,8 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       },
       'world_query_Collection_EveryIsCollectedQuery',
       'world_query_Health_HasHealthRemainingQuery',
+      'world_on_last_map',
+      'world_map_is',
       {
         kind: 'block',
         type: 'logic_compare',
@@ -127,6 +139,17 @@ export const STARTER_BLOCKS: ReadonlyArray<{
 ];
 
 /** One thing a starter level's card can give an actor, or the game. */
+/** One thing a held verb can be set to: a value of the actor, from a short list. */
+export interface StarterVerbSetting {
+  /** What the list is called: "Speed". */
+  label: string;
+  /** The setter of the property it sets (`ActorValue.setter`). */
+  setter: string;
+  choices: ReadonlyArray<{name: string; value: number}>;
+  /** The property's own default, which an actor that sets none has. */
+  unset: number;
+}
+
 export interface StarterVerbSpec {
   /** The enhancement it is (`actors/enhance`). */
   id: string;
@@ -136,6 +159,8 @@ export interface StarterVerbSpec {
   told?: (whom: string) => string;
   /** What it asks, for one that asks. */
   question?: string;
+  /** What a held one can be set to, each a list on its line of the card. */
+  settings?: readonly StarterVerbSetting[];
   /** One line more, for whoever is choosing. */
   about: string;
   /** The rule demo that shows it (`rules/demos`), by stock rule id. */
@@ -200,6 +225,18 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     sentence: 'Chases',
     told: whom => `Chases ${whom}`,
     question: 'Chases whom?',
+    settings: [
+      {
+        label: 'Speed',
+        setter: 'world_set_Steering_ChaseSpeedProperty',
+        choices: [
+          {name: 'slow', value: 0.5},
+          {name: 'medium', value: 1},
+          {name: 'fast', value: 1.5},
+        ],
+        unset: 1.5,
+      },
+    ],
     about: 'It goes after somebody. You say who.',
     demo: 'steering',
   },

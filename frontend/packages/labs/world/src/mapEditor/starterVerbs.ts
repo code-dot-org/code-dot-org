@@ -8,12 +8,14 @@
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {purposeOf} from '../actors/actorPurpose';
+import {actorAt, editActor} from '../actors/enhance/actorPatch';
 import {
   enhancementById,
   enhanceWith,
   type EnhanceChoice,
   type EnhanceTarget,
 } from '../actors/enhance/enhancements';
+import {valueOf, withValue} from '../actors/enhance/patch';
 import {hasEnhancement, withoutEnhancement} from '../actors/enhance/unenhance';
 import {fileIdAt, refAt} from '../runtime/projectFiles';
 import {STARTER_VERBS, type StarterVerbSpec} from '../starterMode';
@@ -25,7 +27,34 @@ export interface StarterVerb extends StarterVerbSpec {
   choices?: readonly EnhanceChoice[];
   /** Which of them a held one was told. */
   answer?: string;
+  /** What each setting of a held one is set to, by setter. */
+  set?: Readonly<Record<string, number>>;
 }
+
+/** What each of a verb's settings is: the choice nearest what the actor sets. */
+const settingsOf = (
+  source: MultiFileSource,
+  target: EnhanceTarget,
+  spec: StarterVerbSpec,
+): Record<string, number> | undefined => {
+  if (!spec.settings?.length || target.kind !== 'actor') {
+    return undefined;
+  }
+  const data = actorAt(source, target);
+  return Object.fromEntries(
+    spec.settings.map(setting => {
+      const held = valueOf(data, setting.setter);
+      const value =
+        held?.type === 'number' ? Number(held.value) : setting.unset;
+      const nearest = setting.choices.reduce((best, choice) =>
+        Math.abs(choice.value - value) < Math.abs(best.value - value)
+          ? choice
+          : best,
+      );
+      return [setting.setter, nearest.value];
+    }),
+  );
+};
 
 /** The choices that are a game's actors: no Label, no Viewport. */
 const ofTheGame = (
@@ -54,12 +83,14 @@ export const starterVerbsFor = (
           one.applied(source, target, choice.value) ||
           one.applied(source, target, refAt(source, choice.value)),
       );
+      const set = settingsOf(source, target, spec);
       return [
         {
           ...spec,
           sentence: whom && spec.told ? spec.told(whom.name) : spec.sentence,
           has: true,
           ...(whom && choices ? {choices, answer: whom.value} : {}),
+          ...(set ? {set} : {}),
         },
       ];
     }
@@ -98,5 +129,37 @@ export const withStarterVerbTold = (
 ): MultiFileSource =>
   withStarterVerb(withoutEnhancement(source, target, id), target, id, answer);
 
-/** The project with the verb `id` taken from `target`. */
-export const withoutStarterVerb = withoutEnhancement;
+/** The project with a held verb's setting set: a value of the actor. */
+export const withStarterVerbSet = (
+  source: MultiFileSource,
+  target: EnhanceTarget,
+  setter: string,
+  value: number,
+): MultiFileSource =>
+  editActor(source, target, data =>
+    withValue(data, {setter, type: 'number', value}),
+  );
+
+/** The project with the verb `id` taken from `target`, and what it was set to. */
+export const withoutStarterVerb = (
+  source: MultiFileSource,
+  target: EnhanceTarget,
+  id: string,
+): MultiFileSource => {
+  const taken = withoutEnhancement(source, target, id);
+  const setters = new Set(
+    STARTER_VERBS.find(spec => spec.id === id)?.settings?.map(
+      setting => setting.setter,
+    ),
+  );
+  return setters.size && target.kind === 'actor'
+    ? editActor(taken, target, data =>
+        data.values?.some(value => setters.has(value.setter))
+          ? {
+              ...data,
+              values: data.values.filter(value => !setters.has(value.setter)),
+            }
+          : data,
+      )
+    : taken;
+};

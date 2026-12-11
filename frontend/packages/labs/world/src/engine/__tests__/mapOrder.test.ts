@@ -49,6 +49,34 @@ describe('load the next map', () => {
   });
 });
 
+describe('which map the World is', () => {
+  it('is the last only on the last map', () => {
+    const {world} = fresh();
+    world.loadWorldMap('maps/one');
+    expect(world.onLastWorldMap()).toBe(false);
+
+    world.loadNextWorldMap();
+    expect(world.onLastWorldMap()).toBe(true);
+  });
+
+  it('is the one named, by id or by what it is called', () => {
+    const {world} = fresh();
+    world.loadWorldMap('maps/one');
+
+    expect(world.worldMapIs('maps/one')).toBe(true);
+    expect(world.worldMapIs('One')).toBe(true);
+    expect(world.worldMapIs('Two')).toBe(false);
+  });
+
+  it('is neither for a World whose map has no id', () => {
+    const {world} = fresh();
+    world.loadWorldMap({actors: []});
+
+    expect(world.onLastWorldMap()).toBe(false);
+    expect(world.worldMapIs('One')).toBe(false);
+  });
+});
+
 describe('reload the current map', () => {
   it('loads the World’s map again', () => {
     const {world, loads} = fresh();

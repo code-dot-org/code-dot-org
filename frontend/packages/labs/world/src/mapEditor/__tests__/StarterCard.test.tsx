@@ -142,6 +142,34 @@ describe('a starter level’s card', () => {
     expect(onTell).toHaveBeenCalledWith('chases', 'actors/coin');
   });
 
+  it('sets a held one from a list on its line', () => {
+    const onSet = vi.fn();
+    card({
+      onSet,
+      verbs: [
+        verb('chases', 'Chases Player', {
+          has: true,
+          settings: [
+            {
+              label: 'Speed',
+              setter: 'set_speed',
+              choices: [
+                {name: 'slowly', value: 0.5},
+                {name: 'quickly', value: 1.5},
+              ],
+              unset: 1.5,
+            },
+          ],
+          set: {set_speed: 1.5},
+        }),
+      ],
+    });
+    const speed = screen.getByLabelText('Chases Player: Speed');
+    expect(speed).toHaveValue('1.5');
+    fireEvent.change(speed, {target: {value: '0.5'}});
+    expect(onSet).toHaveBeenCalledWith('set_speed', 0.5);
+  });
+
   it('says whom in words where it cannot be changed', () => {
     card({
       isReadOnly: true,

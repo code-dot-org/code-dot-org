@@ -11,6 +11,7 @@ import {
   starterVerbsFor,
   withoutStarterVerb,
   withStarterVerb,
+  withStarterVerbSet,
   withStarterVerbTold,
 } from '../starterVerbs';
 
@@ -131,6 +132,33 @@ describe('a starter level’s verbs', () => {
     expect(
       starterVerbsFor(given, COIN).find(verb => verb.id === 'falls')?.has,
     ).toBe(true);
+  });
+
+  it('sets how fast a chaser goes, and keeps it when told somebody else', () => {
+    const SPEED = 'world_set_Steering_ChaseSpeedProperty';
+    const speed = (source: ReturnType<typeof withActors>) =>
+      starterVerbsFor(source, COIN).find(verb => verb.id === 'chases')?.set?.[
+        SPEED
+      ];
+    const chases = withStarterVerb(
+      withActors(),
+      COIN,
+      'chases',
+      'actors/player',
+    );
+    // The rule's own speed, until the card says.
+    expect(speed(chases)).toBe(1.5);
+
+    const slow = withStarterVerbSet(chases, COIN, SPEED, 0.5);
+    expect(speed(slow)).toBe(0.5);
+    expect(
+      speed(withStarterVerbTold(slow, COIN, 'chases', 'actors/player')),
+    ).toBe(0.5);
+
+    // Taken away, the speed goes with it.
+    const taken = withoutStarterVerb(slow, COIN, 'chases');
+    const file = taken.files[fileIdAt(taken, 'actors/coin.actor')!];
+    expect(file.contents).not.toContain(SPEED);
   });
 
   it('takes one back, and says an asking one is held whoever it was told', () => {

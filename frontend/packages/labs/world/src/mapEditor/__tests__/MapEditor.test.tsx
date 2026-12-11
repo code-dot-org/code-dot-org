@@ -101,6 +101,7 @@ vi.mock('../PlacementScriptEditor', () => ({
     contents: unknown;
     onChange: (next: unknown) => void;
     onBack: () => void;
+    frame?: (history: unknown, body: unknown) => JSX.Element;
   }) => (
     <div
       data-testid="script"
@@ -110,6 +111,7 @@ vi.mock('../PlacementScriptEditor', () => ({
       data-contents={JSON.stringify(props.contents ?? null)}
     >
       <span>{props.title}</span>
+      {props.frame?.(<span>code undo</span>, null)}
       <button type="button" onClick={props.onBack}>
         Map
       </button>
@@ -758,17 +760,30 @@ describe('a starter level (specs/STARTER_MODE_PLAN.md)', () => {
     expect(screen.queryByRole('button', {name: 'Code'})).toBeNull();
   });
 
-  it('offers Stage and Code there, the code the Main Screen’s', () => {
+  it('offers Scene and Code there, the code the Main Screen’s', () => {
     levelData = {interface: 'events'};
     openScreen();
     fireEvent.click(screen.getByRole('button', {name: 'Code'}));
     const script = screen.getByTestId('script');
     expect(script).toHaveAttribute('data-kind', 'screen');
     expect(script).toHaveAttribute('data-module', 'screens/main');
-    expect(screen.getByText('The game')).toBeInTheDocument();
-    // The way back is the same toggle.
-    fireEvent.click(screen.getByRole('button', {name: 'Stage'}));
+    // The lab's panel head, with the workspace's own undo in it.
+    expect(
+      screen.getByRole('heading', {name: 'Workspace'}),
+    ).toBeInTheDocument();
+    expect(screen.getByText('code undo')).toBeInTheDocument();
+    // The way back is the same toggle, in that head.
+    fireEvent.click(screen.getByRole('button', {name: 'Scene'}));
     expect(screen.queryByTestId('script')).toBeNull();
+  });
+
+  it('heads the stage Workspace, with undo and no place switcher', () => {
+    levelData = {interface: 'events'};
+    openScreen();
+    expect(
+      screen.getByRole('heading', {name: 'Workspace'}),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Undo'})).toBeInTheDocument();
   });
 
   it('shows it on a level with verbs', () => {

@@ -2694,6 +2694,26 @@ describe('world block generators', () => {
   });
 });
 
+describe('the size and turn blocks', () => {
+  it('scales an actor by a word, the same both ways', () => {
+    expect(emit('world_make_size', {SIZE: 'large'}, {}, {ACTOR: 'me'})).toBe(
+      'me.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(2, 2));\n',
+    );
+    expect(emit('world_make_size', {SIZE: 'small'}, {}, {ACTOR: 'me'})).toBe(
+      'me.setLocal(WorldLab.ScaleProperty, new WorldLab.Vector(0.5, 0.5));\n',
+    );
+  });
+
+  it('turns an actor a quarter turn from where it is', () => {
+    expect(emit('world_turn', {WAY: 'left'}, {}, {ACTOR: 'me'})).toBe(
+      'me.setLocal(WorldLab.RotationProperty, me.local(WorldLab.RotationProperty) - 90);\n',
+    );
+    expect(emit('world_turn', {WAY: 'right'}, {}, {ACTOR: 'me'})).toContain(
+      '+ 90',
+    );
+  });
+});
+
 describe('world_load_map generator', () => {
   it('replaces the World’s map with the one its socket names', () => {
     // By path or name: every map is registered on the world, so nothing is
@@ -2712,6 +2732,16 @@ describe('world_load_map generator', () => {
       'world.loadNextWorldMap();\n',
     );
     expect(emit('world_reload_map', {}, {})).toBe('world.reloadWorldMap();\n');
+  });
+
+  it('asks which map the World is', () => {
+    expect(emitValue('world_on_last_map', {})[0]).toBe(
+      'world.onLastWorldMap()',
+    );
+    expect(emitValue('world_map_is', {}, {MAP: '"maps/level1"'})[0]).toBe(
+      'world.worldMapIs("maps/level1")',
+    );
+    expect(emitValue('world_map_is', {})[0]).toBe('false');
   });
 
   it('wears the map its dropdown names, said by its path', () => {

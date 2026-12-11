@@ -98,11 +98,14 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
   // thing (the pause menu is one) and no lesson reaches it. The screen's
   // hat is in every lesson's Main Screen from the start, where its once-only
   // code goes, so none offers it (specs/LESSONS_AS_SCREENS_PLAN.md).
-  // Next and reload are `load map` with the map worked out, written for a
-  // starter level's drawer; the lessons teach `load map` itself.
+  // Next and reload are `load map` with the map worked out, and the two
+  // questions ask which map it is: all written for a starter level's
+  // drawers. The lessons teach `load map` itself.
   Map: [
     'world_load_next_map',
     'world_reload_map',
+    'world_map_is',
+    'world_on_last_map',
     'world_on_map_loads',
     'world_on_map_unloads',
     'world_on_screen_loads',
@@ -115,6 +118,9 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_set_local_rotation',
     'world_local_rotation',
     'world_set_local_scale',
+    // Scale and rotation by a word, for a starter level's drawer.
+    'world_make_size',
+    'world_turn',
     'world_local_scale',
     'world_children_of',
     'world_set_Space_ScaleProperty',

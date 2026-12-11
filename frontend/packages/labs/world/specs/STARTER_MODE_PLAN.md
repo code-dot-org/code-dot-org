@@ -365,9 +365,9 @@ answered by the game's card, below, and 5 by a verb. The rest are OPEN.
    and the scoreboard is the game's, which had no card to be added from.
    Collecting no longer scores (see Decided), so until the events tier the
    score shown stays at 0.
-4. **The Bat is on the Hero within seconds.** Chases has one speed. This
-   is the case for words for numbers (slow, medium, fast), and it is the
-   first thing a child will want to change.
+4. **The Bat is on the Hero within seconds.** Chases had one speed. This
+   was the case for words for numbers (slow, medium, fast). BUILT: see
+   Build order, step 2.
 5. **A Gem could not be made by the child.** That a Gem can be collected
    was a trait written into its file, so a second kind of treasure made
    with New actor could not be. BUILT: "Can be picked up" is a verb
@@ -430,9 +430,9 @@ OPEN:
   won nor lost, and `reset the score` the score. The Banner clears when it
   sees a new game. Nothing offers the three as one "play again".
 - **An ending is the whole game's.** The last Gem of one scene wins the
-  game though another scene holds more. `load the next map` exists; a
-  question for "is there a next map?" does not, so a stack cannot yet say
-  "the next scene, or win after the last".
+  game though another scene holds more. A stack can now say otherwise:
+  "if this is the last map?, win the game, else load the next map". The
+  win verb does not write that stack.
 - **One of each.** The game is won by one kind and lost by one kind.
 - **The Banner is white words with nothing behind them.** It reads on
   Collector's dark floor and would not on a pale one.
@@ -514,8 +514,9 @@ Missing, each checked against the code:
 4. **An event that brings its trait.** Adding a handler from a list has to
    elect the trait and import the rule. Enhance does this for verbs
    (`needsRules`); events do not.
-5. **Words for numbers.** Slow, medium and fast over a speed, per
-   enhancement choice.
+5. ~~**Words for numbers.**~~ BUILT for Chases: slow, medium and fast
+   over its speed. A verb's settings are the mode's (`STARTER_VERBS`), not
+   the enhancement's.
 6. ~~**Say.**~~ BUILT, December 2026: the Speech rule, the Speech Bubble
    and the "Says things in a bubble" enhancement (specs/ENHANCEMENTS.md).
    `make ⟨actor⟩ say ⟨words⟩ for ⟨seconds⟩ seconds` is the block. The mode
@@ -615,7 +616,13 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      The palette, the card and the stage draw it at once.
    - OPEN: painting one. The image editor is another page, and the mode
      has no way to it and back.
-   - OPEN: words for numbers (slow, medium, fast).
+   - BUILT: words for numbers. A card verb may list settings, each a
+     value of the actor chosen from a short list on the held verb's line.
+     Chases has one, its speed: slow, medium, fast (0.5, 1, 1.5), fast
+     being the rule's own. Taking the verb away takes the value. Asked
+     for by the user, 2026-12-10.
+   - OPEN: no other verb has a setting yet (walking speed, jump height,
+     health).
    - BUILT: the game's card, with Has a score and the two endings.
      See "The game's card".
    - OPEN: Shoots. It asks what to shoot, which wants a sentence of its
@@ -629,8 +636,11 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
    - OPEN: an actor cannot be renamed or removed from the project.
 3. The **events** tier: the game's code.
 
-   - BUILT, December 2026: Stage and Code, a toggle at the right over the
-     editor, as the full lab's Editor and Code. Code is ONE workspace for
+   - BUILT, December 2026: Scene and Code, a toggle at the right of the
+     panel's head, as the full lab's Editor and Code. The head is the
+     lab's own (`PanelContainer`), says Workspace over both views, and
+     holds undo and redo at its left: the map's over the scene, Blockly's
+     over the code. Code is ONE workspace for
      the game, the Main Screen's, shown from whichever scene is on the
      stage. A stack there names a kind, "when any ⟨Hero⟩ collects ⟨some
      actor⟩", and is heard in every scene. See "One workspace" below.
@@ -676,6 +686,15 @@ collected?`, `has health remaining?`). Asked for by the user,
      All three are in the lab's Map drawer too. With them `start again`,
      Goals' block, once the game has an ending.
 
+   - BUILT: two questions in Control, `this is the last map?` and `the
+current map is ⟨map⟩ ?`. Asked for by the user, 2026-12-10.
+   - BUILT: `make ⟨actor⟩ ⟨small/medium/large⟩` (half, its own, twice)
+     and `turn ⟨actor⟩ ⟨left/right⟩` (a quarter turn) in Do. Both are the
+     lab's, in its Space drawer too. Asked for by the user, 2026-12-10.
+   - OPEN: `turn` rotates the picture. Facing the other way, a picture
+     mirrored, is not a thing the engine has.
+   - OPEN: undo over the scene does not take back what the card did,
+     which is written to an actor's file and not the map's.
    - OPEN: the blocks say "map" and the strip says "scene".
    - OPEN: the words are the full lab's. A hat reads "is collected by
      some ⟨actor⟩", and `subject actor` loose in the drawer has no picture
