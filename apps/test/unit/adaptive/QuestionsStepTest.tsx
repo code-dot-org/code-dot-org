@@ -99,7 +99,8 @@ const mixedStep: Step = {
 function renderStep(
   initial: StepAnswers = {},
   content: Step = step,
-  isReadonly = false
+  isReadonly = false,
+  initialIndex?: number
 ) {
   mockIsReadonly = isReadonly;
   const onComplete = jest.fn();
@@ -110,6 +111,7 @@ function renderStep(
       <QuestionsStep
         step={content}
         answers={answers}
+        initialIndex={initialIndex}
         onSaveAnswers={(questionId, list) => {
           saved.push([questionId, list]);
           setAnswers(prev => ({...prev, [questionId]: list}));
@@ -264,6 +266,40 @@ describe('QuestionsStep', () => {
       expect(
         screen.getByRole('heading', {name: 'Second question'})
       ).toHaveFocus();
+    });
+
+    describe('resumed at a later question', () => {
+      const resumed = () =>
+        renderStep(
+          {1: [{answerId: 'a', isCorrect: true}]},
+          twoQuestionStep,
+          false,
+          1
+        );
+
+      it('starts there, with the step title focused', () => {
+        resumed();
+        expect(screen.getByText('2/2 questions')).toBeInTheDocument();
+        expect(screen.getByText('Second question')).toBeInTheDocument();
+        expect(
+          screen.getByRole('heading', {name: 'Quick questions'})
+        ).toHaveFocus();
+      });
+
+      it('goes back to the earlier answer', () => {
+        resumed();
+        fireEvent.click(screen.getByRole('button', {name: /Back/}));
+        expect(screen.getByText('1/2 questions')).toBeInTheDocument();
+        expect(screen.getByRole('radio', {name: /Yes 1/})).toBeChecked();
+      });
+
+      it('completes the step from there', () => {
+        const {onComplete, saved} = resumed();
+        fireEvent.click(screen.getByRole('radio', {name: /No 2/}));
+        fireEvent.click(screen.getByRole('button', {name: 'Submit'}));
+        expect(saved).toEqual([[2, [{answerId: 'b'}]]]);
+        expect(onComplete).toHaveBeenCalledTimes(1);
+      });
     });
   });
 
