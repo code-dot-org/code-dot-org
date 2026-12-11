@@ -86,3 +86,13 @@
                     title: blocker,
                     class: 'btn btn-danger',
                     data: {confirm: delete_confirm}
+
+-# The table header sticks below the filters, whose height changes as they wrap.
+:javascript
+  (function () {
+    var list = document.querySelector('.ailab-dataset-list');
+    var filters = list.querySelector('.filters');
+    new ResizeObserver(function () {
+      list.style.setProperty('--filters-height', filters.offsetHeight + 'px');
+    }).observe(filters);
+  })();

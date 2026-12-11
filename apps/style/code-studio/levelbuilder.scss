@@ -203,8 +203,9 @@ table.checkboxes {
 }
 
 .ailab-dataset-list {
-  display: flex;
-  flex-direction: column;
+  // One grid column widens to fit the table, so the filters span its width.
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr);
   gap: var(--spacing-p-m);
   max-width: 960px;
   margin: 0 auto;
@@ -225,10 +226,16 @@ table.checkboxes {
   }
 
   .filters {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     gap: var(--spacing-p-xs);
+    padding: var(--spacing-p-xs) 0;
+    border-bottom: 1px solid var(--borders-neutral-primary);
+    background-color: var(--background-neutral-primary);
   }
 
   .search {
@@ -241,29 +248,38 @@ table.checkboxes {
 
   table {
     width: 100%;
-    border-collapse: collapse;
+    // A sticky header cell keeps its border only when borders are not collapsed.
+    border-collapse: separate;
+    border-spacing: 0;
   }
 
   th,
   td {
-    padding: var(--spacing-p-xs) var(--spacing-p-s) var(--spacing-p-xs) 0;
+    padding: var(--spacing-p-xs) calc(var(--spacing-p-s) / 2);
     border: none;
     border-bottom: 1px solid var(--borders-neutral-primary);
     background-color: transparent;
     font-size: var(--font-size-body-sm);
     line-height: 1.57;
+    text-align: center;
     vertical-align: middle;
   }
 
   th {
+    position: sticky;
+    top: var(--filters-height, 0);
+    z-index: 1;
     border-bottom-color: var(--borders-neutral-solid);
+    background-color: var(--background-neutral-primary);
     color: var(--text-neutral-secondary);
     font-weight: var(--font-weight-semi-bold);
   }
 
   ul {
+    display: inline-block;
     margin-top: var(--spacing-p-xxs);
     margin-bottom: 0;
+    text-align: left;
   }
 
   li + li {
@@ -274,5 +290,6 @@ table.checkboxes {
     display: flex;
     gap: var(--spacing-p-xs);
     align-items: center;
+    justify-content: center;
   }
 }
