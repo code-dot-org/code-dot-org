@@ -31,6 +31,8 @@ interface DatasetWizardProps {
   existingDatasets: ExistingDataset[];
   maxCsvBytes: number;
   savedDataset?: SavedDataset;
+  isBundled?: boolean;
+  legacyLevelNames?: string[];
 }
 
 interface Upload {
@@ -80,6 +82,8 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   existingDatasets,
   maxCsvBytes,
   savedDataset,
+  isBundled = false,
+  legacyLevelNames = [],
 }) => {
   const [datasets, setDatasets] = useState(existingDatasets);
   const [upload, setUpload] = useState<Upload>();
@@ -128,6 +132,9 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
     ]);
   const otherDatasets = datasets.filter(({id}) => id !== savedDataset?.id);
   const isOpeningSavedDataset = !!savedDataset && !upload;
+  const saveEffect = isBundled
+    ? 'Saving makes a saved copy of this bundled dataset, which lab2 levels use in its place.'
+    : 'Saving replaces the files of this dataset.';
 
   return (
     <div className={styles.wizard}>
@@ -137,9 +144,20 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
         </Typography>
         <Typography variant="body2">
           {savedDataset
-            ? 'Change the values or upload a corrected CSV, then save. Saving replaces the files of this dataset.'
+            ? `Change the values or upload a corrected CSV, then save. ${saveEffect}`
             : 'Upload a CSV. The wizard fills in what it can work out from the file. Check and change the values, then save the dataset.'}
         </Typography>
+        {legacyLevelNames.length > 0 && (
+          <Alert
+            type="warning"
+            size="s"
+            isImmediateImportance={false}
+            text={`Legacy levels keep the bundled version of this dataset: ${legacyLevelNames.join(
+              ', '
+            )}.`}
+            className={styles.alert}
+          />
+        )}
       </header>
 
       <WizardSection title="1. Upload a CSV">

@@ -5,8 +5,8 @@ class AilabDatasetsController < ApplicationController
   before_action :authenticate_user!, except: [:csv, :metadata]
   before_action :require_levelbuilder_mode, except: [:csv, :metadata]
   authorize_resource class: false, except: [:csv, :metadata]
-  before_action :require_stored_dataset, only: [:edit, :destroy, :csv, :metadata]
-  helper_method :levels_naming, :deletion_blocker
+  before_action :require_stored_dataset, only: [:destroy, :csv, :metadata]
+  helper_method :levels_naming, :deletion_blocker, :source_of
 
   # The files go into the repository, so a very large upload is refused.
   MAX_CSV_BYTES = 5.megabytes
@@ -14,8 +14,8 @@ class AilabDatasetsController < ApplicationController
 
   # GET /ailab_datasets
   def index
-    @datasets = AilabDatasets.stored_entries.select do |dataset|
-      matches_search?(dataset) && matches_picker_filter?(dataset) && matches_usage_filter?(dataset)
+    @datasets = AilabDatasets.all.sort_by {|dataset| dataset['id'].downcase}.select do |dataset|
+      matches_search?(dataset) && matches_source_filter?(dataset) && matches_picker_filter?(dataset) && matches_usage_filter?(dataset)
     end
   end
 
@@ -26,8 +26,12 @@ class AilabDatasetsController < ApplicationController
 
   # GET /ailab_datasets/:id/edit
   def edit
+    @saved_dataset = AilabDatasets.find(params[:id])
+    return head :not_found unless @saved_dataset
+
     @datasets = dataset_names
-    @saved_dataset = AilabDatasets.stored(params[:id])
+    @is_bundled = source_of(@saved_dataset) == :bundled
+    @legacy_level_names = legacy_levels_naming(params[:id]).map(&:name) if AilabDatasets.bundled?(params[:id])
     render :new
   end
 
@@ -74,6 +78,16 @@ class AilabDatasetsController < ApplicationController
     @levels_by_dataset_id.fetch(dataset_id, [])
   end
 
+  private def legacy_levels_naming(dataset_id)
+    levels_naming(dataset_id).reject(&:uses_lab2?)
+  end
+
+  # :saved_copy is a saved dataset that replaces the bundled dataset with its ID.
+  private def source_of(dataset)
+    return :bundled unless AilabDatasets.stored(dataset['id'])
+    AilabDatasets.bundled?(dataset['id']) ? :saved_copy : :saved
+  end
+
   # Why the dataset cannot be deleted, or nil if it can.
   private def deletion_blocker(dataset)
     'A level names this dataset. Remove it from that level first.' if levels_naming(dataset['id']).any?
@@ -83,6 +97,14 @@ class AilabDatasetsController < ApplicationController
     query = params[:q].to_s.strip.downcase
     searched = [dataset['id'], dataset['name'], *levels_naming(dataset['id']).map(&:name)]
     searched.any? {|text| text.downcase.include?(query)}
+  end
+
+  private def matches_source_filter?(dataset)
+    case params[:source]
+    when 'bundled' then source_of(dataset) == :bundled
+    when 'saved' then source_of(dataset) != :bundled
+    else true
+    end
   end
 
   private def matches_picker_filter?(dataset)
@@ -96,6 +118,8 @@ class AilabDatasetsController < ApplicationController
   private def matches_usage_filter?(dataset)
     case params[:usage]
     when 'used' then levels_naming(dataset['id']).any?
+    when 'lab2' then levels_naming(dataset['id']).any?(&:uses_lab2?)
+    when 'legacy' then legacy_levels_naming(dataset['id']).any?
     when 'unused' then levels_naming(dataset['id']).empty?
     else true
     end
