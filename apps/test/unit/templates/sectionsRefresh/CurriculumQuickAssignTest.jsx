@@ -2,8 +2,10 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 import {mount} from 'enzyme'; // eslint-disable-line no-restricted-imports
 import React, {act} from 'react';
 
+import DCDO from '@cdo/apps/dcdo';
 import Spinner from '@cdo/apps/sharedComponents/Spinner';
 import CurriculumQuickAssign from '@cdo/apps/templates/sectionsRefresh/CurriculumQuickAssign';
+import experiments from '@cdo/apps/util/experiments';
 import i18n from '@cdo/locale';
 
 window.fetch = jest.fn().mockResolvedValue({json: jest.fn()});
@@ -85,6 +87,67 @@ describe('CurriculumQuickAssign', () => {
     expect(wrapper.text()).not.toContain(
       'We recommend assigning curriculum focused on AI.'
     );
+  });
+
+  describe('recommended courses', () => {
+    const RECOMMENDED_URL = '/course_offerings/recommended_course_offerings';
+
+    let originalFetch, fetchSpy, experimentsSpy;
+    beforeEach(() => {
+      experimentsSpy = jest.spyOn(experiments, 'isEnabled');
+      originalFetch = window.fetch;
+      fetchSpy = window.fetch = jest.fn(url =>
+        Promise.resolve({
+          json: () =>
+            Promise.resolve(
+              url === RECOMMENDED_URL
+                ? [{key: 'ai-discoveries', display_name: 'AI Discoveries'}]
+                : undefined
+            ),
+        })
+      );
+    });
+
+    afterEach(() => {
+      window.fetch = originalFetch;
+      experimentsSpy.mockRestore();
+      DCDO.reset();
+    });
+
+    const fetchedRecommendations = () =>
+      fetchSpy.mock.calls.some(([url]) => url === RECOMMENDED_URL);
+
+    it('fetches and shows them when the DCDO and experiment flags are on', async () => {
+      DCDO.set('curriculum-quick-assign-recs-enabled', true);
+      experimentsSpy.mockReturnValue(true);
+
+      const wrapper = render({
+        updateSection: () => {},
+        sectionCourse: {},
+        isNewSection: true,
+      });
+      await settle(wrapper, () => wrapper.text().includes('AI Discoveries'));
+
+      expect(fetchedRecommendations()).toBe(true);
+      expect(wrapper.text()).toContain('AI Discoveries');
+    });
+
+    it('does not fetch them when only the DCDO flag is on', () => {
+      DCDO.set('curriculum-quick-assign-recs-enabled', true);
+      experimentsSpy.mockReturnValue(false);
+
+      render({updateSection: () => {}, sectionCourse: {}, isNewSection: true});
+
+      expect(fetchedRecommendations()).toBe(false);
+    });
+
+    it('does not fetch them when only the experiment flag is on', () => {
+      experimentsSpy.mockReturnValue(true);
+
+      render({updateSection: () => {}, sectionCourse: {}, isNewSection: true});
+
+      expect(fetchedRecommendations()).toBe(false);
+    });
   });
 
   it('updates caret direction when clicked', () => {

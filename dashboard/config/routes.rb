@@ -441,7 +441,7 @@ Dashboard::Application.routes.draw do
       end
     end
 
-    resources :ailab_datasets, only: [:create], constraints: {id: /[A-Za-z0-9_-]+/} do
+    resources :ailab_datasets, only: [:new, :create], constraints: {id: /[A-Za-z0-9_-]+/} do
       member do
         get :csv
         get :metadata
@@ -501,6 +501,7 @@ Dashboard::Application.routes.draw do
     resources :course_offerings, only: [:edit, :update], param: 'key' do
       collection do
         get 'quick_assign_course_offerings'
+        get 'recommended_course_offerings'
       end
     end
 
