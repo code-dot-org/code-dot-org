@@ -33,7 +33,6 @@ services:
         echo &&
         echo 'Be sure to have the following in your locals.yml to link to the contained services:' &&
         echo &&
-        echo 'db_writer: mysql://root:password@127.0.0.1/' &&
         echo 'db_endpoint_writer: 127.0.0.1' &&
         echo 'db_credential_admin:' &&
         echo '  username: user' &&

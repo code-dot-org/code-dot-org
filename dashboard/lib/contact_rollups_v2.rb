@@ -6,21 +6,11 @@ class ContactRollupsV2
   MAX_EXECUTION_TIME_SEC = 18_000
 
   DASHBOARD_DB_WRITER = Cdo::Sequel.database_connection_pool(
-    CDO.dashboard_db_writer,
+    Cdo::Sequel.dashboard_writer_uri,
     query_timeout: MAX_EXECUTION_TIME_SEC
   )
 
-  # The db_endpoint_* settings are bare hostnames; port, credentials, and
-  # database name live in their own settings and must be composed into a
-  # mysql2:// URI before Sequel can connect. Every environment defines these
-  # (test/development point them at localhost).
-  REPORTING_DB_URI = Cdo::Sequel.mysql2_uri(
-    host: CDO.db_endpoint_proxy_reporting,
-    port: CDO.db_endpoint_proxy_reporting_port,
-    username: CDO.db_credential_reader['username'],
-    password: CDO.db_credential_reader['password'],
-    database: CDO.dashboard_db_name
-  )
+  REPORTING_DB_URI = Cdo::Sequel.reporting_uri(CDO.dashboard_db_name)
 
   # Reporting database connection pool. Use this to execute the pipeline's
   # large SELECT statements instead of loading the writer, which otherwise
