@@ -11,6 +11,8 @@ trap 'docker compose down -v' EXIT
 docker compose up -d --wait mysql
 # seed:production checks rubrics against S3 unless S3 is emulated.
 docker compose run --rm -e CDO_AWS_S3_EMULATED=true app bash -ec '
+  # Its SET PERSIST values live in the datadir, so the image carries them.
+  bin/provision-sql-users
   cd dashboard
   bundle exec rake dashboard:setup_db seed:production
   RAILS_ENV=test bundle exec rake db:create db:test:prepare

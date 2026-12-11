@@ -6,6 +6,8 @@ services:
     image: docker.io/library/mysql:8.0
     environment:
       MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    # Cdo::DatabaseServerVariables, which the Aurora cluster parameter group also sets.
+    command: ["--sql-mode=NO_AUTO_VALUE_ON_ZERO,STRICT_ALL_TABLES", "--wait-timeout=28800"]
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
       interval: 5s

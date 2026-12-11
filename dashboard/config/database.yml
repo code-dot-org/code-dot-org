@@ -1,5 +1,6 @@
 <%
 require 'cdo/database_proxy'
+require 'cdo/database_server_variables'
 require 'dynamic_config/dcdo'
 
 # Legacy database connection configuration settings. The Chef recipe that conditionally installs ProxySQL modifies
@@ -97,12 +98,12 @@ mysql_defaults: &mysql_defaults
 
   # Match the database Cluster Parameter Group's `wait_timeout`, which RDS Proxy's own connections to the database use.
   # RDS Proxy lends a connection only to an inbound session whose settings match it; Rails would otherwise set 2147483.
-  wait_timeout: 28800
+  wait_timeout: <%= Cdo::DatabaseServerVariables::VALUES.fetch('wait_timeout') %>
 
   # Match the database Cluster Parameter Group's `sql_mode`, which RDS Proxy's own connections to the database use.
-  # Set explicitly in the client, because other MySQL servers (development, CI, adhoc) default to other modes.
+  # Set explicitly in the client, so sessions are strict on a MySQL server `bin/provision-sql-users` has not configured.
   variables:
-    sql_mode: NO_AUTO_VALUE_ON_ZERO,STRICT_ALL_TABLES
+    sql_mode: <%= Cdo::DatabaseServerVariables::VALUES.fetch('sql_mode') %>
 
   # `mysql_options` client options forwarded through the mysql2 adapter:
   # See: https://dev.mysql.com/doc/c-api/8.0/en/mysql-options.html

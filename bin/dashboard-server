@@ -1,5 +1,6 @@
 #!/usr/bin/env ruby
 require_relative '../deployment'
+require 'cdo/database_server_variables'
 require 'cdo/sql_user_provisioner'
 require "optparse"
 
@@ -12,6 +13,16 @@ def warn_unless_sql_users_provisioned
   warn "         Run `bin/provision-sql-users` to provision #{denied.length > 1 ? 'them' : 'it'}."
 end
 
+# `rake install` also sets the MySQL global variables that the Aurora cluster parameter group sets. Warn if they differ.
+def warn_unless_server_variables_provisioned
+  mismatched = Cdo::DatabaseServerVariables.mismatches_from_config
+  return if mismatched.empty?
+
+  warn "WARNING: MySQL's global #{mismatched.join(' and ')} #{mismatched.length > 1 ? 'differ' : 'differs'} from " \
+    "the Aurora cluster parameter group."
+  warn "         Run `bin/provision-sql-users` to set #{mismatched.length > 1 ? 'them' : 'it'}."
+end
+
 def main
   options = {
     verbose: false,
@@ -22,7 +33,10 @@ def main
     opts.on("-v", "--verbose", "Print rails logs to stdout") {options[:verbose] = true}
   end.parse!
 
-  warn_unless_sql_users_provisioned if rack_env?(:development)
+  if rack_env?(:development)
+    warn_unless_sql_users_provisioned
+    warn_unless_server_variables_provisioned
+  end
 
   rerun_dirs = [deploy_dir('lib'), deploy_dir('shared/middleware'), deploy_dir('dashboard/legacy')]
   rerun = ['rerun']
