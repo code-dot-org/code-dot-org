@@ -242,16 +242,15 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'td > a[href=?]', edit_level_path(only_level), "#{only_level.name} (legacy)"
   end
 
-  test "index gives bundled datasets no Delete and saved copies their own, even while levels name them" do
+  test "index gives bundled datasets no Delete and saved copies their own" do
     save_dataset('birds')
     save_dataset('zoo', name: 'New Zoo')
-    create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["zoo"]}')
     sign_in create(:levelbuilder)
     get '/ailab_datasets'
 
     assert_select 'form[action=?]', '/ailab_datasets/pets_toy', count: 0
     assert_select 'form[action=?] button', '/ailab_datasets/birds', 'Delete'
-    assert_select 'form[action=?] button:not([disabled])[data-confirm=?]', '/ailab_datasets/zoo',
+    assert_select 'form[action=?] button[data-confirm=?]', '/ailab_datasets/zoo',
       'Delete the saved copy of New Zoo? Levels go back to the bundled dataset.', 'Delete saved copy'
   end
 
@@ -324,15 +323,14 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     refute_nil AilabDatasets.stored('birds')
   end
 
-  test "destroy deletes a saved copy that levels name, leaving the bundled dataset" do
+  test "destroy refuses a saved copy that a legacy level names" do
     save_dataset('zoo', name: 'New Zoo')
-    create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["zoo"]}')
+    create(:ailab, mode: '{"datasets": ["zoo"]}')
     sign_in create(:levelbuilder)
     delete '/ailab_datasets/zoo'
     assert_redirected_to '/ailab_datasets'
-    assert_equal 'New Zoo was deleted.', flash[:notice]
-    assert_nil AilabDatasets.stored('zoo')
-    assert_equal 'Zoo', AilabDatasets.find('zoo')['name']
+    assert_equal 'New Zoo was not deleted. A level names this dataset. Remove it from that level first.', flash[:alert]
+    refute_nil AilabDatasets.stored('zoo')
   end
 
   test "Delete warns about student projects for a dataset the picker shows" do
