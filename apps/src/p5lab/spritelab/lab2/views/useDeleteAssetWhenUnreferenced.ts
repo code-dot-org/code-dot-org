@@ -25,9 +25,6 @@ const textNamesFile = (text: string, file: string) => {
   return ['"', '?', '\\'].some(next => text.includes(openQuotedPath + next));
 };
 
-// A file's delete is tried this many times. After a failed try the next
-// one is made this long later, or sooner if a save of the project finishes
-// or another delete is requested first.
 const DELETE_TRIES = 3;
 export const DELETE_RETRY_MS = 10 * 1000;
 
@@ -52,10 +49,10 @@ function deleteUnnamedFiles(manager: ProjectManager) {
     return;
   }
   const sourcesText = JSON.stringify([settled.saved, settled.waiting ?? null]);
-  files.forEach((waiting, file) => {
+  files.forEach((entry, file) => {
     if (usedByAnImage(file)) {
       files.delete(file);
-      waiting.resolve(false);
+      entry.resolve(false);
       return;
     }
     if (textNamesFile(sourcesText, file)) {
@@ -63,21 +60,19 @@ function deleteUnnamedFiles(manager: ProjectManager) {
     }
     files.delete(file);
     HttpClient.delete(file, true).then(
-      () => waiting.resolve(true),
+      () => entry.resolve(true),
       () => {
-        const failedTries = waiting.failedTries + 1;
+        const failedTries = entry.failedTries + 1;
         if (failedTries >= DELETE_TRIES) {
-          waiting.resolve(false);
+          entry.resolve(false);
           return;
         }
-        // The file waits again. A request for it that began waiting while
-        // the delete ran gets the same answer.
-        const later = files.get(file);
+        const addedDuringDelete = files.get(file);
         files.set(file, {
           failedTries,
           resolve: deleted => {
-            later?.resolve(deleted);
-            waiting.resolve(deleted);
+            addedDuringDelete?.resolve(deleted);
+            entry.resolve(deleted);
           },
         });
         setTimeout(() => deleteUnnamedFiles(manager), DELETE_RETRY_MS);
@@ -90,21 +85,19 @@ function deleteOnceUnnamed(
   manager: ProjectManager,
   url: string
 ): Promise<boolean> {
-  let files = waitingFiles.get(manager);
-  if (!files) {
-    files = new Map();
+  const files = waitingFiles.get(manager) ?? new Map<string, WaitingFile>();
+  if (!waitingFiles.has(manager)) {
     waitingFiles.set(manager, files);
     manager.addSourcesSettledListener(() => deleteUnnamedFiles(manager));
   }
-  const waiting = files;
   const file = urlWithoutQuery(url);
   const promise = new Promise<boolean>(resolve => {
     // A second request for a file shares the first one's answer.
-    const earlier = waiting.get(file);
-    waiting.set(file, {
-      failedTries: earlier?.failedTries ?? 0,
+    const existing = files.get(file);
+    files.set(file, {
+      failedTries: existing?.failedTries ?? 0,
       resolve: deleted => {
-        earlier?.resolve(deleted);
+        existing?.resolve(deleted);
         resolve(deleted);
       },
     });

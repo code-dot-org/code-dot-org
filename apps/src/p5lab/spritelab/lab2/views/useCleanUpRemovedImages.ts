@@ -6,10 +6,9 @@ import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 import type {ImageProps} from './images/projectImages';
 import useDeleteAssetWhenUnreferenced from './useDeleteAssetWhenUnreferenced';
 
-// Unflag requests go out one at a time: the server reads the project's
-// score and writes back the lowered value, so two at once can lower it only
-// once.
-let unflagging: Promise<void> = Promise.resolve();
+// The latest unflag request, which the next one waits for. Two requests
+// at once can lower the project's abuse score once instead of twice.
+let latestUnflag: Promise<void> = Promise.resolve();
 
 /**
  * When an image is removed, delete its uploaded file and unflag the project if necessary.
@@ -30,15 +29,13 @@ export default function useCleanUpRemovedImages(): (
       if (!isBlockedAbuse || !channelId) {
         return;
       }
-      // A file's delete can wait a long time, so each flagged image's
-      // unflag request waits only on its own file.
       removed.forEach((props, i) => {
         if (!props?.flagged) {
           return;
         }
         void deletions[i].then(deleted => {
           if (deleted) {
-            unflagging = unflagging.then(() =>
+            latestUnflag = latestUnflag.then(() =>
               unflagProjectChannel(channelId, dispatch)
             );
           }
