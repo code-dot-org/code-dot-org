@@ -42,7 +42,7 @@ describe('notifyErrorUnauthorized', () => {
       forbidden({user_type: 'student', error: 'model_not_available_in_region'}),
       'Chat Completion',
       jest.fn(),
-      AiChatClientTypes.EXPERIMENTAL
+      AiChatClientTypes.INTERNAL
     );
     expect(shownText()).toBe(AI_NOT_AVAILABLE_INTERNATIONAL);
   });

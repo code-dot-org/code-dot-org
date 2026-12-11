@@ -411,10 +411,10 @@ class UserAiAccessibleTest < ActiveSupport::TestCase
     let(:lesson_deep_dive) {SharedConstants::AI_CHAT_CLIENT_TYPES[:LESSON_DEEP_DIVE]}
     let(:curriculum_generator) {SharedConstants::AI_CHAT_CLIENT_TYPES[:CURRICULUM_GENERATOR]}
     let(:spritelab_ask_ai) {SharedConstants::AI_CHAT_CLIENT_TYPES[:SPRITELAB_ASK_AI]}
+    let(:internal) {SharedConstants::AI_CHAT_CLIENT_TYPES[:INTERNAL]}
 
     before do
       allow(user).to receive(:has_aichat_access?).and_return(false)
-      allow(user).to receive(:trust_chat_client?).and_return(false)
     end
 
     it 'returns false for LESSON_DEEP_DIVE when the user cannot use lesson deep dive, even with access' do
@@ -483,10 +483,20 @@ class UserAiAccessibleTest < ActiveSupport::TestCase
       _(user.can_access_aichat_chat_completion?(spritelab_ask_ai, essential_level.id)).must_equal false
     end
 
-    # Sprite Lab 2's ambient client type is trusted; this one must not inherit that.
-    it 'returns false for SPRITELAB_ASK_AI outside the pilot on a trusted client' do
-      allow(user).to receive(:trust_chat_client?).and_return(true)
+    it 'returns false for SPRITELAB_ASK_AI outside the pilot, even with access' do
+      allow(user).to receive(:has_aichat_access?).and_return(true)
       _(user.can_access_aichat_chat_completion?(spritelab_ask_ai, nil)).must_equal false
+    end
+
+    it 'returns false for INTERNAL when the user is not a levelbuilder, even with access' do
+      allow(user).to receive(:has_aichat_access?).and_return(true)
+      _(user.can_access_aichat_chat_completion?(internal, nil)).must_equal false
+    end
+
+    it 'returns true for INTERNAL when the user is a levelbuilder' do
+      allow(user).to receive(:levelbuilder?).and_return(true)
+      allow(user).to receive(:has_aichat_access?).and_call_original
+      _(user.can_access_aichat_chat_completion?(internal, nil)).must_equal true
     end
 
     it 'does not block CURRICULUM_GENERATOR when the AI_CHAT_LAB DCDO flag is set' do
@@ -514,7 +524,7 @@ class UserAiAccessibleTest < ActiveSupport::TestCase
 
     it 'does not block AI_TUTOR when only AI_CHAT_LAB DCDO flag is set' do
       allow(DCDO).to receive(:get).with("block_aichat_lab_chat_completion", false).and_return(true)
-      allow(user).to receive(:trust_chat_client?).and_return(true)
+      allow(user).to receive(:has_aichat_access?).and_return(true)
       _(user.can_access_aichat_chat_completion?(ai_tutor, nil)).must_equal true
     end
 
@@ -523,12 +533,7 @@ class UserAiAccessibleTest < ActiveSupport::TestCase
       _(user.can_access_aichat_chat_completion?(ai_chat_lab, 123)).must_equal true
     end
 
-    it 'returns true when trust_chat_client? is true' do
-      allow(user).to receive(:trust_chat_client?).and_return(true)
-      _(user.can_access_aichat_chat_completion?(ai_tutor, nil)).must_equal true
-    end
-
-    it 'returns false when neither access check passes' do
+    it 'returns false when the user lacks aichat access' do
       _(user.can_access_aichat_chat_completion?(ai_chat_lab, nil)).must_equal false
     end
   end

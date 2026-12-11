@@ -19,9 +19,9 @@ export default async function askAi(message: string) {
     timestamp: Date.now(),
   };
 
-  // Use EXPERIMENTAL to receive longer timeouts for internal use.
+  // INTERNAL gets a longer read timeout.
   const aichatContext: AichatContext = {
-    clientType: AiChatClientTypes.EXPERIMENTAL,
+    clientType: AiChatClientTypes.INTERNAL,
     currentLevelId: null,
     scriptId: null,
     channelId: undefined,
