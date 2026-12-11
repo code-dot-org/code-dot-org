@@ -174,7 +174,7 @@ export const ColorsOfTags = SingleTemplate.bind({});
 ColorsOfTags.args = {
   tagsList: [
     {label: 'Default'},
-    {label: 'Grey', color: 'grey'},
+    {label: 'Neutral', color: 'neutral'},
     {label: 'Pink', color: 'pink'},
   ],
   size: 's',

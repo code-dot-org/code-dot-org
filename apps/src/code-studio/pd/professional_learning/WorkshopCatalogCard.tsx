@@ -158,7 +158,7 @@ export default function WorkshopCatalogCard({
                 ariaLabel: seatsText,
                 tooltipContent: seatsText,
                 tooltipId: `workshop-${id}-seats`,
-                color: isFull ? 'grey' : 'default',
+                color: isFull ? 'neutral' : 'default',
                 icon: {
                   iconName: isFull ? 'user-xmark' : 'user-plus',
                   iconStyle: 'solid',
