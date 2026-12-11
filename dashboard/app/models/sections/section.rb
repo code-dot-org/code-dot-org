@@ -28,6 +28,7 @@
 #  avatar_emoji         :integer
 #  ai_chat_access_level :string(255)      default("disabled")
 #  demo_type            :string(255)
+#  ai_challenge_enabled :boolean          default(FALSE), not null
 #
 # Indexes
 #
@@ -75,6 +76,7 @@ class Section < ApplicationRecord
     avatar_emoji: :confidential,
     ai_chat_access_level: :confidential,
     demo_type: :confidential,
+    ai_challenge_enabled: :confidential,
   )
 
   include SerializedProperties
@@ -137,7 +139,7 @@ class Section < ApplicationRecord
 
   validates :participant_type, acceptance: {accept: Curriculum::SharedCourseConstants::PARTICIPANT_AUDIENCE.to_h.values, message: 'must be facilitator, teacher, or student'}
 
-  serialize :grade, GradesArray
+  serialize :grade, coder: GradesArray
   # Allow accessing section.grades, without a costly column rename.
   alias_attribute :grades, :grade
 
@@ -226,7 +228,10 @@ class Section < ApplicationRecord
 
     last_completed_lesson = nil
     finished_unit = true
-    numbered_lessons = unit.lessons.select(&:numbered_lesson?)
+    # A lesson with no lesson plan has nothing for a teacher to prep, so it's
+    # never something this feature can suggest - drop it from the sequence
+    # entirely rather than let it turn up as next_lesson/coming_up.
+    numbered_lessons = unit.lessons.select {|lesson| lesson.numbered_lesson? && lesson.has_lesson_plan}
     checked_last_lesson = false
     threshold = [section_students.size / 2.0, 3].min
 
@@ -273,7 +278,9 @@ class Section < ApplicationRecord
                 end
 
     coming_up = if finished_unit
-                  {'completed_unit' => true}
+                  # derived from new_value, not a separate literal, so this can never
+                  # disagree with what suggested_lesson itself says for today.
+                  new_value.except('timestamp')
                 else
                   idx = numbered_lessons.index(next_lesson)
                   next_next = numbered_lessons[idx + 1]
@@ -284,9 +291,12 @@ class Section < ApplicationRecord
     cutoff = (Time.zone.today - SUGGESTED_LESSON_HISTORY_MAX_DAYS).iso8601
     history = (suggested_lesson_history || []).
       reject {|entry| entry['date'] == today || entry['date'] < cutoff}
-    history << new_value.merge('date' => today, 'coming_up' => coming_up)
+    # coming_up is only ever read for the current day (see suggested_lessons
+    # in SectionsController), so it's stored on suggested_lesson itself
+    # rather than duplicated into every history entry.
+    history << new_value.merge('date' => today)
 
-    update!(suggested_lesson: new_value, suggested_lesson_history: history)
+    update!(suggested_lesson: new_value.merge('coming_up' => coming_up), suggested_lesson_history: history)
   end
 
   # This list is duplicated as SECTION_LOGIN_TYPE in shared_constants.rb and should be kept in sync.
@@ -296,12 +306,14 @@ class Section < ApplicationRecord
     LOGIN_TYPE_WORD = 'word'.freeze,
     LOGIN_TYPE_GOOGLE_CLASSROOM = 'google_classroom'.freeze,
     LOGIN_TYPE_CLEVER = 'clever'.freeze,
+    LOGIN_TYPE_CLASSLINK = 'classlink'.freeze,
     LOGIN_TYPE_LTI_V1 = 'lti_v1'.freeze
   ]
 
   LOGIN_TYPES_OAUTH = [
     LOGIN_TYPE_GOOGLE_CLASSROOM,
-    LOGIN_TYPE_CLEVER
+    LOGIN_TYPE_CLEVER,
+    LOGIN_TYPE_CLASSLINK
   ]
 
   TYPES = [
@@ -415,7 +427,7 @@ class Section < ApplicationRecord
     return unless unit_group
     MailJet.create_contact_and_add_to_course_list(teacher, unit_group.name)
   rescue => exception
-    Honeybadger.notify(exception)
+    Observability::Errors.report(exception)
   end
 
   # return a version of self.students in which all students' names are
@@ -552,8 +564,14 @@ class Section < ApplicationRecord
     return unit_group.try(:default_unit_group_units).try(:first).try(:script)
   end
 
-  def summarize_without_students
-    summarize(include_students: false)
+  def summarize_without_students(student_count: nil)
+    summarize(include_students: false, student_count: student_count)
+  end
+
+  # Distinct student counts for many sections in one query, keyed by section
+  # id. A section with no students has no key.
+  def self.student_counts(sections)
+    where(id: sections).joins(:students).unscope(:order).group(:id).distinct.count('users.id')
   end
 
   # Provides some information about a section. This provides a more concise set of information than
@@ -597,8 +615,10 @@ class Section < ApplicationRecord
         avatar_color: avatar_color,
         avatar_emoji: avatar_emoji,
         demo_type: demo_type,
-        at_risk_age_gated_date: at_risk_age_gated_student&.at_risk_age_gated_date,
-        at_risk_age_gated_us_state: at_risk_age_gated_student&.us_state,
+        # These CAP fields are deprecated, but the frontend API clients still expect them.
+        # TODO: Remove these fields once the frontend is updated to no longer require them.
+        at_risk_age_gated_date: nil,
+        at_risk_age_gated_us_state: nil,
       }
     end
   end
@@ -608,6 +628,7 @@ class Section < ApplicationRecord
   # This is only needed for the teacher dashboard SELECTED section.
   def selected_section_summarize
     ActiveRecord::Base.connected_to(role: :reading) do
+      ai_chat_dependency = assigned_ai_chat_tools_dependency
       login_type_name = I18n.t(login_type, scope: [:section, :type], default: login_type)
       if login_type == LOGIN_TYPE_LTI_V1
         issuer = lti_course.lti_integration.issuer
@@ -645,8 +666,11 @@ class Section < ApplicationRecord
         avatar_color: avatar_color,
         avatar_emoji: avatar_emoji,
         demo_type: demo_type,
-        assigned_ai_chat_tools_dependency: assigned_ai_chat_tools_dependency,
+        assigned_ai_chat_tools_dependency: ai_chat_dependency,
+        assigned_required_inaccessible_ai_models: required_inaccessible_ai_models?(ai_chat_dependency),
         ai_chat_access_level: ai_chat_access_level,
+        ai_challenge_enabled: ai_challenge_enabled,
+        lesson_tutor_available: lesson_tutor_available?,
       }
     end
   end
@@ -658,8 +682,12 @@ class Section < ApplicationRecord
   # role: defaults to :reading (replica), but callers that just wrote data this same request
   # (e.g. right after Section#add_student) should pass :writing to read their own write back
   # from the primary, since the replica may not have caught up yet.
-  def summarize(include_students: true, role: :reading)
+  #
+  # student_count: a count the caller already has, from Section.student_counts,
+  # so summarizing many sections does not count each one separately.
+  def summarize(include_students: true, role: :reading, student_count: nil)
     ActiveRecord::Base.connected_to(role: role) do
+      ai_chat_dependency = assigned_ai_chat_tools_dependency
       base_url = CDO.studio_url('/teacher_dashboard/sections/')
 
       course_version_name =
@@ -675,12 +703,13 @@ class Section < ApplicationRecord
 
       selected_unit = unit_group&.single_unit_course? ? unit_group.first_unit : script
 
-      # Remove ordering from scope when not including full
-      # list of students, in order to improve query performance.
-      unique_students = include_students ?
-        students.distinct(&:id) :
-        students.unscope(:order).distinct(&:id)
-      num_students = unique_students.size
+      unique_students = students.distinct(&:id) if include_students
+      num_students =
+        if include_students
+          unique_students.size
+        else
+          student_count || students.unscope(:order).distinct.count
+        end
 
       serialized_section_instructors = ActiveModelSerializers::SerializableResource.new(section_instructors, each_serializer: Api::V1::SectionInstructorInfoSerializer).as_json
       primary_instructor = {
@@ -688,8 +717,6 @@ class Section < ApplicationRecord
         name: teacher.name,
         ltiRosterSyncEnabled: teacher&.properties&.[]("lti_roster_sync_enabled")
       }
-
-      at_risk_student = at_risk_age_gated_student
 
       login_type_name = I18n.t(login_type, scope: [:section, :type], default: login_type)
       if login_type == LOGIN_TYPE_LTI_V1
@@ -732,13 +759,18 @@ class Section < ApplicationRecord
           post_milestone_disabled: !!script && !Gatekeeper.allows('postMilestone', where: {script_name: script.name}, default: true),
           code_review_expires_at: code_review_expires_at,
           sync_enabled: Policies::Lti.roster_sync_enabled?(teacher),
-          at_risk_age_gated_date: at_risk_student&.at_risk_age_gated_date,
-          at_risk_age_gated_us_state: at_risk_student&.us_state,
+          # These CAP fields are deprecated, but the frontend API clients still expect them.
+          # TODO: Remove these fields once the frontend is updated to no longer require them.
+          at_risk_age_gated_date: nil,
+          at_risk_age_gated_us_state: nil,
           avatar_color: avatar_color,
           avatar_emoji: avatar_emoji,
           demo_type: demo_type,
-          assigned_ai_chat_tools_dependency: assigned_ai_chat_tools_dependency,
+          assigned_ai_chat_tools_dependency: ai_chat_dependency,
+          assigned_required_inaccessible_ai_models: required_inaccessible_ai_models?(ai_chat_dependency),
           ai_chat_access_level: ai_chat_access_level,
+          ai_challenge_enabled: ai_challenge_enabled,
+          lesson_tutor_available: lesson_tutor_available?,
         }
       )
     end
@@ -861,17 +893,29 @@ class Section < ApplicationRecord
   end
 
   # Returns true if any student in the section has ever made progress on any unit
-  # in any course that the instructor of the section can be an instructor for.
+  # in any course whose progress the instructor of the section is allowed to see.
   def any_student_has_progress?
     units = Unit.joins(:user_scripts).where(user_scripts: {user_id: students.pluck(:id)})
     unit_groups = units.map(&:unit_groups).flatten.uniq
-    unit_groups.any? {|unit_group| unit_group.course_assignable?(user)}
+    unit_groups.any? {|unit_group| unit_group.course_progress_viewable?(user)}
   end
 
   def assigned_ai_chat_tools_dependency
     return SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:ESSENTIAL] if script&.requires_ai_chat_tools? || unit_group&.requires_ai_chat_tools?
     return SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:AVAILABLE] if script&.has_ai_chat_tools? || unit_group&.has_ai_chat_tools?
     SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:NONE]
+  end
+
+  # Whether this section's assigned unit or course has levels required
+  # AI chat tools that are going to be blocked due to the teacher's region
+  def required_inaccessible_ai_models?(dependency = assigned_ai_chat_tools_dependency)
+    return false unless dependency == SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:ESSENTIAL]
+    assigned = script || unit_group
+    !!assigned&.requires_inaccessible_ai_models?(user)
+  end
+
+  def lesson_tutor_available?
+    !!(script&.lesson_tutor_available? || unit_group&.lesson_tutor_available?)
   end
 
   # A section can be assigned a course (aka unit_group) without being assigned a script,
@@ -1048,14 +1092,6 @@ class Section < ApplicationRecord
 
   def lti?
     lti_section.present?
-  end
-
-  # @return The first student we found which is at risk of being age gated.
-  def at_risk_age_gated_student
-    # Archived sections are not at risk of being age gated.
-    return if hidden
-    # Find any student at risk of being age gated and return the date.
-    students.find(&:at_risk_age_gated_date)
   end
 
   private def soft_delete_lti_section

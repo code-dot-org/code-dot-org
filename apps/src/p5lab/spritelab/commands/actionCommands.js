@@ -1,4 +1,4 @@
-import {APP_HEIGHT} from '../../constants';
+import {APP_HEIGHT, BubbleType} from '../../constants';
 import {layoutSpriteGroup} from '../../layoutUtils';
 import {createSpriteCollider} from '../../utils';
 
@@ -182,50 +182,23 @@ export const commands = {
     return touching;
   },
 
-  // Whether there is footing at the sprite's foot level, offsetX from its
-  // center (resting on the playspace floor always counts). A point probe,
-  // unlike isDirectlyAbove's full-width collider, sees gaps narrower than
-  // the sprite.
-  hasSupportAt(spriteArg, offsetX, targetArg) {
-    let sprites = this.getSpriteArray(spriteArg);
-    let targets = this.getSpriteArray(targetArg);
-    let supported = false;
-    sprites.forEach(sprite => {
-      const spriteCollider = createSpriteCollider(sprite);
-      if (spriteCollider.bottom >= APP_HEIGHT) {
-        supported = true;
-        return;
-      }
-      const probeX = (spriteCollider.left + spriteCollider.right) / 2 + offsetX;
-      for (const target of targets) {
-        const targetCollider = createSpriteCollider(target);
-        if (
-          spriteCollider.bottom === targetCollider.top &&
-          probeX >= targetCollider.left &&
-          probeX <= targetCollider.right
-        ) {
-          supported = true;
-          break;
-        }
-      }
-    });
-    return supported;
-  },
-
   isDirectlyAbove(spriteArg, targetArg) {
     let sprites = this.getSpriteArray(spriteArg);
     let targets = this.getSpriteArray(targetArg);
+    // Resting contact is an exact equality in classic Sprite Lab; a lab
+    // whose physics leaves sub-pixel noise on landings sets a tolerance.
+    const epsilon = this.contactEpsilon || 0;
     let touching = false;
     sprites.forEach(sprite => {
       const spriteCollider = createSpriteCollider(sprite);
-      if (spriteCollider.bottom >= APP_HEIGHT) {
+      if (spriteCollider.bottom >= APP_HEIGHT - epsilon) {
         touching = true;
       } else {
         for (const target of targets) {
           const targetCollider = createSpriteCollider(target);
 
           if (
-            spriteCollider.bottom === targetCollider.top &&
+            Math.abs(spriteCollider.bottom - targetCollider.top) <= epsilon &&
             spriteCollider.left <= targetCollider.right &&
             spriteCollider.right >= targetCollider.left
           ) {
@@ -350,19 +323,31 @@ export const commands = {
   },
 
   spriteSay(spriteArg, text) {
-    addSpriteSpeechBubble(this, spriteArg, text, 4 /* seconds */, 'say');
+    addSpriteSpeechBubble(
+      this,
+      spriteArg,
+      text,
+      4 /* seconds */,
+      BubbleType.SAY
+    );
   },
 
   spriteSayTime(spriteArg, text, seconds) {
-    addSpriteSpeechBubble(this, spriteArg, text, seconds, 'say');
+    addSpriteSpeechBubble(this, spriteArg, text, seconds, BubbleType.SAY);
   },
 
   spriteThink(spriteArg, text) {
-    addSpriteSpeechBubble(this, spriteArg, text, 4 /* seconds */, 'think');
+    addSpriteSpeechBubble(
+      this,
+      spriteArg,
+      text,
+      4 /* seconds */,
+      BubbleType.THINK
+    );
   },
 
   spriteThinkTime(spriteArg, text, seconds) {
-    addSpriteSpeechBubble(this, spriteArg, text, seconds, 'think');
+    addSpriteSpeechBubble(this, spriteArg, text, seconds, BubbleType.THINK);
   },
 
   removeTint(spriteArg) {

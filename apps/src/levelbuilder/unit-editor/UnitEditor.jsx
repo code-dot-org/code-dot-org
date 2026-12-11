@@ -1,4 +1,4 @@
-import {Chips} from '@code-dot-org/component-library/chips';
+import {MuiChips as Chips} from '@code-dot-org/component-library/chips';
 import Link from '@code-dot-org/component-library/link';
 import $ from 'jquery';
 import PropTypes from 'prop-types';
@@ -13,7 +13,6 @@ import {
   CurriculumContentArea,
 } from '@cdo/apps/generated/curriculum/sharedCourseConstants';
 import Button from '@cdo/apps/legacySharedComponents/Button';
-import Dialog from '@cdo/apps/legacySharedComponents/Dialog';
 import AnnouncementsEditor from '@cdo/apps/levelbuilder/announcementsEditor/AnnouncementsEditor';
 import CollapsibleEditorSection from '@cdo/apps/levelbuilder/CollapsibleEditorSection';
 import ResourcesEditor from '@cdo/apps/levelbuilder/course-editor/ResourcesEditor';
@@ -78,6 +77,9 @@ class UnitEditor extends React.Component {
     ]),
     isLevelbuilder: PropTypes.bool,
     initialTts: PropTypes.bool,
+    initialSimpleProgress: PropTypes.bool,
+    initialSimpleProgressImage: PropTypes.string,
+    initialTutorPlusAvailable: PropTypes.bool,
     hasCourse: PropTypes.bool,
     initialShowCalendar: PropTypes.bool,
     initialWeeklyInstructionalMinutes: PropTypes.number,
@@ -106,7 +108,6 @@ class UnitEditor extends React.Component {
       isSaving: false,
       error: null,
       lastSaved: null,
-      ttsDialogOpen: false,
       showCalendar: this.props.initialShowCalendar,
       weeklyInstructionalMinutes:
         this.props.initialWeeklyInstructionalMinutes || '',
@@ -136,6 +137,9 @@ class UnitEditor extends React.Component {
       topicTags: this.props.initialTopicTags,
       contentArea: this.props.initialContentArea,
       tts: this.props.initialTts,
+      simpleProgress: this.props.initialSimpleProgress,
+      simpleProgressImage: this.props.initialSimpleProgressImage || '',
+      tutorPlusAvailable: !!this.props.initialTutorPlusAvailable,
       title: this.props.i18nData.title || '',
       descriptionAudience: this.props.i18nData.descriptionAudience || '',
       descriptionShort: this.props.i18nData.descriptionShort || '',
@@ -246,6 +250,9 @@ class UnitEditor extends React.Component {
       topic_tags: this.state.topicTags,
       content_area: this.state.contentArea,
       tts: this.state.tts,
+      simple_progress: this.state.simpleProgress,
+      simple_progress_image: this.state.simpleProgressImage,
+      tutor_plus_available: this.state.tutorPlusAvailable,
       title: this.state.title,
       description_audience: this.state.descriptionAudience,
       description_short: this.state.descriptionShort,
@@ -429,47 +436,49 @@ class UnitEditor extends React.Component {
             </HelpTip>
           </label>
           <label>
+            Show simple progress instead of progress bubbles in the level header
+            <input
+              type="checkbox"
+              checked={this.state.simpleProgress}
+              style={styles.checkbox}
+              onChange={e => this.setState({simpleProgress: e.target.checked})}
+            />
+            <HelpTip>
+              <p>
+                The header shows the image below and each level's header label
+                where the row of level bubbles would be.
+              </p>
+            </HelpTip>
+          </label>
+          {this.state.simpleProgress && (
+            <label>
+              Simple progress image URL
+              <input
+                value={this.state.simpleProgressImage}
+                style={styles.input}
+                placeholder="/blockly/media/hoai2026/logo.png"
+                onChange={e =>
+                  this.setState({simpleProgressImage: e.target.value})
+                }
+              />
+            </label>
+          )}
+          <label>
             Enable Text-to-Speech
             <input
               type="checkbox"
               checked={this.state.tts}
               style={styles.checkbox}
-              onChange={e => {
-                this.setState({ttsDialogOpen: true});
-              }}
+              onChange={e => this.setState({tts: e.target.checked})}
             />
             <HelpTip>
-              <p>Check to enable text-to-speech for this unit.</p>
+              <p>
+                Check to enable text-to-speech for this unit. No new recordings
+                are made; text without one is read by the browser&apos;s voice
+                in supported locales.
+              </p>
             </HelpTip>
           </label>
-          {this.state.ttsDialogOpen && (
-            <Dialog
-              hideBackdrop={false}
-              isOpen={this.state.ttsDialogOpen}
-              title={this.state.tts ? 'Turn off TTS' : 'Turn on TTS'}
-              cancelText="Cancel"
-              confirmText={this.state.tts ? 'Disable TTS' : 'Generate TTS'}
-              body={
-                this.state.tts
-                  ? 'Are you sure? All of the TTS files for this ' +
-                    'course have already been generated. Any new edits will not be reflected ' +
-                    'in the TTS files for this course.'
-                  : 'Are you sure? This will generate text to speech files for all ' +
-                    'levels in this script. It will also update the TTS files each time edits are ' +
-                    'made to a level. We have to pay for each file generated. Please ' +
-                    'confirm that levels are in a stable state before checking.'
-              }
-              handleClose={e => {
-                this.setState({ttsDialogOpen: false});
-              }}
-              onCancel={e => {
-                this.setState({ttsDialogOpen: false});
-              }}
-              onConfirm={e => {
-                this.setState({ttsDialogOpen: false, tts: !this.state.tts});
-              }}
-            />
-          )}
           {this.props.isLevelbuilder && (
             <label>
               Editor Experiment
@@ -776,6 +785,25 @@ class UnitEditor extends React.Component {
               </HelpTip>
             </label>
           )}
+          <label>
+            Tutor+ available
+            <input
+              type="checkbox"
+              checked={this.state.tutorPlusAvailable}
+              style={styles.checkbox}
+              onChange={e =>
+                this.setState({tutorPlusAvailable: e.target.checked})
+              }
+            />
+            <HelpTip>
+              <p>
+                Lessons with a lesson plan offer Tutor+ only when this is
+                checked. PL courses never offer it. Check this if practice
+                problems, videos, and challenges have been added for lessons in
+                this unit and you are ready to release Tutor+ for this unit.
+              </p>
+            </HelpTip>
+          </label>
           <label>
             Lesson Numbering
             <HelpTip>

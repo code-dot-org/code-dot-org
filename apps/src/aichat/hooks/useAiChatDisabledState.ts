@@ -4,16 +4,26 @@ import {
   AI_SETTINGS_SUPPORT_LINK,
   AI_CHAT_NOT_AUTHORIZED_STUDENT,
   AI_CHAT_NOT_AUTHORIZED_TEACHER,
+  AI_NOT_AVAILABLE_INTERNATIONAL,
+  REGION_BLOCKED_COPY,
   VERIFIED_TEACHER_SUPPORT_LINK,
 } from '@cdo/apps/aichat/constants';
-import {areAiChatToolsEnabled} from '@cdo/apps/aichat/helpers/aiChatAccess';
+import {
+  areAiChatToolsEnabled,
+  shouldGatewayFallBack,
+  isAiChatModelBlocked,
+} from '@cdo/apps/aichat/helpers/aiChatAccess';
 import type {AiChatDisabledState} from '@cdo/apps/aichat/types';
+import type {AiChatClientType} from '@cdo/apps/aichat/types/context';
+import type {ModelParameters} from '@cdo/apps/aichat/types/model';
 import {getIsStartMode} from '@cdo/apps/lab2/projects/utils';
 import {selectedSectionSelector} from '@cdo/apps/templates/teacherDashboard/teacherSectionsReduxSelectors';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
 interface UseAiChatDisabledStateParams {
   appName?: string;
+  clientType?: AiChatClientType;
+  selectedModelId?: ModelParameters['selectedModelId'];
   isPredictLevel?: boolean;
   hasSubmittedPredictResponse?: boolean;
 }
@@ -22,11 +32,16 @@ interface UseAiChatDisabledStateParams {
  * Computes whether AI chat is disabled and what message to show, consolidating:
  * - which aiChatAccessLevel applies (section override for teachers, or user's own)
  * - whether the access level permits chat for the current app & access level
+ * - models whose provider is blocked for this user, e.g. Google outside the US,
+ *   unless the gateway serves the request with a fallback provider
+ *   (pass selectedModelId to enable)
  * - predict level gating
  * - teacher vs. student messaging
  */
 export function useAiChatDisabledState({
   appName,
+  clientType,
+  selectedModelId,
   isPredictLevel = false,
   hasSubmittedPredictResponse = false,
 }: UseAiChatDisabledStateParams): AiChatDisabledState {
@@ -36,6 +51,9 @@ export function useAiChatDisabledState({
   );
   const userAccessLevel = useAppSelector(
     state => state.currentUser.aiChatAccessLevel
+  );
+  const blockedAichatProviders = useAppSelector(
+    state => state.currentUser.blockedAichatProviders
   );
   const isLevelbuilder = useAppSelector(
     state => state.currentUser.isLevelbuilder
@@ -60,6 +78,31 @@ export function useAiChatDisabledState({
       return {
         disabled: true,
         disabledMessage: 'Chat is disabled until you submit your prediction.',
+      };
+    }
+
+    if (
+      selectedModelId &&
+      isAiChatModelBlocked(selectedModelId, blockedAichatProviders) &&
+      !shouldGatewayFallBack(selectedModelId, clientType)
+    ) {
+      if (!isTeacher) {
+        return {
+          disabled: true,
+          disabledMessage: AI_CHAT_NOT_AUTHORIZED_STUDENT,
+        };
+      }
+      const copy = clientType && REGION_BLOCKED_COPY[clientType];
+      return {
+        disabled: true,
+        disabledMessage: copy?.message ?? AI_NOT_AVAILABLE_INTERNATIONAL,
+        ...(copy && {
+          disabledLink: {
+            href: copy.faqLink,
+            openInNewTab: true,
+            text: 'Learn more',
+          },
+        }),
       };
     }
 
@@ -107,12 +150,15 @@ export function useAiChatDisabledState({
         };
   }, [
     appName,
+    clientType,
+    selectedModelId,
     isPredictLevel,
     hasSubmittedPredictResponse,
     isTeacher,
     enabledForUser,
     sectionAccessLevel,
     isLevelbuilder,
+    blockedAichatProviders,
   ]);
 
   return disabledState;

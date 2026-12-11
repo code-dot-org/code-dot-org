@@ -1,6 +1,7 @@
 /**
  * Design-system MUI module augmentations: Button, IconButton, and
- * Breadcrumbs custom sizes, colors, and variants; anchor attrs on
+ * Breadcrumbs custom sizes, colors, and variants; the field's `large` size
+ * and `white` color on FormControl and InputBase; anchor attrs on
  * ButtonOwnProps; Typography variants matching the design-system type scale;
  * and the MuiFooter custom component slot declarations.
  */
@@ -8,6 +9,13 @@
 import '@mui/material/Button';
 import '@mui/material/IconButton';
 import '@mui/material/Breadcrumbs';
+import '@mui/material/Tooltip';
+import '@mui/material/FormControl';
+import '@mui/material/InputBase';
+
+import type {CSSInterpolation, Theme} from '@mui/material/styles';
+
+import type {Theme as DataThemeMode} from '@/common/contexts';
 
 declare module '@mui/material/Button' {
   interface ButtonPropsSizeOverrides {
@@ -20,6 +28,8 @@ declare module '@mui/material/Button' {
   interface ButtonPropsColorOverrides {
     white: true;
     tertiary: true;
+    /** Contained only. Outlined and text orange use that variant's primary styles. */
+    orange: true;
   }
 }
 
@@ -57,9 +67,38 @@ declare module '@mui/material/IconButton' {
   }
 }
 
+// MuiTextField maps the legacy l size and white color onto these.
+declare module '@mui/material/FormControl' {
+  interface FormControlPropsSizeOverrides {
+    large: true;
+  }
+
+  interface FormControlPropsColorOverrides {
+    white: true;
+  }
+}
+
+declare module '@mui/material/InputBase' {
+  interface InputBasePropsSizeOverrides {
+    large: true;
+  }
+
+  interface InputBasePropsColorOverrides {
+    white: true;
+  }
+}
+
 declare module '@mui/material/Breadcrumbs' {
   interface BreadcrumbsOwnProps {
     size?: 'xs' | 's' | 'm' | 'l';
+  }
+}
+
+// The tooltip portals out of any surrounding `data-theme` subtree, so callers
+// pass the theme to its slot explicitly. See styleOverrides/tooltip.ts.
+declare module '@mui/material/Tooltip' {
+  interface TooltipTooltipSlotPropsOverrides {
+    'data-theme'?: DataThemeMode;
   }
 }
 
@@ -113,8 +152,6 @@ declare module '@mui/material/Typography' {
     em: true;
   }
 }
-
-import type {CSSInterpolation, Theme} from '@mui/material/styles';
 
 // Slot values accept either a plain style object or a theme callback.
 type SlotOverride =

@@ -1,6 +1,8 @@
 /**
  * @file Main entry point for scripts used on all level editing pages.
  */
+import Handsontable from 'handsontable';
+import {mainTheme, registerTheme} from 'handsontable/themes';
 import $ from 'jquery';
 import _ from 'lodash';
 
@@ -10,6 +12,8 @@ import {
 } from '@cdo/apps/blockly/addons/cdoXml';
 import {loadBlocksToWorkspace} from '@cdo/apps/blockly/utils';
 import initializeCodeMirror6 from '@cdo/apps/code-studio/initializeCodeMirror6';
+// Injects the raw properties editor onto Lab2 Sprite Lab level edit pages.
+import '@cdo/apps/code-studio/spriteLab2ExtraProperties';
 import {convertXmlToBlockly} from '@cdo/apps/templates/instructions/utils';
 import copyToClipboard from '@cdo/apps/util/copyToClipboard';
 
@@ -33,8 +37,16 @@ _.extend(window.levelbuilder, {
   initializeCodeMirror6: initializeCodeMirror6,
   initializeBlockPreview: require('@cdo/apps/code-studio/initializeBlockPreview'),
   jsonEditor: require('@cdo/apps/code-studio/jsonEditor'),
-  acapela: require('@cdo/apps/code-studio/acapela'),
   ajaxSubmit: require('@cdo/apps/code-studio/ajaxSubmit'),
+  Handsontable: Handsontable,
+  handsontableTheme: registerTheme(mainTheme)
+    .setColorScheme('light')
+    .setDensityType('compact')
+    .params({
+      tokens: {
+        fontSize: '13px',
+      },
+    }),
 });
 
 window.levelbuilder.installBlocks = function (app, blockly, options) {

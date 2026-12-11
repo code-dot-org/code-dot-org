@@ -45,7 +45,7 @@ class ApiController < ApplicationController
       }
       render json: response
     rescue RestClient::Exception => exception
-      Honeybadger.notify(
+      Observability::Errors.report(
         exception,
         error_message: "Failed to retrieve OAuth token from Azure for use with the Immersive Reader API.",
         context: {
@@ -56,7 +56,7 @@ class ApiController < ApplicationController
       )
       render status: :failed_dependency, json: {error: 'Unable to get token from Azure.'}
     rescue JSON::JSONError => exception
-      Honeybadger.notify(
+      Observability::Errors.report(
         exception,
         error_message: "Failed to parse response from Azure when trying to get OAuth token for use with the Immersive Reader API.",
         context: {
@@ -145,6 +145,70 @@ class ApiController < ApplicationController
 
       render json: section.summarize
     end
+  end
+
+  # Lists the One Roster classes the requesting teacher may import. Inherently
+  # scoped: the teacher's SourcedId (from their own v2 auth option, never from
+  # params) is the path segment queried.
+  def classlink_classrooms
+    return head :forbidden unless current_user
+
+    tenant_id, teacher_sourced_id = classlink_v2_identity
+    return classlink_no_v2_error unless tenant_id
+
+    application = Clients::ClasslinkOneRoster.application_for_tenant(tenant_id)
+    return classlink_district_not_enabled_error unless application
+
+    classes = Clients::ClasslinkOneRoster.teacher_classes(
+      application[:oneroster_application_id],
+      application[:bearer],
+      teacher_sourced_id
+    )
+    json = classes.map {|course| {id: course['sourcedId'], name: course['title']}}
+    render json: {courses: json}
+  rescue Clients::ClasslinkOneRoster::DistrictAuthorizationError
+    classlink_district_not_enabled_error
+  rescue Clients::ClasslinkOneRoster::Error, RestClient::Exception, JSON::ParserError => exception
+    classlink_request_failed(exception)
+  end
+
+  # Imports or re-syncs a ClassLink class as a section. Unlike Clever and
+  # Google Classroom, ClassLink's partner credential can read any class in the
+  # requester's district, so authorization is enforced entirely here: the
+  # requester's identity comes from their own ClassLink credential, never from
+  # params, and they must either already be an instructor of the local section
+  # or appear in the class's OneRoster teacher list.
+  def import_classlink_classroom
+    return head :forbidden unless current_user
+
+    tenant_id, teacher_sourced_id = classlink_v2_identity
+    return classlink_no_v2_error unless tenant_id
+
+    course_id = params[:courseId].to_s
+    course_name = params[:courseName].to_s
+
+    application = Clients::ClasslinkOneRoster.application_for_tenant(tenant_id)
+    return classlink_district_not_enabled_error unless application
+
+    section = ClasslinkSection.find_by(code: ClasslinkSection.code_for(tenant_id, course_id))
+    return head :forbidden unless section_instructor?(section) ||
+      classlink_teacher_for_course?(application, teacher_sourced_id, course_id)
+
+    students = Clients::ClasslinkOneRoster.class_students(
+      application[:oneroster_application_id],
+      application[:bearer],
+      course_id
+    )
+
+    # An empty roster is applied like any other: ClassLink is the source of
+    # truth, and a sync to zero is recoverable — removal soft-deletes the
+    # Follower, so a later correct sync restores membership.
+    section = ClasslinkSection.from_service(course_id, tenant_id, current_user.id, students, course_name)
+    render json: section.summarize
+  rescue Clients::ClasslinkOneRoster::DistrictAuthorizationError
+    classlink_district_not_enabled_error
+  rescue Clients::ClasslinkOneRoster::Error, RestClient::Exception, JSON::ParserError => exception
+    classlink_request_failed(exception)
   end
 
   def user_menu
@@ -335,10 +399,38 @@ class ApiController < ApplicationController
     render json: student_progress.unshift(teacher_progress)
   end
 
+  # POST /api/mass_progress_reset
+  # Deletes progress for every (student, unit) pair in the given lists. Only
+  # allowed for students who are currently in one of the signed-in teacher's
+  # sections, and never for demo students.
+  def mass_progress_reset
+    return head :forbidden unless current_user
+
+    unit_ids = parse_id_list(params[:unit_ids])
+    student_ids = parse_id_list(params[:student_ids])
+
+    if unit_ids.blank? || student_ids.blank?
+      return render json: {error: 'unit_ids and student_ids must be non-empty arrays of integer ids'}, status: :bad_request
+    end
+
+    authorized_student_ids = current_user.students.where(id: student_ids).distinct.pluck(:id)
+    return head :forbidden unless authorized_student_ids.sort == student_ids.uniq.sort
+
+    # Every teacher's demo section shares the same demo students, so their
+    # progress is not one teacher's to delete.
+    if Policies::DemoSections.any_demo_student_durable?(authorized_student_ids)
+      return render json: {error: 'Cannot reset progress for demo students'}, status: :forbidden
+    end
+
+    User.delete_progress_for_units(user_ids: authorized_student_ids, unit_ids: unit_ids)
+
+    render json: {success: true}
+  end
+
   # Get /api/teacher_panel_section
   def teacher_panel_section
     prevent_caching
-    teacher_sections = current_user&.sections_instructed&.where(hidden: false)
+    teacher_sections = current_user&.sections_instructed
 
     if teacher_sections.blank?
       head :no_content
@@ -348,14 +440,18 @@ class ApiController < ApplicationController
     section_id = params[:section_id].present? ? params[:section_id].to_i : nil
 
     if section_id
+      # An explicitly named section is served even when archived (hidden).
       section = teacher_sections.find_by(id: section_id)
       if section.present?
-        render json: section.summarize if section.present?
+        render json: section.summarize
         return
       end
-    elsif teacher_sections.length == 1
-      render json: teacher_sections[0].summarize
-      return
+    else
+      visible_sections = teacher_sections.where(hidden: false)
+      if visible_sections.length == 1
+        render json: visible_sections[0].summarize
+        return
+      end
     end
 
     head :no_content
@@ -457,6 +553,7 @@ class ApiController < ApplicationController
       course_name: course_name,
       redirect_unit_url: redirect_unit_url,
       unit_position: unit_position,
+      requires_inaccessible_ai_models: unit.requires_inaccessible_ai_models?(current_user),
     }
 
     if unit.old_professional_learning_course? && current_user && Plc::UserCourseEnrollment.exists?(user: current_user, plc_course: unit.plc_course_unit.plc_course)
@@ -685,6 +782,43 @@ class ApiController < ApplicationController
     false
   end
 
+  # Rostering identity is derived only from the requester's own v2
+  # ClassLink auth option, never from params. Because class sourcedIds are
+  # unique per district, deriving the tenant here also confines every lookup
+  # to the requester's own district.
+  # @return [Array(String, String)] [tenant_id, sourced_id]
+  # @return [nil] when the user holds no v2 ClassLink auth option
+  private def classlink_v2_identity
+    auth_id = current_user.uid_for_provider(
+      AuthenticationOption::CLASSLINK,
+      AuthenticationOption::Classlink::VERSION[:v2]
+    )
+    return nil unless auth_id
+    AuthenticationOption::Classlink.parse(auth_id)
+  end
+
+  private def classlink_teacher_for_course?(application, teacher_sourced_id, class_sourced_id)
+    teachers = Clients::ClasslinkOneRoster.class_teachers(
+      application[:oneroster_application_id],
+      application[:bearer],
+      class_sourced_id
+    )
+    teachers.any? {|teacher| teacher['sourcedId'].to_s == teacher_sourced_id}
+  end
+
+  private def classlink_no_v2_error
+    render status: :forbidden, json: {error: 'Please sign in again from ClassLink to proceed with roster sync.'}
+  end
+
+  private def classlink_district_not_enabled_error
+    render status: :forbidden, json: {error: "Your district hasn't enabled roster sync for CodeAI."}
+  end
+
+  private def classlink_request_failed(exception)
+    Observability::Errors.report(exception, error_message: 'ClassLink rostering request failed')
+    render status: :bad_gateway, json: {error: "We're having trouble getting roster information from ClassLink. Please try again later."}
+  end
+
   private def clever_teacher_for_course?(course_id)
     clever_uid = current_user.uid_for_provider(AuthenticationOption::CLEVER).to_s
     return false if clever_uid.empty?
@@ -734,5 +868,9 @@ class ApiController < ApplicationController
     script_id = params[:script_id] if params[:script_id].present?
     script_id ||= section.default_script.try(:id)
     Unit.get_from_cache(script_id) if script_id
+  end
+
+  private def parse_id_list(param)
+    Array(param).map {|id| Integer(id, exception: false)}.compact
   end
 end

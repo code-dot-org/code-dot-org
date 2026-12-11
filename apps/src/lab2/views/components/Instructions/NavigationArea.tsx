@@ -1,26 +1,38 @@
 import {Theme, useTheme} from '@code-dot-org/component-library/common/contexts';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+import {ToastAnnouncer} from '@code-dot-org/component-library/toast';
+import {ButtonProps as MuiButtonProps} from '@mui/material';
 import classNames from 'classnames';
-import React, {useEffect, useMemo, useRef} from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 
 import {
   getCurrentLevel,
   getLessonCount,
   getNextLevel,
   getParentLevel,
+  levelById,
 } from '@cdo/apps/code-studio/progressReduxSelectors';
 import {queryParams} from '@cdo/apps/code-studio/utils';
 import lab2I18n from '@cdo/apps/lab2/locale';
+import continueOrFinishLesson from '@cdo/apps/lab2/progress/continueOrFinishLesson';
 import {isPredictResponseSubmitted} from '@cdo/apps/lab2/redux/predictLevelRedux';
 import {LevelProperties} from '@cdo/apps/lab2/types';
+import {ButtonColor} from '@cdo/apps/lab2/views/components/buttonColor';
 import EnhancedSafeMarkdown from '@cdo/apps/templates/EnhancedSafeMarkdown';
-import {useAppSelector} from '@cdo/apps/util/reduxHooks';
+import {commonI18n} from '@cdo/apps/types/locale';
+import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 import {LevelStatus} from '@cdo/generated-scripts/sharedConstants';
-import commonI18n from '@cdo/locale';
 
 import TextToSpeech from '../TextToSpeech';
 
 import ContinueButton from './ContinueButton';
+import {ExternalNavigationContext} from './ExternalNavigationContext';
 import {resourcePanelNavigationButtonElementId} from './ResourcePanel/constants';
 import SubmitButton from './SubmitButton';
 
@@ -33,13 +45,19 @@ interface NavigationAreaProps {
   hasRun: boolean;
   hasEdited: boolean;
   requireRun?: boolean;
+  validationTooltip?: string;
   hideContinueIfDisabled?: boolean;
+  /** Continue's color; the last level's outlined Finish keeps its own
+      look. */
+  continueButtonColor?: ButtonColor;
+  /** Continue's size. */
+  continueButtonSize?: MuiButtonProps['size'];
+  /** The level's checklist is all done, or not yet; unset without one. */
+  objectivesDone?: boolean;
   className?: string;
   markdownClassName?: string;
   overrideTheme?: Theme;
   styleAsBubble?: boolean;
-  /** Optional on continue/finish callback. */
-  onContinue?: () => void;
   /**
    * How to render the text of this navigation area. By default we render it
    * with the 'full' text. So, 'Continue to Level 3', etc.
@@ -58,13 +76,16 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
   hasRun,
   hasEdited,
   requireRun,
+  validationTooltip,
   handleInstructionsTextClick,
   hideContinueIfDisabled,
+  continueButtonColor,
+  continueButtonSize = 'small',
+  objectivesDone,
   className,
   markdownClassName,
   overrideTheme,
   styleAsBubble = false,
-  onContinue,
   textVariant,
 }) => {
   const {
@@ -76,6 +97,17 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
     disableEditRunForSubmission,
     offerBrowserTts,
   } = levelProperties;
+  // A host's overrides for Continue, each applied over the lab's own value
+  // only when set.
+  const externalNavigation = useContext(ExternalNavigationContext);
+  const dispatch = useAppDispatch();
+  const handleContinue = useCallback(() => {
+    if (externalNavigation?.onContinue) {
+      externalNavigation.onContinue();
+    } else {
+      dispatch(continueOrFinishLesson());
+    }
+  }, [externalNavigation, dispatch]);
   const hasValidationConditions = useAppSelector(
     state => state.lab.validationState?.hasConditions
   );
@@ -89,39 +121,56 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
     state => state.lab.validationState?.satisfied
   );
   // Determine what level is next in the progression
-  const hasNextLevel = useAppSelector(
+  const lessonHasNextLevel = useAppSelector(
     state => getNextLevel(state)?.id !== undefined
   );
+  const hasNextLevel = externalNavigation?.hasNextLevel ?? lessonHasNextLevel;
+
+  // Determine lesson count. We don't want to say 'Finish Lesson' if the unit
+  // only has one lesson. It's just 'Finish'!
+  const lessonCount = useAppSelector(state => getLessonCount(state));
 
   // Construct the button text.
   // For when we would go to another level, say 'Continue to Level {x}'
   // For when we would actually just go back to the same level (parent for a sublevel) just say 'Continue'
   // For when we are already at the end of a lesson, say 'Finish Lesson'
   const text = useAppSelector(state => {
-    const currentLevelNumber =
-      getParentLevel(state)?.levelNumber || getCurrentLevel(state)?.levelNumber;
-    const nextLevelNumber = getNextLevel(state)?.levelNumber;
-
-    return hasNextLevel
-      ? // Determine if the next level is not the same as the current level so
-        // as to craft the 'Continue to Level X' button text
-        // Otherise we're going to the parent perhaps, so we just say 'Continue'
-        currentLevelNumber !== nextLevelNumber
-        ? commonI18n.continueToLevel({level: nextLevelNumber})
-        : commonI18n.continue()
-      : lessonCount > 1
-      ? // If there's no level after this one, print 'Finish Lesson' or 'Finish'
-        // depending on if there is another lesson in the unit
-        commonI18n.finishLesson()
-      : commonI18n.finish();
+    // If there's no level after this one, print 'Finish Lesson' or 'Finish'
+    // depending on if there is another lesson in the unit. Reads the
+    // lesson's own record: a host supplies its own label instead.
+    if (!lessonHasNextLevel) {
+      return lessonCount > 1 ? commonI18n.finishLesson() : commonI18n.finish();
+    }
+    const nextLevel = getNextLevel(state);
+    const parentLevel = getParentLevel(state);
+    // Just say 'Continue' if we're going back to the parent.
+    if (parentLevel && nextLevel.id === parentLevel.id) {
+      return commonI18n.continue();
+    }
+    let nextLevelNumber = nextLevel.levelNumber;
+    if (nextLevel.parentLevelId) {
+      const nextLevelParent = levelById(
+        state.progress,
+        state.progress.currentLessonId,
+        nextLevel.parentLevelId
+      );
+      // If the next level parent can't be found for some reason, just 'Continue'.
+      if (!nextLevelParent) {
+        return commonI18n.continue();
+      }
+      nextLevelNumber = nextLevelParent.levelNumber;
+    }
+    return commonI18n.continueToLevel({level: nextLevelNumber});
   });
 
   // This supplies "simpler" text for the 'simple' text variant of the buttons
   const simpleText = hasNextLevel ? commonI18n.continue() : commonI18n.finish();
+  const buttonText = externalNavigation
+    ? externalNavigation.label ?? simpleText
+    : textVariant === 'simple'
+    ? simpleText
+    : text;
 
-  // Determine lesson count. We don't want to say 'Finish Lesson' if the unit
-  // only has one lesson. It's just 'Finish'!
-  const lessonCount = useAppSelector(state => getLessonCount(state));
   const predictResponseSubmitted = useAppSelector(isPredictResponseSubmitted);
   const isPredictLevel = predictSettings?.isPredictLevel;
   const isAiTutorVersion = useAppSelector(
@@ -140,9 +189,12 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
   const hasSubmitted = useAppSelector(
     state => getCurrentLevel(state)?.status === LevelStatus.submitted
   );
-  const hasContinued = useAppSelector(
+  const lessonCompletedBefore = useAppSelector(
     state => getCurrentLevel(state)?.status === LevelStatus.perfect
   );
+  const hasContinued = externalNavigation
+    ? externalNavigation.completedBefore ?? false
+    : lessonCompletedBefore;
 
   // The secondary finish button avoids a reappearance animation by not using
   // the unique index.
@@ -154,6 +206,7 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
     showSecondaryFinishButton && !hasNextLevel
       ? (['outlined', 'secondary'] as const)
       : (['contained', 'primary'] as const);
+  const buttonColor = variant === 'contained' ? continueButtonColor : undefined;
 
   const endIcon = useMemo(
     () =>
@@ -202,22 +255,24 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
     hasEdited,
   ]);
 
-  // Determines if the continue/finish button should be enabled and what tooltip to show if any.
-  const [continueEnabled, continueTooltip] = useMemo(() => {
-    if (submittable) {
-      return [false, undefined] as const;
-    }
+  // The lab's own rules on Continue: whether it is allowed, and what to
+  // tell the student if not.
+  const [labCanContinue, labTooltip] = useMemo(() => {
     let action:
       | 'Validate'
       | 'SubmitPrediction'
       | 'Run'
       | 'Edit'
       | 'AiTutorVersion'
+      | 'Objectives'
       | undefined;
     let canContinue: boolean = true;
     if (isPredictLevel) {
       action = 'SubmitPrediction';
       canContinue = predictResponseSubmitted;
+    } else if (objectivesDone === false) {
+      action = 'Objectives';
+      canContinue = false;
     } else if (hasValidationConditions) {
       action = 'Validate';
       canContinue = validationSatisfied;
@@ -235,15 +290,19 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
         canContinue = hasEdited;
       }
     }
+    if (action === 'Validate' && validationTooltip) {
+      return [canContinue, validationTooltip] as const;
+    }
     const key = action
       ? (`to${hasNextLevel ? 'Continue' : 'Finish'}${action}` as const)
       : undefined;
-    return [canContinue, key ? lab2I18n[key]() : undefined];
+    return [canContinue, key ? lab2I18n[key]() : undefined] as const;
   }, [
-    submittable,
     isPredictLevel,
     hasValidationConditions,
+    validationTooltip,
     isAiTutorVersion,
+    objectivesDone,
     hasContinued,
     hasNextLevel,
     predictResponseSubmitted,
@@ -253,6 +312,29 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
     hasRun,
     hasEdited,
   ]);
+  // Determines if the continue/finish button should be enabled and what
+  // tooltip to show if any: the host's word when it gives one, else the lab's.
+  const [continueEnabled, continueTooltip] = useMemo(() => {
+    if (submittable) {
+      return [false, undefined] as const;
+    }
+    if (externalNavigation?.enabled !== undefined) {
+      return [externalNavigation.enabled, externalNavigation.tooltip] as const;
+    }
+    return [labCanContinue, labTooltip] as const;
+  }, [submittable, externalNavigation, labCanContinue, labTooltip]);
+
+  // Only a finished checklist is announced, both when it is completed and
+  // when its level is opened.
+  const readyMessage =
+    objectivesDone && continueEnabled
+      ? `Level complete! The ${buttonText} button is ready.`
+      : null;
+  // Outside the keyed content and rendered when the rest is not, so the
+  // region stays mounted.
+  const readyAnnouncer = (
+    <ToastAnnouncer message={readyMessage} announcementId={id} />
+  );
 
   // If we can't show the continue button or the feedback message and the level is not submittable, don't render anything to avoid displaying a blank space.
   if (
@@ -261,65 +343,88 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
     !continueEnabled &&
     !feedbackMessage
   ) {
-    return null;
+    return readyAnnouncer;
   }
 
   return (
-    <div
-      key={useMessageIndex + ' - ' + feedbackMessage}
-      id="instructions-feedback"
-      className={classNames(
-        className,
-        showSecondaryFinishButton && moduleStyles.feedbackBottom
-      )}
-    >
+    <>
+      {readyAnnouncer}
       <div
-        id="instructions-feedback-message"
-        className={classNames(styleAsBubble && moduleStyles.bubble)}
-        data-theme={overrideTheme || defaultTheme}
-      >
-        {feedbackMessage && (
-          <div ref={feedbackRef} tabIndex={-1}>
-            <EnhancedSafeMarkdown
-              markdown={feedbackMessage}
-              className={classNames(
-                moduleStyles.markdownText,
-                markdownClassName
-              )}
-              handleInstructionsTextClick={handleInstructionsTextClick}
-            />
-          </div>
+        key={useMessageIndex + ' - ' + feedbackMessage}
+        id="instructions-feedback"
+        className={classNames(
+          className,
+          showSecondaryFinishButton && moduleStyles.feedbackBottom
         )}
-        <div id={resourcePanelNavigationButtonElementId}>
-          {submittable ? (
-            <SubmitButton
-              levelId={id}
-              appName={appName}
-              className={moduleStyles.buttonInstruction}
-              enabled={submitEnabled}
-              tooltipMessage={submitTooltip}
-            />
-          ) : (
-            <ContinueButton
-              disabled={!continueEnabled}
-              variant={variant}
-              color={color}
-              endIcon={endIcon}
-              tooltipMessage={continueTooltip}
-              hideIfDisabled={hideContinueIfDisabled}
-              onContinue={onContinue}
-            >
-              {textVariant === 'simple' ? simpleText : text}
-            </ContinueButton>
+      >
+        <div
+          id="instructions-feedback-message"
+          className={classNames(styleAsBubble && moduleStyles.bubble)}
+          data-theme={overrideTheme || defaultTheme}
+        >
+          {feedbackMessage && (
+            <div ref={feedbackRef} tabIndex={-1}>
+              <EnhancedSafeMarkdown
+                markdown={feedbackMessage}
+                className={classNames(
+                  moduleStyles.markdownText,
+                  markdownClassName
+                )}
+                handleInstructionsTextClick={handleInstructionsTextClick}
+              />
+            </div>
+          )}
+          <div id={resourcePanelNavigationButtonElementId}>
+            {submittable ? (
+              <SubmitButton
+                levelId={id}
+                appName={appName}
+                className={moduleStyles.buttonInstruction}
+                enabled={submitEnabled}
+                tooltipMessage={submitTooltip}
+              />
+            ) : externalNavigation?.callout ? (
+              <div className={moduleStyles.externalPromptBox}>
+                <strong>{externalNavigation.callout.heading}</strong>
+                <span>{externalNavigation.callout.body}</span>
+                <ContinueButton
+                  disabled={!continueEnabled}
+                  variant={variant}
+                  color={color}
+                  buttonColor={buttonColor}
+                  size={continueButtonSize}
+                  endIcon={externalNavigation.endIcon ?? endIcon}
+                  tooltipMessage={continueTooltip}
+                  hideIfDisabled={hideContinueIfDisabled}
+                  onContinue={handleContinue}
+                >
+                  {buttonText}
+                </ContinueButton>
+              </div>
+            ) : (
+              <ContinueButton
+                disabled={!continueEnabled}
+                variant={variant}
+                color={color}
+                buttonColor={buttonColor}
+                size={continueButtonSize}
+                endIcon={externalNavigation?.endIcon ?? endIcon}
+                tooltipMessage={continueTooltip}
+                hideIfDisabled={hideContinueIfDisabled}
+                onContinue={handleContinue}
+              >
+                {buttonText}
+              </ContinueButton>
+            )}
+          </div>
+          {showTts && feedbackMessage && !hideContinueIfDisabled && (
+            <div className={moduleStyles.ttsContainer}>
+              <TextToSpeech text={feedbackMessage} />
+            </div>
           )}
         </div>
-        {showTts && feedbackMessage && !hideContinueIfDisabled && (
-          <div className={moduleStyles.ttsContainer}>
-            <TextToSpeech text={feedbackMessage} />
-          </div>
-        )}
       </div>
-    </div>
+    </>
   );
 };
 

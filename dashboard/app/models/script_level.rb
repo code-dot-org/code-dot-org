@@ -68,11 +68,13 @@ class ScriptLevel < ApplicationRecord
   has_and_belongs_to_many :levels
   has_many :callouts, inverse_of: :script_level
   has_many :levels_script_levels # join table. we need this association for seeding logic
+  has_many :objectives_script_levels, dependent: :delete_all
+  has_many :objectives, through: :objectives_script_levels
 
   validate :anonymous_must_be_assessment
   validate :validate_activity_section_lesson
   validate :validate_activity_section_position
-  validate :ui_test_levels_only_in_ui_test_scripts
+  validate :levels_stay_within_partition
 
   # Make sure we never create a level that is not an assessment, but is anonymous,
   # as in that case it wouldn't actually be treated as anonymous
@@ -94,33 +96,28 @@ class ScriptLevel < ApplicationRecord
     end
   end
 
-  # "UI Test " levels may only be referenced by ui-test-* units, or the
-  # production seed fails with "No level found"; see
-  # dashboard/test/ui/config/README.md. Checked against the serialized
-  # level_keys property because ScriptSeed's import! runs validations before
-  # the HABTM join rows are imported. The levelbuilder attach path
-  # (update_levels) writes those rows without validating, so it applies the
-  # same rule itself through cross_partition_level_names.
-  def ui_test_levels_only_in_ui_test_scripts
-    offending = cross_partition_level_names(level_keys || [])
+  # A unit and the levels it references must be in the same partition. See
+  # dashboard/config/PARTITIONS.md.
+  def levels_stay_within_partition
+    offending = cross_partition_level_keys(level_keys || [])
     return if offending.empty?
     errors.add(:script_level, cross_partition_levels_message(offending))
   end
 
-  # Of the given level keys or names, those on the wrong side of the
-  # "UI Test " partition for this script_level's unit. Ignores nil entries.
-  def cross_partition_level_names(level_names)
-    # Select on the names before consulting the unit: the names are in memory,
-    # while ui_test_script? may load the unit, and the validation above runs
-    # for every script_level of every seed.
-    offending = level_names.compact.select {|level_name| Level.ui_test_name?(level_name)}
-    return [] if offending.empty? || ui_test_script?
-    offending
+  # Returns those level keys in another partition than this script_level's
+  # unit. A unit is in the production or UI test partition, never the
+  # standalone projects partition.
+  def cross_partition_level_keys(keys)
+    # Ignore deprecated blockly levels, which are allowed in any unit.
+    keys = keys.compact.reject {|key| key.start_with?('blockly:')}
+    return [] if keys.empty?
+    ui_test_script = ui_test_script?
+    keys.reject {|key| Level.ui_test_partition_name?(key) == ui_test_script && !Level.standalone_partition_name?(key)}
   end
 
-  def cross_partition_levels_message(offending_level_names)
-    "UI Test levels may only be used in ui-test-* scripts, " \
-      "but \"#{script&.name}\" references: #{offending_level_names.join(', ')}"
+  def cross_partition_levels_message(offending_level_keys)
+    "a unit and its levels must be in the same partition (\"UI Test \", standalone project, " \
+      "or production), but \"#{script&.name}\" references: #{offending_level_keys.join(', ')}"
   end
 
   def ui_test_script?
@@ -251,7 +248,7 @@ class ScriptLevel < ApplicationRecord
       else
         script_completion_redirect(user, script, unit_group_unit: unit_group_unit)
       end
-    elsif bubble_choice? && !bubble_choice_parent && level.try(:navigation_type) != SharedConstants::BUBBLE_CHOICE_NAVIGATION_TYPES[:NEXT_LEVEL]
+    elsif bubble_choice? && !bubble_choice_parent && (!level.try(:navigation_type) || level.try(:navigation_type) == SharedConstants::BUBBLE_CHOICE_NAVIGATION_TYPES[:PARENT])
       # Redirect user back to the BubbleChoice activity page from sublevels.
       build_script_level_path(self, unit_group_unit: unit_group_unit)
     elsif bonus
@@ -263,10 +260,10 @@ class ScriptLevel < ApplicationRecord
       else
         script_lesson_extras_path(script.name, lesson_position)
       end
-    elsif end_of_lesson? && lesson&.lesson_tutor_available? && Experiment.enabled?(user: user, experiment_name: 'lesson-tutor')
-      # For lessons with Tutor+ available (AIF/AID courses), send students at
-      # the end of the lesson to the lesson deep dive ("tutor") space instead of
-      # the next-level / unit-overview redirect. This is the single choke point
+    elsif end_of_lesson? && lesson&.lesson_tutor_available? && Experiment.enabled?(user: user, experiment_name: 'lesson-tutor') && user&.can_use_lesson_deep_dive?
+      # For lessons with Tutor+ available, send students at the end of the
+      # lesson to the lesson deep dive ("tutor") space instead of the
+      # next-level / unit-overview redirect. This is the single choke point
       # for both lab2 (finishUrl) and legacy (next_level_url) navigation, so it
       # takes precedence over lesson extras and the unit overview dialog.
       lesson.lesson_tutor_path
@@ -375,6 +372,10 @@ class ScriptLevel < ApplicationRecord
     return level.properties["anonymous"] == "true"
   end
 
+  def exam_quiz?
+    levels.any? {|l| l.is_a?(Quiz) && l.exam?}
+  end
+
   def activity_guide_level?
     return false if level.nil? || level.properties.nil?
 
@@ -458,6 +459,13 @@ class ScriptLevel < ApplicationRecord
         summary[:name] = level.display_name || level.name
       end
 
+      # Shown in the level header when the unit uses simple progress.
+      if level.header_label.present?
+        summary[:header_label] =
+          level.get_localized_property(:header_label).presence ||
+          level.header_label
+      end
+
       if bubble_choice?
         summary[:sublevels] = level.summarize_sublevels(script_level: self, user_id: user_id, unit_group_unit: unit_group_unit)
       end
@@ -517,15 +525,27 @@ class ScriptLevel < ApplicationRecord
     summary[:id] = id.to_s
     summary[:activitySectionPosition] = activity_section_position
     summary[:levels] = levels.map do |level|
-      {
+      entry = {
         id: level.id.to_s,
         name: level.name,
         url: edit_level_path(id: level.id),
         type: level.type,
-        # Recorded by the AI lesson generator; surfaced here so the
-        # /generate page can re-populate the prompt for an existing level.
-        generateOutline: level.try(:generate_outline),
+        # Level#generate_fields: state the AI lesson generator persisted,
+        # surfaced so the /generate page can re-populate its form.
+        **level.generate_fields,
       }
+      if level.is_a?(BubbleChoice)
+        entry[:sublevels] = level.sublevels.map do |sub|
+          {
+            id: sub.id.to_s,
+            name: sub.name,
+            url: edit_level_path(id: sub.id),
+            type: sub.type,
+            **sub.generate_fields,
+          }
+        end
+      end
+      entry
     end
 
     # For now, the lesson edit page does not allow modification of level
@@ -766,9 +786,9 @@ class ScriptLevel < ApplicationRecord
       Level.find(level_data['id'])
     end
 
-    # This path writes the levels HABTM rows without running model
-    # validations, so apply the UI Test partition rule here as well.
-    offending = cross_partition_level_names(levels.map(&:name))
+    # Explicitly enforce partition rules, because the levels HABTM
+    # rows are written directly without triggering model validations.
+    offending = cross_partition_level_keys(levels.map(&:key))
     raise cross_partition_levels_message(offending) if offending.any?
 
     # Unit levels containing anonymous levels must be assessments.

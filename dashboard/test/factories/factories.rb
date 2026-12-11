@@ -233,14 +233,8 @@ FactoryBot.define do
       trait :not_first_sign_in do
         sign_in_count {2}
       end
-      trait :with_recent_captcha do
-        last_verified_captcha_at {Time.now.utc}
-      end
       factory :terms_of_service_teacher do
         with_terms_of_service
-      end
-      factory :with_recent_captcha_teacher do
-        with_recent_captcha
       end
       factory :levelbuilder do
         after(:create) do |levelbuilder|
@@ -721,6 +715,26 @@ FactoryBot.define do
       end
     end
 
+    trait :with_classlink_authentication_option do
+      after(:create) do |user, evaluator|
+        create(
+          :authentication_option,
+          user: user,
+          email: user.email,
+          hashed_email: user.hashed_email,
+          credential_type: AuthenticationOption::CLASSLINK,
+          # v1 id: ClassLink's internal UserId, a plain integer string. Still
+          # issued to districts without OneRoster, so this is a current format.
+          authentication_id: rand(10_000_000..99_999_999).to_s,
+          version: evaluator.auth_option_version,
+          data: {
+            oauth_token: 'some-classlink-token'
+          }.to_json
+        )
+        user.reload
+      end
+    end
+
     trait :with_lti_authentication_option do
       after(:create) do |user|
         create(:lti_authentication_option, user: user)
@@ -832,6 +846,10 @@ FactoryBot.define do
       participant_type {'facilitator'}
       login_type {'email'}
       grades {['pl']}
+    end
+
+    trait :picture_password do
+      login_type {Section::LOGIN_TYPE_PICTURE}
     end
   end
 
@@ -1091,13 +1109,26 @@ FactoryBot.define do
     level_num {'custom'}
   end
 
+  factory :quiz, parent: :level, class: Quiz do
+    game {Game.quiz}
+    level_num {'custom'}
+  end
+
+  factory :adaptive, parent: :level, class: Adaptive do
+    game {Game.adaptive}
+    level_num {'custom'}
+    adaptive_id {'sample'}
+  end
+
   factory :music_dance_ai, parent: :bubble_choice_level do
     sequence(:name) {|n| "Music_Dance_AI_Level_#{n}"}
+    # Ensure sublevels fall on the parent's side of the standalone project partition.
     sublevels do
+      suffix = Level.standalone_partition_name?(name) ? ' Subproject' : ''
       [
-        create(:dance),
-        create(:music),
-        create(:dance)
+        create(:dance, name: "#{name} Dancer#{suffix}"),
+        create(:music, name: "#{name} Music#{suffix}"),
+        create(:dance, name: "#{name} Dance#{suffix}")
       ]
     end
   end
@@ -1150,18 +1181,6 @@ FactoryBot.define do
     script
     level
     level_source {create(:level_source, level: level)}
-  end
-
-  factory :skill do
-    sequence(:key) {|n| "skill-#{n}}"}
-    description {"Declares variables with conventional names"}
-    concept {"Variables"}
-    evaluation_criteria {"Does the student's work on this level demonstrate the skill?"}
-  end
-
-  factory :levels_skill do
-    association :level
-    association :skill
   end
 
   factory :unit, aliases: [:script] do
@@ -1447,7 +1466,7 @@ FactoryBot.define do
     active {false}
     problem_text {'fake problem text'}
     problem_type {'multiple_choice_single_select'}
-    solution {{}}
+    solution {[{option: 'a', correct: true}, {option: 'b', correct: false}]}
   end
 
   factory :user_practice_problem_attempt do
@@ -1460,42 +1479,37 @@ FactoryBot.define do
 
   factory :challenge do
     association :lesson
+    sequence(:key) {|n| "challenge-#{n}"}
     question {'What is 2 + 2?'}
-
-    trait :with_rubric do
-      rubric do
-        {
-          'criteria' => [
-            {
-              'key' => 'accuracy',
-              'description' => 'The answer is mathematically correct',
-              'scale' => [
-                {'level' => 'meets', 'description' => 'Answer is correct'},
-                {'level' => 'developing', 'description' => 'Answer is partially correct'},
-              ],
-            },
-            {
-              'key' => 'explanation',
-              'description' => 'The reasoning is clearly explained',
-              'scale' => [
-                {'level' => 'meets', 'description' => 'Reasoning is complete and clear'},
-                {'level' => 'developing', 'description' => 'Reasoning is incomplete'},
-              ],
-            },
-          ],
-        }
-      end
+    default_modality {'whiteboard'}
+    rubric do
+      [
+        {'level' => 0, 'description' => 'No answer is present'},
+        {'level' => 1, 'description' => 'Answer is partially correct'},
+        {'level' => 2, 'description' => 'Answer is correct'},
+        {'level' => 3, 'description' => 'Answer is correct and the reasoning is clearly explained'},
+      ]
     end
   end
 
   factory :challenge_response do
     association :challenge
     association :user, factory: :student
+
+    trait :evaluated do
+      evaluation_status {:success}
+    end
   end
 
   factory :challenge_response_asset do
     association :challenge_response
     asset_type {'whiteboard_image'}
+  end
+
+  factory :challenge_response_reaction do
+    association :challenge_response
+    association :user, factory: :student
+    emoji {'heart'}
   end
 
   factory :user_lesson_objective_reflection do
@@ -1648,6 +1662,31 @@ FactoryBot.define do
   factory :user_level do
     user {create(:student)}
     level {create(:applab)}
+  end
+
+  factory :anonymous_level_progress, class: 'AnonymousLevel::Progress' do
+    association :script
+    association :level, factory: :applab
+
+    anon_user_id {Cdo::AnonUserId.generate}
+  end
+
+  factory :anonymous_level_geo, class: 'AnonymousLevel::Geo' do
+    anon_user_id {Cdo::AnonUserId.generate}
+    country {Faker::Address.unique.country}
+    state {Faker::Address.unique.state}
+    city {Faker::Address.unique.city}
+    postal_code {Faker::Address.unique.postcode}
+  end
+
+  factory :anonymous_level_client, class: 'AnonymousLevel::Client' do
+    anon_user_id {Cdo::AnonUserId.generate}
+    name {Faker::Lorem.word.capitalize}
+
+    trait :amazon_mobile_app do
+      name {SharedConstants::MOBILE_APP_NAME}
+      install_source {'com.amazon.venezia'}
+    end
   end
 
   factory :user_script do
@@ -2350,16 +2389,6 @@ FactoryBot.define do
     student_work_evaluation_summary_id {1}
   end
 
-  factory :user_level_skill_evaluation do
-    association :student, factory: :student
-    association :level
-    association :unit
-    evaluator {"AI"}
-    evaluation {"Great"}
-    evaluation_criteria {"Does the student's work on this level demonstrate the skill?"}
-    reasoning {"The student's work demonstrated the skill."}
-  end
-
   factory :user_level_evaluation do
     association :student, factory: :student
     association :level
@@ -2499,5 +2528,88 @@ FactoryBot.define do
     expires_at {1.day.from_now}
     read_at {nil}
     is_dismissed {false}
+  end
+
+  factory :quiz_question do
+    sequence(:key) {SecureRandom.uuid}
+    sequence(:name) {|n| "Question #{n}"}
+    content {{question_title: 'What is 2 + 2?', choices: ['3', '4', '5'], correct: ['4']}}
+  end
+
+  factory :multiple_choice_question, class: MultipleChoiceQuestion do
+    sequence(:key) {SecureRandom.uuid}
+    sequence(:name) {|n| "Multiple choice question #{n}"}
+    content do
+      {
+        question_title: 'What is 2 + 2?',
+        choices: [{id: 'a', text: '3'}, {id: 'b', text: '4'}, {id: 'c', text: '5'}],
+        correct_choice_id: 'b'
+      }
+    end
+  end
+
+  factory :free_response_question, class: FreeResponseQuestion do
+    sequence(:key) {SecureRandom.uuid}
+    sequence(:name) {|n| "Free response question #{n}"}
+    content do
+      {
+        question_title: 'Give one specific example of an abstraction you used during this lesson.',
+        description: 'An example of an abstraction is a function or class that encapsulates a concept or behavior.'
+      }
+    end
+  end
+
+  factory :multiple_select_question, class: MultipleSelectQuestion do
+    sequence(:key) {SecureRandom.uuid}
+    sequence(:name) {|n| "Multiple select question #{n}"}
+    content do
+      {
+        question_title: 'Which of these are even?',
+        choices: [{id: 'a', text: '2'}, {id: 'b', text: '3'}, {id: 'c', text: '4'}],
+        correct_choice_ids: ['a', 'c']
+      }
+    end
+  end
+
+  factory :match_question, class: MatchQuestion do
+    sequence(:key) {SecureRandom.uuid}
+    sequence(:name) {|n| "Match question #{n}"}
+    content do
+      {
+        question_title: 'Match each expression to its value.',
+        pairs: [
+          {id: 'p1', items: [{id: 'a', text: '1 + 1'}, {id: 'x', text: '2'}]},
+          {id: 'p2', items: [{id: 'b', text: '2 + 1'}, {id: 'y', text: '3'}]},
+          {id: 'p3', items: [{id: 'c', text: '2 + 2'}, {id: 'z', text: '4'}]},
+        ]
+      }
+    end
+  end
+
+  factory :quiz_question_standard do
+    quiz_question
+    standard
+  end
+
+  factory :quiz_question_placement do
+    level factory: :quiz
+    quiz_question
+    page {1}
+    sequence(:position)
+  end
+
+  factory :quiz_attempt do
+    user
+    level factory: :quiz
+    unit
+    attempt_number {1}
+    started_at {Time.now}
+  end
+
+  factory :quiz_question_response do
+    quiz_attempt
+    quiz_question
+    response_data {{selected: ['4']}}
+    grading_status {QuizQuestionResponse::GRADING_STATUSES.first}
   end
 end

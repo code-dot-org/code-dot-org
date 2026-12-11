@@ -10,7 +10,6 @@ class SourcesTest < FilesApiTestBase
   def setup
     # Stub out helpers that make remote API calls
     ProfanityFilter.stubs(:find_potential_profanity).returns nil
-    Geocoder.stubs(:find_potential_street_address).returns false
     ObservabilityTestRecorder.install
 
     @channel = create_channel
@@ -865,6 +864,44 @@ class SourcesTest < FilesApiTestBase
     delete_all_source_versions(filename)
   end
 
+  def test_saves_source_nested_deeper_than_json_default
+    # This test covers parsing the request body, so the write to S3 is
+    # stubbed.
+    SourceBucket.any_instance.stubs(:create_or_replace).returns(stub(version_id: 'a-version'))
+    file_headers = {'CONTENT_TYPE' => 'application/json'}
+
+    # 60 blocks nest 123 levels deep, past JSON.parse's default of 100.
+    @api.put_object(MAIN_JSON, main_json_with_stack(60), file_headers)
+    assert successful?
+    assert_equal 'a-version', JSON.parse(last_response.body)['versionId']
+
+    delete_all_source_versions(MAIN_JSON)
+  end
+
+  def test_rejects_source_nested_deeper_than_the_limit
+    file_headers = {'CONTENT_TYPE' => 'application/json'}
+
+    # 500 blocks nest 1003 levels deep, past ShareFiltering::JSON_MAX_DEPTH.
+    @api.put_object(MAIN_JSON, main_json_with_stack(500), file_headers)
+    assert_equal 413, last_response.status
+
+    delete_all_source_versions(MAIN_JSON)
+  end
+
+  def test_source_nesting_limit_follows_dcdo
+    # Mocha requires that all calls to DCDO.get be stubbed in order to stub
+    # the one this test is about.
+    DCDO.stubs(:get).with('s3_timeout', 15).returns(15)
+    DCDO.stubs(:get).with('s3_slow_request', 15).returns(15)
+    DCDO.stubs(:get).with('share_filtering_blockly_json_max_depth', ShareFiltering::JSON_MAX_DEPTH).returns(100)
+    file_headers = {'CONTENT_TYPE' => 'application/json'}
+
+    @api.put_object(MAIN_JSON, main_json_with_stack(60), file_headers)
+    assert_equal 413, last_response.status
+
+    delete_all_source_versions(MAIN_JSON)
+  end
+
   private def assert_restores_main_json_with_animation_version(version_value)
     delete_all_source_versions(MAIN_JSON)
 
@@ -1001,5 +1038,15 @@ class SourcesTest < FilesApiTestBase
     pretty_expected = JSON.pretty_generate JSON.parse expected_json
     pretty_actual = JSON.pretty_generate JSON.parse actual_json
     assert_equal pretty_expected, pretty_actual
+  end
+
+  # Blockly saves each block of a stack inside the one before it, under
+  # "next" and then "block": two levels of nesting per block.
+  private def blockly_stack(length)
+    (length - 1).times.reduce({'type' => 'x'}) {|block, _| {'type' => 'x', 'next' => {'block' => block}}}
+  end
+
+  private def main_json_with_stack(length)
+    {source: {blocks: {languageVersion: 0, blocks: [blockly_stack(length)]}}}.to_json(max_nesting: false)
   end
 end

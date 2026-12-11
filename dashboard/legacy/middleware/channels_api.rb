@@ -33,7 +33,11 @@ class ChannelsApi < Sinatra::Base
       dont_cache
       content_type :json
       JSON.pretty_generate(
-        {storage_id: get_storage_id}
+        {
+          storage_id: get_storage_id,
+          anon_user_id: request.anon_user_id,
+          statsig_stable_id: request.statsig_stable_id,
+        }
       )
     end
   end
@@ -218,7 +222,11 @@ class ChannelsApi < Sinatra::Base
     content_type :json
     language = request.language
 
-    value = explain_share_failure(id)
+    # The check in the viewer's language covers English too, so a client
+    # that reads only that answer (viewer_language_only=true) skips the
+    # separate English check.
+    viewer_language_only = request.GET['viewer_language_only'] == 'true'
+    value = viewer_language_only && language != 'en' ? nil : explain_share_failure(id)
     intl_value = language == 'en' ?
       nil : explain_share_failure(id, language)
     {

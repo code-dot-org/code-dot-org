@@ -74,10 +74,10 @@ class UnitTest < ActiveSupport::TestCase
       CourseOffering.get_from_cache(name)
     end
 
-    # NOTE: ActiveRecord collection association still references an active DB connection,
-    # even when the data is already eager loaded.
-    # Best we can do is ensure that no queries are executed on the active connection.
-    ActiveRecord::Base.connection.stubs(:execute).raises 'Database disconnected'
+    # ActiveRecord collection association still references an active DB
+    # connection, even when the data is already eager loaded. Best we can do
+    # is ensure that no queries are executed on the active connection.
+    ActiveRecord::Base.connection.stubs(:raw_execute).raises('Database disconnected')
   end
 
   test 'can setup migrated unit with new models' do
@@ -701,6 +701,8 @@ class UnitTest < ActiveSupport::TestCase
       age_13_required: false,
       show_sign_in_callout: false,
       hasUnnumberedLessons: false,
+      simpleProgress: false,
+      simpleProgressImage: nil,
       course_name: unit_group.name,
       course_id: unit_group.id,
       unit_position: unit_group_unit.position,
@@ -2393,6 +2395,88 @@ class UnitTest < ActiveSupport::TestCase
     refute unit_without_ai.has_ai_chat_tools?
   end
 
+  test 'has_ai_chat_tools? and requires_ai_chat_tools? query once per instance' do
+    unit = create(:script, name: 'unit-memoized-ai')
+    lesson = create(:lesson, :with_lesson_group, script: unit)
+    create(:script_level, script: unit, lesson: lesson, levels: [create(:weblab2)])
+
+    assert unit.has_ai_chat_tools?
+    assert unit.requires_ai_chat_tools?
+    assert_queries(0) do
+      assert unit.has_ai_chat_tools?
+      assert unit.requires_ai_chat_tools?
+    end
+  end
+
+  # Bandaid: 'csd2-2026' is in
+  # Unit::NAMES_EXEMPT_FROM_ESSENTIAL_AI_CHAT_TOOLS. This test goes
+  # away with the exemption.
+  test 'with_essential_ai_chat_tools excludes an exempt unit' do
+    unit = create(:script, name: 'csd2-2026')
+    lesson = create(:lesson, :with_lesson_group, script: unit)
+    create(:script_level, script: unit, lesson: lesson, levels: [create(:weblab2)])
+
+    refute_includes Unit.with_essential_ai_chat_tools, unit
+    refute unit.requires_ai_chat_tools?
+    # The tutor is still there, so the unit still reports it as available.
+    assert unit.has_ai_chat_tools?
+  end
+
+  test 'with_essential_us_only_ai_models returns only units holding a level that needs a US only model' do
+    us_only_level = create(:aichat, properties: {'aichat_settings' => {'initialCustomizations' => {'selectedModelId' => SharedConstants::AI_CHAT_MODEL_IDS[:GEMINI_2_5_FLASH]}}})
+    openai_level = create(:aichat, properties: {'aichat_settings' => {'initialCustomizations' => {'selectedModelId' => SharedConstants::AI_CHAT_MODEL_IDS[:CHATGPT]}}})
+
+    unit_with_us_only = create(:script, name: 'unit-with-us-only')
+    us_only_lesson = create(:lesson, :with_lesson_group, script: unit_with_us_only)
+    create(:script_level, script: unit_with_us_only, lesson: us_only_lesson, levels: [us_only_level])
+
+    unit_without_us_only = create(:script, name: 'unit-without-us-only')
+    openai_lesson = create(:lesson, :with_lesson_group, script: unit_without_us_only)
+    create(:script_level, script: unit_without_us_only, lesson: openai_lesson, levels: [openai_level])
+
+    result = Unit.with_essential_us_only_ai_models
+    assert_includes result, unit_with_us_only
+    refute_includes result, unit_without_us_only
+
+    # Both still count as AI chat units; only the model differs.
+    assert unit_without_us_only.has_ai_chat_tools?
+  end
+
+  test 'requires_inaccessible_ai_models? is only true for a restricted user on a unit that needs blocked models' do
+    teacher = create(:teacher)
+    gemini_level = create(:aichat, properties: {'aichat_settings' => {'initialCustomizations' => {'selectedModelId' => SharedConstants::AI_CHAT_MODEL_IDS[:GEMINI_2_5_FLASH]}}})
+    openai_level = create(:aichat, properties: {'aichat_settings' => {'initialCustomizations' => {'selectedModelId' => SharedConstants::AI_CHAT_MODEL_IDS[:CHATGPT]}}})
+    # AI Tutor has no per-level model, so it is always US only, but a unit that
+    # merely offers the tutor is still completable without it.
+    tutor_level = create(:level, properties: {'ai_tutor_available' => 'true'})
+
+    essential_us_only = create(:script, name: 'unit-essential-us-only')
+    create(:script_level, script: essential_us_only, lesson: create(:lesson, :with_lesson_group, script: essential_us_only), levels: [gemini_level])
+
+    essential_reachable = create(:script, name: 'unit-essential-reachable')
+    create(:script_level, script: essential_reachable, lesson: create(:lesson, :with_lesson_group, script: essential_reachable), levels: [openai_level])
+
+    optional_us_only = create(:script, name: 'unit-optional-us-only')
+    create(:script_level, script: optional_us_only, lesson: create(:lesson, :with_lesson_group, script: optional_us_only), levels: [tutor_level])
+
+    # The user can reach US only models, so nothing is blocked. The method also
+    # returns before querying the unit's levels, but stubbing Unit.where to
+    # prove that breaks unrelated teardown, so only the result is asserted.
+    User.any_instance.stubs(:blocked_aichat_providers).returns([])
+    refute essential_us_only.requires_inaccessible_ai_models?(teacher)
+
+    User.any_instance.unstub(:blocked_aichat_providers)
+    User.any_instance.stubs(:blocked_aichat_providers).returns(SharedConstants::AI_CHAT_US_ONLY_PROVIDERS)
+    assert essential_us_only.requires_inaccessible_ai_models?(teacher)
+    # Reachable models, so the unit is completable.
+    refute essential_reachable.requires_inaccessible_ai_models?(teacher)
+    # A blocked tutor is optional here, so the unit is still completable.
+    refute optional_us_only.requires_ai_chat_tools?
+    refute optional_us_only.requires_inaccessible_ai_models?(teacher)
+    # A signed out visitor has no restrictions to apply.
+    refute essential_us_only.requires_inaccessible_ai_models?(nil)
+  end
+
   describe '#title_for_display' do
     let(:numbered_units) {nil}
     let(:unit_group) {create(:unit_group, numbered_units: numbered_units)}
@@ -2577,6 +2661,29 @@ class UnitTest < ActiveSupport::TestCase
     assert_equal 'unit prompt', unit.summarize_for_unit_generate[:generateOutline]
   end
 
+  test 'summarize_for_unit_generate exposes course rules for round-trip' do
+    unit = create(:script)
+    unit.update!(properties: unit.properties.merge('generate_drafting_rules' => 'draft', 'generate_authoring_rules' => 'author'))
+    summary = unit.summarize_for_unit_generate
+    assert_equal 'draft', summary[:generateDraftingRules]
+    assert_equal 'author', summary[:generateAuthoringRules]
+  end
+
+  test 'update_lesson_outlines persists course rules; a missing key leaves them alone and empty clears' do
+    unit = create(:script)
+    Rails.application.config.stubs(:levelbuilder_mode).returns false
+
+    unit.update_lesson_outlines([], generateDraftingRules: 'draft', generateAuthoringRules: 'author')
+    unit.reload
+    assert_equal 'draft', unit.generate_drafting_rules
+    assert_equal 'author', unit.generate_authoring_rules
+
+    unit.update_lesson_outlines([], generateAuthoringRules: '')
+    unit.reload
+    assert_equal 'draft', unit.generate_drafting_rules
+    assert_nil unit.generate_authoring_rules
+  end
+
   test 'update_lesson_outlines creates new lessons in the order given' do
     unit = create(:script)
     Rails.application.config.stubs(:levelbuilder_mode).returns false
@@ -2630,7 +2737,7 @@ class UnitTest < ActiveSupport::TestCase
   test 'update_lesson_outlines persists supplied unit-level outline' do
     unit = create(:script)
     Rails.application.config.stubs(:levelbuilder_mode).returns false
-    unit.update_lesson_outlines([{'key' => 'a', 'name' => 'A'}], 'overall prompt')
+    unit.update_lesson_outlines([{'key' => 'a', 'name' => 'A'}], generateOutline: 'overall prompt')
     assert_equal 'overall prompt', unit.reload.generate_outline
   end
 
@@ -2638,7 +2745,7 @@ class UnitTest < ActiveSupport::TestCase
     unit = create(:script)
     Rails.application.config.stubs(:levelbuilder_mode).returns false
     unit.update!(properties: unit.properties.merge('generate_outline' => 'pre'))
-    unit.update_lesson_outlines([{'key' => 'a', 'name' => 'A'}], nil)
+    unit.update_lesson_outlines([{'key' => 'a', 'name' => 'A'}])
     assert_equal 'pre', unit.reload.generate_outline
   end
 
@@ -2682,28 +2789,23 @@ class UnitTest < ActiveSupport::TestCase
     assert_raises(RuntimeError) {unit.update_lesson_outlines([{'key' => 'a'}])}
   end
 
-  test 'lesson_tutor_available? is true for AIF and AID student courses' do
-    %w[AIF AID].each_with_index do |initiative, i|
-      unit_group = create(:single_unit_course, :with_course_offering, family_name: "ai-tutor-#{i}", version_year: '2026')
-      unit_group.course_version.course_offering.update!(marketing_initiative: initiative)
-      assert unit_group.first_unit.lesson_tutor_available?, "expected #{initiative} course to offer the lesson tutor"
-    end
-  end
+  test 'lesson_tutor_available? is true for a unit with tutor_plus_available' do
+    assert create(:unit, tutor_plus_available: true).lesson_tutor_available?
 
-  test 'lesson_tutor_available? is false for non-AI course offerings' do
-    unit_group = create(:single_unit_course, :with_course_offering, family_name: 'not-ai', version_year: '2026')
+    unit_group = create(:single_unit_course, :with_course_offering, family_name: 'tutor-plus', version_year: '2026')
     unit_group.course_version.course_offering.update!(marketing_initiative: 'CSD')
-    refute unit_group.first_unit.lesson_tutor_available?
+    unit_group.first_unit.update!(tutor_plus_available: true)
+    assert unit_group.first_unit.lesson_tutor_available?
   end
 
-  test 'lesson_tutor_available? is false for PL courses even with an AI marketing initiative' do
-    unit_group = create(:single_unit_course, :pl_course, :with_course_offering, family_name: 'ai-pl', version_year: '2026')
-    unit_group.course_version.course_offering.update!(marketing_initiative: 'AIF')
-    refute unit_group.first_unit.lesson_tutor_available?
-  end
-
-  test 'lesson_tutor_available? is false for a unit with no course version' do
+  test 'lesson_tutor_available? is false for a unit without tutor_plus_available' do
     refute create(:unit).lesson_tutor_available?
+  end
+
+  test 'lesson_tutor_available? is false for PL courses even with tutor_plus_available' do
+    unit_group = create(:single_unit_course, :pl_course, :with_course_offering, family_name: 'tutor-plus-pl', version_year: '2026')
+    unit_group.first_unit.update!(tutor_plus_available: true)
+    refute unit_group.first_unit.lesson_tutor_available?
   end
 
   private def has_unlaunched_unit?(units)

@@ -7,6 +7,7 @@ import QRCode from 'qrcode.react';
 import React, {useCallback} from 'react';
 import FocusLock from 'react-focus-lock';
 
+import ProjectAbuseAlert from '@cdo/apps/code-studio/components/ProjectAbuseAlert';
 import {hideShareDialog} from '@cdo/apps/code-studio/components/shareDialogRedux';
 import DCDO from '@cdo/apps/dcdo';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
@@ -16,6 +17,7 @@ import {
   ShareFailure,
   ShareFailureType,
 } from '@cdo/apps/lab2/types';
+import {shareSource} from '@cdo/apps/lab2/utils/shareEvents';
 import {SignInState} from '@cdo/apps/templates/currentUserRedux';
 import {SubmissionStatusType} from '@cdo/apps/templates/projects/submitProjectDialog/submitProjectApi';
 import {commonI18n as i18n} from '@cdo/apps/types/locale';
@@ -23,7 +25,9 @@ import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 import {ProjectSubmissionStatus} from '@cdo/generated-scripts/sharedConstants';
 
 import {CopyToClipboardButton} from './CopyToClipboardButton';
+import Hoai2026Congrats from './finishDialogs/Hoai2026Congrats';
 import HoaiCongrats from './finishDialogs/HoaiCongrats';
+import useDelayedSpinner from './useDelayedSpinner';
 
 import moduleStyles from './share-dialog.module.scss';
 
@@ -144,6 +148,8 @@ const ShareDialog: React.FunctionComponent<{
   submissionStatus: SubmissionStatusType | undefined;
   userSharingDisabled: boolean | undefined;
   shareFailure?: ShareFailure | null;
+  shareCheckPending?: boolean;
+  isAbusive?: boolean;
 }> = ({
   dialogId,
   shareUrl,
@@ -153,14 +159,24 @@ const ShareDialog: React.FunctionComponent<{
   submissionStatus,
   userSharingDisabled,
   shareFailure,
+  shareCheckPending = false,
+  isAbusive = false,
 }) => {
   const dispatch = useAppDispatch();
+  const shareWait = useDelayedSpinner(shareCheckPending);
   const sharingDisabled = () =>
     userSharingDisabled && ['pythonlab', 'weblab2'].includes(projectType);
 
   const handleClose = useCallback(() => {
     dispatch(hideShareDialog());
   }, [dispatch]);
+
+  const remix = useCallback(() => {
+    Lab2Registry.getInstance()
+      .getProjectManager()
+      ?.saveAndRemix()
+      .catch(error => console.error('Remix from the finish dialog:', error));
+  }, []);
 
   const feedbackLink = useAppSelector(state => {
     const {userType, signInState} = state.currentUser;
@@ -174,6 +190,53 @@ const ShareDialog: React.FunctionComponent<{
   // ThemeProvider (the header is in its own tree). We copy the lab theme to the registry
   // in Lab2Wrapper.
   const theme = Lab2Registry.getInstance().getTheme();
+
+  // Checked before the share failure message below, so a student whose
+  // project cannot be shared still sees the finish dialog, without the link
+  // or the remix.
+  if (dialogId === 'hoai2026') {
+    const unshareable = isAbusive || !!shareFailure;
+    return (
+      <div data-theme={theme}>
+        <Hoai2026Congrats
+          onClose={handleClose}
+          shareUrl={unshareable || userSharingDisabled ? undefined : shareUrl}
+          projectType={projectType}
+          onRemix={unshareable ? undefined : remix}
+          certificateUrl={finishUrl}
+          shareDisabled={shareWait.isWithheld}
+          showShareSpinner={shareWait.showSpinner}
+        />
+      </div>
+    );
+  }
+
+  // Neither the link nor a failure from before this check is shown until it
+  // answers: the student may have fixed the flagged text since.
+  if (shareWait.isWithheld) {
+    return shareWait.showSpinner ? (
+      <div data-theme={theme}>
+        <Modal
+          title={i18n.shareTitle()}
+          onClose={handleClose}
+          customContent={
+            <div className={moduleStyles.shareCheckWait}>
+              <FontAwesomeV6Icon
+                iconName="spinner"
+                animationType="spin"
+                role="status"
+                aria-label={i18n.loading()}
+              />
+            </div>
+          }
+          primaryButtonProps={{
+            onClick: handleClose,
+            children: i18n.cancel(),
+          }}
+        />
+      </div>
+    ) : null;
+  }
 
   if (shareFailure) {
     const flaggedText = shareFailure.content
@@ -225,53 +288,57 @@ const ShareDialog: React.FunctionComponent<{
     <FocusLock>
       <div className={moduleStyles.dialogContainer} data-theme={theme}>
         <div id="share-dialog" className={moduleStyles.shareDialog}>
-          <Typography
-            className={moduleStyles.heading}
-            component="h1"
-            variant="h3"
-            gutterBottom
-          >
-            {dialogId === 'hoc2024'
-              ? i18n.congratulations()
-              : i18n.shareTitle()}
-          </Typography>
-          <div>{dialogId === 'hoc2024' && i18n.congratsFinishedHoc()}</div>
-          <div className={moduleStyles.columns}>
-            <div className={moduleStyles.column}>
-              <div className={moduleStyles.block}>
-                {dialogId === 'hoc2024' && (
-                  <Typography
-                    className={moduleStyles.heading}
-                    component="h2"
-                    variant="h4"
-                    gutterBottom
-                  >
-                    {i18n.shareTitle()}
-                  </Typography>
-                )}
-                <div
-                  className={moduleStyles.QRCodeContainer}
-                  id="share-qrcode-container"
-                >
-                  <div className={moduleStyles.QRCodeBorder}>
-                    <QRCode value={shareUrl + '?qr=true'} size={117} />
-                  </div>
-                </div>
-                <CopyToClipboardButton
-                  shareUrl={shareUrl}
-                  projectType={projectType}
-                />
-                <SubmitButtonInfo
-                  submissionStatus={submissionStatus}
-                  onSubmitClick={onSubmitClick}
-                />
-              </div>
-            </div>
-            {dialogId === 'hoc2024' && (
+          <div className={moduleStyles.shareDialogBody}>
+            <Typography
+              className={moduleStyles.heading}
+              component="h1"
+              variant="h3"
+              gutterBottom
+            >
+              {dialogId === 'hoc2024'
+                ? i18n.congratulations()
+                : i18n.shareTitle()}
+            </Typography>
+            {dialogId === 'hoc2024' && <div>{i18n.congratsFinishedHoc()}</div>}
+            {isAbusive && <ProjectAbuseAlert shareUrl={shareUrl} />}
+            <div className={moduleStyles.columns}>
               <div className={moduleStyles.column}>
-                <AfeCareerTourBlock />
+                <div className={moduleStyles.block}>
+                  {dialogId === 'hoc2024' && (
+                    <Typography
+                      className={moduleStyles.heading}
+                      component="h2"
+                      variant="h4"
+                      gutterBottom
+                    >
+                      {i18n.shareTitle()}
+                    </Typography>
+                  )}
+                  <div
+                    className={moduleStyles.QRCodeContainer}
+                    id="share-qrcode-container"
+                  >
+                    <div className={moduleStyles.QRCodeBorder}>
+                      <QRCode value={shareUrl + '?qr=true'} size={117} />
+                    </div>
+                  </div>
+                  <CopyToClipboardButton
+                    shareUrl={shareUrl}
+                    projectType={projectType}
+                    source={shareSource(dialogId)}
+                  />
+                  <SubmitButtonInfo
+                    submissionStatus={submissionStatus}
+                    onSubmitClick={onSubmitClick}
+                  />
+                </div>
               </div>
-            )}
+              {dialogId === 'hoc2024' && (
+                <div className={moduleStyles.column}>
+                  <AfeCareerTourBlock />
+                </div>
+              )}
+            </div>
           </div>
           <div className={moduleStyles.bottom}>
             {feedbackLink && finishUrl && (

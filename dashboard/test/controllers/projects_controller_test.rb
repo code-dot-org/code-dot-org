@@ -32,7 +32,7 @@ class ProjectsControllerTest < ActionController::TestCase
     # Note that all this does is create blank levels with appropriate names; it
     # doesn't set them up as actual project template levels, much less give
     # them specific content.
-    ProjectsController::STANDALONE_PROJECTS.each do |type, config|
+    Policies::StandaloneProjects.all.each do |type, config|
       next if Level.exists?(name: config[:name])
       factory = FactoryBot.factories.registered?(type) ? type : :level
       create(factory, name: config[:name])
@@ -112,7 +112,7 @@ class ProjectsControllerTest < ActionController::TestCase
   end
 
   test 'spritelab project level has sharing meta tags' do
-    spritelab_level = Level.where(name: ProjectsController::STANDALONE_PROJECTS[:spritelab][:name])
+    spritelab_level = Level.where(name: Policies::StandaloneProjects.all[:spritelab][:name])
     # populate level with correct game
     spritelab_level.update(game: Game.create(app: Game::SPRITELAB))
 
@@ -129,7 +129,7 @@ class ProjectsControllerTest < ActionController::TestCase
   end
 
   test 'poetry_hoc project level has sharing meta tags' do
-    poetry_hoc_level = Level.where(name: ProjectsController::STANDALONE_PROJECTS[:poetry_hoc][:name])
+    poetry_hoc_level = Level.where(name: Policies::StandaloneProjects.all[:poetry_hoc][:name])
     # populate level with correct game
     poetry_hoc_level.update(game: Game.create(app: Game::POETRY))
 
@@ -146,7 +146,7 @@ class ProjectsControllerTest < ActionController::TestCase
   end
 
   test 'applab project level has sharing meta tags' do
-    applab_level = Level.where(name: ProjectsController::STANDALONE_PROJECTS[:applab][:name])
+    applab_level = Level.where(name: Policies::StandaloneProjects.all[:applab][:name])
     # populate level with correct game
     applab_level.update(game: Game.create(app: Game::APPLAB))
     channel = 'fake-channel'
@@ -167,7 +167,7 @@ class ProjectsControllerTest < ActionController::TestCase
   end
 
   test 'playlab project level has sharing meta tags' do
-    playlab_level = Level.where(name: ProjectsController::STANDALONE_PROJECTS[:playlab][:name])
+    playlab_level = Level.where(name: Policies::StandaloneProjects.all[:playlab][:name])
     # populate level with correct game
     playlab_level.update(game: Game.create(app: Game::PLAYLAB))
 
@@ -189,7 +189,7 @@ class ProjectsControllerTest < ActionController::TestCase
   end
 
   test 'legacy /p/:key links redirect to /projects/:key' do
-    get :redirect_legacy, params: {key: ProjectsController::STANDALONE_PROJECTS[:artist][:name]}
+    get :redirect_legacy, params: {key: Policies::StandaloneProjects.all[:artist][:name]}
     assert_template 'projects/redirect_legacy'
   end
 
@@ -392,6 +392,14 @@ class ProjectsControllerTest < ActionController::TestCase
     assert @response.headers['Location'].ends_with? '/edit?enableMaker=true'
   end
 
+  test '/applab reopens the most recent applab project' do
+    get :create_new, params: {key: 'applab'}
+    edit_url = @response.headers['Location']
+
+    get :load, params: {key: 'applab'}
+    assert_redirected_to edit_url
+  end
+
   test 'get_or_create_for_level without script creates new channel if none exists' do
     level = create(:level, :blockly)
     get :get_or_create_for_level, params: {level_id: level.id}
@@ -488,6 +496,34 @@ class ProjectsControllerTest < ActionController::TestCase
     refute_nil @response.body['channel']
   end
 
+  test 'get_or_create_for_level with user returns channel for a project validator who does not teach the student' do
+    student = create(:user)
+    sign_in_with_request(student)
+    script = create(:script, :in_single_unit_course)
+    level = create(:level, :blockly)
+    create(:script_level, script: script, levels: [level])
+    create(:user_level, level: level, user: student, script: script)
+    get :get_or_create_for_level, params: {script_id: script.id, level_id: level.id}
+    assert_response :success
+    student_channel = JSON.parse(@response.body)['channel']
+    sign_out_with_request(student)
+
+    sign_in create(:project_validator)
+    get :get_or_create_for_level, params: {script_id: script.id, level_id: level.id, user_id: student.id}
+    assert_response :success
+    assert_equal student_channel, JSON.parse(@response.body)['channel']
+  end
+
+  test 'get_or_create_for_level with user returns forbidden for a teacher who does not teach the student' do
+    student = create(:user)
+    script = create(:script, :in_single_unit_course)
+    level = create(:level, :blockly)
+    create(:script_level, script: script, levels: [level])
+    sign_in create(:teacher)
+    get :get_or_create_for_level, params: {script_id: script.id, level_id: level.id, user_id: student.id}
+    assert_response :forbidden
+  end
+
   test 'on lab2 levels navigating to /view redirects to /edit if user is project owner' do
     channel_id = '12345'
     Projects.any_instance.stubs(:get).returns({isOwner: true})
@@ -526,6 +562,30 @@ class ProjectsControllerTest < ActionController::TestCase
       assert_response :success
       response_status = JSON.parse(@response.body)["status"]
       assert_equal response_status, status
+    end
+  end
+
+  test 'submission status is project_type_not_allowed for a legacy project type' do
+    sign_in_with_request @project_owner
+    Project.stubs(:find_by).returns(@test_project)
+    @controller.stubs(:get_storage_id_and_project_id).returns([123, 456])
+    @test_project.stubs(:project_type).returns('artist')
+    get :submission_status, params: {project_type: 'artist', channel_id: '123456'}
+    assert_response :success
+    assert_equal SharedConstants::PROJECT_SUBMISSION_STATUS[:PROJECT_TYPE_NOT_ALLOWED], JSON.parse(@response.body)["status"]
+  end
+
+  test 'submission status is sharing_disabled for every publishable type when owner has sharing disabled' do
+    sign_in_with_request @project_owner
+    Project.stubs(:find_by).returns(@test_project)
+    @controller.stubs(:get_storage_id_and_project_id).returns([123, 456])
+    @test_project.stubs(:owner).returns(@project_owner)
+    @project_owner.stubs(:sharing_disabled?).returns(true)
+    SharedConstants::ALL_PUBLISHABLE_PROJECT_TYPES.each do |project_type|
+      @test_project.stubs(:project_type).returns(project_type)
+      get :submission_status, params: {project_type: project_type, channel_id: '123456'}
+      assert_response :success
+      assert_equal SharedConstants::PROJECT_SUBMISSION_STATUS[:SHARING_DISABLED], JSON.parse(@response.body)["status"], project_type
     end
   end
 
@@ -614,6 +674,7 @@ class ProjectsControllerTest < ActionController::TestCase
     @controller.stubs(:get_storage_id).returns(123)
     Projects.stubs(:new).with(123).returns(mock_projects)
     Projects.stubs(:in_restricted_share_mode).returns(false)
+    Projects.stubs(:get_abuse).returns(0)
 
     # Stub remix_project to return predictable channel IDs.
     @controller.stubs(:remix_project).with(channel_id, project_type).returns(new_channel_id)
@@ -650,6 +711,7 @@ class ProjectsControllerTest < ActionController::TestCase
     @controller.stubs(:get_storage_id).returns(123)
     Projects.stubs(:new).with(123).returns(mock_projects)
     Projects.stubs(:in_restricted_share_mode).returns(false)
+    Projects.stubs(:get_abuse).returns(0)
     @controller.stubs(:remix_project).with(channel_id, project_type).returns(new_channel_id)
 
     get :remix, params: {key: project_type, channel_id: channel_id}
@@ -659,33 +721,72 @@ class ProjectsControllerTest < ActionController::TestCase
     assert_nil updated_value['subprojects'], 'Expected subprojects to be removed'
   end
 
-  describe 'GET #create_new' do
-    include ActiveJob::TestHelper
+  test 'remix is forbidden when project abuse score meets threshold' do
+    sign_in_with_request @project_owner
+    channel_id = '123456'
+    project_type = 'applab'
 
-    subject(:get_create_project) {get :create_new, params: {key: project_type}}
+    Projects.stubs(:in_restricted_share_mode).returns(false)
+    Projects.stubs(:get_abuse).with(channel_id).returns(SharedConstants::ABUSE_CONSTANTS.ABUSE_THRESHOLD)
+    @controller.expects(:remix_project).never
 
-    let(:project_type) {Game::SPRITELAB}
+    get :remix, params: {key: project_type, channel_id: channel_id}
+    assert_response :forbidden
+  end
 
-    it 'does not enqueue geo recording job for user project storage' do
-      assert_no_enqueued_jobs only: ProjectStorage::AnonymousGeoRecordingJob do
-        get_create_project
-      end
-    end
+  test 'remix is forbidden when bubble choice subproject abuse score meets threshold' do
+    sign_in_with_request @project_owner
+    channel_id = '123456'
+    project_type = SharedConstants::BUBBLE_CHOICE_CUSTOM_MODES[:MUSIC_DANCE_AI]
+    abusive_sub = 'sub_abusive'
+    subprojects = [
+      {"channel_id" => "sub_ok", "level_id" => "level_0"},
+      {"channel_id" => abusive_sub, "level_id" => "level_1"},
+    ]
 
-    context 'when signed out' do
-      before do
-        sign_out_with_request
-      end
+    mock_projects = mock('Projects')
+    mock_projects.stubs(:get).with(channel_id).returns({"subprojects" => subprojects, "projectType" => project_type})
+    mock_projects.stubs(:get).with("sub_ok").returns({"projectType" => "music"})
+    mock_projects.stubs(:get).with(abusive_sub).returns({"projectType" => "music"})
 
-      it 'enqueues geo recording job for anonymous project storage' do
-        get_create_project
+    @controller.stubs(:get_storage_id).returns(123)
+    Projects.stubs(:new).with(123).returns(mock_projects)
+    Projects.stubs(:in_restricted_share_mode).returns(false)
+    Projects.stubs(:get_abuse).with(channel_id).returns(0)
+    Projects.stubs(:get_abuse).with("sub_ok").returns(0)
+    Projects.stubs(:get_abuse).with(abusive_sub).returns(SharedConstants::ABUSE_CONSTANTS.ABUSE_THRESHOLD)
+    # Parent and subprojects must not be remixed once a subproject is blocked.
+    @controller.expects(:remix_project).never
 
-        latest_project_storage = DASHBOARD_DB[:user_project_storage_ids].reverse_order(:id).first
+    get :remix, params: {key: project_type, channel_id: channel_id}
+    assert_response :forbidden
+  end
 
-        _(latest_project_storage[:user_id]).must_be_nil
-        assert_enqueued_with job: ProjectStorage::AnonymousGeoRecordingJob, args: [latest_project_storage[:id], request.ip]
-      end
-    end
+  test 'remix is forbidden when bubble choice subproject is in restricted share mode' do
+    sign_in_with_request @project_owner
+    channel_id = '123456'
+    project_type = SharedConstants::BUBBLE_CHOICE_CUSTOM_MODES[:MUSIC_DANCE_AI]
+    restricted_sub = 'sub_restricted'
+    subprojects = [
+      {"channel_id" => "sub_ok", "level_id" => "level_0"},
+      {"channel_id" => restricted_sub, "level_id" => "level_1"},
+    ]
+
+    mock_projects = mock('Projects')
+    mock_projects.stubs(:get).with(channel_id).returns({"subprojects" => subprojects, "projectType" => project_type})
+    mock_projects.stubs(:get).with("sub_ok").returns({"projectType" => "music"})
+    mock_projects.stubs(:get).with(restricted_sub).returns({"projectType" => "music"})
+
+    @controller.stubs(:get_storage_id).returns(123)
+    Projects.stubs(:new).with(123).returns(mock_projects)
+    Projects.stubs(:get_abuse).returns(0)
+    Projects.stubs(:in_restricted_share_mode).with(channel_id, project_type).returns(false)
+    Projects.stubs(:in_restricted_share_mode).with("sub_ok", "music").returns(false)
+    Projects.stubs(:in_restricted_share_mode).with(restricted_sub, "music").returns(true)
+    @controller.expects(:remix_project).never
+
+    get :remix, params: {key: project_type, channel_id: channel_id}
+    assert_response :forbidden
   end
 end
 # rubocop:enable CustomCops/PegasusDbUsage

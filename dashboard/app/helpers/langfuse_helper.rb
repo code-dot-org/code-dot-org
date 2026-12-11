@@ -9,18 +9,22 @@ module LangfuseHelper
     wrap_response(ta_client.fetch_prompt(prompt_name, label: label))
   end
 
+  def self.fetch_adaptive_prompt(prompt_name, label: nil, timeout: nil)
+    wrap_response(adaptive_client.fetch_prompt(prompt_name, label: label, timeout: timeout))
+  end
+
   def self.tutor_add_dataset_item(dataset_item)
     wrap_response(tutor_client.add_dataset_item(dataset_item))
   end
 
-  # Sends a trace + generation to the TA Langfuse project for a lesson insight call.
+  # Exports data about a lesson insight AI call to Langfuse.
   def self.trace_lesson_insight(**opts)
     trace_student_snapshot_call(trace_name: "lesson-insight", **opts)
   rescue => exception
     Rails.logger.warn("LangfuseHelper.trace_lesson_insight failed: #{exception.message}")
   end
 
-  # Sends a trace + generation to the TA Langfuse project for a lesson feedback call.
+  # Exports data about a lesson feedback AI call to Langfuse.
   def self.trace_lesson_feedback(**opts)
     trace_student_snapshot_call(trace_name: "lesson-feedback", **opts)
   rescue => exception
@@ -41,7 +45,7 @@ module LangfuseHelper
       usage: {
         input: usage&.dig('prompt_tokens'),
         output: usage&.dig('completion_tokens'),
-        unit: "TOKENS",
+        total: usage&.dig('total_tokens'),
       },
       metadata: {
         lesson_id: lesson_id,
@@ -61,12 +65,44 @@ module LangfuseHelper
     )
   end
 
+  # Traces a generation in the Adaptive Learning shell. The actual request is made
+  # by the browser over AI Gateway. This is a stopgap until Langfuse traces are handled
+  # by the gateway directly.
+  def self.trace_adaptive_generation(trace_id:, trace_name:, user_id:, model:, input:, output:, outcome:, error_message:, usage:, metadata:, start_time:, end_time:, session_id: nil, prompt_name: nil, prompt_version: nil)
+    adaptive_client.create_trace_and_generation(
+      trace_id: trace_id,
+      trace_name: trace_name,
+      generation_name: "llm-call",
+      model: model,
+      user_id: user_id.to_s,
+      session_id: session_id,
+      input: input,
+      output: output,
+      usage: usage,
+      metadata: metadata.merge(outcome: outcome),
+      tags: [trace_name, "adaptive", outcome],
+      level: outcome == "success" ? nil : "ERROR",
+      status_message: error_message,
+      start_time: start_time,
+      end_time: end_time,
+      prompt_name: prompt_name,
+      prompt_version: prompt_version,
+    )
+  rescue => exception
+    Rails.logger.warn("LangfuseHelper.trace_adaptive_generation failed: #{exception.message}")
+    Observability::Errors.report(exception, context: {trace_id: trace_id, trace_name: trace_name, outcome: outcome})
+  end
+
   def self.tutor_client
     LangfuseClientHelper::Client.new(CDO.tutor_langfuse_secret_key, CDO.tutor_langfuse_public_key)
   end
 
   def self.ta_client
     LangfuseClientHelper::Client.new(CDO.ta_langfuse_secret_key, CDO.ta_langfuse_public_key)
+  end
+
+  def self.adaptive_client
+    LangfuseClientHelper::Client.new(CDO.adaptive_langfuse_secret_key, CDO.adaptive_langfuse_public_key)
   end
 
   def self.wrap_response(response)
@@ -77,5 +113,5 @@ module LangfuseHelper
     end
   end
 
-  private_class_method :tutor_client, :ta_client, :wrap_response, :trace_student_snapshot_call
+  private_class_method :tutor_client, :ta_client, :adaptive_client, :wrap_response, :trace_student_snapshot_call
 end

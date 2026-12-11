@@ -45,6 +45,22 @@ class LessonTest < ActiveSupport::TestCase
     assert_equal level1.id, lockable_state[0][:user_level_data][:level_id], 'level id should correspond to active level'
   end
 
+  test "lockable_state with Quiz as last level" do
+    script = create(:script, :in_single_unit_course)
+    quiz = create(:quiz, purpose: 'exam')
+    lesson = create(:lesson, script: script, lockable: true)
+    create(:script_level, script: script, levels: [quiz], assessment: true, lesson: lesson)
+
+    lockable_state = lesson.lockable_state [@student]
+    assert_equal true, lockable_state[0][:locked], 'Quiz without user_level should be locked'
+    assert_equal quiz.id, lockable_state[0][:user_level_data][:level_id]
+
+    UserLevel.update_lockable_state(@student.id, quiz.id, script.id, false, false)
+
+    lockable_state = lesson.lockable_state [@student]
+    assert_equal false, lockable_state[0][:locked], 'unlocked Quiz should be unlocked'
+  end
+
   test "summary for single page long assessment" do
     script = create(:script, :in_single_unit_course)
     create(:text_match, name: 'level_free_response', type: 'TextMatch')
@@ -173,6 +189,33 @@ class LessonTest < ActiveSupport::TestCase
 
     assert_match /\/courses\/bogus-single-unit-course-\d+\/units\/1\/lessons\/2\/levels\/1/, lesson1.next_level_path_for_lesson_extras(@student, unit_group_unit: script.original_unit_group_unit)
     assert_equal "/courses/#{script.original_unit_group.name}/units/1", lesson2.next_level_path_for_lesson_extras(@student, unit_group_unit: script.original_unit_group_unit)
+  end
+
+  test "next_level_for_lesson_extras skips lessons with no levels" do
+    script = create(:script, :in_single_unit_course)
+    lesson_group = create(:lesson_group, script: script)
+    lesson1 = create(:lesson, script: script, lesson_group: lesson_group)
+    create(:script_level, script: script, lesson: lesson1)
+    # lesson2 and lesson3 have a lesson plan but no levels of their own.
+    lesson2 = create(:lesson, script: script, lesson_group: lesson_group)
+    lesson3 = create(:lesson, script: script, lesson_group: lesson_group)
+    lesson4 = create(:lesson, script: script, lesson_group: lesson_group)
+    lesson4_script_level = create(:script_level, script: script, lesson: lesson4)
+
+    assert_equal lesson4_script_level, lesson2.next_level_for_lesson_extras(@student)
+    assert_equal lesson4_script_level, lesson3.next_level_for_lesson_extras(@student)
+  end
+
+  test "next_level_for_lesson_extras returns nil when no later lesson has levels" do
+    script = create(:script, :in_single_unit_course)
+    lesson_group = create(:lesson_group, script: script)
+    lesson1 = create(:lesson, script: script, lesson_group: lesson_group)
+    create(:script_level, script: script, lesson: lesson1)
+    lesson2 = create(:lesson, script: script, lesson_group: lesson_group)
+    lesson3 = create(:lesson, script: script, lesson_group: lesson_group)
+
+    assert_nil lesson2.next_level_for_lesson_extras(@student)
+    assert_nil lesson3.next_level_for_lesson_extras(@student)
   end
 
   test "next_level_path_for_lesson_extras show unit overview" do
@@ -885,6 +928,58 @@ class LessonTest < ActiveSupport::TestCase
     assert_equal 'light', lesson.get_background_for_user(@student)
   end
 
+  test 'get_background_for_user returns user preference for a Sprite Lab in Lab2 lesson' do
+    UserPreference.create!(user_id: @student.id, theme: {'global' => 'Light'})
+    script = create(:script, :in_single_unit_course)
+    lesson = create(:lesson, background: 'dark', script: script)
+    level = create(:spritelab, uses_lab2: true)
+    create(:script_level, lesson: lesson, levels: [level], script: script)
+    assert_equal 'light', lesson.get_background_for_user(@student)
+  end
+
+  test 'get_background_for_user falls back to the lesson background for a Sprite Lab in Lab2 lesson' do
+    script = create(:script, :in_single_unit_course)
+    lesson = create(:lesson, background: 'dark', script: script)
+    level = create(:spritelab, uses_lab2: true)
+    create(:script_level, lesson: lesson, levels: [level], script: script)
+    assert_equal 'dark', lesson.get_background_for_user(@student)
+    # Classic Sprite Lab has no theme preference; nothing to fall back from.
+    classic = create(:lesson, script: script)
+    create(:script_level, lesson: classic, levels: [create(:spritelab)], script: script)
+    assert_nil classic.get_background_for_user(@student)
+  end
+
+  test 'get_background_for_user returns user preference for an AI Lab in Lab2 lesson' do
+    UserPreference.create!(user_id: @student.id, theme: {'global' => 'Light'})
+    script = create(:script, :in_single_unit_course)
+    lesson = create(:lesson, background: 'dark', script: script)
+    level = create(:ailab, uses_lab2: true)
+    create(:script_level, lesson: lesson, levels: [level], script: script)
+    assert_equal 'light', lesson.get_background_for_user(@student)
+  end
+
+  test 'get_background_for_user returns default for legacy AI Lab lesson' do
+    UserPreference.create!(user_id: @student.id, theme: {'global' => 'Light'})
+    script = create(:script, :in_single_unit_course)
+    lesson = create(:lesson, background: 'dark', script: script)
+    create(:script_level, lesson: lesson, levels: [create(:ailab)], script: script)
+    assert_equal 'dark', lesson.get_background_for_user(@student)
+    no_background = create(:lesson, script: script)
+    create(:script_level, lesson: no_background, levels: [create(:ailab)], script: script)
+    assert_nil no_background.get_background_for_user(@student)
+  end
+
+  test 'get_background_for_user falls back to the lesson background, then dark, for an AI Lab in Lab2 lesson' do
+    script = create(:script, :in_single_unit_course)
+    lesson = create(:lesson, background: 'light', script: script)
+    create(:script_level, lesson: lesson, levels: [create(:ailab, uses_lab2: true)], script: script)
+    assert_equal 'light', lesson.get_background_for_user(@student)
+    no_background = create(:lesson, script: script)
+    create(:script_level, lesson: no_background, levels: [create(:ailab, uses_lab2: true)], script: script)
+    assert_equal 'dark', no_background.get_background_for_user(@student)
+    assert_equal 'dark', no_background.get_background_for_user(nil)
+  end
+
   test 'get_background_for_user returns default for music lesson' do
     UserPreference.create!(user_id: @student.id, theme: {'global' => 'Light'})
     script = create(:script, :in_single_unit_course)
@@ -1004,14 +1099,18 @@ class LessonTest < ActiveSupport::TestCase
       create(:resource, name: 'resource2', course_version: @original_course_version, lessons: [@original_lesson])
       create(:vocabulary, word: 'word one', course_version: @original_course_version, lessons: [@original_lesson])
       create(:vocabulary, word: 'word two', course_version: @original_course_version, lessons: [@original_lesson])
-      create(:objective, lesson: @original_lesson, description: 'objective 1')
+      objective1 = create(:objective, lesson: @original_lesson, description: 'objective 1')
       create(:objective, lesson: @original_lesson, description: 'objective 2')
+      objective1.script_levels = [@original_lesson.script_levels.last]
       @original_lesson.standards = [create(:standard)]
       @original_lesson.opportunity_standards = [create(:standard)]
       @original_lesson.programming_expressions = [create(:programming_expression)]
 
       @destination_script.expects(:write_script_json).once
       copied_lesson = @original_lesson.copy_to_unit(@destination_script)
+      copied_objective1 = copied_lesson.objectives.find {|o| o.description == 'objective 1'}
+      assert_equal [copied_lesson.script_levels.last], copied_objective1.script_levels
+      assert_empty copied_lesson.objectives.find {|o| o.description == 'objective 2'}.script_levels
       assert_equal @destination_script, copied_lesson.script
       assert_equal 2, copied_lesson.script_levels.length
       assert_equal [level1, level2], copied_lesson.script_levels.map(&:level)
@@ -1499,41 +1598,33 @@ class LessonTest < ActiveSupport::TestCase
     assert_equal summary[:lessonEditPath].sub(%r{/edit\z}, '/generate'), summary[:lessonGeneratePath]
   end
 
-  test 'lesson_tutor_available? is true for a lesson with a lesson plan in an AIF/AID course' do
-    unit = ai_course_unit('AIF')
+  test 'lesson_tutor_available? is true for a lesson with a lesson plan in a tutor_plus_available unit' do
+    unit = create(:unit, tutor_plus_available: true)
     lesson = create(:lesson, script: unit, has_lesson_plan: true)
     assert lesson.lesson_tutor_available?
     assert_equal "#{lesson.get_uncached_show_path}/tutor", lesson.summarize[:lessonTutorPath]
   end
 
   test 'lesson_tutor_available? is false for a lesson without a lesson plan' do
-    unit = ai_course_unit('AIF')
+    unit = create(:unit, tutor_plus_available: true)
     lesson = create(:lesson, script: unit, has_lesson_plan: false)
     refute lesson.lesson_tutor_available?
     assert_nil lesson.summarize[:lessonTutorPath]
   end
 
-  test 'lesson_tutor_available? is false for a lesson in a non-AI course' do
-    unit = ai_course_unit('CSD')
+  test 'lesson_tutor_available? is false for a lesson in a unit without tutor_plus_available' do
+    unit = create(:unit)
     lesson = create(:lesson, script: unit, has_lesson_plan: true)
     refute lesson.lesson_tutor_available?
     assert_nil lesson.summarize[:lessonTutorPath]
   end
 
   test 'lesson_tutor_path returns the tutor path when available and nil otherwise' do
-    unit = ai_course_unit('AIF')
+    unit = create(:unit, tutor_plus_available: true)
     available = create(:lesson, script: unit, has_lesson_plan: true)
     assert_equal "#{available.get_uncached_show_path}/tutor", available.lesson_tutor_path
 
     unavailable = create(:lesson, script: unit, has_lesson_plan: false)
     assert_nil unavailable.lesson_tutor_path
-  end
-
-  # Builds the single unit of a course whose offering has the given marketing
-  # initiative, so lessons created on it inherit that course's tutor eligibility.
-  private def ai_course_unit(marketing_initiative)
-    unit_group = create(:single_unit_course, :with_course_offering, family_name: "ai-course-#{marketing_initiative.downcase}", version_year: '2026')
-    unit_group.course_version.course_offering.update!(marketing_initiative: marketing_initiative)
-    unit_group.first_unit
   end
 end

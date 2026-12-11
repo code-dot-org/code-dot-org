@@ -1,8 +1,6 @@
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
-import React from 'react';
-
-import color from '@cdo/apps/util/color';
+import React, {useRef} from 'react';
 
 import ChatBubbleTip from './ChatBubbleTip';
 import InlineAudio from './InlineAudio';
@@ -23,7 +21,8 @@ var audioStyle = {
   },
 };
 
-const MINECRAFT_VERY_DARK_GRAY_COLOR = '#3B3B3B';
+const MINECRAFT_VERY_DARK_GRAY_COLOR =
+  'var(--background-neutral-primary-inverse)';
 
 const ChatBubble = ({
   children,
@@ -34,12 +33,15 @@ const ChatBubble = ({
   isDashed,
   ttsUrl,
   ttsMessage,
+  ttsUntranslated,
+  ttsOverride,
   textToSpeechEnabled,
 }) => {
-  borderColor = borderColor || color.white;
+  const contentRef = useRef(null);
+  borderColor ||= 'var(--borders-neutral-white-fixed)';
   backgroundColor = isMinecraft
     ? MINECRAFT_VERY_DARK_GRAY_COLOR
-    : backgroundColor || color.white;
+    : backgroundColor || 'var(--background-neutral-white-fixed)';
   isDashed = isDashed || false;
   const showAudioControls = textToSpeechEnabled && (ttsUrl || ttsMessage);
 
@@ -51,6 +53,7 @@ const ChatBubble = ({
   return (
     <div className={styles.container}>
       <div
+        ref={contentRef}
         className={mainClassName}
         style={{
           borderColor,
@@ -69,7 +72,14 @@ const ChatBubble = ({
       </div>
       {showAudioControls && (
         <div className={styles.audioControls}>
-          <InlineAudio src={ttsUrl} message={ttsMessage} style={audioStyle} />
+          <InlineAudio
+            src={ttsUrl}
+            message={ttsMessage}
+            untranslated={ttsUntranslated}
+            ttsOverride={ttsOverride}
+            contentRef={contentRef}
+            style={audioStyle}
+          />
         </div>
       )}
     </div>
@@ -85,6 +95,8 @@ ChatBubble.propTypes = {
   skinId: PropTypes.string,
   ttsUrl: PropTypes.string,
   ttsMessage: PropTypes.string,
+  ttsUntranslated: PropTypes.bool,
+  ttsOverride: PropTypes.string,
   textToSpeechEnabled: PropTypes.bool,
 };
 

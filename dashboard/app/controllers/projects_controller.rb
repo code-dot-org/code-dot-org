@@ -1,4 +1,3 @@
-require 'active_support/core_ext/hash/indifferent_access'
 require 'cdo/firehose'
 
 class ProjectsController < ApplicationController
@@ -13,191 +12,6 @@ class ProjectsController < ApplicationController
 
   # Number of projects in millions, rounded down. tracked and updated by marketing
   PROJECT_COUNT_MILLIONS = 210
-
-  # @type [Hash[Hash]] A map from project type to a hash with the following options
-  # representing properties of this project type:
-  # @option {String} :name The name of the level to use for this project type.
-  # @option {Boolean|nil} :levelbuilder_required Whether you must have
-  #   UserPermission::LEVELBUILDER to access this project type. Default: false.
-  # @option {Boolean|nil} :login_required Whether you must be logged in to
-  #   access this project type. Default: false.
-  # @option {String|nil} :default_image_url If present, set this as the
-  #   thumbnail image url when creating a project of this type.
-  # @option {Boolean|nil} :i18n If present, include this level in the i18n sync
-  STANDALONE_PROJECTS = {
-    adaptations: {
-      name: 'New Adaptations Project'
-    },
-    artist: {
-      name: 'New Artist Project',
-      i18n: true
-    },
-    artist_k1: {
-      name: 'New K1 Artist Project',
-      i18n: true
-    },
-    frozen: {
-      name: 'New Frozen Project',
-      i18n: true
-    },
-    playlab: {
-      name: 'New Play Lab Project',
-      i18n: true
-    },
-    playlab_k1: {
-      name: 'New K1 Play Lab Project',
-      i18n: true
-    },
-    starwars: {
-      name: 'New Star Wars Project'
-    },
-    starwarsblocks_hour: {
-      name: 'New Star Wars Blocks Project'
-    },
-    starwarsblocks: {
-      name: 'New Star Wars Expanded Blocks Project',
-      i18n: true
-    },
-    iceage: {
-      name: 'New Ice Age Project',
-      i18n: true
-    },
-    infinity: {
-      name: 'New Infinity Project',
-      i18n: true
-    },
-    gumball: {
-      name: 'New Gumball Project',
-      i18n: true
-    },
-    flappy: {
-      name: 'New Flappy Project',
-      # We do not currently generate thumbnails for flappy, so specify a
-      # placeholder image here. This allows flappy projects to show up in the
-      # public gallery, and to be published from the share dialog.
-      #
-      # NOTE: if changing this URL, update project thumbnail URL validation as well
-      default_image_url: '/blockly/media/flappy/placeholder.jpg',
-    },
-    minecraft_codebuilder: {
-      name: 'New Minecraft Code Connection Project'
-    },
-    minecraft_adventurer: {
-      name: 'New Minecraft Adventurer Project',
-      i18n: true
-    },
-    minecraft_designer: {
-      name: 'New Minecraft Designer Project',
-      i18n: true
-    },
-    minecraft_hero: {
-      name: 'New Minecraft Hero Project',
-      i18n: true
-    },
-    minecraft_aquatic: {
-      name: 'New Minecraft Aquatic Project',
-      i18n: true
-    },
-    applab: {
-      name: 'New App Lab Project',
-      login_required: true
-    },
-    gamelab: {
-      name: 'New Game Lab Project',
-      login_required: true,
-    },
-    gamelab_jr: {
-      name: 'New Game Lab Jr Project',
-      levelbuilder_required: true,
-    },
-    spritelab: {
-      name: 'New Sprite Lab Project',
-      i18n: true
-    },
-    dance: {
-      name: 'New Dance Lab Project',
-      # NOTE: if changing this URL, update project thumbnail URL validation as well
-      default_image_url: '/blockly/media/dance/placeholder.png',
-      i18n: true
-    },
-    makerlab: {
-      name: 'New Maker Lab Project',
-      login_required: true
-    },
-    weblab: {
-      name: 'New Web Lab Project',
-      login_required: true
-    },
-    bounce: {
-      name: 'New Bounce Project',
-      i18n: true
-    },
-    sports: {
-      name: 'New Sports Project',
-      i18n: true
-    },
-    basketball: {
-      name: 'New Basketball Project',
-      i18n: true
-    },
-    algebra_game: {
-      name: 'New Algebra Project'
-    },
-    calc: {
-      name: 'Calc Free Play'
-    },
-    eval: {
-      name: 'Eval Free Play'
-    },
-    javalab: {
-      name: 'New Java Lab Project',
-      login_required: true
-    },
-    music: {
-      name: 'New Music Lab Project',
-      i18n: true
-    },
-    poetry: {
-      name: 'New Poetry Project'
-    },
-    poetry_hoc: {
-      name: 'New Poetry HOC Project'
-    },
-    thebadguys: {
-      name: 'New The Bad Guys Project'
-    },
-    story: {
-      name: 'New Story Project'
-    },
-    science: {
-      name: 'New Science Project'
-    },
-    time_capsule: {
-      name: 'New Time Capsule Project'
-    },
-    ecosystems: {
-      name: 'New Ecosystems Project'
-    },
-    game_design: {
-      name: 'New Game Design Project'
-    },
-    pythonlab: {
-      name: 'New Python Lab Project'
-    },
-    transformers: {
-      name: 'New Transformers Project'
-    },
-    weblab2: {
-      name: 'New Web Lab 2 Project',
-    },
-    music_dance_ai: {
-      name: "New Music Dance AI Project"
-    },
-    sketchlab: {
-      name: 'New Sketch Lab Project'
-    }
-    # Note: When adding to this list, remember that project level files must include "is_project_level": true
-  }.with_indifferent_access.freeze
 
   @@project_level_cache = {}
 
@@ -359,8 +173,8 @@ class ProjectsController < ApplicationController
   # or create a new project for that level and user. If a script_id is provided, get or
   # create the project for that level, script and user.
   # If a user_id is provided, get but do not create the project for that level, script and
-  # user_id; this is used for Lab2 levels when a teacher views a student's work, and the
-  # relevant permission is verified here.
+  # user_id; this is used for Lab2 levels when a teacher or project validator views a
+  # student's work, and the relevant permission is verified here.
   # Returns json: {channel: <encrypted-channel-token>}
   def get_or_create_for_level
     script_id = params[:script_id]
@@ -373,7 +187,7 @@ class ProjectsController < ApplicationController
     # If viewing another user's work, ensure that we have permission.
     if user_id
       user = User.find(user_id)
-      unless user&.student_of?(current_user)
+      unless user&.student_of?(current_user) || current_user&.project_validator?
         return render(status: :forbidden, json: {error: "Access denied."})
       end
 
@@ -524,22 +338,33 @@ class ProjectsController < ApplicationController
     src_channel_id = params[:channel_id]
     project_type = params[:key]
     return head :forbidden if Projects.in_restricted_share_mode(src_channel_id, project_type)
-
-    new_channel_id = remix_project(src_channel_id, project_type)
+    return head :forbidden if abuse_score_blocks_remix?(src_channel_id)
 
     project = Projects.new(get_storage_id)
     src_project = project.get(src_channel_id)
 
+    # Validate BubbleChoice subprojects before remixing parent or children,
+    # so a forbidden subproject does not leave orphaned remix channels.
+    bubble_choice_subprojects = nil
+    if src_project["subprojects"] && @level.is_a?(BubbleChoice)
+      bubble_choice_subprojects = src_project["subprojects"].first(SharedConstants::BUBBLE_CHOICE_CUSTOM_MODE_MAX_SUBPROJECTS)
+      bubble_choice_subprojects.each do |entry|
+        subproject_src_channel_id = entry['channel_id']
+        subproject = project.get(subproject_src_channel_id)
+        subproject_type = subproject["projectType"]
+        return head :forbidden if Projects.in_restricted_share_mode(subproject_src_channel_id, subproject_type)
+        return head :forbidden if abuse_score_blocks_remix?(subproject_src_channel_id)
+      end
+    end
+
+    new_channel_id = remix_project(src_channel_id, project_type)
+
     if src_project["subprojects"]
-      if @level.is_a?(BubbleChoice)
-        # Only process a reasonable number of subprojects.
-        sub_projects = src_project["subprojects"].first(SharedConstants::BUBBLE_CHOICE_CUSTOM_MODE_MAX_SUBPROJECTS)
-        # Remix each subproject and update the parent channel.
-        new_subprojects = sub_projects.map do |entry|
+      if bubble_choice_subprojects
+        new_subprojects = bubble_choice_subprojects.map do |entry|
           subproject_src_channel_id = entry['channel_id']
           subproject = project.get(subproject_src_channel_id)
           subproject_type = subproject["projectType"]
-          return head :forbidden if Projects.in_restricted_share_mode(subproject_src_channel_id, subproject_type)
           new_subproject_channel_id = remix_project(subproject_src_channel_id, subproject_type, is_subproject: true)
           {level_id: entry['level_id'], channel_id: new_subproject_channel_id}
         end
@@ -550,7 +375,7 @@ class ProjectsController < ApplicationController
           request.ip
         )
       else
-        # Remove subprojects entirely for non-music_dance_ai project types.
+        # Remove subprojects entirely for non-BubbleChoice project types.
         value = project.get(new_channel_id)
         value.delete("subprojects")
         project.update(new_channel_id, value, request.ip)
@@ -585,7 +410,7 @@ class ProjectsController < ApplicationController
     begin
       authorize! :submit, project
     rescue CanCan::AccessDenied => exception
-      Honeybadger.notify(
+      Observability::Errors.report(
         "Project submission error: #{exception.message}",
         context: {
           message:  "Project submission failed due to unauthorized submission status - user unexpectedly bypassed submission_status restriction in the share dialog and attempted to submit project."
@@ -655,7 +480,7 @@ class ProjectsController < ApplicationController
   end
 
   def set_level
-    @level = get_from_cache STANDALONE_PROJECTS[params[:key]][:name]
+    @level = get_from_cache Policies::StandaloneProjects.all[params[:key]][:name]
     @game = @level.game
   end
 
@@ -717,13 +542,13 @@ class ProjectsController < ApplicationController
       name: 'Untitled Project',
       level: polymorphic_url([params[:key].to_sym, :project_projects])
     }
-    default_image_url = STANDALONE_PROJECTS[params[:key]][:default_image_url]
+    default_image_url = Policies::StandaloneProjects.all[params[:key]][:default_image_url]
     data[:thumbnailUrl] = default_image_url if default_image_url
     data
   end
 
   private def uses_asset_bucket?(project_type)
-    %w(applab makerlab gamelab spritelab javalab weblab2).include? project_type
+    %w(applab makerlab gamelab spritelab quest_builder javalab weblab2).include? project_type
   end
 
   private def uses_animation_bucket?(project_type)
@@ -767,6 +592,12 @@ class ProjectsController < ApplicationController
   # For certain actions, check a special permission before proceeding.
   private def authorize_load_project!
     authorize! :load_project, params[:key]
+  end
+
+  # Image-moderation (and other) flags raise abuse_score to the threshold;
+  # do not allow remixing those projects, including by the owner.
+  private def abuse_score_blocks_remix?(channel_id)
+    Projects.get_abuse(channel_id).to_i >= SharedConstants::ABUSE_CONSTANTS.ABUSE_THRESHOLD
   end
 
   # Redirect to the correct view/edit page for Lab2 projects. If a project owner is on a /view

@@ -9,11 +9,11 @@ import CdoFieldAnimationDropdown from '@cdo/apps/blockly/addons/cdoFieldAnimatio
 import {animationSourceUrl} from '@cdo/apps/p5lab/redux/animationList';
 import {getStore} from '@cdo/apps/redux';
 
-import {getTrimmedThumbnail} from '../imageTrim';
-import {setActiveTab} from '../redux/spriteLab2Redux';
+import {ImageType} from '../ai/images/types';
+import {noteImageFieldValue} from '../imageReferences';
+import {defaultImageName, ImageSlot} from '../imageRoleDefaults';
+import {getImageThumbnail} from '../imageTrim';
 import {BACKGROUNDS_CATEGORY, BLOCKS_CATEGORY} from '../types';
-
-import moduleStyles from './image-dropdown.module.scss';
 
 export const FIELD_COSTUME_TYPE = 'field_spritelab2_costume';
 export const FIELD_BLOCK_IMAGE_TYPE = 'field_spritelab2_block_image';
@@ -39,16 +39,6 @@ const EMPTY_IMAGE_OPTION: [string, string][] = [
   ],
 ];
 
-// One button below the image grid: jump to the Images tab, where images are
-// made. Doubles as the empty state's affordance.
-const MAKE_IMAGE_BUTTONS = [
-  {
-    text: 'Make an image',
-    action: () => getStore().dispatch(setActiveTab('Images')),
-    className: moduleStyles.makeImageButton,
-  },
-];
-
 type AnimationKind = 'costume' | 'background' | 'block';
 
 // Thumbnail sizes in the dropdown grid, matching classic blocks.js.
@@ -58,10 +48,18 @@ const THUMBNAIL_SIZE: Record<AnimationKind, number> = {
   block: 32,
 };
 
+/** The pool's "when touches" block: its sprite picker lists sprites, then
+    platform blocks. Touching a block from any side counts. */
+export const TOUCHING_BLOCK_TYPE = 'gamelab_checkTouching';
+
 // Thumbnail options for one kind of animation, filtered by image category.
 // Costumes and blocks prefer the border-trimmed image (imageTrim.ts) so the
 // content fills the field instead of floating in its transparent margins.
-function animationOptions(kind: AnimationKind): [string, string][] {
+// `withBlocks` appends the block images after a costume picker's sprites.
+function animationOptions(
+  kind: AnimationKind,
+  withBlocks = false
+): [string, string][] {
   const state = getStore().getState();
   const animationList = state.animationList;
   if (!animationList) {
@@ -73,37 +71,159 @@ function animationOptions(kind: AnimationKind): [string, string][] {
       : categories.includes(BLOCKS_CATEGORY)
       ? 'block'
       : 'costume';
-  const results: [string, string][] = [];
-  animationList.orderedKeys.forEach((key: string) => {
-    const animation = animationList.propsByKey[key];
-    if (kindOf(animation.categories || []) !== kind) {
+  const optionsOf = (wanted: AnimationKind): [string, string][] => {
+    const results: [string, string][] = [];
+    animationList.orderedKeys.forEach((key: string) => {
+      const animation = animationList.propsByKey[key];
+      if (kindOf(animation.categories || []) !== wanted) {
+        return;
+      }
+      const url =
+        getImageThumbnail(animation.name) ||
+        animation.sourceUrl ||
+        animationSourceUrl(key, animation, state.pageConstants?.channelId);
+      results.push([url, `"${animation.name}"`]);
+    });
+    return results;
+  };
+  const results = withBlocks
+    ? [...optionsOf(kind), ...optionsOf('block')]
+    : optionsOf(kind);
+  return results.length ? results : EMPTY_IMAGE_OPTION;
+}
+
+const IMAGE_TYPE_OF: Record<AnimationKind, ImageType> = {
+  costume: 'sprite',
+  background: 'background',
+  block: 'block',
+};
+
+// Sprite sockets take a "sprite with costume" shadow; the connection check
+// is how a parent's sockets are told apart from its other inputs.
+const SPRITE_CHECK = 'Sprite';
+
+/**
+ * Where a field sits for image_role_defaults: its block, or, on a shadow
+ * filling a sprite socket, the parent block and the socket's position among
+ * the parent's sprite sockets.
+ */
+function slotOf(block: BlocklyCore.Block): ImageSlot {
+  const parentInput =
+    block.outputConnection?.targetConnection?.getParentInput();
+  const parent = block.getParent();
+  if (!parentInput || !parent) {
+    return {blockType: block.type, index: 0, data: block.data ?? undefined};
+  }
+  const sockets = parent.inputList.filter(input =>
+    input.connection?.getCheck()?.includes(SPRITE_CHECK)
+  );
+  return {
+    blockType: parent.type,
+    index: Math.max(0, sockets.indexOf(parentInput)),
+    data: parent.data ?? undefined,
+  };
+}
+
+/**
+ * The lab's image dropdown. A fresh field starts on the image the level's
+ * image_role_defaults name for its slot, decided once the field is on its
+ * block; a saved block's own value wins, and a level naming nothing leaves
+ * the newest image, Blockly's first option.
+ */
+export class Lab2AnimationDropdown extends CdoFieldAnimationDropdown {
+  kind: AnimationKind = 'costume';
+  private valueLoaded = false;
+
+  // A saved value names an image; one the project no longer has (or a
+  // toolbox's placeholder) fails validation and leaves the constructor's
+  // choice, which is no choice at all, so the level default still applies.
+  loadState(state: unknown) {
+    super.loadState(state);
+    const saved =
+      typeof state === 'string' && /<field/.test(state)
+        ? BlocklyCore.utils.xml.textToDom(state).textContent
+        : state;
+    this.valueLoaded = this.getValue() === saved;
+  }
+
+  fromXml(element: Element) {
+    super.fromXml(element);
+    this.valueLoaded = this.getValue() === element.textContent;
+  }
+
+  init() {
+    super.init();
+    this.takeLevelDefault();
+  }
+
+  /** Starts the field on the level's default image, unless a saved value
+      was loaded into it. */
+  takeLevelDefault() {
+    if (!this.valueLoaded) {
+      this.applyLevelDefault();
+    }
+  }
+
+  /**
+   * After the image list changed: a value the list lost gives way to the
+   * level default, else the first option; a kept value refreshes its
+   * thumbnail.
+   */
+  followList() {
+    const options = this.getOptions(false);
+    if (options.some(([, value]) => value === this.getValue())) {
+      this.refreshSelectedOption();
       return;
     }
-    const url =
-      (kind === 'background'
-        ? undefined
-        : getTrimmedThumbnail(animation.name)) ||
-      animation.sourceUrl ||
-      animationSourceUrl(key, animation, state.pageConstants?.channelId);
-    results.push([url, `"${animation.name}"`]);
-  });
-  return results.length ? results : EMPTY_IMAGE_OPTION;
+    this.valueLoaded = false;
+    this.setValue(options[0][1]);
+    this.applyLevelDefault();
+    this.forceRerender();
+  }
+
+  private applyLevelDefault() {
+    const block = this.getSourceBlock();
+    if (!block) {
+      return;
+    }
+    const state = getStore().getState();
+    const name = defaultImageName(
+      state.animationList,
+      state.lab?.levelProperties?.imageRoleDefaults,
+      IMAGE_TYPE_OF[this.kind],
+      slotOf(block)
+    );
+    if (name) {
+      this.setValue(`"${name}"`);
+    }
+  }
 }
 
 function animationDropdown(
   kind: AnimationKind,
-  Ctor: typeof CdoFieldAnimationDropdown = CdoFieldAnimationDropdown
-): CdoFieldAnimationDropdown {
-  return new Ctor(
-    () => animationOptions(kind),
+  Ctor: typeof Lab2AnimationDropdown = Lab2AnimationDropdown
+): Lab2AnimationDropdown {
+  // The constructor asks for options before the field exists.
+  const made: {field?: Lab2AnimationDropdown} = {};
+  const field: Lab2AnimationDropdown = new Ctor(
+    () =>
+      animationOptions(
+        kind,
+        kind === 'costume' &&
+          made.field?.getSourceBlock()?.getParent()?.type ===
+            TOUCHING_BLOCK_TYPE
+      ),
     THUMBNAIL_SIZE[kind],
     THUMBNAIL_SIZE[kind],
-    MAKE_IMAGE_BUTTONS
+    undefined
   );
+  made.field = field;
+  field.kind = kind;
+  return field;
 }
 
 // The classic costumePicker/backgroundPicker input types, with lab2's empty
-// state and Images-tab button. (The classic animation-mode buttons don't
+// state. (The classic animation-mode buttons don't
 // apply here — this lab has no AnimationTab.)
 export function animationPicker(kind: AnimationKind) {
   return {
@@ -118,40 +238,73 @@ export function animationPicker(kind: AnimationKind) {
         .appendField(animationDropdown(kind), inputConfig.name);
     },
     generateCode(block: BlocklyCore.Block, arg: {name: string}) {
-      return block.getFieldValue(arg.name);
+      // Registers the name for the scene preload's reference set.
+      return noteImageFieldValue(block.getFieldValue(arg.name));
     },
   };
 }
 
 // Registered field types (see setup.ts) so JSON block definitions get the
 // same dropdowns.
-export class CostumeField extends CdoFieldAnimationDropdown {
+export class CostumeField extends Lab2AnimationDropdown {
   static fromJson(_options: BlocklyCore.FieldConfig) {
     return animationDropdown('costume', CostumeField);
   }
 }
 
-export class BlockImageField extends CdoFieldAnimationDropdown {
+export class BlockImageField extends Lab2AnimationDropdown {
   static fromJson(_options: BlocklyCore.FieldConfig) {
     return animationDropdown('block', BlockImageField);
   }
 }
 
+const imageDropdownsOn = (
+  workspace: BlocklyCore.Workspace
+): Lab2AnimationDropdown[] =>
+  workspace
+    .getAllBlocks(false)
+    .flatMap(block => block.inputList)
+    .flatMap(input => input.fieldRow)
+    .filter(
+      (field): field is Lab2AnimationDropdown =>
+        field instanceof Lab2AnimationDropdown
+    );
+
 /**
- * Refresh every costume dropdown's thumbnail, so blocks rendered before an
- * image was trimmed pick up the trim.
+ * Starts every image dropdown of a workspace that is never shown on the
+ * level's default image. Blockly calls a field's `init` only on a workspace
+ * it draws, so on any other workspace the dropdowns would stay on the
+ * newest image.
+ */
+export function takeLevelDefaults(workspace: BlocklyCore.Workspace): void {
+  imageDropdownsOn(workspace).forEach(field => field.takeLevelDefault());
+}
+
+/**
+ * Refresh every image dropdown against the current list: thumbnails that
+ * landed after a block rendered, and values whose image is gone. The
+ * flyout's blocks too: a flyout-only toolbox builds them at injection,
+ * before any image has loaded.
  */
 export function refreshAnimationDropdownThumbnails(): void {
-  const workspace = Blockly.getMainWorkspace?.();
+  const workspace: BlocklyCore.WorkspaceSvg | undefined =
+    Blockly.getMainWorkspace?.();
   if (!workspace) {
     return;
   }
-  workspace.getAllBlocks(false).forEach((block: BlocklyCore.Block) => {
-    block.inputList.forEach(input => {
-      input.fieldRow.forEach(field => {
-        if (field instanceof CdoFieldAnimationDropdown) {
-          field.refreshSelectedOption();
-        }
+  const flyouts = [workspace.getFlyout(), workspace.getToolbox()?.getFlyout()];
+  const workspaces = [
+    workspace,
+    ...flyouts.map(flyout => flyout?.getWorkspace()),
+  ];
+  workspaces.forEach(ws => {
+    ws?.getAllBlocks(false).forEach((block: BlocklyCore.Block) => {
+      block.inputList.forEach(input => {
+        input.fieldRow.forEach(field => {
+          if (field instanceof Lab2AnimationDropdown) {
+            field.followList();
+          }
+        });
       });
     });
   });

@@ -7,6 +7,10 @@ var ALLOWED_KEYS = new Set([
   'showNextHint',
   'ttsShortInstructionsUrl',
   'ttsLongInstructionsUrl',
+  'shortInstructionsUntranslated',
+  'longInstructionsUntranslated',
+  'ttsShortInstructionsOverride',
+  'ttsLongInstructionsOverride',
   'assetUrl',
   'canHaveFeedbackReviewState',
   'exampleSolutions',
@@ -87,7 +91,6 @@ var ALLOWED_KEYS = new Set([
   'aiModelId',
   'aiModelName',
   'isCurriculumLevel',
-  'recaptchaSiteKey',
 ]);
 
 const initialState = {

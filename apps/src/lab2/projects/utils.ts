@@ -1,4 +1,4 @@
-import {START_SOURCES} from '@cdo/apps/lab2/constants';
+import {START_SOURCES, TOOLBOX_BLOCKS} from '@cdo/apps/lab2/constants';
 import currentLocale from '@cdo/apps/util/currentLocale';
 import getScriptData, {hasScriptData} from '@cdo/apps/util/getScriptData';
 
@@ -15,6 +15,7 @@ export interface PartialAppOptions {
   isViewingExemplar: boolean;
   publicCaching: boolean;
   theme?: string;
+  isBuildingQuizQuestions: boolean;
 }
 
 /**
@@ -59,6 +60,17 @@ export function getIsStartMode() {
   return getAppOptionsEditBlocks() === START_SOURCES;
 }
 
+/** Whether a levelbuilder is editing the level's start sources, toolbox or
+    exemplar, rather than a student working in a project. */
+export function getIsLevelEditMode() {
+  const editBlocks = getAppOptionsEditBlocks();
+  return (
+    editBlocks === START_SOURCES ||
+    editBlocks === TOOLBOX_BLOCKS ||
+    !!getAppOptionsEditingExemplar()
+  );
+}
+
 /**
  * Returns the value of isEditingExemplar provided by App Options, if available.
  * This can be used to tell if we are currently editing exemplars.
@@ -67,6 +79,17 @@ export function getAppOptionsEditingExemplar(): boolean | undefined {
   if (hasScriptData('script[data-appoptions]')) {
     const appOptions = getScriptData('appoptions') as PartialAppOptions;
     return appOptions.isEditingExemplar;
+  }
+}
+
+/**
+ * Returns the value of isBuildingQuizQuestions provided by App Options, if
+ * available - set only on the quiz question-building page.
+ */
+export function getAppOptionsIsBuildingQuizQuestions(): boolean | undefined {
+  if (hasScriptData('script[data-appoptions]')) {
+    const appOptions = getScriptData('appoptions') as PartialAppOptions;
+    return appOptions.isBuildingQuizQuestions;
   }
 }
 

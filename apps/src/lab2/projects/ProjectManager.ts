@@ -38,6 +38,28 @@ import {SourcesStore} from './SourcesStore';
 
 const {reload} = require('@cdo/apps/utils');
 
+export interface PreparedSources {
+  sources: ProjectSources;
+  /** Set when the sources given have changes this save could not include.
+      The sources given stay pending, and another save is queued. */
+  incomplete?: boolean;
+}
+
+export type SourcesPreparer = (
+  sources: ProjectSources
+) => Promise<PreparedSources>;
+
+/** A project's saved sources and its sources waiting to be saved, when both
+    are certain (see getSettledSources). */
+export interface SettledSources {
+  /** The sources the server holds. */
+  saved: ProjectSources;
+  /** Newer sources waiting to be saved, if there are any. */
+  waiting?: ProjectSources;
+}
+
+export type SaveTrigger = 'autosave' | 'flush' | 'unload';
+
 export default class ProjectManager {
   private readonly channelId: string;
   private readonly sourcesStore: SourcesStore;
@@ -52,10 +74,22 @@ export default class ProjectManager {
   // Resolves when the save currently in flight finishes.
   private saveInFlight: Promise<void> | undefined;
   private saveQueued = false;
+  // When the last save succeeded, or undefined if none has yet.
+  private lastSuccessfulSaveTime: number | undefined;
   private saveSuccessListeners: ((channel: Channel) => void)[] = [];
   private saveNoopListeners: ((channel?: Channel) => void)[] = [];
   private saveFailListeners: ((error: Error) => void)[] = [];
   private saveStartListeners: (() => void)[] = [];
+  private sourcesPreparer: SourcesPreparer | undefined;
+  // Set when a save's sources preparer returns `incomplete`, so that another
+  // save follows when that save ends.
+  private saveAgainNeeded = false;
+  private sourcesSettledListeners: ((settled: SettledSources) => void)[] = [];
+  private savesInFlightCount = 0;
+  private restoringSources = false;
+  // Set while lastSource may not be what the server holds: a save that
+  // was reported as failed can still have been stored.
+  private savedSourcesUncertain = false;
   // The last source we saved or loaded, or undefined if we have not saved a source yet.
   private lastSource: string | undefined;
   // The next source to save, or undefined if we have no source to save.
@@ -179,15 +213,27 @@ export default class ProjectManager {
     }
     // Flush the enqueued save, if it exists, before restoring.
     await this.flushSave();
+    this.restoringSources = true;
     try {
-      await this.sourcesStore.restore(this.channelId, versionId);
+      try {
+        await this.sourcesStore.restore(this.channelId, versionId);
+      } catch (e) {
+        throw new Error('Error restoring sources', {cause: e});
+      }
+      // Now that we've restored to the previous version, loading sources
+      // will load the newly-restored version.
+      const sources = await this.loadAndStoreSources();
+      return sources;
     } catch (e) {
-      throw new Error('Error restoring sources', {cause: e});
+      // lastSource may not be what the server holds: a restore reported as
+      // failed can still have been stored, and when the load after a restore
+      // fails, lastSource is still the older version.
+      this.savedSourcesUncertain = true;
+      throw e;
+    } finally {
+      this.restoringSources = false;
+      this.executeSourcesSettledListeners();
     }
-    // Now that we've restored to the previous version, loading sources
-    // will load the newly-restored version.
-    const sources = await this.loadAndStoreSources();
-    return sources;
   }
 
   /**
@@ -244,6 +290,7 @@ export default class ProjectManager {
    * @param sources ProjectSources: the source to save.
    * @param forceSave boolean: if the save should happen immediately
    * @param forceNewVersion boolean: if the save should create a new version
+   * @param trigger SaveTrigger: what started this save, reported with failures.
    * @returns a promise that resolves to a Response. If the save is successful, the response
    * will be empty, otherwise it will contain failure information.
    */
@@ -251,7 +298,8 @@ export default class ProjectManager {
     sources: ProjectSources,
     forceSave = false,
     forceNewVersion = false,
-    skipSourcesChangedCheck = false
+    skipSourcesChangedCheck = false,
+    trigger: SaveTrigger = 'autosave'
   ) {
     if (this.destroyed) {
       // If we have already been destroyed, don't attempt to save.
@@ -262,7 +310,8 @@ export default class ProjectManager {
     return await this.enqueueSaveOrSave(
       forceSave,
       forceNewVersion,
-      skipSourcesChangedCheck
+      skipSourcesChangedCheck,
+      trigger
     );
   }
 
@@ -273,13 +322,18 @@ export default class ProjectManager {
    * @returns a promise that resolves to a Response. If the save is successful, the response
    * will be empty, otherwise it will contain failure information.
    */
-  async flushSave(forceNewVersion = false) {
+  async flushSave(forceNewVersion = false, trigger: SaveTrigger = 'flush') {
     if (this.destroyed) {
       // If we have already been destroyed, don't attempt to save.
       this.resetSaveState();
       return this.getNoopResponseAndSendSaveNoopEvent();
     }
-    return await this.enqueueSaveOrSave(/* forceSave */ true, forceNewVersion);
+    return await this.enqueueSaveOrSave(
+      /* forceSave */ true,
+      forceNewVersion,
+      /* skipSourcesChangedCheck */ false,
+      trigger
+    );
   }
 
   /**
@@ -360,6 +414,28 @@ export default class ProjectManager {
     this.channelsStore.redirectToRemix(this.lastChannel);
   }
 
+  /** Saves what is unsaved, then leaves for a remix of the project. A save
+      that fails is thrown instead, since the remix would miss the student's
+      latest work; the save reports failure only through its listeners. */
+  async saveAndRemix() {
+    let failure: Error | undefined;
+    const noteFailure = (error: Error) => {
+      failure = error;
+    };
+    this.saveFailListeners.push(noteFailure);
+    try {
+      await this.flushSave();
+    } finally {
+      this.saveFailListeners = this.saveFailListeners.filter(
+        listener => listener !== noteFailure
+      );
+    }
+    if (failure) {
+      throw new Error('The save before the remix failed', {cause: failure});
+    }
+    this.redirectToRemix();
+  }
+
   redirectToView() {
     this.throwErrorIfDestroyed('redirectToView');
     if (!this.lastChannel || !this.lastChannel.projectType) {
@@ -400,6 +476,72 @@ export default class ProjectManager {
 
   addSaveFailListener(listener: (error: Error) => void) {
     this.saveFailListeners.push(listener);
+  }
+
+  /**
+   * Sets the step that a save runs on its sources just before writing them,
+   * for a lab that stores part of a project elsewhere first, such as image
+   * files. The save writes the sources the step returns, or nothing when the
+   * step reports them `incomplete` and they are already saved. A step that
+   * throws fails the save. A manager has one step: setting another replaces
+   * it. The step runs only in a save whose sources have changed, so a lab
+   * with something to store must change the sources to have it run.
+   */
+  setSourcesPreparer(preparer: SourcesPreparer | undefined) {
+    this.sourcesPreparer = preparer;
+  }
+
+  hasSourcesPreparer(): boolean {
+    return !!this.sourcesPreparer;
+  }
+
+  /**
+   * The sources the server holds for this project and the sources waiting
+   * to be saved, or undefined while the manager cannot be sure what the
+   * server holds. A save or a restore reported as failed can still have been
+   * stored, so this stays undefined after one until a sources save succeeds
+   * or the latest sources are loaded. A lab that sets the saved sources
+   * itself with setLastSource must pass the sources the server holds.
+   */
+  getSettledSources(): SettledSources | undefined {
+    if (
+      this.destroyed ||
+      this.savesInFlightCount > 0 ||
+      this.restoringSources ||
+      this.savedSourcesUncertain ||
+      this.lastSource === undefined
+    ) {
+      return undefined;
+    }
+    return {
+      saved: JSON.parse(this.lastSource) as ProjectSources,
+      waiting: this.sourcesToSave,
+    };
+  }
+
+  /**
+   * Adds a listener called with the settled sources each time a save or a
+   * restore finishes and leaves them certain (see getSettledSources).
+   */
+  addSourcesSettledListener(listener: (settled: SettledSources) => void) {
+    this.sourcesSettledListeners.push(listener);
+  }
+
+  private executeSourcesSettledListeners() {
+    const settled = this.getSettledSources();
+    if (!settled) {
+      return;
+    }
+    this.sourcesSettledListeners.forEach(listener => {
+      try {
+        listener(settled);
+      } catch (error) {
+        this.metricsReporter.logError(
+          'Error in a sources settled listener',
+          error as Error
+        );
+      }
+    });
   }
 
   addSaveStartListener(listener: () => void) {
@@ -525,12 +667,14 @@ export default class ProjectManager {
    * save succeeded.
    * @param forceNewVersion boolean: If the save should create a new version.
    * @param skipSourcesChangedCheck boolean: If true, we will save the source even if it has not changed.
+   * @param trigger SaveTrigger: what started this save, reported with failures.
    * @returns a Promise<void> that resolves when the save is complete or when the save fails.
    * Listeners are notified of save status throughout the process.
    */
   private async saveHelper(
     forceNewVersion: boolean,
-    skipSourcesChangedCheck: boolean
+    skipSourcesChangedCheck: boolean,
+    trigger: SaveTrigger
   ): Promise<void> {
     // We can't save without a last channel or last source.
     // We also know we don't need to save if we have no sources to save, no pending
@@ -570,12 +714,37 @@ export default class ProjectManager {
       this.executeSaveNoopListeners(this.lastChannel);
       return;
     }
-    // Only save the source if it has changed or we are skipping the changed check.
+    // The sources written, which a sources preparer may have changed.
+    let sourcesSaved = sourcesBeingSaved;
+    let incomplete = false;
     if (sourcesBeingSaved && (sourceChanged || skipSourcesChangedCheck)) {
       try {
+        const prepared = this.sourcesPreparer
+          ? await this.sourcesPreparer(sourcesBeingSaved)
+          : {sources: sourcesBeingSaved};
+        sourcesSaved = prepared.sources;
+        incomplete = !!prepared.incomplete;
+        if (incomplete) {
+          this.saveAgainNeeded = true;
+        }
+        if (
+          incomplete &&
+          !skipSourcesChangedCheck &&
+          !channelChanged &&
+          !this.channelSaveNeeded &&
+          !this.savedSourcesUncertain &&
+          JSON.stringify(prepared.sources) === this.lastSource
+        ) {
+          // The prepared sources match what is already saved, so nothing is
+          // written. The part the preparer left out is tried again by the
+          // save that follows this one.
+          this.saveInProgress = false;
+          this.executeSaveNoopListeners(this.lastChannel);
+          return;
+        }
         await this.sourcesStore.save(
           this.channelId,
-          sourcesBeingSaved,
+          prepared.sources,
           this.lastChannel.projectType,
           forceNewVersion || this.getForceNewVersion()
         );
@@ -590,10 +759,18 @@ export default class ProjectManager {
         } else {
           errorToReport = new Error('Unknown error occurred');
         }
-        this.onSaveFail('Error saving sources', errorToReport, 'sources');
+        this.savedSourcesUncertain = true;
+        this.onSaveFail(
+          'Error saving sources',
+          errorToReport,
+          'sources',
+          trigger,
+          sourcesBeingSaved
+        );
         return;
       }
-      this.lastSource = JSON.stringify(sourcesBeingSaved);
+      this.lastSource = JSON.stringify(sourcesSaved);
+      this.savedSourcesUncertain = false;
 
       // If we created a new version (not replacing existing), then we reset the forceNewVersion to false.
       if (forceNewVersion || this.getForceNewVersion()) {
@@ -623,10 +800,10 @@ export default class ProjectManager {
       // If the sources contain a labConfig entry, then also save this to the
       // channel, which means that the labConfig entry will also be saved in the
       // Project model in the database, specifically inside the value field JSON.
-      if (sourcesBeingSaved?.labConfig) {
+      if (sourcesSaved?.labConfig) {
         channelUpdate = {
           ...channelUpdate,
-          labConfig: sourcesBeingSaved.labConfig,
+          labConfig: sourcesSaved.labConfig,
         };
       }
 
@@ -646,7 +823,12 @@ export default class ProjectManager {
         // they carry them along.
         this.pendingChannelUpdates ??= channelUpdatesBeingSaved;
         this.channelSaveNeeded = true;
-        this.onSaveFail('Error saving channel', error as Error, 'channel');
+        this.onSaveFail(
+          'Error saving channel',
+          error as Error,
+          'channel',
+          trigger
+        );
         return;
       }
       const channelSaveResponse = await channelResponse.json();
@@ -656,7 +838,7 @@ export default class ProjectManager {
 
     this.saveInProgress = false;
     // Anything that changed while we were saving stays pending for the next save.
-    if (this.sourcesToSave === sourcesBeingSaved) {
+    if (this.sourcesToSave === sourcesBeingSaved && !incomplete) {
       this.sourcesToSave = undefined;
     }
     if (this.pendingChannelUpdates === channelUpdatesBeingSaved) {
@@ -664,10 +846,17 @@ export default class ProjectManager {
     }
     this.executeSaveSuccessListeners(this.lastChannel);
     this.initialSaveComplete = true;
+    this.lastSuccessfulSaveTime = Date.now();
     this.metricsReporter.publishMetric('Lab2.ProjectSaveSuccess', 1, 'Count');
   }
 
-  private onSaveFail(errorMessage: string, error: Error, type: string) {
+  private onSaveFail(
+    errorMessage: string,
+    error: Error,
+    type: string,
+    trigger: SaveTrigger,
+    sources?: ProjectSources
+  ) {
     this.saveInProgress = false;
     this.executeSaveFailListeners(error);
     if (error.message.includes('409') || error.message.includes('401')) {
@@ -698,14 +887,31 @@ export default class ProjectManager {
       // Otherwise, we log the error, including the message as details.
       this.metricsReporter.logError(errorMessage, error, {
         message: error.message,
+        saveTrigger: trigger,
+        visibilityState: document.visibilityState,
+        navigatorOnline: navigator.onLine,
+        msSinceLastSuccessfulSave: this.lastSuccessfulSaveTime
+          ? Date.now() - this.lastSuccessfulSaveTime
+          : undefined,
+        payloadBytes: sources
+          ? ProjectManager.payloadBytes(sources)
+          : undefined,
       });
       this.metricsReporter.publishMetric(
         'Lab2.ProjectSaveFailure',
         1,
         'Count',
-        [{name: 'SaveType', value: type}]
+        [
+          {name: 'SaveType', value: type},
+          {name: 'SaveTrigger', value: trigger},
+        ]
       );
     }
+  }
+
+  // Returns the size of the save payload on the wire.
+  private static payloadBytes(sources: ProjectSources): number {
+    return new TextEncoder().encode(JSON.stringify(sources)).length;
   }
 
   private canSave(forceSave: boolean): boolean {
@@ -722,23 +928,59 @@ export default class ProjectManager {
   }
 
   /**
+   * Start the queued save once the save in flight, if any, has finished, so
+   * an older save is never stored after a newer one.
+   */
+  private runQueuedSave(
+    forceNewVersion: boolean,
+    skipSourcesChangedCheck: boolean,
+    trigger: SaveTrigger
+  ): void {
+    // Another save has taken the queued save's place.
+    if (this.destroyed || !this.saveQueued) {
+      return;
+    }
+    if (this.saveInProgress && this.saveInFlight) {
+      void this.saveInFlight.then(() =>
+        this.runQueuedSave(forceNewVersion, skipSourcesChangedCheck, trigger)
+      );
+      return;
+    }
+    this.runSave(forceNewVersion, skipSourcesChangedCheck, trigger);
+  }
+
+  /**
    * Start a save, tracking it so a later force save can wait for it to finish.
    * @returns the save promise, which rejects only on an unexpected failure;
    * saveHelper reports the failures it expects to its listeners itself.
    */
   private runSave(
     forceNewVersion: boolean,
-    skipSourcesChangedCheck: boolean
+    skipSourcesChangedCheck: boolean,
+    trigger: SaveTrigger
   ): Promise<void> {
+    this.savesInFlightCount++;
     const save = this.saveHelper(
       forceNewVersion,
-      skipSourcesChangedCheck
-    ).catch(error => {
-      // An unexpected throw would otherwise leave saveInProgress set and wedge
-      // every later save.
-      this.saveInProgress = false;
-      throw error;
-    });
+      skipSourcesChangedCheck,
+      trigger
+    )
+      .catch(error => {
+        // An unexpected throw would otherwise leave saveInProgress set and wedge
+        // every later save.
+        this.saveInProgress = false;
+        throw error;
+      })
+      .finally(() => {
+        this.savesInFlightCount--;
+        this.executeSourcesSettledListeners();
+        if (this.saveAgainNeeded) {
+          this.saveAgainNeeded = false;
+          if (!this.destroyed) {
+            void this.enqueueSaveOrSave(false, false).catch(() => undefined);
+          }
+        }
+      });
     this.saveInFlight = save.catch(() => undefined);
     return save;
   }
@@ -768,7 +1010,8 @@ export default class ProjectManager {
   private async enqueueSaveOrSave(
     forceSave: boolean,
     forceNewVersion: boolean,
-    skipSourcesChangedCheck: boolean = false
+    skipSourcesChangedCheck: boolean = false,
+    trigger: SaveTrigger = 'autosave'
   ) {
     if (forceSave) {
       // A force save must land before we return, so wait out any save already in
@@ -785,7 +1028,11 @@ export default class ProjectManager {
         this.saveQueued = true;
         this.currentTimeoutId = window.setTimeout(
           () => {
-            this.runSave(forceNewVersion, skipSourcesChangedCheck);
+            this.runQueuedSave(
+              forceNewVersion,
+              skipSourcesChangedCheck,
+              trigger
+            );
           },
           this.nextSaveTime ? this.nextSaveTime - Date.now() : this.saveInterval
         );
@@ -800,7 +1047,11 @@ export default class ProjectManager {
     } else {
       // if we can save immediately, initiate a save now. This is an async
       // request.
-      return await this.runSave(forceNewVersion, skipSourcesChangedCheck);
+      return await this.runSave(
+        forceNewVersion,
+        skipSourcesChangedCheck,
+        trigger
+      );
     }
   }
 
@@ -887,6 +1138,9 @@ export default class ProjectManager {
   private async loadAndStoreSources(versionId?: string) {
     const sources = await this.loadSources(versionId);
     this.lastSource = JSON.stringify(sources);
+    if (versionId === undefined) {
+      this.savedSourcesUncertain = false;
+    }
     return sources;
   }
 

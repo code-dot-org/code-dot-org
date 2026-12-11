@@ -389,6 +389,22 @@ describe('teacherSectionsRedux', () => {
       });
     });
 
+    it('keeps existing sections in the order when adding one section', () => {
+      const existing = sections.filter(section => section.id !== 307);
+      const state = reducer(
+        startState,
+        setSections(existing, false, [13, 12, 11])
+      );
+      const nextState = reducer(
+        state,
+        setSections(
+          sections.filter(section => section.id === 307),
+          false
+        )
+      );
+      assert.deepEqual(nextState.sectionOrder, [307, 13, 12, 11]);
+    });
+
     it('does not throw if we set the same data twice', () => {
       const action = setSections(sections);
       const nextState = reducer(startState, action);
@@ -617,7 +633,10 @@ describe('teacherSectionsRedux', () => {
         avatar_color: 1,
         avatar_emoji: 1,
         assignedAiChatToolsDependency: undefined,
+        assignedRequiredInaccessibleAiModels: undefined,
         aiChatAccessLevel: undefined,
+        aiChallengeEnabled: undefined,
+        lessonTutorAvailable: undefined,
       });
     });
   });
@@ -976,7 +995,10 @@ describe('teacherSectionsRedux', () => {
           avatar_color: undefined,
           avatar_emoji: undefined,
           assignedAiChatToolsDependency: undefined,
+          assignedRequiredInaccessibleAiModels: undefined,
           aiChatAccessLevel: undefined,
+          aiChallengeEnabled: undefined,
+          lessonTutorAvailable: undefined,
         },
       });
     });
@@ -1612,6 +1634,8 @@ describe('teacherSectionsRedux', () => {
       store.dispatch(setRosterProvider(OAuthSectionTypes.google_classroom));
     const withClever = () =>
       store.dispatch(setRosterProvider(OAuthSectionTypes.clever));
+    const withClasslink = () =>
+      store.dispatch(setRosterProvider(OAuthSectionTypes.classlink));
 
     it('immediately clears the classroom list', () => {
       withGoogle();
@@ -1657,6 +1681,60 @@ describe('teacherSectionsRedux', () => {
       );
 
       return expect(promise).to.be.fulfilled;
+    });
+
+    // ClassLink posts rather than gets, because importing mutates a section
+    // and a GET would skip Rails CSRF verification. It goes through
+    // HttpClient (fetch), which sinon.fakeServer does not intercept, so the
+    // request is asserted on the stub rather than on server.requests.
+    it('posts to the ClassLink api with the authenticity token', () => {
+      withClasslink();
+      const postStub = sinon.stub(HttpClient, 'post').resolves({
+        json: () => Promise.resolve({id: 42}),
+      });
+
+      const promise = store.dispatch(
+        importOrUpdateRoster(TEST_COURSE_ID, TEST_COURSE_NAME)
+      );
+
+      return expect(promise).to.be.fulfilled.then(() => {
+        expect(postStub).to.have.been.calledOnce;
+        const [url, body, useAuthenticityToken, headers] =
+          postStub.firstCall.args;
+        expect(url).to.equal('/dashboardapi/import_classlink_classroom');
+        expect(JSON.parse(body)).to.deep.equal({
+          courseId: TEST_COURSE_ID,
+          courseName: TEST_COURSE_NAME,
+        });
+        expect(useAuthenticityToken).to.be.true;
+        expect(headers).to.deep.equal({'Content-Type': 'application/json'});
+        // No GET was issued for the import itself.
+        expect(
+          server.requests.filter(request =>
+            request.url.includes('import_classlink_classroom')
+          )
+        ).to.have.length(0);
+
+        postStub.restore();
+      });
+    });
+
+    it('completes the success flow for ClassLink', () => {
+      withClasslink();
+      const postStub = sinon.stub(HttpClient, 'post').resolves({
+        json: () => Promise.resolve({id: 42}),
+      });
+      store.dispatch({type: IMPORT_ROSTER_FLOW_BEGIN});
+      expect(isRosterDialogOpen(getState())).to.be.true;
+
+      const promise = store.dispatch(
+        importOrUpdateRoster(TEST_COURSE_ID, TEST_COURSE_NAME)
+      );
+
+      return expect(promise).to.be.fulfilled.then(() => {
+        expect(isRosterDialogOpen(getState())).to.be.false;
+        postStub.restore();
+      });
     });
 
     it('closes the dialog on success', () => {
@@ -1988,19 +2066,11 @@ describe('teacherSectionsRedux', () => {
       assert.deepEqual(newState.sectionOrder, orderedSections);
     });
 
-    it('saves the order of sections to the BE if order is different', () => {
+    it('reconciles the order with the sections without saving it', () => {
       const state = reducer(initialState, setSections(sections));
       const orderedSections = [11, 12, 13];
-      const newState = reducer(state, setSectionOrder(orderedSections, true));
+      const newState = reducer(state, setSectionOrder(orderedSections));
       assert.deepEqual(newState.sectionOrder, [307, ...orderedSections]);
-      expect(putSpy).to.be.called.once;
-    });
-
-    it('does not save the order of sections to the BE if order is the same', () => {
-      const state = reducer(initialState, setSections(sections));
-      const orderedSections = [11, 12, 13, 307];
-      const newState = reducer(state, setSectionOrder(orderedSections, true));
-      assert.deepEqual(newState.sectionOrder, orderedSections);
       expect(putSpy).not.to.be.called;
     });
   });

@@ -2,34 +2,37 @@ import {
   Button as MuiButton,
   ButtonProps as MuiButtonProps,
 } from '@mui/material';
+import classNames from 'classnames';
 import React from 'react';
 
 import WithConditionalTooltip from '@cdo/apps/codebridge/components/WithConditionalTooltip';
-import continueOrFinishLesson from '@cdo/apps/lab2/progress/continueOrFinishLesson';
-import {useAppDispatch} from '@cdo/apps/util/reduxHooks';
+import {ButtonColor} from '@cdo/apps/lab2/views/components/buttonColor';
 
+import {instructionsContinueButtonElementId} from './ResourcePanel/constants';
+
+import colorStyles from '@cdo/apps/lab2/views/components/button-color.module.scss';
 import moduleStyles from '@cdo/apps/lab2/views/components/Instructions/instructions.module.scss';
 
 type ContinueButtonProps = Omit<MuiButtonProps, 'onClick'> & {
   tooltipMessage?: string;
   hideIfDisabled?: boolean;
-  onContinue?: () => void;
+  buttonColor?: ButtonColor;
+  onContinue: () => void;
 };
 
 /**
- * Displays the 'Continue' or 'Finish' button that advances to the next level or finishes the progression unless
- * hidden is true.
+ * Displays the 'Continue' or 'Finish' button unless hidden is true.
  */
 const ContinueButton: React.FC<ContinueButtonProps> = ({
   tooltipMessage,
   hideIfDisabled,
+  buttonColor = 'primary',
   disabled,
   onContinue,
   children,
+  className,
   ...buttonProps
 }) => {
-  const dispatch = useAppDispatch();
-
   // Show tooltip when button is disabled AND we have a message.
   const shouldShowTooltip = !!disabled && !!tooltipMessage;
 
@@ -42,10 +45,8 @@ const ContinueButton: React.FC<ContinueButtonProps> = ({
       <WithConditionalTooltip
         showTooltip={shouldShowTooltip}
         tooltipProps={{
-          text: tooltipMessage || '',
-          direction: 'onTop',
-          tooltipId: 'continue-button-tooltip',
-          size: 'xs',
+          title: tooltipMessage || '',
+          id: 'continue-button-tooltip',
         }}
       >
         <MuiButton
@@ -53,11 +54,12 @@ const ContinueButton: React.FC<ContinueButtonProps> = ({
           color="primary"
           size="small"
           type="button"
-          id="instructions-continue-button"
-          onClick={() => {
-            onContinue?.();
-            dispatch(continueOrFinishLesson());
-          }}
+          id={instructionsContinueButtonElementId}
+          className={classNames(
+            className,
+            buttonColor === 'success' && colorStyles.success
+          )}
+          onClick={onContinue}
           disabled={disabled}
           {...buttonProps}
         >

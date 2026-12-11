@@ -88,6 +88,8 @@ class CourseOffering < ApplicationRecord
     'K5 Workshops': 'https://code.org/professional-development-workshops',
     '6-12 Workshops': 'https://code.org/apply',
   }
+  # Default for the DCDO flag curriculum-quick-assign-recs-keys.
+  QUICK_ASSIGN_RECOMMENDED_KEYS = %w[ai-foundations-year1 ai-discoveries k5-ai-data].freeze
 
   # Subdirectory paths for course offering files, relative to root_path
   COURSE_OFFERING_DIRECTORY = 'config/course_offerings'
@@ -245,6 +247,14 @@ class CourseOffering < ApplicationRecord
     all_course_offerings.select {|co| co.assignable? && co.any_version_is_in_published_state? && co.get_participant_audience == 'student'}
   end
 
+  # Keys missing from the catalog's offerings are dropped, so an invalid key in the DCDO flag
+  #  hides just that one card, instead of breaking the wholelist.
+  def self.quick_assign_recommended_course_offerings
+    keys = DCDO.get('curriculum-quick-assign-recs-keys', QUICK_ASSIGN_RECOMMENDED_KEYS)
+    offerings_by_key = assignable_published_for_students_course_offerings.index_by(&:key)
+    Array(keys).filter_map {|key| offerings_by_key[key]}
+  end
+
   def self.assignable_course_offerings(user)
     all_course_offerings.select {|co| co.can_be_assigned?(user)}
   end
@@ -322,7 +332,6 @@ class CourseOffering < ApplicationRecord
       {
         id: id,
         display_name: any_versions_launched? ? localized_display_name : localized_display_name + ' *',
-        is_featured: is_featured?,
         participant_audience: course_versions.first.content_root.participant_audience,
         course_versions: course_versions.select {|cv| cv.course_assignable?(user)}.map {|cv| cv.summarize_for_assignment_dropdown(user, locale_code)}.to_h
       }
@@ -545,8 +554,7 @@ class CourseOffering < ApplicationRecord
   end
 
   # AI Foundations (AIF) and AI Discovery (AID) are the AI-focused student
-  # curricula. Used to scope AI-specific features (e.g. the lesson tutor) to
-  # these initiatives.
+  # curricula.
   def ai_initiative?
     [
       Curriculum::SharedCourseConstants::COURSE_OFFERING_MARKETING_INITIATIVES.aif,

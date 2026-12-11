@@ -1,10 +1,11 @@
-import Alert from '@code-dot-org/component-library/alert';
 import classNames from 'classnames';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 
 import {getCurrentLevel} from '@cdo/apps/code-studio/progressReduxSelectors';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 import {LevelStatus} from '@cdo/generated-scripts/sharedConstants';
+
+import BannerAlert from '../bannerAlert';
 
 import moduleStyles from './teacherViewingStudentProjectAlert.module.scss';
 
@@ -13,11 +14,14 @@ type TeacherViewingStudentProjectAlertProps = {
   inWorkspaceContainer?: boolean;
   /** Optional custom className */
   className?: string;
+  /** Replaces the default message which is based on the student's progress status for the level. */
+  getAlertText?: (studentName: string | undefined) => React.ReactElement;
+  type?: 'info' | 'warning';
 };
 
 const TeacherViewingStudentProjectAlert: React.FC<
   TeacherViewingStudentProjectAlertProps
-> = ({inWorkspaceContainer, className}) => {
+> = ({inWorkspaceContainer, className, getAlertText, type = 'info'}) => {
   // Get the user ID of the student whose project is being viewed.
   const viewAsUserId = useAppSelector(state => state.progress.viewAsUserId);
 
@@ -65,7 +69,9 @@ const TeacherViewingStudentProjectAlert: React.FC<
   }, [viewAsUserId, studentsInSection]);
 
   // Show a generic message while loading to avoid toggling stale status.
-  const alertText = isLoadingLevelProgress ? (
+  const alertText = getAlertText ? (
+    getAlertText(selectedStudentName)
+  ) : isLoadingLevelProgress ? (
     <>
       Loading <strong>{selectedStudentName ?? 'student'}'s</strong> project...
     </>
@@ -82,14 +88,16 @@ const TeacherViewingStudentProjectAlert: React.FC<
   );
 
   return (
-    <Alert
+    <BannerAlert
+      inWorkspaceContainer={inWorkspaceContainer}
       className={classNames(
-        inWorkspaceContainer && moduleStyles.inWorkspaceContainer,
+        inWorkspaceContainer &&
+          type === 'warning' &&
+          moduleStyles.warningBorder,
         className
       )}
       text={alertText}
-      type="info"
-      size="xs"
+      type={type}
     />
   );
 };

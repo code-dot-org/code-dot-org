@@ -61,7 +61,8 @@ Given(/^I create a workshop under the regional partner named "([^"]+)"$/) do |pa
   require_rails_env
 
   regional_partner = RegionalPartner.find_by(name: partner_name, is_active: true)
-  FactoryBot.create(:summer_workshop, regional_partner_id: regional_partner.id)
+  workshop = FactoryBot.create(:summer_workshop, regional_partner_id: regional_partner.id)
+  track_record_for_deletion('Pd::Workshop', workshop.id)
 end
 
 Given(/^I delete the workshop$/) do
@@ -261,13 +262,13 @@ end
 
 Given 'I start a self-paced PL course' do
   steps <<~GHERKIN
-    Given I am on "http://studio.code.org/courses/alltheselfpacedplthings/units/1/lessons/1/levels/1"
+    Given I am on "http://studio.code.org/courses/ui-test-instructor-in-training/units/1/lessons/1/levels/1"
     And I wait until element "a[title='Level 3 Lesson Instructor In Training Levels']" is visible
     Then I click selector "a[title='Level 3 Lesson Instructor In Training Levels']"
-    When I am on "http://studio.code.org/courses/alltheselfpacedplthings/units/1/lessons/1/levels/3"
+    When I am on "http://studio.code.org/courses/ui-test-instructor-in-training/units/1/lessons/1/levels/3"
     Then I wait until element "button:contains(Submit)" is visible
     When I click selector "button:contains(Submit)"
-    Then I wait until I am on "http://studio.code.org/courses/alltheselfpacedplthings/units/1/lessons/1/levels/4"
+    Then I wait until I am on "http://studio.code.org/courses/ui-test-instructor-in-training/units/1/lessons/1/levels/4"
     And I wait until element "button:contains(Submit)" is visible
   GHERKIN
 end

@@ -2,11 +2,11 @@ name 'pl-ai-101-V2-mod1-literacy-04b_2026'
 title 'title'
 description 'description here'
 display_name 'Middle School'
-bubble_choice_description 'Explore AI Literacy Skills with Middle School Examples'
+bubble_choice_description 'Explore Digital Fluency Skills with Middle School Examples'
 thumbnail_url 'https://images.code.org/fb5ace46113de21d9bf25ffc9c8ea365-Screenshot 2026-02-13 at 1.22.35 PM.png'
 
 markdown <<MARKDOWN
-# AI Literacy Skills, Middle School
+# AI Digital Fluency, Middle School
 
 <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; max-width:900px; margin:20px auto; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
 
@@ -52,7 +52,7 @@ Students understand, at an age-appropriate level, how AI systems learn from data
 <!-- Skill 4 -->
 <div style="background:#F7F4FC; border:1px solid #DDD6F3; border-radius:10px; padding:18px;">
 <div style="font-size:18px; font-weight:700; color:#7A6FA6; margin-bottom:10px;">
-✍️ 4. Use AI Responsibly
+✍️ 4. Direct AI with Purpose
 </div>
 <div style="font-size:15px; line-height:1.5; color:#555; margin-bottom:12px;">
 Students use AI to support their learning while maintaining ownership, effort, and judgment.

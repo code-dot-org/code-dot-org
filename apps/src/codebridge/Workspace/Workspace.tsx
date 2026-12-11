@@ -9,6 +9,7 @@ import {Typography} from '@mui/material';
 import classnames from 'classnames';
 import React, {useRef} from 'react';
 
+import AiTutorVersionAlert from '@cdo/apps/aiComponentLibrary/aiTutorVersionAlert/AiTutorVersionAlert';
 import {queryParams} from '@cdo/apps/code-studio/utils';
 import codebridgeI18n from '@cdo/apps/codebridge/locale';
 import {
@@ -30,6 +31,10 @@ import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 import HeaderButtons from './HeaderButtons';
 
 import moduleStyles from './workspace.module.scss';
+
+// The console carries the full reason the environment failed to set up.
+const CODE_ENVIRONMENT_ERROR_MESSAGE =
+  'We could not set up your environment. See the console for details.';
 
 interface WorkspaceProps {
   className?: string;
@@ -59,8 +64,17 @@ const Workspace: React.FunctionComponent<WorkspaceProps> = ({
   const projectTooLarge = useAppSelector(
     state => state.lab2Project.projectTooLarge
   );
+  const codeEnvironmentError = useAppSelector(
+    state => state.lab2System.codeEnvironmentError
+  );
   const showFileBrowser = useAppSelector(
     state => state.codebridgeWorkspace.showFileBrowser
+  );
+  const isAiTutorVersion = useAppSelector(
+    state => state.lab2Project.viewingAiTutorVersion
+  );
+  const aiTutorVersionFiles = useAppSelector(
+    state => state.lab2Project.aiTutorVersionFiles
   );
 
   return (
@@ -79,6 +93,10 @@ const Workspace: React.FunctionComponent<WorkspaceProps> = ({
         headerClassName={moduleStyles.workspaceHeader}
       >
         {!hideHeaders && <WorkspaceAlerts inWorkspaceContainer />}
+        {/* Labs that hide headers show this alert themselves. */}
+        {!hideHeaders && isAiTutorVersion && (
+          <AiTutorVersionAlert aiTutorVersionFiles={aiTutorVersionFiles} />
+        )}
         <div
           className={classnames(moduleStyles.workspaceWorkarea, {
             [moduleStyles.withFileBrowser]: showFileBrowser,
@@ -150,6 +168,9 @@ const Workspace: React.FunctionComponent<WorkspaceProps> = ({
 
             {projectTooLarge && (
               <Alert text={codebridgeI18n.projectTooLarge()} type={'danger'} />
+            )}
+            {codeEnvironmentError && (
+              <Alert text={CODE_ENVIRONMENT_ERROR_MESSAGE} type={'danger'} />
             )}
             {isWidgetView && (
               <Alert

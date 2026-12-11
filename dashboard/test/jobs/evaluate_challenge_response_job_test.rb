@@ -1,15 +1,15 @@
 require 'test_helper'
 
 class EvaluateChallengeResponseJobTest < ActiveJob::TestCase
-  let(:challenge) {create(:challenge, :with_rubric)}
+  let(:challenge) {create(:challenge)}
   let(:challenge_response) do
     create(:challenge_response, challenge:, student_text: 'It equals 4', is_final: true)
   end
 
   EVALUATION = {
-    'evaluations' => [
-      {'key' => 'accuracy', 'level' => 'meets', 'reasoning' => 'correct', 'evidence' => 'It equals 4'},
-    ],
+    'level' => 2,
+    'reasoning' => 'correct',
+    'evidence' => 'It equals 4',
     'student_feedback' => 'You explained your idea clearly. Next time, try showing your steps.',
   }.freeze
 
@@ -77,6 +77,34 @@ class EvaluateChallengeResponseJobTest < ActiveJob::TestCase
     _(challenge_response.reload.evaluation_status).must_equal 'profanity_violation'
   end
 
+  it 'records feedback_violation and stores no evaluation when the feedback has PII' do
+    stub_filters_pass
+    failure = ShareFailure.new(ShareFiltering::FailureType::EMAIL, 'kid@example.com')
+    ShareFiltering.stubs(:find_pii_failure).with(EVALUATION['student_feedback']).returns(failure)
+    stub_openai
+
+    EvaluateChallengeResponseJob.perform_now(challenge_response_id: challenge_response.id)
+
+    challenge_response.reload
+    _(challenge_response.evaluation_status).must_equal 'feedback_violation'
+    _(challenge_response.student_feedback).must_be_nil
+    _(challenge_response.evaluation_result).must_be_nil
+  end
+
+  it 'records feedback_violation and stores no evaluation when the feedback has profanity' do
+    stub_filters_pass
+    failure = ShareFailure.new(ShareFiltering::FailureType::PROFANITY, 'darn')
+    ShareFiltering.stubs(:find_profanity_failure).with(EVALUATION['student_feedback'], 'en').returns(failure)
+    stub_openai
+
+    EvaluateChallengeResponseJob.perform_now(challenge_response_id: challenge_response.id)
+
+    challenge_response.reload
+    _(challenge_response.evaluation_status).must_equal 'feedback_violation'
+    _(challenge_response.student_feedback).must_be_nil
+    _(challenge_response.evaluation_result).must_be_nil
+  end
+
   it 'records failure and raises when OpenAI returns a non-200' do
     stub_filters_pass
     stub_openai(code: 500)
@@ -90,7 +118,7 @@ class EvaluateChallengeResponseJobTest < ActiveJob::TestCase
 
   it 'records failure and raises when the challenge has no rubric' do
     stub_filters_pass
-    challenge.update!(rubric: nil)
+    challenge.update_column(:rubric, nil)
 
     _ do
       EvaluateChallengeResponseJob.perform_now(challenge_response_id: challenge_response.id)

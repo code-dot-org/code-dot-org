@@ -177,3 +177,27 @@
 .nav-tabs > li > a:hover {
   color: #555555;
 }
+
+/* Bootstrap's pressed .btn-primary is too close to the unpressed blue to tell apart. */
+#sort-toggle .btn.active,
+#sort-toggle .btn.active:hover,
+#sort-toggle .btn.active:focus {
+  background-color: #5b6770;
+  background-image: none;
+  border-color: #47525a;
+  color: #ffffff;
+}
+
+#finished {
+  margin-bottom: 10px;
+}
+
+#continue-button {
+  background-color: #ffa400;
+  border: 1px solid #ffa400;
+  color: white;
+  margin-left: 0;
+  margin-bottom: 10px;
+  margin-right: 10px;
+  text-align: center;
+}

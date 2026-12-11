@@ -10,7 +10,7 @@ import {
 import {SUGGESTED_PROMPTS_FOR_SELECTION} from '../predefinedPrompts';
 import {AiArtifact, ChatItem, ChatPrompt, ChatTextMessage} from '../types';
 
-import {AiDiffChatState} from './state';
+import {AiDiffChatState, DrawerRubric, HostedDrawerConfig} from './state';
 
 const initialState: AiDiffChatState = {
   chatIsOpen: false,
@@ -25,6 +25,9 @@ const initialState: AiDiffChatState = {
   artifact: undefined,
   artifactType: undefined,
   pendingArtifactMessage: undefined,
+  requestedNav: null,
+  hostedDrawerConfig: null,
+  drawerRubric: null,
 };
 
 const aiDiffChatSlice = createSlice({
@@ -73,6 +76,22 @@ const aiDiffChatSlice = createSlice({
     clearPendingArtifactMessage: state => {
       state.pendingArtifactMessage = undefined;
     },
+    openDrawerToNav: (state, action: PayloadAction<string>) => {
+      state.chatIsOpen = true;
+      state.requestedNav = action.payload;
+    },
+    clearRequestedNav: state => {
+      state.requestedNav = null;
+    },
+    setHostedDrawerConfig: (
+      state,
+      action: PayloadAction<HostedDrawerConfig>
+    ) => {
+      state.hostedDrawerConfig = action.payload;
+    },
+    setDrawerRubric: (state, action: PayloadAction<DrawerRubric | null>) => {
+      state.drawerRubric = action.payload;
+    },
   },
 });
 
@@ -95,4 +114,8 @@ export const {
   setArtifactType,
   setPendingArtifactMessage,
   clearPendingArtifactMessage,
+  openDrawerToNav,
+  clearRequestedNav,
+  setHostedDrawerConfig,
+  setDrawerRubric,
 } = aiDiffChatSlice.actions;

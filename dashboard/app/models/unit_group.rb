@@ -343,8 +343,13 @@ class UnitGroup < ApplicationRecord
     [Curriculum::SharedCourseConstants::PUBLISHED_STATE.preview, Curriculum::SharedCourseConstants::PUBLISHED_STATE.stable].include?(published_state)
   end
 
+  def sunsetting?
+    published_state == Curriculum::SharedCourseConstants::PUBLISHED_STATE.sunsetting
+  end
+
   def summarize(user = nil, for_edit: false, locale_code: nil)
     ActiveRecord::Base.connected_to(role: :reading) do
+      ai_chat_tools_dep = ai_chat_tools_dependency
       {
         name: name,
         id: id,
@@ -378,7 +383,10 @@ class UnitGroup < ApplicationRecord
         course_version_id: course_version&.id,
         course_path: link,
         course_offering_edit_path: for_edit && course_version&.course_offering ? edit_course_offering_path(course_version.course_offering.key) : nil,
-        ai_chat_tools_dependency: ai_chat_tools_dependency,
+        ai_chat_tools_dependency: ai_chat_tools_dep,
+        requires_inaccessible_ai_models:
+          ai_chat_tools_dep == SharedConstants::AI_CHAT_TOOLS_DEPENDENCY[:ESSENTIAL] &&
+            requires_inaccessible_ai_models?(user),
       }
     end
   end
@@ -641,6 +649,12 @@ class UnitGroup < ApplicationRecord
     course_version
   end
 
+  # Mirrors Unit#lesson_tutor_available?; true if any default unit has the flag.
+  def lesson_tutor_available?
+    return false if pl_course?
+    default_units.any?(&:tutor_plus_available?)
+  end
+
   def has_pilot_experiment?(user)
     return false unless pilot_experiment
     SingleUserExperiment.enabled?(user: user, experiment_name: pilot_experiment)
@@ -707,12 +721,20 @@ class UnitGroup < ApplicationRecord
     default_units.sum(&:duration_in_minutes)
   end
 
+  # Memoized for the same reason as Unit#has_ai_chat_tools?.
   def has_ai_chat_tools?
-    default_units.with_ai_chat_tools.exists?
+    return @has_ai_chat_tools if defined?(@has_ai_chat_tools)
+    @has_ai_chat_tools = default_units.with_ai_chat_tools.exists?
   end
 
   def requires_ai_chat_tools?
-    default_units.with_essential_ai_chat_tools.exists?
+    return @requires_ai_chat_tools if defined?(@requires_ai_chat_tools)
+    @requires_ai_chat_tools = default_units.with_essential_ai_chat_tools.exists?
+  end
+
+  def requires_inaccessible_ai_models?(user)
+    return false unless user&.blocked_aichat_providers&.any?
+    default_units.with_essential_us_only_ai_models.exists?
   end
 
   def ai_chat_tools_dependency

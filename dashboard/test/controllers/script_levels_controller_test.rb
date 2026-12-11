@@ -1317,7 +1317,7 @@ class ScriptLevelsControllerTest < ActionController::TestCase
       id: 1,
     }
 
-    assert_select 'img[src="https://studio.code.org/api/hour/begin_hoc-script.png"]'
+    assert_select 'img[src="https://studio.code.org/api/hour/begin_hoc-course.png"]'
   end
 
   test 'should not show tracking pixel for second level of hoc course in prod' do
@@ -1333,7 +1333,7 @@ class ScriptLevelsControllerTest < ActionController::TestCase
       id: 2,
     }
 
-    assert_select 'img[src="//studio.code.org/api/hour/begin_hoc-script.png"]', false, 'must not contain tracking pixel'
+    assert_select 'img[src="//studio.code.org/api/hour/begin_hoc-course.png"]', false, 'must not contain tracking pixel'
   end
 
   test "should 404 for invalid chapter for flappy" do
@@ -1977,6 +1977,22 @@ class ScriptLevelsControllerTest < ActionController::TestCase
     assert_equal expected, hidden
   end
 
+  test "student cannot open a lesson hidden in their section when an archived section has the same unit" do
+    teacher = create(:teacher)
+    student = create(:student)
+    active_section = put_participant_in_section(student, teacher, @custom_script)
+    archived_section = put_participant_in_section(student, teacher, @custom_script)
+    archived_section.update!(hidden: true)
+    SectionHiddenLesson.create!(section_id: active_section.id, stage_id: @custom_lesson_1.id)
+
+    sign_in student
+    get_show_script_level_page(@custom_s1_l1)
+    assert_response :success
+    # The level page also renders #hidden-lesson, but with display: none.
+    assert_select '#hidden-lesson'
+    assert_select '#hidden-lesson[style*="display: none"]', false
+  end
+
   def  put_participant_in_section(student, teacher, script)
     section = create(:section, user_id: teacher.id, script_id: script.id, course_id: script.original_unit_group_id)
     Follower.create!(section_id: section.id, student_user_id: student.id, user: teacher)
@@ -2247,6 +2263,32 @@ class ScriptLevelsControllerTest < ActionController::TestCase
       level_name: script_level_by_name.level.name + "!!!"
     }
     assert_response :success
+  end
+
+  test "lesson_extras renders for a lesson with no levels" do
+    script = create(:script, :in_single_unit_course)
+    lesson_group = create(:lesson_group, script: script)
+    # A lesson with a lesson plan but no levels of its own. The extras page
+    # still shows the bonus levels accumulated from earlier lessons, and points
+    # at the next lesson that does have levels.
+    lesson1 = create(:lesson, script: script, lesson_group: lesson_group)
+    create(:script_level, script: script, lesson: lesson1, bonus: true)
+    create(:lesson, script: script, lesson_group: lesson_group)
+    lesson3 = create(:lesson, script: script, lesson_group: lesson_group)
+    create(:script_level, script: script, lesson: lesson3)
+
+    get :lesson_extras, params: {
+      course_course_name: script.original_unit_group.name,
+      unit_position: 1,
+      lesson_position: 2
+    }
+
+    assert_response :success
+    extras_data = JSON.parse(
+      css_select('script[data-extras]').first.attribute('data-extras').to_s
+    )
+    assert_equal 3, extras_data['nextLessonNumber']
+    assert_equal 1, extras_data['bonusLevels'][0]['lessonNumber']
   end
 
   test "lesson extras shows progress for current user if no section and user id" do
@@ -2740,5 +2782,90 @@ class ScriptLevelsControllerTest < ActionController::TestCase
     assert_equal 'legacy answer', by_user[legacy_student.id].level_source.data
     assert_equal 'new answer', by_user[@student.id].level_source.data
     assert_equal 'new answer', by_user[both_student.id].level_source.data
+  end
+
+  test 'summary view with level_id loads a BubbleChoice sublevel and its responses' do
+    sublevel = create(:free_response)
+    bubble_choice = create(:bubble_choice_level, sublevels: [sublevel])
+    unit = create(:script, :in_single_unit_course)
+    lesson_group = create(:lesson_group, script: unit)
+    lesson = create(:lesson, script: unit, lesson_group: lesson_group, absolute_position: 1, relative_position: '1')
+    script_level = create(:script_level, script: unit, lesson: lesson, levels: [bubble_choice])
+
+    source = create(:level_source, level: sublevel, data: 'student answer')
+    create(:user_level, user: @student, level: sublevel, script: unit, level_source: source)
+
+    sign_in @teacher
+    get :show, params: {
+      course_course_name: unit.reload.original_unit_group.name,
+      unit_position: 1,
+      lesson_position: 1,
+      id: script_level.position,
+      view: 'summary',
+      level_id: sublevel.id
+    }
+    assert_response :success
+    assert_equal sublevel, assigns(:level)
+    responses = assigns(:responses)
+    assert_equal 1, responses.length
+    assert_equal 1, responses.first.length
+    assert_equal @student.id, responses.first.first.user_id
+    assert_equal 'student answer', responses.first.first.level_source.data
+  end
+
+  # Teacher-only content gating. Two consumers of a level's teacher_markdown
+  # defer to Policies::InlineAnswer.visible_for_script_level?: LevelsHelper
+  # sets appOptions['teacherMarkdown'] at the top level of the options hash,
+  # and levels/_teacher_markdown.html.haml wraps the text in
+  # #markdown.teacher.hide-as-student. External levels emit both, so one page
+  # exercises both.
+  TEACHER_ONLY_MARKDOWN = 'the answer is 42'.freeze
+
+  def get_show_external_level_with_teacher_markdown(user)
+    unit = create(:script, :in_single_unit_course, instructor_audience: 'teacher', participant_audience: 'student')
+    lesson_group = create(:lesson_group, script: unit)
+    lesson = create(:lesson, script: unit, lesson_group: lesson_group, absolute_position: 1, relative_position: '1')
+    level = create(:external, teacher_markdown: TEACHER_ONLY_MARKDOWN)
+    script_level = create(:script_level, script: unit, lesson: lesson, levels: [level])
+
+    sign_in user
+    get :show, params: {
+      course_course_name: unit.reload.original_unit_group.name,
+      unit_position: 1,
+      lesson_position: 1,
+      id: script_level.position
+    }
+    assert_response :success
+  end
+
+  # levels/show.html.haml embeds the options hash as a single line of JSON.
+  def embedded_app_options
+    json = @response.body[/var appOptions = (.*);$/, 1]
+    refute_nil json, 'expected the rendered page to embed appOptions'
+    JSON.parse(json)
+  end
+
+  test 'renders teacher-only markdown for an instructor of the unit' do
+    get_show_external_level_with_teacher_markdown create(:authorized_teacher)
+
+    assert_select '#markdown.teacher.hide-as-student', 1
+    assert_equal TEACHER_ONLY_MARKDOWN, embedded_app_options['teacherMarkdown']
+  end
+
+  test 'does not render teacher-only markdown for a teacher who cannot instruct the unit' do
+    # An unauthorized teacher account clears the current_user&.teacher? check
+    # in the partial, so only the InlineAnswer policy keeps the markdown off
+    # the page.
+    get_show_external_level_with_teacher_markdown create(:teacher)
+
+    assert_select '#markdown.teacher.hide-as-student', 0
+    assert_nil embedded_app_options['teacherMarkdown']
+  end
+
+  test 'does not render teacher-only markdown for a student' do
+    get_show_external_level_with_teacher_markdown create(:student)
+
+    assert_select '#markdown.teacher.hide-as-student', 0
+    assert_nil embedded_app_options['teacherMarkdown']
   end
 end

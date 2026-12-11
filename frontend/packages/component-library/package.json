@@ -28,7 +28,7 @@
       "import": "./dist/accordion/index.mjs",
       "require": "./dist/accordion/index.js"
     },
-    "./accordrion/faqAccordion": {
+    "./accordion/faqAccordion": {
       "types": {
         "import": "./dist/accordion/faqAccordion/index.d.ts",
         "require": "./dist/accordion/faqAccordion/index.d.ts"
@@ -68,15 +68,14 @@
       "import": "./dist/breadcrumbs/index.mjs",
       "require": "./dist/breadcrumbs/index.js"
     },
-    "./button": {
+    "./cardButton": {
       "types": {
-        "import": "./dist/button/index.d.ts",
-        "require": "./dist/button/index.d.ts"
+        "import": "./dist/cardButton/index.d.ts",
+        "require": "./dist/cardButton/index.d.ts"
       },
-      "import": "./dist/button/index.mjs",
-      "require": "./dist/button/index.js"
+      "import": "./dist/cardButton/index.mjs",
+      "require": "./dist/cardButton/index.js"
     },
-    "./button/index.css": "./dist/button/index.css",
     "./carousel": {
       "types": {
         "import": "./dist/carousel/index.d.ts",
@@ -158,15 +157,6 @@
       "import": "./dist/dialog/index.mjs",
       "require": "./dist/dialog/index.js"
     },
-    "./divider": {
-      "types": {
-        "import": "./dist/divider/index.d.ts",
-        "require": "./dist/divider/index.d.ts"
-      },
-      "import": "./dist/divider/index.mjs",
-      "require": "./dist/divider/index.js"
-    },
-    "./divider/index.css": "./dist/divider/index.css",
     "./dropdown": {
       "types": {
         "import": "./dist/dropdown/index.d.ts",
@@ -313,6 +303,14 @@
       "import": "./dist/popover/index.mjs",
       "require": "./dist/popover/index.js"
     },
+    "./progressWidget": {
+      "types": {
+        "import": "./dist/progressWidget/index.d.ts",
+        "require": "./dist/progressWidget/index.d.ts"
+      },
+      "import": "./dist/progressWidget/index.mjs",
+      "require": "./dist/progressWidget/index.js"
+    },
     "./radioButton": {
       "types": {
         "import": "./dist/radioButton/index.d.ts",
@@ -320,6 +318,14 @@
       },
       "import": "./dist/radioButton/index.mjs",
       "require": "./dist/radioButton/index.js"
+    },
+    "./scrollFade": {
+      "types": {
+        "import": "./dist/scrollFade/index.d.ts",
+        "require": "./dist/scrollFade/index.d.ts"
+      },
+      "import": "./dist/scrollFade/index.mjs",
+      "require": "./dist/scrollFade/index.js"
     },
     "./segmentedButtons": {
       "types": {
@@ -419,7 +425,6 @@
   "scripts": {
     "build": "vite build",
     "clean": "rimraf dist .turbo",
-    "codemod:buttons": "TS_NODE_TRANSPILE_ONLY=true npx jscodeshift -t ./codemods/button-to-mui-button.ts --parser=tsx --extensions=js,jsx,ts,tsx --require ts-node/register",
     "dev": "vite build --watch",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",

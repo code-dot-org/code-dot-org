@@ -8,14 +8,16 @@ import HttpClient from '@cdo/apps/util/HttpClient';
 
 import AichatContextManager from '../aichat/aichatContextManager';
 
+import {challengeHeaders} from './challengeToken';
 import {
   CURRENT_SCHEMA_VERSION,
-  GatewayTranscribeResponseV1Schema,
-  type GatewayTranscribeResponseV1,
+  CurrentGatewayTranscribeResponseSchema,
+  type CurrentGatewayTranscribeResponse,
 } from './contract/gatewaySchemas';
+import {sendGatewayRequest} from './gatewayRequest';
 import {reportGatewayError} from './logHelper';
-import {AI_GATEWAY_URL, fetchAccessToken, getModelString} from './shared';
-import {fetchTurnstileTokenIfEnabled, turnstileHeaders} from './turnstile';
+import {AI_GATEWAY_URL, getModelString} from './shared';
+import {turnstileErrorTags} from './turnstile';
 
 type TranscribeOptions = Parameters<typeof transcribe>[0];
 
@@ -27,40 +29,40 @@ async function transcribeThroughGateway(
 ): Promise<TranscriptionResult> {
   const {model, audio, ...restOptions} = options;
   const modelString = getModelString(model);
-  const clientType = AichatContextManager.getContext().clientType;
+  const aichatContext = AichatContextManager.getContext();
+  const clientType = aichatContext.clientType;
 
   let schemaErrorReported = false;
   const execute = async (): Promise<TranscriptionResult> => {
     try {
-      const [token, turnstileToken] = await Promise.all([
-        fetchAccessToken(),
-        fetchTurnstileTokenIfEnabled(),
-      ]);
-
-      const formData = new FormData();
-      formData.append('token', token);
+      // Built before the token is issued: a URL input downloads here.
       const audioBlob = await audioToBlob(audio);
-      formData.append('audio', audioBlob, 'audio');
-      formData.append('model', getModelString(model));
-
-      for (const [key, value] of Object.entries(restOptions)) {
-        formData.append(key, String(value));
-      }
-
-      const response = await HttpClient.post(
-        `${AI_GATEWAY_URL}/transcribe`,
-        formData,
-        false,
-        {
-          'X-AI-Gateway-Schema-Version': CURRENT_SCHEMA_VERSION,
-          'x-ai-gateway-phase': 'transcription',
-          ...turnstileHeaders(turnstileToken),
+      const response = await sendGatewayRequest(
+        aichatContext,
+        (accessToken, challengeToken) => {
+          const formData = new FormData();
+          formData.append('token', accessToken);
+          formData.append('audio', audioBlob, 'audio');
+          formData.append('model', getModelString(model));
+          for (const [key, value] of Object.entries(restOptions)) {
+            formData.append(key, String(value));
+          }
+          return HttpClient.post(
+            `${AI_GATEWAY_URL}/transcribe`,
+            formData,
+            false,
+            {
+              'X-AI-Gateway-Schema-Version': CURRENT_SCHEMA_VERSION,
+              'x-ai-gateway-phase': 'transcription',
+              ...challengeHeaders(challengeToken),
+            }
+          );
         }
       );
 
       const rawResponse = await response.json();
       const parseResult =
-        GatewayTranscribeResponseV1Schema.safeParse(rawResponse);
+        CurrentGatewayTranscribeResponseSchema.safeParse(rawResponse);
       if (!parseResult.success) {
         await reportGatewayError(
           parseResult.error,
@@ -75,7 +77,7 @@ async function transcribeThroughGateway(
       }
       const wire = parseResult.success
         ? parseResult.data
-        : (rawResponse as GatewayTranscribeResponseV1);
+        : (rawResponse as CurrentGatewayTranscribeResponse);
 
       return {
         ...wire,
@@ -86,7 +88,8 @@ async function transcribeThroughGateway(
         await reportGatewayError(
           error,
           'transcribeThroughGateway',
-          modelString
+          modelString,
+          turnstileErrorTags(error)
         );
       }
       throw error;

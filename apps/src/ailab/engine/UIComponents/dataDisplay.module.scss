@@ -1,0 +1,81 @@
+@use '../sharedMixins' as mixins;
+
+.panel {
+  @include mixins.panel;
+
+  overflow: hidden;
+  background-color: var(--background-neutral-primary);
+}
+
+.header {
+  @include mixins.panel-header;
+
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 10px;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.header .viewToggle {
+  @include mixins.segmented-buttons-xs;
+
+  flex-shrink: 0;
+}
+
+.separator {
+  flex-shrink: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--background-neutral-quinary);
+}
+
+.header .rowCount {
+  white-space: nowrap;
+  color: var(--text-neutral-quaternary);
+}
+
+.testRowLegend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.testRowSwatch {
+  flex-shrink: 0;
+  width: mixins.$test-row-marker-width;
+  height: 12px;
+  background-color: mixins.$test-row-marker-color;
+}
+
+.header .testRowLegendText {
+  color: var(--text-neutral-primary);
+}
+
+.tableContainer {
+  @include mixins.data-table-flush-edges;
+
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}

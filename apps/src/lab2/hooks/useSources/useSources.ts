@@ -1,38 +1,34 @@
 import {isEqual} from 'lodash';
 import {useCallback, useEffect, useRef, useState} from 'react';
 
-import {toolboxToWorkspaceBlocks} from '@cdo/apps/blockly/utils/toolbox';
 import {clearHeader} from '@cdo/apps/code-studio/headerRedux';
+import {INITIAL_VERSION_ID} from '@cdo/apps/lab2/constants';
+import useLifecycleNotifier from '@cdo/apps/lab2/hooks/useLifecycleNotifier';
 import {
-  INITIAL_VERSION_ID,
-  START_SOURCES,
-  TOOLBOX_BLOCKS,
-} from '@cdo/apps/lab2/constants';
-import {setChannel as setChannelAction} from '@cdo/apps/lab2/lab2Redux';
+  setChannel as setChannelAction,
+  setProjectSharingMetadata,
+} from '@cdo/apps/lab2/lab2Redux';
+import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import ProjectManager from '@cdo/apps/lab2/projects/ProjectManager';
 import ProjectManagerFactory from '@cdo/apps/lab2/projects/ProjectManagerFactory';
 import {getSourcesStoreForApp} from '@cdo/apps/lab2/projects/sourcesStoreForApp';
-import {
-  getAppOptionsEditBlocks,
-  getAppOptionsEditingExemplar,
-} from '@cdo/apps/lab2/projects/utils';
+import {getIsLevelEditMode} from '@cdo/apps/lab2/projects/utils';
 import type {
-  BlocklyLevelProperties,
   Channel,
   LevelProperties,
   ProjectSources,
   ProjectVersion,
 } from '@cdo/apps/lab2/types';
-import getInitialSources from '@cdo/apps/lab2/utils/getInitialSources';
+import getInitialSources, {
+  getStartOverSources,
+} from '@cdo/apps/lab2/utils/getInitialSources';
+import {LifecycleEvent} from '@cdo/apps/lab2/utils/LifecycleNotifier';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 
 import configureHeader from './configureHeader';
 import setProjectCallbacks from './setProjectCallbacks';
 
-const isStartMode = getAppOptionsEditBlocks() === START_SOURCES;
-const isToolboxMode = getAppOptionsEditBlocks() === TOOLBOX_BLOCKS;
-const isLevelEditMode =
-  isStartMode || isToolboxMode || !!getAppOptionsEditingExemplar();
+const isLevelEditMode = getIsLevelEditMode();
 
 export interface UseSourcesInput<T extends ProjectSources> {
   /** Level properties for the current level */
@@ -49,8 +45,16 @@ export interface UseSourcesInput<T extends ProjectSources> {
   onReinitialize?: () => void;
   /** Optionally decide whether an update counts as a user edit for hasEdited */
   computeHasEdited?: (prev: T, next: T) => boolean;
+  /** Callback to get sources to edit in toolbox edit mode, in place of project sources. */
+  getToolboxEditSources?: (levelProperties: LevelProperties) => T | undefined;
   /** Whether to include version history functionality (previewing, restoring, committing versions) */
   includeVersionHistory?: boolean;
+  /**
+   * Whether to publish this project manager to the Lab2Registry, where components outside the
+   * lab (the header, share dialogs) and labs that save through the registry read it. Defaults
+   * to true.
+   */
+  registerProjectManager?: boolean;
 }
 
 export interface UseSourcesOutput<T extends ProjectSources> {
@@ -62,7 +66,7 @@ export interface UseSourcesOutput<T extends ProjectSources> {
   hasEdited: boolean;
   /** The current project sources. */
   currentSources: T | undefined;
-  /** The project channel (once loaded). */
+  /** The project channel as last loaded or saved. */
   channel: Channel | undefined;
   /**
    * The ProjectManager for the current project, once created.
@@ -109,21 +113,40 @@ export default function useSources<T extends ProjectSources>({
   standaloneChannelId,
   onReinitialize,
   computeHasEdited,
+  getToolboxEditSources,
   includeVersionHistory = false,
+  registerProjectManager = true,
 }: UseSourcesInput<T>): UseSourcesOutput<T> {
   const dispatch = useAppDispatch();
   const userId = useAppSelector(state => state.progress.viewAsUserId);
   const scriptId = useAppSelector(state => state.progress.scriptId);
   const projectManagerRef = useRef<ProjectManager | null>(null);
-  // Latest callback without making it a dependency of updateSources.
+  // Latest callbacks without making them dependencies of their callers.
   const computeHasEditedRef = useRef(computeHasEdited);
   computeHasEditedRef.current = computeHasEdited;
+  const getToolboxEditSourcesRef = useRef(getToolboxEditSources);
+  getToolboxEditSourcesRef.current = getToolboxEditSources;
+
+  // If another level starts loading, we should not register the project manager
+  // for the previous level.
+  const mayRegisterProjectManager = useRef(true);
+  const revokeProjectManagerRegistration = useCallback(() => {
+    mayRegisterProjectManager.current = false;
+  }, []);
+  useLifecycleNotifier(
+    LifecycleEvent.LevelLoadStarted,
+    revokeProjectManagerRegistration
+  );
 
   const [isLoading, setIsLoading] = useState(false);
   const [currentSources, setCurrentSources] = useState<T>();
   // Synchronous mirror of currentSources: written concurrently with
   // setCurrentSources so updater-form updates and getSources always see the latest value.
   const currentSourcesRef = useRef<T>();
+  // Set while the current load runs. A load clears the sources before the
+  // view that showed them has re-rendered, so a view effect can still write
+  // in between; such a write has nothing to land on and is dropped.
+  const loadPending = useRef(false);
   const setSources = useCallback((sources: T | undefined) => {
     currentSourcesRef.current = sources;
     setCurrentSources(sources);
@@ -176,9 +199,7 @@ export default function useSources<T extends ProjectSources>({
     // resurrect the previous level's sources or double-attach callbacks.
     async (isCancelled: () => boolean = () => false) => {
       const {usesProjects, id, isProjectLevel} = levelProperties;
-      if (!usesProjects) {
-        return;
-      }
+      mayRegisterProjectManager.current = true;
       // Clear out existing data.
       setSources(undefined);
       setVersionList([]);
@@ -186,8 +207,22 @@ export default function useSources<T extends ProjectSources>({
       setHasEdited(false);
       setLoadError(undefined);
       setChannel(undefined);
-      await projectManagerRef.current?.cleanUp();
+      dispatch(setProjectSharingMetadata({appName: levelProperties.appName}));
+      const previousManager = projectManagerRef.current;
+      await previousManager?.cleanUp();
+      if (registerProjectManager && previousManager) {
+        Lab2Registry.getInstance().clearProjectManager(previousManager);
+      }
       if (isCancelled()) return;
+      // A level that uses no project has nothing to load; the lab supplies
+      // its sources, and nothing is saved. Level edit mode goes on to load
+      // the level's own sources below, as it does for any level, so a
+      // levelbuilder can edit them.
+      if (!usesProjects && !isLevelEditMode) {
+        projectManagerRef.current = null;
+        dispatch(setChannelAction(undefined));
+        return;
+      }
 
       // Set up new Project Manager, unless we're in level edit mode.
       if (!isLevelEditMode) {
@@ -211,6 +246,13 @@ export default function useSources<T extends ProjectSources>({
         // Return early if cancelled; the new load will own the ref.
         if (isCancelled()) return;
         projectManagerRef.current = projectManager;
+        if (
+          registerProjectManager &&
+          mayRegisterProjectManager.current &&
+          projectManager
+        ) {
+          Lab2Registry.getInstance().setProjectManager(projectManager);
+        }
       }
 
       // Load and set initial project sources (even if we don't have a project).
@@ -222,9 +264,21 @@ export default function useSources<T extends ProjectSources>({
       // Some components (including non-Lab2 areas like the header) read state.lab.channel directly
       // so we need to set it here. Prefer to read channel from this hook via the consuming lab within lab components.
       dispatch(setChannelAction(projectAndSources?.channel));
+      dispatch(
+        setProjectSharingMetadata({
+          appName: levelProperties.appName,
+          abuseScore: projectAndSources?.abuseScore,
+          sharingDisabled: projectAndSources?.sharingDisabled,
+          shareFailure: projectAndSources?.shareFailure,
+          isTeacherOfProjectOwner: projectAndSources?.isTeacherOfProjectOwner,
+        })
+      );
       setSources(
-        (getInitialSources(levelProperties, projectAndSources?.sources) as T) ||
-          defaultSources
+        getInitialSources(
+          levelProperties,
+          projectAndSources?.sources as T | undefined,
+          getToolboxEditSourcesRef.current?.(levelProperties)
+        ) || defaultSources
       );
 
       // No project; return early.
@@ -235,7 +289,11 @@ export default function useSources<T extends ProjectSources>({
         await refreshVersionList(projectManagerRef.current, isCancelled);
         if (isCancelled()) return;
       }
-      setProjectCallbacks(projectManagerRef.current, dispatch);
+      // Saves can change the channel (rename, updateChannel, thumbnails);
+      // keep the hook's copy as current as the one redux receives.
+      setProjectCallbacks(projectManagerRef.current, dispatch, saved => {
+        if (!isCancelled()) setChannel(saved);
+      });
     },
     [
       levelProperties,
@@ -244,6 +302,7 @@ export default function useSources<T extends ProjectSources>({
       userId,
       scriptId,
       includeVersionHistory,
+      registerProjectManager,
       dispatch,
       setSources,
     ]
@@ -265,6 +324,7 @@ export default function useSources<T extends ProjectSources>({
       // drop each other's fields.
       const prevSources = currentSourcesRef.current;
       if (prevSources === undefined) {
+        if (loadPending.current) return;
         throw new Error('updateSources called before sources loaded');
       }
       const newSources =
@@ -292,18 +352,13 @@ export default function useSources<T extends ProjectSources>({
   );
 
   const startOver = useCallback(() => {
-    const {templateSources, startSources} = levelProperties;
-    const startOverSources = isToolboxMode
-      ? {
-          source: toolboxToWorkspaceBlocks(
-            (levelProperties as BlocklyLevelProperties).toolboxDefinition
-          ),
-        }
-      : isStartMode
-      ? defaultSources
-      : templateSources || startSources || defaultSources;
-    projectManagerRef.current?.save(startOverSources as T, true);
-    reinitializeSources(startOverSources as T | undefined);
+    const startOverSources = getStartOverSources(
+      levelProperties,
+      defaultSources,
+      getToolboxEditSourcesRef.current?.(levelProperties)
+    );
+    projectManagerRef.current?.save(startOverSources, true);
+    reinitializeSources(startOverSources);
     setHasEdited(false);
   }, [defaultSources, levelProperties, reinitializeSources]);
 
@@ -363,21 +418,31 @@ export default function useSources<T extends ProjectSources>({
   useEffect(() => {
     let cancelled = false;
     setIsLoading(true);
+    loadPending.current = true;
     loadProject(() => cancelled)
       .catch(error => {
         if (!cancelled) setLoadError(error);
       })
       .finally(() => {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) {
+          loadPending.current = false;
+          setIsLoading(false);
+        }
       });
     return () => {
       cancelled = true;
+      loadPending.current = false;
     };
   }, [loadProject]);
 
   // Clean up on unmount.
   useEffect(
     () => () => {
+      if (projectManagerRef.current) {
+        Lab2Registry.getInstance().clearProjectManager(
+          projectManagerRef.current
+        );
+      }
       projectManagerRef.current?.cleanUp();
     },
     []

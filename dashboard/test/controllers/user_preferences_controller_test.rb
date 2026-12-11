@@ -114,6 +114,18 @@ class UserPreferencesControllerTest < ActionController::TestCase
     assert_equal merged_theme, preference.theme
   end
 
+  test 'updates existing preference for editor_settings and merges successfully' do
+    preference = UserPreference.create!(user_id: @user.id, editor_settings: {'lineNumbers' => false})
+
+    # as: :json so the boolean survives the round trip, as it does from the real client.
+    patch :update, params: {editor_settings: {'autocomplete' => false}}, as: :json
+
+    assert_response :success
+
+    preference.reload
+    assert_equal({'lineNumbers' => false, 'autocomplete' => false}, preference.editor_settings)
+  end
+
   test 'ignores non-permitted parameters' do
     section_order = ['1', '2', '3']
 
@@ -127,6 +139,44 @@ class UserPreferencesControllerTest < ActionController::TestCase
     preference = UserPreference.find_by(user_id: @user.id)
     assert_equal section_order, preference.section_order
     assert_nil preference.attributes['unpermitted_param']
+  end
+
+  test 'locks the row without waiting when section_order changes' do
+    UserPreference.create!(user_id: @user.id, section_order: [3, 2, 1])
+    UserPreference.any_instance.expects(:lock!).with('FOR UPDATE NOWAIT')
+
+    patch :update, params: {section_order: [1, 2, 3]}, as: :json
+
+    assert_response :success
+    assert_equal [1, 2, 3], UserPreference.find_by(user_id: @user.id).section_order
+  end
+
+  test 'returns conflict and keeps the stored section_order when another request holds the row lock' do
+    preference = UserPreference.create!(user_id: @user.id, section_order: [3, 2, 1])
+    UserPreference.any_instance.stubs(:with_lock_nowait).raises(LockNowait::RowLocked)
+
+    patch :update, params: {section_order: [1, 2, 3]}, as: :json
+
+    assert_response :conflict
+    assert_equal [3, 2, 1], preference.reload.section_order
+  end
+
+  test 'does not lock the row when section_order is unchanged' do
+    UserPreference.create!(user_id: @user.id, section_order: [3, 2, 1])
+    UserPreference.any_instance.expects(:lock!).never
+
+    patch :update, params: {section_order: [3, 2, 1]}, as: :json
+
+    assert_response :success
+  end
+
+  test 'does not lock the row for preferences other than section_order' do
+    UserPreference.create!(user_id: @user.id, section_order: [3, 2, 1])
+    UserPreference.any_instance.expects(:lock!).never
+
+    patch :update, params: {theme: {'global' => 'Dark'}}, as: :json
+
+    assert_response :success
   end
 
   test 'gets console_font_size for the current user' do
@@ -179,6 +229,24 @@ class UserPreferencesControllerTest < ActionController::TestCase
     UserPreference.create!(user_id: @user.id)
 
     get :theme
+
+    assert_response :not_found
+  end
+
+  test 'gets editor_settings for the current user' do
+    editor_settings = {'autocomplete' => false}
+    UserPreference.create!(user_id: @user.id, editor_settings: editor_settings)
+
+    get :editor_settings
+
+    assert_response :success
+    assert_equal editor_settings, JSON.parse(response.body)['editor_settings']
+  end
+
+  test 'returns 404 if no editor_settings exist for the current user' do
+    UserPreference.create!(user_id: @user.id)
+
+    get :editor_settings
 
     assert_response :not_found
   end

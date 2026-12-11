@@ -1,3 +1,5 @@
+import {Tooltip} from '@mui/material';
+import classNames from 'classnames';
 import {
   FunctionComponent,
   MouseEvent,
@@ -6,12 +8,12 @@ import {
   HTMLAttributes,
   memo,
   useCallback,
+  ReactElement,
   ReactNode,
 } from 'react';
 
 import CloseButton from '@/closeButton/CloseButton';
 import FontAwesomeV6Icon, {FontAwesomeV6IconProps} from '@/fontAwesomeV6Icon';
-import {WithTooltip} from '@/tooltip';
 
 import moduleStyles from './tags.module.scss';
 
@@ -19,11 +21,14 @@ type TagIconProps = FontAwesomeV6IconProps & {
   placement: 'left' | 'right';
 };
 
+export type TagColor = 'default' | 'pink';
+
 const TagIcon: FunctionComponent<TagIconProps> = memo(
-  ({iconName, iconStyle, title}) => (
+  ({iconName, iconStyle, iconFamily, title}) => (
     <FontAwesomeV6Icon
       iconName={iconName}
       iconStyle={iconStyle}
+      iconFamily={iconFamily}
       title={title}
     />
   ),
@@ -47,6 +52,8 @@ export interface BaseTagProps {
   icon?: TagIconProps;
   /** Unique key */
   key?: Key;
+  /** Tag color. Defaults to the neutral tag. */
+  color?: TagColor;
 }
 
 export interface DefaultTagProps extends BaseTagProps {
@@ -71,20 +78,15 @@ const Tag: FunctionComponent<TagProps> = props => {
     tooltipContent,
     tooltipId,
     icon,
+    color = 'default',
     type = 'default',
   } = props;
   const tooltipWrapper = useCallback(
-    (children: ReactNode) =>
+    (children: ReactElement) =>
       tooltipContent && tooltipId ? (
-        <WithTooltip
-          tooltipProps={{
-            direction: 'onTop',
-            text: tooltipContent,
-            tooltipId: tooltipId,
-          }}
-        >
+        <Tooltip id={tooltipId} title={tooltipContent} placement="top">
           {children}
-        </WithTooltip>
+        </Tooltip>
       ) : (
         children
       ),
@@ -92,10 +94,9 @@ const Tag: FunctionComponent<TagProps> = props => {
   );
 
   const containerAttrs: HTMLAttributes<HTMLDivElement> = {
-    className: moduleStyles.tag,
+    className: classNames(moduleStyles.tag, moduleStyles[`tag-${color}`]),
     tabIndex: 0,
     'aria-label': ariaLabel,
-    'aria-describedby': tooltipContent && tooltipId ? tooltipId : undefined,
   };
 
   if (type === 'closable') {

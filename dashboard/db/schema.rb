@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_18_120000) do
   create_table "activities", id: :integer, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.integer "user_id"
     t.integer "level_id"
@@ -196,6 +196,42 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.index ["user_id"], name: "index_aidiff_threads_on_user_id"
   end
 
+  create_table "anonymous_level_clients", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "anon_user_id", limit: 36, null: false
+    t.string "name"
+    t.string "install_source"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["anon_user_id"], name: "index_anonymous_level_clients_on_anon_user_id", unique: true
+  end
+
+  create_table "anonymous_level_geos", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "anon_user_id", limit: 36, null: false
+    t.string "country"
+    t.string "state"
+    t.string "city"
+    t.string "postal_code"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["anon_user_id"], name: "index_anonymous_level_geos_on_anon_user_id", unique: true
+  end
+
+  create_table "anonymous_level_progresses", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "anon_user_id", limit: 36, null: false
+    t.integer "script_id", null: false
+    t.integer "level_id", null: false
+    t.integer "unit_group_id"
+    t.bigint "level_source_id", unsigned: true
+    t.integer "attempts", default: 0, null: false
+    t.integer "best_result"
+    t.boolean "submitted"
+    t.integer "time_spent"
+    t.text "properties"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["anon_user_id", "script_id", "level_id"], name: "index_anonymous_level_progresses_on_unique_anon_script_level", unique: true
+  end
+
   create_table "assessment_activities", id: :integer, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "level_id", null: false
@@ -373,7 +409,19 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.string "asset_type", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "ai_alt_text"
     t.index ["challenge_response_id"], name: "index_challenge_response_assets_on_challenge_response_id"
+  end
+
+  create_table "challenge_response_reactions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "challenge_response_id", null: false
+    t.integer "user_id", null: false
+    t.string "emoji", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["challenge_response_id", "user_id", "emoji"], name: "index_challenge_response_reactions_on_response_user_emoji", unique: true
+    t.index ["challenge_response_id"], name: "index_challenge_response_reactions_on_challenge_response_id"
+    t.index ["user_id"], name: "index_challenge_response_reactions_on_user_id"
   end
 
   create_table "challenge_responses", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -388,6 +436,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "evaluation_status"
+    t.boolean "approved", default: false, null: false
     t.index ["challenge_id", "user_id", "created_at"], name: "index_challenge_responses_on_challenge_user_created"
     t.index ["user_id"], name: "index_challenge_responses_on_user_id"
   end
@@ -400,6 +449,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.json "rubric"
+    t.string "key"
+    t.string "whiteboard_starter_image_key"
+    t.index ["key"], name: "index_challenges_on_key", unique: true
     t.index ["lesson_id"], name: "index_challenges_on_lesson_id"
   end
 
@@ -572,7 +624,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.index ["key"], name: "index_course_offerings_on_key", unique: true
   end
 
-  create_table "course_offerings_pd_workshops", id: false, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
+  create_table "course_offerings_pd_workshops", primary_key: ["pd_workshop_id", "course_offering_id"], charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.bigint "pd_workshop_id", null: false
     t.bigint "course_offering_id", null: false
     t.datetime "created_at", null: false
@@ -669,7 +721,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.string "queue"
     t.datetime "created_at"
     t.datetime "updated_at"
-    t.index ["priority", "run_at"], name: "delayed_jobs_priority"
+    t.index ["failed_at", "priority", "run_at"], name: "index_delayed_jobs_on_failed_at_and_priority_and_run_at"
   end
 
   create_table "demo_students", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
@@ -1201,13 +1253,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.index ["script_level_id"], name: "index_levels_script_levels_on_script_level_id"
   end
 
-  create_table "levels_skills", id: false, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
-    t.bigint "level_id", null: false
-    t.bigint "skill_id", null: false
-    t.index ["level_id", "skill_id"], name: "index_levels_skills_on_level_id_and_skill_id"
-    t.index ["skill_id", "level_id"], name: "index_levels_skills_on_skill_id_and_level_id"
-  end
-
   create_table "libraries", id: :integer, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.text "content"
@@ -1330,6 +1375,13 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.bigint "objective_id", null: false
     t.index ["objective_id", "practice_problem_id"], name: "index_practice_prob_objectives_on_objective_and_prob_ids", unique: true
     t.index ["practice_problem_id", "objective_id"], name: "index_practice_prob_objectives_on_prob_and_objective_ids", unique: true
+  end
+
+  create_table "objectives_script_levels", id: false, charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.integer "script_level_id", null: false
+    t.integer "objective_id", null: false
+    t.index ["objective_id"], name: "index_objectives_script_levels_on_objective_id"
+    t.index ["script_level_id", "objective_id"], name: "index_objectives_script_levels_on_sl_and_objective_ids", unique: true
   end
 
   create_table "paired_user_levels", id: :integer, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
@@ -1923,6 +1975,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.json "solution"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_practice_problems_on_key", unique: true
   end
 
   create_table "programming_classes", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
@@ -2056,6 +2109,74 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.index ["user_id"], name: "index_queued_account_purges_on_user_id", unique: true
+  end
+
+  create_table "quiz_attempts", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "level_id", null: false
+    t.integer "unit_id", null: false
+    t.integer "attempt_number", null: false
+    t.datetime "started_at", null: false
+    t.datetime "submitted_at"
+    t.integer "score"
+    t.integer "max_score"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["level_id"], name: "index_quiz_attempts_on_level_id"
+    t.index ["unit_id"], name: "index_quiz_attempts_on_unit_id"
+    t.index ["user_id", "level_id", "unit_id", "attempt_number"], name: "index_quiz_attempts_on_user_level_unit_attempt", unique: true
+    t.index ["user_id"], name: "index_quiz_attempts_on_user_id"
+  end
+
+  create_table "quiz_question_placements", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.integer "level_id", null: false
+    t.bigint "quiz_question_id", null: false
+    t.integer "page", default: 1, null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["level_id", "quiz_question_id"], name: "index_quiz_question_placements_on_level_and_question", unique: true
+    t.index ["level_id"], name: "index_quiz_question_placements_on_level_id"
+    t.index ["quiz_question_id"], name: "index_quiz_question_placements_on_quiz_question_id"
+  end
+
+  create_table "quiz_question_responses", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "quiz_attempt_id", null: false
+    t.bigint "quiz_question_id", null: false
+    t.json "response_data", null: false
+    t.integer "max_score"
+    t.integer "score"
+    t.string "grading_status", null: false
+    t.integer "time_spent_seconds"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["quiz_attempt_id", "quiz_question_id"], name: "index_quiz_question_responses_on_attempt_and_question", unique: true
+    t.index ["quiz_attempt_id"], name: "index_quiz_question_responses_on_quiz_attempt_id"
+    t.index ["quiz_question_id"], name: "index_quiz_question_responses_on_quiz_question_id"
+  end
+
+  create_table "quiz_question_standards", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "quiz_question_id", null: false
+    t.integer "standard_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["quiz_question_id", "standard_id"], name: "index_quiz_question_standards_on_quiz_question_and_standard", unique: true
+    t.index ["quiz_question_id"], name: "index_quiz_question_standards_on_quiz_question_id"
+    t.index ["standard_id"], name: "index_quiz_question_standards_on_standard_id"
+  end
+
+  create_table "quiz_questions", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.string "type", null: false
+    t.string "key", limit: 36, null: false
+    t.bigint "fork_parent_id"
+    t.string "name", null: false
+    t.json "content", null: false
+    t.text "explanation"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_quiz_questions_on_created_at"
+    t.index ["key"], name: "index_quiz_questions_on_key"
+    t.index ["name"], name: "index_quiz_questions_on_name", type: :fulltext
   end
 
   create_table "reference_guides", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
@@ -2386,6 +2507,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.integer "avatar_emoji"
     t.string "ai_chat_access_level", default: "disabled"
     t.string "demo_type"
+    t.boolean "ai_challenge_enabled", default: false, null: false
     t.index ["code"], name: "index_sections_on_code", unique: true
     t.index ["course_id"], name: "fk_rails_20b1e5de46"
     t.index ["lti_integration_id"], name: "fk_rails_f0d4df9901"
@@ -2423,18 +2545,9 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.integer "user_id", null: false
     t.datetime "sign_in_at", precision: nil, null: false
     t.integer "sign_in_count", null: false
+    t.string "anon_user_id", limit: 36
     t.index ["sign_in_at"], name: "index_sign_ins_on_sign_in_at"
     t.index ["user_id"], name: "index_sign_ins_on_user_id"
-  end
-
-  create_table "skills", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
-    t.string "description", null: false
-    t.text "evaluation_criteria"
-    t.string "concept"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "key", null: false
-    t.index ["key"], name: "index_skills_on_key", unique: true
   end
 
   create_table "stages", id: :integer, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
@@ -2499,7 +2612,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.integer "requester_id"
     t.integer "level_id"
     t.integer "unit_id"
-    t.integer "skill_id"
     t.integer "section_id"
     t.string "school_year"
     t.string "evaluator"
@@ -2631,6 +2743,17 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.index ["unit_group_id", "resource_id"], name: "index_ug_student_resources_on_unit_group_id_and_resource_id", unique: true
   end
 
+  create_table "user_adaptive_steps", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.bigint "user_level_id", null: false, unsigned: true
+    t.string "step_id", null: false
+    t.json "progress"
+    t.json "validation_history"
+    t.json "generated_instructions"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_level_id", "step_id"], name: "index_user_adaptive_steps_on_user_level_id_and_step_id", unique: true
+  end
+
   create_table "user_data_retention_statuses", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.integer "user_id", null: false
     t.datetime "pii_scrubbed_at", precision: nil
@@ -2725,6 +2848,17 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.index ["user_id", "script_id", "level_id", "deleted_at"], name: "index_user_levels_unique", unique: true
   end
 
+  create_table "user_log_tokens", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "destination", null: false
+    t.integer "period", null: false
+    t.string "uuid", limit: 36, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "destination", "period"], name: "index_user_log_tokens_on_user_destination_period", unique: true
+    t.index ["uuid"], name: "index_user_log_tokens_on_uuid", unique: true
+  end
+
   create_table "user_ml_models", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.integer "user_id"
     t.string "model_id"
@@ -2776,6 +2910,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
     t.json "editor_font_size"
     t.json "console_font_size"
     t.json "theme"
+    t.json "editor_settings"
     t.index ["user_id"], name: "index_user_preferences_on_user_id"
   end
 
@@ -2849,6 +2984,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
 
   create_table "user_project_storage_ids", id: :integer, charset: "utf8mb3", force: :cascade do |t|
     t.integer "user_id"
+    t.string "anon_user_id", limit: 36
     t.index ["user_id"], name: "user_id", unique: true
     t.index ["user_id"], name: "user_storage_ids_user_id_index"
   end
@@ -2977,6 +3113,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
   add_foreign_key "census_submission_form_maps", "census_submissions"
   add_foreign_key "census_summaries", "schools"
   add_foreign_key "challenge_response_assets", "challenge_responses"
+  add_foreign_key "challenge_response_reactions", "challenge_responses"
+  add_foreign_key "challenge_response_reactions", "users"
   add_foreign_key "challenge_responses", "challenges"
   add_foreign_key "challenge_responses", "users"
   add_foreign_key "challenges", "stages", column: "lesson_id"
@@ -3037,5 +3175,6 @@ ActiveRecord::Schema[7.0].define(version: 2026_08_05_182458) do
   add_foreign_key "user_data_retention_statuses", "users"
   add_foreign_key "user_facilitator_infos", "users"
   add_foreign_key "user_geos", "users"
+  add_foreign_key "user_log_tokens", "users"
   add_foreign_key "user_proficiencies", "users"
 end

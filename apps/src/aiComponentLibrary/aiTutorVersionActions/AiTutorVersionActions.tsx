@@ -1,6 +1,9 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import {WithTooltip} from '@code-dot-org/component-library/tooltip';
-import {Button as MuiButton, IconButton as MuiIconButton} from '@mui/material';
+import {
+  Button as MuiButton,
+  IconButton as MuiIconButton,
+  Tooltip,
+} from '@mui/material';
 import React, {useState, useCallback, useEffect, useLayoutEffect} from 'react';
 
 import AichatContextManager from '@cdo/apps/aichat/aichatContextManager';
@@ -22,6 +25,8 @@ import moduleStyles from './ai-tutor-version-actions.module.scss';
 interface AiTutorVersionActionsProps {
   files: ProjectFile[];
   onRequestScrollToBottom: () => void;
+  /** When true, Accept saves at once, with no description. */
+  disableCommitMessages?: boolean;
 }
 
 /**
@@ -31,6 +36,7 @@ interface AiTutorVersionActionsProps {
 const AiTutorVersionActions: React.FC<AiTutorVersionActionsProps> = ({
   files,
   onRequestScrollToBottom,
+  disableCommitMessages = false,
 }) => {
   const [commitDescription, setCommitDescription] = useState('');
   const [isAcceptMode, setIsAcceptMode] = useState(false);
@@ -161,6 +167,7 @@ const AiTutorVersionActions: React.FC<AiTutorVersionActionsProps> = ({
             color="tertiary"
             size="small"
             className={moduleStyles.actionButton}
+            disabled={isSaving}
             onClick={handleReject}
             type="button"
             startIcon={
@@ -178,7 +185,12 @@ const AiTutorVersionActions: React.FC<AiTutorVersionActionsProps> = ({
             color="primary"
             size="small"
             className={moduleStyles.actionButton}
-            onClick={() => setIsAcceptMode(true)}
+            disabled={isSaving}
+            onClick={
+              disableCommitMessages
+                ? handleSaveAiTutorVersion
+                : () => setIsAcceptMode(true)
+            }
             type="button"
             startIcon={
               <FontAwesomeV6Icon
@@ -221,7 +233,7 @@ const AiTutorVersionActions: React.FC<AiTutorVersionActionsProps> = ({
           <div className={moduleStyles.saveAiTutorVersionActions}>
             <MuiButton
               variant="contained"
-              color="primary"
+              color="secondary"
               size="small"
               className={moduleStyles.saveAiTutorVersionButton}
               id="save-ai-tutor-version-button"
@@ -234,14 +246,7 @@ const AiTutorVersionActions: React.FC<AiTutorVersionActionsProps> = ({
             >
               Save
             </MuiButton>
-            <WithTooltip
-              tooltipProps={{
-                text: 'Reject AI Changes',
-                size: 's',
-                tooltipId: 'secondary-reject-ai-tutor-version-tooltip',
-                direction: 'onBottom',
-              }}
-            >
+            <Tooltip title="Reject AI Changes" placement="bottom">
               <MuiIconButton
                 variant="outlined"
                 color="tertiary"
@@ -252,7 +257,7 @@ const AiTutorVersionActions: React.FC<AiTutorVersionActionsProps> = ({
               >
                 <FontAwesomeV6Icon iconName="xmark" iconStyle="solid" />
               </MuiIconButton>
-            </WithTooltip>
+            </Tooltip>
           </div>
         </div>
       )}

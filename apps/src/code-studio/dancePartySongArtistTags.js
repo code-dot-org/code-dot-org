@@ -28,21 +28,11 @@ export const SongTitlesToArtistTwitterHandle = {
   wenospeakamericano_yolandabecool: 'YolandaBeCool',
   // 2019 Songs
   ificanthaveyou_shawnmendes: 'ShawnMendes',
-  introtoshamstep_47SOUL: '47soulofficial',
   // 2020 Songs
   dancemonkey_tonesandi: 'tonesandimusic',
   dernieredanse_indila: 'Indila',
-  dontstartnow_dualipa: 'DUALIPA',
-  euphoria_loreen: 'LOREEN_TALHAOUI',
-  ilkadimisenat_kenandogulu: 'kenandogulu',
-  jerusalema_masterkg: 'MasterKGsa',
-  odetocode_brendandominicpaolini: 'CodeWeekEU',
-  rainonme_ladygagaftarianagrande: 'ladygaga',
   savagelove_jasonderulo: 'jasonderulo',
-  sayso_dojacat: 'DojaCat',
   // 2021 Songs
-  aire_jessejoy: 'jesseyjoy',
-  despedidaycierre_vanesamartin: 'vanesamartin_',
   // These tracks available locally, tweet @codeorg to avoid spamming anyone.
   jazzy_beats: 'codeorg',
   synthesize: 'codeorg',
@@ -62,20 +52,15 @@ export const SongTitlesToArtistTwitterHandle = {
   janti_muratboz: 'MuratBoz',
   gee_girlsgen: 'GirlsGeneration',
   growingpains_alessiacara: 'AlessiaCara',
-  stay_thekidlaroi: 'TheKidLaroi',
   // 2022 Songs
   '2beloved_lizzo': 'Lizzo',
   asitwas_harrystyles: 'Harry_Styles',
   astronautintheocean_maskedwolf: 'MaskedWolfMusic',
   breakmysoul_beyonce: 'Beyonce',
-  good4u_oliviarodrigo: 'OliviaRodrigo',
-  heatwaves_glassanimals: 'GlassAnimals',
   higherpower_coldplay: 'Coldplay',
-  levitating_dualipa: 'DUALIPA',
   sunflower_postmaloneftswaelee: 'PostMalone',
   sunroof_nickyoureanddazy: 'Nicky_Youre',
   taconesrojos_sebastianyatra: 'SebastianYatra',
-  watermelonsugar_harrystyles: 'Harry_Styles',
   wedonttalkaboutbruno_encanto: 'EncantoMovie',
   // 2023 Songs
   butter_bts: 'BTS',

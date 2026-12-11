@@ -737,6 +737,32 @@ class LevelsControllerTest < ActionController::TestCase
     assert_response :success
   end
 
+  test "edit hides the header label field from a level outside a simple-progress unit" do
+    script_level = create(:script_level, levels: [@level])
+    refute script_level.script.simple_progress?
+
+    get :edit, params: {id: @level.id}
+    assert_response :success
+    assert_select 'input#level_header_label', 0
+  end
+
+  test "edit shows the header label field for a level in a simple-progress unit" do
+    script_level = create(:script_level, levels: [@level])
+    script_level.script.update!(simple_progress: true)
+
+    get :edit, params: {id: @level.id}
+    assert_response :success
+    assert_select 'input#level_header_label', 1
+  end
+
+  test "edit keeps the header label field while the level has a label" do
+    @level.update!(header_label: 'Story')
+
+    get :edit, params: {id: @level.id}
+    assert_response :success
+    assert_select 'input#level_header_label[value=?]', 'Story'
+  end
+
   test "should get edit blocks" do
     @level.update(toolbox_blocks: @program)
     get :edit_blocks, params: {id: @level.id, type: 'toolbox_blocks'}
@@ -756,18 +782,44 @@ class LevelsControllerTest < ActionController::TestCase
     assert_equal "name 'test demo level'", assigns(:level).dsl_text.split("\n").first
   end
 
+  # Covers DSLDefined.decrypt_dsl_text_if_necessary returning the ciphertext
+  # untouched instead of raising, which is what keeps the level editor usable in
+  # an environment holding a key that cannot decrypt the file.
   test "should load encrypted file contents when editing a dsl defined level with the wrong encryption key" do
-    level_path = "#{Rails.root}/config/scripts/test_external_markdown.external"
-    contents = File.read(level_path)
-    data, _ = External.parse(contents, level_path)
-    External.setup data
-    CDO.stubs(:properties_encryption_key).returns("thisisafakekeyyyyyyyyyyyyyyyyyyyyy")
-    level = Level.find_by_name 'Test External Markdown'
-    get :edit, params: {id: level.id}
+    # Two keys must both base64-decode to exactly 16 bytes. Otherwise,
+    # OpenSSL::Cipher#key= raises ArgumentError, and no decrypt is attempted.
+    encrypting_key = SecureRandom.base64(Encryption::KEY_LENGTH / 8)
+    wrong_key = SecureRandom.base64(Encryption::KEY_LENGTH / 8)
+    refute_equal encrypting_key, wrong_key
 
-    assert_equal level_path, assigns(:level).filename
-    assert_equal "name", assigns(:level).dsl_text.split("\n").first.split.first
-    assert_equal "encrypted", assigns(:level).dsl_text.split("\n")[1].split.first
+    # Generate an encrypted .external file into a tmpdir.
+    Dir.mktmpdir do |dir|
+      dsl_text = <<~DSL
+        name 'wrong key encrypted level'
+        title 'title'
+        description 'description here'
+      DSL
+      data, _ = External.parse(dsl_text, '')
+      level = External.setup data
+
+      CDO.stubs(:properties_encryption_key).returns(encrypting_key)
+      encrypted_contents = level.encrypted_dsl_text(dsl_text)
+      level_path = File.join(dir, 'wrong_key_encrypted_level.external')
+      File.write(level_path, encrypted_contents)
+
+      refute_includes encrypted_contents, "description 'description here'"
+
+      External.any_instance.stubs(:filename).returns(level_path)
+      CDO.stubs(:properties_encryption_key).returns(wrong_key)
+
+      get :edit, params: {id: level.id}
+
+      assert_equal level_path, assigns(:level).filename
+      assert_equal "name", assigns(:level).dsl_text.split("\n").first.split.first
+      assert_equal "encrypted", assigns(:level).dsl_text.split("\n")[1].split.first
+      # The file contents come back byte for byte: not decrypted, not raised on.
+      assert_equal encrypted_contents, assigns(:level).dsl_text
+    end
   end
 
   test "should allow rename of new level" do
@@ -805,7 +857,7 @@ class LevelsControllerTest < ActionController::TestCase
   end
 
   test "should prevent rename of stanadalone project level" do
-    level_name = ProjectsController::STANDALONE_PROJECTS.values.first[:name]
+    level_name = Policies::StandaloneProjects.all.values.first[:name]
     create(:level, name: level_name) unless Level.exists?(name: level_name)
     level = Level.find_by(name: level_name)
 
@@ -813,6 +865,52 @@ class LevelsControllerTest < ActionController::TestCase
     assert_response :success
     assert_includes @response.body, level.name
     assert_includes @response.body, 'level cannot be renamed'
+  end
+
+  test "engineering-owned levels cannot be edited on levelbuilder" do
+    level = create(:weblab2, name: 'New LevelsControllerTest Levelbuilder Project')
+    CDO.stubs(:rack_env).returns(:levelbuilder)
+    CDO.stubs(:running_web_application?).returns(true)
+
+    get :edit, params: {id: level.id}
+    assert_response :forbidden
+    assert_includes @response.body, 'cannot be updated on levelbuilder'
+    assert css_select("form[action=\"#{level_path(level)}\"]").empty?, 'the edit form is not rendered'
+
+    get :edit_blocks, params: {id: level.id, type: 'start_sources'}
+    assert_response :forbidden
+    get :edit_exemplar, params: {id: level.id}
+    assert_response :forbidden
+
+    patch :update, params: {id: level.id, level: {notes: 'edited'}}
+    assert_response :forbidden
+    post :update_properties, params: {id: level.id}, body: {long_instructions: 'edited'}.to_json
+    assert_response :forbidden
+    post :update_start_code, params: {id: level.id}, body: {start_sources: {}}.to_json
+    assert_response :forbidden
+    delete :destroy, params: {id: level.id}
+    assert_response :forbidden
+
+    assert Level.exists?(level.id)
+    refute_equal 'edited', level.reload.notes
+  end
+
+  test "the widget2 editor still opens on an engineering-owned project level on levelbuilder" do
+    level = create(:weblab2, name: 'New LevelsControllerTest Widget Project')
+    CDO.stubs(:rack_env).returns(:levelbuilder)
+    CDO.stubs(:running_web_application?).returns(true)
+
+    get :edit_blocks, params: {id: level.id, type: 'widget2_sources', widget2: 'katietestwidget'}
+    assert_response :success
+  end
+
+  test "editing a standalone project level outside levelbuilder warns that engineers own it" do
+    level = create(:weblab2, name: 'New LevelsControllerTest Local Project')
+
+    get :edit, params: {id: level.id}
+    assert_response :success
+    assert_includes @response.body, 'maintained by engineers'
+    refute css_select("form[action=\"#{level_path(level)}\"]").empty?, 'the edit form is rendered'
   end
 
   test "should update level" do
@@ -832,6 +930,28 @@ class LevelsControllerTest < ActionController::TestCase
     assert_response :unprocessable_entity
 
     assert_match /JSON::ParserError/, JSON.parse(@response.body)['code_functions'].first
+  end
+
+  test "update parses level_mode into a hash" do
+    level = create(:spritelab)
+    patch :update, params: {
+      id: level,
+      level: {level_mode: {kind: 'world', imageType: 'sprite'}.to_json}
+    }
+    assert_response :success
+
+    level.reload
+    assert_equal({'kind' => 'world', 'imageType' => 'sprite'}, level.level_mode)
+  end
+
+  test "update removes level_mode when it is empty" do
+    level = create(:spritelab, level_mode: {'kind' => 'world'})
+    patch :update, params: {id: level, level: {level_mode: '{}'}}
+    assert_response :success
+
+    level.reload
+    assert_nil level.level_mode
+    refute level.properties.key?('level_mode')
   end
 
   test "update_start_code encrypts validation" do
@@ -1340,43 +1460,6 @@ class LevelsControllerTest < ActionController::TestCase
     user: :platformization_partner,
     params: -> {{id: @partner_level.id, level: {name: 'new partner name'}}}
   )
-
-  test "add and remove skills" do
-    level = create(:level)
-    assert level.skills.empty?
-    refute level.skill_keys
-    # Add one skill, make sure it's as expected
-    skill_1 = create(:skill)
-    post :add_skill, params: {id: level.id, skillId: skill_1.id}
-    assert_response :success
-    level.reload
-    assert_equal [skill_1], level.skills
-    assert level.skill_keys.include?(skill_1.key)
-    assert level.skill_keys == [skill_1.key].to_json
-    # Add another skill, make sure both are expected
-    skill_2 = create(:skill)
-    post :add_skill, params: {id: level.id, skillId: skill_2.id}
-    assert_response :success
-    level.reload
-    assert_equal [skill_1, skill_2], level.skills
-    assert level.skill_keys.include?(skill_1.key)
-    assert level.skill_keys.include?(skill_2.key)
-    assert level.skill_keys == [skill_1.key, skill_2.key].to_json
-    # Remove one skill, make sure it's gone but the other is still there
-    post :remove_skill, params: {id: level.id, skillId: skill_1.id}
-    assert_response :success
-    level.reload
-    assert_equal [skill_2], level.skills
-    refute level.skill_keys.include?(skill_1.key)
-    assert level.skill_keys.include?(skill_2.key)
-    assert level.skill_keys == [skill_2.key].to_json
-    # Remove the last skill, make sure there are no skills left
-    post :remove_skill, params: {id: level.id, skillId: skill_2.id}
-    assert_response :success
-    level.reload
-    assert level.skills.empty?
-    refute level.skill_keys
-  end
 
   test "level_properties returns map of ID to properties" do
     level = create(:level)

@@ -1,4 +1,4 @@
-import Dialog from '@code-dot-org/component-library/dialog';
+import {Dialog} from '@code-dot-org/component-library/dialog';
 import PropTypes from 'prop-types';
 import React, {Component} from 'react';
 import {connect} from 'react-redux';
@@ -6,8 +6,6 @@ import {connect} from 'react-redux';
 import i18n from '@cdo/locale';
 
 import {hideShareDialog} from './shareDialogRedux';
-
-import moduleStyles from './share-disallowed-dialog.module.scss';
 
 class ShareDisallowedDialog extends Component {
   static propTypes = {
@@ -21,7 +19,6 @@ class ShareDisallowedDialog extends Component {
     }
     return (
       <Dialog
-        className={moduleStyles.dialog}
         title={i18n.createAccountToShare()}
         description={i18n.createAccountToShareDescription()}
         onClose={this.props.hideShareDialog}

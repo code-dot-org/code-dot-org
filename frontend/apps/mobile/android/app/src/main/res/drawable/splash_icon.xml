@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch screen icon from Android 12. The system sizes it and shows only a
+     centered circle two thirds as wide; the insets are fractions so the
+     wordmark scales with it and fits that circle. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/logo_codeai"
+    android:insetLeft="18.75%"
+    android:insetRight="18.75%"
+    android:insetTop="44.71%"
+    android:insetBottom="44.71%" />

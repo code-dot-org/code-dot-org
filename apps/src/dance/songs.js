@@ -29,6 +29,21 @@ const DEPRECATED_SONGS = [
   'starships_nickiminaj',
   'sucker_jonasbrothers',
   'calma_pedrocapo',
+  'euphoria_loreen',
+  'ilkadimisenat_kenandogulu',
+  'odetocode_brendandominicpaolini',
+  'sayso_dojacat',
+  'despedidaycierre_vanesamartin',
+  'stay_thekidlaroi',
+  'introtoshamstep_47SOUL',
+  'levitating_dualipa',
+  'dontstartnow_dualipa',
+  'heatwaves_glassanimals',
+  'watermelonsugar_harrystyles',
+  'aire_jessejoy',
+  'rainonme_ladygagaftarianagrande',
+  'jerusalema_masterkg',
+  'good4u_oliviarodrigo',
 ];
 
 /**

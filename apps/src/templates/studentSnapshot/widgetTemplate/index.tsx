@@ -20,6 +20,7 @@ interface WidgetTemplateProps {
   loading?: boolean;
   settingsOptions?: DropdownOption[];
   id?: string;
+  headerContent?: React.ReactNode;
 }
 
 const WidgetTemplate: React.FC<WidgetTemplateProps> = ({
@@ -31,6 +32,7 @@ const WidgetTemplate: React.FC<WidgetTemplateProps> = ({
   loading = false,
   settingsOptions = [],
   id,
+  headerContent,
 }) => {
   return (
     <div
@@ -39,9 +41,10 @@ const WidgetTemplate: React.FC<WidgetTemplateProps> = ({
       style={{gridColumn: `span ${gridWidth}`, gridRow: `span ${gridHeight}`}}
     >
       <div className={styles.header}>
-        <Typography component="h4" variant="h5">
-          {widgetName}
-        </Typography>
+        <Typography variant="label1">{widgetName}</Typography>
+        {headerContent && (
+          <div className={styles.headerContent}>{headerContent}</div>
+        )}
         {settingsOptions.length > 0 && (
           <div>
             <ActionDropdown

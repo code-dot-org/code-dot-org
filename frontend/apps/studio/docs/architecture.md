@@ -19,9 +19,11 @@ In **Vite Rails mode** (preferred), `vite-plugin-rails` proxies asset requests f
 
 In **standalone mode**, the Vite dev server runs independently of Rails at `http://localhost:3036/frontend-studio/`. Studio is designed to be independently deployable and testable without the backend.
 
-In production, Vite build output is served as static files from `public/frontend-studio/`.
+Deployed environments unpack a prebuilt tarball into `dashboard/public/studio-package` and point the `dashboard/public/frontend-studio` symlink at it, so `ActionDispatch::Static` serves the files. Rails reads the Vite manifest from that same served directory (`VITE_RUBY_PUBLIC_DIR` in `dashboard/config/application.rb`), so the asset tags it renders always name files that are on disk. See the [README](../README.md) for how the tarball is built and shipped.
 
-> **Note:** Studio currently returns 404 in production — it is pre-production / experimental only.
+The catch-all answers 404 for any path with a file extension. Only files carry one — a hashed bundle under `assets/`, or a file Vite copies to the root like `favicon.svg` — so a miss is a bad URL, never a client route. Serving the HTML shell instead would let the CDN cache a page under a `.js` address.
+
+> **Note:** In production the app answers only while the `frontend_studio_enabled` feature flag is on. It is a DCDO flag, off in production by default, so production returns 404 until someone turns it on. The same flag turns the app off again without a deploy.
 
 ## Init ordering
 
@@ -47,6 +49,8 @@ select what kind of level data should be mocked.
 Route files in `src/routes/` declare canonical paths (e.g. `/projects/$labType/$channelId/edit`) with no surrounding prefix. `src/modules/router/index.ts` configures TanStack Router with `basepath: '/frontend-studio'`, which strips that prefix during URL matching and prepends it when constructing internal links. The basepath string is intentionally hardcoded — keeping it in lockstep with `config/vite.json`'s `publicOutputDir` and the Rails `frontend-studio(/*path)` route is required for the SPA to boot at all in any mode.
 
 When a legacy Rails route eventually migrates to render the Vite shell at its canonical path, the migration will involve adding a Rails route + a separate Vite mount point under the canonical URL, not changing the basepath here.
+
+The mobile build (`vite.mobile.config.ts`, mode `mobile`, read by `src/config/buildMode.ts`) never calls Rails: the root skips auth, CSRF priming and site chrome, and `src/routes/launcher.tsx` is its home page. Its route tree's root is `src/routes/-appRoot.tsx`, which shares `src/modules/router/rootRoute.tsx` with the web build's `__root.tsx` but loads only the fonts the app's pages draw (`@code-dot-org/fonts/brands/CodeAIApp`). Its build fetches Font Awesome's solid-icon stylesheets and font from dsco.code.org into `dist-mobile`, so the offline screen draws its icons without a network; building it needs network access.
 
 ## Route tree (auto-generated)
 

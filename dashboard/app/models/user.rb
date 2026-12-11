@@ -79,7 +79,6 @@ require 'state_abbr'
 require 'cdo/aws/metrics'
 require 'cdo/shared_constants'
 require_relative '../../legacy/middleware/helpers/user_helpers'
-require 'school_info_interstitial_helper'
 require_dependency 'queries/school_info'
 require_dependency 'queries/script_activity'
 require 'policies/child_account'
@@ -165,6 +164,7 @@ class User < ApplicationRecord
   include CredentialStrippable
   include Facilitator
   include TermsOfService
+  include LogTokenable
   include Rails.application.routes.url_helpers
 
   self.inheritance_column = :user_type
@@ -243,7 +243,6 @@ class User < ApplicationRecord
     section_attempts
     section_attempts_last_reset
     share_teacher_email_regional_partner_opt_in
-    last_verified_captcha_at
     gender_student_input
     gender_teacher_input
     gender_third_party_input
@@ -256,6 +255,7 @@ class User < ApplicationRecord
     ai_differentiation_toggled_off
     has_seen_ai_assessments_announcement
     has_completed_ai_differentiation_welcome
+    teacher_panel_v2_seen
     sort_by_family_name
     has_seen_homepage_welcome
     lti_roster_sync_enabled
@@ -304,9 +304,10 @@ class User < ApplicationRecord
   has_many :ai_lesson_summaries, dependent: :destroy
   has_many :lesson_insights, foreign_key: 'student_id', dependent: :destroy
 
-  has_many :user_practice_problem_attempts, dependent: :destroy
+  # Deleted by Services::User::PiiScrubber, not on soft delete, so undestroy keeps them.
+  has_many :user_practice_problem_attempts, dependent: nil
 
-  has_many :challenge_responses, dependent: :destroy
+  has_many :challenge_responses, dependent: nil
 
   has_many :plc_enrollments, class_name: '::Plc::UserCourseEnrollment', dependent: :destroy
 
@@ -473,6 +474,8 @@ class User < ApplicationRecord
 
   before_save :remove_cleartext_emails, if: -> {student? && migrated? && user_type_changed?}
 
+  before_save :enable_sharing_for_teachers, if: :teacher?
+
   before_destroy :soft_delete_channels
 
   after_create :associate_with_potential_pd_enrollments
@@ -605,6 +608,11 @@ class User < ApplicationRecord
     self.age = 21
   end
 
+  def enable_sharing_for_teachers
+    return unless teacher?
+    self.sharing_disabled = false if sharing_disabled?
+  end
+
   def normalize_email
     return if email.blank?
     self.email = email.strip.downcase
@@ -640,7 +648,7 @@ class User < ApplicationRecord
     end
 
     # Code studio admins should not have a password
-    errors.add(:admin, 'cannot have a password') if password.present?
+    errors.add(:admin, 'cannot have a password') if encrypted_password.present? || password.present?
   end
 
   def fix_by_user_type
@@ -1020,7 +1028,10 @@ class User < ApplicationRecord
   end
 
   def can_pair?
-    sections_as_student.any?(&:pairing_allowed)
+    # The header asks this on every page; section membership tolerates database replica lag.
+    ActiveRecord::Base.connected_to(role: :reading) do
+      sections_as_student.any?(&:pairing_allowed)
+    end
   end
 
   def can_pair_with?(other_user)
@@ -1139,9 +1150,9 @@ class User < ApplicationRecord
         over_21?
       end
     else # downgrading to student
-      # Teachers with sections cannot downgrade because our validations require sections
-      # to be taught by teachers.
-      sections_instructed.empty?
+      # Downgrade destroys sections owned by the teacher. Disallow downgrading
+      # unless the teacher only has demo sections.
+      sections_instructed.where(demo_type: nil).empty?
     end
   end
 
@@ -1551,13 +1562,32 @@ class User < ApplicationRecord
     raise "User id required" unless user_id
     raise "Script id required" unless script_id
 
-    user_storage_id = storage_id_for_user_id(user_id)
+    delete_progress_for_units(user_ids: [user_id], unit_ids: [script_id])
+  end
 
-    UserScript.where(user_id: user_id, script_id: script_id).destroy_all
-    UserLevel.where(user_id: user_id, script_id: script_id).destroy_all
-    ChannelToken.where(storage_id: user_storage_id, script_id: script_id).destroy_all unless user_storage_id.nil?
-    TeacherFeedback.where(student_id: user_id, script_id: script_id).destroy_all
-    CodeReview.where(user_id: user_id, script_id: script_id).destroy_all
+  # Batched version of delete_progress_for_unit: deletes progress for every
+  # (user, unit) pair in one pass instead of one query round-trip per pair.
+  def self.delete_progress_for_units(user_ids:, unit_ids:)
+    raise "User ids required" if Array(user_ids).empty?
+    raise "Unit ids required" if Array(unit_ids).empty?
+
+    storage_ids = get_storage_ids_by_user_ids(user_ids).values
+
+    paranoid_destroy_all_with_retry(UserScript.where(user_id: user_ids, script_id: unit_ids))
+    paranoid_destroy_all_with_retry(UserLevel.where(user_id: user_ids, script_id: unit_ids))
+    paranoid_destroy_all_with_retry(ChannelToken.where(storage_id: storage_ids, script_id: unit_ids)) if storage_ids.present?
+    TeacherFeedback.where(student_id: user_ids, script_id: unit_ids).destroy_all
+    CodeReview.where(user_id: user_ids, script_id: unit_ids).destroy_all
+  end
+
+  # If two records collide on a unique index that includes deleted_at
+  # force the second one to a distinct deleted_at so it still gets deleted.
+  def self.paranoid_destroy_all_with_retry(relation)
+    relation.find_each do |record|
+      record.destroy
+    rescue ActiveRecord::RecordNotUnique
+      record.update_column(:deleted_at, Time.current + rand(1..99).seconds)
+    end
   end
 
   def self.find_or_create_facilitator(params, invited_by_user)
@@ -1756,13 +1786,6 @@ class User < ApplicationRecord
         new_csf_level_perfected = true
       end
 
-      # Update user_level with the new attempt.
-      # We increment the attempt count unless they've already perfected the level.
-      user_level.attempts += 1 unless user_level.perfect? && user_level.best_result != ActivityConstants::FREE_PLAY_RESULT
-      user_level.best_result = new_result if user_level.best_result.nil? ||
-        new_result > user_level.best_result
-
-      user_level.submitted = submitted
       # We only lock levels of type LevelGroup
       # When the student submits an assessment, lock the level so they no
       # longer have access for the remainder of the autolock period
@@ -1770,20 +1793,16 @@ class User < ApplicationRecord
       if submitted && is_level_group
         user_level.locked = true
       end
-      if level_source_id && !is_navigator
-        user_level.level_source_id = level_source_id
-      end
 
-      total_time_spent = user_level.calculate_total_time_spent(time_spent)
-      user_level.time_spent = total_time_spent if total_time_spent
-
-      user_level.assign_locale_data(locale) if locale
-
-      if unit_group && user_level.new_record?
-        user_level.unit_group_id = unit_group.id
-      end
-
-      user_level.atomic_save!
+      user_level.update_progress!(
+        unit_group_id: unit_group&.id,
+        level_source_id:,
+        new_result:,
+        submitted:,
+        is_navigator:,
+        time_spent:,
+        locale:,
+      )
     end
 
     if pairing_user_ids&.any? && user_level.level.should_allow_pairing?(script.id)
@@ -1929,8 +1948,25 @@ class User < ApplicationRecord
   # @param [String] type A credential type / provider type.  In the future this
   #   should always be one of the valid credential types from AuthenticationOption
   # @param [String] id A user id associated with the particular provider.
+  # @param [Boolean] exact_match When true, a stored id must match the given id
+  #   byte-for-byte; otherwise the lookup compares under the column collation
+  #   (utf8mb3_unicode_ci), which ignores case. Defaults by provider type via
+  #   AuthenticationOption::CASE_SENSITIVE_CREDENTIAL_TYPES, so callers only
+  #   pass it to override the type's policy.
   # @returns [User|nil]
-  def self.find_by_credential(type:, id:)
+  def self.find_by_credential(type:, id:, exact_match: AuthenticationOption::CASE_SENSITIVE_CREDENTIAL_TYPES.include?(type.to_s))
+    if exact_match
+      option = AuthenticationOption.find_by_exact_credential(
+        credential_type: type,
+        authentication_id: id
+      )
+      return option.user if option
+      # The legacy users.uid column has the same collation; apply the same
+      # byte-exact confirm rather than skipping the fallback — non-migrated
+      # users still live there.
+      return User.where(provider: type, uid: id).detect {|user| user.uid == id.to_s}
+    end
+
     authentication_option = AuthenticationOption.find_by(
       credential_type: type,
       authentication_id: id

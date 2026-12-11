@@ -2,6 +2,7 @@ require 'net/http'
 require 'octokit'
 
 require_relative '../../deployment'
+require 'observability/errors'
 
 # This module serves as a thin wrapper around Octokit, itself a wrapper around
 # the GitHub API.
@@ -24,14 +25,6 @@ module GitHub
     Octokit.configure do |client|
       client.access_token = CDO.github_access_token
     end
-  end
-
-  # Triggers a workflow_dispatch event for `workflow_id` (e.g. 'dtt.yml') on `ref`.
-  # The workflow must declare any keys passed in `inputs`. Needs a token with
-  # actions:write (a classic repo PAT suffices; a fine-grained token does not by default).
-  def self.dispatch_workflow(workflow_id:, ref:, inputs: {})
-    configure_octokit
-    Octokit.workflow_dispatch(REPO, workflow_id, ref, inputs: inputs)
   end
 
   # Octokit Documentation: http://octokit.github.io/octokit.rb/Octokit/Client/PullRequests.html#pull_request_files-instance_method
@@ -369,7 +362,7 @@ module GitHub
   # open PRs against staging, that would leave most of them stuck on a stale
   # DTS status until the next open/close flip.
   private_class_method def self.notify_dts_status_failure(pull, exception)
-    Honeybadger.notify(
+    Observability::Errors.report(
       exception,
       error_message: "Unable to set DTS status for PR ##{pull['number']}: #{exception.message.to_s.strip}"
     )

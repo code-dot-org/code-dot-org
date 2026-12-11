@@ -55,7 +55,13 @@ metadata:
 spec:
 
   {{- if $isDeployment }}
-  replicas: {{ .replicas | default .Values.autoscaling.replicasWhenAutoscaleDisabled | default 1 }}
+  {{- if not .autoscalingEnabled }}
+  {{- if hasKey . "replicas" }}
+  replicas: {{ .replicas }}
+  {{- else }}
+  replicas: {{ .Values.autoscaling.replicasWhenAutoscaleDisabled }}
+  {{- end }}
+  {{- end }}
   selector:
     matchLabels:
       {{ .selectorLabels | nindent 6 }}
@@ -70,7 +76,13 @@ spec:
     metadata:
       labels:
         {{ .labels | nindent 8 }}
+      annotations:
+        # Hashing the ServiceAccount annotations here ensures that a change
+        # to the annotations triggers a rolling update of the pods.
+        checksum/serviceaccount: {{ .Values.serviceAccount.annotations | toJson | sha256sum }}
     spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      automountServiceAccountToken: false
       containers:
       - name: {{ .shortName | default "dashboard" }}
         image: "{{ .Values.image }}"
@@ -78,7 +90,11 @@ spec:
 
         command: {{ (.command | default .Values.command) | toJson }}
         args: {{ (.args | default .Values.args) | toJson }}
-        tty: true # dashboard stdout logging assumes a tty
+        # Dashboard stdout logging assumes a tty. Application log lines
+        # (Rails.logger is a syslog logger) reach kubectl logs only through the
+        # syslog console fallback this enables, so keep it until the app logs to
+        # stdout directly.
+        tty: true
 
         env:
           - name: RAILS_ENV
@@ -98,8 +114,8 @@ spec:
 
 
         envFrom:
-          # Inject local config as CDO_* ENV vars so it matches kustomize and the
-          # existing Config loader precedence for env-sourced locals.
+          # Inject local config as CDO_* ENV vars so it matches the existing
+          # Config loader precedence for env-sourced locals.
           - prefix: CDO_
             configMapRef:
               name: {{ include "cdo.fullname" (merge (dict "component" "locals.yml") .) }}
@@ -199,6 +215,12 @@ spec:
             claimName: {{ include "cdo.fullname" (merge (dict "component" "dot-config-gcloud") .) }}
         {{- end }}
             
+      # Production must never run as root. user.uid and user.gid are chart-wide
+      # and other environments (including local dev) set them to 0 on purpose,
+      # so gate on RAILS_ENV and refuse the render rather than trust the values.
+      {{- if and (or (eq (toString .Values.RAILS_ENV) "production") (eq (toString $railsEnv) "production")) (or (eq (int .Values.user.uid) 0) (eq (int .Values.user.gid) 0)) }}
+      {{- fail (printf "%s: RAILS_ENV=production must not run as root, but user.uid=%v user.gid=%v. Remove the user.uid/user.gid override from the production values (k8s-gitops: apps/codeai/envTypes/production.values.yaml, apps/codeai/deployments/production/values.yaml)." .name .Values.user.uid .Values.user.gid) }}
+      {{- end }}
       securityContext:
         runAsUser: {{ .Values.user.uid }}
         runAsGroup: {{ .Values.user.gid }}
@@ -206,6 +228,21 @@ spec:
 
       {{- if $isJob }}
       restartPolicy: {{ .restartPolicy | default "Never" }}
+      {{- end }}
+
+      {{- with .terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ . }}
+      {{- end }}
+
+      {{- with .Values.scheduling }}
+      {{- with .nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       {{- end }}
 
       # k8s defaults to injecting lots of env vars like CDO_MYSQL_SERVICE_PORT_MYSQL.

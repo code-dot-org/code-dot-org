@@ -136,6 +136,44 @@ class StudentSnapshotsControllerTest < ActionController::TestCase
     assert_equal [], response_data['cfu_levels']
   end
 
+  test "cfu_levels endpoint matches real-world CFU progression variants" do
+    matching_progressions = [
+      'Assessment: Check For Understanding: AP Practice',
+      'Check For Understanding - DNS',
+      'Check for your understanding',
+      'Checking for Understanding',
+      'Check for understanding (diff between 3 and 4)',
+      'Chemical Change CFU',
+      'CFU',
+    ]
+
+    matching_levels = matching_progressions.map.with_index do |progression, i|
+      level = create(:level, name: "Matching Level #{i}", type: 'Multi')
+      create(:script_level, script: @unit, lesson: @lesson1, progression: progression, levels: [level])
+      level
+    end
+
+    non_matching_progressions = [
+      'Check In',
+      'Checking for Palindromes',
+      'Understanding AI',
+      'Check Your Work',
+    ]
+
+    non_matching_progressions.each_with_index do |progression, i|
+      level = create(:level, name: "Non-Matching Level #{i}", type: 'Multi')
+      create(:script_level, script: @unit, lesson: @lesson1, progression: progression, levels: [level])
+    end
+
+    get :cfu_levels, params: {lesson_id: @lesson1.id}
+
+    assert_response :ok
+    response_data = JSON.parse(response.body)
+    cfu_ids = response_data['cfu_levels'].map {|l| l['id']}
+
+    assert_equal matching_levels.map(&:id).sort, cfu_ids.sort
+  end
+
   test "cfu_levels endpoint returns empty array when script_level has no progression" do
     regular_level = create(:level, name: 'Regular Level', type: 'Multi')
     create(:script_level, script: @unit, lesson: @lesson1, progression: nil, levels: [regular_level])
@@ -782,7 +820,7 @@ class StudentSnapshotsControllerTest < ActionController::TestCase
       sign_in @teacher
 
       # Regeneration path: auth + LessonInsight SELECT + authorization + UserLevel MAX + prompt-building + LessonInsight UPDATE + savepoints.
-      assert_queries(39) do
+      assert_queries(38) do
         get :lesson_insight, params: {
           lesson_id:  @lesson1.id,
           unit_id:    @unit.id,
@@ -873,7 +911,7 @@ class StudentSnapshotsControllerTest < ActionController::TestCase
   end
 
   test "student_code endpoint returns 200 with studentCode shape when student belongs to current teacher" do
-    pythonlab_level = create(:pythonlab, name: 'Test Pythonlab Level')
+    pythonlab_level = create(:pythonlab, name: 'Test Pythonlab Level', long_instructions: 'Write some code.')
     create(:script_level, script: @unit, lesson: @lesson1, levels: [pythonlab_level])
 
     student = create(:student)
@@ -888,6 +926,50 @@ class StudentSnapshotsControllerTest < ActionController::TestCase
     response_data = JSON.parse(response.body)
     assert response_data.key?('studentCode'), "response should include 'studentCode' key"
     assert_equal fake_code, response_data['studentCode']
+    assert_equal 'Write some code.', response_data['instructions']
+  end
+
+  test "student_code endpoint returns null studentCode when the student's code is missing from S3" do
+    pythonlab_level = create(:pythonlab, name: 'Test Pythonlab Level', long_instructions: 'Write some code.')
+    create(:script_level, script: @unit, lesson: @lesson1, levels: [pythonlab_level])
+
+    student = create(:student)
+    create(:follower, user: @teacher, student_user: student, section: @section)
+
+    @controller.stubs(:get_student_code).returns(nil)
+
+    get :student_code, params: {lesson_id: @lesson1.id, student_id: student.id, unit_id: @unit.id}
+
+    assert_response :ok
+    response_data = JSON.parse(response.body)
+    assert_nil response_data['studentCode']
+    assert_equal 'Write some code.', response_data['instructions']
+  end
+
+  test "exemplar_code endpoint returns exemplar source and instructions" do
+    stub_encryption_key = SecureRandom.base64(Encryption::KEY_LENGTH / 8)
+    CDO.stubs(:properties_encryption_key).returns(stub_encryption_key)
+
+    sign_in(create(:authorized_teacher))
+    pythonlab_level = create(
+      :pythonlab,
+      name: 'Test Pythonlab Level',
+      long_instructions: 'Write some code.',
+      exemplar_sources: {'main.py' => 'print("hello")'}
+    )
+    create(:script_level, script: @unit, lesson: @lesson1, levels: [pythonlab_level])
+
+    get :exemplar_code, params: {lesson_id: @lesson1.id}
+
+    assert_response :ok
+    response_data = JSON.parse(response.body)
+    assert_equal 'Write some code.', response_data['instructions']
+  end
+
+  test "exemplar_code endpoint returns forbidden for a non-verified-instructor" do
+    get :exemplar_code, params: {lesson_id: @lesson1.id}
+
+    assert_response :forbidden
   end
 
   test "student_code endpoint returns forbidden when student does not belong to current teacher" do
@@ -901,5 +983,106 @@ class StudentSnapshotsControllerTest < ActionController::TestCase
     assert_response :forbidden
     response_data = JSON.parse(response.body)
     assert_includes response_data['error'], "Unauthorized access to student data"
+  end
+
+  test "lessons endpoint reports hasAdaptiveLevel only for the lesson holding an adaptive level" do
+    with_adaptive_content do
+      create(:script_level, script: @unit, lesson: @lesson1, levels: [create(:adaptive, adaptive_id: 'snapshot')])
+
+      get :lessons, params: {unit_id: @unit.id}
+
+      assert_response :ok
+      lessons = JSON.parse(response.body)['lessons']
+      assert_equal true, lessons.find {|l| l['id'] == @lesson1.id}['hasAdaptiveLevel']
+      assert_equal false, lessons.find {|l| l['id'] == @lesson2.id}['hasAdaptiveLevel']
+    end
+  end
+
+  test "adaptive endpoint returns the pathway and the student's progress to their teacher" do
+    with_adaptive_content do
+      level = create(:adaptive, adaptive_id: 'snapshot')
+      create(:script_level, script: @unit, lesson: @lesson1, levels: [level])
+      student = create(:student)
+      create(:follower, user: @teacher, student_user: student, section: @section)
+      user_level = create(:user_level, user: student, level: level, script: @unit)
+      UserAdaptiveStep.create!(user_level: user_level, step_id: 'read', progress: {'startedAt' => '2026-10-01T00:00:00Z', 'completedAt' => '2026-10-01T00:01:00Z'})
+
+      get :adaptive, params: {unit_id: @unit.id, lesson_id: @lesson1.id, student_id: student.id}
+
+      assert_response :ok
+      response_data = JSON.parse(response.body)
+      assert_equal 'snapshot', response_data['pathway']['id']
+      assert_equal level.progress_json(user_id: student.id, script_id: @unit.id), response_data['progress']
+      assert_equal 'complete', response_data['progress']['steps']['read']['status']
+      assert_equal({'accepted' => 0, 'rejected' => 0}, response_data['aiMetrics'])
+    end
+  end
+
+  test "adaptive endpoint returns empty progress for a student who has not started, and creates nothing" do
+    with_adaptive_content do
+      create(:script_level, script: @unit, lesson: @lesson1, levels: [create(:adaptive, adaptive_id: 'snapshot')])
+      student = create(:student)
+      create(:follower, user: @teacher, student_user: student, section: @section)
+
+      assert_no_difference ['UserLevel.count', 'UserAdaptiveStep.count'] do
+        get :adaptive, params: {unit_id: @unit.id, lesson_id: @lesson1.id, student_id: student.id}
+      end
+
+      assert_response :ok
+      response_data = JSON.parse(response.body)
+      assert_equal 'snapshot', response_data['pathway']['id']
+      assert_equal({'steps' => {}}, response_data['progress'])
+    end
+  end
+
+  test "adaptive endpoint returns no pathway or progress for a lesson without an adaptive level" do
+    student = create(:student)
+    create(:follower, user: @teacher, student_user: student, section: @section)
+
+    get :adaptive, params: {unit_id: @unit.id, lesson_id: @lesson1.id, student_id: student.id}
+
+    assert_response :ok
+    assert_equal({'pathway' => nil, 'progress' => nil}, JSON.parse(response.body))
+  end
+
+  test "adaptive endpoint returns forbidden when student does not belong to current teacher" do
+    with_adaptive_content do
+      create(:script_level, script: @unit, lesson: @lesson1, levels: [create(:adaptive, adaptive_id: 'snapshot')])
+      student = create(:student)
+      create(:follower, user: create(:teacher), student_user: student)
+
+      get :adaptive, params: {unit_id: @unit.id, lesson_id: @lesson1.id, student_id: student.id}
+
+      assert_response :forbidden
+      response_data = JSON.parse(response.body)
+      refute response_data.key?('pathway')
+      refute response_data.key?('progress')
+    end
+  end
+
+  test "adaptive endpoint returns bad request for an unknown lesson or student" do
+    student = create(:student)
+    create(:follower, user: @teacher, student_user: student, section: @section)
+
+    get :adaptive, params: {unit_id: @unit.id, lesson_id: 0, student_id: student.id}
+    assert_response :bad_request
+
+    get :adaptive, params: {unit_id: @unit.id, lesson_id: @lesson1.id, student_id: 0}
+    assert_response :bad_request
+  end
+
+  private def with_adaptive_content
+    dir = Pathname.new(Dir.mktmpdir)
+    dir.join('snapshot.json').write({
+      'id' => 'snapshot',
+      'checkpoints' => [{'id' => 'basics', 'steps' => [{'id' => 'read', 'kind' => 'panels', 'panels' => []}]}],
+    }.to_json
+    )
+    AdaptiveContent.stubs(:content_dir).returns(dir)
+    AdaptiveContent.reset_cache!
+    yield
+  ensure
+    AdaptiveContent.reset_cache!
+    FileUtils.remove_entry(dir)
   end
 end

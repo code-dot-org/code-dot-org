@@ -1,13 +1,15 @@
-import {render, screen, waitFor} from '@testing-library/react';
+import {act, render, screen, waitFor} from '@testing-library/react';
 import React from 'react';
 import {Provider} from 'react-redux';
 
+import AiDiffDrawer from '@cdo/apps/aiTeacherDrawer/AiDiffDrawer';
+import {DRAWER_WIDTH} from '@cdo/apps/aiTeacherDrawer/constants';
 import {
   setChatIsOpen,
+  setDrawerRubric,
   setPendingArtifactMessage,
-} from '@cdo/apps/aiDifferentiation/redux';
-import {aiDiffChatReducer} from '@cdo/apps/aiDifferentiation/redux/slice';
-import AiDiffDrawer from '@cdo/apps/aiTeacherDrawer/AiDiffDrawer';
+} from '@cdo/apps/aiTeacherDrawer/redux';
+import {aiDiffChatReducer} from '@cdo/apps/aiTeacherDrawer/redux/slice';
 import {getStore, registerReducers} from '@cdo/apps/redux';
 import currentUser, {
   setInitialData,
@@ -15,6 +17,7 @@ import currentUser, {
 import teacherSections, {
   setSections,
 } from '@cdo/apps/templates/teacherDashboard/teacherSectionsRedux';
+import experiments from '@cdo/apps/util/experiments';
 import HttpClient from '@cdo/apps/util/HttpClient';
 import {AiDiffContext} from '@cdo/generated-scripts/sharedConstants';
 
@@ -63,6 +66,7 @@ describe('AiDiffDrawer', () => {
 
   afterEach(() => {
     sessionStorage.clear();
+    getStore().dispatch(setDrawerRubric(null));
     jest.restoreAllMocks();
   });
 
@@ -114,42 +118,47 @@ describe('AiDiffDrawer', () => {
     });
   });
 
-  it('adjusts main_content margin when chat opens', () => {
-    const mainContent = document.createElement('div');
-    mainContent.id = 'main_content';
-    document.body.appendChild(mainContent);
+  const drawerInset = () =>
+    document.documentElement.style.getPropertyValue('--ta-drawer-width');
 
+  it('publishes its width as an inset when chat opens', async () => {
     const store = renderDefault();
     store.dispatch(setChatIsOpen(true));
 
-    return waitFor(() => {
-      expect(mainContent.style.marginRight).not.toBe('');
-    }).finally(() => {
-      document.body.removeChild(mainContent);
+    await waitFor(() => {
+      expect(drawerInset()).toBe(`${DRAWER_WIDTH}px`);
     });
   });
 
-  it('resets main_content margin when chat closes', async () => {
-    const mainContent = document.createElement('div');
-    mainContent.id = 'main_content';
-    document.body.appendChild(mainContent);
+  it('takes real layout space instead of an inset when inline', async () => {
+    // Lab2 hosts the drawer inside the lab's own flex row, so the space it
+    // takes is its own width. A page that also left room for it would give up
+    // the width twice.
+    const before = drawerInset();
+    const store = renderDefault({inline: true});
+    store.dispatch(setChatIsOpen(true));
 
-    try {
-      const store = renderDefault();
-      store.dispatch(setChatIsOpen(true));
+    await waitFor(() => {
+      screen.getByText(/AI Teaching Assistant/);
+    });
 
-      await waitFor(() => {
-        expect(mainContent.style.marginRight).not.toBe('');
-      });
+    expect(drawerInset()).toBe(before);
+    expect(drawerInset()).not.toBe(`${DRAWER_WIDTH}px`);
+  });
 
-      store.dispatch(setChatIsOpen(false));
+  it('publishes a zero inset when chat closes', async () => {
+    const store = renderDefault();
+    store.dispatch(setChatIsOpen(true));
 
-      await waitFor(() => {
-        expect(mainContent.style.marginRight).toBe('0px');
-      });
-    } finally {
-      document.body.removeChild(mainContent);
-    }
+    await waitFor(() => {
+      expect(drawerInset()).toBe(`${DRAWER_WIDTH}px`);
+    });
+
+    store.dispatch(setChatIsOpen(false));
+
+    await waitFor(() => {
+      expect(drawerInset()).toBe('0px');
+    });
   });
 
   it('shows artifact save page when there is a pending artifact message', async () => {
@@ -176,5 +185,56 @@ describe('AiDiffDrawer', () => {
     // is still rendered but hidden by MUI Drawer's persistent variant.
     // The header should not be visible in the accessible tree when closed.
     expect(screen.queryByRole('presentation')).toBeFalsy();
+  });
+
+  describe('Rubrics tab', () => {
+    const rubricsTab = () => screen.queryByRole('button', {name: /Rubrics/});
+    const drawerRubric = {
+      rubric: {id: 1, learningGoals: [], level: {name: 'level-1'}},
+      levelName: 'level-1',
+    };
+
+    const enableExperiment = enabled =>
+      jest
+        .spyOn(experiments, 'isEnabled')
+        .mockImplementation(name => enabled && name === 'rubrics-drawer');
+
+    it('shows once a rubric is published for the level', async () => {
+      enableExperiment(true);
+      const store = renderDefault();
+      store.dispatch(setChatIsOpen(true));
+      await screen.findByText(/AI Teaching Assistant/);
+      expect(rubricsTab()).toBeNull();
+
+      act(() => {
+        store.dispatch(setDrawerRubric(drawerRubric));
+      });
+
+      expect(rubricsTab()).toBeInTheDocument();
+    });
+
+    it('hides when the level stops having a rubric', async () => {
+      enableExperiment(true);
+      const store = renderDefault();
+      store.dispatch(setDrawerRubric(drawerRubric));
+      store.dispatch(setChatIsOpen(true));
+      await screen.findByRole('button', {name: /Rubrics/});
+
+      act(() => {
+        store.dispatch(setDrawerRubric(null));
+      });
+
+      expect(rubricsTab()).toBeNull();
+    });
+
+    it('stays hidden without the rubrics-drawer experiment', async () => {
+      enableExperiment(false);
+      const store = renderDefault();
+      store.dispatch(setDrawerRubric(drawerRubric));
+      store.dispatch(setChatIsOpen(true));
+      await screen.findByText(/AI Teaching Assistant/);
+
+      expect(rubricsTab()).toBeNull();
+    });
   });
 });

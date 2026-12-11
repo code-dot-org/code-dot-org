@@ -1,4 +1,12 @@
-import {LessonObjectiveReflectionValues} from '@cdo/generated-scripts/sharedConstants';
+import {
+  type JsonVideoData,
+  type LessonObjective,
+  type MatchSolution,
+  type MultiSolution,
+  type PracticeProblem,
+  type ScrambleSolution,
+  type VocabularyItem,
+} from '@code-dot-org/lesson-deep-dive';
 
 import {ResponseValidator} from '../../../util/HttpClient';
 
@@ -18,27 +26,12 @@ export type LessonProgressCounts = {
   validatedLevelsIncorrectCount: number;
 };
 
-export type ReflectionValue =
-  (typeof LessonObjectiveReflectionValues)[keyof typeof LessonObjectiveReflectionValues];
-
-export type ReflectionData = {
-  objectiveReflections: Record<string, ReflectionValue>;
-  success: string;
-  struggle: string;
-};
-
-export type JsonVideoData = {
-  key: string;
-  url: string;
-  description: string;
-};
-
 export type LessonDeepDiveData = {
   lessonId: number;
   lessonName: string;
   lessonSummary: string;
-  vocabulary: {id: string; word: string; definition: string}[];
-  objectives: {id: string; description: string}[];
+  vocabulary: VocabularyItem[];
+  objectives: LessonObjective[];
   assessmentAnalysis: AssessmentQuestionResult[];
   jsonVideos: JsonVideoData[];
   practiceProblems: PracticeProblem[];
@@ -46,29 +39,6 @@ export type LessonDeepDiveData = {
   timeSpentSeconds: number;
   unitLabel: string | null;
   nextLessonUrl: string | null;
-};
-
-export type MultiSolution = {
-  option: string;
-  correct: boolean;
-};
-
-export type ScrambleSolution = {
-  option: string;
-  correct: number;
-};
-
-export type MatchSolution = {
-  option: string;
-  correct: string;
-};
-
-export type PracticeProblem = {
-  id: number;
-  type: string;
-  active: boolean;
-  problem_text: string;
-  solution: (MultiSolution | ScrambleSolution | MatchSolution)[];
 };
 
 type ServerPracticeProblem = {
@@ -97,116 +67,6 @@ export const userPracticeProblemAttemptValidator: ResponseValidator<
   return (bodyJson as UserPracticeProblemAttempt[]).map(a => ({
     id: a.id,
     practice_problem_id: a.practice_problem_id,
-  }));
-};
-
-export type ChallengeResponseAsset = {
-  id: number;
-  asset_type: 'whiteboard_image' | 'video' | 'audio';
-  // Presigned S3 URL. Absent right after create, when the bytes have not
-  // been uploaded yet.
-  download_url: string | null;
-};
-
-type ServerChallengeResponseAsset = {
-  id: number;
-  asset_type: string;
-  download_url?: string;
-};
-
-// The student-facing shape of a response. student_feedback carries the
-// constructive AI feedback (null until evaluation completes) and
-// evaluation_status its lifecycle; the scored evaluation_result is
-// teacher-only, so the server omits it here.
-export type ChallengeResponse = {
-  id: number;
-  challenge_id: number;
-  user_id: number;
-  student_text: string | null;
-  transcript: string | null;
-  student_feedback: string | null;
-  evaluation_status: string | null;
-  is_final: boolean;
-  created_at: string;
-  assets: ChallengeResponseAsset[];
-};
-
-type ServerChallengeResponse = {
-  id: number;
-  challenge_id: number;
-  user_id: number;
-  student_text: string | null;
-  transcript: string | null;
-  student_feedback: string | null;
-  evaluation_status: string | null;
-  is_final: boolean;
-  created_at: string;
-  assets: ServerChallengeResponseAsset[];
-};
-
-export const challengeResponseValidator: ResponseValidator<
-  ChallengeResponse
-> = bodyJson => {
-  const r = bodyJson as ServerChallengeResponse;
-  if (r.id === undefined) {
-    throw new Error('ChallengeResponse missing id');
-  }
-  return {
-    id: r.id,
-    challenge_id: r.challenge_id,
-    user_id: r.user_id,
-    student_text: r.student_text ?? null,
-    transcript: r.transcript ?? null,
-    student_feedback: r.student_feedback ?? null,
-    evaluation_status: r.evaluation_status ?? null,
-    is_final: r.is_final,
-    created_at: r.created_at,
-    assets: r.assets.map(a => ({
-      id: a.id,
-      asset_type: a.asset_type as ChallengeResponseAsset['asset_type'],
-      download_url: a.download_url ?? null,
-    })),
-  };
-};
-
-export type Challenge = {
-  id: number;
-  lesson_id: number;
-  question: string;
-  default_modality: 'whiteboard' | 'video' | null;
-  whiteboard_starter_image_alt_text: string | null;
-};
-
-type ServerChallenge = {
-  id: number;
-  lesson_id: number;
-  question: string;
-  default_modality: 'whiteboard' | 'video' | null;
-  whiteboard_starter_image_alt_text: string | null;
-  created_at: string;
-  updated_at: string;
-};
-
-export const challengeValidator: ResponseValidator<Challenge[]> = bodyJson => {
-  if (!Array.isArray(bodyJson)) {
-    throw new Error('Expected an array of challenges');
-  }
-  const challenges = bodyJson as ServerChallenge[];
-  for (const c of challenges) {
-    if (c.id === undefined) {
-      throw new Error('Challenge missing id');
-    }
-    if (!c.question) {
-      throw new Error('Challenge missing question');
-    }
-  }
-  return challenges.map(c => ({
-    id: c.id,
-    lesson_id: c.lesson_id,
-    question: c.question,
-    default_modality: c.default_modality ?? null,
-    whiteboard_starter_image_alt_text:
-      c.whiteboard_starter_image_alt_text ?? null,
   }));
 };
 

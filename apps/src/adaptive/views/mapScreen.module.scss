@@ -1,0 +1,67 @@
+.mapScreen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.mapBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.mapArea {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  // The board is scaled to fit, and the zoomed board spills past the edges.
+  overflow: hidden;
+}
+
+.mapBack {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 2;
+}
+
+// Inset past the zoomed map's scrollbar gutter.
+.mapZoom {
+  position: absolute;
+  top: 16px;
+  right: 32px;
+  z-index: 2;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 16px;
+  width: 400px;
+  padding: 24px;
+  overflow-y: auto;
+  // Reserve the scrollbar's column so the card does not shift when it grows
+  // tall enough to scroll.
+  scrollbar-gutter: stable;
+  border-left: 1px solid var(--borders-neutral-primary);
+  background: var(--background-neutral-secondary);
+}
+
+.sideNoSelection {
+  background: var(--background-neutral-primary);
+}
+
+.sideEmptyPrompt {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sideEmptyText {
+  color: var(--text-neutral-secondary);
+}

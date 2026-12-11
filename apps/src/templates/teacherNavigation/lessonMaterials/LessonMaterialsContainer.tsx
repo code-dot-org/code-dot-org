@@ -1,5 +1,6 @@
 import {Dialog} from '@code-dot-org/component-library/dialog';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+import Tags from '@code-dot-org/component-library/tags';
 import {Typography, Button as MuiButton} from '@mui/material';
 import _ from 'lodash';
 import React, {useState, useMemo} from 'react';
@@ -9,7 +10,7 @@ import {THREAD_TYPES} from '@cdo/apps/aiDifferentiation/constants';
 import {
   setChatIsOpen,
   fetchThreadMessages,
-} from '@cdo/apps/aiDifferentiation/redux';
+} from '@cdo/apps/aiTeacherDrawer/redux';
 import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import {
@@ -56,13 +57,46 @@ interface LessonSummaryInfo {
   tips: string[];
 }
 
+// Summaries generated before the schema was strict may hold objects where
+// strings belong; React cannot render those.
+const toText = (value: unknown): string | null => {
+  if (typeof value === 'string') {
+    return value;
+  }
+  if (typeof value === 'number') {
+    return String(value);
+  }
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    const parts = Object.values(value).filter(
+      (part): part is string => typeof part === 'string'
+    );
+    return parts.length ? parts.join(': ') : null;
+  }
+  return null;
+};
+
+const toTextList = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.map(toText).filter((text): text is string => !!text)
+    : [];
+
+export const parseLessonSummary = (json: string): LessonSummaryInfo => {
+  const summary = JSON.parse(json) ?? {};
+  return {
+    learning_objective: toText(summary.learning_objective) ?? '',
+    lesson_beats: toTextList(summary.lesson_beats),
+    misconceptions: toTextList(summary.misconceptions),
+    tips: toTextList(summary.tips),
+  };
+};
+
 interface LessonSummaryInfoResponse {
   lesson_summary: string;
   script: string;
 }
 
-interface AIFStatus {
-  aif: boolean;
+interface LessonSummariesEnabledResponse {
+  enabled: boolean;
 }
 
 const lessonMaterialsApiCall = (unitId: number) =>
@@ -207,7 +241,7 @@ const LessonMaterialsContainer: React.FC<LessonMaterialsContainerProps> = ({
           if (response.response.ok) {
             if (response.value?.lesson_summary) {
               setAITALessonSummaryInfo(
-                JSON.parse(response.value.lesson_summary)
+                parseLessonSummary(response.value.lesson_summary)
               );
             }
             if (response.value?.script) {
@@ -225,10 +259,10 @@ const LessonMaterialsContainer: React.FC<LessonMaterialsContainerProps> = ({
           console.log(`Error: ${error}`);
         });
       if (showAITAPodcasts || experiments.isEnabled('ai-lesson-podcasts')) {
-        HttpClient.fetchJson<AIFStatus>(
-          `/teacher_dashboard/unit_in_aif?unit_id=${selectedSection.unitId}`
+        HttpClient.fetchJson<LessonSummariesEnabledResponse>(
+          `/teacher_dashboard/lesson_summaries_enabled_for_unit?unit_id=${selectedSection.unitId}`
         )
-          .then(data => setCanShowPodcasts(data.value.aif))
+          .then(data => setCanShowPodcasts(data.value.enabled))
           .catch(error => console.error(error));
       }
     }
@@ -371,7 +405,10 @@ const LessonMaterialsContainer: React.FC<LessonMaterialsContainerProps> = ({
   };
 
   const renderCustomResources = () => {
-    if (selectedLesson && experiments.isEnabled(experiments.AI_ARTIFACT)) {
+    if (
+      selectedLesson &&
+      experiments.isEnabled(experiments.AI_DIFFERENTIATION)
+    ) {
       return (
         <CustomLessonResources
           unitId={selectedUnitId}
@@ -539,10 +576,29 @@ const LessonMaterialsContainer: React.FC<LessonMaterialsContainerProps> = ({
             )}
           </div>
           <div className={styles.poweredByAITANote}>
-            <img src={AIBotTAIcon} alt="" />
-            <Typography variant="body4" gutterBottom>
-              {i18n.poweredByAITA()}
-            </Typography>
+            {experiments.isEnabled('ta-teacher-panel') ? (
+              <Tags
+                size="s"
+                tagsList={[
+                  {
+                    label: i18n.createdByTeachingAssistant(),
+                    color: 'pink',
+                    icon: {
+                      iconName: 'ta',
+                      iconFamily: 'kit',
+                      placement: 'left',
+                    },
+                  },
+                ]}
+              />
+            ) : (
+              <>
+                <img src={AIBotTAIcon} alt="" />
+                <Typography variant="body4" gutterBottom>
+                  {i18n.poweredByAITA()}
+                </Typography>
+              </>
+            )}
           </div>
         </div>
       </>

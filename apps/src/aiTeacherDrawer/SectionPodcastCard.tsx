@@ -1,7 +1,11 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+import Tags from '@code-dot-org/component-library/tags';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 
+import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import SectionAvatar from '@cdo/apps/templates/studioHomepages/teacherHomepageV2/sectionAvatars/SectionAvatar';
+
+import {sendTaEvent} from './analytics';
 
 import styles from './prepare-list.module.scss';
 
@@ -32,6 +36,10 @@ interface SectionPodcastCardProps {
   avatarEmoji: number;
   // undefined = suggested_lessons fetch still in flight
   lesson: SuggestedLesson | null | undefined;
+  onSectionClick?: () => void;
+  // true when this section is the one currently in view on a section-specific
+  // page (progress, roster, etc.) elsewhere in dashboard
+  isActiveSection?: boolean;
 }
 
 const SectionPodcastCard: React.FC<SectionPodcastCardProps> = ({
@@ -39,6 +47,8 @@ const SectionPodcastCard: React.FC<SectionPodcastCardProps> = ({
   avatarColor,
   avatarEmoji,
   lesson,
+  onSectionClick,
+  isActiveSection,
 }) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -61,10 +71,15 @@ const SectionPodcastCard: React.FC<SectionPodcastCardProps> = ({
     if (isPlaying) {
       audio.pause();
     } else {
+      sendTaEvent(EVENTS.AI_TA_PODCAST_CLICKED, {
+        lesson_id: lesson?.lesson_id,
+        // Where in the episode play resumed; 0 on a first listen.
+        start_position_seconds: Math.round(audio.currentTime),
+      });
       audio.play().catch(() => {});
     }
     setIsPlaying(p => !p);
-  }, [isPlaying]);
+  }, [isPlaying, lesson?.lesson_id]);
 
   const handleProgressClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
@@ -89,25 +104,47 @@ const SectionPodcastCard: React.FC<SectionPodcastCardProps> = ({
   // so there is no layout shift when audio becomes ready.
   const hasPodcast = !!lesson?.podcast_url;
 
-  return (
-    <div className={styles.sectionGroup}>
-      <div className={styles.sectionRow}>
-        <SectionAvatar color={avatarColor} emoji={avatarEmoji} size="xs" />
-        <div className={styles.sectionInfo}>
+  const sectionRowInner = (
+    <>
+      <SectionAvatar color={avatarColor} emoji={avatarEmoji} size="xs" />
+      <div className={styles.sectionInfo}>
+        <div className={styles.sectionNameRow}>
           <span className={styles.sectionName}>{sectionName}</span>
-          {lesson?.completed_unit ? (
-            <span className={styles.lessonName}>
-              Your students are finishing this unit! Consider assigning a new
-              one.
-            </span>
-          ) : (
-            lesson?.name && (
-              <span className={styles.lessonName}>{lesson.name}</span>
-            )
+          {isActiveSection && (
+            <Tags
+              size="s"
+              className={styles.activeTag}
+              tagsList={[{label: 'Active'}]}
+            />
           )}
         </div>
-        <FontAwesomeV6Icon iconName="chevron-right" />
+        {lesson?.completed_unit ? (
+          <span className={styles.lessonName}>
+            Your students are finishing this unit! Consider assigning a new one.
+          </span>
+        ) : (
+          lesson?.name && (
+            <span className={styles.lessonName}>{lesson.name}</span>
+          )
+        )}
       </div>
+      <FontAwesomeV6Icon iconName="chevron-right" />
+    </>
+  );
+
+  return (
+    <div className={styles.sectionGroup}>
+      {onSectionClick ? (
+        <button
+          type="button"
+          className={styles.sectionRow}
+          onClick={onSectionClick}
+        >
+          {sectionRowInner}
+        </button>
+      ) : (
+        <div className={styles.sectionRow}>{sectionRowInner}</div>
+      )}
       {hasPodcast && (
         <div className={styles.podcastRow}>
           <button

@@ -3,6 +3,10 @@ module AiSystemPrompts::StudentSnapshotPromptHelper
 
   ALPHABET = ('a'..'z').to_a
 
+  # Extensions allowed into the AI prompt for student/exemplar source code.
+  # Images excluded
+  ALLOWED_SOURCE_FILE_EXTENSIONS = %w[.md .txt .py .html .htm .css .scss .js .jsx .ts .tsx .json .java .xml].freeze
+
   LEVEL_TYPE_PROMPTS =
     {
       "LevelGroup" => "Level Group: students interact with a group of levels that all display on a single page",
@@ -21,6 +25,7 @@ module AiSystemPrompts::StudentSnapshotPromptHelper
       "NetSim" => "Net Simulator: students interact with an internet simulator widget",
       "Weblab2" => "Web Lab: students interact with a web IDE using HTML, CS, and JS to solve a given problem",
       "Sketchlab" => "Sketch Lab: students interact with a whiteboarding tool to create visual designs",
+      "Adaptive" => "Adaptive: students follow an AI-tutored pathway of checkpoints and build one project (e.g., Web Lab) along the way",
     }.freeze
 
   LESSON_INSIGHT_PROMPT_FALLBACK = <<~INSIGHT_PROMPT
@@ -118,7 +123,15 @@ module AiSystemPrompts::StudentSnapshotPromptHelper
 
     levels = lesson.levels.order(:position)
     assessment_level = Queries::Lessons.get_assessment_level_for_lesson(lesson)
-    level_info_data = levels.map {|level| if assessment_level && level.id == assessment_level.id then get_assessment_level_prompt_info(level, student_id, unit.id, section_id, teacher_id) else get_brief_level_prompt_info(level, student_id, unit.id, section_id, teacher_id) end}
+    level_info_data = levels.map do |level|
+      if level.is_a?(Adaptive)
+        get_adaptive_level_prompt_info(level, student_id, unit.id, section_id, teacher_id)
+      elsif assessment_level && level.id == assessment_level.id
+        get_assessment_level_prompt_info(level, student_id, unit.id, section_id, teacher_id)
+      else
+        get_brief_level_prompt_info(level, student_id, unit.id, section_id, teacher_id)
+      end
+    end
 
     level_info_strings = level_info_data.map {|level_data| format_level_info(level_data)}
 
@@ -260,6 +273,27 @@ module AiSystemPrompts::StudentSnapshotPromptHelper
     }
   end
 
+  # An adaptive level is the only level in its lesson, and its project is the
+  # lesson's assessment.
+  def self.get_adaptive_level_prompt_info(level, student_id, unit_id, section_id, teacher_id)
+    user_level = UserLevel.find_by(user_id: student_id, level_id: level.id, script_id: unit_id)
+    script_level = level.script_levels.first
+
+    level_data = {
+      "Assessment Level" => "weight this more heavily towards student mastery",
+      'Level Number' => get_level_number(level, script_level).to_s,
+      "Level Type" => LEVEL_TYPE_PROMPTS[level.type],
+      "Finished status" => user_level&.passing? || false,
+    }
+    pathway = AiSystemPrompts::AdaptiveSnapshotContext.build(level, student_id, unit_id)
+
+    {
+      basic_info: level_data,
+      level_content: pathway ? {"Student's pathway" => "\n#{pathway}"} : {},
+      section_stats: get_section_stats_for_level(level, section_id, teacher_id, unit_id),
+    }
+  end
+
   def self.get_cfu_level_info(level, student_id, unit_id)
     user_level = UserLevel.find_by(user_id: student_id, level_id: level.id, script_id: unit_id)
     student_response = get_student_response(user_level, level)
@@ -354,17 +388,29 @@ module AiSystemPrompts::StudentSnapshotPromptHelper
     end.join("; ")
   end
 
+  def self.allowlist_source_files(source)
+    return nil unless source.is_a?(Hash)
+
+    filtered = source.select do |filename, _contents|
+      filename.is_a?(String) && ALLOWED_SOURCE_FILE_EXTENSIONS.include?(File.extname(filename).downcase)
+    end
+
+    filtered.empty? ? nil : filtered
+  end
+
   def self.get_code_level_info(level, student_id, unit_id)
     exemplar = level.respond_to?(:exemplar_sources) && level.exemplar_sources ? level.exemplar_sources : nil
-    student_code = ApplicationController.helpers.get_student_code(student_id, level, unit_id).to_json
+    student_code_data = ApplicationController.helpers.get_student_code(student_id, level, unit_id) || {}
+    student_code_data[:student_code] = allowlist_source_files(student_code_data[:student_code])
 
     code_data = {
-      "Level Long Instructions" => "{#{ActionController::Base.helpers.strip_tags(level.long_instructions)&.gsub(/\s+/, ' ')&.strip || 'No long instructions'}}",
+      "Level Long Instructions" => "{#{ActionController::Base.helpers.strip_tags(level.try(:generated_long_instructions) || level.long_instructions)&.gsub(/\s+/, ' ')&.strip || 'No long instructions'}}",
       "Level Short Instructions" => level.short_instructions,
-      "Student Response" => student_code
+      "Student Response" => student_code_data.to_json
     }
 
-    code_data["Level Example Perfect Response"] = exemplar if exemplar
+    filtered_exemplar = allowlist_source_files(exemplar)
+    code_data["Level Example Perfect Response"] = filtered_exemplar if filtered_exemplar
     code_data
   end
 
@@ -375,7 +421,8 @@ module AiSystemPrompts::StudentSnapshotPromptHelper
     return {} unless user_level_interactions.any?
 
     return user_level_interactions.map do |interaction|
-      version_code = ApplicationController.helpers.get_student_code(student_id, level, unit_id, interaction.code_version)
+      version_code = ApplicationController.helpers.get_student_code(student_id, level, unit_id, interaction.code_version) || {}
+      version_code[:student_code] = allowlist_source_files(version_code[:student_code])
 
       "#{interaction.created_at.strftime('%Y-%m-%d %H:%M:%S')} - #{interaction.interaction}: #{version_code.to_json}"
     end

@@ -8,12 +8,15 @@ import {
   IconButton as MuiIconButton,
 } from '@mui/material';
 import {PDFDownloadLink} from '@react-pdf/renderer';
-import React, {useCallback, useMemo, useState} from 'react';
+import React, {useMemo, useState} from 'react';
 
 import {PersonalizationData} from '@cdo/apps/aiDifferentiation/hooks/useTeachingProfileData';
+import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import {commonI18n} from '@cdo/apps/types/locale';
+import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
 import AiDiffPdf from './AiDiffPdf';
+import {sendTaEvent, truncateForStatsig} from './analytics';
 import {ChatItem, SuggestPromptsType} from './types';
 
 import style from './ai-differentiation.module.scss';
@@ -73,14 +76,7 @@ const AiDiffChatHeader: React.FC<AiDiffChatHeaderProps> = ({
 }) => {
   const [suggestPromptsHovered, setSuggestPromptsHovered] = useState(false);
   const [suggestPromptsMenuOpen, setSuggestPromptsMenuOpen] = useState(false);
-
-  // ActionDropdown calls setActiveDropdownName('') on the outer DropdownContext,
-  // but CustomDropdown reads its own inner DropdownProviderWrapper — they don't
-  // share state. Trigger CustomDropdown's existing mousedown-outside handler by
-  // dispatching on document.body, which is always outside the dropdown ref.
-  const closeDropdown = useCallback(() => {
-    document.body.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-  }, []);
+  const threadId = useAppSelector(state => state.aiDiffChat.threadId);
 
   const suggestedPromptsDropdownOptions = useMemo(() => {
     const baseOptions: ActionDropdownOption[] = [
@@ -88,37 +84,25 @@ const AiDiffChatHeader: React.FC<AiDiffChatHeaderProps> = ({
         value: 'support',
         label: 'Get Started',
         icon: {iconName: 'rocket-launch'},
-        onClick: () => {
-          onSuggestPrompts('support');
-          closeDropdown();
-        },
+        onClick: () => onSuggestPrompts('support'),
       },
       {
         value: 'plan',
         label: 'Ideate',
         icon: {iconName: 'spinner-scale'},
-        onClick: () => {
-          onSuggestPrompts('plan');
-          closeDropdown();
-        },
+        onClick: () => onSuggestPrompts('plan'),
       },
       {
         value: 'create',
         label: 'Create',
         icon: {iconName: 'file-pen'},
-        onClick: () => {
-          onSuggestPrompts('create');
-          closeDropdown();
-        },
+        onClick: () => onSuggestPrompts('create'),
       },
       {
         value: 'apcsp',
         label: 'AP Prep',
         icon: {iconName: 'laptop-code'},
-        onClick: () => {
-          onSuggestPrompts('apcsp');
-          closeDropdown();
-        },
+        onClick: () => onSuggestPrompts('apcsp'),
       },
     ];
 
@@ -129,15 +113,23 @@ const AiDiffChatHeader: React.FC<AiDiffChatHeaderProps> = ({
     if (personaOption) {
       baseOptions.push({
         ...personaOption,
-        onClick: () => {
-          onSuggestPrompts(personaOption.value as SuggestPromptsType);
-          closeDropdown();
-        },
+        onClick: () =>
+          onSuggestPrompts(personaOption.value as SuggestPromptsType),
       });
     }
 
-    return baseOptions;
-  }, [onSuggestPrompts, personalizationData?.matchedPersona, closeDropdown]);
+    return baseOptions.map((option, index) => ({
+      ...option,
+      onClick: () => {
+        sendTaEvent(
+          EVENTS.AI_TA_PROMPT_CATEGORY_CLICKED,
+          {category_position: index},
+          truncateForStatsig(option.label)
+        );
+        option.onClick?.();
+      },
+    }));
+  }, [onSuggestPrompts, personalizationData?.matchedPersona]);
 
   return (
     <div className={style.chatHeader}>
@@ -172,7 +164,15 @@ const AiDiffChatHeader: React.FC<AiDiffChatHeaderProps> = ({
             setSuggestPromptsHovered(false);
             setSuggestPromptsMenuOpen(false);
           }}
-          onClick={() => setSuggestPromptsMenuOpen(true)}
+          onClick={() => {
+            if (!suggestPromptsMenuOpen) {
+              sendTaEvent(EVENTS.AI_TA_SUGGEST_PROMPTS_OPENED, {
+                is_new_chat: threadId === 0,
+                message_count: messages.length,
+              });
+            }
+            setSuggestPromptsMenuOpen(true);
+          }}
         >
           <Tooltip
             title={commonI18n.aiDifferentiation_suggest_prompt()}

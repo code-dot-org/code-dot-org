@@ -10,11 +10,17 @@ import React, {
 
 import InstructorsOnly from '@cdo/apps/code-studio/components/InstructorsOnly';
 import {queryParams} from '@cdo/apps/code-studio/utils';
-import {LevelProperties} from '@cdo/apps/lab2/types';
+import {
+  LevelProperties,
+  ObjectiveItem,
+  ObjectivesChecklist,
+} from '@cdo/apps/lab2/types';
+import {ButtonColor} from '@cdo/apps/lab2/views/components/buttonColor';
 import MainInstructionsContent from '@cdo/apps/lab2/views/components/Instructions/MainInstructionsContent';
 import TextToSpeech from '@cdo/apps/lab2/views/components/TextToSpeech';
 
 import NavigationArea from './NavigationArea';
+import ObjectivesList from './ObjectivesList';
 import PredictQuestion from './PredictQuestion';
 import PredictQuestionRunPrompt from './PredictQuestionRunPrompt';
 import PredictSummary from './PredictSummary';
@@ -41,12 +47,23 @@ export interface InstructionsProps {
   /** If the lab requires the user to click run in order to continue.
    * Only applies to non-validated levels. */
   requireRun?: boolean;
+  /** Replaces "validate your code" as the disabled Continue tooltip. */
+  validationTooltip?: string;
   /** If the navigation area should be hidden. */
   hideNavigation?: boolean;
   /** If the continue button should be hidden if disabled. */
   hideContinueIfDisabled?: boolean;
+  /** Continue's color. */
+  continueButtonColor?: ButtonColor;
   /** Instructions content that updates dynamically throughout a level. Replaces `longInstructions` if provided. */
   dynamicInstructions?: string;
+  /** The level's checklist, under the text; Continue waits until every
+      item is done. Its title stands in for missing instructions. */
+  objectives?: ObjectivesChecklist;
+  /** The pointer, or focus, is over a checklist item, or over none. */
+  onObjectiveHover?: (item: ObjectiveItem | undefined, index: number) => void;
+  /** A checklist item was chosen; with this, the items are buttons. */
+  onObjectiveClick?: (item: ObjectiveItem, index: number) => void;
 }
 
 /**
@@ -64,12 +81,22 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
   fixedDarkBackground,
   overrideTheme,
   dynamicInstructions,
+  objectives,
+  onObjectiveHover,
+  onObjectiveClick,
   hideNavigation = false,
   hideContinueIfDisabled = false,
+  continueButtonColor,
   ...feedbackProps
 }) => {
-  const {longInstructions, predictSettings, offerBrowserTts, appName} =
-    levelProperties;
+  const {
+    longInstructions,
+    longInstructionsUntranslated,
+    predictSettings,
+    offerBrowserTts,
+    appName,
+    ttsLongInstructionsOverride,
+  } = levelProperties;
   const isPredictLevel = predictSettings?.isPredictLevel;
   const showTts = offerBrowserTts || queryParams('show-tts') === 'true';
   const {theme: defaultTheme} = useTheme();
@@ -88,11 +115,18 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  const displayInstructions = dynamicInstructions || longInstructions;
+  const displayInstructions =
+    dynamicInstructions || longInstructions || objectives?.title;
   // Don't render anything if we don't have any instructions.
   if (displayInstructions === undefined) {
     return null;
   }
+  const checklist = objectives?.items.length ? objectives.items : undefined;
+  // The override stands in for the long instructions alone.
+  const ttsOverride =
+    displayInstructions === longInstructions && !checklist
+      ? ttsLongInstructionsOverride
+      : undefined;
 
   return (
     <div
@@ -123,11 +157,21 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
             tabIndex={isScrollable ? 0 : undefined}
             aria-label={isScrollable ? 'Instructions' : undefined}
           >
-            <MainInstructionsContent
-              instructionsText={displayInstructions}
-              handleInstructionsTextClick={handleInstructionsTextClick}
-              ref={ref}
-            />
+            {/* One element holds the text and the checklist, so read-aloud
+                covers both. */}
+            <div ref={ref}>
+              <MainInstructionsContent
+                instructionsText={displayInstructions}
+                handleInstructionsTextClick={handleInstructionsTextClick}
+              />
+              {checklist && (
+                <ObjectivesList
+                  items={checklist}
+                  onItemHover={onObjectiveHover}
+                  onItemClick={onObjectiveClick}
+                />
+              )}
+            </div>
             <PredictQuestion
               levelProperties={levelProperties}
               className={moduleStyles.predictQuestion}
@@ -137,7 +181,14 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
           </div>
           {showTts && (
             <div className={moduleStyles.ttsContainer}>
-              <TextToSpeech contentRef={ref} />
+              <TextToSpeech
+                contentRef={ref}
+                untranslated={
+                  displayInstructions === longInstructions &&
+                  longInstructionsUntranslated
+                }
+                ttsOverride={ttsOverride}
+              />
             </div>
           )}
           {bottomComponent && (
@@ -163,11 +214,13 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
         )}
         {!hideNavigation && (
           <NavigationArea
+            objectivesDone={objectives && objectives.allDone}
             {...feedbackProps}
             overrideTheme={overrideTheme}
             levelProperties={levelProperties}
             handleInstructionsTextClick={handleInstructionsTextClick}
             hideContinueIfDisabled={hideContinueIfDisabled}
+            continueButtonColor={continueButtonColor}
             styleAsBubble
           />
         )}

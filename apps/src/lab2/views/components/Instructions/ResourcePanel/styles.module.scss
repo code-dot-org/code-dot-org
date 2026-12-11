@@ -35,7 +35,11 @@
     margin-top: 0;
     display: flex;
     flex-direction: column;
-    border-top: variables.$default-border;
+
+    // No border when there are no tab buttons to separate from.
+    &:not(:empty) {
+      border-top: variables.$default-border;
+    }
   }
 
   // Doubling class name to increase specificity and override default button styles.
@@ -124,7 +128,7 @@
       border-inline: none !important;
     }
 
-    @include mixins.focus-styles(var(--borders-brand-teal-primary), -2px);
+    @include mixins.focus-styles($outline-offset: -2px);
   }
 
   // Styles applied when the sidebar is collapsed

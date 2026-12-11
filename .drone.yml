@@ -98,7 +98,7 @@ steps:
 
   - name: unit-tests
     # see: docker/ci/Dockerfile
-    image: codedotorg/cdo-ci:1.23
+    image: codedotorg/cdo-ci:1.26
     pull: always
     environment:
       CI_JOB: 'unit_tests'
@@ -224,7 +224,7 @@ steps:
 
   - name: ui-tests
     # see: docker/ci/Dockerfile
-    image: codedotorg/cdo-ci:1.24
+    image: codedotorg/cdo-ci:1.26
     pull: always
     # Share the worker's network namespace so puma on 0.0.0.0:3000 binds
     # on the worker's primary ENI, reachable from Device Farm's Chrome via
@@ -234,10 +234,6 @@ steps:
       CI_JOB: 'ui_tests'
       # Each Drone secret below must be explicitly passed to the corresponding
       # config value in test.yml.erb.
-      CONTENTFUL_CS_FOR_ALL_ACCESS_TOKEN:
-        from_secret: CONTENTFUL_CS_FOR_ALL_ACCESS_TOKEN
-      PROPERTIES_ENCRYPTION_KEY:
-        from_secret: PROPERTIES_ENCRYPTION_KEY
       SAUCE_USERNAME:
         from_secret: SAUCE_USERNAME
       SAUCE_ACCESS_KEY:
@@ -326,14 +322,10 @@ steps:
   # snapshot of the fully-built project and resulting database, but don't
   # actually run the tests.
   - name: prepare-cacheable-build
-    image: codedotorg/cdo-ci:1.23
+    image: codedotorg/cdo-ci:1.26
     pull: always
     environment:
       CI_JOB: 'prepare_cacheable_build'
-      CONTENTFUL_CS_FOR_ALL_ACCESS_TOKEN:
-        from_secret: CONTENTFUL_CS_FOR_ALL_ACCESS_TOKEN
-      PROPERTIES_ENCRYPTION_KEY:
-        from_secret: PROPERTIES_ENCRYPTION_KEY
     commands:
       - sudo chown -R ci:ci .
       - /entrypoint.sh docker/ci/scripts/prepare_cacheable_build.sh
@@ -370,6 +362,6 @@ trigger:
 
 ---
 kind: signature
-hmac: 82e50b0b4fa996380cf9f79a8c9881e6b768471a94ac7ffbb45a45181a6b19d2
+hmac: fb472c267927c004d9c55363ab08d26084635545c0ac5d8e8ec4cefbb941ce91
 
 ...

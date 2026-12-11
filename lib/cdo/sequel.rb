@@ -1,11 +1,62 @@
 require 'sequel'
 require 'sequel/connection_pool/threaded'
+require 'uri'
+require 'cdo/database_proxy'
 require 'dynamic_config/gatekeeper'
 require 'dynamic_config/dcdo'
 
 module Cdo
   # Wrapper for Sequel database framework, which is primarily used by Sinatra.
   module Sequel
+    # Matches every character that must be percent-encoded in a URI component,
+    # i.e. everything outside the RFC 3986 "unreserved" set.
+    URI_RESERVED = /[^A-Za-z0-9\-._~]/
+
+    # Build a mysql2:// connection URI from its parts.
+    #
+    # @param host [String] Database hostname.
+    # @param username [String] Database username.
+    # @param password [String] Database password.
+    # @param port [Integer, String, nil] Database port. Omitted from the URI when nil.
+    # @param database [String, nil] Default database to connect to. Omitted when nil.
+    # @return [String] e.g. "mysql2://user:p%40ssword@localhost:3306/dashboard"
+    def self.mysql2_uri(host:, username:, password:, port: nil, database: nil)
+      userinfo = [username, password].
+        map {|component| URI::DEFAULT_PARSER.escape(component.to_s, URI_RESERVED)}.
+        join(':')
+
+      URI::Generic.build(
+        scheme: 'mysql2',
+        userinfo: userinfo,
+        host: host,
+        port: port,
+        path: database && "/#{database}"
+      ).to_s
+    end
+
+    # The dashboard writer connection URI for this process.
+    #
+    # @return [String] e.g. "mysql2://writer:p%40ssword@proxy.example.com:3306/dashboard_production"
+    def self.dashboard_writer_uri
+      # Chef substitutes ProxySQL's local listener into this URI at build time, so there is nothing to compose.
+      return CDO.dashboard_db_writer if Cdo::DatabaseProxy.selected == Cdo::DatabaseProxy::PROXYSQL
+
+      host, port =
+        if Cdo::DatabaseProxy.rds_proxy_for_writes?
+          [CDO.db_endpoint_proxy_writer, CDO.db_endpoint_proxy_writer_port]
+        else
+          [CDO.db_endpoint_writer, CDO.db_endpoint_writer_port]
+        end
+
+      mysql2_uri(
+        host: host,
+        port: port,
+        username: CDO.db_credential_writer['username'],
+        password: CDO.db_credential_writer['password'],
+        database: CDO.dashboard_db_name
+      )
+    end
+
     # Create and return a Sequel::Database object, which represents a connection pool to a database and can be
     # used to query a database and/or issue other types of SQL statements.
     # https://sequel.jeremyevans.net/rdoc/classes/Sequel/Database.html
@@ -14,7 +65,7 @@ module Cdo
     # @param validation_frequency [number] How often to validate the connection. If set to -1,
     #   validate each time a request is made.
     # @param query_timeout [number] The execution timeout for SELECT statements, in seconds.
-    def self.database_connection_pool(writer, reader, validation_frequency: nil, query_timeout: nil, multi_statements: false)
+    def self.database_connection_pool(writer, validation_frequency: nil, query_timeout: nil, multi_statements: false)
       # Enable symbol splitting of qualified identifiers for backwards compatibility.
       ::Sequel.split_symbols = true
       # Enable deprecated Dataset#and method for backwards compatibility.
@@ -22,8 +73,10 @@ module Cdo
       # Enable string literals in dataset filtering methods for backwards compatibility.
       ::Sequel::Database.extension :auto_literal_strings
 
-      reader = reader.gsub 'mysql:', 'mysql2:'
-      writer = writer.gsub 'mysql:', 'mysql2:'
+      # Sequel names its MySQL adapter `mysql2`.
+      uri = URI.parse(writer)
+      uri.scheme = 'mysql2' if uri.scheme == 'mysql'
+      writer = uri.to_s
 
       db_options = {
         encoding: 'utf8mb4',
@@ -63,8 +116,14 @@ module Cdo
         write_timeout: 5
       }
 
-      # `MYSQL_OPT_RECONNECT` is deprecated https://dev.mysql.com/doc/c-api/8.0/en/c-api-auto-reconnect.html
-      db_options[:reconnect] = true if DCDO.get('enable_mysql_client_reconnect', true)
+      # `MYSQL_OPT_RECONNECT` is deprecated in 8.0, although it still remains
+      # valid in 8.4. We do unfortunately still rely on it.
+      # See: https://dev.mysql.com/doc/c-api/8.0/en/c-api-auto-reconnect.html
+      db_options[:reconnect] = true
+
+      # Suppress Sequel's `SET SQL_AUTO_IS_NULL=0` (which it issues on every new connection) to prevent RDS Proxy from
+      # pinning the connection.
+      db_options[:auto_is_null] = true
 
       if query_timeout
         db_options[:read_timeout] = query_timeout
@@ -76,14 +135,16 @@ module Cdo
         db_options[:flags] = Mysql2::Client::MULTI_STATEMENTS
       end
 
-      if (reader_uri = URI(reader)) != URI(writer) && Gatekeeper.allows('pegasus_read_replica')
-        db_options[:servers] = {read_only: ::Sequel::Database.send(:uri_to_options, reader_uri)}
-      end
       db = ::Sequel.connect writer, db_options
 
       # Enable read splitting with the `with_server` method.
       # https://sequel.jeremyevans.net/rdoc-plugins/files/lib/sequel/extensions/server_block_rb.html
       db.extension :server_block
+
+      # AWS EC2 Instances that use Nitro v6 (e.g. `m8i`) timeout TCP idle TCP connections after 350s.
+      # https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html#connection-tracking-timeouts
+      db.extension :connection_expiration
+      db.pool.connection_expiration_timeout = 300
 
       # Check if validation frequency is valid and then use it to specify how often to
       # verify the db connection
@@ -93,10 +154,6 @@ module Cdo
         db.extension(:connection_validator)
         db.pool.connection_validation_timeout = validation_frequency
       end
-
-      # Uncomment this for Pegasus logging.  Only appears to work when started
-      # using bin/pegasus-server.
-      #db.loggers << $log if rack_env?(:development) && $log
 
       db
     end

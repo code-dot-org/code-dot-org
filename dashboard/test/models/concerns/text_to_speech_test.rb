@@ -154,6 +154,13 @@ class TextToSpeechTest < ActiveSupport::TestCase
     assert_equal "regular instructions in another language\n", translatable_level.tts_short_instructions_text
   end
 
+  test 'tts reads untranslated short instructions in English' do
+    level = create(:level, name: 'TTS test Untranslated Short Instructions', type: 'Blockly', short_instructions: 'regular instructions in English')
+    I18n.locale = :'te-ST'
+
+    assert_equal "regular instructions in English\n", level.tts_short_instructions_text
+  end
+
   test 'tts works for non-english long instructions' do
     translatable_level = create(:level, name: 'TTS test Long Instructions',
       type: 'Blockly', long_instructions: "long instructions in English"
@@ -232,44 +239,26 @@ class TextToSpeechTest < ActiveSupport::TestCase
     assert_equal "regular instructions in another language\n", translatable_level.tts_short_instructions_text
   end
 
-  test 'updating the long instructions for a level should cause it to create new long instructions audio' do
-    level = create(
-      :level,
-      name: 'level 1',
-      type: 'Blockly',
-      long_instructions: "test long instructions",
-      published: true
-    )
-    level.save
-
+  test 'refresh_authored_hint_tts_urls points edited hints at the audio for their new text' do
+    level = create(:level, name: 'level with hints', type: 'Blockly', published: true)
+    level.authored_hints = JSON.dump([{hint_markdown: 'edited hint', tts_url: 'https://tts.code.org/stale.mp3'}])
     Policies::LevelFiles.stubs(:write_to_file?).returns(true)
 
-    refute level.tts_should_update_long_instructions?
-    level.long_instructions = "test long instructions updated"
-    assert level.tts_should_update_long_instructions?
+    level.refresh_authored_hint_tts_urls
+
+    hint = JSON.parse(level.authored_hints).first
+    assert_equal level.tts_url(TextToSpeech.sanitize('edited hint')), hint['tts_url']
   end
 
-  test 'updating the contained level for a level should cause it to create new long instructions audio' do
-    contained_level_one = create(
-      :level,
-      name: 'contained level 1',
-      type: 'FreeResponse',
-      properties: {long_instructions: "This is the first contained"}
-    )
-    contained_level_two = create(
-      :level,
-      name: 'contained level 2',
-      type: 'FreeResponse',
-      properties: {long_instructions: "This is the second contained"}
-    )
-    outer_level = create(:level, name: 'level 1', type: 'Blockly', published: true)
-    outer_level.update(contained_level_names: [contained_level_one.name])
-
+  test 'refresh_authored_hint_tts_urls leaves hints alone on unpublished levels' do
+    level = create(:level, name: 'unpublished level with hints', type: 'Blockly', published: false)
+    level.authored_hints = JSON.dump([{hint_markdown: 'edited hint', tts_url: 'https://tts.code.org/stale.mp3'}])
     Policies::LevelFiles.stubs(:write_to_file?).returns(true)
 
-    refute outer_level.tts_should_update_long_instructions?
-    outer_level.contained_level_names = [contained_level_two.name]
-    assert outer_level.tts_should_update_long_instructions?
+    level.refresh_authored_hint_tts_urls
+
+    hint = JSON.parse(level.authored_hints).first
+    assert_equal 'https://tts.code.org/stale.mp3', hint['tts_url']
   end
 
   test 'tts_url should return nil given locale not supported for TTS' do

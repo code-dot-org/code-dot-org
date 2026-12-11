@@ -276,7 +276,7 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
   setup do
     # stub cache reads for each test
     LtiV1Controller.any_instance.stubs(:read_cache).with(@state).returns({state: @state, nonce: @nonce})
-    LtiV1Controller.any_instance.stubs(:read_cache).with("#{@integration.issuer}/#{@integration.client_id}").returns(@integration)
+    LtiV1Controller.any_instance.stubs(:read_cache).with(LtiV1Controller.integration_cache_key(@integration.issuer, @integration.client_id)).returns(@integration)
     Honeybadger.stubs(:notify)
     Policies::Lti.stubs(:supported_message_type?).returns(true)
   end
@@ -428,11 +428,94 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
         user
         deployment
         LtiV1Controller.any_instance.stubs(:read_cache).with(@state).returns({state: @state, nonce: @nonce})
-        LtiV1Controller.any_instance.stubs(:read_cache).with("#{@integration.issuer}/#{@integration.client_id}").returns(cached_integration)
+        LtiV1Controller.any_instance.stubs(:read_cache).with(LtiV1Controller.integration_cache_key(@integration.issuer, @integration.client_id)).returns(cached_integration)
 
         authenticate
         assert_includes deployment.reload.lti_user_identities, user.lti_user_identities.first
       end
+    end
+  end
+
+  # These run against the real shared cache instead of a stubbed read_cache.
+  describe 'integration cache' do
+    let(:integration) {create(:lti_integration, issuer: "https://#{SecureRandom.alphanumeric.downcase}.invalid")}
+    let(:integration_key) {LtiV1Controller.integration_cache_key(integration.issuer, integration.client_id)}
+    let(:integration_entry) {"#{LtiV1Controller::NAMESPACE}/#{integration_key}"}
+    let(:state_entry) {"#{LtiV1Controller::NAMESPACE}/#{@state}"}
+    let(:payload) {{**get_valid_payload, iss: integration.issuer, aud: integration.client_id, azp: integration.client_id}}
+
+    def unsigned_jwt(claims)
+      JWT.encode(claims, nil, 'none')
+    end
+
+    def launch
+      post '/lti/v1/authenticate', params: {id_token: create_jwt_and_stub(payload), state: @state}
+    end
+
+    before do
+      LtiV1Controller.any_instance.unstub(:read_cache)
+      CDO.shared_cache.write(state_entry, {state: @state, nonce: @nonce}.to_json)
+    end
+
+    after do
+      CDO.shared_cache.delete(state_entry)
+      CDO.shared_cache.delete(integration_entry)
+    end
+
+    it 'caches the integration on a successful lookup' do
+      launch
+      assert_response :ok
+      assert_equal integration.id, JSON.parse(CDO.shared_cache.read(integration_entry))['id']
+    end
+
+    it 'returns unauthorized every time for an unknown issuer and client id' do
+      issuer = "https://#{SecureRandom.alphanumeric.downcase}.invalid"
+      client_id = SecureRandom.alphanumeric
+      jwt = unsigned_jwt(iss: issuer, aud: client_id)
+
+      2.times do
+        post '/lti/v1/authenticate', params: {id_token: jwt, state: @state}
+        assert_response :unauthorized
+      end
+      assert_nil CDO.shared_cache.read("#{LtiV1Controller::NAMESPACE}/#{LtiV1Controller.integration_cache_key(issuer, client_id)}")
+    end
+
+    it 'keeps pairs that concatenate to the same string apart' do
+      host = URI(integration.issuer).host
+      split_claims = {iss: 'https:', aud: "/#{host}/#{integration.client_id}"}
+      refute_equal integration_key, LtiV1Controller.integration_cache_key(split_claims[:iss], split_claims[:aud])
+
+      post '/lti/v1/authenticate', params: {id_token: unsigned_jwt(split_claims), state: @state}
+      assert_response :unauthorized
+
+      launch
+      assert_response :ok
+      assert_equal integration.id, JSON.parse(CDO.shared_cache.read(integration_entry))['id']
+    end
+
+    ['null', 'not json'].each do |bad_value|
+      it "falls back to the database when the cached entry is #{bad_value.inspect}" do
+        CDO.shared_cache.write(integration_entry, bad_value)
+        launch
+        assert_response :ok
+      end
+    end
+
+    it 'does not replace an entry written after its own read missed' do
+      seeded = integration.attributes.merge('platform_name' => 'seeded').to_json
+      CDO.shared_cache.write(integration_entry, seeded)
+      LtiV1Controller.any_instance.stubs(:read_cache).with(@state).returns({state: @state, nonce: @nonce})
+      LtiV1Controller.any_instance.stubs(:read_cache).with(integration_key).returns(nil)
+
+      launch
+      assert_response :ok
+      assert_equal seeded, CDO.shared_cache.read(integration_entry)
+    end
+
+    it 'returns unauthorized when aud is not a string' do
+      jwt = unsigned_jwt(iss: integration.issuer, aud: {id: integration.client_id})
+      post '/lti/v1/authenticate', params: {id_token: jwt, state: @state}
+      assert_response :unauthorized
     end
   end
 
@@ -538,6 +621,28 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
     assert_match 'Please try launching Code.org again from a <a href="https://github.com/code-dot-org/code-dot-org/blob/staging/docs/lti-integration.md#option-2-manual-entry">supported method</a>.', @response.body
   end
 
+  [nil, ''].each do |sub|
+    test "auth - launch with #{sub.inspect} sub renders the missing user id page" do
+      previous_user = create(:student)
+      sign_in previous_user
+      payload = get_valid_payload
+      payload[:sub] = sub
+      jwt = create_jwt_and_stub(payload.compact)
+
+      assert_no_difference ['User.count', 'LtiDeployment.count'] do
+        post '/lti/v1/authenticate', params: {id_token: jwt, state: @state}
+      end
+
+      assert_response :unauthorized
+      assert_match "We couldn't tell who you are", @response.body
+      assert_match 'Please sign in to your LMS, then launch CodeAI again.', @response.body
+      assert_nil session[PartialRegistration::SESSION_KEY]
+      assert_nil session[:lms_landing]
+      assert_nil session[:user_return_to]
+      assert_nil @controller.current_user
+    end
+  end
+
   test 'auth - error raised in decoding jwt' do
     jwt = create_valid_jwt_raise_error
     post '/lti/v1/authenticate', params: {id_token: jwt, state: @state}
@@ -570,6 +675,30 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
     post '/lti/v1/authenticate', params: {id_token: jwt, state: @state}
     assert_response :redirect
     # could confirm more things here
+  end
+
+  test 'auth - given another signed-in user, sign out previous user' do
+    payload = get_valid_payload
+    jwt = create_jwt_and_stub(payload)
+    user = create_preexisting_user(payload)
+    previous_stable_id = SecureRandom.uuid
+    previous_anon_user_id = Cdo::AnonUserId.generate
+
+    sign_in create(:student)
+    # As set by apps/src/metrics/statsigHelpers.js.
+    cookies.merge("#{SharedConstants::STATSIG_STABLE_ID_KEY}=#{previous_stable_id}; domain=.code.org; path=/")
+    # As set by Cdo::RequestExtension#anon_user_id.
+    cookies.merge("#{Cdo::AnonUserId::KEY}=#{previous_anon_user_id}; domain=code.org; path=/")
+
+    post '/lti/v1/authenticate', params: {id_token: jwt, state: @state}
+    assert_response :redirect
+
+    assert_equal user.id, signed_in_user_id
+    assert_equal response.location, session[:user_return_to]
+    assert_empty cookies[SharedConstants::STATSIG_STABLE_ID_KEY]
+    assert_match Cdo::AnonUserId::FORMAT, cookies[Cdo::AnonUserId::KEY]
+    refute_equal previous_anon_user_id, cookies[Cdo::AnonUserId::KEY]
+    assert_equal cookies[Cdo::AnonUserId::KEY], SignIn.where(user: user).last.anon_user_id
   end
 
   test 'auth - given target_link_uri with existing query params, redirect preserves and merges params' do
@@ -667,7 +796,7 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
     issuer = Policies::Lti::LMS_PLATFORMS[:schoology][:issuer]
     integration = create(:lti_integration, issuer: issuer)
     # Override read_cache stub with this integration
-    LtiV1Controller.any_instance.stubs(:read_cache).with("#{integration.issuer}/#{integration.client_id}").returns(integration)
+    LtiV1Controller.any_instance.stubs(:read_cache).with(LtiV1Controller.integration_cache_key(integration.issuer, integration.client_id)).returns(integration)
     payload = {**get_valid_payload, iss: issuer, aud: integration.client_id}
     jwt = create_jwt_and_stub(payload)
     post '/lti/v1/authenticate', params: {id_token: jwt, state: @state}
@@ -679,7 +808,7 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
     integration = create(:lti_integration, issuer: issuer)
     integration.update(platform_name: 'schoology')
     # Override read_cache stub with this integration
-    LtiV1Controller.any_instance.stubs(:read_cache).with("#{integration.issuer}/#{integration.client_id}").returns(integration)
+    LtiV1Controller.any_instance.stubs(:read_cache).with(LtiV1Controller.integration_cache_key(integration.issuer, integration.client_id)).returns(integration)
     payload = {**get_valid_payload, iss: issuer, aud: integration.client_id, azp: integration.client_id}
     jwt = create_jwt_and_stub(payload)
     post '/lti/v1/authenticate', params: {id_token: jwt, state: @state, new_tab: true}
@@ -922,6 +1051,39 @@ class LtiV1ControllerTest < ActionDispatch::IntegrationTest
         Services::Lti.expects(:parse_nrps_response).never
         Services::Lti.expects(:sync_course_roster).never
         sync_course
+      end
+    end
+
+    context 'when another sync of the course holds the lock' do
+      before do
+        Clients::LtiAdvantageClient.any_instance.
+          expects(:get_context_membership).
+          with(params[:nrps_url], params[:rlid]).
+          returns({})
+        Services::Lti.expects(:parse_nrps_response).returns(@parsed_nrps_sections)
+        LtiCourse.any_instance.stubs(:with_lock_nowait).raises(LockNowait::RowLocked)
+      end
+
+      it 'returns conflict without syncing or reporting an error' do
+        Services::Lti.expects(:sync_course_roster).never
+        Observability::Errors.expects(:report).never
+
+        sign_in user
+        sync_course
+
+        assert_response :conflict
+      end
+
+      context 'when requesting JSON' do
+        subject(:sync_course) {get '/lti/v1/sync_course', params: params, as: :json}
+
+        it 'returns the sync_in_progress error' do
+          sign_in user
+          sync_course
+
+          assert_response :conflict
+          assert_equal 'sync_in_progress', response.parsed_body['error']
+        end
       end
     end
 

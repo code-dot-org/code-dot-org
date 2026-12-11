@@ -48,6 +48,10 @@ Route definitions use canonical paths (e.g. `/projects/$labType/$channelId/edit`
 - Rails: `get "frontend-studio(/*path)"` in `dashboard/config/routes.rb` catches SPA routes and serves the Haml shell.
 - Vite: `config/vite.json`'s `publicOutputDir: "frontend-studio"` makes `vite-plugin-ruby` set Vite's `base` to `/frontend-studio/`, so both the dev server and the production build live under that prefix.
 
+## Mobile build
+
+`yarn build:mobile` builds the same app with `vite.mobile.config.ts` (relative base, `dist-mobile/`, Latin fonts only) for the Capacitor app in [`apps/mobile`](../mobile). Its mode `mobile` makes the root skip auth, CSRF priming and site chrome, and `/launcher` and `/offline` (the screen the app shows for a page it cannot fetch) answer not found in any other build. Its route tree, generated into the untracked `src/routeTree.mobile.gen.ts`, holds only the root, `/launcher` and `/offline`, so no lab and none of the lab code it loads goes into the app: labs run on studio.code.org. It also leaves out the CSS cascade layers the web build puts MUI and Font Awesome in, which WebViews before Chromium 99 drop, as on Fire OS 7: MUI's styles are injected first instead, and Font Awesome is linked. `yarn dev:mobile` serves it.
+
 ## Adding a lab
 
 See `frontend/docs/conventions/packages.md` (the `## Labs` section) for the full scaffolding steps. The short version — two Studio files must be updated, and a third is optional:
@@ -55,6 +59,19 @@ See `frontend/docs/conventions/packages.md` (the `## Labs` section) for the full
 - `src/modules/labs/config/labs.ts` — add the lab key to `AVAILABLE_LABS`
 - `src/modules/labs/router/getLabEntrypoint.ts` — add the lazy import to `LabEntrypoints`
 - `src/modules/labs/router/getLabFixtures.ts` — _(optional, MSW mode)_ add a loader entry if the lab ships a `./mocks` subpath. Without an entry the lab still works against Rails and the MSW handlers' built-in defaults; the entry only matters if you want per-tag fixtures (`simple`, `complex`, …) at `/projects/<lab>/<tag>/edit`.
+
+## Deployment
+
+Deployed environments do not build Studio. During `rake build`, staging or test
+builds it once, tars `dist/frontend-studio/` — `.vite` included, so the manifest
+travels with the assets — and uploads the tarball to S3. Every environment
+unpacks it into `dashboard/public/studio-package` and serves it through the
+`dashboard/public/frontend-studio` symlink. See `lib/rake/package.rake`.
+
+The S3 key is a git hash of `frontend/`, so a machine without node can work out
+which package it needs. Production only downloads. If no package exists for the
+commit, the build stops and says so; build that commit on test or staging first,
+the same as for an apps hotfix.
 
 ## Architecture
 

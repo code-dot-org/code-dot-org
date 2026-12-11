@@ -8,11 +8,12 @@ import {
   workspaceAlertTypes,
   displayWorkspaceAlert,
 } from '../../code-studio/projectRedux';
-import {APP_HEIGHT, APP_WIDTH} from '../constants';
+import {APP_HEIGHT, APP_WIDTH, BubbleType} from '../constants';
 import {formatForPlayspace} from '../utils';
 
 import commands from './commands/index';
 import {MAX_NUM_SPRITES, SPRITE_WARNING_BUFFER} from './constants';
+import {unlocalizeColor} from './localizedColors';
 
 export default class CoreLibrary {
   constructor(p5, jsInterpreter) {
@@ -30,6 +31,8 @@ export default class CoreLibrary {
     this.numActivePrompts = 0;
     this.screenText = {};
     this.defaultSpriteSize = 100;
+    // Tolerance (px) for resting-contact comparisons in isDirectlyAbove.
+    this.contactEpsilon = 0;
     this.printLog = [];
     this.promptVars = {};
     this.eventLog = [];
@@ -90,7 +93,7 @@ export default class CoreLibrary {
 
   drawBackground() {
     if (typeof this.background === 'string') {
-      this.p5.background(this.background);
+      this.p5.background(unlocalizeColor(this.background));
     } else {
       this.p5.background('white');
     }
@@ -208,7 +211,7 @@ export default class CoreLibrary {
    * @param {String} text
    * @param {Number} spriteX - corner of sprite
    * @param {Number} spriteY - top of sprite
-   * @param {String} bubbleType - 'say' or 'think'
+   * @param {BubbleType} bubbleType
    */
   drawSpeechBubble(text, spriteX, spriteY, bubbleType) {
     const padding = 8;
@@ -323,7 +326,7 @@ export default class CoreLibrary {
     return this.foregroundEffects;
   }
 
-  addSpeechBubble(sprite, text, seconds = null, bubbleType = 'say') {
+  addSpeechBubble(sprite, text, seconds = null, bubbleType = BubbleType.SAY) {
     // Sprites can only have one speech bubble at a time so first filter out
     // any existing speech bubbles for this sprite
     this.removeSpeechBubblesForSprite(sprite);

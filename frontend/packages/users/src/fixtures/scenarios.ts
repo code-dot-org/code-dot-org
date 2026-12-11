@@ -30,6 +30,16 @@ export const USERS_SCENARIO_TAGS = [
   'student-can-switch',
   'teacher-no-dependents',
   'sso-teacher-dependents',
+  'teacher-no-school',
+  'non-school-teacher',
+  'multi-sso-teacher',
+  'lti-teacher',
+  'lti-only-teacher',
+  'restricted-lti-teacher',
+  'rostered-student',
+  'cap-locked-student',
+  'unmigrated-teacher',
+  'all-connected-teacher',
 ] as const;
 
 export type UsersScenarioTag = (typeof USERS_SCENARIO_TAGS)[number];
@@ -66,6 +76,7 @@ const baseCurrentUser: CurrentUserResponseSignedIn = {
   has_seen_homepage_welcome: true,
   has_dismissed_personalization_alert: false,
   ai_chat_access_level: 0,
+  blocked_aichat_providers: [],
   ai_rubrics_disabled: false,
   ai_differentiation_enabled: true,
   has_seen_ai_assessments_announcement: true,
@@ -73,6 +84,15 @@ const baseCurrentUser: CurrentUserResponseSignedIn = {
   is_lti: false,
   in_section: null,
   created_at: '2020-01-01T00:00:00Z',
+};
+
+// The Integrations tab's block, as Rails serves it.
+const integrations: UsersSettingsSeed['integrations'] = {
+  can_manage_linked_accounts: true,
+  is_google_classroom_student: false,
+  is_clever_student: false,
+  personal_account_linking_enabled: true,
+  lms_name: null,
 };
 
 const teacher: UsersScenario = {
@@ -90,7 +110,7 @@ const teacher: UsersScenario = {
     should_see_add_password_form: false,
     should_see_edit_email_link: true,
     authentication_options: [
-      {credential_type: 'email', email: 'ada@example.com'},
+      {id: 101, credential_type: 'email', email: 'ada@example.com'},
     ],
     can_change_user_type: true,
     can_delete_own_account: true,
@@ -100,6 +120,17 @@ const teacher: UsersScenario = {
     is_usa: true,
     parent_email: null,
     dependent_students_count: 2,
+    integrations,
+    // Teacher-only keys: a student's seed omits them, like the Rails serializer.
+    educator_role: 'classroom_teacher',
+    verified_teacher: true,
+    school_info: {
+      school_name: 'Example Elementary School',
+      school_type: 'public',
+      school_id: '100000000001',
+      school_zip: '98101',
+      country: 'US',
+    },
   },
   password: 'currentpass',
   description: 'Educator with a password + email; can change type and delete.',
@@ -141,6 +172,7 @@ const student: UsersScenario = {
     is_usa: true,
     parent_email: 'parent@example.com',
     dependent_students_count: 0,
+    integrations,
   },
   password: 'currentpass',
   description:
@@ -169,7 +201,7 @@ const ssoTeacher: UsersScenario = {
     should_see_add_password_form: true,
     should_see_edit_email_link: true,
     authentication_options: [
-      {credential_type: 'google_oauth2', email: 'grace@example.com'},
+      {id: 301, credential_type: 'google_oauth2', email: 'grace@example.com'},
     ],
     can_change_user_type: true,
     can_delete_own_account: true,
@@ -179,6 +211,15 @@ const ssoTeacher: UsersScenario = {
     is_usa: true,
     parent_email: null,
     dependent_students_count: 0,
+    integrations,
+    educator_role: 'school_admin',
+    school_info: {
+      school_name: 'Example Middle School',
+      school_type: 'public',
+      school_id: '100000000002',
+      school_zip: '98101',
+      country: 'US',
+    },
   },
   description: 'Google-only educator: no password, shows Create password.',
 };
@@ -212,7 +253,9 @@ const ssoStudent: UsersScenario = {
     should_see_add_password_form: false,
     // Oauth-only students don't see edit-email (no stored cleartext address).
     should_see_edit_email_link: false,
-    authentication_options: [{credential_type: 'google_oauth2', email: null}],
+    authentication_options: [
+      {id: 401, credential_type: 'google_oauth2', email: null},
+    ],
     can_change_user_type: false,
     can_delete_own_account: true,
     age: 13,
@@ -221,6 +264,7 @@ const ssoStudent: UsersScenario = {
     is_usa: true,
     parent_email: null,
     dependent_students_count: 0,
+    integrations,
   },
   description: 'Google-only student: no add-password, no edit-email link.',
 };
@@ -263,6 +307,8 @@ const minimal: UsersScenario = {
     is_usa: false,
     parent_email: null,
     dependent_students_count: 0,
+    // No age or state yet, so linking a personal login stays locked.
+    integrations: {...integrations, personal_account_linking_enabled: false},
   },
   description: 'Word/picture student, everything locked (no edit, no delete).',
 };
@@ -336,6 +382,7 @@ const longStrings: UsersScenario = {
     should_see_edit_email_link: true,
     authentication_options: [
       {
+        id: 1001,
         credential_type: 'email',
         email:
           'maximiliana.wolfeschlegelsteinhausenbergerdorff.the.magnificent@an-extremely-long-subdomain.example.org',
@@ -349,6 +396,16 @@ const longStrings: UsersScenario = {
     is_usa: true,
     parent_email: null,
     dependent_students_count: 0,
+    integrations,
+    educator_role: 'other',
+    school_info: {
+      school_name:
+        'The Wolfeschlegelsteinhausenbergerdorff Regional Consolidated Magnet School for the Advancement of Computer Science',
+      school_type: 'charter',
+      school_id: null,
+      school_zip: '98101',
+      country: 'US',
+    },
   },
   password: 'currentpass',
   description: 'Very long + emoji names — overflow / truncation probe.',
@@ -384,6 +441,175 @@ const ssoTeacherDependents: UsersScenario = {
     'Google-only educator with 2 dependent students — no password, all five acknowledgments.',
 };
 
+const teacherNoSchool: UsersScenario = {
+  ...teacher,
+  currentUser: {...teacher.currentUser, id: 14, educator_role: null},
+  settings: {...teacher.settings, educator_role: null, school_info: null},
+  description: 'Educator with no school and no role — empty state of both.',
+};
+
+const nonSchoolTeacher: UsersScenario = {
+  ...teacher,
+  currentUser: {...teacher.currentUser, id: 23},
+  settings: {
+    ...teacher.settings,
+    school_info: {
+      school_name: null,
+      school_type: 'noSchoolSetting',
+      school_id: null,
+      school_zip: '98101',
+      country: 'US',
+    },
+  },
+  description: 'Educator who does not teach in a school setting.',
+};
+
+const multiSsoTeacher: UsersScenario = {
+  ...teacher,
+  currentUser: {...teacher.currentUser, id: 15},
+  settings: {
+    ...teacher.settings,
+    authentication_options: [
+      {id: 1501, credential_type: 'email', email: 'ada@example.com'},
+      {id: 1502, credential_type: 'google_oauth2', email: 'ada@example.com'},
+      {
+        id: 1503,
+        credential_type: 'microsoft_v2_auth',
+        email: 'ada@example.org',
+      },
+      {id: 1504, credential_type: 'classlink', email: 'ada@example.net'},
+    ],
+  },
+  description:
+    'Educator with Google, Microsoft and ClassLink logins — every row disconnectable.',
+};
+
+const ltiIntegrations = {
+  ...integrations,
+  lms_name: 'canvas_cloud',
+  lti_roster_sync_enabled: true,
+};
+
+const ltiTeacher: UsersScenario = {
+  ...teacher,
+  currentUser: {...teacher.currentUser, id: 16, is_lti: true},
+  settings: {
+    ...teacher.settings,
+    authentication_options: [
+      {id: 1601, credential_type: 'email', email: 'ada@example.com'},
+      {id: 1602, credential_type: 'lti_v1', email: 'ada@lms.example.com'},
+    ],
+    integrations: ltiIntegrations,
+  },
+  description:
+    'Canvas educator with a password — can unlink Canvas; roster sync on.',
+};
+
+const ltiOnlyTeacher: UsersScenario = {
+  ...ssoTeacher,
+  currentUser: {...ssoTeacher.currentUser, id: 17, is_lti: true},
+  settings: {
+    ...ssoTeacher.settings,
+    authentication_options: [
+      {id: 1701, credential_type: 'lti_v1', email: 'grace@lms.example.com'},
+    ],
+    integrations: {
+      ...ltiIntegrations,
+      lms_name: 'schoology',
+      lti_roster_sync_enabled: false,
+    },
+  },
+  description:
+    'Schoology-only educator — unlinking would lock them out; roster sync off.',
+};
+
+const restrictedLtiTeacher: UsersScenario = {
+  ...ltiTeacher,
+  currentUser: {...ltiTeacher.currentUser, id: 18},
+  settings: {
+    ...ltiTeacher.settings,
+    integrations: {...ltiIntegrations, can_manage_linked_accounts: false},
+  },
+  description:
+    'Educator in a restricted LMS deployment — roster sync only, no linked accounts.',
+};
+
+const rosteredStudent: UsersScenario = {
+  ...ssoStudent,
+  currentUser: {...ssoStudent.currentUser, id: 19},
+  settings: {
+    ...ssoStudent.settings,
+    authentication_options: [
+      {id: 1901, credential_type: 'google_oauth2', email: null},
+      {id: 1902, credential_type: 'clever', email: null},
+    ],
+    integrations: {
+      ...integrations,
+      is_google_classroom_student: true,
+      is_clever_student: true,
+    },
+  },
+  description:
+    'Student in Google Classroom and Clever sections — neither can be disconnected.',
+};
+
+const capLockedStudent: UsersScenario = {
+  ...student,
+  currentUser: {...student.currentUser, id: 20, age: 10, under_13: true},
+  settings: {
+    ...student.settings,
+    age: 10,
+    us_state: 'CO',
+    integrations: {...integrations, personal_account_linking_enabled: false},
+  },
+  description:
+    'Under-13 student awaiting parental permission — personal logins locked.',
+};
+
+const unmigratedTeacher: UsersScenario = {
+  ...teacher,
+  currentUser: {...teacher.currentUser, id: 21},
+  settings: {
+    ...teacher.settings,
+    integrations: {...integrations, can_manage_linked_accounts: false},
+  },
+  description:
+    'Educator not yet migrated to multiple logins — nothing to manage, tab hidden.',
+};
+
+const allConnectedTeacher: UsersScenario = {
+  ...teacher,
+  currentUser: {...teacher.currentUser, id: 22, is_lti: true},
+  settings: {
+    ...teacher.settings,
+    authentication_options: [
+      {id: 2201, credential_type: 'email', email: 'ada@example.com'},
+      {id: 2202, credential_type: 'google_oauth2', email: 'ada@example.com'},
+      {
+        id: 2203,
+        credential_type: 'microsoft_v2_auth',
+        email: 'ada@example.org',
+      },
+      {id: 2204, credential_type: 'clever', email: null},
+      {id: 2205, credential_type: 'classlink', email: 'ada@example.net'},
+      {id: 2206, credential_type: 'facebook', email: 'ada@example.com'},
+      {
+        id: 2207,
+        credential_type: 'lti_v1',
+        email: 'ada@district-a.example.com',
+      },
+      {
+        id: 2208,
+        credential_type: 'lti_v1',
+        email: 'ada@district-b.example.com',
+      },
+    ],
+    integrations: ltiIntegrations,
+  },
+  description:
+    'Educator with every provider and two Canvas logins linked — only Schoology left.',
+};
+
 export const ACCOUNT_SCENARIOS: Record<UsersScenarioTag, UsersScenario> = {
   teacher,
   student,
@@ -398,4 +624,14 @@ export const ACCOUNT_SCENARIOS: Record<UsersScenarioTag, UsersScenario> = {
   'student-can-switch': studentCanSwitch,
   'teacher-no-dependents': teacherNoDependents,
   'sso-teacher-dependents': ssoTeacherDependents,
+  'teacher-no-school': teacherNoSchool,
+  'non-school-teacher': nonSchoolTeacher,
+  'multi-sso-teacher': multiSsoTeacher,
+  'lti-teacher': ltiTeacher,
+  'lti-only-teacher': ltiOnlyTeacher,
+  'restricted-lti-teacher': restrictedLtiTeacher,
+  'rostered-student': rosteredStudent,
+  'cap-locked-student': capLockedStudent,
+  'unmigrated-teacher': unmigratedTeacher,
+  'all-connected-teacher': allConnectedTeacher,
 };

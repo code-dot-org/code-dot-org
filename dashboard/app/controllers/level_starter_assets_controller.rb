@@ -4,7 +4,8 @@ class LevelStarterAssetsController < ApplicationController
   before_action :set_level
   skip_before_action :verify_authenticity_token, only: [:destroy]
 
-  VALID_FILE_EXTENSIONS = %w(.jpg .jpeg .gif .png .mp3 .wav .pdf)
+  IMAGE_FILE_EXTENSIONS = %w(.jpg .jpeg .gif .png)
+  VALID_FILE_EXTENSIONS = IMAGE_FILE_EXTENSIONS + %w(.mp3 .wav .pdf)
 
   MAX_FILE_SIZE_AI_CHAT = 5_000_000 # 5 MB
   MAX_DIMENSION_PIXELS_AI_CHAT = 2048
@@ -27,6 +28,8 @@ class LevelStarterAssetsController < ApplicationController
     return head :not_found if starter_assets.nil_or_empty?
 
     uuid_name = starter_assets[friendly_name]
+    return head :not_found unless uuid_name
+
     get_file_and_send(uuid_name)
   end
 
@@ -38,14 +41,16 @@ class LevelStarterAssetsController < ApplicationController
   def file_by_uuid
     uuid_name = "#{params[:uuid]}.#{params[:format]}"
 
-    preview_host = CDO.preview_codeprojects_hostname
-    # Allow any subdomain of codeprojects preview (with optional port) to fetch level starter assets.
-    if preview_host.present?
-      preview_regex = %r{\Ahttps?://[^/]+\.#{Regexp.escape(preview_host)}(:\d+)?\z}
-      # If the request's origin matches the preview host, set CORS header to allow it.
-      if request.origin&.match?(preview_regex)
-        response.headers['Access-Control-Allow-Origin'] = request.origin
-      end
+    # Allow any subdomain of either sandboxed-preview host (with optional port)
+    # to fetch level starter assets.
+    preview_host_pattern = [
+      CDO.preview_codeaiprojects_hostname,
+      CDO.preview_codeprojects_hostname,
+    ].map {|host| Regexp.escape(host)}.join('|')
+    preview_regex = %r{\Ahttps?://[^/]+\.(?:#{preview_host_pattern})(:\d+)?\z}
+    # If the request's origin matches a preview host, set CORS header to allow it.
+    if request.origin&.match?(preview_regex)
+      response.headers['Access-Control-Allow-Origin'] = request.origin
     end
 
     get_file_and_send(uuid_name)
@@ -101,7 +106,8 @@ class LevelStarterAssetsController < ApplicationController
     friendly_name = upload.original_filename
     file_ext = File.extname(friendly_name)
 
-    unless VALID_FILE_EXTENSIONS.include?(file_ext)
+    # Only images ignore case; clients look for a lowercase .pdf, for one.
+    unless VALID_FILE_EXTENSIONS.include?(file_ext) || IMAGE_FILE_EXTENSIONS.include?(file_ext.downcase)
       head :unprocessable_entity
       return nil
     end
@@ -129,9 +135,12 @@ class LevelStarterAssetsController < ApplicationController
   private def get_file_and_send(uuid_name)
     file_obj = LevelStarterAssetsHelper.get_object(uuid_name)
     content_type = LevelStarterAssetsHelper.file_content_type(File.extname(uuid_name))
+    body = LevelStarterAssetsHelper.read_file(file_obj)
 
     expires_in 1.hour, public: true
-    send_data LevelStarterAssetsHelper.read_file(file_obj), type: content_type, disposition: 'inline'
+    send_data body, type: content_type, disposition: 'inline'
+  rescue Aws::S3::Errors::NoSuchKey
+    head :not_found
   end
 
   private def upload_and_respond(uuid_name, upload_data)

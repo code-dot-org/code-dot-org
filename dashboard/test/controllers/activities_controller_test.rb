@@ -28,8 +28,6 @@ class ActivitiesControllerTest < ActionController::TestCase
     # rubocop:enable Lint/Void
     CDO.stubs(disable_s3_image_uploads: true) # make sure image uploads are disabled unless specified in individual tests
 
-    Geocoder.stubs(:find_potential_street_address).returns(nil) # don't actually call geocoder service
-
     @user = create(:user, total_lines: 15)
     sign_in(@user)
 
@@ -605,108 +603,168 @@ class ActivitiesControllerTest < ActionController::TestCase
     assert_response 503
   end
 
-  test "anonymous milestone starting with empty session saves progress in section" do
-    sign_out @user
+  describe '#milestone' do
+    let(:anon_user_id) {Cdo::AnonUserId.generate}
 
-    assert_creates(LevelSource) do
-      assert_does_not_create(Activity, UserLevel) do
+    context 'when there is no current user' do
+      before do
+        sign_out @user
+        cookies[Cdo::AnonUserId::KEY] = anon_user_id
+      end
+
+      def expect_anonymous_level_tracking(new_result:)
+        Services::AnonymousLevel::ProgressTracker.expects(:call).with(
+          has_entries(
+            anon_user_id:,
+            script_id: @script.id,
+            level_id: @level.id,
+            unit_group_id: @script.original_unit_group_id,
+            level_source_id: kind_of(Integer),
+            submitted: false,
+            new_result: new_result,
+            time_spent: 20,
+            locale: I18n.locale,
+          )
+        ).once
+
+        Services::AnonymousLevel::GeoRecording.expects(:call).with(
+          anon_user_id:,
+          ip_address: @request.ip,
+        ).once
+
+        Services::AnonymousLevel::ClientRecording.expects(:call).with(
+          anon_user_id:,
+          user_agent: @request.user_agent,
+        ).once
+      end
+
+      it 'saves progress from an empty session' do
+        expect_anonymous_level_tracking(new_result: 100)
+
+        assert_creates(LevelSource) do
+          assert_does_not_create(Activity, UserLevel) do
+            post :milestone, params: @milestone_params.merge(user_id: 0)
+          end
+        end
+
+        _(@response).must_be :successful?
+
+        expected_response = build_expected_response(
+          {level_source: "http://test.host/c/#{assigns(:level_source).id}"}
+        )
+        assert_equal_expected_keys expected_response, JSON.parse(@response.body)
+      end
+
+      it 'tracks progress using anon_user_id cookie instead of Statsig stable ID' do
+        stable_id = SecureRandom.uuid
+        cookies[SharedConstants::STATSIG_STABLE_ID_KEY] = stable_id
+        session[:statsig_stable_id] = stable_id
+        expect_anonymous_level_tracking(new_result: 100)
+
         post :milestone, params: @milestone_params.merge(user_id: 0)
+
+        _(@response).must_be :successful?
+        _(session[:statsig_stable_id]).must_equal stable_id
+      end
+
+      context 'when there is no anon_user_id cookie' do
+        before do
+          cookies.delete(Cdo::AnonUserId::KEY)
+        end
+
+        it 'tracks progress using new anon_user_id cookie without session' do
+          tracked_anon_user_id = nil
+          Services::AnonymousLevel::ProgressTracker.expects(:call).with {|args| tracked_anon_user_id = args[:anon_user_id]}.once
+          Services::AnonymousLevel::GeoRecording.expects(:call).with {|args| args[:anon_user_id] == tracked_anon_user_id}.once
+          Services::AnonymousLevel::ClientRecording.expects(:call).with {|args| args[:anon_user_id] == tracked_anon_user_id}.once
+
+          post :milestone, params: @milestone_params.merge(user_id: 0)
+
+          _(@response).must_be :successful?
+          _(tracked_anon_user_id).must_match Cdo::AnonUserId::FORMAT
+          _(cookies[Cdo::AnonUserId::KEY]).must_equal tracked_anon_user_id
+          _(session[:statsig_stable_id]).must_be_nil
+        end
+      end
+
+      it 'adds progress to an existing session' do
+        client_state.set_level_progress(@script_level_prev, 50)
+        expect_anonymous_level_tracking(new_result: 100)
+
+        assert_creates(LevelSource) do
+          assert_does_not_create(Activity, UserLevel) do
+            post :milestone, params: @milestone_params.merge(user_id: 0)
+          end
+        end
+
+        _(@response).must_be :successful?
+
+        expected_response = build_expected_response(
+          {level_source: "http://test.host/c/#{assigns(:level_source).id}"}
+        )
+        assert_equal_expected_keys expected_response, JSON.parse(@response.body)
+      end
+
+      it 'saves a failed attempt' do
+        expect_anonymous_level_tracking(new_result: 0)
+
+        assert_creates(LevelSource) do
+          assert_does_not_create(Activity, UserLevel) do
+            post :milestone,
+              params: @milestone_params.merge(
+                user_id: 0, result: "false",
+                testResult: "0"
+              )
+          end
+        end
+
+        _(client_state.level_progress(@script_level)).must_equal 0
+
+        _(@response).must_be :successful?
+        assert_equal_expected_keys build_try_again_response, JSON.parse(@response.body)
+      end
+
+      it 'saves an image' do
+        client_state.set_level_progress(@script_level_prev, 50)
+        expect_anonymous_level_tracking(new_result: 100)
+        expect_s3_upload
+
+        assert_creates(LevelSource, LevelSourceImage) do
+          assert_does_not_create(Activity, UserLevel) do
+            post :milestone,
+              params: @milestone_params.merge(
+                user_id: 0,
+                image: Base64.encode64(@good_image)
+              )
+          end
+        end
+
+        _(@response).must_be :successful?
+
+        expected_response = build_expected_response(
+          {level_source: "http://test.host/c/#{assigns(:level_source).id}"}
+        )
+        assert_equal_expected_keys expected_response, JSON.parse(@response.body)
+      end
+
+      it 'does not save an image when its upload fails' do
+        client_state.set_level_progress(@script_level_prev, 50)
+        expect_anonymous_level_tracking(new_result: 100)
+        expect_s3_upload_failure
+
+        assert_creates(LevelSource) do
+          assert_does_not_create(Activity, UserLevel, LevelSourceImage) do
+            post :milestone,
+              params: @milestone_params.merge(
+                user_id: 0,
+                image: Base64.encode64(@good_image)
+              )
+          end
+        end
+
+        _(assigns(:level_source_image)).must_be_nil
       end
     end
-
-    assert_response :success
-
-    expected_response = build_expected_response(
-      {level_source: "http://test.host/c/#{assigns(:level_source).id}"}
-    )
-    assert_equal_expected_keys expected_response, JSON.parse(@response.body)
-  end
-
-  test "anonymous milestone with existing session adds progress in session" do
-    sign_out @user
-
-    # set up existing session
-    client_state.set_level_progress(@script_level_prev, 50)
-
-    assert_creates(LevelSource) do
-      assert_does_not_create(Activity, UserLevel) do
-        post :milestone, params: @milestone_params.merge(user_id: 0)
-      end
-    end
-
-    assert_response :success
-
-    expected_response = build_expected_response(
-      {level_source: "http://test.host/c/#{assigns(:level_source).id}"}
-    )
-    assert_equal_expected_keys expected_response, JSON.parse(@response.body)
-  end
-
-  test "anonymous milestone not passing" do
-    sign_out @user
-
-    assert_creates(LevelSource) do
-      assert_does_not_create(Activity, UserLevel) do
-        post :milestone,
-          params: @milestone_params.merge(
-            user_id: 0, result: "false",
-            testResult: "0"
-          )
-      end
-    end
-
-    # record activity in session
-    assert_equal 0, client_state.level_progress(@script_level)
-
-    assert_response :success
-    assert_equal_expected_keys build_try_again_response, JSON.parse(@response.body)
-  end
-
-  test "anonymous milestone with image saves image" do
-    sign_out @user
-
-    # set up existing session
-    client_state.set_level_progress(@script_level_prev, 50)
-
-    expect_s3_upload
-
-    assert_creates(LevelSource, LevelSourceImage) do
-      assert_does_not_create(Activity, UserLevel) do
-        post :milestone,
-          params: @milestone_params.merge(
-            user_id: 0,
-            image: Base64.encode64(@good_image)
-          )
-      end
-    end
-
-    assert_response :success
-
-    expected_response = build_expected_response(
-      {level_source: "http://test.host/c/#{assigns(:level_source).id}"}
-    )
-    assert_equal_expected_keys expected_response, JSON.parse(@response.body)
-  end
-
-  test "does not save image when s3 upload fails" do
-    sign_out @user
-
-    # set up existing session
-    client_state.set_level_progress(@script_level_prev, 50)
-
-    expect_s3_upload_failure
-
-    assert_creates(LevelSource) do
-      assert_does_not_create(Activity, UserLevel, LevelSourceImage) do
-        post :milestone,
-          params: @milestone_params.merge(
-            user_id: 0,
-            image: Base64.encode64(@good_image)
-          )
-      end
-    end
-
-    assert_nil assigns(:level_source_image)
   end
 
   test 'sharing program with swear word returns error' do

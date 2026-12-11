@@ -22,10 +22,7 @@ import {
   SectionLoginType,
 } from '@cdo/generated-scripts/sharedConstants';
 
-import {
-  getFilteredSectionOrderIds,
-  saveSectionOrder,
-} from './sectionOrderUtils';
+import {getFilteredSectionOrderIds} from './sectionOrderUtils';
 import {
   isAddingSection,
   sectionFromServerSection as untypedSectionFromServerSection,
@@ -106,7 +103,7 @@ export class DemoSectionCreationError extends Error {
   constructor(public errorType: 'conflict' | 'generic', message: string) {
     super(message);
     this.name = 'DemoSectionCreationError';
-    Object.setPrototypeOf(this, DemoSectionCreationError.prototype);
+    Object.setPrototypeOf(this, new.target.prototype);
   }
 }
 
@@ -359,14 +356,15 @@ const sectionSlice = createSlice({
         state.studentSectionIds = studentSectionIds;
         state.plSectionIds = plSectionIds;
 
-        state.sectionOrder = getFilteredSectionOrderIds(
-          sections,
-          action.payload.sectionOrder || state.sectionOrder
-        );
         state.sections = {
           ...state.sections,
           ..._.keyBy(sections, 'id'),
         };
+        // Callers may pass only new sections, so order all of them.
+        state.sectionOrder = getFilteredSectionOrderIds(
+          Object.values(state.sections),
+          action.payload.sectionOrder || state.sectionOrder
+        );
       },
       prepare(
         sections,
@@ -437,6 +435,14 @@ const sectionSlice = createSlice({
       const {sectionId, aiChatAccessLevel} = action.payload;
 
       state.sections[sectionId].aiChatAccessLevel = aiChatAccessLevel;
+    },
+    updateSectionAiChallengeEnabled(
+      state,
+      action: PayloadAction<{sectionId: number; aiChallengeEnabled: boolean}>
+    ) {
+      const {sectionId, aiChallengeEnabled} = action.payload;
+
+      state.sections[sectionId].aiChallengeEnabled = aiChallengeEnabled;
     },
     setCourseOfferings(state, action: PayloadAction<CourseOfferingSet>) {
       state.courseOfferings = action.payload;
@@ -750,32 +756,11 @@ const sectionSlice = createSlice({
         return {payload: asyncLoadComplete};
       },
     },
-    setSectionOrder: {
-      reducer(
-        state,
-        action: PayloadAction<{sectionOrder: number[]; save: boolean}>
-      ) {
-        const result = getFilteredSectionOrderIds(
-          Object.values(state.sections),
-          action.payload.sectionOrder
-        );
-        if (
-          action.payload.save &&
-          !_.isEqual(result, action.payload.sectionOrder)
-        ) {
-          saveSectionOrder(result);
-        }
-
-        state.sectionOrder = result;
-      },
-      prepare(sectionOrder: number[], save = false) {
-        return {
-          payload: {
-            sectionOrder,
-            save,
-          },
-        };
-      },
+    setSectionOrder(state, action: PayloadAction<number[]>) {
+      state.sectionOrder = getFilteredSectionOrderIds(
+        Object.values(state.sections),
+        action.payload
+      );
     },
   },
 });
@@ -1078,6 +1063,61 @@ function fetchJSON(url: string, params?: object) {
   });
 }
 
+/**
+ * An error from a roster request that failed with an HTTP error response.
+ * `serverMessage` carries the endpoint's own user-facing copy when it sent
+ * any, so a caller can show that instead of the technical message text.
+ */
+export class RosterRequestError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public serverMessage: string
+  ) {
+    super(message);
+    this.name = 'RosterRequestError';
+
+    // Needed for TypeScript to register this class correctly in ES5
+    // https://github.com/Microsoft/TypeScript/wiki/Breaking-Changes#extending-built-ins-like-error-array-and-map-may-no-longer-work
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+}
+
+// Like fetchJSON, but POST, via HttpClient (which attaches the Rails
+// authenticity token). The message keeps fetchJSON's shape, so consumers that
+// read the status and body out of the error text (e.g. the sync-failure
+// dialog) see both regardless of method.
+async function postJSON(url: string, params: object) {
+  try {
+    const response = await HttpClient.post(url, JSON.stringify(params), true, {
+      'Content-Type': 'application/json',
+    });
+    return await response.json();
+  } catch (error) {
+    if (error instanceof NetworkError) {
+      const responseText = await error.response.text().catch(() => '');
+      let serverMessage = '';
+      try {
+        serverMessage = JSON.parse(responseText).error || '';
+      } catch {
+        // A non-JSON body (a proxy error page, say) leaves it empty, and the
+        // caller falls back to its own generic copy.
+      }
+      throw new RosterRequestError(
+        `
+        url: ${url}
+        status: ${error.response.status}
+        statusText: ${error.response.statusText}
+        responseText: ${responseText}
+      `,
+        error.response.status,
+        serverMessage
+      );
+    }
+    throw error;
+  }
+}
+
 export const asyncLoadCoteacherInvite = (): SectionThunkAction => dispatch => {
   fetchJSON('/api/v1/section_instructors')
     .then(response => {
@@ -1206,6 +1246,7 @@ export const unassignSection =
 const urlByProvider: {[key: string]: string} = {
   [OAuthSectionTypes.google_classroom]: '/dashboardapi/google_classrooms',
   [OAuthSectionTypes.clever]: '/dashboardapi/clever_classrooms',
+  [OAuthSectionTypes.classlink]: '/dashboardapi/classlink_classrooms',
 } as const;
 
 /**
@@ -1249,6 +1290,7 @@ export const beginImportRosterFlow =
 const importUrlByProvider: {[key: string]: string} = {
   [OAuthSectionTypes.google_classroom]: '/dashboardapi/import_google_classroom',
   [OAuthSectionTypes.clever]: '/dashboardapi/import_clever_classroom',
+  [OAuthSectionTypes.classlink]: '/dashboardapi/import_classlink_classroom',
   [SectionLoginType.lti_v1]: '/lti/v1/sync_course',
 } as const;
 
@@ -1298,7 +1340,13 @@ export const importOrUpdateRoster =
         });
     }
     let sectionId: number;
-    return fetchJSON(importSectionUrl, {courseId, courseName})
+    // The ClassLink import route is POST-only: importing mutates a section,
+    // and a GET request would skip Rails CSRF verification.
+    const importRequest =
+      provider === OAuthSectionTypes.classlink
+        ? postJSON(importSectionUrl, {courseId, courseName})
+        : fetchJSON(importSectionUrl, {courseId, courseName});
+    return importRequest
       .then(newSection => (sectionId = (newSection as ServerSection).id))
       .then(() => dispatch(asyncLoadSectionData()))
       .then(() => dispatch(rosterImportSuccess(sectionId)));
@@ -1354,6 +1402,7 @@ export const {
   setAvailableParticipantTypes,
   startLoadingSectionData,
   updateSectionAiChatAccessLevel,
+  updateSectionAiChallengeEnabled,
   updateSelectedSection,
   sectionHasNewData,
   sectionDoesNotHaveNewData,

@@ -11,19 +11,17 @@ Contents on top of cdo-base:
 - `git`, for the Gemfile's git-sourced gems
 - `python3`, for node-gyp
 - Node 20 with corepack, for the `apps/` build
-- `uv`, for the `python/` workspace
 
 It runs as the non-root `cdo` user with `BUNDLE_PATH=/usr/local/bundle`
 writable.
 
-Derived from the `build` stage of `k8s/docker/code-dot-org.dockerfile` on
-`feat/docker-thin`, with the same package set, rewritten for the dual-engine
-rules below.
+This is the canonical build toolchain for local containers and deployed image
+publishing. The dual-engine rules below keep Docker and Podman builds equal.
 
 ## Why it is its own image
 
 It sits below the gem layer because it produces it — an image cannot be
-built `FROM` an image containing its own output. cdo-gems compiles its
+built `FROM` an image containing its own output. cdo-deps compiles its
 bundle here and copies the result onto cdo-base, so the shipped image
 carries no toolchain.
 
@@ -34,24 +32,24 @@ the warm gem cache, and the builder has to sit below it.
 ## Not published
 
 Unlike cdo-base, this image is not pushed to a registry. It is materialized
-during a build and discarded, so downstream Dockerfiles take it as a build
-argument the way `k8s/docker/code-dot-org.dockerfile` already takes
-`CODE_DOT_ORG_CORE`:
+during a build and discarded, so cdo-deps takes it as the `BUILD_IMAGE` build
+argument:
 
 ```sh
-docker build -t cdo-build:local docker/build/
-docker build --build-arg CDO_BUILD=cdo-build:local ...
+docker build -f docker/build/Dockerfile -t cdo-build:local .
+docker build -f docker/deps/Dockerfile --build-arg BUILD_IMAGE=cdo-build:local .
 ```
 
 The cost of not publishing is that a runner with no layer cache reinstalls
-the toolchain (apt, Node, uv) per build — about 30 seconds. Registry
+the toolchain (apt, Node) per build — about 30 seconds. Registry
 build cache covers it; if that stops holding, publishing this image is the
 fix, and the smoke gate below already proves it builds standalone.
 
 ## Where node comes from
 
-Node is the release tarball from `nodejs.org`, verified against the Node.js
-release team's keyring: `gpgv` checks the releaser's PGP signature over
+Node is installed by `docker/scripts/install-node.sh`, shared with cdo-dev,
+which carries the version pins. It takes the release tarball from
+`nodejs.org`, verified against the Node.js release team's keyring: `gpgv` checks the releaser's PGP signature over
 `SHASUMS256.txt`, and that file's digest is then checked against the tarball.
 This is the mechanism the official `docker-library/node` image uses and the one
 `nodejs/node` documents under "Verifying binaries". Trust terminates at the
@@ -75,8 +73,9 @@ whatever `apps/package.json` pins.
 
 ## Updating node
 
-Edit `NODE_VERSION`. If `gpgv` then fails with an unknown key, the release was
-signed by a newer releaser, so advance `NODE_KEYS_REF` to the current
+Edit `NODE_VERSION` in `docker/scripts/install-node.sh`. If `gpgv` then
+fails with an unknown key, the release was signed by a newer releaser, so
+advance `NODE_KEYS_REF` to the current
 [nodejs/release-keys](https://github.com/nodejs/release-keys) commit — that
 repository has no tags, which is why it is pinned by commit. Those two tokens
 are the only version-sensitive material in the mechanism.
@@ -84,18 +83,6 @@ are the only version-sensitive material in the mechanism.
 The smoke test pins the image's Node major to the repo's `.nvmrc`, so a major
 moved here without the repo-wide pins (`.nvmrc`, chef's `cdo-nodejs`, `apps/`
 engines) fails at the gate instead of shipping skew.
-
-## Where uv comes from
-
-uv comes from Astral's own registry image, copied in with `COPY --from`, the
-primary method in [their Docker
-guide](https://docs.astral.sh/uv/guides/integration/docker/). It is pinned by
-tag *and* digest, so the reference cannot move even if the tag is republished,
-and it is written out on the `FROM` line rather than assembled from an `ARG`:
-dependabot reads `FROM` lines and cannot resolve `ARG`s, so a literal is what
-gets bumped (`.github/dependabot.yml` globs `/docker/*`, so new images need no
-edit there). That limitation is why `NODE_VERSION` and `NODE_KEYS_REF` are
-bumped by hand.
 
 ## Bundler and identity environment
 
@@ -118,9 +105,9 @@ mount a BuildKit gem cache under it without root owning the parents. The ABI
 component is asked of the interpreter in the image
 (`RbConfig::CONFIG["ruby_version"]`) rather than transcribed from
 `.ruby-version`, so a Ruby bump needs no edit here. The one place in the family
-that cannot derive it is cdo-gems' cache-mount target, where a guard line makes
+that cannot derive it is cdo-deps' cache-mount target, where a guard line makes
 a mismatch a loud failure; see
-[docker/gems/README.md](../gems/README.md#build).
+[docker/deps/README.md](../deps/README.md#build).
 
 ## Base image pinning
 
@@ -130,7 +117,7 @@ ref for byte-stable builds, or with a local tag to test an unpublished base
 change:
 
 ```sh
-docker build --build-arg BASE_IMAGE=cdo-base:test -t cdo-build:test docker/build/
+docker build -f docker/build/Dockerfile --build-arg BASE_IMAGE=cdo-base:test -t cdo-build:test .
 ```
 
 ## Dual-engine policy
@@ -144,9 +131,12 @@ for what each of those breaks.
 
 ## Build
 
+The context is the repo root; the dockerignore admits only the shared
+node install script.
+
 ```sh
-docker build -t cdo-build:test docker/build/
-podman build -t cdo-build:test docker/build/
+docker build -f docker/build/Dockerfile -t cdo-build:test .
+podman build -f docker/build/Dockerfile -t cdo-build:test .
 ```
 
 ## Smoke test
@@ -173,19 +163,13 @@ copied into a runtime image, so runtime `.so` lookup is cdo-base's contract.
 
 ## CI
 
-This image has no workflow of its own. `.github/workflows/cdo-gems-image.yml`
+This image has no workflow of its own. `.github/workflows/cdo-deps-image.yml`
 is the gate for this directory: its trigger paths include `docker/build/**`,
 and every job in it builds cdo-build and runs this smoke test before building
 the gem layer, on both docker and podman. A separate workflow would build the
 same image twice per PR to assert the same contract.
 
-The consequence of not being published is that there is no publish leg to
-gate, and no arm64 leg: the gems workflow is amd64 only (see
-[docker/gems/README.md](../gems/README.md)), so arm64 cdo-build is unproven in
-CI even though the Dockerfile is arch-neutral. Build it locally if that
-matters.
-
-The gems workflow doubles as this image's canary. It is chained off
+The deps workflow doubles as this image's canary. It is chained off
 `cdo-base-image` by `workflow_run`, so every successful base publish — including
 the weekly cron rebuild — rebuilds and smoke-tests this toolchain against the
 fresh base, and a base change that breaks it surfaces without waiting for a

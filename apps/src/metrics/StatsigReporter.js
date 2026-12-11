@@ -1,6 +1,8 @@
+import {sendEvent, setUser} from '@code-dot-org/core/plugins/analytics';
 import {StatsigClient} from '@statsig/js-client';
 import {runStatsigAutoCapture} from '@statsig/web-analytics';
 
+import DCDO from '@cdo/apps/dcdo';
 import logToCloud from '@cdo/apps/logToCloud';
 import experiments from '@cdo/apps/util/experiments';
 import {getGlobalEditionRegion} from '@cdo/apps/util/globalEdition';
@@ -22,6 +24,11 @@ import {
 const ALWAYS_SEND = false;
 const NO_EVENT_NAME = 'NO_VALID_EVENT_NAME_LOG_ERROR';
 
+// While on, the core analytics plugin owns transmission and this class only logs.
+function isAnalyticsPluginEnabled() {
+  return DCDO.get('statsig-plugin-enabled', false);
+}
+
 class StatsigReporter {
   constructor() {
     this.ready = false;
@@ -42,8 +49,8 @@ class StatsigReporter {
     });
   }
 
-  initializeAfterConsent() {
-    this.stable_id = findOrCreateStableId();
+  async initializeAfterConsent() {
+    this.stable_id = await findOrCreateStableId();
     this.log(`Statsig Stable ID: ${this.stable_id}`);
     let user = {
       custom: {
@@ -111,6 +118,10 @@ class StatsigReporter {
     enabledExperiments,
     educatorRole,
   }) {
+    if (isAnalyticsPluginEnabled()) {
+      setUser({userId, userType, isVerifiedInstructor, educatorRole});
+      return;
+    }
     await this.readyPromise;
     if (!this.ready || !this.statsigClient) {
       return;
@@ -134,9 +145,13 @@ class StatsigReporter {
     }
   }
 
-  sendEvent(eventName, payload) {
+  sendEvent(eventName, payload, value) {
+    if (isAnalyticsPluginEnabled()) {
+      sendEvent(eventName, payload, value);
+      return;
+    }
     if (!this.ready) {
-      this.readyPromise.then(() => this.sendEvent(eventName, payload));
+      this.readyPromise.then(() => this.sendEvent(eventName, payload, value));
       return;
     }
     if (this.shouldPutRecord(ALWAYS_SEND)) {
@@ -149,11 +164,11 @@ class StatsigReporter {
         );
         this.statsigClient.logEvent(NO_EVENT_NAME, NO_EVENT_NAME, payload);
       } else {
-        // Statsig expects a name, value and data. Because we are unifying this
-        // with our Amplitude logging, we are bypassing the 'value' and sending
-        // event name twice. If we want to use this field moving forward, we
-        // will need to refactor all AnalyticsReporting event calls accordingly.
-        this.statsigClient.logEvent(eventName, eventName, payload);
+        // Statsig expects a name, value and data. Most of our events were
+        // unified with Amplitude logging, which has no value field, so they
+        // send the event name twice; a caller that passes an explicit value
+        // gets it instead.
+        this.statsigClient.logEvent(eventName, value ?? eventName, payload);
       }
     } else {
       this.log(
@@ -195,6 +210,9 @@ class StatsigReporter {
    *   Firehose.
    */
   shouldPutRecord(alwaysPut) {
+    if (isAnalyticsPluginEnabled()) {
+      return false;
+    }
     if (alwaysPut) {
       return true;
     }

@@ -1,8 +1,10 @@
-import {LevelProperties} from '@cdo/apps/lab2/types';
+import {CodebridgeLevelProperties} from '@codebridge/types';
 
 export interface AiTutorPromptSettings {
   answerTypes: AiTutorAnswerType[];
   answerTypeCustomizations?: Partial<Record<AiTutorAnswerType, string>>;
+  /** True when accepting AI Tutor changes saves at once, without asking for a description. */
+  disableCommitMessages?: boolean;
 }
 
 export type Widget2 = {
@@ -10,8 +12,9 @@ export type Widget2 = {
   parameters?: object;
 };
 
-export interface Weblab2LevelProperties extends LevelProperties {
-  widgetView?: boolean;
+export interface Weblab2LevelProperties extends CodebridgeLevelProperties {
+  /** Hides the resource panel in widget view (the sidebar is still shown). */
+  widgetViewHideResourcePanel?: boolean;
   initialViewMode?: ViewMode;
   aiTutorMode?: string;
   levelSystemPrompt?: string;
@@ -31,6 +34,7 @@ export const AI_TUTOR_ANSWER_TYPES = [
   'buildHTML',
   'buildJavaScript',
   'buildJSON',
+  'buildPage',
   'debug',
   'documentation',
   'example',

@@ -1,5 +1,6 @@
 import NotificationBanner from '@code-dot-org/component-library/notification-banner';
 import {Button as MuiButton, Typography} from '@mui/material';
+import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React, {Component} from 'react';
 import ReactDOM from 'react-dom';
@@ -8,6 +9,7 @@ import {connect} from 'react-redux';
 import {announcementShape} from '@cdo/apps/code-studio/announcementsRedux';
 import PlcHeader from '@cdo/apps/code-studio/plc/header';
 import {ViewType} from '@cdo/apps/code-studio/viewAsRedux';
+import AiFoundationsCallout from '@cdo/apps/templates/aiFoundationsCallout/AiFoundationsCallout';
 import VerifiedResourcesNotification from '@cdo/apps/templates/courseOverview/VerifiedResourcesNotification';
 import {SignInState} from '@cdo/apps/templates/currentUserRedux';
 import ParticipantFeedbackNotification from '@cdo/apps/templates/feedback/ParticipantFeedbackNotification';
@@ -151,7 +153,7 @@ class UnitOverviewHeader extends Component {
     }
 
     return (
-      <div>
+      <div className={styles.main}>
         {plcHeaderProps && (
           <PlcHeader
             unit_name={plcHeaderProps.unitName}
@@ -172,7 +174,10 @@ class UnitOverviewHeader extends Component {
         {displayVerifiedResourcesWarning && <VerifiedResourcesNotification />}
         {displayVersionWarning && (
           <NotificationBanner
-            className="announcement-notification"
+            className={classNames(
+              styles.notificationBanner,
+              'announcement-notification'
+            )}
             variant="warning"
             style="filled"
             icon={WARNING_ICON}
@@ -182,7 +187,10 @@ class UnitOverviewHeader extends Component {
         )}
         {versionWarningDetails && !this.state.versionWarningDismissed && (
           <NotificationBanner
-            className="announcement-notification"
+            className={classNames(
+              styles.notificationBanner,
+              'announcement-notification'
+            )}
             variant="warning"
             style="filled"
             icon={WARNING_ICON}
@@ -193,7 +201,10 @@ class UnitOverviewHeader extends Component {
         )}
         {showHiddenUnitWarning && (
           <NotificationBanner
-            className="announcement-notification"
+            className={classNames(
+              styles.notificationBanner,
+              'announcement-notification'
+            )}
             variant="warning"
             style="filled"
             icon={WARNING_ICON}
@@ -211,6 +222,13 @@ class UnitOverviewHeader extends Component {
                 {i18n.learnMore()}
               </MuiButton>
             }
+          />
+        )}
+        {viewAs === ViewType.Instructor && (
+          <AiFoundationsCallout
+            page="unitOverview"
+            unitName={scriptName}
+            className={styles.notificationBanner}
           />
         )}
         <div id="lesson">

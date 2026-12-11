@@ -51,7 +51,10 @@ export interface Section {
   avatar_color?: number | null;
   avatar_emoji?: number | null;
   assignedAiChatToolsDependency?: AiChatToolsDependencyValue;
+  assignedRequiredInaccessibleAiModels?: boolean;
   aiChatAccessLevel?: AiChatAccessLevel;
+  aiChallengeEnabled?: boolean;
+  lessonTutorAvailable?: boolean;
 }
 
 export type DemoType = 'elementary' | 'middle' | 'high';
@@ -210,7 +213,6 @@ export interface AssignmentCourseOffering {
 export interface CourseOffering {
   id: number;
   display_name: string;
-  is_featured: boolean;
   participant_audience: string;
   course_versions: {
     [courseVersionId: number]: CourseVersion;

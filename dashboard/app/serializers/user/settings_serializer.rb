@@ -1,7 +1,7 @@
 # A named allowlist, deliberately narrower than the legacy account-edit
 # payload. NEVER serialize: oauth/refresh tokens, authentication_id,
-# auth-option ids, hashed_email, encrypted_password, secret words/pictures,
-# failed_attempts, locked_at, IPs, or admin flags. Field visibility (student
+# hashed_email, encrypted_password, secret words/pictures, failed_attempts,
+# locked_at, IPs, or admin flags. Field visibility (student
 # email masking, edit-affordance gating) is computed server-side, not the client.
 class User::SettingsSerializer
   def initialize(user, country_code:)
@@ -41,15 +41,17 @@ class User::SettingsSerializer
       dependent_students_count: dependent_students_count,
       age_options: age_options,
       us_state_options: us_state_options,
+      **educator_profile,
+      integrations: integrations,
     }
   end
 
   private attr_reader :user
 
-  # Provider type and email only — never the per-option id or hashed_email.
   private def serialized_authentication_options
-    user.authentication_options.map do |option|
+    Queries::User::LinkedAccounts.call(user: user).map do |option|
       {
+        id: option.id,
         credential_type: option.credential_type,
         email: option.email.presence,
       }
@@ -68,5 +70,66 @@ class User::SettingsSerializer
 
   private def us_state_options
     User.us_state_dropdown_options.map {|code, name| {value: code, text: name}}
+  end
+
+  # Teacher-only: for students these keys are absent from the payload, not null.
+  private def educator_profile
+    return {} unless user.teacher?
+
+    {
+      educator_role: user.educator_role,
+      educator_role_options: educator_role_options,
+      school_info: school_info,
+      verified_teacher: user.verified_teacher?,
+    }
+  end
+
+  private def integrations
+    {
+      can_manage_linked_accounts: user.migrated? && !Policies::Lti.restricted_user?(user),
+      is_google_classroom_student: user.google_classroom_student?,
+      is_clever_student: user.clever_student?,
+      personal_account_linking_enabled: Policies::ChildAccount.personal_account_linking_enabled?(
+        user, request_in_usa: Policies::User.in_usa?(@country_code)
+      ),
+      lms_name: Queries::Lti.get_lms_name_from_user(user),
+      **lti_roster_sync,
+    }
+  end
+
+  private def lti_roster_sync
+    return {} unless user.teacher? && Policies::Lti.lti?(user) && lti_roster_sync_shown_in_region?
+
+    {lti_roster_sync_enabled: user.lti_roster_sync_enabled == true}
+  end
+
+  private def lti_roster_sync_shown_in_region?
+    pages = Cdo::GlobalEdition.region_config(Cdo::GlobalEdition.current_region, :pages) || []
+    pages.none? do |page|
+      page[:path] == '/users/edit' && page.dig(:components, :LtiRosterSyncSettings) == false
+    end
+  end
+
+  # From the canonical Rails source; :label becomes :text to match the other
+  # option lists above.
+  private def educator_role_options
+    SharedConstants::EDUCATOR_ROLES.map do |role|
+      {value: role[:value], text: role[:label], category: role[:category]}
+    end
+  end
+
+  # Deliberately narrower than the query: user_school_info_id is an internal id
+  # the client has no use for. school_id is opaque, so it is always a String.
+  private def school_info
+    school = Queries::SchoolInfo.current_school(user)
+    return nil unless school
+
+    {
+      school_name: school[:school_name],
+      school_type: school[:school_type],
+      school_id: school[:school_id]&.to_s,
+      school_zip: school[:school_zip],
+      country: school[:country],
+    }
   end
 end

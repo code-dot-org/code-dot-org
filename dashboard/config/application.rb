@@ -3,28 +3,25 @@ require 'cdo/poste'
 require 'rails/all'
 
 require 'cdo/geocoder'
-require_relative '../legacy/middleware/files_api'
-require_relative '../legacy/middleware/channels_api'
-require 'shared_resources'
-require_relative '../legacy/middleware/net_sim_api'
-require_relative '../legacy/middleware/sound_library_api'
-require_relative '../legacy/middleware/animation_library_api'
+
 Dir[File.expand_path('../lib/middleware/**/*.rb', __dir__)].sort.each {|file| require file}
 
-require 'bootstrap-sass'
 require 'cdo/global_edition'
 require 'cdo/hash'
 require 'cdo/i18n'
 require 'cdo/i18n_backend'
 require 'cdo/shared_constants'
-
-# load and configure pycall before numpy and any other python-related gems
-# can be automatically loaded just below.
-require 'cdo/pycall'
+require 'cdo/rack/request'
+require 'cdo/rack/response'
 
 # Early in the Rails boot process, set the environment variable VITE_RUBY_ROOT so that
 # vite_ruby knows where to find the frontend code.
 ENV["VITE_RUBY_ROOT"] = vite_dir
+
+# Read the manifest from the directory we serve, dashboard/public/frontend-studio.
+# The local dist directory is stale on any machine that downloaded the package
+# instead of building it, and its tags then name assets that are not there.
+ENV["VITE_RUBY_PUBLIC_DIR"] = dashboard_dir('public') unless rack_env?(:development)
 
 # Our CI process runs a custom build step before assets:precompile, so we skip
 # Vite Ruby's automatic extension and install hooks to avoid redundant/conflicting builds.
@@ -39,7 +36,7 @@ Bundler.require(:default, Rails.env)
 module Dashboard
   class Application < Rails::Application
     # Explicitly load appropriate defaults for this version of Rails.
-    config.load_defaults 7.0
+    config.load_defaults 7.1
 
     config.middleware.insert_before 0, Rack::Cors do
       allow do
@@ -47,6 +44,13 @@ module Dashboard
         resource '/dashboardapi/*', headers: :any, methods: [:get]
       end
     end
+
+    # Hotfix: recover users left with two `_learn_session` cookies after the
+    # brief `domain: nil` deploy. Runs outermost so its HTTP_COOKIE rewrite is
+    # seen by every downstream cookie reader. Remove once duplicate cookies have
+    # aged out (~40 days; dashboard_session_ttl_days).
+    require 'cdo/rack/session_cookie_scope_migration'
+    config.middleware.insert_before 0, Rack::SessionCookieScopeMigration
 
     if CDO.use_cookie_dcdo
       # Enables the setting of DCDO via cookies for testing purposes.
@@ -70,10 +74,6 @@ module Dashboard
     end
 
     if Rails.env.development?
-      # Autoload mailer previews in development mode so changes are picked up without restarting the server.
-      # autoload_paths is frozen by time it gets to development.rb, so it must be done here.
-      config.autoload_paths << Rails.root.join('test/mailers/previews')
-
       # Automatically load tools intended to make the local development
       # environment behave more like production.
       require 'cdo/local_development'
@@ -89,13 +89,6 @@ module Dashboard
 
     config.middleware.insert_after Rails::Rack::Logger, Middleware::I18n
     config.middleware.insert_after Middleware::I18n, Middleware::GlobalEdition
-    config.middleware.insert_after Middleware::I18n, FilesApi
-
-    config.middleware.insert_after FilesApi, ChannelsApi
-    config.middleware.insert_after ChannelsApi, SharedResources
-    config.middleware.insert_after SharedResources, NetSimApi
-    config.middleware.insert_after NetSimApi, AnimationLibraryApi
-    config.middleware.insert_after AnimationLibraryApi, SoundLibraryApi
 
     require 'cdo/rack/upgrade_insecure_requests'
     config.middleware.use ::Rack::UpgradeInsecureRequests
@@ -155,9 +148,7 @@ module Dashboard
       js/*
       css/*.css
       levels/*.css
-      jquery.handsontable.full.css
       emulate-print-media.js
-      jquery.handsontable.full.js
       video-js/*.css
     )
 
@@ -166,9 +157,9 @@ module Dashboard
     # well as some subdirectories of the models dir that we use for organization.
 
     runtime_load_paths = [
-      Rails.root.join('lib'),
       Rails.root.join('app', 'models', 'experiments'),
       Rails.root.join('app', 'models', 'levels'),
+      Rails.root.join('app', 'models', 'quiz_questions'),
       Rails.root.join('app', 'models', 'sections'),
       Rails.root.join('../lib/cdo/shared_constants')
     ]
@@ -182,14 +173,10 @@ module Dashboard
     # Zeitwerk, rather than as subdirectories which require namspacing.
     config.eager_load_paths += runtime_load_paths
 
-    # Ignore certain directories for autoloading and eager loading
+    # Auto- and eager-load `lib` directory, excluding certain subdirectories.
     # Ignore lib/clever becuase this is generated code and the generated code
     # does not expect 'Clever::' to be prepended to everything it references.
-    Rails.autoloaders.main.ignore(
-      Rails.root.join("lib", "tasks"),
-      Rails.root.join("lib", "assets"),
-      Rails.root.join("lib", "clever"),
-    )
+    config.autoload_lib(ignore: %w(assets tasks clever devtools))
 
     # Tools which are designed for development / test environments should not be eager-loaded
     # because they may depend on gems which are not available in production. These tools can
@@ -208,10 +195,10 @@ module Dashboard
     config.action_mailer.default_url_options = {host: CDO.canonical_hostname('studio.code.org'), protocol: 'https'}
     config.action_mailer.deliver_later_queue_name = CDO.active_job_queues[:mailers]
 
-    # Rails.cache is a fast memory store, cleared every time the application reloads.
-    config.cache_store = :memory_store, {
-      size: 256.megabytes # max size of entire store
-    }
+    # Rails.cache is a local file system store shared by all Puma worker
+    # processes on a given web application server, which persists for the
+    # lifetime of the server.
+    config.cache_store = :file_store, Rails.root.join('tmp', 'cache', 'rails')
 
     # Sprockets file cache limit must be greater than precompiled-asset total to prevent thrashing.
     config.assets.cache_limit = 1.gigabyte
@@ -219,12 +206,9 @@ module Dashboard
     # turn off ActionMailer logging to avoid logging email addresses
     ActionMailer::Base.logger = nil
 
-    # Make sure dependency auto loading is enabled across all environments.
-    # See http://edgeguides.rubyonrails.org/upgrading_ruby_on_rails.html#autoloading-is-disabled-after-booting-in-the-production-environment
-    config.enable_dependency_loading = true
-
-    # Webpack handles js compression for us, so don't compress by default.
-    # config.assets.js_compressor = :uglifier
+    # Webpack minifies the apps bundles, and the legacy application.js is
+    # assembled from pre-minified sources (see application.js.erb), so no
+    # js_compressor is configured here.
     # config.assets.css_compressor = :sass
 
     # Version of your assets, change this if you want to expire all your assets.
@@ -263,5 +247,11 @@ module Dashboard
     routes.default_url_options[:protocol] = CDO.default_scheme.chomp(':')
     routes.default_url_options[:host] = CDO.dashboard_site_host
     routes.default_url_options.delete(:port)
+
+    # Ensure legacy APIs are loaded after middleware that provides required
+    # functionality such as I18n, GlobalEdition, Redis-backed sessions, and cookies.
+    initializer 'dashboard.legacy_apis', after: :load_config_initializers do |app|
+      app.config.middleware.insert_after RedisSessionStore, Middleware::LegacyApiStack
+    end
   end
 end

@@ -2,8 +2,7 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 import SegmentedButtons, {
   SegmentedButtonsProps,
 } from '@code-dot-org/component-library/segmentedButtons';
-import {WithTooltip} from '@code-dot-org/component-library/tooltip';
-import {IconButton as MuiIconButton} from '@mui/material';
+import {IconButton as MuiIconButton, Tooltip} from '@mui/material';
 import classNames from 'classnames';
 import React, {useEffect, ChangeEvent, useCallback, useRef} from 'react';
 
@@ -31,6 +30,8 @@ interface HTMLPreviewHeaderProps {
   onStopPreview: () => void;
   isStopEnabled: boolean;
   fetchFileSearchOptions: (value: string) => Promise<string[]>;
+  /** Only the controls for looking at the site: no debug, inspector or full screen. */
+  viewOnly: boolean;
 }
 
 export const HTMLPreviewHeader: React.FC<HTMLPreviewHeaderProps> = ({
@@ -48,9 +49,9 @@ export const HTMLPreviewHeader: React.FC<HTMLPreviewHeaderProps> = ({
   onStopPreview,
   isStopEnabled,
   fetchFileSearchOptions,
+  viewOnly,
 }) => {
   const isFullScreenView = useAppSelector(state => state.lab.isFullScreenView);
-  const isShareView = useAppSelector(state => state.lab.isShareView);
   const debugPanelOpen = useAppSelector(state => state.weblab2.debugPanelOpen);
   const inspectorEnabled = useAppSelector(
     state => state.weblab2.inspectorEnabled
@@ -181,42 +182,33 @@ export const HTMLPreviewHeader: React.FC<HTMLPreviewHeaderProps> = ({
           <FontAwesomeV6Icon iconName="refresh" />
         </MuiIconButton>
       </div>
-      <WithTooltip
-        tooltipProps={{
-          tooltipId: 'stop-preview',
-          direction: 'onBottom',
-          size: 'xs',
-          text: 'Stop preview',
-        }}
-      >
-        <MuiIconButton
-          variant="outlined"
-          color="error"
-          size="extraSmall"
-          disabled={!isStopEnabled}
-          className={moduleStyles.iconButton}
-          onClick={onStopPreview}
-          aria-label="Stop Preview"
-          type="button"
-        >
-          <FontAwesomeV6Icon iconName="circle-stop" />
-        </MuiIconButton>
-      </WithTooltip>
+      <Tooltip placement="bottom" title="Stop preview">
+        {/* Wrapper span so the tooltip still shows when the button is disabled. */}
+        <span>
+          <MuiIconButton
+            variant="outlined"
+            color="error"
+            size="extraSmall"
+            disabled={!isStopEnabled}
+            className={moduleStyles.iconButton}
+            onClick={onStopPreview}
+            aria-label="Stop Preview"
+            type="button"
+          >
+            <FontAwesomeV6Icon iconName="circle-stop" />
+          </MuiIconButton>
+        </span>
+      </Tooltip>
       <SegmentedButtons
         className={moduleStyles.previewViewModeButtons}
         {...previewViewModeButtonsProps}
       />
 
-      {!isShareView && (
-        // Hide debug panel toggle and full screen toggle buttons in share view.
+      {!viewOnly && (
         <>
-          <WithTooltip
-            tooltipProps={{
-              tooltipId: 'toggle-debug-panel',
-              direction: 'onBottom',
-              size: 'xs',
-              text: debugPanelOpen ? 'Close debug panel' : 'Open debug panel',
-            }}
+          <Tooltip
+            placement="bottom"
+            title={debugPanelOpen ? 'Close debug panel' : 'Open debug panel'}
           >
             <MuiIconButton
               variant="outlined"
@@ -234,14 +226,10 @@ export const HTMLPreviewHeader: React.FC<HTMLPreviewHeaderProps> = ({
             >
               <FontAwesomeV6Icon iconName="bug" />
             </MuiIconButton>
-          </WithTooltip>
-          <WithTooltip
-            tooltipProps={{
-              tooltipId: 'toggle-inspector',
-              direction: 'onBottom',
-              size: 'xs',
-              text: inspectorEnabled ? 'Stop inspecting' : 'Inspect elements',
-            }}
+          </Tooltip>
+          <Tooltip
+            placement="bottom"
+            title={inspectorEnabled ? 'Stop inspecting' : 'Inspect elements'}
           >
             <MuiIconButton
               variant="outlined"
@@ -259,7 +247,7 @@ export const HTMLPreviewHeader: React.FC<HTMLPreviewHeaderProps> = ({
             >
               <FontAwesomeV6Icon iconName="arrow-pointer" />
             </MuiIconButton>
-          </WithTooltip>
+          </Tooltip>
           <ToggleFullScreenButton
             isFullScreenView={isFullScreenView}
             onToggleFullScreen={onToggleFullScreen}
