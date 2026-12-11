@@ -179,7 +179,7 @@ describe('Lab2 ShareDialog', () => {
       act(() => {
         jest.advanceTimersByTime(SPINNER_DELAY_MS);
       });
-      fireEvent.keyDown(document, {key: 'Escape'});
+      fireEvent.keyDown(screen.getByRole('dialog'), {key: 'Escape'});
       expect(mockDispatch).toHaveBeenCalledWith(hideShareDialog());
     });
 

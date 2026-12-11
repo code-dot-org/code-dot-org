@@ -33,7 +33,9 @@ describe('ScenesDialog', () => {
     expect(screen.getByRole('dialog', {name: 'All scenes'})).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Done'}));
     fireEvent.click(screen.getByRole('button', {name: 'Close modal'}));
-    fireEvent.keyDown(document, {key: 'Escape'});
+    fireEvent.keyDown(screen.getByRole('dialog', {name: 'All scenes'}), {
+      key: 'Escape',
+    });
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 

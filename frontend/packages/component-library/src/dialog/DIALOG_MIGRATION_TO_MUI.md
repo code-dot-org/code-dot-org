@@ -3,7 +3,9 @@
 > Steps 1 to 4 are done. The sections before the closing notes are the plan as
 > written: they still name the interim `Mui` exports, the codemod's original
 > direction (legacy names to `Mui`) and the story ids of the time. The codemod
-> itself is deleted. The notes at the end record what each step changed.
+> itself is deleted. The notes at the end record what each step changed. Step 5
+> hands the legacy hooks to MUI one at a time (focus trap RE-216, Escape
+> RE-217); Deferred changes lists what is still legacy.
 
 ## Summary
 
@@ -57,10 +59,12 @@ API uses `aria-label={title}`.
 
 MUI `Dialog` props the wrapper sets on every render: `open`, `disablePortal`,
 `container` (a childless detached element), `disableScrollLock`,
-`disableEscapeKeyDown`, `disableEnforceFocus`, `transitionDuration={0}`, and
-`slots.paper` (see below). It set `disableAutoFocus` and `disableRestoreFocus`
-too until the focus trap moved to MUI (RE-216). `onClose` is never passed to
-MUI, so a backdrop click does nothing, as today.
+`disableEnforceFocus`, `transitionDuration={0}`, and `slots.paper` (see below).
+It set `disableAutoFocus` and `disableRestoreFocus` too until the focus trap
+moved to MUI (RE-216). Until Escape moved to MUI (RE-217) it also set
+`disableEscapeKeyDown` and never passed `onClose`. Now MUI gets an `onClose`
+that ignores the `backdropClick` reason, so a backdrop click still does
+nothing, and `disableEscapeKeyDown` only when the consumer passes no `onClose`.
 
 The panel (the `role="dialog"` element) is `slots.paper` set to a plain
 `forwardRef` `div` that drops `ownerState`, `elevation` and `as`. It is not
@@ -117,7 +121,7 @@ side implements the prop. `consumer` says what a call site edits.
 | `mode`                           | Button color (`primary`/`secondary` or `white`) and `CloseButton` color; nothing else, as today                                                                                                                                            | wrapper-logic | none     |
 | `destructive`                    | New; no legacy twin. Button `color="error"`, red icon badge; `primaryButtonProps.color` wins for the button                                                                                                                                | wrapper-logic | none     |
 | `className`                      | `slotProps.paper.className`, beside the panel module classes; other `HTMLAttributes` (`id`, `style`, `title`, `data-*`, handlers) go there too                                                                                             | wrapper-logic | none     |
-| `onClose`                        | `CloseButton` `onClick` and legacy `useEscapeKeyHandler`; MUI `onClose` left unset                                                                                                                                                         | wrapper-logic | none     |
+| `onClose`                        | `CloseButton` `onClick`, and MUI `onClose` for Escape since RE-217, which drops the `backdropClick` reason. Was legacy `useEscapeKeyHandler`, with MUI `onClose` left unset                                                                | wrapper-logic | none     |
 | `closeLabel`                     | `CloseButton` `aria-label`, default `'Close dialog'`                                                                                                                                                                                       | wrapper-logic | none     |
 | `icon`                           | `FontAwesomeV6Icon` badge, a direct panel child                                                                                                                                                                                            | wrapper-logic | none     |
 | `imageUrl`                       | `<img>` above the title; new `imageAlt` supplies its alt (see defects)                                                                                                                                                                     | wrapper-logic | none     |
@@ -126,7 +130,7 @@ side implements the prop. `consumer` says what a call site edits.
 | `role`                           | `slotProps.paper.role`: `MuiCustomDialog` defaults `dialog`, `MuiDialog` passes `alertdialog`                                                                                                                                              | wrapper-logic | none     |
 | `children` (CustomDialog)        | Panel children, before the close button                                                                                                                                                                                                    | direct        | none     |
 | focus behavior                   | MUI's `FocusTrap` since RE-216, with `disableEnforceFocus`; the transition's `onEntered` focuses the first control that takes focus, or the panel when none does. Was legacy `useFocusTrap(panelRef)` with the three `disable*Focus` flags | wrapper-logic | none     |
-| escape-to-close                  | Legacy `useEscapeKeyHandler(onClose)`; MUI `disableEscapeKeyDown`                                                                                                                                                                          | wrapper-logic | none     |
+| escape-to-close                  | MUI's `Modal` since RE-217: the top dialog closes, with focus inside it; `disableEscapeKeyDown` only without `onClose`. Was legacy `useEscapeKeyHandler(onClose)` with `disableEscapeKeyDown`                                              | wrapper-logic | none     |
 | body scroll lock                 | Legacy `useBodyScrollLock(true)`; MUI `disableScrollLock`                                                                                                                                                                                  | wrapper-logic | none     |
 | missing-description warning      | Same mount-time `console.warn`, same text; the `aria-label`/`aria-labelledby` warning too                                                                                                                                                  | wrapper-logic | none     |
 | no portal                        | `disablePortal`; `container` is a childless detached element (see Shared globals)                                                                                                                                                          | wrapper-logic | none     |
@@ -281,7 +285,7 @@ Not fixed:
 | Legacy global                                       | Manager the wrapper shares                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Body scroll lock (refcounted `useBodyScrollLock`)   | The wrapper calls the same `useBodyScrollLock(true)`, and MUI gets `disableScrollLock`. MUI's lock would also add `padding-right`, and it keeps its own snapshot outside the legacy refcount.                                                                                                                                                                                                                                                                   |
-| Escape (one document `keydown` per open instance)   | The wrapper calls the same `useEscapeKeyHandler(onClose)`, and MUI gets `disableEscapeKeyDown`. Without that flag, MUI's root handler calls `stopPropagation()` on Escape for the top modal, and the document listener never fires. Escape still closes every open dialog, as today.                                                                                                                                                                            |
+| Escape (one document `keydown` per open instance)   | Handed to MUI in RE-217; `useEscapeKeyHandler` and `useDocumentKeydown` are deleted. MUI's root handler closes only the top dialog and stops the event, so bubbling document listeners never see an Escape a dialog handled. Before that, the wrapper called the same `useEscapeKeyHandler(onClose)` and passed MUI `disableEscapeKeyDown`, and Escape closed every open dialog.                                                                                |
 | Focus trap (`useFocusTrap`, own document `keydown`) | Handed to MUI in RE-216, and `useFocusTrap` is deleted; enforcement stays off, see Deferred changes. Before that, the wrapper called the same `useFocusTrap(panelRef)` and passed MUI `disableAutoFocus`, `disableEnforceFocus` and `disableRestoreFocus`.                                                                                                                                                                                                      |
 | No portal (in place, `position: fixed`)             | `disablePortal`. Ancestor `data-theme` (Lab2's `ThemeProvider`, PixelEditorModal and ImageDetailsDialog hosts), ancestor selectors (`.dialogHost .modal`), inherited text styles and stacking context stay as today. `container` is a module-scoped detached `div`: MUI's `ModalManager` aria-hides the container's other children, and the default container, `document.body`, would hide the app root holding the in-place dialog. Legacy aria-hides nothing. |
 | z-index (`$zindex-modal-backdrop`, 1040)            | The overlay rule reads the same SCSS variable, not MUI's `zIndex.modal` (1300). The `zIndex` prop overrides it through `--cdo-dialog-z-index`, with no inline style. MUI popovers (1300) and tooltips (1500) opened from a dialog still render above it.                                                                                                                                                                                                        |
@@ -291,7 +295,8 @@ Tests that pin these (Execute, in `__tests__`):
 
 - Legacy `CustomDialog` and `MuiCustomDialog` open together and unmount in
   either order; `body.style.overflow` is restored only after the last one.
-- Escape with both open calls both `onClose` handlers.
+- Escape with both open calls both `onClose` handlers; since RE-217, only the
+  top one's.
 - While a wrapper dialog is open, no element in the document carries
   `aria-hidden="true"` except the backdrop.
 - The `role="dialog"` element is a descendant of the render container.
@@ -307,17 +312,18 @@ Tests that pin these (Execute, in `__tests__`):
 The wrapper keeps these legacy behaviors so the migration changes no UI-test
 hook. Each row is one later PR that hands the behavior to MUI, after
 RE-215 deletes the legacy source (lifecycle step 4). RE-216 goes before
-RE-217, and both before RE-219. A PR deletes its row when it lands; the
-status row becomes **Migrated** when the table is empty. PR #75436 (closed)
+RE-217, and both before RE-219. RE-218 goes after RE-219: MUI locks scroll
+on the modal's `container`, and until RE-219 that is the detached `div`, so
+dropping the hook first would leave the page unlocked. A PR deletes its row
+when it lands; the status row becomes **Migrated** when the table is empty. PR #75436 (closed)
 implements every row and is the reference.
 
-| Behavior                 | Legacy, kept here                                                                                            | With MUI                                                                                                                                                                                                                                                                                             | UI tests at risk                                                                                                                                                                                               | Ticket            |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Focus enforcement        | `disableEnforceFocus`: focus may leave the dialog for an overlay MUI does not track, as with the legacy hook | Focus is pulled back into the top dialog MUI tracks. Move these to MUI or close the dialog first: `LibraryManagerDialog`'s `BaseDialog`, the AI Teaching Assistant and teacher homepage persistent drawers, the legacy rubric panel, and the video and instructions dialogs over `SignInOrAgeDialog` | Tests that type into one of those overlays while a dialog is mounted                                                                                                                                           | —                 |
-| Escape                   | `useEscapeKeyHandler`: a document listener; Escape closes every open dialog                                  | Closes only the top dialog, and only with focus inside it                                                                                                                                                                                                                                            | Tests that press Escape with focus outside the dialog                                                                                                                                                          | RE-217            |
-| Scroll lock              | Reference-counted `useBodyScrollLock`; MUI `Menu` and `Popover` take their own lock                          | One lock, which also pads `body` by the scrollbar width                                                                                                                                                                                                                                              | Eyes screenshots that show a scrollbar                                                                                                                                                                         | RE-218            |
-| Portal and `aria-hidden` | In place; the detached `container` keeps `ModalManager` from aria-hiding the page                            | On `document.body`; the rest of the page is aria-hidden; `data-theme` must be copied onto the panel                                                                                                                                                                                                  | `e2e-tests/tests/pages/legacy-blockly-lab.ts:96`, `callouts.spec.ts:118`; `callouts.feature:71` if the overlay class leaves the root; Playwright role queries behind the dialog. Needs eyes and the test build | RE-219            |
-| Panel                    | A plain `div` in the paper slot                                                                              | MUI `Paper` with a theme override                                                                                                                                                                                                                                                                    | Consumer class rules that beat emotion today                                                                                                                                                                   | RE-220 (optional) |
+| Behavior                 | Legacy, kept here                                                                                            | With MUI                                                                                                                                                                                                                                                                                                                                                                                                              | UI tests at risk                                                                                                                                                                                               | Ticket            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Focus enforcement        | `disableEnforceFocus`: focus may leave the dialog for an overlay MUI does not track, as with the legacy hook | Focus is pulled back into the top dialog MUI tracks. Move these to MUI or close the dialog first: `LibraryManagerDialog`'s `BaseDialog`, the AI Teaching Assistant and teacher homepage persistent drawers, the legacy rubric panel, and the video and instructions dialogs over `SignInOrAgeDialog`. The same PR deletes the panel's refocus of a removed or disabled control (RE-217), which MUI's trap then covers | Tests that type into one of those overlays while a dialog is mounted                                                                                                                                           | RE-249            |
+| Scroll lock              | Reference-counted `useBodyScrollLock`; MUI `Menu` and `Popover` take their own lock                          | One lock, which also pads `body` by the scrollbar width                                                                                                                                                                                                                                                                                                                                                               | Eyes screenshots that show a scrollbar                                                                                                                                                                         | RE-218            |
+| Portal and `aria-hidden` | In place; the detached `container` keeps `ModalManager` from aria-hiding the page                            | On `document.body`; the rest of the page is aria-hidden; `data-theme` must be copied onto the panel                                                                                                                                                                                                                                                                                                                   | `e2e-tests/tests/pages/legacy-blockly-lab.ts:96`, `callouts.spec.ts:118`; `callouts.feature:71` if the overlay class leaves the root; Playwright role queries behind the dialog. Needs eyes and the test build | RE-219            |
+| Panel                    | A plain `div` in the paper slot                                                                              | MUI `Paper` with a theme override                                                                                                                                                                                                                                                                                                                                                                                     | Consumer class rules that beat emotion today                                                                                                                                                                   | RE-220 (optional) |
 
 ## Consumer chunks
 
@@ -390,11 +396,9 @@ behavior at a time; see Deferred changes.
 - MUI passes `ownerState`, `elevation` and `as` (`Paper`) to `slots.paper`.
   If the panel component does not drop them, React warns, and `as` renders
   as an invalid attribute.
-- `disableEscapeKeyDown` and the detached `container` are both
-  load-bearing. Without the first, Escape never reaches the legacy listener.
-  Without the second, the in-place dialog is aria-hidden along with the app
-  root, and role queries in RTL, Playwright and screen readers stop seeing
-  it.
+- The detached `container` is load-bearing. Without it, the in-place dialog
+  is aria-hidden along with the app root, and role queries in RTL,
+  Playwright and screen readers stop seeing it.
 - MUI `Menu`, `Popover` and `Drawer` opened inside a dialog still take MUI's
   own body scroll lock. That lock interleaves with the legacy refcount today
   and is not changed here.
@@ -582,3 +586,28 @@ than the hook did, unless focus is already in the panel; with nothing focusable
 it goes to the panel (`tabindex="-1"`), whose `role="dialog"` and label a
 screen reader announces. The container has no role. A Tab from there still
 lands on the container: MUI's trap finds nothing tabbable and falls back to it.
+
+Escape handed to MUI (RE-217): `CustomDialog` drops `useEscapeKeyHandler`,
+which is deleted along with `useDocumentKeydown`, the listener hook only it
+used, and passes MUI an `onClose` that ignores the `backdropClick` reason.
+Escape closes only the top dialog, and only with focus inside it; MUI stops
+the event, so a bubbling document listener no longer sees an Escape the dialog
+handled; a capture-phase one still runs first. `disableEnforceFocus` also stops
+MUI taking back focus that fell to `body`, so Escape would miss a dialog whose
+focused control was removed (ScenesDialog's Delete, Keep and Start here) or
+disabled (a Save button disabled while it saves, as in ChangeEmailModal). The
+panel tracks the control that last had focus inside its own dialog, not a
+nested one, and focuses itself when that control is removed, disabled or
+hidden and focus is on `body`. Removal is caught by a `MutationObserver`,
+since Firefox and Safari fire no `focusout` for it; disabling and hiding by
+`focusout`, since Chrome drops focus without a DOM change. Focus that moved
+to a focusable element outside the dialog is not touched. A control moved
+within the panel, as in a reordered list, is not caught: it cannot be told
+apart from a click on plain text outside.
+Without `onClose`, `disableEscapeKeyDown` stays and Escape passes through. Six
+`apps/` unit tests that fired Escape on `document` now fire it on the dialog;
+no UI test presses Escape near one. An inner dialog mounted in the same commit
+as its outer one registers with MUI first, so MUI counts the outer as top, and
+Escape in the inner closes the outer. A search of the 102 `apps/` files that
+import a library dialog found no consumer that mounts two together; the one
+real nesting, `AddSectionDialog`'s Learn More dialog, opens on a later click.

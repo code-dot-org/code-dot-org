@@ -117,7 +117,7 @@ describe('NodeModal', () => {
 
     expect(dialog()).toBeTruthy();
 
-    fireEvent.keyDown(document, {key: 'Escape'});
+    fireEvent.keyDown(dialog(), {key: 'Escape'});
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(root());
