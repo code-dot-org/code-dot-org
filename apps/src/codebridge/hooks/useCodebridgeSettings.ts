@@ -16,6 +16,8 @@ import {useAppSelector, useAppDispatch} from '@cdo/apps/util/reduxHooks';
 import useThemeSetting from '../../lab2/hooks/useThemeSetting';
 import {useCodebridgeContext} from '../codebridgeContext';
 
+import {hasBothLayouts} from './useSavedLayout';
+
 // fontSizeOptions contains a list of value/localized text from the FontSize enum,
 // e.g., [{value: 'Tiny', text: 'Tiny'}, {value: 'Small', text: 'Small'}, ...]
 const fontSizeOptions = [
@@ -60,7 +62,6 @@ export function useCodebridgeSettings(): Setting[] {
     useState(currentEditorFontSizeKey);
   const [selectedConsoleFontSizeValue, setSelectedConsoleFontSizeValue] =
     useState(currentConsoleFontSizeKey);
-  const [selectedLayout, setSelectedLayout] = useState(config.activeLayout);
 
   const getSelectedKey = (value: string) => value as keyof typeof FontSize;
 
@@ -112,11 +113,13 @@ export function useCodebridgeSettings(): Setting[] {
 
   const handleLayoutChange = (value: string) => {
     const newLayout = value as LayoutKey;
-    setSelectedLayout(newLayout);
     setConfig({
       ...config,
       activeLayout: newLayout,
     });
+    if (signInState === SignInState.SignedIn) {
+      new UserPreferences().setCodebridgeLayout(newLayout, appName);
+    }
   };
 
   const layoutDropdownOptions = [
@@ -131,8 +134,6 @@ export function useCodebridgeSettings(): Setting[] {
   ];
 
   const hasConsole = codebridgeLabsWithConsole.includes(appName);
-  const hasBothLayouts =
-    config.layoutComponents.horizontal && config.layoutComponents.vertical;
 
   return [
     {
@@ -164,13 +165,13 @@ export function useCodebridgeSettings(): Setting[] {
       onChange: handleAutocompleteChange,
     },
     useThemeSetting(appName),
-    ...(!widgetView && hasBothLayouts
+    ...(!widgetView && hasBothLayouts(config)
       ? [
           {
             id: 'layout',
             label: codebridgeI18n.layout(),
             options: layoutDropdownOptions,
-            selectedValue: selectedLayout,
+            selectedValue: config.activeLayout,
             onChange: handleLayoutChange,
           },
         ]
