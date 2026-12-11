@@ -7,6 +7,7 @@ Requests for Google and OpenAI models go to the gateway; other providers are
 left alone.
 
 usage: python codeorg_gateway.py serve     (any `phoenix` arguments)
+       python codeorg_gateway.py check     (one request, to test the key and the gateway)
 
 Environment:
   CODEORG_GATEWAY_URL            gateway address, e.g. a preview URL
@@ -16,7 +17,11 @@ Environment:
   CODEORG_GATEWAY_CLIENT_TYPE    aichat_client_type claim (default ai-tutor)
   CODEORG_GATEWAY_USER_LOG_TOKEN user_log_token claim; the gateway rate-limits
                                  per value (default phoenix-eval)
+  CODEORG_GATEWAY_REQUESTS_PER_MINUTE
+                                 pace of requests (default 25; the gateway
+                                 allows 30 a minute per user_log_token)
 """
+import asyncio
 import json
 import os
 import sys
@@ -83,6 +88,34 @@ def gateway_payload(model: str, messages: Any, invocation_parameters: Any) -> di
     return payload
 
 
+_pace_lock = asyncio.Lock()
+_next_slot = 0.0
+
+
+async def wait_for_slot() -> None:
+    """Spaces requests evenly so a dataset run stays under the gateway's per-user rate limit."""
+    global _next_slot
+    interval = 60 / float(os.environ.get("CODEORG_GATEWAY_REQUESTS_PER_MINUTE", "25"))
+    async with _pace_lock:
+        now = time.monotonic()
+        wait = max(0.0, _next_slot - now)
+        _next_slot = max(now, _next_slot) + interval
+    await asyncio.sleep(wait)
+
+
+async def post_to_gateway(payload: dict[str, Any]) -> dict[str, Any]:
+    await wait_for_slot()
+    async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as http:
+        response = await http.post(
+            os.environ["CODEORG_GATEWAY_URL"],
+            json={**payload, "token": mint_token()},
+            headers={"X-AI-Gateway-Schema-Version": SCHEMA_VERSION},
+        )
+    if response.status_code != 200:
+        raise GatewayError(response.status_code, response.text, response.headers.get("retry-after"))
+    return response.json()  # type: ignore[no-any-return]
+
+
 class _NoSdkClient:
     rate_limit_key = ("codeorg-gateway",)
 
@@ -125,17 +158,8 @@ class CodeOrgGatewayClient(pc.PlaygroundClient[Any]):
         span.set_attribute(pc.SpanAttributes.INPUT_VALUE, json.dumps(payload))
         span.set_attribute(pc.SpanAttributes.INPUT_MIME_TYPE, "application/json")
 
-        async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as http:
-            response = await http.post(
-                os.environ["CODEORG_GATEWAY_URL"],
-                json={**payload, "token": mint_token()},
-                headers={"X-AI-Gateway-Schema-Version": SCHEMA_VERSION},
-            )
-        if response.status_code != 200:
-            raise GatewayError(response.status_code, response.text, response.headers.get("retry-after"))
-
         # The gateway replies in one piece, so the whole reply is one chunk.
-        result = response.json()
+        result = await post_to_gateway(payload)
         chunk = TextChunk(content=result.get("text") or "")
         usage = result.get("usage") or {}
         counts = {
@@ -165,10 +189,33 @@ def install() -> None:
     pc._get_builtin_provider_client = route  # type: ignore[assignment]
 
 
+CHECK_HINTS = {
+    401: "The gateway does not accept this key. Is SIGNING_KEY the private half of the public key in the gateway's config?",
+    429: "The gateway's rate limit was hit. Wait a minute and try again.",
+    500: "The gateway accepted the token but the model call failed. Does the stored provider key arize-ai-tutor exist in Cloudflare AI Gateway?",
+}
+
+
+def check() -> int:
+    payload = {"model": "gemini-2.5-flash", "messages": [{"role": "user", "content": "Reply with the single word: ready"}]}
+    try:
+        result = asyncio.run(post_to_gateway(payload))
+    except GatewayError as error:
+        print(f"Gateway check failed: {error}\n{CHECK_HINTS.get(error.status, '')}", file=sys.stderr)
+        return 1
+    except httpx.HTTPError as error:
+        print(f"Gateway check failed: could not reach {os.environ['CODEORG_GATEWAY_URL']}: {error}", file=sys.stderr)
+        return 1
+    print(f"Gateway check passed. The model replied: {(result.get('text') or '').strip()!r}")
+    return 0
+
+
 if __name__ == "__main__":
     for name in ("CODEORG_GATEWAY_URL", "CODEORG_GATEWAY_SIGNING_KEY", "CODEORG_GATEWAY_KID"):
         if not os.environ.get(name):
             sys.exit(f"{name} is not set")
+    if sys.argv[1:] == ["check"]:
+        sys.exit(check())
     install()
     from phoenix.server.main import main
 
