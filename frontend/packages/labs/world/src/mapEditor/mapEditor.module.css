@@ -878,6 +878,9 @@
   height: 2.5rem;
   border-radius: 4px;
   background: var(--background-neutral-secondary);
+  /* The game's planet: the theme's text colour, light in a dark theme. */
+  color: var(--text-neutral-primary);
+  font-size: 1.25rem;
 }
 
 .starterCardPicture img {
@@ -916,6 +919,17 @@
   align-items: center;
   gap: 0.25rem;
   min-width: 0;
+  /* As much under its last line as over its first, lists or none. */
+  padding-block: 0.375rem;
+}
+
+/* A held verb's setting, on its own line under the sentence: "Speed: ⟨…⟩". */
+.starterSetting {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 0.375rem;
+  padding-left: 0.5rem;
 }
 
 .starterVerb button {

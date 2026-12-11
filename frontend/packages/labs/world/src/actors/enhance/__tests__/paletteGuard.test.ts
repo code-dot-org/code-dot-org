@@ -246,7 +246,8 @@ describe('the enhancement shelf', () => {
       const {missing, wroteNothing, skipped} = checkShelf(base, GAME);
       expect(missing).toEqual([]);
       expect(wroteNothing).toEqual([]);
-      expect(skipped).toEqual([]);
+      // The Player falls, so the game has gravity already.
+      expect(skipped).toEqual(['game-gravity']);
     });
   });
 

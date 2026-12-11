@@ -77,6 +77,7 @@ describe('what the shelves hold is for', () => {
       scoreboard: 'both',
       'lost-when-out': 'game',
       'won-when-collected': 'game',
+      'game-gravity': 'game',
     });
   });
 

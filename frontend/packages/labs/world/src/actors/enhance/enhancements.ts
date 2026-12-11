@@ -75,6 +75,7 @@ import {drivesEnhancement} from './drives';
 import {lostWhenOutEnhancement, wonWhenCollectedEnhancement} from './endings';
 import {expiresEnhancement} from './expires';
 import {fallsEnhancement} from './falls';
+import {gameGravityEnhancement} from './gameGravity';
 import {healthEnhancement} from './health';
 import {holdsThingsUpEnhancement} from './holdsThingsUp';
 import {flapsEnhancement, prowlsEnhancement} from './hunts';
@@ -182,6 +183,19 @@ export interface Enhancement {
     target: EnhanceTarget,
     answer?: string,
   ): MultiFileSource;
+  /**
+   * Who still needs it, in words, so it cannot be taken away: "Hero falls".
+   * Absent or nothing means it may go.
+   */
+  requiredBy?(
+    source: MultiFileSource,
+    target: EnhanceTarget,
+  ): string | undefined;
+  /**
+   * Take it away, where replaying it on a blank target cannot: a rule it
+   * brought is deleted. Absent means `withoutEnhancement`'s own way.
+   */
+  remove?(source: MultiFileSource, target: EnhanceTarget): MultiFileSource;
 }
 
 /** A question an enhancement asks before it can be applied. */
@@ -355,6 +369,10 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
   {
     name: 'How the game ends',
     members: [lostWhenOutEnhancement, wonWhenCollectedEnhancement],
+  },
+  {
+    name: 'The world',
+    members: [gameGravityEnhancement],
   },
 ];
 

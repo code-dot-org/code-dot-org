@@ -33,7 +33,10 @@ describe('a rule’s simple members', () => {
       true,
     );
     expect(
-      gravity.properties.find(p => p.name === 'amount of gravity')?.simple,
+      gravity.properties.find(p => p.name === 'gravity scale')?.words?.length,
+    ).toBe(3);
+    expect(
+      gravity.properties.find(p => p.name === 'direction of gravity')?.simple,
     ).toBeUndefined();
   });
 
@@ -52,6 +55,7 @@ describe('a rule’s simple members', () => {
       'world_do_Jumping_MakeJumpAction',
     ]);
     expect(simple.change.map(typeOf).sort()).toEqual([
+      'world_set_Gravity_AmountOfGravityProperty',
       'world_set_Gravity_GravityScaleProperty',
       'world_set_Jumping_JumpStrengthProperty',
       'world_set_Jumping_JumpsAllowedProperty',

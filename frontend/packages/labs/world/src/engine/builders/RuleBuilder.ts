@@ -121,9 +121,17 @@ export class RuleBuilder {
     return trait;
   }
 
-  addEvent(id: string, opts: {name?: string} = {}): GameEvent {
+  addEvent(
+    id: string,
+    opts: {name?: string; subjectName?: string} = {},
+  ): GameEvent {
     this.assertMutable();
-    const event: GameEvent = {id, name: opts.name, ownerId: this.id};
+    const event: GameEvent = {
+      id,
+      name: opts.name,
+      ownerId: this.id,
+      ...(opts.subjectName ? {subjectName: opts.subjectName} : {}),
+    };
     this.events[id] = event;
     return event;
   }

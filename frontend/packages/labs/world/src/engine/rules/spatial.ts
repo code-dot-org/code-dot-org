@@ -410,6 +410,7 @@ export const NoticeLeavingStep = rule.addStepIn(
  */
 export const CreatedEvent = rule.addEvent(SPATIAL.created, {
   name: 'is created',
+  subjectName: 'created',
 });
 
 /**

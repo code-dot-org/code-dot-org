@@ -922,7 +922,11 @@ themes. Not seen with a screen reader.
   screen reader.
 
 - **The starter mode's game card** (specs/STARTER_MODE_PLAN.md). The same
-  section, named "The game", with its list named "What the game does".
+  section, named "The game", with its list named "The game’s rules". A
+  rule something needs keeps its Take away button, disabled, with who
+  needs it as the button's description and tooltip. A setting's visible
+  label ("Speed:") is hidden from a screen reader, which hears the select's
+  own name, "Falls: Speed".
   It takes the actor's card's place when the actor is put down, and
   nothing says so; The game, the button that puts the actor down, is
   removed as it is pressed and drops focus. The Banner's YOU WIN and GAME

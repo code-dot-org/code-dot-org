@@ -148,6 +148,12 @@ export const withoutEnhancement = (
   if (!one || !hasEnhancement(source, target, one)) {
     return source;
   }
+  if (one.requiredBy?.(source, target)) {
+    return source;
+  }
+  if (one.remove) {
+    return one.remove(source, target);
+  }
   if (target.kind === 'game') {
     return withoutGameEnhancement(source, target, one);
   }

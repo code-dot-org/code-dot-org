@@ -63,7 +63,7 @@ describe('a starter level’s card', () => {
 
   it('offers the rest behind Add, each with a line about it', () => {
     const {onGive} = card();
-    fireEvent.click(screen.getByRole('button', {name: 'Add'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Add an ability'}));
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('About Falls.')).toBeInTheDocument();
     // What it has is not offered again.
@@ -77,7 +77,7 @@ describe('a starter level’s card', () => {
 
   it('asks whom, of one that needs telling', () => {
     const {onGive} = card();
-    fireEvent.click(screen.getByRole('button', {name: 'Add'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Add an ability'}));
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).queryByLabelText('Chases whom?')).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', {name: /^Chases/}));
@@ -90,10 +90,28 @@ describe('a starter level’s card', () => {
 
   it('adds nothing until one is picked', () => {
     card();
-    fireEvent.click(screen.getByRole('button', {name: 'Add'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Add an ability'}));
     expect(
       within(screen.getByRole('dialog')).getByRole('button', {name: 'Add'}),
     ).toBeDisabled();
+  });
+
+  it('keeps a held one something needs, and says who by its button', () => {
+    card({
+      name: 'The game',
+      game: true,
+      verbs: [
+        verb('game-gravity', 'Has gravity', {
+          has: true,
+          required: 'Hero needs it',
+        }),
+      ],
+    });
+    const take = screen.getByRole('button', {name: 'Take away Has gravity'});
+    expect(take).toBeDisabled();
+    expect(take).toHaveAttribute('aria-description', 'Hero needs it');
+    // Said by the button's tooltip, not on the card.
+    expect(screen.queryByText('Hero needs it')).toBeNull();
   });
 
   it('says so where the actor has nothing, and offers no Add with none left', () => {
@@ -198,14 +216,14 @@ describe('a starter level’s card', () => {
         }),
       ],
     });
-    expect(screen.getByRole('heading', {name: 'Does'})).toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: 'Rules'})).toBeInTheDocument();
     expect(
-      within(screen.getByRole('list', {name: 'What the game does'})).getByText(
+      within(screen.getByRole('list', {name: 'The game’s rules'})).getByText(
         'Has a score',
       ),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', {name: 'Add'}));
-    const dialog = screen.getByRole('dialog', {name: 'What does the game do?'});
+    fireEvent.click(screen.getByRole('button', {name: 'Add a rule'}));
+    const dialog = screen.getByRole('dialog', {name: 'Add a rule to the game'});
     fireEvent.click(within(dialog).getByRole('button', {name: /^Is over/}));
     // Its own question, where "⟨sentence⟩ whom?" would not read.
     expect(within(dialog).getByLabelText('Who?')).toBeInTheDocument();

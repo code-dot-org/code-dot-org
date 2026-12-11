@@ -45,8 +45,13 @@ describe('a starter level’s verbs', () => {
   it('offers the game an ending only where something can bring it', () => {
     const ids = (source: ReturnType<typeof withActors>) =>
       starterVerbsFor(source, GAME).map(verb => verb.id);
-    // A Coin can be collected. Nobody has health to run out of.
-    expect(ids(withActors())).toEqual(['scoreboard', 'won-when-collected']);
+    // A Coin can be collected. Nobody has health to run out of. Gravity is a
+    // rule the game can always have.
+    expect(ids(withActors())).toEqual([
+      'game-gravity',
+      'scoreboard',
+      'won-when-collected',
+    ]);
     const hurtable = withStarterVerb(withActors(), PLAYER, 'health');
     expect(ids(hurtable)).toContain('lost-when-out');
   });

@@ -36,6 +36,8 @@ export interface ScreenData {
   blocks?: ActorData['blocks'];
   size?: {width: number; height: number};
   tile?: {width: number; height: number};
+  /** A rule's world values set for the game (`blockly/screenData`). */
+  rules?: Array<{setter: string; type: string; value: string}>;
   [key: string]: unknown;
 }
 

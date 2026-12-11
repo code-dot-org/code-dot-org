@@ -16,6 +16,7 @@ import {
   type EnhanceTarget,
 } from '../actors/enhance/enhancements';
 import {valueOf, withValue} from '../actors/enhance/patch';
+import {editScreen, screenAt} from '../actors/enhance/screenPatch';
 import {hasEnhancement, withoutEnhancement} from '../actors/enhance/unenhance';
 import type {RuleData} from '../rules/ruleData';
 import {ruleDataOf} from '../rules/ruleEdits';
@@ -38,6 +39,8 @@ export interface StarterVerb extends StarterVerbSpec {
   settings?: readonly StarterVerbSetting[];
   /** What each setting of a held one is set to, by setter. */
   set?: Readonly<Record<string, number>>;
+  /** Who still needs a held one, which keeps it: "Hero needs it". */
+  required?: string;
 }
 
 /** A name as an export spells it: "chase speed" is `ChaseSpeed`. */
@@ -107,15 +110,20 @@ const settingsOf = (
   target: EnhanceTarget,
   settings: readonly StarterVerbSetting[],
 ): Record<string, number> | undefined => {
-  if (!settings.length || target.kind !== 'actor') {
+  if (!settings.length) {
     return undefined;
   }
-  const data = actorAt(source, target);
+  // An actor's in its own values; the game's in its Main Screen's rules.
+  const data = target.kind === 'actor' ? actorAt(source, target) : undefined;
+  const screen = target.kind === 'game' ? screenAt(source, target) : undefined;
   return Object.fromEntries(
     settings.map(setting => {
-      const held = valueOf(data, setting.setter);
-      const value =
-        held?.type === 'number' ? Number(held.value) : setting.unset;
+      const held =
+        target.kind === 'actor'
+          ? valueOf(data, setting.setter)
+          : screen?.rules?.find(one => one.setter === setting.setter);
+      const number = held?.type === 'number' ? Number(held.value) : NaN;
+      const value = Number.isFinite(number) ? number : setting.unset;
       const nearest = setting.choices.reduce((best, choice) =>
         Math.abs(choice.value - value) < Math.abs(best.value - value)
           ? choice
@@ -154,6 +162,7 @@ export const starterVerbsFor = (
           one.applied(source, target, refAt(source, choice.value)),
       );
       const settings = settingsFor(source, spec);
+      const required = one.requiredBy?.(source, target);
       const set = settingsOf(source, target, settings);
       return [
         {
@@ -162,6 +171,7 @@ export const starterVerbsFor = (
           has: true,
           ...(whom && choices ? {choices, answer: whom.value} : {}),
           ...(set ? {settings, set} : {}),
+          ...(required ? {required} : {}),
         },
       ];
     }
@@ -207,9 +217,17 @@ export const withStarterVerbSet = (
   setter: string,
   value: number,
 ): MultiFileSource =>
-  editActor(source, target, data =>
-    withValue(data, {setter, type: 'number', value}),
-  );
+  target.kind === 'game'
+    ? editScreen(source, target, screen => ({
+        ...screen,
+        rules: [
+          ...(screen.rules ?? []).filter(one => one.setter !== setter),
+          {setter, type: 'number', value: String(value)},
+        ],
+      }))
+    : editActor(source, target, data =>
+        withValue(data, {setter, type: 'number', value}),
+      );
 
 /** The project with the verb `id` taken from `target`, and what it was set to. */
 export const withoutStarterVerb = (
@@ -223,14 +241,24 @@ export const withoutStarterVerb = (
       settingSetter,
     ),
   );
-  return setters.size && target.kind === 'actor'
-    ? editActor(taken, target, data =>
+  if (!setters.size || taken === source) {
+    return taken;
+  }
+  return target.kind === 'game'
+    ? editScreen(taken, target, screen =>
+        screen.rules?.some(one => setters.has(one.setter))
+          ? {
+              ...screen,
+              rules: screen.rules.filter(one => !setters.has(one.setter)),
+            }
+          : screen,
+      )
+    : editActor(taken, target, data =>
         data.values?.some(value => setters.has(value.setter))
           ? {
               ...data,
               values: data.values.filter(value => !setters.has(value.setter)),
             }
           : data,
-      )
-    : taken;
+      );
 };

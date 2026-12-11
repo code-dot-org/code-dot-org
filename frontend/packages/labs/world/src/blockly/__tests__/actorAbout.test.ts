@@ -18,6 +18,7 @@ import {
   objectNameOf,
   registerKindFilter,
   registerObjectName,
+  subjectNameOf,
 } from '../actorAbout';
 import {buildDomainPalette} from '../domainBlocks';
 import {setEditingActor} from '../editingRule';
@@ -346,5 +347,22 @@ describe('which field a hat keeps its kind filter in', () => {
   it('takes a registration for a hat nothing has built yet', () => {
     registerKindFilter('world_on_Test_ThingEvent', 'FILTER1');
     expect(kindFilterField('world_on_Test_ThingEvent')).toBe('FILTER1');
+  });
+});
+
+describe('what `subject actor` is called', () => {
+  it('is `created` under `is created`, as its event says', () => {
+    // The palette registers it from the engine's event (`GameEvent.subjectName`).
+    buildDomainPalette([]);
+    const hat = {type: 'world_on_Space_CreatedEvent'};
+    const turn: Stub = {type: 'world_turn', parent: hat};
+
+    expect(subjectNameOf(asBlock({parent: turn}))).toBe('created');
+  });
+
+  it('is nothing under a hat whose event names no subject', () => {
+    const hat = {type: 'world_on_test_PressedEvent'};
+
+    expect(subjectNameOf(asBlock({parent: hat}))).toBeUndefined();
   });
 });

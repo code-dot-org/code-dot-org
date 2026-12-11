@@ -86,6 +86,14 @@ export function registerObjectName(blockType: string, name: string): void {
   objectNames.set(blockType, name);
 }
 
+/** …and what the actor it happened to is called, where its event says. */
+const subjectNames = new Map<string, string>();
+
+/** Say what this hat's subject is called: `created` for `is created`. */
+export function registerSubjectName(blockType: string, name: string): void {
+  subjectNames.set(blockType, name);
+}
+
 /** An actor kind, as the thing that draws one needs it. */
 export interface ActorAbout {
   /** The type a thumbnail is keyed by: a module path, or a world's own id. */
@@ -251,6 +259,17 @@ export const objectNameOf = (block: Surroundings): string | undefined => {
   return undefined;
 };
 
+/** The name the hat over a block gives its subject, if its event gives one. */
+export const subjectNameOf = (block: Surroundings): string | undefined => {
+  const from = standingIn(block) ?? block;
+  for (let at = from.getParent?.(); at; at = at.getParent?.() ?? null) {
+    if (at.type?.startsWith('world_on_')) {
+      return subjectNames.get(at.type);
+    }
+  }
+  return undefined;
+};
+
 /** What a kind is drawn as: its elected symbol, else its picture, else nothing. */
 export const actorPicture = (type: string): string | undefined =>
   actorIconImage(actorIcon(type) ?? '') ?? actorThumbnail(type);
@@ -272,7 +291,12 @@ function drawActor(block: Blockly.Block): void {
   const word = input.fieldRow.find(field => field.name === WORD);
   const shown = input.fieldRow.find(field => field.name === PICTURE_FIELD);
   // Under a hat whose event names the one actor it carries, that name.
-  const named = which === 'object' ? objectNameOf(block as never) : undefined;
+  const named =
+    which === 'object'
+      ? objectNameOf(block as never)
+      : which === 'subject'
+        ? subjectNameOf(block as never)
+        : undefined;
   if (!src || !about) {
     if (shown) {
       input.removeField(PICTURE_FIELD);

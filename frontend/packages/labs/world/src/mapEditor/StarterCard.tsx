@@ -22,7 +22,7 @@ export interface StarterCardProps {
   /** What the actor is called, or "The game". */
   name: string;
   picture?: string;
-  /** Whether it is the game's: an icon for a picture, and "Does" for "Can". */
+  /** Whether it is the game's: an icon for a picture, and "Rules" for "Can". */
   game?: boolean;
   /** The verbs it has and could be given; none on a level with no Can list. */
   verbs: readonly StarterVerb[];
@@ -58,7 +58,9 @@ export const StarterCard = ({
       <div className={styles.starterCardHead}>
         <span className={styles.starterCardPicture}>
           {picture && <img src={picture} alt="" />}
-          {game && <FontAwesomeV6Icon iconName="gamepad" iconStyle="solid" />}
+          {game && (
+            <FontAwesomeV6Icon iconName="planet-ringed" iconStyle="solid" />
+          )}
         </span>
         <Typography variant="subtitle2" component="h2">
           {name}
@@ -80,12 +82,12 @@ export const StarterCard = ({
       {verbs.length > 0 && (
         <>
           <Typography variant="overline1" component="h3">
-            {game ? 'Does' : 'Can'}
+            {game ? 'Rules' : 'Can'}
           </Typography>
           {held.length > 0 ? (
             <ul
               className={styles.starterVerbs}
-              aria-label={game ? 'What the game does' : `What ${name} can do`}
+              aria-label={game ? 'The game’s rules' : `What ${name} can do`}
             >
               {held.map(verb => (
                 <li key={verb.id} className={styles.starterVerb}>
@@ -118,21 +120,36 @@ export const StarterCard = ({
                       {onSet &&
                         verb.set &&
                         (verb.settings ?? []).map(setting => (
-                          <SimpleDropdown
+                          // Each on a line of its own, said by its label.
+                          <span
                             key={setting.setter}
-                            name={`starter-verb-${verb.id}-${setting.label}`}
-                            labelText={`${verb.sentence}: ${setting.label}`}
-                            isLabelVisible={false}
-                            size="xs"
-                            selectedValue={String(verb.set?.[setting.setter])}
-                            items={setting.choices.map(choice => ({
-                              value: String(choice.value),
-                              text: choice.name,
-                            }))}
-                            onChange={event =>
-                              onSet(setting.setter, Number(event.target.value))
-                            }
-                          />
+                            className={styles.starterSetting}
+                          >
+                            <Typography
+                              variant="body4"
+                              component="span"
+                              aria-hidden
+                            >
+                              {setting.label}:
+                            </Typography>
+                            <SimpleDropdown
+                              name={`starter-verb-${verb.id}-${setting.label}`}
+                              labelText={`${verb.sentence}: ${setting.label}`}
+                              isLabelVisible={false}
+                              size="xs"
+                              selectedValue={String(verb.set?.[setting.setter])}
+                              items={setting.choices.map(choice => ({
+                                value: String(choice.value),
+                                text: choice.name,
+                              }))}
+                              onChange={event =>
+                                onSet(
+                                  setting.setter,
+                                  Number(event.target.value),
+                                )
+                              }
+                            />
+                          </span>
                         ))}
                     </span>
                   ) : (
@@ -141,14 +158,23 @@ export const StarterCard = ({
                     </Typography>
                   )}
                   {!isReadOnly && (
-                    <Tooltip title="Take away">
-                      <IconButton
-                        size="small"
-                        aria-label={`Take away ${verb.sentence}`}
-                        onClick={() => onTake(verb.id)}
-                      >
-                        <FontAwesomeV6Icon iconName="xmark" iconStyle="solid" />
-                      </IconButton>
+                    // Kept, and why, while something needs it. The span lets
+                    // a disabled button still show its tooltip.
+                    <Tooltip title={verb.required ?? 'Take away'}>
+                      <span>
+                        <IconButton
+                          size="small"
+                          aria-label={`Take away ${verb.sentence}`}
+                          aria-description={verb.required}
+                          disabled={!!verb.required}
+                          onClick={() => onTake(verb.id)}
+                        >
+                          <FontAwesomeV6Icon
+                            iconName="xmark"
+                            iconStyle="solid"
+                          />
+                        </IconButton>
+                      </span>
                     </Tooltip>
                   )}
                 </li>
@@ -171,14 +197,14 @@ export const StarterCard = ({
               }
               onClick={() => setAdding(true)}
             >
-              Add
+              {game ? 'Add a rule' : 'Add an ability'}
             </Button>
           )}
         </>
       )}
       {adding && (
         <StarterVerbDialog
-          title={game ? 'What does the game do?' : `What can ${name} do?`}
+          title={game ? 'Add a rule to the game' : `What can ${name} do?`}
           verbs={offered}
           onGive={(id, answer) => {
             setAdding(false);

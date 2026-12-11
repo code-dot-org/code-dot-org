@@ -317,6 +317,15 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'speech',
   },
   {
+    id: 'game-gravity',
+    sentence: 'Has gravity',
+    settingsFrom: [
+      {label: 'Strength', rule: 'Gravity', property: 'amount of gravity'},
+    ],
+    about: 'Things that fall are pulled down. You say how hard.',
+    demo: 'gravity',
+  },
+  {
     id: 'scoreboard',
     sentence: 'Has a score',
     about: 'It sits at the top of the screen. Your code adds to it.',

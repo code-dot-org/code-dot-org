@@ -289,6 +289,11 @@ export interface GameEvent {
    * itself (`ActorBuilder.defineChange`); absent for every other event.
    */
   readonly watches?: Property;
+  /**
+   * What the actor it happened to is called in a handler's words, where
+   * `subject actor` says less: `created` for `is created`.
+   */
+  readonly subjectName?: string;
 }
 
 /**

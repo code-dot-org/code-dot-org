@@ -387,14 +387,29 @@ had only actors' cards.
 
 BUILT, December 2026. With no actor in hand, the card at the foot of the
 palette is the game's. It has no picture and no Change picture. Its list
-is headed Does, and holds the game's verbs, added and taken away as an
-actor's are:
+is headed Rules, and holds the game's rules, added with "+ Add a rule"
+(the dialog "Add a rule to the game") and taken away as an actor's
+abilities are. An actor's card says "+ Add an ability". Both names were
+the user's, 2026-12-11.
 
 | The card says                        | Asks       | What it writes (`actors/enhance`)                  |
 | ------------------------------------ | ---------- | -------------------------------------------------- |
+| Has gravity, Strength ⟨normal⟩       |            | `game-gravity`: the Gravity rule                   |
 | Has a score                          |            | `scoreboard`: a Scoreboard in a bar over the game  |
 | Is won when every ⟨Gem⟩ is collected | Every what | `won-when-collected`: a handler on the Main Screen |
 | Is over when ⟨Hero⟩ is out of health | Who        | `lost-when-out`: a handler on the Main Screen      |
+
+- **Has gravity** is held whenever the project has the Gravity rule, given
+  here or brought by an ability that falls or jumps. Its strength (weak
+  4.5, normal 9, strong 18) is the game's setting, kept in the Main
+  Screen's `rules`, and a Change block. While an actor wears a trait of
+  Gravity, or of a rule that uses it, its × is disabled and its tooltip
+  says who needs it ("Hero and Wall need it"). Taken away, the rule's file
+  goes, and the strength with it (`Enhancement.requiredBy`, `remove`).
+- **A setting** is a line of its own under its ability or rule, said by
+  its label: "Speed: ⟨medium⟩".
+- OPEN, the user's idea to try: in place of a disabled ×, ask to confirm,
+  list the abilities that need the rule, and take them all away with it.
 
 With an actor in hand, a button named The game, over the actor's card,
 puts the actor down.
@@ -655,6 +670,9 @@ allowed` (once, twice, three times); Steering's `chase speed` (slow
      drawer.
    - BUILT: the touching events' other actor is called `touched`, not
      `other`.
+   - BUILT: an event may say what its subject is called
+     (`GameEvent.subjectName`), and `subject actor` under its hat says that:
+     `created` under `when ⟨actor⟩ is created`.
    - BUILT: in the game's code an actor socket starts on `subject actor`
      under a hat about an actor, and on `all actors` under one about nobody
      (`when a map loads`, a world event). It moves with the

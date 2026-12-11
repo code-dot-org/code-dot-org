@@ -43,6 +43,7 @@ import {
   fromMiniToolbox,
   registerKindFilter,
   registerObjectName,
+  registerSubjectName,
 } from './actorAbout';
 import {actorInputExtension, cameraInputExtension} from './actorInput';
 import {animationOptions, animationOptionsExtension} from './animationOptions';
@@ -1744,6 +1745,9 @@ const SOME_ACTOR: [string, string] = ['actor', ''];
  * block with a different word in it (specs/ENUMS.md).
  */
 const defineEventBlock = (event: EventMeta) => {
+  if (event.subjectName) {
+    registerSubjectName(eventBlockType(event), event.subjectName);
+  }
   // A world event has no subject to socket: it happened to the world, not to
   // anybody in it. So the hat reads `when ⟨space⟩ is pressed` rather than
   // `when ⟨actor⟩ …`, and registers on the world.

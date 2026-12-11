@@ -93,7 +93,11 @@ export const directionOfGravity = rule.vector('direction of gravity', {
   x: 0,
   y: 1,
 });
-const amountOfGravity = rule.number('amount of gravity', 9);
+// The game's card offers it by its words (specs/STARTER_MODE_PLAN.md).
+const amountOfGravity = rule.number('amount of gravity', 9, {
+  simple: true,
+  words: {weak: 4.5, normal: 9, strong: 18},
+});
 
 const sign = rule.local('sign', 'Number');
 const restY = rule.local('restY', 'Number');

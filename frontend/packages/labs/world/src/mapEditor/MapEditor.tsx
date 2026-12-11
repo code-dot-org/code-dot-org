@@ -1273,6 +1273,17 @@ export const MapEditor = ({
           ),
         })
       }
+      onSet={(setter, value) =>
+        updateSources({
+          ...currentSources,
+          source: withStarterVerbSet(
+            currentSources.source,
+            gameTarget,
+            setter,
+            value,
+          ),
+        })
+      }
       isReadOnly={isReadOnly}
     />
   );
@@ -1288,7 +1299,7 @@ export const MapEditor = ({
             size="small"
             fullWidth
             startIcon={
-              <FontAwesomeV6Icon iconName="gamepad" iconStyle="solid" />
+              <FontAwesomeV6Icon iconName="planet-ringed" iconStyle="solid" />
             }
             // Putting the actor down leaves the game's card in its place.
             onClick={() => setSelected(null)}

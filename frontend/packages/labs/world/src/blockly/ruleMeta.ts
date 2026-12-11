@@ -219,6 +219,8 @@ export interface QueryMeta {
 export interface EventMeta {
   /** Offered in a starter level's drawers (specs/STARTER_MODE_PLAN.md). */
   readonly simple?: boolean;
+  /** What a handler calls the actor it happened to (`GameEvent.subjectName`). */
+  readonly subjectName?: string;
   readonly id: string;
   readonly name: string;
   readonly ref: MemberRef;
@@ -448,6 +450,7 @@ export function builtinRuleMeta(
         name: e.name ?? e.id,
         ref: ref(e),
         scope: 'actor' as const,
+        ...(e.subjectName ? {subjectName: e.subjectName} : {}),
       }),
     );
     // Steps are surfaced only as ordering anchors — a project step may run
