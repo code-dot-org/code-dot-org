@@ -80,9 +80,8 @@ Each copied file says what it came from.
      picture can be kept. A picker with no keep of its own asks the file
      host's through a seam (`appearance/pictureKeep`), so a starter level's
      Change picture and a block's picture field have it.
-   - The Actor Creator's picture step offers it for an Object or a Block.
-     Its look is a whole picture or an animation, and cannot yet name a
-     character's standing frame.
+   - The Actor Creator's picture step offers it as "Or build one from
+     words…", for an Object or a Block; characters came with step 3.
    - A kept character is its strip and a `.sheet` beside it. Picked, it is
      the standing cell, which a starter card writes as the actor's Main.
    - FIXED on the way: a picker answered as soon as its keep resolved, and a
@@ -92,7 +91,28 @@ Each copied file says what it came from.
    - Tried in a browser: a spooky cat wearing a hat, built from the Bat's
      card, kept, and drawn standing on the stage, in the palette, on the card
      and in the running game.
-3. **Characters that move.** OPEN.
+3. **Characters that move.** BUILT, December 2026.
+   - `characterAnimations`: a kept character brings three animations from
+     its strip, timed as Quest Builder plays them (at 30 a second). Main
+     loops between the idling and standing frames, 20 cycles each, so a
+     character put down is already moving. Walk loops between standing and
+     mid-stride, 8 each. Jump plays rising then falling once, 8 each, and
+     the actor's look comes back after it. Each repeats its last frame one
+     beat later, since a timeline ends at its last key.
+   - The picker carries them on what it answers (`PickedSprite.animations`).
+     A starter card writes them in place of Main and beside the actor's
+     other animations. A block's picture field takes the standing frame
+     only.
+   - The Actor Creator takes a character as a look carrying its animations,
+     and measures one frame, not the strip, for the scale.
+   - Tried in a browser: a spooky cat in a hat from the Bat's card (Main,
+     Walk and Jump written to `bat.actor`), and a fox through New actor,
+     whose palette tile and card show one fox.
+   - OPEN: nothing plays Walk or Jump when the actor moves. A `play
+animation` block can, by name. Choosing by motion, as Quest Builder's
+     engine does, would be a rule.
+   - OPEN: the Actor Creator's grid draws a kept character as its whole
+     strip, five small frames in one tile.
 4. **Place, for backdrops.** OPEN, asked for by the user as the step after
    these.
 

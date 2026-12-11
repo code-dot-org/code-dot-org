@@ -5,8 +5,9 @@ import {isActorData, withLookOf, type ActorData} from '../actors/actorData';
 import type {PickedSprite} from '../appearance/SpritePickerDialog';
 
 /**
- * The actor file looking like `picked`: a whole picture, or one cell of a
- * sheet. Whatever its Main was, moving or still, this replaces it.
+ * The actor file looking like `picked`: a whole picture, one cell of a
+ * sheet, or a built character's own animations. Whatever its Main was,
+ * moving or still, this replaces it.
  */
 export const withPicture = (contents: string, picked: PickedSprite): string => {
   let data: ActorData;
@@ -20,21 +21,23 @@ export const withPicture = (contents: string, picked: PickedSprite): string => {
     return contents;
   }
   const still = withLookOf(data, {sprite: picked.sprite});
-  const next = picked.rect
-    ? {
-        ...still,
-        animations: {
-          ...still.animations,
-          Main: {
-            loop: true,
-            tracks: {
-              sprite: [
-                {at: 0, value: {sprite: picked.sprite, cell: picked.rect}},
-              ],
+  const next = picked.animations
+    ? {...still, animations: {...still.animations, ...picked.animations}}
+    : picked.rect
+      ? {
+          ...still,
+          animations: {
+            ...still.animations,
+            Main: {
+              loop: true,
+              tracks: {
+                sprite: [
+                  {at: 0, value: {sprite: picked.sprite, cell: picked.rect}},
+                ],
+              },
             },
           },
-        },
-      }
-    : still;
+        }
+      : still;
   return JSON.stringify(next, null, 2);
 };

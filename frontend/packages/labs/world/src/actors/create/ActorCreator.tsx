@@ -68,6 +68,7 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 import {AnimationPreview} from '../../appearance/AnimationPreview';
 import {CellThumb} from '../../appearance/CellThumb';
 import {BuildPicture} from '../../appearance/fromWords/BuildPicture';
+import {characterAnimations} from '../../appearance/fromWords/characterAnimations';
 import type {BuildKind} from '../../appearance/fromWords/sentences';
 import {DescribePicture} from '../../appearance/generate/DescribePicture';
 import type {
@@ -93,6 +94,22 @@ import {
 
 import styles from './actorCreator.module.css';
 import type {ActorLook} from './actorLook';
+
+/** A kept picture as a look: a still, or a built character's animations. */
+const lookOfKept = (file: string, picture: GeneratedPicture): ActorLook =>
+  picture.cell
+    ? {
+        kind: 'sprite',
+        value: file,
+        animations: characterAnimations(file, picture.cell),
+      }
+    : {kind: 'sprite', value: file};
+
+/** What a kept picture measures, for the scale: one frame of a strip. */
+const drawnOf = (picture: GeneratedPicture) =>
+  picture.cell
+    ? {width: picture.cell, height: picture.cell}
+    : {width: picture.width, height: picture.height};
 
 /** Where a new actor comes from. */
 export type OriginKind = 'new' | 'copy' | 'template';
@@ -320,7 +337,7 @@ export const ActorCreator = ({
   const [describing, setDescribing] = useState(false);
   /** Whether it has been given over to building one from word chips. */
   const [building, setBuilding] = useState(false);
-  const [buildKind, setBuildKind] = useState<BuildKind>('object');
+  const [buildKind, setBuildKind] = useState<BuildKind>('character');
   /**
    * How many tiles the actor fills, which is a fact about the ACTOR and not
    * about the picture — so it survives leaving the panel, and is written into
@@ -467,12 +484,12 @@ export const ActorCreator = ({
     if (!file) {
       return undefined;
     }
-    const kept: ActorLook = {kind: 'sprite', value: file};
+    const kept: ActorLook = lookOfKept(file, picture);
     setLook(kept);
     // …and what it measures, which is what the scale is worked out from. Kept
     // beside the look rather than looked up later: the file has only just been
     // written, and nothing has decoded it yet.
-    setDrawn({width: picture.width, height: picture.height});
+    setDrawn(drawnOf(picture));
     setPending(undefined);
     setDescribing(false);
     setBuilding(false);
@@ -792,8 +809,7 @@ export const ActorCreator = ({
           {steps[at].id === 'look' && building && onKeep && (
             <BuildPicture
               kind={buildKind}
-              // A character is five frames, which a look cannot name yet.
-              kinds={['object', 'block']}
+              kinds={['character', 'object', 'block']}
               onKind={setBuildKind}
               onBuilt={setPending}
               onBack={() => {
@@ -802,8 +818,8 @@ export const ActorCreator = ({
               }}
               onKeep={onKeep}
               onKept={(file, picture) => {
-                setLook({kind: 'sprite', value: file});
-                setDrawn({width: picture.width, height: picture.height});
+                setLook(lookOfKept(file, picture));
+                setDrawn(drawnOf(picture));
                 setPending(undefined);
                 setBuilding(false);
               }}

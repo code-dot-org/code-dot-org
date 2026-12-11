@@ -9,6 +9,7 @@
 // builds its actor in a draft source and commits once, so nothing here knows
 // about the project or about React.
 
+import type {Timeline} from '../../engine/core/keyframes';
 import {
   isActorData,
   lookOf as dataLookOf,
@@ -23,7 +24,12 @@ const SCALE_SETTER = 'world_set_Space_ScaleProperty';
 
 /** What an actor is drawn as. */
 export type ActorLook =
-  | {kind: 'sprite'; value: string}
+  | {
+      kind: 'sprite';
+      value: string;
+      /** A built character's own: Main, and others to play by name. */
+      animations?: Record<string, Timeline>;
+    }
   | {kind: 'animation'; value: string};
 
 /** The data a file holds, or nothing for a file that is not an actor. */
@@ -61,9 +67,14 @@ export function lookOf(contents: string): ActorLook | undefined {
  */
 export const withLook = (contents: string, look: ActorLook): string =>
   changed(contents, data =>
-    look.kind === 'sprite'
-      ? withLookOf(data, {sprite: look.value})
-      : withMainAnimation(data, stockAnimations({Main: look.value}).Main),
+    look.kind === 'animation'
+      ? withMainAnimation(data, stockAnimations({Main: look.value}).Main)
+      : look.animations
+        ? {
+            ...data,
+            animations: {...(data.animations ?? {}), ...look.animations},
+          }
+        : withLookOf(data, {sprite: look.value}),
   );
 
 /**

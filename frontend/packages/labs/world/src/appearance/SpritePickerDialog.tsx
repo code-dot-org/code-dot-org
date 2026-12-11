@@ -54,11 +54,13 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {MuiDialog as Dialog} from '@code-dot-org/component-library/dialog';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 
+import type {Timeline} from '../engine/core/keyframes';
 import {useRovingGrid} from '../layout/rovingGrid';
 
 import {CellThumb} from './CellThumb';
 import {BuildPicture} from './fromWords/BuildPicture';
 import type {BuiltPicture} from './fromWords/buildPicture';
+import {characterAnimations} from './fromWords/characterAnimations';
 import type {BuildKind} from './fromWords/sentences';
 import {DescribePicture} from './generate/DescribePicture';
 import type {GeneratedPicture, ImageGenerator} from './generate/imageGenerator';
@@ -75,6 +77,8 @@ export interface PickedSprite {
   cell?: number;
   /** The rectangle that index means, for a caller that stores rectangles. */
   rect?: CellRect;
+  /** A built character's own, its Main among them, for a caller that writes them. */
+  animations?: Record<string, Timeline>;
 }
 
 /** One tile of the palette. */
@@ -146,6 +150,7 @@ const pickedFrom = (file: string, picture?: BuiltPicture): PickedSprite =>
           width: picture.cell,
           height: picture.cell,
         },
+        animations: characterAnimations(file, picture.cell),
       };
 
 export const SpritePickerDialog = ({

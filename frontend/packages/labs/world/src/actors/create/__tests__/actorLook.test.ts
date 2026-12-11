@@ -74,6 +74,18 @@ describe('changing a look', () => {
     expect(lookOf(after)).toEqual({kind: 'sprite', value: 'crawler.png'});
   });
 
+  it('takes a built character’s animations, its Main among them', () => {
+    const after = withLook(actor({sprite: 'coin.png'}), {
+      kind: 'sprite',
+      value: 'cat.png',
+      animations: {Main: {loop: true, tracks: {}}, Jump: {tracks: {}}},
+    });
+
+    const written = JSON.parse(after).animations;
+    expect(Object.keys(written).sort()).toEqual(['Jump', 'Main']);
+    expect(written.Main).toEqual({loop: true, tracks: {}});
+  });
+
   it('leaves a file that is not an actor alone', () => {
     const empty = JSON.stringify({blocks: {blocks: []}});
 

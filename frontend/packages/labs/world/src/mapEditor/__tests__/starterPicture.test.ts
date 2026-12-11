@@ -47,6 +47,22 @@ describe('a picture chosen on a starter level’s card', () => {
     });
   });
 
+  it('writes a built character’s own animations, Main among them', () => {
+    const made = JSON.parse(
+      withPicture(actor({Hop: {tracks: {}}}), {
+        sprite: 'cat.png',
+        cell: 1,
+        animations: {Main: {loop: true, tracks: {}}, Walk: {tracks: {}}},
+      }),
+    );
+    expect(Object.keys(made.animations).sort()).toEqual([
+      'Hop',
+      'Main',
+      'Walk',
+    ]);
+    expect(made.animations.Main).toEqual({loop: true, tracks: {}});
+  });
+
   it('leaves a file that is not an actor as it was', () => {
     expect(withPicture('not json', {sprite: 'coin.png'})).toBe('not json');
   });
