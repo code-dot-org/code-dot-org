@@ -25,13 +25,18 @@ const textNamesFile = (text: string, file: string) => {
   return ['"', '?', '\\'].some(next => text.includes(openQuotedPath + next));
 };
 
-// Files waiting to be deleted, by URL without query, each with the resolver
-// of its reclaim promise. Kept per project manager, since a manager's
-// sources cover only its own project.
-const waitingFiles = new WeakMap<
-  ProjectManager,
-  Map<string, (deleted: boolean) => void>
->();
+const DELETE_TRIES = 3;
+export const DELETE_RETRY_MS = 10 * 1000;
+
+interface WaitingFile {
+  /** Resolves the promise of every request waiting on the file. */
+  resolve: (deleted: boolean) => void;
+  failedTries: number;
+}
+
+// Files waiting to be deleted, by URL without query. Kept per project
+// manager, since a manager's sources cover only its own project.
+const waitingFiles = new WeakMap<ProjectManager, Map<string, WaitingFile>>();
 
 // Deletes each waiting file that no image uses and that neither the
 // project's saved sources nor its sources waiting to be saved name. A file
@@ -44,10 +49,10 @@ function deleteUnnamedFiles(manager: ProjectManager) {
     return;
   }
   const sourcesText = JSON.stringify([settled.saved, settled.waiting ?? null]);
-  files.forEach((resolve, file) => {
+  files.forEach((entry, file) => {
     if (usedByAnImage(file)) {
       files.delete(file);
-      resolve(false);
+      entry.resolve(false);
       return;
     }
     if (textNamesFile(sourcesText, file)) {
@@ -55,8 +60,23 @@ function deleteUnnamedFiles(manager: ProjectManager) {
     }
     files.delete(file);
     HttpClient.delete(file, true).then(
-      () => resolve(true),
-      () => resolve(false)
+      () => entry.resolve(true),
+      () => {
+        const failedTries = entry.failedTries + 1;
+        if (failedTries >= DELETE_TRIES) {
+          entry.resolve(false);
+          return;
+        }
+        const addedDuringDelete = files.get(file);
+        files.set(file, {
+          failedTries,
+          resolve: deleted => {
+            addedDuringDelete?.resolve(deleted);
+            entry.resolve(deleted);
+          },
+        });
+        setTimeout(() => deleteUnnamedFiles(manager), DELETE_RETRY_MS);
+      }
     );
   });
 }
@@ -65,20 +85,21 @@ function deleteOnceUnnamed(
   manager: ProjectManager,
   url: string
 ): Promise<boolean> {
-  let files = waitingFiles.get(manager);
-  if (!files) {
-    files = new Map();
+  const files = waitingFiles.get(manager) ?? new Map<string, WaitingFile>();
+  if (!waitingFiles.has(manager)) {
     waitingFiles.set(manager, files);
     manager.addSourcesSettledListener(() => deleteUnnamedFiles(manager));
   }
-  const waiting = files;
   const file = urlWithoutQuery(url);
   const promise = new Promise<boolean>(resolve => {
     // A second request for a file shares the first one's answer.
-    const earlier = waiting.get(file);
-    waiting.set(file, deleted => {
-      earlier?.(deleted);
-      resolve(deleted);
+    const existing = files.get(file);
+    files.set(file, {
+      failedTries: existing?.failedTries ?? 0,
+      resolve: deleted => {
+        existing?.resolve(deleted);
+        resolve(deleted);
+      },
     });
   });
   deleteUnnamedFiles(manager);
@@ -93,11 +114,13 @@ function deleteOnceUnnamed(
  * Resolves true once the file is deleted, and at once for a data URI or no
  * url. Resolves false if an image uses the file, the user does not own the
  * project, the file is not one of this project's uploads, there is no
- * project manager, or the delete fails.
+ * project manager, or every try at the delete fails.
  * It stays unresolved while the file waits, and a file still waiting when
  * the level or the page closes is left on the server.
  */
-export default function useReclaimAsset(): (url?: string) => Promise<boolean> {
+export default function useDeleteAssetWhenUnreferenced(): (
+  url?: string
+) => Promise<boolean> {
   return useCallback(async (url?: string) => {
     if (!url) {
       return true;

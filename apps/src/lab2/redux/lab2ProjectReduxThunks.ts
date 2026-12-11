@@ -346,7 +346,13 @@ export const unflagProjectChannel = async (
     const responseData = await response.json();
     const abuseScore = responseData.abuse_score;
     if (abuseScore < ABUSE_SCORE_BLOCK_THRESHOLD) {
-      dispatch(setIsBlockedAbuse(false));
+      // The page shows the blocked state of the project that is open, which
+      // may not be this one by the time the request is answered.
+      dispatch((innerDispatch: AppDispatch, getState: () => RootState) => {
+        if (getState().lab.channel?.id === channelId) {
+          innerDispatch(setIsBlockedAbuse(false));
+        }
+      });
     }
   } catch (error) {
     Lab2Registry.getInstance()
