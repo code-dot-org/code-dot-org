@@ -98,7 +98,15 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
   // thing (the pause menu is one) and no lesson reaches it. The screen's
   // hat is in every lesson's Main Screen from the start, where its once-only
   // code goes, so none offers it (specs/LESSONS_AS_SCREENS_PLAN.md).
-  Map: ['world_on_map_loads', 'world_on_map_unloads', 'world_on_screen_loads'],
+  // Next and reload are `load map` with the map worked out, written for a
+  // starter level's drawer; the lessons teach `load map` itself.
+  Map: [
+    'world_load_next_map',
+    'world_reload_map',
+    'world_on_map_loads',
+    'world_on_map_unloads',
+    'world_on_screen_loads',
+  ],
   // Parenting, and the engine's own transform vocabulary. `is created` is on
   // this list, which is worth noticing: it is where an app restores what it
   // saved (specs/SAVING_PLAN.md).

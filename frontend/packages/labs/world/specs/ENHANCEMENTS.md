@@ -630,7 +630,8 @@ game`. The question is a block of the Collection rule's, added for this.
 
 Each imports Goals and brings a Banner: an actor of its own acting like the
 Label, electing Watches the Ending, placed over the middle of the screen in
-no region of the layout. It says YOU WIN or GAME OVER.
+no region of the layout. It says YOU WIN or GAME OVER, and nothing once it
+sees a new game.
 
 The handlers are the screen's, not the actor's: which kind ends the game is
 a fact about the game, and a second kind is a second handler beside the

@@ -17,6 +17,7 @@
 //                            trait  Goals#Watches the Ending
 //                          when this actor sees the game won:  YOU WIN
 //                          when this actor sees the game lost: GAME OVER
+//                          when this actor sees a new game:    (nothing)
 //
 // ON THE SCREEN, since which kind ends the game is a fact about the game. A
 // kind heard from a screen's code is heard wherever its actors are.
@@ -115,6 +116,10 @@ const writeBanner = (source: MultiFileSource): MultiFileSource => {
       {
         type: 'world_on_Goals_SeesTheGameLostEvent',
         next: {block: say('GAME OVER')},
+      },
+      {
+        type: 'world_on_Goals_SeesANewGameEvent',
+        next: {block: say('')},
       },
     ],
   });

@@ -94,6 +94,10 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_do_Health_TakeDamageAction',
       'world_do_Goals_WinTheGameAction',
       'world_do_Goals_LoseTheGameAction',
+      'world_do_Goals_StartAgainAction',
+      'world_load_next_map',
+      'world_load_map',
+      'world_reload_map',
     ],
   },
   {

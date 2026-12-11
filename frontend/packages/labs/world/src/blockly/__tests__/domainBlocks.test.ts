@@ -2707,6 +2707,13 @@ describe('world_load_map generator', () => {
     expect(emit('world_load_map', {}, {})).toBe('');
   });
 
+  it('loads the next map, and the current one again, with nothing to name', () => {
+    expect(emit('world_load_next_map', {}, {})).toBe(
+      'world.loadNextWorldMap();\n',
+    );
+    expect(emit('world_reload_map', {}, {})).toBe('world.reloadWorldMap();\n');
+  });
+
   it('wears the map its dropdown names, said by its path', () => {
     expect(emitValue('world_map_name', {MAP: 'maps/level1'})[0]).toBe(
       '"maps/level1"',

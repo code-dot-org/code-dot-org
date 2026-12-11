@@ -1,0 +1,68 @@
+// The World's maps in order: the next one, and the same one again.
+
+import {describe, expect, it} from 'vitest';
+
+import {WorldBuilder} from '../builders/WorldBuilder';
+
+const RED = [1, 0, 0, 1];
+const BLUE = [0, 0, 1, 1];
+
+/** A world with two maps and a screen, and how often each map was loaded. */
+const fresh = () => {
+  const loads = {one: 0, two: 0};
+  const map = (color: string, key: 'one' | 'two') =>
+    ({
+      actors: [],
+      backgroundColor: color,
+      script: () => void loads[key]++,
+    }) as never;
+  const world = new WorldBuilder({id: 'w', name: 'W'}).instantiate();
+  world.defineMap('maps/one', map('#ff0000', 'one'), 'One', true);
+  world.defineMap('screens/pause', {actors: []}, 'Pause');
+  world.defineMap('maps/two', map('#0000ff', 'two'), 'Two', true);
+  return {world, loads};
+};
+
+describe('load the next map', () => {
+  it('loads the map registered after the World’s, passing over screens', () => {
+    const {world} = fresh();
+    world.loadWorldMap('maps/one');
+
+    expect(world.loadNextWorldMap()).toBe(true);
+    expect(world.snapshot().clearColor).toEqual(BLUE);
+  });
+
+  it('loads nothing after the last map, and leaves that map be', () => {
+    const {world, loads} = fresh();
+    world.loadWorldMap('maps/two');
+
+    expect(world.loadNextWorldMap()).toBe(false);
+    expect(world.snapshot().clearColor).toEqual(BLUE);
+    expect(loads.two).toBe(1);
+  });
+
+  it('loads nothing for a World whose map has no id', () => {
+    const {world} = fresh();
+    world.loadWorldMap({actors: []});
+
+    expect(world.loadNextWorldMap()).toBe(false);
+  });
+});
+
+describe('reload the current map', () => {
+  it('loads the World’s map again', () => {
+    const {world, loads} = fresh();
+    world.loadWorldMap('maps/one');
+
+    expect(world.reloadWorldMap()).toBe(true);
+    expect(loads).toEqual({one: 2, two: 0});
+    expect(world.snapshot().clearColor).toEqual(RED);
+  });
+
+  it('loads nothing for a World whose map has no id', () => {
+    const {world} = fresh();
+    world.loadWorldMap({actors: []});
+
+    expect(world.reloadWorldMap()).toBe(false);
+  });
+});

@@ -133,6 +133,40 @@ describe('Collector', () => {
     expect(await play(true)).toBe(10);
   }, 60000);
 
+  it('starts the level over by a stack that reloads the map', async () => {
+    let source = withStarterVerb(COLLECTOR_SOURCE, HERO, 'collects');
+    source = withStarterVerb(source, target('gem', 'Gem'), 'can-be-collected');
+    source = editScreen(source, GAME, held => ({
+      ...held,
+      blocks: {
+        blocks: {
+          languageVersion: 0,
+          blocks: [
+            {
+              type: 'world_on_Collection_IsCollectedByEvent',
+              fields: {SUBJECT: refAt(source, 'actors/gem')},
+              next: {block: {type: 'world_reload_map'}},
+            },
+          ],
+        },
+      },
+    }));
+    const {world} = await compileProject(projectFiles(source));
+    const named = (id: string) =>
+      [...world.actors].find(actor => actor.id === id)!;
+    const home = named('gem1').get(PositionProperty);
+    const was = {x: home.x, y: home.y};
+    named('gem1').set(PositionProperty, named('hero').get(PositionProperty));
+    for (let frame = 0; frame < 5; frame++) {
+      world.tick(1 / 60);
+    }
+
+    // An id is not used twice in a run, so the new Gem is `gem1#2`.
+    const gems = [...world.actors].filter(actor => actor.id.startsWith('gem'));
+    expect(gems.map(gem => gem.id)).toEqual(['gem1#2', 'gem2#2', 'gem3#2']);
+    expect(gems[0].get(PositionProperty)).toMatchObject(was);
+  }, 60000);
+
   it('stands still as it is given', async () => {
     const {world} = await compileProject(projectFiles(COLLECTOR_SOURCE));
     const places = () =>

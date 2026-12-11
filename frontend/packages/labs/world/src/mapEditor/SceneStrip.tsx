@@ -1,8 +1,8 @@
 // A starter level's scenes: the project's maps as a row of pictures under
 // the stage (specs/STARTER_MODE_PLAN.md). The switcher's job, with no menu.
 //
-// In name order, as the switcher lists them. An order a learner sets, which
-// "go to the next scene" would follow, is not built.
+// In name order, as the switcher lists them. `load the next map` goes by
+// id; an order a learner sets is not built.
 
 import {Button, Typography} from '@mui/material';
 

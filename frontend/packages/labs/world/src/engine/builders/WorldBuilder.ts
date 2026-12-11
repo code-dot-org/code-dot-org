@@ -148,6 +148,8 @@ export class WorldBuilder {
   private readonly maps = new Map<string, WorldMap>();
   /** What each map is called, by key (`defineMap`). */
   private readonly mapNames = new Map<string, string>();
+  /** The maps the World can be, as `nameMap` registered them. */
+  private readonly worldMaps = new Set<string>();
   /** State this WORLD carries, without a rule to carry it (specs/WORLD_STATE.md). */
   private readonly own: Array<Property<unknown>> = [];
   /**
@@ -537,7 +539,7 @@ export class WorldBuilder {
       this.mapNames.set(key, name);
     }
     if (this.built) {
-      this.built.defineMap(key, map, name);
+      this.built.defineMap(key, map, name, this.worldMaps.has(key));
     }
     return this;
   }
@@ -549,6 +551,7 @@ export class WorldBuilder {
    */
   nameMap(key: string, name: string, script?: WorldMap['script']): this {
     const map = WorldBuilder.maps?.[key] ?? {actors: []};
+    this.worldMaps.add(key);
     return this.defineMap(key, script ? {...map, script} : map, name);
   }
 
@@ -565,6 +568,16 @@ export class WorldBuilder {
   /** The World's map, replaced — the map a Main Screen says it starts with. */
   loadWorldMap(map: WorldMap | string, layer?: string): Actor[] {
     return this.readyWorld().loadWorldMap(map, layer);
+  }
+
+  /** See {@link World.loadNextWorldMap}. */
+  loadNextWorldMap(): boolean {
+    return this.readyWorld().loadNextWorldMap();
+  }
+
+  /** See {@link World.reloadWorldMap}. */
+  reloadWorldMap(): boolean {
+    return this.readyWorld().reloadWorldMap();
   }
 
   /** The screen's own placements. See {@link World.loadScreen}. */
@@ -926,7 +939,12 @@ export class WorldBuilder {
       world.define(type, builder);
     }
     for (const [key, map] of this.maps) {
-      world.defineMap(key, map, this.mapNames.get(key));
+      world.defineMap(
+        key,
+        map,
+        this.mapNames.get(key),
+        this.worldMaps.has(key),
+      );
     }
     return world;
   }
@@ -1039,7 +1057,12 @@ export class WorldBuilder {
       world.define(type, builder);
     }
     for (const [key, map] of this.maps) {
-      world.defineMap(key, map, this.mapNames.get(key));
+      world.defineMap(
+        key,
+        map,
+        this.mapNames.get(key),
+        this.worldMaps.has(key),
+      );
     }
     for (const call of this.log) {
       apply(world, call);

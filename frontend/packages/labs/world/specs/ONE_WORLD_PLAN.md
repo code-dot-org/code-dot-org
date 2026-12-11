@@ -40,6 +40,13 @@ cannot have two Worlds.
 this map unloads` and the new one `when this map loads`. A level change,
   going to the overworld and restarting a level are all this one block.
   Adding a second map to the World is not in this plan.
+- **`load the next map` and `reload the current map`** are `load map` with
+  the map worked out. BUILT. Next is the map registered after the World's,
+  in the order the game's module registers maps, which is by id; screens
+  are not counted, and after the last map nothing is loaded. Reload loads
+  the World's map again. Neither does anything in a World given its map by
+  value, which has no id. An actor's id is not used twice in a run, so a
+  reloaded `hero` is `hero#2`.
 - **The Main Screen's data names the World's first map.** It replaces what
   the Game Viewport's `map` property says now.
 - **Cameras are the game's, and each Viewport has exactly one.** A camera is

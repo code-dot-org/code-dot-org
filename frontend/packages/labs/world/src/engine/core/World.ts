@@ -969,6 +969,8 @@ export class World {
   private readonly maps = new Map<string, WorldMap>();
   /** What each registered map is called, by key (`defineMap`). */
   private readonly mapNames = new Map<string, string>();
+  /** The maps the World can be, in order; the screens are not among them. */
+  private readonly worldMaps: string[] = [];
 
   /**
    * How much of the world is on screen at once, in pixels — the game's native
@@ -2540,11 +2542,47 @@ export class World {
    * Viewport's `map` — or by name. The world module registers every map and
    * screen the project holds (specs/VIEWPORT_PLAN.md, specs/KIND_IDS_PLAN.md).
    */
-  defineMap(key: string, map: WorldMap, name?: string): void {
+  defineMap(
+    key: string,
+    map: WorldMap,
+    name?: string,
+    ofTheWorld = false,
+  ): void {
     this.maps.set(key, map);
     if (name !== undefined) {
       this.mapNames.set(key, name);
     }
+    if (ofTheWorld && !this.worldMaps.includes(key)) {
+      this.worldMaps.push(key);
+    }
+  }
+
+  /**
+   * Make the map after the World's the World — `load the next map`. The
+   * order is the one the maps were registered in. After the last there is
+   * none, and nothing is loaded; the answer says whether one was.
+   */
+  loadNextWorldMap(): boolean {
+    const at = this.worldMaps.indexOf(this.worldSpace.shown ?? '');
+    const next = at < 0 ? undefined : this.worldMaps[at + 1];
+    if (next === undefined) {
+      return false;
+    }
+    this.loadWorldMap(next);
+    return true;
+  }
+
+  /**
+   * Load the World's map again, as it was placed — `reload the current map`.
+   * A World given its map by value, not by id, has none to load again.
+   */
+  reloadWorldMap(): boolean {
+    const shown = this.worldSpace.shown;
+    if (shown === undefined) {
+      return false;
+    }
+    this.loadWorldMap(shown);
+    return true;
   }
 
   /** A registered map, by the key it was registered under. */

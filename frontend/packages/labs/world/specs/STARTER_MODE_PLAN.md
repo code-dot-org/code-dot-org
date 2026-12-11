@@ -203,7 +203,8 @@ About twenty, in one flat list with no drawers.
 - Sound: play sound (`world_play_sound`).
 - Things: make a ⟨kind⟩ here, remove this actor.
 - Score: add ⟨n⟩ to the score.
-- Game: go to the next scene, go to ⟨scene⟩, start again.
+- Game: `load the next map`, `load map ⟨map⟩`, `reload the current map`
+  (built; a scene is a map, and the blocks say map as the full lab's do).
 - Waiting: wait ⟨n⟩ seconds (missing; see below).
 
 No expressions beyond a number, a dropdown and a place picked on the
@@ -424,10 +425,14 @@ OPEN:
 - **The game goes on after it ends.** The Bat still flies and a Hero that
   has won can still be hurt. Goals stops nothing, by design: what stopping
   means differs by game. The mode wants one answer, and has none.
-- **Nothing starts the game again** but Restart over the preview.
+- **Starting again is a stack, not a button.** `reload the current map`
+  puts the level back, `start again` (Goals) puts the game back to neither
+  won nor lost, and `reset the score` the score. The Banner clears when it
+  sees a new game. Nothing offers the three as one "play again".
 - **An ending is the whole game's.** The last Gem of one scene wins the
-  game though another scene holds more. It waits on an order of scenes and
-  "go to the next scene".
+  game though another scene holds more. `load the next map` exists; a
+  question for "is there a next map?" does not, so a stack cannot yet say
+  "the next scene, or win after the last".
 - **One of each.** The game is won by one kind and lost by one kind.
 - **The Banner is white words with nothing behind them.** It reads on
   Collector's dark floor and would not on a pale one.
@@ -569,8 +574,9 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
    - BUILT: the scene strip (`SceneStrip`). The project's maps as a row of
      pictures under the stage, the one on the stage marked, and New scene.
      A starter level opened on a Screen goes to its first scene.
-   - OPEN: scenes are in name order. An order a learner sets, which "go
-     to the next scene" would follow, is not built.
+   - OPEN: scenes are in name order in the strip, and `load the next map`
+     goes by the maps' ids in order. The two agree while a file is called
+     what its map is. An order a learner sets is not built.
    - OPEN: New scene asks for a name in the lab's "New map" dialog. A
      scene cannot be renamed, copied or removed from the strip.
    - BUILT: the lab around the stage. A starter level has the
@@ -622,6 +628,7 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      last step, not the mode's twelve verbs.
    - OPEN: an actor cannot be renamed or removed from the project.
 3. The **events** tier: the game's code.
+
    - BUILT, December 2026: Stage and Code, a toggle at the right over the
      editor, as the full lab's Editor and Code. Code is ONE workspace for
      the game, the Main Screen's, shown from whichever scene is on the
@@ -657,12 +664,26 @@ collected?`, `has health remaining?`). Asked for by the user,
    - BUILT: the lab's logic blocks in Control: compare, and/or, not, a
      number, and `the score` once the game has one. "If the score is more
      than 50" can be said. Asked for by the user, 2026-12-10.
+   - BUILT: three blocks for maps in the Do drawer. Asked for by the
+     user, 2026-12-10.
+
+     - `load the next map`, new: the map after the World's, and nothing
+       after the last.
+     - `load map ⟨map⟩`, the lab's.
+     - `reload the current map`, new: the World's map placed again, which
+       restarts a level.
+
+     All three are in the lab's Map drawer too. With them `start again`,
+     Goals' block, once the game has an ending.
+
+   - OPEN: the blocks say "map" and the strip says "scene".
    - OPEN: the words are the full lab's. A hat reads "is collected by
      some ⟨actor⟩", and `subject actor` loose in the drawer has no picture
      until it is under a hat.
    - OPEN: Collector has no sounds, so `play sound` offers none.
    - OPEN: `when ⟨this scene⟩ starts`, for what one scene alone does.
    - OPEN: Wait, and the rest of "Blocks under an event".
+
 4. Wait, after its own assessment. Say is built.
 5. The second catalogue, grants that are rows of the card, and a project
    carried between lessons.

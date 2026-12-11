@@ -7405,6 +7405,45 @@ const worldLoadMap = defineBlock({
   },
 });
 
+/**
+ * `load the next map` — the map after the World's becomes the World. The
+ * order is the maps' by id (`worldModulePrologue`). After the last, nothing.
+ */
+const worldLoadNextMap = defineBlock({
+  type: 'world_load_next_map',
+  message0: 'load the next map',
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [worldContextExtension],
+  style: 'setup_blocks',
+  tooltip:
+    'Make the next map the World, as load map does. After the last map ' +
+    'there is no next one, and nothing happens.',
+  generator: {
+    javascript() {
+      return 'world.loadNextWorldMap();\n';
+    },
+  },
+});
+
+/** `reload the current map` — the World's map, placed again: a level restarted. */
+const worldReloadMap = defineBlock({
+  type: 'world_reload_map',
+  message0: 'reload the current map',
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [worldContextExtension],
+  style: 'setup_blocks',
+  tooltip:
+    'Load the map the World is now, again: everything in the World goes, ' +
+    'and the map’s actors are placed where they started.',
+  generator: {
+    javascript() {
+      return 'world.reloadWorldMap();\n';
+    },
+  },
+});
+
 // ── World composition ────────────────────────────────────────────────────────
 // The game's module opens with the prologue below, written from the Main
 // Screen's data (`BlocklyGenerator.generateMainScreen`).
@@ -10054,6 +10093,8 @@ export const DOMAIN_BLOCKS = [
   worldResumeGame,
   worldGameIsPaused,
   worldLoadMap,
+  worldLoadNextMap,
+  worldReloadMap,
   memberHead,
   stepHead,
   drawingHead,
@@ -10355,6 +10396,8 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
     blocks: [
       // The World's map, replaced (specs/ONE_WORLD_PLAN.md).
       'world_load_map',
+      'world_load_next_map',
+      'world_reload_map',
       // …and the screens the game shows (specs/SCREEN_STACK_PLAN.md).
       'world_show_screen',
       'world_go_back',
