@@ -70,7 +70,6 @@ module.exports = {
     gtag: 'readonly',
     Gamelab: 'readonly',
     google: 'readonly',
-    Handsontable: 'readonly',
     hocYear: 'readonly',
     IN_STORYBOOK: 'readonly',
     IN_UNIT_TEST: 'readonly',
@@ -199,9 +198,33 @@ module.exports = {
               'DSCO Typography is deprecated. Use MUI Typography from @mui/material instead. From the apps directory (cd apps), run: npx jscodeshift -t ./tools/codemod/typography-to-mui.js "src" --parser=tsx --extensions=tsx,ts,jsx,js',
           },
           {
-            name: '@code-dot-org/component-library/divider',
+            name: '@code-dot-org/component-library/accordion',
+            importNames: [
+              'default',
+              'Accordion',
+              'AccordionProps',
+              'FAQAccordion',
+              'FAQAccordionProps',
+            ],
             message:
-              'DSCO Divider is deprecated. Import Divider from @mui/material; CdoTheme colors it. See frontend/packages/component-library/src/divider/README.md for the legacy color and margin props.',
+              'DSCO Accordion and FAQAccordion are deprecated. Import MuiAccordion / MuiFAQAccordion (and MuiAccordionProps / MuiAccordionItem / MuiFAQAccordionProps) from the same path instead.',
+          },
+          {
+            name: '@code-dot-org/component-library/accordion/faqAccordion',
+            importNames: [
+              'default',
+              'FAQAccordion',
+              'FAQAccordionProps',
+              'FAQAccordionItem',
+            ],
+            message:
+              'DSCO FAQAccordion is deprecated. Import MuiFAQAccordion (and MuiFAQAccordionProps / MuiFAQAccordionItem) from the same path instead.',
+          },
+          {
+            name: '@code-dot-org/component-library/chips',
+            importNames: ['Chips', 'ChipsProps', 'default'],
+            message:
+              'DSCO Chips is deprecated. Import MuiChips (and MuiChipsProps) from the same path instead. Codemod available: frontend/packages/component-library/codemods/chips-to-mui-chips.ts; see codemods/README.md there',
           },
         ],
         patterns: [

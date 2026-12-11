@@ -7,8 +7,11 @@ import * as pythonlab from '@cdo/apps/pythonlab/helpers/aiTutorStructuredRespons
 import * as weblab2 from '@cdo/apps/weblab2/helpers/aiTutorStructuredResponseHelper';
 
 const mockDispatch = jest.fn();
+let mockIsReadOnly = false;
 jest.mock('@cdo/apps/util/reduxHooks', () => ({
   useAppDispatch: () => mockDispatch,
+  // The hook's only selector is isPermanentlyReadOnlyWorkspace.
+  useAppSelector: () => mockIsReadOnly,
 }));
 
 const mockSendLab2AnalyticsEvent = jest.fn();
@@ -69,7 +72,10 @@ const renderSettings = (isWidgetView?: boolean) =>
   ).result.current;
 
 describe('useSharedAiTutorResponseSchemaSettings', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockIsReadOnly = false;
+  });
 
   // formatForDisplay runs over every message in the transcript on every render,
   // so it has to be safe to call any number of times, for any reader.
@@ -153,6 +159,18 @@ describe('useSharedAiTutorResponseSchemaSettings', () => {
     onResponse!(acceptRejectResponse);
 
     expect(mockDispatch).not.toHaveBeenCalled();
+  });
+
+  it('offers copy-paste instead of accept/reject in a read-only workspace', () => {
+    mockIsReadOnly = true;
+    const {formatForDisplay, onResponse} = renderSettings();
+
+    const text = formatForDisplay(acceptRejectResponse);
+    onResponse!(acceptRejectResponse);
+
+    expect(mockDispatch).not.toHaveBeenCalled();
+    expect(mockOnAiTutorVersionLoaded).not.toHaveBeenCalled();
+    expect(text).toContain('index.html');
   });
 
   // Display and effect must agree: if the effect declines the accept/reject

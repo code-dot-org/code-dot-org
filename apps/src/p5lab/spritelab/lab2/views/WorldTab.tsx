@@ -16,6 +16,8 @@ import {
   WorldCell,
 } from '../world';
 
+import {imageSpokenName} from './images/projectImages';
+
 import moduleStyles from './world-tab.module.scss';
 
 // The editor draws the grid at this overall size when there's room; cells
@@ -99,7 +101,7 @@ interface WorldRowProps {
   sceneSize: number;
   /** This row of the grid; identity changes only when a paint lands. */
   cells?: (WorldCell | null)[];
-  thumbsByImage: ReadonlyMap<string, string | undefined>;
+  placeableByImage: ReadonlyMap<string, PaletteItem>;
   /** The cursor's column while it is on this row; -1 otherwise. */
   cursorCol: number;
   offered: ReadonlySet<string>;
@@ -133,7 +135,7 @@ const WorldRow = React.memo<WorldRowProps>(
     row,
     sceneSize,
     cells,
-    thumbsByImage,
+    placeableByImage,
     cursorCol,
     offered,
     onlyOneLeft,
@@ -145,7 +147,7 @@ const WorldRow = React.memo<WorldRowProps>(
     <div role="row" className={moduleStyles.worldRow}>
       {Array.from({length: sceneSize}, (_, col) => {
         const cell = cells?.[col];
-        const thumb = cell ? thumbsByImage.get(cell.image) : undefined;
+        const item = cell ? placeableByImage.get(cell.image) : undefined;
         const refusal = cellRefusal(cell, offered, onlyOneLeft);
         return (
           <button
@@ -167,12 +169,12 @@ const WorldRow = React.memo<WorldRowProps>(
                 content. */}
             <span className={moduleStyles.srOnly}>
               {cell
-                ? `${cell.image}, ${cell.kind}${
+                ? `${item?.spoken ?? cell.image}, ${cell.kind}${
                     refusal ? `, ${REFUSAL_LABELS[refusal]}` : ''
                   }`
                 : 'empty'}
             </span>
-            {thumb && <img src={thumb} alt="" />}
+            {item?.thumb && <img src={item.thumb} alt="" />}
           </button>
         );
       })}
@@ -229,6 +231,7 @@ const PaletteTooltip: React.FunctionComponent<{
 
 interface PaletteItem extends WorldCell {
   thumb?: string;
+  spoken: string;
 }
 
 // What the palette can choose: a placeable cell, or the eraser.
@@ -333,6 +336,7 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
             : ('sprite' as const),
           thumb:
             getImageThumbnail(props.name) || props.dataURI || props.sourceUrl,
+          spoken: imageSpokenName(props),
         })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [animationList, trimVersion]
@@ -341,10 +345,12 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
     () => placeable.filter(item => !only || only.includes(item.image)),
     [placeable, only]
   );
-  const thumbsByImage = useMemo(
-    () => new Map(placeable.map(item => [item.image, item.thumb])),
+  const placeableByImage = useMemo(
+    () => new Map(placeable.map(item => [item.image, item])),
     [placeable]
   );
+  const spokenName = (image: string) =>
+    placeableByImage.get(image)?.spoken ?? image;
   const offered = useMemo(
     () => new Set(palette.map(item => item.image)),
     [palette]
@@ -393,7 +399,7 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
     );
 
   const selectionLabel = (selection: PaletteSelection) =>
-    selection === 'erase' ? 'Erase' : selection.image;
+    selection === 'erase' ? 'Erase' : spokenName(selection.image);
 
   const choose = (selection: PaletteSelection) => {
     onSelect(selection);
@@ -428,7 +434,7 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
   };
   const announceResult = (did: Change, image: string) => {
     if (did === 'placed') {
-      announce(`${image} placed.`);
+      announce(`${spokenName(image)} placed.`);
     } else if (did === 'removed') {
       announce('Removed.');
     } else if (did) {
@@ -836,7 +842,7 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
       onSelect(cell);
       clickAfterDrop.current = true;
       if (grid[target.row]?.[target.col]?.image === cell.image) {
-        announce(`${cell.image} is already there.`);
+        announce(`${spokenName(cell.image)} is already there.`);
         return;
       }
       announceResult(changeCell(target.row, target.col, cell), cell.image);
@@ -882,8 +888,8 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
               suppress={dragging?.image === item.image}
               text={
                 shortcutFor(index)
-                  ? `${item.image}, ${item.kind} (${shortcutFor(index)})`
-                  : `${item.image}, ${item.kind}`
+                  ? `${item.spoken}, ${item.kind} (${shortcutFor(index)})`
+                  : `${item.spoken}, ${item.kind}`
               }
             >
               <button
@@ -911,7 +917,7 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
                 onPointerDown={event => handlePalettePointerDown(event, item)}
               >
                 <span className={moduleStyles.srOnly}>
-                  {item.image}, {item.kind}
+                  {item.spoken}, {item.kind}
                 </span>
                 {item.thumb && (
                   <img src={item.thumb} alt="" draggable={false} />
@@ -980,7 +986,7 @@ const WorldTab: React.FunctionComponent<WorldTabProps> = ({
                 row={row}
                 sceneSize={sceneSize}
                 cells={grid[row]}
-                thumbsByImage={thumbsByImage}
+                placeableByImage={placeableByImage}
                 cursorCol={row === cursorRow ? cursorCol : -1}
                 registerCell={registerCell}
                 onCellPointerDown={handleCellPointerDown}

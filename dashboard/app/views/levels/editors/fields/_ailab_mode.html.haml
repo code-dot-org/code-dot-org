@@ -6,4 +6,4 @@
 
 - content_for :body_scripts do
   %script{src: webpack_asset_path('js/levels/editors/fields/_ailab_mode.js'),
-        data: {ailabmode: @level.mode.to_json}}
+        data: {ailabmode: @level.mode.to_json, ailabdatasets: AilabDatasets.all.to_json}}

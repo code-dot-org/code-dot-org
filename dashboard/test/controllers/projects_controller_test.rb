@@ -496,6 +496,34 @@ class ProjectsControllerTest < ActionController::TestCase
     refute_nil @response.body['channel']
   end
 
+  test 'get_or_create_for_level with user returns channel for a project validator who does not teach the student' do
+    student = create(:user)
+    sign_in_with_request(student)
+    script = create(:script, :in_single_unit_course)
+    level = create(:level, :blockly)
+    create(:script_level, script: script, levels: [level])
+    create(:user_level, level: level, user: student, script: script)
+    get :get_or_create_for_level, params: {script_id: script.id, level_id: level.id}
+    assert_response :success
+    student_channel = JSON.parse(@response.body)['channel']
+    sign_out_with_request(student)
+
+    sign_in create(:project_validator)
+    get :get_or_create_for_level, params: {script_id: script.id, level_id: level.id, user_id: student.id}
+    assert_response :success
+    assert_equal student_channel, JSON.parse(@response.body)['channel']
+  end
+
+  test 'get_or_create_for_level with user returns forbidden for a teacher who does not teach the student' do
+    student = create(:user)
+    script = create(:script, :in_single_unit_course)
+    level = create(:level, :blockly)
+    create(:script_level, script: script, levels: [level])
+    sign_in create(:teacher)
+    get :get_or_create_for_level, params: {script_id: script.id, level_id: level.id, user_id: student.id}
+    assert_response :forbidden
+  end
+
   test 'on lab2 levels navigating to /view redirects to /edit if user is project owner' do
     channel_id = '12345'
     Projects.any_instance.stubs(:get).returns({isOwner: true})
@@ -534,6 +562,30 @@ class ProjectsControllerTest < ActionController::TestCase
       assert_response :success
       response_status = JSON.parse(@response.body)["status"]
       assert_equal response_status, status
+    end
+  end
+
+  test 'submission status is project_type_not_allowed for a legacy project type' do
+    sign_in_with_request @project_owner
+    Project.stubs(:find_by).returns(@test_project)
+    @controller.stubs(:get_storage_id_and_project_id).returns([123, 456])
+    @test_project.stubs(:project_type).returns('artist')
+    get :submission_status, params: {project_type: 'artist', channel_id: '123456'}
+    assert_response :success
+    assert_equal SharedConstants::PROJECT_SUBMISSION_STATUS[:PROJECT_TYPE_NOT_ALLOWED], JSON.parse(@response.body)["status"]
+  end
+
+  test 'submission status is sharing_disabled for every publishable type when owner has sharing disabled' do
+    sign_in_with_request @project_owner
+    Project.stubs(:find_by).returns(@test_project)
+    @controller.stubs(:get_storage_id_and_project_id).returns([123, 456])
+    @test_project.stubs(:owner).returns(@project_owner)
+    @project_owner.stubs(:sharing_disabled?).returns(true)
+    SharedConstants::ALL_PUBLISHABLE_PROJECT_TYPES.each do |project_type|
+      @test_project.stubs(:project_type).returns(project_type)
+      get :submission_status, params: {project_type: project_type, channel_id: '123456'}
+      assert_response :success
+      assert_equal SharedConstants::PROJECT_SUBMISSION_STATUS[:SHARING_DISABLED], JSON.parse(@response.body)["status"], project_type
     end
   end
 

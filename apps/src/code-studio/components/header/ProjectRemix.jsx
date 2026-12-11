@@ -5,6 +5,8 @@ import React from 'react';
 import {connect} from 'react-redux';
 
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
+import {getLabViewPageAction} from '@cdo/apps/lab2/utils/getLabViewPageAction';
+import {reportViewPageRemixClicked} from '@cdo/apps/lab2/utils/shareEvents';
 import i18n from '@cdo/locale';
 
 import * as utils from '../../../utils';
@@ -21,13 +23,24 @@ class ProjectRemix extends React.Component {
     isBlockedAbuse: PropTypes.bool,
     exceedsAbuseThreshold: PropTypes.bool,
     isBlockedShareFailure: PropTypes.bool,
+    onChangedWidth: PropTypes.func,
   };
 
-  remixBlocked = () =>
-    this.props.inRestrictedShareMode ||
-    this.props.isBlockedAbuse ||
-    this.props.exceedsAbuseThreshold ||
-    this.props.isBlockedShareFailure;
+  remixBlocked = (props = this.props) =>
+    !!(
+      props.inRestrictedShareMode ||
+      props.isBlockedAbuse ||
+      props.exceedsAbuseThreshold ||
+      props.isBlockedShareFailure
+    );
+
+  // Re-measure the header width if remix availability changes,
+  // as the remix button takes up space in the header.
+  componentDidUpdate(prevProps) {
+    if (this.remixBlocked(prevProps) !== this.remixBlocked()) {
+      this.props.onChangedWidth?.();
+    }
+  }
 
   remixProject = () => {
     if (this.remixBlocked()) {
@@ -67,6 +80,9 @@ class ProjectRemix extends React.Component {
   };
 
   remixLab2Project = () => {
+    if (getLabViewPageAction() === 'view') {
+      reportViewPageRemixClicked();
+    }
     Lab2Registry.getInstance().getProjectManager()?.saveAndRemix();
   };
 

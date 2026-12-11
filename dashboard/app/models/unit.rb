@@ -347,6 +347,7 @@ class Unit < ApplicationRecord
     generate_authoring_rules
     simple_progress
     simple_progress_image
+    tutor_plus_available
   )
 
   def self.starwars_unit
@@ -1130,8 +1131,6 @@ class Unit < ApplicationRecord
   # Update strings and serialize changes to .script file
   def update_text(unit_params, metadata_i18n, general_params)
     unit_name = unit_params[:name]
-    # Check if TTS has been turned on for a unit. If so we will need to generate all the TTS for that unit after updating
-    need_to_update_tts = general_params[:tts] && !tts
 
     begin
       lesson_groups = general_params[:lesson_groups]
@@ -1157,7 +1156,6 @@ class Unit < ApplicationRecord
     end
     update_teacher_resources(general_params[:resourceIds])
     update_student_resources(general_params[:studentResourceIds])
-    tts_update(update_all: true) if need_to_update_tts
     begin
       if Rails.application.config.levelbuilder_mode
         unit = Unit.find_by_name(unit_name)
@@ -1484,6 +1482,7 @@ class Unit < ApplicationRecord
         tts: tts?,
         simpleProgress: simple_progress?,
         simpleProgressImage: simple_progress_image,
+        tutorPlusAvailable: tutor_plus_available?,
         deprecated: deprecated?,
         is_migrated: is_migrated?,
         scriptPath: unit_path,
@@ -1821,7 +1820,8 @@ class Unit < ApplicationRecord
       :include_student_lesson_plans,
       :use_legacy_lesson_plans,
       :enable_blockly_keyboard_navigation,
-      :simple_progress
+      :simple_progress,
+      :tutor_plus_available,
     ]
 
     result = {}
@@ -2009,12 +2009,10 @@ class Unit < ApplicationRecord
     unit_group&.pl_course?
   end
 
-  # The lesson tutor deep dive is scoped to the AI Foundations (AIF) and AI
-  # Discovery (AID) student curricula. PL/facilitator courses are excluded even
-  # if they carry an AI marketing initiative.
+  # PL/facilitator courses never offer the lesson tutor deep dive.
   def lesson_tutor_available?
     return false if pl_course?
-    !!get_course_version&.course_offering&.ai_initiative?
+    !!tutor_plus_available?
   end
 
   # returns true if the user is a levelbuilder, or a teacher with any pilot
@@ -2112,12 +2110,17 @@ class Unit < ApplicationRecord
     user&.teacher? && in_initiative?('CSD') && ai_assessment_enabled? && !user.has_seen_ai_assessments_announcement?
   end
 
+  # Both answers are memoized: the instance usually comes from the process-wide
+  # unit cache, and the levels behind the answer only change with a reseed, which
+  # restarts that process.
   def has_ai_chat_tools?
-    self.class.where(id: id).with_ai_chat_tools.exists?
+    return @has_ai_chat_tools if defined?(@has_ai_chat_tools)
+    @has_ai_chat_tools = self.class.where(id: id).with_ai_chat_tools.exists?
   end
 
   def requires_ai_chat_tools?
-    self.class.where(id: id).with_essential_ai_chat_tools.exists?
+    return @requires_ai_chat_tools if defined?(@requires_ai_chat_tools)
+    @requires_ai_chat_tools = self.class.where(id: id).with_essential_ai_chat_tools.exists?
   end
 
   def requires_inaccessible_ai_models?(user)

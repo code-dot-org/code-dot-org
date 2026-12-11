@@ -19,6 +19,7 @@ const MAX_ERROR_MESSAGE_LENGTH = 1_000;
 export type TraceName =
   | 'adaptive-instructions'
   | 'adaptive-validation'
+  | 'adaptive-effort'
   | 'adaptive-project';
 
 export type TraceOutcome = 'success' | 'schema_mismatch' | 'error';
@@ -34,6 +35,11 @@ export interface TraceUsage {
   total?: number;
 }
 
+export interface LangfusePromptRef {
+  name: string;
+  version: number;
+}
+
 export interface TraceStart {
   name: TraceName;
   /** The adaptive level, which Rails checks access against. */
@@ -41,6 +47,7 @@ export interface TraceStart {
   model: string;
   prompt: string;
   metadata: TraceMetadata;
+  langfusePrompt?: LangfusePromptRef;
 }
 
 export interface TraceEnd {
@@ -70,6 +77,7 @@ interface TracePayload extends Omit<TraceEnd, 'responseId'> {
   startedAt: number;
   endedAt: number;
   metadata: TraceMetadata;
+  langfusePrompt?: LangfusePromptRef;
 }
 
 /** Starts timing a generation under a fresh trace id. */
@@ -92,6 +100,7 @@ export function startTrace(start: TraceStart): Trace {
         startedAt,
         endedAt: Date.now(),
         metadata: {...start.metadata, responseId},
+        langfusePrompt: start.langfusePrompt,
       });
     },
   };

@@ -441,6 +441,13 @@ Dashboard::Application.routes.draw do
       end
     end
 
+    resources :ailab_datasets, only: [:new, :create], constraints: {id: /[A-Za-z0-9_-]+/} do
+      member do
+        get :csv
+        get :metadata
+      end
+    end
+
     resources :levels do
       collection do
         get 'get_filtered_levels'
@@ -494,6 +501,7 @@ Dashboard::Application.routes.draw do
     resources :course_offerings, only: [:edit, :update], param: 'key' do
       collection do
         get 'quick_assign_course_offerings'
+        get 'recommended_course_offerings'
       end
     end
 
@@ -1036,6 +1044,7 @@ Dashboard::Application.routes.draw do
     get 'professional-learning/workshops_as_organizer_for_pl_page', to: 'pd/professional_learning#workshops_as_organizer_for_pl_page'
     get 'professional-learning/workshops_as_program_manager_for_pl_page', to: 'pd/professional_learning#workshops_as_program_manager_for_pl_page'
     get 'professional-learning/regional_workshop_data/:zip_code', to: 'pd/professional_learning#regional_workshop_data'
+    get 'professional-learning/workshop_catalog_data', to: 'pd/professional_learning#workshop_catalog_data'
 
     namespace :pd do
       # React-router will handle sub-routes on the client.
@@ -1506,6 +1515,7 @@ Dashboard::Application.routes.draw do
     get '/ai_prompt_management/get_prompt', to: 'ai_prompt_management#get_prompt'
     post '/ai_observability/add_internal_ai_tutor_dataset_item', to: 'ai_observability#add_internal_ai_tutor_dataset_item'
     post '/adaptive/traces', to: 'adaptive_traces#create'
+    get '/adaptive/prompts/:key', to: 'adaptive_prompts#show'
 
     resources :aichat_requests, only: [:create, :update]
     post '/aichat_request/start_chat_completion', to: 'aichat_requests#start_chat_completion'
@@ -1540,6 +1550,7 @@ Dashboard::Application.routes.draw do
 
     resources :quiz_attempts, only: [:index, :create, :update]
     resource :adaptive_progress, controller: :adaptive_progress, only: [:show] do
+      get 'ai_metrics'
       put 'steps/:step_id/progress', action: :update_progress, as: :step_progress
       put 'steps/:step_id/generated_instructions', action: :update_generated_instructions, as: :step_generated_instructions
       put 'steps/:step_id/validation_history', action: :update_validation_history, as: :step_validation_history

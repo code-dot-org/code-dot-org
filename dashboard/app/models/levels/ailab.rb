@@ -34,7 +34,6 @@ class Ailab < Level
     uses_lab2
   )
 
-  DATASETS_MANIFEST_PATH = apps_dir('src', 'ailab', 'engine', 'datasets-manifest.json')
   LAB2_INSTRUCTIONS_PATH = apps_dir('src', 'ailab', 'engine', 'lab2-instructions.json')
 
   REQUIRE_ACCURACY_RANGE = (0..100)
@@ -47,7 +46,7 @@ class Ailab < Level
   before_save {properties.delete('long_instructions') if uses_lab2?}
 
   def self.dataset_ids
-    @dataset_ids ||= JSON.parse(File.read(DATASETS_MANIFEST_PATH))['datasets'].pluck('id')
+    AilabDatasets.all.pluck('id')
   end
 
   def self.lab2_instructions
@@ -107,6 +106,13 @@ class Ailab < Level
     summary = super
     summary['long_instructions'] = generated_long_instructions if uses_lab2?
     summary
+  end
+
+  def summarize_for_lab2_properties(script, script_level = nil, current_user = nil, unit_group_unit: nil)
+    level_properties = super
+    stored_datasets = lab2_stored_datasets
+    level_properties[:storedDatasets] = stored_datasets if stored_datasets.any?
+    level_properties
   end
 
   def get_localized_property(property_name)
@@ -197,6 +203,14 @@ class Ailab < Level
     JSON.parse(localized_dynamic_instructions || '{}')
   end
 
+  # Engineer-owned datasets ship with apps, so only levelbuilder-saved ones are sent. A level that names no dataset lets students choose any.
+  private def lab2_stored_datasets
+    return [] unless uses_lab2?
+    named_ids = Array(lab2_mode['datasets'])
+    return AilabDatasets.stored_entries if named_ids.empty?
+    named_ids.filter_map {|id| AilabDatasets.stored(id)}
+  end
+
   private def lab2_mode
     parsed_lab2_mode || {}
   end
@@ -208,6 +222,17 @@ class Ailab < Level
       nil
     end
     parsed_mode if parsed_mode.is_a?(Hash)
+  end
+
+  private def valid_test_rows?(test_rows)
+    return false unless test_rows.is_a?(Hash) && test_rows.size == 1
+
+    unit, amount = test_rows.first
+    case unit
+    when 'count' then amount.is_a?(Integer) && amount >= 1
+    when 'percent' then amount.is_a?(Numeric) && amount.positive? && amount < 100
+    else false
+    end
   end
 
   private def validate_lab2_mode
@@ -236,6 +261,10 @@ class Ailab < Level
       unless accuracy.is_a?(Numeric) && REQUIRE_ACCURACY_RANGE.cover?(accuracy)
         errors.add(:mode, 'must have a required accuracy from 0 to 100.')
       end
+    end
+
+    if parsed_mode.key?('testRows') && !valid_test_rows?(parsed_mode['testRows'])
+      errors.add(:mode, 'must test on a whole number of rows of at least 1, or a percentage of rows above 0 and below 100.')
     end
 
     if parsed_mode['pretrained'] == true

@@ -17,6 +17,7 @@ class InlineHint extends React.Component {
     markdown: PropTypes.string.isRequired,
     video: videoDataShape,
     ttsUrl: PropTypes.string,
+    untranslated: PropTypes.bool,
     ttsMessage: PropTypes.string,
     ttsEnabled: PropTypes.bool,
     textToSpeechEnabled: PropTypes.bool,
@@ -34,6 +35,7 @@ class InlineHint extends React.Component {
         textToSpeechEnabled={this.props.textToSpeechEnabled}
         ttsUrl={this.props.ttsUrl}
         ttsMessage={this.props.ttsMessage}
+        ttsUntranslated={this.props.untranslated}
         isMinecraft={this.props.isMinecraft}
         skinId={this.props.skinId}
       >

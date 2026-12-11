@@ -191,7 +191,7 @@ function findPlanProblems(pathway: Pathway): string[] {
       }
       if (step.kind !== 'questions') return;
       step.questions.forEach((question, qi) => {
-        if (!question.plan) return;
+        if (question.type === 'scale' || !question.plan) return;
         const at = `${where}.steps.${step.id}.questions.${qi}.plan`;
         if (!checkpoint.plan) {
           problems.push(`${at}: the checkpoint has no plan template`);
@@ -246,10 +246,10 @@ function findLevelReuseProblems(pathway: Pathway): string[] {
 
 /**
  * Detects level steps whose `project` flag disagrees with their level: a
- * project step's level must share the pathway's project template, and a
- * sandbox step's must not (skipped when the level did not resolve), and
- * sandbox steps that ask for generated instructions, a generated project or
- * validation.
+ * project step's level must share the pathway's project template and use a
+ * project, and a sandbox step's must not share it (skipped when the level
+ * did not resolve); sandbox steps that ask for generated instructions or a
+ * generated project.
  */
 function findLevelStepProblems(pathway: Pathway): string[] {
   const problems: string[] = [];
@@ -268,12 +268,12 @@ function findLevelStepProblems(pathway: Pathway): string[] {
           `${where}: projectPrompt builds the student's project, so the step must be marked project`
         );
       }
-      if (step.validation && !step.project) {
+      if (!('levelProperties' in step) || !step.levelProperties) continue;
+      if (step.project && step.levelProperties.usesProjects === false) {
         problems.push(
-          `${where}: validation judges the student's project, so the step must be marked project`
+          `${where}: marked project but level '${step.level}' uses no project (no_project)`
         );
       }
-      if (!('levelProperties' in step) || !step.levelProperties) continue;
       const sharesProject =
         step.level === template ||
         step.levelProperties.projectTemplateLevelName === template;
@@ -394,6 +394,13 @@ function findCheckpointProblems(pathway: Pathway): string[] {
         `${where}.${checkpoint.id}.destination: unknown destination '${checkpoint.destination}'`
       );
     }
+  }
+
+  const required = pathway.finish?.requiredCheckpoints;
+  if (required !== undefined && required > pathway.checkpoints.length) {
+    problems.push(
+      `finish.requiredCheckpoints: ${required} is more than the pathway's ${pathway.checkpoints.length} checkpoints`
+    );
   }
 
   const finish = pathway.finish?.checkpoint;
