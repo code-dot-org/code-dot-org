@@ -178,7 +178,6 @@ const Chips: React.FunctionComponent<ChipsProps> = ({
   );
 };
 
-// Survives minification, so Enzyme string selectors in apps can name it.
 Chips.displayName = 'Chips';
 
 export default Chips;
