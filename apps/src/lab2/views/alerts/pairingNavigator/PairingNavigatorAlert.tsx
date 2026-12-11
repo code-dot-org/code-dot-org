@@ -1,11 +1,11 @@
-import Alert from '@code-dot-org/component-library/alert';
-import classNames from 'classnames';
 import React, {useEffect, useState} from 'react';
 
 import {getUserAppOptionsPath} from '@cdo/apps/code-studio/progressReduxSelectors';
 import {PartialUserAppOptions} from '@cdo/apps/lab2/types';
 import fetchUserAppOptions from '@cdo/apps/lab2/utils/fetchUserAppOptions';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
+
+import BannerAlert from '../bannerAlert';
 
 import moduleStyles from './pairingNavigatorAlert.module.scss';
 
@@ -117,14 +117,11 @@ const PairingNavigatorAlert: React.FC<PairingNavigatorAlertProps> = ({
   );
 
   return (
-    <Alert
-      className={classNames(
-        inWorkspaceContainer && moduleStyles.inWorkspaceContainer,
-        className
-      )}
+    <BannerAlert
+      inWorkspaceContainer={inWorkspaceContainer}
+      className={className}
       text={alertText}
       type="warning"
-      size="xs"
     />
   );
 };

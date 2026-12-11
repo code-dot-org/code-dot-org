@@ -136,6 +136,7 @@ const CODE_STUDIO_ENTRIES = {
 const INTERNAL_ENTRIES = {
   'ai_iteration/image_safety_eval': './src/sites/studio/pages/ai_iteration/image_safety_eval.js',
   'ai_iteration/tools': './src/sites/studio/pages/ai_iteration/tools.js',
+  'ailab_datasets/new': './src/sites/studio/pages/ailab_datasets/new.js',
   'blocks/edit': './src/sites/studio/pages/blocks/edit.js',
   'blocks/index': './src/sites/studio/pages/blocks/index.js',
   'course_offerings/edit': './src/sites/studio/pages/course_offerings/edit.js',

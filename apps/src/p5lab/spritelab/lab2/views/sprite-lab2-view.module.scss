@@ -375,6 +375,12 @@ $z-over-blockly: 71;
     background: var(--background-brand-teal-primary);
   }
 
+  // Set in from the edge, where white would vanish against the light menu.
+  &:focus-visible {
+    outline-color: var(--border-neutral-white-fixed);
+    outline-offset: -4px;
+  }
+
   .sceneThumb {
     color: var(--text-neutral-white-fixed);
     background: color-mix(in srgb, var(--neutral-base-white) 25%, transparent);

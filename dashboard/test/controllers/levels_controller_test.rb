@@ -867,6 +867,52 @@ class LevelsControllerTest < ActionController::TestCase
     assert_includes @response.body, 'level cannot be renamed'
   end
 
+  test "engineering-owned levels cannot be edited on levelbuilder" do
+    level = create(:weblab2, name: 'New LevelsControllerTest Levelbuilder Project')
+    CDO.stubs(:rack_env).returns(:levelbuilder)
+    CDO.stubs(:running_web_application?).returns(true)
+
+    get :edit, params: {id: level.id}
+    assert_response :forbidden
+    assert_includes @response.body, 'cannot be updated on levelbuilder'
+    assert css_select("form[action=\"#{level_path(level)}\"]").empty?, 'the edit form is not rendered'
+
+    get :edit_blocks, params: {id: level.id, type: 'start_sources'}
+    assert_response :forbidden
+    get :edit_exemplar, params: {id: level.id}
+    assert_response :forbidden
+
+    patch :update, params: {id: level.id, level: {notes: 'edited'}}
+    assert_response :forbidden
+    post :update_properties, params: {id: level.id}, body: {long_instructions: 'edited'}.to_json
+    assert_response :forbidden
+    post :update_start_code, params: {id: level.id}, body: {start_sources: {}}.to_json
+    assert_response :forbidden
+    delete :destroy, params: {id: level.id}
+    assert_response :forbidden
+
+    assert Level.exists?(level.id)
+    refute_equal 'edited', level.reload.notes
+  end
+
+  test "the widget2 editor still opens on an engineering-owned project level on levelbuilder" do
+    level = create(:weblab2, name: 'New LevelsControllerTest Widget Project')
+    CDO.stubs(:rack_env).returns(:levelbuilder)
+    CDO.stubs(:running_web_application?).returns(true)
+
+    get :edit_blocks, params: {id: level.id, type: 'widget2_sources', widget2: 'katietestwidget'}
+    assert_response :success
+  end
+
+  test "editing a standalone project level outside levelbuilder warns that engineers own it" do
+    level = create(:weblab2, name: 'New LevelsControllerTest Local Project')
+
+    get :edit, params: {id: level.id}
+    assert_response :success
+    assert_includes @response.body, 'maintained by engineers'
+    refute css_select("form[action=\"#{level_path(level)}\"]").empty?, 'the edit form is rendered'
+  end
+
   test "should update level" do
     patch :update, params: {id: @level, level: {stub: nil}}
     # Level update now uses AJAX callback, returns a 200 JSON response instead of redirect

@@ -1,14 +1,19 @@
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, fireEvent, screen, within} from '@testing-library/react';
 import {createElement} from 'react';
 import {createStore} from 'redux';
 
+import {getAssetPath} from '@cdo/apps/ailab/engine/assetPath';
 import {getAvailableDatasets} from '@cdo/apps/ailab/engine/datasetManifest';
 import I18n from '@cdo/apps/ailab/engine/i18n';
-import {loadUploadedDataset} from '@cdo/apps/ailab/engine/loadDataset';
+import {
+  loadDataset,
+  loadUploadedDataset,
+} from '@cdo/apps/ailab/engine/loadDataset';
 import rootReducer, {
   setInvalidData,
   setMode,
   setSelectedCSV,
+  setStoredDatasets,
 } from '@cdo/apps/ailab/engine/redux';
 import SelectDataset from '@cdo/apps/ailab/engine/UIComponents/SelectDataset';
 
@@ -18,14 +23,28 @@ jest.mock('@cdo/apps/ailab/engine/loadDataset');
 
 const UPLOAD_NAME = 'mydataset.csv';
 
-function renderPicker(csvfile, mode) {
+function renderPicker(csvfile, mode, storedDatasets = []) {
   const store = createStore(rootReducer);
   store.dispatch(setMode(mode));
+  store.dispatch(setStoredDatasets(storedDatasets));
   if (csvfile) {
     store.dispatch(setSelectedCSV(csvfile));
   }
   return renderWithProviders(createElement(SelectDataset), {store});
 }
+
+const SAVED_NAME = 'Backyard Birds';
+
+const savedDataset = (id, isToy = false) => ({
+  id,
+  name: SAVED_NAME,
+  isToy,
+  path: `/ailab_datasets/${id}/csv?v=1`,
+  metadataPath: `/ailab_datasets/${id}/metadata?v=1`,
+  rowCount: 2,
+});
+
+const savedTile = () => screen.queryByText(SAVED_NAME)?.closest('button');
 
 const chip = () => screen.queryByRole('button', {name: UPLOAD_NAME});
 const removeButton = () =>
@@ -113,6 +132,53 @@ describe('SelectDataset', () => {
     expect(screen.getByRole('alert').textContent).toBe(
       'This dataset could not be loaded. Try another one.'
     );
+  });
+
+  test('offers a saved dataset and loads it from its URLs', () => {
+    renderPicker(undefined, undefined, [savedDataset('birds')]);
+    fireEvent.click(savedTile());
+    expect(loadDataset).toHaveBeenCalledWith(
+      '/ailab_datasets/birds/csv?v=1',
+      '/ailab_datasets/birds/metadata?v=1'
+    );
+  });
+
+  test('hides a saved dataset that is hidden from the picker', () => {
+    renderPicker(undefined, undefined, [savedDataset('birds', true)]);
+    expect(savedTile()).toBeUndefined();
+  });
+
+  test('offers a saved dataset in place of the bundled dataset with its ID', () => {
+    const bundled = getAvailableDatasets()[0];
+    renderPicker(undefined, undefined, [savedDataset(bundled.id)]);
+    expect(screen.queryByText(bundled.name)).toBeNull();
+    fireEvent.click(savedTile());
+    expect(loadDataset).toHaveBeenCalledWith(
+      `/ailab_datasets/${bundled.id}/csv?v=1`,
+      `/ailab_datasets/${bundled.id}/metadata?v=1`
+    );
+  });
+
+  test('keeps the image of the bundled dataset that a saved dataset replaces', () => {
+    const bundled = getAvailableDatasets().find(dataset => dataset.imagePath);
+    renderPicker(undefined, undefined, [savedDataset(bundled.id)]);
+    expect(within(savedTile()).getByRole('img').getAttribute('src')).toBe(
+      getAssetPath() + bundled.imagePath
+    );
+  });
+
+  test('selects only the chosen one of two saved datasets with the same name', () => {
+    const birds = savedDataset('birds');
+    const robins = savedDataset('robins');
+    renderPicker(birds.path, undefined, [birds, robins]);
+    const [birdsTile, robinsTile] = screen
+      .getAllByText(SAVED_NAME)
+      .map(name => name.closest('button'));
+    expect(birdsTile.getAttribute('aria-pressed')).toBe('true');
+    expect(robinsTile.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(robinsTile);
+    expect(loadDataset).toHaveBeenCalledWith(robins.path, robins.metadataPath);
   });
 
   test('keeps a valid upload when one of our datasets fails', () => {

@@ -51,6 +51,29 @@ class LangfuseHelperTest < ActiveSupport::TestCase
     assert_nil opts[:status_message]
   end
 
+  test 'adaptive trace links the prompt version when given one' do
+    assert_nil capture_trace[:prompt_name]
+
+    opts = capture_trace(prompt_name: 'adaptive/step-instructions', prompt_version: 4)
+
+    assert_equal 'adaptive/step-instructions', opts[:prompt_name]
+    assert_equal 4, opts[:prompt_version]
+  end
+
+  test 'adaptive prompt is fetched from the adaptive-learning project with a timeout' do
+    CDO.stubs(:adaptive_langfuse_secret_key).returns('sk-adaptive')
+    CDO.stubs(:adaptive_langfuse_public_key).returns('pk-adaptive')
+    client = mock
+    client.expects(:fetch_prompt).
+      with('adaptive/step-instructions', label: 'staging', timeout: 3).
+      returns(stub(code: 200, body: {prompt: 'p', version: 2}.to_json))
+    LangfuseClientHelper::Client.expects(:new).with('sk-adaptive', 'pk-adaptive').returns(client)
+
+    response = LangfuseHelper.fetch_adaptive_prompt('adaptive/step-instructions', label: 'staging', timeout: 3)
+
+    assert_equal({status: :ok, json: {'prompt' => 'p', 'version' => 2}}, response)
+  end
+
   test 'adaptive trace passes the session id through' do
     opts = capture_trace(session_id: 'adaptive-1-2-42')
 
