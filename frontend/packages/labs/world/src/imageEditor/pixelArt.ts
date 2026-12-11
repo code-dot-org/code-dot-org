@@ -223,6 +223,21 @@ export function assumePixelGrid(
 }
 
 /**
+ * The grid at a block size decided elsewhere, with this raster's own offsets:
+ * the frames of one character share the first frame's size, and each may
+ * start its grid at a different pixel.
+ */
+export function gridAtPitch(raster: Raster, size: number): PixelGrid {
+  return {
+    sizeX: size,
+    sizeY: size,
+    offsetX: bestOffsetForSize(edgeHistogram(raster, 'x'), size),
+    offsetY: bestOffsetForSize(edgeHistogram(raster, 'y'), size),
+    confidence: 1,
+  };
+}
+
+/**
  * Detect the logical pixel grid of a raster depicting pixel art. Returns
  * null when no convincing grid exists (smooth art, photos, tiny images).
  */
@@ -345,7 +360,7 @@ export function crispScaleFor(logicalW: number, logicalH: number): number {
 
 // --- Canvas/blob conveniences (browser only) ---
 
-function rasterFromCanvas(canvas: HTMLCanvasElement): Raster {
+export function rasterFromCanvas(canvas: HTMLCanvasElement): Raster {
   const ctx = canvas.getContext('2d');
   if (!ctx) {
     throw new Error('no 2d context');
@@ -353,7 +368,7 @@ function rasterFromCanvas(canvas: HTMLCanvasElement): Raster {
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-function canvasFromRaster(raster: Raster): HTMLCanvasElement {
+export function canvasFromRaster(raster: Raster): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = raster.width;
   canvas.height = raster.height;
