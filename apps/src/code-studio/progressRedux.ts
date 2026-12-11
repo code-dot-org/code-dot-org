@@ -381,8 +381,8 @@ export function navigateToLevelId(levelId: string): ProgressThunkAction {
       Lab2ProgressTimer.getInstance().resetMilestoneTimer();
     } else {
       if (currentLevel?.usesLab2) {
-        // Save first: while the project has unsaved changes, the browser
-        // asks the student to confirm leaving the page.
+        // Save first, so the page's beforeunload listener finds nothing unsaved
+        // and the browser does not ask the student to confirm leaving.
         await Lab2Registry.getInstance().getProjectManager()?.flushSave();
       }
       const url = getBubbleUrl(newLevel.path, undefined, undefined, true);
