@@ -2,10 +2,10 @@ require 'csv'
 
 class AilabDatasetsController < ApplicationController
   # Students load the files of a stored dataset, so `csv` and `metadata` need no sign-in.
-  before_action :authenticate_user!, only: [:new, :create]
-  before_action :require_levelbuilder_mode, only: [:new, :create]
-  authorize_resource class: false, only: [:new, :create]
-  before_action :require_stored_dataset, only: [:csv, :metadata]
+  before_action :authenticate_user!, only: [:new, :create, :edit]
+  before_action :require_levelbuilder_mode, only: [:new, :create, :edit]
+  authorize_resource class: false, only: [:new, :create, :edit]
+  before_action :require_stored_dataset, only: [:edit, :csv, :metadata]
 
   # The files go into the repository, so a very large upload is refused.
   MAX_CSV_BYTES = 5.megabytes
@@ -13,7 +13,14 @@ class AilabDatasetsController < ApplicationController
 
   # GET /ailab_datasets/new
   def new
-    @datasets = AilabDatasets.all.map {|dataset| dataset.slice('id', 'name')}
+    @datasets = dataset_names
+  end
+
+  # GET /ailab_datasets/:id/edit
+  def edit
+    @datasets = dataset_names
+    @saved_dataset = AilabDatasets.stored(params[:id])
+    render :new
   end
 
   # POST /ailab_datasets
@@ -40,6 +47,10 @@ class AilabDatasetsController < ApplicationController
   # GET /ailab_datasets/:id/metadata
   def metadata
     send_dataset_file AilabDatasets.metadata_file(params[:id]), 'application/json'
+  end
+
+  private def dataset_names
+    AilabDatasets.all.map {|dataset| dataset.slice('id', 'name')}
   end
 
   private def send_dataset_file(file, type)
