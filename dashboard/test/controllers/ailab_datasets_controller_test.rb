@@ -54,8 +54,8 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
   test "create rejects parameters that are not a dataset" do
     sign_in create(:levelbuilder)
     {
-      {id: 'my birds', metadata: '{"name": "my birds"}'} => 'ID: use only letters, numbers, hyphens and underscores, other than "manifest"',
-      {id: 'Manifest', metadata: '{"name": "Manifest"}'} => 'ID: use only letters, numbers, hyphens and underscores, other than "manifest"',
+      {id: 'my birds', metadata: '{"name": "my birds", "card": {}}'} => 'ID: use only letters, numbers, hyphens and underscores, other than "manifest"',
+      {id: 'Manifest', metadata: '{"name": "Manifest", "card": {}}'} => 'ID: use only letters, numbers, hyphens and underscores, other than "manifest"',
       {name: ' '} => 'Name: must not be blank',
       {row_count: '1'} => 'Row count: must be 2 or more',
       {csv: 'Name,Legs'} => 'CSV: must be a file',
@@ -64,9 +64,11 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
       {metadata: '{"name": "birds"'} => 'Metadata: is not valid JSON',
       {metadata: '["birds"]'} => 'Metadata: must be a JSON object',
       {metadata: '{"name": "ants"}'} => 'Metadata: the name "ants" is not the dataset ID',
-      {metadata: '{"name": "birds", "fields": [{"id": "Name"}, {"id": "Wings"}]}'} => 'Metadata: the CSV has no column "Wings"',
+      {metadata: '{"name": "birds", "card": {}, "fields": [{"id": "Name"}, {"id": "Wings"}]}'} => 'Metadata: the CSV has no column "Wings"',
       {metadata: '{"name": "birds", "fields": [null]}'} => 'Metadata: fields must be a list of objects',
       {metadata: '{"name": "birds", "fields": "Name"}'} => 'Metadata: fields must be a list of objects',
+      {metadata: '{"name": "birds"}'} => 'Metadata: card must be an object',
+      {metadata: '{"name": "birds", "card": "A test"}'} => 'Metadata: card must be an object',
     }.each do |changes, error|
       post '/ailab_datasets', params: dataset_params(**changes)
       assert_response :unprocessable_entity, changes.to_s
@@ -83,7 +85,7 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
 
   test "create accepts metadata with null fields" do
     sign_in create(:levelbuilder)
-    post '/ailab_datasets', params: dataset_params(metadata: '{"name": "birds", "fields": null}')
+    post '/ailab_datasets', params: dataset_params(metadata: '{"name": "birds", "card": {}, "fields": null}')
     assert_response :success
   end
 
@@ -106,6 +108,34 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     get '/ailab_datasets/zoo/metadata'
     assert_response :not_found
+  end
+
+  test "new gives the wizard the ID and name of every dataset and the CSV size limit" do
+    AilabDatasets.save(id: 'birds', name: 'Birds', is_toy: false, row_count: 2, csv: CSV, metadata: METADATA)
+    sign_in create(:levelbuilder)
+    get '/ailab_datasets/new'
+    assert_response :success
+
+    script = css_select('script[data-datasets]').first
+    datasets = JSON.parse(script['data-datasets'])
+    assert_includes datasets, {'id' => 'birds', 'name' => 'Birds'}
+    assert_equal AilabDatasets.all.length, datasets.length
+    assert(datasets.all? {|dataset| dataset.keys == %w[id name]})
+    assert_equal AilabDatasetsController::MAX_CSV_BYTES, JSON.parse(script['data-maxcsvbytes'])
+  end
+
+  test "new requires a levelbuilder in levelbuilder mode" do
+    get '/ailab_datasets/new'
+    assert_redirected_to '/users/sign_in'
+
+    sign_in create(:teacher)
+    get '/ailab_datasets/new'
+    assert_response :forbidden
+
+    sign_in create(:levelbuilder)
+    Rails.application.config.stubs(:levelbuilder_mode).returns(false)
+    get '/ailab_datasets/new'
+    assert_response :forbidden
   end
 
   private def upload(text)

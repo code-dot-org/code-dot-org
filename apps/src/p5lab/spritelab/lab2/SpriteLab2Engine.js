@@ -2,7 +2,7 @@ import * as BlocklyCore from 'blockly/core';
 
 import BlocklyModeErrorHandler from '@cdo/apps/BlocklyModeErrorHandler';
 import {injectErrorHandler} from '@cdo/apps/lib/util/javascriptMode';
-import {APP_HEIGHT, APP_WIDTH} from '@cdo/apps/p5lab/constants';
+import {APP_HEIGHT, APP_WIDTH, BubbleType} from '@cdo/apps/p5lab/constants';
 import {
   isLoadFromSourceSettled,
   setRetainBlobsOnLoad,
@@ -90,7 +90,8 @@ import {
   stopSoundEffects,
   synthPresetOf,
 } from './soundEffects';
-import {drawSpeechBubble} from './speechBubble';
+import {drawSpeechBubble, spokenBubble} from './speechBubble';
+import {imageSpokenName} from './views/images/projectImages';
 import {cellSize, DEFAULT_SCENE_GRID_SIZE} from './world';
 
 // A burst from the player starts at its take-off spot this many frames
@@ -534,6 +535,11 @@ export default class SpriteLab2Engine extends SpriteLab {
       this.burstParticles(count, look, spriteArg);
     this.title_ = null;
     library.commands.showTitle = text => {
+      // A title in a repeating event is reported once, not every frame.
+      const shown = this.title_;
+      if (!(shown && shown.text === String(text)) && this.onSpeech) {
+        this.onSpeech(String(text));
+      }
       this.title_ = {
         text: String(text),
         until: library.getUnpausedWorldTime() + TITLE_SECONDS,
@@ -794,14 +800,30 @@ export default class SpriteLab2Engine extends SpriteLab {
       );
     // A say block in a repeating event re-adds its bubble every frame, so
     // only a change in what the sprite says is reported.
+    // The speaker is named as the Images tab names its picture.
+    const speakerName = sprite => {
+      const label = sprite.getAnimationLabel?.();
+      const props =
+        label &&
+        Object.values(getStore().getState().animationList.propsByKey).find(
+          image => image?.name === label
+        );
+      return props ? imageSpokenName(props) : label;
+    };
     const addSpeechBubble = library.addSpeechBubble;
-    library.addSpeechBubble = function (sprite, text) {
+    library.addSpeechBubble = function (sprite, text, seconds, bubbleType) {
+      const type = bubbleType || BubbleType.SAY;
       const repeated = this.speechBubbles.some(
-        bubble => bubble.sprite === sprite && bubble.text === text
+        bubble =>
+          bubble.sprite === sprite &&
+          bubble.text === text &&
+          (bubble.bubbleType || BubbleType.SAY) === type
       );
       const id = addSpeechBubble.apply(this, arguments);
       if (!repeated && engine.onSpeech) {
-        engine.onSpeech(String(text));
+        engine.onSpeech(
+          spokenBubble(speakerName(sprite), String(text), bubbleType)
+        );
       }
       return id;
     };

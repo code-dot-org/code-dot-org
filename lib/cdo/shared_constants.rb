@@ -904,6 +904,11 @@ module SharedConstants
     SPRITELAB_ASK_AI: "spritelab-ask-ai",
   }
 
+  # Prompts the adaptive shell may fetch; AdaptivePromptsController maps each to a Langfuse prompt.
+  ADAPTIVE_PROMPT_KEYS = {
+    STEP_INSTRUCTIONS: "step-instructions",
+  }.freeze
+
   AI_CHAT_READ_TIMEOUTS = {
     AI_CHAT_CLIENT_TYPES[:AI_CHAT_LAB] => 30,
     AI_CHAT_CLIENT_TYPES[:AI_TUTOR] => 30,
@@ -1105,15 +1110,27 @@ module SharedConstants
 
     # === WEATHER & CLIMATE ===
     # SECURITY: Weather APIs are generally reliable and well-maintained
-    'api.open-meteo.com',          # Weather data - Public API
-    'api.weather.gov',             # US National Weather Service - Public API
-    'api.weatherapi.com',          # Weather data - API key required 🔑
-    'api.openweathermap.org',      # Weather data - API key required 🔑
-    'api.waqi.info',               # Air quality data - API key required 🔑
-    'dataservice.accuweather.com', # Weather data - API key required 🔑
-    'data.weather.gov.hk',         # Hong Kong weather
-    'opendataapi.dmi.dk',          # Danish Meteorological Institute - Public API
-    'noaa.gov',                    # Weather/climate data - API key required 🔑
+    'api.open-meteo.com',                     # Weather data - Public API
+    'air-quality-api.open-meteo.com',         # Air quality forecasts - Public API
+    'archive-api.open-meteo.com',             # Historical weather - Public API
+    'climate-api.open-meteo.com',             # Climate projections - Public API
+    'ensemble-api.open-meteo.com',            # Ensemble forecasts - Public API
+    'flood-api.open-meteo.com',               # River discharge forecasts - Public API
+    'geocoding-api.open-meteo.com',           # Place name lookup - Public API
+    'historical-forecast-api.open-meteo.com', # Archived past forecasts - Public API
+    'marine-api.open-meteo.com',              # Ocean wave forecasts - Public API
+    'previous-runs-api.open-meteo.com',       # Earlier model runs - Public API
+    'satellite-api.open-meteo.com',           # Solar radiation - Public API
+    'seasonal-api.open-meteo.com',            # Seasonal forecasts - Public API
+    'single-runs-api.open-meteo.com',         # Archived single model run data - Public API
+    'api.weather.gov',                        # US National Weather Service - Public API
+    'api.weatherapi.com',                     # Weather data - API key required 🔑
+    'api.openweathermap.org',                 # Weather data - API key required 🔑
+    'api.waqi.info',                          # Air quality data - API key required 🔑
+    'dataservice.accuweather.com',            # Weather data - API key required 🔑
+    'data.weather.gov.hk',                    # Hong Kong weather
+    'opendataapi.dmi.dk',                     # Danish Meteorological Institute - Public API
+    'noaa.gov',                               # Weather/climate data - API key required 🔑
 
     # === PLACES & GEOGRAPHY ===
     # SECURITY: Geographic APIs are generally safe for educational use

@@ -13,6 +13,8 @@ import {
   imageKindPhrase,
 } from '@cdo/apps/p5lab/spritelab/lab2/ai/images/types';
 
+import styles from './images-tab.module.scss';
+
 export type NewImageKind = ImageKind;
 
 const sameKind = (a: NewImageKind, b: NewImageKind) =>
@@ -71,6 +73,7 @@ const ImageKindMenu: React.FunctionComponent<ImageKindMenuProps> = ({
     {NEW_KINDS.map(({label, iconName, kind}) => (
       <MuiMenuItem
         key={label}
+        className={styles.kindMenuItem}
         disabled={!!onlyKind && !sameKind(kind, onlyKind)}
         aria-label={
           action

@@ -2,14 +2,19 @@ require 'csv'
 
 class AilabDatasetsController < ApplicationController
   # Students load the files of a stored dataset, so `csv` and `metadata` need no sign-in.
-  before_action :authenticate_user!, only: [:create]
-  before_action :require_levelbuilder_mode, only: [:create]
-  authorize_resource class: false, only: [:create]
+  before_action :authenticate_user!, only: [:new, :create]
+  before_action :require_levelbuilder_mode, only: [:new, :create]
+  authorize_resource class: false, only: [:new, :create]
   before_action :require_stored_dataset, only: [:csv, :metadata]
 
   # The files go into the repository, so a very large upload is refused.
   MAX_CSV_BYTES = 5.megabytes
   MIN_ROW_COUNT = 2
+
+  # GET /ailab_datasets/new
+  def new
+    @datasets = AilabDatasets.all.map {|dataset| dataset.slice('id', 'name')}
+  end
 
   # POST /ailab_datasets
   def create
@@ -66,6 +71,7 @@ class AilabDatasetsController < ApplicationController
     return ['Metadata: must be a JSON object'] unless parsed_metadata.is_a?(Hash)
     return ["Metadata: the name #{parsed_metadata['name'].inspect} is not the dataset ID"] unless parsed_metadata['name'] == params[:id]
     return ['Metadata: fields must be a list of objects'] unless metadata_fields.is_a?(Array) && metadata_fields.all?(Hash)
+    return ['Metadata: card must be an object'] unless parsed_metadata['card'].is_a?(Hash)
     []
   rescue JSON::ParserError
     ['Metadata: is not valid JSON']

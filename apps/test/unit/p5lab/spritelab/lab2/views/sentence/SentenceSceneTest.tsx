@@ -66,7 +66,12 @@ const layout = (parts: SentenceSceneParts) => (
       {parts.animatedChoice}
       {parts.error}
       {parts.rating.offered && (
-        <div role="group" aria-label="How did the AI do?">
+        <div
+          ref={parts.rating.ref}
+          tabIndex={-1}
+          role="group"
+          aria-label="How did the AI do?"
+        >
           <button type="button" onClick={() => parts.rating.judge('up')}>
             Good
           </button>
@@ -128,6 +133,28 @@ const pendingGeneration = () => {
   );
   return (value: typeof RESULT) => finish(value);
 };
+
+// A host that rebuilds the panel when `key` changes, as the paint tools do
+// when they close and reopen.
+const remountingScene = (key: number) => (
+  <ThemeProvider>
+    <SentenceScene
+      imageType="sprite"
+      onKeep={onKeep}
+      layout={parts => (
+        <div>
+          <button type="button">Elsewhere</button>
+          <section
+            key={key}
+            ref={parts.panelRef}
+            tabIndex={-1}
+            aria-label="Make your picture"
+          />
+        </div>
+      )}
+    />
+  </ThemeProvider>
+);
 
 // Presses Generate and lets the picture land.
 const generate = async () => {
@@ -288,6 +315,31 @@ describe('SentenceScene', () => {
     });
     expect(onKeep).toHaveBeenCalledTimes(2);
     expect(onKeep.mock.calls[1][0].generation.verdict).toBe('up');
+  });
+
+  it('moves focus to the rating question when a picture lands', async () => {
+    generateCharacterSet.mockResolvedValue(RESULT);
+    renderScene();
+    pickCreature();
+    await generate();
+    expect(
+      screen.getByRole('group', {name: 'How did the AI do?'})
+    ).toHaveFocus();
+  });
+
+  it('keeps focus on the panel when the host rebuilds it', () => {
+    const {rerender} = render(remountingScene(0));
+    act(() => screen.getByRole('region').focus());
+    rerender(remountingScene(1));
+    expect(screen.getByRole('region')).toHaveFocus();
+  });
+
+  it('leaves focus alone when the host rebuilds an unfocused panel', () => {
+    const {rerender} = render(remountingScene(0));
+    const elsewhere = screen.getByRole('button', {name: 'Elsewhere'});
+    act(() => elsewhere.focus());
+    rerender(remountingScene(1));
+    expect(elsewhere).toHaveFocus();
   });
 
   it('puts the rating away unanswered on Dismiss, until the next picture', async () => {
