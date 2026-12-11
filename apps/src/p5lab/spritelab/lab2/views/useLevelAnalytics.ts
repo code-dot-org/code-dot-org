@@ -6,6 +6,7 @@ import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
+import {rememberProjectCookie} from './images/reportUploadFailure';
 import {ARROW_AND_SPACE_KEYS} from './playBar';
 
 /** Where the student is: a unit level, the unit's free play level, or a
@@ -82,6 +83,9 @@ export default function useLevelAnalytics(
     analyticsReporter.setProjectProperty('labContext', labContext);
     return () => analyticsReporter.setProjectProperty('labContext', undefined);
   }, [labContext]);
+
+  // Lab2 sets `levelProperties` once the level's project has loaded.
+  useEffect(rememberProjectCookie, [levelProperties.id]);
 
   const send = useCallback(
     (eventName: string, payload: Record<string, unknown>, value?: string) => {
