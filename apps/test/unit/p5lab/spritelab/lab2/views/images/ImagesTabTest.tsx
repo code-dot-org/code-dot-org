@@ -90,7 +90,7 @@ jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/sentence/SentenceScene', () => {
           mode: generating ? 'generating' : 'edit',
           busy: generating,
           complete: false,
-          panelRef: {current: null},
+          panelRef: jest.fn(),
           frame: generating ? <span>spinner</span> : null,
           frameFilled: false,
           behindTheScenes: null,
@@ -101,6 +101,7 @@ jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/sentence/SentenceScene', () => {
           error: null,
           tip: null,
           rating: {
+            ref: jest.fn(),
             offered: false,
             required: false,
             verdict: null,
@@ -1010,6 +1011,7 @@ describe('ImagesTab', () => {
       frameFilled: true,
       frame: <span>scene copy</span>,
       rating: {
+        ref: jest.fn(),
         offered: true,
         required: false,
         verdict: null,
@@ -1038,6 +1040,7 @@ describe('ImagesTab', () => {
 
   it('holds Edit this image until a required rating has been given', () => {
     const rating = {
+      ref: jest.fn(),
       offered: true,
       required: true,
       verdict: null,

@@ -16,7 +16,7 @@ const parts = (over: Partial<SentenceSceneParts> = {}): SentenceSceneParts => ({
   mode: 'edit',
   busy: false,
   complete: true,
-  panelRef: {current: null},
+  panelRef: jest.fn(),
   frame: null,
   frameFilled: false,
   behindTheScenes: null,
@@ -27,6 +27,7 @@ const parts = (over: Partial<SentenceSceneParts> = {}): SentenceSceneParts => ({
   error: null,
   tip: null,
   rating: {
+    ref: jest.fn(),
     offered: false,
     required: false,
     verdict: null,
