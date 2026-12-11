@@ -192,7 +192,7 @@ def install() -> None:
 CHECK_HINTS = {
     401: "The gateway does not accept this key. Is SIGNING_KEY the private half of the public key in the gateway's config?",
     429: "The gateway's rate limit was hit. Wait a minute and try again.",
-    500: "The gateway accepted the token but the model call failed. Does the stored provider key arize-ai-tutor exist in Cloudflare AI Gateway?",
+    500: "The gateway accepted the token but its call to the model provider failed. The gateway's Sentry project (ai-gateway) has the provider's error.",
 }
 
 
