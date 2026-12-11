@@ -630,6 +630,9 @@ P5Wrapper.prototype.preloadSpriteImages = function (
   if (!this.preloadedSprites) {
     this.preloadedSprites = {};
   }
+  // resetExecution() nulls this.p5 on teardown (e.g. navigating to another
+  // level), but image loads started here complete after that.
+  const p5 = this.p5;
   this.preloadSpriteImages_ = Promise.all(
     animationList.orderedKeys.map(key => {
       const props = animationList.propsByKey[key];
@@ -643,6 +646,10 @@ P5Wrapper.prototype.preloadSpriteImages = function (
         this.p5.loadImage(
           props.dataURI,
           image => {
+            if (this.p5 !== p5) {
+              resolve();
+              return;
+            }
             const asSheet =
               multiFrame && props.frameCount > 1 && props.frameSize;
             const loaded = asSheet
@@ -661,9 +668,12 @@ P5Wrapper.prototype.preloadSpriteImages = function (
     })
   );
 
-  return this.preloadSpriteImages_.then(
-    () => (this.p5._predefinedSpriteAnimations = this.preloadedSprites)
-  );
+  return this.preloadSpriteImages_.then(() => {
+    if (this.p5 !== p5) {
+      return;
+    }
+    return (this.p5._predefinedSpriteAnimations = this.preloadedSprites);
+  });
 };
 
 P5Wrapper.prototype.animationFromSheet_ = function (image, props) {
