@@ -16,7 +16,11 @@ import {
   FreeResponseQuestion,
   MultipleChoiceDiagnosticQuestion,
   QuestionsStep as QuestionsStepContent,
+  ScaleQuestion as ScaleQuestionContent,
 } from '../../types';
+import {usePathwayContext} from '../PathwayContext';
+
+import ScaleQuestion, {scaleStartValue} from './ScaleQuestion';
 
 import styles from './stepPlayer.module.scss';
 
@@ -37,6 +41,7 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
   onSaveAnswers,
   onComplete,
 }) => {
+  const {isReadonly} = usePathwayContext();
   const {questions} = step;
   const [index, setIndex] = useState(0);
   const question = questions[index];
@@ -64,6 +69,16 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
     return restored;
   });
 
+  // Scale value per question: the saved answer, else the authored start.
+  const [scaleAnswers, setScaleAnswers] = useState(() => {
+    const restored: {[questionId: number]: number | undefined} = {};
+    for (const q of questions) {
+      if (q.type !== 'scale') continue;
+      restored[q.id] = answers[q.id]?.at(-1)?.value ?? scaleStartValue(q);
+    }
+    return restored;
+  });
+
   const selectedChoiceId =
     question?.type === 'MultipleChoiceQuestion'
       ? selectedChoiceIds[question.id] ?? null
@@ -78,6 +93,9 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
     question?.type === 'freeResponse'
       ? freeResponseTexts[question.id] ?? ''
       : '';
+
+  const scaleValue =
+    question?.type === 'scale' ? scaleAnswers[question.id] : undefined;
 
   const [feedback, setFeedback] = useState<'correct' | 'incorrect'>();
 
@@ -112,7 +130,14 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
 
   const isAdvancing = feedback === 'correct';
 
+  const goBack = () => {
+    if (isAdvancing || completedRef.current || index === 0) return;
+    setFeedback(undefined);
+    setIndex(index - 1);
+  };
+
   const handleSubmit = () => {
+    if (isReadonly) return;
     if (isAdvancing || completedRef.current || !question) return;
 
     if (question.type === 'MultipleChoiceQuestion') {
@@ -150,15 +175,22 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
       if (!freeResponseText.trim()) return;
       onSaveAnswers(question.id, [{answerId: '', text: freeResponseText}]);
       advance();
+    } else if (question.type === 'scale') {
+      if (scaleValue === undefined) return;
+      onSaveAnswers(question.id, [{answerId: '', value: scaleValue}]);
+      advance();
     }
   };
 
-  const isDisabled =
-    question?.type === 'MultipleChoiceQuestion'
-      ? !selectedChoiceId || (isOtherPicked && !otherText.trim())
-      : question?.type === 'freeResponse'
-      ? !freeResponseText.trim()
-      : true;
+  const isDisabled = isReadonly
+    ? true
+    : question?.type === 'MultipleChoiceQuestion'
+    ? !selectedChoiceId || (isOtherPicked && !otherText.trim())
+    : question?.type === 'freeResponse'
+    ? !freeResponseText.trim()
+    : question?.type === 'scale'
+    ? scaleValue === undefined
+    : true;
 
   const questionLabel =
     questions.length > 1
@@ -166,8 +198,26 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
       : undefined;
 
   const renderQuestion = (
-    q: MultipleChoiceDiagnosticQuestion | FreeResponseQuestion
+    q:
+      | MultipleChoiceDiagnosticQuestion
+      | FreeResponseQuestion
+      | ScaleQuestionContent
   ) => {
+    if (q.type === 'scale') {
+      return (
+        <ScaleQuestion
+          key={q.id}
+          headingRef={questionHeadingRef}
+          question={q}
+          questionLabel={questionLabel}
+          value={scaleAnswers[q.id]}
+          disabled={isReadonly}
+          onChange={value =>
+            setScaleAnswers(prev => ({...prev, [q.id]: value}))
+          }
+        />
+      );
+    }
     if (q.type === 'MultipleChoiceQuestion') {
       return (
         <MultiChoiceQuestionContainer
@@ -241,11 +291,22 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
           <MuiTypography variant="body2">{step.description}</MuiTypography>
         )}
       </div>
-      {question &&
-        renderQuestion(
-          question as MultipleChoiceDiagnosticQuestion | FreeResponseQuestion
-        )}
+      {question && renderQuestion(question)}
       <div className={styles.questionsActions}>
+        {index > 0 && (
+          <MuiButton
+            className={styles.questionsBack}
+            variant="outlined"
+            color="secondary"
+            size="medium"
+            type="button"
+            startIcon={<FontAwesomeV6Icon iconName="arrow-left" />}
+            aria-disabled={isAdvancing}
+            onClick={goBack}
+          >
+            Back
+          </MuiButton>
+        )}
         <MuiTypography
           variant="body2"
           role="status"
@@ -275,6 +336,18 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
         >
           {isLastQuestion ? 'Submit' : 'Next'}
         </MuiButton>
+        {isReadonly && (
+          <MuiButton
+            variant="contained"
+            color="primary"
+            size="medium"
+            type="button"
+            endIcon={<FontAwesomeV6Icon iconName="arrow-right" />}
+            onClick={advance}
+          >
+            Continue
+          </MuiButton>
+        )}
       </div>
     </div>
   );

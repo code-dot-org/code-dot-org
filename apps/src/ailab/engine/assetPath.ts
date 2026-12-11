@@ -15,6 +15,10 @@ export const setAssetPath = (path: string): void => {
 // relative to the host page.
 export const getAssetPath = (): string => assetPath;
 
+// The server gives saved datasets URLs; bundled datasets have paths under the asset path.
+export const datasetFileUrl = (path: string): string =>
+  path.startsWith('/') ? path : getAssetPath() + path;
+
 // Runtime URL for a bundled UI image. The host serves the `images/` tree
 // (emitted to `dist/assets/images/`) under the same base as the datasets.
 export const imageUrl = (relativePath: string): string =>

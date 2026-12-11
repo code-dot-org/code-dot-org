@@ -1,10 +1,13 @@
 // Markup shared by every rendering of the sentence.
 
-import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+import FontAwesomeV6Icon, {
+  kitIcons,
+} from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import classNames from 'classnames';
 import React from 'react';
 
-import {Sentence, Word} from './sentences';
+import {translateWord} from './sentenceLocalization';
+import {Sentence, Slot, Word} from './sentences';
 import {hueFor} from './wordHues';
 
 import styles from './word-menus.module.scss';
@@ -25,8 +28,13 @@ export function hueClass(sentence: Sentence, slotId: string): string {
   return styles[`hue_${hueFor(sentence, slotId)}`];
 }
 
-/** A word's icon, or its color as a dot, then the word. */
-export const WordText: React.FunctionComponent<{word: Word}> = ({word}) => (
+/** A word's icon, or its color as a dot, then the word in the current
+    language. */
+export const WordText: React.FunctionComponent<{
+  word: Word;
+  /** The word's slot, whose heading gives the translation its context. */
+  slot?: Pick<Slot, 'heading' | 'label'>;
+}> = ({word, slot}) => (
   <>
     {word.color ? (
       <span
@@ -38,12 +46,13 @@ export const WordText: React.FunctionComponent<{word: Word}> = ({word}) => (
       word.icon && (
         <FontAwesomeV6Icon
           iconName={word.icon}
+          iconFamily={kitIcons.has(word.icon) ? 'kit' : undefined}
           className={styles.wordIcon}
           aria-hidden
         />
       )
     )}
-    {word.text}
+    {translateWord(word, slot)}
   </>
 );
 

@@ -6,11 +6,11 @@ require 'cdo/aws/metrics'
 class AdaptiveTracesController < ApplicationController
   before_action :authenticate_user!
 
-  TRACE_NAMES = %w[adaptive-instructions adaptive-validation adaptive-project].freeze
+  TRACE_NAMES = %w[adaptive-instructions adaptive-validation adaptive-effort adaptive-project].freeze
   OUTCOMES = %w[success schema_mismatch error].freeze
   # Unknown metadata keys are dropped rather than refused, so a client ahead of
   # or behind this list still gets its trace recorded.
-  METADATA_KEYS = %w[pathwayId checkpointId stepId scriptId inputsHash promptVersion responseId workAt instructionsTraceId].freeze
+  METADATA_KEYS = %w[pathwayId checkpointId stepId scriptId inputsHash promptVersion responseId workAt instructionsTraceId replies].freeze
   USAGE_KEYS = %w[input output total].freeze
   TRACE_ID_FORMAT = /\A\h{32}\z/
   # The prompt carries the student's project source; longer text is cut, not refused.
@@ -30,6 +30,7 @@ class AdaptiveTracesController < ApplicationController
     return render status: :bad_request, json: {error: error} if error
 
     metadata = metadata_from(body['metadata'])
+    prompt = langfuse_prompt_from(body['langfusePrompt'])
     LangfuseHelper.trace_adaptive_generation(
       trace_id: body['traceId'],
       trace_name: body['traceName'],
@@ -44,8 +45,18 @@ class AdaptiveTracesController < ApplicationController
       session_id: session_id(metadata[:script_id], body['levelId']),
       start_time: Time.at(body['startedAt'] / 1000.0),
       end_time: Time.at(body['endedAt'] / 1000.0),
+      prompt_name: prompt&.fetch(:name),
+      prompt_version: prompt&.fetch(:version),
     )
     render json: {traceId: body['traceId']}
+  end
+
+  private def langfuse_prompt_from(prompt)
+    return nil unless prompt.is_a?(Hash)
+    name, version = prompt.values_at('name', 'version')
+    return nil unless AdaptivePromptsController::PROMPTS.value?(name)
+    return nil unless version.is_a?(Integer) && version > 0
+    {name: name, version: version}
   end
 
   # A refusal means the student got the shell without its AI parts.

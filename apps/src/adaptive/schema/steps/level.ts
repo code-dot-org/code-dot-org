@@ -24,7 +24,7 @@ export const levelPropertiesSchema = z
   .transform((value): LevelProperties => coerceStringBooleans(value));
 
 /**
- * How a project step's work is judged: the work done in the step is checked
+ * How a level step's work is judged: the work done in the step is checked
  * against `condition` for a pass, and rated on the skill in `measures` using
  * that skill's evidence levels.
  */
@@ -69,7 +69,7 @@ export const levelStepSourceSchema = stepBaseSchema.extend({
    * flag must not. Absent for sandboxes.
    */
   project: z.literal(true).optional(),
-  /** How the student's work on this step is judged. Only on project steps. */
+  /** How the student's work is judged, on project and practice steps alike. */
   validation: validationSchema.optional(),
 });
 

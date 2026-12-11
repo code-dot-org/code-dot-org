@@ -33,6 +33,11 @@ class Adaptive < Level
 
   PROJECT_STEP_ID = 'project'.freeze
 
+  AI_METRIC_NOTIFICATION_TYPES = {
+    'aiTutorVersionActionAccept' => 'accepted',
+    'aiTutorVersionActionReject' => 'rejected',
+  }.freeze
+
   # What a level made with only a name points at, until the author picks
   # content in the editor.
   DEFAULT_ADAPTIVE_ID = 'sample'.freeze
@@ -77,7 +82,7 @@ class Adaptive < Level
   # Level step id => Level, leaving out steps whose level does not exist.
   def step_levels
     names = step_level_names
-    levels = Level.where(name: names.values.uniq).index_by(&:name)
+    levels = lab2_levels(names.values)
     names.filter_map {|step_id, name| [step_id, levels[name]] if levels[name]}.to_h
   end
 
@@ -91,8 +96,27 @@ class Adaptive < Level
     {'steps' => steps}
   end
 
+  # How many of the tutor's proposed changes the user accepted and rejected
+  # in this pathway's level steps in one unit, as their chats logged them.
+  def ai_metrics(user_id:, script_id:)
+    type = Arel.sql("aichat_event->>'$.notificationType'")
+    counts = AichatEvent.
+      where(user_id: user_id, script_id: script_id, level_id: step_levels.values.map(&:id).uniq).
+      where("#{type} IN (?)", AI_METRIC_NOTIFICATION_TYPES.keys).
+      group(type).
+      count
+    AI_METRIC_NOTIFICATION_TYPES.to_h {|notification_type, key| [key, counts[notification_type] || 0]}
+  end
+
   def sharing_levels
     Adaptive.order(:name).select {|level| level.adaptive_id == adaptive_id}
+  end
+
+  # The level whose channel is each student's pathway project.
+  def pathway_template_level_name
+    project = content&.dig('project')
+    name = project.is_a?(Hash) ? project['templateLevel'] : nil
+    name.is_a?(String) ? name : nil
   end
 
   def summarize_for_lab2_properties(script, script_level = nil, current_user = nil, unit_group_unit: nil)
@@ -115,10 +139,11 @@ class Adaptive < Level
   # A copy of `pathway` with each referenced level's properties (inlined under
   # `levelProperties`) and each referenced video's URLs (inlined as `src`,
   # `download`, `thumbnail`) resolved. The cached pathway is not touched.
-  # Unknown level names pass through unresolved so the client can report them.
+  # Unknown level names, and levels that do not run on Lab2, pass through
+  # unresolved so the client can report them.
   private def with_level_properties(pathway)
     names = [pathway.dig('project', 'templateLevel'), *level_steps(pathway).map {|step| step['level']}]
-    levels = Level.where(name: names.compact.uniq).index_by(&:name)
+    levels = lab2_levels(names)
 
     video_keys = video_steps(pathway).filter_map {|step| step['videoKey']}.uniq
     videos = Video.where(key: video_keys).index_by(&:key)
@@ -195,6 +220,12 @@ class Adaptive < Level
 
   private def level_steps(pathway)
     steps(pathway).select {|step| level_step?(step)}
+  end
+
+  # The named levels the step player can play, by name. A classic level
+  # (one that does not run on Lab2) is left out, as if it were unknown.
+  private def lab2_levels(names)
+    Level.where(name: names.compact.uniq).select(&:uses_lab2?).index_by(&:name)
   end
 
   private def video_steps(pathway)

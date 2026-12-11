@@ -15,6 +15,11 @@ jest.mock('@cdo/apps/util/HttpClient', () => ({
   default: {post: jest.fn(), put: jest.fn()},
 }));
 
+jest.mock('@code-dot-org/lesson-deep-dive', () => ({
+  ...jest.requireActual('@code-dot-org/lesson-deep-dive'),
+  VideoCanvas: jest.requireActual('../../../../util/stubVideoCanvas').default,
+}));
+
 const mockTranscribeAudio = jest.fn();
 
 jest.mock('@cdo/apps/aichat/api/client', () => ({
@@ -22,16 +27,11 @@ jest.mock('@cdo/apps/aichat/api/client', () => ({
   getClientApi: jest.fn(async () => ({transcribeAudio: mockTranscribeAudio})),
 }));
 
-// See the stub for what it reproduces of the real canvas, and why.
-jest.mock(
-  '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/VideoCanvas',
-  () => jest.requireActual('../../../../util/stubVideoCanvas')
-);
-
 const post = HttpClient.post as jest.Mock;
 const put = HttpClient.put as jest.Mock;
 const createdResponse = {
   id: 7,
+  attempt_number: 1,
   challenge_id: 5,
   user_id: 1,
   student_text: null,
@@ -62,7 +62,7 @@ const recordVideo = async () => {
 const VideoHarness: FC<{
   submitCallback: React.Dispatch<React.SetStateAction<boolean>>;
 }> = ({submitCallback}) => {
-  const submitRef = useRef<(() => Promise<boolean>) | null>(null);
+  const submitRef = useRef<(() => Promise<number | null>) | null>(null);
   const resetRef = useRef<(() => void) | null>(null);
   const [canSubmit, setCanSubmit] = useState(false);
   const [isRecording, setIsRecording] = useState(false);

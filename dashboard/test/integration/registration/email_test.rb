@@ -57,6 +57,34 @@ module RegistrationsControllerTests
       created_user&.destroy!
     end
 
+    context "when two browsers begin sign-up with the same email" do
+      let(:email) {Faker::Internet.unique.email}
+      let(:other_browser) {open_second_browser}
+
+      before do
+        post '/users/begin_sign_up', params: begin_sign_up_params(email, 'firstpassword')
+        other_browser.post '/users/begin_sign_up', params: begin_sign_up_params(email, 'otherpassword')
+      end
+
+      it "keeps each sign-up separate" do
+        _(other_browser.response).must_be :successful?
+
+        finish_email_sign_up(User::TYPE_STUDENT, email)
+
+        created_user = User.find signed_in_user_id
+        _(created_user.valid_password?('firstpassword')).must_equal true
+        _(created_user.valid_password?('otherpassword')).must_equal false
+      ensure
+        created_user&.destroy!
+      end
+
+      it "stays in progress when the other browser cancels" do
+        other_browser.get '/users/cancel'
+
+        _(PartialRegistration.in_progress?(session)).must_equal true
+      end
+    end
+
     describe "disallowed email domain" do
       let(:domain) {'testdomain.com'}
       let(:disallowed_domains) {{domain => {provider_exceptions: []}}}
@@ -81,6 +109,25 @@ module RegistrationsControllerTests
           /Emails from #{Regexp.escape(domain)} are not allowed to sign up with email and password\. Please use your LMS to sign in\./
         )
       end
+    end
+
+    # open_session does not inherit the host that the test setup gives the default session.
+    private def open_second_browser
+      open_session.tap do |browser|
+        browser.host! host
+        browser.https! if https?
+      end
+    end
+
+    private def begin_sign_up_params(email, password)
+      {
+        user: {
+          email: email,
+          password: password,
+          password_confirmation: password,
+          user_type: User::TYPE_STUDENT,
+        }
+      }
     end
 
     private def finish_email_sign_up(user_type, email)

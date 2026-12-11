@@ -1,12 +1,17 @@
 // Making a picture from a sentence of word chips: the words, the model's
 // run, the picture it made, and the rating. A host lays the parts out.
 
-import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import Toggle from '@code-dot-org/component-library/toggle';
 import {Typography as MuiTypography} from '@mui/material';
 import classNames from 'classnames';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 
+import Dots from '@cdo/apps/aiComponentLibrary/loadingAnimations/Dots';
+import {
+  MAX_LEAVING_MS,
+  useStopWhenResting,
+} from '@cdo/apps/aiComponentLibrary/loadingAnimations/useStopWhenResting';
+import {useLocalization} from '@cdo/apps/localization';
 import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import {generateCharacterSet} from '@cdo/apps/p5lab/spritelab/lab2/ai/images/characterSet';
@@ -14,7 +19,6 @@ import {bytesToDataURI} from '@cdo/apps/p5lab/spritelab/lab2/ai/images/encoding'
 import {
   CachedImage,
   findCachedImage,
-  sentencePath,
   ImageSource,
 } from '@cdo/apps/p5lab/spritelab/lab2/ai/images/imageCache';
 import {
@@ -33,6 +37,7 @@ import {
   CHARACTER_STRIP_FRAME_COUNT,
   stripCellOrigin,
 } from '@cdo/apps/p5lab/spritelab/lab2/characterAnimations';
+import {createUuid} from '@cdo/apps/utils';
 
 import AnimatedSheetPreview from '../AnimatedSheetPreview';
 import BehindTheScenes from '../images/teaching/BehindTheScenes';
@@ -41,6 +46,7 @@ import {LearningStory, storyFor} from '../images/teaching/useLearningStory';
 import StripFrame from '../StripFrame';
 
 import {FirstShowingOnly, PixelReveal, SparkleBurst} from './PixelReveal';
+import {displayTextFromImage} from './sentenceLocalization';
 import SentenceReadOnly from './SentenceReadOnly';
 import {
   Choices,
@@ -64,6 +70,7 @@ import styles from './sentence-scene.module.scss';
 const STYLE: ImageStyle = 'pixel';
 // The service's middle temperature.
 const TEMPERATURE = 1;
+const GENERATING_DOTS_WIDTH_PX = 48;
 // The verb shown in front of the sentence the student builds, so it reads
 // as an instruction: "Generate a cute cat."
 const SENTENCE_LEAD = 'Generate';
@@ -72,6 +79,25 @@ const SENTENCE_LEAD = 'Generate';
 export const MIN_CACHED_GENERATING_MS = 6000;
 
 export type Mode = 'edit' | 'generating' | 'result';
+
+// A component of its own, so that each generation starts with new dots:
+// once the dots have left they cannot come back.
+const GeneratingDots: React.FunctionComponent<{leaving: boolean}> = ({
+  leaving,
+}) => {
+  const {firstDotRef, stopping} = useStopWhenResting(
+    leaving ? 'ready' : 'thinking',
+    undefined,
+    MAX_LEAVING_MS
+  );
+  return (
+    <Dots
+      stopping={stopping}
+      firstDotRef={firstDotRef}
+      width={GENERATING_DOTS_WIDTH_PX}
+    />
+  );
+};
 
 interface GeneratedPicture {
   /** The result's filename, unique per generation. */
@@ -82,6 +108,8 @@ interface GeneratedPicture {
   prompt: string;
   /** The words as the model got them, for "Behind the scenes". */
   sent: SentPrompts;
+  /** Joins this picture's analytics events to the prompt event. */
+  generationId: string;
 }
 
 /** Settings from the Advanced popover: a typed prompt that replaces the
@@ -104,8 +132,8 @@ export interface SentenceSceneParts {
   busy: boolean;
   /** Every word the sentence needs is chosen, or a prompt is typed. */
   complete: boolean;
-  panelRef: React.RefObject<HTMLElement>;
-  /** The frame's contents: the generated picture, the spinner while
+  panelRef: React.RefCallback<HTMLElement>;
+  /** The frame's contents: the generated picture, the bouncing dots while
       generating, or null before the first generation. */
   frame: React.ReactNode;
   /** A made picture is showing in the frame. */
@@ -129,6 +157,8 @@ export interface SentenceSceneParts {
   /** The rating: offered while a fresh picture (or, when the level rates
       every one, any picture) is in the frame. */
   rating: {
+    /** For the "How did AI do?" group, which takes focus. */
+    ref: React.RefCallback<HTMLElement>;
     offered: boolean;
     /** The level checks for a rating: the host offers no way to dismiss. */
     required: boolean;
@@ -161,11 +191,11 @@ interface SentenceSceneProps {
   /** The student turned Animated on or off. */
   onAnimatedChange?: (animated: boolean) => void;
   /** Called with each generated picture as soon as it is ready, to store
-      it. */
+      it. A picture it rejects is not shown. */
   onKeep: (result: GeneratedImageResult) => Promise<void> | void;
-  /** Called with each generated picture before it is shown. The scene
-      keeps showing that the picture is being made until the returned
-      promise resolves, and shows the picture then. */
+  /** Called with each stored picture before it is shown. The scene keeps
+      showing that the picture is being made until the returned promise
+      resolves, and shows the picture then. */
   onReady?: (result: GeneratedImageResult) => Promise<void> | void;
   /** Called when the student rates the kept picture; resolves true once
       the verdict is on its record. Without it, or when it resolves false,
@@ -174,6 +204,7 @@ interface SentenceSceneProps {
   onRate?: (verdict: Verdict) => boolean | Promise<boolean>;
   /** Called when a generation request is sent to the model. */
   onGenerateStart?: () => void;
+  onGenerateFailed?: () => void;
   /** The scene is making or keeping a picture, or has stopped; a host can
       hold its other controls still meanwhile. */
   onBusyChange?: (busy: boolean) => void;
@@ -181,12 +212,16 @@ interface SentenceSceneProps {
   ratingRequired?: boolean;
   /** Analytics: which surface generated. */
   method?: string;
+  /** Analytics: the image being replaced is an AI-made picture. */
+  replacesGenerated?: boolean;
   /** Lays the parts out. */
   layout: (parts: SentenceSceneParts) => React.ReactNode;
   /** How the word menus lay their words out; the carousel unless given. */
   wordLayout?: WordLayout;
   /** Behind the scenes as an icon alone, for a host's header. */
   compactBehindTheScenes?: boolean;
+  /** Focus the panel when the scene first shows. */
+  focusOnOpen?: boolean;
   /** Tells the "How AI made your image" story of the picture showing,
       from Behind the scenes. */
   onTellStory?: (story: LearningStory) => void;
@@ -210,12 +245,15 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
   onReady,
   onRate,
   onGenerateStart,
+  onGenerateFailed,
   onBusyChange,
   ratingRequired = false,
   method = 'scene',
+  replacesGenerated = false,
   layout,
   wordLayout,
   compactBehindTheScenes,
+  focusOnOpen,
   onTellStory,
   advanced,
   imageSource = 'cached',
@@ -237,6 +275,7 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
 
   const [mode, setMode] = useState<Mode>('edit');
   const [tip, setTip] = useState<string | null>(null);
+  const [dotsLeaving, setDotsLeaving] = useState(false);
   // The most recent generated picture, shown in the frame; the host has
   // already stored it as the project's image.
   const [chosenPicture, setChosenPicture] = useState<GeneratedPicture | null>(
@@ -252,28 +291,19 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
   const exhausted = generationsLeft !== undefined && generationsLeft <= 0;
   // The pictures whose reveal animation has already played.
   const revealedPictureIds = useRef(new Set<string>());
-  // The cached variant shown last for a filling, so Generate again shows
-  // another.
-  const lastCachedRef = useRef<{path: string; variant: number}>();
 
   // The cached picture for the sentence as filled, when there is one.
-  const findCached = useCallback(async (): Promise<CachedImage | undefined> => {
-    const wordIds = sentenceWordIds(sentence, choices);
-    const path = sentencePath(sentence.id, wordIds, style);
-    const last = lastCachedRef.current;
-    const found = await findCachedImage({
-      sentenceId: sentence.id,
-      wordIds,
-      style,
-      characterSet: canAnimate,
-      avoidVariant: last?.path === path ? last.variant : undefined,
-      baseUrl: imageCacheUrl,
-    });
-    if (found) {
-      lastCachedRef.current = {path, variant: found.variant};
-    }
-    return found;
-  }, [sentence, choices, style, canAnimate, imageCacheUrl]);
+  const findCached = useCallback(
+    (): Promise<CachedImage | undefined> =>
+      findCachedImage({
+        sentenceId: sentence.id,
+        wordIds: sentenceWordIds(sentence, choices),
+        style,
+        characterSet: canAnimate,
+        baseUrl: imageCacheUrl,
+      }),
+    [sentence, choices, style, canAnimate, imageCacheUrl]
+  );
 
   const persist = useCallback(
     async (picture: GeneratedPicture, pictureVerdict: Verdict | null) => {
@@ -288,9 +318,20 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
         : picture.result;
       try {
         await onKeep(result);
+        return true;
       } catch (e) {
         console.error('Saving the image failed:', e);
         setError("Couldn't save the picture. Try again.");
+        analyticsReporter.sendEvent(
+          EVENTS.HOAI2026_IMAGE_UPLOAD_FAILED,
+          {
+            picture: 'generated',
+            reason: 'saveFailed',
+            detail: e instanceof Error ? e.message : String(e),
+          },
+          true
+        );
+        return false;
       } finally {
         setSaving(false);
       }
@@ -315,6 +356,7 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
       !!typedPrompt || !!advanced?.startFrom || pixelScale !== 1;
     const fromCache = imageSource === 'cached' && !customized;
     setMode('generating');
+    setDotsLeaving(false);
     setTip(current => pickTip(current));
     setVerdict(null);
     setRatingDismissed(false);
@@ -333,17 +375,21 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
         return;
       }
     }
+    const generationId = createUuid();
     // true attaches the project context for per-level breakdowns.
     analyticsReporter.sendEvent(
       EVENTS.HOAI2026_IMAGE_PROMPT,
       {
+        generationId,
         promptText: prompt,
         method: typedPrompt ? 'freeText' : method,
         imageType,
+        imageSubject,
         ...(typedPrompt ? {} : {sentenceId: sentence.id, choices}),
         style,
         imageSource,
         cached: !!cached,
+        regenerate: !!chosenPicture || replacesGenerated,
       },
       true
     );
@@ -401,9 +447,16 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
       }
       if (cached) {
         const elapsed = Date.now() - startedAt;
-        await new Promise(resolve =>
-          setTimeout(resolve, Math.max(MIN_CACHED_GENERATING_MS - elapsed, 0))
-        );
+        const remaining = Math.max(MIN_CACHED_GENERATING_MS - elapsed, 0);
+        // Start the dots' exit MAX_LEAVING_MS before the wait ends, or at
+        // once if less of it is left, so the picture does not wait for the
+        // exit.
+        setTimeout(() => {
+          if (run === runRef.current) {
+            setDotsLeaving(true);
+          }
+        }, Math.max(remaining - MAX_LEAVING_MS, 0));
+        await new Promise(resolve => setTimeout(resolve, remaining));
         if (run !== runRef.current) {
           return;
         }
@@ -433,10 +486,20 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
         dataURI: bytesToDataURI(result.uint8Array, result.mediaType),
         prompt,
         sent,
+        generationId,
       };
-      // The picture is stored while the host holds it back, so that
-      // leaving the page during the wait does not lose it.
-      const stored = persist(entry, null);
+      // Save before `onReady`, which can wait before the picture is shown,
+      // so the picture is not lost if the student leaves the page during
+      // that wait.
+      const saved = await persist(entry, null);
+      if (run !== runRef.current) {
+        return;
+      }
+      if (!saved) {
+        onGenerateFailed?.();
+        setMode('edit');
+        return;
+      }
       await onReady?.(entry.result);
       if (run !== runRef.current) {
         return;
@@ -444,7 +507,6 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
       setChosenPicture(entry);
       setMode('result');
       playSound('reveal');
-      await stored;
     } catch (e) {
       if (run !== runRef.current) {
         return;
@@ -458,6 +520,7 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
       } else {
         console.error('Image generation failed:', e);
         setError("Couldn't make the picture. Try again.");
+        onGenerateFailed?.();
       }
       setMode('edit');
     }
@@ -470,7 +533,10 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
     style,
     generatesCharacterSet,
     method,
+    replacesGenerated,
+    chosenPicture,
     onGenerateStart,
+    onGenerateFailed,
     exhausted,
     advanced,
     persist,
@@ -487,6 +553,7 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
         EVENTS.HOAI2026_IMAGE_VERDICT,
         {
           verdict: next,
+          generationId: chosenPicture?.generationId,
           promptText: chosenPicture?.prompt,
           imageType,
         },
@@ -508,6 +575,7 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
         EVENTS.HOAI2026_IMAGE_VERDICT_REASON,
         {
           reasons,
+          generationId: chosenPicture?.generationId,
           promptText: chosenPicture?.prompt,
           imageType,
         },
@@ -531,18 +599,26 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
     lead: SENTENCE_LEAD,
   });
   const showingResult = mode === 'result' && !!chosenPicture;
+  // The picture's words as the student reads them; the prompt itself stays
+  // in English.
+  useLocalization();
+  const chosenText = chosenPicture
+    ? displayTextFromImage(chosenPicture.result.generation)
+    : '';
 
   // The control that changed the mode unmounts with it, so focus moves to
-  // the panel; not on the first render, which is the level opening.
-  const panelRef = useRef<HTMLElement>(null);
-  const firstModeRef = useRef(true);
+  // the rating question, or else the panel. Not on the first render,
+  // unless focusOnOpen.
+  const [panelNode, panelRef] = useFollowedFocus();
+  const [ratingNode, ratingRef] = useFollowedFocus();
+  const firstModeRef = useRef(!focusOnOpen);
   useEffect(() => {
     if (firstModeRef.current) {
       firstModeRef.current = false;
       return;
     }
-    panelRef.current?.focus();
-  }, [mode]);
+    (ratingNode.current ?? panelNode.current)?.focus();
+  }, [mode, panelNode, ratingNode]);
   const status = generating
     ? 'Making your picture…'
     : showingResult
@@ -596,12 +672,7 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
   // A set's frames arrive one by one; none shows until all have.
   const frame = generating ? (
     <div className={styles.generating}>
-      <FontAwesomeV6Icon
-        iconName="spinner"
-        animationType="spin"
-        className={styles.spinner}
-        aria-hidden
-      />
+      <GeneratingDots leaving={dotsLeaving} />
     </div>
   ) : chosenPicture ? (
     <>
@@ -611,14 +682,14 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
           frameSize={sheet.frameSize}
           index={stillFrame}
           className={styles.preview}
-          label={chosenPicture.prompt}
+          label={chosenText}
         />
       ) : sheet ? (
         <AnimatedSheetPreview {...sheet} />
       ) : (
         <img
           src={chosenPicture.dataURI}
-          alt={chosenPicture.prompt}
+          alt={chosenText}
           className={classNames(
             styles.preview,
             chosenPicture.result.pixelGridSize && styles.pixelArt
@@ -660,13 +731,13 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
         src: chosenPicture.dataURI,
         pixelated: !!chosenPicture.result.pixelGridSize,
         sheet: sheet && {frameSize: sheet.frameSize},
-        name: chosenPicture.prompt,
+        name: chosenText,
       }}
       disabled={busy}
       compact={compactBehindTheScenes}
       story={storyFor(
         chosenPicture.dataURI,
-        chosenPicture.prompt,
+        chosenText,
         imageType,
         sheet?.frameSize
       )}
@@ -693,6 +764,7 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
         error: errorLine,
         tip: generating ? tip : null,
         rating: {
+          ref: ratingRef,
           offered: ratingOffered,
           required: ratingRequired,
           verdict,
@@ -707,5 +779,21 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
     </>
   );
 };
+
+// The host may remount an element, as when the paint tools close; focus in
+// the old one moves to the new one.
+function useFollowedFocus() {
+  const node = useRef<HTMLElement | null>(null);
+  const hadFocus = useRef(false);
+  const ref = useCallback((next: HTMLElement | null) => {
+    if (!next) {
+      hadFocus.current = !!node.current?.contains(document.activeElement);
+    } else if (hadFocus.current) {
+      next.focus();
+    }
+    node.current = next;
+  }, []);
+  return [node, ref] as const;
+}
 
 export default SentenceScene;

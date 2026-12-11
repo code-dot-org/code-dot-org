@@ -20,9 +20,10 @@ import {
 } from '@cdo/apps/p5lab/spritelab/lab2/ai/images/types';
 import {PoseKey} from '@cdo/apps/p5lab/spritelab/lab2/characterAnimations';
 import AnimatedSheetPreview from '@cdo/apps/p5lab/spritelab/lab2/views/AnimatedSheetPreview';
+import StripFrame from '@cdo/apps/p5lab/spritelab/lab2/views/StripFrame';
 
 import ImageKindMenu, {NewImageKind} from './ImageKindMenu';
-import {ProjectImage} from './projectImages';
+import {ProjectImage, imageSpokenName} from './projectImages';
 
 import styles from './images-tab.module.scss';
 
@@ -70,6 +71,7 @@ interface ImageListProps {
       other kind. */
   newKind?: NewImageKind;
   onUpload?: (kind: NewImageKind, trigger: HTMLElement | null) => void;
+  onUploadBlocked?: () => void;
   /** Why the last upload was refused. */
   notice?: string;
   onNoticeClose?: () => void;
@@ -97,6 +99,7 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
   onNew,
   newKind,
   onUpload,
+  onUploadBlocked,
   notice,
   onNoticeClose,
   onDelete,
@@ -155,6 +158,7 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
   }, [draft]);
   const chosenImage = images.find(image => image.key === chosenId);
   const deletable = !!onDelete && !!chosenImage;
+  const uploadMenuOffered = !!onUpload && !onUploadBlocked && !newKind;
   return (
     <section className={styles.list} aria-label={heading}>
       <div className={styles.listHeader}>
@@ -198,7 +202,7 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
             />
           </>
         )}
-        {onUpload && (
+        {(onUpload || onUploadBlocked) && (
           <>
             <MuiButton
               variant="outlined"
@@ -206,24 +210,36 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
               className={styles.newButton}
               aria-label="Upload image"
               disabled={disabled}
-              aria-haspopup={newKind ? undefined : 'menu'}
-              aria-expanded={newKind ? undefined : !!uploadMenuButton}
-              aria-controls={uploadMenuButton ? uploadMenuId : undefined}
-              onClick={event =>
-                newKind
-                  ? onUpload(newKind, event.currentTarget)
-                  : setUploadMenuButton(event.currentTarget)
+              aria-haspopup={
+                uploadMenuOffered
+                  ? 'menu'
+                  : onUploadBlocked
+                  ? 'dialog'
+                  : undefined
               }
+              aria-expanded={uploadMenuOffered ? !!uploadMenuButton : undefined}
+              aria-controls={uploadMenuButton ? uploadMenuId : undefined}
+              onClick={event => {
+                if (onUploadBlocked) {
+                  onUploadBlocked();
+                } else if (newKind) {
+                  onUpload?.(newKind, event.currentTarget);
+                } else {
+                  setUploadMenuButton(event.currentTarget);
+                }
+              }}
             >
               <FontAwesomeV6Icon iconName="arrow-up-from-bracket" aria-hidden />
             </MuiButton>
-            <ImageKindMenu
-              id={uploadMenuId}
-              anchorEl={uploadMenuButton}
-              onClose={() => setUploadMenuButton(null)}
-              onPick={kind => onUpload(kind, uploadMenuButton)}
-              action="Upload"
-            />
+            {uploadMenuOffered && (
+              <ImageKindMenu
+                id={uploadMenuId}
+                anchorEl={uploadMenuButton}
+                onClose={() => setUploadMenuButton(null)}
+                onPick={kind => onUpload?.(kind, uploadMenuButton)}
+                action="Upload"
+              />
+            )}
           </>
         )}
       </div>
@@ -286,7 +302,7 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
                       type="button"
                       className={styles.tile}
                       aria-pressed={chosen}
-                      aria-label={image.name}
+                      aria-label={imageSpokenName(image.props)}
                       disabled={disabled || choiceLocked}
                       onClick={() => onChoose(image.key)}
                     >
@@ -294,6 +310,12 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
                         <AnimatedSheetPreview
                           {...playing.sheet}
                           only={playing.only}
+                        />
+                      ) : image.tileFrame ? (
+                        <StripFrame
+                          sheetSrc={image.tileFrame.src}
+                          frameSize={image.tileFrame.frameSize}
+                          index={image.tileFrame.index}
                         />
                       ) : (
                         image.thumb && (
@@ -330,6 +352,7 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
             variant="contained"
             color="error"
             size="small"
+            className={styles.deleteButton}
             aria-label="Delete image"
             disabled={disabled}
             onClick={() => setConfirming(true)}
@@ -347,16 +370,21 @@ const ImageList: React.FunctionComponent<ImageListProps> = ({
               {chosenImage.thumb && (
                 <img
                   src={chosenImage.thumb}
-                  alt={chosenImage.name}
+                  alt={imageSpokenName(chosenImage.props)}
                   className={classNames(
                     styles.deleteThumb,
                     chosenImage.pixelated && styles.pixelArt
                   )}
                 />
               )}
-              <p id="dsco-dialog-description" className={styles.deleteText}>
+              <MuiTypography
+                variant="body2"
+                component="p"
+                id="dsco-dialog-description"
+                className={styles.deleteText}
+              >
                 It goes from your project, and from any scene using it.
-              </p>
+              </MuiTypography>
             </div>
           }
           onClose={() => setConfirming(false)}

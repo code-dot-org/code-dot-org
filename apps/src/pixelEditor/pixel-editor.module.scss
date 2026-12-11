@@ -165,8 +165,9 @@ $border-subtle: chrome.$border-subtle;
     margin: 0 2px;
   }
 
+  // A square, the height of the swatch inside it.
   .colorPicker {
-    width: 64px;
+    width: 30px;
   }
 
   .spectrumPopover {
@@ -208,7 +209,7 @@ $border-subtle: chrome.$border-subtle;
   touch-action: none;
 
   &:focus-visible {
-    outline: 2px solid var(--dialog-focus-ring);
+    outline: 2px solid var(--text-neutral-primary);
     outline-offset: 3px;
   }
 }
@@ -271,9 +272,16 @@ $border-subtle: chrome.$border-subtle;
   }
 }
 
+// A host's panel may show a checkerboard behind the canvas area, so the
+// message brings its own background.
 .loadError {
-  padding: 40px;
-  color: var(--dialog-danger-text);
+  margin: 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--borders-neutral-primary);
+  border-radius: 8px;
+  background-color: var(--background-neutral-primary);
+  color: var(--text-neutral-primary);
+  text-align: center;
 }
 
 .footer {
@@ -318,7 +326,7 @@ $palette-row: $palette-columns * $palette-swatch + ($palette-columns - 1) * $pal
   margin: 0;
   padding: 0;
   border: 2px solid var(--dialog-control-border-strong);
-  border-radius: 50%;
+  border-radius: 4px;
   cursor: pointer;
 
   &:hover {
@@ -413,7 +421,7 @@ $palette-row: $palette-columns * $palette-swatch + ($palette-columns - 1) * $pal
     touch-action: none;
 
     &:focus-visible {
-      outline: 2px solid var(--dialog-focus-ring);
+      outline: 2px solid var(--text-neutral-primary);
       outline-offset: 2px;
     }
   }

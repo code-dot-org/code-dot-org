@@ -1,4 +1,4 @@
-import {act, fireEvent, render, screen} from '@testing-library/react';
+import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React, {useState} from 'react';
 
@@ -7,8 +7,14 @@ import {
   FreeResponseQuestion,
   MultipleChoiceDiagnosticQuestion,
   QuestionsStep as Step,
+  ScaleQuestion,
 } from '@cdo/apps/adaptive/types';
 import QuestionsStep from '@cdo/apps/adaptive/views/steps/QuestionsStep';
+
+let mockIsReadonly = false;
+jest.mock('@cdo/apps/adaptive/views/PathwayContext', () => ({
+  usePathwayContext: () => ({isReadonly: mockIsReadonly}),
+}));
 
 const frQuestion = (
   id: number,
@@ -63,6 +69,24 @@ const freeResponseStep: Step = {
   questions: [frQuestion(1, 'What did you learn?', 'Type here...')],
 };
 
+const scaleStep = (fields: Partial<ScaleQuestion> = {}): Step => ({
+  id: 'rate',
+  title: 'Rate yourself',
+  kind: 'questions',
+  questions: [
+    {
+      id: 1,
+      type: 'scale',
+      text: 'How sure are you?',
+      min: 1,
+      max: 5,
+      lowLabel: 'Not sure',
+      highLabel: 'Very sure',
+      ...fields,
+    },
+  ],
+});
+
 const mixedStep: Step = {
   ...step,
   questions: [
@@ -72,7 +96,12 @@ const mixedStep: Step = {
 };
 
 // Holds answers as PathwayApp does, so selections feed back in.
-function renderStep(initial: StepAnswers = {}, content: Step = step) {
+function renderStep(
+  initial: StepAnswers = {},
+  content: Step = step,
+  isReadonly = false
+) {
+  mockIsReadonly = isReadonly;
   const onComplete = jest.fn();
   const saved: [number, Answer[]][] = [];
   const Host = () => {
@@ -154,6 +183,68 @@ describe('QuestionsStep', () => {
       fireEvent.click(screen.getByRole('radio', {name: /No 2/}));
       fireEvent.click(screen.getByRole('button', {name: 'Submit'}));
       expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    const toSecondQuestion = () => {
+      fireEvent.click(screen.getByRole('radio', {name: /Yes 1/}));
+      fireEvent.click(screen.getByRole('button', {name: /Next/}));
+      act(() => {
+        jest.runAllTimers();
+      });
+    };
+
+    it('shows Back only after the first question', () => {
+      renderStep({}, twoQuestionStep);
+      expect(
+        screen.queryByRole('button', {name: /Back/})
+      ).not.toBeInTheDocument();
+      toSecondQuestion();
+      expect(screen.getByRole('button', {name: /Back/})).toBeInTheDocument();
+    });
+
+    it('goes back to the previous question with its pick kept', () => {
+      renderStep({}, twoQuestionStep);
+      toSecondQuestion();
+      fireEvent.click(screen.getByRole('radio', {name: /No 2/}));
+      fireEvent.click(screen.getByRole('button', {name: /Back/}));
+      expect(screen.getByText('1/2 questions')).toBeInTheDocument();
+      expect(screen.getByRole('radio', {name: /Yes 1/})).toBeChecked();
+      expect(screen.queryByText('Correct!')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', {name: 'Quick questions'})
+      ).toHaveFocus();
+
+      toSecondQuestion();
+      expect(screen.getByRole('radio', {name: /No 2/})).toBeChecked();
+    });
+
+    it('does not resave an unchanged answer after going back', () => {
+      const {saved} = renderStep({}, twoQuestionStep);
+      toSecondQuestion();
+      fireEvent.click(screen.getByRole('button', {name: /Back/}));
+      toSecondQuestion();
+      expect(saved).toEqual([[1, [{answerId: 'a', isCorrect: true}]]]);
+    });
+
+    it('ignores Back during the Correct! pause', () => {
+      renderStep(
+        {},
+        {
+          ...twoQuestionStep,
+          questions: [
+            question(1, 'First question'),
+            {...question(2, 'Second question'), correctChoiceId: 'a'},
+          ],
+        }
+      );
+      fireEvent.click(screen.getByRole('radio', {name: /Yes 1/}));
+      fireEvent.click(screen.getByRole('button', {name: /Next/}));
+      fireEvent.click(screen.getByRole('radio', {name: /Yes 2/}));
+      fireEvent.click(screen.getByRole('button', {name: 'Submit'}));
+      const back = screen.getByRole('button', {name: /Back/});
+      expect(back).toHaveAttribute('aria-disabled', 'true');
+      fireEvent.click(back);
+      expect(screen.getByText('2/2 questions')).toBeInTheDocument();
     });
 
     it('focuses the step title on the first question', () => {
@@ -359,6 +450,86 @@ describe('QuestionsStep', () => {
     });
   });
 
+  describe('with a scale question', () => {
+    const slider = () =>
+      screen.getByRole('slider', {name: 'How sure are you?'});
+    const submit = () => screen.getByRole('button', {name: 'Submit'});
+
+    it('describes the slider with the description and both end labels', () => {
+      renderStep({}, scaleStep({descriptionText: 'No wrong answer.'}));
+      expect(slider()).toHaveAccessibleDescription(
+        /No wrong answer\..*Not sure.*Very sure/
+      );
+    });
+
+    it('starts with no value and Submit disabled', () => {
+      renderStep({}, scaleStep());
+      expect(slider()).toHaveAttribute('aria-valuetext', 'No value chosen');
+      expect(submit()).toBeDisabled();
+    });
+
+    it('saves the chosen value and completes the step on submit', () => {
+      const {onComplete, saved} = renderStep({}, scaleStep());
+      fireEvent.change(slider(), {target: {value: '4'}});
+      expect(slider()).toHaveAttribute('aria-valuetext', '4');
+      fireEvent.click(submit());
+      expect(saved).toEqual([[1, [{answerId: '', value: 4}]]]);
+      expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it('chooses the shown value on a key that moves the slider, not on Tab', () => {
+      renderStep({}, scaleStep());
+      fireEvent.keyUp(slider(), {key: 'Tab'});
+      expect(submit()).toBeDisabled();
+      fireEvent.keyUp(slider(), {key: 'Home'});
+      expect(slider()).toHaveAttribute('aria-valuetext', '1, Not sure');
+      expect(submit()).toBeEnabled();
+    });
+
+    it('starts where the author says, and submits that value untouched', () => {
+      const {saved} = renderStep({}, scaleStep({start: 'high'}));
+      expect(slider()).toHaveAttribute('aria-valuetext', '5, Very sure');
+      fireEvent.click(submit());
+      expect(saved).toEqual([[1, [{answerId: '', value: 5}]]]);
+    });
+
+    it('starts mid-scale on the lower middle position when there are two', () => {
+      renderStep({}, scaleStep({max: 4, start: 'mid'}));
+      expect(slider()).toHaveAttribute('aria-valuetext', '2');
+    });
+
+    it('restores a saved value over the authored start', () => {
+      renderStep({1: [{answerId: '', value: 2}]}, scaleStep({start: 'high'}));
+      expect(slider()).toHaveAttribute('aria-valuetext', '2');
+      expect(submit()).toBeEnabled();
+    });
+
+    it("disables the slider while a teacher views the student's answer", () => {
+      const {saved} = renderStep(
+        {1: [{answerId: '', value: 3}]},
+        scaleStep(),
+        true
+      );
+      expect(slider()).toBeDisabled();
+      expect(slider()).toHaveAttribute('aria-valuetext', '3');
+      expect(submit()).toBeDisabled();
+      expect(saved).toEqual([]);
+    });
+
+    it('shows numbers above the track as numberLabels says, none by default', () => {
+      const numbers = () =>
+        ['1', '2', '3', '4', '5'].filter(n => screen.queryByText(n));
+      renderStep({}, scaleStep());
+      expect(numbers()).toEqual([]);
+      cleanup();
+      renderStep({}, scaleStep({numberLabels: 'ends'}));
+      expect(numbers()).toEqual(['1', '5']);
+      cleanup();
+      renderStep({}, scaleStep({numberLabels: 'all'}));
+      expect(numbers()).toEqual(['1', '2', '3', '4', '5']);
+    });
+  });
+
   describe('with mixed question types', () => {
     it('shows a question count across all question types', () => {
       renderStep({}, mixedStep);
@@ -371,6 +542,40 @@ describe('QuestionsStep', () => {
       fireEvent.click(screen.getByRole('button', {name: /Next/}));
       expect(screen.getByRole('textbox')).toBeInTheDocument();
       expect(screen.getByText('2/2 questions')).toBeInTheDocument();
+    });
+  });
+
+  describe('while a teacher views a student', () => {
+    it("shows the student's answer with Submit disabled, and saves nothing", () => {
+      const {saved} = renderStep(
+        {1: [{answerId: '', text: 'Their answer.'}]},
+        freeResponseStep,
+        true
+      );
+
+      expect(screen.getByRole('textbox')).toHaveValue('Their answer.');
+      expect(screen.getByRole('button', {name: 'Submit'})).toBeDisabled();
+      expect(saved).toEqual([]);
+    });
+
+    it('pages through the questions with Continue, then completes the step', () => {
+      const {onComplete, saved} = renderStep({}, mixedStep, true);
+      fireEvent.click(screen.getByRole('radio', {name: /Yes 1/}));
+      expect(screen.getByRole('button', {name: /Next/})).toBeDisabled();
+
+      fireEvent.click(screen.getByRole('button', {name: /Continue/}));
+      expect(screen.getByText('2/2 questions')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', {name: /Continue/}));
+
+      expect(onComplete).toHaveBeenCalled();
+      expect(saved).toEqual([]);
+    });
+
+    it('offers no Continue to the student', () => {
+      renderStep({}, mixedStep);
+      expect(
+        screen.queryByRole('button', {name: /Continue/})
+      ).not.toBeInTheDocument();
     });
   });
 });

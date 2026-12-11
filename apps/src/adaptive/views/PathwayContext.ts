@@ -13,13 +13,21 @@ import {
   Progress,
   ValidationAttempt,
 } from '../progress/model';
+import {ProgressKey} from '../progress/progressStore';
 import {Checkpoint, Pathway, Step} from '../types';
 
 export interface PathwayContextValue {
   pathway: Pathway;
+  progressKey: ProgressKey;
   checkpoint: Checkpoint;
   statusMap: CheckpointStatusMap;
   progress: Progress;
+  /** A teacher is looking at one of their students' work. */
+  isViewingStudent: boolean;
+  /** Nothing is saved, generated or checked; buttons that would do so are off. */
+  isReadonly: boolean;
+  /** The student a teacher is viewing, or null for the student themself. */
+  viewAsUserId: number | null;
   saveGeneratedInstructions: (
     stepId: string,
     content: GeneratedContent

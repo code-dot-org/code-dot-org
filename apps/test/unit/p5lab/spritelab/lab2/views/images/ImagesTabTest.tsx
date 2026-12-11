@@ -5,6 +5,12 @@ import {CHARACTER_STRIP_POSES} from '@cdo/apps/p5lab/spritelab/lab2/characterAni
 import ImagesTab from '@cdo/apps/p5lab/spritelab/lab2/views/images/ImagesTab';
 import type {SentenceSceneParts} from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/SentenceScene';
 
+const sendEvent = jest.fn();
+jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
+  __esModule: true,
+  default: {sendEvent: (...args: unknown[]) => sendEvent(...args)},
+}));
+
 // The scene is stood in for: a button that lands a picture of the kind it
 // was given, so the tab's own moves can be watched.
 // The player is a canvas that says which pose it plays.
@@ -84,7 +90,7 @@ jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/sentence/SentenceScene', () => {
           mode: generating ? 'generating' : 'edit',
           busy: generating,
           complete: false,
-          panelRef: {current: null},
+          panelRef: jest.fn(),
           frame: generating ? <span>spinner</span> : null,
           frameFilled: false,
           behindTheScenes: null,
@@ -95,6 +101,7 @@ jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/sentence/SentenceScene', () => {
           error: null,
           tip: null,
           rating: {
+            ref: jest.fn(),
             offered: false,
             required: false,
             verdict: null,
@@ -120,6 +127,7 @@ jest.mock('@cdo/apps/pixelEditor/PixelEditor', () => {
     imageUrl,
     tools,
     palette,
+    startColor,
     knownPixelGrid,
     brushSizes,
     onEdit,
@@ -130,6 +138,7 @@ jest.mock('@cdo/apps/pixelEditor/PixelEditor', () => {
     imageUrl?: string;
     tools?: readonly string[];
     palette?: readonly unknown[];
+    startColor?: readonly number[];
     knownPixelGrid?: number;
     brushSizes?: readonly number[];
     onEdit?: () => void;
@@ -154,6 +163,7 @@ jest.mock('@cdo/apps/pixelEditor/PixelEditor', () => {
         </button>
         <span>{tools ? `${tools.length} tools` : 'all tools'}</span>
         <span>{palette ? `${palette.length} colors` : 'every color'}</span>
+        <span>starts on {startColor?.join(' ') ?? 'its own color'}</span>
         <span>grid {knownPixelGrid ?? 'none'}</span>
         <span>{brushSizes?.length ?? 'all'} brush sizes</span>
         <span>drawing {imageUrl}</span>
@@ -215,6 +225,12 @@ jest.mock('@cdo/apps/util/reduxHooks', () => ({
   useAppSelector: (select: (state: unknown) => unknown) =>
     select({animationList: animationList(), lab: labState}),
   useAppDispatch: () => jest.fn(),
+}));
+// Signed-out students are not offered a flagged picture at all. The warning
+// reads sign-in state off the store, not through a selector hook.
+let signInState = 'SignedIn';
+jest.mock('@cdo/apps/redux', () => ({
+  getStore: () => ({getState: () => ({currentUser: {signInState}})}),
 }));
 const moderate = jest.fn<Promise<string>, unknown[]>();
 jest.mock('@cdo/apps/util/moderateImage', () => ({
@@ -339,6 +355,7 @@ describe('ImagesTab', () => {
     sceneOverrides = {};
     lastRateResult = undefined;
     labState = {channel: {id: 'c1'}};
+    signInState = 'SignedIn';
     moderate.mockReset().mockResolvedValue('safe');
     httpPost.mockClear();
   });
@@ -598,14 +615,16 @@ describe('ImagesTab', () => {
     expect(saveEdited).not.toHaveBeenCalled();
   });
 
-  it('deletes through the list and moves on to the next image', () => {
+  it('deletes through the list, saves, and moves on to the next image', () => {
     propsByKey.k1 = {name: 'Sprite 1', categories: []};
     propsByKey.k2 = {name: 'Sprite 2', categories: []};
-    const {rerender} = renderTab({editingOffered: true});
+    const onSaveProjectNow = jest.fn();
+    const {rerender} = renderTab({editingOffered: true, onSaveProjectNow});
     fireEvent.click(screen.getByRole('button', {name: 'Delete image'}));
     deleteImage.mockImplementation(() => delete propsByKey.k1);
     fireEvent.click(screen.getByRole('button', {name: 'Delete'}));
     expect(deleteImage).toHaveBeenCalledWith('k1');
+    expect(onSaveProjectNow).toHaveBeenCalledTimes(1);
     rerender(
       <ImagesTab onDeleteImage={jest.fn()} paneWidth={280} editingOffered />
     );
@@ -638,7 +657,7 @@ describe('ImagesTab', () => {
       {key: null, imageType: 'sprite', subject: 'character'},
       'data:png',
       {pixelGridSize: 1},
-      expect.objectContaining({upload: true})
+      {stillWanted: expect.any(Function)}
     );
     expect(screen.queryByText('canvas')).toBeNull();
     expect(pressed()).toEqual(['Sprite 1']);
@@ -647,8 +666,8 @@ describe('ImagesTab', () => {
 
   it("saves a pause after each stroke, so the image is the project's as it is drawn", async () => {
     jest.useFakeTimers();
-    const onImageLanded = jest.fn();
-    renderTab({editingOffered: true, onImageLanded});
+    const onSaveProjectNow = jest.fn();
+    renderTab({editingOffered: true, onSaveProjectNow});
     fireEvent.click(screen.getByRole('button', {name: 'New image'}));
     fireEvent.click(screen.getByRole('menuitem', {name: 'Character'}));
     fireEvent.click(screen.getByRole('button', {name: 'Draw my own'}));
@@ -662,18 +681,17 @@ describe('ImagesTab', () => {
       jest.advanceTimersByTime(800);
     });
     // The blank became an image, file and all, and the tools stayed open
-    // on it; the project saves on its own clock, never forced by drawing.
+    // on it; a pause's save does not save the project at once.
     expect(saveEdited).toHaveBeenCalledTimes(1);
     expect(saveEdited.mock.calls[0][0]).toEqual({
       key: null,
       imageType: 'sprite',
       subject: 'character',
     });
-    expect(saveEdited.mock.calls[0][3]).toMatchObject({upload: true});
-    expect(onImageLanded).not.toHaveBeenCalled();
+    expect(onSaveProjectNow).not.toHaveBeenCalled();
     expect(screen.getByText('canvas')).toBeTruthy();
     expect(pressed()).toEqual(['Sprite 1']);
-    // The next pause saves onto that image, pixels only.
+    // The next pause saves onto that image.
     fireEvent.click(screen.getByRole('button', {name: 'stroke'}));
     await act(async () => {
       jest.advanceTimersByTime(800);
@@ -684,14 +702,12 @@ describe('ImagesTab', () => {
       imageType: 'sprite',
       subject: 'character',
     });
-    expect(saveEdited.mock.calls[1][3]).toMatchObject({upload: false});
-    // Done sends the file those pixels are owed.
+    // Done, with nothing drawn since that save, saves the project at once.
     await act(async () => {
       fireEvent.click(screen.getByRole('button', {name: 'Done editing'}));
     });
-    expect(saveEdited).toHaveBeenCalledTimes(3);
-    expect(saveEdited.mock.calls[2][3]).toMatchObject({upload: true});
-    expect(onImageLanded).not.toHaveBeenCalled();
+    expect(saveEdited).toHaveBeenCalledTimes(2);
+    expect(onSaveProjectNow).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('canvas')).toBeNull();
     jest.useRealTimers();
   });
@@ -706,13 +722,13 @@ describe('ImagesTab', () => {
     );
     saveEdited.mockResolvedValue('k1');
     fireEvent.click(screen.getByRole('button', {name: 'stroke'}));
-    act(() => {
+    await act(async () => {
       fireEvent.click(screen.getByRole('button', {name: 'Done editing'}));
     });
     expect(saveEdited).toHaveBeenCalledTimes(1);
     // Another stroke and Done while the first save is out: it waits.
     fireEvent.click(screen.getByRole('button', {name: 'stroke'}));
-    act(() => {
+    await act(async () => {
       fireEvent.click(screen.getByRole('button', {name: 'Done editing'}));
     });
     expect(saveEdited).toHaveBeenCalledTimes(1);
@@ -756,7 +772,7 @@ describe('ImagesTab', () => {
     expect(screen.getByText('words')).toBeTruthy();
     // The made image has its words from the start; back on the edited
     // one, the guard is up again.
-    fireEvent.click(screen.getByRole('button', {name: 'Sprite 2'}));
+    fireEvent.click(screen.getByRole('button', {name: 'A cat (Sprite 2)'}));
     expect(screen.getByText('words')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Sprite 1'}));
     expect(screen.getByText('Your edited image')).toBeTruthy();
@@ -844,7 +860,7 @@ describe('ImagesTab', () => {
     // So does the made one: the student can draw on it or make a picture
     // over it.
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', {name: 'Sprite 2'}));
+      fireEvent.click(screen.getByRole('button', {name: 'A cat (Sprite 2)'}));
     });
     expect(screen.getByText('canvas')).toBeTruthy();
     expect(screen.getByText('words')).toBeTruthy();
@@ -922,8 +938,8 @@ describe('ImagesTab', () => {
     expect(await screen.findByText('canvas')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'stroke'}));
     // The next image: the canvas stays up while its picture is decoded,
-    // then its tools take over, while the first image's last pixels go
-    // up with their file.
+    // then its tools take over, while the first image's last pixels are
+    // saved.
     fireEvent.click(screen.getByRole('button', {name: 'Sprite 2'}));
     expect(screen.getByText('canvas')).toBeTruthy();
     await act(async () => {});
@@ -934,7 +950,6 @@ describe('ImagesTab', () => {
       imageType: 'sprite',
       subject: undefined,
     });
-    expect(saveEdited.mock.calls[0][3]).toMatchObject({upload: true});
     expect(pressed()).toEqual(['Sprite 2']);
     finishFirst('k1');
   });
@@ -996,6 +1011,7 @@ describe('ImagesTab', () => {
       frameFilled: true,
       frame: <span>scene copy</span>,
       rating: {
+        ref: jest.fn(),
         offered: true,
         required: false,
         verdict: null,
@@ -1024,6 +1040,7 @@ describe('ImagesTab', () => {
 
   it('holds Edit this image until a required rating has been given', () => {
     const rating = {
+      ref: jest.fn(),
       offered: true,
       required: true,
       verdict: null,
@@ -1073,7 +1090,8 @@ describe('ImagesTab', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Edit this image'}));
     // The eyedropper is among the tools; the colors are the fixed swatches.
     expect(screen.getByText('4 tools')).toBeTruthy();
-    expect(screen.getByText('10 colors')).toBeTruthy();
+    expect(screen.getByText('20 colors')).toBeTruthy();
+    expect(screen.getByText('starts on 41 173 255 255')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'stroke'}));
     saveEdited.mockResolvedValue('k1');
     await act(async () => {
@@ -1141,7 +1159,7 @@ describe('ImagesTab', () => {
       screen.getByRole('dialog', {name: 'How AI made your image'})
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Next'}));
-    expect(screen.getByText('A cat')).toBeTruthy();
+    expect(screen.getByText('“A cat”')).toBeTruthy();
     // Asked for, so it closes unread.
     fireEvent.click(screen.getByRole('button', {name: 'Close modal'}));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -1362,12 +1380,25 @@ describe('ImagesTab', () => {
       expect(screen.getByRole('button', {name: 'Upload image'})).toBeTruthy();
     });
 
+    it('says why instead of picking a file when uploads are blocked', () => {
+      renderTab({
+        editingOffered: true,
+        enableImageUpload: true,
+        uploadsBlocked: true,
+      });
+      fireEvent.click(screen.getByRole('button', {name: 'Upload image'}));
+      expect(screen.queryByRole('menu')).toBeNull();
+      expect(screen.getByRole('dialog').textContent).toContain(
+        'Uploads Disabled'
+      );
+    });
+
     it('stores a picked file as the kind the student chose', async () => {
-      const onImageLanded = jest.fn();
+      const onSaveProjectNow = jest.fn();
       const {container} = renderTab({
         editingOffered: true,
         enableImageUpload: true,
-        onImageLanded,
+        onSaveProjectNow,
       });
       fireEvent.click(screen.getByRole('button', {name: 'Upload image'}));
       fireEvent.click(screen.getByRole('menuitem', {name: 'Upload a block'}));
@@ -1383,7 +1414,7 @@ describe('ImagesTab', () => {
           filename: expect.stringMatching(/^upload_my_cat_\d+\.png$/),
         })
       );
-      expect(onImageLanded).toHaveBeenCalled();
+      expect(onSaveProjectNow).toHaveBeenCalled();
       expect(pressed()).toEqual(['Block 1']);
     });
 
@@ -1470,9 +1501,15 @@ describe('ImagesTab', () => {
       fireEvent.click(
         screen.getByRole('menuitem', {name: 'Upload a character'})
       );
+      sendEvent.mockClear();
       await pickFile(container, pngFile('Huge.png', 6 * 1024 * 1024));
       expect(acceptUploaded).not.toHaveBeenCalled();
       expect(screen.getByRole('alert').textContent).toMatch(/too big/);
+      expect(sendEvent).toHaveBeenCalledWith(
+        'hoai2026-image-upload-failed',
+        {picture: 'uploaded', reason: 'tooBig'},
+        true
+      );
     });
 
     it('refuses a file of a kind that cannot be used', async () => {
@@ -1629,6 +1666,7 @@ describe('ImagesTab', () => {
       moderate.mockResolvedValue('flagged');
       acceptUploaded.mockRejectedValue(new Error('no'));
       await pickCharacter();
+      sendEvent.mockClear();
       await act(async () => {
         fireEvent.click(screen.getByRole('button', {name: /^accept$/i}));
       });
@@ -1636,12 +1674,36 @@ describe('ImagesTab', () => {
       expect(screen.getByRole('alert').textContent).toMatch(
         /couldn't be added/
       );
+      expect(sendEvent).toHaveBeenCalledWith(
+        'hoai2026-image-upload-failed',
+        {picture: 'uploaded', reason: 'failed', detail: 'no'},
+        true
+      );
       expect(httpPost).not.toHaveBeenCalledWith(
         '/v3/channels/c1/abuse/image',
         expect.anything(),
         expect.anything(),
         expect.anything()
       );
+    });
+
+    it('offers a signed-out student no way to keep a flagged picture', async () => {
+      signInState = 'SignedOut';
+      moderate.mockResolvedValue('flagged');
+      await pickCharacter();
+      expect(screen.queryByRole('button', {name: /^accept$/i})).toBeNull();
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', {name: /^ok$/i}));
+      });
+      await settle();
+      expect(acceptUploaded).not.toHaveBeenCalled();
+      expect(httpPost).not.toHaveBeenCalledWith(
+        '/v3/channels/c1/abuse/image',
+        expect.anything(),
+        expect.anything(),
+        expect.anything()
+      );
+      expect(screen.getByRole('button', {name: 'Upload image'})).toBeEnabled();
     });
 
     it('checks nothing it has already refused for its size', async () => {
@@ -1660,6 +1722,110 @@ describe('ImagesTab', () => {
       await pickCharacter();
       expect(moderate).not.toHaveBeenCalled();
       expect(acceptUploaded).toHaveBeenCalled();
+    });
+
+    describe('the upload rules', () => {
+      const RULES_TITLE = 'To upload images, you must agree to these rules:';
+      const NO_PII = 'I will not upload images with personal information.';
+      const NO_REMIX = 'This project can not be remixed.';
+
+      function pressUpload() {
+        fireEvent.click(screen.getByRole('button', {name: 'Upload image'}));
+        fireEvent.click(screen.getByRole('menuitem', {name: 'Upload a block'}));
+      }
+
+      function tick(name: string) {
+        fireEvent.click(screen.getByRole('checkbox', {name}));
+      }
+
+      it('holds the file picker shut until a student agrees', async () => {
+        const onConfirm = jest.fn();
+        const {container} = renderTab({
+          editingOffered: true,
+          enableImageUpload: true,
+          uploadWarningSettings: {
+            alreadyAgreed: false,
+            isTeacher: false,
+            onConfirm,
+          },
+        });
+        const opened = jest.spyOn(fileInput(container), 'click');
+        pressUpload();
+        expect(screen.getByText(RULES_TITLE)).toBeTruthy();
+        expect(opened).not.toHaveBeenCalled();
+        expect(screen.getByRole('button', {name: 'OK'})).toBeDisabled();
+        tick(NO_PII);
+        tick(NO_REMIX);
+        fireEvent.click(screen.getByRole('button', {name: 'OK'}));
+        expect(onConfirm).toHaveBeenCalledTimes(1);
+        expect(opened).toHaveBeenCalledTimes(1);
+        acceptUploaded.mockImplementation(async () => {
+          propsByKey.k1 = {name: 'Block 1', categories: ['blocks']};
+          return 'k1';
+        });
+        await pickFile(container, pngFile());
+        expect(acceptUploaded.mock.calls[0][0]).toEqual({
+          key: null,
+          imageType: 'block',
+          subject: undefined,
+        });
+      });
+
+      it('asks a teacher for the shorter agreement', () => {
+        renderTab({
+          editingOffered: true,
+          enableImageUpload: true,
+          uploadWarningSettings: {
+            alreadyAgreed: false,
+            isTeacher: true,
+            onConfirm: jest.fn(),
+          },
+        });
+        pressUpload();
+        expect(screen.getByRole('checkbox', {name: NO_PII})).toBeTruthy();
+        expect(screen.queryByRole('checkbox', {name: NO_REMIX})).toBeNull();
+        tick(NO_PII);
+        expect(screen.getByRole('button', {name: 'OK'})).toBeEnabled();
+      });
+
+      it('records nothing and uploads nothing when the rules are refused', () => {
+        const onConfirm = jest.fn();
+        const {container} = renderTab({
+          editingOffered: true,
+          enableImageUpload: true,
+          uploadWarningSettings: {
+            alreadyAgreed: false,
+            isTeacher: false,
+            onConfirm,
+          },
+        });
+        const opened = jest.spyOn(fileInput(container), 'click');
+        pressUpload();
+        fireEvent.click(screen.getByRole('button', {name: 'Cancel'}));
+        expect(screen.queryByText(RULES_TITLE)).toBeNull();
+        expect(onConfirm).not.toHaveBeenCalled();
+        expect(opened).not.toHaveBeenCalled();
+      });
+
+      it('stops asking once the project has agreed', async () => {
+        const {container} = renderTab({
+          editingOffered: true,
+          enableImageUpload: true,
+          uploadWarningSettings: {
+            alreadyAgreed: true,
+            isTeacher: false,
+            onConfirm: jest.fn(),
+          },
+        });
+        acceptUploaded.mockImplementation(async () => {
+          propsByKey.k1 = {name: 'Block 1', categories: ['blocks']};
+          return 'k1';
+        });
+        pressUpload();
+        expect(screen.queryByText(RULES_TITLE)).toBeNull();
+        await pickFile(container, pngFile());
+        expect(acceptUploaded).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

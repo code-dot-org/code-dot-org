@@ -8,10 +8,7 @@ import {
   SET_INITIAL_ANIMATION_LIST,
   setAnimationName,
 } from '@cdo/apps/p5lab/redux/animationList';
-import {
-  GeneratedImageResult,
-  UploadImageFunction,
-} from '@cdo/apps/p5lab/spritelab/lab2/ai/images/imageGeneration';
+import {GeneratedImageResult} from '@cdo/apps/p5lab/spritelab/lab2/ai/images/imageGeneration';
 import {RuntimeAnimationProps} from '@cdo/apps/p5lab/spritelab/lab2/types';
 import {getStore} from '@cdo/apps/redux';
 import {createUuid} from '@cdo/apps/utils';
@@ -73,23 +70,35 @@ export function createNamedAnimation(
   return key;
 }
 
-/** The uploaded URL, or the data URI itself when there is no uploader or
-    the upload fails; a data URI source persists in the project sources. */
-export async function uploadOrEmbed(
-  uploadImage: UploadImageFunction | undefined,
-  filename: string,
-  bytes: Uint8Array,
-  mediaType: string,
-  dataURI: string
-): Promise<string> {
-  if (!uploadImage) {
-    return dataURI;
-  }
-  try {
-    return await uploadImage(filename, bytes, mediaType);
-  } catch {
-    return dataURI;
-  }
+/**
+ * Adds an animation from the pixels in `props.dataURI`, without loading a
+ * file, at the top of the list where Sprite Lab puts new animations, and
+ * returns its key. The name must not be in use.
+ */
+export function createDrawnAnimation(
+  dispatch: Dispatch,
+  name: string,
+  props: AnimationPatch
+): string {
+  const key = createUuid();
+  const current = getStore().getState().animationList;
+  dispatch({
+    type: SET_INITIAL_ANIMATION_LIST,
+    animationList: {
+      orderedKeys: [key, ...current.orderedKeys],
+      propsByKey: {
+        ...current.propsByKey,
+        [key]: {
+          name,
+          ...SINGLE_FRAME_PROPS,
+          ...props,
+          loadedFromSource: true,
+          saved: false,
+        },
+      },
+    },
+  });
+  return key;
 }
 
 /**
@@ -112,6 +121,8 @@ export function repointAnimation(
         ...current.propsByKey[key],
         ...changes,
         loadedFromSource: true,
+        loadFailed: false,
+        loadFailure: undefined,
         saved: false,
       },
     },

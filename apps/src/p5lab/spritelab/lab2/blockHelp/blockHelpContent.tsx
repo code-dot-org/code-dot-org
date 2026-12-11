@@ -1,4 +1,6 @@
+import animAtATime from '@cdo/static/spritelab_lab2/block-help/at-a-time.gif';
 import animBurst from '@cdo/static/spritelab_lab2/block-help/burst.gif';
+import animPlaySoundEffect from '@cdo/static/spritelab_lab2/block-help/play-sound-effect.gif';
 import animPlaySound from '@cdo/static/spritelab_lab2/block-help/play-sound.gif';
 import animPlayer2 from '@cdo/static/spritelab_lab2/block-help/player-2.gif';
 import animRestartScene from '@cdo/static/spritelab_lab2/block-help/restart-scene.gif';
@@ -10,6 +12,7 @@ import animSetWeather from '@cdo/static/spritelab_lab2/block-help/set-weather.gi
 import animSetZoom from '@cdo/static/spritelab_lab2/block-help/set-zoom.gif';
 import animShowTitle from '@cdo/static/spritelab_lab2/block-help/show-title.gif';
 import animThePlayer from '@cdo/static/spritelab_lab2/block-help/the-player.gif';
+import animWhenClicked from '@cdo/static/spritelab_lab2/block-help/when-clicked.gif';
 import animWhenPlayer from '@cdo/static/spritelab_lab2/block-help/when-player.gif';
 
 import {MAX_ZOOM, MIN_ZOOM} from '../camera';
@@ -110,6 +113,15 @@ export const BLOCK_HELP: Record<string, BlockHelp> = {
     summary: 'Plays one short sound, once.',
     body: 'Put it under an event, such as a touch or a click.',
   },
+  spritelab2_playSoundEffect: {
+    title: 'Play sound effect',
+    animation: {
+      src: animPlaySoundEffect,
+      alt: 'The play sound effect block in action.',
+    },
+    summary: 'Plays a short sound that you make up.',
+    body: 'Pick the wave, how high, how long, and how it moves.',
+  },
   spritelab2_setWeather: {
     title: 'Set weather',
     animation: {src: animSetWeather, alt: 'The set weather block in action.'},
@@ -173,6 +185,21 @@ export const BLOCK_HELP: Record<string, BlockHelp> = {
     body:
       'Try it under "when touching" a foe, so a touch sends the player back ' +
       'to the start.',
+  },
+  gamelab_spriteClicked: {
+    title: 'When clicked',
+    animation: {
+      src: animWhenClicked,
+      alt: 'The when clicked block in action.',
+    },
+    summary: 'Runs the blocks below each time a sprite is clicked.',
+    body: 'Choose the sprite in the block.',
+  },
+  gamelab_atTime: {
+    title: 'At a time',
+    animation: {src: animAtATime, alt: 'The at a time block in action.'},
+    summary: 'Runs the blocks below once, after this many seconds.',
+    body: 'Pick **frames** to count frames instead of seconds.',
   },
   gamelab_everyInterval: {
     title: 'Repeat every',
