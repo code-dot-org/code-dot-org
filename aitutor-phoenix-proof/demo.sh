@@ -30,7 +30,12 @@ setup() {
   [ -n "$python" ] || { echo "Python 3.11 or newer is required (on macOS: brew install python@3.12)" >&2; exit 1; }
   echo "Installing Phoenix into work/venv (about a minute)..."
   $python -m venv "$VENV"
-  "$VENV/bin/pip" install -q arize-phoenix==22.1.0
+  # About 150 packages; a slow connection times out on pip's defaults. Finished downloads are cached, so a retry resumes.
+  for attempt in 1 2 3; do
+    "$VENV/bin/pip" install -q --default-timeout 120 --retries 10 arize-phoenix==22.1.0 && break
+    [ $attempt -lt 3 ] || { echo "Installing Phoenix failed three times; check the connection to pypi.org and run start again." >&2; exit 1; }
+    echo "Install interrupted; retrying..."
+  done
 }
 
 stop() {
