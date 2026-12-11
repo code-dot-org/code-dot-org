@@ -1218,6 +1218,19 @@ export default class SpriteLab2Engine extends SpriteLab {
 
   /**
    * @override
+   * The preload chain (onP5Preload) carries on after a preload that bailed
+   * out because destroy() landed mid-trim; with p5 gone, initInterpreter
+   * would throw reading p5.Sprite.
+   */
+  runPreloadEventHandler_() {
+    if (this.destroyed_) {
+      return Promise.resolve();
+    }
+    return super.runPreloadEventHandler_();
+  }
+
+  /**
+   * @override
    * p5's async preload can complete after a teardown left the interpreter
    * non-runnable; executing then crashes in getScope — skip. (runProgram
    * prevents overlap; this is the backstop.)
@@ -1275,6 +1288,10 @@ export default class SpriteLab2Engine extends SpriteLab {
     // background commands silently no-op on unknown names. Already-loaded
     // entries are skipped and trims are cached, so re-runs are cheap.
     await this.preloadTrimmedImages_(getStore().getState().animationList);
+    // destroy() can land during the preload.
+    if (this.destroyed_) {
+      return;
+    }
     p5.allSprites.removeSprites();
     // removeSprites destroyed the edge sprites too; clear the handle so the
     // next edgesCollide/edgesDisplace recreates them instead of colliding
@@ -1432,13 +1449,16 @@ export default class SpriteLab2Engine extends SpriteLab {
     const scoped = this.referencedImages
       ? filterAnimationsToNames(animationList, this.referencedImages)
       : animationList;
+    const trimmed = await trimAnimationListImages(scoped, {
+      keepNames: animationNames(animationList),
+      upscalePixelArt: true,
+    });
+    // destroy() can land during the trim; it nulls p5.
+    if (this.destroyed_ || !this.p5Wrapper.p5) {
+      return;
+    }
     const preloaded = await this.p5Wrapper.preloadSpriteImages(
-      loadedAnimations(
-        await trimAnimationListImages(scoped, {
-          keepNames: animationNames(animationList),
-          upscalePixelArt: true,
-        })
-      ),
+      loadedAnimations(trimmed),
       {multiFrame: true}
     );
     this.pruneUnusedPreloads_(scoped);
