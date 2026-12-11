@@ -171,7 +171,8 @@ module Services
     # @return {boolean} whether any changes were made
     def self.sync_section_roster(lti_integration, lti_section, nrps_section)
       had_changes = false
-      nrps_members = nrps_section[:members]
+      # A fixed order makes syncs of different courses lock the users they share in the same order.
+      nrps_members = nrps_section[:members].sort_by {|nrps_member| nrps_member[:user_id].to_s}
       client_id = lti_integration.client_id
       issuer = lti_integration.issuer
       section = lti_section.section

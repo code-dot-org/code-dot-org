@@ -26,12 +26,14 @@ import {
 
 import {isAdaptiveAiAvailable} from './access';
 import {
+  LangfusePromptRef,
   TraceMetadata,
   TraceName,
   TraceUsage,
   startTrace,
 } from './langfuse/trace';
 import {ADAPTIVE_MODELS} from './models';
+import {isTimeout, withTimeout} from './withTimeout';
 
 const ADAPTIVE_AI_TIMEOUT_FLAG = 'adaptive-ai-timeout-seconds';
 
@@ -50,6 +52,7 @@ export interface GenerateOptions<T> {
   context: AichatContext;
   /** How the call is recorded in Langfuse. */
   trace: {name: TraceName; metadata: TraceMetadata};
+  langfusePrompt?: LangfusePromptRef;
 }
 
 export interface GenerateResult<T> {
@@ -76,6 +79,7 @@ export async function generate<T>({
   prompt,
   context,
   trace: traceOptions,
+  langfusePrompt,
 }: GenerateOptions<T>): Promise<GenerateResult<T>> {
   if (!isAdaptiveAiAvailable()) return {};
   const trace = startTrace({
@@ -87,6 +91,7 @@ export async function generate<T>({
       ...traceOptions.metadata,
       scriptId: context.scriptId ?? undefined,
     },
+    langfusePrompt,
   });
   const {traceId} = trace;
   const startedAt = Date.now();
@@ -194,33 +199,4 @@ function getUsage(result: GatewayResult): TraceUsage | undefined {
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
-}
-
-const TIMEOUT_ERROR_NAME = 'AdaptiveTimeoutError';
-
-const isTimeout = (error: unknown) =>
-  error instanceof Error && error.name === TIMEOUT_ERROR_NAME;
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(
-      () =>
-        reject(
-          Object.assign(new Error(`timed out after ${ms}ms`), {
-            name: TIMEOUT_ERROR_NAME,
-          })
-        ),
-      ms
-    );
-    promise.then(
-      value => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      error => {
-        clearTimeout(timer);
-        reject(error);
-      }
-    );
-  });
 }

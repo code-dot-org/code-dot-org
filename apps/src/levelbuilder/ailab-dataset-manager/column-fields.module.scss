@@ -1,0 +1,58 @@
+@use '@code-dot-org/component-library-styles/typography.module.scss' as
+  typography;
+
+.columns {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  // Keeps the type dropdown at its full width when a cell has a long warning.
+  table-layout: fixed;
+
+  // Resets the site-wide th style.
+  th,
+  td {
+    @include typography.body-three;
+    margin: 0;
+    padding: var(--spacing-p-xs) var(--spacing-p-s) var(--spacing-p-xs) 0;
+    border: none;
+    border-bottom: 1px solid var(--borders-neutral-primary);
+    background-color: transparent;
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+
+  thead th {
+    @include typography.strong;
+    border-bottom-color: var(--borders-neutral-solid);
+    color: var(--text-neutral-secondary);
+  }
+}
+
+.typeColumn {
+  width: 13rem;
+}
+
+.descriptionColumn {
+  width: 40%;
+}
+
+// Duplicated class name to ensure precedence over the dropdown's own styles.
+.type.type {
+  width: 100%;
+  align-items: stretch;
+}
+
+// Duplicated class name to ensure precedence over MUI.
+.warning.warning {
+  margin: var(--spacing-p-xxs) 0 0;
+  color: var(--text-warning-primary);
+}
+
+.description {
+  width: 100%;
+
+  input {
+    width: 100%;
+  }
+}

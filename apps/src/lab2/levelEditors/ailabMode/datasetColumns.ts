@@ -3,8 +3,6 @@ import Papa from 'papaparse';
 import {type Metadata, selectableColumns} from '@cdo/apps/ailab/engine';
 import HttpClient from '@cdo/apps/util/HttpClient';
 
-const AILAB_ASSET_PATH = '/blockly/media/skins/ailab/';
-
 export interface DatasetFiles {
   id: string;
   path: string;
@@ -23,8 +21,8 @@ export async function fetchDatasetColumns(
   dataset: DatasetFiles
 ): Promise<DatasetColumns> {
   const [csvResponse, {value: metadata}] = await Promise.all([
-    HttpClient.get(AILAB_ASSET_PATH + dataset.path),
-    HttpClient.fetchJson<Metadata>(AILAB_ASSET_PATH + dataset.metadataPath),
+    HttpClient.get(dataset.path),
+    HttpClient.fetchJson<Metadata>(dataset.metadataPath),
   ]);
   const rows = Papa.parse<Record<string, string>>(await csvResponse.text(), {
     header: true,

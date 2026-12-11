@@ -4,8 +4,36 @@ This directory contains automated code transformation scripts (codemods) for mig
 
 ## Available Codemods
 
-None. A component's codemod is deleted with its DSCO source, once no
-import is left for it to rewrite.
+A component's codemod is deleted with its DSCO source, once no import
+is left for it to rewrite.
+
+### `chips-to-mui-chips.ts`
+
+Moves `Chips` imports from `@code-dot-org/component-library/chips` to `MuiChips`. The props are unchanged, so only imports and `jest.mock` factories change. See `src/chips/CHIPS_MIGRATION_TO_MUI.md`.
+
+**What it does:**
+
+- Rewrites the default import (also as `{default as X}`) and the named `Chips` / `ChipsProps` imports to `MuiChips` / `MuiChipsProps`, keeping local names
+- Adds a `MuiChips` key to `jest.mock`, `jest.doMock`, `vi.mock` and `vi.doMock` factories that return one object literal, copying the `default` or `Chips` value when it is a name or a function; any other value (`jest.fn()` would become a second, separate mock), a factory with both `default` and `Chips`, or a return inside a branch is reported instead
+- Reports Enzyme string selectors that name `Chips` (`find('Chips')`, `find('.x Chips')`, `w?.find('Chips[name="x"]')`), namespace imports, re-exports and `require()` / `import()` of the entry point, for hand work
+- Idempotent; parses `.ts` files with the `ts` parser
+
+Build the package first with `yarn build`, then run it as shown under Usage.
+
+### `textField-to-mui.ts`
+
+Moves `TextField` imports from `@code-dot-org/component-library/textField` to
+`MuiTextField`. The props are unchanged, so only imports and mock
+factories (`jest.mock`, `vi.mock`, `doMock`) change; see `src/textField/TEXTFIELD_MIGRATION_TO_MUI.md`.
+
+- Rewrites the default import and `TextFieldProps`, keeping local names
+- Adds the `MuiTextField` key to `jest.mock`, `vi.mock` and `doMock` factories
+- Reports Enzyme string selectors and import shapes it cannot rewrite
+
+```bash
+TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/textField-to-mui.ts \
+  --parser=tsx --extensions=js,jsx,ts,tsx --require ts-node/register <path>
+```
 
 ## Usage
 

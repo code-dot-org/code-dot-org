@@ -1,6 +1,6 @@
 import * as colors from '@cdo/apps/util/color';
 
-import {APP_HEIGHT, APP_WIDTH} from './constants';
+import {APP_HEIGHT, APP_WIDTH, BubbleType} from './constants';
 
 /**
  * A set of P5 helpers for drawing.
@@ -104,7 +104,7 @@ export function variableBubble(p5, x, y, text, config) {
  * @param {String} config.fill
  * @param {Number} config.strokeWeight
  * @param {Number} config.stroke
- * @param {String} bubbleType - 'say' or 'think'
+ * @param {BubbleType} bubbleType
  * @returns {Object}
  */
 export function speechBubble(
@@ -157,13 +157,13 @@ export function speechBubble(
   p5.strokeWeight(strokeWeight);
   p5.fill(fill);
   switch (bubbleType) {
-    case 'think':
+    case BubbleType.THINK:
       // Thought bubbles have more-rounded corners, and trailing circles.
       p5.rect(bubbleX, bubbleY, bubbleWidth, bubbleHeight, radius * 3);
       p5.ellipse(tailTopX, tailTopY, tailHeight);
       p5.ellipse(tailBottomX, tailBottomY, tailHeight / 2);
       break;
-    case 'say':
+    case BubbleType.SAY:
     default:
       // Speech bubbles have less-rounded corners and a triangular tail.
       p5.rect(bubbleX, bubbleY, bubbleWidth, bubbleHeight, radius);

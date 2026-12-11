@@ -6,6 +6,7 @@ import {
 } from '@reduxjs/toolkit';
 
 import {TestDataLocations, ResultsGrades} from './constants';
+import type {Dataset as ManifestDataset} from './datasetManifest';
 import {getResultsDataInDataTableForm} from './helpers/accuracy';
 import {
   uniqLabelFeaturesSelected,
@@ -72,6 +73,7 @@ export interface RootState {
   presetColumns: PresetColumns | undefined;
   resetCount: number;
   mode?: Mode;
+  storedDatasets: ManifestDataset[];
 }
 
 // What a training run writes to Redux, so a cancelled run can be undone. The
@@ -138,6 +140,7 @@ export const initialState: RootState = {
   resultsTab: ResultsGrades.CORRECT,
   presetColumns: undefined,
   resetCount: 0,
+  storedDatasets: [],
 };
 
 const ailabSlice = createSlice({
@@ -146,6 +149,9 @@ const ailabSlice = createSlice({
   reducers: {
     setMode(state, action: PayloadAction<Mode | undefined>) {
       state.mode = action.payload;
+    },
+    setStoredDatasets(state, action: PayloadAction<ManifestDataset[]>) {
+      state.storedDatasets = action.payload;
     },
     setSelectedName(state, action: PayloadAction<string>) {
       state.name = action.payload;
@@ -259,6 +265,7 @@ const ailabSlice = createSlice({
       return {
         ...initialState,
         mode: state.mode,
+        storedDatasets: state.storedDatasets,
         datasetLayout: state.datasetLayout,
         reserveLocation: state.reserveLocation,
         instructionsEnabled: state.instructionsEnabled,
@@ -377,6 +384,7 @@ const ailabSlice = createSlice({
 
 export const {
   setMode,
+  setStoredDatasets,
   setSelectedName,
   setSelectedCSV,
   setInvalidData,
