@@ -41,6 +41,7 @@ jest.mock('@code-dot-org/lesson-deep-dive', () => ({
       </button>
     </div>
   ),
+  SkillsCheck: () => <div>skills-check</div>,
   TutorSummaryBox: () => <div>tutor-summary</div>,
   NextStepPicker: ({
     onPractice,
@@ -107,11 +108,6 @@ jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
 }));
 
 const sendEventMock = analyticsReporter.sendEvent as jest.Mock;
-
-jest.mock(
-  '@cdo/apps/aiTutor/views/lessonDeepDive/SkillsCheck/SkillsCheck',
-  () => ({__esModule: true, default: () => <div>skills-check</div>})
-);
 
 jest.mock('@cdo/apps/util/HttpClient', () => ({
   __esModule: true,
