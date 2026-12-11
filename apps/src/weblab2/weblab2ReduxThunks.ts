@@ -140,8 +140,9 @@ export const acceptAiTutorVersion = createAsyncThunk<
     }
     const newVersionId = projectManager.getCurrentVersionId();
     const aiSavedCommentDescription = AI_SAVED_COMMENT + commitDescription;
-    // Post only if the AI Tutor version was saved; otherwise the current
-    // version may already have a comment, or not hold the tutor's change.
+    // Post the comment only when the save above wrote a new version. If it wrote
+    // none (e.g., the save failed), the current version is an older one and doesn't
+    // include AI Tutor's changes.
     if (newVersionId && newVersionId !== versionIdBeforeAiTutorSave) {
       const payload = {
         storage_id: channelId,

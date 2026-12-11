@@ -159,8 +159,9 @@ export const formatAcceptRejectResponse = (
   };
 };
 
-// A file with a url is served from the url, not its contents, and replacing it
-// clears the url, so it changes even when the contents match.
+// AI Tutor only returns text in `contents`. If the student's file has a url
+// (e.g., an uploaded image), applying AI tutor's text removes the url, so the
+// file counts as changed even when its text matches.
 const isChangedByAi = (file: ProjectFile, aiFile: AiTutorCodeFile) =>
   !!file.url || file.contents !== aiFile.contents;
 
@@ -260,8 +261,10 @@ export const getMergedAiTutorCodeWithSource = (
     }
   });
 
-  // A response that matches the project offers nothing to review. One with any
-  // change keeps every file, so its unchanged pages can still be previewed.
+  // When no file differs from the student's project, there is nothing to review,
+  // so return no files. When at least one differs, return all of AI Tutor's files,
+  // whether they changed or not. The preview opens the first HTML file in this
+  // list, and that file may be an unchanged one.
   if (!anyFileChanged) {
     aiTutorVersionFiles.length = 0;
     return source;
