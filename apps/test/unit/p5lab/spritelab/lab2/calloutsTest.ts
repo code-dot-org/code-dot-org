@@ -2,6 +2,7 @@ import {
   activeCallout,
   calloutHolds,
   calloutSelector,
+  clickedCallout,
   LevelCallout,
 } from '@cdo/apps/p5lab/spritelab/lab2/callouts';
 
@@ -71,6 +72,48 @@ describe('callouts', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     calloutSelector({target: 'scene-option'});
     expect(warn).toHaveBeenCalledWith('scene-option callout names no scene');
+    warn.mockRestore();
+  });
+});
+
+describe('clickedCallout', () => {
+  it('maps a target name to its selector', () => {
+    expect(clickedCallout('code-tab', 'Images')).toEqual({
+      selector: '#editor-switch-code',
+    });
+    expect(clickedCallout('continue-button', 'Images')).toEqual({
+      selector: '#instructions-continue-button',
+    });
+  });
+
+  it('points at a scene entry, with the closed menu as fallback', () => {
+    expect(clickedCallout('scene-option:second-scene', 'Images')).toEqual({
+      selector: '#scene-option-second-scene',
+      fallback: {selector: '#scene-dropdown-dropdown-button'},
+    });
+  });
+
+  it('looks a block up per poll on the Code tab', () => {
+    for (const id of ['toolbox:play_sound', 'workspace:play_sound']) {
+      const spot = clickedCallout(id, 'Code');
+      expect(typeof spot?.selector).toBe('function');
+      expect(spot?.direction).toBe('left');
+      expect(spot?.fallback).toEqual({selector: '#editor-switch-code'});
+    }
+  });
+
+  it('points a block id at the Code tab while another tab is open', () => {
+    expect(clickedCallout('toolbox:play_sound', 'Images')).toEqual({
+      selector: '#editor-switch-code',
+    });
+  });
+
+  it('warns of an id it does not know and of a missing argument', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(clickedCallout('lightbulb', 'Code')).toBeUndefined();
+    expect(clickedCallout('toolbox', 'Code')).toBeUndefined();
+    expect(clickedCallout('scene-option', 'Code')).toBeUndefined();
+    expect(warn).toHaveBeenCalledTimes(3);
     warn.mockRestore();
   });
 });

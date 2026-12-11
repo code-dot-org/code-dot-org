@@ -85,7 +85,7 @@ import {refreshAnimationDropdownThumbnails} from '../blockly/imagePickerFields';
 import {localizeLevelText} from '../blockly/localizeLevelText';
 import {codeFromSavedScene} from '../blockly/savedSceneCode';
 import {withoutAiBlocks} from '../blockly/toolbox/aiBlocks';
-import {activeCallout, calloutSelector} from '../callouts';
+import {activeCallout, calloutSelector, clickedCallout} from '../callouts';
 import defaultSources from '../defaultSources.json';
 import {categoriesForType, imageTypeFromCategories} from '../imageGallery';
 import {countImageOrigins, originOfImageInRole} from '../imageOrigin';
@@ -1064,6 +1064,29 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     tab: activeTab,
     scene: activeScene.id,
   });
+
+  // The arrow summoned by clicking marked text in the instructions. It
+  // stays until clicked again, the student runs, or the level changes, and
+  // it outranks the level's own callout.
+  const [clickedCalloutId, setClickedCalloutId] = useState<string>();
+  const onInstructionsTextClick = useCallback((id: string) => {
+    setClickedCalloutId(previous => (previous === id ? undefined : id));
+  }, []);
+  const clicked = useMemo(
+    () =>
+      clickedCalloutId
+        ? clickedCallout(clickedCalloutId, activeTab)
+        : undefined,
+    [clickedCalloutId, activeTab]
+  );
+  useEffect(() => {
+    if (isRunning) {
+      setClickedCalloutId(undefined);
+    }
+  }, [isRunning]);
+  useEffect(() => {
+    setClickedCalloutId(undefined);
+  }, [currentLevelId]);
 
   // The World palette selection lives here so it survives leaving the tab
   // (WorldTab unmounts when hidden).
@@ -2471,7 +2494,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
           }
         />
       )}
-      {callout && !isLevelEditMode && (
+      {callout && !clicked && !isLevelEditMode && (
         <Callout
           selector={calloutSelector(callout)}
           direction={callout.direction}
@@ -2481,6 +2504,15 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
               direction: callout.fallback.direction,
             }
           }
+        />
+      )}
+      {clicked && !isLevelEditMode && (
+        // Remount per click so the bounce restarts.
+        <Callout
+          key={clickedCalloutId}
+          selector={clicked.selector}
+          direction={clicked.direction}
+          fallback={clicked.fallback}
         />
       )}
       {showCatalogArrow && catalogOffered && (
@@ -2517,6 +2549,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
             isRunning={isRunning}
             hasRun={hasRun}
             hasEdited={hasEdited}
+            handleInstructionsTextClick={onInstructionsTextClick}
             settings={[...blocklySettings, themeSetting, ...gameAudio.settings]}
             className={classNames(
               moduleStyles.instructionsColumn,

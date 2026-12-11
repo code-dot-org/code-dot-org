@@ -9,8 +9,9 @@ import styles from './callout.module.scss';
 export type CalloutDirection = 'up' | 'down' | 'left';
 
 interface CalloutProps {
-  /** The element the arrow points at. */
-  selector: string;
+  /** The element the arrow points at: a CSS selector, or a lookup run per
+      poll for elements that get re-created, such as Blockly blocks. */
+  selector: string | (() => Element | null);
   /** Which way the arrow points; it sits on the opposite side of the element. */
   direction?: CalloutDirection;
   /** Gap in px between the element's edge and the arrow. */
@@ -94,7 +95,10 @@ const Callout: React.FunctionComponent<CalloutProps> = ({
         : null;
     };
     const measure = () => {
-      let element = document.querySelector(selector);
+      let element =
+        typeof selector === 'string'
+          ? document.querySelector(selector)
+          : selector();
       let aimed = direction;
       let rect = rectOf(element);
       if (!rect && fallbackSelector) {
