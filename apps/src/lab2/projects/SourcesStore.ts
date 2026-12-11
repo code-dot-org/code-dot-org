@@ -1,8 +1,6 @@
 /**
  * A SourcesStore manages the loading and saving of sources to the appropriate location.
  */
-import {NetworkError} from '@cdo/apps/util/HttpClient';
-
 import {sourceResponseValidatorFor} from '../responseValidators';
 import {
   AppName,
@@ -70,17 +68,9 @@ export class SourcesStore {
       } as UpdateSourceOptions;
     }
     const response = await sourcesApi.update(channelId, sources, options);
-
-    if (response.ok) {
-      const {timestamp, versionId} = await response.json();
-      this.firstSaveTime = this.firstSaveTime || timestamp;
-      this.currentVersionId = versionId;
-    } else {
-      throw new NetworkError(
-        response.status + ' ' + response.statusText,
-        response
-      );
-    }
+    const {timestamp, versionId} = await response.json();
+    this.firstSaveTime = this.firstSaveTime || timestamp;
+    this.currentVersionId = versionId;
     return response;
   }
 

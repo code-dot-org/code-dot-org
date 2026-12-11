@@ -70,6 +70,7 @@ const SpriteLab2Container: React.FunctionComponent<
   const dispatch = useAppDispatch();
   // A share link is play only, for its owner too.
   const isShareView = !!useAppSelector(state => state.lab.isShareView);
+  const viewAsUserId = useAppSelector(state => state.progress.viewAsUserId);
   const standaloneChannelId = useMemo(getStandaloneProjectId, []);
 
   useEffect(() => setupSpriteLab2BlocklyEnvironment(), []);
@@ -130,27 +131,34 @@ const SpriteLab2Container: React.FunctionComponent<
         : undefined,
     [readOnlyLevel, sourcesLevelProperties]
   );
-  // The hook keeps the last level's sources for the render in which the
-  // level changes, until its load effect clears them. Those are not handed
-  // to the view, which would otherwise mount once against them and again
-  // against this level's.
-  const loadedForRef = useRef<number>();
+  // When the level or the viewed student changes, useSources still returns
+  // the earlier sources for one render, until its load effect clears them.
+  // The view is not given those, so it never runs with sources that belong
+  // to another level or student.
+  const loadKey = `${levelProperties.id}:${viewAsUserId ?? ''}`;
+  const loadedForRef = useRef<string>();
   if (storedSources === undefined) {
     loadedForRef.current = undefined;
   } else if (loadedForRef.current === undefined) {
-    loadedForRef.current = levelProperties.id;
+    loadedForRef.current = loadKey;
   }
-  const storedForLevel =
-    loadedForRef.current === levelProperties.id ? storedSources : undefined;
+  const storedForLoad =
+    loadedForRef.current === loadKey ? storedSources : undefined;
+  // View only on a project page the user cannot edit, and when a teacher
+  // opens a student's level.
+  // A level with no project shows nobody's work, so it is never view only.
   const isViewOnly =
-    !!levelProperties.isProjectLevel && !restOutputs.isEditable && !isShareView;
+    !restOutputs.isEditable &&
+    !isShareView &&
+    !readOnlyLevel &&
+    (!!levelProperties.isProjectLevel || !!viewAsUserId);
   // Such a level's start sources may write a scene's world in the packed
   // form (packedWorld.ts). It is expanded here, for readers and for the base
   // an updater builds on, so the rest of the lab only sees the grid.
   const currentSources = useMemo(() => {
-    const sources = readOnlyLevel ? levelSources : storedForLevel;
+    const sources = readOnlyLevel ? levelSources : storedForLoad;
     return sources && unpackSources(sources);
-  }, [readOnlyLevel, levelSources, storedForLevel]);
+  }, [readOnlyLevel, levelSources, storedForLoad]);
   const updateSources = useCallback<typeof updateStoredSources>(
     (next, forceSave) => {
       if (readOnlyLevel || isShareView || isViewOnly) {

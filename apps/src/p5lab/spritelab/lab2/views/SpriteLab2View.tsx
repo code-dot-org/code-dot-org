@@ -420,12 +420,14 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const isBlockedAbuse = useAppSelector(state => state.lab.isBlockedAbuse);
   const cleanUpRemovedImages = useCleanUpRemovedImages();
   const hasRun = useAppSelector(state => state.spriteLab2.hasRun);
-  // Analytics only for a student working on their own level: not for someone
-  // playing or viewing another person's project, nor in level edit mode.
+  const viewAsUserId = useAppSelector(state => state.progress.viewAsUserId);
+  // Analytics only for a student working on their own level. A level with
+  // no project is never view only, so viewAsUserId covers a teacher who has
+  // a student selected there.
   const levelAnalytics = useLevelAnalytics(
     levelProperties,
     activeTab === 'Play',
-    !isShareView && !isViewOnly && !isLevelEditMode,
+    !isShareView && !isViewOnly && !isLevelEditMode && !viewAsUserId,
     levelProperties.isProjectLevel
       ? 'standalone'
       : isFreeplayMode(levelProperties.levelMode)
