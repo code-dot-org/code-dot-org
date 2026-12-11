@@ -262,24 +262,15 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     refute_nil AilabDatasets.stored('birds')
   end
 
-  test "a lab2 level that names no dataset keeps shown datasets from being deleted without listing itself" do
+  test "Delete warns about student projects for a dataset the picker shows" do
     save_dataset('birds')
     save_dataset('ants', is_toy: true)
-    level = create(:ailab, uses_lab2: 'true', mode: '{}')
     sign_in create(:levelbuilder)
-    choose_reason = 'Levels that name no dataset let students choose this one. Hide it from the dataset picker first.'
-
     get '/ailab_datasets'
-    assert_select 'a[href=?]', edit_level_path(level), false
-    assert_select 'form[action=?] button[disabled][title=?]', '/ailab_datasets/birds', choose_reason, 'Delete'
-    assert_select 'form[action=?] button:not([disabled]):not([title])', '/ailab_datasets/ants', 'Delete'
 
-    get '/ailab_datasets', params: {usage: 'used'}
-    assert_equal [], listed_ids
-
-    delete '/ailab_datasets/birds'
-    assert_equal "Birds was not deleted. #{choose_reason}", flash[:alert]
-    refute_nil AilabDatasets.stored('birds')
+    warning = 'Student projects that chose it in the dataset picker may be lost.'
+    assert_select 'form[action=?] button[data-confirm$=?]', '/ailab_datasets/birds', warning
+    assert_select 'form[action=?] button[data-confirm$=?]', '/ailab_datasets/ants', 'This removes its CSV and metadata files.'
   end
 
   test "destroy 404s for a dataset that is not stored" do

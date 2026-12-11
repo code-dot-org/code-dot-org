@@ -76,15 +76,7 @@ class AilabDatasetsController < ApplicationController
 
   # Why the dataset cannot be deleted, or nil if it can.
   private def deletion_blocker(dataset)
-    if levels_naming(dataset['id']).any?
-      'A level names this dataset. Remove it from that level first.'
-    elsif !dataset['isToy'] && levels_offer_any_dataset?
-      'Levels that name no dataset let students choose this one. Hide it from the dataset picker first.'
-    end
-  end
-
-  private def levels_offer_any_dataset?
-    (@levels_offering_any_dataset ||= Ailab.levels_offering_any_dataset).any?
+    'A level names this dataset. Remove it from that level first.' if levels_naming(dataset['id']).any?
   end
 
   private def matches_search?(dataset)

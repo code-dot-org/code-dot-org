@@ -5,7 +5,7 @@
 .ailab-dataset-list
   %h1 Saved AI Lab Datasets
   %p= link_to 'Add a dataset with the Dataset Wizard', new_ailab_dataset_path
-  %p A dataset can't be deleted while a level names it or the dataset picker shows it. To delete a dataset the picker shows, hide it from the picker first.
+  %p A dataset can't be deleted while a level names it.
 
   = form_tag ailab_datasets_path, method: :get, class: 'filters' do
     .search
@@ -38,6 +38,7 @@
         - @datasets.each do |dataset|
           - levels = levels_naming(dataset['id'])
           - blocker = deletion_blocker(dataset)
+          - picker_warning = dataset['isToy'] ? '' : ' Student projects that chose it in the dataset picker may be lost.'
           %tr
             %td= dataset['id']
             %td= dataset['name']
@@ -61,4 +62,4 @@
                 title: blocker,
                 class: 'btn btn-danger',
                 form: {style: 'display: inline-block; margin-left: 8px'},
-                data: {confirm: "Delete #{dataset['name']}? This removes its CSV and metadata files."}
+                data: {confirm: "Delete #{dataset['name']}? This removes its CSV and metadata files.#{picker_warning}"}
