@@ -127,26 +127,36 @@ class QuizQuestionTest < ActiveSupport::TestCase
     assert_equal question.explanation, decrypted['explanation']
   end
 
-  test "formatted_for_file lists standards in plaintext, sorted by framework then shortcode" do
-    framework_a = create(:framework, shortcode: 'aaa')
-    framework_b = create(:framework, shortcode: 'bbb')
-    question = create(:multiple_choice_question)
-    question.standards = [
-      create(:standard, framework: framework_b, shortcode: '1'),
-      create(:standard, framework: framework_a, shortcode: '2'),
-      create(:standard, framework: framework_a, shortcode: '1'),
-    ]
+  describe '#formatted_for_file' do
+    subject(:standards_in_file) {JSON.parse(question.formatted_for_file)['standards']}
 
-    assert_equal(
-      [{'framework' => 'aaa', 'shortcode' => '1'}, {'framework' => 'aaa', 'shortcode' => '2'}, {'framework' => 'bbb', 'shortcode' => '1'}],
-      JSON.parse(question.formatted_for_file)['standards']
-    )
-  end
+    let(:question) {create(:multiple_choice_question)}
 
-  test "formatted_for_file writes an empty standards list for an untagged question" do
-    question = create(:multiple_choice_question)
+    context 'without standards' do
+      it 'writes an empty list' do
+        _(standards_in_file).must_equal []
+      end
+    end
 
-    assert_equal [], JSON.parse(question.formatted_for_file)['standards']
+    context 'with standards' do
+      before do
+        framework_a = create(:framework, shortcode: 'aaa')
+        framework_b = create(:framework, shortcode: 'bbb')
+        question.standards = [
+          create(:standard, framework: framework_b, shortcode: '1'),
+          create(:standard, framework: framework_a, shortcode: '2'),
+          create(:standard, framework: framework_a, shortcode: '1'),
+        ]
+      end
+
+      it 'lists them in plaintext, sorted by framework then shortcode' do
+        _(standards_in_file).must_equal [
+          {'framework' => 'aaa', 'shortcode' => '1'},
+          {'framework' => 'aaa', 'shortcode' => '2'},
+          {'framework' => 'bbb', 'shortcode' => '1'},
+        ]
+      end
+    end
   end
 
   test "write_to_file does nothing outside levelbuilder_mode" do
@@ -280,87 +290,87 @@ class QuizQuestionTest < ActiveSupport::TestCase
     end
   end
 
-  test "setup tags a new question with the standards its file lists" do
-    standard = create(:standard)
+  describe '.setup' do
+    # Not named setup, which would replace Minitest's per-test setup hook.
+    subject(:seed) {QuizQuestion.setup(dir)}
 
-    Dir.mktmpdir do |dir|
-      key = write_standards_seed_file(dir, [{'framework' => standard.framework.shortcode, 'shortcode' => standard.shortcode}])
+    let(:dir) {Dir.mktmpdir}
+    let(:question) {create(:multiple_choice_question)}
 
-      QuizQuestion.setup(dir)
+    after {FileUtils.remove_entry(dir)}
 
-      assert_equal [standard], QuizQuestion.find_by!(key: key).standards
+    context 'when the file lists standards for a new question' do
+      it 'tags the question with them' do
+        standard = create(:standard)
+        key = write_standards_seed_file(dir, [standard_entry(standard)])
+
+        seed
+
+        _(QuizQuestion.find_by!(key: key).standards.to_a).must_equal [standard]
+      end
+    end
+
+    context 'when the question already has standards' do
+      let(:kept) {create(:standard)}
+
+      before {question.standards = [kept, create(:standard)]}
+
+      it "replaces them with the file's list" do
+        added = create(:standard)
+        write_standards_seed_file(dir, [kept, added].map {|s| standard_entry(s)}, key: question.key)
+
+        seed
+
+        _(question.reload.standards.map(&:id).sort).must_equal [added, kept].map(&:id).sort
+      end
+
+      it 'removes them all when the file lists none' do
+        write_standards_seed_file(dir, [], key: question.key)
+
+        seed
+
+        _(question.reload.standards).must_be_empty
+      end
+
+      it 'removes them all when the file has no standards key' do
+        write_standards_seed_file(dir, nil, key: question.key)
+
+        seed
+
+        _(question.reload.standards).must_be_empty
+      end
+    end
+
+    context 'when the file names a standard that does not exist' do
+      it 'raises, naming the question and the standard, without saving the question' do
+        framework = create(:framework)
+        key = write_standards_seed_file(dir, [{'framework' => framework.shortcode, 'shortcode' => 'no-such-standard'}])
+
+        error = _ {seed}.must_raise RuntimeError
+
+        _(error.message).must_include key
+        _(error.message).must_include "#{framework.shortcode}/no-such-standard"
+        _(QuizQuestion.exists?(key: key)).must_equal false
+      end
+    end
+
+    context 'with a file written by formatted_for_file' do
+      it 'restores the standards it lists' do
+        standard = create(:standard)
+        question.standards = [standard]
+        FileUtils.mkdir_p("#{dir}/config/quiz_questions")
+        File.write("#{dir}/config/quiz_questions/#{question.key}.json", question.formatted_for_file)
+        question.standards = []
+
+        seed
+
+        _(question.reload.standards.to_a).must_equal [standard]
+      end
     end
   end
 
-  test "setup replaces an existing question's standards with the file's list" do
-    kept = create(:standard)
-    removed = create(:standard)
-    added = create(:standard)
-    question = create(:multiple_choice_question)
-    question.standards = [kept, removed]
-
-    Dir.mktmpdir do |dir|
-      write_standards_seed_file(dir, [kept, added].map {|s| {'framework' => s.framework.shortcode, 'shortcode' => s.shortcode}}, key: question.key)
-
-      QuizQuestion.setup(dir)
-
-      assert_equal [added, kept].map(&:id).sort, question.reload.standards.map(&:id).sort
-    end
-  end
-
-  test "setup removes every standard when the file lists none" do
-    question = create(:multiple_choice_question)
-    question.standards = [create(:standard)]
-
-    Dir.mktmpdir do |dir|
-      write_standards_seed_file(dir, [], key: question.key)
-
-      QuizQuestion.setup(dir)
-
-      assert_empty question.reload.standards
-    end
-  end
-
-  test "setup removes every standard when the file has no standards key" do
-    question = create(:multiple_choice_question)
-    question.standards = [create(:standard)]
-
-    Dir.mktmpdir do |dir|
-      write_standards_seed_file(dir, nil, key: question.key)
-
-      QuizQuestion.setup(dir)
-
-      assert_empty question.reload.standards
-    end
-  end
-
-  test "setup raises on a standard that does not exist, naming the question" do
-    framework = create(:framework)
-
-    Dir.mktmpdir do |dir|
-      key = write_standards_seed_file(dir, [{'framework' => framework.shortcode, 'shortcode' => 'no-such-standard'}])
-
-      error = assert_raises(RuntimeError) {QuizQuestion.setup(dir)}
-      assert_includes error.message, key
-      assert_includes error.message, "#{framework.shortcode}/no-such-standard"
-      refute QuizQuestion.exists?(key: key)
-    end
-  end
-
-  test "setup round-trips the standards formatted_for_file writes" do
-    standard = create(:standard)
-    question = create(:multiple_choice_question)
-    question.standards = [standard]
-
-    Dir.mktmpdir do |dir|
-      FileUtils.mkdir_p("#{dir}/config/quiz_questions")
-      File.write("#{dir}/config/quiz_questions/#{question.key}.json", question.formatted_for_file)
-      question.standards = []
-
-      QuizQuestion.setup(dir)
-
-      assert_equal [standard], question.reload.standards
-    end
+  private def standard_entry(standard)
+    {'framework' => standard.framework.shortcode, 'shortcode' => standard.shortcode}
   end
 
   # Omits the "standards" key when standards is nil.
