@@ -8,7 +8,7 @@ import HttpClient, {
   ResponseValidator,
 } from '@cdo/apps/util/HttpClient';
 
-import {SOURCE_FILE} from '../constants';
+import {SAVE_REQUEST_TIMEOUT_MS, SOURCE_FILE} from '../constants';
 import {ProjectSources, ProjectVersion, SaveSourceOptions} from '../types';
 
 const {stringifyQueryParams} = require('@cdo/apps/utils');
@@ -34,10 +34,13 @@ export async function update(
   options?: SaveSourceOptions
 ): Promise<Response> {
   const url = rootUrl(channelId) + stringifyQueryParams(options);
-  return fetch(url, {
-    method: 'PUT',
-    body: JSON.stringify(sources),
-  });
+  return HttpClient.put(
+    url,
+    JSON.stringify(sources),
+    false,
+    {},
+    SAVE_REQUEST_TIMEOUT_MS
+  );
 }
 
 export async function getVersionList(
