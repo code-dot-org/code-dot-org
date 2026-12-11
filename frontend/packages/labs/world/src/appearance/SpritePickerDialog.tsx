@@ -38,6 +38,10 @@
 // here can tell which was meant, so the panel asks
 // (`appearance/generate/imagePrompts`).
 //
+// …AND A FIFTH, which is to build one from word chips: a sentence whose
+// every filling was drawn ahead of time and published (`appearance/fromWords`).
+// It needs nothing to draw, so it is offered wherever a picture can be kept.
+//
 // THE CONFIRM KEEPS IT, whichever question this is answering. Choosing a
 // picture off the palette costs one press, so a drawn one wanting a second —
 // under a button beside the one you were going to press anyway — is a picture
@@ -53,9 +57,13 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 import {useRovingGrid} from '../layout/rovingGrid';
 
 import {CellThumb} from './CellThumb';
+import {BuildPicture} from './fromWords/BuildPicture';
+import type {BuiltPicture} from './fromWords/buildPicture';
+import type {BuildKind} from './fromWords/sentences';
 import {DescribePicture} from './generate/DescribePicture';
 import type {GeneratedPicture, ImageGenerator} from './generate/imageGenerator';
 import type {ImageKind} from './generate/imagePrompts';
+import {requestPictureKeep} from './pictureKeep';
 import type {SheetFile} from './sheetFile';
 import {sheetCells, type CellRect} from './sheetFrames';
 import styles from './spritePickerDialog.module.css';
@@ -122,6 +130,24 @@ const TILE = 56;
  */
 const DRAWABLE: readonly ImageKind[] = ['thing', 'surface'];
 
+/** What a sprite can be built as; a place is a backdrop's. */
+const BUILDABLE: readonly BuildKind[] = ['character', 'object', 'block'];
+
+/** A kept picture as chosen: a strip in the frame it stands in. */
+const pickedFrom = (file: string, picture?: BuiltPicture): PickedSprite =>
+  picture?.cell === undefined
+    ? {sprite: file}
+    : {
+        sprite: file,
+        cell: picture.standing ?? 0,
+        rect: {
+          x: (picture.standing ?? 0) * picture.cell,
+          y: 0,
+          width: picture.cell,
+          height: picture.cell,
+        },
+      };
+
 export const SpritePickerDialog = ({
   title = 'Choose a picture',
   description = 'Everything we can draw!',
@@ -134,9 +160,11 @@ export const SpritePickerDialog = ({
   onNew,
   onUpload,
   drawing,
-  onKeep,
+  onKeep: keeper,
   onCancel,
 }: SpritePickerDialogProps) => {
+  // A picker with no keep of its own asks the host's (`appearance/pictureKeep`).
+  const onKeep = keeper ?? requestPictureKeep;
   const tiles = useMemo((): Tile[] => {
     const out: Tile[] = [];
     for (const sprite of sprites) {
@@ -219,8 +247,11 @@ export const SpritePickerDialog = ({
 
   /** Whether the palette has been given over to describing one. */
   const [describing, setDescribing] = useState(false);
+  /** Whether it has been given over to building one from words. */
+  const [building, setBuilding] = useState(false);
+  const [buildKind, setBuildKind] = useState<BuildKind>('character');
   /** A picture drawn and not yet written, which the confirm writes. */
-  const [pending, setPending] = useState<GeneratedPicture>();
+  const [pending, setPending] = useState<GeneratedPicture | BuiltPicture>();
   /**
    * Which of the two this folder holds is being asked for.
    *
@@ -229,6 +260,26 @@ export const SpritePickerDialog = ({
    */
   const [kind, setKind] = useState<ImageKind>('thing');
   const [busy, setBusy] = useState(false);
+  /**
+   * A kept picture's answer, held until the host's project has the file.
+   *
+   * A host writes from the project it last rendered with, and the keep's
+   * write has not reached that render when the keep resolves: answering at
+   * once let the host's write replace the file the keep had just made.
+   */
+  const [awaiting, setAwaiting] = useState<PickedSprite>();
+  useEffect(() => {
+    if (!awaiting) {
+      return undefined;
+    }
+    if (sprites.includes(awaiting.sprite)) {
+      onPick(awaiting);
+      return undefined;
+    }
+    // A host that never lists it is still answered.
+    const late = window.setTimeout(() => onPick(awaiting), 3000);
+    return () => window.clearTimeout(late);
+  }, [awaiting, sprites, onPick]);
 
   /**
    * Write what is drawn, before the confirm does its own job.
@@ -248,6 +299,7 @@ export const SpritePickerDialog = ({
     }
     setPending(undefined);
     setDescribing(false);
+    setBuilding(false);
     return file;
   };
 
@@ -267,7 +319,7 @@ export const SpritePickerDialog = ({
     }
     const file = await keepDrawn(pending);
     if (file) {
-      onPick({sprite: file});
+      setAwaiting(pickedFrom(file, pending as BuiltPicture));
     }
   };
 
@@ -300,16 +352,34 @@ export const SpritePickerDialog = ({
       onClose={onCancel}
       closeLabel="Close"
       primaryButtonProps={{
-        children: busy ? 'Keeping the picture…' : 'Use this picture',
+        children:
+          busy || awaiting ? 'Keeping the picture…' : 'Use this picture',
         // A drawn picture is as good an answer as a selected one, and
         // before it is kept it is the only one this dialog has.
-        disabled: busy || (!picked && !pending),
+        disabled: busy || !!awaiting || (!picked && !pending),
         onClick: () => void use(),
       }}
       secondaryButtonProps={{children: 'Cancel', onClick: onCancel}}
       customContent={
         <div className={styles.body}>
-          {describing && onKeep ? (
+          {building ? (
+            <BuildPicture
+              kind={buildKind}
+              kinds={BUILDABLE}
+              onKind={setBuildKind}
+              onBuilt={setPending}
+              onBack={() => {
+                setPending(undefined);
+                setBuilding(false);
+              }}
+              onKeep={onKeep}
+              onKept={(file, picture) => {
+                setChosen(keyOf(pickedFrom(file, picture)));
+                setPending(undefined);
+                setBuilding(false);
+              }}
+            />
+          ) : describing ? (
             <DescribePicture
               drawing={drawing}
               kind={kind}
@@ -341,10 +411,12 @@ export const SpritePickerDialog = ({
                 {onNew && action('new', 'plus', 'New', onNew)}
                 {onUpload && action('upload', 'upload', 'Upload', onUpload)}
                 {drawing &&
-                  onKeep &&
                   action('draw', 'wand-magic-sparkles', 'Describe', () =>
                     setDescribing(true),
                   )}
+                {action('build', 'puzzle-piece', 'Build', () =>
+                  setBuilding(true),
+                )}
                 {tiles.map(tile => (
                   <li key={tile.key}>
                     <button

@@ -51,6 +51,11 @@ export interface GeneratedPicture {
    */
   width?: number;
   height?: number;
+  /**
+   * For frames laid side by side, how wide each square cell is: the keep
+   * writes a `.sheet` beside the picture (`appearance/sheetFile`).
+   */
+  cell?: number;
 }
 
 /** What was asked for. */

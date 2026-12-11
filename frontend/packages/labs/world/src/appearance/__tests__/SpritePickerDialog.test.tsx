@@ -286,12 +286,26 @@ describe('describing a picture', () => {
     // The confirm names a drawing rather than closing. The one that lands is
     // the answer.
     const onPick = vi.fn();
-    open({...canDraw(), onPick});
+    const {rerender} = open({...canDraw(), onPick});
     await drawOne();
 
     fireEvent.click(screen.getByRole('button', {name: 'Use this picture'}));
 
     await vi.waitFor(() => expect(onKeep).toHaveBeenCalledWith(DRAWN[0]));
+    // Held until the host's project has the file, or the host's next write,
+    // made from the project before the keep, would put it back without it.
+    expect(onPick).not.toHaveBeenCalled();
+    rerender(
+      <SpritePickerDialog
+        sprites={['player.png', 'coinSpin.png', 'crab.png']}
+        images={{'player.png': image(1), 'coinSpin.png': image(6)}}
+        sheets={{'coinSpin.png': SHEET}}
+        onPick={onPick}
+        onImport={vi.fn()}
+        onCancel={vi.fn()}
+        {...canDraw()}
+      />,
+    );
     await vi.waitFor(() =>
       expect(onPick).toHaveBeenCalledWith({sprite: 'crab.png'}),
     );
@@ -319,6 +333,14 @@ describe('describing a picture', () => {
     expect(onPick).not.toHaveBeenCalled();
     expect(onCancel).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Describe a picture')).toBeTruthy();
+  });
+
+  it('offers to build one from words, wherever it can be kept', () => {
+    open();
+    fireEvent.click(screen.getByRole('button', {name: 'Build'}));
+    expect(screen.getByRole('button', {name: 'Make it'})).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: /Choose a picture/}));
+    expect(screen.getByRole('button', {name: 'Build'})).toBeTruthy();
   });
 
   it('does not keep one the learner walked away from', async () => {

@@ -59,7 +59,39 @@ Each copied file says what it came from.
    - Tried in a browser on the real bucket: a coin, a fiery coin, a grass
      block, a cat, a pink robot in a cape, a forest. Each took under 1.6
      seconds.
-2. **The chips, and a Build tile.** OPEN.
+2. **The chips, and a Build tile.** BUILT, December 2026.
+   - `words/`: Quest Builder's chip menus and their stylesheet, in the
+     clusters layout: every open slot's words down the pane. The other words
+     open once the required one is chosen, and a phrase's slot once the slot
+     before it is filled, as in Quest Builder. Changed from it: no sounds, and
+     the empty slot is outlined for a light dialog.
+   - `BuildPicture`: what it is (Character, Object, Block), the sentence and
+     its words, Make it, Another one for a different variant of the same
+     words, and Keep this one. A character shows standing, with its frames
+     under it.
+   - "How was this made?", closed until opened: that a model drew the
+     picture earlier, eight for every set of words, and nothing was drawn
+     just now; the learner's words; a word the model was told that the
+     learner was not ("green-skinned witch"); the whole prompt; for a
+     character, the prompt every later frame shared and each pose; that the
+     lab took away the flat colour and shrank the picture; and one of Quest
+     Builder's tips about image-making AI.
+   - A Build tile in the picture picker, beside Describe, offered wherever a
+     picture can be kept. A picker with no keep of its own asks the file
+     host's through a seam (`appearance/pictureKeep`), so a starter level's
+     Change picture and a block's picture field have it.
+   - The Actor Creator's picture step offers it for an Object or a Block.
+     Its look is a whole picture or an animation, and cannot yet name a
+     character's standing frame.
+   - A kept character is its strip and a `.sheet` beside it. Picked, it is
+     the standing cell, which a starter card writes as the actor's Main.
+   - FIXED on the way: a picker answered as soon as its keep resolved, and a
+     host that writes from its last render (the starter card) wrote over the
+     file the keep had just made. The picker now holds its answer until the
+     kept file is among the pictures it was given.
+   - Tried in a browser: a spooky cat wearing a hat, built from the Bat's
+     card, kept, and drawn standing on the stage, in the palette, on the card
+     and in the running game.
 3. **Characters that move.** OPEN.
 4. **Place, for backdrops.** OPEN, asked for by the user as the step after
    these.

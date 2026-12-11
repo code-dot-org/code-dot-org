@@ -63,6 +63,8 @@ import type {
   ImageGenerator,
 } from '../appearance/generate/imageGenerator';
 import {importStockAnimation} from '../appearance/importStock';
+import {setPictureKeepHandler} from '../appearance/pictureKeep';
+import {setImageSheet} from '../appearance/sheetFile';
 import {STOCK_ANIMATIONS, stockAnimation} from '../appearance/stock';
 import {useProjectImages} from '../appearance/useProjectImages';
 import {actorIconImage} from '../blockly/actorIcons';
@@ -1144,7 +1146,18 @@ export const FileMenus = () => {
       });
       // …AND IT OPENS NOTHING (`quietly`).
       const quiet = quietly(made, from);
-      const next = config.reconcileSource?.(quiet, from) ?? quiet;
+      const reconciled = config.reconcileSource?.(quiet, from) ?? quiet;
+      // Frames side by side are a sheet, said in a file beside the picture.
+      const keptId = Object.values(reconciled.files).find(
+        file => file.name === fileName && file.folderId === placed.folderId,
+      )?.id;
+      const next =
+        picture.cell && keptId
+          ? setImageSheet(reconciled, keptId, {
+              type: 'sheet',
+              cell: {width: picture.cell, height: picture.cell},
+            })
+          : reconciled;
       // Said here as well as dispatched, because a caller may read it back
       // before React has rendered — the wizard does, one line later.
       live.current = next;
@@ -1153,6 +1166,12 @@ export const FileMenus = () => {
     },
     [config, channelId, folderIds, updateSources, currentSources],
   );
+
+  // A picker opened from a card or a field keeps what it built here.
+  useEffect(() => {
+    setPictureKeepHandler(picture => keepPicture(picture, SPRITES_FOLDER));
+    return () => setPictureKeepHandler(null);
+  }, [keepPicture]);
 
   return (
     <>

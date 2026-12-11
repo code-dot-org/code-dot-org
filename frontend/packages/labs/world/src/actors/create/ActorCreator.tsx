@@ -67,6 +67,8 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {AnimationPreview} from '../../appearance/AnimationPreview';
 import {CellThumb} from '../../appearance/CellThumb';
+import {BuildPicture} from '../../appearance/fromWords/BuildPicture';
+import type {BuildKind} from '../../appearance/fromWords/sentences';
 import {DescribePicture} from '../../appearance/generate/DescribePicture';
 import type {
   GeneratedPicture,
@@ -316,6 +318,9 @@ export const ActorCreator = ({
    * because the pictures a project already has are still the likelier answer.
    */
   const [describing, setDescribing] = useState(false);
+  /** Whether it has been given over to building one from word chips. */
+  const [building, setBuilding] = useState(false);
+  const [buildKind, setBuildKind] = useState<BuildKind>('object');
   /**
    * How many tiles the actor fills, which is a fact about the ACTOR and not
    * about the picture — so it survives leaving the panel, and is written into
@@ -470,6 +475,7 @@ export const ActorCreator = ({
     setDrawn({width: picture.width, height: picture.height});
     setPending(undefined);
     setDescribing(false);
+    setBuilding(false);
     return kept;
   };
 
@@ -783,7 +789,28 @@ export const ActorCreator = ({
             />
           )}
 
-          {steps[at].id === 'look' && !describing && (
+          {steps[at].id === 'look' && building && onKeep && (
+            <BuildPicture
+              kind={buildKind}
+              // A character is five frames, which a look cannot name yet.
+              kinds={['object', 'block']}
+              onKind={setBuildKind}
+              onBuilt={setPending}
+              onBack={() => {
+                setPending(undefined);
+                setBuilding(false);
+              }}
+              onKeep={onKeep}
+              onKept={(file, picture) => {
+                setLook({kind: 'sprite', value: file});
+                setDrawn({width: picture.width, height: picture.height});
+                setPending(undefined);
+                setBuilding(false);
+              }}
+            />
+          )}
+
+          {steps[at].id === 'look' && !describing && !building && (
             <>
               <ul className={styles.choices}>
                 {/* THE PICTURES FIRST, then the animations, which is the order
@@ -893,6 +920,18 @@ export const ActorCreator = ({
                 >
                   <Typography component="span" variant="body3" color="inherit">
                     Or describe one to be drawn…
+                  </Typography>
+                </MuiButton>
+              )}
+              {onKeep && (
+                <MuiButton
+                  variant="outlined"
+                  color="secondary"
+                  className={styles.describe}
+                  onClick={() => setBuilding(true)}
+                >
+                  <Typography component="span" variant="body3" color="inherit">
+                    Or build one from words…
                   </Typography>
                 </MuiButton>
               )}

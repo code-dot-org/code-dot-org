@@ -875,6 +875,16 @@ themes. Not seen with a screen reader.
   `aria-current`. The stage's spoken name says what a starter level's
   keys do. Not tried with a screen reader.
 
+- **Building a picture from words** (specs/BUILD_FROM_WORDS_PLAN.md). The
+  word chips are Quest Builder's: each set of words is a named group of
+  toggle buttons, a chosen chip has a Remove button named for its word, and
+  a status line says what a press added or removed. Words can also be
+  dragged onto a chip, which has no keyboard equivalent beyond pressing the
+  word. Kind is the design system's segmented buttons. A built picture is
+  an image named by its words; a character's standing frame is a `div`
+  with role `img`. "How was this made?" is a native `details`. A failed
+  build is an `alert`. Not tried with a screen reader.
+
 - **The starter mode's size for what is put down**
   (specs/STARTER_MODE_PLAN.md). A named group of three buttons over the
   palette, the picked one pressed. Nothing announces the size when an
