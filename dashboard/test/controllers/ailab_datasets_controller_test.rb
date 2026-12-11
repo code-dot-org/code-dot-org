@@ -263,15 +263,14 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     refute_nil AilabDatasets.stored('birds')
   end
 
-  test "destroy deletes a saved copy that levels name, leaving the bundled dataset" do
+  test "destroy refuses a saved copy that a legacy level names" do
     save_dataset('zoo', name: 'New Zoo')
-    create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["zoo"]}')
+    create(:ailab, mode: '{"datasets": ["zoo"]}')
     sign_in create(:levelbuilder)
     delete '/ailab_datasets/zoo'
     assert_redirected_to '/ailab_datasets'
-    assert_equal 'New Zoo was deleted.', flash[:notice]
-    assert_nil AilabDatasets.stored('zoo')
-    assert_equal 'Zoo', AilabDatasets.find('zoo')['name']
+    assert_equal 'New Zoo was not deleted. A level names this dataset. Remove it from that level first.', flash[:alert]
+    refute_nil AilabDatasets.stored('zoo')
   end
 
   test "destroy 404s for a bundled or unknown dataset" do
