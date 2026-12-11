@@ -9,6 +9,7 @@
 
 import type {PlacementRequest} from '../runtime/messages';
 import type {ActorInfo} from '../runtime/sandbox/worldPreviewManager';
+import {thumbnailArea} from '../runtime/thumbnailFit';
 import {TILE_SIZE, VIEWPORT_TILES} from '../runtime/viewport';
 
 /** The widest and tallest a place's picture is kept at. */
@@ -110,8 +111,13 @@ export async function drawPlace(
     }
     const size = info.placementSizes[key] ??
       info.sizes[type] ?? {width: tile.width, height: tile.height};
+    const from = thumbnailArea(image, size);
     context.drawImage(
       image,
+      from.x,
+      from.y,
+      from.width,
+      from.height,
       at.x - size.width / 2,
       at.y - size.height / 2,
       size.width,

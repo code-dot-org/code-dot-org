@@ -61,6 +61,7 @@ import {VIEWPORT} from '../engine/rules/viewport';
 import fields from '../formFields.module.css';
 import type {Affordance} from '../progression/types';
 import type {ActorSchema, PropertySchema} from '../runtime/messages';
+import {thumbnailArea} from '../runtime/thumbnailFit';
 import {VIEWPORT_HEIGHT, VIEWPORT_WIDTH} from '../runtime/viewport';
 import {IMPORT_STYLE_VALUE, requestStyleImport} from '../styles/styleImport';
 
@@ -3438,7 +3439,22 @@ export const MapStage = ({
         const height = measured
           ? box.height
           : (image.height / longest) * DRAW_SIZE;
-        ctx.drawImage(image, -width / 2, -height / 2, width, height);
+        // A square thumbnail holds the picture fitted inside it: the part it
+        // is in, not the bands round it (`runtime/thumbnailFit`).
+        const from = measured
+          ? thumbnailArea(image, box)
+          : {x: 0, y: 0, width: image.width, height: image.height};
+        ctx.drawImage(
+          image,
+          from.x,
+          from.y,
+          from.width,
+          from.height,
+          -width / 2,
+          -height / 2,
+          width,
+          height,
+        );
       } else {
         ctx.fillStyle = '#33cc66';
         ctx.fillRect(-box.width / 2, -box.height / 2, box.width, box.height);

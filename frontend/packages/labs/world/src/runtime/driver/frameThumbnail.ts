@@ -6,6 +6,8 @@
 
 import type {DrawingState, FrameState} from 'world-lab';
 
+import {fitInSquare} from '../thumbnailFit';
+
 import {paintDrawing} from './paintDrawing';
 
 const FALLBACK_COLOR = '#33cc66';
@@ -45,23 +47,25 @@ export async function frameThumbnail(
     uploads[frame.sprite] ?? `${assetBase}sprites/${frame.sprite}.png`;
   try {
     const image = await loadImage(src);
-    const cell = frame.cell;
-    if (cell) {
-      // A spritesheet cell — draw just that source rectangle, scaled to fit.
-      ctx.drawImage(
-        image,
-        cell.x,
-        cell.y,
-        cell.width,
-        cell.height,
-        0,
-        0,
-        size,
-        size,
-      );
-    } else {
-      ctx.drawImage(image, 0, 0, size, size);
-    }
+    // A spritesheet's cell, or the whole picture.
+    const from = frame.cell ?? {
+      x: 0,
+      y: 0,
+      width: image.width,
+      height: image.height,
+    };
+    const to = fitInSquare(from.width, from.height, size);
+    ctx.drawImage(
+      image,
+      from.x,
+      from.y,
+      from.width,
+      from.height,
+      to.x,
+      to.y,
+      to.width,
+      to.height,
+    );
   } catch {
     fillFallback();
   }
