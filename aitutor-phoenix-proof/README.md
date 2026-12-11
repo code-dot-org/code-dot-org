@@ -68,6 +68,14 @@ entries. A token from this client passed its checks and reached the outbound
 provider call; a missing token, an unknown key ID, a wrong signature and an
 expired token were each refused with 401.
 
+## For later discussion
+
+Rate limits for eval traffic. The gateway knows which key signed a token, so it
+could apply a separate limit to the `arize` key ID, vary it by time of day, or
+give evals their own provider project and quota. None of this is built. Until
+it is, a full run against a real gateway will be throttled at 30 requests a
+minute.
+
 ## What is not real
 
 - The model. Stand-in replies are canned and chosen by a hash of the student
