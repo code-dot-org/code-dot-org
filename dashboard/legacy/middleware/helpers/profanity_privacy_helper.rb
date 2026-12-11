@@ -1,3 +1,4 @@
+require 'cdo/project_json'
 require 'cdo/share_filtering'
 require_relative './bucket_helper'
 require_relative './source_bucket'
@@ -93,10 +94,8 @@ def share_failure_from_body(body, locale, project_type)
   return false unless body
   body_string = body.string
 
-  # A long stack of blocks nests two levels a block, so a structured source
-  # can run deeper than the parser's default of 100.
   begin
-    parsed_json = JSON.parse(body_string, max_nesting: DCDO.get('share_filtering_blockly_json_max_depth', ShareFiltering::JSON_MAX_DEPTH))
+    parsed_json = ProjectJson.parse(body_string)
   rescue JSON::ParserError
     return false
   end
