@@ -64,7 +64,8 @@ module PartialRegistration
     elsif user.uid.present?
       "#{user.provider}-#{user.uid}-partial-sso"
     else
-      "#{User.hash_email(user.email)}-partial-email"
+      # Unique per sign-up; the session holds the only reference.
+      "#{SecureRandom.hex(16)}-partial-email"
     end
   end
 end
