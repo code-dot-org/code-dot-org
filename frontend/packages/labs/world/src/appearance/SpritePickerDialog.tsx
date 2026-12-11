@@ -377,12 +377,6 @@ export const SpritePickerDialog = ({
                 setPending(undefined);
                 setBuilding(false);
               }}
-              onKeep={onKeep}
-              onKept={(file, picture) => {
-                setChosen(keyOf(pickedFrom(file, picture)));
-                setPending(undefined);
-                setBuilding(false);
-              }}
             />
           ) : describing ? (
             <DescribePicture

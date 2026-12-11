@@ -1,0 +1,255 @@
+// Building a picture from word chips (`fromWords/BuildPicture`), after
+// Quest Builder's Images tab (views/images/images-tab.module.scss): a frame
+// beside a pane.
+@use 'checkerboard';
+@use 'words/sr-only';
+
+$frame-side: 17rem;
+// Taller than the frame, as Quest Builder's pane is: the sentence keeps the
+// height of its longest form, and the words need room under it.
+$pane-height: 27rem;
+$frame-radius: 12px;
+$frame-border: 2px;
+
+.srOnly {
+  @include sr-only.sr-only;
+}
+
+// --- What to make
+
+.kindStep {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.question {
+  margin: 0;
+}
+
+.kinds {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// As tall as its icon and two lines; the theme's fixed height crushed them.
+.kinds .kindCard {
+  height: 100%;
+  min-height: 8rem;
+}
+
+.kindCard {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.75rem;
+  text-align: center;
+  text-transform: none;
+}
+
+.kindIcon {
+  font-size: 2rem;
+}
+
+.kindWhat {
+  opacity: 0.8;
+}
+
+.back {
+  padding: 0;
+  text-transform: none;
+  text-decoration: underline;
+}
+
+// --- The frame and the pane
+
+// As wide as the dialog lets it be, so the pane beside the frame has room.
+.scene {
+  display: flex;
+  width: 43rem;
+  max-width: 100%;
+  align-items: stretch;
+  gap: 16px;
+  min-width: 0;
+}
+
+.frameColumn {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+}
+
+.frame {
+  position: relative;
+  display: flex;
+  width: $frame-side;
+  height: $frame-side;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: $frame-border dashed var(--border-neutral-primary);
+  border-radius: $frame-radius;
+  background-color: var(--background-neutral-secondary);
+  overflow: hidden;
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+}
+
+// The checkerboard shows a picture's transparency.
+.frameFilled {
+  border-style: solid;
+
+  @include checkerboard.light-checkerboard(24px);
+}
+
+.preview {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.generating {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner {
+  font-size: 48px;
+  color: var(--text-neutral-quaternary);
+}
+
+// A tip over the frame's foot while a picture is fetched.
+.frameTip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  background-color: color-mix(
+    in srgb,
+    var(--neutral-base-true-black) 65%,
+    transparent
+  );
+  color: var(--text-neutral-white-fixed);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.frameTipIcon {
+  flex: none;
+  font-size: 18px;
+}
+
+.sheetPreview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sheetPreviewCaption {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: color-mix(
+    in srgb,
+    var(--neutral-base-true-black) 45%,
+    transparent
+  );
+  color: var(--text-neutral-white-fixed);
+  font-size: 13px;
+  user-select: none;
+}
+
+.pane {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: $pane-height;
+  padding: 12px;
+  border-radius: $frame-radius;
+  background-color: var(--background-neutral-secondary);
+  color: var(--text-neutral-primary);
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+.paneHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 2rem;
+}
+
+// The sentence on a brand panel, its text white on the brand colour.
+.sentencePanel {
+  flex: none;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background-color: var(--background-brand-primary);
+  color: var(--text-neutral-white-fixed);
+
+  p {
+    color: inherit;
+  }
+}
+
+// The words, between the pinned sentence and the pinned button.
+.paneScroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid var(--border-neutral-secondary);
+  border-radius: 12px;
+  background-color: var(--background-neutral-primary);
+  overflow-y: auto;
+}
+
+.error {
+  color: var(--text-error-primary);
+}
+
+.paneBottom {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  margin-top: auto;
+}

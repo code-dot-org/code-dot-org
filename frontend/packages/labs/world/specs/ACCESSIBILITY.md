@@ -880,10 +880,15 @@ themes. Not seen with a screen reader.
   toggle buttons, a chosen chip has a Remove button named for its word, and
   a status line says what a press added or removed. Words can also be
   dragged onto a chip, which has no keyboard equivalent beyond pressing the
-  word. Kind is the design system's segmented buttons. A built picture is
-  an image named by its words; a character's standing frame is a `div`
-  with role `img`. "How was this made?" is a native `details`. A failed
-  build is an `alert`. Not tried with a screen reader.
+  word. What to make is a row of buttons. A built picture is an image named
+  by its words; a playing character is an element with role `img`, its
+  pose's caption hidden. A status line says when a picture is being made
+  and when it is ready, and focus moves to the pane when either happens.
+  The rating is a named group of two pressed-state buttons and a Dismiss;
+  its question is the design system's dialog of checkboxes. Behind the
+  scenes and How AI made this are the design system's dialogs; the latter
+  says its step aloud. A failed build is an `alert`. Not tried with a
+  screen reader.
 
 - **The starter mode's size for what is put down**
   (specs/STARTER_MODE_PLAN.md). A named group of three buttons over the

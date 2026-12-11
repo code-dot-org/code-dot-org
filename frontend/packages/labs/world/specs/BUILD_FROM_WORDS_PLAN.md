@@ -91,6 +91,8 @@ Each copied file says what it came from.
    - Tried in a browser: a spooky cat wearing a hat, built from the Bat's
      card, kept, and drawn standing on the stage, in the palette, on the card
      and in the running game.
+   - REVISED, December 2026, at the user's word, to work as Quest Builder's
+     Images tab does. See "As Quest Builder lays it out" below.
 3. **Characters that move.** BUILT, December 2026.
    - `characterAnimations`: a kept character brings three animations from
      its strip, timed as Quest Builder plays them (at 30 a second). Main
@@ -115,6 +117,47 @@ animation` block can, by name. Choosing by motion, as Quest Builder's
      strip, five small frames in one tile.
 4. **Place, for backdrops.** OPEN, asked for by the user as the step after
    these.
+
+## As Quest Builder lays it out
+
+BUILT, December 2026. Asked for by the user: more like a wizard, and as
+like the original as can be.
+
+1. **What do you want to make?** Character, Object and Block as cards with
+   Quest Builder's icons (face, key, cube) and a line each. Picking one goes
+   on. A host offering one kind skips the question.
+2. **The frame and the pane.** A square frame on the left; on the right the
+   pane, as Quest Builder's make pane:
+   - the kind as a way back to the first question, and Behind the scenes
+     once there is a picture;
+   - the sentence pinned on a brand panel, led by "Generate";
+   - the words in a box of their own that scrolls;
+   - Generate, which says Regenerate once there is a picture.
+3. **Generating.** The frame shows a spinner and one of Quest Builder's tips;
+   the sentence is read back with nothing to press. No wait is put on: the
+   picture shows when it is fetched, where Quest Builder holds a cached one
+   for six seconds.
+4. **The result.** A picture is revealed in coarse blocks and a burst of
+   sparks, once. A character plays its poses, Idle, Walk and Jump, its pose
+   named in the corner. "How did AI do?" floats over the frame; a thumb asks
+   why, from three reasons. Nothing records the answer: it is the learner's
+   reflection.
+5. **Behind the scenes** is Quest Builder's dialog: the picture, the words
+   the model was sent, and for a character a second view of the words every
+   pose shared. Its words say the pictures were drawn ahead of time, eight
+   for every set of words. "How AI made this" leads on to Quest Builder's
+   panels on how image-making AI works.
+
+The host's confirm keeps the picture: Use this picture in the picker, Next
+or Create it now in the Actor Creator. There is no Keep this one.
+
+Left out of Quest Builder's: the Animated switch (a character is only ever
+cached animated), Draw my own, the Advanced popover, and the story told
+unasked after a level's first picture.
+
+The Actor Creator's buttons are no longer crushed: the design system's
+`Button` has a fixed height, and its picture tiles, its doors and
+Describe's kind buttons are given theirs back. The tiles are one width.
 
 ## Open
 

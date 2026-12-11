@@ -1,32 +1,28 @@
-// Building a picture from word chips: a view of its own, as describing one is
-// (`generate/DescribePicture`), and beside it rather than instead of it.
+// Building a picture from word chips, laid out as Quest Builder's Images tab
+// is: first what to make, then a frame beside a pane holding the sentence,
+// its words and Generate. The picture lands in the frame, revealed in
+// blocks; the thumbs over it ask how the AI did; Behind the scenes shows the
+// words the model was sent, and leads on to how the AI made it.
 //
-// NOTHING IS DRAWN WHILE THE LEARNER WAITS. Every picture these sentences can
-// make was drawn ahead of time by an image model, eight for each filling, and
-// published (`fromWords/imageCache`). So this asks no service, needs no key and
-// works wherever the bucket can be reached, which is everywhere. It does not
-// pretend otherwise: there is no wait put on for show, and "How was this
-// made?" says that the picture was drawn earlier, from words it shows.
+// NOTHING IS DRAWN WHILE THE LEARNER WAITS. Every picture these sentences
+// make was drawn ahead of time, eight for each filling (`fromWords/
+// imageCache`), so Generate fetches one and puts on no wait for show. Behind
+// the scenes says the pictures were drawn ahead of time.
 //
-// WHAT IT TEACHES is what Quest Builder's "Behind the scenes" teaches: the
-// chips are a few words of a much longer prompt, the model filled in what was
-// not said, and asking again gives another picture for the same words.
+// THE HOST KEEPS IT. What is on show is handed up (`onBuilt`), and the
+// host's own confirm writes it, as a described picture is
+// (`SpritePickerDialog`, `ActorCreator`).
 
 import {Button as MuiButton, Typography} from '@mui/material';
+import classNames from 'classnames';
 import {useEffect, useRef, useState} from 'react';
 
-import SegmentedButtons from '@code-dot-org/component-library/segmentedButtons';
+import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 
 import {buildPicture, NoPictureError, type BuiltPicture} from './buildPicture';
-import styles from './buildPicture.module.css';
+import {CharacterPreview} from './CharacterPreview';
 import {pickTip} from './generationTips';
-import {
-  characterPrompt,
-  picturePrompt,
-  POSE_MARK,
-  posedFrames,
-  posePrompt,
-} from './prompts';
+import {sentPromptsFor, type SentPrompts} from './prompts';
 import {
   chosenBodyPlan,
   isComplete,
@@ -35,35 +31,55 @@ import {
   type BuildKind,
   type Choices,
 } from './sentences';
+import BehindTheScenes from './teaching/BehindTheScenes';
+import LearningDialog, {type LearningStory} from './teaching/LearningDialog';
+import RatingBar from './teaching/RatingBar';
+import type {Verdict} from './teaching/verdict';
+import {FirstShowingOnly, PixelReveal, SparkleBurst} from './words/PixelReveal';
+import SentenceReadOnly from './words/SentenceReadOnly';
 import {useWordMenus} from './words/WordMenus';
 
-/** What each kind is called, and what it is for. */
-const SAID: Record<BuildKind, {name: string; what: string}> = {
-  character: {name: 'Character', what: 'Someone who moves: five frames'},
-  object: {name: 'Object', what: 'A thing to pick up or bump into'},
-  block: {name: 'Block', what: 'Ground to stand on, one tile'},
-  place: {name: 'Place', what: 'A backdrop behind everything'},
+import styles from './buildPicture.module.scss';
+
+/** Each kind as Quest Builder's New image menu names it. */
+const KINDS: Record<BuildKind, {name: string; icon: string; what: string}> = {
+  character: {
+    name: 'Character',
+    icon: 'face-smile',
+    what: 'Someone who moves: it idles, walks and jumps',
+  },
+  object: {
+    name: 'Object',
+    icon: 'key',
+    what: 'A thing to pick up or bump into',
+  },
+  block: {name: 'Block', icon: 'cube', what: 'Ground to stand on, one tile'},
+  place: {name: 'Background', icon: 'image', what: 'A scene behind everything'},
 };
 
-/** Pose names as a learner reads them. */
-const POSE_SAID: Record<string, string> = {
-  idling: 'standing still',
-  walking: 'walking',
-  jumping: 'jumping up',
-  landing: 'coming down',
-};
+/** The verb in front of the sentence, so it reads as an instruction. */
+const LEAD = 'Generate';
+
+type Mode = 'edit' | 'generating' | 'result';
+
+interface Made {
+  picture: BuiltPicture;
+  kind: BuildKind;
+  choices: Choices;
+  /** The words the learner built. */
+  prompt: string;
+  sent: SentPrompts;
+}
 
 export interface BuildPictureProps {
   kind: BuildKind;
-  /** The kinds to offer; one alone asks nothing. */
+  /** The kinds to offer; one alone skips the question. */
   kinds: readonly BuildKind[];
   onKind: (kind: BuildKind) => void;
-  /** Said whenever what is built changes, so the host's confirm can keep it. */
+  /** Said whenever what is on show changes, so the host's confirm can keep it. */
   onBuilt?: (picture?: BuiltPicture) => void;
+  /** Back to the pictures the project has. */
   onBack?: () => void;
-  /** Write it, and answer with its file name; nothing when the write refused. */
-  onKeep: (picture: BuiltPicture) => Promise<string | undefined>;
-  onKept?: (fileName: string, picture: BuiltPicture) => void;
 }
 
 export const BuildPicture = ({
@@ -72,64 +88,88 @@ export const BuildPicture = ({
   onKind,
   onBuilt,
   onBack,
-  onKeep,
-  onKept,
 }: BuildPictureProps) => {
+  const [step, setStep] = useState<'kind' | 'make'>(
+    kinds.length > 1 ? 'kind' : 'make',
+  );
   const sentence = sentenceFor(kind);
   const [choices, setChoices] = useState<Choices>({});
-  const [built, setBuilt] = useState<BuiltPicture>();
-  const [making, setMaking] = useState(false);
+  const [mode, setMode] = useState<Mode>('edit');
+  const [made, setMade] = useState<Made>();
   const [problem, setProblem] = useState<string>();
-  const [tip, setTip] = useState<string>();
-  // What the picture on show was built from, which the chips may have left.
-  const [madeFrom, setMadeFrom] = useState<{
-    choices: Choices;
-    kind: BuildKind;
-  }>();
+  const [tip, setTip] = useState<string | null>(null);
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [ratingDismissed, setRatingDismissed] = useState(false);
+  const [story, setStory] = useState<LearningStory>();
+  const revealed = useRef(new Set<string>());
   const asked = useRef(0);
+  const pane = useRef<HTMLElement>(null);
 
-  const show = (picture?: BuiltPicture) => {
-    setBuilt(picture);
-    onBuilt?.(picture);
+  const show = (next?: Made) => {
+    setMade(next);
+    onBuilt?.(next?.picture);
   };
 
-  // Another kind is another sentence, so its words start over.
-  useEffect(() => {
-    setChoices({});
-    setProblem(undefined);
-    show(undefined);
-    setMadeFrom(undefined);
-  }, [kind]);
+  const choose = (next: BuildKind) => {
+    if (next !== kind) {
+      setChoices({});
+      show(undefined);
+      setMode('edit');
+      setProblem(undefined);
+    }
+    onKind(next);
+    setStep('make');
+  };
 
-  const words = useWordMenus({
+  // The control that changed the mode goes with it, so focus moves to the
+  // pane; not on opening.
+  const firstMode = useRef(true);
+  useEffect(() => {
+    if (firstMode.current) {
+      firstMode.current = false;
+      return;
+    }
+    pane.current?.focus();
+  }, [mode]);
+
+  const generating = mode === 'generating';
+  const menus = useWordMenus({
     sentence,
     choices,
     onChange: setChoices,
-    disabled: making,
-    lead: 'Make',
+    disabled: generating,
+    lead: LEAD,
   });
-
   const complete = isComplete(sentence, choices);
-  const same =
-    madeFrom?.kind === kind &&
-    JSON.stringify(madeFrom.choices) === JSON.stringify(choices);
 
-  const make = async () => {
+  const generate = async () => {
     const ask = ++asked.current;
-    setMaking(true);
+    const same =
+      made?.kind === kind &&
+      JSON.stringify(made.choices) === JSON.stringify(choices);
+    setMode('generating');
     setProblem(undefined);
+    setTip(previous => pickTip(previous));
     try {
       const picture = await buildPicture(
         kind,
         choices,
-        same ? built?.variant : undefined,
+        same ? made?.picture.variant : undefined,
       );
       if (ask !== asked.current) {
         return;
       }
-      show(picture);
-      setMadeFrom({choices, kind});
-      setTip(previous => pickTip(previous));
+      const sent = promptText(sentence, choices, {modelFacing: true});
+      show({
+        picture,
+        kind,
+        choices,
+        prompt: promptText(sentence, choices),
+        sent: sentPromptsFor(sent, kind, chosenBodyPlan(sentence, choices)),
+      });
+      setVerdict(null);
+      setRatingDismissed(false);
+      setMode('result');
     } catch (error) {
       if (ask !== asked.current) {
         return;
@@ -139,79 +179,45 @@ export const BuildPicture = ({
           ? 'No picture was made for those words. Try other words.'
           : 'The picture could not be fetched. Check the connection and try again.',
       );
-    } finally {
-      if (ask === asked.current) {
-        setMaking(false);
-      }
+      setMode(made ? 'result' : 'edit');
     }
   };
 
-  const keep = async () => {
-    if (!built) {
-      return;
-    }
-    const file = await onKeep(built);
-    if (file) {
-      onKept?.(file, built);
-    } else {
-      setProblem('The picture could not be kept. Try again.');
-    }
-  };
-
-  const said =
-    madeFrom && promptText(sentenceFor(madeFrom.kind), madeFrom.choices);
-  const sent =
-    madeFrom &&
-    promptText(sentenceFor(madeFrom.kind), madeFrom.choices, {
-      modelFacing: true,
-    });
-
-  return (
-    <div className={styles.panel}>
-      {kinds.length > 1 && (
-        <div className={styles.field} aria-label="What it is">
-          <Typography variant="body4">What is it?</Typography>
-          <SegmentedButtons
-            size="s"
-            selectedButtonValue={kind}
-            onChange={value => onKind(value as BuildKind)}
-            buttons={kinds.map(one => ({value: one, label: SAID[one].name}))}
-          />
-          <Typography variant="body4" className={styles.what}>
-            {SAID[kind].what}
-          </Typography>
-        </div>
-      )}
-
-      <div className={styles.words}>
-        {words.sentence}
-        {words.chooser}
-      </div>
-
-      <div className={styles.actions}>
-        <MuiButton
-          variant="outlined"
-          color="secondary"
-          className={styles.make}
-          disabled={!complete || making}
-          onClick={() => void make()}
-        >
-          <Typography component="span" variant="body3" color="inherit">
-            {making ? 'Fetching…' : same ? 'Another one' : 'Make it'}
-          </Typography>
-        </MuiButton>
-        {built && (
-          <MuiButton
-            variant="contained"
-            color="secondary"
-            className={styles.make}
-            onClick={() => void keep()}
-          >
-            <Typography component="span" variant="body3" color="inherit">
-              Keep this one
-            </Typography>
-          </MuiButton>
-        )}
+  if (step === 'kind') {
+    return (
+      <div className={styles.kindStep}>
+        <Typography variant="h5" component="h3" className={styles.question}>
+          What do you want to make?
+        </Typography>
+        <ul className={styles.kinds}>
+          {kinds.map(one => (
+            <li key={one}>
+              <MuiButton
+                variant={one === kind && made ? 'contained' : 'outlined'}
+                color="secondary"
+                className={styles.kindCard}
+                onClick={() => choose(one)}
+              >
+                <FontAwesomeV6Icon
+                  iconName={KINDS[one].icon}
+                  iconStyle="solid"
+                  className={styles.kindIcon}
+                />
+                <Typography component="span" variant="body2" color="inherit">
+                  <strong>{KINDS[one].name}</strong>
+                </Typography>
+                <Typography
+                  component="span"
+                  variant="body4"
+                  color="inherit"
+                  className={styles.kindWhat}
+                >
+                  {KINDS[one].what}
+                </Typography>
+              </MuiButton>
+            </li>
+          ))}
+        </ul>
         {onBack && (
           <MuiButton
             variant="text"
@@ -220,126 +226,183 @@ export const BuildPicture = ({
             className={styles.back}
             onClick={onBack}
           >
-            <Typography component="span" variant="body4" color="inherit">
-              Choose a picture instead
-            </Typography>
+            Choose a picture instead
           </MuiButton>
         )}
       </div>
+    );
+  }
 
-      {problem && (
-        <Typography variant="body4" className={styles.problem} role="alert">
-          {problem}
-        </Typography>
-      )}
+  const showing = mode === 'result' && made;
+  const picture = made?.picture;
+  const strip = picture?.cell !== undefined ? {cell: picture.cell} : undefined;
 
-      <div className={styles.preview}>
-        {built ? (
-          <Built picture={built} words={said ?? ''} />
-        ) : (
-          <Typography variant="body4" className={styles.nothing}>
-            {complete
-              ? 'Press Make it to see the picture.'
-              : 'Choose the words, and the picture will show here.'}
-          </Typography>
-        )}
+  return (
+    <div className={styles.scene}>
+      <div className={styles.srOnly} role="status">
+        {generating
+          ? 'Making your picture…'
+          : showing
+            ? 'Your picture is ready.'
+            : ''}
+      </div>
+      <div className={styles.frameColumn}>
+        <div
+          className={classNames(
+            styles.frame,
+            showing && picture && styles.frameFilled,
+          )}
+        >
+          {generating ? (
+            <div className={styles.generating}>
+              <FontAwesomeV6Icon
+                iconName="spinner"
+                animationType="spin"
+                className={styles.spinner}
+                aria-hidden
+              />
+            </div>
+          ) : showing && picture ? (
+            <>
+              {strip ? (
+                <CharacterPreview
+                  src={picture.dataUrl}
+                  cell={strip.cell}
+                  label={made.prompt}
+                />
+              ) : (
+                <img
+                  src={picture.dataUrl}
+                  alt={made.prompt}
+                  className={styles.preview}
+                />
+              )}
+              <FirstShowingOnly
+                key={`reveal-${picture.dataUrl.length}-${picture.variant}`}
+                id={`${made.prompt}#${picture.variant}`}
+                shownIds={revealed}
+              >
+                <PixelReveal
+                  src={picture.dataUrl}
+                  crop={
+                    strip
+                      ? {
+                          x: (picture.standing ?? 0) * strip.cell,
+                          y: 0,
+                          width: strip.cell,
+                          height: strip.cell,
+                        }
+                      : undefined
+                  }
+                />
+                <SparkleBurst />
+              </FirstShowingOnly>
+              {!ratingDismissed && (
+                <RatingBar
+                  verdict={verdict}
+                  onJudge={setVerdict}
+                  onReasons={() => undefined}
+                  onDismiss={() => setRatingDismissed(true)}
+                />
+              )}
+            </>
+          ) : null}
+          {generating && tip && (
+            <p className={styles.frameTip}>
+              <FontAwesomeV6Icon
+                iconName="lightbulb"
+                className={styles.frameTipIcon}
+                aria-hidden
+              />
+              {tip}
+            </p>
+          )}
+        </div>
       </div>
 
-      {built && madeFrom && said && sent && (
-        <details className={styles.made}>
-          <summary>
-            <Typography component="span" variant="body3">
-              How was this made?
-            </Typography>
-          </summary>
-          <Typography variant="body3" component="p">
-            An AI image model drew this picture earlier, from your words. It
-            drew eight pictures for every set of words, and Another one shows
-            you a different one. Nothing was drawn just now.
-          </Typography>
-          <Typography variant="body3" component="p">
-            Your words: <strong>{said}.</strong>
-          </Typography>
-          {sent !== said && (
-            <Typography variant="body3" component="p">
-              The model was told <strong>{sent}</strong>. That is a detail you
-              did not choose, added so the picture comes out the way most people
-              picture it.
-            </Typography>
+      <section
+        ref={pane}
+        tabIndex={-1}
+        className={styles.pane}
+        aria-label="Make your picture"
+      >
+        <div className={styles.paneHeader}>
+          {kinds.length > 1 ? (
+            <MuiButton
+              variant="text"
+              color="secondary"
+              size="small"
+              disabled={generating}
+              startIcon={
+                <FontAwesomeV6Icon iconName="arrow-left" iconStyle="solid" />
+              }
+              onClick={() => setStep('kind')}
+            >
+              {KINDS[kind].name}
+            </MuiButton>
+          ) : (
+            <span />
           )}
-          <Typography variant="body3" component="p">
-            The model was sent much more than your words:
-          </Typography>
-          <blockquote className={styles.prompt}>
-            {madeFrom.kind === 'character'
-              ? characterPrompt(
-                  sent,
-                  chosenBodyPlan(sentenceFor('character'), madeFrom.choices),
-                )
-              : picturePrompt(sent, madeFrom.kind)}
-          </blockquote>
-          {madeFrom.kind === 'character' && (
-            <>
-              <Typography variant="body3" component="p">
-                Then it drew the same character four more times, each time
-                handed the first picture and these words, with {POSE_MARK}{' '}
-                changed to the pose:
-              </Typography>
-              <blockquote className={styles.prompt}>
-                {posePrompt(sent)}
-              </blockquote>
-              <ul className={styles.poses}>
-                {posedFrames(
-                  chosenBodyPlan(sentenceFor('character'), madeFrom.choices),
-                ).map(frame => (
-                  <li key={frame.label}>
-                    <Typography variant="body4" component="span">
-                      <strong>{POSE_SAID[frame.label]}:</strong> {frame.pose}
-                    </Typography>
-                  </li>
-                ))}
-              </ul>
-            </>
+          {showing && made && (
+            <BehindTheScenes
+              sent={made.sent}
+              picture={{
+                src: made.picture.dataUrl,
+                pixelated: true,
+                sheet: strip && {frameSize: {x: strip.cell, y: strip.cell}},
+                name: made.prompt,
+              }}
+              story={{
+                picture: {
+                  src: made.picture.dataUrl,
+                  crop: strip && {width: strip.cell, height: strip.cell},
+                },
+                prompt: made.prompt,
+                kind: made.kind,
+              }}
+              onTellStory={setStory}
+            />
           )}
-          <Typography variant="body3" component="p">
-            The model drew on a flat colour, and the lab took that colour away
-            and shrank the picture to its own pixels.
-          </Typography>
-          {tip && (
-            <Typography variant="body3" component="p" className={styles.tip}>
-              {tip}
-            </Typography>
+        </div>
+        <div className={styles.sentencePanel}>
+          {generating ? (
+            <SentenceReadOnly sentence={sentence} choices={choices} />
+          ) : (
+            menus.sentence
           )}
-        </details>
-      )}
-    </div>
-  );
-};
+        </div>
+        {!generating && (
+          <div className={styles.paneScroll}>{menus.chooser}</div>
+        )}
+        {problem && (
+          <Typography variant="body3" className={styles.error} role="alert">
+            {problem}
+          </Typography>
+        )}
+        <div className={styles.paneBottom}>
+          <MuiButton
+            variant={made ? 'outlined' : 'contained'}
+            color="primary"
+            startIcon={
+              <FontAwesomeV6Icon iconName="sparkles" iconStyle="solid" />
+            }
+            disabled={!complete || generating}
+            onClick={() => void generate()}
+          >
+            {generating ? 'Generating…' : made ? 'Regenerate' : 'Generate'}
+          </MuiButton>
+        </div>
+      </section>
 
-/** The picture big; a character standing, with its frames under it. */
-const Built = ({picture, words}: {picture: BuiltPicture; words: string}) => {
-  if (picture.cell === undefined || picture.height === undefined) {
-    return <img src={picture.dataUrl} alt={words} className={styles.pixels} />;
-  }
-  const frames = Math.round((picture.width ?? picture.cell) / picture.cell);
-  const standing = picture.standing ?? 0;
-  return (
-    <div className={styles.character}>
-      <div
-        className={`${styles.pixels} ${styles.standing}`}
-        role="img"
-        aria-label={words}
-        style={{
-          backgroundImage: `url(${picture.dataUrl})`,
-          backgroundSize: `${frames * 100}% 100%`,
-          backgroundPosition: `${(standing / Math.max(1, frames - 1)) * 100}% 0`,
-        }}
-      />
-      <img
-        src={picture.dataUrl}
-        alt={`${words}, all ${frames} frames`}
-        className={`${styles.pixels} ${styles.strip}`}
-      />
+      {story && (
+        <LearningDialog
+          picture={story.picture}
+          prompt={story.prompt}
+          kind={story.kind}
+          onDone={() => setStory(undefined)}
+          onClose={() => setStory(undefined)}
+        />
+      )}
     </div>
   );
 };

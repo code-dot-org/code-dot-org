@@ -184,14 +184,14 @@ button.chipWord {
   padding-right: 14px;
 }
 
-// The empty slot where the next chosen word will go: a dashed outline. Quest
-// Builder's is white, on its dark scene; this sits in a light dialog.
+// The empty slot where the next chosen word will go: a dashed white outline
+// over a translucent white wash, on the sentence's brand panel.
 .placeholder {
   min-width: 80px;
   min-height: 1.5em;
   padding-right: 14px;
-  background: var(--background-neutral-secondary);
-  border: 2px dashed var(--border-neutral-secondary);
+  background: var(--neutral-white-alpha-20);
+  border: 2px dashed var(--border-neutral-white-fixed);
   box-shadow: none;
   opacity: 0.9;
   animation: slot-pulse 1.6s ease-in-out infinite;

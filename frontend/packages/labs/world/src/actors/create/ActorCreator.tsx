@@ -816,13 +816,6 @@ export const ActorCreator = ({
                 setPending(undefined);
                 setBuilding(false);
               }}
-              onKeep={onKeep}
-              onKept={(file, picture) => {
-                setLook(lookOfKept(file, picture));
-                setDrawn(drawnOf(picture));
-                setPending(undefined);
-                setBuilding(false);
-              }}
             />
           )}
 

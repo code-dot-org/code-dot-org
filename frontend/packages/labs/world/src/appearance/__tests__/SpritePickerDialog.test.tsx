@@ -338,7 +338,7 @@ describe('describing a picture', () => {
   it('offers to build one from words, wherever it can be kept', () => {
     open();
     fireEvent.click(screen.getByRole('button', {name: 'Build'}));
-    expect(screen.getByRole('button', {name: 'Make it'})).toBeTruthy();
+    expect(screen.getByText('What do you want to make?')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: /Choose a picture/}));
     expect(screen.getByRole('button', {name: 'Build'})).toBeTruthy();
   });

@@ -196,3 +196,26 @@ export function posePrompt(prompt: string, pose: string = POSE_MARK): string {
     NO_WRITING_CLAUSE
   );
 }
+
+/** The words the model got for a picture, for showing back. */
+export interface SentPrompts {
+  /** For one picture, or a character's first. */
+  picture: string;
+  /** For a character: the words every later frame shared, and each pose. */
+  poses?: {common: string; frames: PosedFrame[]};
+}
+
+/** What the model was sent for `prompt`, as `kind`. */
+export function sentPromptsFor(
+  prompt: string,
+  kind: BuildKind,
+  bodyPlan?: BodyPlan,
+): SentPrompts {
+  if (kind !== 'character') {
+    return {picture: picturePrompt(prompt, kind)};
+  }
+  return {
+    picture: characterPrompt(prompt, bodyPlan),
+    poses: {common: posePrompt(prompt), frames: posedFrames(bodyPlan)},
+  };
+}

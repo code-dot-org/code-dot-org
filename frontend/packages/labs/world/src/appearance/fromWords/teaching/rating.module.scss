@@ -1,0 +1,122 @@
+// The rating over the frame and its question of why (copied from Quest
+// Builder, views/images/images-tab.module.scss).
+@use '../words/sr-only';
+
+// The question and the thumbs float over the frame's bottom edge, dark on
+// any theme, as a floating bar.
+.ratingBar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 6px 18px;
+  // Without the outline, the bar is hard to see over a picture that is
+  // the same color as the bar. The outline is the opposite of the bar's
+  // own color: white around the dark bar of the light theme, dark around
+  // the light bar of the dark theme.
+  border: 2px solid var(--background-neutral-primary);
+  border-radius: 12px;
+  background-color: var(--background-neutral-primary-inverse);
+  color: var(--text-neutral-primary-inverse);
+  box-shadow: 0 2px 8px var(--background-neutral-alpha-30);
+  white-space: nowrap;
+}
+
+.ratingQuestion {
+  margin-right: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  user-select: none;
+}
+
+// Nested under the bar to outrank the library button's own colors.
+.ratingBar .thumb,
+.ratingBar .dismiss {
+  color: var(--text-neutral-primary-inverse);
+  font-size: 20px;
+
+  &:hover {
+    // A light wash on the dark bar; the alpha tokens are all black-based.
+    background-color: var(--neutral-white-alpha-20);
+  }
+}
+
+.ratingBar .thumbChosen {
+  background-color: var(--background-neutral-primary);
+  color: var(--text-neutral-primary);
+}
+
+// The question: the design-system dialog, its content a line with the
+// thumb and the reasons as rows.
+.ratingDialog {
+  width: 520px;
+  min-width: 0;
+}
+
+.ratingPrompt {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.ratingPromptIcon {
+  font-size: 20px;
+}
+
+.ratingPromptUp {
+  color: var(--text-success-primary);
+}
+
+.ratingPromptDown {
+  color: var(--text-accent-orange-primary);
+}
+
+// Full width: the dialog centers its content otherwise.
+.reasonList {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+
+// A row is the design system's checkbox label, full width, with a tint
+// and a brand border when picked. Its own box and label text stay; the
+// row only changes what surrounds them. Nested under the list to outrank
+// the library's own label styles.
+.reasonList .reasonRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid var(--border-neutral-primary);
+  border-radius: 8px;
+  background-color: var(--background-neutral-primary);
+  color: var(--text-neutral-primary);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    border-color: var(--border-neutral-secondary);
+  }
+}
+
+.reasonList .reasonRowPicked {
+  border-color: var(--border-brand-primary);
+  background-color: var(--background-brand-light);
+  color: var(--text-brand-primary);
+}
+
+.srOnly {
+  @include sr-only.sr-only;
+}

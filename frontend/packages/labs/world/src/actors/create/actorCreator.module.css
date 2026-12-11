@@ -34,9 +34,14 @@
   list-style: none;
 }
 
+/* Each as tall as its words, and a row as tall as its tallest: the theme's
+   fixed 40 pixels clipped a door whose words wrapped. */
+.doors .door {
+  height: auto;
+}
+
 .door {
   display: flex;
-  height: 100%;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
@@ -73,9 +78,17 @@
   list-style: none;
 }
 
+/* As tall as its picture and name. The theme gives a button a fixed 40
+   pixels, which crushed both; a descendant outranks the theme's one class. */
+.choices .choice {
+  height: auto;
+}
+
 .choice {
   display: flex;
-  min-width: 4.5rem;
+  /* One width for every tile, so the grid lines up; a long name is cut,
+     and said whole by the tile's title. */
+  width: 6.5rem;
   flex-direction: column;
   align-items: center;
   gap: 4px;
