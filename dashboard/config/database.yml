@@ -65,8 +65,9 @@ end
 mysql_defaults: &mysql_defaults
   adapter: mysql2
   prepared_statements: false
+  # Do not set `collation`, so `SET NAMES` takes the character set's default, which RDS Proxy's own connections to the
+  # database use. RDS Proxy lends a connection only to an inbound session whose settings match it.
   encoding: utf8mb4
-  collation: utf8mb4_unicode_ci
   default_group: 'cdo'
   database_timezone: :utc
 
