@@ -1,10 +1,10 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {within, expect} from 'storybook/test';
+import {within, expect, waitFor} from 'storybook/test';
 
-import FAQAccordion from '../index';
+import {FAQAccordion} from '../index';
 
 export default {
-  title: 'DesignSystem/Accordion/FAQ Accordion',
+  title: 'DesignSystem/Accordion/FAQAccordion',
   component: FAQAccordion,
 } as Meta;
 
@@ -60,9 +60,9 @@ export const Playground: Story = {
       const contentElement = await canvas.findByText(content);
       expect(contentElement).toBeVisible();
 
-      // Click again to collapse
+      // Collapse hides the panel one macrotask after the click, even with timeout 0.
       await labelElement.click();
-      expect(contentElement).not.toBeVisible();
+      await waitFor(() => expect(contentElement).not.toBeVisible());
     }
   },
 };
