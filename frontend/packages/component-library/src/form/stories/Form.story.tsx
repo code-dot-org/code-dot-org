@@ -4,7 +4,7 @@ import {expect, userEvent, waitFor, within} from 'storybook/test';
 
 import type {ComponentSizeXSToL} from '@/common/types';
 import SimpleDropdown from '@/dropdown/simpleDropdown';
-import TextField from '@/textField';
+import {MuiTextField as TextField} from '@/textField';
 import {ToastProvider, useToast} from '@/toast';
 
 import {
@@ -186,7 +186,7 @@ async function editField(
 }
 
 // Locates a field's <input> by its stable `name`, which (unlike getByLabelText)
-// survives the DSCO TextField rendering its error message inside the wrapping
+// survives the TextField rendering its error message inside the wrapping
 // <label> — that appends the error text to the label's accessible name.
 function inputByName(
   canvasElement: HTMLElement,
