@@ -1,5 +1,6 @@
 require 'cdo/regexp'
 require 'cdo/profanity_filter'
+require 'cdo/project_json'
 require 'dynamic_config/gatekeeper'
 
 # This is raised if there is any violation and you query with exceptions
@@ -52,7 +53,6 @@ module ShareFiltering
   # TODO: save quest_builder's scenes inside `source`. Files saved before that
   # keep them beside it, so the whole file is still read for them.
   WHOLE_PROJECT_TYPES = %w[quest_builder].freeze
-  JSON_MAX_DEPTH = 999
 
   # Searches for a sharing failure given a program and locale.
   # Returns both the error type and the offending text snippet.
@@ -99,9 +99,9 @@ module ShareFiltering
     # Texts will include user-generated block text field values.
     texts = []
     begin
-      json = JSON.parse(stripped, max_nesting: DCDO.get('share_filtering_blockly_json_max_depth', JSON_MAX_DEPTH))
+      json = ProjectJson.parse(stripped)
     rescue JSON::NestingError
-      CDO.log.warn "ShareFiltering.extract_text_blockly: JSON too deep after #{JSON_MAX_DEPTH} levels"
+      CDO.log.warn "ShareFiltering.extract_text_blockly: JSON too deep after #{ProjectJson.max_depth} levels"
       return texts
     end
 
@@ -123,9 +123,9 @@ module ShareFiltering
   def self.extract_text_sketchlab(source)
     if source.is_a?(String)
       begin
-        source = JSON.parse(source, max_nesting: DCDO.get('share_filtering_blockly_json_max_depth', JSON_MAX_DEPTH))
+        source = ProjectJson.parse(source)
       rescue JSON::NestingError
-        CDO.log.warn "ShareFiltering.extract_text_sketchlab: JSON too deep after #{JSON_MAX_DEPTH} levels"
+        CDO.log.warn "ShareFiltering.extract_text_sketchlab: JSON too deep after #{ProjectJson.max_depth} levels"
         return []
       rescue JSON::ParserError
         CDO.log.warn "ShareFiltering.extract_text_sketchlab: malformed JSON"
@@ -162,9 +162,9 @@ module ShareFiltering
   def self.extract_text_quest_builder(project)
     if project.is_a?(String)
       begin
-        project = JSON.parse(project, max_nesting: DCDO.get('share_filtering_blockly_json_max_depth', JSON_MAX_DEPTH))
+        project = ProjectJson.parse(project)
       rescue JSON::NestingError
-        CDO.log.warn "ShareFiltering.extract_text_quest_builder: JSON too deep after #{JSON_MAX_DEPTH} levels"
+        CDO.log.warn "ShareFiltering.extract_text_quest_builder: JSON too deep after #{ProjectJson.max_depth} levels"
         return []
       rescue JSON::ParserError
         CDO.log.warn "ShareFiltering.extract_text_quest_builder: malformed JSON"

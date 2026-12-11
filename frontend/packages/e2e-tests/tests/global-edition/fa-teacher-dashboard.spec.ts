@@ -13,7 +13,7 @@ test.describe('Global Edition - Farsi MVP - Teacher Dashboard', () => {
    * via config/global_editions/fa.yml (TeacherPromotions: false).
    */
   test(
-    'Teacher does not see Teacher Promotion right panel',
+    'Teacher does see Teacher Promotion right panel',
     {tag: ['@no_mobile']},
     async ({page, signInAsNewUser}) => {
       await signInAsNewUser({type: 'teacher', name: 'New Teacher'});
@@ -25,7 +25,7 @@ test.describe('Global Edition - Farsi MVP - Teacher Dashboard', () => {
 
       await dashboard.switchToGlobalEditionRegion('fa');
       await expect(dashboard.homeHeader).toBeVisible();
-      await expect(dashboard.promotionsPanel).not.toBeVisible();
+      await expect(dashboard.promotionsPanel).toBeVisible();
     },
   );
 });

@@ -7,6 +7,10 @@ import FormFieldWrapper from '@/formFieldWrapper';
 
 import moduleStyles from './textfield.module.scss';
 
+/**
+ * @deprecated Use `MuiTextFieldProps` from `@code-dot-org/component-library/textField`.
+ * Codemod: `codemods/textField-to-mui.ts` in `frontend/packages/component-library`.
+ */
 export interface TextFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   /** TextField onChange handler*/
@@ -64,6 +68,10 @@ export interface TextFieldProps
  * Used to render a text field.
  *
  * Forwards `ref` to the underlying `<input>` so callers can focus/select it.
+ *
+ * @deprecated Use `MuiTextField` from `@code-dot-org/component-library/textField`; it takes the same props.
+ * Codemod: `codemods/textField-to-mui.ts` in `frontend/packages/component-library`.
+ * See `src/textField/TEXTFIELD_MIGRATION_TO_MUI.md`.
  */
 const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
   (

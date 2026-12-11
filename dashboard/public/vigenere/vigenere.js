@@ -4,6 +4,10 @@
 var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ_";
 var LETTERS = ALPHABET.split('');
 
+// Invisible to the eye and unspoken by a screen reader, but part of the text it
+// compares against the last thing it said.
+var ZERO_WIDTH_SPACE = "​";
+
 function vigenereLetter(x, y) {
   return LETTERS[(x+y) % LETTERS.length];
 }
@@ -24,7 +28,10 @@ var paused = true;
 var plaintext_input, keyword_input, vigenere_table;
 var input_display, keyword_display, output_display;
 var input_label, output_label;
+var announcer;
+var announceToggle = 0;
 var play_button, pause_button;
+var encrypt_button, decrypt_button;
 
 $(document).ready(function () {
   plaintext_input = $("#plaintext-input");
@@ -37,8 +44,13 @@ $(document).ready(function () {
   input_label = $("label[for=input-display]");
   output_label = $("label[for=output-display]");
 
+  announcer = $("#announcer");
+
   play_button = $("#action-toggle button[title=play]");
   pause_button = $("#action-toggle button[title=pause]");
+
+  encrypt_button = $("#mode-toggle button[value=encrypt]");
+  decrypt_button = $("#mode-toggle button[value=decrypt]");
 
   vigenere_table = $("#vigenere-table");
 
@@ -50,16 +62,23 @@ $(document).ready(function () {
   $("#mode-toggle button").on("click", function (changeEvent) {
     var mode = changeEvent.target.value;
     IS_ENCRYPTING = (mode === 'encrypt');
+    showModeState(IS_ENCRYPTING);
     restart();
   });
 
-  $("#mode-toggle button[value=encrypt]").click();
+  encrypt_button.click();
   $("#speedSlider").slider({
     max: 1000,
     min: 0,
     value: 500,
-    change: setTimerFromSlider
+    change: function () {
+      // The slider re-times a running animation; it must not start a paused one.
+      if (!paused) {
+        setTimerFromSlider();
+      }
+    }
   });
+  $("#speedSlider .ui-slider-handle").attr("aria-labelledby", "speed-slider-label");
 
   $("#finished").click(function () {
     var finishedButton = $(this);
@@ -143,15 +162,54 @@ function highlightCharacter(id, originalText, indexToHighlight) {
   $(id).html(newStr);
 }
 
+// The displays are deliberately not live regions: rewritten whole on every tick,
+// they make a screen reader restart the string instead of following it.
+//
+// A screen reader also skips a region's repeat of what it just said, and the
+// finished message never varies, so an invisible character alternates on the end.
+function announce(message) {
+  if (message === "") {
+    announcer.text("");
+    return;
+  }
+
+  announceToggle = 1 - announceToggle;
+  announcer.text(announceToggle ? message + ZERO_WIDTH_SPACE : message);
+}
+
+// Letters run together read as a garbled word; spaced out they are spelled.
+function spoken(text) {
+  return text.split("").join(" ").replace(/_/g, "underscore");
+}
+
+function announceStep() {
+  var index = outputMessage.length - 1;
+  var fullInput = clean(plaintext_input.val());
+  var verb = IS_ENCRYPTING ? "encrypts to" : "decrypts to";
+
+  announce(
+    (index + 1) + " of " + fullInput.length + ": " +
+    spoken(fullInput.charAt(index)) +
+    " with key " + spoken(key.charAt(index % key.length)) +
+    " " + verb + " " + spoken(outputMessage.charAt(index))
+  );
+}
+
+function announceResult() {
+  var label = IS_ENCRYPTING ? "Ciphertext" : "Plaintext";
+  announce("Finished. " + label + ": " + spoken(outputMessage));
+}
+
 function decryptNextCharacter(skipAnimation) {
 
   skipAnimation = skipAnimation || false;
 
   if (inputMessage.length <= 0) {
-    clearTimer();
+    pause();
     keyword_display.html(keyword_input.val());
     input_display.html(plaintext_input.val());
     output_display.html(outputMessage);
+    announceResult();
     return false;
   }
 
@@ -187,10 +245,11 @@ function encryptNextCharacter(skipAnimation) {
   skipAnimation = skipAnimation || false;
 
   if (inputMessage.length <= 0) {
-    clearTimer();
+    pause();
     keyword_display.html(keyword_input.val());
     input_display.html(plaintext_input.val());
     output_display.html(outputMessage);
+    announceResult();
     return false;
   }
 
@@ -242,10 +301,12 @@ function encodeFullText() {
 }
 
 function encodeNextCharacter() {
-  if (IS_ENCRYPTING === true) {
-    encryptNextCharacter();
-  } else {
+  var encoded = IS_ENCRYPTING === true ?
+    encryptNextCharacter() :
     decryptNextCharacter();
+
+  if (encoded) {
+    announceStep();
   }
 }
 
@@ -273,16 +334,28 @@ function setTimer(ms) {
   }
 }
 
+function showModeState(isEncrypting) {
+  encrypt_button.toggleClass('active', isEncrypting);
+  encrypt_button.attr('aria-pressed', isEncrypting);
+  decrypt_button.toggleClass('active', !isEncrypting);
+  decrypt_button.attr('aria-pressed', !isEncrypting);
+}
+
+function showPlaybackState(isPlaying) {
+  play_button.toggleClass('active', isPlaying).attr('aria-pressed', isPlaying);
+  pause_button.toggleClass('active', !isPlaying).attr('aria-pressed', !isPlaying);
+}
+
 function pause() {
   clearTimer();
   paused = true;
-  pause_button.button('toggle');
+  showPlaybackState(false);
 }
 
 function play() {
   setTimerFromSlider();
   paused = false;
-  play_button.button('toggle');
+  showPlaybackState(true);
 }
 
 function restart() {
@@ -301,6 +374,7 @@ function setup() {
   keyword_display.html(key);
   input_display.html(inputMessage);
   output_display.html("&nbsp;");
+  announce("");
 
   if (IS_ENCRYPTING === true) {
     input_label.html("Plaintext");

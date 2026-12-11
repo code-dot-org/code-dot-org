@@ -204,6 +204,41 @@ class AilabTest < ActiveSupport::TestCase
     assert_includes Ailab.dataset_ids, 'shapes_v1_toy'
   end
 
+  test 'lab2 level can use a dataset that a levelbuilder saved' do
+    with_stored_datasets('birds') do
+      level = build(:ailab, uses_lab2: 'true', mode: '{"datasets": ["birds"]}')
+      assert level.valid?, level.errors.full_messages.join(', ')
+    end
+  end
+
+  test 'lab2 properties carry the saved dataset that the mode names' do
+    with_stored_datasets('birds', 'cats') do
+      level = build(:ailab, uses_lab2: 'true', mode: '{"datasets": ["birds"]}')
+      assert_equal [AilabDatasets.stored('birds')], level.summarize_for_lab2_properties(nil)[:storedDatasets]
+    end
+  end
+
+  test 'lab2 properties carry every saved dataset when students choose the dataset' do
+    with_stored_datasets('birds', 'cats') do
+      level = build(:ailab, uses_lab2: 'true', mode: '{"hideSave": true}')
+      assert_equal AilabDatasets.stored_entries, level.summarize_for_lab2_properties(nil)[:storedDatasets]
+    end
+  end
+
+  test 'lab2 properties leave out storedDatasets when the level needs no saved dataset' do
+    with_stored_datasets do
+      students_choose = build(:ailab, uses_lab2: 'true', mode: '{"hideSave": true}')
+      refute students_choose.summarize_for_lab2_properties(nil).key?(:storedDatasets)
+    end
+    with_stored_datasets('birds') do
+      bundled = build(:ailab, uses_lab2: 'true', mode: '{"datasets": ["zoo"]}')
+      legacy = build(:ailab, mode: '{"hideSave": true}')
+      [bundled, legacy].each do |level|
+        refute level.summarize_for_lab2_properties(nil).key?(:storedDatasets), level.mode
+      end
+    end
+  end
+
   test 'generated_long_instructions lists each screen, using defaults for screens left blank' do
     level = build(:ailab, uses_lab2: 'true', dynamic_instructions: '{"results": "**Do This:** Test your model!"}')
     expected = <<~MARKDOWN.chomp
@@ -268,6 +303,16 @@ class AilabTest < ActiveSupport::TestCase
     [nil, 'false'].each do |uses_lab2|
       legacy_level = create(:ailab, uses_lab2: uses_lab2, long_instructions: 'Stored.')
       assert_equal 'Stored.', legacy_level.reload.long_instructions
+    end
+  end
+
+  private def with_stored_datasets(*ids)
+    Dir.mktmpdir do |dir|
+      AilabDatasets.stubs(:content_dir).returns(Pathname.new(dir))
+      ids.each do |id|
+        AilabDatasets.save(id: id, name: id.capitalize, is_toy: false, row_count: 2, csv: "Name,Legs\nRobin,2\nDog,4\n", metadata: {name: id})
+      end
+      yield
     end
   end
 end

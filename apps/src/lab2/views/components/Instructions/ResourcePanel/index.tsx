@@ -32,6 +32,7 @@ import {
 import useResourcePanelTours from '@cdo/apps/lab2/productTours/useResourcePanelTours';
 import {
   isReadOnlyWorkspace,
+  isProjectOwner,
   isPermanentlyReadOnlyWorkspace,
   isReadOnlyPredictLevel,
 } from '@cdo/apps/lab2/redux/lab2ReduxSelectors';
@@ -267,6 +268,8 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
   const channelId = useAppSelector(state => state.lab.channel?.id);
   const appName = instructionsProps.levelProperties.appName;
   const isProjectLevel = instructionsProps.levelProperties.isProjectLevel;
+  const isNotStandaloneProjectOwner =
+    !useAppSelector(isProjectOwner) && !!isProjectLevel;
   const isCollapsible = collapsible ?? isProjectLevel;
   const isWidgetView = instructionsProps.levelProperties.widgetView;
   const isPredictLevel =
@@ -291,6 +294,7 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     (levelProperties.aiTutorPromptSettings?.answerTypes?.length ?? 0) > 0;
   const aiTutorVisible =
     (!levelProperties.hideAiTutor || aiTutorStartMode) &&
+    !isNotStandaloneProjectOwner &&
     shouldShowAiTutor({
       appName,
       isTutorLevel:

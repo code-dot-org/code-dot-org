@@ -7,11 +7,14 @@ import useSceneEditing, {
 } from '@cdo/apps/p5lab/spritelab/lab2/views/useSceneEditing';
 import HttpClient from '@cdo/apps/util/HttpClient';
 
-const reclaim = jest.fn((url?: string) => Promise.resolve(true));
-jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/useReclaimAsset', () => ({
-  __esModule: true,
-  default: () => (url?: string) => reclaim(url),
-}));
+const deleteAsset = jest.fn((url?: string) => Promise.resolve(true));
+jest.mock(
+  '@cdo/apps/p5lab/spritelab/lab2/views/useDeleteAssetWhenUnreferenced',
+  () => ({
+    __esModule: true,
+    default: () => (url?: string) => deleteAsset(url),
+  })
+);
 jest.mock('@cdo/apps/util/reduxHooks', () => ({
   useAppDispatch: () => jest.fn(),
 }));
@@ -46,16 +49,16 @@ function setup(scenes: Scene[]) {
 }
 
 describe('useSceneEditing', () => {
-  beforeEach(() => reclaim.mockClear());
+  beforeEach(() => deleteAsset.mockClear());
 
-  it("hands a deleted scene's thumbnail to useReclaimAsset instead of deleting it", () => {
+  it("hands a deleted scene's thumbnail to useDeleteAssetWhenUnreferenced instead of deleting it directly", () => {
     const remove = jest.spyOn(HttpClient, 'delete');
     const t = setup([
       scene('one', '/v3/assets/chan/one.png'),
       scene('two', '/v3/assets/chan/two.png'),
     ]);
     t.editing().deleteScene('two');
-    expect(reclaim.mock.calls).toEqual([['/v3/assets/chan/two.png']]);
+    expect(deleteAsset.mock.calls).toEqual([['/v3/assets/chan/two.png']]);
     expect(remove).not.toHaveBeenCalled();
     expect(
       (t.sources() as unknown as {scenes: Scene[]}).scenes.map(s => s.id)
