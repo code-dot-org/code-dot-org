@@ -12,6 +12,7 @@ import * as WorldLab from '../engine';
 import {
   AnimationRule,
   BoxedRule,
+  ChannelsRule,
   ScrollingRule,
   SpatialRule,
   StyledRule,
@@ -59,6 +60,9 @@ export const BUILTIN_RULES = [
   // …and a window onto its children, which is what a Scroll View is
   // (specs/ONE_WORLD_PLAN.md).
   ScrollingRule,
+  // …and a channel, the color that links a switch to its doors
+  // (specs/CHANNELS_PLAN.md).
+  ChannelsRule,
 ];
 
 export const BUILTIN_RULE_META: RuleMeta[] = builtinRuleMeta(

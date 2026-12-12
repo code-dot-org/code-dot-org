@@ -2245,7 +2245,7 @@ things a tile can be, and one thing a walker is.
 const padFill = () =>
   fill({
     block: {
-      type: 'world_get_Teleport_PadColorProperty',
+      type: 'world_get_Channels_ChannelProperty',
       inputs: {ACTOR: me()},
     },
   });
@@ -2312,7 +2312,7 @@ const pads: WorldScenario = {
           traits: ['Teleport#IsATeleportPadTrait'],
           values: [
             {
-              setter: 'world_set_Teleport_PadColorProperty',
+              setter: 'world_set_Channels_ChannelProperty',
               type: 'color',
               value: '#e0484a',
             },
@@ -2329,7 +2329,7 @@ const pads: WorldScenario = {
           traits: ['Teleport#IsATeleportPadTrait'],
           values: [
             {
-              setter: 'world_set_Teleport_PadColorProperty',
+              setter: 'world_set_Channels_ChannelProperty',
               type: 'color',
               value: '#3f7fe0',
             },
@@ -2390,7 +2390,7 @@ const switchedWall = (color: string): ActorSpec => ({
   traits: ['Switches#IsASwitchedWallTrait', 'Solid Bodies#SolidTrait'],
   values: [
     {
-      setter: 'world_set_Switches_WallColorProperty',
+      setter: 'world_set_Channels_ChannelProperty',
       type: 'color',
       value: color,
     },
@@ -2401,7 +2401,7 @@ const switchedWall = (color: string): ActorSpec => ({
     commands: [
       fill({
         block: {
-          type: 'world_get_Switches_WallColorProperty',
+          type: 'world_get_Channels_ChannelProperty',
           inputs: {ACTOR: me()},
         },
       }),
@@ -2468,7 +2468,7 @@ const walls: WorldScenario = {
           traits: ['Switches#IsASwitchTrait'],
           values: [
             {
-              setter: 'world_set_Switches_SwitchColorProperty',
+              setter: 'world_set_Channels_ChannelProperty',
               type: 'color',
               value: '#3fbf6a',
             },
@@ -2479,7 +2479,7 @@ const walls: WorldScenario = {
             commands: [
               fill({
                 block: {
-                  type: 'world_get_Switches_SwitchColorProperty',
+                  type: 'world_get_Channels_ChannelProperty',
                   inputs: {ACTOR: me()},
                 },
               }),

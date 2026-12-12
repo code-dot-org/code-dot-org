@@ -154,7 +154,7 @@ const padAt = (id: string, column: number, row: number, color: string) => ({
   id,
   properties: {
     positional: {position: {x: at(column), y: at(row)}},
-    Is_a_Teleport_Pad: {pad_color: color},
+    onAChannel: {channel: color},
   },
 });
 
@@ -1149,7 +1149,7 @@ const switchedWallActor = (name: string, color: string) =>
     ],
     values: [
       {
-        setter: 'world_set_Switches_WallColorProperty',
+        setter: 'world_set_Channels_ChannelProperty',
         type: 'color',
         value: color,
       },
@@ -1160,7 +1160,7 @@ const switchedWallActor = (name: string, color: string) =>
       body: stack([
         fill({
           block: {
-            type: 'world_get_Switches_WallColorProperty',
+            type: 'world_get_Channels_ChannelProperty',
             inputs: {ACTOR: me()},
           },
         }),
@@ -1188,7 +1188,7 @@ const switchActor = (name: string, color: string) =>
     traits: ['Switches#IsASwitchTrait'],
     values: [
       {
-        setter: 'world_set_Switches_SwitchColorProperty',
+        setter: 'world_set_Channels_ChannelProperty',
         type: 'color',
         value: color,
       },
@@ -1199,7 +1199,7 @@ const switchActor = (name: string, color: string) =>
       body: stack([
         fill({
           block: {
-            type: 'world_get_Switches_SwitchColorProperty',
+            type: 'world_get_Channels_ChannelProperty',
             inputs: {ACTOR: me()},
           },
         }),
@@ -1243,7 +1243,7 @@ const padActor = (seconds: number) =>
       body: stack([
         fill({
           block: {
-            type: 'world_get_Teleport_PadColorProperty',
+            type: 'world_get_Channels_ChannelProperty',
             inputs: {ACTOR: me()},
           },
         }),

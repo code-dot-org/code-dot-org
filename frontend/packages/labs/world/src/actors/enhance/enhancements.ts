@@ -112,7 +112,12 @@ import {
   slowsEnhancement,
   walksOnSurfacesEnhancement,
 } from './surfaces';
-import {isASwitchEnhancement, isASwitchedWallEnhancement} from './switches';
+import {
+  isALeverEnhancement,
+  isASwitchEnhancement,
+  isASwitchedWallEnhancement,
+  worksLeversEnhancement,
+} from './switches';
 import {
   isATeleportPadEnhancement,
   takenByAnyPadEnhancement,
@@ -383,9 +388,11 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       usesTeleportPadsEnhancement,
       takenByAnyPadEnhancement,
       // …and the other way of changing a room, which is the same trick with
-      // the room instead of the traveller: matched by colour, nothing to ask.
+      // the room instead of the traveller: matched by channel, nothing to ask.
       isASwitchEnhancement,
+      isALeverEnhancement,
       isASwitchedWallEnhancement,
+      worksLeversEnhancement,
     ],
   },
   {

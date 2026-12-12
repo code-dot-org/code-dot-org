@@ -84,6 +84,11 @@ export const SPRITE_NAMES = [
   'gem',
   // Something a door asks for. Gold, lying flat, the ring to the left.
   'key',
+  // A switch worked with a key, off and on: the handle leans left, then
+  // right. And a plate, a switch stepped on, flat on the floor.
+  'lever',
+  'leverOn',
+  'plate',
   // Three floors that do something to you (rules/surfaces). Each fills the
   // cell the way `ground` does, so a row of them lies flat and what you can
   // see is what acts on you — and each is told apart by COLOR before shape,
@@ -445,6 +450,17 @@ function fuelCan(c, scale) {
   // is carried by is the line between them.
   c.rect(x + unit, y - unit, w - unit * 2, unit, [90, 92, 104]);
   c.rect(x + w - unit * 3, y - unit * 2, unit * 2, unit * 2, [118, 120, 132]);
+}
+
+/** A lever's block and handle, the handle leaning `side` (-1 left, 1 right). */
+function leverDrawing(c, side) {
+  const top = (x, y) => [16 + side * x, y];
+  c.polygon([top(-2, 22), top(2, 22), top(10, 8), top(6, 7)], [120, 84, 44]); // the handle
+  c.disc(16 + side * 9, 7, 3.5, [210, 64, 52]); // the knob
+  c.disc(16 + side * 8, 6, 1.2, [250, 170, 150]); // lit
+  c.rect(6, 22, 20, 10, [70, 72, 86]); // the block's edge
+  c.rect(7, 23, 18, 8, [116, 120, 136]); // the block
+  c.rect(7, 23, 18, 1, [170, 174, 190]); // lit along the top
 }
 
 const STATIC = {
@@ -825,6 +841,23 @@ const STATIC = {
     c.rect(15, 14, 14, 1, [250, 222, 120]); // lit along the top
     c.rect(22, 18, 3, 5, [226, 184, 56]); // a tooth
     c.rect(27, 18, 3, 7, [226, 184, 56]); // and a longer one at the end
+  },
+  lever(c) {
+    // A stone block on the floor with a handle out of its top, leaning LEFT.
+    // Off and on are the same drawing mirrored, so the lean is the whole of
+    // what tells them apart, and a lean reads across a room.
+    leverDrawing(c, -1);
+  },
+  leverOn(c) {
+    leverDrawing(c, 1);
+  },
+  plate(c) {
+    // A metal plate set into the floor: low, so it is walked over rather
+    // than around, and lit along its top edge so it reads as raised.
+    c.rect(2, 26, 28, 6, [78, 84, 96]); // the plate's edge
+    c.rect(3, 27, 26, 4, [150, 158, 172]); // the plate
+    c.rect(3, 27, 26, 1, [206, 212, 224]); // lit along the top
+    c.rect(14, 28, 4, 2, [96, 102, 116]); // a rivet in the middle
   },
   post(c) {
     // A stake driven into the ground, lit from the left. The shaded half is

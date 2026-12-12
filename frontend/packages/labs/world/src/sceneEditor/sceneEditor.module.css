@@ -871,6 +871,17 @@
   overflow-y: auto;
 }
 
+.starterChannel {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.starterChannel > svg {
+  flex: none;
+  margin-bottom: 8px;
+}
+
 .starterCardHead {
   display: flex;
   align-items: center;

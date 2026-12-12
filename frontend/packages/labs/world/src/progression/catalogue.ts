@@ -1684,7 +1684,15 @@ export const TILES: readonly Tile[] = [
       'A room whose shape is a fact about what you have done in it, and the one lever that takes an actor out of every rule that reads a touch.',
     task: 'A block across the corridor and a plate on the floor that does nothing to it. Make the plate move the wall.',
     requires: ['platformer/pads'],
-    unlocks: [{kind: 'rule', id: 'switches'}],
+    unlocks: [
+      {kind: 'rule', id: 'switches'},
+      // …and the two switches, with their pictures.
+      {kind: 'actor', id: 'lever'},
+      {kind: 'actor', id: 'plate'},
+      {kind: 'asset', id: 'lever'},
+      {kind: 'asset', id: 'leverOn'},
+      {kind: 'asset', id: 'plate'},
+    ],
     check: {
       kind: 'outcome',
       says: 'The Hero gets past a block that spans the corridor, having walked over the plate on the way.',

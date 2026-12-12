@@ -26,7 +26,7 @@
 
 import {beforeEach, describe, expect, it} from 'vitest';
 
-import {PositionProperty, Vector, type World} from '../engine';
+import {ChannelProperty, PositionProperty, Vector, type World} from '../engine';
 import {keyName} from '../engine/core/keys';
 import {OpacityProperty, SpriteProperty} from '../engine/rules/animation';
 import {RotationProperty} from '../engine/rules/spatial';
@@ -408,7 +408,7 @@ describe('the jetpack level', () => {
     //
     // A WRONG OVERRIDE KEY IS SILENT, which is the whole reason this is here.
     // The keys are the declaring trait's id and the property's, both slugged
-    // (`Is_a_Teleport_Pad`, `pad_color`); miss either and the override lands
+    // (`onAChannel`, `channel`); miss either and the override lands
     // on nothing, every pad is the default blue, and what a player sees is a
     // room whose six pads are all one network — still teleporting, just to the
     // wrong places.
@@ -417,7 +417,7 @@ describe('the jetpack level', () => {
       string,
       unknown
     >;
-    const color = teleport.PadColorProperty as never;
+    const color = ChannelProperty as never;
     const isPad = teleport.IsATeleportPadTrait as never;
     const pads = [...world.actors].filter(one =>
       (one as {has(trait: unknown): boolean}).has(isPad),

@@ -1,6 +1,6 @@
 # Plan: channels, and switches worked by a key
 
-PROPOSED, 2026-12-12, from a conversation with the user.
+BUILT, 2026-12-12, from a conversation with the user.
 
 A channel is a color that links actors. A lever and the doors it works,
 or the pads of one teleport network, share a channel and nothing else:
@@ -50,9 +50,8 @@ color` go. Nothing has shipped, so nothing is migrated.
   color, a label's text color) are paint, not links, and stay as they
   are.
 - **Lines are the selection's.** With a placement selected, a line runs
-  from it to every other placement on its channel, whatever their kind:
-  lever to door and pad to pad are both the link. Lines for every channel
-  at once would tangle a level with several.
+  from it to every placement of another kind on its channel. Lines for
+  every channel at once would tangle a level with several.
 - **The action key is E**, free in both control schemes: the platformer
   jumps on space, and both move on the arrows.
 
@@ -78,56 +77,85 @@ Red is the default. The full lab chooses any color, through the usual
 picker; a color in the palette still draws its symbol and says its name,
 and one outside it draws none and is said by its hex.
 
-## What is being built
+## What was built
+
+BUILT, 2026-12-12. Where it differs from the proposal, the difference is
+said in its step.
 
 ### 1. The channel trait
 
-On a Channel (`engine/rules`), its `channel` property a color defaulting
-to Red. Its block (`channel of ⟨actor⟩`, `set channel of …`) is offered
-where any trait's property is.
+On a Channel (`engine/rules/channels`), a foundation rule in every world
+as Boxed is, its `channel` property a color defaulting to Red
+(`DEFAULT_CHANNEL`). Its blocks are offered where any trait's property
+is, and a rule script reads it through `scripts/rules/builtins.mjs`
+(`OnAChannel`, `channel.of`).
 
 ### 2. Switches and Teleport on channels
 
 - Is a Switch, Is a Switched Wall and Is a Teleport Pad require On a
   Channel and match by `channel`.
-- Is a Switch gains `is on`, set as it flips, and `flipped by`: stepping
-  on it (the plate, as now) or the action key.
-- Events `is switched on` and `is switched off` on the switch, kept
-  beside `is pressed`; `opens` and `closes` on the wall, as now.
-- Actions `open ⟨wall⟩` and `close ⟨wall⟩`, for a learner's own code.
-- Flips Switches, a trait for whoever works a lever: a reaction to
-  `presses ⟨key⟩` that flips each switch it is touching that is flipped
-  by the key. Its key is a property, E by default. It requires Takes
-  Keyboard Input, without which `presses` is never raised for its wearer.
-- The fixtures, lessons and demos that set the old colors set `channel`.
+- Is a Switch has `is on`, read-only and set as it flips, and `worked by
+a key`, a boolean rather than a choice: false is a plate, stepped on;
+  true is a lever, which stepping on does nothing to.
+- `flips`, the switch's own action, is the one way a switch flips: it
+  turns `is on` over, opens each closed wall on the channel and closes
+  each open one, and raises `is switched on` or `is switched off`.
+  `is pressed` is gone; the two say more.
+- `opens` and `closes`, the wall's actions, for a learner's own code;
+  each does nothing when the wall is that way already, and raises the
+  wall's event of the same words otherwise.
+- Flips Switches reacts to `presses ⟨key⟩` and flips each lever it is
+  touching. Its key is `action key`, words rather than a choice of keys,
+  `e` by default. It requires Takes Keyboard Input and Can Collide.
+- The Switches rule now needs Input, which the stock rule's import
+  brings with it.
+- The fixtures, the lesson and the demos that set the old colors set
+  `channel`; Jetpack's pads override it per placement
+  (`onAChannel: {channel}`).
 
 ### 3. The starter card
 
-- Abilities: Is a lever (Is a Switch, flipped by the key), Is a plate (Is
-  a Switch, stepped on), Opens with a switch (Is a Switched Wall), Works
-  levers (Flips Switches), Is a teleport pad, Uses teleport pads.
+- Abilities: Is a lever, Is a plate, Opens with a switch, Works levers,
+  Is a teleport pad, Uses teleport pads. Is a lever and Is a plate are
+  one trait with `worked by a key` set or not, so the card holds one of
+  the two at a time. Opens with a switch brings Solid as well, and a
+  handler in the actor's own code that draws it at a quarter opacity
+  while it is open, as Jetpack's switched walls are.
 - Simple blocks: `when ⟨Lever⟩ is switched on`, `… is switched off`,
-  `open ⟨Door⟩`, `close ⟨Door⟩`.
-- Stock Lever and Plate, unlocked with the keys and doors.
-- With a placement selected, its card adds `Channel: ⟨Red ▾⟩` for an actor
-  that has a channel: the keyboard's way to the swatch, its items the
-  palette's names. With a kind in hand and no placement, the line is not
-  shown.
+  `⟨Door⟩ opens`, `⟨Door⟩ closes`.
+- Stock Lever (its handle leaning left, and right once it is on, by two
+  handlers in its own code) and Plate, with their pictures. Unlocked by
+  the tile that unlocks Switches (`platformer/walls`) rather than by the
+  keys and doors: a lever without the rule it needs is not a lever.
+- With a placement selected, its card shows `Channel ⟨Red ▾⟩` and the
+  channel's swatch, for an actor that has a channel.
+- A kind's abilities changed on its card make the scene editor ask the
+  sandbox about the kind again (`forgetKind`), so a kind that gains a
+  channel shows swatches under its placements at once.
 
 ### 4. The stage
 
-- A swatch under each placement on a channel, in both labs: its color and
-  symbol, named by the channel ("Channel: Red") for a pointer's tooltip.
-  Clicking it opens the palette in the simple lab, the picker in the full.
-- With a placement selected, a line in the channel's color to every other
-  placement on the channel, drawn as `strokeLink` draws a reference.
+- A swatch under each placement on a channel, in both labs: its color
+  with its symbol inside, `SWATCH_PX` across at every zoom.
+- Clicking one opens the palette (`ChannelMenu`) in both labs, and
+  selects nothing. The full lab chooses any other color in the
+  inspector, where On a Channel's `channel` is a color field.
+- With a placement selected, a dashed line in the channel's color to
+  every placement of another kind on it: a lever to its doors, not to the
+  levers beside it, and so none between two pads of one kind (the user's
+  call, 2026-12-12). Unlabeled: the swatch at each end names
+  the channel, and a label on each of many lines piled up.
+
+In the browser: the starter's Wall given Opens with a switch, a Lever
+placed, a swatch under every wall and lines from the lever to each;
+the lever's swatch set to Blue, its lines gone and the card saying Blue.
 
 ## Accessibility
 
-To go in specs/ACCESSIBILITY.md as each step is built: the swatch is not
-reachable by keyboard, and the card's dropdown is its keyboard route; the
-dropdown's items are the channels' names; the lines are a picture of what
-the dropdowns already say, and have no text of their own.
+Noted in specs/ACCESSIBILITY.md: the swatch is not reachable by
+keyboard, and the card's dropdown is its keyboard route; the menu's
+items are radio items named for the channels; the lines are a picture of
+what the swatches say, and have no text of their own.
 
 ## Deferred
 

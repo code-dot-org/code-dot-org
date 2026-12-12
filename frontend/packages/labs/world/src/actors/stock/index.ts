@@ -23,6 +23,7 @@ import {imageActor} from './image';
 import {KEY_SPRITE, keyActor} from './key';
 import {labelActor} from './label';
 import {LADDER_SPRITE, ladderActor} from './ladder';
+import {LEVER_SPRITES, PLATE_SPRITE, leverActor, plateActor} from './lever';
 import {listActor} from './list';
 import {panelActor} from './panel';
 import {PLAYER_ANIMATION, playerActor} from './player';
@@ -407,6 +408,26 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     requires: ['Solid Bodies'],
     sprites: [DOOR_SPRITE],
     contents: doorActor,
+  },
+  {
+    id: 'lever',
+    for: 'game',
+    name: 'Lever',
+    description:
+      'A switch worked by hand: whatever works levers flips it by pressing E beside it, and the walls on its channel open or close.',
+    requires: ['Switches'],
+    sprites: [...LEVER_SPRITES],
+    contents: leverActor,
+  },
+  {
+    id: 'plate',
+    for: 'game',
+    name: 'Plate',
+    description:
+      'A switch on the floor: anything that moves steps on it, and the walls on its channel open or close.',
+    requires: ['Switches'],
+    sprites: [PLATE_SPRITE],
+    contents: plateActor,
   },
 ];
 

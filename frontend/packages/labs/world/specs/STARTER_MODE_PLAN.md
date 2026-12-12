@@ -462,6 +462,12 @@ disabled, its tooltip saying "The game shows its health on the HUD".
 Other kinds with health keep the bar over their heads, so the Hero's health
 is on the HUD and each Bat's is over the Bat.
 
+Switches and channels (CHANNELS_PLAN.md). Is a lever, Is a plate, Opens
+with a switch and Works levers; a lever is flipped with E by whatever
+works levers. A switch and a wall are linked by their channel, a color
+each placement keeps for itself, shown as a swatch under it on the stage
+and as `Channel ⟨Red ▾⟩` on its card.
+
 Keys and doors. A thing that Goes in the bag (`actors/enhance/bag`) can be
 collected and carried, and everything that collects is given a bag
 (Inventory's Carries); Collects things gives one too where something already

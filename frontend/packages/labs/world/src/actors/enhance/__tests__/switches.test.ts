@@ -16,10 +16,20 @@ import {EMPTY_APP_PROJECT} from '../../../fixtures/scenarios';
 import {fileIdAt, projectFiles} from '../../../runtime/projectFiles';
 import {importStockActor} from '../../importStockActor';
 import {stockActorById} from '../../stock';
-import {isASwitchEnhancement, isASwitchedWallEnhancement} from '../switches';
+import {
+  isALeverEnhancement,
+  isASwitchEnhancement,
+  isASwitchedWallEnhancement,
+  worksLeversEnhancement,
+} from '../switches';
 
 const GROUND = {kind: 'actor' as const, path: 'actors/ground', name: 'Ground'};
 const COIN = {kind: 'actor' as const, path: 'actors/coin', name: 'Coin'};
+const PLAYER = {
+  kind: 'actor' as const,
+  path: 'actors/player',
+  name: 'Player',
+};
 
 type Source = typeof EMPTY_APP_PROJECT;
 
@@ -189,5 +199,27 @@ describe('the switch rows, played', () => {
     expect(open()).toBe(false);
     play(world, 1.5);
     expect(open()).toBe(false);
+  });
+  it('opens a wall when somebody who works levers presses E on one', async () => {
+    let source = isALeverEnhancement.apply(project(), GROUND);
+    source = isASwitchedWallEnhancement.apply(source, COIN);
+    source = worksLeversEnhancement.apply(source, PLAYER);
+    const {world, open} = await room(source);
+
+    // Landing on a lever is not working it.
+    play(world, 1.5);
+    expect(open()).toBe(false);
+    play(world, 0.1, ['e']);
+    expect(open()).toBe(true);
+  });
+
+  it('makes a lever of a plate, and a plate of a lever, one at a time', () => {
+    const lever = isALeverEnhancement.apply(project(), GROUND);
+    expect(isALeverEnhancement.applied(lever, GROUND)).toBe(true);
+    expect(isASwitchEnhancement.applied(lever, GROUND)).toBe(false);
+
+    const plate = isASwitchEnhancement.apply(lever, GROUND);
+    expect(isASwitchEnhancement.applied(plate, GROUND)).toBe(true);
+    expect(isALeverEnhancement.applied(plate, GROUND)).toBe(false);
   });
 });

@@ -56,6 +56,7 @@ import {
   type Side,
 } from '../engine/core/layout';
 import {DEFAULT_SCENE_COLOR} from '../engine/core/sceneColor';
+import {CHANNELS} from '../engine/rules/channels';
 import {SCROLLING} from '../engine/rules/scrolling';
 import {STYLED} from '../engine/rules/styled';
 import {VIEWPORT} from '../engine/rules/viewport';
@@ -68,6 +69,15 @@ import {IMPORT_STYLE_VALUE, requestStyleImport} from '../styles/styleImport';
 
 import {AngleInput} from './AngleInput';
 import {CameraInspector} from './CameraInspector';
+import {ChannelMenu} from './ChannelMenu';
+import {
+  channelMates,
+  channelNamed,
+  channelOf,
+  swatchSpot,
+  symbolIsDark,
+  symbolPoints,
+} from './channels';
 import {
   dividerAt,
   dockChoices,
@@ -427,7 +437,11 @@ export interface SceneStageProps {
    * Told what is selected, by name and, for a placement, its kind's path; or
    * null when nothing is.
    */
-  onSelection?: (label: string | null, kind?: string) => void;
+  onSelection?: (
+    label: string | null,
+    kind?: string,
+    placement?: string,
+  ) => void;
   /** The selection is let go of each time this changes from 0. */
   letGoAsked?: number;
   /** Show the properties of `page`, for a lesson that points at them. */
@@ -1101,6 +1115,36 @@ export const SceneStage = ({
   /** Whether a click can find a placement: only on the selected layer, while shaded. */
   const shown = (actor: Placement) =>
     !shaded || layerOn(actor) === placingLayer;
+  /** The placement whose channel swatch is under `world`, and its channel. */
+  const swatchUnder = (world: Vec): {id: string; color: string} | undefined => {
+    const actors = sceneRef.current.actors;
+    for (let at = actors.length - 1; at >= 0; at--) {
+      const actor = actors[at];
+      const color = shown(actor)
+        ? channelOf(actor, schemas[actor.type])
+        : undefined;
+      const bounds =
+        color && actor.id
+          ? boundsOf(actor, actors, sizes, scales, placementSizes)
+          : undefined;
+      const spot = bounds && view ? swatchSpot(bounds, view.scale) : undefined;
+      if (
+        spot &&
+        color &&
+        actor.id &&
+        Math.abs(world.x - spot.x) <= spot.half &&
+        Math.abs(world.y - spot.y) <= spot.half
+      ) {
+        return {id: actor.id, color};
+      }
+    }
+    return undefined;
+  };
+  const [channelMenu, setChannelMenu] = useState<{
+    id: string;
+    current: string;
+    at: {left: number; top: number};
+  } | null>(null);
   const hitUnder = (world: Vec): Placement | undefined =>
     hitTest(
       sceneRef.current.actors,
@@ -2418,6 +2462,18 @@ export const SceneStage = ({
       return;
     }
     const world = screenToWorld(event.clientX, event.clientY);
+    // A channel's swatch opens its palette, and selects nothing.
+    const swatch =
+      isReadOnly || picking || pickPlacement ? undefined : swatchUnder(world);
+    if (swatch) {
+      event.preventDefault();
+      setChannelMenu({
+        id: swatch.id,
+        current: swatch.color,
+        at: {left: event.clientX, top: event.clientY},
+      });
+      return;
+    }
     const hit = isReadOnly ? undefined : hitUnder(world);
     // Left button while POINTING a reference: the click chooses, and does not
     // select or drag. Changing the selection would take away the very actor
@@ -3579,9 +3635,14 @@ export const SceneStage = ({
      * cheapest thing that stays legible over a sprite, a grid line or bare
      * background without a backing rectangle to keep aligned.
      */
-    const strokeLink = (from: Vec, to: Vec, label: string) => {
+    const strokeLink = (
+      from: Vec,
+      to: Vec,
+      label: string,
+      color = REFERENCE,
+    ) => {
       ctx.save();
-      ctx.strokeStyle = REFERENCE;
+      ctx.strokeStyle = color;
       ctx.lineWidth = 1.5 / view.scale;
       ctx.setLineDash([6 / view.scale, 4 / view.scale]);
       ctx.beginPath();
@@ -3597,8 +3658,37 @@ export const SceneStage = ({
       ctx.lineWidth = 3 / view.scale;
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
       ctx.strokeText(label, midX, midY);
-      ctx.fillStyle = REFERENCE;
+      ctx.fillStyle = color;
       ctx.fillText(label, midX, midY);
+      ctx.restore();
+    };
+    /** A channel's swatch: its color, ringed, with its symbol inside. */
+    const drawSwatch = (spot: Vec & {half: number}, color: string) => {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5 / view.scale;
+      ctx.beginPath();
+      ctx.rect(
+        spot.x - spot.half,
+        spot.y - spot.half,
+        spot.half * 2,
+        spot.half * 2,
+      );
+      ctx.fill();
+      ctx.stroke();
+      const symbol = channelNamed(color)?.symbol;
+      if (symbol) {
+        ctx.fillStyle = symbolIsDark(color) ? '#1a1a1a' : '#ffffff';
+        ctx.beginPath();
+        symbolPoints(symbol, spot.half * 0.7).forEach(([x, y], at) =>
+          at
+            ? ctx.lineTo(spot.x + x, spot.y + y)
+            : ctx.moveTo(spot.x + x, spot.y + y),
+        );
+        ctx.closePath();
+        ctx.fill();
+      }
       ctx.restore();
     };
     // Where each placement was drawn, which the marks over the scene need.
@@ -3851,6 +3941,37 @@ export const SceneStage = ({
         hoveredKey,
         hoveredId ?? undefined,
       );
+    }
+    // EACH PLACEMENT'S CHANNEL, as a swatch under it, and from the selected
+    // one a line to each other placement on its channel (specs/CHANNELS_PLAN.md).
+    const spotOf = (actor: Placement) => {
+      const bounds = boundsOf(
+        actor,
+        scene.actors,
+        sizes,
+        scales,
+        placementSizes,
+      );
+      return bounds ? swatchSpot(bounds, view.scale) : undefined;
+    };
+    for (const actor of scene.actors) {
+      const color = shown(actor)
+        ? channelOf(actor, schemas[actor.type])
+        : undefined;
+      const spot = color ? spotOf(actor) : undefined;
+      if (color && spot) {
+        drawSwatch(spot, color);
+      }
+    }
+    if (selectedActor && selectedTransform) {
+      const color = channelOf(selectedActor, schemas[selectedActor.type]);
+      for (const id of channelMates(selectedActor, scene.actors, schemas)) {
+        const target = transformById.get(id);
+        if (color && target) {
+          // Unlabeled: the swatch at each end says which channel it is.
+          strokeLink(selectedTransform.pos, target.pos, '', color);
+        }
+      }
     }
     // What the selected actor POINTS AT, before its own outline so that an
     // actor which is both selected and referenced reads as selected.
@@ -4261,8 +4382,12 @@ export const SceneStage = ({
         : sceneTitle;
   const wasInspecting = useRef(inspecting);
   useEffect(() => {
-    onSelection?.(selectionLabel, selectedActor?.type);
-  }, [selectionLabel, selectedActor?.type, onSelection]);
+    onSelection?.(
+      selectionLabel,
+      selectedActor?.type,
+      selectedActor?.id ?? undefined,
+    );
+  }, [selectionLabel, selectedActor?.type, selectedActor?.id, onSelection]);
   useEffect(() => {
     // The column changing is a change nobody looking at the scene sees, and a
     // screen reader is not told of by anything else.
@@ -5093,6 +5218,23 @@ export const SceneStage = ({
           </div>,
           propertiesSlot,
         )}
+      {channelMenu && (
+        <ChannelMenu
+          at={channelMenu.at}
+          current={channelMenu.current}
+          onChoose={color => {
+            commit({
+              ...sceneRef.current,
+              actors: sceneRef.current.actors.map(one =>
+                one.id === channelMenu.id
+                  ? withProperty(one, CHANNELS.trait, CHANNELS.channel, color)
+                  : one,
+              ),
+            });
+          }}
+          onClose={() => setChannelMenu(null)}
+        />
+      )}
     </div>
   );
 };

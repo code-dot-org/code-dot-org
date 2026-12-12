@@ -54,6 +54,7 @@ import type {Vector} from '../core/Vector';
 import {World, type WorldScene} from '../core/World';
 import {AnimationRule} from '../rules/animation';
 import {BoxedRule} from '../rules/boxed';
+import {ChannelsRule} from '../rules/channels';
 import {ScrollingRule} from '../rules/scrolling';
 import {SpatialRule} from '../rules/spatial';
 import {StyledRule} from '../rules/styled';
@@ -82,6 +83,9 @@ const FOUNDATION_RULES: readonly Rule[] = [
   // …and a window onto its own children, for the same reason: a Scroll
   // View's `use trait` resolves in every project (specs/ONE_WORLD_PLAN.md).
   ScrollingRule,
+  // …and a channel, which the scene editor draws as a swatch and lines
+  // (specs/CHANNELS_PLAN.md).
+  ChannelsRule,
 ];
 
 // A Scene — the data a level is — is the World's now, because loading one is

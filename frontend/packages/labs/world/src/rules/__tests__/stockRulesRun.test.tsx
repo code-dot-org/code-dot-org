@@ -23,6 +23,7 @@ import {beforeAll, describe, expect, it} from 'vitest';
 
 import {
   ActorBuilder,
+  ChannelProperty,
   IntrinsicSizeProperty,
   PositionProperty,
   Vector,
@@ -3904,7 +3905,7 @@ describe('Teleport', () => {
         .set(PositionProperty, at(100 + index * 100, 200))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
         .instantiate(`pad${index}`);
-      one.set(of('rules/teleport', 'PadColorProperty'), color as never);
+      one.set(ChannelProperty, color as never);
       world.addActor(one);
       return one;
     });
@@ -3973,7 +3974,7 @@ describe('Teleport', () => {
         .set(PositionProperty, at(x, 288))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
         .instantiate(`p${index}`);
-      one.set(of('rules/teleport', 'PadColorProperty'), '#ff0000' as never);
+      one.set(ChannelProperty, '#ff0000' as never);
       world.addActor(one);
     }
     const walker = new ActorBuilder({id: 'w1', name: 'walker'})
@@ -4104,7 +4105,7 @@ describe('Teleport', () => {
         .set(PositionProperty, at(x, 200))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
         .instantiate(`p${index}`);
-      one.set(of('rules/teleport', 'PadColorProperty'), '#ff0000' as never);
+      one.set(ChannelProperty, '#ff0000' as never);
       world.addActor(one);
     }
     const roller = new ActorBuilder({id: 'r', name: 'roller'})
@@ -4161,6 +4162,7 @@ describe('Switches', () => {
         rule('rules/motion'),
         rule('rules/collisions'),
         rule('rules/solid'),
+        rule('rules/input'),
         rule('rules/switches'),
       ])
       .instantiate();
@@ -4173,7 +4175,7 @@ describe('Switches', () => {
         .set(PositionProperty, at(300 + index * 100, 200))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
         .instantiate(`wall${index}`);
-      one.set(of('rules/switches', 'WallColorProperty'), color as never);
+      one.set(ChannelProperty, color as never);
       one.set(
         of('rules/collisions', 'PassesThroughThingsProperty'),
         open as never,
@@ -4186,7 +4188,7 @@ describe('Switches', () => {
       .set(PositionProperty, at(100, 200))
       .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
       .instantiate('pad');
-    pad.set(of('rules/switches', 'SwitchColorProperty'), color as never);
+    pad.set(ChannelProperty, color as never);
     world.addActor(pad);
     return {world, made, pad};
   };
@@ -4225,7 +4227,7 @@ describe('Switches', () => {
   it('leaves a wall of another color alone', () => {
     const {world, made} = room();
     (made[0] as {set(p: unknown, v: unknown): void}).set(
-      of('rules/switches', 'WallColorProperty'),
+      ChannelProperty,
       '#3f7fe0',
     );
     walker(world, 100);
@@ -4286,6 +4288,103 @@ describe('Switches', () => {
 
     expect(isOpen(made[0])).toBe(false);
     expect(isOpen(made[1])).toBe(true);
+  });
+
+  /** The room's switch made a lever, and someone beside it who works levers. */
+  const leverRoom = () => {
+    const made = room();
+    (made.pad as {set(p: unknown, v: unknown): void}).set(
+      of('rules/switches', 'WorkedByAKeyProperty'),
+      true,
+    );
+    const worker = new ActorBuilder({id: 'worker', name: 'worker'})
+      .useTraits([
+        of('rules/motion', 'CanMoveTrait'),
+        of('rules/switches', 'FlipsSwitchesTrait'),
+      ])
+      .set(PositionProperty, at(100, 200))
+      .set(of('rules/collisions', 'SizeProperty'), new Vector(16, 16))
+      .instantiate('worker');
+    made.world.addActor(worker);
+    return {...made, worker};
+  };
+
+  /** Each frame with `keys` held, as the driver sets them. */
+  const holding = (world: World, frames: number, keys: string[]) => {
+    for (let frame = 0; frame < frames; frame++) {
+      world.setInput(keys.map(keyName));
+      world.tick(1 / 60);
+    }
+  };
+
+  const isOn = (one: unknown) =>
+    (one as {get(p: unknown): boolean}).get(
+      of('rules/switches', 'IsOnProperty'),
+    );
+
+  it('leaves a lever alone when it is only stood on', () => {
+    const {world, made, pad} = leverRoom();
+
+    holding(world, 30, []);
+
+    expect(isOpen(made[0])).toBe(false);
+    expect(isOpen(made[1])).toBe(true);
+    expect(isOn(pad)).toBe(false);
+  });
+
+  it('flips a lever once for each press of the action key', () => {
+    const {world, made, pad} = leverRoom();
+
+    holding(world, 5, []);
+    holding(world, 20, ['e']);
+
+    expect(isOpen(made[0])).toBe(true);
+    expect(isOpen(made[1])).toBe(false);
+    expect(isOn(pad)).toBe(true);
+
+    holding(world, 5, []);
+    holding(world, 5, ['e']);
+
+    expect(isOpen(made[0])).toBe(false);
+    expect(isOpen(made[1])).toBe(true);
+    expect(isOn(pad)).toBe(false);
+  });
+
+  it('does not flip a lever for another key, or from across the room', () => {
+    const {world, made, worker} = leverRoom();
+
+    holding(world, 5, []);
+    holding(world, 5, ['space']);
+    (worker as {set(p: unknown, v: unknown): void}).set(
+      PositionProperty,
+      new Vector(600, 200),
+    );
+    holding(world, 5, []);
+    holding(world, 5, ['e']);
+
+    expect(isOpen(made[0])).toBe(false);
+    expect(isOpen(made[1])).toBe(true);
+  });
+
+  it('says it is switched on, then off, in the frame it flips', () => {
+    const {world, pad} = leverRoom();
+    const said: string[] = [];
+    for (const [name, word] of [
+      ['IsSwitchedOnEvent', 'on'],
+      ['IsSwitchedOffEvent', 'off'],
+    ] as const) {
+      (pad as {on(event: unknown, handler: () => void): void}).on(
+        of('rules/switches', name),
+        () => said.push(word),
+      );
+    }
+
+    holding(world, 5, []);
+    holding(world, 1, ['e']);
+    expect(said).toEqual(['on']);
+    holding(world, 1, []);
+    holding(world, 1, ['e']);
+    expect(said).toEqual(['on', 'off']);
   });
 });
 
@@ -4669,7 +4768,7 @@ describe('where a body was', () => {
         .set(PositionProperty, at(x, 200))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
         .instantiate(`pad${index}`);
-      pad.set(of('rules/teleport', 'PadColorProperty'), '#ff0000' as never);
+      pad.set(ChannelProperty, '#ff0000' as never);
       world.addActor(pad);
     }
     const walker = new ActorBuilder({id: 'walker', name: 'walker'})

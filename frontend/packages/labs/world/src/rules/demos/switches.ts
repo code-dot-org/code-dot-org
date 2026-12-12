@@ -10,7 +10,12 @@
 // wall is drawn hollow and a closed one solid, and the picture cannot disagree
 // with the rule about which is which.
 
-import {ActorBuilder, PositionProperty, Vector} from '../../engine';
+import {
+  ActorBuilder,
+  ChannelProperty,
+  PositionProperty,
+  Vector,
+} from '../../engine';
 
 import {demoWorld, type RuleDemo, type RuleModules} from './types';
 
@@ -19,12 +24,18 @@ let passable: unknown;
 let wallColor: unknown;
 
 export const switchesDemo: RuleDemo = {
-  rules: ['rules/motion', 'rules/collisions', 'rules/solid', 'rules/switches'],
+  rules: [
+    'rules/motion',
+    'rules/collisions',
+    'rules/solid',
+    'rules/input',
+    'rules/switches',
+  ],
   seconds: 2.5,
   build(modules: RuleModules) {
     const of = (path: string, name: string) => modules[path][name] as never;
     passable = of('rules/collisions', 'PassesThroughThingsProperty');
-    wallColor = of('rules/switches', 'WallColorProperty');
+    wallColor = ChannelProperty;
     const world = demoWorld('switches', modules, switchesDemo.rules);
     const color = '#e0484a';
 
@@ -47,7 +58,7 @@ export const switchesDemo: RuleDemo = {
       .set(PositionProperty, new Vector(56, 64))
       .set(of('rules/collisions', 'SizeProperty'), new Vector(24, 24))
       .instantiate('pad');
-    pad.set(of('rules/switches', 'SwitchColorProperty'), color as never);
+    pad.set(ChannelProperty, color as never);
     world.addActor(pad);
 
     const walker = new ActorBuilder({id: 'walker', name: 'walker'})

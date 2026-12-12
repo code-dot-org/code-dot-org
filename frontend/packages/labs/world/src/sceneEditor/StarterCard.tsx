@@ -14,6 +14,8 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 
 import {STARTER_VERBS} from '../starterMode';
 
+import {ChannelSwatch} from './ChannelMenu';
+import {CHANNEL_PALETTE, channelNamed, channelSaid} from './channels';
 import styles from './sceneEditor.module.css';
 import {StarterVerbDialog} from './StarterVerbDialog';
 import type {StarterVerb} from './starterVerbs';
@@ -39,6 +41,11 @@ export interface StarterCardProps {
   onPicture?: () => void;
   /** Give it another name. Absent leaves the way to out. */
   onRename?: () => void;
+  /**
+   * The channel of the placement clicked, which is that placement's own and
+   * not its kind's (specs/CHANNELS_PLAN.md). Absent for a kind in hand.
+   */
+  channel?: {current: string; onChoose: (color: string) => void};
   isReadOnly: boolean;
 }
 
@@ -54,6 +61,7 @@ export const StarterCard = ({
   onSet,
   onPicture,
   onRename,
+  channel,
   isReadOnly,
 }: StarterCardProps) => {
   const [adding, setAdding] = useState(false);
@@ -99,6 +107,35 @@ export const StarterCard = ({
         >
           Change picture
         </Button>
+      )}
+      {channel && (
+        <div className={styles.starterChannel}>
+          {channelNamed(channel.current) && (
+            <ChannelSwatch channel={channelNamed(channel.current)!} />
+          )}
+          <SimpleDropdown
+            name="starter-channel"
+            labelText="Channel"
+            size="xs"
+            disabled={isReadOnly}
+            selectedValue={channel.current}
+            items={[
+              ...(channelNamed(channel.current)
+                ? []
+                : [
+                    {
+                      value: channel.current,
+                      text: channelSaid(channel.current),
+                    },
+                  ]),
+              ...CHANNEL_PALETTE.map(one => ({
+                value: one.color,
+                text: one.name,
+              })),
+            ]}
+            onChange={event => channel.onChoose(event.target.value)}
+          />
+        </div>
       )}
       {verbs.length > 0 && (
         <>

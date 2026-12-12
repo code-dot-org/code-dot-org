@@ -1,4 +1,11 @@
-import {layerOf, moveToLayer, position, setPosition} from './builtins.mjs';
+import {
+  OnAChannel,
+  channel,
+  layerOf,
+  moveToLayer,
+  position,
+  setPosition,
+} from './builtins.mjs';
 import {CanCollide, collisionSizeOf, contacts} from './collisions.mjs';
 import {
   absolute,
@@ -38,7 +45,7 @@ const rule = defineRule({
   purpose: `**Teleport** is a way across a room that is not a way through it.
 
 Every other way of getting somewhere here is continuous — you walk, you fall,
-you climb. A pad breaks that: two pads of the same color are one place,
+you climb. A pad breaks that: two pads on the same channel are one place,
 however far apart they are.
 
 Give pads **Is a Teleport Pad** and travelers **Uses Teleport Pads**.`,
@@ -50,11 +57,11 @@ Give pads **Is a Teleport Pad** and travelers **Uses Teleport Pads**.`,
 // things. A pad breaks that. Two pads of the same color are one place, however
 // far apart they are drawn, and a room can be folded.
 //
-// THE COLOR IS THE LINK, and it is a color rather than a number or a name
-// because it is a thing the PLAYER has to read at a glance from across the
-// room. \`pad color\` is a real color: its socket takes a swatch and the scene
-// editor draws a picker, so a level author paints the network rather than
-// remembering that channel two is the blue one.
+// THE CHANNEL IS THE LINK (specs/CHANNELS_PLAN.md), and it is a color rather
+// than a number or a name because it is a thing the PLAYER has to read at a
+// glance from across the room. The scene editor draws it as a swatch under
+// each pad, so a level author paints the network rather than remembering that
+// channel two is the blue one.
 //
 // ANOTHER PAD, NOT THIS ONE, and picked afresh every time — which is what
 // \`any actor in ⟨…⟩\` is for, and writing this rule is what found that gap.
@@ -101,17 +108,10 @@ rule.uses('Collisions');
 
 const pad = rule
   .trait('Is a Teleport Pad')
-  .describe('Sends whatever uses it out of another pad of the same color.');
+  .describe('Sends whatever uses it out of another pad on the same channel.');
 pad.uses(CanCollide);
-
-/**
- * Which network this pad belongs to.
- *
- * A color rather than a number, because it is the thing a player reads from
- * across the room — and because a level author should paint the network rather
- * than remember which channel is which. Pads match on this exactly.
- */
-const padColor = pad.color('pad color', '#4da3ff');
+// Which network it is in: its channel, matched exactly (specs/CHANNELS_PLAN.md).
+pad.uses(OnAChannel);
 
 /**
  * `when ⟨pad⟩ sends ⟨traveler⟩` — the PAD's side of a trip.
@@ -283,14 +283,14 @@ export const usePad = travels.block({
         ),
         [
           doc(
-            'Any OTHER pad of the same color, picked afresh — which is what `any actor in` is for, and what `first actor in` could not say: three red pads read with `first` are two pads and a decoration.',
+            'Any OTHER pad on the same channel, picked afresh — which is what `any actor in` is for, and what `first actor in` could not say: three red pads read with `first` are two pads and a decoration.',
           ),
           there.let(
             anyActor(
               filter(other, {
                 from: allWithTrait(IsATeleportPad),
                 where: both(
-                  equals(padColor.of(other.get()), padColor.of(here.get())),
+                  equals(channel.of(other.get()), channel.of(here.get())),
                   not(sameActor(other.get(), here.get())),
                 ),
               }),

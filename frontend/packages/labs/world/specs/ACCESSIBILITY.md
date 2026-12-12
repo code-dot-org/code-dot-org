@@ -961,6 +961,28 @@ themes. Not seen with a screen reader.
   OVER are drawn on the game's canvas and are not spoken. They are white
   with no panel behind, so their contrast is the level's floor's.
 
+### Channels (CHANNELS_PLAN.md)
+
+- **A channel is never color alone.** Each of the palette's six has a
+  symbol drawn inside its swatch (triangle, circle, star, square,
+  diamond, heart) and a name said aloud (Red, Blue, Yellow, Green, Sky,
+  Pink). The colors are Okabe and Ito's, chosen to stay apart under the
+  common color-vision deficiencies, and a symbol is drawn dark on the
+  light ones.
+- **The swatch on the stage is not reachable by keyboard**, being drawn
+  on the canvas. The card's `Channel` dropdown, for the placement
+  selected, is the keyboard's way, its items the channels' names; a
+  color off the palette is named by its hex. In the full lab the
+  inspector's channel field is.
+- **The palette a swatch opens is a menu of radio items**, named
+  "Channel", each by its channel's name, the one the placement is on
+  checked.
+- **The lines between placements on a channel have no text.** They are a
+  picture of what the swatches and dropdowns say. OPEN: a reader has no
+  way to ask which placements share a channel short of visiting each.
+- **A lever is worked by E**, a key a learner can change in its rule's
+  `action key`; the starter card says E and does not yet offer a change.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

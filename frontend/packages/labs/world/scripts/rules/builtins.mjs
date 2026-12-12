@@ -99,3 +99,14 @@ export const moveToLayer = (subject, layer) => ({
   type: 'world_move_to_layer',
   inputs: {ACTOR: value(subject), LAYER: value(layer)},
 });
+
+/** What a `use trait` names, for the channel every linked actor is on. */
+export const OnAChannel = 'Channels#OnAChannelTrait';
+
+/** `channel of <subject>` — the color that links it (specs/CHANNELS_PLAN.md). */
+export const channel = {
+  of: subject => ({
+    type: 'world_get_Channels_ChannelProperty',
+    inputs: {ACTOR: value(subject)},
+  }),
+};

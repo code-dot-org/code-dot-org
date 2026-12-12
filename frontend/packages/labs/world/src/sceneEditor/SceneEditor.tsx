@@ -59,6 +59,7 @@ import {GeneratedCodeView} from '../debug/GeneratedCodeView';
 import {JavaScriptButton} from '../debug/JavaScriptButton';
 import {ShowCodeContext} from '../debug/showCode';
 import {VIEWPORT_TILES} from '../engine/core/viewport';
+import {CHANNELS} from '../engine/rules/channels';
 import {requestFileAct} from '../files/fileActs';
 import {fileLabel} from '../files/fileLabel';
 import {useWorldSources} from '../files/useWorldSources';
@@ -90,6 +91,7 @@ import {
 } from '../starterMode';
 
 import {ActorPalette, type PaletteActor} from './ActorPalette';
+import {channelOf} from './channels';
 import {atSize, fitLayout} from './docking';
 import {EMPTY_HISTORY, record, redo, undo, type History} from './editHistory';
 import {requestLayerRemove} from './layerRemove';
@@ -119,6 +121,7 @@ import {
   type WorldLayerDoc,
   type WorkspaceState,
   withPlacementPicked,
+  withProperty,
 } from './sceneModel';
 import {SceneStage, type ScenePage} from './SceneStage';
 import {SceneStrip} from './SceneStrip';
@@ -474,27 +477,35 @@ export const SceneEditor = ({
   /** What is selected on the stage, by name, and a placement's kind. */
   const [selection, setSelection] = useState<string | null>(null);
   const [selectedKind, setSelectedKind] = useState<string | undefined>();
+  /** The placement selected on the stage, by id, for its card's channel. */
+  const [selectedPlacement, setSelectedPlacement] = useState<
+    string | undefined
+  >();
   /** Whether a starter level's card is the camera's (`cameraAbilities`). */
   const [cameraChosen, setCameraChosen] = useState(false);
   /** Counts the times the column let go of the selection. */
   const [letGoAsked, setLetGoAsked] = useState(0);
   const starterRef = useRef(starter);
   starterRef.current = starter;
-  const onSelection = useCallback((label: string | null, kind?: string) => {
-    setSelection(label);
-    setSelectedKind(label ? kind : undefined);
-    // An actor chosen on the stage puts the camera's card away.
-    if (label) {
-      setCameraChosen(false);
-    }
-    // A starter level has no inspector: the column stays the palette.
-    if (label && !starterRef.current) {
-      pageChosen.current = false;
-      setSide('properties');
-    } else if (!pageChosen.current) {
-      setSide('toolbox');
-    }
-  }, []);
+  const onSelection = useCallback(
+    (label: string | null, kind?: string, placement?: string) => {
+      setSelection(label);
+      setSelectedKind(label ? kind : undefined);
+      setSelectedPlacement(label ? placement : undefined);
+      // An actor chosen on the stage puts the camera's card away.
+      if (label) {
+        setCameraChosen(false);
+      }
+      // A starter level has no inspector: the column stays the palette.
+      if (label && !starterRef.current) {
+        pageChosen.current = false;
+        setSide('properties');
+      } else if (!pageChosen.current) {
+        setSide('toolbox');
+      }
+    },
+    [],
+  );
   /**
    * The place's picture as this editor draws it, offered to the keeper, which
    * keeps it when the project has been still a moment (`pictures/PictureKeeper`).
@@ -1178,6 +1189,18 @@ export const SceneEditor = ({
     },
   };
 
+  /**
+   * Ask the sandbox about a kind again, its placements' own pictures too,
+   * which are keyed under it: its picture, or what its traits let a placement
+   * set (a channel), has changed.
+   */
+  const forgetKind = (kind: string) =>
+    setThumbnails(held =>
+      Object.fromEntries(
+        Object.entries(held).filter(([path]) => !path.startsWith(kind)),
+      ),
+    );
+
   // A starter level's card, for the actor in hand: what it can do.
   // The card's actor: the kind in hand from the palette, else the kind of
   // the placement clicked on the stage, so a click on either shows it.
@@ -1191,16 +1214,46 @@ export const SceneEditor = ({
           name: cardKind.name,
         }
       : undefined;
+  // The placement clicked, when the card is its kind's: its channel is its
+  // own, the one value a starter card keeps per placement.
+  const cardPlacement =
+    starter && !selected && selectedPlacement
+      ? scene.actors.find(actor => actor.id === selectedPlacement)
+      : undefined;
+  const cardChannel = cardPlacement
+    ? channelOf(cardPlacement, schemas[cardPlacement.type])
+    : undefined;
   const actorCard = cardTarget && (
     <StarterCard
       name={cardTarget.name}
+      channel={
+        cardPlacement && cardChannel
+          ? {
+              current: cardChannel,
+              onChoose: color =>
+                commit({
+                  ...scene,
+                  actors: scene.actors.map(actor =>
+                    actor === cardPlacement
+                      ? withProperty(
+                          actor,
+                          CHANNELS.trait,
+                          CHANNELS.channel,
+                          color,
+                        )
+                      : actor,
+                  ),
+                }),
+            }
+          : undefined
+      }
       picture={cardPath ? pictureOf(cardPath) : undefined}
       verbs={
         showsVerbs(starterTier)
           ? starterVerbsFor(currentSources.source, cardTarget)
           : []
       }
-      onGive={(id, answer) =>
+      onGive={(id, answer) => {
         updateSources({
           ...currentSources,
           source: withStarterVerb(
@@ -1209,14 +1262,16 @@ export const SceneEditor = ({
             id,
             answer,
           ),
-        })
-      }
-      onTake={id =>
+        });
+        forgetKind(cardPath ?? '');
+      }}
+      onTake={id => {
         updateSources({
           ...currentSources,
           source: withoutStarterVerb(currentSources.source, cardTarget, id),
-        })
-      }
+        });
+        forgetKind(cardPath ?? '');
+      }}
       onTell={(id, answer) =>
         updateSources({
           ...currentSources,
@@ -1271,13 +1326,7 @@ export const SceneEditor = ({
             },
           });
           // Asked for again: the picture this editor holds is the old one.
-          const kind = cardPath ?? '';
-          setThumbnails(held =>
-            Object.fromEntries(
-              // Its placements' own pictures too, which are keyed under it.
-              Object.entries(held).filter(([path]) => !path.startsWith(kind)),
-            ),
-          );
+          forgetKind(cardPath ?? '');
         });
       }}
       isReadOnly={isReadOnly}

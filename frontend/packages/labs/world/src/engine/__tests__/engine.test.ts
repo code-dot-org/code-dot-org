@@ -726,6 +726,7 @@ describe('snapshot + setWorldProperty (hot-reload support)', () => {
     expect(snap.ruleIds).toEqual([
       'animation',
       'boxed',
+      'channels',
       'collision',
       'gravity',
       'motion',

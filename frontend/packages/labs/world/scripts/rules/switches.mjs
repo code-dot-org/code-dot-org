@@ -1,3 +1,4 @@
+import {OnAChannel, channel} from './builtins.mjs';
 import {CanCollide, contacts, passable} from './collisions.mjs';
 import {
   allWithTrait,
@@ -27,10 +28,10 @@ const rule = defineRule({
 
 Every other wall here is a fact about the level. This one is a fact about what
 you have *done* in it: stand on a plate and walls elsewhere appear or vanish.
-The room remembers, and what it remembers is written on the floor in a color.
+A switch is a plate stepped on, or a lever worked with a key.
 
-Give plates **Is a Switch** and the walls they control **Is a Switched Wall**,
-matched by color.`,
+Give switches **Is a Switch** and the walls they control **Is a Switched
+Wall**, on the same channel. Give whoever works a lever **Flips Switches**.`,
   header: `// "Has Switches" — a room whose shape you can change.
 //
 // Every other wall in this library is a fact about the level. This one is a
@@ -38,10 +39,10 @@ matched by color.`,
 // a door needs a key you carry, and this needs a place you have been. The room
 // remembers, and the thing it remembers is written on the floor in a color.
 //
-// THE COLOR IS THE LINK, and it is the same color a teleport pad uses and for
-// the same reason — it is the thing a player reads at a glance from across the
-// room. A switch flips every wall painted like it, and no wall and no switch
-// knows how many of either there are.
+// THE CHANNEL IS THE LINK (specs/CHANNELS_PLAN.md), the same one a teleport
+// pad uses and for the same reason: it is a color a level author sets on the
+// stage and a player reads across the room. A switch flips every wall on its
+// channel, and no wall and no switch knows how many of either there are.
 //
 // A WALL THAT IS OFF STILL EXISTS, which is the whole of how this is built. A
 // trait cannot be taken away at runtime, and taking one away is not what is
@@ -59,11 +60,12 @@ matched by color.`,
 // could not say that, and a level made of them is a level of doors rather than
 // a level of rooms.
 //
-// IT TOGGLES ON THE MOMENT, not while you stand there. A switch is walked
+// IT TOGGLES ON THE MOMENT, not while you stand there. A plate is walked
 // OVER, so what it watches for is a body arriving on it: standing still on one
 // would otherwise flip it sixty times a second, which is not a switch, it is a
 // strobe. One boolean of memory, which is the same shape \`Prowling\` uses to
-// tell a change from a state.
+// tell a change from a state. A lever is flipped by a key's press, which is
+// already a moment.
 //
 // AND ANYTHING THAT MOVES CAN PRESS ONE. Not "the player": a room where an
 // enemy can shut a wall behind you is a room worth walking through carefully,
@@ -72,16 +74,22 @@ matched by color.`,
 });
 rule.uses('Collisions');
 rule.uses('Physics');
+rule.uses('Input');
 
 // ── The switch ───────────────────────────────────────────────────────────────
 
 const switches = rule
   .trait('Is a Switch')
-  .describe('Flips every wall of its color when something steps on it.');
+  .describe(
+    'Flips every wall on its channel when something steps on it, or when it is worked with a key.',
+  );
 switches.uses(CanCollide);
+switches.uses(OnAChannel);
 
-/** Which walls it flips. Matched exactly, like a teleport pad's. */
-const switchColor = switches.color('switch color', '#e0484a');
+/** Whether it was last flipped on. Every switch starts off. */
+const isOn = switches.boolean('is on', 'false', {readonly: true});
+/** A lever, flipped by Flips Switches' key, rather than a plate stepped on. */
+const byKey = switches.boolean('worked by a key', 'false');
 /**
  * Whether something was standing on it at the top of the last frame.
  *
@@ -93,25 +101,16 @@ const wasPressed = switches.boolean('was pressed', 'false', {readonly: true});
 
 export const IsASwitch = rule.traitRef('Is a Switch');
 
-/** Raised on the frame something steps on to it. */
-const flipped = switches.event(['is pressed']);
+const switchedOn = switches.event(['is switched on'], {simple: true});
+const switchedOff = switches.event(['is switched off'], {simple: true});
 
 // ── The wall ─────────────────────────────────────────────────────────────────
 
 const walls = rule
   .trait('Is a Switched Wall')
-  .describe('Opens or closes when a switch of its color is pressed.');
+  .describe('Opens or closes when a switch on its channel is flipped.');
 walls.uses(CanCollide);
-
-/**
- * Which switch flips it.
- *
- * The wall's STARTING state is not a property here: a wall that begins open is
- * one the level has already set `passes through things` on, which is the same
- * switch this rule throws. A second way of saying it would be a second thing
- * to keep in step with the first.
- */
-const wallColor = walls.color('wall color', '#e0484a');
+walls.uses(OnAChannel);
 
 export const IsASwitchedWall = rule.traitRef('Is a Switched Wall');
 
@@ -119,23 +118,93 @@ export const IsASwitchedWall = rule.traitRef('Is a Switched Wall');
 const opened = walls.event(['opens']);
 const closed = walls.event(['closes']);
 
+/**
+ * The wall's STARTING state is not a property here: a wall that begins open is
+ * one the level has already set `passes through things` on, which is the same
+ * switch this rule throws.
+ */
+export const opens = walls.block({
+  returns: 'none',
+  description:
+    'Let things through this wall, and raise "opens". Does nothing if it is open already.',
+  say: ['opens'],
+  simple: true,
+  body: () => [
+    when([
+      [
+        not(passable.of(thisActor())),
+        [passable.set(thisActor(), yes()), opened({}, thisActor())],
+      ],
+    ]),
+  ],
+});
+
+export const closes = walls.block({
+  returns: 'none',
+  description:
+    'Stop things passing through this wall, and raise "closes". Does nothing if it is closed already.',
+  say: ['closes'],
+  simple: true,
+  body: () => [
+    when([
+      [
+        passable.of(thisActor()),
+        [passable.set(thisActor(), no()), closed({}, thisActor())],
+      ],
+    ]),
+  ],
+});
+
 const stander = rule.local('stander', 'Actor');
 const wall = rule.local('wall', 'Actor');
 const pressed = rule.local('pressed', 'Boolean');
+const touched = rule.local('touched', 'Actor');
+
+export const flips = switches.block({
+  returns: 'none',
+  description:
+    'Flip this switch: on if it was off and off if it was on, opening every closed wall on its channel and closing every open one.',
+  say: ['flips'],
+  body: () => [
+    isOn.set(thisActor(), not(isOn.of(thisActor()))),
+    doc(
+      'EVERY WALL ON MY CHANNEL, each flipped from wherever it was — see the header: two walls, one open and one shut, are a corridor a switch swaps rather than a pair it opens.',
+    ),
+    forEach(wall, {
+      from: filter(wall, {
+        from: allWithTrait(IsASwitchedWall),
+        where: equals(channel.of(wall.get()), channel.of(thisActor())),
+      }),
+      body: [
+        when(
+          [[passable.of(wall.get()), [closes({}, wall.get())]]],
+          [opens({}, wall.get())],
+        ),
+      ],
+    }),
+    when(
+      [[isOn.of(thisActor()), [switchedOn({}, thisActor())]]],
+      [switchedOff({}, thisActor())],
+    ),
+  ],
+});
 
 switches.step('flip when walked over', 'react', [
   doc(
-    'Anything ON it that has a way of moving. Not "the player": a room where an enemy can shut a wall behind you is worth walking through carefully, and a wall or a coin cannot press one because neither has any way of arriving.',
+    'Anything ON it that has a way of moving. Not "the player": a room where an enemy can shut a wall behind you is worth walking through carefully, and a wall or a coin cannot press one because neither has any way of arriving. A lever is worked by a key instead, and stepping on it does nothing.',
   ),
   pressed.let(
-    moreThan(
-      countOf(
-        filter(stander, {
-          from: contacts.of(thisActor()),
-          where: hasTrait(stander.get(), CanMove),
-        }),
+    both(
+      not(byKey.of(thisActor())),
+      moreThan(
+        countOf(
+          filter(stander, {
+            from: contacts.of(thisActor()),
+            where: hasTrait(stander.get(), CanMove),
+          }),
+        ),
+        n(0),
       ),
-      n(0),
     ),
   ),
   doc(
@@ -144,35 +213,48 @@ switches.step('flip when walked over', 'react', [
   when([
     [
       both(pressed.get(), not(wasPressed.of(thisActor()))),
-      [
-        doc(
-          'EVERY WALL OF MY COLOR, each flipped from wherever it was — see the header: two red walls, one open and one shut, are a corridor a red switch swaps rather than a pair it opens.',
-        ),
-        forEach(wall, {
-          from: filter(wall, {
-            from: allWithTrait(IsASwitchedWall),
-            where: equals(
-              wallColor.of(wall.get()),
-              switchColor.of(thisActor()),
-            ),
-          }),
-          body: [
-            when(
-              [
-                [
-                  passable.of(wall.get()),
-                  [passable.set(wall.get(), no()), closed({}, wall.get())],
-                ],
-              ],
-              [passable.set(wall.get(), yes()), opened({}, wall.get())],
-            ),
-          ],
-        }),
-        flipped({}, thisActor()),
-      ],
+      [flips({}, thisActor())],
     ],
   ]),
   wasPressed.set(thisActor(), pressed.get()),
 ]);
+
+// ── Whoever works a lever ────────────────────────────────────────────────────
+
+const flipper = rule
+  .trait('Flips Switches')
+  .describe(
+    'Flips a switch worked by a key, by pressing the action key while touching it.',
+  );
+flipper.uses(CanCollide);
+flipper.uses('Input#TakesKeyboardInputTrait');
+
+/** The key, by the name the keyboard reports it with. */
+const actionKey = flipper.string('action key', 'e');
+
+flipper.reacts('world_on_Input_PressesEvent', [
+  doc(
+    'Every lever it is touching, so two levers side by side both flip; a plate is stepped on, not worked.',
+  ),
+  when([
+    [
+      equals({type: 'world_event_value'}, actionKey.of(thisActor())),
+      [
+        forEach(touched, {
+          from: filter(touched, {
+            from: contacts.of(thisActor()),
+            where: both(
+              hasTrait(touched.get(), IsASwitch),
+              byKey.of(touched.get()),
+            ),
+          }),
+          body: [flips({}, touched.get())],
+        }),
+      ],
+    ],
+  ]),
+]);
+
+export const FlipsSwitches = rule.traitRef('Flips Switches');
 
 export default () => moduleFor(rule, 'switches');

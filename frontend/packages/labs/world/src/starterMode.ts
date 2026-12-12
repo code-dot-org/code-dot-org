@@ -328,6 +328,43 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'inventory',
   },
   {
+    id: 'is-a-lever',
+    sentence: 'Is a lever',
+    about: 'Press E beside it to flip it. Walls on its channel open or close.',
+    demo: 'switches',
+  },
+  {
+    id: 'is-a-switch',
+    sentence: 'Is a plate',
+    about: 'Step on it to flip it. Walls on its channel open or close.',
+    demo: 'switches',
+  },
+  {
+    id: 'is-a-switched-wall',
+    sentence: 'Opens with a switch',
+    about: 'A wall that a lever or plate on its channel opens and closes.',
+    demo: 'switches',
+  },
+  {
+    id: 'works-levers',
+    sentence: 'Works levers',
+    about: 'Press E while touching a lever to flip it.',
+    demo: 'switches',
+  },
+  {
+    id: 'teleport-pad',
+    sentence: 'Is a teleport pad',
+    about: 'Whatever uses pads goes from it to another pad on its channel.',
+    demo: 'teleport',
+  },
+  {
+    id: 'uses-teleport-pads',
+    sentence: 'Uses teleport pads',
+    about:
+      'Stand on a pad and press the down arrow to go to another on its channel.',
+    demo: 'teleport',
+  },
+  {
     id: 'patrols',
     sentence: 'Walks back and forth',
     about: 'It walks one way, turns round, and walks back.',

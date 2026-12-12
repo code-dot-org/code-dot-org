@@ -15,7 +15,12 @@
 // this rule is a key handler calling `use the pad`; an enemy has no choice,
 // and an enemy is what a demonstration can film without hands in it.
 
-import {ActorBuilder, PositionProperty, Vector} from '../../engine';
+import {
+  ActorBuilder,
+  ChannelProperty,
+  PositionProperty,
+  Vector,
+} from '../../engine';
 
 import {demoWorld, type RuleDemo, type RuleModules} from './types';
 
@@ -31,7 +36,7 @@ export const teleportDemo: RuleDemo = {
   seconds: 2,
   build(modules: RuleModules) {
     const of = (path: string, name: string) => modules[path][name] as never;
-    padColor = of('rules/teleport', 'PadColorProperty');
+    padColor = ChannelProperty;
     const world = demoWorld('teleport', modules, teleportDemo.rules);
 
     const pad = (id: string, x: number) =>

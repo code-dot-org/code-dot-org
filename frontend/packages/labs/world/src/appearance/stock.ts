@@ -328,6 +328,26 @@ export const STOCK_SPRITES: readonly StockSprite[] = [
     dataUrl: image('key'),
   },
   {
+    id: 'lever',
+    name: 'Lever',
+    description:
+      'A handle out of a stone block, leaning left: a switch that is off.',
+    dataUrl: image('lever'),
+  },
+  {
+    id: 'leverOn',
+    name: 'Lever On',
+    description: 'The same lever leaning right: a switch that is on.',
+    dataUrl: image('leverOn'),
+  },
+  {
+    id: 'plate',
+    name: 'Plate',
+    description:
+      'A metal plate set into the floor, for a switch something steps on.',
+    dataUrl: image('plate'),
+  },
+  {
     id: 'conveyor',
     name: 'Conveyor Belt',
     description:
