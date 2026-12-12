@@ -112,9 +112,8 @@ a key`, a boolean rather than a choice: false is a plate, stepped on;
 - `opens` and `closes`, the wall's actions, for a learner's own code;
   each does nothing when the wall is that way already, and raises the
   wall's event of the same words otherwise.
-- Flips Switches reacts to `presses ⟨key⟩` and flips each lever it is
-  touching. Its key is `action key`, words rather than a choice of keys,
-  `e` by default. It requires Takes Keyboard Input and Can Collide.
+- Flips Switches reacts to `presses the action key` and flips each lever
+  it is touching. It requires Uses the Action Key and Can Collide.
 - The Switches rule now needs Input, which the stock rule's import
   brings with it.
 - The fixtures, the lesson and the demos that set the old colors set
@@ -166,6 +165,35 @@ a key`, a boolean rather than a choice: false is a plate, stepped on;
 In the browser: the starter's Wall given Opens with a switch, a Lever
 placed, a swatch under every wall and lines from the lever to each;
 the lever's swatch set to Blue, its lines gone and the card saying Blue.
+
+### 5. The action key
+
+BUILT, 2026-12-12, at the user's asking. One key for doing something
+where you stand, the game's and not an actor's, so that a rebinding is one
+setting and the keys a game uses are found in one place.
+
+- Input has a property of its own, `action key`, `e` by default: the
+  game's, so its blocks name no actor. Words rather than a choice of
+  keys, as the keyboard reports them (`down arrow`).
+- Input's key step, as it raises `⟨key⟩ is pressed` and `presses ⟨key⟩`,
+  raises `the action key is pressed` for the game and `presses the action
+key` for each actor wearing Uses the Action Key, when the key is the
+  action key. Screened as every key is: an actor a screen in front
+  covers does not hear it. Uses the Action Key requires Takes Keyboard
+  Input.
+- Flips Switches answers it (above).
+- Teleport has Uses Pads on the Action Key, which requires Uses Teleport
+  Pads and Uses the Action Key and uses the pad it stands on when the key
+  is pressed. Its own trait, because a traveler with no choice (`takes
+any pad it touches`) also wears Uses Teleport Pads and must not go when
+  the player presses the key. "Uses teleport pads" on the card elects it,
+  and writes no down-arrow handler any more, so a top-down game keeps its
+  down arrow for walking.
+- Jetpack is unchanged: its Pilot binds the down arrow to `use the pad`
+  in its own code, which a project is still free to do.
+
+DEFERRED, the user's call: showing the action key on a starter card, and
+a binding per actor (a second player's).
 
 ## Accessibility
 

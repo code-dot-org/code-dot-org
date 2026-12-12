@@ -78,15 +78,16 @@ describe('using one', () => {
     }
   });
 
-  it('gives a chooser a key to press', () => {
+  it('gives a chooser the action key, and no code of its own', () => {
     // Standing on a pad is not using it: a mechanic that fires wherever you
-    // happen to stand is one that has taken the level away from you.
+    // happen to stand is one that has taken the level away from you. The key
+    // is the game's (`rules/input`), so a top-down game keeps its down arrow.
     const after = usesTeleportPadsEnhancement.apply(withPad(), COIN);
     const actor = at(after, 'actors/coin.actor')!;
 
     expect(actor).toContain('Teleport#UsesTeleportPadsTrait');
-    expect(actor).toContain('Input#TakesKeyboardInputTrait');
-    expect(actor).toContain('world_do_Teleport_UseThePadAction');
+    expect(actor).toContain('Teleport#UsesPadsOnTheActionKeyTrait');
+    expect(actor).not.toContain('world_on_Input_PressesEvent');
     expect(actor).not.toContain('TakesAnyPadItTouches');
   });
 
@@ -193,6 +194,32 @@ describe('the teleport rows, played', () => {
 
     // Taken by the pad it is standing on, and put at the other one.
     expect(coin.get(PositionProperty).x).not.toBe(from);
+  });
+
+  it('carries one that chooses when the action key is pressed, and not before', async () => {
+    let source = importStockActor(
+      project(),
+      stockActorById('teleport-pad')!,
+    ).source;
+    source = usesTeleportPadsEnhancement.apply(source, COIN);
+    const {world} = await compileProject(
+      projectFiles(
+        roomOf(source, [
+          ['actors/teleport-pad', 100, 200],
+          ['actors/teleport-pad', 400, 200],
+          ['actors/coin', 100, 200],
+        ]),
+      ),
+    );
+    const coin = [...world.actors].find(actor => actor.type === 'actors/coin')!;
+
+    // Standing on it, and the down arrow, are neither of them using it.
+    play(world, 0.5, ['down arrow']);
+    expect(coin.get(PositionProperty).x).toBeCloseTo(100, 0);
+    play(world, 0.1);
+    play(world, 0.1, ['e']);
+    play(world, 1);
+    expect(coin.get(PositionProperty).x).toBeCloseTo(400, 0);
   });
 
   it('works with two stock Teleport Pads, fading the traveler on the way', async () => {

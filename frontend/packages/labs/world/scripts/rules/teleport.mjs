@@ -105,6 +105,7 @@ Give pads **Is a Teleport Pad** and travelers **Uses Teleport Pads**.`,
 });
 rule.uses('Physics');
 rule.uses('Collisions');
+rule.uses('Input');
 
 // ── The pad ──────────────────────────────────────────────────────────────────
 
@@ -336,6 +337,23 @@ export const usePad = travels.block({
     ]),
   ],
 });
+
+/**
+ * A traveler that chooses: it uses the pad it stands on when the game's action
+ * key is pressed (`rules/input`). Its own trait, apart from Uses Teleport
+ * Pads, because a traveler with no choice (\`takes any pad it touches\`) must
+ * not go too when the player presses it.
+ */
+const chooses = rule
+  .trait('Uses Pads on the Action Key')
+  .describe(
+    'Uses the teleport pad it is standing on when the action key is pressed.',
+  );
+chooses.uses(UsesTeleportPads);
+chooses.uses('Input#UsesTheActionKeyTrait');
+chooses.reacts('world_on_Input_PressesTheActionKeyEvent', [
+  usePad({}, thisActor()),
+]);
 
 // PUSH, one moment before `move`, and the phase is the fix rather than a
 // preference. `move` is where velocity becomes position, so a hold written

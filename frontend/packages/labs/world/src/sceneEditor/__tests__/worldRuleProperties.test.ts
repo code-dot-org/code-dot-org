@@ -30,6 +30,8 @@ describe('what the world’s window offers', () => {
     ).toEqual([
       'Gravity: direction of gravity',
       'Gravity: amount of gravity',
+      // The game's one key for doing something where you stand.
+      'Input: action key',
       'Solid Bodies: grip strength',
       'Scoring: score',
       'Scoring: target score',

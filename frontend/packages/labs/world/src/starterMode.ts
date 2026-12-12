@@ -360,8 +360,7 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   {
     id: 'uses-teleport-pads',
     sentence: 'Uses teleport pads',
-    about:
-      'Stand on a pad and press the down arrow to go to another on its channel.',
+    about: 'Stand on a pad and press E to go to another on its channel.',
     demo: 'teleport',
   },
   {

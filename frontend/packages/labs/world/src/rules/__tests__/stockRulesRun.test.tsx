@@ -4388,6 +4388,53 @@ describe('Switches', () => {
   });
 });
 
+describe('the action key', () => {
+  /** Someone who uses the action key, and what the game and they heard. */
+  const listener = () => {
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([rule('rules/input')])
+      .instantiate();
+    const one = new ActorBuilder({id: 'one', name: 'one'})
+      .useTraits([of('rules/input', 'UsesTheActionKeyTrait')])
+      .instantiate('one');
+    world.addActor(one);
+    const heard: string[] = [];
+    one.on(of('rules/input', 'PressesTheActionKeyEvent'), () =>
+      heard.push('actor'),
+    );
+    world.on(of('rules/input', 'TheActionKeyIsPressedEvent'), () =>
+      heard.push('game'),
+    );
+    return {world, heard};
+  };
+
+  const press = (world: World, key: string) => {
+    world.setInput([keyName(key)]);
+    world.tick(1 / 60);
+    world.setInput([]);
+    world.tick(1 / 60);
+  };
+
+  it('is E unless the game says otherwise, heard by the game and the actor', () => {
+    const {world, heard} = listener();
+
+    press(world, 'space');
+    expect(heard).toEqual([]);
+    press(world, 'e');
+    expect(heard).toEqual(['game', 'actor']);
+  });
+
+  it('is whichever key the game names, and E is then only E', () => {
+    const {world, heard} = listener();
+    world.set(of('rules/input', 'ActionKeyProperty'), 'down arrow' as never);
+
+    press(world, 'e');
+    expect(heard).toEqual([]);
+    press(world, 'down arrow');
+    expect(heard).toEqual(['game', 'actor']);
+  });
+});
+
 describe('Digging', () => {
   /** A floor of diggable blocks, and something standing on it that digs. */
   const ground = (closesAfter = 4) => {

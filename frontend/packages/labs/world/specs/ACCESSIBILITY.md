@@ -982,8 +982,10 @@ themes. Not seen with a screen reader.
   what the swatches and dropdowns say, and of what the abilities' names
   say about direction. OPEN: a reader has no
   way to ask which placements share a channel short of visiting each.
-- **A lever is worked by E**, a key a learner can change in its rule's
-  `action key`; the starter card says E and does not yet offer a change.
+- **A lever and a pad are worked by the game's action key**, E unless
+  Input's `action key` says otherwise: one key to rebind for a learner
+  who needs another. The starter card says E and does not yet offer a
+  change.
 
 ## Not yet done for any phase
 

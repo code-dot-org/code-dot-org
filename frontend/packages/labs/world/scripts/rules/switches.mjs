@@ -234,32 +234,20 @@ const flipper = rule
     'Flips a switch worked by a key, by pressing the action key while touching it.',
   );
 flipper.uses(CanCollide);
-flipper.uses('Input#TakesKeyboardInputTrait');
+// The game's action key, whichever it is (`rules/input`).
+flipper.uses('Input#UsesTheActionKeyTrait');
 
-/** The key, by the name the keyboard reports it with. */
-const actionKey = flipper.string('action key', 'e');
-
-flipper.reacts('world_on_Input_PressesEvent', [
+flipper.reacts('world_on_Input_PressesTheActionKeyEvent', [
   doc(
     'Every lever it is touching, so two levers side by side both flip; a plate is stepped on, not worked.',
   ),
-  when([
-    [
-      equals({type: 'world_event_value'}, actionKey.of(thisActor())),
-      [
-        forEach(touched, {
-          from: filter(touched, {
-            from: contacts.of(thisActor()),
-            where: both(
-              hasTrait(touched.get(), IsASwitch),
-              byKey.of(touched.get()),
-            ),
-          }),
-          body: [flips({}, touched.get())],
-        }),
-      ],
-    ],
-  ]),
+  forEach(touched, {
+    from: filter(touched, {
+      from: contacts.of(thisActor()),
+      where: both(hasTrait(touched.get(), IsASwitch), byKey.of(touched.get())),
+    }),
+    body: [flips({}, touched.get())],
+  }),
 ]);
 
 export const FlipsSwitches = rule.traitRef('Flips Switches');

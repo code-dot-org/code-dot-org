@@ -13,7 +13,8 @@
 // things: "a player wants to choose: standing on a pad is not using it, or the
 // mechanic takes the level away from them. An enemy wants no choice at all,
 // which is what makes a room with pads in it unpredictable to move through."
-// One writes a key to press; the other writes a boolean. They are different
+// One elects a trait that answers the game's action key; the other writes a
+// boolean. They are different
 // edits for different actors, which on this shelf has always meant two rows
 // rather than one with a question under it.
 
@@ -21,28 +22,16 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import type {ActorValue} from '../actorData';
 
-import {actorAt, editActor, importRules, me} from './actorPatch';
+import {actorAt, editActor, importRules} from './actorPatch';
 import type {Enhancement, EnhanceTarget} from './enhancements';
-import {
-  addRoot,
-  down,
-  electTraits,
-  hasRoot,
-  valueOf,
-  wears,
-  withValue,
-  type BlockJson,
-} from './patch';
+import {electTraits, valueOf, wears, withValue} from './patch';
 
 const PAD = 'Teleport#IsATeleportPadTrait';
 const TRAVELS = 'Teleport#UsesTeleportPadsTrait';
 
-/** The key the jetpack level binds, and the one a pad reads as "go". */
-const PAD_KEY = 'down arrow';
-const PRESSES = 'world_on_Input_PressesEvent';
-const USE_PAD = 'world_do_Teleport_UseThePadAction';
+/** A traveler that uses a pad on the game's action key (`rules/input`). */
+const CHOOSES = 'Teleport#UsesPadsOnTheActionKeyTrait';
 const TAKES_ANY = 'world_set_Teleport_TakesAnyPadItTouchesProperty';
-const KEYBOARD = 'Input#TakesKeyboardInputTrait';
 
 /** Whether the project holds anything that is a pad. */
 const somePad = (source: MultiFileSource): boolean =>
@@ -65,56 +54,22 @@ export const isATeleportPadEnhancement: Enhancement = {
   },
 };
 
-/** `when ⟨me⟩ presses ⟨down arrow⟩ → use the pad ⟨me⟩`. */
-const useHandler = (): BlockJson => ({
-  type: PRESSES,
-  fields: {FILTER0: PAD_KEY},
-  next: {block: {type: USE_PAD, inputs: {ACTOR: me()}}},
-});
-
-/**
- * Whether this actor already answers the pad key by using a pad.
- *
- * The hat AND what is under it, for the reason `enhance/platformerControls`
- * gives about the space bar: the down arrow is a key a project may well press
- * for something else, and reading such a handler as "already travels" would
- * leave an actor that can never be given the row, in silence.
- */
-const usesOnKey =
-  () =>
-  (block: BlockJson): boolean => {
-    if (block.type !== PRESSES || block.fields?.FILTER0 !== PAD_KEY) {
-      return false;
-    }
-    // A kind named means a world's handler, not this actor's own.
-    const named = block.fields?.SUBJECT || undefined;
-    return (
-      named === undefined && [...down(block)].some(row => row.type === USE_PAD)
-    );
-  };
-
 export const usesTeleportPadsEnhancement: Enhancement = {
   id: 'uses-teleport-pads',
   subject: 'actor',
   name: 'Can step onto a teleport pad',
   description:
-    'Lets this actor travel by pad, when it chooses to: stand on one and press the down arrow, and it is moved to another pad on the same channel. Standing on a pad is not using it — a mechanic that fires wherever you happen to stand is one that has taken the level away from you. For something that should have no choice, “Is taken by any pad it touches” is the other row.',
-  brings: ['Uses Teleport Pads', 'Reads the Keyboard', 'a key to press'],
+    'Lets this actor travel by pad, when it chooses to: stand on one and press the action key (E, unless the game says otherwise), and it is moved to another pad on the same channel. Standing on a pad is not using it — a mechanic that fires wherever you happen to stand is one that has taken the level away from you. For something that should have no choice, “Is taken by any pad it touches” is the other row.',
+  brings: ['Uses Teleport Pads', 'Uses the Action Key'],
   offered: (source: MultiFileSource) => somePad(source),
   applied(source: MultiFileSource, target: EnhanceTarget) {
-    const actor = actorAt(source, target);
-    return (
-      wears(actor, TRAVELS) &&
-      wears(actor, KEYBOARD) &&
-      hasRoot(actor, usesOnKey())
-    );
+    return wears(actorAt(source, target), CHOOSES);
   },
   apply(source: MultiFileSource, target: EnhanceTarget) {
     const current = importRules(source, ['Teleport', 'Input']);
-    return editActor(current, target, data => {
-      const next = electTraits(data, [TRAVELS, KEYBOARD]);
-      return hasRoot(next, usesOnKey()) ? next : addRoot(next, useHandler());
-    });
+    return editActor(current, target, data =>
+      electTraits(data, [TRAVELS, CHOOSES]),
+    );
   },
 };
 

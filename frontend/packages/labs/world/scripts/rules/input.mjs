@@ -3,12 +3,14 @@ import {
   canBeReached,
   defineRule,
   doc,
+  equals,
   filter,
   forEach,
   forEachKey,
   forEachTyped,
   moduleFor,
   param,
+  when,
 } from './dsl.mjs';
 
 const KEY = 'enum:Engine#Key';
@@ -23,7 +25,11 @@ each raise an event, once, for whoever cares — so two rules can both answer th
 space bar without fighting over it.
 
 Give an actor **Takes Keyboard Input**, or handle the world-level event when no
-one actor owns the key.`,
+one actor owns the key.
+
+The game's **action key**, E unless it says otherwise, is the one key for
+doing something where you stand: flipping a lever, using a pad. Give an
+actor **Uses the Action Key** to hear it.`,
   header: `// "Reads the Keyboard" — what turns a keyboard into events.
 //
 // It runs in \`sense\`, the first moment of the frame, so everything that reads
@@ -59,6 +65,18 @@ const released = rule.event([param('key', KEY), 'is released']);
  */
 const typed = rule.event([param('character', 'string'), 'is typed']);
 
+/**
+ * The game's one key for doing something where you stand: a lever, a pad.
+ * The game's, not an actor's, so a rebinding is one setting and the keys a
+ * game uses are found in one place.
+ */
+const actionKey = rule.property({
+  name: 'action key',
+  type: 'string',
+  value: 'e',
+});
+const actionPressed = rule.event(['the action key is pressed']);
+
 const takesInput = rule
   .trait('Takes Keyboard Input')
   .describe('Hears keys being pressed, held and let go.');
@@ -80,6 +98,14 @@ const presses = takesInput.event(['presses', param('key', KEY)]);
 const repeats = takesInput.event(['repeats', param('key', KEY)]);
 const releases = takesInput.event(['releases', param('key', KEY)]);
 const types = takesInput.event(['types', param('character', 'string')]);
+
+const usesAction = rule
+  .trait('Uses the Action Key')
+  .describe(
+    'Hears the game’s action key, whichever key that is: what a lever or a pad answers.',
+  );
+usesAction.uses(rule.traitRef('Takes Keyboard Input'));
+const pressesAction = usesAction.event(['presses the action key']);
 
 const each = rule.local('each', 'Actor');
 const listening = rule.local('listening', 'Actor');
@@ -115,7 +141,27 @@ rule.step('keyEvents', 'sense', [
   doc(
     'The world knows which keys are held. What it also knows, and nothing else can work out, is which ones CHANGED this frame.',
   ),
-  forEachKey('PRESSED', key, announce(pressed, presses, 'key')),
+  forEachKey('PRESSED', key, [
+    ...announce(pressed, presses, 'key'),
+    doc(
+      'And, when it is the action key, said again as that, to the game and to whoever uses it — screened as every key is.',
+    ),
+    when([
+      [
+        equals(key.get(), actionKey.of()),
+        [
+          actionPressed(),
+          forEach(each, {
+            from: filter(listening, {
+              from: allWithTrait(rule.traitRef('Uses the Action Key')),
+              where: canBeReached(listening.get()),
+            }),
+            body: [pressesAction({}, each.get())],
+          }),
+        ],
+      ],
+    ]),
+  ]),
   forEachKey('RELEASED', key, announce(released, releases, 'key')),
   doc(
     'And the keys held long enough to fire AGAIN — the world counts the delay and the rate, because it is the one holding the frame clock (`World.repeatingKeys`).',

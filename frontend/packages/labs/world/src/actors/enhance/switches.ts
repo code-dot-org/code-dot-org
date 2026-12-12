@@ -30,7 +30,6 @@ import {
 const SWITCH = 'Switches#IsASwitchTrait';
 const WALL = 'Switches#IsASwitchedWallTrait';
 const FLIPS = 'Switches#FlipsSwitchesTrait';
-const KEYBOARD = 'Input#TakesKeyboardInputTrait';
 const SOLID = 'Solid Bodies#SolidTrait';
 const BY_KEY = 'world_set_Switches_WorkedByAKeyProperty';
 
@@ -70,7 +69,7 @@ export const isALeverEnhancement: Enhancement = {
   subject: 'actor',
   name: 'Is a lever',
   description:
-    'Makes this actor a lever: whatever works levers flips it by pressing E while touching it, and the walls on its channel change. Stepping on it does nothing.',
+    'Makes this actor a lever: whatever works levers flips it by pressing the action key (E, unless the game says otherwise) while touching it, and the walls on its channel change. Stepping on it does nothing.',
   brings: ['Is a Switch', 'worked by a key'],
   applied(source: MultiFileSource, target: EnhanceTarget) {
     return isLever(actorAt(source, target));
@@ -133,15 +132,13 @@ export const worksLeversEnhancement: Enhancement = {
   subject: 'actor',
   name: 'Works levers',
   description:
-    'Lets this actor flip a lever by pressing E while touching it. A plate needs nobody to work it: anything that moves steps on it.',
-  brings: ['Flips Switches', 'Reads the Keyboard'],
+    'Lets this actor flip a lever by pressing the action key (E, unless the game says otherwise) while touching it. A plate needs nobody to work it: anything that moves steps on it.',
+  brings: ['Flips Switches', 'Uses the Action Key'],
   applied(source: MultiFileSource, target: EnhanceTarget) {
     return wears(actorAt(source, target), FLIPS);
   },
   apply(source: MultiFileSource, target: EnhanceTarget) {
     const current = importRules(source, ['Switches', 'Input']);
-    return editActor(current, target, data =>
-      electTraits(data, [FLIPS, KEYBOARD]),
-    );
+    return editActor(current, target, data => electTraits(data, [FLIPS]));
   },
 };
