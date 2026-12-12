@@ -150,6 +150,8 @@ export type MemberPart =
       readonly default?: unknown;
       /** …or the whole block it starts with, when the author built one. */
       readonly shadow?: SocketState;
+      /** Its chip's name after the choice, not before: `⟨(any)⟩ edge`. */
+      readonly wordAfter?: boolean;
     };
 
 /**

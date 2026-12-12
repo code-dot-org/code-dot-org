@@ -50,16 +50,28 @@ const labelOf = (definition: Definition | undefined, type: string): string => {
       arg.type === 'input_dummy' || arg.name === THIS_FIELD ? [index + 1] : [],
     ),
   );
-  // A value's chip reads as the value's name (`fields/eventLocal`).
-  const named = (at: number): string | undefined => {
-    const arg = definition?.args0?.[at - 1] as
-      | {type?: string; local?: string}
-      | undefined;
-    return arg?.type === EVENT_LOCAL_FIELD ? arg.local : undefined;
+  // A value's chip reads as the value's name (`fields/eventLocal`), before
+  // its choice, or after it for a chip that says it there (`wordAfter`).
+  const args = (definition?.args0 ?? []) as Array<{
+    type?: string;
+    name?: string;
+    local?: string;
+    localName?: string;
+    wordAfter?: boolean;
+  }>;
+  const after = new Set(
+    args.flatMap(arg => (arg.wordAfter && arg.local ? [arg.local] : [])),
+  );
+  const said = (at: number): string => {
+    const arg = args[at - 1];
+    if (arg?.type === EVENT_LOCAL_FIELD) {
+      return after.has(arg.name ?? '') ? '' : (arg.local ?? '…');
+    }
+    return arg?.wordAfter && arg.localName ? `… ${arg.localName}` : '…';
   };
   return (definition?.message0 ?? type)
     .replace(/%(\d+)/g, (_, at) =>
-      silent.has(Number(at)) ? '' : (named(Number(at)) ?? '…'),
+      silent.has(Number(at)) ? '' : said(Number(at)),
     )
     .replace(/\s+/g, ' ')
     .trim();

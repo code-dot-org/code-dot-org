@@ -91,9 +91,12 @@ describe('rules/health.rule', () => {
     // rather than another rule's output from its own phase. And declared UNDER
     // the trait, so the step runs for each actor that has it with that actor
     // bound, rather than opening with a loop that says the same thing.
-    expect(meta.steps).toHaveLength(1);
-    expect(meta.steps[0].order).toMatchObject({phase: 'react'});
-    expect(meta.steps[0].scope).toBe('actor');
+    // …and Shows Health's, which fills a bar from whose health it names.
+    expect(meta.steps).toHaveLength(2);
+    for (const step of meta.steps) {
+      expect(step.order).toMatchObject({phase: 'react'});
+      expect(step.scope).toBe('actor');
+    }
   });
 
   it('is on the shelf, with both abilities named', () => {

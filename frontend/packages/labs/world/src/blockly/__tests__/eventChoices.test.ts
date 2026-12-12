@@ -31,6 +31,12 @@ const labels = (list: ReadonlyArray<{label: string}>) =>
   list.map(choice => choice.label);
 
 describe('the events a toolbox offers', () => {
+  it('says a value after its choice where its chip does', () => {
+    expect(
+      choices.find(one => one.type === 'world_on_Space_LeftSceneEvent')?.label,
+    ).toBe('when … leaves the … edge of the scene');
+  });
+
   it('are its hats, worded as they read, each once', () => {
     expect(choices.length).toBeGreaterThan(5);
     expect(choices.every(choice => choice.type.startsWith('world_on_'))).toBe(

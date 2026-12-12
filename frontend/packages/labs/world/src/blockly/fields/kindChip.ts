@@ -79,6 +79,8 @@ interface Config extends Blockly.FieldDropdownConfig {
   localName?: string;
   /** …and the getter a press takes out. */
   getterType?: string;
+  /** The word after the choice rather than before it: `⟨(any)⟩ edge`. */
+  wordAfter?: boolean;
 }
 
 export class KindChip extends Blockly.FieldDropdown {
@@ -87,12 +89,14 @@ export class KindChip extends Blockly.FieldDropdown {
   private readonly local: string;
   private readonly localName: string;
   private readonly getterType: string;
+  private readonly wordAfter: boolean;
   private wordElement: SVGTextElement | null = null;
   private image: SVGImageElement | null = null;
   /** The box the choice sits in, so it reads as a dropdown. */
   private well: SVGRectElement | null = null;
-  /** Where the box starts, in the chip; ahead of it a press takes a block. */
+  /** Where the box starts and ends, in the chip; off it a press takes a block. */
   private wellStart = 0;
+  private wellEnd = Infinity;
 
   constructor(options: Blockly.MenuGenerator, config: Config = {}) {
     super(options, undefined, config);
@@ -101,6 +105,7 @@ export class KindChip extends Blockly.FieldDropdown {
     this.local = config.local ?? '';
     this.localName = config.localName ?? '';
     this.getterType = config.getterType ?? '';
+    this.wordAfter = config.wordAfter ?? false;
   }
 
   static override fromJson(
@@ -197,7 +202,7 @@ export class KindChip extends Blockly.FieldDropdown {
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
       matrix.inverse(),
     );
-    return point.x >= this.wellStart;
+    return point.x >= this.wellStart && point.x <= this.wellEnd;
   }
 
   protected override render_(): void {
@@ -236,8 +241,10 @@ export class KindChip extends Blockly.FieldDropdown {
         group.insertBefore(this.wordElement, text);
       }
       this.wordElement.textContent = reading.word;
-      this.wordElement.setAttribute('x', String(pad + room));
-      wellX = pad + room + measure(this.wordElement) + GAP;
+      if (!this.wordAfter) {
+        this.wordElement.setAttribute('x', String(pad + room));
+        wellX = pad + room + measure(this.wordElement) + GAP;
+      }
     } else {
       this.wordElement?.remove();
       this.wordElement = null;
@@ -323,11 +330,17 @@ export class KindChip extends Blockly.FieldDropdown {
         element.style.cursor = 'grab';
       }
     }
+    this.wellEnd = wellX + wellWidth;
     this.well.setAttribute('x', String(wellX));
     this.well.setAttribute('y', String(EDGE));
     this.well.setAttribute('width', String(wellWidth));
     this.well.setAttribute('height', String(height - 2 * EDGE));
     this.size_.width = wellX + wellWidth + EDGE;
+    // …and a word after the box, where the chip goes on to hold it.
+    if (this.wordAfter && this.wordElement) {
+      this.wordElement.setAttribute('x', String(this.wellEnd + GAP));
+      this.size_.width = this.wellEnd + GAP + measure(this.wordElement) + pad;
+    }
     this.size_.height = height;
     this.positionBorderRect_();
     stackChip(this.getSourceBlock(), this.fieldGroup_, this.borderRect_);

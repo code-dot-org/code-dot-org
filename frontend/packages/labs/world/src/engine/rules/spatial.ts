@@ -349,11 +349,12 @@ export const OutsideSceneQuery = PositionalTrait.addQuery(
 export const LeftSceneEvent = rule.addEvent('leftScene', {
   name: 'leaves the scene',
   // …and which edge, which a handler may filter on: `(any)` is every one.
-  // The value's chip says its name, so the words end where it begins:
-  // `leaves the scene at ⟨edge (any)⟩`.
+  // Its chip says its name after the choice: `leaves the ⟨(any) edge⟩ of
+  // the scene`.
   parts: [
-    {kind: 'label', text: 'leaves the scene at'},
-    {kind: 'param', name: 'edge', type: 'enum:Engine#Edge'},
+    {kind: 'label', text: 'leaves the'},
+    {kind: 'param', name: 'edge', type: 'enum:Engine#Edge', wordAfter: true},
+    {kind: 'label', text: 'of the scene'},
   ],
 });
 

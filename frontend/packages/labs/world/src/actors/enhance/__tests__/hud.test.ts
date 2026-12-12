@@ -115,18 +115,24 @@ describe('health on the HUD', () => {
       root => root.type === 'world_on_Space_CreatedEvent',
     );
 
-  it('puts a Health Bar at the top right, kept full by the game’s code', () => {
+  it('puts a Health Bar at the top right, and no code in the game', () => {
     const source = shown();
     const screen = screenAt(source, GAME);
     expect(at(screen, 'Health')).toEqual({x: 320 - 8 - 56, y: 16});
-    const hats = rootsOf(codeOf(screen))
-      .filter(root => root.fields?.SUBJECT === refAt(source, 'actors/hero'))
-      .map(root => root.type);
-    expect(hats).toEqual([
-      'world_on_Space_CreatedEvent',
-      'world_on_Health_IsDamagedEvent',
-      'world_on_Health_IsHealedEvent',
-    ]);
+    // The game's code is the learner's: the bar fills itself.
+    expect(rootsOf(codeOf(screen))).toEqual(
+      rootsOf(codeOf(screenAt(withHealth(), GAME))),
+    );
+    // …told whose health it shows in its own kind's code.
+    const kind = actorAt(source, {
+      kind: 'actor',
+      path: 'actors/hudHealth',
+      name: '',
+    });
+    expect(kind?.traits).toContain('Health#ShowsHealthTrait');
+    expect(JSON.stringify(rootsOf(kind))).toContain(
+      JSON.stringify(refAt(source, 'actors/hero')),
+    );
   });
 
   it('takes the shown one’s bar off its head, and keeps its health', () => {

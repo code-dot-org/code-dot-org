@@ -443,15 +443,20 @@ amounts and not others. Their simple blocks take a number, as `damage`
 and `heal` always have. A setting that is not a count keeps its words.
 
 Shows the health of ⟨whom⟩ (`hud-health`) is the game's rule, offered
-once some kind has health. It places a Health Bar on the HUD, at the top
-right, and the Main Screen's code keeps it filled: `when any ⟨Hero⟩ is
-created`, `is damaged` and `is healed`, set fraction of `the Health` to its
-health over its most. One kind at a time; telling it another gives the
-first its bar back. While a kind is shown its own bar over its head is
-left off (`health.withoutRidingBar`), so nobody wears two, and its Has
-health × is disabled, its tooltip saying "The game shows its health on the
-HUD". Other kinds with health keep the bar over their heads, so the Hero's
-health is on the HUD and each Bat's is over the Bat.
+once some kind has health. It places a HUD Health on the HUD, at the top
+right: a kind acting like the Health Bar that wears the Health rule's Shows
+Health, whose step fills `shown health` each frame from the first actor of
+the kind its `whose health` names, and which draws the bar from it. It is
+told whose health in its own file's code (`when this actor is created: set
+whose health of this actor to ⟨Hero⟩`), since a placement on the Main
+Screen cannot name a kind in another scene; the game's code holds nothing
+about it, so a learner's code view shows nothing they cannot find. One
+kind at a time; telling it another gives the first its bar back. While a
+kind is shown its own bar over its head is left off
+(`health.withoutRidingBar`), so nobody wears two, and its Has health × is
+disabled, its tooltip saying "The game shows its health on the HUD".
+Other kinds with health keep the bar over their heads, so the Hero's health
+is on the HUD and each Bat's is over the Bat.
 
 An ending is offered only where something can bring it. "Is over when"
 lists the actors that have health, and is left off the pop-up when none
@@ -673,12 +678,12 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
    - BUILT: the code view's head has the lab's JavaScript button, which
      shows what the game's code becomes, in the same panel; Back, or the
      button again, returns to the blocks.
-   - BUILT: `when ⟨actor⟩ leaves the scene at ⟨edge (any)⟩` says which edge
-     it went out by: left, right, top or bottom, the one it is furthest past
-     (`engine/rules/spatial`, the engine's Edge enum). It is under When. An
-     engine event may now carry values and a filter as a rule's designed
-     event does (`GameEvent.parts`). The words end at the value because its
-     chip says its own name: `edge (any)`.
+   - BUILT: `when ⟨actor⟩ leaves the ⟨(any) edge⟩ of the scene` says which
+     edge it went out by: left, right, top or bottom, the one it is
+     furthest past (`engine/rules/spatial`, the engine's Edge enum). It is
+     under When. An engine event may now carry values and a filter as a
+     rule's designed event does (`GameEvent.parts`), and a value's chip may
+     say its name after its choice (`wordAfter`), as `(any) edge` does.
    - BUILT: an actor can be kept inside the scene: Stays inside the scene
      (every edge) and Stops at the sides (left and right, so it may still
      fall off the bottom), the Boundaries rule's traits as rows

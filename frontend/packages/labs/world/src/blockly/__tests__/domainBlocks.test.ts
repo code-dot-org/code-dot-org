@@ -1469,7 +1469,7 @@ describe('the scene edges', () => {
     // `%1`…`%5` are `when` and whose event it is (`eventSubject`).
     // …then the edge it went out by, its value's chip and its filter.
     expect(message('world_on_Space_LeftSceneEvent')).toMatch(
-      /^when %1 %2 %3 %4 %5 leaves the scene at %6( %\d+)*$/,
+      /^when %1 %2 %3 %4 %5 leaves the %6( %\d+)* of the scene$/,
     );
   });
 });

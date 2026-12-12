@@ -1,21 +1,25 @@
-// Whose health the HUD shows, read off the Main Screen: the one kind the
-// game's code keeps the HUD's Health Bar filled for (`hud`). Apart from the
-// HUD, so that an actor's own Has Health can ask it without the two
-// enhancements importing each other.
+// Whose health the HUD shows, read off the HUD Health kind: a Health Bar
+// that wears the Health rule's Shows Health and is told, in its own code,
+// whose health that is (`hud`). Apart from the HUD, so that an actor's own
+// Has Health can ask it without the two enhancements importing each other.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {MAIN_SCREEN_PATH} from '../../mainWorld';
-import {refAt} from '../../runtime/projectFiles';
+import {fileIdAt, refAt} from '../../runtime/projectFiles';
+import {CREATED_HAT, isActorData} from '../actorData';
 
 import type {EnhanceTarget} from './enhancements';
 import {rootsOf, type BlockJson} from './patch';
-import {codeOf, screenAt} from './screenPatch';
+import {screenAt} from './screenPatch';
 
-/** The HUD's Health Bar's placement, which its handlers name. */
+/** The HUD's Health Bar's placement, on the Main Screen. */
 export const HUD_HEALTH = 'Health';
-/** The setter its handlers fill it with. */
-export const FRACTION = 'world_set_ActorsProgressBar_FractionProperty';
+/** Its kind, which fills itself from whose health it shows. */
+export const HUD_HEALTH_PATH = 'actors/hudHealth';
+
+const GAME: EnhanceTarget = {kind: 'game', path: MAIN_SCREEN_PATH, name: ''};
+
 /**
  * Whether a block sets a bar's fraction: by the Progress Bar's path as
  * written, or by its file's id once the project says ids (`fileIds`).
@@ -23,32 +27,43 @@ export const FRACTION = 'world_set_ActorsProgressBar_FractionProperty';
 export const isFraction = (type: unknown): boolean =>
   typeof type === 'string' && /^world_set_.+_FractionProperty$/.test(type);
 
-/** The events that keep it true: the start, and each change. */
-export const HUD_HEALTH_HATS = [
-  'world_on_Space_CreatedEvent',
-  'world_on_Health_IsDamagedEvent',
-  'world_on_Health_IsHealedEvent',
-];
+/** Whether a block says whose health a bar shows. */
+const isWhose = (type: unknown): boolean =>
+  typeof type === 'string' && /^world_set_.+_WhoseHealthProperty$/.test(type);
 
-const GAME: EnhanceTarget = {kind: 'game', path: MAIN_SCREEN_PATH, name: ''};
+/** The kind the HUD Health kind's code names, or none. */
+function namedKind(source: MultiFileSource): string | undefined {
+  const id = fileIdAt(source, `${HUD_HEALTH_PATH}.actor`);
+  let data: unknown;
+  try {
+    data = id ? JSON.parse(source.files[id].contents ?? '') : undefined;
+  } catch {
+    data = undefined;
+  }
+  if (!isActorData(data)) {
+    return undefined;
+  }
+  for (const root of rootsOf(data)) {
+    const set = root.next?.block;
+    const kind = (set?.inputs?.VALUE as {block?: BlockJson} | undefined)?.block;
+    if (
+      root.type === CREATED_HAT &&
+      isWhose(set?.type) &&
+      kind?.type === 'world_actor_kind' &&
+      typeof kind.fields?.ACTOR === 'string'
+    ) {
+      return kind.fields.ACTOR;
+    }
+  }
+  return undefined;
+}
 
-/** Whether a root is one of the HUD's: a hat filling the HUD's Health Bar. */
-export const fillsHudHealth = (root: BlockJson): boolean => {
-  const next = (root.next as {block?: BlockJson} | undefined)?.block;
-  const bar = (next?.inputs?.ACTOR as {block?: BlockJson} | undefined)?.block;
-  return (
-    HUD_HEALTH_HATS.includes(String(root.type)) &&
-    isFraction(next?.type) &&
-    bar?.type === 'world_placement' &&
-    bar.fields?.NAME === HUD_HEALTH
-  );
-};
-
-/** The kind the HUD shows the health of, as its handlers name it, or none. */
+/** The kind the HUD shows the health of, while its bar is on the screen. */
 export function hudHealthKind(source: MultiFileSource): string | undefined {
-  const root = rootsOf(codeOf(screenAt(source, GAME))).find(fillsHudHealth);
-  const kind = root?.fields?.SUBJECT;
-  return typeof kind === 'string' ? kind : undefined;
+  const placed = (screenAt(source, GAME)?.actors ?? []).some(
+    one => one.id === HUD_HEALTH,
+  );
+  return placed ? namedKind(source) : undefined;
 }
 
 /** Whether the HUD shows this actor's health, named by path or by id. */

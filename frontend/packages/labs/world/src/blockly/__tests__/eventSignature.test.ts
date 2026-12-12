@@ -701,7 +701,7 @@ describe('an event that carries several values', () => {
 });
 
 describe('an engine event with a value', () => {
-  // `leaves the scene at ⟨edge⟩`: written in the engine, phrased and
+  // `leaves the ⟨(any) edge⟩ of the scene`: written in the engine, phrased and
   // filtered as a rule's designed event is (`GameEvent.parts`).
   const hat = () =>
     paletteFor([]).blocks.find(
@@ -710,7 +710,10 @@ describe('an engine event with a value', () => {
 
   it('says which edge, `(any)` first', () => {
     const left = hat();
-    expect(left.message0).toMatch(/leaves the scene at %\d+( %\d+)*$/);
+    expect(left.message0).toMatch(/leaves the %\d+( %\d+)* of the scene$/);
+    expect(left.args0.find(arg => arg.name === 'FILTER0')).toMatchObject({
+      wordAfter: true,
+    });
     const filter = left.args0.find(arg => arg.name === 'FILTER0')!;
     expect(filter.options).toEqual([
       ['(any)', ''],

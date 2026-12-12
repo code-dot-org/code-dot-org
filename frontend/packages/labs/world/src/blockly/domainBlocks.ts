@@ -1810,7 +1810,7 @@ const defineEventBlock = (event: EventMeta) => {
   // A hidden input takes no room, where a hidden field leaves its spacing.
   const chip = (
     at: number,
-    part: {name: string; type: string},
+    part: {name: string; type: string; wordAfter?: boolean},
     filtered = false,
   ) => {
     if (!chipped) {
@@ -1845,6 +1845,7 @@ const defineEventBlock = (event: EventMeta) => {
       localName: part.name,
       getterType: flavour.getterType,
       chipStyle,
+      ...(part.wordAfter ? {wordAfter: true} : {}),
     };
   };
   let holdsLocals = false;

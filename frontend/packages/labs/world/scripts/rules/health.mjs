@@ -1,6 +1,7 @@
 import {CanCollide, contacts} from './collisions.mjs';
 import {
   add,
+  anyOf,
   atLeast,
   atMost,
   both,
@@ -16,6 +17,7 @@ import {
   moreThan,
   n,
   note,
+  over,
   param,
   pick,
   thisActor,
@@ -308,6 +310,43 @@ hurtable.step('take contact damage', 'react', [
       ]),
     ],
   }),
+]);
+
+/**
+ * A bar about somebody it does not ride on: the HUD's, at the top of the
+ * game, showing the Hero's health while the Hero is in the scene below.
+ *
+ * WHOSE is a KIND, read as its first actor, as a camera follows one
+ * (`cameraFollow`). The bar fills itself from that actor each frame, so no
+ * handler anywhere keeps it true and a game's code says nothing about it.
+ */
+const showsHealth = rule
+  .trait('Shows Health')
+  .describe(
+    'Fills, each frame, to the health of the actor it names over its most health.',
+  );
+const whose = showsHealth.actor('whose health');
+/** What the bar draws: whose health over their most, 1 while there is none. */
+const shownHealth = showsHealth.number('shown health', 1);
+
+showsHealth.step('show their health', 'react', [
+  doc(
+    'The share of their health they have left, for the bar to draw. With nobody of that kind in the game it stays where it was.',
+  ),
+  when([
+    [
+      anyOf(whose.of(thisActor())),
+      [
+        shownHealth.set(
+          thisActor(),
+          over(
+            health.of(whose.of(thisActor())),
+            mostHealth.of(whose.of(thisActor())),
+          ),
+        ),
+      ],
+    ],
+  ]),
 ]);
 
 export default () => moduleFor(rule, 'health');

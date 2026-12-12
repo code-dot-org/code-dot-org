@@ -304,7 +304,13 @@ export interface GameEvent {
 /** One piece of an engine event's phrasing: words, or a value it carries. */
 export type EventPart =
   | {readonly kind: 'label'; readonly text: string}
-  | {readonly kind: 'param'; readonly name: string; readonly type: string};
+  | {
+      readonly kind: 'param';
+      readonly name: string;
+      readonly type: string;
+      /** Said after its choice, not before: `⟨(any)⟩ edge`. */
+      readonly wordAfter?: boolean;
+    };
 
 /**
  * Somewhere a world can remember things between runs (specs/SAVING_PLAN.md).

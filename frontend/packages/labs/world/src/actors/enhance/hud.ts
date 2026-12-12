@@ -19,30 +19,25 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 import {folderIn} from '../../projectWrite';
 import {newFileId} from '../../runtime/fileIds';
 import {fileIdAt, pathAt, refAt} from '../../runtime/projectFiles';
+import {CREATED_HAT} from '../actorData';
 import {actorDocument} from '../actorDocument';
 import {importStockActor} from '../importStockActor';
 import {stockActorById} from '../stock';
 import {boxValue, labelSizeOf} from '../stock/label';
+import {progressBarDrawing} from '../stock/progressBar';
 import {drawing, fill, labelValue, rectangle} from '../stock/workspace';
 
+import {edit, importRules, me} from './actorPatch';
 import {kindsWearing} from './endings';
 import type {Enhancement, EnhanceTarget} from './enhancements';
 import {
   hasHealthTrait,
-  healthLeftOf,
   withoutRidingBar,
   withRidingBar,
 } from './health';
-import {
-  FRACTION,
-  HUD_HEALTH,
-  HUD_HEALTH_HATS,
-  fillsHudHealth,
-  hudHealthKind,
-} from './hudHealth';
-import {addRoot, rootsOf, withRoots, type BlockJson} from './patch';
+import {HUD_HEALTH, HUD_HEALTH_PATH, hudHealthKind} from './hudHealth';
 import {boardName, boardPath, withScoreboardKind} from './scoreboard';
-import {codeOf, editScreen, screenAt, type ScreenData} from './screenPatch';
+import {editScreen, screenAt, type ScreenData} from './screenPatch';
 
 /** The strip's kind, and its placement's name. */
 const HUD_PATH = 'actors/hud';
@@ -273,38 +268,85 @@ export const hudScoreEnhancement: Enhancement = {
   },
 };
 
-/** The HUD's Health Bar and the handlers that fill it, taken away. */
+/** The HUD's Health Bar taken off the screen, and its kind with it. */
 const withoutHudHealth = (
   source: MultiFileSource,
   target: EnhanceTarget,
-): MultiFileSource =>
-  editScreen(source, target, screen => {
-    const code = codeOf(screen);
-    const roots = rootsOf(code);
-    const kept = roots.filter(root => !fillsHudHealth(root));
-    const actors = (screen.actors ?? []).filter(one => one.id !== HUD_HEALTH);
-    return kept.length === roots.length &&
-      actors.length === (screen.actors ?? []).length
-      ? screen
-      : {...screen, actors, blocks: withRoots(code, kept).blocks};
-  });
+): MultiFileSource => {
+  const off = editScreen(source, target, screen => ({
+    ...screen,
+    actors: (screen.actors ?? []).filter(one => one.id !== HUD_HEALTH),
+  }));
+  const id = fileIdAt(off, `${HUD_HEALTH_PATH}.actor`);
+  if (!id) {
+    return off;
+  }
+  const files = {...off.files};
+  delete files[id];
+  return {...off, files};
+};
 
-/** `when any ⟨kind⟩ ⟨hat⟩: set fraction of ⟨the Health⟩ to its health`. */
-const fillsFor = (kind: string, hat: string): BlockJson => ({
-  type: hat,
-  fields: {SUBJECT: kind},
-  next: {
-    block: {
-      type: FRACTION,
-      inputs: {
-        ACTOR: {
-          block: {type: 'world_placement', fields: {NAME: HUD_HEALTH}},
+/**
+ * The HUD Health kind, told whose health it shows: a Health Bar drawn from
+ * the Health rule's `shown health`, which Shows Health keeps true each frame.
+ * Told in its own code, since a placement cannot name a kind of actor in
+ * another scene, and so no handler is in the game's.
+ */
+const writeHudHealth = (
+  source: MultiFileSource,
+  kind: string,
+): MultiFileSource => {
+  const withBar = importStockActor(
+    importRules(source, ['Health']),
+    stockActorById('healthBar')!,
+  ).source;
+  const shown = JSON.parse(
+    JSON.stringify(progressBarDrawing()).replaceAll(
+      'world_get_ActorsProgressBar_FractionProperty',
+      'world_get_Health_ShownHealthProperty',
+    ),
+  );
+  const contents = actorDocument({
+    name: 'HUD Health',
+    for: 'interface',
+    actsLike: 'actors/healthBar',
+    traits: ['Health#ShowsHealthTrait'],
+    drawing: drawing(shown),
+    code: [
+      {
+        type: CREATED_HAT,
+        next: {
+          block: {
+            type: 'world_set_Health_WhoseHealthProperty',
+            inputs: {
+              ACTOR: me(),
+              VALUE: {block: {type: 'world_actor_kind', fields: {ACTOR: kind}}},
+            },
+          },
         },
-        VALUE: healthLeftOf(() => ({block: {type: 'world_subject_actor'}})),
+      },
+    ],
+  });
+  const at = fileIdAt(withBar, `${HUD_HEALTH_PATH}.actor`);
+  if (at) {
+    return edit(withBar, at, () => contents);
+  }
+  const placedIn = folderIn(withBar, 'actors');
+  const fileId = newFileId(placedIn.source);
+  return {
+    ...placedIn.source,
+    files: {
+      ...placedIn.source.files,
+      [fileId]: {
+        id: fileId,
+        name: 'hudHealth.actor',
+        language: 'actor',
+        contents,
+        folderId: placedIn.folderId,
       },
     },
-  },
-});
+  };
+};
 
 /** An actor kind, as the enhancement that edits its file names it. */
 const kindTarget = (source: MultiFileSource, kind: string): EnhanceTarget => ({
@@ -314,8 +356,8 @@ const kindTarget = (source: MultiFileSource, kind: string): EnhanceTarget => ({
 });
 
 /**
- * "Shows ⟨whom⟩'s health": a Health Bar at the top right of the HUD, kept
- * filled by the game's code, for one kind at a time. That kind's own bar
+ * "Shows ⟨whom⟩'s health": a Health Bar at the top right of the HUD, which
+ * fills itself (`writeHudHealth`), for one kind at a time. That kind's own bar
  * over its head is left off while it is shown, so nobody wears two
  * (`health.withoutRidingBar`); taking this away puts it back.
  */
@@ -342,19 +384,13 @@ export const hudHealthEnhancement: Enhancement = {
     }
     // One at a time: whoever was shown gets their own bar back first.
     let current = hudHealthEnhancement.remove!(source, target);
-    current = writeStrip(
-      importStockActor(current, stockActorById('healthBar')!).source,
-    );
+    current = writeStrip(writeHudHealth(current, refAt(current, answer)));
     current = editScreen(current, target, screen => ({
       ...screen,
       actors: [
         ...(screen.actors ?? []),
-        {type: refAt(current, 'actors/healthBar'), id: HUD_HEALTH},
+        {type: refAt(current, HUD_HEALTH_PATH), id: HUD_HEALTH},
       ],
-      blocks: HUD_HEALTH_HATS.reduce(
-        (code, hat) => addRoot(code, fillsFor(answer, hat)),
-        codeOf(screen),
-      ).blocks,
     }));
     current = withoutRidingBar(current, kindTarget(current, answer));
     return relaidOut(current, target);
