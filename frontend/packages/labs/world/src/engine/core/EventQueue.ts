@@ -1,7 +1,9 @@
 // Events raised during a tick are queued, not dispatched immediately, so no
 // handler mutates world state while the simulation is still running (DESIGN.md:
 // "Events are queued and run after the simulation tick"). The World flushes the
-// queue once, after all Steps have run.
+// queue after all Steps have run, and an event a handler raises is heard in the
+// same flush: a pick-up, the bag that keeps it and the door it opens settle in
+// one frame (`MAX_ROUNDS`).
 
 import type {Actor} from './Actor';
 import type {GameEvent, WorldEventHandler} from './types';
@@ -32,6 +34,12 @@ interface QueuedEvent {
   values: readonly unknown[];
 }
 
+/**
+ * How many rounds of handlers one frame runs: plenty for a chain of things
+ * causing things, and few enough that a loop of them is caught at once.
+ */
+export const MAX_ROUNDS = 16;
+
 export class EventQueue {
   private pending: QueuedEvent[] = [];
 
@@ -58,12 +66,32 @@ export class EventQueue {
 
   /**
    * Dispatch every queued event to whatever elected to handle it — the actor
-   * it happened to, or the world when it happened to nobody in particular. The
-   * queue is snapshotted and cleared first, so an event a handler raises lands
-   * in the now-empty queue and is dispatched on the next tick — bounding a tick
-   * to one round of handlers and avoiding an in-tick feedback loop.
+   * it happened to, or the world when it happened to nobody in particular —
+   * and then whatever those handlers raised, round after round, until nothing
+   * is left: a chain of handlers finishes in the frame it began.
+   *
+   * BOUNDED, at `MAX_ROUNDS`. Two handlers that raise each other would
+   * otherwise never let the frame end; what is still queued then waits for
+   * the next tick, and the console says which events were going round.
    */
   flush(world: World): void {
+    for (let round = 0; this.pending.length > 0; round++) {
+      if (round === MAX_ROUNDS) {
+        const going = [
+          ...new Set(this.pending.map(one => one.event.name ?? one.event.id)),
+        ];
+        console.warn(
+          `Events kept raising each other for ${MAX_ROUNDS} rounds in one frame; ` +
+            `the rest wait for the next: ${going.join(', ')}.`,
+        );
+        return;
+      }
+      this.dispatch(world);
+    }
+  }
+
+  /** One round: what is queued now, in order. What it raises is the next. */
+  private dispatch(world: World): void {
     const batch = this.pending;
     this.pending = [];
     for (const {event, actor, holder, values} of batch) {

@@ -173,14 +173,12 @@ describe('the pair, played', () => {
 
     // Before anything happens it says what the Label was seeded with, which is
     // its own text rather than a number nobody has scored yet.
-    world.tick(1 / 60);
     expect(said(world)).toContain('SCORE 0');
 
     // Take the coin, pay for it, and rewrite the board: three handlers in
-    // three files, and nothing but ticking connects them.
-    for (let frame = 0; frame < 5; frame++) {
-      world.tick(1 / 60);
-    }
+    // three files, each raising what the next hears — and all in ONE frame,
+    // since a flush hears what its own handlers raise.
+    world.tick(1 / 60);
 
     expect(said(world)).toContain('SCORE 10');
   }, 60000);

@@ -59,8 +59,8 @@ handler, which runs once the instance exists and before it is first drawn.
 - **`is created`** (`rules/spatial`, the hat `world_on_Space_CreatedEvent`)
   is raised by `World.addActor` and QUEUED like every event. An actor made
   by a step hears it in the same tick's flush, before that tick's render.
-  One made in a handler hears it on the next tick, since a flush dispatches
-  a snapshot of the queue; it is drawn once first. One placed while the
+  One made in a handler hears it in the same flush, which runs until its
+  handlers raise nothing more (specs/EVENTS.md). One placed while the
   world is built is drawn by the driver's first `sync`, before any tick, and
   the first tick's steps act on it before its handler does. Thumbnails and
   play checks render before ticking too. The health bar and the hunter

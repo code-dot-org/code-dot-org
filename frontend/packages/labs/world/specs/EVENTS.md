@@ -24,10 +24,14 @@ actors — and which of those answers a game would want too.
   designed phrasing whose parameters are enums, so `when ⟨space⟩ is
 pressed` is one block instead of a hat and an `if`. Some hats filter on a
   KIND as well — `when ⟨any Door⟩ starts touching ⟨Player⟩`.
-- **It happens after the tick, once.** The queue is flushed after every
-  step has run, snapshot-and-clear, so an event raised by a handler is
-  dispatched on the NEXT tick. One round of handlers per tick, and no
-  in-tick feedback.
+- **It happens after the tick, and settles in it.** The queue is flushed
+  after every step has run, in rounds: what is queued, then what those
+  handlers raised, until nothing is left, so a pick-up, the bag that keeps
+  it and the door it opens settle in one frame. Bounded at sixteen rounds
+  (`EventQueue.MAX_ROUNDS`): handlers that keep raising each other leave
+  the rest for the next tick, and the console names the events going
+  round. It was one round per tick, an event raised by a handler heard a
+  frame later, until 2026-12-11.
 - **Every handler runs.** There is no order among them, no way for one to
   say it has dealt with it, and no way for a handler to answer.
 

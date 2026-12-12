@@ -1,11 +1,13 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 
 import {ActorBuilder} from '../builders/ActorBuilder';
 import {RuleBuilder} from '../builders/RuleBuilder';
 import {WorldBuilder} from '../builders/WorldBuilder';
+import {MAX_ROUNDS} from '../core/EventQueue';
 
 // Events are queued during a tick and dispatched after it (DESIGN.md), so a
-// handler never runs while the simulation is still mutating state.
+// handler never runs while the simulation is still mutating state — and what
+// a handler raises is heard in the same flush, up to a bound.
 describe('deferred event dispatch', () => {
   it('runs handlers after the tick, not during the emitting step', () => {
     let handlerRan = false;
@@ -39,41 +41,76 @@ describe('deferred event dispatch', () => {
     expect(handlerRan).toBe(true);
   });
 
-  it('defers an event raised inside a handler to the next tick', () => {
-    let runs = 0;
-    let stepEmits = true;
-
-    const r = new RuleBuilder({id: 'emitter2', name: 'Emitter2'});
+  it('hears an event a handler raises in the same frame', () => {
+    // A pick-up, the bag that keeps it, and the door it opens: a chain of
+    // handlers settles in the frame it began.
+    const heard: string[] = [];
+    const r = new RuleBuilder({id: 'chain', name: 'Chain'});
     const Marked = r.addTrait({id: 'marked', name: 'Marked'});
-    const Ping = r.addEvent('ping');
+    const First = r.addEvent('first');
+    const Second = r.addEvent('second');
+    let emitted = false;
     r.addStep('emit', world => {
-      if (!stepEmits) {
+      if (emitted) {
         return;
       }
-      stepEmits = false; // emit from the step only on the first tick
+      emitted = true;
       for (const actor of world.actors.with(Marked)) {
-        world.emit(Ping, actor);
+        world.emit(First, actor);
       }
     });
-    const Rule = r.build();
-
     const world = new WorldBuilder({id: 'w', name: 'W'})
-      .useRules([Rule])
+      .useRules([r.build()])
       .instantiate();
     const actor = new ActorBuilder({id: 'a', name: 'A'})
       .useTraits([Marked])
       .instantiate();
     world.addActor(actor);
-    // Each handler run re-emits; the re-emit must land on the NEXT tick's flush.
+    actor.on(First, () => {
+      heard.push('first');
+      world.emit(Second, actor);
+    });
+    actor.on(Second, () => heard.push('second'));
+
+    world.tick(1);
+    expect(heard).toEqual(['first', 'second']);
+  });
+
+  it('stops handlers raising each other after a bound, and says so', () => {
+    let runs = 0;
+    const r = new RuleBuilder({id: 'loop', name: 'Loop'});
+    const Marked = r.addTrait({id: 'marked', name: 'Marked'});
+    const Ping = r.addEvent('ping');
+    let emitted = false;
+    r.addStep('emit', world => {
+      if (emitted) {
+        return;
+      }
+      emitted = true;
+      for (const actor of world.actors.with(Marked)) {
+        world.emit(Ping, actor);
+      }
+    });
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([r.build()])
+      .instantiate();
+    const actor = new ActorBuilder({id: 'a', name: 'A'})
+      .useTraits([Marked])
+      .instantiate();
+    world.addActor(actor);
     actor.on(Ping, () => {
       runs += 1;
       world.emit(Ping, actor);
     });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     world.tick(1);
-    expect(runs).toBe(1); // the step's emit, dispatched once
+    expect(runs).toBe(MAX_ROUNDS);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('ping'));
+    // …and what was left is heard next frame, not dropped.
     world.tick(1);
-    expect(runs).toBe(2); // the handler's re-emit, dispatched now — not looped
+    expect(runs).toBe(MAX_ROUNDS * 2);
+    warn.mockRestore();
   });
 });
 

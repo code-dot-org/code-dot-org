@@ -251,13 +251,8 @@ describe('the interface kit', () => {
     kit.type(['A', 'd', 'a']);
 
     expect(kit.says('actors/textInput')).toBe('Ada');
-    // A FRAME LATER for the bar, and the reason is the event queue: `changed`
-    // is raised from inside a handler, and an event raised while this tick's
-    // events are being dispatched is delivered on the next one. That is what
-    // keeps a handler from growing the list it is being walked from, and it
-    // costs one frame — a sixtieth of a second, on a bar nobody is racing.
-    expect(kit.filled()).toBe(0);
-    kit.world.tick(1 / 60);
+    // IN THE SAME FRAME for the bar: `changed` is raised from inside a
+    // handler, and a flush hears what its own handlers raise.
     expect(kit.filled()).toBeCloseTo(3 / 12, 5);
   });
 
