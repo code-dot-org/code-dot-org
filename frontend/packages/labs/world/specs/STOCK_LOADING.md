@@ -4,8 +4,11 @@ BUILT, 2026-12-12, at the user's asking: the stock library had grown past
 three and a half megabytes of source, all of it in the bundle, and a
 project holds a dozen of its 48 rules.
 
-STOCK ACTORS ARE NOT DONE: 0.22 MB against the rules' 3.85. PROPOSED, by
-the same mechanism.
+STOCK ACTORS STAY IN THE BUNDLE, the user's call, 2026-12-12. Built, they
+are 0.12 MB (33 KB gzipped) against the rules' 3.68 MB (207 KB), and they
+are harder to load late: a stock rule lands in a project as a reference,
+which needs no contents, where a stock actor is copied in whole, at once,
+by abilities and by every fixture as it is built.
 
 ## What is in the bundle, and what is not
 
