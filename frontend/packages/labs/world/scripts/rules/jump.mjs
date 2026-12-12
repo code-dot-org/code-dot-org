@@ -80,6 +80,7 @@ It needs Gravity, which is what brings it back down.`,
 // direction than Gravity does.`,
 });
 rule.uses('Gravity');
+rule.uses('Input');
 
 const jumps = rule
   .trait('Jumps')
@@ -209,5 +210,18 @@ export const makeJump = rule.block({
     ]),
   ],
 });
+
+/**
+ * Jumps when the game's jump key is pressed (\`rules/input\`), with no
+ * handler of its own to write: rebinding the key is the game's one setting.
+ */
+const onKey = rule
+  .trait('Jumps on the Jump Key')
+  .describe('Jumps when the game’s jump key is pressed.');
+onKey.uses(rule.traitRef('Jumps'));
+onKey.uses('Input#UsesTheJumpKeyTrait');
+onKey.reacts('world_on_Input_PressesTheJumpKeyEvent', [
+  makeJump({who: thisActor()}),
+]);
 
 export default () => moduleFor(rule, 'jump');

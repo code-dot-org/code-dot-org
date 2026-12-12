@@ -4435,6 +4435,38 @@ describe('the action key', () => {
   });
 });
 
+describe('the jump key', () => {
+  it('is space unless the game says otherwise, heard going down and up', () => {
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([rule('rules/input')])
+      .instantiate();
+    const one = new ActorBuilder({id: 'one', name: 'one'})
+      .useTraits([of('rules/input', 'UsesTheJumpKeyTrait')])
+      .instantiate('one');
+    world.addActor(one);
+    const heard: string[] = [];
+    one.on(of('rules/input', 'PressesTheJumpKeyEvent'), () =>
+      heard.push('down'),
+    );
+    one.on(of('rules/input', 'ReleasesTheJumpKeyEvent'), () =>
+      heard.push('up'),
+    );
+    const tap = (key: string) => {
+      world.setInput([keyName(key)]);
+      world.tick(1 / 60);
+      world.setInput([]);
+      world.tick(1 / 60);
+    };
+
+    tap('space');
+    expect(heard).toEqual(['down', 'up']);
+    world.set(of('rules/input', 'JumpKeyProperty'), 'w' as never);
+    tap('space');
+    tap('w');
+    expect(heard).toEqual(['down', 'up', 'down', 'up']);
+  });
+});
+
 describe('Digging', () => {
   /** A floor of diggable blocks, and something standing on it that digs. */
   const ground = (closesAfter = 4) => {

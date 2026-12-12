@@ -29,7 +29,8 @@ one actor owns the key.
 
 The game's **action key**, E unless it says otherwise, is the one key for
 doing something where you stand: flipping a lever, using a pad. Give an
-actor **Uses the Action Key** to hear it.`,
+actor **Uses the Action Key** to hear it. Its **jump key**, space unless it
+says otherwise, is the one for jumping, heard through **Uses the Jump Key**.`,
   header: `// "Reads the Keyboard" — what turns a keyboard into events.
 //
 // It runs in \`sense\`, the first moment of the frame, so everything that reads
@@ -76,6 +77,14 @@ const actionKey = rule.property({
   value: 'e',
 });
 const actionPressed = rule.event(['the action key is pressed']);
+/** …and its one key for jumping, held as well as pressed: a jump can be cut short. */
+const jumpKey = rule.property({
+  name: 'jump key',
+  type: 'string',
+  value: 'space',
+});
+const jumpPressed = rule.event(['the jump key is pressed']);
+const jumpReleased = rule.event(['the jump key is released']);
 
 const takesInput = rule
   .trait('Takes Keyboard Input')
@@ -106,6 +115,36 @@ const usesAction = rule
   );
 usesAction.uses(rule.traitRef('Takes Keyboard Input'));
 const pressesAction = usesAction.event(['presses the action key']);
+
+const usesJump = rule
+  .trait('Uses the Jump Key')
+  .describe(
+    'Hears the game’s jump key, whichever key that is, going down and coming up.',
+  );
+usesJump.uses(rule.traitRef('Takes Keyboard Input'));
+const pressesJump = usesJump.event(['presses the jump key']);
+const releasesJump = usesJump.event(['releases the jump key']);
+
+/**
+ * When `key` is the game's `named` key, `gameEvent` for the game and
+ * `actorEvent` for each actor wearing `trait`, screened as every key is.
+ */
+const asNamed = (named, gameEvent, trait, actorEvent) =>
+  when([
+    [
+      equals(key.get(), named.of()),
+      [
+        gameEvent(),
+        forEach(each, {
+          from: filter(listening, {
+            from: allWithTrait(rule.traitRef(trait)),
+            where: canBeReached(listening.get()),
+          }),
+          body: [actorEvent({}, each.get())],
+        }),
+      ],
+    ],
+  ]);
 
 const each = rule.local('each', 'Actor');
 const listening = rule.local('listening', 'Actor');
@@ -144,25 +183,15 @@ rule.step('keyEvents', 'sense', [
   forEachKey('PRESSED', key, [
     ...announce(pressed, presses, 'key'),
     doc(
-      'And, when it is the action key, said again as that, to the game and to whoever uses it — screened as every key is.',
+      'And, when it is one of the game’s named keys, said again as that, to the game and to whoever hears it.',
     ),
-    when([
-      [
-        equals(key.get(), actionKey.of()),
-        [
-          actionPressed(),
-          forEach(each, {
-            from: filter(listening, {
-              from: allWithTrait(rule.traitRef('Uses the Action Key')),
-              where: canBeReached(listening.get()),
-            }),
-            body: [pressesAction({}, each.get())],
-          }),
-        ],
-      ],
-    ]),
+    asNamed(actionKey, actionPressed, 'Uses the Action Key', pressesAction),
+    asNamed(jumpKey, jumpPressed, 'Uses the Jump Key', pressesJump),
   ]),
-  forEachKey('RELEASED', key, announce(released, releases, 'key')),
+  forEachKey('RELEASED', key, [
+    ...announce(released, releases, 'key'),
+    asNamed(jumpKey, jumpReleased, 'Uses the Jump Key', releasesJump),
+  ]),
   doc(
     'And the keys held long enough to fire AGAIN — the world counts the delay and the rate, because it is the one holding the frame clock (`World.repeatingKeys`).',
   ),

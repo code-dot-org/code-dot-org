@@ -694,7 +694,10 @@ describe('the Actor Editor', () => {
     open();
     fireEvent.click(screen.getByRole('button', {name: 'Enhance Actor'}));
     const menu = screen.getByRole('menu');
-    expect(within(menu).queryByRole('menuitem', {name: /^Jumps/})).toBeNull();
+    // The one it takes; "Jumps on the Jump Key" is another, and offered.
+    expect(
+      within(menu).queryByRole('menuitem', {name: /^Jumps(?! on)/}),
+    ).toBeNull();
     fireEvent.click(
       within(menu).getByRole('menuitem', {name: 'Enhancements…'}),
     );

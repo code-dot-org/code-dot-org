@@ -22,39 +22,29 @@
 // player is for, and a stock actor that decided them would be wrong for every
 // game that wanted otherwise.
 //
-// IT DOES BIND THE SPACE BAR, which looks like the same kind of decision and is
-// not. Walking already arrives bound — "Moves Across" reads the arrow keys
+// IT DOES JUMP ON THE JUMP KEY, which looks like the same kind of decision and
+// is not. Walking already arrives bound — "Moves Across" reads the arrow keys
 // itself — so a Player that walked but could not jump would be inconsistent
-// rather than neutral. A control scheme is what a player IS; what jumping is
-// FOR is still the game's.
+// rather than neutral. The key is the game's (`rules/input`'s `jump key`),
+// space unless it says otherwise. A control scheme is what a player IS; what
+// jumping is FOR is still the game's.
 
 import {actorDocument} from '../actorDocument';
 
-import {onKey, stockAnimations} from './workspace';
+import {stockAnimations} from './workspace';
 
 /** The animation this plays, and so the one the import must bring. */
 export const PLAYER_ANIMATION = 'playerWalk';
 
-/** `make ⟨this actor⟩ jump` — the Jumping rule's action, applied to itself. */
-const jump = {
-  type: 'world_do_Jumping_MakeJumpAction',
-  inputs: {VALUE: {block: {type: 'world_this_actor'}}},
-};
-
 export const playerActor = actorDocument({
   name: 'Platformer Player',
   traits: [
-    // Jumping, which brings being pulled down with it.
-    'Jumping#JumpsTrait',
+    // Jumping on the game's jump key, which brings jumping, being pulled down
+    // and hearing the keyboard with it.
+    'Jumping#JumpsOnTheJumpKeyTrait',
     // Walking. Across only: down is for a top-down game, and a platformer that
     // elected it would let the player fly.
     'Arrow Keys#MovesAcrossTrait',
-    // Hearing the keyboard is something an actor ELECTS. The world's own key
-    // events are raised once a frame whatever is in it; this trait is what
-    // makes `rules/input` also tell THIS actor, and it is why that broadcast
-    // walks one player rather than every coin.
-    'Input#TakesKeyboardInputTrait',
   ],
   animations: stockAnimations({Main: PLAYER_ANIMATION}),
-  code: [onKey('space', [jump])],
 });

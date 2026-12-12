@@ -37,14 +37,12 @@ const at = (source: ReturnType<typeof withCoin>, path: string) => {
 const enhanced = () => platformerControlsEnhancement.apply(withCoin(), COIN);
 
 describe('the platformer-controls enhancement, as edits', () => {
-  it('gives the actor all three traits and the jump binding', () => {
+  it('gives the actor its traits, and no code: the jump key is the game’s', () => {
     const actor = at(enhanced(), 'actors/coin.actor')!;
 
-    expect(actor).toContain('Jumping#JumpsTrait');
+    expect(actor).toContain('Jumping#JumpsOnTheJumpKeyTrait');
     expect(actor).toContain('Arrow Keys#MovesAcrossTrait');
-    expect(actor).toContain('Input#TakesKeyboardInputTrait');
-    expect(actor).toContain('world_on_Input_PressesEvent');
-    expect(actor).toContain('world_do_Jumping_MakeJumpAction');
+    expect(actor).not.toContain('world_on_Input_PressesEvent');
   });
 
   it('elects across and not down, so the up arrow does not fly', () => {
@@ -76,20 +74,6 @@ describe('the platformer-controls enhancement, as edits', () => {
     expect(at(after, 'rules/input.rule')).toBeTruthy();
   });
 
-  it('asks the actor to jump, not nobody', () => {
-    // A designed block's one parameter socket is `VALUE` whatever the
-    // parameter is called. Written as `ACTOR` the socket is empty, the block
-    // asks nobody to jump, and nothing anywhere complains.
-    const actor = at(enhanced(), 'actors/coin.actor')!;
-    const sockets = [
-      ...actor.matchAll(
-        /world_do_Jumping_MakeJumpAction[\s\S]{0,140}?"(VALUE|ACTOR)"/g,
-      ),
-    ].map(one => one[1]);
-
-    expect(sockets).toEqual(['VALUE']);
-  });
-
   it('does nothing the second time', () => {
     const once = enhanced();
     expect(platformerControlsEnhancement.applied(once, COIN)).toBe(true);
@@ -97,49 +81,6 @@ describe('the platformer-controls enhancement, as edits', () => {
     expect(
       at(platformerControlsEnhancement.apply(once, COIN), 'actors/coin.actor'),
     ).toBe(at(once, 'actors/coin.actor'));
-  });
-
-  it('does not read somebody else’s space bar as a jump', () => {
-    // Where this parts company with the climb enhancement, which asks only
-    // whether a press is bound. A project may well press space to shoot or to
-    // talk, and reading that as "already jumps" would leave an actor that can
-    // never be given a jump — silently, since an enhancement that believes it
-    // is applied does nothing at all.
-    //
-    // Built out of the stock Player, which really does bind space, by taking
-    // the jump out from under the hat and leaving the hat where it is.
-    const player = {kind: 'actor' as const, path: 'actors/player', name: 'P'};
-    const withPlayer = importStockActor(
-      EMPTY_APP_PROJECT,
-      stockActorById('player')!,
-    ).source;
-    const id = fileIdAt(withPlayer, 'actors/player.actor')!;
-    expect(platformerControlsEnhancement.applied(withPlayer, player)).toBe(
-      true,
-    );
-
-    const shooting = {
-      ...withPlayer,
-      files: {
-        ...withPlayer.files,
-        [id]: {
-          ...withPlayer.files[id],
-          contents: withPlayer.files[id].contents.replace(
-            'world_do_Jumping_MakeJumpAction',
-            'world_restart',
-          ),
-        },
-      },
-    };
-
-    expect(platformerControlsEnhancement.applied(shooting, player)).toBe(false);
-    // …and enhancing it writes the jump back, in a hat of its own BESIDE the
-    // one that is there. The learner's space handler is theirs; an enhancement
-    // adds blocks they could have written and never edits blocks they did.
-    const fixed = platformerControlsEnhancement.apply(shooting, player);
-    const contents = at(fixed, 'actors/player.actor')!;
-    expect(contents).toContain('world_do_Jumping_MakeJumpAction');
-    expect([...contents.matchAll(/"FILTER0": "space"/g)]).toHaveLength(2);
   });
 });
 
@@ -156,10 +97,9 @@ describe('the platformer-controls enhancement, and the actor that is one', () =>
     for (const trait of traits(playerActor)) {
       expect(traits(actor), trait).toContain(trait);
     }
-    // …and the same key, bound to the same action.
-    expect(playerActor).toContain('"FILTER0": "space"');
-    expect(actor).toContain('"FILTER0": "space"');
-    expect(playerActor).toContain('world_do_Jumping_MakeJumpAction');
+    // …and neither binds a key of its own.
+    expect(playerActor).not.toContain('world_on_Input_PressesEvent');
+    expect(actor).not.toContain('world_on_Input_PressesEvent');
   });
 });
 

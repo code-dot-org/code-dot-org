@@ -28,7 +28,13 @@ import {demoWorld, type RuleDemo, type RuleModules} from './types';
 let jumpAction: unknown;
 
 export const jumpDemo: RuleDemo = {
-  rules: ['rules/motion', 'rules/collisions', 'rules/gravity', 'rules/jump'],
+  rules: [
+    'rules/input',
+    'rules/motion',
+    'rules/collisions',
+    'rules/gravity',
+    'rules/jump',
+  ],
   seconds: 2.5,
   build(modules: RuleModules) {
     const of = (path: string, name: string) => modules[path][name] as never;

@@ -362,11 +362,11 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     // lessons that place one name it.
     name: 'Platformer Player',
     description:
-      'Somebody to be in a side-view game. Walks left and right with the arrow keys, jumps with the space bar, and falls when there is nothing under it \u2014 which is why it comes with a Ground.',
-    // Jumping pulls Gravity, and Arrow Keys pulls Physics: three named rules
-    // leave five in the project. What the entry names is what the FILE says,
-    // and the rule importer works out the rest.
-    requires: ['Jumping', 'Arrow Keys', 'Input'],
+      'Somebody to be in a side-view game. Walks left and right with the arrow keys, jumps with the jump key (space, unless the game says otherwise), and falls when there is nothing under it \u2014 which is why it comes with a Ground.',
+    // Jumping pulls Gravity and Input, and Arrow Keys pulls Physics: two named
+    // rules leave five in the project. What the entry names is what the FILE
+    // says, and the rule importer works out the rest.
+    requires: ['Jumping', 'Arrow Keys'],
     animations: [PLAYER_ANIMATION],
     contents: playerActor,
   },

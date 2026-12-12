@@ -215,6 +215,8 @@ export async function compileStockRules(
  * two lists cost that bug twice.
  */
 export const ALL_STOCK_SOURCES: Record<string, string> = {
+  // Before Jumping, which jumps on its jump key.
+  'rules/input': inputRule,
   'rules/motion': motionRule,
   'rules/collisions': collisionsRule,
   'rules/solid': solidRule,
@@ -236,7 +238,6 @@ export const ALL_STOCK_SOURCES: Record<string, string> = {
   'rules/wrap': wrapRule,
   'rules/bounds': boundsRule,
   'rules/zaps': zapsRule,
-  'rules/input': inputRule,
   'rules/arrows': arrowsRule,
   // After Input: its arrow-key trait needs one.
   'rules/climb': climbRule,

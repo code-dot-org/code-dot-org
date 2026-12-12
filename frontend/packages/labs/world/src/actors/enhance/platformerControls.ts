@@ -17,11 +17,11 @@
 //
 // WHAT IT WRITES, all of it in the actor:
 //
-//   actors/<target>.actor    traits      Jumping#Jumps
+//   actors/<target>.actor    traits      Jumping#Jumps on the Jump Key
 //                                        Arrow Keys#Moves Across
-//                                        Input#TakesKeyboardInput
 //
-//                            when ⟨me⟩ presses ⟨space⟩   make ⟨me⟩ jump
+// and no code: the trait jumps when the game's jump key is pressed, which is
+// what `rules/input` raises as `presses the jump key`.
 //
 // GRAVITY IS NOT ELECTED, and its absence is the point rather than an
 // oversight. "Jumps" is written against "Affected by Gravity" and a trait
@@ -40,103 +40,27 @@
 // HANDLED, NOT POLLED. A jump is one moment — the frame the key goes down —
 // and asking "is space held?" sixty times a second would jump again on every
 // one of them. The walking is polled, inside the rule, because holding a
-// direction IS a continuous thing to ask about; which of the two a mechanic
-// wants is the mechanic's business and neither is written here.
+// direction IS a continuous thing to ask about.
 //
-// THE KEY IS A BLOCK IN THEIR FILE, not a setting of the library's. A game that
-// jumps with W, or with the up arrow, changes one field in a file it owns —
-// which is the same bargain `enhance/climbArrows` strikes for the same reason:
-// bindings are exactly the part a game wants to change.
+// THE KEY IS THE GAME'S, `rules/input`'s `jump key`, so a game that jumps with
+// W changes one setting, and the keys a game uses are found in one place.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
-import type {ActorData} from '../actorData';
-
 import {actorAt, editActor, importRules} from './actorPatch';
 import type {Enhancement, EnhanceTarget} from './enhancements';
-import {
-  addRoot,
-  down,
-  electTraits,
-  hasRoot,
-  wears,
-  type BlockJson,
-} from './patch';
+import {electTraits, wears} from './patch';
 
-/** Jumping, which brings being pulled down with it. */
-const JUMPS = 'Jumping#JumpsTrait';
+/** Jumping on the game's jump key, which brings gravity and the keyboard. */
+const JUMPS = 'Jumping#JumpsOnTheJumpKeyTrait';
 /** Walking. Across only — down is for a top-down game. */
 const WALKS = 'Arrow Keys#MovesAcrossTrait';
-/** Hearing the keyboard, which an actor elects rather than simply having. */
-const KEYBOARD = 'Input#TakesKeyboardInputTrait';
 
 /** In the order they are written into the file, and read out of it. */
-const TRAITS = [JUMPS, WALKS, KEYBOARD];
+const TRAITS = [JUMPS, WALKS];
 
 /** The rules those traits come out of. Gravity arrives under Jumping. */
 const RULES = ['Jumping', 'Arrow Keys', 'Input'];
-
-/** What jumping is bound to, until the learner changes the field. */
-const JUMP_KEY = 'space';
-
-const PRESSES = 'world_on_Input_PressesEvent';
-const MAKE_JUMP = 'world_do_Jumping_MakeJumpAction';
-
-/**
- * `when ⟨me⟩ presses ⟨space⟩ → make ⟨me⟩ jump`.
- *
- * `VALUE`, not `ACTOR`, for the jump: a designed block's parameter socket is
- * `VALUE` whatever the parameter is called, and written as `ACTOR` the socket
- * is empty and the block asks nobody to jump, in silence.
- *
- * The hat's own `ACTOR` is left OFF for an actor file, where a hat is already
- * about the kind whose file it is in, and named for a world, where it is not.
- *
- * EXPORTED so the stock Platformer Player can be checked against it: the actor
- * and the enhancement assemble the same platformer, and nothing but a test
- * makes them keep agreeing.
- */
-export const platformerJumpHandler = (): BlockJson => ({
-  type: PRESSES,
-  fields: {FILTER0: JUMP_KEY},
-  next: {
-    block: {
-      type: MAKE_JUMP,
-      inputs: {VALUE: {block: {type: 'world_this_actor'}}},
-    },
-  },
-});
-
-/**
- * Whether this actor already jumps on the jump key.
- *
- * THE WHOLE HANDLER, not just its hat, which is where this parts company with
- * `enhance/climbArrows`. That one asks only whether a press of the up arrow is
- * bound, because an actor with an up-arrow handler in a game with ladders is
- * climbing with it. Space is not like that: a project may well press it to
- * shoot, or to talk, and reading such a handler as "already jumps" would leave
- * an actor that can never be given a jump — silently, since an enhancement that
- * believes it is applied does nothing at all.
- *
- * SUBJECT AND ALL. In a world the same file holds every actor's handlers, so
- * "somebody presses space" is not the question — "does THIS kind" is.
- */
-const jumpsOnKey =
-  () =>
-  (block: BlockJson): boolean => {
-    if (block.type !== PRESSES || block.fields?.FILTER0 !== JUMP_KEY) {
-      return false;
-    }
-    // A kind named means a world's handler, not this actor's own.
-    const named = block.fields?.SUBJECT || undefined;
-    return (
-      named === undefined &&
-      [...down(block)].some(row => row.type === MAKE_JUMP)
-    );
-  };
-
-const jumps = (data: ActorData | undefined): boolean =>
-  hasRoot(data, jumpsOnKey());
 
 export const platformerControlsEnhancement: Enhancement = {
   id: 'platformer-controls',
@@ -146,7 +70,7 @@ export const platformerControlsEnhancement: Enhancement = {
   subject: 'actor',
   name: 'Walks and jumps like a platformer',
   description:
-    'Gives this actor the side-view control scheme: the left and right arrows walk it, space makes it jump, and gravity pulls it down onto whatever is solid. The key is a block in its file, so change it to whatever your game uses. An actor that also elects “Moves Down” will fly rather than fall — that trait is for a game seen from above.',
+    'Gives this actor the side-view control scheme: the left and right arrows walk it, the jump key makes it jump, and gravity pulls it down onto whatever is solid. The jump key is the game’s, space unless it says otherwise, so changing it is one setting. An actor that also elects “Moves Down” will fly rather than fall — that trait is for a game seen from above.',
   brings: [
     'Jumps',
     'Has Gravity',
@@ -155,17 +79,11 @@ export const platformerControlsEnhancement: Enhancement = {
   ],
   applied(source: MultiFileSource, target: EnhanceTarget) {
     const actor = actorAt(source, target);
-    return TRAITS.every(trait => wears(actor, trait)) && jumps(actor);
+    return TRAITS.every(trait => wears(actor, trait));
   },
   apply(source: MultiFileSource, target: EnhanceTarget) {
     const current = importRules(source, RULES);
 
-    return editActor(current, target, data => {
-      let next = electTraits(data, TRAITS);
-      if (!jumps(next)) {
-        next = addRoot(next, platformerJumpHandler());
-      }
-      return next;
-    });
+    return editActor(current, target, data => electTraits(data, TRAITS));
   },
 };

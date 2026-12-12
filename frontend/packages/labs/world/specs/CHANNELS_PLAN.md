@@ -192,8 +192,21 @@ any pad it touches`) also wears Uses Teleport Pads and must not go when
 - Jetpack is unchanged: its Pilot binds the down arrow to `use the pad`
   in its own code, which a project is still free to do.
 
-DEFERRED, the user's call: showing the action key on a starter card, and
-a binding per actor (a second player's).
+### 6. The jump key
+
+BUILT, 2026-12-12, in the same vein. Input's `jump key`, `space` by
+default, with `the jump key is pressed` and `the jump key is released`
+for the game and, through Uses the Jump Key, `presses the jump key` and
+`releases the jump key` for an actor; released as well as pressed, since
+a jump or a jetpack's flight can be cut short. Jumping's new Jumps on the
+Jump Key requires Jumps and Uses the Jump Key and makes its wearer jump
+when the key is pressed. "Walks and jumps" elects it and writes no space
+handler; the stock Platformer Player wears it the same way. A project
+that wrote its own `presses ⟨space⟩` handler, as the default project and
+Jetpack do, keeps it.
+
+DEFERRED, the user's call: showing the action key and the jump key on a
+starter card, and a binding per actor (a second player's).
 
 ## Accessibility
 

@@ -32,6 +32,8 @@ describe('what the world’s window offers', () => {
       'Gravity: amount of gravity',
       // The game's one key for doing something where you stand.
       'Input: action key',
+      // …and the one for jumping.
+      'Input: jump key',
       'Solid Bodies: grip strength',
       'Scoring: score',
       'Scoring: target score',

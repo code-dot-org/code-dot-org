@@ -31,8 +31,8 @@ import type {Enhancement, EnhanceTarget} from './enhancements';
 import {electTraits, wears} from './patch';
 
 const FALLS = 'Gravity#AffectedByGravityTrait';
-/** The other way an actor comes to fall: jumping requires being pulled down. */
-const JUMPS = 'Jumping#JumpsTrait';
+/** The other ways an actor comes to fall: jumping requires being pulled down. */
+const JUMPS = ['Jumping#JumpsTrait', 'Jumping#JumpsOnTheJumpKeyTrait'];
 
 /**
  * Whether this actor is pulled down already, by either route.
@@ -44,7 +44,7 @@ const JUMPS = 'Jumping#JumpsTrait';
  * reachable hit it; a caller that applies without asking first did.
  */
 const fallsAlready = (data: ActorData | undefined): boolean =>
-  wears(data, FALLS) || wears(data, JUMPS);
+  wears(data, FALLS) || JUMPS.some(jumps => wears(data, jumps));
 
 export const fallsEnhancement: Enhancement = {
   id: 'falls',

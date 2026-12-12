@@ -52,6 +52,9 @@ describe('rules/input.rule', () => {
       'IsTypedEvent',
       // …and the game's action key, whichever key it is.
       'TheActionKeyIsPressedEvent',
+      // …and its jump key, going down and coming up.
+      'TheJumpKeyIsPressedEvent',
+      'TheJumpKeyIsReleasedEvent',
     ]);
     expect(module_).toContain('export const IsPressedEvent = rule.addEvent(');
   });
@@ -65,6 +68,7 @@ describe('rules/input.rule', () => {
       'Takes Keyboard Input',
       // …and the action key's, for a lever or a pad to answer.
       'Uses the Action Key',
+      'Uses the Jump Key',
     ]);
     const own = meta.events.filter(event => event.scope === 'actor');
     // The name is the LABELS of its designed phrasing; the key is a parameter,
@@ -78,6 +82,8 @@ describe('rules/input.rule', () => {
       'releases',
       'types',
       'presses the action key',
+      'presses the jump key',
+      'releases the jump key',
     ]);
     expect(own[0].parts).toEqual([
       {kind: 'label', text: 'presses'},
@@ -89,6 +95,8 @@ describe('rules/input.rule', () => {
       'Takes_Keyboard_Input',
       'Takes_Keyboard_Input',
       'Uses_the_Action_Key',
+      'Uses_the_Jump_Key',
+      'Uses_the_Jump_Key',
     ]);
   });
 

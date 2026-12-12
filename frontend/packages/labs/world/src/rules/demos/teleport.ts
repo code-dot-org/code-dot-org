@@ -28,7 +28,7 @@ import {demoWorld, type RuleDemo, type RuleModules} from './types';
 let padColor: unknown;
 
 export const teleportDemo: RuleDemo = {
-  rules: ['rules/motion', 'rules/collisions', 'rules/teleport'],
+  rules: ['rules/input', 'rules/motion', 'rules/collisions', 'rules/teleport'],
   // Short, because the rule stops a traveler going sideways on the way and
   // does not hand the speed back: everything after the arrival is a box
   // standing on a pad, and a third of a strip spent standing still reads as a
