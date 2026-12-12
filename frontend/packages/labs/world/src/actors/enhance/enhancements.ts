@@ -88,6 +88,7 @@ import {hudHealthEnhancement, hudScoreEnhancement} from './hud';
 import {flapsEnhancement, prowlsEnhancement} from './hunts';
 import {canBeCarriedEnhancement, carriesThingsEnhancement} from './inventory';
 import {jetpackEnhancement} from './jetpack';
+import {isALadderEnhancement} from './ladder';
 import {patrolsEnhancement} from './patrols';
 import {platformerControlsEnhancement} from './platformerControls';
 import {ridesEnhancement} from './rides';
@@ -288,6 +289,8 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       // making, so they are three rows rather than one with a question.
       drivesEnhancement,
       climbArrowsEnhancement,
+      // …and what it climbs (`ladder`).
+      isALadderEnhancement,
       jetpackEnhancement,
       // …and the one control that is not a way of moving. It was shelved with
       // the enemies for what a shot is FOR, but a key handler is the player's

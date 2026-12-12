@@ -20,6 +20,7 @@ import {GROUND_SPRITE, groundActor} from './ground';
 import {healthBarActor} from './healthBar';
 import {imageActor} from './image';
 import {labelActor} from './label';
+import {LADDER_SPRITE, ladderActor} from './ladder';
 import {listActor} from './list';
 import {panelActor} from './panel';
 import {PLAYER_ANIMATION, playerActor} from './player';
@@ -374,6 +375,16 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     requires: ['Gravity', 'Solid Bodies'],
     sprites: [GROUND_SPRITE],
     contents: groundActor,
+  },
+  {
+    id: 'ladder',
+    for: 'game',
+    name: 'Ladder',
+    description:
+      'A way up that is not a jump. Something that climbs goes up and down it with the arrow keys, and can stand on top of it. Stack several for a tall one.',
+    requires: ['Climbing', 'Gravity'],
+    sprites: [LADDER_SPRITE],
+    contents: ladderActor,
   },
 ];
 

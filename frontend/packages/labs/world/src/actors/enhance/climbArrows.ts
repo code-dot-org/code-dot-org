@@ -57,6 +57,8 @@ import type {Enhancement, EnhanceTarget} from './enhancements';
 import {addRoot, electTraits, hasRoot, wears, type BlockJson} from './patch';
 
 const CLIMBS = 'Climbing#ClimbsTrait';
+/** What a ladder wears (`ladder`). */
+const CLIMBABLE = 'Climbing#CanBeClimbedTrait';
 const KEYBOARD = 'Input#TakesKeyboardInputTrait';
 
 /**
@@ -148,6 +150,11 @@ export const climbArrowsEnhancement: Enhancement = {
   description:
     'Lets this actor climb anything that can be climbed, steered with up and down. The keys are blocks in its file, so change them to whatever your game uses — and an actor that should climb without a keyboard takes the trait and leaves these out.',
   brings: ['Climbs Ladders', 'Reads the Keyboard'],
+  // The other end of a pair: nothing to climb, nothing for this to do.
+  offered: (source: MultiFileSource) =>
+    Object.values(source.files).some(file =>
+      (file.contents ?? '').includes(CLIMBABLE),
+    ),
   applied(source: MultiFileSource, target: EnhanceTarget) {
     const actor = actorAt(source, target);
     return wears(actor, CLIMBS) && wears(actor, KEYBOARD) && reads(actor);

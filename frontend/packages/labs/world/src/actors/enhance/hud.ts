@@ -30,11 +30,7 @@ import {drawing, fill, labelValue, rectangle} from '../stock/workspace';
 import {edit, importRules, me} from './actorPatch';
 import {kindsWearing} from './endings';
 import type {Enhancement, EnhanceTarget} from './enhancements';
-import {
-  hasHealthTrait,
-  withoutRidingBar,
-  withRidingBar,
-} from './health';
+import {hasHealthTrait, withoutRidingBar, withRidingBar} from './health';
 import {HUD_HEALTH, HUD_HEALTH_PATH, hudHealthKind} from './hudHealth';
 import {boardName, boardPath, withScoreboardKind} from './scoreboard';
 import {editScreen, screenAt, type ScreenData} from './screenPatch';

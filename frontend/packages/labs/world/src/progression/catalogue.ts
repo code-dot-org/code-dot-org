@@ -1551,6 +1551,8 @@ export const TILES: readonly Tile[] = [
     unlocks: [
       {kind: 'rule', id: 'climb'},
       {kind: 'asset', id: 'ladder'},
+      // …and the Ladder made of it, the climber's other half.
+      {kind: 'actor', id: 'ladder'},
     ],
     check: {
       kind: 'outcome',

@@ -42,6 +42,7 @@ describe('what the shelves hold is for', () => {
       'top-down-controls': 'game',
       drives: 'game',
       'climbs-with-arrows': 'game',
+      'is-a-ladder': 'game',
       jetpack: 'game',
       shoots: 'game',
       'wraps-across': 'game',

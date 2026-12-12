@@ -689,6 +689,13 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      fall off the bottom), the Boundaries rule's traits as rows
      (`actors/enhance/stays`). The full shelf has Stops at the top and bottom
      as well. The three are one choice of edges; giving one replaces another.
+   - BUILT: ladders. A stock Ladder (`actors/stock/ladder`) is a template
+     in New actor: the `ladder` picture, Can Be Climbed and Acts as Ground,
+     so a climber goes up and down it and stands on its top. Any actor can
+     be made one with Is a ladder (`actors/enhance/ladder`). Climbs ladders
+     (`climbs-with-arrows`, up and down arrows) is offered once the project
+     has something climbable, as a pair's other end is; it wears Climbs,
+     which uses Affected by Gravity, so a climber also falls.
    - BUILT: a rule's blocks are worded in lower case as every other block
      is: `invert gravity`, not `Invert Gravity`.
    - BUILT: a scene STARTS: `when a scene starts`, `when this scene starts`,

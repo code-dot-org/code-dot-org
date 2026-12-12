@@ -255,6 +255,18 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'arrows',
   },
   {
+    id: 'climbs-with-arrows',
+    sentence: 'Climbs ladders',
+    about: 'Up and down arrows take it up and down a ladder.',
+    demo: 'climb',
+  },
+  {
+    id: 'is-a-ladder',
+    sentence: 'Is a ladder',
+    about: 'Whatever climbs goes up and down it, and stands on top.',
+    demo: 'climb',
+  },
+  {
     id: 'stays-inside',
     sentence: 'Stays inside the scene',
     about: 'It stops at every edge instead of going off.',
