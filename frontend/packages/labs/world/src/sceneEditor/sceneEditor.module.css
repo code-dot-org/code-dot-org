@@ -1050,3 +1050,22 @@
   flex: 1;
   min-width: 0;
 }
+
+/* A count on a starter level's card: down one, the number, up one
+   (`StarterCard`). */
+.starterCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.starterCount .starterStep {
+  min-width: 1.75rem;
+  padding: 0;
+}
+
+.starterCountValue {
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

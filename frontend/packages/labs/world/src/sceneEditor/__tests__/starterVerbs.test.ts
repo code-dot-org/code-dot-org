@@ -49,11 +49,13 @@ describe('a starter level’s verbs', () => {
     // rule the game can always have.
     expect(ids(withActors())).toEqual([
       'game-gravity',
-      'scoreboard',
+      'hud-score',
       'won-when-collected',
     ]);
     const hurtable = withStarterVerb(withActors(), PLAYER, 'health');
     expect(ids(hurtable)).toContain('lost-when-out');
+    // …and somebody whose health the HUD can show.
+    expect(ids(hurtable)).toContain('hud-health');
   });
 
   it('tells a held one somebody else, and offers only the game’s actors', () => {
@@ -176,5 +178,34 @@ describe('a starter level’s verbs', () => {
     expect(
       starterVerbsFor(taken, COIN).find(verb => verb.id === 'chases')?.has,
     ).toBe(false);
+  });
+
+  it('sets how much health one starts with, full', () => {
+    const hurtable = withStarterVerb(withActors(), PLAYER, 'health');
+    const most = 'world_set_Health_MostHealthProperty';
+    const health = starterVerbsFor(hurtable, PLAYER).find(
+      verb => verb.id === 'health',
+    )!;
+    expect(health.settings?.map(setting => setting.label)).toEqual(['Amount']);
+    expect(health.set).toEqual({[most]: 3});
+    const five = withStarterVerbSet(hurtable, PLAYER, most, 5);
+    const values = (source: typeof five) =>
+      Object.fromEntries(
+        (
+          JSON.parse(
+            source.files[fileIdAt(source, 'actors/player.actor')!].contents,
+          ).values ?? []
+        ).map((one: {setter: string; value: unknown}) => [
+          one.setter,
+          one.value,
+        ]),
+      );
+    expect(values(five)).toMatchObject({
+      [most]: 5,
+      world_set_Health_HealthProperty: 5,
+    });
+    const taken = withoutStarterVerb(five, PLAYER, 'health');
+    expect(values(taken)).not.toHaveProperty(most);
+    expect(values(taken)).not.toHaveProperty('world_set_Health_HealthProperty');
   });
 });

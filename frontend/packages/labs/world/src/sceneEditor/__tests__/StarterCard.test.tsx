@@ -249,4 +249,32 @@ describe('a starter level’s card', () => {
     // Its own question, where "⟨sentence⟩ whom?" would not read.
     expect(within(dialog).getByLabelText('Who?')).toBeInTheDocument();
   });
+
+  it('counts a whole number up and down by one', () => {
+    const onSet = vi.fn();
+    card({
+      verbs: [
+        verb('health', 'Has health', {
+          has: true,
+          settings: [
+            {
+              label: 'Amount',
+              setter: 'most',
+              choices: [],
+              unset: 3,
+              count: {min: 1},
+            },
+          ],
+          set: {most: 3},
+        }),
+      ],
+      onSet,
+    });
+    const group = screen.getByRole('group', {name: 'Has health: Amount'});
+    expect(within(group).getByText('3')).toBeInTheDocument();
+    fireEvent.click(within(group).getByRole('button', {name: 'More Amount'}));
+    expect(onSet).toHaveBeenLastCalledWith('most', 4);
+    fireEvent.click(within(group).getByRole('button', {name: 'Less Amount'}));
+    expect(onSet).toHaveBeenLastCalledWith('most', 2);
+  });
 });

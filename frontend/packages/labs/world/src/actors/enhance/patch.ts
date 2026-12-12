@@ -47,7 +47,7 @@ export const rootsOf = (data: ActorData | undefined): BlockJson[] =>
   (data?.blocks?.blocks?.blocks ?? []) as BlockJson[];
 
 /** The data with these roots, in this order. */
-const withRoots = (data: ActorData, roots: BlockJson[]): ActorData => ({
+export const withRoots = (data: ActorData, roots: BlockJson[]): ActorData => ({
   ...data,
   blocks: {
     ...data.blocks,

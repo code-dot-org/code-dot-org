@@ -83,10 +83,19 @@ export function resolveSetting(
   const choices = Object.entries(property?.words ?? {})
     .filter((pair): pair is [string, number] => typeof pair[1] === 'number')
     .map(([name, value]) => ({name, value}));
+  const unset = Number(property?.value);
+  if (property && setting.count) {
+    return {
+      label: setting.label,
+      setter: settingSetter(setting),
+      choices: [],
+      unset: Number.isFinite(unset) ? unset : setting.count.min,
+      count: setting.count,
+    };
+  }
   if (!property || !choices.length) {
     return undefined;
   }
-  const unset = Number(property.value);
   return {
     label: setting.label,
     setter: settingSetter(setting),
@@ -130,6 +139,9 @@ const settingsOf = (
             );
       const number = held?.type === 'number' ? Number(held.value) : NaN;
       const value = Number.isFinite(number) ? number : setting.unset;
+      if (setting.count) {
+        return [setting.setter, Math.max(setting.count.min, Math.round(value))];
+      }
       const nearest = setting.choices.reduce((best, choice) =>
         Math.abs(choice.value - value) < Math.abs(best.value - value)
           ? choice
@@ -223,6 +235,28 @@ export const withStarterVerbSet = (
   setter: string,
   value: number,
 ): MultiFileSource =>
+  alsoSetters(setter).reduce(
+    (now, also) => setOne(now, target, also, value),
+    setOne(source, target, setter, value),
+  );
+
+/** The setters set with this one (`StarterVerbSettingSpec.alsoSets`). */
+const alsoSetters = (setter: string): string[] =>
+  STARTER_VERBS.flatMap(spec => spec.settingsFrom ?? [])
+    .filter(setting => settingSetter(setting) === setter)
+    .flatMap(setting =>
+      (setting.alsoSets ?? []).map(property =>
+        settingSetter({...setting, property}),
+      ),
+    );
+
+/** One value of `target`'s, where its kind of thing keeps them. */
+const setOne = (
+  source: MultiFileSource,
+  target: EnhanceTarget,
+  setter: string,
+  value: number,
+): MultiFileSource =>
   target.kind === 'camera'
     ? editCamera(source, target, camera => ({
         ...camera,
@@ -251,8 +285,11 @@ export const withoutStarterVerb = (
 ): MultiFileSource => {
   const taken = withoutEnhancement(source, target, id);
   const setters = new Set(
-    STARTER_VERBS.find(spec => spec.id === id)?.settingsFrom?.map(
-      settingSetter,
+    STARTER_VERBS.find(spec => spec.id === id)?.settingsFrom?.flatMap(
+      setting => [
+        settingSetter(setting),
+        ...alsoSetters(settingSetter(setting)),
+      ],
     ),
   );
   // A camera's ability takes its values with it (`cameraAbilities`).

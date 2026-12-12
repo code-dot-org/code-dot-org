@@ -60,7 +60,7 @@ const BANNER_NAME = 'Banner';
 const BANNER = {width: 256, height: 64, text: 32};
 
 /** The kinds wearing `trait`, as a question's choices: a path and a name. */
-const kindsWearing = (
+export const kindsWearing = (
   source: MultiFileSource,
   trait: string,
 ): EnhanceChoice[] =>

@@ -108,7 +108,6 @@ const coyote = jumps.number('coyote time', 0.1);
 // Two is a double jump. There is no third thing to build.
 const allowed = jumps.number('jumps allowed', 1, {
   simple: true,
-  words: {once: 1, twice: 2, 'three times': 3},
 });
 // Spent so far since last standing. Read-only: the rule's own action and its
 // bookkeeping step are what write it, and a project setting it by hand would

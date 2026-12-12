@@ -84,6 +84,7 @@ import {fallsEnhancement} from './falls';
 import {gameGravityEnhancement} from './gameGravity';
 import {healthEnhancement} from './health';
 import {holdsThingsUpEnhancement} from './holdsThingsUp';
+import {hudHealthEnhancement, hudScoreEnhancement} from './hud';
 import {flapsEnhancement, prowlsEnhancement} from './hunts';
 import {canBeCarriedEnhancement, carriesThingsEnhancement} from './inventory';
 import {jetpackEnhancement} from './jetpack';
@@ -372,6 +373,11 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
     // …and last, what the screen says about all of it. Both are the game's.
     name: 'What the screen shows',
     members: [cameraFollowEnhancement, scoreboardEnhancement],
+  },
+  {
+    // A starter level's score, on a strip over the game (`hud`).
+    name: 'The HUD',
+    members: [hudScoreEnhancement, hudHealthEnhancement],
   },
   {
     name: 'How the game ends',

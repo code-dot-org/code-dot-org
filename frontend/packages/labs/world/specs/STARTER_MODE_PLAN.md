@@ -165,7 +165,7 @@ From the enhancement shelf (`actors/enhance/enhancements.ts`), by group.
 | Hurts what it touches     | `dealsDamageEnhancement`        |
 | Disappears after a while  | `expiresEnhancement`            |
 | Shoots                    | `shootsEnhancement`             |
-| Has a score               | `scoreboardEnhancement`         |
+| Has a score               | `hudScoreEnhancement`           |
 
 Not offered: surfaces, conveyors, carrying, teleport pads, switches,
 jetpack, driving, wrapping, camera follow. Each is one lesson's worth of
@@ -399,7 +399,7 @@ file menus' Rename (`fileActs`), which rewrites every reference to it.
 | The card says                        | Asks       | What it writes (`actors/enhance`)                  |
 | ------------------------------------ | ---------- | -------------------------------------------------- |
 | Has gravity, Strength ⟨normal⟩       |            | `game-gravity`: the Gravity rule                   |
-| Has a score                          |            | `scoreboard`: a Scoreboard in a bar over the game  |
+| Has a score                          |            | `hud-score`: a Scoreboard on the HUD               |
 | Is won when every ⟨Gem⟩ is collected | Every what | `won-when-collected`: a handler on the Main Screen |
 | Is over when ⟨Hero⟩ is out of health | Who        | `lost-when-out`: a handler on the Main Screen      |
 
@@ -419,6 +419,39 @@ The card is the actor in hand from the palette, else the actor of the
 placement clicked on the stage. Over it, New actor, and with an actor's
 card shown, Game rules, which puts the actor down and lets go of what is
 selected on the stage.
+
+The HUD (`actors/enhance/hud`) is a strip over the top of the game, a
+tile high and black at half strength, placed on the Main Screen in no
+region of its layout, so the Viewport keeps the whole window and a scene
+one screen big shows its bottom row. The full lab's Has a score docks a
+bar instead (`scoreboard`). What is on the strip is laid out from what the
+screen holds, each time something is added or taken away: the score on
+the left, a bar placed on the screen on the right, each half a tile high.
+One on a side sits in the strip's middle; a second goes beneath it and
+the first moves up; a side with more than two makes the strip a tile
+taller for every two. Words are drawn from the middle of their box,
+anchored to their side, so a Label's middle goes at the 8px margin and a
+bar's face inside it. With nothing on it, the strip goes.
+
+Has health has a setting, Amount, the Health rule's `most health`;
+setting it sets `health` to the same number, so the actor starts full
+(`StarterVerbSettingSpec.alsoSets`). Taking the ability away takes both
+values. Amount and Walks and jumps' Jumps are whole numbers, so the card
+counts them, `−` and `+` by one beside the number, no lower than 1
+(`StarterVerbSettingSpec.count`); a list of words was a list of some
+amounts and not others. Their simple blocks take a number, as `damage`
+and `heal` always have. A setting that is not a count keeps its words.
+
+Shows the health of ⟨whom⟩ (`hud-health`) is the game's rule, offered
+once some kind has health. It places a Health Bar on the HUD, at the top
+right, and the Main Screen's code keeps it filled: `when any ⟨Hero⟩ is
+created`, `is damaged` and `is healed`, set fraction of `the Health` to its
+health over its most. One kind at a time; telling it another gives the
+first its bar back. While a kind is shown its own bar over its head is
+left off (`health.withoutRidingBar`), so nobody wears two, and its Has
+health × is disabled, its tooltip saying "The game shows its health on the
+HUD". Other kinds with health keep the bar over their heads, so the Hero's
+health is on the HUD and each Bat's is over the Bat.
 
 An ending is offered only where something can bring it. "Is over when"
 lists the actors that have health, and is left off the pop-up when none

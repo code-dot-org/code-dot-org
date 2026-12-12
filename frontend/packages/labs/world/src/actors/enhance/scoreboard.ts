@@ -189,6 +189,23 @@ const writeBoard = (source: MultiFileSource): MultiFileSource => {
   };
 };
 
+/**
+ * The project with what a board needs: Scoring, the Label it acts like, and
+ * its own file. `acts like` names a module path, and a path naming a file the
+ * project does not hold inherits nothing at all — no words, no box, no
+ * picture.
+ */
+export const withScoreboardKind = (
+  source: MultiFileSource,
+): MultiFileSource => {
+  let current = importRules(source, ['Scoring']);
+  const label = stockActorById('label');
+  if (label) {
+    current = importStockActor(current, label).source;
+  }
+  return writeBoard(current);
+};
+
 export const scoreboardEnhancement: Enhancement = {
   id: 'scoreboard',
   // The GAME's: what is on the screen while it is played, and where it sits,
@@ -204,15 +221,7 @@ export const scoreboardEnhancement: Enhancement = {
     return Boolean(id && placed(source, source.files[id].contents));
   },
   apply(source: MultiFileSource, target: EnhanceTarget) {
-    let current = importRules(source, ['Scoring']);
-    // …and the Label the board ACTS LIKE. `acts like` names a module path, and
-    // a path naming a file the project does not hold inherits nothing at all —
-    // no words, no box, no picture.
-    const label = stockActorById('label');
-    if (label) {
-      current = importStockActor(current, label).source;
-    }
-    current = writeBoard(current);
+    const current = withScoreboardKind(source);
 
     const id = fileIdAt(current, `${target.path}.screen`);
     if (!id || placed(current, current.files[id].contents)) {
@@ -222,5 +231,6 @@ export const scoreboardEnhancement: Enhancement = {
   },
 };
 
-/** Exported for the test that reads where the board was put. */
+/** Exported for the test that reads where the board was put, and the HUD. */
 export const boardPath = BOARD_PATH;
+export const boardName = BOARD_NAME;

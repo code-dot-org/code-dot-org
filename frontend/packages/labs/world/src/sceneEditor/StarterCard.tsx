@@ -157,23 +157,38 @@ export const StarterCard = ({
                             >
                               {setting.label}:
                             </Typography>
-                            <SimpleDropdown
-                              name={`starter-verb-${verb.id}-${setting.label}`}
-                              labelText={`${verb.sentence}: ${setting.label}`}
-                              isLabelVisible={false}
-                              size="xs"
-                              selectedValue={String(verb.set?.[setting.setter])}
-                              items={setting.choices.map(choice => ({
-                                value: String(choice.value),
-                                text: choice.name,
-                              }))}
-                              onChange={event =>
-                                onSet(
-                                  setting.setter,
-                                  Number(event.target.value),
-                                )
-                              }
-                            />
+                            {setting.count ? (
+                              <StarterCount
+                                name={`${verb.sentence}: ${setting.label}`}
+                                label={setting.label}
+                                value={
+                                  verb.set?.[setting.setter] ??
+                                  setting.count.min
+                                }
+                                min={setting.count.min}
+                                onValue={value => onSet(setting.setter, value)}
+                              />
+                            ) : (
+                              <SimpleDropdown
+                                name={`starter-verb-${verb.id}-${setting.label}`}
+                                labelText={`${verb.sentence}: ${setting.label}`}
+                                isLabelVisible={false}
+                                size="xs"
+                                selectedValue={String(
+                                  verb.set?.[setting.setter],
+                                )}
+                                items={setting.choices.map(choice => ({
+                                  value: String(choice.value),
+                                  text: choice.name,
+                                }))}
+                                onChange={event =>
+                                  onSet(
+                                    setting.setter,
+                                    Number(event.target.value),
+                                  )
+                                }
+                              />
+                            )}
                           </span>
                         ))}
                     </span>
@@ -247,3 +262,50 @@ export const StarterCard = ({
     </section>
   );
 };
+
+/**
+ * A whole number moved by one, no lower than `min`: room for any amount
+ * without a list of them to read.
+ */
+function StarterCount({
+  name,
+  label,
+  value,
+  min,
+  onValue,
+}: {
+  /** What a screen reader calls the group: "Has health: Amount". */
+  name: string;
+  label: string;
+  value: number;
+  min: number;
+  onValue: (value: number) => void;
+}) {
+  const button = (step: number) => (
+    <Button
+      variant="outlined"
+      color="secondary"
+      size="small"
+      className={styles.starterStep}
+      aria-label={`${step < 0 ? 'Less' : 'More'} ${label}`}
+      disabled={step < 0 && value <= min}
+      onClick={() => onValue(Math.max(min, value + step))}
+    >
+      {step < 0 ? '−' : '+'}
+    </Button>
+  );
+  return (
+    <span className={styles.starterCount} role="group" aria-label={name}>
+      {button(-1)}
+      <Typography
+        variant="body3"
+        component="output"
+        className={styles.starterCountValue}
+        aria-live="polite"
+      >
+        {value}
+      </Typography>
+      {button(1)}
+    </span>
+  );
+}

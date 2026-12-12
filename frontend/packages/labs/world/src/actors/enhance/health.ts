@@ -75,12 +75,15 @@ import {stockActorById} from '../stock';
 
 import {actorAt, editActor, importRules, me} from './actorPatch';
 import type {Enhancement, EnhanceTarget} from './enhancements';
+import {hudShowsHealthOf, isFraction} from './hudHealth';
 import {
   addRoot,
   electTraits,
   hasRoot,
+  rootsOf,
   wears,
   withProperties,
+  withRoots,
   withVariable,
   type BlockJson,
 } from './patch';
@@ -239,7 +242,16 @@ export const healthEnhancement: Enhancement = {
   },
   applied(source: MultiFileSource, target: EnhanceTarget) {
     const actor = actorAt(source, target);
-    return wears(actor, HAS_HEALTH) && brings(actor, target);
+    // While the HUD shows its health, its own bar is left off (`hud`).
+    return (
+      wears(actor, HAS_HEALTH) &&
+      (brings(actor, target) || hudShowsHealthOf(source, target.path))
+    );
+  },
+  requiredBy(source: MultiFileSource, target: EnhanceTarget) {
+    return hudShowsHealthOf(source, target.path)
+      ? 'The game shows its health on the HUD'
+      : undefined;
   },
   apply(source: MultiFileSource, target: EnhanceTarget) {
     // The bar and Health; riding along is the engine's own parenting and
@@ -249,9 +261,10 @@ export const healthEnhancement: Enhancement = {
       stockActorById('healthBar')!,
     ).source;
 
+    const onHud = hudShowsHealthOf(current, target.path);
     return editActor(current, target, data => {
       let next = withProperties(electTraits(data, [HAS_HEALTH]), [BAR]);
-      if (!brings(next, target)) {
+      if (!onHud && !brings(next, target)) {
         next = addRoot(next, handler(target));
         next = addRoot(next, showsHealth(target, 'IsDamagedEvent'));
         next = addRoot(next, showsHealth(target, 'IsHealedEvent'));
@@ -261,3 +274,46 @@ export const healthEnhancement: Enhancement = {
     });
   },
 };
+
+/** Whether a root is part of the bar an actor carries over its head. */
+const carriesBar = (root: BlockJson, target: EnhanceTarget): boolean => {
+  const next = root.next?.block;
+  const made = next?.type === 'world_add_actor' ? next : undefined;
+  return (
+    (root.type === CREATED_HAT &&
+      (made?.fields?.VAR as {id?: string} | undefined)?.id ===
+        barVariable(target).id) ||
+    ((root.type === 'world_on_Health_IsDamagedEvent' ||
+      root.type === 'world_on_Health_IsHealedEvent') &&
+      isFraction(next?.type))
+  );
+};
+
+/** The project with the actor's bar over its head taken off; its health stays. */
+export const withoutRidingBar = (
+  source: MultiFileSource,
+  target: EnhanceTarget,
+): MultiFileSource =>
+  editActor(source, target, data => {
+    const roots = rootsOf(data);
+    const kept = roots.filter(root => !carriesBar(root, target));
+    return kept.length === roots.length ? data : withRoots(data, kept);
+  });
+
+/** The project with the actor's bar over its head put back, if it has health. */
+export const withRidingBar = (
+  source: MultiFileSource,
+  target: EnhanceTarget,
+): MultiFileSource =>
+  editActor(source, target, data => {
+    if (!wears(data, HAS_HEALTH) || brings(data, target)) {
+      return data;
+    }
+    let next = addRoot(data, handler(target));
+    next = addRoot(next, showsHealth(target, 'IsDamagedEvent'));
+    next = addRoot(next, showsHealth(target, 'IsHealedEvent'));
+    return withVariable(next, barVariable(target));
+  });
+
+/** The trait a kind wears to have health, for a question about who has it. */
+export const hasHealthTrait = HAS_HEALTH;

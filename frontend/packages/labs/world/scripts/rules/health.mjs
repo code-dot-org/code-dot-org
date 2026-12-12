@@ -111,7 +111,9 @@ export const health = hurtable.number('health', 3);
  * a number a block had just set would be worse than the mistake. What it
  * bounds is HEALING, which is the operation that means "up to full".
  */
-export const mostHealth = hurtable.number('most health', 3);
+// A starter level's card counts it up and down, and health with it, so an
+// actor starts full (specs/STARTER_MODE_PLAN.md).
+export const mostHealth = hurtable.number('most health', 3, {simple: true});
 
 /**
  * Seconds of not being damaged again after being damaged.

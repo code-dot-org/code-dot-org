@@ -78,6 +78,8 @@ describe('what the shelves hold is for', () => {
       'lost-when-out': 'game',
       'won-when-collected': 'game',
       'game-gravity': 'game',
+      'hud-score': 'game',
+      'hud-health': 'game',
       'camera-follows': 'game',
       'camera-eases': 'game',
       'camera-deadzone': 'game',

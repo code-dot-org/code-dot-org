@@ -193,6 +193,16 @@ export interface StarterVerbSettingSpec {
   rule: string;
   /** Its property, by name: "chase speed". */
   property: string;
+  /**
+   * The rule's other properties set to the same value with it: health
+   * with most health, so an actor starts full.
+   */
+  alsoSets?: readonly string[];
+  /**
+   * A whole number, counted up and down by ones and tens on the card, no
+   * lower than `min`; absent, the property's words are the choices.
+   */
+  count?: {min: number};
 }
 
 /** A setting as the card offers it, read from the project's rule. */
@@ -204,6 +214,8 @@ export interface StarterVerbSetting {
   choices: ReadonlyArray<{name: string; value: number}>;
   /** The property's own default, which an actor that sets none has. */
   unset: number;
+  /** Counted, not chosen (`StarterVerbSettingSpec.count`). */
+  count?: {min: number};
 }
 
 export interface StarterVerbSpec {
@@ -245,7 +257,12 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     sentence: 'Walks and jumps',
     settingsFrom: [
       {label: 'Jump', rule: 'Jumping', property: 'jump strength'},
-      {label: 'Jumps', rule: 'Jumping', property: 'jumps allowed'},
+      {
+        label: 'Jumps',
+        rule: 'Jumping',
+        property: 'jumps allowed',
+        count: {min: 1},
+      },
     ],
     about: 'Left and right to walk. Space to jump.',
     demo: 'jump',
@@ -295,6 +312,15 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   {
     id: 'health',
     sentence: 'Has health',
+    settingsFrom: [
+      {
+        label: 'Amount',
+        rule: 'Health',
+        property: 'most health',
+        alsoSets: ['health'],
+        count: {min: 1},
+      },
+    ],
     about: 'It can be hurt a few times before it is gone.',
     demo: 'health',
   },
@@ -356,9 +382,18 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'cameraConfined',
   },
   {
-    id: 'scoreboard',
+    id: 'hud-health',
+    sentence: 'Shows the health of',
+    told: whom => `Shows the health of ${whom}`,
+    question: 'Whose health?',
+    about:
+      'A bar at the top right of the game, in place of the one over their head.',
+    demo: 'health',
+  },
+  {
+    id: 'hud-score',
     sentence: 'Has a score',
-    about: 'It sits at the top of the screen. Your code adds to it.',
+    about: 'It sits at the top left of the game. Your code adds to it.',
     demo: 'score',
   },
   {
