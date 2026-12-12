@@ -212,8 +212,6 @@ export function touchesWall(
   if (!others) {
     return false;
   }
-  // A wall that the body's top or bottom edge rests against stops the
-  // body's fall or jump, however little of that edge meets the wall.
   if (Math.abs(shared.y) > CONTACT_EPSILON || shared.x <= CONTACT_EPSILON) {
     return false;
   }
