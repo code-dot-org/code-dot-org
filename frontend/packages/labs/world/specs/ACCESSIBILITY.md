@@ -977,8 +977,10 @@ themes. Not seen with a screen reader.
 - **The palette a swatch opens is a menu of radio items**, named
   "Channel", each by its channel's name, the one the placement is on
   checked.
-- **The lines between placements on a channel have no text.** They are a
-  picture of what the swatches and dropdowns say. OPEN: a reader has no
+- **The lines between placements on a channel have no text**, nor
+  their arrowheads, which say which way it carries. They are a picture of
+  what the swatches and dropdowns say, and of what the abilities' names
+  say about direction. OPEN: a reader has no
   way to ask which placements share a channel short of visiting each.
 - **A lever is worked by E**, a key a learner can change in its rule's
   `action key`; the starter card says E and does not yet offer a change.

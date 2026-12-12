@@ -102,6 +102,9 @@ export const moveToLayer = (subject, layer) => ({
 
 /** What a `use trait` names, for the channel every linked actor is on. */
 export const OnAChannel = 'Channels#OnAChannelTrait';
+/** …and which way it carries: a switch sends, a wall listens, a pad both. */
+export const SendsOnItsChannel = 'Channels#SendsOnItsChannelTrait';
+export const ListensOnItsChannel = 'Channels#ListensOnItsChannelTrait';
 
 /** `channel of <subject>` — the color that links it (specs/CHANNELS_PLAN.md). */
 export const channel = {

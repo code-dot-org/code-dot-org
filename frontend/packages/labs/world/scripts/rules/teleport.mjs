@@ -1,5 +1,7 @@
 import {
+  ListensOnItsChannel,
   OnAChannel,
+  SendsOnItsChannel,
   channel,
   layerOf,
   moveToLayer,
@@ -112,6 +114,8 @@ const pad = rule
 pad.uses(CanCollide);
 // Which network it is in: its channel, matched exactly (specs/CHANNELS_PLAN.md).
 pad.uses(OnAChannel);
+pad.uses(SendsOnItsChannel);
+pad.uses(ListensOnItsChannel);
 
 /**
  * `when ⟨pad⟩ sends ⟨traveler⟩` — the PAD's side of a trip.

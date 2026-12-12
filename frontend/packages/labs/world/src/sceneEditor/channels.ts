@@ -64,26 +64,62 @@ export function channelOf(
   return typeof color === 'string' ? color.toLowerCase() : undefined;
 }
 
+/** Which way a kind carries on its channel: sends, listens, or both. */
+export interface ChannelRole {
+  sends: boolean;
+  listens: boolean;
+}
+
 /**
- * The placements of other kinds on `actor`'s channel, by id: a lever's doors,
- * and not the other levers beside it (the user's call, 2026-12-12).
+ * A kind's role, from the marker traits it wears (`engine/rules/channels`).
+ * One that declares neither is taken as both, so a rule that uses a channel
+ * without saying which way is never left without lines.
  */
-export function channelMates(
+export function channelRole(schema: ActorSchema | undefined): ChannelRole {
+  const traits = new Set((schema ?? []).map(group => group.trait));
+  const sends = traits.has(CHANNELS.sends);
+  const listens = traits.has(CHANNELS.listens);
+  return sends || listens ? {sends, listens} : {sends: true, listens: true};
+}
+
+/** One placement a line runs to, and which ends of it are arrowheads. */
+export interface ChannelLink {
+  id: string;
+  /** It listens to the placement asked about: an arrowhead at its end. */
+  toIt: boolean;
+  /** …and the placement asked about listens to it: one at the near end. */
+  fromIt: boolean;
+}
+
+/**
+ * The placements on `actor`'s channel a line runs to: each that listens to
+ * what it sends, or sends to what it hears. A lever to its walls, a wall to
+ * its levers, a pad to every other pad; not a lever to a lever.
+ */
+export function channelLinks(
   actor: Placement,
   actors: readonly Placement[],
   schemas: Readonly<Record<string, ActorSchema>>,
-): string[] {
+): ChannelLink[] {
   const mine = channelOf(actor, schemas[actor.type]);
   if (!mine) {
     return [];
   }
-  return actors.flatMap(other =>
-    other.type !== actor.type &&
-    other.id &&
-    channelOf(other, schemas[other.type]) === mine
-      ? [other.id]
-      : [],
-  );
+  const me = channelRole(schemas[actor.type]);
+  return actors.flatMap(other => {
+    if (
+      other === actor ||
+      !other.id ||
+      other.id === actor.id ||
+      channelOf(other, schemas[other.type]) !== mine
+    ) {
+      return [];
+    }
+    const them = channelRole(schemas[other.type]);
+    const toIt = me.sends && them.listens;
+    const fromIt = them.sends && me.listens;
+    return toIt || fromIt ? [{id: other.id, toIt, fromIt}] : [];
+  });
 }
 
 /** A point on the unit circle, `turns` of the way round from straight up. */
@@ -157,3 +193,27 @@ export const symbolIsDark = (color: string): boolean => {
   const [r, g, b] = [0, 2, 4].map(at => parseInt(hex.slice(at, at + 2), 16));
   return 0.299 * r + 0.587 * g + 0.114 * b > 150;
 };
+
+/**
+ * Where a line from `from` to the middle of `box` first meets the box: the
+ * place an arrowhead goes, so the actor's own picture does not cover it.
+ */
+export function edgeToward(
+  from: {x: number; y: number},
+  box: {left: number; top: number; right: number; bottom: number},
+): {x: number; y: number} {
+  const to = {x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2};
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const entry = (d: number, near: number, far: number, start: number) =>
+    d === 0 ? 0 : ((d > 0 ? near : far) - start) / d;
+  const t = Math.min(
+    1,
+    Math.max(
+      0,
+      entry(dx, box.left, box.right, from.x),
+      entry(dy, box.top, box.bottom, from.y),
+    ),
+  );
+  return {x: from.x + dx * t, y: from.y + dy * t};
+}

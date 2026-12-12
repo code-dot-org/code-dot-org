@@ -71,9 +71,10 @@ import {AngleInput} from './AngleInput';
 import {CameraInspector} from './CameraInspector';
 import {ChannelMenu} from './ChannelMenu';
 import {
-  channelMates,
+  channelLinks,
   channelNamed,
   channelOf,
+  edgeToward,
   swatchSpot,
   symbolIsDark,
   symbolPoints,
@@ -3662,6 +3663,25 @@ export const SceneStage = ({
       ctx.fillText(label, midX, midY);
       ctx.restore();
     };
+    /** An arrowhead at `at`, pointing the way from `from` to it. */
+    const drawArrowhead = (from: Vec, at: Vec, color: string) => {
+      const angle = Math.atan2(at.y - from.y, at.x - from.x);
+      const length = 9 / view.scale;
+      ctx.save();
+      ctx.translate(at.x, at.y);
+      ctx.rotate(angle);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+      ctx.lineWidth = 1 / view.scale;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-length, -length / 2);
+      ctx.lineTo(-length, length / 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
     /** A channel's swatch: its color, ringed, with its symbol inside. */
     const drawSwatch = (spot: Vec & {half: number}, color: string) => {
       ctx.save();
@@ -3965,11 +3985,31 @@ export const SceneStage = ({
     }
     if (selectedActor && selectedTransform) {
       const color = channelOf(selectedActor, schemas[selectedActor.type]);
-      for (const id of channelMates(selectedActor, scene.actors, schemas)) {
-        const target = transformById.get(id);
-        if (color && target) {
-          // Unlabeled: the swatch at each end says which channel it is.
-          strokeLink(selectedTransform.pos, target.pos, '', color);
+      const boundsById = (id: string | null) => {
+        const one = scene.actors.find(actor => actor.id === id);
+        return one
+          ? boundsOf(one, scene.actors, sizes, scales, placementSizes)
+          : undefined;
+      };
+      const mine = boundsById(selectedId);
+      for (const link of channelLinks(selectedActor, scene.actors, schemas)) {
+        const target = transformById.get(link.id);
+        const theirs = boundsById(link.id);
+        if (!color || !target) {
+          continue;
+        }
+        // Unlabeled: the swatch at each end says which channel it is.
+        strokeLink(selectedTransform.pos, target.pos, '', color);
+        // …and an arrowhead at each end that listens: lever to wall.
+        if (link.toIt && theirs) {
+          drawArrowhead(
+            selectedTransform.pos,
+            edgeToward(selectedTransform.pos, theirs),
+            color,
+          );
+        }
+        if (link.fromIt && mine) {
+          drawArrowhead(target.pos, edgeToward(target.pos, mine), color);
         }
       }
     }

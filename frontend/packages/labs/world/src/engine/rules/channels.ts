@@ -11,6 +11,8 @@ export const CHANNELS = {
   rule: 'channels',
   trait: 'onAChannel',
   channel: 'channel',
+  sends: 'sendsOnItsChannel',
+  listens: 'listensOnItsChannel',
 } as const;
 
 /** The channel a new actor is on, so a first lever and door work unset. */
@@ -35,5 +37,28 @@ export const ChannelProperty = OnAChannelTrait.addProperty(
   DEFAULT_CHANNEL,
   {name: 'channel'},
 );
+
+/**
+ * Which way a channel carries, for the scene editor's lines to say: a switch
+ * sends, a wall listens, a teleport pad does both. Markers, with nothing to
+ * set; each requires the channel it is about.
+ */
+export const SendsOnItsChannelTrait = rule
+  .addTrait({
+    id: CHANNELS.sends,
+    name: 'Sends on Its Channel',
+    description:
+      'Makes something happen to what listens on its channel: a switch to its walls.',
+  })
+  .requires([OnAChannelTrait]);
+
+export const ListensOnItsChannelTrait = rule
+  .addTrait({
+    id: CHANNELS.listens,
+    name: 'Listens on Its Channel',
+    description:
+      'Has something happen to it from what sends on its channel: a wall from its switch.',
+  })
+  .requires([OnAChannelTrait]);
 
 export const ChannelsRule = rule.build();

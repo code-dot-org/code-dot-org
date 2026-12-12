@@ -50,8 +50,15 @@ color` go. Nothing has shipped, so nothing is migrated.
   color, a label's text color) are paint, not links, and stay as they
   are.
 - **Lines are the selection's.** With a placement selected, a line runs
-  from it to every placement of another kind on its channel. Lines for
-  every channel at once would tangle a level with several.
+  from it to each placement on its channel it sends to or hears from.
+  Lines for every channel at once would tangle a level with several.
+- **Which way a channel carries is a trait's to say.** Sends on Its
+  Channel and Listens on Its Channel, markers in the Channels rule with
+  nothing to set, each requiring On a Channel: Is a Switch wears the
+  first, Is a Switched Wall the second, Is a Teleport Pad both. The scene
+  editor reads them from the traits a kind wears, so a new rule that
+  uses a channel needs no list kept in the editor. A kind on a channel
+  that wears neither is taken as both.
 - **The action key is E**, free in both control schemes: the platformer
   jumps on space, and both move on the arrows.
 
@@ -86,7 +93,8 @@ said in its step.
 
 On a Channel (`engine/rules/channels`), a foundation rule in every world
 as Boxed is, its `channel` property a color defaulting to Red
-(`DEFAULT_CHANNEL`). Its blocks are offered where any trait's property
+(`DEFAULT_CHANNEL`); beside it the two markers, Sends on Its Channel and
+Listens on Its Channel. Its blocks are offered where any trait's property
 is, and a rule script reads it through `scripts/rules/builtins.mjs`
 (`OnAChannel`, `channel.of`).
 
@@ -141,10 +149,11 @@ a key`, a boolean rather than a choice: false is a plate, stepped on;
   selects nothing. The full lab chooses any other color in the
   inspector, where On a Channel's `channel` is a color field.
 - With a placement selected, a dashed line in the channel's color to
-  every placement of another kind on it: a lever to its doors, not to the
-  levers beside it, and so none between two pads of one kind (the user's
-  call, 2026-12-12). Unlabeled: the swatch at each end names
-  the channel, and a label on each of many lines piled up.
+  each placement on the channel that listens to what it sends, or sends
+  to what it hears, with an arrowhead where the line meets each end that
+  listens: a lever's lines point at its walls, a wall's come from its
+  levers, and a pad's point both ways to every other pad. Two levers, or
+  two walls, have none (the user's call, 2026-12-12).
 
 In the browser: the starter's Wall given Opens with a switch, a Lever
 placed, a swatch under every wall and lines from the lever to each;

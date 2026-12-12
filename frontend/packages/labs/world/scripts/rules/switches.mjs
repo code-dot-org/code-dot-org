@@ -1,4 +1,9 @@
-import {OnAChannel, channel} from './builtins.mjs';
+import {
+  ListensOnItsChannel,
+  OnAChannel,
+  SendsOnItsChannel,
+  channel,
+} from './builtins.mjs';
 import {CanCollide, contacts, passable} from './collisions.mjs';
 import {
   allWithTrait,
@@ -85,6 +90,7 @@ const switches = rule
   );
 switches.uses(CanCollide);
 switches.uses(OnAChannel);
+switches.uses(SendsOnItsChannel);
 
 /** Whether it was last flipped on. Every switch starts off. */
 const isOn = switches.boolean('is on', 'false', {readonly: true});
@@ -111,6 +117,7 @@ const walls = rule
   .describe('Opens or closes when a switch on its channel is flipped.');
 walls.uses(CanCollide);
 walls.uses(OnAChannel);
+walls.uses(ListensOnItsChannel);
 
 export const IsASwitchedWall = rule.traitRef('Is a Switched Wall');
 
