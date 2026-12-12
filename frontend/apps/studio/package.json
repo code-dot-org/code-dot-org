@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && NODE_OPTIONS=--max-old-space-size=4096 vite build",
     "dev": "vite dev",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
