@@ -64,7 +64,7 @@ const inActorCode = (block: Block): boolean =>
 export const subjectOptions = (field?: FieldDropdown): DropdownOptions => {
   const block = field?.getSourceBlock();
   const empty = block && inGameCode(block) ? '(pick a kind)' : 'this actor';
-  const kinds = actorFieldOptions().filter(([, value]) => value !== '');
+  const kinds = actorFieldOptions(field).filter(([, value]) => value !== '');
   return [
     [translate(empty), ''],
     // `actorFieldOptions` says "(no actors yet)" with the empty value when

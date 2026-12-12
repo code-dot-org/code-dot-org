@@ -164,7 +164,10 @@ opens it if it was collapsed and scrolls its header to the top of the view
 — as far as the content allows, so the last section comes up only until
 the column's end is at the bottom — and selects it. A menu, so it is
 reached and worked from the keyboard. Offered in a read-only file too; not
-on a body surface, which is not a list of sections.
+on a body surface, which is not a list of sections. Shown only while the
+sections run past the view, with 15% to spare, measured after each layout
+and when the view is resized: with every section in sight there is
+nowhere to jump.
 
 ## Order of work
 

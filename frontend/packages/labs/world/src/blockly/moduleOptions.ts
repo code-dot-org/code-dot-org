@@ -65,6 +65,19 @@ export function setProjectActors(options: Array<[string, string]>): void {
   projectActors = options;
 }
 
+// The actors that are interface (a Label, a Scoreboard), and whether a kind
+// menu leaves them out, as a starter level's does (specs/STARTER_MODE_PLAN.md).
+let interfaceActors = new Set<string>();
+let interfaceActorsHidden = false;
+
+export function setInterfaceActors(refs: Iterable<string>): void {
+  interfaceActors = new Set(refs);
+}
+
+export function setInterfaceActorsHidden(hidden: boolean): void {
+  interfaceActorsHidden = hidden;
+}
+
 // Who each `.actor` file says it acts like — `actors/healthBar` →
 // `actors/progressBar`. Refreshed with the actor options beside it, and read
 // by the `acts like` dropdown to work out what would make a cycle.
@@ -667,8 +680,21 @@ export function liveDropdown(
 }
 
 /** What an ACTOR dropdown offers: the actor templates the project holds. */
-export function actorFieldOptions(): DropdownOptions {
-  return orNone(projectActors, '(no actors yet)').map(([label, value]) =>
+export function actorFieldOptions(
+  this: unknown,
+  field?: unknown,
+): DropdownOptions {
+  // A block that already names an interface actor keeps it on offer: a
+  // value its menu does not hold is one Blockly refuses on load.
+  const from = (field ?? this) as {getValue?: () => unknown} | undefined;
+  const held =
+    typeof from?.getValue === 'function' ? from.getValue() : undefined;
+  const offered = interfaceActorsHidden
+    ? projectActors.filter(
+        ([, value]) => !interfaceActors.has(value) || value === held,
+      )
+    : projectActors;
+  return orNone(offered, '(no actors yet)').map(([label, value]) =>
     pictured(label, value),
   );
 }
@@ -738,8 +764,14 @@ export const actorOptionsExtension = liveDropdown(
  * import validator on it can reject one. A dropdown offering the row without
  * that validator would store the sentinel as if it named an actor.
  */
-export function actorImportFieldOptions(): DropdownOptions {
-  return [...actorFieldOptions(), ['(import…)', IMPORT_ACTOR_VALUE]];
+export function actorImportFieldOptions(
+  this: unknown,
+  field?: unknown,
+): DropdownOptions {
+  return [
+    ...actorFieldOptions.call(this, field),
+    ['(import…)', IMPORT_ACTOR_VALUE],
+  ];
 }
 
 export const actorImportOptionsExtension = liveDropdown(

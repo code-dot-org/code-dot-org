@@ -38,10 +38,15 @@ import {
   showsChipGrips,
   showsChipStacks,
   showsSectionGrips,
+  starterTier,
   type WorldLevelProperties,
 } from '../levelData';
 
-import {clearAddButtons, drawAddButtons} from './addSectionButtons';
+import {
+  clearAddButtons,
+  drawAddButtons,
+  drawAddEventBox,
+} from './addSectionButtons';
 import {onBlockResized} from './blockResized';
 import {syncBodyToggles} from './bodyToggle';
 import {eventChoicesIn, type EventChoice} from './eventChoices';
@@ -61,6 +66,7 @@ import {
   stripBodies,
   type Document as LazyDocument,
 } from './lazyBodies';
+import {setInterfaceActorsHidden} from './moduleOptions';
 import {isPinnedRoot, pinRoots, withoutPins} from './pinnedRoots';
 import {syncSectionGrips} from './sectionGrip';
 import {sectionsOf, type SectionEntry} from './sectionOutline';
@@ -153,6 +159,8 @@ export const sweepLooseShadows = (
 
 /** How far below the view's top edge a section jumped to is put. */
 const JUMP_MARGIN = 12;
+/** How near the view's height the sections may come and Jump to… stay away. */
+const OVERFLOW_SLACK = 0.15;
 
 /** Where the layout put each top block, and which the learner has moved. */
 interface LayoutMemory {
@@ -281,6 +289,7 @@ export function useSectionWorkspace({
   setChipGrips(chipGrips);
   const chipStacks = showsChipStacks(levelProperties);
   setChipStacks(chipStacks);
+  setInterfaceActorsHidden(starterTier(levelProperties) !== undefined);
   const showingRef = useRef(isShowingSections);
   showingRef.current = isShowingSections;
   const toolboxRef = useRef(getToolbox);
@@ -290,6 +299,11 @@ export function useSectionWorkspace({
   // A ref: the level's properties can arrive after the file is laid out.
   const expandedRef = useRef(alwaysExpanded);
   expandedRef.current = alwaysExpanded;
+  // A starter level adds an event by one outline after the last, not a "+"
+  // in every gap.
+  const starterRef = useRef(starterTier(levelProperties) !== undefined);
+  starterRef.current = starterTier(levelProperties) !== undefined;
+  const [overflows, setOverflows] = useState(false);
 
   /**
    * Where the layout put each top block, and which the learner has moved
@@ -488,6 +502,16 @@ export function useSectionWorkspace({
     [bodies],
   );
 
+  /** Whether the sections run past the view: Jump to… only then. */
+  const measureOverflow = useCallback((workspace: Blockly.WorkspaceSvg) => {
+    const view = workspace.getMetrics();
+    const content = workspace.getBlocksBoundingBox();
+    setOverflows(
+      (content.bottom - content.top) * workspace.scale >
+        view.viewHeight * (1 - OVERFLOW_SLACK),
+    );
+  }, []);
+
   /**
    * What follows every layout pass: the "+" in each gap, redrawn where the
    * sections now are, and a section just added brought into view.
@@ -509,12 +533,16 @@ export function useSectionWorkspace({
             pinned: isPinnedRoot(top.type),
           }));
         const first = [...sections].sort((a, b) => a.y - b.y)[0];
-        drawAddButtons(
-          workspace,
-          gapCenters(sections, Boolean(first?.pinned)),
-          (y, left, top) => setAddMenu({left, top, y}),
-        );
+        const centers = gapCenters(sections, Boolean(first?.pinned));
+        const open = (y: number, left: number, top: number) =>
+          setAddMenu({left, top, y});
+        if (starterRef.current) {
+          drawAddEventBox(workspace, centers[centers.length - 1], open);
+        } else {
+          drawAddButtons(workspace, centers, open);
+        }
       }
+      measureOverflow(workspace);
       const jumped = jumpAfterLayout.current;
       const target = jumped ? workspace.getBlockById(jumped) : null;
       if (target) {
@@ -543,7 +571,7 @@ export function useSectionWorkspace({
         Blockly.getFocusManager().focusNode(block);
       }
     },
-    [isReadOnly],
+    [isReadOnly, measureOverflow],
   );
 
   /** Measure every block, then arrange: after any load. */
@@ -719,8 +747,17 @@ export function useSectionWorkspace({
         }
         undo(redo);
       };
+      // A view grown or shrunk can bring every section into sight, or not.
+      const host = workspace.getParentSvg().parentElement;
+      if (host && typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => {
+          if (host.isConnected) {
+            measureOverflow(workspace);
+          }
+        }).observe(host);
+      }
     },
-    [bodies, rememberCollapsed, reflow],
+    [bodies, rememberCollapsed, reflow, measureOverflow],
   );
 
   /**
@@ -1062,7 +1099,7 @@ export function useSectionWorkspace({
   // workspace's top right corner, listing the sections top to bottom.
   // Picking one opens it and brings it to the top of the view. Offered in a
   // read-only file too, where finding one's way is all there is to do.
-  const outlineButton = (
+  const outlineButton = overflows && (
     <>
       <Button
         className={styles.outlineButton}

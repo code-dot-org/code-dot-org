@@ -25,6 +25,7 @@ import {scriptedMaps} from '../runtime/projectMaps';
 import {setKindAnimations} from './animationOptions';
 import {
   setActorParents,
+  setInterfaceActors,
   setProjectActors,
   setProjectEffectFiles,
   setProjectStyleFiles,
@@ -44,6 +45,7 @@ import {
 import {OPENABLE_EXTENSIONS, setOpenableModules} from './openModule';
 import {
   projectActorOptions,
+  projectInterfaceActors,
   projectEffectFileOptions,
   projectStyleFileOptions,
   projectStyleNames,
@@ -140,6 +142,7 @@ export function refreshProjectDropdowns(
   );
   const actors = projectActorOptions(files);
   setProjectActors(actors);
+  setInterfaceActors(projectInterfaceActors(files));
   // …and which of them acts like which, so the `acts like` dropdown can leave
   // out the choices that would make a cycle (`moduleOptions.actorParentOptions`).
   setActorParents(

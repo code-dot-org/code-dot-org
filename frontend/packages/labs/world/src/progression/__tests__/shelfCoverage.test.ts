@@ -121,7 +121,7 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_load_next_map',
     'world_reload_map',
     'world_map_is',
-    'world_on_last_map',
+    'world_is_last_map',
     'world_on_map_loads',
     'world_on_map_unloads',
     'world_on_screen_loads',

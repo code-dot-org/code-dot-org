@@ -924,8 +924,12 @@ themes. Not seen with a screen reader.
   are named buttons; over the code nothing announces what a step undid,
   as the scene's do. A held verb's setting is a select named by the verb
   and the setting, "Chases Hero: Speed". The
-  workspace is the lab's, with the gaps recorded for it. Not tried with a
-  screen reader.
+  workspace is the lab's, with the gaps recorded for it. The dashed "+ Add
+  Event" outline is an SVG group with the button role, named Add Event, in
+  the Tab order after the blocks, and opens on Enter or Space as the "+"
+  does; its words are hidden from a screen reader under that name. Its
+  outline is #9aa0a6 on white, under 3:1 against the workspace; the words
+  carry it. Not tried with a screen reader.
 
 - **The starter mode's game card** (specs/STARTER_MODE_PLAN.md). The same
   section, named "The game", with its list named "The game’s rules". A

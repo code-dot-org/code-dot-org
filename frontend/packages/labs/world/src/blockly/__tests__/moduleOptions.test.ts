@@ -11,6 +11,8 @@ import {
   mapOptions,
   currentPlacementIds,
   setCurrentPlacements,
+  setInterfaceActors,
+  setInterfaceActorsHidden,
   setProjectActors,
   soundImportOptions,
   spriteOptions,
@@ -21,6 +23,8 @@ afterEach(() => {
   setProjectActors([]);
   setCurrentPlacements([]);
   setActorThumbnails({});
+  setInterfaceActors([]);
+  setInterfaceActorsHidden(false);
 });
 
 const PIXEL = 'data:image/png;base64,AAAA';
@@ -153,5 +157,38 @@ describe('actorFieldOptions', () => {
       {src: PIXEL, width: 24, height: 24, alt: 'Player'},
       'actors/player',
     ]);
+  });
+
+  describe('in a starter level', () => {
+    const values = (options: ReturnType<typeof actorFieldOptions>) =>
+      options.map(([, value]) => value);
+
+    it('leaves out the interface actors', () => {
+      setProjectActors([
+        ['Hero', 'actors/hero'],
+        ['Scoreboard', 'actors/scoreboard'],
+      ]);
+      setInterfaceActors(['actors/scoreboard']);
+      expect(values(actorFieldOptions())).toEqual([
+        'actors/hero',
+        'actors/scoreboard',
+      ]);
+      setInterfaceActorsHidden(true);
+      expect(values(actorFieldOptions())).toEqual(['actors/hero']);
+    });
+
+    it('keeps the one a block already names', () => {
+      setProjectActors([
+        ['Hero', 'actors/hero'],
+        ['Scoreboard', 'actors/scoreboard'],
+      ]);
+      setInterfaceActors(['actors/scoreboard']);
+      setInterfaceActorsHidden(true);
+      const field = {getValue: () => 'actors/scoreboard'};
+      expect(values(actorFieldOptions(field))).toEqual([
+        'actors/hero',
+        'actors/scoreboard',
+      ]);
+    });
   });
 });

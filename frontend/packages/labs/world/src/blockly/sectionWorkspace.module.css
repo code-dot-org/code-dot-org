@@ -12,3 +12,35 @@
 .outlineButton:hover {
   background: var(--background-neutral-secondary, #f2f2f2);
 }
+
+/* A starter level's way to add an event: an empty block's outline, dashed
+   (`addSectionButtons.drawAddEventBox`). */
+.addEventOutline {
+  fill: var(--background-neutral-primary, #fff);
+  fill-opacity: 0.6;
+  stroke: var(--borders-neutral-strong, #9aa0a6);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.addEventWords {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 100%;
+  color: var(--text-neutral-secondary, #5b5f66);
+  font-family: var(--font-family-main, sans-serif);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+:global(.worldAddSection):hover .addEventOutline,
+:global(.worldAddSection):focus-visible .addEventOutline {
+  stroke: var(--text-neutral-primary, #292f36);
+}
+
+:global(.worldAddSection):hover .addEventWords,
+:global(.worldAddSection):focus-visible .addEventWords {
+  color: var(--text-neutral-primary, #292f36);
+}

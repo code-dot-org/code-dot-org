@@ -2762,8 +2762,22 @@ describe('world_load_map generator', () => {
     expect(emit('world_reload_map', {}, {})).toBe('world.reloadWorldMap();\n');
   });
 
+  it('names only event hats as events', () => {
+    // The add-an-event menu takes a `world_on_` type for a hat (`isEventHat`).
+    const misnamed = (
+      DOMAIN_BLOCKS as unknown as Array<Record<string, unknown>>
+    )
+      .filter(definition => String(definition.type).startsWith('world_on_'))
+      .filter(
+        definition =>
+          'output' in definition || 'previousStatement' in definition,
+      )
+      .map(definition => definition.type);
+    expect(misnamed).toEqual([]);
+  });
+
   it('asks which map the World is', () => {
-    expect(emitValue('world_on_last_map', {})[0]).toBe(
+    expect(emitValue('world_is_last_map', {})[0]).toBe(
       'world.onLastWorldMap()',
     );
     expect(emitValue('world_map_is', {}, {MAP: '"maps/level1"'})[0]).toBe(

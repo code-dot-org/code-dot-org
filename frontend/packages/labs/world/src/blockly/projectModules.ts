@@ -5,6 +5,7 @@
 // field) so a learner sees "Coin", not the file stem "coin"; the value is the
 // extension-less module path the generated world imports (`actors/coin`).
 
+import {purposeOf} from '../actors/actorPurpose';
 import {isBackgroundPath} from '../appearance/backgroundsFolder';
 import type {EffectParameter} from '../effect/model/types';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
@@ -94,6 +95,19 @@ export function projectActorOptions(
     name,
     refFor(files, modulePath),
   ]);
+}
+
+/** The project's interface actors (`for: 'interface'`), as its actor options name them. */
+export function projectInterfaceActors(
+  files: Record<string, string>,
+): string[] {
+  return Object.entries(files).flatMap(([path, contents]) =>
+    path.startsWith('actors/') &&
+    path.endsWith('.actor') &&
+    purposeOf(contents) === 'interface'
+      ? [refFor(files, path.replace(/\.actor$/, ''))]
+      : [],
+  );
 }
 
 /**

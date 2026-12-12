@@ -148,7 +148,7 @@ export const STARTER_BLOCKS: ReadonlyArray<{
     blocks: [
       'world_query_Collection_EveryIsCollectedQuery',
       'world_query_Health_HasHealthRemainingQuery',
-      'world_on_last_map',
+      'world_is_last_map',
       'world_map_is',
       ...['world_is_size', 'world_is_turned', 'world_is_facing'].map(subjectOf),
     ],

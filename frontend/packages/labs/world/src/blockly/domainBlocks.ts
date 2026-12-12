@@ -1883,9 +1883,9 @@ const defineEventBlock = (event: EventMeta) => {
       // The one actor an event carries is a chip, `some ⟨Coin▾⟩`, that a
       // press takes `object actor` out of, called by its name in the
       // signature (`fields/kindChip`); there `(any)` reads `some actor`.
-      const options = (): DropdownOptions => [
+      const options = (held?: unknown): DropdownOptions => [
         chipped ? ANY_CHOICE : SOME_ACTOR,
-        ...actorFieldOptions().filter(([, value]) => value !== ''),
+        ...actorFieldOptions(held).filter(([, value]) => value !== ''),
       ];
       args0.push({
         type: KIND_CHIP,
@@ -7742,7 +7742,7 @@ const worldMapIs = defineBlock({
 
 /** `this is the last map?` — whether `load the next map` has none to load. */
 const worldOnLastMap = defineBlock({
-  type: 'world_on_last_map',
+  type: 'world_is_last_map',
   message0: 'this is the last map?',
   output: 'Boolean',
   extensions: [worldContextExtension],
@@ -10849,7 +10849,7 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       'world_load_next_map',
       'world_reload_map',
       'world_map_is',
-      'world_on_last_map',
+      'world_is_last_map',
       // …and the screens the game shows (specs/SCREEN_STACK_PLAN.md).
       'world_show_screen',
       'world_go_back',

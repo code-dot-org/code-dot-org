@@ -619,6 +619,16 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      says it is for an interface is left out. The `starter` scenario's
      Label and Progress Bar say nothing, which reads as a game's, so they
      are listed; a project written for the mode would say.
+   - BUILT: the kind menus of the blocks leave out the interface actors
+     too (`moduleOptions.setInterfaceActorsHidden`); a block that already
+     names one keeps it on offer, or Blockly would refuse the value on
+     load.
+   - BUILT: a new event is added by one dashed outline of an empty block,
+     dimple and all, saying "+ Add Event", after the last section
+     (`addSectionButtons.drawAddEventBox`). No "+" in the gaps. Its menu is
+     the "+"'s, and the event picked is put where the outline was. An
+     event's hat is told by its type, `world_on_`; a question named so
+     (`this is the last map?`, once) was offered as an event.
 2. The card with Looks like and Can: the **verbs** tier.
    - BUILT, December 2026: the card (`StarterCard`, `starterVerbs`), at
      the foot of the palette for the actor in hand. Its picture and name,
