@@ -2,6 +2,7 @@ import {shallow, mount} from 'enzyme'; // eslint-disable-line no-restricted-impo
 import React from 'react';
 
 import EnhancedSafeMarkdown, {
+  ClickableTextWrapper,
   ExpandableImagesWrapper,
   UnconnectedExpandableImagesWrapper,
 } from '@cdo/apps/templates/EnhancedSafeMarkdown';
@@ -34,6 +35,37 @@ describe('EnhancedSafeMarkdown', () => {
         </ExpandableImagesWrapper>
       )
     ).toBe(true);
+  });
+
+  describe('ClickableTextWrapper', () => {
+    const pressKey = (element, key) => {
+      const event = new KeyboardEvent('keydown', {key, cancelable: true});
+      element.dispatchEvent(event);
+      return event;
+    };
+
+    it('activates on Enter and Space, and Space does not scroll', () => {
+      const onClick = jest.fn();
+      const wrapper = mount(
+        <ClickableTextWrapper handleInstructionsTextClick={onClick}>
+          <div>
+            <b className="clickable-text" data-id="hint" />
+          </div>
+        </ClickableTextWrapper>
+      );
+      const text = wrapper.getDOMNode().querySelector('b');
+      expect(text.getAttribute('role')).toBe('button');
+
+      pressKey(text, 'Enter');
+      expect(onClick).toHaveBeenCalledWith('hint');
+
+      const space = pressKey(text, ' ');
+      expect(onClick).toHaveBeenCalledTimes(2);
+      expect(space.defaultPrevented).toBe(true);
+
+      pressKey(text, 'a');
+      expect(onClick).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('ExpandableImagesWrapper', () => {

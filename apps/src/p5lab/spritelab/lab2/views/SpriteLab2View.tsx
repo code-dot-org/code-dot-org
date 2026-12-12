@@ -1066,8 +1066,8 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   });
 
   // The arrow summoned by clicking marked text in the instructions. It
-  // stays until clicked again, the student runs, or the level changes, and
-  // it outranks the level's own callout.
+  // stays until clicked again, the game starts or restarts, or the level
+  // changes, and it outranks the level's own callout.
   const [clickedCalloutId, setClickedCalloutId] = useState<string>();
   const onInstructionsTextClick = useCallback((id: string) => {
     setClickedCalloutId(previous => (previous === id ? undefined : id));
@@ -1079,11 +1079,6 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
         : undefined,
     [clickedCalloutId, activeTab]
   );
-  useEffect(() => {
-    if (isRunning) {
-      setClickedCalloutId(undefined);
-    }
-  }, [isRunning]);
   useEffect(() => {
     setClickedCalloutId(undefined);
   }, [currentLevelId]);
@@ -1589,6 +1584,8 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
         return prelude + code;
       });
       dispatch(setIsRunning(true));
+      // Starting or restarting the game dismisses a clicked hint.
+      setClickedCalloutId(undefined);
       requestThumbnail(scene.id);
       engine.runProgram(program, referencedImages);
     },
