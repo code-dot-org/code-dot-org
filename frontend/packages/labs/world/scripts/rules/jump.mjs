@@ -1,6 +1,7 @@
 import {velocity} from './builtins.mjs';
 import {
   add,
+  atLeast,
   axisOf,
   both,
   defineRule,
@@ -222,6 +223,31 @@ onKey.uses(rule.traitRef('Jumps'));
 onKey.uses('Input#UsesTheJumpKeyTrait');
 onKey.reacts('world_on_Input_PressesTheJumpKeyEvent', [
   makeJump({who: thisActor()}),
+]);
+
+/**
+ * Jumps on a beat of its own, with no key: a frog, or a blob that will not
+ * be walked under. It jumps only when it has a jump left, as any jump does,
+ * so a beat shorter than a jump is a hop the moment it lands.
+ */
+const hops = rule.trait('Hops').describe('Jumps by itself, every so often.');
+hops.uses(rule.traitRef('Jumps'));
+
+/** Seconds from one hop to the next. */
+const hopEvery = hops.number('hops every', 1.5);
+/** The world time of the next one. */
+const nextHop = hops.number('next hop', 0, {readonly: true});
+
+hops.step('hop on the beat', 'decide', [
+  when([
+    [
+      atLeast(time(), nextHop.of(thisActor())),
+      [
+        nextHop.set(thisActor(), add(time(), hopEvery.of(thisActor()))),
+        makeJump({who: thisActor()}),
+      ],
+    ],
+  ]),
 ]);
 
 export default () => moduleFor(rule, 'jump');

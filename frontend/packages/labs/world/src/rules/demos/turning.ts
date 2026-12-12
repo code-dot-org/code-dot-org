@@ -17,7 +17,13 @@ import {ActorBuilder, PositionProperty, Vector} from '../../engine';
 import {demoWorld, type RuleDemo, type RuleModules} from './types';
 
 export const turningDemo: RuleDemo = {
-  rules: ['rules/motion', 'rules/collisions', 'rules/solid', 'rules/turning'],
+  rules: [
+    'rules/motion',
+    'rules/collisions',
+    'rules/solid',
+    'rules/gravity',
+    'rules/turning',
+  ],
   seconds: 2.5,
   build(modules: RuleModules) {
     const of = (path: string, name: string) => modules[path][name] as never;

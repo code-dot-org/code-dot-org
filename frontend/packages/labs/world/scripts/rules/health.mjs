@@ -1,4 +1,4 @@
-import {CanCollide, contacts} from './collisions.mjs';
+import {CanCollide, contacts, isStomping} from './collisions.mjs';
 import {
   add,
   anyOf,
@@ -16,6 +16,7 @@ import {
   moduleFor,
   moreThan,
   n,
+  not,
   note,
   over,
   param,
@@ -288,7 +289,11 @@ hurtable.step('take contact damage', 'react', [
   forEach(source, {
     from: filter(source, {
       from: contacts.of(thisActor()),
-      where: hasTrait(source.get(), DealsDamage),
+      where: both(
+        hasTrait(source.get(), DealsDamage),
+        // Stomping a dangerous thing is not being hurt by it (`rules/collisions`).
+        not(isStomping(thisActor(), source.get())),
+      ),
     }),
     body: [
       when([

@@ -13,9 +13,10 @@ import {turningRule} from '../stock/turning';
 const meta = parseRuleMeta('rules/turning', turningRule)!;
 
 describe('rules/turning.rule', () => {
-  it('is one trait an actor elects', () => {
+  it('is a trait an actor elects, and one more for staying on a platform', () => {
     expect(meta.traits.map(trait => trait.id)).toEqual([
       'Turns_When_It_Hits_Something',
+      'Turns_at_Ledges',
     ]);
   });
 

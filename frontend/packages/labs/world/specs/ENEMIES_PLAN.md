@@ -33,9 +33,37 @@ trait requires being pulled down and climbing, and naming them as well
 left an actor falling after the row was taken away. Finds a Way is not on
 the card: its row is on no shelf yet.
 
-### 2. Platformer: turning at ledges, and being stomped
+### 2. Platformer: turning at ledges, being stomped, hopping
 
-PROPOSED.
+BUILT.
+
+- **Turns at Ledges**, in Turning, requiring Turns When It Hits Something
+  and Affected by Gravity. Standing, it asks whether any Acts as Ground
+  holds the place just past its leading edge and just under its feet, and
+  turns by its `turn by` when none does. Turning now needs Gravity. On the
+  card: Walks its platform (`turns-at-ledges`).
+- **Stomps** and **Can Be Stomped**, in Collisions: a pair, as Collects
+  and Can Be Collected are, so that a crate falling on an enemy is a stomp
+  only if the crate is given Stomps. When something that stomps arrives
+  on a thing that can be stomped, its feet above that thing's middle, the
+  rule raises `is stomped by ⟨who⟩` on the one and `stomps ⟨what⟩` on the
+  other, once for the landing, and sends the stomper up.
+  - **It only says so** (the user's call, 2026-12-12). No health is taken
+    and nothing is removed: what a stomp means is a handler's, so an enemy
+    may be hurt by it, angered by it, or unmoved until a condition is met.
+  - **The bounce is two numbers multiplied**: the stomper's `stomp bounce`
+    (none, low, medium, high) and the stomped thing's `springiness` (none,
+    normal, extra). A hero bounces; a rock with no bounce lands with its
+    weight; a springy thing sends a stomper higher. No bounce is no push
+    at all. A general weight was considered and left out, as more than a
+    starter level should have to explain.
+  - **Health knows one thing about it**: contact damage leaves alone
+    whoever is stomping the dangerous thing, and still hurts whoever walks
+    into its side.
+  - On the card: Stomps (`stomps`, Bounce) and Can be stomped
+    (`can-be-stomped`, Springy). Both events are simple blocks.
+- **Hops**, in Jumping, requiring Jumps: jumps on a beat of its own,
+  `hops every` seconds. On the card: Hops (`hops`).
 
 ### 3. Top-down: wandering, and noticing somebody
 

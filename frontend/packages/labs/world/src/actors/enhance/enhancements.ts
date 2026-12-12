@@ -80,6 +80,12 @@ import {collectsEnhancement} from './collects';
 import {dealsDamageEnhancement} from './dealsDamage';
 import {drivesEnhancement} from './drives';
 import {lostWhenOutEnhancement, wonWhenCollectedEnhancement} from './endings';
+import {
+  canBeStompedEnhancement,
+  hopsEnhancement,
+  stompsEnhancement,
+  turnsAtLedgesEnhancement,
+} from './enemies';
 import {expiresEnhancement} from './expires';
 import {fallsEnhancement} from './falls';
 import {gameGravityEnhancement} from './gameGravity';
@@ -366,7 +372,11 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
     members: [
       patrolsEnhancement,
       turnsAtWallsEnhancement,
+      turnsAtLedgesEnhancement,
+      hopsEnhancement,
       dealsDamageEnhancement,
+      canBeStompedEnhancement,
+      stompsEnhancement,
       chasesEnhancement,
       fleesEnhancement,
       // …and the two that chase differently: one that gives up and goes back

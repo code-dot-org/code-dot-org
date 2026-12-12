@@ -1,13 +1,18 @@
 import {position, rotation} from './builtins.mjs';
-import {CanCollide} from './collisions.mjs';
+import {CanCollide, collisionSizeOf} from './collisions.mjs';
 import {
   absolute,
   add,
+  allWithTrait,
+  atMost,
   axisOf,
   both,
+  countOf,
   either,
+  equals,
   defineRule,
   doc,
+  filter,
   frameTime,
   lessThan,
   minus,
@@ -16,9 +21,11 @@ import {
   n,
   not,
   note,
+  over,
   pick,
   pixelsPerUnit,
   remainder,
+  signOf,
   thisActor,
   times,
   vectorFromAngle,
@@ -28,6 +35,7 @@ import {
   when,
   yes,
 } from './dsl.mjs';
+import {AffectedByGravity, falling} from './gravity.mjs';
 import {CanMove, held, positionBefore, velocity} from './motion.mjs';
 
 const rule = defineRule({
@@ -104,6 +112,7 @@ Give an actor **Turns When It Hits Something**.`,
 });
 rule.uses('Physics');
 rule.uses('Collisions');
+rule.uses('Gravity');
 
 const turns = rule
   .trait('Turns When It Hits Something')
@@ -345,6 +354,104 @@ turns.step('turn if it got nowhere', 'react', [
     ],
   ]),
   measured.set(thisActor(), yes()),
+]);
+
+// ── Turning at a ledge ───────────────────────────────────────────────────────
+
+/**
+ * Stays on its platform: it turns where the floor ends, as well as where a
+ * wall begins. Its own trait, since a thing that walks off ledges is as much
+ * an enemy as one that does not, and which one a level wants is the level's.
+ */
+const ledges = rule
+  .trait('Turns at Ledges')
+  .describe('Turns back where the floor ends, instead of walking off it.');
+ledges.uses(TurnsWhenItHitsSomething);
+ledges.uses(AffectedByGravity);
+
+const floor = rule.local('floor', 'Actor');
+const aheadX = rule.local('aheadX', 'Number');
+const underY = rule.local('underY', 'Number');
+
+ledges.step('turn where the floor ends', 'react', [
+  doc(
+    'Standing, not falling: a thing in the air has no floor ahead of it and no ledge either. The place asked about is just past its leading edge and just under its feet.',
+  ),
+  when([
+    [
+      not(falling.of(thisActor())),
+      [
+        aheadX.let(
+          add(
+            position.x(thisActor()),
+            times(
+              signOf(axisOf('x', facing())),
+              add(
+                over(
+                  axisOf('x', collisionSizeOf({sizeActor: thisActor()})),
+                  n(2),
+                ),
+                n(2),
+              ),
+            ),
+          ),
+        ),
+        underY.let(
+          add(
+            position.y(thisActor()),
+            add(
+              over(
+                axisOf('y', collisionSizeOf({sizeActor: thisActor()})),
+                n(2),
+              ),
+              n(4),
+            ),
+          ),
+        ),
+        when([
+          [
+            equals(
+              countOf(
+                filter(floor, {
+                  from: allWithTrait('Gravity#ActsAsGroundTrait'),
+                  where: both(
+                    atMost(
+                      absolute(minus(aheadX.get(), position.x(floor.get()))),
+                      over(
+                        axisOf('x', collisionSizeOf({sizeActor: floor.get()})),
+                        n(2),
+                      ),
+                    ),
+                    atMost(
+                      absolute(minus(underY.get(), position.y(floor.get()))),
+                      over(
+                        axisOf('y', collisionSizeOf({sizeActor: floor.get()})),
+                        n(2),
+                      ),
+                    ),
+                  ),
+                }),
+              ),
+              n(0),
+            ),
+            [
+              heading.set(
+                thisActor(),
+                remainder(
+                  add(
+                    add(heading.of(thisActor()), turnBy.of(thisActor())),
+                    n(360),
+                  ),
+                  n(360),
+                ),
+              ),
+              turned({}, thisActor()),
+            ],
+          ],
+        ]),
+      ],
+    ],
+  ]),
 ]);
 
 export default () => moduleFor(rule, 'turning');

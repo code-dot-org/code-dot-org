@@ -323,6 +323,111 @@ describe('Health', () => {
     expect(player.get(of('rules/health', 'HealthProperty'))).toBe(2);
   });
 
+  /**
+   * A hurtful blob that can be stomped, and something with health dropped on
+   * it or walked into its side, which stomps or does not.
+   */
+  const stompRoom = (playerAt: Vector, stomps: boolean) => {
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([
+        rule('rules/motion'),
+        rule('rules/collisions'),
+        rule('rules/health'),
+      ])
+      .instantiate();
+    const sized = (builder: ActorBuilder) =>
+      builder.set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32));
+    const blob = sized(
+      new ActorBuilder({id: 'blob', name: 'blob'})
+        .useTraits([
+          of('rules/health', 'DealsDamageTrait'),
+          of('rules/health', 'HasHealthTrait'),
+          of('rules/collisions', 'CanBeStompedTrait'),
+        ])
+        .set(PositionProperty, at(100, 100)),
+    ).instantiate('blob');
+    const player = sized(
+      new ActorBuilder({id: 'player', name: 'player'})
+        .useTraits([
+          of('rules/health', 'HasHealthTrait'),
+          of('rules/motion', 'CanMoveTrait'),
+          ...(stomps ? [of('rules/collisions', 'StompsTrait')] : []),
+        ])
+        .set(PositionProperty, playerAt),
+    ).instantiate('player');
+    world.addActor(blob);
+    world.addActor(player);
+    const said: string[] = [];
+    blob.on(of('rules/collisions', 'IsStompedByEvent'), () =>
+      said.push('stomped'),
+    );
+    player.on(of('rules/collisions', 'StompsEvent'), () => said.push('stomps'));
+    const healthOf = (one: unknown) =>
+      (one as {get(p: unknown): number}).get(
+        of('rules/health', 'HealthProperty'),
+      );
+    return {world, blob, player, healthOf, said};
+  };
+
+  it('says a stomp to both, bounces the stomper, and hurts neither', () => {
+    // Feet above its middle: 74 + 16 is 90, above the blob's 100. What a
+    // stomp MEANS is the game's, so the blob keeps its health.
+    const {world, blob, player, healthOf, said} = stompRoom(at(100, 74), true);
+
+    run(world, 0.2);
+
+    expect(said).toEqual(['stomped', 'stomps']);
+    expect(healthOf(blob)).toBe(3);
+    expect(healthOf(player)).toBe(3);
+    expect(
+      (player.get(of('rules/motion', 'VelocityProperty')) as Vector).y,
+    ).toBeLessThan(0);
+  });
+
+  it('bounces by the stomper’s bounce and the stomped thing’s spring', () => {
+    const up = (settings: {bounce?: number; spring?: number}) => {
+      const {world, blob, player} = stompRoom(at(100, 74), true);
+      const set = (one: unknown, name: string, value: number) =>
+        (one as {set(p: unknown, v: unknown): void}).set(
+          of('rules/collisions', name),
+          value,
+        );
+      if (settings.bounce !== undefined) {
+        set(player, 'StompBounceProperty', settings.bounce);
+      }
+      if (settings.spring !== undefined) {
+        set(blob, 'SpringinessProperty', settings.spring);
+      }
+      run(world, 0.05);
+      return (player.get(of('rules/motion', 'VelocityProperty')) as Vector).y;
+    };
+
+    expect(up({})).toBeCloseTo(-3, 5);
+    // A springy thing doubles it; a rock that stomps is not pushed at all.
+    expect(up({spring: 2})).toBeCloseTo(-6, 5);
+    expect(up({bounce: 0})).toBe(0);
+    expect(up({spring: 0})).toBe(0);
+  });
+
+  it('is no stomp from something that does not stomp, which is hurt', () => {
+    // A crate falling on it, or anything else: only what Stomps counts.
+    const {world, player, healthOf, said} = stompRoom(at(100, 74), false);
+
+    run(world, 0.2);
+
+    expect(said).toEqual([]);
+    expect(healthOf(player)).toBe(2);
+  });
+
+  it('hurts a stomper that walks into its side, as anything dangerous does', () => {
+    const {world, player, healthOf, said} = stompRoom(at(72, 100), true);
+
+    run(world, 0.2);
+
+    expect(said).toEqual([]);
+    expect(healthOf(player)).toBe(2);
+  });
+
   it('heals back up to full and no further', () => {
     // What the ceiling is FOR. Without one a potion is a way to become
     // invincible, and "half health" is not a fact anything could draw.
@@ -3331,6 +3436,65 @@ describe('Turning', () => {
   const facing = (mover: unknown) =>
     (mover as {get(p: unknown): number}).get(RotationProperty);
 
+  /** A platform three tiles long in mid-air, and a walker on its middle. */
+  const platform = (ledges: boolean) => {
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([
+        rule('rules/motion'),
+        rule('rules/collisions'),
+        rule('rules/solid'),
+        rule('rules/gravity'),
+        rule('rules/turning'),
+      ])
+      .instantiate();
+    for (const x of [168, 200, 232]) {
+      world.addActor(
+        new ActorBuilder({id: `tile${x}`, name: 'tile'})
+          .useTraits([
+            of('rules/gravity', 'ActsAsGroundTrait'),
+            of('rules/solid', 'SolidTrait'),
+          ])
+          .set(PositionProperty, at(x, 300))
+          .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
+          .instantiate(`tile${x}`),
+      );
+    }
+    const walker = new ActorBuilder({id: 'walker', name: 'walker'})
+      .useTraits([
+        of('rules/gravity', 'AffectedByGravityTrait'),
+        of(
+          'rules/turning',
+          ledges ? 'TurnsAtLedgesTrait' : 'TurnsWhenItHitsSomethingTrait',
+        ),
+      ])
+      .set(PositionProperty, at(200, 276))
+      .set(of('rules/collisions', 'SizeProperty'), new Vector(16, 16))
+      .instantiate('walker');
+    world.addActor(walker);
+    return {world, walker};
+  };
+
+  it('walks off the end of a platform, left to itself', () => {
+    const {world, walker} = platform(false);
+    run(world, 3);
+    expect(where(walker).y).toBeGreaterThan(320);
+  });
+
+  it('turns back where the floor ends, when it turns at ledges', () => {
+    const {world, walker} = platform(true);
+    const xs: number[] = [];
+    for (let frame = 0; frame < 360; frame++) {
+      world.tick(1 / 60);
+      xs.push(where(walker).x);
+    }
+    // Six seconds at a hundred pixels a second, on ninety-six of floor.
+    expect(Math.max(...xs)).toBeLessThan(250);
+    expect(Math.min(...xs)).toBeGreaterThan(150);
+    expect(where(walker).y).toBeLessThan(290);
+    // …and it has gone both ways, rather than stopping at the first edge.
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(40);
+  });
+
   it('leaves the drawing alone unless it is asked to turn it', () => {
     // Off by default, because whether a picture should point somewhere is a
     // fact about the picture. A ball is round; turning it says nothing and
@@ -4432,6 +4596,48 @@ describe('the action key', () => {
     expect(heard).toEqual([]);
     press(world, 'down arrow');
     expect(heard).toEqual(['game', 'actor']);
+  });
+});
+
+describe('Hops', () => {
+  it('jumps by itself on its beat, and comes back down', () => {
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([
+        rule('rules/input'),
+        rule('rules/motion'),
+        rule('rules/collisions'),
+        rule('rules/solid'),
+        rule('rules/gravity'),
+        rule('rules/jump'),
+      ])
+      .instantiate();
+    world.addActor(
+      new ActorBuilder({id: 'floor', name: 'floor'})
+        .useTraits([
+          of('rules/gravity', 'ActsAsGroundTrait'),
+          of('rules/solid', 'SolidTrait'),
+        ])
+        .set(PositionProperty, at(200, 300))
+        .set(of('rules/collisions', 'SizeProperty'), new Vector(400, 32))
+        .instantiate('floor'),
+    );
+    const frog = new ActorBuilder({id: 'frog', name: 'frog'})
+      .useTraits([of('rules/jump', 'HopsTrait')])
+      .set(PositionProperty, at(200, 276))
+      .set(of('rules/collisions', 'SizeProperty'), new Vector(16, 16))
+      .instantiate('frog');
+    world.addActor(frog);
+    const jumps: number[] = [];
+    frog.on(of('rules/jump', 'JumpsEvent'), () => jumps.push(1));
+    let highest = 276;
+    for (let frame = 0; frame < 240; frame++) {
+      world.tick(1 / 60);
+      highest = Math.min(highest, frog.get(PositionProperty).y);
+    }
+
+    // Four seconds on a beat of one and a half: at nought, 1.5 and 3.
+    expect(jumps).toHaveLength(3);
+    expect(highest).toBeLessThan(240);
   });
 });
 

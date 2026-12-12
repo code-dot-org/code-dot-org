@@ -55,6 +55,8 @@ describe('a rule’s simple members', () => {
       'world_do_Jumping_MakeJumpAction',
     ]);
     expect(simple.change.map(typeOf).sort()).toEqual([
+      'world_set_Collisions_SpringinessProperty',
+      'world_set_Collisions_StompBounceProperty',
       'world_set_Gravity_AmountOfGravityProperty',
       'world_set_Gravity_GravityScaleProperty',
       'world_set_Jumping_JumpStrengthProperty',

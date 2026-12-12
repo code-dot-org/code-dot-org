@@ -1,9 +1,17 @@
-import {Positional, intrinsicSize, position, scale} from './builtins.mjs';
+import {
+  CanMove,
+  Positional,
+  intrinsicSize,
+  position,
+  scale,
+  velocity,
+} from './builtins.mjs';
 import {
   absolute,
   add,
   allWithTrait,
   anyOf,
+  atMost,
   both,
   axisOf,
   clearActors,
@@ -14,6 +22,7 @@ import {
   filter,
   forEach,
   give,
+  hasTrait,
   isIn,
   lessThan,
   minus,
@@ -26,6 +35,7 @@ import {
   param,
   pushActor,
   thisActor,
+  times,
   vector,
   extremeActor,
   vectorLength,
@@ -370,6 +380,121 @@ canCollide.step('notice contacts', 'react', [
   }),
   note('Last of all, move the goalposts for the next comparison.'),
   contactsBefore.set(thisActor(), contacts.of(thisActor())),
+]);
+
+// ── Stomping ─────────────────────────────────────────────────────────────────
+//
+// A way of touching: something that stomps comes down on top of something
+// that can be stomped. Two traits, as collecting is, so that a crate falling
+// on an enemy is not a stomp and nothing has to say which things count.
+//
+// IT ONLY SAYS SO. A stomp raises an event on each side and sends the stomper
+// back up; what it MEANS is the game's. Hurting the stomped thing, angering
+// it, or doing nothing until some condition is met are all handlers on
+// `is stomped by`, and a rule that took health off would have decided.
+
+const stomps = rule
+  .trait('Stomps')
+  .describe('Stomps what it lands on top of, if that can be stomped.');
+stomps.uses(CanCollide);
+stomps.uses(CanMove);
+
+/**
+ * How hard a stomp sends it back up, in the units a jump is. Its own: a
+ * hero bounces, and a crate or a rock given none lands with its weight.
+ */
+const stompBounce = stomps.number('stomp bounce', 3, {
+  simple: true,
+  words: {none: 0, low: 2, medium: 3, high: 5},
+});
+
+const stompable = rule
+  .trait('Can Be Stomped')
+  .describe('Is told when something that stomps lands on top of it.');
+stompable.uses(CanCollide);
+
+/**
+ * How much of a stomper's bounce it gives back: one is all of it, nothing
+ * is a thing that is landed on and stays landed on, two a thing that springs.
+ * Multiplied, so a stomper that does not bounce bounces off nothing.
+ */
+const springiness = stompable.number('springiness', 1, {
+  simple: true,
+  words: {none: 0, normal: 1, extra: 2},
+});
+
+/** `when ⟨Hero⟩ stomps ⟨what⟩`, and `when ⟨Blob⟩ is stomped by ⟨who⟩`. */
+const stompsIt = stomps.event(['stomps', param('what', 'actor')], {
+  simple: true,
+});
+const stompedBy = stompable.event(['is stomped by', param('who', 'actor')], {
+  simple: true,
+});
+
+/**
+ * Whether one actor's feet are above another's middle: it came down on top
+ * of it, rather than walking into its side. Two of a size side by side have
+ * their feet level, which is below the other's middle.
+ */
+export const feetAbove = (upper, lower) =>
+  atMost(
+    add(
+      position.y(upper),
+      over(axisOf('y', collisionSizeOf({sizeActor: upper})), n(2)),
+    ),
+    position.y(lower),
+  );
+
+/**
+ * Whether `upper` is stomping `lower`: for a rule that must not treat that
+ * touch as any other, as Health does not hurt a stomper with it.
+ */
+export const isStomping = (upper, lower) =>
+  both(
+    both(
+      hasTrait(upper, rule.traitRef('Stomps')),
+      hasTrait(lower, rule.traitRef('Can Be Stomped')),
+    ),
+    feetAbove(upper, lower),
+  );
+
+const lander = rule.local('lander', 'Actor');
+const bounce = rule.local('bounce', 'Number');
+
+stompable.step('be stomped', 'react', [
+  doc(
+    'What has just ARRIVED on top of this, and stomps. Arriving, not resting: one landing is one stomp, however long it stands there. The stomper is sent back up before anyone is told, so a handler that removes this actor still leaves a stomper that bounced.',
+  ),
+  forEach(lander, {
+    from: filter(lander, {
+      from: newlyTouching.of(thisActor()),
+      where: isStomping(lander.get(), thisActor()),
+    }),
+    body: [
+      bounce.let(
+        times(stompBounce.of(lander.get()), springiness.of(thisActor())),
+      ),
+      doc(
+        'No bounce is no push at all: a rock that stomps keeps the fall it had, rather than being stopped for a frame.',
+      ),
+      when([
+        [
+          moreThan(bounce.get(), n(0)),
+          [
+            velocity.set(
+              lander.get(),
+              vector(
+                axisOf('x', velocity.of(lander.get())),
+                minus(n(0), bounce.get()),
+              ),
+            ),
+          ],
+        ],
+      ]),
+      stompedBy({who: lander.get()}, thisActor()),
+      stompsIt({what: thisActor()}, lander.get()),
+    ],
+  }),
 ]);
 
 export default () => moduleFor(rule, 'collisions');

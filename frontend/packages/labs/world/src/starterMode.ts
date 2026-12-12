@@ -376,6 +376,18 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'turning',
   },
   {
+    id: 'turns-at-ledges',
+    sentence: 'Walks its platform',
+    about: 'It walks the floor it is on, and turns back at the edge.',
+    demo: 'turning',
+  },
+  {
+    id: 'hops',
+    sentence: 'Hops',
+    about: 'It jumps by itself, every so often.',
+    demo: 'jump',
+  },
+  {
     id: 'chases',
     sentence: 'Chases',
     told: whom => `Chases ${whom}`,
@@ -435,6 +447,24 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     id: 'deals-damage',
     sentence: 'Hurts what it touches',
     about: 'Anything with health loses some when they touch.',
+    demo: 'health',
+  },
+  {
+    id: 'can-be-stomped',
+    sentence: 'Can be stomped',
+    settingsFrom: [
+      {label: 'Springy', rule: 'Collisions', property: 'springiness'},
+    ],
+    about: 'It is told when a stomper lands on it. Your code says what then.',
+    demo: 'health',
+  },
+  {
+    id: 'stomps',
+    sentence: 'Stomps',
+    settingsFrom: [
+      {label: 'Bounce', rule: 'Collisions', property: 'stomp bounce'},
+    ],
+    about: 'It stomps what it lands on, and bounces back up.',
     demo: 'health',
   },
   {
