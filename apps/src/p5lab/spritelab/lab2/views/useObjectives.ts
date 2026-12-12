@@ -33,7 +33,8 @@ export interface ObjectivesState extends ObjectivesChecklist {
   earned: ReadonlySet<number>;
 }
 
-/** A frame's move past the player's speed by this much is a teleport. */
+/** A frame's move, less any nudge, past the player's speed by this much is
+    a teleport. */
 const TELEPORT_SLACK_PX = 4;
 
 /** What the engine reports about the running player. */
