@@ -112,8 +112,15 @@
           gap: 20px;
           align-items: center;
 
+          // In the dark theme, halfway between the list's background and the
+          // dialog's: --neutral-black-alpha-50 is the list's dark background
+          // at 50% opacity.
           &Alternate {
             background-color: var(--background-neutral-secondary);
+            background-image: linear-gradient(
+              var(--neutral-black-alpha-50),
+              var(--neutral-black-alpha-50)
+            );
           }
 
           &Selected {
