@@ -137,7 +137,12 @@ a key`, a boolean rather than a choice: false is a plate, stepped on;
   keys and doors: a lever without the rule it needs is not a lever.
 - Stock Teleport Pad (Is a Teleport Pad, a glowing pad picture), a
   template in New actor, unlocked by the tile that unlocks Teleport
-  (`platformer/pads`). Two placed are a pair with nothing set.
+  (`platformer/pads`). Two placed are a pair with nothing set. Its own
+  code fades a traveler out as it `sends` and back in as it `receives`,
+  each a tween on the traveler as long as its `travel seconds`, as
+  Jetpack's pad does. Like the Lever's look and a switched wall's, these
+  handlers are in the kind's file, which a starter level does not show:
+  its code view is a placement's own.
 - With a placement selected, its card shows `Channel ⟨Red ▾⟩` and the
   channel's swatch, for an actor that has a channel.
 - A kind's abilities changed on its card make the scene editor ask the

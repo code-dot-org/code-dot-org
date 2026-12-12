@@ -15,6 +15,7 @@ import {compileProject} from '../../../__tests__/support/compileProject';
 import {levelScreen} from '../../../__tests__/support/levelScreen';
 import {PositionProperty, type World} from '../../../engine';
 import {keyName} from '../../../engine/core/keys';
+import {OpacityProperty} from '../../../engine/rules/animation';
 import {EMPTY_APP_PROJECT} from '../../../fixtures/scenarios';
 import {fileIdAt, projectFiles} from '../../../runtime/projectFiles';
 import {importStockActor} from '../../importStockActor';
@@ -194,7 +195,7 @@ describe('the teleport rows, played', () => {
     expect(coin.get(PositionProperty).x).not.toBe(from);
   });
 
-  it('works with two stock Teleport Pads, placed and nothing set', async () => {
+  it('works with two stock Teleport Pads, fading the traveler on the way', async () => {
     let source = importStockActor(
       project(),
       stockActorById('teleport-pad')!,
@@ -210,8 +211,16 @@ describe('the teleport rows, played', () => {
       ),
     );
     const coin = [...world.actors].find(actor => actor.type === 'actors/coin')!;
-    play(world, 2);
+    // The faintest it was drawn, frame by frame through the trip.
+    let faintest = 1;
+    for (let frame = 0; frame < 120; frame++) {
+      play(world, 1 / 60);
+      faintest = Math.min(faintest, coin.get(OpacityProperty) as number);
+    }
 
     expect(coin.get(PositionProperty).x).toBeCloseTo(400, 0);
+    expect(faintest).toBeLessThan(0.2);
+    // …and back, so a traveler does not arrive unseen.
+    expect(coin.get(OpacityProperty)).toBeCloseTo(1, 2);
   });
 });
