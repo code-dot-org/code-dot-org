@@ -1,5 +1,5 @@
 // A lesson's game as a game is written: a Main Screen whose Game Viewport
-// shows `main.map`, and the actor files beside them.
+// shows `main.scene`, and the actor files beside them.
 //
 // The block types and socket names a lesson's code uses are not guessable and
 // a wrong one fails quietly, so the shapes every lesson needs are written once
@@ -98,8 +98,8 @@ export interface ScreenSpec {
    * level bigger than the view, which an early lesson has no use for.
    */
   tiles?: [x: number, y: number];
-  /** What `main.map` places, in order (`placeInMap`). */
-  placed?: MapRow[];
+  /** What `main.scene` places, in order (`placeInScene`). */
+  placed?: SceneRow[];
   /** The traits and values the Game Viewport's camera elects. */
   mainCamera?: MainCameraSettings;
   /** The game's own values (`declareProperty`). */
@@ -110,7 +110,7 @@ export interface ScreenSpec {
   rules?: ScreenRuleSetting[];
   /** The screen's color, behind the Game Viewport. */
   backgroundColor?: string;
-  /** `main.map`'s own color, which the Game Viewport paints behind it. */
+  /** `main.scene`'s own color, which the Game Viewport paints behind it. */
   mapColor?: string;
   /**
    * Code under `when this screen loads`, which is always there, empty or not:
@@ -130,8 +130,8 @@ export interface ScreenSpec {
 export interface LessonScreen {
   /** `main.screen`: the game's data, its Game Viewport and its code. */
   screen: string;
-  /** `main.map`: the level the Game Viewport shows. */
-  map: string;
+  /** `main.scene`: the level the Game Viewport shows. */
+  scene: string;
   /** Actor files by stem, in the order the spec listed them. */
   actors: Record<string, string>;
 }
@@ -142,23 +142,23 @@ export interface LessonPlacement {
   properties?: Record<string, Record<string, unknown>>;
 }
 
-/** Many of one kind, placed on `main.map`. */
-export const placeInMap = (
+/** Many of one kind, placed on `main.scene`. */
+export const placeInScene = (
   kind: string,
   placements: LessonPlacement[],
-): MapRow => placements.map(placement => ({type: kind, ...placement}));
+): SceneRow => placements.map(placement => ({type: kind, ...placement}));
 
-type MapRow = Array<{type: string} & LessonPlacement>;
+type SceneRow = Array<{type: string} & LessonPlacement>;
 
-/** One of a kind on `main.map`, at `x`, `y`, with what else it overrides. */
+/** One of a kind on `main.scene`, at `x`, `y`, with what else it overrides. */
 export const placedAt = (
   kind: string,
   id: string,
   x: number,
   y: number,
   more: Record<string, Record<string, unknown>> = {},
-): MapRow =>
-  placeInMap(kind, [
+): SceneRow =>
+  placeInScene(kind, [
     {id, properties: {positional: {position: {x, y}}, ...more}},
   ]);
 
@@ -210,9 +210,9 @@ export const screenFile = ({
       null,
       2,
     ),
-    map: JSON.stringify(
+    scene: JSON.stringify(
       {
-        type: 'map',
+        type: 'scene',
         ...(tiles
           ? {
               size: {width: tiles[0], height: tiles[1]},

@@ -50,7 +50,7 @@ const asked: ReadonlyArray<{name: string; where: string}> = [
 describe('the icons the lab names', () => {
   it('reads a real stylesheet, or it is checking nothing', () => {
     // The regex is the load-bearing part: a FontAwesome that changed how it
-    // writes a glyph would leave this map empty, and an empty map calls every
+    // writes a glyph would leave this scene empty, and an empty scene calls every
     // icon missing — or, worse, an empty ASKED list would call nothing
     // missing. Both ends pinned.
     expect(freeGlyphs.get('earth-americas')).toBe('\\f57d');

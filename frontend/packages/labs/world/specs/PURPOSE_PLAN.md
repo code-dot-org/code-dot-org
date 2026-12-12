@@ -145,7 +145,7 @@ now calls too) and is said aloud. A docked placement's reads "Dock
 somewhere else…", beside Undock and its size field.
 
 **With an actor in hand** the stage's arrows move the ghost a cell at a
-time, starting in the middle of the map, never off it, and a box by its
+time, starting in the middle of the scene, never off it, and a box by its
 edges (`stageGeometry.cursorStep`). Each move says the cell and whether
 one of the kind in hand is there ("column 5, row 9, a Scoreboard is
 here"). The cursor is put there, and said, when the keyboard brings focus

@@ -197,7 +197,7 @@ describe('a Speech Box saying a line', () => {
   });
 
   it('keeps the line it ships with until something is said', async () => {
-    // A box dragged onto a map and left alone. `Has a Timer` runs by default
+    // A box dragged onto a scene and left alone. `Has a Timer` runs by default
     // and fires on its first frame, so without the box stopping its own timer
     // the first tick would type the default line out of an empty
     // `the whole line` and leave the panel blank.

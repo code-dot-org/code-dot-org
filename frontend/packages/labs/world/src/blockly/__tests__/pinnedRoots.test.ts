@@ -26,7 +26,7 @@ describe('the file’s own definition', () => {
   };
 
   it('is the two definitions, and nothing else', () => {
-    expect(['world_actor', 'world_map'].every(isPinnedRoot)).toBe(true);
+    expect(['world_actor', 'world_scene'].every(isPinnedRoot)).toBe(true);
     expect(isPinnedRoot('world_print')).toBe(false);
   });
 

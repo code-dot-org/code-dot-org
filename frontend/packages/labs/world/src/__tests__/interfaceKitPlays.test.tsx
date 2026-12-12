@@ -44,7 +44,7 @@ describe('the theme, through the whole path', () => {
   // the engine tests hand `useTheme` a document already in hand, and the
   // theme tests only ever parse. Two bugs lived in the gap between them: the
   // bundler had never heard of `.style`, and `useTheme` was generated with no
-  // way to find a theme BY PATH — so a file's `extends`, a map's theme and a
+  // way to find a theme BY PATH — so a file's `extends`, a scene's theme and a
   // placement's all fell back to the base, silently (specs/STYLES_PLAN.md).
   const files = projectFiles(WORLD_SCENARIOS.interface.source);
   const open = async () => (await compileProject(files)).world;
@@ -79,12 +79,12 @@ describe('the theme, through the whole path', () => {
    * The kit as the level a Game Viewport shows, edited by `edit`, under a
    * Main Screen that uses the kit's theme as the game's.
    *
-   * A level, because the middle of the cascade is a map's own theme over
+   * A level, because the middle of the cascade is a scene's own theme over
    * the game's, and a Main Screen's theme IS the game's: there is nothing
-   * above it on the screen for it to override (specs/SCREEN_MAP_PLAN.md).
+   * above it on the screen for it to override (specs/SCREEN_SCENE_PLAN.md).
    */
-  const withMainMap = (
-    edit: (map: {
+  const withMainScene = (
+    edit: (scene: {
       theme?: string;
       actors: Array<{type: string; properties?: Record<string, unknown>}>;
     }) => void,
@@ -97,24 +97,24 @@ describe('the theme, through the whole path', () => {
         ).source,
       ),
     };
-    const {name, theme, ...map} = JSON.parse(
+    const {name, theme, ...scene} = JSON.parse(
       files['screens/main.screen'],
     ) as Parameters<typeof edit>[0] & {name: string; theme: string};
-    delete (map as {blocks?: unknown}).blocks;
-    edit(map);
+    delete (scene as {blocks?: unknown}).blocks;
+    edit(scene);
     files['screens/main.screen'] = gameScreen(name, {theme});
-    files['maps/main.map'] = JSON.stringify(map);
+    files['scenes/main.scene'] = JSON.stringify(scene);
     return files;
   };
 
-  it('lets a MAP override the game, all the way through', async () => {
+  it('lets a SCENE override the game, all the way through', async () => {
     // Compiled, not constructed: the field goes into the world's document,
-    // the document into a module, the module into `loadMap`, and the load
-    // remembers it for every actor it placed. A main map is a map — it
+    // the document into a module, the module into `loadScene`, and the load
+    // remembers it for every actor it placed. A main scene is a scene — it
     // compiles to the same call a named one does.
     const {world} = await compileProject(
-      withMainMap(map => {
-        map.theme = 'styles/classic';
+      withMainScene(scene => {
+        scene.theme = 'styles/classic';
       }),
     );
 
@@ -123,14 +123,14 @@ describe('the theme, through the whole path', () => {
     expect(themeFor(world, button).name).toBe('Classic');
   });
 
-  it('lets a PLACEMENT override the map, and resolves its `extends`', async () => {
+  it('lets a PLACEMENT override the scene, and resolves its `extends`', async () => {
     // The third level, and the one that needs `extends` to mean anything:
     // `danger.style` holds one class and inherits the rest, so a button
     // pointed at it has to come out red AND keep its corner.
     const {world} = await compileProject(
-      withMainMap(map => {
-        map.theme = 'styles/classic';
-        for (const placed of map.actors) {
+      withMainScene(scene => {
+        scene.theme = 'styles/classic';
+        for (const placed of scene.actors) {
           if (placed.type === refFor(files, 'actors/button')) {
             placed.properties = {
               ...placed.properties,
@@ -154,7 +154,7 @@ describe('the theme, through the whole path', () => {
 
   it('knows every theme the project holds, by path', async () => {
     // The preamble's whole job. Without it `extends` cannot resolve, and
-    // neither can a map's theme or a placement's — none of the three is a
+    // neither can a scene's theme or a placement's — none of the three is a
     // path an import could have followed.
     const world = await open();
     const found = world as unknown as {
@@ -208,7 +208,7 @@ describe('the interface kit', () => {
   it('is a dialog: the form is the Panel’s, and goes where the Panel goes', async () => {
     // The title, the field, the button and the bar are the Panel's children
     // (specs/PARENTING.md): each is stored in the Panel's frame and lands
-    // where the map editor and the game both put it. The test's clicks
+    // where the scene editor and the game both put it. The test's clicks
     // above still land, because the Panel is at (160, 100) and the field
     // sits 20 above its middle.
     const {world, ref} = await open();
@@ -224,9 +224,9 @@ describe('the interface kit', () => {
     expect([after.x, after.y]).toEqual([200, 280]);
   });
 
-  it('is seen through a phone-shaped window, on a map of the same size', async () => {
+  it('is seen through a phone-shaped window, on a scene of the same size', async () => {
     // The one world in the library whose view is not the default: a form on
-    // a square screen looks like a game with a form in it. The map is said
+    // a square screen looks like a game with a form in it. The scene is said
     // to match, so nothing reads a level shorter than its window.
     const {world} = await open();
     // The screen's, which its own camera is told.
@@ -237,7 +237,7 @@ describe('the interface kit', () => {
       x: PORTRAIT.columns * TILE_SIZE,
       y: PORTRAIT.rows * TILE_SIZE,
     });
-    expect(world.mapBounds(screen)).toEqual(view);
+    expect(world.sceneBounds(screen)).toEqual(view);
   });
 
   it('takes the typing once the field is clicked, and moves the bar', async () => {

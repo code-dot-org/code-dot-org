@@ -2,13 +2,13 @@
 //
 // A place may need a view shown, a placement selected or a drawer opened
 // before its target exists (`places`). None of that is `pointAt`'s to do:
-// the view is the world editor's state, the selection the map stage's, the
+// the view is the world editor's state, the selection the scene stage's, the
 // toolbox Blockly's. Each registers an answer while it is mounted and takes
 // it back when it goes, the way the lab's other seams work
 // (`blockly/libraryImport`, `blockly/openModule`).
 //
 // NOBODY ANSWERING IS ORDINARY. The target may be on screen already, and if
-// it is not, the words are still said. An answer may also REFUSE — the map's
+// it is not, the words are still said. An answer may also REFUSE — the scene's
 // script view answers no reveal, since a reveal never leaves a script a
 // learner has open (specs/SHOW_ME_PLAN.md).
 

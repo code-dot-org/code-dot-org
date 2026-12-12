@@ -1,11 +1,11 @@
 # Plan: a rule's world properties in the world inspector
 
 STATUS: BUILT, and seen in the browser in November 2026. The one sentence of
-specs/MAP_FIRST.md that was never built, found again by
+specs/SCENE_FIRST.md that was never built, found again by
 specs/PLACE_MEMORY_PLAN.md when `memory/score` could not move. The working
 record, as before.
 
-## What MAP_FIRST.md asked for
+## What SCENE_FIRST.md asked for
 
 > the world's own workspace, with their starting values as fields — beside
 > its name, its camera, and its layers. That is where `set target score to
@@ -13,7 +13,7 @@ record, as before.
 > for a value that changes at run time.
 
 What was built reads the world's OWN `define property` rows and rewrites a
-row's DEFAULT (`mapEditor/worldProperties`). A rule's world-scoped property
+row's DEFAULT (`sceneEditor/worldProperties`). A rule's world-scoped property
 has no declaration in the world's file to carry a default: its default is
 the rule's, and a world that wants another says so with a `set` row under
 `define world`. So the field has to read and write that row.
@@ -38,7 +38,7 @@ the rule's, and a world that wants another says so with a `set` row under
   default belongs to the rule, and the world's file says what it wants
   instead. What the field buys is that a learner setting a starting value
   need not find the block, and what it costs is that a row appears in the
-  workspace. MAP_FIRST.md's sentence is corrected rather than obeyed.
+  workspace. SCENE_FIRST.md's sentence is corrected rather than obeyed.
 - **Read-only and computed properties are left out.** Scoring's `won` is
   worked out, and a starting value for it means nothing. `readonly` is
   already on the meta.
@@ -60,9 +60,9 @@ the rule's, and a world that wants another says so with a `set` row under
 
 1. `worldProperties`: read a rule's value off its `set` row, and write it.
    Tests, which are pure.
-2. The inspector's fields and the map editor's wiring. Tests.
-3. `memory/score` on the map; its tile's words. Tests.
-4. Specs: MAP_FIRST.md's sentence, CANVAS_FIRST.md's row,
+2. The inspector's fields and the scene editor's wiring. Tests.
+3. `memory/score` on the scene; its tile's words. Tests.
+4. Specs: SCENE_FIRST.md's sentence, CANVAS_FIRST.md's row,
    PLACE_MEMORY_PLAN.md's gap, this record.
 
 ## Commits
@@ -108,9 +108,9 @@ the rule's, and a world that wants another says so with a `set` row under
   edited now, each the way the `define property` block edits its default.
   A point is two number fields, X and Y, as a placement's position is. A
   vector is the block face's direction dial, and a click on it opens the
-  block field's own arrow grid in a popover (`mapEditor/VectorInput`, over
+  block field's own arrow grid in a popover (`sceneEditor/VectorInput`, over
   `blockly/fields/dialPreview` and `VectorEditor`) — so a vector looks and
-  edits the same in a program and on the map. An angle is the same dial
+  edits the same in a program and on the scene. An angle is the same dial
   with the ring of common angles behind it (`AngleInput`), in the world's
   inspector and in a placement's, where an angle had been falling through
   the sandbox's schema to a plain text field and being stored as text.
@@ -125,12 +125,12 @@ the rule's, and a world that wants another says so with a `set` row under
   one `{x, y}` for a vector and `DEFAULT`/`DEFAULT_Y` for a point. Still
   out: a POINT of a rule's on a set row, whose socket takes a
   `world_vector_of` rather than a literal; no stock rule declares one.
-- The camera and the layers that MAP_FIRST.md lists beside the world's
+- The camera and the layers that SCENE_FIRST.md lists beside the world's
   properties are still the Layers panel's and nobody's.
 
 ## What to look at in the browser
 
-Open the starter's world on the Map tab with nothing selected: under the
+Open the starter's world on the Scene tab with nothing selected: under the
 world's own properties there should be three collapsed groups, **Gravity**,
 **Solid Bodies** and **Scoring**; opening them should show **Direction of
 gravity** as a dial pointing down with `1` beside it, **Amount of

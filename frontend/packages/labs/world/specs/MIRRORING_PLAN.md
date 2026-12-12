@@ -21,7 +21,7 @@ zoom, which is now the zoom of a Viewport's one camera.
 
 ## What a Viewport is today, and why that is not this
 
-A Viewport OWNS a space. Its `map` names a level, `showHeldMap` loads that
+A Viewport OWNS a space. Its `scene` names a level, `showHeldScene` loads that
 level into the space, and every actor the load places is in that space and no
 other — "the only thing between two spaces is nothing at all"
 (`engine/core/Space`). Load the same level into the world and into a Viewport
@@ -38,9 +38,9 @@ camera is given its Viewport's rectangle and pointed at the space's own camera
 
 ## The shape of the answer
 
-**A Viewport may show another scene instead of a map of its own.** Two
-properties say which — BUILT THIS WAY, replacing the word in `map` the first
-build used, since `map` means "which map I hold" and the world is not one:
+**A Viewport may show another scene instead of a scene of its own.** Two
+properties say which — BUILT THIS WAY, replacing the word in `scene` the first
+build used, since `scene` means "which scene I hold" and the world is not one:
 
 - **`mirrors the world`**, a boolean. The Viewport is bound to the ROOT space.
 - **`mirrors`**, another Viewport. The Viewport is bound to THAT one's space.
@@ -50,7 +50,7 @@ build used, since `map` means "which map I hold" and the world is not one:
   itself shows nothing, which is the honest answer to a question with none.
   Takes precedence over the boolean when both are set.
 
-While either is set the Viewport loads nothing and `map` is what it would show
+While either is set the Viewport loads nothing and `scene` is what it would show
 if it stopped. Its cameras look at the target space and are seen through its
 own window, and it shows the target's scene through the one it elects. Two
 properties rather than one string because the world is not an actor; a string
@@ -76,13 +76,13 @@ its rectangle.
   camera's `space` to the ROOT. `CameraCollection` already walks every space's
   cameras, so the camera rules reach them unchanged; `cameraNamed` and `shows
 through` are untouched; and every query with a mirror's camera in hand
-  (`in this space`, `map size`) answers about the root because `spaceOf` reads
+  (`in this space`, `scene size`) answers about the root because `spaceOf` reads
   `Camera.space`. Less machinery moved, and the `mirrors` flag is one place to
   ask rather than a property of where the cameras happen to be listed.
 
   ONE THING THIS SPLIT: `Camera.window`. A mirror's camera looks at the root but
   is seen through the Viewport's rectangle, so `view size` with it in hand
-  must measure the box and not the world's view — which `Confined to the Map`
+  must measure the box and not the world's view — which `Confined to the Scene`
   depends on. A camera now knows its window as well as its space; for a box
   with a level of its own the two agree.
 
@@ -95,7 +95,7 @@ through` are untouched; and every query with a mirror's camera in hand
 - **Modality is unchanged.** Input stops at the topmost modal LOAD, and a
   mirror is not a load. A click in a minimap over a live game reaches the
   game's actors through the minimap's camera, which is what a minimap is for;
-  a project that wants the minimap inert puts a covering map over it, or a
+  a project that wants the minimap inert puts a covering scene over it, or a
   Panel.
 
 ## The driver
@@ -122,7 +122,7 @@ camera draws is the root scene and nothing else.
 - **Not a Viewport showing another Viewport.** A mirror of a mirror is a
   Phaser camera over a container that another camera also draws, and nothing
   has asked.
-- **Not a change to a map.** A map still says nothing about cameras.
+- **Not a change to a scene.** A scene still says nothing about cameras.
 
 ## Zoom and masking — BUILT
 
@@ -143,7 +143,7 @@ What it touches, which is why it is a step and not a field:
   that `get` and `set` route to it, so `set zoom of ⟨this camera⟩` is the
   ordinary setter and a camera rule may ease it. What a camera takes in is
   its window divided by its zoom: `view size` with a camera in hand answers
-  that, so `Confined to the Map` and `Ignores Small Moves`, which measure by
+  that, so `Confined to the Scene` and `Ignores Small Moves`, which measure by
   it, are right at any zoom with no change of their own. The pointer is
   mapped through it (`mousePosition`).
 - **Layers.** A layer at parallax `(0, 0)` zooms; a `fit` layer does not
@@ -171,7 +171,7 @@ already ignores other spaces' containers, and a layer whose answer changes
 is taken down and made again, as a box whose `mirrors` changes is.
 
 Rather than a list on each mirror of the layers it hides, which is more
-general and costs a placement property naming another map's layers — a
+general and costs a placement property naming another scene's layers — a
 reference across files the inspector has no picker for. Every minimap
 asked for so far wants the same layers hidden; a per-mirror list waits for
 one that does not.
@@ -200,8 +200,8 @@ one that does not.
      every layer about the view's middle and a wider tiling of its
      backdrops. Nothing can give it a zoom, so nothing draws one.
 8. **`shown in mirrors`. BUILT.** A layer's `inMirrors`, true unless the
-   map says `false`, made whole by `layersOfMap` for a Viewport's map and
-   declared for the Main Screen's own (`mainMapLayers`), and carried in
+   scene says `false`, made whole by `layersOfScene` for a Viewport's scene and
+   declared for the Main Screen's own (`mainSceneLayers`), and carried in
    both snapshots. The driver hides a layer that says no from the camera
    of every mirror of its scene — the root's layers for a mirror of the
    world, the target box's for a mirror of a box — as the layer's container
@@ -214,11 +214,11 @@ one that does not.
 ## Order of work
 
 1. **Engine: a Viewport bound to another scene. BUILT, twice.** First with a
-   word in `map`; now with the property pair above, and generalised: the
+   word in `scene`; now with the property pair above, and generalised: the
    target is the root or another Viewport's space, resolved through a chain
    with a cycle guard, and `mirrorUnderPointer` catches pointers for whichever
    scene a mirror shows. Tests: a mirror holds no copy and sees the target's
-   actors through its camera; measures the map by the target and the view by
+   actors through its camera; measures the scene by the target and the view by
    its own window; a level in a box still gets a copy; a minimap of a boxed
    game sees the box's scene and routes clicks into it; a chain resolves and a
    cycle shows nothing.
@@ -226,7 +226,7 @@ one that does not.
    cameras stay its own" above.
 3. **Engine: the pointer through the right camera. BUILT.** `mousePosition`
    asks which mirror OF THE SUBJECT'S SCENE is under the pointer, topmost
-   first, and maps through it; a camera a Viewport owns is asked through its
+   first, and scenes through it; a camera a Viewport owns is asked through its
    own window whichever scene it looks at; a box's own corner is measured
    through the world's camera and never through a mirror, or a mirror under
    the pointer would be asked for its corner through itself, without end —
@@ -252,9 +252,9 @@ one that does not.
 5. **Editor. BUILT.** Nothing for the properties — `mirrors the world` is a
    checkbox and `mirrors` a placement reference, both of which the inspector
    already draws. The stage draws a mirror's scene dimmed inside its box, as
-   it draws a held level: the held map at the end of its chain, found as the
+   it draws a held level: the held scene at the end of its chain, found as the
    engine finds it, or the Main Screen for one that mirrors the world
-   (`mapEditor/mirrorPreview`). On a game, a minimap mirrors the Game
+   (`sceneEditor/mirrorPreview`). On a game, a minimap mirrors the Game
    Viewport, since the world's own scene is the screen the game is shown on.
 6. **Specs**, and the browser: a minimap on the Jetpack level, following the
    Pilot at the same scale, until zoom lands.

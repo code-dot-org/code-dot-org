@@ -8,9 +8,9 @@ const READ = 'effectRead';
 /**
  * A texture's color at a point of the effect's UV, and past the picture's
  * edge what `wrap` says (`EFFECT_WRAP_CODES`): nothing, the edge pixels, or
- * the picture again. The edge is the edge in UV, 0 to 1, which is the map's
- * for a world effect, not its camera's window, so a warp at the map's border
- * stretches the map rather than reading the empty margin past it. The point
+ * the picture again. The edge is the edge in UV, 0 to 1, which is the scene's
+ * for a world effect, not its camera's window, so a warp at the scene's border
+ * stretches the scene rather than reading the empty margin past it. The point
  * is then found in the texture through its `frame` (`UNIFORM_FRAME`), held to
  * the texture, since Phaser wraps a power-of-two one with REPEAT.
  */

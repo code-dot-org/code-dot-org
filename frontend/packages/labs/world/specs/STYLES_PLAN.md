@@ -66,7 +66,7 @@ it. No new machinery is needed to build one today.
    Button for Modern Button kills every `when any ⟨Button⟩ is clicked` hat in
    the project — silently, which is this lab's worst failure mode
    (`specs/BOXES_PLAN.md`, "The election that elected nothing").
-2. **Every placement names a kind.** A map with thirty Buttons does not
+2. **Every placement names a kind.** A scene with thirty Buttons does not
    restyle; thirty placements get replaced. Switching theme becomes a
    migration.
 3. **Stock actors are COPIED into the project.** `importStockActor` writes the
@@ -369,14 +369,14 @@ kit still looks right; it just takes editing drawings to restyle.
 
 ## What the editor turned out to be
 
-`.style` joins `.rule`, `.actor`, `.map`, `.anim` and `.effect` on Codebridge's
+`.style` joins `.rule`, `.actor`, `.scene`, `.anim` and `.effect` on Codebridge's
 `editorComponents` seam, so a theme persists through the same file `onChange`
 as any text file. Two panels, because a theme has two levels: a list of
 VALUES, and a list of BUNDLES that point at them.
 
 **The preview draws the real controls.** Not a mock-up of a button — the stock
 Button's own `.actor` file, read by `preview/drawingReader`, which is the
-reader that makes the map editor's stills, painted by `paintDrawing`, which is
+reader that makes the scene editor's stills, painted by `paintDrawing`, which is
 the painter that makes the game's textures. The only thing that differs
 between the preview and the game is which canvas it lands on, so a theme that
 looks right here looks right there. What has to be invented is the PROJECT
@@ -421,7 +421,7 @@ only show up once somebody uses it:
 - A `.style` file defines named CLASSES. A class is a set of paint properties.
 - A drawing says `use style ⟨class name⟩` and nothing else. It never names a
   file, and it never knows which theme it is being drawn under.
-- **Which file is in play cascades**: the main world sets the base, a map may
+- **Which file is in play cascades**: the main world sets the base, a scene may
   override it, a placement may override that.
 
 So `use style` answers "what is this shape FOR" and the cascade answers "what
@@ -431,16 +431,16 @@ handlers changes, and `any ⟨Button⟩` still finds it.
 
 Each level has a home that already exists:
 
-| Level | Where it is set                                        | Precedent                                        |
-| ----- | ------------------------------------------------------ | ------------------------------------------------ |
-| World | `use theme ⟨styles/modern⟩` under `define world`       | built above                                      |
-| Map   | `theme` on the map document, a field in the map editor's inspector with nothing selected | `MapDoc.modal`, a map-level flag with a tick box beside it |
-| Actor | `theme` on the `Has a Style` trait, in the inspector   | `Has a Box`, elected by the same nine kinds      |
+| Level | Where it is set                                                                              | Precedent                                                      |
+| ----- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| World | `use theme ⟨styles/modern⟩` under `define world`                                             | built above                                                    |
+| Scene | `theme` on the scene document, a field in the scene editor's inspector with nothing selected | `SceneDoc.modal`, a scene-level flag with a tick box beside it |
+| Actor | `theme` on the `Has a Style` trait, in the inspector                                         | `Has a Box`, elected by the same nine kinds                    |
 
-Resolution is the actor's own, else the theme of the map that PLACED it, else
+Resolution is the actor's own, else the theme of the scene that PLACED it, else
 the world's. The engine already knows the middle one: `World.loadOf` is a
-`WeakMap<Actor, MapLoad>` kept so that `canReach` can ask which load an actor
-belongs to (specs/MODALITY_PLAN.md), and a load is made from a map document.
+`WeakMap<Actor, SceneLoad>` kept so that `canReach` can ask which load an actor
+belongs to (specs/MODALITY_PLAN.md), and a load is made from a scene document.
 
 ### A class name is a string, deliberately
 
@@ -583,7 +583,7 @@ guess and was wrong: a Classic desktop is `#8a8a82` and a Classic text area is
 a few points in both themes — `#f4f2ee` against `#ffffff`, `#10141c` against
 `#1a1a22` — which is exactly the drift this exercise exists to remove. What
 `well` MEANT is the inside of anything that holds content: a field's words, a
-scroll view's rows, a viewport's map. The class keeps the idea under a name
+scroll view's rows, a viewport's scene. The class keeps the idea under a name
 that says it, `inset`.
 
 **`warning` is a token nothing reads.** A palette with a danger and a positive
@@ -613,7 +613,7 @@ with both — the failure only shows up in the case a theme papers over.
 **There was no way to get a first theme.** A project starts with none, so
 every dropdown that offers one starts empty, and an empty menu says nothing
 about where a theme comes from. The `use theme` block had an `(import…)` row;
-nothing else did. Now the map's theme field, a placement's theme field and the
+nothing else did. Now the scene's theme field, a placement's theme field and the
 file browser all reach the same seam, and the browser has a Themes section
 with **New theme** beside it — which seeds a copy of Modern rather than an
 empty document, for the same reason a new `.effect` is a passthrough graph: a
@@ -627,13 +627,13 @@ And a third, reported after the other two were fixed: **changing or
 overriding a theme did nothing.** `use theme` generated `world.useTheme(mod)`
 with one argument, so the world was never given a way to find a theme BY PATH
 — and all three of the things that need one are paths in data rather than
-imports: a file's `extends`, a map's `theme` field, and a placement's
+imports: a file's `extends`, a scene's `theme` field, and a placement's
 property. Every one of them fell through to the base, silently, which is
 exactly what "does not seem to work" looks like from outside.
 
 The world preamble now imports every `.style` the project holds and registers
 it with `defineTheme`, which is the same answer `world.define` is for actor
-kinds and `defineMap` is for maps, reached for the same reason: a path that
+kinds and `defineScene` is for scenes, reached for the same reason: a path that
 arrives as DATA is a path no bundler could have followed. `interfaceKitPlays`
 now takes all three levels and `extends` through the compiler, which is the
 only test in the repo that walks the whole path.
@@ -668,13 +668,13 @@ theme of ⟨that button⟩ to ⟨styles/danger⟩` works while the game runs. A
   design does anyway and what the painter can reach without a new command.
 - **Nothing for game actors.** The Progress Bar's red and the Shot's yellow
   stay literal. The kit stops at the interface.
-- **No style for the map editor's own chrome**, which is React and CSS and has
+- **No style for the scene editor's own chrome**, which is React and CSS and has
   nothing to do with this.
 
 ## What building the painter and the redraw found
 
 - **The reader is a second implementation of the pen.** `preview/drawingReader`
-  makes the map editor's stills without running a game, and it did not know
+  makes the scene editor's stills without running a game, and it did not know
   the three new blocks — so the Button's still went INCOMPLETE, and an
   incomplete reading falls back to the sandbox's picture. One assertion
   noticed, naming one kind. The test now names every kind that can be read and
@@ -705,5 +705,5 @@ theme of ⟨that button⟩ to ⟨styles/danger⟩` works while the game runs. A
 - The style resolves to values before the command list — see above — with a
   test that two themes over one drawing produce two different `drawingKey`s.
 - `RING_INSET` and `RING_WIDTH` are exported once, not declared five times.
-- The map editor renders drawings for its previews and inspector pictures, so
+- The scene editor renders drawings for its previews and inspector pictures, so
   it follows the theme with no work. Check it does.

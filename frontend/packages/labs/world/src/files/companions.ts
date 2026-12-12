@@ -2,7 +2,7 @@
 //
 // A companion is not a file in its own right: a `.sheet` says how to cut the
 // image of the same name into cells (appearance/sheetFile), and a `.picture`
-// is what a Screen or Map looks like (mapEditor/placePicture). The learner
+// is what a Screen or Scene looks like (sceneEditor/placePicture). The learner
 // never sees one, so it cannot be renamed, moved or deleted by hand, and
 // every one of those has to happen to it when it happens to its owner.
 //

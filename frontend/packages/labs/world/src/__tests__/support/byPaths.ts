@@ -16,7 +16,7 @@ export function byPaths(source: MultiFileSource): MultiFileSource {
     const path = filePath(source, file.id);
     if (
       !path ||
-      !/^(actors\/.*\.actor|maps\/.*\.map|screens\/.*\.screen)$/.test(path)
+      !/^(actors\/.*\.actor|scenes\/.*\.scene|screens\/.*\.screen)$/.test(path)
     ) {
       continue;
     }

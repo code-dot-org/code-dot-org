@@ -12,10 +12,10 @@ shape.
 
 ## What exists
 
-- **A Screen is a map** whose placements are interface actors; a game's
+- **A Screen is a scene** whose placements are interface actors; a game's
   Main Screen holds one Viewport, which shows the level.
 - **Anchors** (ANCHORS_PLAN.md). A placement may name one of nine places;
-  the loader measures its offset from that place in the map and puts it the
+  the loader measures its offset from that place in the scene and puts it the
   same distance from that place in the window, at load (`applyAnchors`)
   and again whenever the window's size changes (`reanchor`). One a program
   has moved since is left alone. Not built there, and wanted here: anything
@@ -28,7 +28,7 @@ shape.
 
 ## The shape
 
-A map document gains an optional `layout`, a tree of splits:
+A scene document gains an optional `layout`, a tree of splits:
 
 ```json
 {
@@ -47,7 +47,7 @@ A map document gains an optional `layout`, a tree of splits:
   would not.
 - A docked placement fills its region: its middle is the region's, and
   its `width` and `height` are the region's. Its own position and size in
-  the map are what it shows in the editor before the layout is applied,
+  the scene are what it shows in the editor before the layout is applied,
   and are otherwise ignored.
 - A placement in no leaf floats where it was put, as now, anchored or not.
 - A leaf naming no placement there is a hole the split around it closes
@@ -71,7 +71,7 @@ target the layout does not hold docks beside the whole screen instead.
 
 ### 2. The engine places docked actors
 
-When a map with a `layout` is loaded, after the anchors and before its
+When a scene with a `layout` is loaded, after the anchors and before its
 script, each docked placement is given its box; again whenever the window
 changes size, as `reanchor` does. Boxed actors only: a docked actor
 without a box is placed and not sized. Engine tests; the Viewport's window
@@ -84,8 +84,8 @@ region's, and its declared drawn size is asked again at once
 A docked Viewport's space is fitted as a load fits one: at least as big as
 its new window, a camera at rest in the old middle moved to the new, and
 settled. A layout is kept while any placement it docks is in the world. A
-child, or a placement that has left, is a hole. The map's `layout` reaches
-the engine unchanged: a `.map` is loaded whole, and the Main Screen's
+child, or a placement that has left, is a hole. The scene's `layout` reaches
+the engine unchanged: a `.scene` is loaded whole, and the Main Screen's
 compiled load keeps every key it does not compile.
 
 ### 3. Games dock their Viewport
@@ -110,9 +110,9 @@ floats. The inspector says whether a placement is docked, and has Undock,
 for the keyboard. (Docking itself from the keyboard, a Dock menu of the
 same zones, came in PURPOSE_PLAN.md, step 5.)
 
-BUILT. `mapEditor/docking.ts`: `fitLayout` keeps a docked placement's
+BUILT. `sceneEditor/docking.ts`: `fitLayout` keeps a docked placement's
 stored position and box equal to its region at the screen's own size, on
-every read and every commit (`MapEditor`), so the stage draws it, and a
+every read and every commit (`SceneEditor`), so the stage draws it, and a
 click finds it, where the game will put it; `dockZones` (the screen's four
 edges, 16 pixels deep, then the four sides of every other docked region, a
 quarter of it deep), `zoneAt`, `dockSize` (its box across the side, else
@@ -120,10 +120,10 @@ quarter of it deep), `zoneAt`, `dockSize` (its box across the side, else
 pointer while a placement is dragged and, let go, docks it there or, docked
 before, undocks it; the inspector says Docked, with Undock.
 
-Found while building: the map document dropped every key it did not
+Found while building: the scene document dropped every key it did not
 know, so the first edit to a screen wrote it back without its layout and
 the Viewport came undocked. Fixed before this step, on its own
-(`MapDoc.layout`). In the browser: a Panel from the wizard's templates,
+(`SceneDoc.layout`). In the browser: a Panel from the wizard's templates,
 placed on the starter's Main Screen and dragged to its top edge, docked
 there as a bar across the screen, and the game showed the bar over a
 Viewport that took the rest.
@@ -134,7 +134,7 @@ The line between two sides can be dragged; the inspector shows the fixed
 side's size as a number.
 
 BUILT. `dividers` and `fixedSideOf` (`engine/core/layout`); `dividerAt` and
-`dragDivider` (`mapEditor/docking`), which measures a second fixed side
+`dragDivider` (`sceneEditor/docking`), which measures a second fixed side
 from the far edge and keeps the size within the region; the stage draws
 each line, a press within six screen pixels of one grabs it before
 anything under it, and the document is fitted as it moves and written
@@ -149,12 +149,12 @@ bottom of its level; step 6 has to answer that.
 The scoreboard and health bar move out of the level into a bar docked
 above the Viewport. The score is a game-wide value and is read as it is.
 The health bar follows a placement by its name, which is only in reach
-inside one map; it follows the first actor of a kind instead, the way a
+inside one scene; it follows the first actor of a kind instead, the way a
 camera follows (`actor to follow` takes a kind).
 
 BUILT. The engine resolves an actor-typed placement value that names no
-placement in its map but names a kind (a module path) as the first actor
-of that kind, anywhere in the world; looked for when the map has loaded,
+placement in its scene but names a kind (a module path) as the first actor
+of that kind, anywhere in the world; looked for when the scene has loaded,
 and again at the top of each tick until there is one, since the level a
 Viewport shows may load after the screen (`World.kindRefs`). The starter's
 Main Screen is a tile taller than its level, and its HUD is a bar one tile
@@ -226,7 +226,7 @@ a placement does. Let go, it makes one placement there, docked through
 `dockedAt` if it was let go in a zone, as one edit; selects it; and says
 "Placed a Scoreboard" or "Docked a Scoreboard: Along the bottom of the
 screen". The stage learns which kind is coming from the palette through
-`MapEditor` (`incoming`), since a drag says what it carries only when it
+`SceneEditor` (`incoming`), since a drag says what it carries only when it
 is dropped. In the browser, a real drag of the starter's Scoreboard into
 the bottom zone docked it there, and another into the middle floated; the
 game drew both.
@@ -234,5 +234,5 @@ game drew both.
 ## Not in this phase
 
 - A ratio side, or more than two sides to a split.
-- Docking in a Map (a level), which has a camera and is not a screen.
+- Docking in a Scene (a level), which has a camera and is not a screen.
 - Previewing a screen at another window size in the editor.

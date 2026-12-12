@@ -13,7 +13,7 @@ A game is a Main Screen, and what the Main Screen declares is data
 (`blockly/screenData`): its name, its own values and events, the rule
 settings that differ from the rules', its background color and its theme.
 The compiler reads most of it as data already — the name, the layers, the
-view and map size and the map load go straight into the module's prologue
+view and scene size and the scene load go straight into the module's prologue
 (`domainBlocks.worldModulePrologue`). Three things still make blocks of it
 first, and the lessons and fixtures are still written as `define world` and
 converted. This plan ends both, and then deletes `define world`
@@ -63,11 +63,11 @@ color` and a `set` row per rule setting, loads them into the headless
    (COMPILE_FROM_DATA_PLAN.md, step 4). The 90 modules are the same.
 4. **BUILT, differently. Lessons stop writing `define world`.** The plan
    was for `worldFile` to return a spec the converter sorted. Instead each
-   lesson is written as the screen and map it is, the lesson checks edit
+   lesson is written as the screen and scene it is, the lesson checks edit
    the game rather than a world made of it, and the converter is deleted
    (COMPILE_FROM_DATA_PLAN.md, 5f).
 5. **BUILT. The fixtures.** Tapper and Novel are written as a screen and a
-   map directly (COMPILE_FROM_DATA_PLAN.md, 5f).
+   scene directly (COMPILE_FROM_DATA_PLAN.md, 5f).
 6. **BUILT. The test shape.** A test writes a Main Screen into the empty
    app, and the converter is gone (COMPILE_FROM_DATA_PLAN.md, 5f).
 
@@ -90,11 +90,11 @@ color` and a `set` row per rule setting, loads them into the headless
    default layer; a layer's contents are placements, which name their
    layer. `this layer moves …` and `this layer is fixed` act on the layer
    the code runs in, as the slot blocks do. The two blocks that ask about
-   a layer by name store the map's own id of it; which layers they offer
+   a layer by name store the scene's own id of it; which layers they offer
    is under Open. The converter makes a lesson's `define layer` a layer of
-   the level map, with its literal `add actor`s placed on it and the rest
+   the level scene, with its literal `add actor`s placed on it and the rest
    kept as code. Tapper's Game layer is the default now, and its Interface
-   the map's fixed layer,
+   the scene's fixed layer,
    holding the three literal labels; the score label, which code names,
    is in the default layer, which looks the same since Tapper's camera
    does not move. `place/layers` grants `all actors in layer`.
@@ -103,12 +103,12 @@ color` and a `set` row per rule setting, loads them into the headless
    game's (`markCode(…, 'game')`, `holdsGameCode`). An enhancement's
    subject is an actor or the game, and the game's is asked for from the
    Main Screen's inspector. Nothing recognizes a `worlds/` module path;
-   `ownWorldModule`, the map editor's `hasMapScript` and
-   `onOpenMapScript`, and the sparkles button's file module went with it.
+   `ownWorldModule`, the scene editor's `hasSceneScript` and
+   `onOpenSceneScript`, and the sparkles button's file module went with it.
    Two readers still looked for `.world` and missed screens: deleting a
-   rule now names a screen or map that uses it (`removeRule.filesUsing`),
+   rule now names a screen or scene that uses it (`removeRule.filesUsing`),
    and renaming an event's value carries the handler's getters in each
-   workspace a screen or map holds (`memberRename`). The tests write
+   workspace a screen or scene holds (`memberRename`). The tests write
    screens where they wrote worlds.
 
 Steps 2 and 3 change no output.
@@ -117,7 +117,7 @@ Steps 2 and 3 change no output.
 
 - **The lesson format: a screen.** Decided first as a spec the converter
   sorted, on the grounds that rewriting the lessons by hand bought nothing
-  a reader sees. Reversed: a lesson is written as a screen and a map, as
+  a reader sees. Reversed: a lesson is written as a screen and a scene, as
   every game is, and the converter, with its second way of writing a game,
   is gone (step 4).
 - **Rule settings stay keyed by their setter.** `world_set_Scoring_…` is
@@ -130,10 +130,10 @@ Steps 2 and 3 change no output.
   reader of the mark means "the game's own code", which another screen's
   is not.
 
-- **Layers are the map's.** A layer is data, like a camera: made in the map
-  editor and kept in the map (`mainMapLayers.screenLayersOf`), not
+- **Layers are the scene's.** A layer is data, like a camera: made in the scene
+  editor and kept in the scene (`mainSceneLayers.screenLayersOf`), not
   declared in code. `define layer` goes after `define world` (step 8),
-  and Tapper's Interface layer becomes its map's own.
+  and Tapper's Interface layer becomes its scene's own.
 - **`define event` goes.** A screen's events are data, and the editor will
   make them; a learner's `define event` in a drawer has no place left. Its
   name stays as the row an actor's or a rule's event is walked as when
@@ -144,21 +144,21 @@ Steps 2 and 3 change no output.
 
 - **A layer for code to place into.** Code places into the default layer.
   When a program needs another, a `move ⟨actor⟩ to layer ⟨…⟩` block is the
-  likely shape: it acts on an actor already placed, so it needs no map to
+  likely shape: it acts on an actor already placed, so it needs no scene to
   be enclosed in, and it serves a spawn and a later move alike. Not
-  `within layer`: screen code can enter a Viewport's map, so a block
-  enclosing it has no one map to name a layer of.
-- **A LAYER dropdown in a map's own code** offered every map's layers, not
-  that map's alone. ANSWERED, November 2026: a layer's name is its map's,
-  and known only in that map's code. The two blocks that name one are
-  offered to a map's code and its placements' alone (`ROOT_HOMES`), and
-  offer that map's layers under that map's names (`mapLayerOptions`, read
+  `within layer`: screen code can enter a Viewport's scene, so a block
+  enclosing it has no one scene to name a layer of.
+- **A LAYER dropdown in a scene's own code** offered every scene's layers, not
+  that scene's alone. ANSWERED, November 2026: a layer's name is its scene's,
+  and known only in that scene's code. The two blocks that name one are
+  offered to a scene's code and its placements' alone (`ROOT_HOMES`), and
+  offer that scene's layers under that scene's names (`sceneLayerOptions`, read
   by the block's file through `editingFileModule`). Nothing registers
-  every map's layers any more.
+  every scene's layers any more.
 - **Layers named for the whole project.** BUILT, November 2026, as the
   World's layers (specs/WORLD_LAYERS_PLAN.md); the two items above are
   superseded by it. A project could name its layers
-  once, and each map use those it has; a block anywhere could then name
-  one, and find nothing in a map without it, as `World.addActor` already
-  places into the default for a layer a map lacks. Not built: a layer is
-  made in its map today. The saved value is the layer's id either way.
+  once, and each scene use those it has; a block anywhere could then name
+  one, and find nothing in a scene without it, as `World.addActor` already
+  places into the default for a layer a scene lacks. Not built: a layer is
+  made in its scene today. The saved value is the layer's id either way.

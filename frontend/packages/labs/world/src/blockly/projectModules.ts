@@ -9,9 +9,9 @@ import {purposeOf} from '../actors/actorPurpose';
 import {isBackgroundPath} from '../appearance/backgroundsFolder';
 import type {EffectParameter} from '../effect/model/types';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
-import {layerName} from '../mapEditor/mapModel';
-import {projectWorldLayers} from '../mapEditor/worldLayers';
 import {nameFor, refFor} from '../runtime/fileIds';
+import {layerName} from '../sceneEditor/sceneModel';
+import {projectWorldLayers} from '../sceneEditor/worldLayers';
 import {soundLabel} from '../sound/soundFiles';
 
 import {BUILTIN_RULE_META} from './builtinMeta';
@@ -33,7 +33,7 @@ const CODE_EXT = /\.(rule|actor|world|ts|js)$/;
  * Best-effort authored name: what the file calls the thing it declares.
  *
  * A Blockly root's NAME field, an effect graph's `name`, or a builder's — in
- * that order, and undefined for a file that declares no name at all (a `.map`
+ * that order, and undefined for a file that declares no name at all (a `.scene`
  * is an arrangement, a `.png` is bytes). Exported because the lab shows a
  * project by what its files declare rather than by what they are called
  * (specs/FILES.md), and there should be one answer to that question.
@@ -266,17 +266,17 @@ export function worldLayerOptions(
 }
 
 /**
- * Actor module paths referenced by each map file (JSON under `maps/`), keyed by
- * the map's extension-less path. The `world_load_map` block reads this to emit
- * an import + `world.define` for each actor a map places, then `world.loadMap`.
+ * Actor module paths referenced by each scene file (JSON under `scenes/`), keyed by
+ * the scene's extension-less path. The `world_load_scene` block reads this to emit
+ * an import + `world.define` for each actor a scene places, then `world.loadScene`.
  */
-export function projectMapActorTypes(
+export function projectSceneActorTypes(
   files: Record<string, string>,
 ): Record<string, string[]> {
   return actorTypesOf(
     files,
-    path => path.startsWith('maps/') && path.endsWith('.map'),
-    /\.map$/,
+    path => path.startsWith('scenes/') && path.endsWith('.scene'),
+    /\.scene$/,
   );
 }
 
@@ -302,7 +302,7 @@ function actorTypesOf(
   holds: (path: string) => boolean,
   extension: RegExp,
 ): Record<string, string[]> {
-  const maps: Record<string, string[]> = {};
+  const scenes: Record<string, string[]> = {};
   for (const [path, contents] of Object.entries(files)) {
     if (!holds(path)) {
       continue;
@@ -322,16 +322,16 @@ function actorTypesOf(
         ];
       }
     } catch {
-      // Not valid JSON yet (mid-edit); leave this map with no types.
+      // Not valid JSON yet (mid-edit); leave this scene with no types.
     }
-    // By id, which is how a map or a screen is named (`runtime/fileIds`).
-    maps[refFor(files, path.replace(extension, ''))] = types;
+    // By id, which is how a scene or a screen is named (`runtime/fileIds`).
+    scenes[refFor(files, path.replace(extension, ''))] = types;
   }
-  return maps;
+  return scenes;
 }
 
 /**
- * How wide each map and screen is for its height, by id: what its picture is
+ * How wide each scene and screen is for its height, by id: what its picture is
  * drawn at beside its name (`extensions/placePicture`).
  */
 export function projectPlaceAspects(
@@ -339,7 +339,7 @@ export function projectPlaceAspects(
 ): Record<string, number> {
   const aspects: Record<string, number> = {};
   for (const [path, contents] of Object.entries(files)) {
-    if (!/^(maps\/.*\.map|screens\/.*\.screen)$/.test(path)) {
+    if (!/^(scenes\/.*\.scene|screens\/.*\.screen)$/.test(path)) {
       continue;
     }
     try {
@@ -350,7 +350,7 @@ export function projectPlaceAspects(
       const width = (size?.width ?? 1) * (tile?.width ?? 1);
       const height = (size?.height ?? 1) * (tile?.height ?? 1);
       if (width > 0 && height > 0) {
-        aspects[refFor(files, path.replace(/\.(map|screen)$/, ''))] =
+        aspects[refFor(files, path.replace(/\.(scene|screen)$/, ''))] =
           width / height;
       }
     } catch {
@@ -361,7 +361,7 @@ export function projectPlaceAspects(
 }
 
 /**
- * What each map and screen is called, by id: the name its record keeps
+ * What each scene and screen is called, by id: the name its record keeps
  * (`files/titles`), else what it declares, else its file name titled.
  */
 export function projectPlaceNames(
@@ -369,11 +369,11 @@ export function projectPlaceNames(
 ): Record<string, string> {
   const names: Record<string, string> = {};
   for (const [path, contents] of Object.entries(files)) {
-    const place = /^(maps\/.*\.map|screens\/.*\.screen)$/.test(path);
+    const place = /^(scenes\/.*\.scene|screens\/.*\.screen)$/.test(path);
     if (!place) {
       continue;
     }
-    const modulePath = path.replace(/\.(map|screen)$/, '');
+    const modulePath = path.replace(/\.(scene|screen)$/, '');
     const ref = refFor(files, modulePath);
     names[ref] =
       nameFor(files, ref) ??
@@ -439,7 +439,7 @@ export function projectOwnMetas(files: Record<string, string>): OwnMeta[] {
       }
     }
     // …and the game's own state, which its Main Screen holds as data
-    // (specs/WORLD_STATE.md, specs/SCREEN_MAP_PLAN.md, step 4). Missing here,
+    // (specs/WORLD_STATE.md, specs/SCREEN_SCENE_PLAN.md, step 4). Missing here,
     // a `set score to …` is a block the generator's palette does not define,
     // so `standInBlocks` mints a placeholder that generates NOTHING — the
     // handler runs, takes the coin, and quietly fails to count it.
@@ -449,10 +449,10 @@ export function projectOwnMetas(files: Record<string, string>): OwnMeta[] {
         metas.push(meta);
       }
     }
-    // …AND NOT A MAP's. A map declared its own events until the inversion,
-    // which put every event on the world and left a map saying only which of
-    // them it RAISES (specs/MAP_EVENTS_PLAN.md). Nothing is minted from a
-    // `.map` any more.
+    // …AND NOT A SCENE's. A scene declared its own events until the inversion,
+    // which put every event on the world and left a scene saying only which of
+    // them it RAISES (specs/SCENE_EVENTS_PLAN.md). Nothing is minted from a
+    // `.scene` any more.
   }
   return metas;
 }

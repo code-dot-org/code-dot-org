@@ -1,4 +1,4 @@
-// A project written by path, made to name its actors, maps and screens by id.
+// A project written by path, made to name its actors, scenes and screens by id.
 //
 // A starter project, a fixture and a stock actor are written by people, who
 // name an actor `actors/player`; a project names it by its file's id
@@ -13,11 +13,11 @@ import {filePath} from '../runtime/projectFiles';
 
 import {renameReferences} from './renameThing';
 
-/** What is named by id: an actor, a map, a screen. */
-const BY_ID = /^(actors\/.*\.actor|maps\/.*\.map|screens\/.*\.screen)$/;
+/** What is named by id: an actor, a scene, a screen. */
+const BY_ID = /^(actors\/.*\.actor|scenes\/.*\.scene|screens\/.*\.screen)$/;
 
 /**
- * Each actor's, map's and screen's references by module path rewritten to
+ * Each actor's, scene's and screen's references by module path rewritten to
  * its file's id. A screen's own block types stay minted from its path.
  */
 export function referByIds(source: MultiFileSource): MultiFileSource {

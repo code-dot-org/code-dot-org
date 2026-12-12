@@ -12,25 +12,25 @@ import {FILE_ICONS} from './fileIcons';
 import {fileLabel} from './files/fileLabel';
 import {HIDDEN_FILE_TYPES} from './files/hiddenFiles';
 import {ImageFileEditor} from './imageEditor/ImageFileEditor';
-import {MapEditor} from './mapEditor/MapEditor';
-import {ScreenEditor} from './mapEditor/ScreenEditor';
 import {droppedPictures, followPictures} from './pictures/pictureFiles';
 import {dropPictures} from './pictures/pictureRegistry';
 import {whyKeepFile} from './rules/deleteGuard';
 import {RuleFileEditor} from './rules/editor/RuleEditor';
+import {SceneEditor} from './sceneEditor/SceneEditor';
+import {ScreenEditor} from './sceneEditor/ScreenEditor';
 import {StyleFileEditor} from './styles/StyleFileEditor';
 
 /**
  * World Lab's Codebridge configuration. A World project is the game defined by
- * its `worlds` / `actors` / `rules` / `maps` — code, not a web page. There is
+ * its `worlds` / `actors` / `rules` / `scenes` — code, not a web page. There is
  * no editable `index.html`: the preview sandbox serves a fixed host shell and
  * imports the compiled bundle (SANDBOX.md, PLAN §6).
  *
  * Text types (JS/TS/JSON/MD/TXT) edit in CodeMirror. `rule`, `actor`, and
- * `world` are Blockly-authored; `map` is a world-population document and
+ * `world` are Blockly-authored; `scene` is a world-population document and
  * `effect` a shader graph — both JSON on disk with no CodeMirror language.
  * `editorComponents` routes each to its custom editor (the Blockly workspace
- * editor, the visual map editor, or the effect graph editor). An animation is
+ * editor, the visual scene editor, or the effect graph editor). An animation is
  * not a file: it is the actor's own (specs/ANIMATION_PLAN.md). Images (`png`) are supported (shown in the tree,
  * handed to the game) but not edited.
  */
@@ -42,11 +42,11 @@ export const WORLD_EDITABLE_FILE_TYPES = [
   'txt',
   'rule',
   'actor',
-  // A `.screen` is a map document that is shown on the display: the Main
-  // Screen is the game (specs/SCREEN_MAP_PLAN.md).
+  // A `.screen` is a scene document that is shown on the display: the Main
+  // Screen is the game (specs/SCREEN_SCENE_PLAN.md).
   'screen',
-  // A `.map` is a world-population document, edited in the visual map editor.
-  'map',
+  // A `.scene` is a world-population document, edited in the visual scene editor.
+  'scene',
   // An `.effect` is a node graph that compiles to a GLSL shader, edited in the
   // effect editor (specs/EFFECT_EDITOR.md).
   'effect',
@@ -109,7 +109,7 @@ export const worldConfig: Partial<CodebridgeConfig> = {
     rule: 'rule',
     actor: 'actor',
     screen: 'screen',
-    map: 'map',
+    scene: 'scene',
     effect: 'effect',
     style: 'style',
     sheet: 'json',
@@ -136,7 +136,7 @@ export const worldConfig: Partial<CodebridgeConfig> = {
     // An actor in the data shape opens in the Actor Editor, one still in
     // blocks in the file editor (specs/ACTOR_EDITOR_PLAN.md).
     actor: orShowCode(ActorFileEditor),
-    map: orShowCode(MapEditor),
+    scene: orShowCode(SceneEditor),
     screen: orShowCode(ScreenEditor),
     effect: EffectFileEditor,
     // A theme: values, and what each control is made of (specs/STYLES_PLAN.md).

@@ -405,7 +405,7 @@ BUILT (`LookGroup`, `rules/animation`).
   turn, which rules move and collisions read, are other properties.
 - **A block may set them.** The drawn offset, scale and turn were for an
   animation alone to set. They now have `set` blocks beside their `get`
-  blocks, an actor may start with them, and the Map Editor offers them
+  blocks, an actor may start with them, and the Scene Editor offers them
   for a placement, as it offers opacity.
 - **Add track is gone.** An animation with no tracks says to find the
   property in the panel. An effect's tracks are under the panel's
@@ -443,15 +443,15 @@ BUILT (`TrackList`, `AnimationTimeline`, `lookProperties`,
   animation's settings, timeline and tracks follow one another.
 - **A percent is the property's own unit.** Opacity and drawn scale say
   `unit: 'percent'` where they are declared (`rules/animation`), and the
-  Map Editor shows and takes them as a percent, as the Actor Editor
+  Scene Editor shows and takes them as a percent, as the Actor Editor
   does. A block still takes and gives the number: 1 is 100 percent.
-- **Drawn offset is a point**, not a vector: two numbers in the Map
+- **Drawn offset is a point**, not a vector: two numbers in the Scene
   Editor, as in the Actor Editor, and no dial.
 - **One list of the look's properties** (`lookProperties`) is what the
   panel's Look group, the Look tracks and the lane names are made from.
 - **Not built.** The preview is as tall as before. Not seen in a
   browser: the lined-up names, the X and Y marks, where Add New
-  Animation sits, and the Map Editor's percent fields.
+  Animation sits, and the Scene Editor's percent fields.
 
 ## Order
 

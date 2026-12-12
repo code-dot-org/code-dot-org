@@ -4,14 +4,14 @@
 import {describe, expect, it} from 'vitest';
 
 import {COLLECTOR_SOURCE} from '../../../fixtures/collector';
+import {ruleDataOf} from '../../../rules/ruleEdits';
+import {refAt} from '../../../runtime/projectFiles';
 import {
   starterVerbsFor,
   withoutStarterVerb,
   withStarterVerb,
   withStarterVerbSet,
-} from '../../../mapEditor/starterVerbs';
-import {ruleDataOf} from '../../../rules/ruleEdits';
-import {refAt} from '../../../runtime/projectFiles';
+} from '../../../sceneEditor/starterVerbs';
 import {cameraAt} from '../cameraAbilities';
 
 const CAMERA = {kind: 'camera' as const, path: 'screens/main', name: 'Camera'};
@@ -84,7 +84,7 @@ describe('a starter level’s camera', () => {
     );
     const taken = withoutStarterVerb(both, CAMERA, 'camera-deadzone');
     expect(cameraAt(taken, CAMERA)?.traits).toEqual([
-      'Camera Confined#ConfinedToTheMapTrait',
+      'Camera Confined#ConfinedToTheSceneTrait',
     ]);
   });
 });

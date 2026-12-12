@@ -12,7 +12,7 @@
 // hand rather than by anything here.
 //
 // WHAT IT DOES. Populates the registries the generator reads, turns every
-// Blockly file into a module, wraps every data file (`.map`, `.effect`) as one,
+// Blockly file into a module, wraps every data file (`.scene`, `.effect`) as one,
 // and evaluates them in dependency order — then hands back the world the Main
 // Screen's module built.
 //
@@ -38,7 +38,7 @@ import {
   type RuleModule,
 } from '../../rules/__tests__/support/compileStockRules';
 import {pathFor, refFor} from '../../runtime/fileIds';
-import {compiledFiles, projectMaps} from '../../runtime/projectMaps';
+import {compiledFiles, projectScenes} from '../../runtime/projectScenes';
 
 /** `actors/player.actor` → `actors/player`, which is how imports name it. */
 const modulePath = (path: string) => path.replace(/\.[^./]+$/, '');
@@ -87,14 +87,14 @@ export interface CompiledProject {
  * Compile a project's files and build its world.
  *
  * `files` is `projectFiles(project.source)` — the flattened, folder-prefixed
- * map the runtime generates from.
+ * scene the runtime generates from.
  */
 export async function compileProject(
   files: Record<string, string>,
 ): Promise<CompiledProject> {
   // The registries the generator reads besides each file. Without them a
-  // `load map` block emits no `world.define` lines at all, and the world
-  // builds with nothing in it — silently, since an empty map is legal.
+  // `load scene` block emits no `world.define` lines at all, and the world
+  // builds with nothing in it — silently, since an empty scene is legal.
   refreshProjectDropdowns(files, [], {}, []);
 
   // `projectRuleMetas`, not a filter of my own: one scan answers "what rules
@@ -134,7 +134,7 @@ export async function compileProject(
   // handled there.
   const code: Record<string, string> = {};
   const modules: Record<string, RuleModule> = {};
-  // A map's placements are lent to the world, not compiled (`projectMaps`).
+  // A scene's placements are lent to the world, not compiled (`projectScenes`).
   for (const [path, contents] of Object.entries(compiledFiles(files))) {
     if (fileKindOf(path) !== undefined) {
       code[modulePath(path)] = ref.current!.generate(contents, path);
@@ -142,7 +142,7 @@ export async function compileProject(
       // theme is JSON a world imports as data (specs/STYLES_PLAN.md). Left
       // out, `use theme` compiled to an import of nothing and every fixture
       // that named a theme died reading `default` of undefined.
-    } else if (/\.(map|sheet|effect|style)$/.test(path)) {
+    } else if (/\.(scene|sheet|effect|style)$/.test(path)) {
       modules[modulePath(path)] = {default: JSON.parse(contents)};
     }
   }
@@ -161,23 +161,23 @@ export async function compileProject(
       modules[ref] = modules[path];
     }
   }
-  WorldBuilder.lendMaps(projectMaps(files));
+  WorldBuilder.lendScenes(projectScenes(files));
   try {
     for (const path of inDependencyOrder(code, files)) {
       evaluate(code[path], modules, modules[path]);
     }
   } finally {
-    WorldBuilder.lendMaps(undefined);
+    WorldBuilder.lendScenes(undefined);
   }
 
   const built = modules[modulePath(entryFileOf())];
   if (!built) {
     throw new Error('project has no Main Screen');
   }
-  // `getWorld()`, not `instantiate()`. The generated module calls `loadMap` at
+  // `getWorld()`, not `instantiate()`. The generated module calls `loadScene` at
   // the top level, which builds the world and memoises it; `instantiate()`
   // would hand back a FRESH one with nothing placed in it — which is exactly
-  // what the first cut of this did, and what the "builds a world with its map
+  // what the first cut of this did, and what the "builds a world with its scene
   // in it" test caught. It is also what the real driver calls
   // (sandbox/worldPreviewWorkerManager).
   return {

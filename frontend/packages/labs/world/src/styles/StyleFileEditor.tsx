@@ -1,6 +1,6 @@
 // A `.style` file is a theme (specs/STYLES_PLAN.md). This is the editor
 // Codebridge mounts for that language through the `editorComponents` seam —
-// the same seam `.rule`/`.actor` use for Blockly, `.map` for the map editor
+// the same seam `.rule`/`.actor` use for Blockly, `.scene` for the scene editor
 // and `.effect` for the node graph — so a theme persists through the same file
 // `onChange` as any text file.
 //

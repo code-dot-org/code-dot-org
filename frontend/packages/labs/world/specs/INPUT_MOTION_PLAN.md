@@ -1,4 +1,4 @@
-# Plan: Input and Motion onto the map (CANVAS_FIRST.md, step 4)
+# Plan: Input and Motion onto the scene (CANVAS_FIRST.md, step 4)
 
 STATUS: BUILT, and the thing this record doubted seen working. The first two
 regions of specs/CANVAS_FIRST.md's step 4, after the pilot
@@ -9,19 +9,19 @@ regions of specs/CANVAS_FIRST.md's step 4, after the pilot
 Four lessons. The rest of Input and Motion are behavior — a handler, a
 condition, a tween — and stay where they are.
 
-- **`input/two-hands`, map then blocks.** Its task is swapping one election
+- **`input/two-hands`, scene then blocks.** Its task is swapping one election
   for another. `Enhance Ship…` ticks "Drives like a car"; the Ship then has
   both readings of the four keys at once, which is the lesson's own
   sentence made visible; opening the Ship and deleting the `use trait ⟨Moves
 Across⟩` row is what settles it. Step three adds Slows Down, a row in the
   file the learner already has open.
-- **`motion/speed`, map then blocks.** The Hero is a placement. Deleting
+- **`motion/speed`, scene then blocks.** The Hero is a placement. Deleting
   the per-frame handler and electing Physics are rows in the Hero's file;
   the SPEED is then a field in the placement's properties, which is the
   lesson's point said in the place the lesson is about.
-- **`motion/units`, map.** One number, in the inspector. The Ball is a
+- **`motion/units`, scene.** One number, in the inspector. The Ball is a
   placement carrying a speed, and the whole lesson is changing it.
-- **`motion/drag`, map then blocks.** The Ball's speed is a field, and
+- **`motion/drag`, scene then blocks.** The Ball's speed is a field, and
   electing Slows Down is a row in its file.
 
 ## Decisions taken before building
@@ -42,7 +42,7 @@ Across⟩` row is what settles it. Step three adds Slows Down, a row in the
   (specs/PILOT_PLAN.md). These two keep the row in front.
 - **A value set on ONE placement, not on the kind.** `motion/units` and
   `motion/drag` set a speed in the inspector, which writes the placement's
-  own override. That is the difference the map teaches and a block in the
+  own override. That is the difference the scene teaches and a block in the
   world could not: this Ball, not every Ball.
 - **Show me links as each lesson moves**, and the registry test holds them
   (specs/SHOW_ME_PLAN.md).
@@ -50,8 +50,8 @@ Across⟩` row is what settles it. Step three adds Slows Down, a row in the
 ## Order of work
 
 1. The four lessons, their tiles' words, their Show me links.
-2. The tests: each solved on the map and in blocks, the toolbox table, the
-   lists of which lessons open on the map.
+2. The tests: each solved on the scene and in blocks, the toolbox table, the
+   lists of which lessons open on the scene.
 3. Specs: CANVAS_FIRST.md's table corrected and its step marked, this
    record.
 
@@ -73,7 +73,7 @@ Across⟩` row is what settles it. Step three adds Slows Down, a row in the
 - **No check changed, again.** All four are outcome checks, and a speed
   read off a placement is the same speed. Two of the four tests went on
   passing for a poorer reason — they edit `main.world` as text, and the
-  number they replace is now in the map rather than in a block, in the same
+  number they replace is now in the scene rather than in a block, in the same
   file. They edit the placement outright now, so that what they prove is
   what the lesson does.
 - **Enhance only ever adds.** `input/two-hands` is a swap, and a checklist
@@ -86,7 +86,7 @@ Across⟩` row is what settles it. Step three adds Slows Down, a row in the
   now.** `motion/speed` ends by noting that a second Hero placed beside the
   first stands still; `motion/units` that nothing about what a Ball IS has
   changed. That distinction has no cheap telling in blocks, and it is the
-  map's to teach.
+  scene's to teach.
 - **A stale number, found by moving the words.** `motion/units` said the
   world was 384 across in one line and 320 in the next, and asked for the
   speed that crosses 384. The tile's check has always said 320.
@@ -113,4 +113,4 @@ Still to look at. `input/two-hands`: after the tick, holding left should turn
 the Ship AND slide it sideways, which is step two's whole point; after the row
 is deleted, only turning. `motion/units`: typing 1.6 into that field and
 running should cross the world in about two seconds. `motion/drag`: the Ball's
-speed on the map should change how far it coasts.
+speed on the scene should change how far it coasts.

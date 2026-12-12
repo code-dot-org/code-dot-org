@@ -415,7 +415,7 @@ function EffectEditorContent({
         return known;
       }
       // `inspect` walks the main graph; a function body has no equivalent, so
-      // inside one the resolved map is all there is.
+      // inside one the resolved scene is all there is.
       if (editingFunctionId) {
         return undefined;
       }

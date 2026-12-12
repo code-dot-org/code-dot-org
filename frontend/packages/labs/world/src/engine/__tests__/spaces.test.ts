@@ -3,7 +3,7 @@
 //
 // The claims pinned here: an actor is in one space; a Viewport gets one of
 // its own, which is its camera and window onto the World; what the world is
-// asked without an actor is answered for the actor in hand's space; a map a
+// asked without an actor is answered for the actor in hand's space; a scene a
 // Viewport is given lands in the World, with each Viewport's camera inside
 // it; and a Viewport removed leaves the World as it was.
 
@@ -15,14 +15,14 @@ import {WorldBuilder} from '../builders/WorldBuilder';
 import type {Actor} from '../core/Actor';
 import {each, filtered, inThisSpace, one} from '../core/actorValue';
 import {Vector} from '../core/Vector';
-import type {World, WorldMap} from '../core/World';
+import type {World, WorldScene} from '../core/World';
 import {
   IntrinsicSizeProperty,
   PositionProperty,
   RotationProperty,
   ScaleProperty,
 } from '../rules/spatial';
-import {ViewportShowsMapEvent, ViewportTrait} from '../rules/viewport';
+import {ViewportShowsSceneEvent, ViewportTrait} from '../rules/viewport';
 
 const Ping = new RuleBuilder({id: 'pinger', name: 'Pinger'}).addEvent('ping');
 
@@ -33,7 +33,7 @@ const Ping = new RuleBuilder({id: 'pinger', name: 'Pinger'}).addEvent('ping');
  * and what is being checked here is not their arithmetic but whether a
  * camera-scoped step reaches a SPACE's camera at all — so the step is the
  * smallest thing that shows it ran, and it asks the world the two questions
- * `Camera Confined to the Map` asks (specs/SPACE_CAMERAS_PLAN.md).
+ * `Camera Confined to the Scene` asks (specs/SPACE_CAMERAS_PLAN.md).
  */
 const Aiming = new RuleBuilder({id: 'aiming', name: 'Aiming'});
 const AimsAtTheCorner = Aiming.addTrait({
@@ -41,14 +41,17 @@ const AimsAtTheCorner = Aiming.addTrait({
   name: 'Aims at the Corner',
 });
 /** Where each camera the step ran for was told about, by camera id. */
-const aimed = new Map<string, {map: Vector; view: Vector}>();
+const aimed = new Map<string, {scene: Vector; view: Vector}>();
 Aiming.addStepIn('aim at the corner', 'aim', world => {
   for (const camera of world.cameras.with(AimsAtTheCorner)) {
     world.withActor(camera, () => {
       // No argument, exactly as a generated camera body asks: what the world is
       // asked without a subject is answered for the space the thing in hand is
       // in.
-      aimed.set(camera.id, {map: world.mapBounds(), view: world.viewSize()});
+      aimed.set(camera.id, {
+        scene: world.sceneBounds(),
+        view: world.viewSize(),
+      });
       camera.position = new Vector(0, 0);
     });
   }
@@ -77,7 +80,7 @@ const Coin = new ActorBuilder({id: 'coin', name: 'Coin'}).set(
   IntrinsicSizeProperty,
   new Vector(16, 16),
 );
-/** A 100 by 80 window onto a map, placed with its middle at (200, 160). */
+/** A 100 by 80 window onto a scene, placed with its middle at (200, 160). */
 const Window = new ActorBuilder({id: 'window', name: 'Window'})
   .useTraits([ViewportTrait])
   .set(IntrinsicSizeProperty, new Vector(100, 80));
@@ -94,7 +97,7 @@ const makeWorld = (layers: Array<{id: string; depth?: number}> = []) => {
 };
 
 /** Three coins across a 20-by-10-tile level. */
-const LEVEL: WorldMap = {
+const LEVEL: WorldScene = {
   size: {width: 20, height: 10},
   tile: {width: 32, height: 32},
   actors: [
@@ -133,7 +136,7 @@ const onScreen = (world: World, id: string, at?: Vector) =>
     ],
   })[0];
 
-/** The World a Viewport shows, which is where its maps are loaded. */
+/** The World a Viewport shows, which is where its scenes are loaded. */
 const levelOf = (world: World, window: Actor) =>
   world.viewportSpaceOf(window)!.mirrorOf!;
 
@@ -150,7 +153,7 @@ describe('an actor is in one space', () => {
     expect(space.id).toBe('main/win');
     expect(world.spaces).toEqual([space]);
     expect(space.mirrorOf!.id).toBe('world');
-    // As big as the window until a map says otherwise; camera at its middle.
+    // As big as the window until a scene says otherwise; camera at its middle.
     expect(space.bounds).toEqual(new Vector(100, 80));
     expect(space.camera!.position).toEqual(new Vector(50, 40));
   });
@@ -158,7 +161,7 @@ describe('an actor is in one space', () => {
   it('takes its parent’s space when it is given a parent', () => {
     const world = makeWorld();
     const window = placeWindow(world);
-    const [inside] = world.loadWorldMap(LEVEL);
+    const [inside] = world.loadWorldScene(LEVEL);
     const child = onScreen(world, 'child');
     expect(world.spaceOf(child).id).toBe('main');
 
@@ -169,12 +172,12 @@ describe('an actor is in one space', () => {
 });
 
 describe('loading into a Viewport', () => {
-  it('places the map in the World, sized', () => {
+  it('places the scene in the World, sized', () => {
     const world = makeWorld();
     const window = placeWindow(world);
     window.set(PositionProperty, new Vector(200, 160));
 
-    const added = world.loadWorldMap(LEVEL);
+    const added = world.loadWorldScene(LEVEL);
     const space = world.viewportSpaceOf(window)!;
 
     expect(added.map(actor => actor.id)).toEqual(['a', 'b', 'c']);
@@ -184,10 +187,10 @@ describe('loading into a Viewport', () => {
     // The level's positions are the level's, whatever the window's.
     expect(added[1].get(PositionProperty)).toEqual(new Vector(320, 160));
     expect(space.bounds).toEqual(new Vector(640, 320));
-    expect(world.mapBounds(added[0])).toEqual(new Vector(640, 320));
+    expect(world.sceneBounds(added[0])).toEqual(new Vector(640, 320));
     // …which is what is asked with nothing in hand: the World's.
-    expect(world.mapBounds()).toEqual(new Vector(640, 320));
-    // AND NOT FOLLOWING ANYTHING, which a map no longer says. Its camera is at
+    expect(world.sceneBounds()).toEqual(new Vector(640, 320));
+    // AND NOT FOLLOWING ANYTHING, which a scene no longer says. Its camera is at
     // the middle of its own window, where a load puts it and where the
     // Viewport's `scroll` of zero keeps it (specs/SPACE_CAMERAS_PLAN.md).
     expect(space.camera!.position).toEqual(new Vector(50, 40));
@@ -197,57 +200,57 @@ describe('loading into a Viewport', () => {
   it('replaces what the World held, and can be emptied', () => {
     const world = makeWorld();
     placeWindow(world);
-    world.loadWorldMap(LEVEL);
-    world.loadWorldMap({actors: [{type: 'actors/coin', id: 'd'}]});
+    world.loadWorldScene(LEVEL);
+    world.loadWorldScene({actors: [{type: 'actors/coin', id: 'd'}]});
     expect([...world.actors].map(actor => actor.id)).toEqual(['win', 'd']);
 
-    world.loadWorldMap({actors: []});
+    world.loadWorldScene({actors: []});
     expect([...world.actors].map(actor => actor.id)).toEqual(['win']);
   });
 
-  it('loads by the key a map was registered under, or by its file name', () => {
+  it('loads by the key a scene was registered under, or by its file name', () => {
     const world = makeWorld();
     placeWindow(world);
-    world.defineMap('maps/levelOne', LEVEL);
+    world.defineScene('scenes/levelOne', LEVEL);
 
-    expect(world.loadWorldMap('maps/levelOne')).toHaveLength(3);
-    expect(world.loadWorldMap('levelOne')).toHaveLength(3);
-    expect(world.loadWorldMap('Level One')).toHaveLength(3);
+    expect(world.loadWorldScene('scenes/levelOne')).toHaveLength(3);
+    expect(world.loadWorldScene('levelOne')).toHaveLength(3);
+    expect(world.loadWorldScene('Level One')).toHaveLength(3);
   });
 
-  it('loads by the id a map was registered under, or by what it is called', () => {
+  it('loads by the id a scene was registered under, or by what it is called', () => {
     const world = makeWorld();
     placeWindow(world);
-    world.defineMap('f1a2b3c4d5e6f', LEVEL, 'Level Two');
-    world.defineMap('f000000000001', {actors: []}, 'The Cave');
+    world.defineScene('f1a2b3c4d5e6f', LEVEL, 'Level Two');
+    world.defineScene('f000000000001', {actors: []}, 'The Cave');
 
-    expect(world.loadWorldMap('f1a2b3c4d5e6f')).toHaveLength(3);
-    expect(world.loadWorldMap('level two')).toHaveLength(3);
-    expect(world.loadWorldMap('LevelTwo')).toHaveLength(3);
-    expect(() => world.loadWorldMap('Level Three')).toThrow(
-      'There is no map called “Level Three”. The maps are “Level Two”, “The Cave”.',
+    expect(world.loadWorldScene('f1a2b3c4d5e6f')).toHaveLength(3);
+    expect(world.loadWorldScene('level two')).toHaveLength(3);
+    expect(world.loadWorldScene('LevelTwo')).toHaveLength(3);
+    expect(() => world.loadWorldScene('Level Three')).toThrow(
+      'There is no scene called “Level Three”. The scenes are “Level Two”, “The Cave”.',
     );
   });
 
-  it('stops at a name no map has, and leaves the World as it was', () => {
+  it('stops at a name no scene has, and leaves the World as it was', () => {
     const world = makeWorld();
     placeWindow(world);
-    world.defineMap('maps/level1', LEVEL);
-    world.loadWorldMap('maps/level1');
+    world.defineScene('scenes/level1', LEVEL);
+    world.loadWorldScene('scenes/level1');
 
-    expect(() => world.loadWorldMap('maps/missing')).toThrow(
-      'There is no map called “maps/missing”. The maps are “level1”.',
+    expect(() => world.loadWorldScene('scenes/missing')).toThrow(
+      'There is no scene called “scenes/missing”. The scenes are “level1”.',
     );
     expect([...world.actors]).toHaveLength(4);
   });
 
-  it('loads the map the World starts with, by path, before the screen', () => {
-    // What a Main Screen's module does: the World's map, then the screen's
+  it('loads the scene the World starts with, by path, before the screen', () => {
+    // What a Main Screen's module does: the World's scene, then the screen's
     // placements, so a Viewport placed after it shows it at once
     // (specs/ONE_WORLD_PLAN.md).
     const world = makeWorld();
-    world.defineMap('maps/level1', LEVEL);
-    world.loadWorldMap('maps/level1');
+    world.defineScene('scenes/level1', LEVEL);
+    world.loadWorldScene('scenes/level1');
     const window = placeWindow(world);
     expect([...world.actors].map(actor => actor.id)).toEqual([
       'a',
@@ -258,11 +261,11 @@ describe('loading into a Viewport', () => {
     expect(world.viewportSpaceOf(window)!.bounds).toEqual(new Vector(640, 320));
   });
 
-  it('is sized by its map and the screen’s window, not a Viewport placed in it', () => {
-    // A Viewport in the map took the World's size while the map loaded, so
+  it('is sized by its scene and the screen’s window, not a Viewport placed in it', () => {
+    // A Viewport in the scene took the World's size while the scene loaded, so
     // every edge rule fenced the level into the inset's corner.
     const world = makeWorld();
-    world.loadWorldMap({
+    world.loadWorldScene({
       ...LEVEL,
       actors: [
         ...LEVEL.actors,
@@ -277,7 +280,7 @@ describe('loading into a Viewport', () => {
     world.tick(0);
     const coin = [...world.actors].find(actor => actor.id === 'a')!;
 
-    expect(world.mapBounds()).toEqual(new Vector(640, 320));
+    expect(world.sceneBounds()).toEqual(new Vector(640, 320));
     expect(world.viewportSpaceOf(window)!.bounds).toEqual(new Vector(640, 320));
     expect(world.viewSize(coin)).toEqual(new Vector(100, 80));
   });
@@ -294,7 +297,7 @@ describe('loading into a Viewport', () => {
   it('stays when the Viewport goes, which was a window onto it', () => {
     const world = makeWorld();
     const window = placeWindow(world);
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
 
     world.removeActor(window);
 
@@ -302,17 +305,17 @@ describe('loading into a Viewport', () => {
     expect(world.spaces).toHaveLength(0);
   });
 
-  it('is one World for every Viewport, so a second shows the first’s map', () => {
+  it('is one World for every Viewport, so a second shows the first’s scene', () => {
     const world = makeWorld();
     const window = placeWindow(world);
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
     const second = world.addActor(Window.instantiate('mini', 'actors/window'));
     world.tick(0);
 
     expect(levelOf(world, second)).toBe(levelOf(world, window));
     expect(world.viewportSpaceOf(second)!.bounds).toEqual(new Vector(640, 320));
-    // …and a map given to either replaces the World's.
-    world.loadWorldMap({actors: [{type: 'actors/coin', id: 'd'}]});
+    // …and a scene given to either replaces the World's.
+    world.loadWorldScene({actors: [{type: 'actors/coin', id: 'd'}]});
     expect(
       [...world.actors].filter(actor => actor.type === 'actors/coin'),
     ).toHaveLength(1);
@@ -323,10 +326,10 @@ describe('the actor in hand', () => {
   it('is the handler’s subject: a spawn lands in its space', () => {
     const world = makeWorld();
     const window = placeWindow(world);
-    const [inside] = world.loadWorldMap(LEVEL);
+    const [inside] = world.loadWorldScene(LEVEL);
     inside.on(Ping, (w, actor) => {
       w.addActor(Coin, 'spawned');
-      expect(w.mapBounds()).toEqual(new Vector(640, 320));
+      expect(w.sceneBounds()).toEqual(new Vector(640, 320));
       expect(w.actorInHand()).toBe(actor);
     });
 
@@ -341,29 +344,29 @@ describe('the actor in hand', () => {
   it('is the loop’s actor and the predicate’s candidate', () => {
     const world = makeWorld();
     placeWindow(world);
-    const [inside] = world.loadWorldMap(LEVEL);
+    const [inside] = world.loadWorldScene(LEVEL);
     const outside = onScreen(world, 'out');
     const seen: string[] = [];
 
     each([inside, outside], actor => {
-      seen.push(`${actor.id}:${world.mapBounds().x}`);
+      seen.push(`${actor.id}:${world.sceneBounds().x}`);
     });
     const wide = [
-      ...filtered([inside, outside], () => world.mapBounds().x > 400),
+      ...filtered([inside, outside], () => world.sceneBounds().x > 400),
     ];
 
     expect(seen).toEqual(['a:640', 'out:320']);
     expect(wide).toEqual([inside]);
     world.enter(outside);
-    expect(world.mapBounds().x).toBe(320);
+    expect(world.sceneBounds().x).toBe(320);
     world.leave();
-    expect(world.mapBounds().x).toBe(640);
+    expect(world.sceneBounds().x).toBe(640);
   });
 
   it('keeps a near query inside one space', () => {
     const world = makeWorld();
     placeWindow(world);
-    const [a] = world.loadWorldMap(LEVEL);
+    const [a] = world.loadWorldScene(LEVEL);
     // A screen coin at the same coordinates as the level's `a`.
     const twin = onScreen(world, 'twin', new Vector(48, 48));
 
@@ -385,7 +388,7 @@ describe('the mouse, through a Viewport', () => {
     const world = makeWorld([{id: 'back', depth: 2}, {id: 'main'}]);
     const window = placeWindow(world);
     window.set(PositionProperty, new Vector(200, 160)); // corner at (150, 120)
-    const [a] = world.loadWorldMap(LEVEL);
+    const [a] = world.loadWorldScene(LEVEL);
     world.setViewportCamera(window, {position: new Vector(320, 160)});
     world.setPointer({x: 160, y: 130}, []); // 40 left, 30 up from the middle
 
@@ -398,7 +401,7 @@ describe('the mouse, through a Viewport', () => {
     const world = makeWorld();
     const window = placeWindow(world);
     window.set(PositionProperty, new Vector(200, 160)); // corner at (150, 120)
-    const [a] = world.loadWorldMap(LEVEL);
+    const [a] = world.loadWorldScene(LEVEL);
     world.setViewportCamera(window, {position: new Vector(320, 160)});
     world.setPointer({x: 160, y: 130}, []); // 10 in from the corner
     const screenCoin = onScreen(world, 'screen');
@@ -420,7 +423,7 @@ describe('the mouse, through a Viewport', () => {
     const world = makeWorld();
     const window = placeWindow(world);
     window.set(PositionProperty, new Vector(200, 160)); // corner at (150, 120)
-    const [a] = world.loadWorldMap(LEVEL);
+    const [a] = world.loadWorldScene(LEVEL);
     const mini = world.addActor(Window.instantiate('mini', 'actors/window'));
     mini.set(PositionProperty, new Vector(60, 50)); // corner at (10, 10)
     world.tick(0);
@@ -438,7 +441,7 @@ describe('the mouse, through a Viewport', () => {
     const window = placeWindow(world);
     window.set(PositionProperty, new Vector(200, 160));
     window.set(ScaleProperty, new Vector(2, 2)); // 200x160 on screen
-    const [a] = world.loadWorldMap(LEVEL);
+    const [a] = world.loadWorldScene(LEVEL);
     expect(world.viewSize(a)).toEqual(new Vector(200, 160));
   });
 });
@@ -460,11 +463,11 @@ describe('a camera’s zoom', () => {
     expect(world.viewSize(camera)).toEqual(new Vector(50, 40));
   });
 
-  it('maps the pointer through it', () => {
+  it('scenes the pointer through it', () => {
     const world = makeWorld();
     const window = placeWindow(world);
     window.set(PositionProperty, new Vector(200, 160)); // corner at (150, 120)
-    const [a] = world.loadWorldMap(LEVEL);
+    const [a] = world.loadWorldScene(LEVEL);
     world.setViewportCamera(window, {position: new Vector(320, 160), zoom: 2});
     world.setPointer({x: 160, y: 130}, []); // 10 in from the corner
 
@@ -510,11 +513,11 @@ describe('a camera’s rotation', () => {
     expect(world.spaceSnapshot()[0].camera.rotation).toBe(45);
   });
 
-  it('maps the pointer through it', () => {
+  it('scenes the pointer through it', () => {
     const world = makeWorld();
     const window = placeWindow(world);
     window.set(PositionProperty, new Vector(200, 160));
-    const [a] = world.loadWorldMap(LEVEL);
+    const [a] = world.loadWorldScene(LEVEL);
     world.setViewportCamera(window, {
       position: new Vector(320, 160),
       rotation: 90,
@@ -539,7 +542,7 @@ describe('what the driver is told', () => {
     const world = makeWorld();
     const window = placeWindow(world);
     window.set(PositionProperty, new Vector(200, 160));
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
     onScreen(world, 'root');
 
     const spaces = world
@@ -554,7 +557,7 @@ describe('what the driver is told', () => {
     ]);
     expect(world.spaceSnapshot()).toEqual([
       {
-        // The World first, which nobody owns: its layers are the map's, and
+        // The World first, which nobody owns: its layers are the scene's, and
         // its camera and view are the first Viewport's.
         id: 'world',
         owner: '',
@@ -563,7 +566,7 @@ describe('what the driver is told', () => {
         view: {x: 100, y: 80},
         bounds: {x: 640, y: 320},
         clearColor: undefined,
-        // A map that names no layers has the one every world has.
+        // A scene that names no layers has the one every world has.
         layers: [expect.objectContaining({id: 'main'})],
       },
       {
@@ -571,7 +574,7 @@ describe('what the driver is told', () => {
         owner: 'win',
         // A window onto the World, with no layers of its own.
         mirrors: 'world',
-        // The middle of the window: a load leaves the camera there, and a map
+        // The middle of the window: a load leaves the camera there, and a scene
         // no longer says to follow anything (specs/SPACE_CAMERAS_PLAN.md).
         camera: {x: 50, y: 40, zoom: 1, rotation: 0},
         view: {x: 100, y: 80},
@@ -583,12 +586,12 @@ describe('what the driver is told', () => {
   });
 });
 
-describe('the World’s layers, and a map’s say in them', () => {
-  // The layers are the World's: declared once, the same for every map. A map
+describe('the World’s layers, and a scene’s say in them', () => {
+  // The layers are the World's: declared once, the same for every scene. A scene
   // says only what each looks like while it is loaded
   // (specs/WORLD_LAYERS_PLAN.md).
   const WORLD_LAYERS = [{id: 'sky', depth: 4}, {id: 'main'}, {id: 'fog'}];
-  const LAYERED: WorldMap = {
+  const LAYERED: WorldScene = {
     size: {width: 20, height: 10},
     tile: {width: 32, height: 32},
     layers: [
@@ -606,14 +609,14 @@ describe('the World’s layers, and a map’s say in them', () => {
     ],
   };
 
-  it('are the World’s, with the loaded map’s backgrounds', () => {
+  it('are the World’s, with the loaded scene’s backgrounds', () => {
     const world = makeWorld(WORLD_LAYERS);
     placeWindow(world);
-    const [far, near, brought] = world.loadWorldMap(LAYERED);
+    const [far, near, brought] = world.loadWorldScene(LAYERED);
 
     expect(far.layer).toBe('sky');
     expect(near.layer).toBe('main');
-    // A layer the World was not described with is made, in front: a map
+    // A layer the World was not described with is made, in front: a scene
     // brought from another project brings its layers.
     expect(brought.layer).toBe('mist');
     const depths = world
@@ -648,7 +651,7 @@ describe('the World’s layers, and a map’s say in them', () => {
   it('put the default at the back of a World that does not place it', () => {
     const world = makeWorld([{id: 'front'}]);
     placeWindow(world);
-    world.loadWorldMap({actors: []});
+    world.loadWorldScene({actors: []});
     expect(world.spaceSnapshot()[0].layers.map(layer => layer.id)).toEqual([
       'main',
       'front',
@@ -656,7 +659,7 @@ describe('the World’s layers, and a map’s say in them', () => {
   });
 
   it('are not the screen’s when loaded onto it, which is flat', () => {
-    // The screen has one layer, so a map loaded onto it adds none, and every
+    // The screen has one layer, so a scene loaded onto it adds none, and every
     // placement lands on that one (specs/ONE_WORLD_PLAN.md).
     const world = new WorldBuilder({id: 'w', name: 'W'}).getWorld();
     world.define('actors/coin', Coin);
@@ -669,12 +672,12 @@ describe('the World’s layers, and a map’s say in them', () => {
     ]);
   });
 
-  it('stay when another map replaces the first, which brings its own backgrounds and drops the effects', () => {
+  it('stay when another scene replaces the first, which brings its own backgrounds and drops the effects', () => {
     const world = makeWorld(WORLD_LAYERS);
     placeWindow(world);
-    world.loadWorldMap(LAYERED);
+    world.loadWorldScene(LAYERED);
     world.addLayerEffect('effects/blur', {} as never, undefined, 'fog');
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
     const layers = world.spaceSnapshot()[0].layers;
     expect(layers.map(layer => layer.id)).toEqual(['sky', 'main', 'fog']);
     expect(layers.map(layer => layer.background.sprite)).toEqual([
@@ -750,20 +753,20 @@ describe('what a camera step is told about its space', () => {
   // A CAMERA STEP RUNS WITH ITS CAMERA IN HAND — `world.enter(camera)`, from
   // the loop a camera-scoped trait step generates — and what the world is asked
   // without a subject is answered for the space the thing in hand is in. So a
-  // camera that does not know its space is a camera whose `Confined to the Map`
-  // would clamp against the wrong map (specs/SPACE_CAMERAS_PLAN.md).
+  // camera that does not know its space is a camera whose `Confined to the Scene`
+  // would clamp against the wrong scene (specs/SPACE_CAMERAS_PLAN.md).
 
   it('answers with the space’s bounds, not the world’s', () => {
     const world = makeWorld();
     const win = placeWindow(world);
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
 
     const space = world.viewportSpaceOf(win)!;
     const camera = space.camera!;
     // The level is 20 by 10 tiles of 32 — the World grew to fit it — where
     // the screen, which the world's own camera looks at, is the default.
-    expect(world.mapBounds(camera)).toEqual(new Vector(640, 320));
-    expect(world.mapBounds(world.camera())).toEqual(new Vector(320, 320));
+    expect(world.sceneBounds(camera)).toEqual(new Vector(640, 320));
+    expect(world.sceneBounds(world.camera())).toEqual(new Vector(320, 320));
   });
 
   it('answers with the Viewport’s window, not the world’s view', () => {
@@ -780,10 +783,10 @@ describe('what a camera step is told about its space', () => {
     // that names none — so the world's cameras behave as they always have.
     const world = makeWorld();
     placeWindow(world);
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
     const own = world.camera();
     expect(own.space).toBeUndefined();
-    expect(world.mapBounds(own)).toEqual(new Vector(320, 320));
+    expect(world.sceneBounds(own)).toEqual(new Vector(320, 320));
     expect(world.viewSize(own)).toEqual(new Vector(320, 320));
   });
 
@@ -814,17 +817,17 @@ describe('a camera trait, on a Viewport’s camera', () => {
   });
 
   it('asks the world about the World while it runs', () => {
-    // A step that asks `map size` with no subject gets the World's bounds and
-    // the Viewport's window, which is what `Confined to the Map` needs.
+    // A step that asks `scene size` with no subject gets the World's bounds and
+    // the Viewport's window, which is what `Confined to the Scene` needs.
     const world = makeWorld();
     const win = placeWindow(world);
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
     world.setViewportCamera(win, {traits: [AimsAtTheCorner]});
     aimed.clear();
 
     world.tick(0);
     expect(aimed.get('win:main')).toEqual({
-      map: new Vector(640, 320),
+      scene: new Vector(640, 320),
       view: new Vector(100, 80),
     });
   });
@@ -833,7 +836,7 @@ describe('a camera trait, on a Viewport’s camera', () => {
     const world = makeWorld();
     const win = placeWindow(world);
     const mini = world.addActor(Window.instantiate('mini', 'actors/window'));
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
     world.setViewportCamera(win, {traits: [AimsAtTheCorner]});
     world.setViewportCamera(mini, {traits: [AimsAtTheCorner]});
     aimed.clear();
@@ -849,12 +852,12 @@ describe('what the engine does to a camera a trait has aimed', () => {
     // writes over it at the end of the tick (specs/SPACE_CAMERAS_PLAN.md).
     const world = makeWorld();
     const win = placeWindow(world);
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
     world.setViewportCamera(win, {traits: [AimsAtTheCorner]});
 
     world.tick(0);
     // EXACTLY WHERE THE STEP PUT IT, and not clamped: this trait does not
-    // elect `Confined to the Map`, so nothing confines it.
+    // elect `Confined to the Scene`, so nothing confines it.
     expect(world.cameraOf(win)!.position).toEqual(new Vector(0, 0));
   });
 });
@@ -868,7 +871,7 @@ describe('following, from a camera in a Viewport', () => {
     const world = makeWorld();
     onScreen(world, 'rc', new Vector(11, 12));
     const win = placeWindow(world);
-    const [held] = world.loadWorldMap({
+    const [held] = world.loadWorldScene({
       actors: [
         {
           type: 'actors/coin',
@@ -900,7 +903,7 @@ describe('following, from a camera in a Viewport', () => {
 describe('`in this space`', () => {
   it('leaves out an actor a value still holds after it was removed', () => {
     const world = makeWorld();
-    const [a, b] = world.loadWorldMap(LEVEL);
+    const [a, b] = world.loadWorldScene(LEVEL);
     const held = [a, b];
     const here = () =>
       world.withActor(b, () => [...inThisSpace(world, held)].length);
@@ -910,22 +913,22 @@ describe('`in this space`', () => {
   });
 });
 
-describe('when a Viewport shows a map', () => {
+describe('when a Viewport shows a scene', () => {
   // THE MOMENT ITS CAMERA CAN BE AIMED. `set actor to follow` in `on create`
-  // runs before the map has loaded and stores a snapshot, so it freezes to the
-  // root's Pilots or to nobody. This is the hat for the moment the map lands
+  // runs before the scene has loaded and stores a snapshot, so it freezes to the
+  // root's Pilots or to nobody. This is the hat for the moment the scene lands
   // (specs/SPACE_CAMERAS_PLAN.md, step 12).
 
   it('is raised for a load by value, once the actors are there', () => {
     const world = makeWorld();
     const win = placeWindow(world);
     const heard: Array<{value: unknown; coins: number}> = [];
-    win.on(ViewportShowsMapEvent, (w, actor, value) => {
+    win.on(ViewportShowsSceneEvent, (w, actor, value) => {
       const camera = w.viewportSpaceOf(actor)!.camera!;
       heard.push({
         value,
         // Asked with the Viewport's camera in hand, as a camera step would: the
-        // map's actors are in its space by the time this runs.
+        // scene's actors are in its space by the time this runs.
         coins: w.withActor(
           camera,
           () => [...inThisSpace(w, w.actors.ofType('actors/coin'))].length,
@@ -933,7 +936,7 @@ describe('when a Viewport shows a map', () => {
       });
     });
 
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
     expect(heard).toEqual([]);
     world.tick(0);
     expect(heard).toEqual([{value: '', coins: 3}]);
@@ -945,11 +948,11 @@ describe('when a Viewport shows a map', () => {
     const world = makeWorld();
     const win = placeWindow(world);
     let added: Actor | undefined;
-    win.on(ViewportShowsMapEvent, w => {
+    win.on(ViewportShowsSceneEvent, w => {
       added = w.addActor(Coin.instantiate('here', 'actors/coin'));
     });
 
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
     world.tick(0);
     expect(added!.space).toBe(levelOf(world, win));
   });
@@ -957,42 +960,42 @@ describe('when a Viewport shows a map', () => {
   it('is raised for a load by path, carrying the path', () => {
     const world = makeWorld();
     const win = placeWindow(world);
-    world.defineMap('maps/level1', LEVEL);
+    world.defineScene('scenes/level1', LEVEL);
     const values: unknown[] = [];
-    win.on(ViewportShowsMapEvent, (_w, _actor, value) => values.push(value));
+    win.on(ViewportShowsSceneEvent, (_w, _actor, value) => values.push(value));
 
-    world.loadWorldMap('maps/level1');
+    world.loadWorldScene('scenes/level1');
     world.tick(0);
-    expect(values).toEqual(['maps/level1']);
+    expect(values).toEqual(['scenes/level1']);
   });
 
-  it('is raised for a Viewport placed after the World has its map', () => {
+  it('is raised for a Viewport placed after the World has its scene', () => {
     // So it means the same whichever came first: a Main Screen's module
-    // loads the World's map before it places the screen.
+    // loads the World's scene before it places the screen.
     const world = makeWorld();
-    world.defineMap('maps/level1', LEVEL);
-    world.loadWorldMap('maps/level1');
+    world.defineScene('scenes/level1', LEVEL);
+    world.loadWorldScene('scenes/level1');
     const values: unknown[] = [];
     const win = placeWindow(world);
-    win.on(ViewportShowsMapEvent, (_w, _actor, value) => values.push(value));
+    win.on(ViewportShowsSceneEvent, (_w, _actor, value) => values.push(value));
     world.tick(0);
-    expect(values).toEqual(['maps/level1']);
+    expect(values).toEqual(['scenes/level1']);
   });
 
-  it('is not raised for a path that names no map', () => {
+  it('is not raised for a path that names no scene', () => {
     const world = makeWorld();
     const win = placeWindow(world);
     const values: unknown[] = [];
-    win.on(ViewportShowsMapEvent, (_w, _actor, value) => values.push(value));
+    win.on(ViewportShowsSceneEvent, (_w, _actor, value) => values.push(value));
 
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
     world.tick(0);
-    expect(() => world.loadWorldMap('maps/missing')).toThrow();
+    expect(() => world.loadWorldScene('scenes/missing')).toThrow();
     world.tick(0);
     expect(values).toEqual(['']);
   });
 
-  it('lets a handler aim the camera at what the map brought', () => {
+  it('lets a handler aim the camera at what the scene brought', () => {
     // The Jetpack setup: the same level in the main world and in a Viewport,
     // and the Viewport told to follow a coin. In `on create` the snapshot is
     // the screen's coin; here it is the World's.
@@ -1000,9 +1003,9 @@ describe('when a Viewport shows a map', () => {
     onScreen(world, 'rc', new Vector(11, 12));
     const win = placeWindow(world);
     world.setViewportCamera(win, {traits: [FollowsACoin]});
-    win.on(ViewportShowsMapEvent, () => undefined);
+    win.on(ViewportShowsSceneEvent, () => undefined);
 
-    world.loadWorldMap(LEVEL);
+    world.loadWorldScene(LEVEL);
     world.tick(0);
     const held = [...world.actors].find(actor => actor.id === 'a')!;
     expect(world.viewportSpaceOf(win)!.camera!.position).toEqual(
@@ -1028,20 +1031,20 @@ describe('what a world block acts on', () => {
   it('is an actor’s space and layer while it is in hand', () => {
     const world = makeWorld();
     const window = placeWindow(world);
-    const [inside] = world.loadWorldMap(LEVEL);
+    const [inside] = world.loadWorldScene(LEVEL);
     const here = world.withActor(inside, () => world.here());
     expect(here.space).toBe(levelOf(world, window));
     expect(here.layer).toBe(inside.layer);
   });
 
-  it('is the World while a map loaded into it runs its script', () => {
-    // Nothing is in hand while a map's script runs, and it used to be in the
-    // root for that reason even when the map was a Viewport's. What it spawns
-    // lands beside what the map placed.
+  it('is the World while a scene loaded into it runs its script', () => {
+    // Nothing is in hand while a scene's script runs, and it used to be in the
+    // root for that reason even when the scene was a Viewport's. What it spawns
+    // lands beside what the scene placed.
     const world = makeWorld();
     placeWindow(world);
     const seen: {here?: string; inHand?: unknown; spawned?: string} = {};
-    world.loadWorldMap({
+    world.loadWorldScene({
       ...LEVEL,
       script: (running, _placed, load) => {
         seen.here = running.here().space.id;
@@ -1060,7 +1063,7 @@ describe('what a world block acts on', () => {
     expect(world.here().space.id).toBe('world');
   });
 
-  it('is the screen while a map loaded onto it runs its script', () => {
+  it('is the screen while a scene loaded onto it runs its script', () => {
     const world = makeWorld();
     let here = '';
     world.loadScreen({
@@ -1079,15 +1082,15 @@ describe('world blocks act on the World', () => {
   // the calls its own module makes (`setScreenBackground` and the rest).
 
   /** A level in a World of two layers, with a coin on the front one. */
-  const LAYERED: WorldMap = {
+  const LAYERED: WorldScene = {
     ...LEVEL,
     actors: [{...LEVEL.actors[0], layer: 'front'}],
   };
 
-  const loaded = (script?: WorldMap['script']) => {
+  const loaded = (script?: WorldScene['script']) => {
     const world = makeWorld([{id: 'main'}, {id: 'front'}]);
     const window = placeWindow(world);
-    const [coin] = world.loadWorldMap({...LAYERED, script});
+    const [coin] = world.loadWorldScene({...LAYERED, script});
     return {world, window, coin, space: levelOf(world, window)};
   };
 
@@ -1135,18 +1138,18 @@ describe('world blocks act on the World', () => {
   });
 
   it('sizes the level, not the screen', () => {
-    const {world, space} = loaded(running => running.setMapSize(30, 12));
+    const {world, space} = loaded(running => running.setSceneSize(30, 12));
     expect(space.bounds).toEqual(new Vector(30 * 32, 12 * 32));
-    expect(world.mapBounds(world.camera())).not.toEqual(space.bounds);
+    expect(world.sceneBounds(world.camera())).not.toEqual(space.bounds);
   });
 
-  it('replaces the World’s map from code in it, and leaves the screen', () => {
-    // A level change, a restart and the overworld are all `load map` from
+  it('replaces the World’s scene from code in it, and leaves the screen', () => {
+    // A level change, a restart and the overworld are all `load scene` from
     // the level (specs/ONE_WORLD_PLAN.md).
     const {world, coin, space} = loaded();
     const before = world.spaceOf(world.camera()).loads.length;
     const [door] = world.withActor(coin, () =>
-      world.loadMap({actors: [{type: 'actors/coin', id: 'door'}]}),
+      world.loadScene({actors: [{type: 'actors/coin', id: 'door'}]}),
     );
     expect(world.spaceOf(door)).toBe(space);
     expect(space.loads).toHaveLength(1);
@@ -1155,15 +1158,15 @@ describe('world blocks act on the World', () => {
   });
 });
 
-describe('a Viewport placed by a map', () => {
+describe('a Viewport placed by a scene', () => {
   it('has its camera set up from the first frame, on the level', () => {
-    // The World's map is loaded before the screen is, so a camera the
+    // The World's scene is loaded before the screen is, so a camera the
     // screen's script declares can be aimed at what the level holds; and the
     // camera it names is the one it looks through before any tick
-    // (specs/SCREEN_MAP_PLAN.md, step three; specs/ONE_WORLD_PLAN.md).
+    // (specs/SCREEN_SCENE_PLAN.md, step three; specs/ONE_WORLD_PLAN.md).
     const world = makeWorld();
-    world.defineMap('maps/level', LEVEL);
-    world.loadWorldMap('maps/level');
+    world.defineScene('scenes/level', LEVEL);
+    world.loadWorldScene('scenes/level');
     const order: string[] = [];
     world.loadScreen({
       actors: [{type: 'actors/window', id: 'win'}],

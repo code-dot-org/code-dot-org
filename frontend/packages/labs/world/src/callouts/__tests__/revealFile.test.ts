@@ -47,7 +47,7 @@ describe('fileToReveal', () => {
       folders: {
         ...SOURCE.folders,
         '3': {id: '3', name: 'screens', parentId: '0'},
-        '4': {id: '4', name: 'maps', parentId: '0'},
+        '4': {id: '4', name: 'scenes', parentId: '0'},
       },
       files: {
         ...SOURCE.files,
@@ -60,8 +60,8 @@ describe('fileToReveal', () => {
         },
         e: {
           id: 'e',
-          name: 'main.map',
-          language: 'map',
+          name: 'main.scene',
+          language: 'scene',
           contents: '{}',
           folderId: '4',
         },
@@ -72,7 +72,7 @@ describe('fileToReveal', () => {
   });
 
   it('takes the Main Screen for the level when it is the level', () => {
-    // adventure/rooms: a window onto a room, with no map of its own.
+    // adventure/rooms: a window onto a room, with no scene of its own.
     const rooms: MultiFileSource = {
       ...SOURCE,
       folders: {

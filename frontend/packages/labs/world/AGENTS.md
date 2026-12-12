@@ -367,11 +367,11 @@ socket on a _value_ block is the exception: it fails at LOAD with "An error
 occurred while loading the lab", and the reason is only in the page console.
 
 **A world that arranges its own actors has no size unless it says so.**
-`load map` learns the bounds from the document; a `create in map` world has no
+`load scene` learns the bounds from the document; a `create in scene` world has no
 document, so it stays one screen, and `Camera Confined` then clamps the view to
 the single place it fits — a camera that looks correctly wired and never moves,
-with nothing in any console. Add `set size of map to x N y M tiles`
-(`world_set_map_size`, see `src/blockly/fields/mapGridSize.ts`).
+with nothing in any console. Add `set size of scene to x N y M tiles`
+(`world_set_scene_size`, see `src/blockly/fields/sceneGridSize.ts`).
 
 **Motion is in units per second, and one unit is 100px**
 (`PIXELS_PER_UNIT`, `src/engine/core/units.ts`). Nothing is per-frame and none

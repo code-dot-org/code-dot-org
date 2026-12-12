@@ -7,7 +7,7 @@
 //
 //   the ship      Arrow Drive — left and right TURN, up thrusts along the way
 //                 it is facing, and there is no friction, so it drifts. Screen
-//                 Wrap on both axes, which is what makes a small map a whole
+//                 Wrap on both axes, which is what makes a small scene a whole
 //                 world.
 //   the zapper    two blocks, and the pairing is the rule's whole design:
 //                 pressing space ASKS (`make ⟨this actor⟩ zap`) and the
@@ -292,7 +292,7 @@ const meteorAt = (column: number, row: number, index: number) => ({
   },
 });
 
-// A ring around the middle, where the ship starts. Six rocks on a 10 x 10 map
+// A ring around the middle, where the ship starts. Six rocks on a 10 x 10 scene
 // is busy without being a wall.
 export const RING: Array<[number, number]> = [
   [1, 1],
@@ -304,9 +304,9 @@ export const RING: Array<[number, number]> = [
 ];
 
 /** The level: the ship in the middle, and the ring of rocks round it. */
-const METEORS_MAP = JSON.stringify(
+const METEORS_SCENE = JSON.stringify(
   {
-    type: 'map',
+    type: 'scene',
     size: {width: VIEWPORT_TILES, height: VIEWPORT_TILES},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
     actors: [
@@ -385,7 +385,7 @@ export const METEORS_SPEC: ProjectSpec = {
     'actors',
     'sprites',
     'backgrounds',
-    'maps',
+    'scenes',
     'effects',
   ],
   files: {
@@ -398,10 +398,10 @@ export const METEORS_SPEC: ProjectSpec = {
       open: true,
     },
     level: {
-      name: 'main.map',
-      language: 'map',
-      contents: METEORS_MAP,
-      folderId: 'maps',
+      name: 'main.scene',
+      language: 'scene',
+      contents: METEORS_SCENE,
+      folderId: 'scenes',
     },
     ship: {
       name: 'ship.actor',

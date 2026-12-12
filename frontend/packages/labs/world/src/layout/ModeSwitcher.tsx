@@ -3,7 +3,7 @@
 //
 // A mode comes back as it was left: Screens to the screen last open, else
 // the Main Screen; any other to its page last open, else its picker, since
-// no map, actor, rule or effect is the one a learner must mean.
+// no scene, actor, rule or effect is the one a learner must mean.
 //
 // Before it, Back: to the page last left, as it was; disabled with none.
 
@@ -25,9 +25,9 @@ import {ActorSwitcher} from '../actors/switch/ActorSwitcher';
 import {EffectSwitcher} from '../effect/EffectSwitcher';
 import {useWorldSources} from '../files/useWorldSources';
 import {entryFileOf} from '../mainWorld';
-import {MapSwitcher} from '../mapEditor/PlaceSwitcher';
 import {RuleSwitcher} from '../rules/switch/RuleSwitcher';
 import {fileIdAt} from '../runtime/projectFiles';
+import {SceneSwitcher} from '../sceneEditor/PlaceSwitcher';
 
 import styles from './modeSwitcher.module.css';
 import type {Mode} from './trail';
@@ -35,7 +35,7 @@ import {useTrail} from './TrailContext';
 
 const MODES: ReadonlyArray<{mode: Mode; name: string; icon: string}> = [
   {mode: 'screens', name: 'Screens', icon: 'display'},
-  {mode: 'maps', name: 'Maps', icon: 'table-cells'},
+  {mode: 'scenes', name: 'Scenes', icon: 'table-cells'},
   {mode: 'actors', name: 'Actors', icon: 'user'},
   {mode: 'rules', name: 'Rules', icon: 'scroll'},
   {mode: 'effects', name: 'Effects', icon: 'wand-sparkles'},
@@ -43,7 +43,7 @@ const MODES: ReadonlyArray<{mode: Mode; name: string; icon: string}> = [
 
 /** Each mode's picker, but Screens', which is never needed: it has the entry. */
 const PICKERS = {
-  maps: MapSwitcher,
+  scenes: SceneSwitcher,
   actors: ActorSwitcher,
   rules: RuleSwitcher,
   effects: EffectSwitcher,

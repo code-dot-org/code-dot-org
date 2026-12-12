@@ -1,14 +1,14 @@
 // The numbers a world is measured in, told to the tutor once per turn.
 //
 // A model shown a workspace full of `set position x 208 y 112` has no way to
-// know what 208 means, so it asks — "how big is your map?", "what size are your
+// know what 208 means, so it asks — "how big is your scene?", "what size are your
 // tiles?" — which is a turn spent on something the lab already knows. Worse
 // than the wasted turn is the guess: 16 and 8 are the common tile sizes in the
 // world at large, and a model that assumes one of them places a wall a row and
 // a half from where the student wanted it.
 //
 // So the defaults are stated rather than presumed. Everything here is read from
-// the same constants the engine and the map editor read, so this cannot drift
+// the same constants the engine and the scene editor read, so this cannot drift
 // from the world it describes.
 
 import {
@@ -42,20 +42,20 @@ const ONE_SCREEN = {columns: VIEWPORT_TILES, rows: VIEWPORT_TILES};
 
 /**
  * The measurements section, or nothing if the project holds no Main Screen
- * and no map.
+ * and no scene.
  *
  * `files` is the project by path. The window is the Main Screen's size, and
- * each map is measured separately: a project may hold several, and they need
+ * each scene is measured separately: a project may hold several, and they need
  * not agree.
  */
 export const worldMeasurements = (
   files: Record<string, string>,
 ): string | undefined => {
   const screen = files['screens/main.screen'];
-  const maps = Object.keys(files)
-    .filter(path => path.endsWith('.map'))
+  const scenes = Object.keys(files)
+    .filter(path => path.endsWith('.scene'))
     .sort();
-  if (screen === undefined && !maps.length) {
+  if (screen === undefined && !scenes.length) {
     return undefined;
   }
   const view = sizeOf(screen);
@@ -70,7 +70,7 @@ export const worldMeasurements = (
         : `${tiles(ONE_SCREEN)} — ${VIEWPORT_WIDTH} x ${VIEWPORT_HEIGHT} ` +
           'pixels — since it says no other.'),
     '',
-    ...maps.map(path => {
+    ...scenes.map(path => {
       const size = sizeOf(files[path]);
       return size
         ? `- \`${path}\` is ${tiles(size)}, its \`size\`.`

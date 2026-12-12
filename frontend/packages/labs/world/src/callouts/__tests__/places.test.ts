@@ -16,19 +16,19 @@ describe('a place’s name', () => {
       place: 'screen.code',
       argument: undefined,
     });
-    expect(parsePlaceName('map.enhance:Hero')).toEqual({
-      place: 'map.enhance',
+    expect(parsePlaceName('scene.enhance:Hero')).toEqual({
+      place: 'scene.enhance',
       argument: 'Hero',
     });
     // A block type has no colon, but a drawer's name might.
     expect(parsePlaceName('toolbox.drawer:When: then').argument).toBe(
       'When: then',
     );
-    expect(parsePlaceName('map.enhance:').argument).toBeUndefined();
+    expect(parsePlaceName('scene.enhance:').argument).toBeUndefined();
   });
 
   it('means nothing when the lab has no such place', () => {
-    expect(placeNamed('map.teleporter')).toBeUndefined();
+    expect(placeNamed('scene.teleporter')).toBeUndefined();
     expect(placeNamed('')).toBeUndefined();
   });
 });
@@ -43,7 +43,7 @@ describe('every place', () => {
   });
 
   it('asks for the level before anything that is on it', () => {
-    for (const name of PLACE_NAMES.filter(each => each.startsWith('map.'))) {
+    for (const name of PLACE_NAMES.filter(each => each.startsWith('scene.'))) {
       expect(placeNamed(name)!.reveals[0], name).toEqual({
         kind: 'file',
         level: true,
@@ -52,7 +52,7 @@ describe('every place', () => {
   });
 
   it('carries its argument into what it asks for and what it says', () => {
-    const enhance = placeNamed('map.enhance:Ground')!;
+    const enhance = placeNamed('scene.enhance:Ground')!;
     expect(enhance.reveals).toContainEqual({
       kind: 'placement',
       named: 'Ground',
@@ -62,7 +62,7 @@ describe('every place', () => {
       {kind: 'toolbox', block: 'world_print'},
     ]);
     // A palette tile is marked per kind, since there are several.
-    expect(placeNamed('map.palette:Hero')!.mark).toBe('map.palette:Hero');
+    expect(placeNamed('scene.palette:Hero')!.mark).toBe('scene.palette:Hero');
   });
 
   it('has no mark when it is a block, which Blockly rings itself', () => {
@@ -104,10 +104,10 @@ describe('a place in another file', () => {
 describe('the names in a lesson’s instructions', () => {
   it('are read out of its markdown, in order', () => {
     const markdown =
-      'Press [Enhance Hero…](#clickable=map.enhance:Hero), then ' +
+      'Press [Enhance Hero…](#clickable=scene.enhance:Hero), then ' +
       '[Screen code](#clickable=screen.code). A [link](https://example.org) is not one.';
     expect(clickableNames(markdown)).toEqual([
-      'map.enhance:Hero',
+      'scene.enhance:Hero',
       'screen.code',
     ]);
   });

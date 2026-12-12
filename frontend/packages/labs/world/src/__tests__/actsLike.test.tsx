@@ -142,7 +142,7 @@ describe('an actor that acts like another', () => {
     // READ THROUGH `intrinsic size`, which is the observable end of a drawing
     // and the reason this matters beyond looks: a declared picture IS the
     // actor's size, so everything that asks how big it is — the click box, the
-    // collision box, "Stays in the Map" — reads it (`World.place`,
+    // collision box, "Stays in the Scene" — reads it (`World.place`,
     // specs/DRAWING.md). An actor that inherited no picture has no size
     // either.
     //

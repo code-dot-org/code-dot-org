@@ -1558,8 +1558,8 @@ describe('every demo world', () => {
     // not something to find by squinting at a strip.
     //
     // In VIEW space, via the same `viewOrigin` the recorder films through. A
-    // camera demo's map is deliberately wider than its frame — that is what
-    // there is to see — so "inside the frame" cannot mean "inside the map",
+    // camera demo's scene is deliberately wider than its frame — that is what
+    // there is to see — so "inside the frame" cannot mean "inside the scene",
     // and the scenery a camera pans away from is out of shot on purpose.
     const demo = RULE_DEMOS[id];
     const {world} = play(demo);
@@ -1770,7 +1770,7 @@ describe('what the newer demos show', () => {
     const where = (who: unknown) =>
       (who as {get(p: unknown): Vector}).get(PositionProperty);
 
-    // Half a box back from each edge, which is what "stays in the map" means
+    // Half a box back from each edge, which is what "stays in the scene" means
     // for a thing with a width (`rules/bounds` assumes 32 unmeasured).
     expect(where(cast.falling).x).toBeCloseTo(192 - 16, 0);
     expect(where(cast.falling).y).toBeCloseTo(128 - 16, 0);
@@ -1848,7 +1848,7 @@ describe('what the newer demos show', () => {
 
   it('input: a tap is a hop, and holding is no more than a tap', () => {
     // Five presses, one of them held for seven tenths of a second. If holding
-    // counted as pressing every frame the hopper would be off the map.
+    // counted as pressing every frame the hopper would be off the scene.
     const {cast} = play(RULE_DEMOS.input);
     const hopper = cast.hopper as {get(p: unknown): Vector};
 
@@ -1976,7 +1976,7 @@ describe('what the newer demos show', () => {
   // The camera family, checked the way the strips read: what a camera rule
   // does is entirely a fact about where the walker sits IN THE FRAME, so each
   // of these measures that and nothing else. The world positions are identical
-  // across all four — the same walker crossing the same map.
+  // across all four — the same walker crossing the same scene.
   const onScreen = (demo: RuleDemo) => {
     const {world, cast} = play(demo);
     const walker = cast.walker as {get(p: unknown): Vector};
@@ -1993,7 +1993,7 @@ describe('what the newer demos show', () => {
     const walker = cast.walker as {get(p: unknown): Vector};
     const view = viewOrigin(world);
 
-    // The camera left where it started — a twelve-tile map through six tiles.
+    // The camera left where it started — a twelve-tile scene through six tiles.
     expect(view.x).toBeGreaterThan(180);
     // …and the walker is still centered, which is what following MEANS.
     expect(walker.get(PositionProperty).x - view.x).toBeCloseTo(middle, 0);
@@ -2019,14 +2019,14 @@ describe('what the newer demos show', () => {
 
   it('cameraConfined: the view stops and the walker walks on', () => {
     // The one demo whose walker is meant to leave the middle for good. The
-    // camera runs out of map, so from then on every pixel the walker moves is
+    // camera runs out of scene, so from then on every pixel the walker moves is
     // a pixel further from center — but still inside the picture, or the strip
     // ends with its subject missing.
     const {world, cast} = play(RULE_DEMOS.cameraConfined);
     const walker = cast.walker as {get(p: unknown): Vector};
     const view = viewOrigin(world);
 
-    // Stopped with the frame's right edge on the map's: the frame is the
+    // Stopped with the frame's right edge on the scene's: the frame is the
     // camera's window (`demos/cameras`).
     expect(view.x + DEMO_SIZE.width).toBeCloseTo(12 * 32, 0);
     const past = walker.get(PositionProperty).x - view.x;
@@ -3187,7 +3187,7 @@ describe('Surfaces', () => {
     // The bug the level found. Written as "add the belt's speed to the
     // walker's", a belt worked for a walker with Arrow Keys — whose velocity
     // is wiped and rewritten every frame — and accelerated anything else off
-    // the map. A belt is a floor going somewhere, not a speed you have.
+    // the scene. A belt is a floor going somewhere, not a speed you have.
     const {world, walker} = standing([of('rules/surfaces', 'ConveysTrait')]);
     // At the left-hand end of the belt, which is four hundred wide about
     // x = 100. Half a second twice, so both halves are measured well inside
@@ -3505,9 +3505,9 @@ describe('Turning', () => {
     expect(heading(mover)).toBe(180);
   });
 
-  it('turns at the map’s edge, with no wall there at all', () => {
+  it('turns at the scene’s edge, with no wall there at all', () => {
     // The composition worth having, and neither rule was written for it:
-    // "Stays in the Map" puts a body back where it was, which is a body that
+    // "Stays in the Scene" puts a body back where it was, which is a body that
     // got nowhere, which is the fourth junction. So an enemy stays in the
     // room without the room needing walls.
     const world = new WorldBuilder({id: 'w', name: 'W'})
@@ -3529,7 +3529,7 @@ describe('Turning', () => {
       .instantiate('flier');
     world.addActor(flier);
 
-    // The map is one screen — 320 across — so a flier going right at a
+    // The scene is one screen — 320 across — so a flier going right at a
     // hundred pixels a second meets the edge in under two seconds.
     run(world, 3);
 

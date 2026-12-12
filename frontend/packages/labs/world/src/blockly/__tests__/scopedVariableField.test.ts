@@ -158,7 +158,7 @@ describe('a getter’s menu', () => {
   it('leaves out a name nothing in the file uses', () => {
     // THE BUG THIS WAS FOUND BY. Every block in the toolbox carries a default
     // name and Blockly makes the variable so the flyout can draw it, so the
-    // map is full of names before anything has been dragged out. A getter
+    // scene is full of names before anything has been dragged out. A getter
     // offering one reads a variable nothing ever sets.
     const ghost = workspace.getVariableMap().createVariable('amount', 'Number');
     const getter = workspace.newBlock(GETTER);

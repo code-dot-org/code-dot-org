@@ -290,8 +290,8 @@ describe('putting back what came back', () => {
 
 describe('what a record refuses to keep', () => {
   it('leaves out a field that points at another actor', () => {
-    // Across two runs there is nothing for it to point at: `loadMap` resolves
-    // a reference because both ends are in one map, and two runs are not.
+    // Across two runs there is nothing for it to point at: `loadScene` resolves
+    // a reference because both ends are in one scene, and two runs are not.
     const kind = new ActorBuilder({id: 'note', name: 'Note'}).isData();
     const text = kind.defineProperty('text', 'string', '');
     const friend = kind.defineProperty('friend', 'actor', undefined);

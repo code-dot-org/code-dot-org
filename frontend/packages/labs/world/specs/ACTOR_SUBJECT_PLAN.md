@@ -5,7 +5,7 @@ specs/OWN_SUBJECTS_PLAN.md.
 
 A handler in an actor's code is about that actor: `when this actor is
 damaged`. That holds in an actor file and in one placed actor's code on a
-map or a screen. Its subject is never a kind and never a property. A
+scene or a screen. Its subject is never a kind and never a property. A
 handler about any actor of a kind lives in a screen's own code, which is
 there to wire actors together.
 
@@ -38,7 +38,7 @@ own bar from its own code.
 - **Compiling.** A kind's hat in an actor file or a placement's code
   generates nothing (`domainBlocks`, the hat's generator, which reads the
   generator's `__placement`, set per placement by `generateWorkspaces`). In
-  a map's or a screen's own code a kind is held by the World
+  a scene's or a screen's own code a kind is held by the World
   (`World.onSubject`), read when the event happens, and goes with the load.
   In the Main Screen's code, the game's, a kind registers on the kind's
   template, as it did.
@@ -49,7 +49,7 @@ own bar from its own code.
 - **The Health Bar** is a Progress Bar with the health icon and no code
   (`actors/stock/healthBar`). It no longer requires Health.
 - **The Health enhancement** writes `when this actor is damaged` and `when
-  this actor is healed` into the actor, each setting the fraction of the
+this actor is healed` into the actor, each setting the fraction of the
   actor's own `health bar` property. It imports Health itself, which the bar
   used to bring.
 - **The starter** keeps no `current player` and no `player arrived`. The
@@ -57,37 +57,37 @@ own bar from its own code.
   healed, and sets `the ⟨HealthBar⟩`, the HUD's, to what is left (see
   below).
 - **The lesson** `story/watch` has the learner add `when any ⟨Player⟩ is
-  damaged` to the Main Screen's code. It unlocks `subject actor` and nothing
+damaged` to the Main Screen's code. It unlocks `subject actor` and nothing
   else.
 
 ## Naming a placement from the code
 
 Built after the rest, November 2026. A screen's own code names one of its
-placements with `the ⟨placement⟩`, as a map's code always could, so the
+placements with `the ⟨placement⟩`, as a scene's code always could, so the
 starter fills `the ⟨HealthBar⟩` rather than every Progress Bar.
 
-- **Where.** `the ⟨placement⟩` belongs in a map's, a screen's and a
+- **Where.** `the ⟨placement⟩` belongs in a scene's, a screen's and a
   placement's code (`fileKind.ROOT_HOMES`).
 - **The name is typed** (`fields/placementName`). While it is edited the
-  input carries a `<datalist>` of the ids of the screen or map the code
+  input carries a `<datalist>` of the ids of the screen or scene the code
   belongs to, which the browser offers as one types. When editing ends the
   text completes to an id: itself, the one it spells in other case, or the
   first it starts. Text that starts no id is kept and names nobody. A new
   block starts naming the first placement.
 - **The game's code.** The Main Screen's own code is compiled outside its
-  map's script and has no `placed`. There the block generates
+  scene's script and has no `placed`. There the block generates
   `world.mainScreenPlacement(id)`, which answers the Main Screen's actor of
   that id as a list of one, or none before the Main Screen is loaded: the
   editor's pictures are made in a world that runs the game's handlers
-  without one. In a map's or screen's script it is `placed[id] ?? []`, so a
+  without one. In a scene's or screen's script it is `placed[id] ?? []`, so a
   name nobody has is none there too. The block counts as one actor or none
   (`manyActors`), so a statement over it runs over what is there.
 - **Picking on the stage.** A crosshairs button beside the name, its
-  tooltip "Pick the actor on the screen" or "…on the map"
+  tooltip "Pick the actor on the screen" or "…on the scene"
   (`extensions/placementPickButton`, `placementPick`). Pressing it saves the
   workspace, so the
   block's id is in the saved blocks, and the code gives way to the stage
   with a banner: "Click an actor on the screen to name it in the code", and
   Cancel. A click on an actor with an id writes that id into the block by
-  its id (`mapModel.withPlacementPicked`) and opens the same code again; a
+  its id (`sceneModel.withPlacementPicked`) and opens the same code again; a
   click on nothing, Escape, or Cancel opens it unchanged.

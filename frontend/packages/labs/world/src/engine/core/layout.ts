@@ -12,7 +12,7 @@
 // asks it for boxes, the editor asks it for boxes and for edits, and both can
 // be tested without a world.
 
-/** A region docking one placement, by its id in the map. */
+/** A region docking one placement, by its id in the scene. */
 export interface DockLeaf {
   dock: string;
 }
@@ -103,7 +103,7 @@ function halves(split: Split, box: Box): [Box, Box] {
  * Each docked placement's box, in a screen `width` by `height`.
  *
  * A side holding nothing that is `present` is a hole, and its sibling takes
- * the whole region: a docked placement deleted from the map leaves its leaf
+ * the whole region: a docked placement deleted from the scene leaves its leaf
  * behind, and the layout closes over it.
  */
 export function layoutBoxes(

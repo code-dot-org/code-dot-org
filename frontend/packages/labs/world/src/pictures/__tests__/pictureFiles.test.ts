@@ -1,4 +1,4 @@
-// An actor's, map's or screen's picture, kept beside it
+// An actor's, scene's or screen's picture, kept beside it
 // (specs/THUMBNAIL_CACHE_PLAN.md).
 
 import {describe, expect, it} from 'vitest';
@@ -25,12 +25,12 @@ import {
 
 const project = (): MultiFileSource =>
   ({
-    folders: {m: {id: 'm', name: 'maps', parentId: '0'}},
+    folders: {m: {id: 'm', name: 'scenes', parentId: '0'}},
     files: {
       '1': {
         id: '1',
-        name: 'main.map',
-        language: 'map',
+        name: 'main.scene',
+        language: 'scene',
         contents: '{}',
         folderId: 'm',
       },
@@ -69,7 +69,7 @@ describe('a kept picture', () => {
     const pictured = withPicture(project(), '1', KEPT);
     const files = projectFiles(pictured);
     expect(Object.keys(files).filter(key => key !== FILE_IDS)).toEqual([
-      'maps/main.map',
+      'scenes/main.scene',
     ]);
     expect(files[FILE_IDS]).toBe(projectFiles(project())[FILE_IDS]);
     expect(projectImageNames(pictured)).toEqual([]);
@@ -84,7 +84,7 @@ describe('a kept picture', () => {
         ...pictured,
         files: {
           ...pictured.files,
-          '1': {...pictured.files['1'], name: 'cave.map'},
+          '1': {...pictured.files['1'], name: 'cave.scene'},
         },
       },
       pictured,
@@ -94,7 +94,7 @@ describe('a kept picture', () => {
       Object.values(renamed.files)
         .map(file => file.name)
         .sort(),
-    ).toEqual(['cave.map', 'cave.picture']);
+    ).toEqual(['cave.picture', 'cave.scene']);
 
     const rest = {...pictured.files};
     delete rest['1'];
@@ -108,7 +108,7 @@ describe('a kept picture', () => {
 describe('a picture’s fingerprint', () => {
   const source = DEFAULT_PROJECT.source;
   const coin = refAt(source, 'actors/coin');
-  const map = refAt(source, 'maps/main');
+  const scene = refAt(source, 'scenes/main');
   const edited = (id: string, contents: string): MultiFileSource => ({
     ...source,
     files: {...source.files, [id]: {...source.files[id], contents}},
@@ -139,16 +139,18 @@ describe('a picture’s fingerprint', () => {
     expect(fingerprintOf(gravity, coin)).toBe(fingerprintOf(source, coin));
   });
 
-  it('changes a map’s when a kind it places changes', () => {
+  it('changes a scene’s when a kind it places changes', () => {
     const changed = edited(
       coin,
       source.files[coin].contents.replace('"Coin"', '"Gold"'),
     );
-    expect(fingerprintOf(changed, map)).not.toBe(fingerprintOf(source, map));
+    expect(fingerprintOf(changed, scene)).not.toBe(
+      fingerprintOf(source, scene),
+    );
   });
 
   it('does not change with a picture kept beside it', () => {
-    const pictured = withPicture(source, map, KEPT);
-    expect(fingerprintOf(pictured, map)).toBe(fingerprintOf(source, map));
+    const pictured = withPicture(source, scene, KEPT);
+    expect(fingerprintOf(pictured, scene)).toBe(fingerprintOf(source, scene));
   });
 });

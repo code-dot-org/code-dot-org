@@ -5,7 +5,7 @@
 // with the space bar, and falls — a side view with gravity in it, and the
 // wrong player for a top-down game, a point-and-click or a puzzle. The name
 // says so before the import does, since a learner who takes "Player" and finds
-// it falling off the bottom of a top-down map has been told nothing they could
+// it falling off the bottom of a top-down scene has been told nothing they could
 // have acted on.
 //
 // The first stock actor that is an assembly rather than a thing: three traits,

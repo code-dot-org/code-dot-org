@@ -103,7 +103,7 @@ function syncButton(block: Block): void {
         onClick: () => {
           const open = tileFor(block);
           if (open) {
-            // After the click, not during it: opening the map takes focus, and
+            // After the click, not during it: opening the scene takes focus, and
             // Blockly is still inside its own gesture handling for the press.
             setTimeout(() => openLesson(open), 0);
           }

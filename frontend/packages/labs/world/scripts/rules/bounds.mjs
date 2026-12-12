@@ -12,7 +12,7 @@ import {
   doc,
   give,
   lessThan,
-  mapSize,
+  sceneSize,
   minus,
   moduleFor,
   moreThan,
@@ -28,17 +28,17 @@ import {
 
 const rule = defineRule({
   name: 'Boundaries',
-  ability: 'Stays in the Map',
-  purpose: `**Boundaries** stops an actor at the edge of the map instead of letting it
+  ability: 'Stays in the Scene',
+  purpose: `**Boundaries** stops an actor at the edge of the scene instead of letting it
 wander off.
 
 Give an actor **Stays Across** to stop at the left and right edges, **Stays
-Down** for the top and bottom, or both to keep it on the map entirely. A paddle
+Down** for the top and bottom, or both to keep it on the scene entirely. A paddle
 wants this; so does a player in a room.
 
 It is Screen Wrap's opposite. Wrapping puts you out the other side; this puts
 you back where you were.`,
-  header: `// "Stays in the Map" — walk into an edge and stop there.
+  header: `// "Stays in the Scene" — walk into an edge and stop there.
 //
 // Screen Wrap's opposite, and deliberately its mirror: the same two edges, the
 // same two axes split into the same two traits, the same moment. What differs
@@ -54,7 +54,7 @@ you back where you were.`,
 // position and before \`touch\` works out what is against what. Both halves
 // matter, exactly as for wrapping: correcting before the move would clamp a
 // position nothing had changed, and correcting after collisions would mean an
-// actor spent a frame being solid outside the map.
+// actor spent a frame being solid outside the scene.
 //
 // The two steps share a moment and so must commute, and they do: each reads the
 // axis it writes and passes the other through untouched.
@@ -88,11 +88,11 @@ rule.uses('Space');
 
 const across = rule
   .trait('Stays Across')
-  .describe('Stops at the left and right edges of the map.');
+  .describe('Stops at the left and right edges of the scene.');
 across.uses(Positional);
 const down = rule
   .trait('Stays Down')
-  .describe('Stops at the top and bottom edges of the map.');
+  .describe('Stops at the top and bottom edges of the scene.');
 down.uses(Positional);
 
 export const StaysAcross = rule.traitRef('Stays Across');
@@ -147,7 +147,7 @@ const drawnSize = which =>
  *
  * `absolute`, because a scale of -1 is how a sprite is flipped to face the
  * other way. Left as it comes, a flipped actor would have a negative half-width
- * and be held half a body OUTSIDE the map, which is this rule's bug inverted.
+ * and be held half a body OUTSIDE the scene, which is this rule's bug inverted.
  */
 const halfSize = which =>
   over(times(drawnSize(which), absolute(scale.axis(which, thisActor()))), n(2));
@@ -156,12 +156,12 @@ const stayOn = which =>
   kept({
     value: position.axis(which, thisActor()),
     low: halfSize(which),
-    high: minus(axisOf(which, mapSize()), halfSize(which)),
+    high: minus(axisOf(which, sceneSize()), halfSize(which)),
   });
 
 across.step('stop at the sides', 'adjust', [
   doc(
-    "**Hold the middle back by half a body.**\n\nA position is an actor's MIDDLE, so stopping at the edge of the map means stopping half the actor's width short of it — otherwise half the sprite hangs over the side.\n\nThe half-width is taken from the drawn picture, falling back to a 32 by 32 square when nothing has measured it yet, and its absolute value is used: a scale of -1 is how a sprite is flipped to face the other way, and a negative half-width would hold the actor half a body OUTSIDE the map instead.\n\nAcross only — the down position passes through untouched, which is what lets this and *Stays Down* share a moment.",
+    "**Hold the middle back by half a body.**\n\nA position is an actor's MIDDLE, so stopping at the edge of the scene means stopping half the actor's width short of it — otherwise half the sprite hangs over the side.\n\nThe half-width is taken from the drawn picture, falling back to a 32 by 32 square when nothing has measured it yet, and its absolute value is used: a scale of -1 is how a sprite is flipped to face the other way, and a negative half-width would hold the actor half a body OUTSIDE the scene instead.\n\nAcross only — the down position passes through untouched, which is what lets this and *Stays Down* share a moment.",
   ),
   note(
     'Across only: the down position is read and written back unchanged, which is what lets this and "Stays Down" share a moment.',

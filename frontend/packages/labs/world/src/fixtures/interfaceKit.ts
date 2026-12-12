@@ -23,26 +23,26 @@
 // brings rules, and one brings another actor; hand-listing them is a list to
 // forget, and `importStockActor` already walks both (`actors/importStockActor`).
 //
-// THE SCREEN IS A MAP. The five actors were `add actor` rows under the world,
-// each placing itself with `set position`, and the world now says `load map`
-// and `maps/interface.map` holds where each one is and what it says. That is
-// the claim specs/UI_ACTORS.md makes about the map editor — that arranging a
+// THE SCREEN IS A SCENE. The five actors were `add actor` rows under the world,
+// each placing itself with `set position`, and the world now says `load scene`
+// and `scenes/interface.scene` holds where each one is and what it says. That is
+// the claim specs/UI_ACTORS.md makes about the scene editor — that arranging a
 // HUD is arranging actors, on the same canvas, with the same inspector — and
-// this fixture is where the claim gets tried: open the map and the words on
+// this fixture is where the claim gets tried: open the scene and the words on
 // the title, the button's caption and the bar's empty start are each a
 // property override on a placement, editable where the placement is.
 //
 // ON A PHONE-SHAPED SCREEN. An interface is the one kind of world whose
 // shape is not a level's, and a form on a square window looks like a game
 // with a form in it. Its Main Screen is that shape (specs/VIEWPORT.md), and
-// the pane takes it, so the map editor, the backdrop and the driver are
+// the pane takes it, so the scene editor, the backdrop and the driver are
 // exercised on a window taller than it is wide.
 //
 // The width is kept at the standard ten tiles and only the height grows,
 // because that is what the actors were sized to: a Speech Box is 280 wide
 // and everything is centred on 160. Eighteen tall is sixteen by nine within
-// a tile (320 by 576, against 320 by 569), and the map is said to be the
-// same, so the level is exactly one screen and nothing reads a map that is
+// a tile (320 by 576, against 320 by 569), and the scene is said to be the
+// same, so the level is exactly one screen and nothing reads a scene that is
 // shorter than its window.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
@@ -63,9 +63,9 @@ const number = (value: number) => ({
 });
 
 /**
- * One placement on the map: a kind, a name, its centre in pixels, and the
+ * One placement on the scene: a kind, a name, its centre in pixels, and the
  * properties it overrides — keyed the way the engine keys them, by the
- * declaring kind's id and then the property's (`World.loadMap`). A Button's
+ * declaring kind's id and then the property's (`World.loadScene`). A Button's
  * `text` is the LABEL's, because that is where `acts like` found it.
  */
 const place = (
@@ -126,9 +126,9 @@ const SETTINGS_ROWS = ['SOUND', 'MUSIC', 'HINTS', 'SHAKE', 'INVERT'].flatMap(
   },
 );
 
-/** The screen, as the map editor sees it: five placements, top to bottom. */
-const INTERFACE_MAP = {
-  type: 'map' as const,
+/** The screen, as the scene editor sees it: five placements, top to bottom. */
+const INTERFACE_SCENE = {
+  type: 'scene' as const,
   size: {width: PORTRAIT.columns, height: PORTRAIT.rows},
   tile: {width: TILE_SIZE, height: TILE_SIZE},
   actors: [
@@ -202,15 +202,15 @@ const INTERFACE_MAP = {
   ],
 };
 
-/** `set size of ⟨map|view⟩ to x ⟨columns⟩ y ⟨rows⟩ tiles`. */
+/** `set size of ⟨scene|view⟩ to x ⟨columns⟩ y ⟨rows⟩ tiles`. */
 /**
  * The Main Screen: the interface itself, with no Viewport, since an app
- * has no level to look into (specs/SCREEN_MAP_PLAN.md). Its size is the
+ * has no level to look into (specs/SCREEN_SCENE_PLAN.md). Its size is the
  * phone-shaped window the app is seen through.
  */
 const INTERFACE_SCREEN = JSON.stringify(
   {
-    ...INTERFACE_MAP,
+    ...INTERFACE_SCENE,
     name: 'Interface',
     // …AND WHAT IT IS ALL PAINTED OUT OF, which is the setting this fixture
     // exists to show off. Every control names a CLASS — `button`,

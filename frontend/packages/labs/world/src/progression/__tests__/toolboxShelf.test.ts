@@ -32,7 +32,7 @@ import type {TileId} from '../types';
  * the ones the instructions send somebody to the toolbox for.
  */
 const ASKS_FOR: Partial<Record<TileId, readonly string[]>> = {
-  // Told on the map (specs/PILOT_PLAN.md): the second Hero is a click, and
+  // Told on the scene (specs/PILOT_PLAN.md): the second Hero is a click, and
   // the one block the lesson reaches for is already on screen in the Hero's
   // file, where its picture is changed.
   'origin/first-world': [],
@@ -105,16 +105,16 @@ const ASKS_FOR: Partial<Record<TileId, readonly string[]>> = {
   'look/effect': ['world_add_effect', 'world_add_place_effect'],
   'look/knob': ['world_set_effect_knob', 'world_effect_knob'],
   'place/edges': [],
-  'place/map': [],
-  // Both made in the map editor's camera inspector, which asks for no block.
+  'place/scene': [],
+  // Both made in the scene editor's camera inspector, which asks for no block.
   'place/camera': [],
   'place/camera-feel': [],
-  // In a PLACEMENT's workspace, which is the map editor's third view: the hat
+  // In a PLACEMENT's workspace, which is the scene editor's third view: the hat
   // is the Mouse rule's and `the ⟨…⟩` is what the tile grants. `set text of`
   // is the Label's own, minted from its file and gated by nothing
   // (`toolboxShelf.generatedElsewhere`), so it is not a thing to list.
   'place/script': ['world_on_Mouse_IsClickedWithEvent', 'world_placement'],
-  // Nothing from the toolbox: the lesson is done in the map editor's layer
+  // Nothing from the toolbox: the lesson is done in the scene editor's layer
   // strip, and no toolbox offers a block that defines a layer.
   'place/layers': [],
   'platformer/jump': [],
@@ -208,9 +208,9 @@ const ASKS_FOR: Partial<Record<TileId, readonly string[]>> = {
   // Not `any ⟨Dot⟩`: the new block's source socket wears one already, so the
   // one trip to the toolbox is for the block itself.
   'simulation/neighbors': ['world_actors_within'],
-  // One block and the value it wears: `map ⟨…⟩` is the shadow in its socket,
+  // One block and the value it wears: `scene ⟨…⟩` is the shadow in its socket,
   // and `the ⟨Viewport⟩` is the kind block every handler here already uses.
-  'adventure/rooms': ['world_load_map'],
+  'adventure/rooms': ['world_load_scene'],
   'adventure/keys': [
     'controls_if',
     'world_object_actor',
@@ -272,14 +272,14 @@ const offeredAt = (id: TileId): Set<string> => {
   const keys = shelfKeys(new Set(before(id)), id);
   const granted = new Set(GRANTED_BY.keys());
   const offered = new Set<string>();
-  // …and a placement's workspace, for a lesson that opens on the map: the
-  // map editor's Script view has a palette of its own, and only such a
+  // …and a placement's workspace, for a lesson that opens on the scene: the
+  // scene editor's Script view has a palette of its own, and only such a
   // lesson sends anybody there.
-  const onTheMap = LESSONS[id]!.levelData?.worldView === 'map';
+  const onTheScene = LESSONS[id]!.levelData?.worldView === 'scene';
   const kinds: Array<'screen' | 'actor' | 'placement'> = [
     'screen',
     'actor',
-    ...(onTheMap ? (['placement'] as const) : []),
+    ...(onTheScene ? (['placement'] as const) : []),
   ];
   for (const fileKind of kinds) {
     const {toolbox} = buildDomainPalette(projectRuleMetas(files), {fileKind});
@@ -332,7 +332,7 @@ describe('a gated first lesson', () => {
   // and a hundred and fifty-seven blocks, on a screen whose own detail pane
   // says the lesson unlocks the Actor drawer.
   //
-  // TWENTY-FOUR NOW, AND THE DAY HAS COME. The Viewport's `shows a map` hat
+  // TWENTY-FOUR NOW, AND THE DAY HAS COME. The Viewport's `shows a scene` hat
   // took it from twenty-three, and of the twenty-four, FOURTEEN are a
   // foundation rule's own blocks — eight of them the Viewport's — because
   // `generatedElsewhere` exempts every rule's generated blocks from gating
@@ -343,7 +343,7 @@ describe('a gated first lesson', () => {
   // The fix is the one the test below has predicted since the second drift:
   // treat every built-in rule as Space and Appearance are treated, so their
   // blocks are EARNED — and then say which tile teaches `set width` and which
-  // teaches a Viewport's map, since a block nobody grants is one nobody can
+  // teaches a Viewport's scene, since a block nobody grants is one nobody can
   // reach (`shelfCoverage`). That is curriculum, and not a change to make from
   // the tail of a camera event; the number is raised by one here and the
   // decision is recorded (specs/SPACE_CAMERAS_PLAN.md, step 12).
@@ -378,7 +378,7 @@ describe('a gated first lesson', () => {
     // cost two (specs/STYLES_PLAN.md); a Viewport's `shows through` cost two
     // the same way (specs/SPACE_CAMERAS_PLAN.md); its `mirrors the world` and
     // `mirrors` cost four and went with one World, a Scroll View's `scroll`
-    // and `content` cost three, a Viewport's `map` gave back two when the
+    // and `content` cost three, a Viewport's `scene` gave back two when the
     // Main Screen took it, and its `scroll`, `content` and `shows through`
     // gave back five when it kept one camera (specs/ONE_WORLD_PLAN.md).
     // Nobody chose any of them and nothing is broken by them; the day it

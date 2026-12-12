@@ -1,7 +1,7 @@
 # The on-screen keyboard
 
 STATUS: SUPERSEDED IN PART (specs/SCREEN_STACK_PLAN.md, step 6): the stock
-keyboard map is gone. It typed into the form under it, and only the top
+keyboard scene is gone. It typed into the form under it, and only the top
 screen takes input until a screen can let input through. `type ⟨…⟩`, `press
 the ⟨…⟩ key` and `takes the keyboard`, which it was built from, stand.
 
@@ -38,15 +38,15 @@ comes up, `keydown` never fires, `addTyped` is never called, and the field
 cannot be filled at all.
 
 Nothing is presented twice, because there is nothing else to present. On a
-phone this map is the only way to type into a world.
+phone this scene is the only way to type into a world.
 
 ## What it is
 
-A MAP OF BUTTONS. Every piece is already on the shelf: the Button knows it was
+A SCENE OF BUTTONS. Every piece is already on the shelf: the Button knows it was
 clicked, the Panel holds the rows together and is the thing that gets loaded
-and unloaded, and a map is how several actors are arranged. Nothing here wants
+and unloaded, and a scene is how several actors are arranged. Nothing here wants
 a new kind of actor, and a `Keyboard` actor would be the wrong shape anyway —
-a keyboard is a layout, and a layout is a map.
+a keyboard is a layout, and a layout is a scene.
 
 What the buttons DO is the whole question.
 
@@ -118,7 +118,7 @@ around). Every key on this keyboard is a Button, so the first tap took the
 keyboard away from the field it was meant to fill, and the field stopped
 listening before the second letter.
 
-The fix is not in the map, because a map that places a stock actor cannot edit
+The fix is not in the scene, because a scene that places a stock actor cannot edit
 it. It is a switch on the trait: `takes the keyboard`, true for everybody,
 turned off on each key placement. `take the focus` refuses an actor that has
 it off, and the Tab route skips one — the same fact read twice. A control the
@@ -149,9 +149,9 @@ keyboard and a project is what calls them:
 
 They are NOT in the Engine drawer. The Engine drawer is for a rule reaching
 into the frame boundary (`for each key`, `is key down`); these are for a
-project, and a button on a map is the whole audience.
+project, and a button on a scene is the whole audience.
 
-A stock map, `maps/keyboard.map`: a Panel holding four rows of Buttons —
+A stock scene, `scenes/keyboard.scene`: a Panel holding four rows of Buttons —
 letters, digits, space, backspace and enter — each with a one-block script.
 The letter keys `type`; backspace and enter `press the key`, because neither
 makes a character and the field handles both as `presses ⟨key⟩`
@@ -161,13 +161,13 @@ makes a character and the field handles both as `presses ⟨key⟩`
 
 NO SHIFT, no layout switching, no accents. A shift key is a mode, and a mode
 is state the keyboard would have to carry and draw — every letter's caption
-changes with it. It is a map a project can edit, so a project that wants
+changes with it. It is a scene a project can edit, so a project that wants
 uppercase can add a row; the stock one stays one screen of one alphabet.
 
 NO AUTOMATIC PLACEMENT. It comes up at the bottom of the standard window and
 holds on to the bottom edge (specs/ANCHORS_PLAN.md), so a taller window puts
 it where a keyboard goes. Whether it is on screen at all is the project's:
-`load map ⟨maps/keyboard⟩` when a field is focused, `unload` when it is not.
+`load scene ⟨scenes/keyboard⟩` when a field is focused, `unload` when it is not.
 
 The field does not summon it, and that is the decision the two audiences make
 necessary. An app being shown off on a desktop wants it up whenever a field is
@@ -182,7 +182,7 @@ There IS a way to have the real keyboard, and it is what Flutter Web, Unity
 WebGL and most canvas editors do: park a real hidden `<input>` over the canvas,
 focus it inside the same gesture that focuses our field, and forward its
 `input` events into `World.addTyped`. The engine would not change — characters
-would arrive exactly where this map's characters arrive.
+would arrive exactly where this scene's characters arrive.
 
 It is a driver change with sharp edges, none of which are guesses about the
 lab and all of which are facts about browsers: the focus has to move inside the
@@ -193,11 +193,11 @@ shrank (`visualViewport`) or the field being typed into is underneath it; and
 IME and autocorrect arrive as composition events rather than as clean
 characters. It is also browser-only to verify.
 
-PUNTED, knowingly. The map is enough to build apps with and is the right thing
+PUNTED, knowingly. The scene is enough to build apps with and is the right thing
 on a desktop regardless.
 
 THE REASON TO DO IT EVENTUALLY IS ACCESSIBILITY, and it is the honest weakness
-of this map: its keys are drawn on a canvas, and the lab's accessibility
+of this scene: its keys are drawn on a canvas, and the lab's accessibility
 surface is one `role="application"` and one `aria-label` on the whole game
 element (`runtime/driver/PhaserBinding`). No actor is in the accessibility tree
 — so these forty keys can be used by a finger and a mouse and by nobody using a
@@ -208,12 +208,12 @@ right, but it is not the whole story: there is no keyboard path to them at all,
 which is tolerable only because anybody with a keyboard does not need them.
 
 That is also the general shape of the lab's missing screen-reader story
-(specs/UI_ACTORS.md), not a debt this map invented.
+(specs/UI_ACTORS.md), not a debt this scene invented.
 
 ## A held key composes; it is not missing
 
 `press the ⟨…⟩ key` is one frame — a keystroke. The obvious worry is that this
-cannot feed the other thing a map of buttons wants to be: a touch D-pad, for a
+cannot feed the other thing a scene of buttons wants to be: a touch D-pad, for a
 platformer whose control scheme polls `key ⟨left arrow⟩ is down` every frame
 (`rules/arrows`, `whileHeld`). A finger held on such a button would give one
 press and one release, and the character would twitch.
@@ -232,7 +232,7 @@ empty previous set, every frame after has the key in both sets and so raises
 nothing while `is key down` stays true, and the frame after the finger lifts
 is the one falling edge. One `is pressed`, a held key, one `is released`.
 
-So a touch D-pad is a stock actor and a map, which is the same shape as this
+So a touch D-pad is a stock actor and a scene, which is the same shape as this
 keyboard — no new events, and no new blocks. It costs one frame of latency at
 each end, which is the latency `type` has and for the same reason.
 
@@ -248,14 +248,14 @@ fine.
 
 Both of the engine changes came from a frame's ordering rather than from
 anything about keyboards, and neither would have been guessed from the
-outside. FIELDS_PLAN priced this as "a stock map and an action, not an engine
-change"; the map was right and the price was not. That is the usual shape:
+outside. FIELDS_PLAN priced this as "a stock scene and an action, not an engine
+change"; the scene was right and the price was not. That is the usual shape:
 what a feature costs is decided by the seams it crosses, and the two it
 crossed were the tick's order and the focus model.
 
 ## Obligations
 
-- `STOCK_MAPS` entry, bringing `panel` and `button`.
+- `STOCK_SCENES` entry, bringing `panel` and `button`.
 - `takes the keyboard` on the Tab Navigation shelf row, with the rest of it.
 - The two blocks registered, generated, and tested.
 - `specs/UI_ACTORS.md` and `specs/APPS.md` record the keyboard as built.

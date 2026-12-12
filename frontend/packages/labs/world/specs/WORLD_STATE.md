@@ -32,12 +32,12 @@ variable is gone at the end of the tick that made it.
 ## The construct
 
 **`define property` in a `.world` file**, chained under `define world` where
-`use rule` and `load map` already sit:
+`use rule` and `load scene` already sit:
 
 ```
 define world named ⟨Tapper⟩ with ⟨6 rules⟩
   define property ⟨number⟩ ⟨score⟩ = ⟨0⟩
-  create ⟨Coin⟩ in map ⟨…⟩
+  create ⟨Coin⟩ in scene ⟨…⟩
 
 when ⟨any Coin⟩ is clicked with ⟨left⟩
   set ⟨score⟩ to ⟨⟨score⟩ + ⟨1⟩⟩
@@ -65,7 +65,7 @@ That was rejected for three reasons, in order of weight:
    has met it in a rule or an actor should find it means the same thing here.
    Two spellings for one idea is a thing to learn before you can read anybody's
    project.
-3. **A property is introspectable and a binding is not.** The map editor's
+3. **A property is introspectable and a binding is not.** The scene editor's
    inspector and the snapshot both work on properties.
 
 ## Where it lives at run time
@@ -135,7 +135,7 @@ actor ⟨actors/player⟩` stores a module path too — so it is one bug in one 
 rather than a second one here.
 
 **No per-instance overrides, because there are no instances.** An actor's
-properties are edited per placement in the map editor. A world is placed
+properties are edited per placement in the scene editor. A world is placed
 nowhere; its declaration IS its value.
 
 ## What it takes
@@ -198,7 +198,7 @@ deletes a value whose blocks are still in use, after saying where. Two faults
 made that worse than a dead block:
 
 - `standInBlocks` read a screen's code as an actor's, one level too shallow,
-  and its guard for half-typed JSON swallowed the error. A screen or map got
+  and its guard for half-typed JSON swallowed the error. A screen or scene got
   no stand-ins, so the next load failed to compile over one block. This held
   for a deleted rule used in Main Screen code too.
 - In the session that deleted it, the value's old definitions were still

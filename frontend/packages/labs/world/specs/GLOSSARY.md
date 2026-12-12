@@ -8,8 +8,8 @@ A **World** is the encapsulation of all laws that exist in the simulated environ
 the Actors living under them. It is the whole of a running game: the Rules in play and every
 Actor placed.
 
-There is no separate "scene" concept. An arrangement of Actors is a Map, and a World loads as many
-Maps as it likes — one for the level, another for the UI — so a Map serves the role a Scene would
+There is no separate "scene" concept. An arrangement of Actors is a Scene, and a World loads as many
+Scenes as it likes — one for the level, another for the UI — so a Scene serves the role a Scene would
 have. Splitting the laws from the arrangement bought nothing: everything a Scene could do was an
 operation on the World it held.
 
@@ -92,11 +92,11 @@ far, how solid, and which effects are on. Between two keys a number is worked ou
 held. The one called **Main** plays when the actor is made, and a still picture is a Main of one
 key. A flipbook and a tween are the same thing.
 
-## Map
+## Scene
 
-A **Map** is a description of initial instances of Actors that can be loaded into a World. This
+A **Scene** is a description of initial instances of Actors that can be loaded into a World. This
 allows an easier editing of level data that can be swapped in to a general World as needed.
 
-Loading is additive, so a World can stack several: a level Map and a UI Map, say. A Map may hold UI
-Actors as readily as game ones — a dialog is a Map you load on top of what is already there. Special
-editors can exist to make editing a Map more pleasant; the tile-based map editor is the first.
+Loading is additive, so a World can stack several: a level Scene and a UI Scene, say. A Scene may hold UI
+Actors as readily as game ones — a dialog is a Scene you load on top of what is already there. Special
+editors can exist to make editing a Scene more pleasant; the tile-based scene editor is the first.

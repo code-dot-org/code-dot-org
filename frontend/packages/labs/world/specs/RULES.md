@@ -264,7 +264,7 @@ way `define block`'s description is the tooltip of the block it defines
 - every block with a trait dropdown — `use trait`, `add trait`, `has trait`,
   `all actors with trait` — adds it to its own tooltip, after what the block
   does, for whichever trait it holds (`extensions/traitTooltip`);
-- the map editor's camera inspector, under each trait ticked in its "Camera
+- the scene editor's camera inspector, under each trait ticked in its "Camera
   traits" list, above that trait's fields; a camera trait that says nothing
   falls back to its rule's sentence in the library;
 - a placement's inspector, at the top of each trait's section. That one reads

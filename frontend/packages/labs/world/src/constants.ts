@@ -46,7 +46,7 @@ export const ENTRY_FILE = `${MAIN_SCREEN_PATH}.screen`;
  * sandbox's fixed shell (PLAN §6).
  */
 // The actors are TEMPLATES — a set of traits and appearance, but no position:
-// the game (its map, `main.map`) places each instance and sets its
+// the game (its scene, `main.scene`) places each instance and sets its
 // per-instance position. All four are `.actor` files, which is to say Blockly
 // workspaces: a learner who wants to know what a ground tile IS opens it and
 // reads three rows, rather than reading JavaScript they have not been taught.
@@ -103,12 +103,12 @@ const onEvent = (event: string, x: number, y: number, message: string) => ({
   },
 });
 
-// A Map is the raw world-population document (WorldBuilder.loadMap): each
+// A Scene is the raw world-population document (WorldBuilder.loadScene): each
 // entry places an instance of an actor template by its module path, with an
 // optional id and property overrides keyed by owner (trait) id then property id
-// — `positional.position` is the actor's start position. A dedicated map editor
+// — `positional.position` is the actor's start position. A dedicated scene editor
 // will author these; for now it is edited as JSON.
-/** One actor in a map: a kind, an instance id, and where it starts. */
+/** One actor in a scene: a kind, an instance id, and where it starts. */
 export const place = (type: string, id: string, x: number, y: number) => ({
   type,
   id,
@@ -171,9 +171,9 @@ const WALL_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 // shows them the mechanic; the third asks for the jump they have just been told
 // about.
 /**
- * What the starter level places, in the order the map lists it.
+ * What the starter level places, in the order the scene lists it.
  *
- * Exported so a test can hold the shipped `.map` to this list, which is
+ * Exported so a test can hold the shipped `.scene` to this list, which is
  * where the board is written down.
  */
 export const LEVEL1_ACTORS = [
@@ -192,15 +192,15 @@ export const LEVEL1_ACTORS = [
   place('actors/crawler', 'Crawler', tileCenter(6), tileCenter(8)),
 ];
 
-// The level, `maps/main.map`: what the Main Screen's Viewport shows.
+// The level, `scenes/main.scene`: what the Main Screen's Viewport shows.
 //
 // The HUD — the Scoreboard and the health bar — is not in it: it is on the
 // Main Screen, docked above the Viewport (`STARTER_HUD`).
-const MAIN_MAP = JSON.stringify(
+const MAIN_SCENE = JSON.stringify(
   {
-    type: 'map',
-    // Said out loud rather than left to the default, so the shipped map is a
-    // worked example of the field: how many tiles across and down (the map
+    type: 'scene',
+    // Said out loud rather than left to the default, so the shipped scene is a
+    // worked example of the field: how many tiles across and down (the scene
     // editor's Width/Height), against `tile`, which is how big ONE is.
     size: {width: VIEWPORT_TILES, height: VIEWPORT_TILES},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
@@ -212,7 +212,7 @@ const MAIN_MAP = JSON.stringify(
 
 /**
  * A game's Main Screen: one Viewport the size of the screen, showing the
- * level (specs/SCREEN_MAP_PLAN.md). What a new project opens on.
+ * level (specs/SCREEN_SCENE_PLAN.md). What a new project opens on.
  *
  * NO RULES NAMED. The rules in play are the ones under `rules/` — gravity,
  * the arrow keys, collection, and the four those pull in through their own
@@ -236,13 +236,13 @@ export const gameScreen = (
   const height = size.height * TILE_SIZE;
   return JSON.stringify(
     {
-      type: 'map',
+      type: 'scene',
       name,
       size,
       tile: {width: TILE_SIZE, height: TILE_SIZE},
       // The World starts with the level, which the Viewport shows
       // (specs/ONE_WORLD_PLAN.md).
-      worldMap: 'maps/main',
+      worldScene: 'scenes/main',
       ...data,
       // The Viewport docked to the whole screen, so it is the screen's size
       // in any window and an interface docked beside it takes its share
@@ -336,7 +336,7 @@ const STARTER_HUD = {
 
 /**
  * The Main Screen's own code: the health bar follows the Player, from the
- * moment it is made, which is again after each `load map`.
+ * moment it is made, which is again after each `load scene`.
  */
 const MAIN_SCREEN_CODE = {
   blocks: {
@@ -373,7 +373,7 @@ const MAIN_SCREEN = gameScreen(
 const PLAYER_ACTOR = actorDocument({
   name: 'Player',
   // Looks like the library's bob, which is its own Main animation
-  // (specs/ANIMATION_PLAN.md). Position is set by the map when
+  // (specs/ANIMATION_PLAN.md). Position is set by the scene when
   // the world places this actor, not here.
   //
   // No `use trait Has Appearance` above it any more: every actor
@@ -827,7 +827,7 @@ export const STARTER_SPEC: ProjectSpec = {
     // folder is what makes an image a backdrop (BACKGROUNDS.md §5), so a
     // learner who uploads a sky needs somewhere to put it that means that.
     'backgrounds',
-    'maps',
+    'scenes',
     'effects',
   ],
   files: {
@@ -840,10 +840,10 @@ export const STARTER_SPEC: ProjectSpec = {
       open: true,
     },
     level: {
-      name: 'main.map',
-      language: 'map',
-      contents: MAIN_MAP,
-      folderId: 'maps',
+      name: 'main.scene',
+      language: 'scene',
+      contents: MAIN_SCENE,
+      folderId: 'scenes',
     },
     player: {
       name: 'player.actor',

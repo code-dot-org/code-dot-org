@@ -10,7 +10,7 @@ inherits one because a Label is where `width` happened to live. And the two
 kinds that could not act like a Label each grew a `width` of their own — the
 Slider, which acts like a Progress Bar, and the Image, which cannot act like
 anything that brings a drawing (specs/UI_ACTORS.md). Three different `width`
-properties for one idea, and a map editor resize handle would have had to ask
+properties for one idea, and a scene editor resize handle would have had to ask
 each kind which one it meant.
 
 ## A thing many kinds share is a trait
@@ -52,13 +52,13 @@ Slider and the Image, and gained nothing.
 A property moving from one owner to another is not an engine change, it is a
 rename with a long tail, and the tail is where the silences are.
 
-- **Map placements name the owner.** A `.map` overrides by owner id and
+- **Scene placements name the owner.** A `.scene` overrides by owner id and
   property id — `Label.text`, and until now `Label.width`. Twenty-six
-  placements across the stock maps, the fixtures and the tests had to say
+  placements across the stock scenes, the fixtures and the tests had to say
   `hasABox` instead. An override naming an owner that no longer has the
   property is ignored in silence, so every one of them would have drawn at the
   default size and said nothing.
-- **A built-in rule is in no `.rule` file.** The map editor's preview reader
+- **A built-in rule is in no `.rule` file.** The scene editor's preview reader
   walks the project's `.actor` and `.rule` files to learn what a property
   means, so a Label's box became invisible to it and every interface actor
   previewed at whatever literal its drawing fell back to. It reads
@@ -72,7 +72,7 @@ rename with a long tail, and the tail is where the silences are.
 
 ## What this is for
 
-The map editor. A resize handle wants one question — does this placement have
+The scene editor. A resize handle wants one question — does this placement have
 a box — and one pair of properties to write. Rotation is already there and
 needs no trait: `Space`'s `rotation`, which the placement model already
 stores. So the handles are UI work over an engine that now has one answer for
@@ -94,7 +94,7 @@ is, rather than two that drift. A grip wins over whatever is under it, since
 they sit on the selection's edge and usually overlap the actor or its
 neighbour.
 
-The maths is `mapEditor/rotatedResize`, ported from Sketch Lab and adapted to
+The maths is `sceneEditor/rotatedResize`, ported from Sketch Lab and adapted to
 this lab's one divergence: a placement is stored by its MIDDLE, not its top
 left, so it takes a centre and answers a centre. Everything else is theirs —
 the handle names, the rule that the point opposite the dragged handle stays
@@ -102,8 +102,8 @@ put, clamping in local space BEFORE the new middle is worked out (clamping
 after lets the box slide away from the edge being held), and working from the
 TOTAL pointer movement so a slow drag and a fast one land in the same place.
 
-A drag writes the map in memory on every move so the outline follows the
-pointer, and commits ONCE at the end — writing the `.map` recompiles the game.
+A drag writes the scene in memory on every move so the outline follows the
+pointer, and commits ONCE at the end — writing the `.scene` recompiles the game.
 
 ## …and the keyboard, which is the same feature
 
@@ -136,7 +136,7 @@ Shift and an arrow nudges it, Alt makes a nudge fine):
 ## The election that elected nothing
 
 The trait was added, the actors said `use trait ⟨Has a Box⟩`, every test
-passed, and NO ACTOR HAD A BOX. It took somebody opening the map editor and
+passed, and NO ACTOR HAD A BOX. It took somebody opening the scene editor and
 seeing no resize handles to find it.
 
 A built-in rule's members are referenced by their EXPORT name: a `use trait`
@@ -161,7 +161,7 @@ for it.
 
 ## The grid, for things that are not tiles
 
-A map's grid was built for TILES: `snapToTile` puts an actor's position on a
+A scene's grid was built for TILES: `snapToTile` puts an actor's position on a
 cell's middle, which is exactly right for a Ground or a Coin, because an
 actor's position IS its middle and a tile-sized thing centred in a cell fills
 it.

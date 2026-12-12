@@ -63,7 +63,7 @@ describe('the pause menu, in breakout', () => {
 
     // Resume is a plain Button with a script of its own, the panel's child
     // four below its middle at (160, 160). Its script resumes the game and
-    // unloads the map, so the whole menu goes.
+    // unloads the scene, so the whole menu goes.
     const resume = g.byId('Resume')!;
     expect(resume.type).toBe(refFor(g.files, 'actors/button'));
     const at = resume.get(PositionProperty);
@@ -84,7 +84,7 @@ describe('the pause menu, in breakout', () => {
       g.frame();
     }
     g.tap('p');
-    // Quit's script says `quit`, the map's own event, and takes the menu
+    // Quit's script says `quit`, the scene's own event, and takes the menu
     // away; the world hears it and loads the level into its Viewport again,
     // which touches nothing outside it.
     const quit = g.byId('Quit')!;
@@ -92,7 +92,7 @@ describe('the pause menu, in breakout', () => {
     g.click(at.x, at.y);
     expect(g.world.isPaused()).toBe(false);
     expect(g.byId('Pause')).toBeUndefined();
-    // A fresh ball, unserved, where the map puts one.
+    // A fresh ball, unserved, where the scene puts one.
     const [ball] = g.ofType('actors/ball');
     expect(ball).toBeDefined();
     g.frame();

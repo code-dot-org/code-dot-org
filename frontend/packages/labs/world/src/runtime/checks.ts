@@ -154,7 +154,7 @@ export type Probe =
    * WHAT IS DRAWN and WHERE THINGS ARE are two different questions, which is
    * the Place region's whole subject — and a probe that reads positions is
    * answering the second one. A camera that follows, stops at the edge of the
-   * map, eases, or ignores a small movement is right or wrong in the FIRST,
+   * scene, eases, or ignores a small movement is right or wrong in the FIRST,
    * and nothing else here can see it.
    */
   | {kind: 'cameras'};

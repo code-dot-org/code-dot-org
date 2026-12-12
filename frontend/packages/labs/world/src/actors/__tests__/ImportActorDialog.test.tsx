@@ -18,7 +18,7 @@ import {ACTOR_DEMOS} from '../demos';
 import {ImportActorDialog} from '../ImportActorDialog';
 import {STOCK_ACTORS} from '../stock';
 
-// The map's tile detail draws a real Blockly workspace under an unlock, which
+// The scene's tile detail draws a real Blockly workspace under an unlock, which
 // needs a real browser — jsdom cannot parse the stylesheet Blockly writes.
 // Stubbed for the reason `progression/__tests__/LessonLink` stubs it; the
 // preview is exercised where it can be, in `BlockPreview.test`.

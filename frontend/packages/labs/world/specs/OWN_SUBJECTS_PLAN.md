@@ -27,7 +27,7 @@ the step that runs every frame.
   workspace with its actor, so `subjectOptions` lists that actor's own
   properties there. A learner who picks one gets a hat that never runs and
   says nothing: the lab's commonest bug, made by the lab
-  (specs/MAP_EVENTS_PLAN.md).
+  (specs/SCENE_EVENTS_PLAN.md).
 - **Acts-like copies handlers.** `ActorBuilder.actsLike` appends the
   other kind's handlers, so a kind that acts like a Health Bar fills the
   same way.
@@ -117,7 +117,7 @@ damaged` and `when ⟨subject⟩ is healed` and sets its own fraction from
 - **A listener's hats count in `handlerIds`**, by event, property and
   source, so editing one restarts the game as editing a handler does.
 - **Step 3 is one branch in the hat's generator.** An actor-scoped property
-  subject in a file whose module is under `actors/`, and not in a map's or a
+  subject in a file whose module is under `actors/`, and not in a scene's or a
   placement's code, generates `actor.onOwnSubject(…)` on the file's builder.
   `subject actor` already read the handler's `subject` under any property
   hat, and `this actor` reads `actor`, which the handler binds to the

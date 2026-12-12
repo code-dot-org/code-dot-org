@@ -7,21 +7,21 @@ import type {KeyboardShortcutCategories} from '@code-dot-org/lab/components';
 export const WORLD_SHORTCUTS: KeyboardShortcutCategories = {
   Anywhere: [
     {shortcut: '/', explanation: 'Show these keyboard shortcuts'},
-    {shortcut: 'Ctrl / Cmd + Z', explanation: 'Undo, in the map editor'},
+    {shortcut: 'Ctrl / Cmd + Z', explanation: 'Undo, in the scene editor'},
     {
       shortcut: 'Ctrl / Cmd + Shift + Z',
-      explanation: 'Redo, in the map editor',
+      explanation: 'Redo, in the scene editor',
     },
-    {shortcut: 'Ctrl / Cmd + Y', explanation: 'Redo, in the map editor'},
+    {shortcut: 'Ctrl / Cmd + Y', explanation: 'Redo, in the scene editor'},
   ],
   'Actor Palette': [
     {
       shortcut: 'Enter or Space',
-      explanation: 'Take an actor in hand and go to the map to place it',
+      explanation: 'Take an actor in hand and go to the scene to place it',
     },
     {shortcut: 'Esc', explanation: 'Put the actor in hand down'},
   ],
-  'The map, placing': [
+  'The scene, placing': [
     {shortcut: 'Arrow keys', explanation: 'Move the cursor a cell'},
     {
       shortcut: 'Enter or Space',
@@ -33,7 +33,7 @@ export const WORLD_SHORTCUTS: KeyboardShortcutCategories = {
         'Go back to the actor’s tile, still in hand; taken by a click, put it down',
     },
   ],
-  'The map, selecting': [
+  'The scene, selecting': [
     {shortcut: 'Arrow keys', explanation: 'Select the next or previous actor'},
     {shortcut: 'Shift + arrow', explanation: 'Move the selected actor a cell'},
     {

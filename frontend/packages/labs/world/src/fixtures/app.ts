@@ -11,7 +11,7 @@
 //   • a FORM — a Text Input on the second screen (`actors/textInput`);
 //   • a LIST showing what has been written (`actors/list`);
 //   • ANCHORING, so the header and the button hold their edges on a window
-//     that is not the shape the map was drawn at (specs/ANCHORS_PLAN.md);
+//     that is not the shape the scene was drawn at (specs/ANCHORS_PLAN.md);
 //   • SAVING, so the notes outlive a reload (specs/SAVING_PLAN.md).
 //
 // It is the app specs/SAVING_PLAN.md asks for in as many words: "a world with
@@ -43,7 +43,7 @@ import {importStockActor} from '../actors/importStockActor';
 import {stockActorById} from '../actors/stock';
 import {
   chain,
-  defineMap,
+  defineScene,
   emitWorldEvent,
   hearWorldEvent,
   me,
@@ -70,21 +70,21 @@ interface PlaceOpts {
   anchor?: string;
   /** The `emit` block this placement's own script runs when it is clicked. */
   emits?: object;
-  /** …or what it DOES when clicked, for a placement on the world's own map. */
+  /** …or what it DOES when clicked, for a placement on the world's own scene. */
   does?: object[];
   /** Per-owner property overrides, keyed as the engine keys them. */
   own?: Record<string, Record<string, unknown>>;
 }
 
-/** `when this actor is clicked with ⟨any⟩: emit ⟨the map's event⟩`. */
+/** `when this actor is clicked with ⟨any⟩: emit ⟨the scene's event⟩`. */
 /**
  * A placement's own workspace: when it is clicked, do these.
  *
  * THE ROWS USED TO BE ONE `emit`, always, because a screen was a separate
- * file and a map that wanted the world to act had to say so and be heard. The
- * world's OWN map needs no such message — the world is right there — so
- * home's button goes to the write screen itself, and only the maps that are
- * still files announce (specs/MAIN_MAP_PLAN.md).
+ * file and a scene that wanted the world to act had to say so and be heard. The
+ * world's OWN scene needs no such message — the world is right there — so
+ * home's button goes to the write screen itself, and only the scenes that are
+ * still files announce (specs/MAIN_SCENE_PLAN.md).
  */
 const onClick = (rows: object[]) => ({
   blocks: {
@@ -120,11 +120,11 @@ const place = (
 });
 
 /**
- * The main map's shape: the placements, and no workspace. Home has nothing
+ * The main scene's shape: the placements, and no workspace. Home has nothing
  * to declare, and its button goes to the write screen itself.
  */
-const mainMap = (actors: object[]) => ({
-  type: 'map' as const,
+const mainScene = (actors: object[]) => ({
+  type: 'scene' as const,
   size: {width: PORTRAIT.columns, height: PORTRAIT.rows},
   tile: {width: TILE_SIZE, height: TILE_SIZE},
   actors,
@@ -133,13 +133,13 @@ const mainMap = (actors: object[]) => ({
 const screenFile = (name: string, actors: object[]) =>
   JSON.stringify(
     {
-      type: 'map',
+      type: 'scene',
       size: {width: PORTRAIT.columns, height: PORTRAIT.rows},
       tile: {width: TILE_SIZE, height: TILE_SIZE},
       actors,
       // The screen's own workspace: what it is called. Which of the game's
       // events it raises is what its placements' `emit` blocks say.
-      blocks: defineMap(name),
+      blocks: defineScene(name),
     },
     null,
     2,
@@ -160,7 +160,7 @@ const screenFile = (name: string, actors: object[]) =>
  * screen takes input, so NEW NOTE at the foot of this one cannot be pressed
  * through the write screen (specs/SCREEN_STACK_PLAN.md).
  */
-const HOME_MAP = mainMap([
+const HOME_SCENE = mainScene([
   place('actors/label', 'Header', WIDTH / 2, 48, {
     anchor: 'top',
     own: {Label: {text: 'NOTES'}},
@@ -173,7 +173,7 @@ const HOME_MAP = mainMap([
     own: {Label: {text: 'NEW NOTE'}, hasABox: {width: 200}},
     // IT GOES, RATHER THAN ANNOUNCING. Home is the Main Screen, so the button
     // shows the write screen itself; the write screen announces, since it is
-    // written apart from the handlers (specs/MAIN_MAP_PLAN.md).
+    // written apart from the handlers (specs/MAIN_SCENE_PLAN.md).
     does: [{type: 'world_show_screen', fields: {SCREEN: 'screens/write'}}],
   }),
 ]);
@@ -329,12 +329,12 @@ const MEMORY = 'notes';
 
 /**
  * The Main Screen: home, with no Viewport, since an app has no level to look
- * into (specs/SCREEN_MAP_PLAN.md). The write screen is shown over it, and
+ * into (specs/SCREEN_SCENE_PLAN.md). The write screen is shown over it, and
  * `go back` never takes home off (specs/SCREEN_STACK_PLAN.md).
  */
 const MAIN_SCREEN = JSON.stringify(
   {
-    ...HOME_MAP,
+    ...HOME_SCENE,
     name: 'Main',
     properties: [
       // WHAT THIS APP KEEPS. A game-wide value, which is exactly what `save`
@@ -354,7 +354,7 @@ const MAIN_SCREEN = JSON.stringify(
     ],
     // …AND WHAT THE WRITE SCREEN SAYS BACK. Both events are the game's,
     // declared here and raised by the write screen's two buttons, by name
-    // (specs/MAP_EVENTS_PLAN.md).
+    // (specs/SCENE_EVENTS_PLAN.md).
     events: [{name: 'save'}, {name: 'cancel'}],
     blocks: {
       blocks: {

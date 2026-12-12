@@ -12,7 +12,7 @@ import {describe, expect, it} from 'vitest';
 import {buildDomainPalette, heldNotOffered} from '../domainBlocks';
 import {fileKindOf, moduleShape, ROOT_HOMES, type FileKind} from '../fileKind';
 
-const KINDS: FileKind[] = ['actor', 'screen', 'rule', 'map', 'placement'];
+const KINDS: FileKind[] = ['actor', 'screen', 'rule', 'scene', 'placement'];
 
 /** Every block type a file kind's toolbox lists, categories flattened. */
 const offeredTypes = (fileKind?: FileKind): string[] => {
@@ -37,9 +37,9 @@ describe('fileKindOf', () => {
     // A world is no file's kind any more: a game is its Main Screen.
     expect(fileKindOf('levels/one.world')).toBeUndefined();
     expect(fileKindOf('rules/gravity.rule')).toBe('rule');
-    // A map is generated too, now that it carries workspaces
-    // (specs/MAP_FIRST.md); `placement` is a kind no file has.
-    expect(fileKindOf('maps/level1.map')).toBe('map');
+    // A scene is generated too, now that it carries workspaces
+    // (specs/SCENE_FIRST.md); `placement` is a kind no file has.
+    expect(fileKindOf('scenes/level1.scene')).toBe('scene');
     expect(fileKindOf('main.js')).toBeUndefined();
     expect(fileKindOf('')).toBeUndefined();
     expect(fileKindOf()).toBeUndefined();
@@ -148,7 +148,7 @@ describe('what a file compiles to', () => {
     // Callers without a path have nothing better to go on, and nothing is
     // refused — there is no kind for a root to contradict.
     expect(moduleShape(undefined, ['world_actor'])).toBe('actor');
-    expect(moduleShape(undefined, ['world_map'])).toBe('actor');
+    expect(moduleShape(undefined, ['world_scene'])).toBe('actor');
     expect(moduleShape(undefined, [])).toBe('actor');
   });
 });

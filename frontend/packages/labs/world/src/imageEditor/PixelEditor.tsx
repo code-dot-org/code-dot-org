@@ -618,7 +618,7 @@ const PixelEditor: FunctionComponent<PixelEditorProps> = ({
     return () => observer.disconnect();
   }, [loaded, fit]);
 
-  // Map a pointer event to backing-canvas pixel coordinates.
+  // Scene a pointer event to backing-canvas pixel coordinates.
   const toPixel = useCallback((e: ReactPointerEvent<HTMLCanvasElement>) => {
     const display = displayRef.current;
     const backing = backingRef.current;

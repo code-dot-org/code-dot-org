@@ -1,4 +1,4 @@
-// "Stays in the Map" — a thing that reaches an edge stops there.
+// "Stays in the Scene" — a thing that reaches an edge stops there.
 //
 // Two boxes crossing on opposite diagonals, each electing both halves of the
 // rule, so each ends up parked in the corner it was heading for. Two rather

@@ -225,7 +225,7 @@ describe('standInBlocks', () => {
   });
 });
 
-// A screen or a map holds its code as whole workspaces, its own and one per
+// A screen or a scene holds its code as whole workspaces, its own and one per
 // placement, a level down from where a `.actor`'s are. Read as a `.actor`'s,
 // the list was an object, the walk threw, and the guard for half-typed JSON
 // swallowed it: no stand-ins, and the project failed to compile over one dead
@@ -235,7 +235,7 @@ describe('standInBlocks, in a screen', () => {
     blocks: {languageVersion: 0, blocks},
   });
   const SCREEN = JSON.stringify({
-    type: 'map',
+    type: 'scene',
     blocks: workspace({type: 'world_set_ScreensMain_HardProperty', id: 'a'}),
     actors: [
       {

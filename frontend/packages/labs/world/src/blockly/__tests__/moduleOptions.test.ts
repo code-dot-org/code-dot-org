@@ -8,7 +8,7 @@ import {
   actorOptions,
   backgroundOptions,
   bindLiveOptions,
-  mapOptions,
+  sceneOptions,
   currentPlacementIds,
   setCurrentPlacements,
   setInterfaceActors,
@@ -30,8 +30,8 @@ afterEach(() => {
 const PIXEL = 'data:image/png;base64,AAAA';
 
 describe('moduleOptions', () => {
-  it('holds the placements of the open map, by id', () => {
-    // The list is the one map's, set by whoever opened it.
+  it('holds the placements of the open scene, by id', () => {
+    // The list is the one scene's, set by whoever opened it.
     setCurrentPlacements(['Resume', 'Quit']);
     expect(currentPlacementIds()).toEqual(['Resume', 'Quit']);
   });
@@ -74,7 +74,7 @@ describe('an empty dropdown', () => {
       ['backgrounds', backgroundOptions() as Array<[unknown, string]>],
       // …and the two with a shelf, which is where the wording came from.
       // Their import row is listed after the fallback, never instead of it.
-      ['maps', mapOptions().slice(0, 1)],
+      ['scenes', sceneOptions().slice(0, 1)],
       ['sounds', soundImportOptions().slice(0, 1)],
     ];
 
@@ -111,7 +111,7 @@ describe('a live dropdown', () => {
   });
 
   it('names the value it holds once something explains it', () => {
-    // The reported bug: a `create ⟨actor⟩ in map` naming an actor the list
+    // The reported bug: a `create ⟨actor⟩ in scene` naming an actor the list
     // had not yet heard of drew the FIRST actor's name. The value was right —
     // the game ran with the right actor, and the menu opened on the right row
     // — and only the label was wrong, because Blockly resolves it once,

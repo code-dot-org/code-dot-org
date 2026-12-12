@@ -2,7 +2,7 @@
 
 A platformer whose player walks through a door in the foreground and comes
 out on a level behind it, drawn smaller and scrolling slower, in the same
-map. Today a layer can scroll slower (`parallax`) but cannot be drawn
+scene. Today a layer can scroll slower (`parallax`) but cannot be drawn
 smaller, an actor cannot change layer while the game runs, and collision
 does not look at layers, so the back level's platforms would hold up the
 front's player (LAYERS_PLAN.md, "Not built, and known").
@@ -32,8 +32,8 @@ the middle of the view when the camera is at `p`, whatever its depth, so
 
 ## What is built
 
-- **Depth on the layer.** The map's layer gains `depth`, absent meaning 1;
-  `parallax` is removed from the map document, the engine, the driver, the
+- **Depth on the layer.** The scene's layer gains `depth`, absent meaning 1;
+  `parallax` is removed from the scene document, the engine, the driver, the
   `world_layer_parallax` block and the layer inspector, where a Depth
   field takes its place. No migration: the lab has not shipped. The engine's
   existing `depthOf` (a layer's draw index) is renamed `drawIndexOf`, so the
@@ -59,7 +59,7 @@ the middle of the view when the camera is at `p`, whatever its depth, so
 
 ## Decisions to take
 
-- **What the Map Editor shows.** Drawn flat, each layer at its real
+- **What the Scene Editor shows.** Drawn flat, each layer at its real
   coordinates, placing on a back layer is placing where the game puts it,
   but the editor no longer looks like the game. Drawn at depth, it looks
   like the game, but where a placement lands depends on where the editor's
@@ -68,9 +68,9 @@ the middle of the view when the camera is at `p`, whatever its depth, so
 - **Whether anything may collide across layers.** Proposed: nothing, until
   a game needs it. A trait or setting for it can come later without
   changing what a layer is.
-- **Confined to the Map.** The camera rule keeps the view inside the
-  map's extent as the default layer draws it. A layer at depth 2 shows a
-  map's worth of level in half the screen, so its edges come into view
+- **Confined to the Scene.** The camera rule keeps the view inside the
+  scene's extent as the default layer draws it. A layer at depth 2 shows a
+  scene's worth of level in half the screen, so its edges come into view
   before the camera stops. Proposed: leave it, and confine to the layer of
   what the camera follows only if a game shows the gap.
 
@@ -89,7 +89,7 @@ the middle of the view when the camera is at `p`, whatever its depth, so
 
 ## Order of work
 
-1. Depth in the map document, the engine and the driver's drawing, with
+1. Depth in the scene document, the engine and the driver's drawing, with
    `parallax` removed; the inspector's field; the Hills lesson's check.
 2. Collision within a layer.
 3. The move-to-layer block, and the driver moving a game object between
@@ -103,9 +103,9 @@ screen reader while the game runs (ACCESSIBILITY.md, to be noted in step 3).
 
 ## As built
 
-All five steps, Dec 2026, with the three decisions as proposed: the Map
+All five steps, Dec 2026, with the three decisions as proposed: the Scene
 Editor draws layers flat, nothing collides across layers, and Confined to
-the Map keeps to the default layer's view of the map.
+the Scene keeps to the default layer's view of the scene.
 
 - A layer's depth is drawn by `runtime/driver/backdropPlacement`, which
   gives a layer's container its scale and origin (`layerTransform`) and
@@ -126,21 +126,21 @@ the Map keeps to the default layer's view of the map.
 
 ### Names as values
 
-A layer or a map is named by words, so code can work one out.
+A layer or a scene is named by words, so code can work one out.
 
-- Every LAYER and MAP socket takes a string, and wears a dropdown block as
-  its default: `world_layer` says the chosen layer's name, `world_map_name`
-  the chosen map's id. Any string block can go in its place. The blocks
+- Every LAYER and SCENE socket takes a string, and wears a dropdown block as
+  its default: `world_layer` says the chosen layer's name, `world_scene_name`
+  the chosen scene's id. Any string block can go in its place. The blocks
   are `move ⟨actor⟩ to layer`, `⟨actor⟩ is in layer`, `all actors in
-layer`, `load map`, and a rule parameter of type `map`.
+layer`, `load scene`, and a rule parameter of type `scene`.
 - `layer of ⟨actor⟩` gives the name of the layer an actor is on.
 - `World.layerNamed` finds a layer of a space by name, then id, then name
   ignoring case and surrounding space. The default layer is called Main.
-  `World.mapKeyFor` finds a map by its id, then by what it is called,
+  `World.sceneKeyFor` finds a scene by its id, then by what it is called,
   then by file name, ignoring case and spaces (specs/KIND_IDS_PLAN.md).
 - A name nothing has stops the game with an error naming what there is,
   e.g. `There is no layer called “Frnt”. The layers are “Back”, “Main”.`
-  The same holds for a map path a project has lost.
+  The same holds for a scene path a project has lost.
 - `move ⟨actor⟩ to ⟨actor⟩` (`World.moveTo`) puts one actor where another
   is and on its layer, with what it carries. Both must be in one space. In
   a tween it moves the position only.
@@ -152,13 +152,13 @@ OPEN:
 
 - Two layers with one name: a name finds the first, back to front, and
   `layer of` an actor on the second says a name that finds the first.
-- With the camera stopped at the map's edge, an actor is not in the middle
+- With the camera stopped at the scene's edge, an actor is not in the middle
   of the view, so going through a door moves it on screen: toward the middle
   going back, away from it coming forward. In Depths this reads as stepping
   back toward the horizon; a game that wants no jump keeps its doors where
   the camera can centre on them.
-- A layer at depth 2 shows its map's edge before the camera stops, as
-  "Confined to the Map" above says.
+- A layer at depth 2 shows its scene's edge before the camera stops, as
+  "Confined to the Scene" above says.
 - Only the first Viewport onto the World draws its layers at depth about
   its own camera; a second Viewport onto the same World, a minimap, shows
   them about the first's.

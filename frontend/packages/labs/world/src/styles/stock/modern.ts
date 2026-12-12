@@ -53,7 +53,7 @@ export const modernStyle = JSON.stringify(
       ink: LOOK.ink,
       'ink light': LOOK.inkLight,
       // The inside of anything that HOLDS content — a field's words, a scroll
-      // view's rows, a viewport's map. It absorbed `well`, which was a second
+      // view's rows, a viewport's scene. It absorbed `well`, which was a second
       // name for the same idea and differed from this by a few points.
       field: LOOK.field,
       focus: LOOK.focus,

@@ -6,7 +6,7 @@
 // reappear in the sky. Asteroids wants both, and takes both rows.
 //
 // Neither asks anything and neither needs a companion. An actor that wraps
-// wraps by itself, against the edges of the map rather than against anything
+// wraps by itself, against the edges of the scene rather than against anything
 // in it — which is what makes these the shortest rows on the shelf.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
@@ -44,7 +44,7 @@ export const wrapsAcrossEnhancement = wrapRow(
   'wraps-across',
   ACROSS,
   'Comes back on the other side',
-  'Sends this actor off the left edge of the map and in at the right, and the other way round. The vertical is left alone, so an actor that falls off the bottom still falls off the bottom — which is what a side-on game wants. An actor that should wrap both ways takes “Comes back at the top” as well.',
+  'Sends this actor off the left edge of the scene and in at the right, and the other way round. The vertical is left alone, so an actor that falls off the bottom still falls off the bottom — which is what a side-on game wants. An actor that should wrap both ways takes “Comes back at the top” as well.',
   'Wraps Across',
 );
 
@@ -52,6 +52,6 @@ export const wrapsDownEnhancement = wrapRow(
   'wraps-down',
   DOWN,
   'Comes back at the top',
-  'Sends this actor off the bottom edge of the map and in at the top, and the other way round. On its own this is a game played up and down; with “Comes back on the other side” it is a map with no edges at all, which is what an asteroids field is.',
+  'Sends this actor off the bottom edge of the scene and in at the top, and the other way round. On its own this is a game played up and down; with “Comes back on the other side” it is a scene with no edges at all, which is what an asteroids field is.',
   'Wraps Down',
 );

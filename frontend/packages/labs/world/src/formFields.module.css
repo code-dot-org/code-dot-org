@@ -19,7 +19,7 @@
    rather than by the column.
 
    USED BY adding `formFields.narrow` to the container's class list. It was
-   two copies before this — the map editor's inspector and the theme editor —
+   two copies before this — the scene editor's inspector and the theme editor —
    and the second copy was written by reading the first, wrongly, twice. */
 .narrow label {
   width: 100%;

@@ -19,12 +19,12 @@ const CELL = 24;
  * clock, and each square holds one round flake or none. Three Randoms of the
  * square give the flake its place across, its place up and whether it is
  * there. A sine of the height sways the grid sideways, so a flake wanders as
- * it falls. Counted in pixels, so on the world the snow belongs to the map.
+ * it falls. Counted in pixels, so on the world the snow belongs to the scene.
  */
 export const snowEffect: EffectDocument = {
   ...emptyEffectDocument('Snow'),
   description:
-    'Draws snowflakes drifting down over the picture, swaying as they fall. On the world it falls over the whole map.',
+    'Draws snowflakes drifting down over the picture, swaying as they fall. On the world it falls over the whole scene.',
   testTexture: 'gradient',
   parameters: [
     {

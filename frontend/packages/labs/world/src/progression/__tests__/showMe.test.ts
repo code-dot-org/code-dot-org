@@ -1,7 +1,7 @@
 // Every "Show me" in every lesson names a place the lab has, and a thing the
 // lesson's own project holds (specs/SHOW_ME_PLAN.md).
 //
-// A link in a lesson's instructions carries a NAME — `map.enhance:Hero` —
+// A link in a lesson's instructions carries a NAME — `scene.enhance:Hero` —
 // and a name the registry does not know points at nothing, silently: the
 // link is drawn, pressed, and nothing happens. This is what stops that, and
 // what stops a kind being renamed out from under a lesson that points at it.
@@ -38,15 +38,15 @@ const kindsOf = (id: TileId): string[] =>
 
 /** Places whose argument is a kind by the name it declares. */
 const ABOUT_A_KIND = new Set([
-  'map.palette',
-  'map.enhance',
-  'map.openKind',
-  'map.script',
+  'scene.palette',
+  'scene.enhance',
+  'scene.openKind',
+  'scene.script',
 ]);
 
 describe('Show me, in the lessons', () => {
   it('is used by the lessons that name a control', () => {
-    // Not every lesson told on the map points: `motion/units` is one number
+    // Not every lesson told on the scene points: `motion/units` is one number
     // in an inspector, and its own sentence says where.
     expect(pointing.sort()).toEqual([
       'input/arrows',
@@ -89,13 +89,13 @@ describe('Show me, in the lessons', () => {
   });
 
   it.each(pointing)(
-    '%s opens on the map when it points at the map first',
+    '%s opens on the scene when it points at the scene first',
     id => {
-      // A lesson whose first pointer is on the map and which opens on the
+      // A lesson whose first pointer is on the scene and which opens on the
       // workspace would have Show me switch views under a learner on step one.
       const [first] = clickableNames(LESSONS[id].instructions);
-      if (first.startsWith('map.')) {
-        expect(LESSONS[id].levelData?.worldView).toBe('map');
+      if (first.startsWith('scene.')) {
+        expect(LESSONS[id].levelData?.worldView).toBe('scene');
       }
     },
   );

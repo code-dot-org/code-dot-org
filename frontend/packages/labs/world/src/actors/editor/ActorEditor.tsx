@@ -57,8 +57,6 @@ import {useWorldSources} from '../../files/useWorldSources';
 import {useScriptStep} from '../../layout/TrailContext';
 import {showsRuleSource, type WorldLevelProperties} from '../../levelData';
 import {gameModuleOf} from '../../mainWorld';
-import mapStyles from '../../mapEditor/mapEditor.module.css';
-import {useAfterImport} from '../../mapEditor/useAfterImport';
 import {pathFor, refFor} from '../../runtime/fileIds';
 import type {PlacementLook} from '../../runtime/messages';
 import {
@@ -67,6 +65,8 @@ import {
   projectImagePaths,
 } from '../../runtime/projectFiles';
 import {useWorldRuntime} from '../../runtime/WorldRuntimeContext';
+import sceneStyles from '../../sceneEditor/sceneEditor.module.css';
+import {useAfterImport} from '../../sceneEditor/useAfterImport';
 import {
   isActorData,
   isAnimated,
@@ -1144,7 +1144,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                 {!data.isData && (
                   <section className={styles.traits} aria-label="Look">
                     <Accordion
-                      className={mapStyles.inspectorAccordion}
+                      className={sceneStyles.inspectorAccordion}
                       items={[
                         {
                           id: 'look',
@@ -1154,7 +1154,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                             </Typography>
                           ),
                           content: (
-                            <div className={mapStyles.inspectorGroup}>
+                            <div className={sceneStyles.inspectorGroup}>
                               <LookGroup
                                 data={data}
                                 onEdit={edit}
@@ -1178,7 +1178,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                   aria-label="Self"
                 >
                   <Accordion
-                    className={mapStyles.inspectorAccordion}
+                    className={sceneStyles.inspectorAccordion}
                     items={[
                       {
                         id: 'self',
@@ -1188,7 +1188,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                           </Typography>
                         ),
                         content: (
-                          <div className={mapStyles.inspectorGroup}>
+                          <div className={sceneStyles.inspectorGroup}>
                             {(data.properties ?? []).map(property => (
                               <SelfProperty
                                 key={property.name}
@@ -1259,7 +1259,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                   />
                 </section>
                 {taken.length > 0 && (
-                  // The Map Editor's inspector, so a trait reads the same in
+                  // The Scene Editor's inspector, so a trait reads the same in
                   // both: closed until asked for, its description first and its
                   // values in the same controls (`ValueField`).
                   <div ref={traitList} className={styles.traits}>
@@ -1271,7 +1271,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                       Traits
                     </Typography>
                     <Accordion
-                      className={mapStyles.inspectorAccordion}
+                      className={sceneStyles.inspectorAccordion}
                       items={taken.map(trait => ({
                         id: trait.value,
                         label: (
@@ -1284,7 +1284,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                           </Typography>
                         ),
                         content: (
-                          <div className={mapStyles.inspectorGroup}>
+                          <div className={sceneStyles.inspectorGroup}>
                             {trait.description && (
                               <Typography
                                 variant="body3"

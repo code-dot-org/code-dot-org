@@ -161,15 +161,15 @@ import {
   styleNameOrPlainOptions,
   styleNameOrPlainOptionsExtension,
   styleNameOptionsExtension,
-  mapOptions,
-  mapOptionsExtension,
+  sceneOptions,
+  sceneOptionsExtension,
   screenOptions,
   screenOptionsExtension,
   projectActorPaths,
   projectStylePaths,
-  mapHasScript,
+  sceneHasScript,
   placeName,
-  projectMapPaths,
+  projectScenePaths,
   projectScreenPaths,
   screenActorTypes,
   NONE_VALUE,
@@ -1599,7 +1599,7 @@ const worldResetAnimation = defineBlock({
 
 /**
  * What a handler is registered on: the actor the file is about, or a kind's
- * template — so that every actor of the kind hears it, the ones the map
+ * template — so that every actor of the kind hears it, the ones the scene
  * placed and the ones added later (`eventSubject`).
  */
 const subjectTarget = (
@@ -1618,7 +1618,7 @@ const subjectTarget = (
   return importVar(kind);
 };
 
-/** Whether the generator is writing one placement's code, not its map's own. */
+/** Whether the generator is writing one placement's code, not its scene's own. */
 const inPlacement = (generator: JavascriptGenerator): boolean =>
   Boolean((generator as {__placement?: boolean}).__placement);
 
@@ -1656,8 +1656,8 @@ const onWorldHandler = (
  * (specs/SCREEN_STACK_PLAN.md, step 4).
  *
  * - `copy`: in the screen's own module, on the copy of it that is running,
- *   which is the load its script is handed (`map`).
- * - `named`: the Main Screen's, from a map or another screen, by name; the
+ *   which is the load its script is handed (`scene`).
+ * - `named`: the Main Screen's, from a scene or another screen, by name; the
  *   Main Screen shows them, so importing it back would be a cycle.
  * - `unseen`: another screen's, which nothing outside it sees.
  * - `import`: everything else, as it always was.
@@ -1674,8 +1674,8 @@ const screenReach = (
   }
   const self = (generator as {__ruleModule?: string}).__ruleModule;
   if (owner === MAIN_SCREEN_PATH) {
-    const inMap = (generator as {__mapModule?: string}).__mapModule;
-    return inMap && self !== MAIN_SCREEN_PATH ? 'named' : 'import';
+    const inScene = (generator as {__sceneModule?: string}).__sceneModule;
+    return inScene && self !== MAIN_SCREEN_PATH ? 'named' : 'import';
   }
   return owner === self ? 'copy' : 'unseen';
 };
@@ -2075,7 +2075,7 @@ const defineEventBlock = (event: EventMeta) => {
             refCode(event.ref, generator),
             body,
             parameters,
-            reach === 'copy' ? 'map' : 'world',
+            reach === 'copy' ? 'scene' : 'world',
           );
         }
         // A KIND HEARD FROM A SCREEN'S OWN CODE: held by the World and read
@@ -2083,7 +2083,7 @@ const defineEventBlock = (event: EventMeta) => {
         // goes with the load that hung it. The actor the event happened to is
         // `subject`.
         const kind = subjectKindOf(block);
-        const inMap = (generator as {__mapModule?: string}).__mapModule;
+        const inScene = (generator as {__sceneModule?: string}).__sceneModule;
         const self = (generator as {__ruleModule?: string}).__ruleModule;
         // An actor's code hears only that actor (specs/ACTOR_SUBJECT_PLAN.md);
         // a kind here is misplaced, and nothing hears it.
@@ -2094,7 +2094,7 @@ const defineEventBlock = (event: EventMeta) => {
         ) {
           return '';
         }
-        if (kind && inMap) {
+        if (kind && inScene) {
           return (
             `world.onSubject((world) => world.actors.ofType(${str(kind)}), ` +
             `${refCode(event.ref, generator)}, ` +
@@ -2232,30 +2232,30 @@ const defineEmitBlock = (event: EventMeta) => {
           return param.type === 'actor' ? `WorldLab.one(${code})` : code;
         });
         const values = carried.map(code => `, ${code}`).join('');
-        // A MAP RAISING THE WORLD'S EVENT NAMES IT, because it cannot import
-        // it: the world LOADS the map, so a map module importing the world's
-        // is a cycle, and a `.map` is meant to be loadable by several worlds
-        // anyway (specs/MAP_EVENTS_PLAN.md).
+        // A SCENE RAISING THE WORLD'S EVENT NAMES IT, because it cannot import
+        // it: the world LOADS the scene, so a scene module importing the world's
+        // is a cycle, and a `.scene` is meant to be loadable by several worlds
+        // anyway (specs/SCENE_EVENTS_PLAN.md).
         //
-        // So the world registers what it declares and the map says the word.
+        // So the world registers what it declares and the scene says the word.
         // A name that names nothing raises nothing and is kept where somebody
-        // can act on it (`World.emitNamed`), which is the check a `define map
+        // can act on it (`World.emitNamed`), which is the check a `define scene
         // for ⟨world⟩` binding would have made at author time and is better
-        // made here — a map may then serve two worlds that both declare it.
-        const inMap = (generator as {__mapModule?: string}).__mapModule;
-        // …and the Main Screen's, which a screen project's maps raise the
-        // same way (specs/SCREEN_MAP_PLAN.md, step 4). Another screen's own
+        // made here — a scene may then serve two worlds that both declare it.
+        const inScene = (generator as {__sceneModule?: string}).__sceneModule;
+        // …and the Main Screen's, which a screen project's scenes raise the
+        // same way (specs/SCREEN_SCENE_PLAN.md, step 4). Another screen's own
         // is raised on the copy of it running, and nowhere else
         // (specs/SCREEN_STACK_PLAN.md).
         const reach = screenReach(event.ref, generator);
         if (reach === 'copy') {
-          return `map.emit(${refCode(event.ref, generator)}${values});\n`;
+          return `scene.emit(${refCode(event.ref, generator)}${values});\n`;
         }
         if (reach === 'unseen') {
           return '';
         }
         const owner = refModule(event.ref);
-        if (inMap && owner?.startsWith('screens/')) {
+        if (inScene && owner?.startsWith('screens/')) {
           return `world.emitNamed(${str(event.name)}${values});\n`;
         }
         // `refCode` resolves a project event to the bare local name when the
@@ -2293,7 +2293,7 @@ const EVENT_BLOCKS = AUTHORING_RULES.flatMap(rule =>
 // beside the hat, minted from the same signature (`defineEmitBlock`, called
 // where a project rule or an actor's own file declares one). The engine's do
 // not, and cannot: an event says something happened, and who may say so is the
-// source that owns it. `created`, `removed`, `left the map`, `animation ends`
+// source that owns it. `created`, `removed`, `left the scene`, `animation ends`
 // are the engine's own observations — a block that let a program announce one
 // would let it announce something untrue, and every handler listening would
 // believe it.
@@ -2310,17 +2310,17 @@ const EVENT_BLOCKS = AUTHORING_RULES.flatMap(rule =>
 export const ROOT_BLOCK_TYPES: ReadonlySet<string> = new Set([
   ...EVENT_BLOCKS.map(block => block.type),
   'world_actor',
-  // A map's own hats (specs/MAP_FIRST.md): the body chains below them.
-  'world_on_map_loads',
-  'world_on_map_unloads',
-  // …and a screen's, and the World's map as the game's code hears it.
+  // A scene's own hats (specs/SCENE_FIRST.md): the body chains below them.
+  'world_on_scene_loads',
+  'world_on_scene_unloads',
+  // …and a screen's, and the World's scene as the game's code hears it.
   'world_on_screen_loads',
-  'world_on_a_map_loads',
-  // …and a map's definition root (specs/MAP_EVENTS_PLAN.md). It generates
+  'world_on_a_scene_loads',
+  // …and a scene's definition root (specs/SCENE_EVENTS_PLAN.md). It generates
   // nothing and has no body today, so this changes no output; it is here
   // because it is a definition root, and one whose body the default `scrub_`
   // appends after it is a bug waiting for the first row chained under it.
-  'world_map',
+  'world_scene',
 ]);
 
 // ── Property-driven "set" blocks ─────────────────────────────────────────────
@@ -2621,9 +2621,9 @@ const typedValueCode = (
       // socket — and it holds the module path the world stamps on each placed
       // actor, which is what `kind of ⟨actor⟩` answers with.
       return str(String(block.getFieldValue(names.value) ?? d ?? ''));
-    case 'map':
-      // A socket wearing a `map` shadow, holding a path or a name — which is
-      // what `load map` takes, so a rule's argument and the built-in agree.
+    case 'scene':
+      // A socket wearing a `scene` shadow, holding a path or a name — which is
+      // what `load scene` takes, so a rule's argument and the built-in agree.
       return read(names.value) || str(String(d ?? ''));
     case 'number':
       return read(names.value) || String(Number(d ?? 0));
@@ -2650,7 +2650,7 @@ const typedValueCode = (
  * anything would take a number where an actor was meant.
  */
 const checkOf = (type: ParamType): string | undefined => {
-  if (enumRefOfParamType(type) || type === 'kind' || type === 'map') {
+  if (enumRefOfParamType(type) || type === 'kind' || type === 'scene') {
     return 'String';
   }
   switch (type) {
@@ -2952,8 +2952,8 @@ const typedValueInputs = (
           ),
         ],
       };
-    case 'map':
-      // A socket like `load map`'s, wearing the project's maps as a shadow so
+    case 'scene':
+      // A socket like `load scene`'s, wearing the project's scenes as a shadow so
       // that any words — a level worked out in code — can go in instead. An
       // `emit` supplies the path the code worked out and wears none.
       return {
@@ -2964,7 +2964,7 @@ const typedValueInputs = (
           : [
               {
                 name: names.value,
-                shadow: mapShadow(d === undefined ? undefined : String(d))(),
+                shadow: sceneShadow(d === undefined ? undefined : String(d))(),
               },
             ],
       };
@@ -3269,7 +3269,7 @@ const defineSetPropertyBlock = (property: PropertyMeta) => {
         }
         switch (screenReach(property.ref, generator)) {
           case 'copy':
-            return `${set('map')};\n`;
+            return `${set('scene')};\n`;
           case 'named':
             return `world.setValueNamed(${str(property.id)}, ${value});\n`;
           case 'unseen':
@@ -3377,7 +3377,7 @@ const defineListPropertyBlocks = (property: PropertyMeta) => {
               ? `world.setValueNamed(${id}, [...${held}, ...${items}]);\n`
               : `world.setValueNamed(${id}, ${held}.filter(each => !${items}.includes(each)));\n`;
           }
-          return `${write(reach === 'copy' ? 'map' : 'world')};\n`;
+          return `${write(reach === 'copy' ? 'scene' : 'world')};\n`;
         },
       },
     });
@@ -3579,7 +3579,7 @@ const defineGetPropertyBlock = (property: PropertyMeta) => {
         const subject = subjectScoped
           ? oneActor(actorTarget(block, generator, Order.MEMBER))
           : reach === 'copy'
-            ? 'map'
+            ? 'scene'
             : 'world';
         const component = hasComponent
           ? `.${block.getFieldValue('COMPONENT')}`
@@ -4553,7 +4553,7 @@ const worldForEachWord = listLoop('word', StringVariable, 'word');
 const worldForEachPlace = listLoop('place', VectorVariable, 'place');
 
 /**
- * `kind of ⟨actor⟩` — which KIND a thing is, as the name a map or a dropdown
+ * `kind of ⟨actor⟩` — which KIND a thing is, as the name a scene or a dropdown
  * calls it by.
  *
  * `is a ⟨Coin⟩` answers the question a project asks, and cannot be asked at all
@@ -4654,9 +4654,9 @@ const worldSubjectActor = defineBlock({
       while (hat && !hat.type.startsWith('world_on_')) {
         hat = hat.getParent();
       }
-      const inMap = (generator as {__mapModule?: string}).__mapModule;
+      const inScene = (generator as {__sceneModule?: string}).__sceneModule;
       const heldByWorld =
-        hat && subjectKindOf(hat) && inMap && !inPlacement(generator);
+        hat && subjectKindOf(hat) && inScene && !inPlacement(generator);
       return [heldByWorld ? 'subject' : 'actor', Order.ATOMIC] as [
         string,
         number,
@@ -5228,8 +5228,8 @@ const worldThisCamera = defineBlock({
  * Under `when this screen loads` this is FINE, and used to warn. The builder
  * now hands back the actors of the world it is describing
  * (`WorldBuilder.actors`), so
- * `load map` followed by `first actor of type ⟨Player⟩` reads the actors the
- * map just placed. Read before anything is placed it finds none, which is the
+ * `load scene` followed by `first actor of type ⟨Player⟩` reads the actors the
+ * scene just placed. Read before anything is placed it finds none, which is the
  * truth about that point in the program rather than an error.
  */
 const worldActorKind = defineBlock({
@@ -5285,17 +5285,17 @@ const worldActorKind = defineBlock({
 // (`for (const actor of world.actors)`) and break "this actor is touching it".
 // The generator also reserves `actor` (see BlocklyGenerator) against a rename.
 /**
- * `the ⟨placement⟩` — another placement of the map this workspace is in.
+ * `the ⟨placement⟩` — another placement of the scene this workspace is in.
  *
- * A map's placements each carry a workspace about that one instance, and the
+ * A scene's placements each carry a workspace about that one instance, and the
  * one thing such a workspace needs to name that an actor file cannot is a
- * NEIGHBOUR: `when this actor is pressed, open ⟨the Door⟩` (specs/MAP_FIRST.md,
- * "What a map script looks like"). The dropdown is the map's own ids, set by
+ * NEIGHBOUR: `when this actor is pressed, open ⟨the Door⟩` (specs/SCENE_FIRST.md,
+ * "What a scene script looks like"). The dropdown is the scene's own ids, set by
  * whoever opened the workspace (`setCurrentPlacements`), and the value is the
- * actor the load placed under that id (`placed`, a parameter of the map's
+ * actor the load placed under that id (`placed`, a parameter of the scene's
  * script). One actor, not a list: a placement is one thing.
  *
- * In the game's code, the Main Screen's own, which runs outside its map's
+ * In the game's code, the Main Screen's own, which runs outside its scene's
  * script, the actor is looked up on the Main Screen when the block runs
  * (`World.mainScreenPlacement`).
  *
@@ -5305,7 +5305,7 @@ const worldActorKind = defineBlock({
  *
  * A placement since deleted leaves `undefined` here and a block over it
  * throws when it runs. Renaming rewrites the values that name it; nothing
- * softer is built (specs/MAP_SCRIPTS_PLAN.md).
+ * softer is built (specs/SCENE_SCRIPTS_PLAN.md).
  */
 registerPlacementName();
 const worldPlacement = defineBlock({
@@ -5322,7 +5322,7 @@ const worldPlacement = defineBlock({
   extensions: [placementPickButtonExtension],
   style: 'sprite_blocks',
   tooltip:
-    'Another actor placed on this map, by the name the map gives it — to ' +
+    'Another actor placed on this scene, by the name the scene gives it — to ' +
     'move, remove, ask or tell.',
   generator: {
     javascript(block, generator) {
@@ -5330,7 +5330,7 @@ const worldPlacement = defineBlock({
       if (!id || id === NONE_VALUE) {
         return ['[]', Order.ATOMIC] as [string, number];
       }
-      if (!(generator as {__mapModule?: string}).__mapModule) {
+      if (!(generator as {__sceneModule?: string}).__sceneModule) {
         return [
           `world.mainScreenPlacement(${str(id)})`,
           Order.FUNCTION_CALL,
@@ -5342,24 +5342,24 @@ const worldPlacement = defineBlock({
 });
 
 /**
- * `unload this map` — take back everything this load of the map placed.
+ * `unload this scene` — take back everything this load of the scene placed.
  *
- * `map` is the load the script was handed (`MapLoad`): a pause menu's Resume
+ * `scene` is the load the script was handed (`SceneLoad`): a pause menu's Resume
  * says `resume the game` and this, and the menu goes, buttons and all,
  * whichever of two loaded menus it was.
  */
-const worldUnloadThisMap = defineBlock({
-  type: 'world_unload_this_map',
-  message0: 'unload this map',
+const worldUnloadThisScene = defineBlock({
+  type: 'world_unload_this_scene',
+  message0: 'unload this scene',
   previousStatement: true,
   nextStatement: true,
   style: 'setup_blocks',
   tooltip:
-    'Remove everything this map placed, as if it had never been loaded. ' +
-    'What was here before the map stays.',
+    'Remove everything this scene placed, as if it had never been loaded. ' +
+    'What was here before the scene stays.',
   generator: {
     javascript() {
-      return 'map.unload();\n';
+      return 'scene.unload();\n';
     },
   },
 });
@@ -5421,20 +5421,20 @@ const worldGoBack = defineBlock({
 });
 
 /**
- * The two hats a map's own workspace has: `when this map loads` and
- * `when this map unloads`.
+ * The two hats a scene's own workspace has: `when this scene loads` and
+ * `when this scene unloads`.
  *
  * Loading is when the script itself runs, so the first is its body run in
  * place — scoped, so two of them do not share names. The second registers on
  * the load, which calls it before it removes anything, so the body still
  * finds the placements.
  */
-const worldOnMapLoads = defineBlock({
-  type: 'world_on_map_loads',
-  message0: 'when this map loads',
+const worldOnSceneLoads = defineBlock({
+  type: 'world_on_scene_loads',
+  message0: 'when this scene loads',
   nextStatement: true,
   style: 'event_blocks',
-  tooltip: 'Run the blocks below as soon as this map has been placed.',
+  tooltip: 'Run the blocks below as soon as this scene has been placed.',
   generator: {
     javascript(block, generator) {
       return `(() => {\n${nextChainCode(block, generator)}})();\n`;
@@ -5443,24 +5443,24 @@ const worldOnMapLoads = defineBlock({
 });
 
 /**
- * `when a map loads`: each time the World loads a map, the first one at the
- * start included (`engine/core/mapEvents`). The game's own code says it, as a
- * place to start a scene from; a map's own code has `when this map loads`.
+ * `when a scene loads`: each time the World loads a scene, the first one at the
+ * start included (`engine/core/sceneEvents`). The game's own code says it, as a
+ * place to start a scene from; a scene's own code has `when this scene loads`.
  */
-export const A_MAP_LOADS = 'world_on_a_map_loads';
+export const A_SCENE_LOADS = 'world_on_a_scene_loads';
 
-const worldOnAMapLoads = defineBlock({
-  type: A_MAP_LOADS,
-  message0: 'when a map loads',
+const worldOnASceneLoads = defineBlock({
+  type: A_SCENE_LOADS,
+  message0: 'when a scene loads',
   nextStatement: true,
   style: 'event_blocks',
   tooltip:
-    'Run the blocks below each time a map is loaded: the first one, when ' +
+    'Run the blocks below each time a scene is loaded: the first one, when ' +
     'the game starts, and every one after.',
   generator: {
     javascript(block, generator) {
       return onWorldHandler(
-        'WorldLab.WorldMapLoadsEvent',
+        'WorldLab.WorldSceneLoadsEvent',
         nextChainCode(block, generator),
       );
     },
@@ -5468,10 +5468,10 @@ const worldOnAMapLoads = defineBlock({
 });
 
 /**
- * `when this screen loads`: a screen's `when this map loads`, run once its
+ * `when this screen loads`: a screen's `when this scene loads`, run once its
  * placements exist. The Main Screen's is the game starting; another's runs
  * each time the game goes to it. A screen's own hat because a screen is a
- * game's and a map is a level's, though both run their body in place.
+ * game's and a scene is a level's, though both run their body in place.
  */
 export const SCREEN_LOADS = 'world_on_screen_loads';
 
@@ -5488,17 +5488,17 @@ const worldOnScreenLoads = defineBlock({
   },
 });
 
-const worldOnMapUnloads = defineBlock({
-  type: 'world_on_map_unloads',
-  message0: 'when this map unloads',
+const worldOnSceneUnloads = defineBlock({
+  type: 'world_on_scene_unloads',
+  message0: 'when this scene unloads',
   nextStatement: true,
   style: 'event_blocks',
   tooltip:
-    'Run the blocks below just before this map is unloaded, while its ' +
+    'Run the blocks below just before this scene is unloaded, while its ' +
     'actors are still here.',
   generator: {
     javascript(block, generator) {
-      return `map.onUnload((world) => {\n${nextChainCode(block, generator)}});\n`;
+      return `scene.onUnload((world) => {\n${nextChainCode(block, generator)}});\n`;
     },
   },
 });
@@ -5508,7 +5508,7 @@ const worldOnMapUnloads = defineBlock({
  * be given one, and an actor value like any other (specs/ACTOR_LISTS.md).
  *
  * In the space of whatever is in hand (`actorsHere`): inside `in the shown
- * map` that is the map, as it is for `add actor`, and in a screen's own
+ * scene` that is the scene, as it is for `add actor`, and in a screen's own
  * handler it is the screen. A copy, because a source is read once at the top
  * of a loop: a rule that adds actors while iterating them terminates.
  */
@@ -5518,7 +5518,7 @@ const worldAllActors = defineBlock({
   output: 'Actor',
   extensions: [worldContextExtension],
   style: 'sprite_blocks',
-  tooltip: 'Every actor here, as it is now: in the map this code runs in.',
+  tooltip: 'Every actor here, as it is now: in the scene this code runs in.',
   generator: {
     javascript() {
       return ['WorldLab.actorsHere(world)', Order.FUNCTION_CALL] as [
@@ -5575,52 +5575,52 @@ registerValueShadows('world_camera_of', [
 ]);
 
 /**
- * How big the world is, in world pixels — the largest map loaded into it.
+ * How big the world is, in world pixels — the largest scene loaded into it.
  *
- * A Vector, so `x of ⟨map size⟩` reads its width, and the block that keeps a
+ * A Vector, so `x of ⟨scene size⟩` reads its width, and the block that keeps a
  * camera inside the level can be written without a learner retyping numbers the
- * map already knows. The map editor's Width/Height decide it (`World.mapBounds`).
+ * scene already knows. The scene editor's Width/Height decide it (`World.sceneBounds`).
  */
-const worldMapSize = defineBlock({
-  type: 'world_map_size',
-  message0: 'map size',
+const worldSceneSize = defineBlock({
+  type: 'world_scene_size',
+  message0: 'scene size',
   output: 'Vector',
   extensions: [worldContextExtension],
   style: 'location_blocks',
   tooltip:
-    'How big the world is, in pixels — as big as the biggest map loaded into ' +
-    'it. One screen if no map has been.',
+    'How big the world is, in pixels — as big as the biggest scene loaded into ' +
+    'it. One screen if no scene has been.',
   generator: {
     javascript() {
-      return ['world.mapBounds()', Order.MEMBER] as [string, number];
+      return ['world.sceneBounds()', Order.MEMBER] as [string, number];
     },
   },
 });
 
 /**
- * Say how big the world is, in world pixels — the setter to `map size`.
+ * Say how big the world is, in world pixels — the setter to `scene size`.
  *
- * A world built from a `.map` file learns its size from the document. A world
- * that arranges its own actors (`create ⟨kind⟩ in map`) has no document, so
+ * A world built from a `.scene` file learns its size from the document. A world
+ * that arranges its own actors (`create ⟨kind⟩ in scene`) has no document, so
  * nothing ever tells it that the level is four screens wide — and every rule
  * that asks goes on answering "one screen" without complaining. That is a
- * camera that will not scroll, a "Stays in the Map" that clamps to the wrong
+ * camera that will not scroll, a "Stays in the Scene" that clamps to the wrong
  * rectangle, and a `random place` that only ever picks the first screen; all
  * three fail by doing nothing, which is the worst way for a size to be wrong.
  *
- * TILES, and the block says so, although `map size` answers in pixels. A map
- * is AUTHORED in tiles — it is what the map editor's Width and Height are, and
- * what a `.map` file's `size` holds — while everything that READS a size is
+ * TILES, and the block says so, although `scene size` answers in pixels. A scene
+ * is AUTHORED in tiles — it is what the scene editor's Width and Height are, and
+ * what a `.scene` file's `size` holds — while everything that READS a size is
  * doing arithmetic against positions, which are pixels. Each end speaks the
  * unit its own side works in, and the block is labeled rather than leaving a
  * reader to find out which.
  *
- * The placement grid reads it, so widening the map widens the editor the
- * arrangement is drawn on (fields/mapGridSize).
+ * The placement grid reads it, so widening the scene widens the editor the
+ * arrangement is drawn on (fields/sceneGridSize).
  */
-const worldSetMapSize = defineBlock({
-  type: 'world_set_map_size',
-  message0: 'set size of map to x %1  y %2  tiles',
+const worldSetSceneSize = defineBlock({
+  type: 'world_set_scene_size',
+  message0: 'set size of scene to x %1  y %2  tiles',
   args0: [
     {type: 'input_value', name: 'X', check: 'Number'},
     {type: 'input_value', name: 'Y', check: 'Number'},
@@ -5634,20 +5634,20 @@ const worldSetMapSize = defineBlock({
   extensions: [worldContextExtension, valueShadowExtension],
   style: 'setup_blocks',
   tooltip:
-    'How big this world is, in tiles — the same Width and Height a map file ' +
+    'How big this world is, in tiles — the same Width and Height a scene file ' +
     'carries. Bigger than the view means the camera has somewhere to go. A ' +
-    'map loaded afterwards may still make it bigger.',
+    'scene loaded afterwards may still make it bigger.',
   generator: {
     javascript(block, generator) {
       const x =
         generator.valueToCode(block, 'X', Order.NONE) || String(VIEWPORT_TILES);
       const y =
         generator.valueToCode(block, 'Y', Order.NONE) || String(VIEWPORT_TILES);
-      return `world.setMapSize(${x}, ${y});\n`;
+      return `world.setSceneSize(${x}, ${y});\n`;
     },
   },
 });
-registerValueShadows('world_set_map_size', [
+registerValueShadows('world_set_scene_size', [
   {name: 'X', shadow: {type: 'math_number', fields: {NUM: VIEWPORT_TILES}}},
   {name: 'Y', shadow: {type: 'math_number', fields: {NUM: VIEWPORT_TILES}}},
 ]);
@@ -5659,20 +5659,20 @@ registerValueShadows('world_set_map_size', [
  * number a learner types for two reasons: the number is the project's rather
  * than a constant they could look up, and the one thing that
  * needs it needs half of it — a camera's position is the middle of the view, so
- * keeping the view inside the map means keeping the position half a screen in
+ * keeping the view inside the scene means keeping the position half a screen in
  * from each edge.
  */
 /**
- * Somewhere in the map, at random — a whole location in one block.
+ * Somewhere in the scene, at random — a whole location in one block.
  *
  * Shorthand for what a learner would otherwise assemble from two randoms, a
- * `map size`, two components, two multiplies and a `vector of`: about eight
+ * `scene size`, two components, two multiplies and a `vector of`: about eight
  * blocks to say "anywhere". Scattering things about is common enough — an
  * asteroid field, a coin drop, a spawn point — to be worth a word of its own.
  *
- * It reads the map's size itself, which is the part worth having. A learner
- * building this by hand has to know that "the map" is a thing you can ask
- * about, and has to keep the numbers honest when the map is later resized.
+ * It reads the scene's size itself, which is the part worth having. A learner
+ * building this by hand has to know that "the scene" is a thing you can ask
+ * about, and has to keep the numbers honest when the scene is later resized.
  *
  * `world.randomPlace()` rather than the arithmetic inlined here, so the
  * builder answers it too: scattering asteroids while describing a world reads
@@ -5734,15 +5734,15 @@ registerValueShadows('world_sign', [
 
 const worldRandomPlace = defineBlock({
   type: 'world_random_place',
-  message0: 'a random place in the map',
+  message0: 'a random place in the scene',
   output: 'Vector',
   extensions: [worldContextExtension],
-  // Location-colored, like `map size` and `vector of`. It is listed under
+  // Location-colored, like `scene size` and `vector of`. It is listed under
   // Math beside the random number so the two are found together, but it is a
   // place, and looking like one matters more than matching its category.
   style: 'location_blocks',
   tooltip:
-    'A random spot somewhere in the map — anywhere from one corner to the ' +
+    'A random spot somewhere in the scene — anywhere from one corner to the ' +
     'other. Different every time it runs.',
   generator: {
     javascript() {
@@ -6152,29 +6152,29 @@ const worldLayerOf = defineBlock({
 });
 
 /**
- * A map, chosen from the project's — the shadow every MAP socket wears. It
- * holds the map's id and shows its name and picture; pressed, it opens the
- * Maps picker (`fields/placeField`). `load map` also finds a map by
+ * A scene, chosen from the project's — the shadow every SCENE socket wears. It
+ * holds the scene's id and shows its name and picture; pressed, it opens the
+ * Scenes picker (`fields/placeField`). `load scene` also finds a scene by
  * name, from any words in its place.
  */
-const worldMapName = defineBlock({
-  type: 'world_map_name',
+const worldSceneName = defineBlock({
+  type: 'world_scene_name',
   message0: '%1',
   args0: [
     {
       type: PLACE_FIELD,
-      name: 'MAP',
-      options: mapOptions,
-      places: 'maps',
+      name: 'SCENE',
+      options: sceneOptions,
+      places: 'scenes',
     } as unknown as BlockArgDefinition,
   ],
   output: 'String',
-  extensions: [mapOptionsExtension],
+  extensions: [sceneOptionsExtension],
   style: 'text_blocks',
-  tooltip: 'A map, by name. Any words can go here instead.',
+  tooltip: 'A scene, by name. Any words can go here instead.',
   generator: {
     javascript(block) {
-      const path = String(block.getFieldValue('MAP') ?? '');
+      const path = String(block.getFieldValue('SCENE') ?? '');
       return path && path !== NONE_VALUE
         ? ([str(path), Order.ATOMIC] as [string, number])
         : (['', Order.ATOMIC] as [string, number]);
@@ -6182,11 +6182,11 @@ const worldMapName = defineBlock({
   },
 });
 
-/** The shadow a MAP socket wears: the map named, else the project's first. */
-function mapShadow(path?: string) {
+/** The shadow a SCENE socket wears: the scene named, else the project's first. */
+function sceneShadow(path?: string) {
   return () => ({
-    type: 'world_map_name',
-    fields: {MAP: path || (mapOptions()[0]?.[1] ?? NONE_VALUE)},
+    type: 'world_scene_name',
+    fields: {SCENE: path || (sceneOptions()[0]?.[1] ?? NONE_VALUE)},
   });
 }
 
@@ -6198,8 +6198,12 @@ for (const type of [
 ]) {
   registerValueShadows(type, [{name: 'LAYER', shadow: layerShadow}]);
 }
-registerValueShadows('world_load_map', [{name: 'MAP', shadow: mapShadow()}]);
-registerValueShadows('world_map_is', [{name: 'MAP', shadow: mapShadow()}]);
+registerValueShadows('world_load_scene', [
+  {name: 'SCENE', shadow: sceneShadow()},
+]);
+registerValueShadows('world_scene_is', [
+  {name: 'SCENE', shadow: sceneShadow()},
+]);
 
 /**
  * Put an actor where another is, and on its layer — a teleport to a thing
@@ -6440,7 +6444,7 @@ registerValueShadows('world_for_each', [
  * `for each` walks actors and `repeat` walks nothing: neither hands the body a
  * number, so "nine coins, each spinning a little faster than the last" could
  * only be written as nine blocks — or, as it was, as nine placements carrying
- * values no editor can set (specs/MAPS.md, and the `create in map` popup, which
+ * values no editor can set (specs/SCENES.md, and the `create in scene` popup, which
  * places prefabs and has no inspector).
  *
  * OURS RATHER THAN BLOCKLY'S `controls_for`, for the reason `for each` is ours:
@@ -6883,7 +6887,7 @@ const worldFirstActor = defineBlock({
  * (specs/SPACE_CAMERAS_PLAN.md). `Camera Follow` reads its target through this.
  *
  * "This space" is the space of the thing in hand — the camera, in a camera
- * step; the actor, in a handler — which is the same reading `map size` and
+ * step; the actor, in a handler — which is the same reading `scene size` and
  * `the mouse` give without a subject.
  */
 const worldInThisSpace = defineBlock({
@@ -6895,7 +6899,7 @@ const worldInThisSpace = defineBlock({
   extensions: [worldContextExtension, valueShadowExtension],
   style: 'sprite_blocks',
   tooltip:
-    'Only the actors that are in the same space as this one — the same map, ' +
+    'Only the actors that are in the same space as this one — the same scene, ' +
     'not one shown in a Viewport. What a camera should follow, and what is ' +
     'actually nearby.',
   generator: {
@@ -7203,7 +7207,7 @@ const worldIsA = defineBlock({
   ],
   style: 'logic_blocks',
   tooltip:
-    'Whether an actor is of a given kind (the map places it by its type).',
+    'Whether an actor is of a given kind (the scene places it by its type).',
   generator: {
     javascript(block, generator) {
       // The dropdown value is the module path (`actors/coin`), which the world
@@ -7226,7 +7230,7 @@ const worldIsA = defineBlock({
 });
 
 // ── Placing actors ───────────────────────────────────────────────────────────
-// `world_add_actor` and `world_load_map` chain under a screen's `when this
+// `world_add_actor` and `world_load_scene` chain under a screen's `when this
 // screen loads` and PLACE actors in the game. An `add` block binds `const actor
 // = world.addActor( Template, <id>)` in its own block scope, so the very same
 // `set`-style body blocks that target `actor` in an actor definition compose
@@ -7397,7 +7401,7 @@ const worldRemoveActor = defineBlock({
 /**
  * How far from the camera the layer the code runs in is (core/Layer).
  *
- * A layer's starting depth is the map's (its inspector); this changes it while
+ * A layer's starting depth is the scene's (its inspector); this changes it while
  * the game runs. It names no layer, like `set background` and every other slot
  * block (blockly/layers).
  */
@@ -7651,108 +7655,108 @@ const worldGameIsPaused = defineBlock({
 });
 
 /**
- * `load map ⟨map⟩` — the World's map replaced, from any code
+ * `load scene ⟨scene⟩` — the World's scene replaced, from any code
  * (specs/ONE_WORLD_PLAN.md). A level change, a restart and the overworld are
  * all this.
  *
- * The socket wears a `map` dropdown and takes any words, so a level select
- * can work out which map by name (`World.mapKeyFor`). Every map the
+ * The socket wears a `scene` dropdown and takes any words, so a level select
+ * can work out which scene by name (`World.sceneKeyFor`). Every scene the
  * project holds is registered on the world (`worldModulePrologue`), so
- * nothing is imported here: the world finds the map by its id
- * (`World.loadWorldMap`).
+ * nothing is imported here: the world finds the scene by its id
+ * (`World.loadWorldScene`).
  */
-const worldLoadMap = defineBlock({
-  type: 'world_load_map',
-  message0: 'load map %1',
-  args0: [{type: 'input_value', name: 'MAP', check: 'String'}],
+const worldLoadScene = defineBlock({
+  type: 'world_load_scene',
+  message0: 'load scene %1',
+  args0: [{type: 'input_value', name: 'SCENE', check: 'String'}],
   previousStatement: true,
   nextStatement: true,
   extensions: [worldContextExtension, valueShadowExtension],
   style: 'setup_blocks',
   tooltip:
-    'Make this map the World: everything in the World goes, and the map’s ' +
+    'Make this scene the World: everything in the World goes, and the scene’s ' +
     'actors are placed. Every Viewport shows it.',
   generator: {
     javascript(block, generator) {
-      const map = generator.valueToCode(block, 'MAP', Order.NONE);
-      return map ? `world.loadWorldMap(${map});\n` : '';
+      const scene = generator.valueToCode(block, 'SCENE', Order.NONE);
+      return scene ? `world.loadWorldScene(${scene});\n` : '';
     },
   },
 });
 
 /**
- * `load the next map` — the map after the World's becomes the World. The
- * order is the maps' by id (`worldModulePrologue`). After the last, nothing.
+ * `load the next scene` — the scene after the World's becomes the World. The
+ * order is the scenes' by id (`worldModulePrologue`). After the last, nothing.
  */
-const worldLoadNextMap = defineBlock({
-  type: 'world_load_next_map',
-  message0: 'load the next map',
+const worldLoadNextScene = defineBlock({
+  type: 'world_load_next_scene',
+  message0: 'load the next scene',
   previousStatement: true,
   nextStatement: true,
   extensions: [worldContextExtension],
   style: 'setup_blocks',
   tooltip:
-    'Make the next map the World, as load map does. After the last map ' +
+    'Make the next scene the World, as load scene does. After the last scene ' +
     'there is no next one, and nothing happens.',
   generator: {
     javascript() {
-      return 'world.loadNextWorldMap();\n';
+      return 'world.loadNextWorldScene();\n';
     },
   },
 });
 
-/** `reload the current map` — the World's map, placed again: a level restarted. */
-const worldReloadMap = defineBlock({
-  type: 'world_reload_map',
-  message0: 'reload the current map',
+/** `reload the current scene` — the World's scene, placed again: a level restarted. */
+const worldReloadScene = defineBlock({
+  type: 'world_reload_scene',
+  message0: 'reload the current scene',
   previousStatement: true,
   nextStatement: true,
   extensions: [worldContextExtension],
   style: 'setup_blocks',
   tooltip:
-    'Load the map the World is now, again: everything in the World goes, ' +
-    'and the map’s actors are placed where they started.',
+    'Load the scene the World is now, again: everything in the World goes, ' +
+    'and the scene’s actors are placed where they started.',
   generator: {
     javascript() {
-      return 'world.reloadWorldMap();\n';
+      return 'world.reloadWorldScene();\n';
     },
   },
 });
 
-/** `the current map is ⟨map⟩?` — whether the World's map is the one named. */
-const worldMapIs = defineBlock({
-  type: 'world_map_is',
-  message0: 'the current map is %1 ?',
-  args0: [{type: 'input_value', name: 'MAP', check: 'String'}],
+/** `the current scene is ⟨scene⟩?` — whether the World's scene is the one named. */
+const worldSceneIs = defineBlock({
+  type: 'world_scene_is',
+  message0: 'the current scene is %1 ?',
+  args0: [{type: 'input_value', name: 'SCENE', check: 'String'}],
   inputsInline: true,
   output: 'Boolean',
   extensions: [worldContextExtension, valueShadowExtension],
   style: 'logic_blocks',
-  tooltip: 'Whether the map the World is now is this one.',
+  tooltip: 'Whether the scene the World is now is this one.',
   generator: {
     javascript(block, generator) {
-      const map = generator.valueToCode(block, 'MAP', Order.NONE);
+      const scene = generator.valueToCode(block, 'SCENE', Order.NONE);
       return [
-        map ? `world.worldMapIs(${map})` : 'false',
-        map ? Order.FUNCTION_CALL : Order.ATOMIC,
+        scene ? `world.worldSceneIs(${scene})` : 'false',
+        scene ? Order.FUNCTION_CALL : Order.ATOMIC,
       ] as [string, number];
     },
   },
 });
 
-/** `this is the last map?` — whether `load the next map` has none to load. */
-const worldOnLastMap = defineBlock({
-  type: 'world_is_last_map',
-  message0: 'this is the last map?',
+/** `this is the last scene?` — whether `load the next scene` has none to load. */
+const worldOnLastScene = defineBlock({
+  type: 'world_is_last_scene',
+  message0: 'this is the last scene?',
   output: 'Boolean',
   extensions: [worldContextExtension],
   style: 'logic_blocks',
   tooltip:
-    'Whether the map the World is now is the last one, so there is no ' +
-    'next map to load.',
+    'Whether the scene the World is now is the last one, so there is no ' +
+    'next scene to load.',
   generator: {
     javascript() {
-      return ['world.onLastWorldMap()', Order.FUNCTION_CALL] as [
+      return ['world.onLastWorldScene()', Order.FUNCTION_CALL] as [
         string,
         number,
       ];
@@ -7774,17 +7778,17 @@ export interface WorldPrologue {
   own: string;
   /** The screen's background, as its data states it. */
   screenBackground?: ScreenBackground;
-  /** That map's load (`assembleMainMap`), or nothing. */
-  mainMap: string;
+  /** That scene's load (`assembleMainScene`), or nothing. */
+  mainScene: string;
 }
 
 /**
  * Everything a game's module does before its rows: the builder, its own
- * declarations, every rule, animation, theme, actor and map the project
- * holds, image sizes, layers, and the load of the map the world is.
+ * declarations, every rule, animation, theme, actor and scene the project
+ * holds, image sizes, layers, and the load of the scene the world is.
  *
  * A Main Screen emits it from its data and then the rows its data stands
- * for (specs/SCREEN_MAP_PLAN.md, step 4).
+ * for (specs/SCREEN_SCENE_PLAN.md, step 4).
  */
 export function worldModulePrologue(
   generator: Parameters<typeof addImport>[0],
@@ -7822,7 +7826,7 @@ export function worldModulePrologue(
       return `world.useRules([${importVar(modulePath)}]);\n`;
     })
     .join('');
-  // Every MAP the project holds, registered by id and name: a map is a thing the project has, and a Viewport names one by path in a
+  // Every SCENE the project holds, registered by id and name: a scene is a thing the project has, and a Viewport names one by path in a
   // property, which no import can follow (specs/VIEWPORT_PLAN.md).
   // …and every ACTOR the project holds, registered by path. `add actor`
   // has its template in hand and needs none of this; `bring back what was
@@ -7831,7 +7835,7 @@ export function worldModulePrologue(
   // (specs/RECORDS_PLAN.md).
   // …and every THEME, by path, for the same reason one level along: a
   // drawing names a class and the FILE is chosen three ways — the Main
-  // Screen's theme, a map's field, a placement's property — and only the
+  // Screen's theme, a scene's field, a placement's property — and only the
   // first of those is a path an import could have followed. The other two
   // are strings in data, and a file that says `extends` is a fourth. So
   // the world is handed the lot and looks one up (specs/STYLES_PLAN.md).
@@ -7855,8 +7859,8 @@ export function worldModulePrologue(
       return `world.define(${str(path)}, ${importVar(path)});\n`;
     })
     .join('');
-  /** One map or screen registered by path, with the kinds it places. */
-  const registered = (mapPath: string, types: readonly string[]) => {
+  /** One scene or screen registered by path, with the kinds it places. */
+  const registered = (scenePath: string, types: readonly string[]) => {
     const defines = types
       .map(type => {
         addImport(
@@ -7869,29 +7873,29 @@ export function worldModulePrologue(
       .join('');
     addImport(
       generator,
-      `map:${mapPath}`,
-      `import ${importVar(mapPath)} from ${str(mapPath)};`,
+      `scene:${scenePath}`,
+      `import ${importVar(scenePath)} from ${str(scenePath)};`,
     );
-    return `${defines}world.defineMap(${str(mapPath)}, ${importVar(mapPath)}, ${str(placeName(mapPath))});\n`;
+    return `${defines}world.defineScene(${str(scenePath)}, ${importVar(scenePath)}, ${str(placeName(scenePath))});\n`;
   };
-  // A map's placements travel beside the bundle, and its module is imported
-  // only for a script, so moving what it places compiles nothing, and a map
-  // without code costs the bundle nothing (specs/LAZY_MAPS_PLAN.md). Its
+  // A scene's placements travel beside the bundle, and its module is imported
+  // only for a script, so moving what it places compiles nothing, and a scene
+  // without code costs the bundle nothing (specs/LAZY_SCENES_PLAN.md). Its
   // kinds are among every actor's, defined above.
   // …and every screen other than the Main Screen, which the game shows by
   // path (`show screen`, specs/SCREEN_STACK_PLAN.md).
-  const maps =
-    projectMapPaths()
-      .map(mapPath => {
-        if (!mapHasScript(mapPath)) {
-          return `world.nameMap(${str(mapPath)}, ${str(placeName(mapPath))});\n`;
+  const scenes =
+    projectScenePaths()
+      .map(scenePath => {
+        if (!sceneHasScript(scenePath)) {
+          return `world.nameScene(${str(scenePath)}, ${str(placeName(scenePath))});\n`;
         }
         addImport(
           generator,
-          `map:${mapPath}`,
-          `import ${importVar(mapPath)} from ${str(mapPath)};`,
+          `scene:${scenePath}`,
+          `import ${importVar(scenePath)} from ${str(scenePath)};`,
         );
-        return `world.nameMap(${str(mapPath)}, ${str(placeName(mapPath))}, ${importVar(mapPath)}.script);\n`;
+        return `world.nameScene(${str(scenePath)}, ${str(placeName(scenePath))}, ${importVar(scenePath)}.script);\n`;
       })
       .join('') +
     projectScreenPaths()
@@ -7933,14 +7937,14 @@ export function worldModulePrologue(
   // second walk over live blocks that could drift from it — the same
   // bargain `__ruleModule` makes two lines below the same seam.
   const own = prologue.own;
-  // THE MAIN MAP, loaded HERE: after everything that has to precede a
-  // placement, and before the rows, so that a row can name what the map
+  // THE MAIN SCENE, loaded HERE: after everything that has to precede a
+  // placement, and before the rows, so that a row can name what the scene
   // placed — a camera told to follow `any ⟨Hero⟩`, a `set … of the
   // ⟨Hero⟩`. It was after the rows, where no row could. What the rows
-  // place is then drawn over what the map placed. Compiled by the
+  // place is then drawn over what the scene placed. Compiled by the
   // generator before this block runs and handed over on it, as the
-  // map's layers are (`BlocklyGenerator`, `assembleMainMap`).
-  const mainMap = prologue.mainMap;
+  // scene's layers are (`BlocklyGenerator`, `assembleMainScene`).
+  const mainScene = prologue.mainScene;
   const name = prologue.name;
   return (
     `const world = new WorldLab.WorldBuilder({id: ${str(id_from_name(name))}, name: ${str(
@@ -7954,10 +7958,10 @@ export function worldModulePrologue(
     // theme besides, before anything draws.
     themes +
     kinds +
-    maps +
+    scenes +
     imageSizes +
     background +
-    mainMap
+    mainScene
   );
 }
 
@@ -8483,35 +8487,35 @@ registerValueShadows('world_set_background_color', [
 const noGenerator = {javascript: () => ''};
 
 /**
- * `define map ⟨Write⟩` — the root a map's workspace never had.
+ * `define scene ⟨Write⟩` — the root a scene's workspace never had.
  *
  * EVERY OTHER BLOCKLY FILE OPENS WITH A DECLARATION. A `.rule` has `define
- * rule` and an `.actor` has `define actor` — and a `.map`'s workspace was bare
- * hats floating on a canvas (specs/MAP_EVENTS_PLAN.md).
+ * rule` and an `.actor` has `define actor` — and a `.scene`'s workspace was bare
+ * hats floating on a canvas (specs/SCENE_EVENTS_PLAN.md).
  *
- * It buys three things. A map can NAME itself, where the name was read off the
+ * It buys three things. A scene can NAME itself, where the name was read off the
  * file stem while every other kind declares its own. Its hats hang under
  * something, so an arrangement reads as one. And a rename has somewhere to
  * write the new name.
  *
  * NOT its size, its tile, its modal flag or its theme. Those live in the
- * document and the map editor's panel edits them; moving them here would be a
+ * document and the scene editor's panel edits them; moving them here would be a
  * move of where the truth lives, which is a separate question.
  *
  * NOT, ANY LONGER, which of the world's events it raises. That was a `raises`
  * row chained under this, and it was a second place to say what the `emit`
  * blocks already said — derived off the generated code now
- * (`BlocklyGenerator.raisedBy`, specs/MAP_EVENTS_PLAN.md).
+ * (`BlocklyGenerator.raisedBy`, specs/SCENE_EVENTS_PLAN.md).
  */
-const worldMap = defineBlock({
-  type: 'world_map',
-  message0: 'define map %1',
-  args0: [{type: 'field_input', name: 'NAME', text: 'My Map'}],
+const worldScene = defineBlock({
+  type: 'world_scene',
+  message0: 'define scene %1',
+  args0: [{type: 'field_input', name: 'NAME', text: 'My Scene'}],
   // A definition root: no previous connection; its declarations chain below.
   nextStatement: true,
   style: 'setup_blocks',
   tooltip:
-    'Name this map. What it places is on the canvas beside this, and what it ' +
+    'Name this scene. What it places is on the canvas beside this, and what it ' +
     'does is in the hats below.',
   generator: noGenerator,
 });
@@ -8845,7 +8849,7 @@ const worldPenStyle = defineBlock({
       // A project with no themes yet emits nothing rather than a lookup of
       // the empty name, which would quietly set nothing every frame.
       // FOR THIS ACTOR, not for the world. Which file the class is looked up
-      // in cascades — the actor's own theme, else its map's, else the
+      // in cascades — the actor's own theme, else its scene's, else the
       // world's — and a drawing is handed the actor, so the whole of that
       // question is answered by one call (specs/STYLES_PLAN.md).
       return name ? `pen.useStyle(world.styleFor(actor, ${str(name)}));\n` : '';
@@ -9061,7 +9065,7 @@ registerValueShadows('world_draw_text', [
 
 // `anchor ⟨center⟩` — an anchor's name as a value, the same shape `key` and
 // `mouse button` have. A FIELD would have read the same in the common case and
-// made a per-instance anchor unsayable: a Label's anchor is state the map
+// made a per-instance anchor unsayable: a Label's anchor is state the scene
 // editor sets, and state arrives through a socket (specs/UI_ACTORS.md).
 const worldTextAnchor = defineBlock({
   type: 'world_text_anchor',
@@ -9783,7 +9787,7 @@ const worldCanReach = defineBlock({
   style: 'logic_blocks',
   tooltip:
     'False while a screen loaded over this one covers it. Input stops at ' +
-    'the topmost map that says it covers what is under it.',
+    'the topmost scene that says it covers what is under it.',
   generator: {
     javascript(block, generator) {
       const actor = generator.valueToCode(block, 'ACTOR', Order.NONE) || 'null';
@@ -9951,7 +9955,7 @@ const worldCaptureKey = defineBlock({
  * `type ⟨"a"⟩` — put characters in as if the player had typed them.
  *
  * WHAT AN ON-SCREEN KEYBOARD IS MADE OF. A phone has no keyboard until
- * something draws one, and what it draws is a map of Buttons; the script on
+ * something draws one, and what it draws is a scene of Buttons; the script on
  * the `a` button is this block with an `a` in it (specs/KEYBOARD_PLAN.md).
  *
  * IT DOES NOT NAME A FIELD, which is the point. A keyboard written as "put an
@@ -9995,7 +9999,7 @@ registerValueShadows('world_type', [
  *
  * THE OTHER HALF OF AN ON-SCREEN KEYBOARD. Backspace, delete and enter make no
  * character, so `type` cannot say them; a field handles all three as
- * `presses ⟨key⟩` (`actors/textInput`), and this is what a button on the map
+ * `presses ⟨key⟩` (`actors/textInput`), and this is what a button on the scene
  * puts in front of that handler.
  *
  * ONE FRAME, which is what makes it a keystroke rather than a key held down:
@@ -10375,20 +10379,20 @@ export const DOMAIN_BLOCKS = [
   worldThisActor,
   worldActorKind,
   worldPlacement,
-  worldUnloadThisMap,
+  worldUnloadThisScene,
   worldShowScreen,
   worldGoBack,
-  worldOnMapLoads,
-  worldOnMapUnloads,
-  worldOnAMapLoads,
+  worldOnSceneLoads,
+  worldOnSceneUnloads,
+  worldOnASceneLoads,
   worldOnScreenLoads,
   ActorVariable.getterBlock,
   worldAllActors,
   worldCameraOf,
   worldAllCameras,
   worldThisCamera,
-  worldMapSize,
-  worldSetMapSize,
+  worldSceneSize,
+  worldSetSceneSize,
   worldActorAge,
   worldRandomPlace,
   worldSign,
@@ -10412,7 +10416,7 @@ export const DOMAIN_BLOCKS = [
   worldMoveTo,
   worldLayer,
   worldLayerOf,
-  worldMapName,
+  worldSceneName,
   worldPauseGame,
   worldSaveMemory,
   worldRememberActors,
@@ -10421,11 +10425,11 @@ export const DOMAIN_BLOCKS = [
   worldForgetMemory,
   worldResumeGame,
   worldGameIsPaused,
-  worldLoadMap,
-  worldLoadNextMap,
-  worldReloadMap,
-  worldMapIs,
-  worldOnLastMap,
+  worldLoadScene,
+  worldLoadNextScene,
+  worldReloadScene,
+  worldSceneIs,
+  worldOnLastScene,
   memberHead,
   stepHead,
   drawingHead,
@@ -10460,7 +10464,7 @@ export const DOMAIN_BLOCKS = [
   worldPenNoShadow,
   worldPenWeight,
   worldPenStyle,
-  worldMap,
+  worldScene,
   worldDrawRectangle,
   worldDrawCircle,
   worldDrawLine,
@@ -10677,9 +10681,9 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
   // block leaves these drawers when an editor establishes what it says and
   // code has no reason to say it again: what an actor IS — `define actor`,
   // `use trait`, `acts like`, `is a record`, its own `define property` — is
-  // the Actor Editor's; the world's own values are All maps'; its theme, its
-  // map and view size, its cameras and its layers are the Screen's and the
-  // map editor's. Each block stays registered, so a file that holds one
+  // the Actor Editor's; the world's own values are All scenes'; its theme, its
+  // scene and view size, its cameras and its layers are the Screen's and the
+  // scene editor's. Each block stays registered, so a file that holds one
   // loads and means what it meant. What changes something while the game
   // runs stays: a background, an effect, a camera moved or used.
   {
@@ -10800,15 +10804,15 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // No `use rule`: a world runs the rules the project holds
       // (blockly/projectModules).
       // How big the level is, and how much of it is on screen at once, for
-      // anything that keeps a view inside it. Read here; said by the map
+      // anything that keeps a view inside it. Read here; said by the scene
       // editor and the Screen.
-      'world_map_size',
+      'world_scene_size',
       'world_view_size',
-      // Placing one actor at a time, where a map places many.
+      // Placing one actor at a time, where a scene places many.
       'world_add_actor',
       // …and taking one back out again, while the game runs. Taking ALL of
       // them out was `clear world`, for changing level; a level is what a
-      // Viewport holds now, and `load map ⟨…⟩ into ⟨…⟩` replaces it.
+      // Viewport holds now, and `load scene ⟨…⟩ into ⟨…⟩` replaces it.
       'world_remove_actor',
       // …and onto another layer, which is a door to the level behind.
       'world_move_to_layer',
@@ -10821,7 +10825,7 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // Movement over time, written where it is used.
       'world_play_tween_here',
       // …and how a world types without a keyboard, which is what an app on a
-      // touch screen has to do. A map of Buttons calls these, and whatever is
+      // touch screen has to do. A scene of Buttons calls these, and whatever is
       // listening for typing hears them (specs/KEYBOARD_PLAN.md).
       'world_type',
       'world_press_key',
@@ -10831,37 +10835,37 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // holding several broadcasts, so the two blocks together are the bulk
       // operation, and no third block has to exist to say it.
       'world_actor_kind',
-      // `create ⟨kind⟩ in map` is NOT offered any more: many of one kind
-      // arranged in this world is what the world's main map is, and a world
+      // `create ⟨kind⟩ in scene` is NOT offered any more: many of one kind
+      // arranged in this world is what the world's main scene is, and a world
       // opened in the editor has its blocks folded into it
       // (specs/RETIREMENTS_PLAN.md). The block stays defined, so a file
       // nobody has opened still loads and runs.
     ],
   },
   {
-    // Everything about maps: loading one, and — in a map's own workspaces,
-    // where `ROOT_HOMES` lets them in — the blocks a map is written with
-    // (specs/MAP_FIRST.md). A screen sees the loading half only.
-    name: 'Map',
+    // Everything about scenes: loading one, and — in a scene's own workspaces,
+    // where `ROOT_HOMES` lets them in — the blocks a scene is written with
+    // (specs/SCENE_FIRST.md). A screen sees the loading half only.
+    name: 'Scene',
     blocks: [
-      // The World's map, replaced (specs/ONE_WORLD_PLAN.md).
-      'world_load_map',
-      'world_load_next_map',
-      'world_reload_map',
-      'world_map_is',
-      'world_is_last_map',
+      // The World's scene, replaced (specs/ONE_WORLD_PLAN.md).
+      'world_load_scene',
+      'world_load_next_scene',
+      'world_reload_scene',
+      'world_scene_is',
+      'world_is_last_scene',
       // …and the screens the game shows (specs/SCREEN_STACK_PLAN.md).
       'world_show_screen',
       'world_go_back',
 
-      // The root a map opens with.
-      'world_map',
+      // The root a scene opens with.
+      'world_scene',
       'world_placement',
-      'world_unload_this_map',
-      'world_on_map_loads',
-      'world_on_map_unloads',
+      'world_unload_this_scene',
+      'world_on_scene_loads',
+      'world_on_scene_unloads',
       'world_on_screen_loads',
-      A_MAP_LOADS,
+      A_SCENE_LOADS,
     ],
   },
   {
@@ -11581,7 +11585,7 @@ function generateRulePalette(
  */
 export const ESTABLISHED_ELSEWHERE: ReadonlySet<string> = new Set([
   'world_actor',
-  'world_set_map_size',
+  'world_set_scene_size',
   'world_layer_depth',
   MEMBER_HEAD,
   STEP_HEAD,
@@ -11656,12 +11660,12 @@ export function buildDomainPalette(
      */
     ownActorModule?: string;
     /**
-     * The map whose workspace this palette is for — a placement's or the
-     * map's own (specs/MAP_FIRST.md). Its drawer is hoisted, and its `emit`
-     * blocks are offered, as an actor's are at home: the map is the only
+     * The scene whose workspace this palette is for — a placement's or the
+     * scene's own (specs/SCENE_FIRST.md). Its drawer is hoisted, and its `emit`
+     * blocks are offered, as an actor's are at home: the scene is the only
      * thing that knows when its own event happened.
      */
-    ownMapModule?: string;
+    ownSceneModule?: string;
   } = {},
 ): {
   blocks: DomainBlock[];
@@ -11868,7 +11872,7 @@ export function buildDomainPalette(
     if (
       actor.modulePath.startsWith('screens/') &&
       actor.modulePath !== MAIN_SCREEN_PATH &&
-      actor.modulePath !== options.ownMapModule
+      actor.modulePath !== options.ownSceneModule
     ) {
       continue;
     }
@@ -11877,18 +11881,18 @@ export function buildDomainPalette(
     // it (see `declared`).
     const home =
       actor.modulePath === options.ownActorModule ||
-      actor.modulePath === options.ownMapModule ||
-      // …AND THE WORLD'S DRAWER, WHILE A MAP IS OPEN. A map raises the
+      actor.modulePath === options.ownSceneModule ||
+      // …AND THE WORLD'S DRAWER, WHILE A SCENE IS OPEN. A scene raises the
       // world's events, which is the whole of this plan, so the `emit` beside
       // each hat has to be offered where the raising happens — a placement's
-      // workspace and the map's own (specs/MAP_EVENTS_PLAN.md).
+      // workspace and the scene's own (specs/SCENE_EVENTS_PLAN.md).
       //
-      // "At home" is the right word for it rather than a special case: a map
+      // "At home" is the right word for it rather than a special case: a scene
       // is not a reader of the world's vocabulary, it is one of the two
       // places that speaks it.
       // The Main Screen's too, which holds the same vocabulary as data
-      // (specs/SCREEN_MAP_PLAN.md, step 4).
-      (options.ownMapModule !== undefined &&
+      // (specs/SCREEN_SCENE_PLAN.md, step 4).
+      (options.ownSceneModule !== undefined &&
         actor.modulePath.startsWith('screens/'));
     const blocks: string[] = [];
     const seen = new Set<string>();
@@ -11937,7 +11941,7 @@ export function buildDomainPalette(
 
   // An actor's drawer, or a screen's own state — the two kinds of thing
   // `ownProperties` holds, and a file is at most one of them.
-  const ownModule = options.ownActorModule ?? options.ownMapModule;
+  const ownModule = options.ownActorModule ?? options.ownSceneModule;
   const {rest: otherActors, current: currentActor} = hoist(
     actorCategories,
     ownModule === undefined
@@ -11988,7 +11992,7 @@ export function buildDomainPalette(
         ownEventTypes.length === 0
           ? ROOT_BLOCK_TYPES
           : new Set([...ROOT_BLOCK_TYPES, ...ownEventTypes]),
-      // The built-in rules declare no events; a map's are the only ones.
+      // The built-in rules declare no events; a scene's are the only ones.
       worldEventTypes: new Set(ownWorldEventTypes),
     };
   }
@@ -11999,11 +12003,11 @@ export function buildDomainPalette(
     // whose palette is never shown and is deliberately everything.
     editingRule || Boolean(options.allRuleModules),
     // A placement's workspace is an actor file's shape for one instance, so
-    // it takes the actor hats and none of the world's; a map's own workspace
-    // has hats of its own and takes none of a rule's (specs/MAP_FIRST.md).
+    // it takes the actor hats and none of the world's; a scene's own workspace
+    // has hats of its own and takes none of a rule's (specs/SCENE_FIRST.md).
     options.fileKind === 'actor' || options.fileKind === 'placement'
       ? 'actorOnly'
-      : options.fileKind === 'rule' || options.fileKind === 'map'
+      : options.fileKind === 'rule' || options.fileKind === 'scene'
         ? 'none'
         : 'all',
   );

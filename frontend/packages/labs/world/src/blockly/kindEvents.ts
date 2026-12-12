@@ -1,5 +1,5 @@
 // The events an actor of one kind can hear, for everywhere a handler for one
-// is offered: the map's quick add, the "+" between sections, and the toolbox,
+// is offered: the scene's quick add, the "+" between sections, and the toolbox,
 // in the kind's own file and in a placed actor's code
 // (specs/LAZY_WORKSPACE_PLAN.md, "Adding a section").
 //

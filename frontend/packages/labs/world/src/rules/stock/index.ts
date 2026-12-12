@@ -516,9 +516,9 @@ export const STOCK_RULES: readonly StockRule[] = [
     id: 'bounds',
     name: 'Boundaries',
     for: 'game',
-    ability: 'Stays in the Map',
+    ability: 'Stays in the Scene',
     description:
-      'Stops an actor at the edge of the map instead of letting it leave \u2014 the whole actor, not its middle. Two abilities, so a paddle can stay across without hovering, and a platformer can stay down without sticking to the sides.',
+      'Stops an actor at the edge of the scene instead of letting it leave \u2014 the whole actor, not its middle. Two abilities, so a paddle can stay across without hovering, and a platformer can stay down without sticking to the sides.',
     provides: ['Stays Across', 'Stays Down'],
     contents: boundsRule,
   },
@@ -528,7 +528,7 @@ export const STOCK_RULES: readonly StockRule[] = [
     for: 'game',
     ability: 'Wraps at the Edges',
     description:
-      'Brings an actor back on the opposite side of the map when it walks off an edge. Two abilities, so you can wrap across, down, or both.',
+      'Brings an actor back on the opposite side of the scene when it walks off an edge. Two abilities, so you can wrap across, down, or both.',
     provides: ['Wraps Across', 'Wraps Down'],
     contents: wrapRule,
   },
@@ -582,8 +582,8 @@ export const STOCK_RULES: readonly StockRule[] = [
     for: 'game',
     ability: 'Keeps the View Inside',
     description:
-      'Stops a camera at the edge of the map, so the view never shows past the level. Needs Camera.',
-    provides: ['Confined to the Map'],
+      'Stops a camera at the edge of the scene, so the view never shows past the level. Needs Camera.',
+    provides: ['Confined to the Scene'],
     subject: 'camera',
     contents: cameraConfinedRule,
   },

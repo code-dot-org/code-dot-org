@@ -18,7 +18,7 @@ import type {EffectDocument} from '../model/types';
  * shading survive in entirely new colors.
  */
 export const gradientMapEffect: EffectDocument = {
-  ...emptyEffectDocument('Gradient Map'),
+  ...emptyEffectDocument('Gradient Scene'),
   description:
     'Repaints the picture in three colors, dark to light, keeping its light and shade.',
   // Dark eyes, a mid-blue face and a white smile reach all three colors; the blend sample sits in one narrow band of brightness.

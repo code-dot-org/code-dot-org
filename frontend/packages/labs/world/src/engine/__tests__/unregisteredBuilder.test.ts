@@ -66,7 +66,7 @@ describe('an actor defined inside its world', () => {
 
   it('is not registered as a type anyone else could name', () => {
     // "The actor does not exist outside this world": nothing defines it for a
-    // map to place, and no module exports it. A map naming "Twin" finds
+    // scene to place, and no module exports it. A scene naming "Twin" finds
     // nothing rather than quietly placing the world's own.
     const world = new WorldBuilder({id: 'w', name: 'W'}).useRules([
       GravityRule,
@@ -76,6 +76,6 @@ describe('an actor defined inside its world', () => {
     ]);
     world.addActor(local, 'a', 'Twin');
 
-    expect(() => world.loadMap({actors: [{type: 'Twin'}]})).toThrow(/Twin/);
+    expect(() => world.loadScene({actors: [{type: 'Twin'}]})).toThrow(/Twin/);
   });
 });

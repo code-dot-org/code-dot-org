@@ -258,8 +258,8 @@ const world = (
     y: VIEWPORT_HEIGHT / 2,
   },
   depths: number[] = [],
-  /** How big the level is. One viewport, as a world with no map really is. */
-  map: {x: number; y: number} = {x: VIEWPORT_WIDTH, y: VIEWPORT_HEIGHT},
+  /** How big the level is. One viewport, as a world with no scene really is. */
+  scene: {x: number; y: number} = {x: VIEWPORT_WIDTH, y: VIEWPORT_HEIGHT},
 ) =>
   ({
     // A real World is lent one of these at set-up so a caret can be placed
@@ -289,7 +289,7 @@ const world = (
     // One sky, the world's — not the bottom layer's (BACKGROUNDS.md).
     screenColor: () => clearColor,
     // What a stretched slot covers: the level, not the window onto it.
-    mapBounds: () => map,
+    sceneBounds: () => scene,
     // …and the window itself, which a world states for itself. The standard
     // one here, so these expectations mean what they always did.
     viewSize: () => ({x: 320, y: 320}),
@@ -417,32 +417,32 @@ describe('drawing the backdrop', () => {
     expect(images[0]).toMatchObject({tiled: true, tileX: 80, tileY: 0});
   });
 
-  it('stretches a slot over the MAP, not over the window onto it', () => {
+  it('stretches a slot over the SCENE, not over the window onto it', () => {
     // A background belongs to the level. Sized to the viewport it covered
     // exactly one camera position, and a world three screens wide showed bare
     // clear-color for the other two.
-    const map = {x: VIEWPORT_WIDTH * 3, y: VIEWPORT_HEIGHT};
+    const scene = {x: VIEWPORT_WIDTH * 3, y: VIEWPORT_HEIGHT};
     new PhaserBinding(
-      world([{sprite: 'cave.png'}], [0, 0, 0, 1], undefined, [], map),
+      world([{sprite: 'cave.png'}], [0, 0, 0, 1], undefined, [], scene),
       pane(),
     );
 
     expect(images[0]).toMatchObject({
-      width: map.x,
-      height: map.y,
-      x: map.x / 2,
-      y: map.y / 2,
+      width: scene.x,
+      height: scene.y,
+      x: scene.x / 2,
+      y: scene.y / 2,
     });
   });
 
-  it('covers the window with that slot from the far end of the map', () => {
+  it('covers the window with that slot from the far end of the scene', () => {
     // The point of the sizing, asserted where it is visible: container plus
     // image, against the window.
-    const map = {x: VIEWPORT_WIDTH * 3, y: VIEWPORT_HEIGHT};
-    // As far right as a camera confined to the map can look.
-    const far = {x: map.x - VIEWPORT_WIDTH / 2, y: VIEWPORT_HEIGHT / 2};
+    const scene = {x: VIEWPORT_WIDTH * 3, y: VIEWPORT_HEIGHT};
+    // As far right as a camera confined to the scene can look.
+    const far = {x: scene.x - VIEWPORT_WIDTH / 2, y: VIEWPORT_HEIGHT / 2};
     new PhaserBinding(
-      world([{sprite: 'cave.png'}], [0, 0, 0, 1], far, [], map),
+      world([{sprite: 'cave.png'}], [0, 0, 0, 1], far, [], scene),
       pane(),
     );
 
@@ -454,8 +454,8 @@ describe('drawing the backdrop', () => {
 
   it('lets a camera pushed past the world take a stretched slot away', () => {
     // The limit that remains, stated rather than left to be discovered. A
-    // stretched slot is one picture sized to the map, so it covers every
-    // camera position INSIDE the map and none beyond it — the world below is
+    // stretched slot is one picture sized to the scene, so it covers every
+    // camera position INSIDE the scene and none beyond it — the world below is
     // one screen, and the camera is looking a quarter-screen past its edge.
     // The tiled kind has no edge to reach and does not care.
     const east = {x: VIEWPORT_WIDTH / 2 + 80, y: VIEWPORT_HEIGHT / 2};

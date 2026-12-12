@@ -1,4 +1,4 @@
-// The Maps or Screens picker a `load map` or `show screen` field opens
+// The Scenes or Screens picker a `load scene` or `show screen` field opens
 // (`blockly/fields/placeField`), answered once for the whole lab, so a
 // field in any editor gets it. New makes a place and chooses it unopened; a
 // screen may also be imported from the shelf.
@@ -10,8 +10,8 @@ import {labActions, useAppSelector} from '@code-dot-org/lab/redux';
 import {setPlacePickHandler, type PlaceKind} from '../blockly/placePick';
 import {requestFileAct} from '../files/fileActs';
 import {useWorldSources} from '../files/useWorldSources';
-import {PlaceSwitcher, placesOf} from '../mapEditor/PlaceSwitcher';
-import {requestScreenImport} from '../maps/screenImport';
+import {PlaceSwitcher, placesOf} from '../sceneEditor/PlaceSwitcher';
+import {requestScreenImport} from '../scenes/screenImport';
 
 export function PlacePicker() {
   const {currentSources} = useWorldSources();

@@ -68,9 +68,9 @@ Four small things on the Text Input, which is where all four belong.
 it. Half of the pricing below held and half did not, which is worth
 leaving standing rather than editing away.
 
-The guess was: an on-screen keyboard is a MAP of Buttons and one action on
-the field — put this character in — so a stock map and an action, not an
-engine change. The map was right. The action was wrong twice over. An
+The guess was: an on-screen keyboard is a SCENE of Buttons and one action on
+the field — put this character in — so a stock scene and an action, not an
+engine change. The scene was right. The action was wrong twice over. An
 action on the FIELD names the field, and a keyboard that names a field
 works for that field and nothing else; and `type ⟨…⟩`, which names
 nothing, could not be written over `addTyped` because a click handler runs

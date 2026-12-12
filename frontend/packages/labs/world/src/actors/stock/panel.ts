@@ -4,7 +4,7 @@
 // Panel with a title, a field and two buttons on it, and they are its
 // children (specs/PARENTING.md): where each sits is measured from the panel,
 // so the panel moves, turns and fades as one thing with everything on it, and
-// the map editor drags them as a group. The Panel itself is nearly nothing —
+// the scene editor drags them as a group. The Panel itself is nearly nothing —
 // a fill, an edge, and the box a Label already has.
 //
 // IT ACTS LIKE A LABEL, for the same reason a Button does: the box, its size
@@ -18,7 +18,7 @@
 // opens and edits. A darker fill than the Button's, so a button on a panel
 // reads as a button on a panel.
 //
-// WHICH KINDS ACCEPT CHILDREN in the map editor is a question the Panel is
+// WHICH KINDS ACCEPT CHILDREN in the scene editor is a question the Panel is
 // the first answer to, and is not answered in this file: a parent is a fact
 // about the placement (`positional.parent`), set in the inspector on the
 // child, and any actor may be one. What a Panel adds is a picture that reads

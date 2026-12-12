@@ -19,13 +19,13 @@ const SLOT = 48;
  * one pixel wide and `SLOT` tall, slides them down with the clock, and lets
  * Random decide which of them hold a drop. A second Random per column starts
  * each column's slots at a different height, so the drops do not fall in
- * rows. Counted in pixels, so on the world the rain belongs to the map and
+ * rows. Counted in pixels, so on the world the rain belongs to the scene and
  * scrolls with it.
  */
 export const rainEffect: EffectDocument = {
   ...emptyEffectDocument('Rain'),
   description:
-    'Draws streaks of rain falling over the picture, slanted by the wind. On the world it falls over the whole map.',
+    'Draws streaks of rain falling over the picture, slanted by the wind. On the world it falls over the whole scene.',
   testTexture: 'gradient',
   parameters: [
     {

@@ -22,7 +22,7 @@ These are a set of ideas that improve the basic building of projects geared towa
      the program from the top. Measured by sampling the player every 125ms
      after the press: it reappears at 41% of the canvas and falls again, where
      before it stayed at 80–82% throughout.
-3. Map editing and placing actors adds them to the currently running program. Moving them moves them in the running program. Editing properties modifies them in the current running program.
+3. Scene editing and placing actors adds them to the currently running program. Moving them moves them in the running program. Editing properties modifies them in the current running program.
    - _Moving and editing: done_ — see §1's actor properties.
    - _Adding and removing: the engine and driver are ready._
      `World.removeActor(actor | id)` is the half `addActor` never had, and there

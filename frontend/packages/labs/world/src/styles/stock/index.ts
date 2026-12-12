@@ -90,7 +90,7 @@ export const STOCK_STYLES: readonly StockStyle[] = [
     id: 'danger',
     name: 'Danger',
     description:
-      'Modern with a red button, as four lines that say only what differs. Point one placement at it in the map editor to make that one button the dangerous one.',
+      'Modern with a red button, as four lines that say only what differs. Point one placement at it in the scene editor to make that one button the dangerous one.',
     contents: dangerStyle,
   },
 ];

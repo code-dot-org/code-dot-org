@@ -2,7 +2,7 @@
 //
 // Without this the tutor's whole vocabulary is what the student has already
 // imported, and it answers inside that vocabulary — asked how to stop a player
-// walking off the map it writes a ring of thirty-seven ground tiles, because
+// walking off the scene it writes a ring of thirty-seven ground tiles, because
 // tiles are what it can see. `Boundaries` does the same job in two rows and it
 // had no way to know the rule exists.
 //
@@ -57,7 +57,7 @@ export const importableRules = (
     'is brought into the project for you when the student accepts.',
     '',
     'Prefer this to building the same behavior by hand. An actor that elects',
-    '“Stays Across” cannot leave the map; a wall of tiles around the edge does',
+    '“Stays Across” cannot leave the scene; a wall of tiles around the edge does',
     'the same thing with thirty-seven actors and is harder to change later.',
     '',
     'A CAMERA rule is different in one way: importing it does nothing on its',

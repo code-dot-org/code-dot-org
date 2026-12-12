@@ -308,7 +308,7 @@ describe('gravity simulation', () => {
       // `move`, which is the point: a tween is the later word on a position
       // than the simulation is.
       'spatial.advanceTweens',
-      // …and `react` is later still: leaving the map is decided on the
+      // …and `react` is later still: leaving the scene is decided on the
       // position the tick ended with, after wrapping and clamping
       // (`spatial.NoticeLeavingStep`).
       'spatial.noticeLeaving',
@@ -367,7 +367,7 @@ describe('world property hot-patch (hot-reload level 1)', () => {
 describe('an actor’s own properties, enumerated', () => {
   // `traits()` is how everything else asks what an actor carries, and it
   // cannot answer for these — so anything walking traits to find out what may
-  // be configured missed them. Two things were: the map editor's inspector,
+  // be configured missed them. Two things were: the scene editor's inspector,
   // and the lookup a placement's overrides are resolved against.
 
   it('reports what the kind declared, and no trait’s', () => {
@@ -391,17 +391,17 @@ describe('an actor’s own properties, enumerated', () => {
   });
 });
 
-describe('World.loadMap (a second map, while the game runs)', () => {
-  // Loading a map was the builder's alone, so a project could describe as many
-  // maps as it liked so long as it never wanted another while it ran. A level
-  // change is `load map` in a handler, which a live World has to answer, and
+describe('World.loadScene (a second scene, while the game runs)', () => {
+  // Loading a scene was the builder's alone, so a project could describe as many
+  // scenes as it liked so long as it never wanted another while it ran. A level
+  // change is `load scene` in a handler, which a live World has to answer, and
   // it REPLACES what the World held (specs/ONE_WORLD_PLAN.md). A menu over a
-  // game is the screen's (`loadScreen`, `mapScript.test`).
+  // game is the screen's (`loadScreen`, `sceneScript.test`).
   const room = (type: string) => ({actors: [{type}]});
   const template = (id: string) =>
     new ActorBuilder({id, name: id}).useTraits([AffectedByGravityTrait]);
 
-  it('replaces the first map with a second while it runs', () => {
+  it('replaces the first scene with a second while it runs', () => {
     const builder = new WorldBuilder({id: 'w', name: 'W'}).useRules([
       GravityRule,
     ]);
@@ -409,13 +409,13 @@ describe('World.loadMap (a second map, while the game runs)', () => {
     // `getWorld`, not `instantiate`: placing is not part of the description,
     // so a fresh world replayed from the log would have nothing in it.
     const world = builder.getWorld();
-    builder.loadMap(room('actors/tree'));
+    builder.loadScene(room('actors/tree'));
     expect([...world.actors].map(actor => actor.type)).toEqual(['actors/tree']);
 
-    // A kind defined on the live world, and a map of it loaded in place of
+    // A kind defined on the live world, and a scene of it loaded in place of
     // the first.
     world.define('actors/throne', template('throne'));
-    world.loadMap(room('actors/throne'));
+    world.loadScene(room('actors/throne'));
 
     expect([...world.actors].map(actor => actor.type)).toEqual([
       'actors/throne',
@@ -423,16 +423,18 @@ describe('World.loadMap (a second map, while the game runs)', () => {
   });
 
   it('says which type it has never heard of', () => {
-    // The builder's own message, from the World now: a map naming a type
+    // The builder's own message, from the World now: a scene naming a type
     // nobody registered is a project that has lost a file, and the name of the
     // missing one is the whole of what a learner needs.
     const world = new WorldBuilder({id: 'w', name: 'W'}).instantiate();
 
-    expect(() => world.loadMap(room('actors/ghost'))).toThrow(/actors\/ghost/);
+    expect(() => world.loadScene(room('actors/ghost'))).toThrow(
+      /actors\/ghost/,
+    );
   });
 });
 
-describe('WorldBuilder.loadMap (Map data)', () => {
+describe('WorldBuilder.loadScene (Scene data)', () => {
   it('instantiates registered actor types and applies property overrides', () => {
     const builder = new WorldBuilder({
       id: 'platform',
@@ -446,7 +448,7 @@ describe('WorldBuilder.loadMap (Map data)', () => {
       ]),
     );
 
-    const [actor] = builder.loadMap({
+    const [actor] = builder.loadScene({
       actors: [
         {type: 'faller', properties: {positional: {position: {x: 5, y: 7}}}},
       ],
@@ -461,14 +463,14 @@ describe('WorldBuilder.loadMap (Map data)', () => {
     // These belong to no trait on purpose (`ActorBuilder.defineProperty`), and
     // the lookup a placement is resolved against walked the world's rules and
     // their traits — so a placement carrying one was dropped here in SILENCE.
-    // Nothing noticed, because the map editor could not offer one either: the
+    // Nothing noticed, because the scene editor could not offer one either: the
     // inspector walks traits too (`describeActor`).
     const builder = new WorldBuilder({id: 'w', name: 'W'});
     const template = new ActorBuilder({id: 'bar', name: 'Bar'});
     const label = template.defineProperty('label', 'string', 'Bar');
     builder.define('actors/bar', template);
 
-    const [actor] = builder.loadMap({
+    const [actor] = builder.loadScene({
       actors: [{type: 'actors/bar', properties: {bar: {label: 'Boss'}}}],
     });
 
@@ -483,22 +485,22 @@ describe('WorldBuilder.loadMap (Map data)', () => {
     const label = template.defineProperty('label', 'string', 'Bar');
     builder.define('actors/bar', template);
 
-    const [actor] = builder.loadMap({actors: [{type: 'actors/bar'}]});
+    const [actor] = builder.loadScene({actors: [{type: 'actors/bar'}]});
 
     expect(actor.get(label)).toBe('Bar');
   });
 
   it('resolves an actor-typed value against another placement', () => {
-    // A map is JSON and JSON holds no actors, so a placement names one by its
+    // A scene is JSON and JSON holds no actors, so a placement names one by its
     // entry id. This is what makes the stock Health Bar placeable: point it at
-    // the player in the map editor rather than in a block.
+    // the player in the scene editor rather than in a block.
     const builder = new WorldBuilder({id: 'w', name: 'W'});
     const bar = new ActorBuilder({id: 'bar', name: 'Bar'});
     const subject = bar.defineProperty<unknown>('subject', 'actor', '');
     builder.define('actors/bar', bar);
     builder.define('actors/player', new ActorBuilder({id: 'p', name: 'P'}));
 
-    const [meter, player] = builder.loadMap({
+    const [meter, player] = builder.loadScene({
       actors: [
         // The bar FIRST, naming an entry that does not exist yet — which is
         // the case ordering the entries could not have covered.
@@ -513,7 +515,7 @@ describe('WorldBuilder.loadMap (Map data)', () => {
     expect(one(meter.get(subject) as never)).toBe(player);
   });
 
-  it('resolves a SET of actor-typed values, in the order the map listed', () => {
+  it('resolves a SET of actor-typed values, in the order the scene listed', () => {
     // The same trick several times over: a list of entry ids, held over until
     // every entry exists. What makes it worth having is that some properties
     // ARE lists — `Path`'s `going to` is the goals a follower walks between —
@@ -525,7 +527,7 @@ describe('WorldBuilder.loadMap (Map data)', () => {
     builder.define('actors/walker', walker);
     builder.define('actors/flag', new ActorBuilder({id: 'f', name: 'F'}));
 
-    const [follower, first, second] = builder.loadMap({
+    const [follower, first, second] = builder.loadScene({
       actors: [
         {
           type: 'actors/walker',
@@ -554,7 +556,7 @@ describe('WorldBuilder.loadMap (Map data)', () => {
     builder.define('actors/walker', walker);
     builder.define('actors/flag', new ActorBuilder({id: 'f', name: 'F'}));
 
-    const [follower, only] = builder.loadMap({
+    const [follower, only] = builder.loadScene({
       actors: [
         {
           type: 'actors/walker',
@@ -576,7 +578,7 @@ describe('WorldBuilder.loadMap (Map data)', () => {
     const other = twin.defineProperty<unknown>('other', 'actor', '');
     builder.define('actors/twin', twin);
 
-    const [a, b] = builder.loadMap({
+    const [a, b] = builder.loadScene({
       actors: [
         {type: 'actors/twin', id: 'A', properties: {twin: {other: 'B'}}},
         {type: 'actors/twin', id: 'B', properties: {twin: {other: 'A'}}},
@@ -589,15 +591,15 @@ describe('WorldBuilder.loadMap (Map data)', () => {
 
   it('leaves a reference to nothing unset, rather than failing the load', () => {
     // A placement may point at one that has since been deleted. Refusing the
-    // map over it would take a whole level away for a bar pointed at a missing
-    // enemy, so it is left as it was — which is what a map already does with a
+    // scene over it would take a whole level away for a bar pointed at a missing
+    // enemy, so it is left as it was — which is what a scene already does with a
     // property it cannot resolve.
     const builder = new WorldBuilder({id: 'w', name: 'W'});
     const bar = new ActorBuilder({id: 'bar', name: 'Bar'});
     const subject = bar.defineProperty<unknown>('subject', 'actor', '');
     builder.define('actors/bar', bar);
 
-    const [meter] = builder.loadMap({
+    const [meter] = builder.loadScene({
       actors: [
         {type: 'actors/bar', id: 'Meter', properties: {bar: {subject: 'Gone'}}},
       ],
@@ -607,9 +609,9 @@ describe('WorldBuilder.loadMap (Map data)', () => {
     expect([...builder.getWorld().actors].length).toBe(1);
   });
 
-  it('stacks maps over the screen, so a level and a HUD compose', () => {
+  it('stacks scenes over the screen, so a level and a HUD compose', () => {
     // Loading onto the screen is additive on purpose: a screen holds a game
-    // and a menu over it (`loadScreen`). The World's map is one at a time.
+    // and a menu over it (`loadScreen`). The World's scene is one at a time.
     const builder = new WorldBuilder({id: 'w', name: 'W'}).useRules([
       GravityRule,
     ]);
@@ -626,12 +628,12 @@ describe('WorldBuilder.loadMap (Map data)', () => {
     expect(builder.getWorld().snapshot().actorIds.sort()).toEqual(['a', 'b']);
   });
 
-  it('rejects a map that references an unregistered type', () => {
+  it('rejects a scene that references an unregistered type', () => {
     const builder = new WorldBuilder({
       id: 'platform',
       name: 'Platform',
     }).useRules([GravityRule]);
-    expect(() => builder.loadMap({actors: [{type: 'ghost'}]})).toThrow(
+    expect(() => builder.loadScene({actors: [{type: 'ghost'}]})).toThrow(
       /unregistered actor type/i,
     );
   });
@@ -962,7 +964,7 @@ describe('WorldBuilder declaration order', () => {
   it('names the block to move, not the internal state', () => {
     // The message is read by a learner in the console, so it says what to drag.
     expect(() => placed().defineLayer({id: 'front'} as never)).toThrow(
-      /move it above "load map"/,
+      /move it above "load scene"/,
     );
   });
 

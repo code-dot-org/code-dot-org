@@ -61,7 +61,7 @@ beforeEach(async () => {
 }, 30000);
 
 describe('the board', () => {
-  it('is built from the map', () => {
+  it('is built from the scene', () => {
     const ids = [...project.world.actors].map(one => one.id);
 
     // A ring: two full rows of ten, and eight down each side.

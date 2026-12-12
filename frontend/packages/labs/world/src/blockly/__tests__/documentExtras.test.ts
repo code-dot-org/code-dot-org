@@ -1,5 +1,5 @@
 // What a file holds beside its workspace comes back on every save
-// (`documentExtras`, specs/MAIN_MAP_PLAN.md).
+// (`documentExtras`, specs/MAIN_SCENE_PLAN.md).
 
 import {describe, expect, it} from 'vitest';
 
@@ -13,10 +13,10 @@ describe('documentExtras', () => {
         variables: [],
         procedures: [],
         workspaceComments: [],
-        map: {actors: [{id: 'c'}]},
+        scene: {actors: [{id: 'c'}]},
       }),
     );
-    expect(extras).toEqual({map: {actors: [{id: 'c'}]}});
+    expect(extras).toEqual({scene: {actors: [{id: 'c'}]}});
   });
 
   it('is nothing for an empty, broken or non-object file', () => {
@@ -30,9 +30,9 @@ describe('withDocumentExtras', () => {
   it('puts the extras beside a saved workspace, the workspace winning', () => {
     const saved = {blocks: {blocks: [{type: 'world_on_screen_loads'}]}};
     expect(
-      withDocumentExtras(saved, {map: {actors: []}, blocks: 'stale'}),
+      withDocumentExtras(saved, {scene: {actors: []}, blocks: 'stale'}),
     ).toEqual({
-      map: {actors: []},
+      scene: {actors: []},
       blocks: {blocks: [{type: 'world_on_screen_loads'}]},
     });
   });

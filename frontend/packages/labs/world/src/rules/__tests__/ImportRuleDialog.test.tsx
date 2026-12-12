@@ -157,7 +157,7 @@ describe('the shelf as a grid, grouped by region', () => {
 
   it('heads each group with the region its rules come from', () => {
     // The progression's own names, so a learner meets the same grouping here
-    // that the map taught them.
+    // that the scene taught them.
     open();
 
     expect(screen.getByText('Motion')).toBeInTheDocument();

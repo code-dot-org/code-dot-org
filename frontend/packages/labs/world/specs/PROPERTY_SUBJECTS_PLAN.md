@@ -65,9 +65,9 @@ actor`, or `subject actor` where the subject is a kind or a property),
     values, on the copy of the screen that is running;
   - an actor file, and a placement's code: that actor's own actor-typed
     properties (the Health Bar's `subject`);
-  - a map's own code and its placements': the Main Screen's, as above.
+  - a scene's own code and its placements': the Main Screen's, as above.
 - **The game sets the property.** Nothing does it on its own. The usual
-  place is beside the `load map` that brings a level in, and `when this
+  place is beside the `load scene` that brings a level in, and `when this
 screen loads` for the first: `set current player to ⟨any Player⟩`.
 
 ## Decisions
@@ -89,7 +89,7 @@ screen loads` for the first: `set current player to ⟨any Player⟩`.
   template, where it is right.
 - **Nobody is a state worth seeing.** A handler on a property that holds
   nobody fails silently, which is the lab's commonest bug
-  (specs/MAP_EVENTS_PLAN.md). The inspector shows a game value that holds
+  (specs/SCENE_EVENTS_PLAN.md). The inspector shows a game value that holds
   nobody as `(nobody)`, and a debug run says so in the console the first
   time an event finds the property empty.
 
@@ -102,7 +102,7 @@ screen loads` for the first: `set current player to ⟨any Player⟩`.
 - **The code.** A property subject generates `world.onSubject(⟨read⟩,
 ⟨event⟩, handler)`, where `⟨read⟩` is a function that returns what the
   property holds: `() => world.valueNamed("current player")` for the Main
-  Screen's, `() => map.get(…)` for a screen's own, `() => actor.get(…)` for
+  Screen's, `() => scene.get(…)` for a screen's own, `() => actor.get(…)` for
   an actor's own. The handler is `(world, eventActor, …values)`, and `actor`
   is not rebound.
 - **The engine.** `World.onSubject` keeps `{read, event, handler}`; the
@@ -160,9 +160,9 @@ screen loads` for the first: `set current player to ⟨any Player⟩`.
   `actor` and `actors` property is registered as a subject as its getter is
   defined (`registerSubjectProperty`), and the field offers them all; which
   are offered where is step 4. The subject's code is what the getter would
-  read from there: the Main Screen's by name from a map or screen, a
+  read from there: the Main Screen's by name from a scene or screen, a
   screen's own on its copy, a placement's own on `actor`.
-- **A kind heard from a map's, a screen's or a placement's code goes the
+- **A kind heard from a scene's, a screen's or a placement's code goes the
   same way**, through `world.ofType`, so the actor the World already held
   hears it and `this actor` stays the placement.
 - **The Main Screen's module puts these hats after `const world`**, with
@@ -170,7 +170,7 @@ screen loads` for the first: `set current player to ⟨any Player⟩`.
   the call. A subject is handed the World, since a module's `world` is the
   builder.
 - **Any load's script now owns what it hangs through `onSubject`**, a
-  map's as well as a screen's; `World.on` still ties only a screen's.
+  scene's as well as a screen's; `World.on` still ties only a screen's.
 - **Compared before and after**: no difference but the random lessons'.
   No content uses a property subject or a kind in placement code yet.
 - **Step 4 began with the roles.** `event actor` is `object actor` now,
@@ -181,7 +181,7 @@ screen loads` for the first: `set current player to ⟨any Player⟩`.
   (`eventHatToolboxExtension`), whose list is rewritten as the hat's
   subject changes, since the mini toolbox reads it each time it opens.
 - **`this actor` under a kind's hat is that kind only in the game's own
-  code**, where the handler binds it; in a map's or a placement's code it is
+  code**, where the handler binds it; in a scene's or a placement's code it is
   the placement, and is drawn with no picture of the hat's kind.
 - **Step 4's editor half scopes the subject list by the workspace's tags.**
   The placement editor now tags its workspace with its file and, for a
@@ -197,7 +197,7 @@ screen loads` for the first: `set current player to ⟨any Player⟩`.
   property (`onSubject`'s `named`). A removed actor counts as nobody, so a
   subject left holding the Player after it went says so.
 - **Renaming a property rewrites the hats about it**: `rewriteWorkspace`
-  maps a `SUBJECT` holding a getter's block type as it maps the getter.
+  scenes a `SUBJECT` holding a getter's block type as it scenes the getter.
 
 - **Step 5 took `player arrived`.** The Main Screen declares `current
 player` and the event, and its `when this screen loads` sets the one and
@@ -234,7 +234,7 @@ player` and the event, and its `when this screen loads` sets the one and
   the starter's bar follow the Player's kind; EVENTS.md, UI_ACTORS.md and
   EVENT_VALUES_PLAN.md where they named `event actor`; and PROGRESSION.md's
   Story table, which gains `story/screen` and `story/watch`. The stock
-  Health Bar's own passages (UI_ACTORS.md, ENHANCEMENTS.md, MAPS.md) stand,
+  Health Bar's own passages (UI_ACTORS.md, ENHANCEMENTS.md, SCENES.md) stand,
   since that bar is unchanged.
 - **After the plan, healing raises `is healed`**, the Health rule's third
   event on `Has Health`, raised only when a heal gives something back. The
@@ -243,7 +243,7 @@ player` and the event, and its `when this screen loads` sets the one and
 - **Played in the browser, `story/watch` could not be done**, for three
   reasons the tests could not see. The bar's Code button is `place/script`'s
   to give, and Story is reached without Place; the lesson lends it
-  (`map-scripts` in its `offers`), and a shelf test now asks that each such
+  (`scene-scripts` in its `offers`), and a shelf test now asks that each such
   lesson holds what it needs. The placement editor offered no hat for an
   event the placed actor cannot hear, which was every Health hat for a
   Progress Bar; once the shelf holds `subject-properties` it offers them
@@ -263,10 +263,10 @@ player` and the event, and its `when this screen loads` sets the one and
 
 ## Not in this plan
 
-- **An actor raising the game's events.** A map raises them by name; an
+- **An actor raising the game's events.** A scene raises them by name; an
   actor file is not offered their `emit`. Worth having as the way a kind
   tells the game something, and separate from this.
-- **A property subject that names a placement.** A placement is one map's;
+- **A property subject that names a placement.** A placement is one scene's;
   a game value that should follow a level is set from code.
 - **Automatic sync.** No binding keeps a display in step with a value
   (specs/SCREEN_STACK_PLAN.md).

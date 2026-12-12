@@ -2,7 +2,7 @@
 //
 // A lesson's instructions name a control — "press **Enhance Hero…**" — and a
 // link in them can point at it (specs/CALLOUTS.md, specs/SHOW_ME_PLAN.md).
-// The link carries a NAME, not a selector: `map.enhance:Hero`. This is the
+// The link carries a NAME, not a selector: `scene.enhance:Hero`. This is the
 // list of names. A name that is not here points at nothing, and a test holds
 // every lesson to that (`progression/__tests__`), so a lesson cannot name a
 // place the lab does not have.
@@ -10,7 +10,7 @@
 // Plain data and pure functions: no DOM, no React, no Blockly. `pointAt` is
 // what acts on a place.
 //
-// A NAME MAY CARRY AN ARGUMENT after a colon. `map.enhance:Ground` is Enhance
+// A NAME MAY CARRY AN ARGUMENT after a colon. `scene.enhance:Ground` is Enhance
 // with a Ground selected; `toolbox.block:world_print` is one block. The
 // argument is the place's own to interpret.
 
@@ -24,12 +24,12 @@ export type Reveal =
    * Screen by being them — rather than by a path.
    */
   | {kind: 'file'; actor?: string; level?: boolean; screen?: boolean}
-  /** The Main Screen's code open, in place of the screen (`MapEditor`). */
+  /** The Main Screen's code open, in place of the screen (`SceneEditor`). */
   | {kind: 'code'}
-  /** A placement selected on the map, of a kind by name or any (`MapStage`). */
+  /** A placement selected on the scene, of a kind by name or any (`SceneStage`). */
   | {kind: 'placement'; named?: string}
-  /** The map's panel that starts hidden behind a button (`MapStage`). */
-  | {kind: 'mapPanel'; panel: 'layers' | 'inspector' | 'palette'}
+  /** The scene's panel that starts hidden behind a button (`SceneStage`). */
+  | {kind: 'scenePanel'; panel: 'layers' | 'inspector' | 'palette'}
   /** A toolbox drawer open, on a block or by name (`BlocklyFileEditor`). */
   | {kind: 'toolbox'; block?: string; drawer?: string};
 
@@ -48,12 +48,12 @@ export interface Place {
 
 type PlaceOf = (argument: string | undefined) => Place;
 
-/** The level in front: `main.map`, or the screen where it is the level. */
-const onTheMap: Reveal = {kind: 'file', level: true};
+/** The level in front: `main.scene`, or the screen where it is the level. */
+const onTheScene: Reveal = {kind: 'file', level: true};
 const theScreen: Reveal = {kind: 'file', screen: true};
 const theScreenCode: readonly Reveal[] = [theScreen, {kind: 'code'}];
-/** The palette, the column's Toolbox (`MapEditor`). */
-const thePalette: Reveal = {kind: 'mapPanel', panel: 'palette'};
+/** The palette, the column's Toolbox (`SceneEditor`). */
+const thePalette: Reveal = {kind: 'scenePanel', panel: 'palette'};
 
 /**
  * A block or a drawer may say WHICH FILE'S toolbox, after an `@`:
@@ -81,14 +81,14 @@ const inProperties =
   (mark: string, says: (kind: string) => string): PlaceOf =>
   named => ({
     mark,
-    reveals: [onTheMap, {kind: 'placement', named}],
+    reveals: [onTheScene, {kind: 'placement', named}],
     says: says(named ?? 'the selected thing'),
   });
 
 const PLACES: Readonly<Record<string, PlaceOf>> = {
   level: () => ({
-    reveals: [onTheMap],
-    says: 'The level is the map after My World in the trail above it.',
+    reveals: [onTheScene],
+    says: 'The level is the scene after My World in the trail above it.',
   }),
   'screen.code': () => ({
     mark: 'screen.code',
@@ -97,45 +97,45 @@ const PLACES: Readonly<Record<string, PlaceOf>> = {
       'Screen code is the puzzle piece above the Main Screen, and it opens ' +
       'the screen’s blocks.',
   }),
-  'map.palette': named => ({
-    mark: named ? `map.palette:${named}` : 'map.palette',
-    reveals: [onTheMap, thePalette],
+  'scene.palette': named => ({
+    mark: named ? `scene.palette:${named}` : 'scene.palette',
+    reveals: [onTheScene, thePalette],
     says: named
-      ? `${named} is in the column of kinds beside the map.`
-      : 'The column of kinds is beside the map.',
+      ? `${named} is in the column of kinds beside the scene.`
+      : 'The column of kinds is beside the scene.',
   }),
-  'map.newActor': () => ({
-    mark: 'map.newActor',
-    reveals: [onTheMap, thePalette],
-    says: 'Add New Actor is at the foot of the column of kinds beside the map.',
+  'scene.newActor': () => ({
+    mark: 'scene.newActor',
+    reveals: [onTheScene, thePalette],
+    says: 'Add New Actor is at the foot of the column of kinds beside the scene.',
   }),
-  'map.enhance': inProperties(
-    'map.enhance',
+  'scene.enhance': inProperties(
+    'scene.enhance',
     kind =>
       `Enhance is the sparkles beside the name in the properties of ${kind}.`,
   ),
-  'map.openKind': inProperties(
-    'map.openKind',
+  'scene.openKind': inProperties(
+    'scene.openKind',
     kind =>
       `Open is the box with an arrow beside the name in the properties of ${kind}.`,
   ),
-  'map.script': inProperties(
-    'map.script',
+  'scene.script': inProperties(
+    'scene.script',
     kind =>
       `Code is the puzzle piece beside the name in the properties of ${kind}.`,
   ),
   'world.properties': () => ({
     mark: 'world.properties',
-    reveals: [onTheMap, {kind: 'mapPanel', panel: 'inspector'}],
+    reveals: [onTheScene, {kind: 'scenePanel', panel: 'inspector'}],
     says:
       'The game’s own properties are the World’s, under Properties in the ' +
-      'column beside the map.',
+      'column beside the scene.',
   }),
-  'map.layers': () => ({
-    mark: 'map.layers',
-    reveals: [onTheMap, {kind: 'mapPanel', panel: 'layers'}],
+  'scene.layers': () => ({
+    mark: 'scene.layers',
+    reveals: [onTheScene, {kind: 'scenePanel', panel: 'layers'}],
     says:
-      'Layers is the list the Layers button above the map opens, front ' +
+      'Layers is the list the Layers button above the scene opens, front ' +
       'layer at the top.',
   }),
   'actor.blocks': actor => ({
@@ -144,7 +144,7 @@ const PLACES: Readonly<Record<string, PlaceOf>> = {
   }),
   'screen.blocks': () => ({
     reveals: [...theScreenCode],
-    says: 'The Main Screen’s blocks are behind Screen code, above the map.',
+    says: 'The Main Screen’s blocks are behind Screen code, above the scene.',
   }),
   'toolbox.drawer': argument => {
     const {wanted, reveals} = inFile(argument);
@@ -162,7 +162,7 @@ const PLACES: Readonly<Record<string, PlaceOf>> = {
   },
 };
 
-/** A name split at its first colon: `map.enhance:Hero`. */
+/** A name split at its first colon: `scene.enhance:Hero`. */
 export const parsePlaceName = (
   name: string,
 ): {place: string; argument: string | undefined} => {

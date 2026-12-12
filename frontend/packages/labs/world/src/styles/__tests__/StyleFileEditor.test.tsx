@@ -117,7 +117,7 @@ describe('the theme editor', () => {
 describe('the preview', () => {
   it('draws the real controls, through the real reader', () => {
     // THE PROMISE THE PREVIEW MAKES. Not a mock-up: the stock Button's own
-    // file, read by the reader that makes the map editor's stills, painted by
+    // file, read by the reader that makes the scene editor's stills, painted by
     // the painter that makes the game's textures. So a theme that looks right
     // here looks right in the game.
     const files = previewFiles(modern);

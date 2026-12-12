@@ -20,7 +20,7 @@ import {stockActorById} from '../stock';
  * which is measured from its middle.
  */
 const SCREEN = JSON.stringify({
-  type: 'map',
+  type: 'scene',
   name: 'Main',
   actors: [
     {

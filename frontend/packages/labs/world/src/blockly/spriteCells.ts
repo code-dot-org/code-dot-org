@@ -28,7 +28,7 @@ let sheets: Record<string, SheetFile> = {};
 //
 // A `.sheet` is a file: what the project says now is the whole truth. A size is
 // a measurement — and for an uploaded image it can only be taken by decoding
-// it, which the editor does per mount. Replacing the map on every refresh would
+// it, which the editor does per mount. Replacing the scene on every refresh would
 // forget an uploaded sheet's size each time the learner opened another file,
 // and the cells of that sheet would vanish from the dropdowns for as long as it
 // took to decode again.
@@ -49,7 +49,7 @@ export function setProjectGrids(
  * The world is told all of them (`useImageSizes`) rather than only the ones
  * something draws today, because what an actor draws is a runtime decision and
  * the answer has to be ready before it is asked. A name nothing ever draws
- * costs a map entry and is never looked up.
+ * costs a scene entry and is never looked up.
  */
 export function measuredImages(): Readonly<Record<string, ImageSize>> {
   return sizes;

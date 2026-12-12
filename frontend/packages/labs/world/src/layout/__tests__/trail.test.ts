@@ -71,16 +71,16 @@ describe('the trail', () => {
 });
 
 describe('a mode', () => {
-  it('has screens, maps and worlds as its pages, or actors, rules or effects', () => {
+  it('has screens, scenes and worlds as its pages, or actors, rules or effects', () => {
     expect(
-      ['a.screen', 'b.map', 'c.world', 'd.actor', 'e.rule', 'f.effect'].map(
+      ['a.screen', 'b.scene', 'c.world', 'd.actor', 'e.rule', 'f.effect'].map(
         isTopFile,
       ),
     ).toEqual([true, true, true, true, true, true]);
     expect(isTopFile('ball.png')).toBe(false);
     expect(isTopFile('gravity.js')).toBe(false);
     expect(modeOf('d.actor')).toBe('actors');
-    expect(modeOf('b.map')).toBe('maps');
+    expect(modeOf('b.scene')).toBe('scenes');
     expect(modeOf('c.world')).toBe('screens');
     expect(modeOf('e.rule')).toBe('rules');
     expect(modeOf('f.effect')).toBe('effects');
@@ -137,10 +137,10 @@ describe('a script on the trail', () => {
 
   it('replaces another open in the same file, and closes', () => {
     const hero = withScript(onLevel, LEVEL, {kind: 'placement', id: 'Hero'});
-    const own = withScript(hero, LEVEL, {kind: 'map'});
+    const own = withScript(hero, LEVEL, {kind: 'scene'});
     expect(own[own.length - 1]).toEqual({
       fileId: LEVEL,
-      script: {kind: 'map'},
+      script: {kind: 'scene'},
     });
     expect(own).toHaveLength(3);
     expect(withScript(own, LEVEL, null)).toEqual(onLevel);

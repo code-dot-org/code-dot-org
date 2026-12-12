@@ -135,24 +135,24 @@ export interface Layer {
 }
 
 /**
- * What a MAP says about one of the World's layers (specs/WORLD_LAYERS_PLAN.md):
- * its background while the map is loaded, as plain data — a map is JSON. The
+ * What a SCENE says about one of the World's layers (specs/WORLD_LAYERS_PLAN.md):
+ * its background while the scene is loaded, as plain data — a scene is JSON. The
  * layers themselves, their order and their depth, are the World's
  * (`LayerInit`).
  */
-export interface MapLayer {
+export interface SceneLayer {
   id: string;
-  background?: MapSlot;
+  background?: SceneSlot;
 }
 
-/** A slot's starting values in a map: the image, how it fills, where it sits. */
-export interface MapSlot {
+/** A slot's starting values in a scene: the image, how it fills, where it sits. */
+export interface SceneSlot {
   sprite?: string;
   repeat?: boolean;
   offset?: {x: number; y: number};
 }
 
-const slotFrom = (slot: MapSlot | undefined): LayerSlot => ({
+const slotFrom = (slot: SceneSlot | undefined): LayerSlot => ({
   ...emptySlot(),
   ...(slot?.sprite ? {sprite: slot.sprite} : {}),
   repeat: slot?.repeat ?? false,
@@ -162,14 +162,14 @@ const slotFrom = (slot: MapSlot | undefined): LayerSlot => ({
 });
 
 /**
- * The World's layers made fresh for a map: the ones declared, with the
- * default at the back when they do not place it, then any the map uses that
- * were not declared, in front; each with the map's background for it.
+ * The World's layers made fresh for a scene: the ones declared, with the
+ * default at the back when they do not place it, then any the scene uses that
+ * were not declared, in front; each with the scene's background for it.
  */
 export function layersFor(
   declared: readonly LayerInit[],
-  map?: {
-    layers?: readonly MapLayer[];
+  scene?: {
+    layers?: readonly SceneLayer[];
     actors?: ReadonlyArray<{layer?: string}>;
   },
 ): Layer[] {
@@ -180,8 +180,8 @@ export function layersFor(
     : [{id: DEFAULT_LAYER_ID}, ...declared];
   const known = new Set(listed.map(layer => layer.id));
   const used = [
-    ...(map?.actors ?? []).map(actor => actor.layer),
-    ...(map?.layers ?? []).map(layer => layer.id),
+    ...(scene?.actors ?? []).map(actor => actor.layer),
+    ...(scene?.layers ?? []).map(layer => layer.id),
   ];
   for (const id of used) {
     if (typeof id === 'string' && id && !known.has(id)) {
@@ -192,7 +192,7 @@ export function layersFor(
   return listed.map(init => ({
     ...makeLayer(init),
     background: slotFrom(
-      map?.layers?.find(held => held.id === init.id)?.background,
+      scene?.layers?.find(held => held.id === init.id)?.background,
     ),
   }));
 }

@@ -2,7 +2,7 @@
 // name opens, and what the mode opens on when no actor has been yet
 // (specs/SHELL_PLAN.md, "Modes").
 //
-// Game actors and interface actors in sections of their own, as the map's
+// Game actors and interface actors in sections of their own, as the scene's
 // palette has them on tabs, each with New Actor asking the Creator for that
 // kind (`requestActorCreate`). Each is a row, its picture small beside its
 // name: an actor is told apart at a glance, and a big one says no more.
@@ -65,11 +65,11 @@ export const ActorSwitcher = ({
     }
   }, [files, options, hasCompiled]);
   const byPurpose = useMemo(() => {
-    // Read from the files, as the map's palette reads them: the icons the
+    // Read from the files, as the scene's palette reads them: the icons the
     // shared registry holds are set by a code editor, and none may be open.
     const icons = projectActorIcons(files);
     const all = options.flatMap(([name, path]) => {
-      // An option's value is the file's id (`fileIds`); a path, in a map of
+      // An option's value is the file's id (`fileIds`); a path, in a scene of
       // files written by hand.
       const fileId = source.files[path] ? path : fileIdForModule(source, path);
       return fileId
@@ -78,7 +78,7 @@ export const ActorSwitcher = ({
               item: {
                 fileId,
                 name,
-                // An actor that chose an icon is known by it, as on the map.
+                // An actor that chose an icon is known by it, as on the scene.
                 picture:
                   actorIconImage(icons[path] ?? '') ?? actorPicture(path),
               },

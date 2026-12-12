@@ -184,19 +184,19 @@ describe('the starter project', () => {
   });
 
   it('gives the count something to count', () => {
-    // The player prints how many coins it has taken. With one coin in the map
+    // The player prints how many coins it has taken. With one coin in the scene
     // that number is only ever 1, which makes `how many ⟨Coin⟩ in ⟨collected⟩`
-    // look like decoration rather than a question — so the map ships three.
-    const map = JSON.parse(starterFile('level').contents) as {
+    // look like decoration rather than a question — so the scene ships three.
+    const scene = JSON.parse(starterFile('level').contents) as {
       actors: Array<{type: string}>;
     };
     const coin = refAt(source, 'actors/coin');
     expect(coin).not.toBe('actors/coin');
-    const coins = map.actors.filter(actor => actor.type === coin);
+    const coins = scene.actors.filter(actor => actor.type === coin);
     expect(coins.length).toBeGreaterThan(1);
 
     // And what it counts is the kind, by the id a placed actor carries — the
-    // same string the map places them under.
+    // same string the scene places them under.
     expect(starterFile('player').contents).toContain(`"TYPE": "${coin}"`);
   });
 });
@@ -204,7 +204,7 @@ describe('the starter project', () => {
 describe('starterFile', () => {
   it('finds a file by the name it is written under', () => {
     expect(starterFile('main').name).toBe('main.screen');
-    expect(starterFile('level').name).toBe('main.map');
+    expect(starterFile('level').name).toBe('main.scene');
     expect(starterFile('gravityRule').name).toBe('gravity.rule');
     expect(starterFile('sprite-coin').name).toBe('coin.png');
   });

@@ -1,5 +1,5 @@
 // A list of effects to edit: the Actor Editor's Effects tab, and the same for
-// a placement in a map or screen, the World, or the screen. Each effect has
+// a placement in a scene or screen, the World, or the screen. Each effect has
 // its square, its name, Open, Move up and down, Remove, Enabled and its
 // settings; Add Effect opens the Effects picker. Returned as the list and the
 // foot apart, so an editor can pin the foot where its other buttons are.
@@ -28,9 +28,9 @@ import {effectTrack, knobTrack} from '../../engine/core/keyframes';
 import {requestFileAct} from '../../files/fileActs';
 import {fileLabel} from '../../files/fileLabel';
 import {useWorldSources} from '../../files/useWorldSources';
-import {IconAction} from '../../mapEditor/IconAction';
-import {useAfterImport} from '../../mapEditor/useAfterImport';
 import {projectFiles, projectImagePaths} from '../../runtime/projectFiles';
+import {IconAction} from '../../sceneEditor/IconAction';
+import {useAfterImport} from '../../sceneEditor/useAfterImport';
 import type {ActorEffect, Block} from '../actorData';
 
 import styles from './actorEditor.module.css';
@@ -70,7 +70,7 @@ export interface EffectsPanelProps {
   own?: string;
   /** What the list says when it is empty. */
   empty: string;
-  /** Offer each effect the background alone: a map's own effects. */
+  /** Offer each effect the background alone: a scene's own effects. */
   backgroundOption?: boolean;
   isReadOnly: boolean;
 }

@@ -20,7 +20,7 @@ function frozenError(id: string): never {
 export class Trait {
   readonly id: string;
   readonly name: string;
-  /** What it does, in its author's words — the map editor's note on it. */
+  /** What it does, in its author's words — the scene editor's note on it. */
   readonly description?: string;
   /** The Rule that declared this trait (property/action ownership). */
   readonly ruleId: string;

@@ -74,7 +74,7 @@ const play = async (held?: Map<string, string>) => {
     tap,
     /** What an actor's `type` holds for the kind at `path`. */
     ref: (path: string) => refFor(files, path),
-    /** A placement by the id its map gave it. */
+    /** A placement by the id its scene gave it. */
     named: (id: string) => [...world.actors].find(actor => actor.id === id),
     field: () => ofKind(world, files, 'actors/textInput')[0],
     /** Every form on screen — one, unless a screen behind opened another. */
@@ -104,8 +104,8 @@ describe('Notes, the app', () => {
   });
 
   it('holds NEW NOTE at the foot of the window, not in the middle of it', async () => {
-    // THE WINDOW IS SIZED BY THE WORLD'S BODY, which runs AFTER the main map
-    // is loaded (specs/MAP_BEFORE_ROWS_PLAN.md). So the anchors were measured
+    // THE WINDOW IS SIZED BY THE WORLD'S BODY, which runs AFTER the main scene
+    // is loaded (specs/SCENE_BEFORE_ROWS_PLAN.md). So the anchors were measured
     // against the default 320x320 window and never measured again: the button
     // sat at y=264, which is the middle of the 576-tall window the body then
     // asked for (`World.reanchor`).
@@ -113,7 +113,7 @@ describe('Notes, the app', () => {
     const view = world.viewSize();
     expect(view).toMatchObject({x: 320, y: 576});
 
-    // Where the map drew it: 56 up from the bottom of a 576-tall map. The
+    // Where the scene drew it: 56 up from the bottom of a 576-tall scene. The
     // window is that shape, so the anchor should have moved it nowhere.
     expect(named('New')!.get(PositionProperty)).toMatchObject({x: 160, y: 520});
     // …and the header is still its own distance from the top.

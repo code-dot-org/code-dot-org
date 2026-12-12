@@ -69,7 +69,7 @@ convenience, it is what makes almost all of this free:
 
 - `projectFiles` and the file tree carry it already;
 - `projectAssets` already inlines EVERY file with a `url` as a `data:` URL and
-  hands the map to the driver — it never filtered to images, so a sound arrives
+  hands the scene to the driver — it never filtered to images, so a sound arrives
   in `projectAssets` with no change at all;
 - Phaser's loader takes a `data:` URL for `load.audio` exactly as it does for
   `load.image`;

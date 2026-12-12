@@ -59,7 +59,7 @@ export class WorldCompiler {
     this.wasmURL = opts.wasmURL;
     this.esbuildWorker = opts.esbuildWorker ?? true;
     // `world-lab` / `phaser` are rewritten to their self-hosted URLs under the
-    // asset base so the compiled module imports them same-origin (no import map).
+    // asset base so the compiled module imports them same-origin (no import scene).
     const base = opts.assetBase ?? '/vendor/';
     this.externals = {
       'world-lab': `${base}world-lab.mjs`,

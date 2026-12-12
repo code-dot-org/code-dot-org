@@ -52,9 +52,9 @@ const WALLS = Array.from({length: SIZE}, (_, index) => index).flatMap(index => [
     : []),
 ]);
 
-const MAP = JSON.stringify(
+const SCENE = JSON.stringify(
   {
-    type: 'map',
+    type: 'scene',
     size: {width: SIZE, height: SIZE},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
     actors: [
@@ -82,7 +82,7 @@ const actorFile = (name: string, contents: string) => ({
 });
 
 export const COLLECTOR_SPEC: ProjectSpec = {
-  folders: ['actors', 'rules', 'screens', 'maps', 'sprites'],
+  folders: ['actors', 'rules', 'screens', 'scenes', 'sprites'],
   files: {
     main: {
       name: 'main.screen',
@@ -93,10 +93,10 @@ export const COLLECTOR_SPEC: ProjectSpec = {
       open: true,
     },
     level: {
-      name: 'main.map',
-      language: 'map',
-      contents: MAP,
-      folderId: 'maps',
+      name: 'main.scene',
+      language: 'scene',
+      contents: SCENE,
+      folderId: 'scenes',
     },
     hero: actorFile(
       'hero',

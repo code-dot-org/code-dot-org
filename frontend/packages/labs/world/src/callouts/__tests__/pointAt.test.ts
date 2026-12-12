@@ -54,19 +54,19 @@ describe('pointAt', () => {
     setRevealer('placement', step => {
       asked.push(`placement:${step.named}`);
       // The thing the reveal brings on screen, as a selection would.
-      button('map.enhance');
+      button('scene.enhance');
     });
 
-    expect(await pointAt('map.enhance:Hero')).toBe(true);
+    expect(await pointAt('scene.enhance:Hero')).toBe(true);
     expect(asked).toEqual(['file:level', 'placement:Hero']);
   });
 
   it('keeps one ring: a second place takes the first’s off', async () => {
-    const map = button('world.properties');
+    const scene = button('world.properties');
     const world = button('screen.code');
     await pointAt('world.properties');
     await pointAt('screen.code');
-    expect(map).not.toHaveAttribute(RING_ATTRIBUTE);
+    expect(scene).not.toHaveAttribute(RING_ATTRIBUTE);
     expect(world).toHaveAttribute(RING_ATTRIBUTE, 'true');
   });
 
@@ -82,16 +82,16 @@ describe('pointAt', () => {
   });
 
   it('still says the words when the target is not there', async () => {
-    expect(await pointAt('map.layers')).toBe(false);
+    expect(await pointAt('scene.layers')).toBe(false);
     expect(lastAnnounced()).toContain('Layers is the list');
   });
 
   it('rings nothing when a reveal is refused, and still says the words', async () => {
-    // The map's script view: a reveal never leaves a script a learner has
+    // The scene's script view: a reveal never leaves a script a learner has
     // open, even when the target happens to be in the document.
-    const enhance = button('map.enhance');
+    const enhance = button('scene.enhance');
     setRevealer('placement', () => false);
-    expect(await pointAt('map.enhance:Hero')).toBe(false);
+    expect(await pointAt('scene.enhance:Hero')).toBe(false);
     expect(enhance).not.toHaveAttribute(RING_ATTRIBUTE);
     expect(lastAnnounced()).toContain(
       'Enhance is the sparkles beside the name in the properties of Hero',
@@ -146,7 +146,7 @@ describe('pointAt', () => {
 
   it('does nothing for a name the lab does not have', async () => {
     const before = lastAnnounced();
-    expect(await pointAt('map.teleporter')).toBe(false);
+    expect(await pointAt('scene.teleporter')).toBe(false);
     expect(lastAnnounced()).toBe(before);
   });
 });

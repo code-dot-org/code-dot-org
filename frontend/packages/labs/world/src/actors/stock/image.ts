@@ -85,7 +85,7 @@ export const imageActor = actorDocument({
   ],
   properties: [
     // What it shows, chosen per placement from the project's pictures; one
-    // to start with, so an Image placed in the map editor is something you
+    // to start with, so an Image placed in the scene editor is something you
     // can see and move before you have chosen.
     property('picture', 'picture', `${PORTRAIT_SPRITE}.png`),
     // Fill the box exactly and distort, or fit inside it and keep the

@@ -32,7 +32,7 @@ const WorldLab = () => (
         <WorldBlocklyThemeProvider>
           {/* Holds what the learner has unlocked, and the one progression
               modal — see specs/PROGRESSION_UI.md. Outside the layout because
-              the map is opened from several places inside it. */}
+              the scene is opened from several places inside it. */}
           <ProgressionProvider>
             <WorldLayout />
           </ProgressionProvider>

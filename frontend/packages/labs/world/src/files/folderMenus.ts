@@ -34,7 +34,7 @@ import {BACKGROUNDS_FOLDER} from '../appearance/backgroundsFolder';
 export const ACTORS_FOLDER = 'actors';
 /**
  * …and the screens', whose Main Screen is the game in the shape that
- * replaces a world (specs/SCREEN_MAP_PLAN.md, step 4).
+ * replaces a world (specs/SCREEN_SCENE_PLAN.md, step 4).
  */
 export const SCREENS_FOLDER = 'screens';
 
@@ -80,7 +80,7 @@ export interface FolderMenu {
 }
 
 /**
- * Screens, made from the map editor's switcher (`mapEditor/PlaceHeading`).
+ * Screens, made from the scene editor's switcher (`sceneEditor/PlaceHeading`).
  * Apart from the list below because no unlock is a screen.
  */
 export const SCREENS_MENU: FolderMenu = {
@@ -92,7 +92,7 @@ export const SCREENS_MENU: FolderMenu = {
 
 /**
  * The kinds, in the order a project is built up in: the pictures, because they come before the things made out of them; then the
- * actors, the rules that give them behavior, and the sounds; then the maps,
+ * actors, the rules that give them behavior, and the sounds; then the scenes,
  * and the effects and themes a picture is drawn through. (No animations: an
  * animation is an actor's own, specs/ANIMATION_PLAN.md.)
  */
@@ -139,10 +139,10 @@ export const FOLDER_MENUS: readonly FolderMenu[] = [
     makes: [{label: 'New effect', extension: 'effect', placeholder: 'Ripple'}],
   },
   {
-    folder: 'maps',
-    label: 'Maps',
+    folder: 'scenes',
+    label: 'Scenes',
     icon: 'table-cells',
-    makes: [{label: 'New map', extension: 'map', placeholder: 'Level 2'}],
+    makes: [{label: 'New scene', extension: 'scene', placeholder: 'Level 2'}],
   },
   {
     folder: 'styles',

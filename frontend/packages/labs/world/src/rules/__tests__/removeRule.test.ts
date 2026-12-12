@@ -159,7 +159,7 @@ describe('filesUsing', () => {
       language: 'screen',
       folderId: 's',
       contents: JSON.stringify({
-        type: 'map',
+        type: 'scene',
         name: 'Main',
         actors: [
           {

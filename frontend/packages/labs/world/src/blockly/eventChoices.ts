@@ -1,5 +1,5 @@
 // The events a section can start with, for the "+" between sections and the
-// map editor's quick add (specs/LAZY_WORKSPACE_PLAN.md, "Adding a section").
+// scene editor's quick add (specs/LAZY_WORKSPACE_PLAN.md, "Adding a section").
 //
 // A section is a top block, and the top blocks a learner adds are event hats:
 // `when ⟨this⟩ is clicked`, `when a key is pressed`. Finding one meant knowing
@@ -232,7 +232,7 @@ export function eventChoicesForKind(
     }
     const held = events.get(choice.type);
     if (!held) {
-      // A hat no rule and no kind declares — the language's own, like a map
+      // A hat no rule and no kind declares — the language's own, like a scene
       // loading.
       return true;
     }

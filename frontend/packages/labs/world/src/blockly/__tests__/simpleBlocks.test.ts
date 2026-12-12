@@ -7,8 +7,8 @@ import {describe, expect, it} from 'vitest';
 
 import {importRules} from '../../actors/enhance/actorPatch';
 import {EMPTY_APP_PROJECT} from '../../fixtures/scenarios';
-import {resolveSetting, settingSetter} from '../../mapEditor/starterVerbs';
 import {projectFiles} from '../../runtime/projectFiles';
+import {resolveSetting, settingSetter} from '../../sceneEditor/starterVerbs';
 import {STARTER_BLOCKS, withSimpleBlocks} from '../../starterMode';
 import {buildDomainPalette, simpleBlocksOf} from '../domainBlocks';
 import {projectRuleMetas} from '../projectModules';

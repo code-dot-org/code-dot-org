@@ -172,7 +172,7 @@ export const cameraDeadzoneEnhancement = cameraTrait({
 export const cameraConfinedEnhancement = cameraTrait({
   id: 'camera-confined',
   rule: 'Camera Confined',
-  trait: 'Camera Confined#ConfinedToTheMapTrait',
-  name: 'Stays inside the map',
-  description: 'Never shows past the edges of the map.',
+  trait: 'Camera Confined#ConfinedToTheSceneTrait',
+  name: 'Stays inside the scene',
+  description: 'Never shows past the edges of the scene.',
 });

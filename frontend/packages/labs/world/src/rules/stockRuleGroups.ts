@@ -68,7 +68,7 @@ export function regionOfRule(rule: StockRule): Region | undefined {
 }
 
 /**
- * The shelf as groups, in the map's own order: Origin, then the foundations,
+ * The shelf as groups, in the scene's own order: Origin, then the foundations,
  * then the genres.
  *
  * Within a group the library's order is kept — `STOCK_RULES` is arranged so the

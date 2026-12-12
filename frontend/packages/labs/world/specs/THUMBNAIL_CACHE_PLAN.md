@@ -3,13 +3,13 @@
 An actor's picture is drawn by the sandbox after each compile and held in
 memory (`blockly/actorThumbnails`), so every load draws every actor again,
 and a palette or a dropdown opened before the first compile shows names. A
-map's or a screen's picture is a text file of a data URL beside it
-(`mapEditor/placePicture`), written only when the map editor draws that
+scene's or a screen's picture is a text file of a data URL beside it
+(`sceneEditor/placePicture`), written only when the scene editor draws that
 place, so a place never opened has none.
 
 ## The model
 
-Every actor, map and screen has a picture kept in the project as an uploaded
+Every actor, scene and screen has a picture kept in the project as an uploaded
 PNG, the same as any image a learner uploads: a file record whose `url` is
 the project's asset store, hidden from every list, following its owner
 through a rename or a delete as a `.sheet` follows its image
@@ -23,11 +23,11 @@ through a rename or a delete as a `.sheet` follows its image
   is; one that does not, or is missing, is drawn again.
 - **Drawn behind the learner's back.** When the world has compiled, the lab
   asks the sandbox for the pictures that are missing or stale, and uploads
-  each. A map or a screen is drawn the way an actor is: the thumbnail
+  each. A scene or a screen is drawn the way an actor is: the thumbnail
   manifest (`runtime/thumbnailManifest`) imports it beside the actors, and
   the sandbox's thumbnail renderer places it in a throwaway world, apart
   from the running game, and draws one frame of it (`driver/frameThumbnail`).
-- **Uploaded when it settles.** A map being edited changes on every stroke;
+- **Uploaded when it settles.** A scene being edited changes on every stroke;
   its picture is uploaded when the learner leaves it, not on each change.
 
 ## What a fingerprint covers
@@ -37,17 +37,17 @@ through a rename or a delete as a `.sheet` follows its image
   lab and cannot change under a picture. A rule that only another rule
   requires, or one that reaches the actor without a trait, is not covered;
   the picture catches up when the actor next changes.
-- **A map or a screen:** its file, and the fingerprints of the actors it
+- **A scene or a screen:** its file, and the fingerprints of the actors it
   places.
 
 ## What uses the pictures
 
 - The actor dropdowns, the palettes and the Actor Switcher, at once on load.
-- `load map` and `show screen`: the chosen place's picture beside its name,
-  and the field opening the Maps or Screens picker instead of a menu, as
+- `load scene` and `show screen`: the chosen place's picture beside its name,
+  and the field opening the Scenes or Screens picker instead of a menu, as
   `set sprite`'s opens the picture picker (`extensions/spritePickField`).
-  The picker offers New map or New screen; the screen picker keeps Import.
-- The Maps and Screens pickers.
+  The picker offers New scene or New screen; the screen picker keeps Import.
+- The Scenes and Screens pickers.
 
 ## Order of work
 
@@ -56,8 +56,8 @@ through a rename or a delete as a `.sheet` follows its image
    shipped).
 2. Actors: cached pictures shown on load; missing and stale ones drawn
    after the compile and uploaded.
-3. Maps and screens drawn by the sandbox.
-4. The `load map` and `show screen` fields and their pickers.
+3. Scenes and screens drawn by the sandbox.
+4. The `load scene` and `show screen` fields and their pickers.
 
 ## Decisions to take
 
@@ -84,21 +84,21 @@ Dec 2026, in the order above.
   palette before the first compile. Once the world has compiled and the
   project has been still for three seconds, it draws what is missing or
   stale and uploads it; uploading when the project is still rather than when
-  a map is left was simpler and keeps no more than one upload per pause.
+  a scene is left was simpler and keeps no more than one upload per pause.
   Where there is no channel, or the project is read-only, a picture is shown
   for the session and nothing is kept (`pictures/pictureRegistry`).
-- **Maps and screens.** The sandbox draws each placement as it draws an
+- **Scenes and screens.** The sandbox draws each placement as it draws an
   actor (`ActorInfo.placements`), and `pictures/drawPlace` lays them out where
   the place puts them, back layer first, over its color. Docking, backgrounds
-  and effects are not drawn. The map editor's own drawing is the better
+  and effects are not drawn. The scene editor's own drawing is the better
   picture and is offered to the keeper whenever the editor draws
   (`setDrawnPicture`), so a place that has been opened keeps that one.
 - **The fields.** `blockly/fields/placeField`: a dropdown that draws the
   chosen place's picture inside the field, ahead of its name, in a field
   taller than a line of words, shaped like the place. Pressed anywhere it
-  opens the Maps or Screens picker (`pictures/PlacePicker`, mounted once, so
+  opens the Scenes or Screens picker (`pictures/PlacePicker`, mounted once, so
   a field in any editor has it); New makes a place unopened and chooses it,
-  and the screen picker keeps Import. `load map`'s `world_map_name` and
+  and the screen picker keeps Import. `load scene`'s `world_scene_name` and
   `show screen` use it.
 - **Random ids, everywhere the lab makes a file.** Codebridge's
   `createNewFile` numbers a file one past the highest id; the file acts now

@@ -86,7 +86,7 @@ describe('painting a command list', () => {
   it('fills and strokes a rectangle in the paint it carries', () => {
     // Every command is self-contained, so nothing here has to remember what
     // came before — which is also why the list can be drawn at two sizes (the
-    // game's texture and the map editor's thumbnail) by the same code.
+    // game's texture and the scene editor's thumbnail) by the same code.
     expect(
       paint([
         {
@@ -359,7 +359,7 @@ describe('the texture cache', () => {
 
   it('rasterizes a picture once, however many actors draw it', () => {
     // The whole economy of the design. Nine coins drawn by one routine hash
-    // identically, so this is one canvas and eight map lookups.
+    // identically, so this is one canvas and eight scene lookups.
     const scene = fakeScene();
     const cache = new DrawingTextures();
     const holders = Array.from({length: 9}, () => ({}));

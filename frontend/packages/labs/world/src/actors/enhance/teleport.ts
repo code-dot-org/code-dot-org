@@ -53,7 +53,7 @@ export const isATeleportPadEnhancement: Enhancement = {
   subject: 'actor',
   name: 'Is a teleport pad',
   description:
-    'Makes this actor a pad: a traveler that uses it is moved to another pad of the same color, however far away it is. Its color is a block in its file, and the color is what pairs them — so put two of these in a map and they are two ends of one door. Three of the same color is a door with three ends, and a traveler takes whichever one it is not standing on.',
+    'Makes this actor a pad: a traveler that uses it is moved to another pad of the same color, however far away it is. Its color is a block in its file, and the color is what pairs them — so put two of these in a scene and they are two ends of one door. Three of the same color is a door with three ends, and a traveler takes whichever one it is not standing on.',
   brings: ['Is a Teleport Pad'],
   applied(source: MultiFileSource, target: EnhanceTarget) {
     const actor = actorAt(source, target);

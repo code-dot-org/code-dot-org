@@ -456,7 +456,7 @@ const world = (held: {
     screenColor: () => [0, 0, 0, 1],
     screenColors: () =>
       held.screen ? [{id: 7, color: [0, 0, 0, 0.5], first: SCORE.id}] : [],
-    mapBounds: () => ({x: 320, y: 320}),
+    sceneBounds: () => ({x: 320, y: 320}),
     viewSize: () => ({x: 320, y: 320}),
     screenSize: () => ({x: 320, y: 320}),
     screenLayerSnapshot: () => [
@@ -716,7 +716,7 @@ describe('drawing the World through a Viewport', () => {
     const container = inner()!;
     expect(container.kind).toBe('container');
     expect(container.parent).toBeNull();
-    // In the map's `main` layer, the second of the space's two.
+    // In the scene's `main` layer, the second of the space's two.
     const [, main] = container.children;
     const coin = main.children.find(child => child.kind === 'image')!;
     expect(coin.x).toBe(48);
@@ -739,7 +739,7 @@ describe('drawing the World through a Viewport', () => {
     expect(box().ignored).not.toContain(container);
   });
 
-  it('gives the space its map’s layers, each scaled for its depth', () => {
+  it('gives the space its scene’s layers, each scaled for its depth', () => {
     new PhaserBinding(world({spaces: true}), pane());
     runFrame();
 
@@ -752,7 +752,7 @@ describe('drawing the World through a Viewport', () => {
     expect([sky.x, sky.y, sky.scale]).toEqual([160, 80, 0.5]);
   });
 
-  it('draws a layer’s background inside it, stretched over the map', () => {
+  it('draws a layer’s background inside it, stretched over the scene', () => {
     new PhaserBinding(world({spaces: true}), pane());
     runFrame();
 
@@ -948,7 +948,7 @@ describe('a Viewport placed in the World', () => {
     );
   };
 
-  it('is drawn where the outer view shows it, not at its place on the map', () => {
+  it('is drawn where the outer view shows it, not at its place on the scene', () => {
     new PhaserBinding(world({spaces: true, inset: true}), pane());
     runFrame();
 

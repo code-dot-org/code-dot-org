@@ -295,7 +295,7 @@ its flame; Add New Animation made Wave.
 Below the row: a strip the animation's length, ticks along it, each key as
 a mark on its track's row, and a playhead. Pressing the strip moves the
 playhead and previews that moment; Play runs it. The preview is painted
-here from the actor's pictures (`mapEditor/localPictures`), since the
+here from the actor's pictures (`sceneEditor/localPictures`), since the
 sandbox's thumbnail cannot be asked for a moment; effects are not drawn in
 it, and the preview says so when an effect track is on. Keyboard: the
 arrows move the playhead a tick, Home and End go to the ends.
@@ -397,7 +397,7 @@ BUILT. One lesson taught a file: `look/animation`, whose steps named the
 `(import…)` row on `play animation`'s dropdown, gone since step 3, and an
 animation file to open. Its Hero is now written as data (`inDataShape`),
 so it opens in the Actor Editor, and the steps are the ones that work: on
-the Map, choose the Hero and Open it; take Player Walk from the library
+the Scene, choose the Hero and Open it; take Player Walk from the library
 under Looks like, which becomes its Main; run it; step through Main's
 picture keys on the timeline; and Add frames again at 4 a second to walk
 slower. Its tile teaches "a timeline of rectangles cut out of one image"
@@ -414,7 +414,7 @@ Departure: the lesson's Hero is the only lesson actor in the data shape.
 The others teach rows of blocks in `define actor`, which is what they
 are about; this one teaches a thing no block makes.
 
-In the browser: the lesson opened, the Hero opened from the Map, and
+In the browser: the lesson opened, the Hero opened from the Scene, and
 Player Walk from the library became Main, five picture keys on its
 timeline, with the Hero's legs moving in the game.
 
@@ -441,5 +441,5 @@ seen); the last pass is step 9's, the lesson from start to legs moving.
 - An animation shared between two kinds. One kind may act like another
   (`actsLike`), and what that means for animations is decided when it
   comes up.
-- Importing a Screen or Map from another project; effects on a whole
-  Screen or Map; the All maps and This map switch.
+- Importing a Screen or Scene from another project; effects on a whole
+  Screen or Scene; the All scenes and This scene switch.

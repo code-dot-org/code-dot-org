@@ -841,4 +841,4 @@ const cssEscape = (value: string): string =>
     ? CSS.escape(value)
     : value.replace(/["\\]/g, '\\$&');
 
-export {SIZE as MAP_TILE_SIZE};
+export {SIZE as SCENE_TILE_SIZE};

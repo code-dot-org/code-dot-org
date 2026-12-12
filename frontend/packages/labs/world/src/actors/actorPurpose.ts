@@ -5,7 +5,7 @@
 //
 // NEVER BOTH (specs/ACTORS_AS_DATA_PLAN.md, step 3). An interface actor is
 // drawn and shown by its icon, a game actor wears pictures; and either tab is
-// open on a Screen and on a Map, so an interface actor is placed in a level
+// open on a Screen and on a Scene, so an interface actor is placed in a level
 // as it is. A rule or an enhancement may be for both: that is which kinds of
 // actor it is OFFERED to (`OfferedTo`).
 //

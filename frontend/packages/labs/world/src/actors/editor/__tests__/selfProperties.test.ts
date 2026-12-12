@@ -92,18 +92,18 @@ describe('a property of its own', () => {
     expect(next.files.o.contents).toBe(project().files.o.contents);
   });
 
-  it('moves what a placement set it to, in every map and screen', () => {
+  it('moves what a placement set it to, in every scene and screen', () => {
     // A placement keeps the value under the kind that declared it and the
     // property's id, which is its name — so a rename that left it there would
     // quietly put every placed Player back to its starting lives.
     const placed = (properties: object) => ({
-      type: 'map',
+      type: 'scene',
       actors: [{type: 'actors/player', id: 'P', properties}],
     });
     const source = project();
     source.files.m = {
-      ...file('m', 'level.map', placed({Player: {lives: 5}, positional: {}})),
-      folderId: 'maps',
+      ...file('m', 'level.scene', placed({Player: {lives: 5}, positional: {}})),
+      folderId: 'scenes',
     };
     source.files.s = {
       ...file('s', 'main.screen', placed({Other: {lives: 1}})),
@@ -128,8 +128,8 @@ describe('a property of its own', () => {
   it('forgets what a placement set it to when it is deleted', () => {
     const source = project();
     source.files.m = {
-      ...file('m', 'level.map', {
-        type: 'map',
+      ...file('m', 'level.scene', {
+        type: 'scene',
         actors: [
           {
             type: 'actors/player',
@@ -138,7 +138,7 @@ describe('a property of its own', () => {
           },
         ],
       }),
-      folderId: 'maps',
+      folderId: 'scenes',
     };
     const next = deletePropertyInProject(source, 'p', 'actors/player', 'lives');
 
@@ -187,15 +187,15 @@ describe('a placed actor’s own property, renamed', () => {
         folder => folder.name === 'actors',
       )!.id,
     };
-    const mapId = fileIdAt(source, 'maps/main.map')!;
-    const map = JSON.parse(source.files[mapId].contents);
-    map.actors = [
-      // By the kind's id, as the map editor places one (`referByIds`).
+    const sceneId = fileIdAt(source, 'scenes/main.scene')!;
+    const scene = JSON.parse(source.files[sceneId].contents);
+    scene.actors = [
+      // By the kind's id, as the scene editor places one (`referByIds`).
       {type: 'p', id: 'P', properties: {Player: {lives: 5}}},
     ];
-    source.files[mapId] = {
-      ...source.files[mapId],
-      contents: JSON.stringify(map),
+    source.files[sceneId] = {
+      ...source.files[sceneId],
+      contents: JSON.stringify(scene),
     };
     const renamed = renameProperty(
       source,

@@ -1,6 +1,6 @@
-// A map or a screen, chosen: the place's picture and its name inside one
+// A scene or a screen, chosen: the place's picture and its name inside one
 // field, taller than a line of words so the picture can be seen. Pressing
-// anywhere on it opens the Maps or Screens picker (`placePick`) in place of
+// anywhere on it opens the Scenes or Screens picker (`placePick`) in place of
 // a menu; where nothing answers the picker, a test or a thumbnail, the menu
 // opens as a dropdown's does (specs/THUMBNAIL_CACHE_PLAN.md).
 //
@@ -9,8 +9,8 @@
 
 import * as Blockly from 'blockly/core';
 
-import {IMPORT_SCREEN_VALUE} from '../../maps/screenImport';
 import {onPictures, pictureOf} from '../../pictures/pictureRegistry';
+import {IMPORT_SCREEN_VALUE} from '../../scenes/screenImport';
 import {NONE_VALUE, placeAspect, placeName} from '../moduleOptions';
 import {canPickPlace, requestPlacePick, type PlaceKind} from '../placePick';
 
@@ -21,7 +21,7 @@ const HEIGHT = PICTURE + 8;
 /** The room between the picture and the name. */
 const GAP = 6;
 
-/** Drawn for a place with no picture yet: a grid, the Maps icon's shape. */
+/** Drawn for a place with no picture yet: a grid, the Scenes icon's shape. */
 const PLACE_ICON =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
@@ -43,7 +43,7 @@ export class PlaceField extends Blockly.FieldDropdown {
 
   constructor(options: Blockly.MenuGenerator, config: Config = {}) {
     super(options, undefined, config);
-    this.places = config.places ?? 'maps';
+    this.places = config.places ?? 'scenes';
   }
 
   static override fromJson(

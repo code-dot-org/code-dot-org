@@ -1,10 +1,10 @@
 // Which theme an actor is painted out of, when it is not the world's.
 //
 // A drawing says `use style ⟨button⟩` and never names a file; WHICH file that
-// class is looked up in cascades — the main world sets the base, a map may
+// class is looked up in cascades — the main world sets the base, a scene may
 // override it, and a placement may override that (specs/STYLES_PLAN.md). This
 // is the last of the three, and it is a trait for the reason the box is one:
-// several kinds mean exactly the same thing by it, and the map editor wants to
+// several kinds mean exactly the same thing by it, and the scene editor wants to
 // ask "can this carry a theme" without knowing any of their names.
 //
 // A FOUNDATION RULE, like Boxed, so nothing has to import it. An inspector
@@ -16,7 +16,7 @@
 // are the same kinds that elect a box.
 //
 // EMPTY MEANS INHERIT, which is why the default is '' and not the name of a
-// theme. A placement that says nothing takes its map's, and a map that says
+// theme. A placement that says nothing takes its scene's, and a scene that says
 // nothing takes the world's — so the common case costs no rows at all, and
 // the property only ever holds a deliberate answer.
 
@@ -50,9 +50,9 @@ export const HasAStyleTrait = rule.addTrait({
  * The `.style` file this actor is painted out of — a module path, or empty.
  *
  * A STRING RATHER THAN A CLOSED SET, because an actor's own properties have no
- * enum type and this does not need one: the map editor special-cases this
+ * enum type and this does not need one: the scene editor special-cases this
  * property to offer the project's themes, and a value naming no file falls
- * through to the map's theme rather than drawing nothing.
+ * through to the scene's theme rather than drawing nothing.
  */
 export const ThemeProperty = HasAStyleTrait.addProperty(
   STYLED.theme,

@@ -66,7 +66,7 @@ describe('a kind that draws itself', () => {
   it('is the size it declared, without measuring anything', () => {
     // The payoff for a DECLARED canvas. Everything that asks how big an actor
     // is reads this — the click box (rules/mouse), the collision box, "Stays in
-    // the Map" — so a drawn button is clickable over the picture it draws, and
+    // the Scene" — so a drawn button is clickable over the picture it draws, and
     // nothing had to look at a pixel to find out.
     const {actors} = drawnWorld(() => {}, {width: 96, height: 32});
 

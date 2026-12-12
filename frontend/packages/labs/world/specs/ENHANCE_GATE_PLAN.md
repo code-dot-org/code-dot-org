@@ -2,7 +2,7 @@
 
 STATUS: BUILT, and seen in the browser in November 2026. The gate holds, and
 found a lesson it locked out of its own step, since fixed (PILOT_PLAN.md). The last of the gaps
-specs/KINDS_FROM_THE_MAP_PLAN.md recorded: the Enhance checklist offers every
+specs/KINDS_FROM_THE_SCENE_PLAN.md recorded: the Enhance checklist offers every
 ability whatever a gated lab has unlocked, so a tick can bring in a rule no
 lesson has granted. The working record, as before.
 
@@ -38,7 +38,7 @@ gate does not reach.
   modal, and the checklist is shown by two different frames, neither of
   which it can close; two modals on screen at once is what the
   accessibility checklist says to avoid rather than manage. The words are
-  the same, and the map is one button away behind the dialog.
+  the same, and the scene is one button away behind the dialog.
 - **Asked of the draft, not the project.** What a row would take is asked
   of the project with the ticks so far folded in, which is what `offered`
   and the questions already ask of. A row whose rule an earlier tick has
@@ -52,7 +52,7 @@ gate does not reach.
 
 1. What a row would take, as a pure function. Tests.
 2. The checklist's row. Tests.
-3. Specs: the gap closed in KINDS_FROM_THE_MAP_PLAN.md, this record.
+3. Specs: the gap closed in KINDS_FROM_THE_SCENE_PLAN.md, this record.
 
 ## Commits
 
@@ -75,7 +75,7 @@ gate does not reach.
   lesson's title — and here they are words rather than a link, because
   this list is inside a modal that it cannot close. They were written
   beside the row at first; they are now the lock's tooltip and its
-  accessible name, as the map editor's are (November 2026).
+  accessible name, as the scene editor's are (November 2026).
 
 ## Not built, and known
 

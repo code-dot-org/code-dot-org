@@ -6,14 +6,14 @@ A block's field opens it in Blockly's dropdown
 `ColorField` (`colorPicker/ColorField`): the design system's text field
 holding the hex, with a swatch inside its left edge that opens the picker
 in a popover. That is the Actor Editor's and the Effects panel's values, a
-placement's color property in the map inspector, the map's and the Main
+placement's color property in the scene inspector, the scene's and the Main
 Screen's background, and the style editor's color tokens and fields. An
 effect node, with no room for a field, has the swatch alone
 (`ColorSwatch`).
 
 The field takes a pasted or typed hex when it is left or Enter is
 pressed; one that is not a hex is said below the field and changes
-nothing. A field whose emptiness means something (a map's background)
+nothing. A field whose emptiness means something (a scene's background)
 takes empty as no color.
 
 ## Parts

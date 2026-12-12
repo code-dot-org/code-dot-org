@@ -1,4 +1,4 @@
-# Interface actors, and the map editor as an interface editor
+# Interface actors, and the scene editor as an interface editor
 
 Depends on `specs/DRAWING.md`, which is where the hard part went.
 
@@ -32,17 +32,17 @@ layer ⟨fixed to the screen⟩` (`blockly/layers`, `world_layer_fixed`) compile
    are actors.
    (Superseded: a HUD is a screen's placements, and `fit` is gone;
    specs/ONE_WORLD_PLAN.md, step 7.)
-2. **The map editor already edits an actor's per-instance properties, including
+2. **The scene editor already edits an actor's per-instance properties, including
    strings.** `describeActor` walks every trait an actor carries — AND the
    properties the kind declared for itself, which belong to no trait
    (`Actor.ownProperties`) — and reports each writable actor-scoped one;
-   `MapStage`'s inspector renders a field per property and writes
+   `SceneStage`'s inspector renders a field per property and writes
    `properties[ownerId][propId]` onto the placement; `editScalar` already has a
    string branch.
 
    The own ones were missing at first, and missing in two places at once: the
    walk was over traits, and so was the lookup a placement's overrides are
-   resolved against at `loadMap`. So a property an actor kept for itself could
+   resolved against at `loadScene`. So a property an actor kept for itself could
    not be offered by the inspector and would have been dropped in silence if
    it had been. The stock Health Bar's `subject` is exactly that property, and
    is what found it. Tapper's `Spin: {spin_speed: 40 +
@@ -143,7 +143,7 @@ put in one file. It is the demonstration that an interface actor is an actor.
 ## What is missing
 
 **The drawing library, and effectively nothing else.** With `specs/DRAWING.md`
-built, the list above is written in blocks that exist, the map editor edits it
+built, the list above is written in blocks that exist, the scene editor edits it
 with no editor work, the palette thumbnail is the routine's own output, and the
 interface layer is already compiled.
 
@@ -189,7 +189,7 @@ re-theme.
 | Toggle       | a Button that is on or off                        | BUILT — `on`, `turned on`, `turned off`     |
 | Slider       | a Progress Bar the pointer drags                  | BUILT — `fraction`, `changed`, arrow keys   |
 | List         | a box of words you scroll and choose one of       | BUILT — drag, arrows, page keys, Enter      |
-| Scroll View  | a window onto something taller than itself        | BUILT — drag, arrows, a bar; holds a MAP    |
+| Scroll View  | a window onto something taller than itself        | BUILT — drag, arrows, a bar; holds a SCENE  |
 | Image        | a picture in a box you choose the size of         | BUILT — fits or stretches; no crop          |
 
 Six of the eleven are built, and the three that arrived after this document was
@@ -354,14 +354,14 @@ block a learner always dragged out and an interface actor plugs in `⟨width⟩ 
 - **`intrinsic size` follows it, wherever the drawing runs.** It is set at
   `place` and refreshed in `renderSnapshot` when it has actually moved, because
   the two must not drift: everything that asks how big an actor is reads the
-  property — the click box, the collision box, "Stays in the Map"
+  property — the click box, the collision box, "Stays in the Scene"
   (specs/DRAWING.md) — and a Button drawn wider whose click box stayed narrow
   is a button that misses.
 - **One frame's lag, in one case.** `add actor ⟨Plate⟩ do set width …` places
   the actor and then runs the body, so at the instant of placement the width is
   still the declared default and that is what `place` reads. It is right from
-  the first frame. A MAP placement's overrides are applied before the actor is
-  placed at all and never lag even that far, which is the case the map editor
+  the first frame. A SCENE placement's overrides are applied before the actor is
+  placed at all and never lag even that far, which is the case the scene editor
   actually uses.
 - **The texture cache already coped.** A drawing is identified by what it
   DESCRIBES, so two sizes are two textures and nothing had to be invalidated.
@@ -599,7 +599,7 @@ The policy, and it is an accessibility contract rather than a convenience:
   typing away from the field they are filling — and skipping them in the route
   is right on its own terms, since somebody tabbing has a keyboard already.
   The refusal lives in `take the focus` rather than in each caller, because the
-  Button that calls it is on the shelf and a map that places one cannot edit
+  Button that calls it is on the shelf and a scene that places one cannot edit
   it. Skipping them is not optional either: a Tab that stopped on such a
   control would call `take the focus`, have it do nothing, and leave the focus
   where it was — a hole in the route that swallows it.
@@ -656,9 +656,9 @@ actor's `icon`, kept in its file, and `blockly/actorIcons` inlines the glyph as 
 `health`, `panel` and `input` — the last two reserved before there was anything
 wearing them, which is the set this page is about finishing.
 
-## The map editor as an interface editor
+## The scene editor as an interface editor
 
-Arranging a HUD is arranging actors on a fixed layer, which the map editor does
+Arranging a HUD is arranging actors on a fixed layer, which the scene editor does
 today. What a dialog additionally needs is a way to say that a group of them
 belongs together — which is the Panel row in the table, and which is layout,
 and which is deliberately not being answered yet. Until it is, a dialog is a
@@ -671,8 +671,8 @@ this document made that turned out to be about the game and not the editor:
 - **A placement was drawn as its kind.** The sandbox draws a placement by
   instantiating its kind and setting its overrides, and looked each one up in
   the actor's TRAITS. A Label's `text` belongs to no trait, so every Label on
-  a map drew the kind's default words; the game had the same hole and had
-  already closed it (`World.loadMap`). One lookup, shared now
+  a scene drew the kind's default words; the game had the same hole and had
+  already closed it (`World.loadScene`). One lookup, shared now
   (`runtime/placementOverrides`).
 - **A placement was drawn, outlined and hit at its kind's size.** The sandbox
   published a size per kind and nothing per placement, so a Label made 200
@@ -685,20 +685,20 @@ this document made that turned out to be about the game and not the editor:
   elected symbol first and the picture second; this one asked for the
   picture alone, and a Label's picture is its content. It asks in the same
   order now, reading the icons out of the files rather than the registry the
-  Blockly editor fills, since a map may be the first tab opened.
+  Blockly editor fills, since a scene may be the first tab opened.
 
 **And a fourth, once those were fixed: the right picture arrived a rebuild
 late.** A placement's picture is keyed by its content, so the first keystroke
 in the inspector gave it a key nothing had painted, and the stage drew the
 kind's picture until the sandbox answered — which it did only after a whole
 compile, because the manifest it draws from imports the world, the world
-imports its maps, and the compile is content-addressed. Two changes:
+imports its scenes, and the compile is content-addressed. Two changes:
 
 - The stage remembers the last picture it drew for each placement and keeps
   drawing it until the new one arrives (`stageGeometry.rememberedPicture`).
-- The manifest compile sees every `.map` as an empty one
+- The manifest compile sees every `.scene` as an empty one
   (`thumbnailManifest.manifestFiles`). Nothing the sandbox draws from the
-  manifest reads a map, so a map edit is now a cache hit and a picture costs
+  manifest reads a scene, so a scene edit is now a cache hit and a picture costs
   the round trip and the paint. Which is cheap enough to ask for while
   typing: the stage reports the document under edit and the editor asks a
   breath after the last keystroke.
@@ -706,8 +706,8 @@ imports its maps, and the compile is content-addressed. Two changes:
 **And the picture that needs no sandbox at all — built.** The reader the
 import dialog used for a stock actor's preview was widened to any project
 actor and to a placement's overrides (`actors/preview/drawingReader`), and
-the map editor paints with it in its own window, on the keystroke
-(`mapEditor/localPictures`). It works because a `define drawing` cannot SET
+the scene editor paints with it in its own window, on the keystroke
+(`sceneEditor/localPictures`). It works because a `define drawing` cannot SET
 anything: it reads properties and emits shapes, so reading the rows against
 the placement's values is running it. The reader says whether it met a block
 it did not know — the Text Input's caret reads the time — and the sandbox is
@@ -723,16 +723,16 @@ Alt frees them, and a form is not laid out on a 32-pixel grid.
 ```
 define world named ⟨Tapper⟩ with ⟨6 rules⟩
   define layer ⟨Game⟩ do
-    create ⟨Coin⟩ in map ⟨…⟩
+    create ⟨Coin⟩ in scene ⟨…⟩
   define layer ⟨Interface⟩ do
     this layer ⟨fixed to the screen⟩
-    create ⟨Label⟩ in map ⟨…⟩
+    create ⟨Label⟩ in scene ⟨…⟩
 ```
 
 Declaration order is depth, so the interface is last and therefore on top. The
-map on the second `create in map` is edited with the same editor, on the same
+scene on the second `create in scene` is edited with the same editor, on the same
 canvas, against the same dashed viewport rectangle — which is the whole of what
-"the map editor doubles as an interface editor" means. There is nothing to build
+"the scene editor doubles as an interface editor" means. There is nothing to build
 for it beyond the Label itself.
 
 ## Decisions
@@ -771,7 +771,7 @@ The window is a WORLD'S now rather than the lab's — `set size of view`
 by eighteen tall, the shape of a phone. That does not pull the trigger: a
 world's view is fixed for that world, so its positions still hold. What would
 pull it is one interface shared between two worlds of different shapes, which
-is exactly what a stock interface MAP is (below, "The rest of the toolkit").
+is exactly what a stock interface SCENE is (below, "The rest of the toolkit").
 
 **Text over a picture is two commands.** An earlier draft made it a Phaser
 Container, because the driver keeps one GameObject per actor and a button is a
@@ -792,9 +792,9 @@ strongest single argument for these being actors.
 
 **One Label kind per readout, or one NAME per readout.** `set text of ⟨any
 ⟨Score⟩⟩ to …` works because there is exactly one, and `any ⟨kind⟩` already
-exists. Two labels of one kind are told apart by the name their map gives each
-placement: `set text of ⟨the actor named Score⟩ to …` (MAPS.md, "A block
-naming a placement"). A readout with no map — one an `add actor` block makes —
+exists. Two labels of one kind are told apart by the name their scene gives each
+placement: `set text of ⟨the actor named Score⟩ to …` (SCENES.md, "A block
+naming a placement"). A readout with no scene — one an `add actor` block makes —
 still needs a kind of its own, and world-scoped state is still the general
 answer for a value several things read.
 
@@ -811,7 +811,7 @@ answer for a value several things read.
    tweak. `color` is a `PropertyType` of its own — held as `#rrggbb`, as a
    string always was — and the two places that ask what a property IS both give
    it a different answer: a block's socket takes a swatch and the getter reports
-   `Colour`, so `text color` plugs straight into `set fill`; and the map
+   `Colour`, so `text color` plugs straight into `set fill`; and the scene
    editor draws a picker beside a hex field rather than six characters to type.
 6. **A scenario** — the smallest honest one is Tapper with a score, which is
    also the first time `Got one!` becomes something the player can see.
@@ -826,7 +826,7 @@ answer for a value several things read.
 - A Label placed in a `fixed to the screen` layer does not move when the camera
   does, and a Label placed in the game layer does. Both should be possible: an
   interface and a sign nailed to a wall are different things.
-- The map editor's inspector shows `text` as a free text field, and typing in it
+- The scene editor's inspector shows `text` as a free text field, and typing in it
   changes the running game. No editor work was needed, so if it does not, the
   property is not writable, actor-scoped, or non-deferred.
 - A score anchored right does not walk off the screen as it grows past 9.
@@ -846,12 +846,12 @@ differently in each of the three places a thumbnail is drawn.
 **A picker needs the KIND. The canvas needs the INSTANCE.** One image serving
 both is why each is wrong in its own way.
 
-| where                | how big                     | what it should show                            |
-| -------------------- | --------------------------- | ---------------------------------------------- |
-| the map canvas       | the actor's real size       | this placement                                 |
-| the map palette cell | 80 by 40, name below        | the kind's picture                             |
-| a Blockly dropdown   | 24 by 24, no name           | a symbol                                       |
-| the import dialog    | 128 by 96, beside the words | the kind's picture, before the project has one |
+| where                  | how big                     | what it should show                            |
+| ---------------------- | --------------------------- | ---------------------------------------------- |
+| the scene canvas       | the actor's real size       | this placement                                 |
+| the scene palette cell | 80 by 40, name below        | the kind's picture                             |
+| a Blockly dropdown     | 24 by 24, no name           | a symbol                                       |
+| the import dialog      | 128 by 96, beside the words | the kind's picture, before the project has one |
 
 The fourth is the odd one, and worth saying how it is answered. A learner
 choosing between a Label, a Button and a Speech Box is choosing between three
@@ -912,7 +912,7 @@ read as two different sizes of the same bar.
 
 ### The canvas wants the instance, and does not have it
 
-`MapStage` calls `drawSprite(actor.type, …)`, so every placement of a kind is
+`SceneStage` calls `drawSprite(actor.type, …)`, so every placement of a kind is
 drawn from that KIND's one thumbnail. Five Labels with five different texts are
 five identical strips — in the editor whose whole claim is that arranging a HUD
 is arranging actors. The inspector beside it edits each one's text; the canvas
@@ -925,7 +925,7 @@ on the override values — the same content-keyed cache the texture cache is
 (specs/DRAWING.md). A placement with no overrides shares the kind's picture,
 which is most of them.
 
-This is the piece that turns the map from a grid of gray strips into the HUD.
+This is the piece that turns the scene from a grid of gray strips into the HUD.
 
 ### The palette cell wants the picture, and has it
 
@@ -1089,7 +1089,7 @@ where they bite.
    shape of thing. What the table deferred as "grouping, which is layout"
    is answered by PARENTING (specs/PARENTING.md): the Interface Kit's form
    is a Panel with the title, the field, the button and the bar as its
-   children, stored in the Panel's frame, and the map editor drags them as
+   children, stored in the Panel's frame, and the scene editor drags them as
    a group. Unlocked with the Button, since a question is a Panel with a
    line and two Buttons on it.
 
@@ -1125,10 +1125,10 @@ button ⟨left⟩ is down`, letting go when it comes up. There is no drag
    and shifts the actor down by half the growth so the face stays put — and
    a press anywhere else closes it, since the Mouse rule announces a press
    to everything before it announces a click to what is under the pointer.
-   Enter and the arrows do the same from the keyboard. The map editor edits
+   Enter and the arrows do the same from the keyboard. The scene editor edits
    a placement's `choices` a row at a time, with Add and Remove — the first
    list a placement wanted to hold, and the inspector's list editor came with
-   it (`MapStage`). What it leaves open: the open menu's rows are read by the
+   it (`SceneStage`). What it leaves open: the open menu's rows are read by the
    drawing reader as incomplete, so the editor shows the sandbox's picture
    for an open one.
 6. **Text Area — BUILT** (`actors/stock/textArea`). A Text Input with
@@ -1143,12 +1143,12 @@ button ⟨left⟩ is down`, letting go when it comes up. There is no drag
    worse; and nothing scrolls — long lines and long paragraphs are clipped.
    Both are the next things to add.
 
-### The second axis: stock interface MAPS — five of them are built
+### The second axis: stock interface SCENES — five of them are built
 
-The pause menu is on the shelf (`maps/stock`, `maps/importStockMap`): a
-`.map` placing a Pause Menu panel and two plain Buttons named Resume and
-Quit, imported whole with the two actor kinds, from the `load map`
-dropdown's `(import…)` row or the Maps folder's menu. Breakout uses it — P
+The pause menu is on the shelf (`scenes/stock`, `scenes/importStockScene`): a
+`.scene` placing a Pause Menu panel and two plain Buttons named Resume and
+Quit, imported whole with the two actor kinds, from the `load scene`
+dropdown's `(import…)` row or the Scenes folder's menu. Breakout uses it — P
 pauses and loads it, and what follows is below. What building it found:
 
 - **A menu needs the game to STOP, and that is the engine's.** `pause the
@@ -1160,52 +1160,52 @@ game` runs the `sense` phase and nothing else, so keys and clicks still
   pause menu does not mind.
 - **The menu speaks, the world decides.** The Pause Menu is a Panel with two
   own events, `resumed` and `quit`. Its buttons are plain Buttons, told
-  apart by the NAMES the map gives them. The menu's file holds a hat for
+  apart by the NAMES the scene gives them. The menu's file holds a hat for
   each: when `the actor named Resume` is clicked, emit `resumed` for the
-  parent of this actor (MAPS.md, "A block naming a placement"). So a
+  parent of this actor (SCENES.md, "A block naming a placement"). So a
   project answers the MENU — `when ⟨any Pause Menu⟩ resumed` — rather than
   every Button in the game, and the buttons can be moved anywhere on the
-  map without rewiring. What "quit" means is the project's: breakout clears
+  scene without rewiring. What "quit" means is the project's: breakout clears
   the world and loads its level again. The first cut made Resume Button and
   Quit Button kinds of their own, because a kind was the only thing a hat
   could name; two actor files whose whole content was a caption and one
   handler were the cost of that, and the named-actor block replaced them.
 - **Removing the panel removes the menu**, buttons and all
   (specs/PARENTING.md), which is the whole of what "take the menu away" costs.
-- **A map has no layer of its own.** `load map` in a handler puts the menu on
+- **A scene has no layer of its own.** `load scene` in a handler puts the menu on
   the layer the block is in, which for a handler is the default one; a game
-  with a camera wants it on a fixed layer, and a `load map … into layer`
-  form is the next thing this asks for. Anchoring is still deferred: the map
+  with a camera wants it on a fixed layer, and a `load scene … into layer`
+  form is the next thing this asks for. Anchoring is still deferred: the scene
   places the menu at the standard window's middle, and a project with
-  another view moves it in the map editor.
+  another view moves it in the scene editor.
 
-INTERFACE.md already says what a menu is: a map, loaded on top of the level or
+INTERFACE.md already says what a menu is: a scene, loaded on top of the level or
 into a world of its own. A title screen, a pause menu, a dialog box and a HUD
 are each three or four of the actors above, arranged — and arranging them is
-what the map editor does. Shipping THOSE, as stock content the way rules and
+what the scene editor does. Shipping THOSE, as stock content the way rules and
 actors are, would flesh out a toolkit faster than more single actors, because
 a learner reaching for "a pause menu" is not reaching for a Panel.
 
 It is also the case that forces the two questions this document has deferred:
 
-- **Grouping.** A dialog map moved as one thing is a Panel and its children
+- **Grouping.** A dialog scene moved as one thing is a Panel and its children
   (specs/PARENTING.md), tried on something real.
 - **Anchoring — DONE** (specs/ANCHORS_PLAN.md), and the guess below was
   right: an anchor on the interface layer's placements, not on the actors.
-  A HUD map shared between a square world and the portrait one
+  A HUD scene shared between a square world and the portrait one
   is the first interface that lands on two windows of different shapes, and a
   score at (304, 16) is in the corner of one and in the middle of the other.
   That is the trigger named under "Decisions", pulled by a real case rather
   than an imagined one, and it should be answered then: probably an anchor
   property on the interface layer's placements, not on the actors.
 
-The import for a map is built (`maps/importStockMap`): a stock map is a `.map`
+The import for a scene is built (`scenes/importStockScene`): a stock scene is a `.scene`
 file plus the actors it places, so the import walks the actors first — each
-walking its own rules and pictures — and writes the map last, never over one
+walking its own rules and pictures — and writes the scene last, never over one
 the project already has.
 
-**The second stock map is the on-screen keyboard** (specs/KEYBOARD_PLAN.md):
-`maps/keyboard`, a Panel holding five rows of Buttons, anchored to the bottom
+**The second stock scene is the on-screen keyboard** (specs/KEYBOARD_PLAN.md):
+`scenes/keyboard`, a Panel holding five rows of Buttons, anchored to the bottom
 of the window. It is the case that proves the axis, because it is plainly a
 LAYOUT and not a control — a `Keyboard` actor would have had forty captions
 and a grid inside it, and a project could not have moved one key.
@@ -1224,27 +1224,27 @@ keyboards:
   everybody and off on each key — which also keeps forty keys out of the tab
   route, where they have no business.
 
-**And three more that modality made possible** (`maps/confirm`, `maps/tabs`,
-`maps/message`). Each is a Panel and some Buttons placed, and each speaks only
+**And three more that modality made possible** (`scenes/confirm`, `scenes/tabs`,
+`scenes/message`). Each is a Panel and some Buttons placed, and each speaks only
 through its OWN events — a confirm does not know what it is confirming and a
-tab bar does not know what screens the project has, so the same map serves
+tab bar does not know what screens the project has, so the same scene serves
 every use of it.
 
 - **Are You Sure?** is modal, which is the whole point of a confirm: while the
   question is up, the thing it is asking about cannot be clicked again. Before
-  a map could say that, this would have been a panel you could click past.
+  a scene could say that, this would have been a panel you could click past.
 - **Tab Bar** is not, and does not unload itself — a tab bar is the one thing
   on screen that stays. It says WHICH tab by the word on it rather than
   declaring an event per tab, so adding a fourth tab is adding a Button. That
-  is also the first stock map whose own event carries a value, which needed its
+  is also the first stock scene whose own event carries a value, which needed its
   workspace to hold a variable like an actor file's.
 - **Message** is not modal either: a message that stopped the app being used
   would be a dialog, and the one above already is. It is dismissed BY HAND,
-  and that limit is the map format's — `each frame` lives in a trait, a
-  world's own `define actor` or an `.actor` file, and not in a map's script,
-  so a map cannot time anything. The project loads it and takes it away.
+  and that limit is the scene format's — `each frame` lives in a trait, a
+  world's own `define actor` or an `.actor` file, and not in a scene's script,
+  so a scene cannot time anything. The project loads it and takes it away.
 
-And what the keyboard did NOT need: no field is named anywhere on that map. Every key
+And what the keyboard did NOT need: no field is named anywhere on that scene. Every key
 raises what the real keyboard raises, so a Text Input, a Text Area and a
 project's own `types ⟨character⟩` handler all fill from it unchanged, and a
 form of three fields needs no wiring at all — whichever one has the focus is
@@ -1254,14 +1254,14 @@ the one already listening.
 
 A dialog takes the clicks, and nothing here said so until the first app had a
 key on its on-screen keyboard also pressing the button on the screen behind
-it (specs/APPS.md). Now a map says whether it covers what is under it, and
+it (specs/APPS.md). Now a scene says whether it covers what is under it, and
 input stops at the topmost one that does — clicks, the tab route and the
 typing alike (specs/MODALITY_PLAN.md).
 
-The shape worth remembering is that it is NOT "the topmost map wins", which
+The shape worth remembering is that it is NOT "the topmost scene wins", which
 is wrong by exactly one case: the on-screen keyboard is loaded OVER the form
 it fills, and a rule that measured from the top of the stack would lock out
-the field it exists to type into. So a map declares it, and a keyboard
+the field it exists to type into. So a scene declares it, and a keyboard
 declares it does not.
 
 The pause menu is a screen and always was; it got the flag for one line. That
@@ -1276,14 +1276,14 @@ mask is a no-op in this Phaser, so anything that clips OTHER actors is a
 camera, and the thing with a camera of its own is the Viewport. A scrolling
 container is a Viewport plus a way to say where it is scrolled to — `scroll`
 and `content` on the trait, converted to the camera and clamped by the same
-`settleSpace` that already kept a level's camera inside its map.
+`settleSpace` that already kept a level's camera inside its scene.
 
 The clamped answer is written BACK, which is the part to remember: a project
 that scrolls past the end reads where it actually stopped, so a bar drawn from
 it cannot run off its track.
 
 It is not a List and knows nothing about rows. **A list whose rows are ACTORS
-is this with a map of rows in it** — which was the open question this table
+is this with a scene of rows in it** — which was the open question this table
 has carried since the List was built, and it is answered by building nothing
 further.
 
@@ -1300,7 +1300,7 @@ grew a `width` of their own, so one idea had three properties.
 Label inherit the election, so only the Slider and the Image had to say it
 themselves. The box is in nobody's own-property ledger any more.
 
-It exists for the map editor: a resize handle wants ONE question — does this
+It exists for the scene editor: a resize handle wants ONE question — does this
 placement have a box — and one pair of properties to write.
 
 ### A picture in a box — BUILT
@@ -1339,8 +1339,8 @@ ignored clicks on its own corners.
 
 Rotating the OFFSET into the actor's axes is the whole fix, in the one shared
 helper both pointer rules read (`rules/pointing`, `under`), so a press and a
-drag were corrected together. It is the same arithmetic the map editor's
-resize does in the other direction (`mapEditor/rotatedResize`) — which is what
+drag were corrected together. It is the same arithmetic the scene editor's
+resize does in the other direction (`sceneEditor/rotatedResize`) — which is what
 made the bug findable: the editor grew rotation handles, somebody turned a
 button, and the clicks stopped landing.
 
@@ -1378,11 +1378,11 @@ about the screen, because the answer is usually spent moving something on it.
 
 The Interface Kit runs at a phone's shape, and nothing in the lab has met a
 FINGER. Phaser reports a tap as a pointer press, so a Button works, and a
-finger now has something to type on (`maps/keyboard`, above); what a touch
+finger now has something to type on (`scenes/keyboard`, above); what a touch
 screen still has no answer for is hover, a right button, Tab, and Escape as
 "drop the focus".
 
-The keyboard map is also the only way to type on a phone, rather than a
+The keyboard scene is also the only way to type on a phone, rather than a
 convenience beside the real one: a mobile browser raises its keyboard for an
 editable element, and the game is a focusable `div`, not an editable one. The
 proxy that would change that — a hidden `<input>` forwarding into `addTyped` —

@@ -70,7 +70,7 @@ describe('a list property', () => {
   });
 
   it('holds vectors as vectors, however they were written', () => {
-    // A `.map` file's JSON has `{x, y}` in it and a block hands over the real
+    // A `.scene` file's JSON has `{x, y}` in it and a block hands over the real
     // thing; a list that held both would work until somebody saved the project.
     const {rule, places} = listRule();
     const world = new WorldBuilder({id: 'w', name: 'W'})

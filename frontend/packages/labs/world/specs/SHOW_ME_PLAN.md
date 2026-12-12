@@ -14,12 +14,12 @@ specs/CALLOUTS.md chosen to build. The working record, as before.
   (`callouts/revealFile`), since the layout itself cannot be mounted in a
   test without mounting the lab.
 - **Named places.** A small registry: a name for a place on the screen
-  (`map.enhance`, `view.world`, `toolbox.block:world_print`), the words
+  (`scene.enhance`, `view.world`, `toolbox.block:world_print`), the words
   that say where it is, and what has to be done to get it on screen. A
-  name may carry an argument after a colon: `map.enhance:Ground` is
+  name may carry an argument after a colon: `scene.enhance:Ground` is
   Enhance with a Ground selected.
 - **Show me.** In a lesson's instructions, a link whose address is
-  `#clickable=map.enhance:Hero` is a button in the text, which the markdown
+  `#clickable=scene.enhance:Hero` is a button in the text, which the markdown
   renderer already makes (`@code-dot-org/markdown`, `clickableText`). Pressing
   it reveals the place, rings it, scrolls it into view, moves focus to it, and
   says where it is in a `status` region.
@@ -33,10 +33,10 @@ specs/CALLOUTS.md chosen to build. The working record, as before.
 
 - **Revealing is asked of whoever owns the state**, through a seam, as the
   lab's other cross-component asks are (`blockly/libraryImport`). The world
-  editor answers for its two views, the map's stage for a selection, the
+  editor answers for its two views, the scene's stage for a selection, the
   Blockly editor for its toolbox. Nobody answering is ordinary: the target
   may already be there, and if it is not, the words are still said.
-- **A reveal never leaves a script a learner has open.** The map's script
+- **A reveal never leaves a script a learner has open.** The scene's script
   view answers no reveal. Show me then says where the thing is and rings
   nothing.
 - **A block is pointed at with Blockly's own cursor.** The toolbox selects
@@ -57,7 +57,7 @@ specs/CALLOUTS.md chosen to build. The working record, as before.
 
 1. The registry, `pointAt`, the ring's style, the announcer. Tests.
 2. The handler through `InfoPanel`; the places marked in the world editor
-   and the map editor; the reveal seams answered. Tests.
+   and the scene editor; the reveal seams answered. Tests.
 3. The Blockly toolbox reveal.
 4. The three lessons' links, and the test that pins them to the registry.
 5. Specs.
@@ -67,7 +67,7 @@ specs/CALLOUTS.md chosen to build. The working record, as before.
 - `dd82583faa7` — this plan, and CALLOUTS.md decided in part.
 - `24d7e04626f` — named places, `pointAt`, the ring's style, the announcer.
 - `44b37983f67` — the handler through `InfoPanel`; the places marked in the
-  world editor and the map editor; the view and selection reveals, and the
+  world editor and the scene editor; the view and selection reveals, and the
   refusal while a script is open.
 - `5665ef6bd6e` — Blockly's own focus for a block or a drawer.
 - `d8cb1a8751e` — the three lessons' links, and the tests that pin them.
@@ -79,14 +79,14 @@ specs/CALLOUTS.md chosen to build. The working record, as before.
   `Instructions`; only codebridge's `InfoPanel` dropped it. World Lab reads
   codebridge from its built `dist`, so the prop does not typecheck here
   until codebridge is built (`yarn build` in `labs/codebridge`).
-- **A name survives the renderer as written.** `map.enhance:Ground` and
+- **A name survives the renderer as written.** `scene.enhance:Ground` and
   `toolbox.block:world_on_Gravity_StopsFallingEvent` go through the link
   parser and the sanitizer untouched. A test renders real lessons through
   the real `Markdown` and presses the links, by mouse and by Enter, rather
   than taking that on trust. A name with a space would arrive
   percent-encoded, and `pointAt` decodes.
 - **Two owners can answer one kind of reveal, in turn.** A selection is the
-  stage's to make and the map editor's to refuse while a script is open.
+  stage's to make and the scene editor's to refuse while a script is open.
   They never both exist: the stage is unmounted by the script view. React
   runs every cleanup of a commit before any new effect, so the hand-over
   leaves no gap and no stale answer.
@@ -159,19 +159,19 @@ specs/CALLOUTS.md chosen to build. The working record, as before.
 
 In `origin/first-world`, the dotted-underlined words should be pressable.
 `Hero` should ring the Hero tile in the strip; `Open Hero` should select a
-Hero on the map and ring the button in its properties; `World` and `Map`
+Hero on the scene and ring the button in its properties; `World` and `Scene`
 should ring the tabs. The ring should pulse gently, stop pulsing with
 reduced motion set, and go when the ringed thing is clicked or Escape is
 pressed. Focus should land on the ringed thing: Tab from there should go
 on from it.
 
 In `motion/gravity`, `Enhance Ground…` should select the Ground, not the
-Hero. `when ⟨this actor⟩ stops falling` should work FROM THE MAP: bring
+Hero. `when ⟨this actor⟩ stops falling` should work FROM THE SCENE: bring
 `hero.actor` to the front, open the Gravity drawer, scroll to the block and
 focus it. With `hero.actor` already in front, the same without the tab
 change.
 
-With a placement's Script open, pressing a Show me for something on the map
+With a placement's Script open, pressing a Show me for something on the scene
 should change nothing on screen.
 
 With a screen reader on, pressing any Show me should read where the thing

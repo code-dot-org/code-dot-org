@@ -2,7 +2,7 @@
 //
 // A level says so with `levelData.mode: 'app'` (the Notes scenario does), and
 // the editor then leaves out what only a game wants: the game rules, the game
-// actors, the Enhance rows that make a character, the map's layers and
+// actors, the Enhance rows that make a character, the scene's layers and
 // cameras, and the blocks that drive them.
 //
 // LEFT OUT, NOT WITHHELD. A gated lesson withholds a control and says which
@@ -12,7 +12,7 @@
 //
 // OFFERS, NOT FILES. A project that already holds a game rule, a layer or a
 // camera still loads, draws and runs as it is, and its blocks still render:
-// only the libraries, the toolbox and the map editor's controls narrow. That
+// only the libraries, the toolbox and the scene editor's controls narrow. That
 // is the same bargain `hiddenToolboxCategories` and the shelf gate make.
 //
 // ALLOWLISTS, so a rule or actor added to the stock library tomorrow stays out
@@ -70,11 +70,11 @@ export const APP_ENHANCEMENTS: ReadonlySet<string> = new Set(['typesOutText']);
 /**
  * Blocks the toolbox leaves out of an app: layers, cameras and Viewports.
  *
- * Each is a feature the map editor does not offer an app either, so a block
+ * Each is a feature the scene editor does not offer an app either, so a block
  * for one would name a thing the learner has no way to make.
  */
 export const APP_HIDDEN_BLOCKS: ReadonlySet<string> = new Set([
-  // Layers, which are the map editor's.
+  // Layers, which are the scene editor's.
   'world_all_actors_in_layer',
   'world_is_in_layer',
   // Cameras. (Setting one up is the Viewport inspector's.)

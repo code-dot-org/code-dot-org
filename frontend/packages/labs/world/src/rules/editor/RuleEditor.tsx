@@ -46,9 +46,9 @@ import {PHASES} from '../../engine/core/phases';
 import {fileLabel} from '../../files/fileLabel';
 import {useWorldSources} from '../../files/useWorldSources';
 import {useScriptStep} from '../../layout/TrailContext';
-import mapStyles from '../../mapEditor/mapEditor.module.css';
 import {isPicture} from '../../pictures/pictureFiles';
 import {filePath, projectFiles} from '../../runtime/projectFiles';
+import sceneStyles from '../../sceneEditor/sceneEditor.module.css';
 import {type RuleData, type RuleStep, type RuleTrait} from '../ruleData';
 import {
   addProperty,
@@ -1067,7 +1067,7 @@ export const RuleEditor = (props: CustomEditorProps) => {
         </Typography>
       ),
       content: (
-        <div className={mapStyles.inspectorGroup}>
+        <div className={sceneStyles.inspectorGroup}>
           {(definition.properties ?? []).length === 0 && (
             <Typography variant="body3" component="p" className={styles.note}>
               No properties.
@@ -1112,7 +1112,7 @@ export const RuleEditor = (props: CustomEditorProps) => {
               asked for as the Actor Editor's are. Opening one shows it. */}
           <section className={actorStyles.traits} aria-label={data.name}>
             <Accordion
-              className={mapStyles.inspectorAccordion}
+              className={sceneStyles.inspectorAccordion}
               onClick={chooseDefinition}
               items={[definitionItem(null, data)]}
             />
@@ -1127,7 +1127,7 @@ export const RuleEditor = (props: CustomEditorProps) => {
             </Typography>
             {(data.traits ?? []).length > 0 && (
               <Accordion
-                className={mapStyles.inspectorAccordion}
+                className={sceneStyles.inspectorAccordion}
                 onClick={chooseDefinition}
                 items={(data.traits ?? []).map(one =>
                   definitionItem(one.name, one),

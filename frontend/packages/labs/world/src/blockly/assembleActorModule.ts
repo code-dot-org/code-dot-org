@@ -100,74 +100,74 @@ export function assembleWorldModule(
 }
 
 /**
- * Assemble a `.map` file's module (specs/MAP_FIRST.md, "What it compiles
+ * Assemble a `.scene` file's module (specs/SCENE_FIRST.md, "What it compiles
  * to").
  *
- * The arrangement is the file's JSON less its workspaces, as `mapData`, and
- * everything that RUNS goes into `mapData.script`, which `World.loadMap` calls
+ * The arrangement is the file's JSON less its workspaces, as `sceneData`, and
+ * everything that RUNS goes into `sceneData.script`, which `World.loadScene` calls
  * once per load with the placed actors and the load. Each placement's code
  * sits in a block that binds `actor` to the actor placed under that id, which
  * is what lets an actor file's generators — `this actor`, the hats, an own
  * property's get and set — serve one placed instance unchanged.
  *
- * A MAP EXPORTS NOTHING. It used to export a `define event` per row in its own
- * workspace, for a world's hat to import; events are the world's now and a map
- * names one (`World.emitNamed`), so what is left of a map's own workspace is
- * its `define map` root, which generates nothing, and its two hats, which run
- * (specs/MAP_EVENTS_PLAN.md).
+ * A SCENE EXPORTS NOTHING. It used to export a `define event` per row in its own
+ * workspace, for a world's hat to import; events are the world's now and a scene
+ * names one (`World.emitNamed`), so what is left of a scene's own workspace is
+ * its `define scene` root, which generates nothing, and its two hats, which run
+ * (specs/SCENE_EVENTS_PLAN.md).
  *
- * A map with nothing to run gets no script, so the engine can tell it from
+ * A scene with nothing to run gets no script, so the engine can tell it from
  * one that says something.
  */
-export function assembleMapModule(
+export function assembleSceneModule(
   data: object,
-  mapLevel: GeneratedBlock[],
+  sceneLevel: GeneratedBlock[],
   placements: ReadonlyArray<{id: string; blocks: GeneratedBlock[]}>,
   /**
    * A screen's own declarations and the names of its values, which each copy
-   * of it on the stack seeds (specs/SCREEN_STACK_PLAN.md). Absent for a map.
+   * of it on the stack seeds (specs/SCREEN_STACK_PLAN.md). Absent for a scene.
    */
   screen?: {code: string; values: readonly string[]},
 ): string {
   return (
     (screen?.code ?? '') +
-    `const mapData = ${JSON.stringify(data)};\n` +
+    `const sceneData = ${JSON.stringify(data)};\n` +
     (screen?.values.length
-      ? `mapData.values = [${screen.values.join(', ')}];\n`
+      ? `sceneData.values = [${screen.values.join(', ')}];\n`
       : '') +
-    scriptAssignment('mapData', mapLevel, placements) +
-    'export default mapData;\n'
+    scriptAssignment('sceneData', sceneLevel, placements) +
+    'export default sceneData;\n'
   );
 }
 
 /**
- * A world's MAIN MAP, compiled into the world's module (specs/MAIN_MAP_PLAN.md).
+ * A world's MAIN SCENE, compiled into the world's module (specs/MAIN_SCENE_PLAN.md).
  *
- * The same arrangement-plus-script a `.map` is, without a module of its
+ * The same arrangement-plus-script a `.scene` is, without a module of its
  * own: the data as a const, its script if any placement says anything, a
  * `define` per kind it places so `loadScreen` can make them, and the load. The
- * world's own workspace is the map's own, so there is no map-level code
+ * world's own workspace is the scene's own, so there is no scene-level code
  * here — a world's events are the world's.
  */
-export function assembleMainMap(
+export function assembleMainScene(
   data: object,
   placements: ReadonlyArray<{id: string; blocks: GeneratedBlock[]}>,
-  /** `world.define(…)` lines, one per kind the map places. */
+  /** `world.define(…)` lines, one per kind the scene places. */
   defines: string,
   /** The screen's id, under which its placements are lent. */
   key: string,
 ): string {
   return (
-    `const mainMap = ${JSON.stringify(data)};\n` +
-    scriptAssignment('mainMap', [], placements) +
+    `const mainScene = ${JSON.stringify(data)};\n` +
+    scriptAssignment('mainScene', [], placements) +
     defines +
-    `world.loadScreen(world.lentScreen(${JSON.stringify(key)}, mainMap));\n`
+    `world.loadScreen(world.lentScreen(${JSON.stringify(key)}, mainScene));\n`
   );
 }
 
 /**
- * `<name>.script = (world, placed, map) => {…}`, or nothing when no
- * placement and no map-level block runs anything. Each placement's code sits
+ * `<name>.script = (world, placed, scene) => {…}`, or nothing when no
+ * placement and no scene-level block runs anything. Each placement's code sits
  * in a block that binds `actor` to the actor placed under its id.
  */
 function scriptAssignment(
@@ -186,5 +186,7 @@ function scriptAssignment(
           '}\n',
       )
       .join('');
-  return body ? `${name}.script = (world, placed, map) => {\n${body}};\n` : '';
+  return body
+    ? `${name}.script = (world, placed, scene) => {\n${body}};\n`
+    : '';
 }

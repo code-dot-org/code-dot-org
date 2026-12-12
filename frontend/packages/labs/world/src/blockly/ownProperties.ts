@@ -153,7 +153,7 @@ export function parseActorOwnMeta(
 
 /**
  * A SCREEN's own declarations: its game-wide values and events, which it
- * holds as data rather than as rows (specs/SCREEN_MAP_PLAN.md, step 4), read
+ * holds as data rather than as rows (specs/SCREEN_SCENE_PLAN.md, step 4), read
  * from the data (`screenOwnMeta`).
  */
 export function parseScreenOwnMeta(
@@ -525,14 +525,14 @@ export function worldOwnPropertyDeclarations(meta: OwnMeta): string {
 }
 
 /**
- * …and the world's own EVENTS: the identity, and the name a map raises it by.
+ * …and the world's own EVENTS: the identity, and the name a scene raises it by.
  *
  * TWO LINES EACH, and the second is the whole of this plan. The `export const`
- * is what a hat in this module refers to, exactly as a map's event is an
+ * is what a hat in this module refers to, exactly as a scene's event is an
  * export its own module refers to. The `defineEvent` beside it puts the same
- * identity in the world's registry under the words it reads by, because a MAP
- * cannot import this module — the world loads the map, which is a cycle, and
- * a `.map` is meant for several worlds anyway (specs/MAP_EVENTS_PLAN.md).
+ * identity in the world's registry under the words it reads by, because a SCENE
+ * cannot import this module — the world loads the scene, which is a cycle, and
+ * a `.scene` is meant for several worlds anyway (specs/SCENE_EVENTS_PLAN.md).
  *
  * The third registry of its kind, beside `define` for actor kinds and
  * `defineTheme` for themes, and reached for the same reason each time: a name
@@ -540,7 +540,7 @@ export function worldOwnPropertyDeclarations(meta: OwnMeta): string {
  *
  * Emitted where a world's properties are, at the module's top level directly
  * after `const world` — so the export precedes every hat that refers to it and
- * the registration precedes every map that could raise it.
+ * the registration precedes every scene that could raise it.
  */
 function worldOwnEventDeclarations(meta: OwnMeta): string {
   return meta.events
@@ -559,8 +559,8 @@ function worldOwnEventDeclarations(meta: OwnMeta): string {
 /**
  * What a screen other than the Main Screen declares, in its own module: its
  * values and its events as plain objects, which every copy of it on the stack
- * reads its own of (`MapLoad.get`), and the names of the values, which its
- * map data lists so each copy seeds them (specs/SCREEN_STACK_PLAN.md).
+ * reads its own of (`SceneLoad.get`), and the names of the values, which its
+ * scene data lists so each copy seeds them (specs/SCREEN_STACK_PLAN.md).
  *
  * No `defineEvent` beside each event: a screen's words are seen by its own
  * code alone, so nothing names one from outside.

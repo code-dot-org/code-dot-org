@@ -83,7 +83,7 @@ export const speechBoxActor = actorDocument({
     // Anchored at the top left, because a box fills downward as it is read. A
     // centered one would jump about as each line arrived.
     labelValue('TextAnchorProperty', {type: 'string', value: 'top left'}),
-    // A default, so a box dragged onto a map says something before anybody has
+    // A default, so a box dragged onto a scene says something before anybody has
     // typed anything into it — and so the picker has a picture to show. It
     // survives the first frame because the typewriter's timer is stopped until
     // something is said.

@@ -79,7 +79,7 @@ export function each(value: ActorValue, body: (actor: Actor) => void): void {
 
 /**
  * Run `fn` with `actor` as the actor in hand (`World.withActor`), so what
- * the body asks about the map or the mouse is asked for that actor's space
+ * the body asks about the scene or the mouse is asked for that actor's space
  * (specs/VIEWPORT_PLAN.md). An actor in no world has no space to be in.
  */
 const inHand = <T>(actor: Actor, fn: () => T): T =>
@@ -341,7 +341,7 @@ export function firstOf(value: ActorSource): readonly Actor[] {
  * in every space. A Viewport's camera that followed the first of them followed
  * the one in the ROOT, and tracked coordinates that mean nothing in its own
  * space (specs/SPACE_CAMERAS_PLAN.md). This is the narrowing `actorsNear`,
- * `mapSize` and `mousePosition` already do — the world is asked without a
+ * `sceneSize` and `mousePosition` already do — the world is asked without a
  * subject and answers for the space of the thing in hand — offered as a list
  * operation so a rule can say it.
  *
@@ -353,8 +353,8 @@ export function firstOf(value: ActorSource): readonly Actor[] {
  * Every actor in the space of whatever is in hand, as it is now — what `all
  * actors` means. A copy, so a loop that adds actors while it walks them ends.
  *
- * Here and not the whole world: inside `in the shown map` the code acts in
- * the map, as `add actor` does there, and a loop over everything must not
+ * Here and not the whole world: inside `in the shown scene` the code acts in
+ * the scene, as `add actor` does there, and a loop over everything must not
  * reach the screen's own Viewport (specs/LESSONS_AS_SCREENS_PLAN.md).
  */
 export function actorsHere(world: World | {getWorld(): World}): Actor[] {

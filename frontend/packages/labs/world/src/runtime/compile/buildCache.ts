@@ -4,7 +4,7 @@
 // exact inputs, and if that bundle is already stored it returns the URL without
 // running the bundler. The transport service worker serves the same URL out of
 // the same CacheStorage, so a persisted bundle survives both a page reload and
-// the worker being evicted — its in-memory map does not (SANDBOX.md / PLAN §7).
+// the worker being evicted — its in-memory scene does not (SANDBOX.md / PLAN §7).
 //
 // The cache UNIT is one whole bundle: esbuild runs in bundle mode and emits a
 // single module, so any change to any input yields a new key and a fresh

@@ -13,7 +13,7 @@
 //     ────────────────────────      main.screen         790
 //     all rules        ~950,000     all actors+game   ~24,000
 //
-// SCREENS, MAPS AND ACTORS GO AS THEY ARE. Twenty-four thousand characters for the
+// SCREENS, SCENES AND ACTORS GO AS THEY ARE. Twenty-four thousand characters for the
 // whole project, and it is the form the agent has to write back, so sending
 // anything else would mean asking it to author a shape it has never seen.
 //
@@ -39,8 +39,8 @@ import {worldMeasurements} from './measurements';
 import {importableRules} from './ruleShelf';
 import {summarizeRules} from './ruleSummary';
 
-/** Kinds small enough to send whole: the game's screens, its maps, its actors. */
-const SENT_WHOLE = ['screen', 'map', 'actor'];
+/** Kinds small enough to send whole: the game's screens, its scenes, its actors. */
+const SENT_WHOLE = ['screen', 'scene', 'actor'];
 
 /** Editable files that are already text a model can read. */
 const READABLE_TYPES = ['js', 'ts', 'json', 'md', 'txt'];
@@ -80,7 +80,7 @@ export interface WorldContextFacts {
  * The project, told in three registers.
  *
  * Order matters: the rules first, because they are the vocabulary everything
- * else is written in; then the screens, maps and actors, which are what the student
+ * else is written in; then the screens, scenes and actors, which are what the student
  * actually built; then the catalogue, which is reference material and the
  * least likely thing to need re-reading.
  */
@@ -147,7 +147,7 @@ export const worldSourceCode = ({
 
   if (workspaces.length) {
     add(
-      '# The screens, maps and actors the student built\n\n' +
+      '# The screens, scenes and actors the student built\n\n' +
         'These are the files exactly as stored. This is the form to write ' +
         'back when proposing a change.\n\n' +
         workspaces.join('\n\n'),
@@ -199,7 +199,7 @@ export const WORLD_SYSTEM_PROMPT = [
   '',
   'A game is its Main Screen, `screens/main.screen`: what is on the screen,',
   "the game's own values and events, and its `blocks`, the handlers the game",
-  'runs. A Viewport on it shows the level, `maps/main.map`, whose `actors` are',
+  'runs. A Viewport on it shows the level, `scenes/main.scene`, whose `actors` are',
   'where each thing starts and what it starts with. An `.actor` defines a kind',
   'of thing. A `.rule` defines a mechanic that actors opt into by electing one',
   'of its traits — you are shown what each rule offers, not how it is built,',
@@ -210,10 +210,10 @@ export const WORLD_SYSTEM_PROMPT = [
   'lines.',
   '',
   'HOW TO CHANGE SOMETHING. Answer with type `buildActor`, `buildScreen`,',
-  '`buildMap` or `buildRule`, and put the WHOLE file in `code` — `filename` is',
+  '`buildScene` or `buildRule`, and put the WHOLE file in `code` — `filename` is',
   'its path and `sourceCode` is the entire file, in the same shape as the ones',
   'you were shown. Never a fragment and never a diff. Use only block types',
-  'from the catalogue. Something placed in the level goes in the map, not in',
+  'from the catalogue. Something placed in the level goes in the scene, not in',
   'blocks.',
   '',
   'An `.actor` is data: its traits, properties, values and blocks as keys,',
@@ -233,7 +233,7 @@ export const WORLD_SYSTEM_PROMPT = [
   'REACH FOR A RULE BEFORE BUILDING ONE. Most of what a game needs already',
   'exists as a mechanic an actor can elect, including mechanics this project has',
   'not imported yet — they are listed for you. Electing “Stays Across” is a',
-  'better answer than a wall of tiles round the edge of the map, and saying so',
+  'better answer than a wall of tiles round the edge of the scene, and saying so',
   'teaches the student something the tiles do not.',
   '',
   'If you are not confident the workspace you would write is valid, explain the',

@@ -1,7 +1,7 @@
 // The project's images, decoded, for anything that draws one.
 //
 // A picker shows pictures, and a picture on a canvas needs an `HTMLImageElement`
-// — the project holds bytes on a `url`. Decoding is asynchronous, so the map
+// — the project holds bytes on a `url`. Decoding is asynchronous, so the scene
 // fills in as they arrive and the caller re-renders; a picker opened before one
 // has decoded simply shows nothing for it, and then shows it.
 //

@@ -14,8 +14,8 @@ elects `Attached`, names the actor it rides and an `offset`, and a step in
 `react` writes `position = subject + offset` every frame.
 
 That is wrong in exactly the case the interface toolkit needs. A dialog is a
-Panel with a title, a field and two buttons arranged on it in the map editor,
-and the map already says where each child sits relative to the panel. With
+Panel with a title, a field and two buttons arranged on it in the scene editor,
+and the scene already says where each child sits relative to the panel. With
 Attachment the child's authored position is thrown away on the first frame and
 `offset` becomes the only coordinate that matters — a second position, typed
 into a different field, that the editor cannot show in place. The same is
@@ -211,21 +211,21 @@ child` or `loses its parent`, because there is no actor left to have lost
 anything. A parent removed mid-tick takes its children out at the end of the
 tick, as `removeActor` already defers.
 
-**A map raises them too.** `loadMap` resolves a placement's `parent` in the
+**A scene raises them too.** `loadScene` resolves a placement's `parent` in the
 pass that resolves every actor reference, after each entry exists and has
 heard `is created`; each parented placement then gets its parent, and each
 parent gains its children, in placement order. So `when ⟨Dialog⟩ gains a
-child` fires once per button as a dialog map loads, which is what lets a
-dialog lay itself out from a map rather than from a handler that knows its
+child` fires once per button as a dialog scene loads, which is what lets a
+dialog lay itself out from a scene rather than from a handler that knows its
 buttons by name.
 
 `children of` is answered by the world and never stored, so there is no
 "children changed" event beyond these four.
 
-## The map
+## The scene
 
 A placement gains a `parent`, which is an actor-typed override on
-`positional` like any other reference the map holds (specs/MAPS.md,
+`positional` like any other reference the scene holds (specs/SCENES.md,
 "An actor-typed property: a placement naming another"), and its position is
 stored LOCAL when it has one:
 
@@ -234,14 +234,14 @@ stored LOCAL when it has one:
 
 `position` in the file is the local position when `parent` is set and the
 world position when it is not, which is the same rule the engine keeps and
-means a map with no parents in it is byte-identical to today's. `loadMap`
+means a scene with no parents in it is byte-identical to today's. `loadScene`
 already resolves actor references in a second pass once every entry exists;
 a parent is one more, set with the world position preserved — which for a
 placement means the stored local one is applied after the parent is known.
 
 Every fixture that places actors stays valid: none has a parent.
 
-## The map editor
+## The scene editor
 
 This is what the concept is FOR, from the editor's side, and what the
 Attachment rule could never give it.
@@ -261,11 +261,11 @@ Attachment rule could never give it.
 - **No line to the parent.** The stage draws a line for every other actor
   reference, because a reference is otherwise invisible; a parent is shown by
   where the child sits and how it moves, and a line on top of that says the
-  same thing twice (`mapModel.linksFrom` leaves it out). The outline of a
+  same thing twice (`sceneModel.linksFrom` leaves it out). The outline of a
   selected parent can still take in its children.
-- **The interface layer is a tree.** A dialog map is a Panel and its
+- **The interface layer is a tree.** A dialog scene is a Panel and its
   children; loading it on top of a level and removing the Panel removes the
-  dialog. That is the "stock interface maps" case in UI_ACTORS.md, and the
+  dialog. That is the "stock interface scenes" case in UI_ACTORS.md, and the
   first place grouping is tried on something real.
 
 ## What it replaces
@@ -303,7 +303,7 @@ rotate, scale (`Phaser.GameObjects.Components.TransformMatrix`, which the
 renderer multiplies down the tree). The arithmetic under "The construct" is
 that composition, and it is written that way on purpose — in degrees rather
 than radians, about the actor's centre rather than an origin fraction, and
-with shear left out — so that a transform the engine derives, one the map
+with shear left out — so that a transform the engine derives, one the scene
 editor draws, and one Phaser would compute if it nested the objects all agree
 to the pixel. Nothing here is a second opinion about what a scene tree is.
 
@@ -322,7 +322,7 @@ in the layer. A parent gets the same treatment one level down:
   arithmetic above states. An actor without children stays a plain image,
   which is nearly every actor.
 - **The Container carries the parent's WORLD transform**, still derived by
-  the engine, because collisions, the camera, hit tests and the map editor
+  the engine, because collisions, the camera, hit tests and the scene editor
   need world values whether or not the renderer does. So `renderSnapshot`
   publishes both: the world transform as now, and, for a child, its parent
   and its local transform. The driver reads world for a root or a parent's
@@ -352,7 +352,7 @@ multiply, invert and apply-to-point), and used by:
 
 - the engine, deriving a child's world transform and converting a written
   world position back to local;
-- the map editor's stage, which today unrolls translate → shear → rotate →
+- the scene editor's stage, which today unrolls translate → shear → rotate →
   scale by hand in `stageGeometry.toLocalFrame` and `transformOf`, and
   composes through the parent instead;
 - the driver's `applySkew`, whose shear-about-the-centre is the same matrix
@@ -366,7 +366,7 @@ rotation is the bug this prevents.
 ## What existing tooling touches, and what it does not
 
 **Engine.** `Actor.get` and `Actor.set` intercept the three world properties
-for a parented actor; `World.detach` cascades; `loadMap` gains one reference
+for a parented actor; `World.detach` cascades; `loadScene` gains one reference
 in its second pass; `renderSnapshot` publishes a child's parent and local
 transform beside the world one; `sizeOf`, `scaleOf` and every rule are
 unchanged, since they read world values as they do now. `intrinsic size` is
@@ -380,14 +380,14 @@ placed by its local transform. Reparenting moves an image between
 Containers; a child that gains children is promoted to a Container in place.
 
 **Hot reload.** `reconcile` treats any actor value change as a restart, and
-a parent is an actor value, so a map edit that reparents restarts the game
-exactly as a map edit that moves an actor does. Nothing new to reconcile.
+a parent is an actor value, so a scene edit that reparents restarts the game
+exactly as a scene edit that moves an actor does. Nothing new to reconcile.
 
 **Blocks.** Seven blocks and four event hats in the Space category
 (`domainBlocks`), the event value block already existing. The palette guard
 covers the types; `ROOT_HOMES` is untouched, since none is a root.
 
-**The map document.** `mapModel.transformOf` composes through the parent —
+**The scene document.** `sceneModel.transformOf` composes through the parent —
 it needs the document's placements by id, which `linksFrom` already looks up
 — and `positionOf` answers the stored (local) position. `placementKey`
 already excludes everything under `positional`, so a reparent or a drag
@@ -424,8 +424,8 @@ lesson tests.
 lab adds mechanics, and it was the right first answer. What made it the wrong
 final one is that a position relative to something is not a mechanic — it is
 part of what a position IS, and every actor should be able to have one
-without electing anything. The map editor is the proof: a group is a fact
-about the map, and a map cannot elect a trait.
+without electing anything. The scene editor is the proof: a group is a fact
+about the scene, and a scene cannot elect a trait.
 
 **World position stays `position`.** Stated under "The claim" and worth
 repeating as the decision, because the obvious design — "position is always
@@ -465,7 +465,7 @@ engine still derives world transforms, because everything that is not the
 renderer needs them; the driver is handed both and uses each where it fits.
 
 **Reparenting is heard, as creation is.** Four events with the other actor
-as the value, raised in the moment the block ran, and by `loadMap` after its
+as the value, raised in the moment the block ran, and by `loadScene` after its
 reference pass. A cascade is a removal and says so.
 
 ## What the build found
@@ -476,14 +476,14 @@ child's local values IN THE SLOTS `position`, `rotation` and `scale` ALREADY
 HAVE, and derives the world values on read (`Actor.get`) and converts on
 write (`Actor.set`); `Actor.local` and `Actor.setLocal` reach the slot
 unconverted. For a root the slot is the world value, as it always was. What
-this buys is the map format for free — a placement's stored `position` is
+this buys is the scene format for free — a placement's stored `position` is
 its local one when it has a parent, because the slot is — and one fewer
 place for a local and a world value to disagree. The `local …` blocks read
 and write the slot; they are not separate properties.
 
 **`parent` is one property, on the positional trait**, actor-typed, so it
 is already an inspector field on every placement and a reference the stage
-draws a line for. It arrives in the map editor before the editor can draw a
+draws a line for. It arrives in the scene editor before the editor can draw a
 child through it (step 3), which is the one thing to know between the two
 steps: a placement given a parent in the inspector is right in the game and
 drawn at its local place in the editor until then.
@@ -504,12 +504,12 @@ so a parent removed by a handler mid-tick takes its children at the sweep
 and one removed between ticks takes them at once. A child already leaving is
 detached once.
 
-**A map's parent is set without converting** (`setParent(…, {keepWorld:
+**A scene's parent is set without converting** (`setParent(…, {keepWorld:
 false})`), since the stored values are already local and were stored before
 the parent could be known. The events are raised in that pass, after every
 entry's `is created`, as the design asked.
 
-**The editor did not need `Transform2D` either.** `mapModel.composeTransforms`
+**The editor did not need `Transform2D` either.** `sceneModel.composeTransforms`
 and `toLocalPosition` are the engine's two functions over the editor's own
 shapes, and the stage's `toLocalFrame` still undoes the drawn transform for
 a hit — now from the composed world transform rather than the stored one.
@@ -546,8 +546,8 @@ no-op.
   and are not answered here.
 - **Physics on a child of a moving parent** is not special-cased. A jumper on
   a platform is Carry's, not this.
-- **A map cannot say a child belongs to a placement in another map.** Parents
-  are resolved within the map being loaded, as every reference is.
+- **A scene cannot say a child belongs to a placement in another scene.** Parents
+  are resolved within the scene being loaded, as every reference is.
 - **The editor's drop-to-parent** needs a way to say which kinds accept
   children. That is the Panel's design (UI_ACTORS.md, "The rest of the
   toolkit") and is left to it.
@@ -567,15 +567,15 @@ no-op.
 - Removing a parent removes its children, mid-tick and between ticks.
 - A child placed in the game layer and parented to an actor on the fixed
   layer is drawn on the fixed layer.
-- A map placement with a parent loads at parent-plus-local; one without
-  loads as it always did; a map file with no parents is unchanged bytes.
-- The map editor draws a child at its parent's transform, drags the group
+- A scene placement with a parent loads at parent-plus-local; one without
+  loads as it always did; a scene file with no parents is unchanged bytes.
+- The scene editor draws a child at its parent's transform, drags the group
   with the parent, and stores the local position when the child is dragged.
 - The health enhancement's bar rides its target and goes with it; the
   villager's name follows her with `parent` and no offset.
 - `set parent` raises the four events in the stated order with the right
   values; setting the same parent raises none; a cascade raises `is removed`
-  on each child and no parent events; a loaded map raises `gains a child` on
+  on each child and no parent events; a loaded scene raises `gains a child` on
   a Dialog once per button, after every entry's `is created`.
 - Within a layer a child is drawn over its parent, and over a sibling root
   placed before the parent; a child placed by its local transform inside its
@@ -604,11 +604,11 @@ no-op.
    setters are hand-made in the Space category
    (`blockly/__tests__/parentingBlocks`, which also compiles a project that
    parents a Button to a Label and checks where it lands).
-3. **The map and the editor — DONE, but for parenting by drop.** `parent`
+3. **The scene and the editor — DONE, but for parenting by drop.** `parent`
    is a positional override the inspector already offered as a reference;
-   `loadMap` resolves it in the reference pass and applies the stored local
+   `loadScene` resolves it in the reference pass and applies the stored local
    position after. The stage draws, outlines, hit-tests, drags and nudges
-   every placement through `mapModel.worldTransformOf`, stores a dragged
+   every placement through `sceneModel.worldTransformOf`, stores a dragged
    child back in its parent's frame, keeps a placement where it is when a
    parent is chosen in the inspector (`withParent`), and shows a child's
    place on the canvas beside its stored position. Parenting by dropping

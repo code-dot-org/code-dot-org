@@ -68,13 +68,13 @@ describe('what the JavaScript panel shows', () => {
     expect(generate).not.toHaveBeenCalled();
   });
 
-  it('knows every Blockly kind, and a map is one of them', () => {
+  it('knows every Blockly kind, and a scene is one of them', () => {
     const generate = vi.fn(() => 'code');
     for (const path of [
       'actors/label.actor',
       'rules/falls.rule',
       'screens/main.screen',
-      'maps/level1.map',
+      'scenes/level1.scene',
     ]) {
       expect(generatedCodeFor(path, '{}', generate).kind).toBe('code');
     }

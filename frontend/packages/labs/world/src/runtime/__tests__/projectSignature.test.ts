@@ -113,7 +113,7 @@ describe('projectSignature', () => {
     expect(projectSignature(reversed)).toBe(projectSignature(source));
   });
 
-  it('does not change when a placement on a map with no code moves', () => {
+  it('does not change when a placement on a scene with no code moves', () => {
     const level = starterFile('level');
     const moved = level.contents.replace(/"x": *\d+/, '"x": 1');
     expect(moved).not.toBe(level.contents);

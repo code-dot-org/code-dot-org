@@ -20,7 +20,7 @@ import {
 import {projectSheets} from '../appearance/sheetFile';
 import {refFor, setProjectFileIds} from '../runtime/fileIds';
 import type {ImageSize} from '../runtime/imageSize';
-import {scriptedMaps} from '../runtime/projectMaps';
+import {scriptedScenes} from '../runtime/projectScenes';
 
 import {setKindAnimations} from './animationOptions';
 import {
@@ -34,8 +34,8 @@ import {
   setWorldLayers,
   setPlaceAspects,
   setPlaceNames,
-  setProjectMaps,
-  setScriptedMaps,
+  setProjectScenes,
+  setScriptedScenes,
   setProjectScreens,
   setProjectRuleModules,
   setProjectBackgrounds,
@@ -51,7 +51,7 @@ import {
   projectStyleNames,
   projectEffectParameters,
   worldLayerOptions,
-  projectMapActorTypes,
+  projectSceneActorTypes,
   projectPlaceAspects,
   projectPlaceNames,
   projectScreenActorTypes,
@@ -68,8 +68,8 @@ import {measuredImages, setProjectGrids} from './spriteCells';
 import {setProjectRuleMeta, setProjectRules} from './traitOptions';
 
 /** Extensions a module path can resolve to — what a block may open. */
-// What the open button can open. A `.map` is not a module the compiler resolves — a
-// world names one in a dropdown and `loadMap` reads it as data — but it IS a
+// What the open button can open. A `.scene` is not a module the compiler resolves — a
+// world names one in a dropdown and `loadScene` reads it as data — but it IS a
 // file with an editor, which is the only thing the button needs.
 // Built from the one list, so what gets an open button and what the open button can open
 // cannot drift apart (openModule.OPENABLE_EXTENSIONS).
@@ -104,7 +104,7 @@ export function refreshProjectDropdowns(
    * Sound file PATHS the project holds (`sounds/coin.mp3`).
    *
    * Passed alongside `files` for the reason `images` is: a sound carries bytes
-   * on a `url` and never appears in the flattened text map
+   * on a `url` and never appears in the flattened text scene
    * (projectFiles.projectSoundPaths).
    */
   soundPaths: readonly string[],
@@ -160,10 +160,10 @@ export function refreshProjectDropdowns(
   setProjectStyleNames(projectStyleNames(files));
   const effectParameters = projectEffectParameters(files);
   setProjectEffectParameters(effectParameters);
-  const maps = projectMapActorTypes(files);
-  setProjectMaps(maps);
-  const withScripts = scriptedMaps(files);
-  setScriptedMaps(withScripts);
+  const scenes = projectSceneActorTypes(files);
+  setProjectScenes(scenes);
+  const withScripts = scriptedScenes(files);
+  setScriptedScenes(withScripts);
   setProjectScreens(projectScreenActorTypes(files));
   setPlaceNames(projectPlaceNames(files));
   setPlaceAspects(projectPlaceAspects(files));
@@ -197,9 +197,9 @@ export function refreshProjectDropdowns(
     actors,
     effectFiles,
     effectParameters,
-    // Which maps there are and which have code, not what they place: a map's
-    // placements travel beside the bundle (specs/LAZY_MAPS_PLAN.md).
-    Object.keys(maps),
+    // Which scenes there are and which have code, not what they place: a scene's
+    // placements travel beside the bundle (specs/LAZY_SCENES_PLAN.md).
+    Object.keys(scenes),
     withScripts,
     ruleModules,
     ruleMetas,

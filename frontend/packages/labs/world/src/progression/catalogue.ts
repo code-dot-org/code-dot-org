@@ -28,8 +28,8 @@
 //   (1,1) (2,1)               shoulders, leaning into the wedge clockwise
 //
 // Place has a seventh, `(3,1)`, the free cell beside both shoulders' far end
-// and the axis: `place/script`, which is there because the map editor is
-// Place's and that lesson is the map editor's (specs/CURRICULUM_PLAN.md).
+// and the axis: `place/script`, which is there because the scene editor is
+// Place's and that lesson is the scene editor's (specs/CURRICULUM_PLAN.md).
 //
 // Two of those cells are GATEWAYS, and which lesson sits on them is a design
 // decision rather than a layout one. `(1,1)` touches the wedge clockwise of the
@@ -52,12 +52,12 @@
 
 import {actorDataOf} from '../actors/actorData';
 import {pathSlug} from '../blockly/ruleRegistry';
-import {projectWorldLayers} from '../mapEditor/worldLayers';
 import {isRuleData, type RuleData} from '../rules/ruleData';
 import {traitReference} from '../rules/ruleEdits';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {stockRule} from '../rules/stock';
 import {refFor} from '../runtime/fileIds';
+import {projectWorldLayers} from '../sceneEditor/worldLayers';
 
 import {sectorCell, type Axial} from './hex';
 import {FOUNDATIONS, GENRES} from './regions';
@@ -78,7 +78,7 @@ const at = (sector: RegionId, a: number, b: number): Axial => {
  * (specs/LESSONS_AS_SCREENS_PLAN.md).
  */
 const gameText = (files: Record<string, string>): string =>
-  (files['screens/main.screen'] ?? '') + (files['maps/main.map'] ?? '');
+  (files['screens/main.screen'] ?? '') + (files['scenes/main.scene'] ?? '');
 
 export const TILES: readonly Tile[] = [
   // ── Origin ────────────────────────────────────────────────────────────────
@@ -88,15 +88,15 @@ export const TILES: readonly Tile[] = [
     at: [0, 0],
     title: 'First light',
     teaches: 'A project is files; a world holds actors; something runs.',
-    task: 'A world with one actor in it, and a Run button. Place a second one on the map, then open what a Hero is and change its picture.',
+    task: 'A world with one actor in it, and a Run button. Place a second one on the scene, then open what a Hero is and change its picture.',
     requires: [],
     unlocks: [
-      // The way from a thing on the map to what it IS: `Open ⟨Hero⟩`, which is
+      // The way from a thing on the scene to what it IS: `Open ⟨Hero⟩`, which is
       // how this lesson shows a learner their first blocks
-      // (specs/PILOT_PLAN.md). The lesson is told on the map; the blocks
+      // (specs/PILOT_PLAN.md). The lesson is told on the scene; the blocks
       // below are still what it grants, and what the Main Screen's code
       // offers anybody who looks.
-      {kind: 'affordance', id: 'map-open-kind'},
+      {kind: 'affordance', id: 'scene-open-kind'},
       // The blocks this lesson is done with, and not the drawers they live
       // in: a first lesson that opened the whole Actor drawer would offer
       // forty-two blocks to somebody who has met three (progression/toolboxShelf).
@@ -152,10 +152,10 @@ export const TILES: readonly Tile[] = [
     requires: ['origin/first-world'],
     unlocks: [
       {kind: 'rule', id: 'arrows'},
-      // The Enhance checklist, from a thing on the map: electing by a tick,
+      // The Enhance checklist, from a thing on the scene: electing by a tick,
       // which is what this lesson does before it opens the Hero and finds
       // the rows the tick wrote (specs/PILOT_PLAN.md).
-      {kind: 'affordance', id: 'map-enhance'},
+      {kind: 'affordance', id: 'scene-enhance'},
     ],
     check: {
       kind: 'outcome',
@@ -343,8 +343,8 @@ export const TILES: readonly Tile[] = [
     ],
     // Lent: Enhance is `input/arrows`' to give, and Motion is entered from
     // Origin without passing through Input. The lesson elects by a tick and
-    // cannot be done on the map without it.
-    offers: [{kind: 'affordance', id: 'map-enhance'}],
+    // cannot be done on the scene without it.
+    offers: [{kind: 'affordance', id: 'scene-enhance'}],
     check: {
       kind: 'outcome',
       says: 'The actor’s y rises and then holds at the ground, and "stops falling" fires once.',
@@ -416,7 +416,7 @@ export const TILES: readonly Tile[] = [
     requires: ['motion/gravity'],
     unlocks: [
       // How long a vector is — which is what a speed IS, once you know a speed
-      // is a vector — and the arithmetic to work one out. `size of map`
+      // is a vector — and the arithmetic to work one out. `size of scene`
       // belongs to the lesson that paints one.
       {kind: 'block', type: 'world_vector_length'},
       {kind: 'block', type: 'math_single'},
@@ -742,7 +742,7 @@ export const TILES: readonly Tile[] = [
     teaches: 'A value that belongs to the game rather than to anything in it.',
     task: 'Two Labels disagree about how many lives are left. Make it one number they both read.',
     requires: ['memory/variable'],
-    // A world's own value is added on the Map, in All maps' values; no block
+    // A world's own value is added on the Scene, in All scenes' values; no block
     // declares one in a toolbox (specs/ACTORS_AS_DATA_PLAN.md, step 7).
     unlocks: [
       // The Label, which is where the words are now: `text`, its size, its
@@ -923,11 +923,11 @@ export const TILES: readonly Tile[] = [
       // not much of a first lesson. What this one adds is the EDITOR, and the
       // library to copy from.
       {kind: 'editor', id: 'image'},
-      // …and the way to a kind of one's own, from the map's palette: the
+      // …and the way to a kind of one's own, from the scene's palette: the
       // lesson ends by making one, and its picture step is where a learner
       // meets the picture they imported as the PROJECT's
       // (specs/LOOK_PLAN.md).
-      {kind: 'affordance', id: 'map-new-actor'},
+      {kind: 'affordance', id: 'scene-new-actor'},
       {kind: 'asset', id: 'player'},
       {kind: 'asset', id: 'coin'},
     ],
@@ -998,7 +998,7 @@ export const TILES: readonly Tile[] = [
     // this one is not entered through (specs/LOOK_PLAN.md).
     offers: [
       {kind: 'block', type: 'world_vector'},
-      {kind: 'affordance', id: 'map-layers'},
+      {kind: 'affordance', id: 'scene-layers'},
     ],
     check: {
       kind: 'outcome',
@@ -1160,7 +1160,7 @@ export const TILES: readonly Tile[] = [
       kind: 'outcome',
       says: 'All three land within tolerance of where they were asked to be.',
       falsePass:
-        'Dragging them into place in the map editor. The lesson has no map file.',
+        'Dragging them into place in the scene editor. The lesson has no scene file.',
       run: {
         probes: {markers: {kind: 'positions', of: 'Marker'}},
         trace: [{seconds: 0.1}],
@@ -1179,7 +1179,7 @@ export const TILES: readonly Tile[] = [
     },
   },
   {
-    id: 'place/map',
+    id: 'place/scene',
     region: 'place',
     at: at('place', 2, 0),
     title: 'A room drawn, not typed',
@@ -1188,22 +1188,22 @@ export const TILES: readonly Tile[] = [
     task: 'A floor of three tiles that stops short. Paint the rest of the room on the grid.',
     requires: ['place/position'],
     unlocks: [
-      {kind: 'editor', id: 'map'},
+      {kind: 'editor', id: 'scene'},
       // …and the same arrangement in a FILE, which is what a level shared
-      // between games is. The lesson's own is `main.map`, which is what it
-      // opens on (specs/LESSONS_AS_SCREENS_PLAN.md). `load map` makes one the
+      // between games is. The lesson's own is `main.scene`, which is what it
+      // opens on (specs/LESSONS_AS_SCREENS_PLAN.md). `load scene` makes one the
       // World's (specs/ONE_WORLD_PLAN.md).
-      {kind: 'block', type: 'world_load_map'},
+      {kind: 'block', type: 'world_load_scene'},
       // How big the level is, which is an idea about a world BIGGER than the
-      // view (`place/camera`). Read here; said by the map editor's Width and
+      // view (`place/camera`). Read here; said by the scene editor's Width and
       // Height, which is where it is set.
-      {kind: 'block', type: 'world_map_size'},
+      {kind: 'block', type: 'world_scene_size'},
     ],
     check: {
       kind: 'outcome',
       says: 'The room is painted: a dozen Grounds, in more than one row.',
       falsePass:
-        'Placing them with `add actor` instead, one block each — which is the thing the lesson replaces, and which the check refuses by counting only what the MAP placed.',
+        'Placing them with `add actor` instead, one block each — which is the thing the lesson replaces, and which the check refuses by counting only what the SCENE placed.',
       run: {
         probes: {ground: {kind: 'positions', of: 'Ground'}},
         trace: [{seconds: 0.1}],
@@ -1211,7 +1211,7 @@ export const TILES: readonly Tile[] = [
       // What the ARRANGEMENT holds, rather than what the world ended up with:
       // twenty `add actor ⟨Ground⟩` rows reach the same world and are the thing
       // the lesson replaces.
-      inspect: files => mainMapPlacements(files) >= 12,
+      inspect: files => mainScenePlacements(files) >= 12,
       passes: ({samples}) => {
         const tiles = lastList<{x: number; y: number}>(samples.ground);
         const rows = new Set(tiles.map(tile => tile.y));
@@ -1268,11 +1268,11 @@ export const TILES: readonly Tile[] = [
     teaches:
       'Drawing order is a thing you declare, and what should not move with the view belongs on the screen, not in the level.',
     task: 'The score scrolls away with the scenery. Put it on the Main Screen, and give the hills a layer that lags.',
-    requires: ['place/map'],
+    requires: ['place/scene'],
     unlocks: [
-      // Where a layer is made: the map editor's strip, a layer's inspector,
+      // Where a layer is made: the scene editor's strip, a layer's inspector,
       // and the layer a placement is on (specs/CURRICULUM_PLAN.md)…
-      {kind: 'affordance', id: 'map-layers'},
+      {kind: 'affordance', id: 'scene-layers'},
       // …and the block that asks about a layer while the game runs.
       {kind: 'block', type: 'world_all_actors_in_layer'},
     ],
@@ -1283,7 +1283,7 @@ export const TILES: readonly Tile[] = [
         'Moving the Score every frame to wherever the camera is, which looks identical and is a thing to keep in step by hand for the rest of the project. The check reads where the Score is PLACED, which is the declaration that makes it true once.',
       run: {probes: {view: {kind: 'cameras'}}, trace: [{seconds: 0.1}]},
       inspect: files => {
-        const layers = mainMapLayers(files);
+        const layers = mainSceneLayers(files);
         const score = refFor(files, 'actors/score');
         const hill = refFor(files, 'actors/hill');
         return (
@@ -1305,33 +1305,33 @@ export const TILES: readonly Tile[] = [
     // The one free cell that keeps Place one shape: beside `layers`, `camera`
     // and `camera-feel`, in the shoulder's second row. A foundation is six
     // cells in the header's drawing; this is the seventh, and it is here
-    // because the map editor is Place's and this is the map editor's.
+    // because the scene editor is Place's and this is the scene editor's.
     at: at('place', 3, 1),
     title: 'This one, not the other',
     teaches:
-      'A thing placed on a map can carry code of its own: behavior that belongs to one placement, not to its kind.',
-    task: 'Two Buttons and a sign that says PRESSED whichever you click. Give each Button code of its own, in the map.',
+      'A thing placed on a scene can carry code of its own: behavior that belongs to one placement, not to its kind.',
+    task: 'Two Buttons and a sign that says PRESSED whichever you click. Give each Button code of its own, in the scene.',
     requires: ['place/layers'],
     unlocks: [
-      // The way into a placement's workspace, a map's own, and the marks that
+      // The way into a placement's workspace, a scene's own, and the marks that
       // say which placements have one (specs/CURRICULUM_PLAN.md)…
-      {kind: 'affordance', id: 'map-scripts'},
-      // …and the two blocks only a map's script can say: `the ⟨Sign⟩`, which
-      // names a placement by the name the map gives it, and `unload this
-      // map`, which is how the stock Pause Menu's buttons take it away. Both
+      {kind: 'affordance', id: 'scene-scripts'},
+      // …and the two blocks only a scene's script can say: `the ⟨Sign⟩`, which
+      // names a placement by the name the scene gives it, and `unload this
+      // scene`, which is how the stock Pause Menu's buttons take it away. Both
       // were parked on `story/choice` until there was a lesson about scripts.
       {kind: 'block', type: 'world_placement'},
-      {kind: 'block', type: 'world_unload_this_map'},
-      // …and the root that workspace opens with. Every map is seeded with a
-      // `define map` and so nobody has to drag one; this is so that a learner
-      // who deletes it can put it back (specs/MAP_EVENTS_PLAN.md).
-      {kind: 'block', type: 'world_map'},
+      {kind: 'block', type: 'world_unload_this_scene'},
+      // …and the root that workspace opens with. Every scene is seeded with a
+      // `define scene` and so nobody has to drag one; this is so that a learner
+      // who deletes it can put it back (specs/SCENE_EVENTS_PLAN.md).
+      {kind: 'block', type: 'world_scene'},
     ],
     check: {
       kind: 'outcome',
       says: 'Clicking RED makes the sign say RED and clicking BLUE makes it say BLUE, and each Button carries the code that does it.',
       falsePass:
-        'One handler about any Button that reads the clicked Button’s own text and copies it to the sign. It works, and it is the thing a placement’s own code replaces: it works only while what a Button DOES can be read off what it SAYS. So the shape half asks that two placements on the map carry code.',
+        'One handler about any Button that reads the clicked Button’s own text and copies it to the sign. It works, and it is the thing a placement’s own code replaces: it works only while what a Button DOES can be read off what it SAYS. So the shape half asks that two placements on the scene carry code.',
       run: {
         probes: {said: {kind: 'property', of: 'Label', name: 'text'}},
         trace: [
@@ -1343,7 +1343,7 @@ export const TILES: readonly Tile[] = [
       },
       inspect: files => scriptedPlacements(files) >= 2,
       passes: ({samples}) => {
-        // The sign is the first Label the world holds: the map places it
+        // The sign is the first Label the world holds: the scene places it
         // before the Buttons, which are Labels too by acting like one.
         const sign = (samples.said ?? []).map(
           texts => (texts as unknown[] | undefined)?.[0],
@@ -1359,7 +1359,7 @@ export const TILES: readonly Tile[] = [
     title: 'A window on a bigger world',
     teaches: 'What is drawn and where things are are two different questions.',
     task: 'A room three screens wide and a view showing the first. Follow the Hero, and stop at the walls.',
-    requires: ['place/map'],
+    requires: ['place/scene'],
     unlocks: [
       {kind: 'rule', id: 'camera'},
       {kind: 'rule', id: 'cameraFollow'},
@@ -2733,7 +2733,7 @@ export const TILES: readonly Tile[] = [
       // picture (specs/UI_ACTORS.md).
       {kind: 'actor', id: 'image'},
       // …and the one that shows more than fits WITHOUT knowing what is in it:
-      // a window onto a map of its own that a finger moves. A long screen, a
+      // a window onto a scene of its own that a finger moves. A long screen, a
       // settings page and a list whose rows are real actors are all this
       // (specs/SCROLLING_PLAN.md).
       {kind: 'actor', id: 'scrollView'},
@@ -2876,7 +2876,7 @@ export const TILES: readonly Tile[] = [
     offers: [
       {kind: 'block', type: 'math_arithmetic'},
       {kind: 'block', type: 'world_placement'},
-      {kind: 'affordance', id: 'map-scripts'},
+      {kind: 'affordance', id: 'scene-scripts'},
     ],
     check: {
       kind: 'outcome',
@@ -2983,10 +2983,10 @@ export const TILES: readonly Tile[] = [
     teaches:
       'A world you cannot see all of, and a view that decides what you can.',
     task: 'A room three screens wide, seen through a window that never moves.',
-    requires: ['look/background', 'place/map'],
+    requires: ['look/background', 'place/scene'],
     unlocks: [{kind: 'template', id: 'adventure'}],
     // Every piece of this belongs to a Place or Look tile, and the two edges
-    // into Adventure are `look/background` and `place/map` — so a learner can
+    // into Adventure are `look/background` and `place/scene` — so a learner can
     // arrive having done neither `place/camera` nor `place/layers`. The lesson
     // is the assembly; it grants none of the parts.
     offers: [
@@ -2997,7 +2997,7 @@ export const TILES: readonly Tile[] = [
       kind: 'outcome',
       says: 'The Walker leaves the first screen, the view goes with him and stops at the wall, and there is a backdrop behind it all.',
       falsePass:
-        'A camera that follows and nothing behind it, which is the Place lesson over again — the backdrop is the half that makes a room somewhere rather than a strip of floor. Both are read, and so is the view stopping: a camera that runs off the end of the map shows three screens of nothing.',
+        'A camera that follows and nothing behind it, which is the Place lesson over again — the backdrop is the half that makes a room somewhere rather than a strip of floor. Both are read, and so is the view stopping: a camera that runs off the end of the scene shows three screens of nothing.',
       run: {
         probes: {
           walker: {kind: 'positions', of: 'Walker'},
@@ -3032,18 +3032,18 @@ export const TILES: readonly Tile[] = [
     region: 'adventure',
     at: at('adventure', 2, 2),
     title: 'A door to somewhere else',
-    teaches: 'More than one map, and what should survive going between them.',
+    teaches: 'More than one scene, and what should survive going between them.',
     task: 'Two rooms in two files, and a door that does nothing.',
     requires: ['adventure/world'],
-    // NOT a Scenes rule, which is what this tile asked for while `load map`
-    // was a thing only a world being BUILT could do. A room is a map, the
+    // NOT a Scenes rule, which is what this tile asked for while `load scene`
+    // was a thing only a world being BUILT could do. A room is a scene, the
     // World holds one at a time, and the screen is a window onto it: the
-    // Viewport, a stock actor on the Main Screen. A door is `load map`,
-    // which replaces the World's map (specs/ONE_WORLD_PLAN.md) and which
-    // `place/map` has already given.
+    // Viewport, a stock actor on the Main Screen. A door is `load scene`,
+    // which replaces the World's scene (specs/ONE_WORLD_PLAN.md) and which
+    // `place/scene` has already given.
     //
     // It used to grant nothing, when a door was `clear world` then `load
-    // map` and both were somebody else's to give. `clear world` is gone —
+    // scene` and both were somebody else's to give. `clear world` is gone —
     // it took the score and the menu with the room — and what replaced the
     // pair is this tile's own.
     unlocks: [{kind: 'actor', id: 'viewport'}],
@@ -3051,7 +3051,7 @@ export const TILES: readonly Tile[] = [
       kind: 'outcome',
       says: 'Walking into the Door leaves room one behind and arrives at room two’s doorway.',
       falsePass:
-        'Teleporting within one big map, which moves the Player and leaves the Door standing — so the check reads WHICH map is loaded (a Chest that was not there, and a Door that is gone) rather than where the Player is.',
+        'Teleporting within one big scene, which moves the Player and leaves the Door standing — so the check reads WHICH scene is loaded (a Chest that was not there, and a Door that is gone) rather than where the Player is.',
       run: {
         probes: {
           chests: {kind: 'actorCount', of: 'Chest'},
@@ -3070,7 +3070,7 @@ export const TILES: readonly Tile[] = [
         if (chests[0] !== 0 || arrived < 1 || doors[doors.length - 1] !== 0) {
           return false;
         }
-        // Arriving is being where the other room's map says: the Player was at
+        // Arriving is being where the other room's scene says: the Player was at
         // the far side of room one a moment ago and is at room two's doorway
         // now, which is a jump no walking could do.
         const at = (index: number) =>
@@ -3465,7 +3465,7 @@ export const TILES: readonly Tile[] = [
     task: 'A flock that works, and five numbers typed where nobody can turn them.',
     requires: ['simulation/neighbors', 'simulation/emergent'],
     unlocks: [{kind: 'template', id: 'simulation'}],
-    // A world's own value is added on the Map, as `memory/world-state`
+    // A world's own value is added on the Scene, as `memory/world-state`
     // teaches; no block is lent for it (specs/ACTORS_AS_DATA_PLAN.md, step 7).
     check: {
       kind: 'outcome',
@@ -3791,14 +3791,14 @@ interface Point {
 }
 
 /**
- * The level a lesson arranges: `maps/main.map`, or the Main Screen where
- * there is no such map and the screen is what is arranged
+ * The level a lesson arranges: `scenes/main.scene`, or the Main Screen where
+ * there is no such scene and the screen is what is arranged
  * (specs/LESSONS_AS_SCREENS_PLAN.md).
  */
 function levelOf(files: Record<string, string>): unknown {
   try {
     return JSON.parse(
-      files['maps/main.map'] ?? files['screens/main.screen'] ?? '{}',
+      files['scenes/main.scene'] ?? files['screens/main.screen'] ?? '{}',
     );
   } catch {
     // A file mid-edit is not a failed lesson (see `nestedIn`).
@@ -3810,7 +3810,7 @@ function levelOf(files: Record<string, string>): unknown {
  * How many placements the project's level holds — what an arrangement IS,
  * as opposed to what a stack of `add actor` rows reaches.
  */
-function mainMapPlacements(files: Record<string, string>): number {
+function mainScenePlacements(files: Record<string, string>): number {
   const actors = (levelOf(files) as {actors?: unknown}).actors;
   return Array.isArray(actors) ? actors.length : 0;
 }
@@ -3818,7 +3818,7 @@ function mainMapPlacements(files: Record<string, string>): number {
 /**
  * How many placements on the project's level carry a script: a
  * workspace of their own with at least one block in it
- * (specs/MAP_SCRIPTS_PLAN.md).
+ * (specs/SCENE_SCRIPTS_PLAN.md).
  */
 function scriptedPlacements(files: Record<string, string>): number {
   const actors =
@@ -3832,7 +3832,7 @@ function scriptedPlacements(files: Record<string, string>): number {
 }
 
 /** A layer of the World, as a check reads it: how it moves, and the kinds on it in the level. */
-interface MapLayerShape {
+interface SceneLayerShape {
   depth?: number;
   holds: string[];
 }
@@ -3841,13 +3841,13 @@ interface MapLayerShape {
  * The World's layers, each with the kinds the project's level places on it
  * (specs/WORLD_LAYERS_PLAN.md). A placement that names no layer is on `main`.
  */
-function mainMapLayers(files: Record<string, string>): MapLayerShape[] {
-  const map = levelOf(files) as {
+function mainSceneLayers(files: Record<string, string>): SceneLayerShape[] {
+  const scene = levelOf(files) as {
     actors?: Array<{type?: string; layer?: string}>;
   };
   return projectWorldLayers(files).map(layer => ({
     depth: layer.depth,
-    holds: (map.actors ?? [])
+    holds: (scene.actors ?? [])
       .filter(actor => (actor.layer ?? 'main') === layer.id)
       .flatMap(actor => (actor.type ? [actor.type] : [])),
   }));

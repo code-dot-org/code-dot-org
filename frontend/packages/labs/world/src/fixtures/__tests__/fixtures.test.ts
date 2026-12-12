@@ -124,7 +124,7 @@ describe('the scenario catalogue', () => {
     }
     // All four in blocks: every actor in this project can be opened and read
     // in the editor, which is most of what a demo project is for.
-    // …and the pause menu it loads on P: the map and the kinds it places,
+    // …and the pause menu it loads on P: the scene and the kinds it places,
     // imported as a project would import them. Its buttons are the stock
     // Button, which breakout has already; the panel and its title are the
     // stock Panel and Label.
@@ -192,7 +192,7 @@ describe('the scenario catalogue', () => {
     const named = (name: string) => files.some(file => file.name === name);
     // The game's own code and state: the Main Screen, and the level it shows.
     const main = files
-      .filter(file => file.name === 'main.screen' || file.name === 'main.map')
+      .filter(file => file.name === 'main.screen' || file.name === 'main.scene')
       .map(file => file.contents)
       .join('');
 
@@ -242,8 +242,8 @@ describe('the scenario catalogue', () => {
       'crosshair.actor',
     ]);
     // Each coin's own copy of the behavior's state, set from the loop's
-    // counters — where it used to be written into nine map placements, which is
-    // a thing no editor in this lab can do (the `create in map` popup places
+    // counters — where it used to be written into nine scene placements, which is
+    // a thing no editor in this lab can do (the `create in scene` popup places
     // prefabs and has no inspector).
     expect(main).toContain('world_set_Spin_SpinSpeedProperty');
     expect(main).toContain('world_count_with');
@@ -347,39 +347,39 @@ describe('the scenario catalogue', () => {
     expect(ball).toContain('world_set_Expiry_LifetimeProperty');
   });
 
-  it('gives flappy a map bigger than the screen, and a camera to see it', () => {
-    // The reason this scenario exists. A map ten tiles wide would make the
+  it('gives flappy a scene bigger than the screen, and a camera to see it', () => {
+    // The reason this scenario exists. A scene ten tiles wide would make the
     // camera rules compile, run, and do nothing visible — which is the failure
     // that reads as "cameras work".
     const files = Object.values(WORLD_SCENARIOS.flappy.source.files);
     const contents = (name: string) =>
       files.find(file => file.name === name)?.contents ?? '';
 
-    const map = JSON.parse(contents('main.map')) as {
+    const scene = JSON.parse(contents('main.scene')) as {
       size: {width: number; height: number};
     };
-    expect(map.size.width).toBeGreaterThan(VIEWPORT_TILES);
+    expect(scene.size.width).toBeGreaterThan(VIEWPORT_TILES);
     // …and exactly one screen tall, which is why the header rules out the two
     // camera rules that only have something to say about y.
-    expect(map.size.height).toBe(VIEWPORT_TILES);
+    expect(scene.size.height).toBe(VIEWPORT_TILES);
 
-    // The view is the Viewport's camera, kept on its placement as the map
+    // The view is the Viewport's camera, kept on its placement as the scene
     // editor keeps it.
     const main = contents('main.screen');
     const screen = JSON.parse(main) as {
-      worldMap: string;
+      worldScene: string;
       actors: Array<{camera: object}>;
     };
     // …and the World starts with the level (specs/ONE_WORLD_PLAN.md).
-    expect(screen.worldMap).toBe(
-      refAt(WORLD_SCENARIOS.flappy.source, 'maps/main'),
+    expect(screen.worldScene).toBe(
+      refAt(WORLD_SCENARIOS.flappy.source, 'scenes/main'),
     );
-    expect(screen.worldMap).not.toBe('maps/main');
+    expect(screen.worldScene).not.toBe('scenes/main');
     const [viewport] = screen.actors;
     expect(viewport.camera).toMatchObject({
       traits: [
         'Camera Follow#FollowsTrait',
-        'Camera Confined#ConfinedToTheMapTrait',
+        'Camera Confined#ConfinedToTheSceneTrait',
       ],
       values: [{value: refAt(WORLD_SCENARIOS.flappy.source, 'actors/bird')}],
     });
@@ -418,7 +418,7 @@ describe('the scenario catalogue', () => {
     )!.contents;
 
     expect(bird).toContain('world_on_Collisions_StartsTouchingEvent');
-    expect(bird).toContain('world_on_Space_LeftMapEvent');
+    expect(bird).toContain('world_on_Space_LeftSceneEvent');
     expect(
       [...bird.matchAll(/world_remove_actor/g)].length,
     ).toBeGreaterThanOrEqual(2);
@@ -455,7 +455,7 @@ describe('the scenario catalogue', () => {
 // Every file's LANGUAGE against its name.
 //
 // The language is what the editor opens a file WITH: `.actor` with `world`,
-// `actor`, `rule` or `map` on it gets a Blockly workspace, and anything else
+// `actor`, `rule` or `scene` on it gets a Blockly workspace, and anything else
 // gets a text editor. Sokoban shipped every one of its files as `json`, so the
 // whole scenario opened as raw serialization — a project you could look at and
 // not edit. Nothing failed; the tests here compile from PATHS, which is why
@@ -466,7 +466,7 @@ describe('the language on each file', () => {
     world: 'world',
     actor: 'actor',
     rule: 'rule',
-    map: 'map',
+    scene: 'scene',
     effect: 'effect',
   };
 

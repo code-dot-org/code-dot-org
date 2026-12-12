@@ -528,7 +528,7 @@ export const PROPERTY_TYPES: ReadonlySet<string> = new Set([
   'boolean',
   'string',
   // Held as a string (`#rrggbb`) and asked about as its own kind: a color
-  // socket takes a swatch, and the map editor's inspector shows a picker
+  // socket takes a swatch, and the scene editor's inspector shows a picker
   // (engine/core/types).
   'color',
   // One of the project's pictures, held as its file name: what a drawn
@@ -1203,7 +1203,7 @@ export function ruleMetaToModule(
     const scoped = step.scope !== 'world' && traitExport;
     const inner = code?.body ?? '';
     // …and IN HAND while its body runs (`World.withActor`), so what the body
-    // asks about the map, the mouse or what is near is asked for the
+    // asks about the scene, the mouse or what is near is asked for the
     // subject's space (specs/VIEWPORT_PLAN.md).
     const run = scoped
       ? `for (const ${step.scope} of world.${

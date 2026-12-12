@@ -1,15 +1,15 @@
 // The top blocks of a Blockly-authored file, whichever shape the file is.
 //
 // A `.rule` and an `.actor` ARE a workspace serialization, so
-// their top blocks are `blocks.blocks`. A `.map` is a DOCUMENT — its size, its
+// their top blocks are `blocks.blocks`. A `.scene` is a DOCUMENT — its size, its
 // tile, its placements — that holds a workspace under `blocks`, so its top
 // blocks are `blocks.blocks.blocks`, one level further down.
 //
 // Three callers ask it to find the root a file takes its NAME from: what the
 // file calls itself (`projectModules/authoredName`), what it called itself
 // before a rename, and where to write the new name (`newThing/renamed`). Each
-// walked the first shape only, which is why a `.map` declared no name until
-// `define map` gave it one to declare (specs/MAP_EVENTS_PLAN.md).
+// walked the first shape only, which is why a `.scene` declared no name until
+// `define scene` gave it one to declare (specs/SCENE_EVENTS_PLAN.md).
 
 /** As much of a block as naming and walking need. */
 export interface TopBlock {
@@ -40,18 +40,18 @@ export const topBlocksOf = (parsed: unknown): TopBlock[] => {
 
 /**
  * The root block types whose NAME field names a Blockly-authored file: a
- * map's `define map` (specs/MAP_EVENTS_PLAN.md). An actor and a rule are
+ * scene's `define scene` (specs/SCENE_EVENTS_PLAN.md). An actor and a rule are
  * data, and name themselves under `name`.
  */
-const NAMED_ROOTS: readonly string[] = ['world_map'];
+const NAMED_ROOTS: readonly string[] = ['world_scene'];
 
 /**
  * The block a file takes its name from, if it has one.
  *
  * BY TYPE AND NOT BY "the first top block with a NAME field", which is what
  * the callers did while every named root was the only thing in its file. A
- * map's workspace is not: `the ⟨Pause⟩` carries a NAME too, and an orphan of
- * one left above the root would have been read as the map's name — and, on a
+ * scene's workspace is not: `the ⟨Pause⟩` carries a NAME too, and an orphan of
+ * one left above the root would have been read as the scene's name — and, on a
  * rename, written to.
  */
 export const namedRootOf = (parsed: unknown): TopBlock | undefined =>

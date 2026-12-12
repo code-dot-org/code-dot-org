@@ -7,7 +7,7 @@
 // automatically or not at all.
 //
 // So it follows its image through every file operation: the work is
-// `files/companions`, which a Screen's or Map's picture shares.
+// `files/companions`, which a Screen's or Scene's picture shares.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 

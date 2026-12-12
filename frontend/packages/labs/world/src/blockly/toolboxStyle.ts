@@ -416,11 +416,11 @@ class ToolboxHeading extends Blockly.ToolboxItem {
 // that first injection is text nobody reads.
 //
 // The plugin's `initialize` runs when a workspace that lists it is built, which
-// is when a `.rule` / `.actor` / `.map` / `.screen` file is opened — and by
+// is when a `.rule` / `.actor` / `.scene` / `.screen` file is opened — and by
 // then the lab has already injected a workspace: `BlocklyGenerator` mounts an
 // offscreen one for code generation as soon as the lab loads, whatever file the
 // learner happens to be looking at. Open the lab on a Blockly file and the two
-// arrive close enough together that the styling landed; open it on the map
+// arrive close enough together that the styling landed; open it on the scene
 // editor, then click through to a rule, and the toolbox came up in Blockly's
 // own gray.
 //

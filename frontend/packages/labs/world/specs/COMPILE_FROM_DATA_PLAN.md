@@ -36,19 +36,19 @@ world`, the loop over a trait's holders. Scope, owner and id never reach a
   `definesActorFile`, so it writes nothing outside a `define actor`.
 - **Cameras.** A camera belongs to a Viewport: a placement's `cameras`,
   made in its inspector on the screen it is placed on (the Screen Editor is
-  the map editor over a screen). The compiler writes each as a
+  the scene editor over a screen). The compiler writes each as a
   `defineCamera` call, and its starting values as `set` rows on `this
 camera` generated inside it (`BlocklyGenerator.cameraCode`,
   `placementCameras`). No scenario, lesson or stock
   actor declares a camera in blocks, and tests say so (`fixtures.test`,
   `lessonChecks.test`). The Viewport takes its camera traits as an actor's
   traits (`useCameraTraits`).
-- **What is left of the world's main map.** The stock games are a
-  `main.screen` whose docked Viewport shows `main.map`. The lessons are not:
-  `lessonSource` writes each as a `main.world` holding a main map, as do the
+- **What is left of the world's main scene.** The stock games are a
+  `main.screen` whose docked Viewport shows `main.scene`. The lessons are not:
+  `lessonSource` writes each as a `main.world` holding a main scene, as do the
   empty world project (`EMPTY_WORLD_SPEC`), tapper and novel. Three camera
-  lessons set the map's `mainCamera`. What serves that map's cameras is the
-  World Editor's Map tab (`worldFileDocument`, `hasWorldCameras`), the
+  lessons set the scene's `mainCamera`. What serves that scene's cameras is the
+  World Editor's Scene tab (`worldFileDocument`, `hasWorldCameras`), the
   world camera list (`worldCameras`, `worldCameraCode`), `withWorldCameras`,
   and the camera-follow enhancement, which writes `mainCamera`.
 - **Who loads a view into Blockly.** The generator; and, in tests, the
@@ -71,7 +71,7 @@ camera` generated inside it (`BlocklyGenerator.cameraCode`,
 - **A camera is a Viewport's**, written from its placement's data as the
   `defineCamera` call the block made. A world has none of its own.
 - **A lesson is a screen**, as a game is: a Viewport docked over the whole
-  surface, showing the lesson's map.
+  surface, showing the lesson's scene.
 - **The views stay, as JSON.** Readers walk them; only nothing loads them.
 
 ## What is being built
@@ -118,18 +118,18 @@ fixed id first: the same code, but for the order of the names on the first
 ### 3. Lessons as screens — BUILT
 
 Its own plan: specs/LESSONS_AS_SCREENS_PLAN.md. A lesson's `main.world` holds
-a whole program, not only a main map, so moving it is a rewrite of what 79
+a whole program, not only a main scene, so moving it is a rewrite of what 79
 lessons open on.
 
 ### 4. Cameras only on Viewports — BUILT
 
-`mainCamera`, `cameras` and `startingCamera` have left the map, with the
-World Editor's Map tab, the world camera list, `worldCameras`,
+`mainCamera`, `cameras` and `startingCamera` have left the scene, with the
+World Editor's Scene tab, the world camera list, `worldCameras`,
 `worldCameraCode`'s reader and `withWorldCameras`
 (LESSONS_AS_SCREENS_PLAN.md, step 4). A placement's stored camera is
 written as a `defineCamera` call, not a `define camera` block; only its
 `set` rows are still blocks, which stay. Checked against the old path on
-the ten screen and map modules that store a camera: the same bytes.
+the ten screen and scene modules that store a camera: the same bytes.
 
 ### 5. The blocks go
 
@@ -203,7 +203,7 @@ fixtures are written as rows and folded. In order, each its own commit:
 4. BUILT. `resolveRuleContents` and `projectFiles` hand out data, byte for
    byte the shelf's for a reference. What walks a rule's rows reads it
    through `workspaceViewOf` (`rewriteWorkspaces`), the view of a rule
-   (and of an actor, until 5d, step 3), and `mapWorkspaces` writes a rule it rewrote back as data. The
+   (and of an actor, until 5d, step 3), and `sceneWorkspaces` writes a rule it rewrote back as data. The
    readers that walked the view unasked — `rulesInScope`, `standInBlocks`
    — view it themselves.
 5. BUILT, November 2026. Actors compile from data. The compiler folds an
@@ -247,7 +247,7 @@ as` was still offered in an actor's Actor drawer, where it did nothing,
    written as rows with the helpers in `stock/workspace` and store their
    fold, as the rule DSL does (step 3), so an import writes data, a parent
    it brings included; `importStockActorAsData` is gone. Before, the
-   health and scoreboard enhancements and a map's import wrote their stock
+   health and scoreboard enhancements and a scene's import wrote their stock
    actors as rows, which the Actor Editor cannot open. Scenarios, the
    starter project and the lessons were folded where they are listed;
    they are written as data since (5d, step 1). The
@@ -308,7 +308,7 @@ data the one form. In order, each its own commit:
    values, effects, members and animations, read back after
    (`withKeyRows`). So every rewriter — an actor, a rule, a member, a
    property or a picture renamed, and where one is used — reaches the data
-   unchanged, and `mapWorkspaces` neither views nor folds an actor. A test
+   unchanged, and `sceneWorkspaces` neither views nor folds an actor. A test
    reads every actor the repository builds back from its rows unchanged;
    others rename each kind of key. The palette guards read an actor's
    values, effects and block bodies for the blocks it names (`typesIn`).
@@ -354,7 +354,7 @@ the data. In order, each its own commit:
    properties, members and steps, and each trait's name, description and
    theirs — as the blocks they stand for, the bodies among them
    (`ruleKeyRows`), and reads them back (`withRuleKeyRows`), as it does an
-   actor's. `mapWorkspaces` and a rename hand a rule to the walk as its
+   actor's. `sceneWorkspaces` and a rename hand a rule to the walk as its
    data, and the searches for what uses a member or a property read it
    so. A test reads every rule the repository builds back from its rows
    unchanged; others rename a rule it uses and its own name.
@@ -379,7 +379,7 @@ the data. In order, each its own commit:
 
 What only a rule in rows needed went after: the editor's body seam hides
 the bodies of `each frame` and `define drawing` and nothing of a rule's
-rows; a file is named by `define map` alone among roots, an actor and a
+rows; a file is named by `define scene` alone among roots, an actor and a
 rule by their `name`; `rulesInScope` no longer looks for a `use trait`
 row; and `actorAbout` no longer knows a rule's rows. The rows an actor's
 and a rule's keys are walked as (`keyRows`, `ruleKeyRows`) keep their
@@ -393,12 +393,12 @@ was built (`lessons/asScreen`, LESSONS_AS_SCREENS_PLAN.md): a literal
 `add actor` became a placement, a `define property` row the screen's
 property, and what was left code under `when this screen loads`. No block
 was defined for `define world`; it lived on as the converter's input and
-as `VIEW_ROWS`. Each now writes the screen and map it means, and the
+as `VIEW_ROWS`. Each now writes the screen and scene it means, and the
 converter is gone. In order, each its own commit:
 
 1. BUILT, November 2026. The lessons. `screenFile` (`lessons/worlds`)
-   writes `main.screen` and `main.map` from a spec that says what each
-   is: `placed` for the level (`placeInMap`, `placedAt`), `properties`,
+   writes `main.screen` and `main.scene` from a spec that says what each
+   is: `placed` for the level (`placeInScene`, `placedAt`), `properties`,
    `events`, `rules` and `backgroundColor` for the screen's data, and
    `loads` for its code. `lessonSource` writes those files and imports
    the Viewport, and runs no converter. The 79 specs were rewritten by a
@@ -424,14 +424,14 @@ converter is gone. In order, each its own commit:
    as code rather than as a placement failed one test, which places two
    actors and now writes them as placements; so do the enhancement tests
    that placed their actors, and the actor-demo recorder, whose strips
-   are byte for byte the same. The theme test whose map overrides the
-   game's writes a Game Viewport and `main.map`, since a map's theme
+   are byte for byte the same. The theme test whose scene overrides the
+   game's writes a Game Viewport and `main.scene`, since a scene's theme
    overrides nothing on the screen itself. `worldAsScreen`, `asAWorld`
    and the empty world project are gone.
 
    The lesson checks edit the game as one workspace (`GameView` in the
    checks): the Main Screen's roots and each actor file's, with the
-   screen's data and `main.map` beside them, written back with no
+   screen's data and `main.scene` beside them, written back with no
    converter. A check that declared a world property declares the
    screen's, and one that set a rule's setting in a row sets it in the
    screen's `rules`. Every lesson is written back unchanged by the view
@@ -457,4 +457,4 @@ from the Main Screen's data, and `define world` is gone
   not built.
   CLOSED by ONE_WORLD_PLAN.md, step 6: a Viewport has one camera, and code
   reaches it as `camera of ⟨Viewport⟩`. The three blocks and `shows
-  through` are gone, so there are no names to choose from.
+through` are gone, so there are no names to choose from.

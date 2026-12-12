@@ -99,7 +99,7 @@ describe('Camera Follow — the first rule built on it', () => {
     // is about to jump onto. Folded into the GOAL rather than added to the
     // position at the end, so everything downstream reads the point actually
     // being framed: a deadzone measures its slack against that point, and
-    // `confine` keeps THAT inside the map rather than the actor.
+    // `confine` keeps THAT inside the scene rather than the actor.
     // Read off the shipped rule rather than the parsed metadata, which
     // carries declarations and not bodies: what has to be true is that the aim
     // step reads the property, and the serialized blocks are where that is.
@@ -304,13 +304,13 @@ describe('Camera Ease — shaping the goal, not setting it', () => {
   });
 });
 
-describe('Camera Confined — the view stops at the edge of the map', () => {
+describe('Camera Confined — the view stops at the edge of the scene', () => {
   it('runs after anything that shaped the goal', () => {
     expect(confined().steps).toEqual([
       expect.objectContaining({
         id: 'keep_the_view_inside',
         scope: 'camera',
-        ownerTraitId: 'Confined_to_the_Map',
+        ownerTraitId: 'Confined_to_the_Scene',
         order: {kind: 'phase', phase: 'confine'},
       }),
     ]);
@@ -329,11 +329,11 @@ describe('Camera Confined — the view stops at the edge of the map', () => {
   });
 
   it('reads the bounds rather than restating them', () => {
-    // The map editor already knows how big the level is. A rule that made a
-    // learner retype it would be wrong the moment they resized the map.
+    // The scene editor already knows how big the level is. A rule that made a
+    // learner retype it would be wrong the moment they resized the scene.
     const named = new Set(typesIn(cameraConfinedRule));
 
-    expect(named).toContain('world_map_size');
+    expect(named).toContain('world_scene_size');
     expect(named).toContain('world_view_size');
   });
 });

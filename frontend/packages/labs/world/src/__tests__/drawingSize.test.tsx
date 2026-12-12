@@ -8,7 +8,7 @@
 //
 // THE SIZE IS NOT JUST THE PICTURE. A declared canvas is also the actor's
 // `intrinsic size`, which is what the click box, the collision box and "Stays
-// in the Map" all read — so a per-instance size that only reached the texture
+// in the Scene" all read — so a per-instance size that only reached the texture
 // would be a wider button that still missed the click. Both halves are checked
 // here, and the second is the one that would have been forgotten.
 

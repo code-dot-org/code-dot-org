@@ -9,7 +9,7 @@
 //
 // Fitting a picture to a tile had to be done to both. Done to one, an actor is
 // drawn a tile wide with a box eight tiles wide, and NOTHING SHOWS IT: the
-// preview looks right, the map editor looks right, and bumping into it happens
+// preview looks right, the scene editor looks right, and bumping into it happens
 // somewhere near it. So this asserts the two against each other rather than
 // either against a number.
 
@@ -103,8 +103,8 @@ describe('the drawn size and the box', () => {
 });
 
 describe('what the editors are told', () => {
-  it('answers how big an actor is, in the units a map is drawn in', () => {
-    // `World.sizeOf` is the one question the map editor asks of every kind,
+  it('answers how big an actor is, in the units a scene is drawn in', () => {
+    // `World.sizeOf` is the one question the scene editor asks of every kind,
     // and the reason it can: a drawing's declared canvas and a sprite's
     // picture fitted to a tile both land in the same property, so the editor
     // asks the size rather than what sort of actor it is looking at.
@@ -131,7 +131,7 @@ describe('what the editors are told', () => {
 
   it('says what the kind scales itself by, which nothing could ask before', () => {
     // THE REPORTED BUG. `set scale of this to x 1 y 2` is true of the actor
-    // from the moment it is defined, and the map editor filled in a scale of
+    // from the moment it is defined, and the scene editor filled in a scale of
     // one for every kind because it had no way to ask. A two-tile actor came
     // out square there: right in the game, square in the editor, with nothing
     // on screen to say which was lying.
@@ -170,12 +170,12 @@ describe('what the editors are told', () => {
   it('has an answer from a world that was never played', () => {
     // WHAT THE THUMBNAIL PASS RELIES ON. It builds a throwaway world, reads it
     // once and discards it — it never ticks — and a reader told nothing draws
-    // every kind at one nominal tile, which is exactly what the map editor
+    // every kind at one nominal tile, which is exactly what the scene editor
     // used to do (`sandbox/worldPreviewWorkerManager`).
     //
     // The first cut made the pass tick by zero seconds to make the Animation
     // rule's step run. That also ran every other rule's step, and the coins in
-    // the map editor came out as green rectangles: a world built to be looked
+    // the scene editor came out as green rectangles: a world built to be looked
     // at is not a world that has been played, and playing it for a moment is
     // not free. So the snapshot publishes the size itself.
     const builder = new WorldBuilder({id: 'w', name: 'W'})
@@ -198,7 +198,7 @@ describe('what the editors are told', () => {
   });
 
   it('knows the scale of a world that was never played either', () => {
-    // THE PATH THE MAP EDITOR IS ON. `set scale` is a row in the actor's own
+    // THE PATH THE SCENE EDITOR IS ON. `set scale` is a row in the actor's own
     // definition, so it has run by the time the actor exists — the same as the
     // `set sprite` row whose picture the thumbnails already show. Nothing here
     // has to be played, which is the only reason the editor can ask at all.

@@ -2,7 +2,7 @@
 // acts, and the placements that go with it (specs/SHELL_PLAN.md, step 2).
 //
 // The same two kinds of reference a rename carries (`renameThing`): a
-// placement in a map or screen, which names the actor by module path, and a
+// placement in a scene or screen, which names the actor by module path, and a
 // block in some code, which names it by path in a field or by the slug minted
 // from that path in its type.
 
@@ -15,8 +15,8 @@ import {refAt} from '../runtime/projectFiles';
 
 import {MEMBER_TYPE, SAYS_WORDS} from './renameThing';
 
-/** A file a map's placements are kept in. */
-const PLACES = /\.(map|screen)$/;
+/** A file a scene's placements are kept in. */
+const PLACES = /\.(scene|screen)$/;
 
 interface Placing {
   actors?: Array<{type?: string}>;
@@ -32,7 +32,7 @@ const parsePlaces = (contents: string | undefined): Placing | undefined => {
 };
 
 export interface ActorUses {
-  /** The maps and screens that place it, by file id. */
+  /** The scenes and screens that place it, by file id. */
   placedIn: string[];
   /** The other files whose code names it, by file id. */
   namedIn: string[];
@@ -77,9 +77,9 @@ export function actorUses(source: MultiFileSource, path: string): ActorUses {
 }
 
 /**
- * The project with every placement of `path` taken off its maps and
+ * The project with every placement of `path` taken off its scenes and
  * screens: a placement of an actor the project no longer holds places
- * nothing, and the map editor would draw it as a hole.
+ * nothing, and the scene editor would draw it as a hole.
  */
 export function withoutPlacementsOf(
   source: MultiFileSource,

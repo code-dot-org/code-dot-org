@@ -188,7 +188,7 @@ export const BlocklyFileEditor = ({
     [storedContents],
   );
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
-  // The sandbox, for the map popup: what the actors look like, and what they
+  // The sandbox, for the scene popup: what the actors look like, and what they
   // can be given.
   const {getActorInfo, hasCompiled} = useWorldRuntime();
 
@@ -330,7 +330,7 @@ export const BlocklyFileEditor = ({
   const worldPath = useMemo(() => gameModuleOf(files) ?? '', [files]);
 
   /**
-   * Keep the actor thumbnails the map field draws with.
+   * Keep the actor thumbnails the scene field draws with.
    *
    * The sandbox renders them, and a Blockly field cannot ask it — it is not in
    * the React tree — so they are pushed into a registry the field reads
@@ -341,7 +341,7 @@ export const BlocklyFileEditor = ({
    * much fun.
    */
   // A fresh closure on every render, held in a ref so this effect does not
-  // re-run for every one — the same guard MapEditor's fetch already uses.
+  // re-run for every one — the same guard SceneEditor's fetch already uses.
   //
   // Without it a single engine error during the manifest run became a hang: the
   // error is reported by pushing a console line, that is state, the render it
@@ -542,7 +542,7 @@ export const BlocklyFileEditor = ({
   // its top blocks in a column, collapsible, reordered by dragging, added
   // from the "+" between them. Not on a page, which is one thing's code.
   // In an actor's own file the "+" offers what that actor can hear, as the
-  // map's quick add does for a placed one (`kindEvents`).
+  // scene's quick add does for a placed one (`kindEvents`).
   const narrowEvents = useMemo(() => {
     if (!ownActorModule) {
       return undefined;
@@ -582,7 +582,7 @@ export const BlocklyFileEditor = ({
     return sections.prepareFirst(document);
   });
 
-  // What the file holds beside its workspace — a world's main map — kept
+  // What the file holds beside its workspace — a world's main scene — kept
   // from the contents this opened on and put back on every save
   // (`documentExtras`). Re-read when the lab hands over a different document.
   const extras = useRef(documentExtras(initialContents));

@@ -13,7 +13,7 @@ thing anybody does with a todo list is tick something.
 ## The record already exists
 
 It is an actor. An actor has named typed fields (`define property`), an editor
-that edits them (the map inspector), blocks that read and write them, and a
+that edits them (the scene inspector), blocks that read and write them, and a
 picture. Inventing a second thing with named fields — a `record` value type,
 its own blocks, its own inspector — would be a second way to say what the lab
 already says, and everything downstream would have to learn both.
@@ -38,11 +38,11 @@ what an app needs, and it needs no vocabulary the lab lacks.
 position should be put back rather than a second player made. This needs to
 say WHICH actor a stored record is about, across two runs of a program, and
 that is the hard problem — a name that survives a reload, and what happens
-when the map no longer has that actor.
+when the scene no longer has that actor.
 
 This plan does the first and does not do the second. That is not a dodge: the
 first is the one an app is made of, and the second is a saved GAME, which is a
-different feature with different questions (what about actors the map placed?
+different feature with different questions (what about actors the scene placed?
 what about a level half finished?).
 
 ## The shape
@@ -145,8 +145,8 @@ the pixel it was at on a different-sized window. A project that genuinely
 wants a remembered place declares one.
 
 **Not references.** A property of type `actor` or `actors` holds a live actor,
-and across two runs there is nothing for it to point at. `loadMap` resolves a
-reference in a second pass because both ends are in the same map; two runs are
+and across two runs there is nothing for it to point at. `loadScene` resolves a
+reference in a second pass because both ends are in the same scene; two runs are
 not. These are refused rather than stored as something that will not resolve.
 
 ## A record with no place
@@ -201,11 +201,11 @@ judged on its own. Much of what it would carry, a world's own properties and
 
 ## Where a project authors one
 
-A map is a canvas of positions and a data actor has none, so it cannot be
+A scene is a canvas of positions and a data actor has none, so it cannot be
 placed. But a project will want to author some — three starting todos, a table
-of levels — and the map is where a project's authored content lives.
+of levels — and the scene is where a project's authored content lives.
 
-So the map editor grows **a list beside the canvas** of what this map holds
+So the scene editor grows **a list beside the canvas** of what this scene holds
 that is not anywhere: the same inspector, the same delete, no drag and no
 handles. In the file they are placements like any other, minus the position —
 which the format allows, since a placement's `positional.position` is an
@@ -216,7 +216,7 @@ down as the piece with the most unknown in it, since everything assuming an
 actor has a transform would have to tolerate one that does not.
 
 It turns out they already do. `renderSnapshot` skips an actor with no
-positional trait, `loadMap` places a map's record without complaint, and the
+positional trait, `loadScene` places a scene's record without complaint, and the
 stage's draw loop and its hit test BOTH skip a placement with no stored
 position — `if (!positionOf(actor)) continue`, written long before any of
 this. A record is therefore invisible and unclickable on the canvas by virtue
@@ -257,16 +257,16 @@ with names — the app ideas that were out of reach with one string per row
 (specs/APPS.md).
 
 It also completes the rows-as-actors story from the other end. A Scroll View
-shows a map of real rows (specs/SCROLLING_PLAN.md); this is where those rows
+shows a scene of real rows (specs/SCROLLING_PLAN.md); this is where those rows
 come from and go back to. A todo row is an actor with `text` and `done`, shown
 in a Scroll View, remembered by kind.
 
 ## Not done, deliberately
 
 - **Saved games.** See above. The identity question is real and unanswered.
-- **Actors the MAP placed.** `bring back` makes new actors; it does not
-  reconcile with what a map already put there. A project saving a kind it also
-  places in a map will get both, and should place none.
+- **Actors the SCENE placed.** `bring back` makes new actors; it does not
+  reconcile with what a scene already put there. A project saving a kind it also
+  places in a scene will get both, and should place none.
 - **A record that is sometimes shown.** A high-score table behind a menu is
   either data actors that a screen reads to build rows, or row actors removed
   when the screen closes. Both work and neither is blessed; `is data` is what
@@ -314,14 +314,14 @@ the row is unchanged, and that the record behind it holds `{text: 'milk', at:
 is DRAWN, which is what `is data` bought.
 
 **One thing the rewrite found**, and the reshape then settled. `world.define`
-was only emitted for kinds a MAP places, so bringing records back got nothing
+was only emitted for kinds a SCENE places, so bringing records back got nothing
 on a fresh world while saving worked perfectly. With a kind on the block that
-could be answered at the call site, as `load map` answers it; with no kind on
+could be answered at the call site, as `load scene` answers it; with no kind on
 the block there is nothing to answer it WITH, because the path comes out of a
 browser and no import could have followed it.
 
 So the world's preamble registers every actor the project holds, beside every
-map it holds, for the reason already written beside the maps: a thing the
+scene it holds, for the reason already written beside the scenes: a thing the
 project HAS, named by a path that no import can follow. `add actor` needs none
 of this — it has the template in hand.
 

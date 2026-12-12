@@ -16,7 +16,7 @@
 //
 // One exception, named on the catalogue rather than here: a drawer the tree
 // WITHHOLDS is gated though nothing in it is granted (`Catalogue.withheld`).
-// The Cameras drawer is one, because a world's cameras are made in the map
+// The Cameras drawer is one, because a world's cameras are made in the scene
 // editor and the camera lessons teach that instead.
 //
 // The consequence is worth stating plainly, because it is the forcing function:

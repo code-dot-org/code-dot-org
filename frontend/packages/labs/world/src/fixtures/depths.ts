@@ -1,6 +1,6 @@
 // Depths: a platformer with a level behind the level, and a door between them.
 //
-// Here for a LAYER'S DEPTH (specs/LAYER_DEPTH_PLAN.md). The map has two layers:
+// Here for a LAYER'S DEPTH (specs/LAYER_DEPTH_PLAN.md). The scene has two layers:
 // the default one, where the player starts, and Back, at depth 2, which is
 // drawn half size about the middle of the view and scrolls half as fast. Each
 // has its own floor, and a door at the same place. Pressing up at a door moves
@@ -33,11 +33,11 @@ export const BACK_LAYER = 'layer1';
 export const BACK_DEPTH = 2;
 
 /** How many tiles across and down the level is: four screens, and a bit taller. */
-export const MAP_COLUMNS = 40;
-export const MAP_ROWS = 12;
+export const SCENE_COLUMNS = 40;
+export const SCENE_ROWS = 12;
 /** The column both doors stand in, well inside the camera's reach. */
 export const DOOR_COLUMN = 20;
-const FLOOR_ROW = MAP_ROWS - 1;
+const FLOOR_ROW = SCENE_ROWS - 1;
 
 const at = (index: number) => index * TILE_SIZE + TILE_SIZE / 2;
 
@@ -72,28 +72,28 @@ const ledge = (
     ),
   );
 
-/** A floor the width of the map, and a wall two high at each end. */
+/** A floor the width of the scene, and a wall two high at each end. */
 const floorAndWalls = (prefix: string, layer?: string) => [
-  ...ledge(`${prefix}Floor`, FLOOR_ROW, 0, MAP_COLUMNS - 1, layer),
+  ...ledge(`${prefix}Floor`, FLOOR_ROW, 0, SCENE_COLUMNS - 1, layer),
   ...ledge(`${prefix}WallL`, FLOOR_ROW - 1, 0, 0, layer),
   ...ledge(`${prefix}WallL2`, FLOOR_ROW - 2, 0, 0, layer),
   ...ledge(
     `${prefix}WallR`,
     FLOOR_ROW - 1,
-    MAP_COLUMNS - 1,
-    MAP_COLUMNS - 1,
+    SCENE_COLUMNS - 1,
+    SCENE_COLUMNS - 1,
     layer,
   ),
   ...ledge(
     `${prefix}WallR2`,
     FLOOR_ROW - 2,
-    MAP_COLUMNS - 1,
-    MAP_COLUMNS - 1,
+    SCENE_COLUMNS - 1,
+    SCENE_COLUMNS - 1,
     layer,
   ),
 ];
 
-/** Everything the level places, front first, as the map lists it. */
+/** Everything the level places, front first, as the scene lists it. */
 export const DEPTHS_ACTORS = [
   place('actors/player', 'Player', 14, FLOOR_ROW - 1),
   ...floorAndWalls('Front'),
@@ -111,10 +111,10 @@ export const DEPTHS_ACTORS = [
   place('actors/coin', 'Coin2', 33, 4, BACK_LAYER),
 ];
 
-const DEPTHS_MAP = JSON.stringify(
+const DEPTHS_SCENE = JSON.stringify(
   {
-    type: 'map',
-    size: {width: MAP_COLUMNS, height: MAP_ROWS},
+    type: 'scene',
+    size: {width: SCENE_COLUMNS, height: SCENE_ROWS},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
     actors: DEPTHS_ACTORS,
   },
@@ -231,11 +231,11 @@ const SCREEN = VIEWPORT_TILES * TILE_SIZE;
  */
 const DEPTHS_SCREEN = JSON.stringify(
   {
-    type: 'map',
+    type: 'scene',
     name: 'Depths',
     size: {width: VIEWPORT_TILES, height: VIEWPORT_TILES},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
-    worldMap: 'maps/main',
+    worldScene: 'scenes/main',
     worldLayers: [
       {id: BACK_LAYER, name: 'Back', depth: BACK_DEPTH},
       {id: 'main'},
@@ -253,7 +253,7 @@ const DEPTHS_SCREEN = JSON.stringify(
         camera: {
           traits: [
             'Camera Follow#FollowsTrait',
-            'Camera Confined#ConfinedToTheMapTrait',
+            'Camera Confined#ConfinedToTheSceneTrait',
           ],
           values: [
             {
@@ -284,7 +284,7 @@ export const DEPTHS_SPEC: ProjectSpec = {
     'actors',
     'sprites',
     'backgrounds',
-    'maps',
+    'scenes',
     'effects',
   ],
   files: {
@@ -320,11 +320,11 @@ export const DEPTHS_SPEC: ProjectSpec = {
       contents: COIN_ACTOR,
       folderId: 'actors',
     },
-    depthsMap: {
-      name: 'main.map',
-      language: 'map',
-      contents: DEPTHS_MAP,
-      folderId: 'maps',
+    depthsScene: {
+      name: 'main.scene',
+      language: 'scene',
+      contents: DEPTHS_SCENE,
+      folderId: 'scenes',
     },
     motionRuleFile: rule('motion'),
     collisionsRuleFile: rule('collisions'),

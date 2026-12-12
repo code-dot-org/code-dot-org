@@ -2,7 +2,7 @@
 //
 // The world is 320 by 320 (`core/viewport`) and that number is its COORDINATE
 // SYSTEM, not its resolution: it is what a lesson means by "halfway down is
-// 160", what every fixture's positions are written in, and what the map
+// 160", what every fixture's positions are written in, and what the scene
 // editor's grid counts. Nothing here changes it. What changes is how many real
 // pixels each of those units is drawn with.
 //

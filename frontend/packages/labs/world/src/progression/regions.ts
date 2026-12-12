@@ -97,7 +97,7 @@ export const REGIONS: readonly Region[] = [
   foundation(
     'place',
     'Place',
-    'Where things are: coordinates, a painted map, layers, and a camera on a world bigger than the screen.',
+    'Where things are: coordinates, a painted scene, layers, and a camera on a world bigger than the screen.',
   ),
 
   genre(
@@ -123,7 +123,7 @@ export const REGIONS: readonly Region[] = [
   genre(
     'adventure',
     'Adventure',
-    'A map bigger than the screen, rooms with doors between them, a door that needs a key, and an errand.',
+    'A scene bigger than the screen, rooms with doors between them, a door that needs a key, and an errand.',
   ),
   genre(
     'simulation',

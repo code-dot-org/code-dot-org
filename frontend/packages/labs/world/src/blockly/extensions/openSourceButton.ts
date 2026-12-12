@@ -55,7 +55,7 @@ const OPEN = '';
  * `use rule` holds a rule's NAME, which the registry resolves to the module the
  * rule currently lives in — or, for a hand-written `.js` rule, the module path
  * itself, since a `.js` rule declares no name to be looked up by. `use trait`
- * holds `<RuleName>#<Export>`, which resolves the same way. `load map` holds
+ * holds `<RuleName>#<Export>`, which resolves the same way. `load scene` holds
  * the path itself.
  */
 export function moduleNamedBy(block: Block): string | undefined {
@@ -72,11 +72,11 @@ export function moduleNamedBy(block: Block): string | undefined {
   if (typeof trait === 'string' && trait) {
     return refModule(refFromValue(trait));
   }
-  // A map names its file directly — there is no rule registry in between,
-  // because a map is not a module and declares nothing to be looked up by.
-  const map = block.getFieldValue('MAP');
-  if (typeof map === 'string' && map) {
-    return map;
+  // A scene names its file directly — there is no rule registry in between,
+  // because a scene is not a module and declares nothing to be looked up by.
+  const scene = block.getFieldValue('SCENE');
+  if (typeof scene === 'string' && scene) {
+    return scene;
   }
   // An actor, named the same direct way: `add actor ⟨actors/coin⟩`, and `is a
   // ⟨actors/crate⟩` on the field it calls TYPE.

@@ -134,7 +134,7 @@ describe('a Dropdown', () => {
       tall: () => menu.get(height),
       isOpen: () => menu.get(isOpen),
       y: () => menu.get(PositionProperty).y,
-      /** Turn it, as the map editor's rotate handle does. */
+      /** Turn it, as the scene editor's rotate handle does. */
       turn: (degrees: number) => {
         menu.set(RotationProperty, degrees);
         frame();

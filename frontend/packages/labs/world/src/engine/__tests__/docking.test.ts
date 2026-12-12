@@ -6,7 +6,7 @@ import {describe, expect, it} from 'vitest';
 import {ActorBuilder} from '../builders/ActorBuilder';
 import {WorldBuilder} from '../builders/WorldBuilder';
 import {Vector} from '../core/Vector';
-import type {World, WorldMap} from '../core/World';
+import type {World, WorldScene} from '../core/World';
 import {
   BoxedRule,
   HasABoxTrait,
@@ -36,8 +36,8 @@ const makeWorld = () => {
   return world;
 };
 
-/** A screen of one HUD bar over a Viewport, both drawn small in the map. */
-const SCREEN: WorldMap = {
+/** A screen of one HUD bar over a Viewport, both drawn small in the scene. */
+const SCREEN: WorldScene = {
   size: {width: 10, height: 10},
   tile: {width: 32, height: 32},
   layout: {
@@ -109,7 +109,7 @@ describe('a docked placement', () => {
     );
   });
 
-  it('leaves one in no region where the map put it', () => {
+  it('leaves one in no region where the scene put it', () => {
     const world = makeWorld();
     world.loadScreen(SCREEN);
     expect(box(world, 'floating')).toEqual({
@@ -119,7 +119,7 @@ describe('a docked placement', () => {
     });
   });
 
-  it('follows a window resized after the map loaded', () => {
+  it('follows a window resized after the scene loaded', () => {
     const world = makeWorld();
     world.loadScreen(SCREEN);
 
@@ -176,7 +176,7 @@ describe('a placement pointing at a kind', () => {
     made.define('actors/hero', Hero);
     return made;
   };
-  const hud: WorldMap = {
+  const hud: WorldScene = {
     actors: [
       {
         type: 'actors/watcher',
@@ -185,12 +185,12 @@ describe('a placement pointing at a kind', () => {
       },
     ],
   };
-  const level: WorldMap = {actors: [{type: 'actors/hero', id: 'Hero'}]};
+  const level: WorldScene = {actors: [{type: 'actors/hero', id: 'Hero'}]};
 
   // An actor-typed property holds what it points at as a list of one.
   it('is the first of it, when there is one already', () => {
     const made = world();
-    made.loadWorldMap(level);
+    made.loadWorldScene(level);
     made.loadScreen(hud);
     expect(named(made, 'bar').get(Subject)).toEqual([named(made, 'Hero')]);
   });
@@ -200,7 +200,7 @@ describe('a placement pointing at a kind', () => {
     made.loadScreen(hud);
     expect(named(made, 'bar').get(Subject)).toEqual([]);
 
-    made.loadWorldMap(level);
+    made.loadWorldScene(level);
     made.tick(1 / 60);
 
     expect(named(made, 'bar').get(Subject)).toEqual([named(made, 'Hero')]);

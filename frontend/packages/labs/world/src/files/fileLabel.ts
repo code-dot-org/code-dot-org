@@ -1,6 +1,6 @@
 // What a file is called wherever the lab names it: what it declares, else
 // its own stem titled, which is what every dropdown does for a file that
-// declares nothing (`config.fileLabel`, the breadcrumb, the map editor's
+// declares nothing (`config.fileLabel`, the breadcrumb, the scene editor's
 // toolbar).
 
 import {label} from '../blockly/label';

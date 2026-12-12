@@ -1,7 +1,7 @@
 // The Viewport's blocks and what a world does for them
-// (specs/VIEWPORT_PLAN.md): `map ⟨…⟩` as a value, `load map ⟨…⟩ into ⟨…⟩`,
-// `unload ⟨…⟩`, every project map registered on the world, and a placed
-// Viewport showing the map its property names.
+// (specs/VIEWPORT_PLAN.md): `scene ⟨…⟩` as a value, `load scene ⟨…⟩ into ⟨…⟩`,
+// `unload ⟨…⟩`, every project scene registered on the world, and a placed
+// Viewport showing the scene its property names.
 
 import {render} from '@testing-library/react';
 import {createRef} from 'react';
@@ -39,18 +39,20 @@ const emit = (
 };
 
 describe('the blocks', () => {
-  it('loads the map its socket names into the World', () => {
-    const map = emit('world_map_name', {MAP: 'maps/level1'});
-    expect(emit('world_load_map', {}, {MAP: map})).toBe(
-      'world.loadWorldMap("maps/level1");\n',
+  it('loads the scene its socket names into the World', () => {
+    const scene = emit('world_scene_name', {SCENE: 'scenes/level1'});
+    expect(emit('world_load_scene', {}, {SCENE: scene})).toBe(
+      'world.loadWorldScene("scenes/level1");\n',
     );
-    // A project with no maps yet loads nothing rather than an empty path.
-    expect(emit('world_load_map', {}, {MAP: emit('world_map_name')})).toBe('');
+    // A project with no scenes yet loads nothing rather than an empty path.
+    expect(
+      emit('world_load_scene', {}, {SCENE: emit('world_scene_name')}),
+    ).toBe('');
   });
 });
 
 const LEVEL = JSON.stringify({
-  type: 'map',
+  type: 'scene',
   size: {width: 20, height: 10},
   tile: {width: 32, height: 32},
   actors: [
@@ -67,18 +69,18 @@ const LEVEL = JSON.stringify({
   ],
 });
 const COIN = actorDocument({name: 'Coin'});
-/** A kind that Shows a Map; its size is the placement's to say. */
+/** A kind that Shows a Scene; its size is the placement's to say. */
 const WINDOW = actorDocument({
   name: 'Window',
   traits: ['Viewport#ViewportTrait'],
 });
 /** A Main Screen with a Viewport on it, and a World that starts with the level. */
 const SCREEN = JSON.stringify({
-  type: 'map',
+  type: 'scene',
   name: 'Main',
   size: {width: 10, height: 10},
   tile: {width: 32, height: 32},
-  worldMap: 'maps/level1',
+  worldScene: 'scenes/level1',
   actors: [
     {
       type: 'actors/window',
@@ -96,43 +98,43 @@ const FILES = {
   'screens/main.screen': SCREEN,
   'actors/coin.actor': COIN,
   'actors/window.actor': WINDOW,
-  'maps/level1.map': LEVEL,
+  'scenes/level1.scene': LEVEL,
 };
 
 describe('the Main Screen’s module', () => {
-  it('registers every map the project holds by id and name, importing none without code', async () => {
+  it('registers every scene the project holds by id and name, importing none without code', async () => {
     refreshProjectDropdowns(FILES, [], {}, []);
     const ref = createRef<BlocklyGeneratorHandle>();
     render(<BlocklyGenerator ref={ref} />);
     await new Promise(resolve => setTimeout(resolve, 50));
     const js = ref.current!.generate(SCREEN, 'screens/main.screen');
 
-    expect(js).not.toContain('from "maps/level1"');
+    expect(js).not.toContain('from "scenes/level1"');
     expect(js).toContain('world.define("actors/coin", ActorsCoin);');
-    // …by its key and the name it is found by (`World.mapKeyFor`).
-    expect(js).toContain('world.nameMap("maps/level1", "Level1");');
-    // …and loads the World's map before it places the screen, so a camera
+    // …by its key and the name it is found by (`World.sceneKeyFor`).
+    expect(js).toContain('world.nameScene("scenes/level1", "Level1");');
+    // …and loads the World's scene before it places the screen, so a camera
     // the screen aims finds what the level holds (specs/ONE_WORLD_PLAN.md).
-    expect(js.indexOf('world.loadWorldMap("maps/level1");')).toBeGreaterThan(
-      js.indexOf('world.nameMap("maps/level1"'),
-    );
-    expect(js.indexOf('world.loadWorldMap("maps/level1");')).toBeLessThan(
+    expect(
+      js.indexOf('world.loadWorldScene("scenes/level1");'),
+    ).toBeGreaterThan(js.indexOf('world.nameScene("scenes/level1"'));
+    expect(js.indexOf('world.loadWorldScene("scenes/level1");')).toBeLessThan(
       js.indexOf('world.loadScreen(world.lentScreen('),
     );
-    // Before the screen is loaded, so a Viewport on it finds its map.
-    expect(js.indexOf('world.nameMap(')).toBeLessThan(
+    // Before the screen is loaded, so a Viewport on it finds its scene.
+    expect(js.indexOf('world.nameScene(')).toBeLessThan(
       js.indexOf('world.loadScreen(world.lentScreen('),
     );
   });
 });
 
 describe('a placed Viewport', () => {
-  it('shows the map the World starts with', async () => {
+  it('shows the scene the World starts with', async () => {
     const {world} = await compileProject(FILES);
     const window = [...world.actors].find(actor => actor.id === 'Game')!;
     expect(window.has(ViewportTrait)).toBe(true);
     // The level is in the world as soon as the module has run, with no tick:
-    // the World's map is loaded before the screen is placed.
+    // the World's scene is loaded before the screen is placed.
     expect([...world.actors]).toHaveLength(3);
 
     world.tick(0);
@@ -146,7 +148,7 @@ describe('a placed Viewport', () => {
         .every(actor => actor.space === space.mirrorOf),
     ).toBe(true);
     expect(space.bounds).toEqual({x: 640, y: 320});
-    // The middle of the window it is seen through. A map no longer says what to
+    // The middle of the window it is seen through. A scene no longer says what to
     // follow — a Viewport's camera elects `Follows`, as the world's always has
     // (specs/SPACE_CAMERAS_PLAN.md).
     expect(space.camera!.position).toEqual({x: 50, y: 40});
@@ -171,7 +173,7 @@ describe('the World’s layers', () => {
       ],
     }),
     'effects/grayscale.effect': JSON.stringify(grayscaleEffect),
-    'maps/level1.map': JSON.stringify({
+    'scenes/level1.scene': JSON.stringify({
       ...JSON.parse(LEVEL),
       layers: [
         {
@@ -191,7 +193,7 @@ describe('the World’s layers', () => {
     }),
   };
 
-  it('are declared before the World’s map is loaded, which draws them', async () => {
+  it('are declared before the World’s scene is loaded, which draws them', async () => {
     refreshProjectDropdowns(layered, [], {}, []);
     const ref = createRef<BlocklyGeneratorHandle>();
     render(<BlocklyGenerator ref={ref} />);
@@ -205,7 +207,7 @@ describe('the World’s layers', () => {
     );
     expect(js).toContain('world.defineLayer({"id":"main","order":"view"});');
     expect(js.indexOf('world.defineLayer(')).toBeLessThan(
-      js.indexOf('world.loadWorldMap('),
+      js.indexOf('world.loadWorldScene('),
     );
 
     const {world} = await compileProject(layered);
@@ -221,7 +223,7 @@ describe('the World’s layers', () => {
       ['hills', 2.5, 'hills.png'],
       ['main', 1, undefined],
     ]);
-    // …and the map's effect on the layer, on that layer alone.
+    // …and the scene's effect on the layer, on that layer alone.
     expect(
       world.layers.map(layer => layer.effects.map(effect => effect.path)),
     ).toEqual([['effects/grayscale'], []]);

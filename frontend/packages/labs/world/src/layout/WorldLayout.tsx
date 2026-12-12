@@ -371,7 +371,7 @@ const WorldLayout = () => {
                 <div className={styles.editorAndPreview}>
                   {/* The import shelves, mounted beside the workspace rather than
                 inside an editor: they are asked for from a block's `(import…)`
-                row AND from the map editor and the Actor Editor, whatever is
+                row AND from the scene editor and the Actor Editor, whatever is
                 open (`library/LibraryImports`). */}
                   <LibraryImports />
                   {/* Where Show me says what it pointed at, and the ring's style. */}

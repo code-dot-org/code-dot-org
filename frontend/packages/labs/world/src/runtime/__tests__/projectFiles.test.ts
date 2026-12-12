@@ -21,7 +21,6 @@ describe('projectFiles', () => {
       'actors/scoreboard.actor',
       'actors/viewport.actor',
       'effects/ripple.effect',
-      'maps/main.map',
       'rules/arrows.rule',
       'rules/camera.rule',
       'rules/cameraConfined.rule',
@@ -38,18 +37,19 @@ describe('projectFiles', () => {
       'rules/solid.rule',
       // The images themselves are bytes on a `url`, so they are not here; the
       // `.sheet` saying how to cut one of them up is text, so it is.
+      'scenes/main.scene',
       'screens/main.screen',
       'sprites/coinSpin.sheet',
     ]);
-    // The Main Screen is a map document holding the Viewport, and the level
-    // it shows is a map of its own; each names the kind by its file's id.
+    // The Main Screen is a scene document holding the Viewport, and the level
+    // it shows is a scene of its own; each names the kind by its file's id.
     const source = DEFAULT_PROJECT.source;
     const viewport = refAt(source, 'actors/viewport');
     const player = refAt(source, 'actors/player');
     expect(source.files[viewport]?.name).toBe('viewport.actor');
     expect(source.files[player]?.name).toBe('player.actor');
     expect(files['screens/main.screen']).toContain(`"${viewport}"`);
-    expect(files['maps/main.map']).toContain(`"${player}"`);
+    expect(files['scenes/main.scene']).toContain(`"${player}"`);
   });
 
   it('nests through multiple folder levels', () => {
@@ -75,7 +75,7 @@ describe('projectFiles', () => {
     });
   });
 
-  it('returns an empty map for undefined source', () => {
+  it('returns an empty scene for undefined source', () => {
     expect(projectFiles(undefined)).toEqual({});
   });
 });

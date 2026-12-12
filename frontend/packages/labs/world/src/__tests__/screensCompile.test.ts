@@ -19,7 +19,7 @@ const chain = (blocks: object[]): object =>
  * loads, and a hat on `changed` that counts, on the Main Screen, by name.
  */
 const SETTINGS = {
-  type: 'map',
+  type: 'scene',
   name: 'Settings',
   backgroundColor: '#000000',
   properties: [{name: 'volume', type: 'number', value: '5'}],
@@ -30,7 +30,7 @@ const SETTINGS = {
       languageVersion: 0,
       blocks: [
         {
-          type: 'world_on_map_loads',
+          type: 'world_on_scene_loads',
           x: 20,
           y: 20,
           next: {
@@ -200,7 +200,7 @@ describe('a screen’s placements', () => {
       }),
     });
     expect(Object.values(code).join('\n')).not.toContain('4321');
-    expect(world.mapNamed('screens/settings')?.actors[0].properties).toEqual({
+    expect(world.sceneNamed('screens/settings')?.actors[0].properties).toEqual({
       positional: {position: {x: 4321, y: 8765}},
     });
     expect(world.showScreen('screens/settings').map(actor => actor.id)).toEqual(

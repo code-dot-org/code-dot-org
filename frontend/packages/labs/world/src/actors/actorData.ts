@@ -1,7 +1,7 @@
 // An actor as data and events (specs/ACTOR_EDITOR_PLAN.md; SIMPLE_INTERFACE.md,
 // "An actor is data and events").
 //
-// A data-shaped actor file is a document, as a map is: what the actor IS —
+// A data-shaped actor file is a document, as a scene is: what the actor IS —
 // its traits, its own properties, the values set on it, its look, its icon,
 // what it acts like, the blocks and events it adds to the language, its
 // drawing — as keys, and the events it handles as a
@@ -16,7 +16,7 @@ import type {Timeline} from '../engine/core/keyframes';
 
 import type {ActorPurpose} from './actorPurpose';
 
-/** What marks a file as data-shaped: `type: 'actor'`, as a map says `map`. */
+/** What marks a file as data-shaped: `type: 'actor'`, as a scene says `scene`. */
 export const ACTOR_DOCUMENT = 'actor';
 
 /** One of the actor's own properties: `define ⟨type⟩ ⟨name⟩`. */
@@ -55,8 +55,8 @@ export interface ActorEffect {
   effect: string;
   on: boolean;
   /**
-   * On a map's own effect: the back layer's background alone, the one the
-   * Map inspector's Background sets, rather than the whole world.
+   * On a scene's own effect: the back layer's background alone, the one the
+   * Scene inspector's Background sets, rather than the whole world.
    */
   background?: true;
   /** Its `add effect` row, settings and all; absent for one set to nothing. */

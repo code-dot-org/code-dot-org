@@ -165,7 +165,7 @@ describe('a world that names layers', () => {
   });
 
   it('puts an actor in the default layer when told a layer that is gone', () => {
-    // The id comes from a map or a dropdown naming a layer. A layer deleted
+    // The id comes from a scene or a dropdown naming a layer. A layer deleted
     // while something still names it should leave the actors somewhere
     // visible rather than take the world down.
     const world = built();
@@ -427,7 +427,7 @@ describe('the camera', () => {
     // of the view — the same meaning an actor's position has, which it must
     // have, since they are the same `PositionProperty`. So a camera reporting
     // (0, 0) would be one showing the world origin in the middle of the screen,
-    // half a viewport from where every map is drawn.
+    // half a viewport from where every scene is drawn.
     const built = world();
 
     expect([...built.cameras]).toHaveLength(1);

@@ -158,7 +158,7 @@ functionId, op)` — never edit `document.nodes` directly in a handler, or the
   to a `float` uniform through `parameterValueType`, which is what keeps a
   switch multipliable and a counter addable without conversion nodes. Anything
   that needs the GLSL type — uniform declarations, ghost port types, function
-  argument types, the preview's uniform upload — must map through it;
+  argument types, the preview's uniform upload — must scene through it;
   `EffectUniformDescriptor` carries both (`type` for uploading, `kind` for
   building UI). Function output types stay numeric (`EffectFunctionOutputType`):
   a function body has no knob to constrain.

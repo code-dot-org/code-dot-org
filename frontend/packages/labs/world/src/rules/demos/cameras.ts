@@ -5,9 +5,9 @@
 // picture moves. Read side by side: Follow pins the walker to the middle of
 // the frame, Ease lets it run ahead and drift back, Deadzone holds the view
 // still until the walker has actually gone somewhere, and Confined stops at
-// the map's edge and lets the walker walk away from center.
+// the scene's edge and lets the walker walk away from center.
 //
-// THE MAP IS TWICE THE FRAME in all of them, because a camera panning across a
+// THE SCENE IS TWICE THE FRAME in all of them, because a camera panning across a
 // world no larger than the picture pans across nothing — which is why the
 // recorder learned to see through the camera at all (specs/RULE_DEMOS.md).
 //
@@ -26,7 +26,7 @@ import {
 import {DEMO_SIZE, demoWorld, type RuleDemo, type RuleModules} from './types';
 
 /**
- * The map: twice the frame across, and taller than it.
+ * The scene: twice the frame across, and taller than it.
  *
  * The width is what makes a pan possible. The height leaves Camera Confined
  * room above and below the walk, so it clamps only across, which is what its
@@ -35,11 +35,11 @@ import {DEMO_SIZE, demoWorld, type RuleDemo, type RuleModules} from './types';
  */
 const TILES = {columns: 12, rows: 10};
 
-/** Where the walker walks, and where the scenery stands: middle of the map. */
+/** Where the walker walks, and where the scenery stands: middle of the scene. */
 const WALK_Y = 160;
 const POST_Y = 196;
 
-/** Scenery, spread the length of the map, so a pan has something to measure. */
+/** Scenery, spread the length of the scene, so a pan has something to measure. */
 const POSTS = [20, 90, 160, 230, 300, 370];
 
 const SECONDS = 2.5;
@@ -47,7 +47,7 @@ const SECONDS = 2.5;
 interface Stage {
   /** The camera traits beyond Follows, as `[module, trait]`. */
   readonly also?: ReadonlyArray<readonly [string, string]>;
-  /** Where the walker starts, in pixels from the left of the map. */
+  /** Where the walker starts, in pixels from the left of the scene. */
   readonly from: number;
   /** How fast it goes, in units a second (a unit is a hundred pixels). */
   readonly speed: number;
@@ -175,7 +175,7 @@ export const cameraDeadzoneDemo = cameraDemo(
 /**
  * "Keeps the View Inside" — the view stops at the edge and the walker goes on.
  *
- * Started to the right of the map and walking slowly, so the recording is
+ * Started to the right of the scene and walking slowly, so the recording is
  * about two parts pan to three parts stopped: long enough at the start to
  * establish that the view does move, and long enough at the end to show the
  * posts frozen while the walker keeps traveling through them, which is the
@@ -185,7 +185,7 @@ export const cameraConfinedDemo = cameraDemo(
   'cameraConfined',
   'rules/cameraConfined',
   {
-    also: [['rules/cameraConfined', 'ConfinedToTheMapTrait']],
+    also: [['rules/cameraConfined', 'ConfinedToTheSceneTrait']],
     from: 240,
     speed: 0.4,
   },

@@ -384,7 +384,7 @@ describe('the events', () => {
   });
 });
 
-describe('a map', () => {
+describe('a scene', () => {
   it('loads a child at its parent plus its stored local place', () => {
     const {heard, listen} = (() => {
       const heard: string[] = [];
@@ -401,7 +401,7 @@ describe('a map', () => {
     const w = world();
     w.define('actors/panel', listen('panel'));
     w.define('actors/button', listen('button'));
-    w.loadMap({
+    w.loadScene({
       actors: [
         {
           type: 'actors/panel',

@@ -10,7 +10,7 @@
 //
 //     /screens/main
 //     /actors/pilot/code
-//     /maps/level-1/Coin7/code
+//     /scenes/level-1/Coin7/code
 //     /rules/gravity/traits/Has%20Gravity/members/m3
 
 import {shouldShowFile} from '@code-dot-org/codebridge';
@@ -54,7 +54,7 @@ const scriptSegments = (script: ScriptStep): string[] => {
   switch (script.kind) {
     case 'placement':
       return [script.id, 'code'];
-    case 'map':
+    case 'scene':
     case 'code':
       return ['code'];
     case 'member':
@@ -89,7 +89,7 @@ export function routeOf(trail: Trail, source: MultiFileSource): string {
     : '';
 }
 
-const MAP_FILES = new Set(['screen', 'map', 'world']);
+const SCENE_FILES = new Set(['screen', 'scene', 'world']);
 
 /**
  * The script a route names next in a file of `extension`, and how many
@@ -103,9 +103,9 @@ function scriptAt(
   trait: string | undefined,
 ): [ScriptStep, number] | undefined {
   const [first, second] = segments;
-  if (MAP_FILES.has(extension)) {
+  if (SCENE_FILES.has(extension)) {
     if (first === 'code') {
-      return [{kind: 'map'}, 1];
+      return [{kind: 'scene'}, 1];
     }
     return first !== undefined && second === 'code'
       ? [{kind: 'placement', id: first}, 2]

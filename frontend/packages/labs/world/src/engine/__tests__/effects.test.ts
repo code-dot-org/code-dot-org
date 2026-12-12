@@ -69,7 +69,7 @@ describe('ActorBuilder.addEffect', () => {
 
   it('omits values entirely when none are given', () => {
     // Absent rather than `{}`: the driver fills every parameter from its own
-    // default, so an empty map and no map mean the same thing — and the
+    // default, so an empty scene and no scene mean the same thing — and the
     // snapshot id hashes this, so they must not look like different effects.
     const actor = positional('fish')
       .addEffect('effects/ripple', doc('Ripple'))

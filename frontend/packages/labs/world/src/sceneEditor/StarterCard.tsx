@@ -1,0 +1,249 @@
+// A starter level's card for the actor in hand: what it looks like and what
+// it can do (specs/STARTER_MODE_PLAN.md). In place of the Actor Editor.
+// With no actor in hand it is the game's, which has no picture.
+//
+// Under Can, only what the actor has, each with a way to take it back. What
+// it could be given is behind Add, where each has a picture and a line
+// about it (`StarterVerbDialog`).
+
+import {Button, IconButton, Tooltip, Typography} from '@mui/material';
+import {useState} from 'react';
+
+import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
+import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+
+import {STARTER_VERBS} from '../starterMode';
+
+import styles from './sceneEditor.module.css';
+import {StarterVerbDialog} from './StarterVerbDialog';
+import type {StarterVerb} from './starterVerbs';
+
+export interface StarterCardProps {
+  /** What the actor is called, or "The game". */
+  name: string;
+  picture?: string;
+  /** Whether it is the game's: an icon, and "This game…" for "The ⟨name⟩…". */
+  game?: boolean;
+  /** Whether it is the camera's: an icon, and "The camera…". */
+  camera?: boolean;
+  /** The verbs it has and could be given; none on a level with no Can list. */
+  verbs: readonly StarterVerb[];
+  /** Give the actor a verb, told `answer` where the verb asks. */
+  onGive: (id: string, answer?: string) => void;
+  onTake: (id: string) => void;
+  /** Tell a held verb somebody else. Absent leaves whom it was told as words. */
+  onTell?: (id: string, answer: string) => void;
+  /** Set a held verb's setting. Absent leaves its settings off the card. */
+  onSet?: (setter: string, value: number) => void;
+  /** Choose what it looks like. Absent leaves the way to out. */
+  onPicture?: () => void;
+  /** Give it another name. Absent leaves the way to out. */
+  onRename?: () => void;
+  isReadOnly: boolean;
+}
+
+export const StarterCard = ({
+  name,
+  picture,
+  game = false,
+  camera = false,
+  verbs,
+  onGive,
+  onTake,
+  onTell,
+  onSet,
+  onPicture,
+  onRename,
+  isReadOnly,
+}: StarterCardProps) => {
+  const [adding, setAdding] = useState(false);
+  const held = verbs.filter(verb => verb.has);
+  const offered = verbs.filter(verb => !verb.has);
+  return (
+    <section className={styles.starterCard} aria-label={name}>
+      <div className={styles.starterCardHead}>
+        <span className={styles.starterCardPicture}>
+          {picture && <img src={picture} alt="" />}
+          {game && (
+            <FontAwesomeV6Icon iconName="planet-ringed" iconStyle="solid" />
+          )}
+          {camera && <FontAwesomeV6Icon iconName="video" iconStyle="solid" />}
+        </span>
+        <Typography variant="subtitle2" component="h2">
+          {name}
+        </Typography>
+        {onRename && !isReadOnly && (
+          <Tooltip title="Rename">
+            <IconButton
+              size="small"
+              aria-label={`Rename ${name}`}
+              aria-haspopup="dialog"
+              onClick={onRename}
+            >
+              <FontAwesomeV6Icon iconName="pen" iconStyle="solid" />
+            </IconButton>
+          </Tooltip>
+        )}
+      </div>
+      {onPicture && !isReadOnly && (
+        <Button
+          variant="outlined"
+          color="secondary"
+          size="small"
+          fullWidth
+          aria-haspopup="dialog"
+          startIcon={<FontAwesomeV6Icon iconName="image" iconStyle="solid" />}
+          onClick={onPicture}
+        >
+          Change picture
+        </Button>
+      )}
+      {verbs.length > 0 && (
+        <>
+          <Typography variant="overline1" component="h3">
+            {game ? 'This game…' : camera ? 'The camera…' : `The ${name}…`}
+          </Typography>
+          {held.length > 0 ? (
+            <ul
+              className={styles.starterVerbs}
+              aria-label={
+                game
+                  ? 'The game’s rules'
+                  : camera
+                    ? 'What the camera does'
+                    : `What ${name} can do`
+              }
+            >
+              {held.map(verb => (
+                <li key={verb.id} className={styles.starterVerb}>
+                  {!isReadOnly &&
+                  ((onTell && verb.choices && verb.answer) ||
+                    (onSet && verb.set)) ? (
+                    <span className={styles.starterVerbTold}>
+                      <Typography variant="body3" component="span">
+                        {onTell && verb.choices && verb.answer
+                          ? (STARTER_VERBS.find(one => one.id === verb.id)
+                              ?.sentence ?? verb.sentence)
+                          : verb.sentence}
+                      </Typography>
+                      {onTell && verb.choices && verb.answer && (
+                        <SimpleDropdown
+                          name={`starter-verb-${verb.id}-told`}
+                          labelText={verb.question ?? 'Whom?'}
+                          isLabelVisible={false}
+                          size="xs"
+                          selectedValue={verb.answer}
+                          items={verb.choices.map(choice => ({
+                            value: choice.value,
+                            text: choice.name,
+                          }))}
+                          onChange={event =>
+                            onTell(verb.id, event.target.value)
+                          }
+                        />
+                      )}
+                      {onSet &&
+                        verb.set &&
+                        (verb.settings ?? []).map(setting => (
+                          // Each on a line of its own, said by its label.
+                          <span
+                            key={setting.setter}
+                            className={styles.starterSetting}
+                          >
+                            <Typography
+                              variant="body4"
+                              component="span"
+                              aria-hidden
+                            >
+                              {setting.label}:
+                            </Typography>
+                            <SimpleDropdown
+                              name={`starter-verb-${verb.id}-${setting.label}`}
+                              labelText={`${verb.sentence}: ${setting.label}`}
+                              isLabelVisible={false}
+                              size="xs"
+                              selectedValue={String(verb.set?.[setting.setter])}
+                              items={setting.choices.map(choice => ({
+                                value: String(choice.value),
+                                text: choice.name,
+                              }))}
+                              onChange={event =>
+                                onSet(
+                                  setting.setter,
+                                  Number(event.target.value),
+                                )
+                              }
+                            />
+                          </span>
+                        ))}
+                    </span>
+                  ) : (
+                    <Typography variant="body3" component="span">
+                      {verb.sentence}
+                    </Typography>
+                  )}
+                  {!isReadOnly && (
+                    // Kept, and why, while something needs it. The span lets
+                    // a disabled button still show its tooltip.
+                    <Tooltip title={verb.required ?? 'Take away'}>
+                      <span>
+                        <IconButton
+                          size="small"
+                          aria-label={`Take away ${verb.sentence}`}
+                          aria-description={verb.required}
+                          disabled={!!verb.required}
+                          onClick={() => onTake(verb.id)}
+                        >
+                          <FontAwesomeV6Icon
+                            iconName="xmark"
+                            iconStyle="solid"
+                          />
+                        </IconButton>
+                      </span>
+                    </Tooltip>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Typography variant="body3" component="p" className={styles.note}>
+              Nothing yet.
+            </Typography>
+          )}
+          {!isReadOnly && offered.length > 0 && (
+            <Button
+              variant="outlined"
+              color="secondary"
+              size="small"
+              fullWidth
+              aria-haspopup="dialog"
+              startIcon={
+                <FontAwesomeV6Icon iconName="plus" iconStyle="solid" />
+              }
+              onClick={() => setAdding(true)}
+            >
+              {game ? 'Add a rule' : 'Add an ability'}
+            </Button>
+          )}
+        </>
+      )}
+      {adding && (
+        <StarterVerbDialog
+          title={
+            game
+              ? 'Add a rule to the game'
+              : camera
+                ? 'What can the camera do?'
+                : `What can ${name} do?`
+          }
+          verbs={offered}
+          onGive={(id, answer) => {
+            setAdding(false);
+            onGive(id, answer);
+          }}
+          onCancel={() => setAdding(false)}
+        />
+      )}
+    </section>
+  );
+};

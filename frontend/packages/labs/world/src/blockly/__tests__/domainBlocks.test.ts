@@ -188,7 +188,7 @@ const prologueOf = (
       name,
       hoisted: [],
       own: '',
-      mainMap: '',
+      mainScene: '',
     },
   );
 
@@ -368,7 +368,7 @@ describe('domain block generators', () => {
   });
 
   it('world_layer_depth sets the depth of the layer it runs in', () => {
-    // A layer's starting depth is the map's; naming none, this changes the
+    // A layer's starting depth is the scene's; naming none, this changes the
     // one the code runs in (`World.layerHere`).
     const run = (code: string) =>
       generatorFor('world_layer_depth')(
@@ -725,7 +725,7 @@ describe('domain block generators', () => {
     // a world makes. The engine cannot read a PNG and the editor already has.
     //
     // What needs it: `intrinsic size`, and through it `collision size of` and
-    // "Stays in the Map". Without it those only ever had an answer for a
+    // "Stays in the Scene". Without it those only ever had an answer for a
     // SPRITESHEET, whose cells state their own size.
     setProjectGrids({}, {'b.png': {width: 8, height: 8}});
     setProjectGrids({}, {'a.png': {width: 64, height: 16}});
@@ -837,7 +837,7 @@ describe('domain block generators', () => {
     // costs nothing.
     const live = [
       ['world_add_actor', 'ACTOR'],
-      ['world_map_name', 'MAP'],
+      ['world_scene_name', 'SCENE'],
       ['world_layer', 'LAYER'],
     ] as const;
     for (const [type, field] of live) {
@@ -1250,17 +1250,17 @@ describe('domain block generators', () => {
     }
   });
 
-  it('puts the actor-placing blocks in the World category, and maps in Map', () => {
-    // There is no Scene category: a world holds both the laws and the actors,
-    // so `add actor` belongs beside the rules it runs under. Loading a whole
-    // map is a map's topic, in the Map drawer (specs/TOOLBOX_TOPICS.md).
-    const names = (DOMAIN_TOOLBOX as Array<{name: string}>).map(c => c.name);
-    expect(names).not.toContain('Scene');
+  it('puts the actor-placing blocks in the World category, and scenes in Scene', () => {
+    // A world holds both the laws and the actors, so `add actor` belongs
+    // beside the rules it runs under. Loading a whole scene is a scene's
+    // topic, in the Scene drawer (specs/TOOLBOX_TOPICS.md).
     const drawer = (name: string) =>
       (DOMAIN_TOOLBOX as Array<{name: string; blocks: string[]}>).find(
         c => c.name === name,
       )?.blocks;
-    expect(drawer('Map')).toEqual(expect.arrayContaining(['world_load_map']));
+    expect(drawer('Scene')).toEqual(
+      expect.arrayContaining(['world_load_scene']),
+    );
     expect(drawer('World')).toEqual(
       expect.arrayContaining([
         'world_add_actor',
@@ -1353,10 +1353,10 @@ describe('domain block generators', () => {
       // collision — a query a rule offers belongs in that rule's category.
       //
       // Space's is the one that stayed, because Space is the foundation and no
-      // world elects it: the map's edges are not something an actor opts into
-      // having a relationship with. `is outside the map` is the ask-anytime
-      // half of the pair; `when ⟨actor⟩ leaves the map` is the other.
-      'world_query_Space_OutsideMapQuery',
+      // world elects it: the scene's edges are not something an actor opts into
+      // having a relationship with. `is outside the scene` is the ask-anytime
+      // half of the pair; `when ⟨actor⟩ leaves the scene` is the other.
+      'world_query_Space_OutsideSceneQuery',
     ]);
   });
 });
@@ -1417,7 +1417,7 @@ describe('how many of a kind', () => {
   });
 });
 
-describe('the map edges', () => {
+describe('the scene edges', () => {
   const spaceBlocks = () =>
     (
       DOMAIN_TOOLBOX as Array<{
@@ -1434,10 +1434,10 @@ describe('the map edges', () => {
     // One question, asked two ways because a game asks it two ways: a brick
     // game wants the moment the ball goes past the paddle, a shooter wants to
     // sweep its bullets and drop the ones that are gone. In Space rather than a
-    // rule of their own — the map's edges are not something an actor elects to
+    // rule of their own — the scene's edges are not something an actor elects to
     // have a relationship with.
-    expect(spaceBlocks()).toContain('world_query_Space_OutsideMapQuery');
-    expect(spaceBlocks()).toContain('world_on_Space_LeftMapEvent');
+    expect(spaceBlocks()).toContain('world_query_Space_OutsideSceneQuery');
+    expect(spaceBlocks()).toContain('world_on_Space_LeftSceneEvent');
   });
 
   it('registers the hat on the actor it is about', () => {
@@ -1446,15 +1446,15 @@ describe('the map edges', () => {
     // raised into a registration that never happened looks exactly like an
     // event that is never raised.
     expect(
-      emit('world_on_Space_LeftMapEvent', {}, {}, {}, 'body;\n'),
-    ).toContain('.on(WorldLab.LeftMapEvent');
+      emit('world_on_Space_LeftSceneEvent', {}, {}, {}, 'body;\n'),
+    ).toContain('.on(WorldLab.LeftSceneEvent');
   });
 
   it('asks the actor, not the world', () => {
-    // A trait's query is asked OF a subject: `⟨this actor⟩ is outside the map`.
+    // A trait's query is asked OF a subject: `⟨this actor⟩ is outside the scene`.
     expect(
-      emitValue('world_query_Space_OutsideMapQuery', {}, {ACTOR: 'who'})[0],
-    ).toContain('.query(WorldLab.OutsideMapQuery)');
+      emitValue('world_query_Space_OutsideSceneQuery', {}, {ACTOR: 'who'})[0],
+    ).toContain('.query(WorldLab.OutsideSceneQuery)');
   });
 
   it('reads as a sentence either way', () => {
@@ -1463,12 +1463,12 @@ describe('the map edges', () => {
         block => block.type === type,
       )?.message0;
 
-    expect(message('world_query_Space_OutsideMapQuery')).toBe(
-      '%1 is outside the map',
+    expect(message('world_query_Space_OutsideSceneQuery')).toBe(
+      '%1 is outside the scene',
     );
     // `%1`…`%5` are `when` and whose event it is (`eventSubject`).
-    expect(message('world_on_Space_LeftMapEvent')).toBe(
-      'when %1 %2 %3 %4 %5 leaves the map',
+    expect(message('world_on_Space_LeftSceneEvent')).toBe(
+      'when %1 %2 %3 %4 %5 leaves the scene',
     );
   });
 });
@@ -1526,7 +1526,7 @@ describe('the two time blocks', () => {
 
   it('files each where its subject is', () => {
     // The clock is a fact about the world; an age is a fact about an actor.
-    // Filing the age under World would put it beside `map size`, which is the
+    // Filing the age under World would put it beside `scene size`, which is the
     // one place a learner is not looking for something about a bullet.
     expect(inCategory('Clock', 'world_time')).toBe(true);
     expect(inCategory('Actor', 'world_actor_age')).toBe(true);
@@ -1577,7 +1577,7 @@ describe('the two random blocks', () => {
 
   it('asks the world for a place rather than doing the arithmetic here', () => {
     // So the same question has one answer: `world.randomPlace()` reads the
-    // map's own size, and a project that resizes its map scatters over the new
+    // scene's own size, and a project that resizes its scene scatters over the new
     // one without touching a block.
     const code = generatorFor('world_random_place')(
       {} as never,
@@ -1599,7 +1599,7 @@ describe('the two random blocks', () => {
   });
 
   it('warns when there is no world to ask, like the other world questions', () => {
-    // `map size` and `view size` carry the same extension: dragged somewhere
+    // `scene size` and `view size` carry the same extension: dragged somewhere
     // with no `world` in scope they say so rather than generating a reference
     // to an undefined name.
     const block = DOMAIN_BLOCKS.find(b => b.type === 'world_random_place');
@@ -1719,7 +1719,7 @@ describe('the block that raises an event', () => {
   // or not.
   it('mints no `emit` for an event the engine owns', () => {
     // An event says something happened, and who may say so is the source that
-    // owns it. `created`, `removed`, `left the map`, `animation ends` are the
+    // owns it. `created`, `removed`, `left the scene`, `animation ends` are the
     // engine's own observations — a block that let a program announce one
     // would let it announce something untrue, and every handler listening
     // would believe it. The HAT is still there: hearing one is what it is for.
@@ -1938,7 +1938,7 @@ describe('actor-placing block generators', () => {
         definitions_: definitions,
         statementToCode: () => body,
         blockToCode: (b: unknown) => (b === nextBlock ? body : ''),
-        // Blockly maps a variable id to a safe identifier; the id here stands
+        // Blockly scenes a variable id to a safe identifier; the id here stands
         // in for one the workspace made.
         getVariableName: () => 'placed',
       } as never,
@@ -2742,24 +2742,26 @@ describe('the Look blocks', () => {
   });
 });
 
-describe('world_load_map generator', () => {
-  it('replaces the World’s map with the one its socket names', () => {
-    // By path or name: every map is registered on the world, so nothing is
+describe('world_load_scene generator', () => {
+  it('replaces the World’s scene with the one its socket names', () => {
+    // By path or name: every scene is registered on the world, so nothing is
     // imported (specs/ONE_WORLD_PLAN.md).
-    expect(emit('world_load_map', {}, {}, {MAP: '"maps/level1"'})).toBe(
-      'world.loadWorldMap("maps/level1");\n',
+    expect(emit('world_load_scene', {}, {}, {SCENE: '"scenes/level1"'})).toBe(
+      'world.loadWorldScene("scenes/level1");\n',
     );
-    expect(emit('world_load_map', {}, {}, {MAP: 'next'})).toBe(
-      'world.loadWorldMap(next);\n',
+    expect(emit('world_load_scene', {}, {}, {SCENE: 'next'})).toBe(
+      'world.loadWorldScene(next);\n',
     );
-    expect(emit('world_load_map', {}, {})).toBe('');
+    expect(emit('world_load_scene', {}, {})).toBe('');
   });
 
-  it('loads the next map, and the current one again, with nothing to name', () => {
-    expect(emit('world_load_next_map', {}, {})).toBe(
-      'world.loadNextWorldMap();\n',
+  it('loads the next scene, and the current one again, with nothing to name', () => {
+    expect(emit('world_load_next_scene', {}, {})).toBe(
+      'world.loadNextWorldScene();\n',
     );
-    expect(emit('world_reload_map', {}, {})).toBe('world.reloadWorldMap();\n');
+    expect(emit('world_reload_scene', {}, {})).toBe(
+      'world.reloadWorldScene();\n',
+    );
   });
 
   it('names only event hats as events', () => {
@@ -2776,21 +2778,21 @@ describe('world_load_map generator', () => {
     expect(misnamed).toEqual([]);
   });
 
-  it('asks which map the World is', () => {
-    expect(emitValue('world_is_last_map', {})[0]).toBe(
-      'world.onLastWorldMap()',
+  it('asks which scene the World is', () => {
+    expect(emitValue('world_is_last_scene', {})[0]).toBe(
+      'world.onLastWorldScene()',
     );
-    expect(emitValue('world_map_is', {}, {MAP: '"maps/level1"'})[0]).toBe(
-      'world.worldMapIs("maps/level1")',
+    expect(emitValue('world_scene_is', {}, {SCENE: '"scenes/level1"'})[0]).toBe(
+      'world.worldSceneIs("scenes/level1")',
     );
-    expect(emitValue('world_map_is', {})[0]).toBe('false');
+    expect(emitValue('world_scene_is', {})[0]).toBe('false');
   });
 
-  it('wears the map its dropdown names, said by its path', () => {
-    expect(emitValue('world_map_name', {MAP: 'maps/level1'})[0]).toBe(
-      '"maps/level1"',
+  it('wears the scene its dropdown names, said by its path', () => {
+    expect(emitValue('world_scene_name', {SCENE: 'scenes/level1'})[0]).toBe(
+      '"scenes/level1"',
     );
-    expect(emitValue('world_map_name', {MAP: NONE_VALUE})[0]).toBe('');
+    expect(emitValue('world_scene_name', {SCENE: NONE_VALUE})[0]).toBe('');
   });
 });
 
@@ -3051,10 +3053,10 @@ describe('builder-context warnings', () => {
     );
   });
 
-  it('does NOT guard the two blocks that load a map, which the World does now', () => {
-    // They were guarded, and for a true reason: `loadMap` instantiated
+  it('does NOT guard the two blocks that load a scene, which the World does now', () => {
+    // They were guarded, and for a true reason: `loadScene` instantiated
     // templates against a type registry the builder owned, and a World had no
-    // `define` at all. Both moved to the World the day a map had to be loaded
+    // `define` at all. Both moved to the World the day a scene had to be loaded
     // while the game runs — a menu over a game, in a handler — and the guard
     // would now warn a learner off the thing a lesson asks for.
     //
@@ -3062,7 +3064,7 @@ describe('builder-context warnings', () => {
     // on them is `worldContext` alone — the ordinary question of whether
     // `world` is bound — where `builderWorld` used to subsume it, so neither
     // block carries two warnings that say one thing.
-    for (const type of ['world_load_map']) {
+    for (const type of ['world_load_scene']) {
       expect(extensionsOf(type), type).toContain(WORLD_CONTEXT_EXTENSION);
     }
   });
@@ -3077,7 +3079,7 @@ describe('builder-context warnings', () => {
   });
 
   it('lets the actor-reading blocks sit under `when this screen loads`', () => {
-    // `load map` then `set actor to follow ⟨camera⟩` ← `first actor of type
+    // `load scene` then `set actor to follow ⟨camera⟩` ← `first actor of type
     // ⟨Player⟩` is the program this is for. It warned before, correctly: the
     // builder had no `actors`, so the call was a TypeError. It has them now —
     // it hands back the actors of the world it is describing — so the warning

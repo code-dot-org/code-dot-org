@@ -1,13 +1,13 @@
 // The Jetpack minimap, end to end: a second Viewport on the Main Screen,
 // showing the one World as every Viewport does, its camera set up on its
-// placement to follow and stay in the map, and told in its own `on create`
+// placement to follow and stay in the scene, and told in its own `on create`
 // whom to follow — `set actor to follow of ⟨camera of ⟨this actor⟩⟩`
 // (specs/SPACE_CAMERAS_PLAN.md, specs/ONE_WORLD_PLAN.md).
 //
 // This runs the whole chain: the camera rules imported, the screen placement,
 // the World it shows, the camera's traits from its placement, the created
 // event, `camera of` reaching the camera, `Follows` aiming it through `in this
-// space`, and `Confined to the Map` keeping it in the level.
+// space`, and `Confined to the Scene` keeping it in the level.
 
 import {describe, expect, it} from 'vitest';
 
@@ -50,9 +50,9 @@ const followThe = (pilot: string) => ({
 });
 
 /**
- * Jetpack with a second Viewport on its Main Screen, which names no map: it
+ * Jetpack with a second Viewport on its Main Screen, which names no scene: it
  * shows the World the Game Viewport loaded. Its camera follows and stays in
- * the map, and the rules that make it are the project's, as the camera's
+ * the scene, and the rules that make it are the project's, as the camera's
  * inspector imports them.
  */
 const withMinimap = (): Record<string, string> => {
@@ -68,7 +68,7 @@ const withMinimap = (): Record<string, string> => {
     camera: {
       traits: [
         'Camera Follow#FollowsTrait',
-        'Camera Confined#ConfinedToTheMapTrait',
+        'Camera Confined#ConfinedToTheSceneTrait',
       ],
       values: [],
     },
@@ -99,9 +99,9 @@ describe('a minimap of Jetpack that follows the Pilot', () => {
     const at = pilot.get(PositionProperty) as {x: number; y: number};
     const camera = space.camera!.position;
     const view = world.viewSize(space.camera!);
-    const bounds = world.mapBounds(space.camera!);
+    const bounds = world.sceneBounds(space.camera!);
     // On the Pilot on each axis, or as near as the level's edge allows —
-    // which is `Confined to the Map` doing its part.
+    // which is `Confined to the Scene` doing its part.
     const confined = (value: number, half: number, size: number) =>
       Math.min(Math.max(value, half), size - half);
     expect(camera.x).toBeCloseTo(confined(at.x, view.x / 2, bounds.x), 3);

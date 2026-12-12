@@ -87,11 +87,11 @@ export type UnlockTarget =
    * is never locked, and what a gate withholds is inside one — see
    * `affordance`.
    */
-  | {kind: 'editor'; id: 'map' | 'effect' | 'image'}
+  | {kind: 'editor'; id: 'scene' | 'effect' | 'image'}
   /**
    * Something an editor lets you do, that a lesson teaches and a gated lab
    * withholds until then (specs/CURRICULUM_PLAN.md). A gate hides the
-   * CONTROL and never refuses a file: a lesson's own map may hold a scripted
+   * CONTROL and never refuses a file: a lesson's own scene may hold a scripted
    * placement or a layer nobody has earned, and it draws and runs as it is.
    */
   | {kind: 'affordance'; id: Affordance}
@@ -99,14 +99,14 @@ export type UnlockTarget =
   | {kind: 'template'; id: string};
 
 /**
- * - `map-scripts`: a script on a placement and a map's own, with the marks
- *   that say which placements have one (specs/MAP_SCRIPTS_PLAN.md).
- * - `map-layers`: a map's layers — the strip, a layer's inspector, and the
+ * - `scene-scripts`: a script on a placement and a scene's own, with the marks
+ *   that say which placements have one (specs/SCENE_SCRIPTS_PLAN.md).
+ * - `scene-layers`: a scene's layers — the strip, a layer's inspector, and the
  *   layer a placement is on (specs/LAYERS_PLAN.md).
- * - `map-enhance`, `map-open-kind`, `map-new-actor`: from the map to a KIND
+ * - `scene-enhance`, `scene-open-kind`, `scene-new-actor`: from the scene to a KIND
  *   — the Enhance checklist on the selected placement's kind, that kind's
  *   own file, and the Actor Creator from the palette
- *   (specs/KINDS_FROM_THE_MAP_PLAN.md).
+ *   (specs/KINDS_FROM_THE_SCENE_PLAN.md).
  * - `rule-new`, `rule-properties`, `rule-traits`, `rule-blocks`,
  *   `rule-steps`: writing a rule in the Rule Editor — a new one, and adding a
  *   property, a trait, a block or a step to one. Granted by the Making
@@ -114,11 +114,11 @@ export type UnlockTarget =
  *   step 5b).
  */
 export type Affordance =
-  | 'map-scripts'
-  | 'map-layers'
-  | 'map-enhance'
-  | 'map-open-kind'
-  | 'map-new-actor'
+  | 'scene-scripts'
+  | 'scene-layers'
+  | 'scene-enhance'
+  | 'scene-open-kind'
+  | 'scene-new-actor'
   | 'rule-new'
   | 'rule-properties'
   | 'rule-traits'
@@ -274,7 +274,7 @@ export interface Catalogue {
    * drawer nobody is given is open from the first lesson (`toolboxShelf`).
    * That is right for a drawer no lesson has been written for yet, and wrong
    * for one the tree means to keep back: a world's cameras are made in the
-   * map editor, so the camera blocks are not handed out, and not offered.
+   * scene editor, so the camera blocks are not handed out, and not offered.
    */
   withheld?: readonly string[];
 }

@@ -1,5 +1,5 @@
 /* The JavaScript view: what the open file compiles to, in the editor's place.
-   It fills the pane the Blockly workspace or the map editor had, under a bar
+   It fills the pane the Blockly workspace or the scene editor had, under a bar
    that says what it is and how to leave. Colors come from the design-system
    variables so it themes in light and dark like the rest of the lab. */
 .pane {

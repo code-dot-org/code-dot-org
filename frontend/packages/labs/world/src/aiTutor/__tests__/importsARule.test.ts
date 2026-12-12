@@ -1,6 +1,6 @@
 // The answer the tutor could not give.
 //
-// Asked "my player falls off the edges of the map", it wrote a ring of
+// Asked "my player falls off the edges of the scene", it wrote a ring of
 // thirty-seven Ground tiles — a correct answer, and the only one available to
 // it, because the context listed the rules the project HAD and `Boundaries` was
 // not among them. The better answer is one import and two rows.
@@ -11,7 +11,7 @@
 // for any type nothing defines, so a project with one missing rule still opens
 // instead of dying whole. The offer would have been accepted, the file written,
 // and the trait would have done NOTHING. The player would still fall off the
-// map, with an accepted change in the transcript saying otherwise.
+// scene, with an accepted change in the transcript saying otherwise.
 //
 // So the import is not a way past the check. It is what makes the answer true.
 
@@ -79,7 +79,7 @@ describe('the shelf the tutor is shown', () => {
     )!;
 
     expect(said).toContain('**Boundaries**');
-    expect(said).toContain('Stays in the Map');
+    expect(said).toContain('Stays in the Scene');
     expect(said).toContain('Stays Across, Stays Down');
   });
 

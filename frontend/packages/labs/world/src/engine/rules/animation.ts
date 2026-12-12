@@ -147,7 +147,7 @@ export const AnimationProperty = AppearanceTrait.addProperty(
 // Per-actor runtime state, written by the step. Internal to the rule, but stored
 // as properties so they live in the actor's one state store (and snapshots).
 // `readonly` marks them step-owned: not learner inputs, so world-authoring tools
-// (the map editor) skip them.
+// (the scene editor) skip them.
 export const FrameProperty = AppearanceTrait.addProperty(
   APPEARANCE.frame,
   'number',
@@ -277,7 +277,7 @@ export const FrameChangedEvent = rule.addEvent('frameChanged', {
  * FITTED TO A TILE ON THE WAY IN, which is the whole of how that change is
  * made (specs/ACTOR_SIZE.md). The property holds world units rather than the
  * picture's own pixels, so every reader of it — the collision box, "Stays in
- * the Map", `outsideMapAt` — is right without being touched, and cannot drift
+ * the Scene", `outsideSceneAt` — is right without being touched, and cannot drift
  * from what is drawn. The drawing side applies the same factor to the texture
  * (`World.renderSnapshot`).
  *

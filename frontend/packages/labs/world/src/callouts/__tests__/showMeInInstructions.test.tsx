@@ -25,7 +25,7 @@ describe('a Show me link', () => {
     rendered(LESSONS['motion/gravity'].instructions, onActivate);
 
     fireEvent.click(screen.getByText('Enhance Ground…'));
-    expect(onActivate).toHaveBeenLastCalledWith('map.enhance:Ground');
+    expect(onActivate).toHaveBeenLastCalledWith('scene.enhance:Ground');
 
     fireEvent.click(screen.getByText(/stops falling/));
     // The `@Hero` says which file's toolbox, and survives as written.

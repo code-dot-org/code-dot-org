@@ -16,17 +16,17 @@ import {
 } from '@code-dot-org/blockly';
 
 import {actorDataOf, type ActorEffect} from '../actors/actorData';
-import type {WorldLayerDoc} from '../mapEditor/mapModel';
 import {ruleBodySheet} from '../rules/ruleBodies';
 import {isRuleData} from '../rules/ruleData';
 import {projectRef} from '../runtime/fileIds';
 import {TILE_SIZE} from '../runtime/viewport';
+import type {WorldLayerDoc} from '../sceneEditor/sceneModel';
 
 import {actorSheet, type ActorPiece} from './actorSheet';
 import {
   assembleActorModule,
-  assembleMainMap,
-  assembleMapModule,
+  assembleMainScene,
+  assembleSceneModule,
   assembleWorldModule,
   type GeneratedBlock,
 } from './assembleActorModule';
@@ -98,28 +98,28 @@ import {markCode} from './workspaceRoots';
 // The mounted workspace stays, and stays empty: it is what registers the blocks
 // and hands back the generator, and an empty injected workspace costs nothing.
 
-/** What a `.map` file holds that the generator reads (specs/MAP_FIRST.md). */
-interface MapSource {
+/** What a `.scene` file holds that the generator reads (specs/SCENE_FIRST.md). */
+interface SceneSource {
   actors?: Array<{
     id?: string;
     type?: string;
     blocks?: object;
-    /** A Viewport's camera, set up in the map editor (`placementCameras`). */
+    /** A Viewport's camera, set up in the scene editor (`placementCameras`). */
     camera?: PlacementCamera;
-    /** Effects on this one instance, set in the map editor. */
+    /** Effects on this one instance, set in the scene editor. */
     effects?: ActorEffect[];
   }>;
   blocks?: object;
-  /** The page's own effects: the world's for a map, the screen's for one. */
+  /** The page's own effects: the world's for a scene, the screen's for one. */
   effects?: ActorEffect[];
-  /** A map's effects on each of the World's layers (WORLD_LAYERS_PLAN.md). */
+  /** A scene's effects on each of the World's layers (WORLD_LAYERS_PLAN.md). */
   layers?: Array<{id?: string; effects?: ActorEffect[]}>;
 }
 
 /** A workspace generated: its top blocks' code, keyed by the entry's id. */
 type GeneratedWorkspaces = {
   placements: Array<{id: string; blocks: GeneratedBlock[]}>;
-  mapLevel: GeneratedBlock[];
+  sceneLevel: GeneratedBlock[];
   /** The imports and variables every workspace here needed, merged. */
   definitions: Record<string, string>;
 };
@@ -127,7 +127,7 @@ type GeneratedWorkspaces = {
 /**
  * What the file is when its workspaces are taken out of it — and, for a
  * placement, its stored camera, which is generated as code beside its
- * workspace and is nothing the running map reads as data.
+ * workspace and is nothing the running scene reads as data.
  */
 const withoutBlocks = <T extends {blocks?: object}>(
   held: T,
@@ -140,23 +140,23 @@ const withoutBlocks = <T extends {blocks?: object}>(
 };
 
 /**
- * Generate a map's workspaces — the map's own, then one per placement that
+ * Generate a scene's workspaces — the scene's own, then one per placement that
  * has one — into the same headless workspace in turn.
  *
  * `init` empties the generator's import definitions, so they are gathered
  * after each workspace and handed back for the caller to merge before the
  * one `finish`; Blockly's own `variables` entry is keyed per workspace so
  * one loop's variable does not erase another's. `__ruleModule` is the
- * owning module's path, so an `emit` of the map's own event names the local
- * const rather than importing the module into itself; `__mapModule` tells
- * `define event` to write that const (specs/MAP_SCRIPTS_PLAN.md). The
+ * owning module's path, so an `emit` of the scene's own event names the local
+ * const rather than importing the module into itself; `__sceneModule` tells
+ * `define event` to write that const (specs/SCENE_SCRIPTS_PLAN.md). The
  * dropdown of placements is set first, since Blockly rejects a stored value
  * its options do not hold.
  */
 function generateWorkspaces(
   generator: JavascriptGenerator,
   workspace: Blockly.Workspace,
-  source: MapSource,
+  source: SceneSource,
   modulePath: string,
   rootTypes: ReadonlySet<string>,
   /** Whose the file's own effects are: the world's, or the screen's. */
@@ -183,8 +183,8 @@ function generateWorkspaces(
     }
     generator.init(workspace);
     (generator as {__ruleModule?: string}).__ruleModule = modulePath;
-    (generator as {__mapModule?: string}).__mapModule = modulePath;
-    (generator as {__placement?: boolean}).__placement = key !== 'map';
+    (generator as {__sceneModule?: string}).__sceneModule = modulePath;
+    (generator as {__placement?: boolean}).__placement = key !== 'scene';
     const declared = camera
       ? [
           {
@@ -210,7 +210,7 @@ function generateWorkspaces(
     }
     return [...declared, ...generated];
   };
-  const mapLevel = generateOne(
+  const sceneLevel = generateOne(
     withPlacementEffectRows(
       source.blocks,
       source.effects,
@@ -218,7 +218,7 @@ function generateWorkspaces(
       // A screen has no layers.
       pageEffects === 'world' ? source.layers : undefined,
     ),
-    'map',
+    'scene',
   );
   // A placement's code, with its stored camera set up ahead of it.
   const placements = (source.actors ?? []).flatMap(entry => {
@@ -230,10 +230,10 @@ function generateWorkspaces(
       ? [{id: entry.id, blocks: generateOne(state, entry.id, entry.camera)}]
       : [];
   });
-  (generator as {__mapModule?: string}).__mapModule = undefined;
+  (generator as {__sceneModule?: string}).__sceneModule = undefined;
   (generator as {__placement?: boolean}).__placement = undefined;
   (generator as {__ruleModule?: string}).__ruleModule = undefined;
-  return {placements, mapLevel, definitions};
+  return {placements, sceneLevel, definitions};
 }
 
 /**
@@ -287,25 +287,25 @@ const mergeDefinitions = (
 };
 
 /**
- * Generate a `.map` file's module: one `finish` for the whole file, over the
- * workspaces it holds (specs/MAP_FIRST.md, "What it compiles to").
+ * Generate a `.scene` file's module: one `finish` for the whole file, over the
+ * workspaces it holds (specs/SCENE_FIRST.md, "What it compiles to").
  */
-function generateMap(
+function generateScene(
   generator: JavascriptGenerator,
   workspace: Blockly.Workspace,
   contents: string,
   path: string,
   rootTypes: ReadonlySet<string>,
 ): string {
-  const modulePath = path.replace(/\.(map|screen)$/, '');
-  const source = (contents.trim() ? JSON.parse(contents) : {}) as MapSource;
-  const {placements, mapLevel, definitions} = generateWorkspaces(
+  const modulePath = path.replace(/\.(scene|screen)$/, '');
+  const source = (contents.trim() ? JSON.parse(contents) : {}) as SceneSource;
+  const {placements, sceneLevel, definitions} = generateWorkspaces(
     generator,
     workspace,
     source,
     modulePath,
     rootTypes,
-    // A map's own effects are the world's while it is loaded; a screen's,
+    // A scene's own effects are the world's while it is loaded; a screen's,
     // the screen's.
     path.endsWith('.screen') ? 'screen' : 'world',
   );
@@ -314,11 +314,11 @@ function generateMap(
   generator.init(workspace);
   mergeDefinitions(generator, definitions);
   // The engine's own names — `WorldLab.CreatedEvent`, `new WorldLab.Vector` —
-  // which an actor file has from its `define actor` and a map has from no
+  // which an actor file has from its `define actor` and a scene has from no
   // block at all. Left out, the module compiled and threw as it loaded in
   // the browser; the test compiler hands every module `WorldLab` and could
   // not see it.
-  const code = [...mapLevel, ...placements.flatMap(each => each.blocks)];
+  const code = [...sceneLevel, ...placements.flatMap(each => each.blocks)];
   if (code.some(block => block.code.includes('WorldLab.'))) {
     mergeDefinitions(generator, {
       world_lab: `import * as WorldLab from 'world-lab';`,
@@ -331,9 +331,9 @@ function generateMap(
     ? parseScreenOwnMeta(modulePath, contents)
     : undefined;
   return generator.finish(
-    assembleMapModule(
+    assembleSceneModule(
       {...data, actors},
-      mapLevel,
+      sceneLevel,
       placements,
       own ? screenModuleDeclarations(own) : undefined,
     ),
@@ -341,14 +341,14 @@ function generateMap(
 }
 
 /**
- * The load of the map a game is — the Main Screen itself — with a `define`
+ * The load of the scene a game is — the Main Screen itself — with a `define`
  * for each kind it places, and the imports its placements' code needed.
- * Nothing for a map that places nothing.
+ * Nothing for a scene that places nothing.
  */
 function generateLoad(
   generator: JavascriptGenerator,
   workspace: Blockly.Workspace,
-  source: MapSource,
+  source: SceneSource,
   modulePath: string,
   rootTypes: ReadonlySet<string>,
 ): {code: string; definitions: Record<string, string>} | undefined {
@@ -362,9 +362,9 @@ function generateLoad(
     modulePath,
     rootTypes,
   );
-  // The kinds the map places, each imported and defined so `loadMap` can
-  // make them — what the `load map` block does for a `.map` from the
-  // registry, done here from the map itself.
+  // The kinds the scene places, each imported and defined so `loadScene` can
+  // make them — what the `load scene` block does for a `.scene` from the
+  // registry, done here from the scene itself.
   const kinds = [
     ...new Set(source.actors.flatMap(a => (a.type ? [a.type] : []))),
   ];
@@ -376,7 +376,7 @@ function generateLoad(
     .join('');
   const actors = source.actors.map(withoutBlocks);
   return {
-    code: assembleMainMap(
+    code: assembleMainScene(
       {...withoutBlocks(source), actors},
       placements,
       defines,
@@ -386,7 +386,7 @@ function generateLoad(
   };
 }
 
-/** The keys of a screen that are compiled into code, not loaded as its map. */
+/** The keys of a screen that are compiled into code, not loaded as its scene. */
 const SCREEN_KEYS: ReadonlySet<string> = new Set([
   'name',
   'properties',
@@ -400,11 +400,11 @@ const SCREEN_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The Main Screen's module (specs/SCREEN_MAP_PLAN.md, step 4): the game,
+ * The Main Screen's module (specs/SCREEN_SCENE_PLAN.md, step 4): the game,
  * from the screen's data.
  *
- * The screen is the map the game is, so its placements are loaded as a
- * world's main map is; its game-wide values and events are declared from
+ * The screen is the scene the game is, so its placements are loaded as a
+ * world's main scene is; its game-wide values and events are declared from
  * its data (`screenOwnMeta`); its theme is a call, and its background color
  * and rule settings are `set` rows (`screenSetupRows`); and its own
  * workspace holds the hats (`assembleWorldModule`).
@@ -596,16 +596,16 @@ function generateMainScreen(
 ): string {
   const modulePath = path.replace(/\.screen$/, '');
   const data = (parseScreenData(contents) ?? {}) as ScreenData &
-    MapSource &
+    SceneSource &
     Record<string, unknown>;
-  // What the engine loads is the map alone: the game-wide keys are compiled
+  // What the engine loads is the scene alone: the game-wide keys are compiled
   // into code below, and the theme is the game's base rather than the
-  // screen's override, as a world's main map has none of its own.
-  const map = Object.fromEntries(
+  // screen's override, as a world's main scene has none of its own.
+  const scene = Object.fromEntries(
     Object.entries(data).filter(([key]) => !SCREEN_KEYS.has(key)),
-  ) as MapSource & Parameters<typeof screenSize>[0];
+  ) as SceneSource & Parameters<typeof screenSize>[0];
   const {name, blocks} = data as {name?: unknown; blocks?: object};
-  const load = generateLoad(generator, workspace, map, modulePath, rootTypes);
+  const load = generateLoad(generator, workspace, scene, modulePath, rootTypes);
 
   workspace.clear();
   // No root says this is the game's code; its placements' code, generated
@@ -661,12 +661,12 @@ function generateMainScreen(
     hoisted: worldLayerDeclarations(data.worldLayers),
     own: own ? worldOwnPropertyDeclarations(own) : '',
     screenBackground: screenBackgroundOf(contents),
-    // The World's map before the screen's placements, so a camera the
+    // The World's scene before the screen's placements, so a camera the
     // screen aims at `any ⟨Player⟩` finds the Player (specs/ONE_WORLD_PLAN.md).
-    mainMap:
-      screenSize(map) +
-      (typeof data.worldMap === 'string' && data.worldMap
-        ? `world.loadWorldMap(${str(data.worldMap)});\n`
+    mainScene:
+      screenSize(scene) +
+      (typeof data.worldScene === 'string' && data.worldScene
+        ? `world.loadWorldScene(${str(data.worldScene)});\n`
         : '') +
       (load?.code ?? ''),
   });
@@ -711,7 +711,7 @@ const worldLayerDeclarations = (layers: unknown): string[] =>
  * `TILE_SIZE` pixels whatever the screen's own grid is. Nothing for a
  * screen that states no size, which takes the engine's.
  */
-const screenSize = (map: {
+const screenSize = (scene: {
   size?: {width?: unknown; height?: unknown};
   tile?: {width?: unknown; height?: unknown};
 }): string => {
@@ -722,8 +722,8 @@ const screenSize = (map: {
       ? (count * each) / TILE_SIZE
       : undefined;
   };
-  const columns = extent(map.size?.width, map.tile?.width);
-  const rows = extent(map.size?.height, map.tile?.height);
+  const columns = extent(scene.size?.width, scene.tile?.width);
+  const rows = extent(scene.size?.height, scene.tile?.height);
   return columns !== undefined && rows !== undefined
     ? `world.setViewSize(${columns}, ${rows});\n` +
         `world.setScreenSize(${columns}, ${rows});\n`
@@ -863,12 +863,12 @@ export const BlocklyGenerator = forwardRef<
         // (`markCode`); the Main Screen marks its own (`generateMainScreen`).
         markCode(workspace, fileKindOf(path) === 'rule' ? 'rule' : undefined);
         generator.addReservedWords(
-          'actor,camera,world,eventValue,delta,map,placed,mapData',
+          'actor,camera,world,eventValue,delta,scene,placed,sceneData',
         );
-        // A `.map` is several workspaces in one JSON document, each generated
+        // A `.scene` is several workspaces in one JSON document, each generated
         // in turn there; everything else is one workspace and one shape.
         // The Main Screen is the game, compiled from its data; any other
-        // screen is a map the game loads.
+        // screen is a scene the game loads.
         if (path === `${MAIN_SCREEN_PATH}.screen`) {
           return generateMainScreen(
             generator,
@@ -879,8 +879,8 @@ export const BlocklyGenerator = forwardRef<
             worldEventsRef.current,
           );
         }
-        if (fileKindOf(path) === 'map' || fileKindOf(path) === 'screen') {
-          return generateMap(
+        if (fileKindOf(path) === 'scene' || fileKindOf(path) === 'screen') {
+          return generateScene(
             generator,
             workspace,
             contents,

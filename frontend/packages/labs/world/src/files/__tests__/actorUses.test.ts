@@ -24,7 +24,7 @@ const file = (
 const project = (): MultiFileSource => ({
   folders: {
     actors: {id: 'actors', name: 'actors', parentId: '0', open: true},
-    maps: {id: 'maps', name: 'maps', parentId: '0', open: true},
+    scenes: {id: 'scenes', name: 'scenes', parentId: '0', open: true},
     screens: {id: 'screens', name: 'screens', parentId: '0', open: true},
   },
   files: {
@@ -40,8 +40,8 @@ const project = (): MultiFileSource => ({
       // Prose that says the id is not a reference.
       blocks: {blocks: [{type: 'text', fields: {TEXT: 'player'}}]},
     }),
-    level: file('level', 'level.map', 'maps', {
-      type: 'map',
+    level: file('level', 'level.scene', 'scenes', {
+      type: 'scene',
       actors: [
         {id: 'Player', type: 'player'},
         {
@@ -57,7 +57,7 @@ const project = (): MultiFileSource => ({
     }),
     viewport: file('viewport', 'viewport.actor', 'actors', {}),
     main: file('main', 'main.screen', 'screens', {
-      type: 'map',
+      type: 'scene',
       actors: [{id: 'game', type: 'viewport'}],
     }),
   },
@@ -65,7 +65,7 @@ const project = (): MultiFileSource => ({
 });
 
 describe('where an actor is used', () => {
-  it('is the maps that place it, and the other code that names it', () => {
+  it('is the scenes that place it, and the other code that names it', () => {
     expect(actorUses(project(), 'actors/player')).toEqual({
       placedIn: ['level'],
       // Not its own file, and not the prose.
@@ -81,7 +81,7 @@ describe('where an actor is used', () => {
   });
 });
 
-describe('an actor taken off the maps', () => {
+describe('an actor taken off the scenes', () => {
   it('leaves every other placement where it was', () => {
     const next = withoutPlacementsOf(project(), 'actors/player');
     const level = JSON.parse(next.files.level.contents) as {

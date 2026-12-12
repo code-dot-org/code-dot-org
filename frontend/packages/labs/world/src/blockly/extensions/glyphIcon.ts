@@ -53,7 +53,7 @@
  *
  * EXPORTED because the progression map draws its own glyphs (the check and the
  * padlock on a tile) and needs the same list. Two copies of it is what let the
- * map keep working while the block buttons went blank.
+ * scene keep working while the block buttons went blank.
  */
 export const ICON_FAMILY = [
   '"Font Awesome 7 Pro"',

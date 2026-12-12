@@ -29,7 +29,7 @@ const isKind = (actor: Actor, kind: string): boolean =>
  * A named property's value on one actor, or nothing if it has no such property.
  *
  * Every property the actor carries: the ones its traits declare, and the ones
- * its own file declares, which belong to no trait — the same two places the map
+ * its own file declares, which belong to no trait — the same two places the scene
  * editor's inspector looks. Nothing rather than a throw when there is no match:
  * an actor without the property is a project that has not done the lesson, and
  * that is a check's answer rather than its error.
@@ -138,7 +138,7 @@ export function readProbe(world: World, probe: Probe): unknown {
           }));
     }
     case 'worldProperty':
-      // The same map a hot-reload compares against (`WorldSnapshot.world`),
+      // The same scene a hot-reload compares against (`WorldSnapshot.world`),
       // keyed the same way: `${ruleId}.${propId}`.
       return world.snapshot().world[probe.path];
   }

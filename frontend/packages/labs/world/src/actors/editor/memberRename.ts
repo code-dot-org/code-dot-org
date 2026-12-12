@@ -16,7 +16,7 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
-import {mapWorkspaces, WORKSPACE_FILE} from '../../blockly/rewriteWorkspaces';
+import {sceneWorkspaces, WORKSPACE_FILE} from '../../blockly/rewriteWorkspaces';
 import {designedName, pascal} from '../../blockly/ruleMeta';
 import {pathSlug} from '../../blockly/ruleRegistry';
 import {resolveRuleContents} from '../../rules/ruleReference';
@@ -130,7 +130,7 @@ export function renameMember(
     return source;
   }
   const hat = toTypes[0];
-  return mapWorkspaces(source, contents => {
+  return sceneWorkspaces(source, contents => {
     let parsed: unknown;
     try {
       parsed = JSON.parse(contents);
@@ -162,14 +162,14 @@ export function renameMember(
 
 /**
  * The workspaces a file holds, each with variables of its own: an actor's
- * under `blocks`, and a map's or a screen's under `blocks` and on each
+ * under `blocks`, and a scene's or a screen's under `blocks` and on each
  * placement.
  */
 function workspacesIn(parsed: unknown): Node[] {
   if (isActorData(parsed)) {
     return isNode(parsed.blocks) ? [parsed.blocks] : [];
   }
-  if (isNode(parsed) && parsed.type === 'map') {
+  if (isNode(parsed) && parsed.type === 'scene') {
     const placements = Array.isArray(parsed.actors) ? parsed.actors : [];
     return [parsed, ...placements]
       .map(one => (isNode(one) ? one.blocks : undefined))

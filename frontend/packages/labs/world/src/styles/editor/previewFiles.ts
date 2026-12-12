@@ -1,7 +1,7 @@
 // A project, invented, so that a theme can be seen before it is used.
 //
 // THE PREVIEW DRAWS THE REAL CONTROLS. Not a mock-up of a button: the stock
-// Button's own `.actor` file, read by the same reader that makes the map
+// Button's own `.actor` file, read by the same reader that makes the scene
 // editor's stills, painted by the same painter that makes the game's
 // textures. A theme that looks right here looks right in the game, because
 // the only thing that differs is which canvas it lands on.
@@ -49,7 +49,7 @@ export function previewFiles(theme: string): Files {
     ),
     [`${THEME_PATH}.style`]: theme,
     [`${MAIN_SCREEN_PATH}.screen`]: JSON.stringify({
-      type: 'map',
+      type: 'scene',
       name: 'Preview',
       actors: [],
       theme: THEME_PATH,

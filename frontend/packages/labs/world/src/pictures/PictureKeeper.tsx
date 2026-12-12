@@ -1,4 +1,4 @@
-// Keeps every actor's, map's and screen's picture current in the project
+// Keeps every actor's, scene's and screen's picture current in the project
 // (specs/THUMBNAIL_CACHE_PLAN.md).
 //
 // On load, the kept pictures are shown as they are. Once the world has
@@ -41,8 +41,8 @@ import {
 /** How long the project must be still before pictures are drawn. */
 const STILL_MS = 3000;
 
-/** What has a picture: an actor, a map, a screen. */
-const OWNER = /^(actors\/.*\.actor|maps\/.*\.map|screens\/.*\.screen)$/;
+/** What has a picture: an actor, a scene, a screen. */
+const OWNER = /^(actors\/.*\.actor|scenes\/.*\.scene|screens\/.*\.screen)$/;
 
 /** A picture to keep: whose, and what it shows. */
 interface Fresh {

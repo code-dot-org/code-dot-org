@@ -5,10 +5,10 @@ Status: BUILT (Oct 2026).
 ## What was there
 
 One built-in drawer, **World**, held sixty-three blocks: the world's own
-definition and properties, loading maps and Viewports, layers, cameras,
-tweens, the map and view sizes, the clock, pausing, saving, typing without a
+definition and properties, loading scenes and Viewports, layers, cameras,
+tweens, the scene and view sizes, the clock, pausing, saving, typing without a
 keyboard, world effects, and the background and foreground slots with their
-effects. Beside it, **Map** held the five blocks a map is written with.
+effects. Beside it, **Scene** held the five blocks a scene is written with.
 
 A learner looking for `set background` read past cameras, layers, tweens and
 saving to find it, and a level that wanted to leave cameras out of the
@@ -19,14 +19,14 @@ name is a drawer (`levelData.hiddenToolboxCategories`).
 
 The two drawers are six, each named for its topic:
 
-| Drawer          | Holds                                                                                                                                                 |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **World**       | `define world`, its properties and events, theme, map and view size, adding and removing actors, pausing, tweens, typing, world effects, `any ⟨kind⟩` |
-| **Map**         | loading and unloading maps, into a Viewport too; and in a map's own workspaces, the blocks a map is written with                                      |
-| **Cameras**     | defining, using, moving and naming cameras; camera traits; `this camera`                                                                              |
-| **Backgrounds** | each layer's background, the colour behind everything, their effects; layers, their depth and layer effects                                           |
-| **Memory**      | saving, recalling and forgetting what the world remembers, and records                                                                                |
-| **Clock**       | how long the game has run, and what time it is out there                                                                                              |
+| Drawer          | Holds                                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **World**       | `define world`, its properties and events, theme, scene and view size, adding and removing actors, pausing, tweens, typing, world effects, `any ⟨kind⟩` |
+| **Scene**       | loading and unloading scenes, into a Viewport too; and in a scene's own workspaces, the blocks a scene is written with                                  |
+| **Cameras**     | defining, using, moving and naming cameras; camera traits; `this camera`                                                                                |
+| **Backgrounds** | each layer's background, the colour behind everything, their effects; layers, their depth and layer effects                                             |
+| **Memory**      | saving, recalling and forgetting what the world remembers, and records                                                                                  |
+| **Clock**       | how long the game has run, and what time it is out there                                                                                                |
 
 Every block is in exactly one of them, the same sixty-eight as before.
 
@@ -43,11 +43,11 @@ lesson shows none of its blocks, as it showed none of the three in Space.
   (a level's hidden categories, the open file's drawer being lifted to the
   top), and the stock library has rules called **Time** and **Camera**. So
   the clock is **Clock** and the cameras are **Cameras**.
-- **Loading a map is the Map drawer's**, not the World's. In a world file
-  Map shows only the loading blocks, since `ROOT_HOMES` keeps a map's own
-  blocks to a map's workspaces; in a map file it shows both halves.
+- **Loading a scene is the Scene drawer's**, not the World's. In a world file
+  Scene shows only the loading blocks, since `ROOT_HOMES` keeps a scene's own
+  blocks to a scene's workspaces; in a scene file it shows both halves.
 - **`add actor` stays in World**, beside `remove actor`: it places one
-  actor, where loading a map places many.
+  actor, where loading a scene places many.
 - **Layers live with Backgrounds.** A layer is what a background belongs
   to; somebody looking for one finds the layer blocks beside it.
 - **Foregrounds are gone** since this split (specs/LAYERS_PLAN.md,

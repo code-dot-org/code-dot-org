@@ -1,60 +1,60 @@
 # Plan: Viewport
 
 The viewport of the World, by default, needs to be sensible for beginners.
-Therefore, the viewport should default to the size of the map. And the basic
-map size is something small, similar to original Sprite Lab, of around 10x10
+Therefore, the viewport should default to the size of the scene. And the basic
+scene size is something small, similar to original Sprite Lab, of around 10x10
 tiles. This sets the viewport to be a square and to be showing all 10x10 of
 those tiles.
 
-To grow literally out of this box, the map can be resized. Maps should be able
+To grow literally out of this box, the scene can be resized. Scenes should be able
 to contain more or less any reasonable dimension of tiles and within that any
-amount of actors. When the map is larger, the viewport stays the same. There
-are two possible strategies for dealing with a map that is not the same size as
+amount of actors. When the scene is larger, the viewport stays the same. There
+are two possible strategies for dealing with a scene that is not the same size as
 the viewport:
 
-1. Render only the original dimensions of the map within the viewport.
-2. Scale the map size such that it is contained within the viewport.
+1. Render only the original dimensions of the scene within the viewport.
+2. Scale the scene size such that it is contained within the viewport.
 
-For the first option, the parts of the map that overflow the viewport are
-simply not visible. For the second option, the entire map is always scaled to
+For the first option, the parts of the scene that overflow the viewport are
+simply not visible. For the second option, the entire scene is always scaled to
 fit within the default viewport, though the size of the tiles might be shrunk
-down such that the map fits. The units, in either case, remain the same. The
+down such that the scene fits. The units, in either case, remain the same. The
 viewport camera itself is what is effectively scaling. So, jumping, positioning,
 etc, are all the same behavior regardless of how large actors are on the screen.
 
 WE DO THE FIRST OPTION. This is a correction: the paragraph that stood here
 chose the second, and the second was never built. The driver has never scaled
 anything — it sets no zoom and no scroll, so the viewport is a fixed 320x320
-window onto world space and a 40x40 map shows its top-left corner. What follows
+window onto world space and a 40x40 scene shows its top-left corner. What follows
 records the decision that the code was already making.
 
-Three things argue for it, and they only became clear once maps could actually
+Three things argue for it, and they only became clear once scenes could actually
 be resized:
 
-- Scale-to-fit degrades to illegibility. A 40x40 map draws every actor at a
-  sixteenth of its size. The map is technically all visible and practically
+- Scale-to-fit degrades to illegibility. A 40x40 scene draws every actor at a
+  sixteenth of its size. The scene is technically all visible and practically
   unreadable, which is a worse failure than an honest edge — it looks like the
-  game is broken rather than like the map is bigger than the screen.
+  game is broken rather than like the scene is bigger than the screen.
 - The band it would serve is one step from a camera. Beginners never enter it:
-  their map size controls are hidden (below), so they are pinned to 10x10 and
-  see everything at 1:1. The only people who meet a map bigger than the viewport
+  their scene size controls are hidden (below), so they are pinned to 10x10 and
+  see everything at 1:1. The only people who meet a scene bigger than the viewport
   are people who went looking for one, and the thing they want next is a camera.
-- Resizing a map was scoped to the map EDITOR (see the width/height controls and
+- Resizing a scene was scoped to the scene EDITOR (see the width/height controls and
   the dashed viewport rectangle they draw). Scale-to-fit would have been a
   second, invisible answer to the same question the editor already answers
   visibly.
 
-So a map bigger than the viewport shows as much as fits, and the camera is how
-you see the rest. The map editor draws the viewport as a dashed rectangle over
-any map that is larger, which is the editor saying exactly this.
+So a scene bigger than the viewport shows as much as fits, and the camera is how
+you see the rest. The scene editor draws the viewport as a dashed rectangle over
+any scene that is larger, which is the editor saying exactly this.
 
-### Fit, which is a LAYER's business and not the map's
+### Fit, which is a LAYER's business and not the scene's
 
 (Superseded: `fit` is gone (specs/ONE_WORLD_PLAN.md, step 7). What must
 ignore the camera is on a screen, and a layer at parallax `(0, 0)` stays put
 and still zooms with the camera. What follows is the design as it was.)
 
-`fit` survives this correction, because it was never about scaling the map. It
+`fit` survives this correction, because it was never about scaling the scene. It
 is one of the two ways a LAYER responds to the camera drawing it:
 
 - **camera-driven**, with a parallax factor (see Layers);
@@ -62,8 +62,8 @@ is one of the two ways a LAYER responds to the camera drawing it:
 
 That is what an interface layer is, and it is why one is not a special kind of
 object. There is no separate screen-space coordinate system anywhere: a HUD is a
-map in a layer, and what makes it a HUD is that its layer does not consult the
-camera. A HUD map with the viewport's own dimensions therefore sits 1:1 and
+scene in a layer, and what makes it a HUD is that its layer does not consult the
+camera. A HUD scene with the viewport's own dimensions therefore sits 1:1 and
 never scrolls, which is screen space, arrived at by the general rule rather than
 beside it.
 
@@ -74,30 +74,30 @@ when the player zooms out is not a HUD.
 
 Two things follow, both for later:
 
-- The map editor should offer to resize a map to the viewport, so conforming is
+- The scene editor should offer to resize a scene to the viewport, so conforming is
   one click rather than arithmetic.
-- There may eventually be a distinct interface-editing mode in the map editor,
-  presenting the map as the screen it will become. That is a VIEW, not a format:
-  a HUD map is an ordinary map, and what makes it a HUD is the layer it is
+- There may eventually be a distinct interface-editing mode in the scene editor,
+  presenting the scene as the screen it will become. That is a VIEW, not a format:
+  a HUD scene is an ordinary scene, and what makes it a HUD is the layer it is
   loaded into. Nothing about the editing mode belongs in the file.
 
 ### Beginners
 
-A map bigger than the viewport shows only part of itself, and a beginner has no
+A scene bigger than the viewport shows only part of itself, and a beginner has no
 camera with which to move it. This is handled by not giving them the rope: the
-map editor's width and height controls are hidden for beginners, or the map
+scene editor's width and height controls are hidden for beginners, or the scene
 editor is hidden entirely, which pins them to the 10x10 default and to seeing
 all of it at 1:1. The same lever the toolbox already uses for categories
 (`levelData`, `toolboxFilter`).
 
-The whole progression falls out of that: resize the map, discover the edge, want
+The whole progression falls out of that: resize the scene, discover the edge, want
 a camera. The edge is the thing that teaches what a camera is FOR, which is a
 better introduction than a scale factor silently shrinking everything.
 
 ## Cameras
 
-The next strategy for dealing with large maps is to introduce an optional Camera
-object. The Camera can define what part of the map is visible within the
+The next strategy for dealing with large scenes is to introduce an optional Camera
+object. The Camera can define what part of the scene is visible within the
 viewport and how it is scaled, rotated, etc. Effects can also be applied on the
 Camera like any other object. When effects are applied, the effect is applied on
 the rendered content the Camera is capturing as it is displayed on the screen.
@@ -116,37 +116,37 @@ that lens's output sees it. Pointing a viewport at a different Camera swaps its
 effects along with its view, which is the intuitive reading of "show me the
 security camera".
 
-An effect on the WORLD is an effect on the map, not on the screen (see the
+An effect on the WORLD is an effect on the scene, not on the screen (see the
 scopes below). The two would look alike with one viewport showing the whole
-map — a fact worth stating so that neither is later folded into the other.
+scene — a fact worth stating so that neither is later folded into the other.
 They separate as soon as there are two: a global flash is the world's, and
 blurring one half of a split screen because that player was poisoned is that
 half's Camera.
 
 Three scopes, each filtering a different picture:
 
-- **World**: the map, in the map's own coordinates, so a ripple stays put
-  on the map as the camera moves and scales; the effect's UV is a place on
-  the map, from its corner, whether or not that corner is on screen. Built:
+- **World**: the scene, in the scene's own coordinates, so a ripple stays put
+  on the scene as the camera moves and scales; the effect's UV is a place on
+  the scene, from its corner, whether or not that corner is on screen. Built:
   `add effect … to the world` is a filter on each Viewport camera onto the
   World (`PhaserBinding`, `sync`), or on the main camera when none is. The
   camera draws a margin past its Viewport, 16 world pixels or an effect's
-  `padding` if more, so a filter reading just off-screen finds the map there;
+  `padding` if more, so a filter reading just off-screen finds the scene there;
   the last filter crops it back off with negative padding. Each frame, every
-  filter is told the camera's window as a share of the map (`uFrame`,
-  `frameWorldEffects`) and the map's size as its resolution, so a pixel in a
+  filter is told the camera's window as a share of the scene (`uFrame`,
+  `frameWorldEffects`) and the scene's size as its resolution, so a pixel in a
   graph is a world pixel. A read converts the effect's UV through the frame of
   the texture it reads (the compiler pairs each texture with one: `uFrame` for
   the picture being filtered, none for a picture parameter, and a companion
   argument for a function's texture input), and the Edge setting applies at
-  the map's border, not the window's. Only the map near the view is drawn;
-  rendering the whole map to filter it was tried and dropped. Before this, a
+  the scene's border, not the window's. Only the scene near the view is drawn;
+  rendering the whole scene to filter it was tried and dropped. Before this, a
   world effect was on the main camera, which skips the World's actors when a
-  Viewport draws them, and showed nothing. The margin is part of the camera but not of a click: the engine maps the
+  Viewport draws them, and showed nothing. The margin is part of the camera but not of a click: the engine scenes the
   pointer through its own Viewport, not Phaser's camera
   (`World.mousePosition`). Checked in Flappy, whose camera follows the bird: a
   Vignette on the world dims a pipe the same near the screen's edge as near its
-  middle, as the map's long falloff says, where one on the screen would not.
+  middle, as the scene's long falloff says, where one on the screen would not.
 - **Viewport**: just that view on the screen, which is an effect on the
   Viewport actor: `add effect` on it, or on its kind. Built: the view is drawn
   by the Viewport's camera, not by the actor's group, so the driver takes a
@@ -165,25 +165,25 @@ the screen` and its remove (`World.addScreenEffect`). Phaser has no filter
   it, so a warp shows the seam. A pixel is a view pixel.
 
 The same effects are set in the editors, with one panel (`EffectsPanel`,
-`useEffectsPanel`): the Actor Editor's Effects tab, for a kind, and the map
+`useEffectsPanel`): the Actor Editor's Effects tab, for a kind, and the scene
 editor's inspector, for one placement. A placement's effects are data on it
 (`Placement.effects`, `ActorEffect` rows as an actor file holds them), and the
 compiler writes the ones switched on as `add effect` rows about that actor,
 run with the placement's own code after its kind's (`withPlacementEffectRows`).
 On a Viewport placement they are that Viewport's view effects. The editor's
 stage draws a placement by its kind's thumbnail and so does not show them; the
-game does. The page inspector has the same panel, under the World's or a map's
+game does. The page inspector has the same panel, under the World's or a scene's
 properties as World effects and under a screen's as Screen effects. They are
-the page's own (`MapDoc.effects`): a map's compile to `add effect … to the
+the page's own (`SceneDoc.effects`): a scene's compile to `add effect … to the
 world` rows in its script, run while it is loaded, and a screen's to
 `add effect … to the screen` rows, in its set-up for the Main Screen
-(`screenSetupRows`) or its script for another (`effectRows`). A map's
+(`screenSetupRows`) or its script for another (`effectRows`). A scene's
 effect set to Background only (`ActorEffect.background`) compiles to an
 `add effect … to the background` row instead: it filters the back layer's
-picture, the one the Map inspector's Background sets, and leaves the actors
+picture, the one the Scene inspector's Background sets, and leaves the actors
 alone. A screen has no layers, so its panel does not offer it. A layer's page
-has the same panel, for the map's effects on that layer alone
-(`MapLayerDoc.effects`, specs/WORLD_LAYERS_PLAN.md): each compiles to an
+has the same panel, for the scene's effects on that layer alone
+(`SceneLayerDoc.effects`, specs/WORLD_LAYERS_PLAN.md): each compiles to an
 `add effect … to this layer` row, or with Background only an `add effect … to
 the background` row, naming the layer by id in the row's extra state, which
 only the compiler writes.
@@ -197,9 +197,9 @@ Cameras are moved and oriented relative to other Actors by TRAITS, not by
 convenience methods on the Camera — see "How camera traits compose" below, which
 is what this section describes wanting and that section describes getting. For
 one, the Camera can be set to 'follow' an Actor. When that actor moves, the
-Camera moves to center that Actor in the view while confined by the map. So, if
-the Actor moves to the left-most part of the map, the Camera will orient itself
-such that it renders the left part of the map and is locked at that edge until
+Camera moves to center that Actor in the view while confined by the scene. So, if
+the Actor moves to the left-most part of the scene, the Camera will orient itself
+such that it renders the left part of the scene and is locked at that edge until
 the Actor moves sufficiently to the right.
 
 More interesting patterns are possible by taking further control over the
@@ -214,7 +214,7 @@ and the action seem more dynamic than a Camera that forcibly locks itself to
 always render the Actor at the center of the screen.
 
 Thus, Cameras are effectively also Actors that do not render in the World. They
-instead use their positioning to guide which part of the map the viewport is
+instead use their positioning to guide which part of the scene the viewport is
 rendering and how. You would add traits to Cameras in order to tell them how to
 follow a player or how to react. A useful trait is 'follows the player' which
 ensures that the position of the Camera is exactly centered on the player.
@@ -259,7 +259,7 @@ Three consequences to implement:
   list, so a level taken away leaves the camera pointed where it was. (This
   was first said of `clear world`, which is gone: a level is what a Viewport
   holds, and a Viewport's space has a camera of its own that starts over
-  with each map. specs/RETIREMENTS_PLAN.md.)
+  with each scene. specs/RETIREMENTS_PLAN.md.)
 
 One known and accepted gap: because a Camera's value is typed `Actor`, it can be
 pushed into an actor variable and thereby reach `for each actor`. The
@@ -386,13 +386,13 @@ looks reasonable until you try it:
 
 Five, none of which names another's step:
 
-| rule (trait)                              | moment    | what it does                                             |
-| ----------------------------------------- | --------- | -------------------------------------------------------- |
-| `Camera` (`Aimed`)                        | `view`    | moves the camera to its goal                             |
-| `Camera Follow` (`Follows`)               | `aim`     | puts the goal where an actor is                          |
-| `Camera Deadzone` (`Has a Deadzone`)      | `steady`  | holds the goal still while the target moves inside a box |
-| `Camera Ease` (`Eases`)                   | `smooth`  | travels part of the way to the goal, per frame time      |
-| `Camera Confined` (`Confined to the Map`) | `confine` | clamps the goal so the view stays in the map             |
+| rule (trait)                                | moment    | what it does                                             |
+| ------------------------------------------- | --------- | -------------------------------------------------------- |
+| `Camera` (`Aimed`)                          | `view`    | moves the camera to its goal                             |
+| `Camera Follow` (`Follows`)                 | `aim`     | puts the goal where an actor is                          |
+| `Camera Deadzone` (`Has a Deadzone`)        | `steady`  | holds the goal still while the target moves inside a box |
+| `Camera Ease` (`Eases`)                     | `smooth`  | travels part of the way to the goal, per frame time      |
+| `Camera Confined` (`Confined to the Scene`) | `confine` | clamps the goal so the view stays in the scene           |
 
 `Camera Follow` guards its read: an `actors` property starts EMPTY, and a value
 read of several takes the first, so a camera that has elected the trait and not
@@ -410,18 +410,18 @@ frame is the obvious form and eases twice as fast at 120fps as at 60. A power
 rather than a multiply because easing compounds — two frames at 120 have to land
 where one at 60 does.
 
-`Camera Confined` reads the bounds rather than restating them (`map size`,
+`Camera Confined` reads the bounds rather than restating them (`scene size`,
 `view size`). A camera's position is the middle of the view, so keeping it half
-a screen inside the map is what stops the view's EDGE at the map's edge. A rule
+a screen inside the scene is what stops the view's EDGE at the scene's edge. A rule
 that made a learner type the level's size would be wrong the moment they resized
-the map.
+the scene.
 
 ## Layers
 
 (Superseded in part: an interface is not a layer. Lives and a score are
 placements on a screen, which no camera moves, and `fit` is gone
 (specs/ONE_WORLD_PLAN.md). A layer is the World's, with a name and a
-parallax, and each map gives it a background and effects
+parallax, and each scene gives it a background and effects
 (specs/WORLD_LAYERS_PLAN.md). What follows is the design as it was.)
 
 The introduction of a Camera means that we may need to render the Camera output
@@ -431,7 +431,7 @@ the interface and not part of the game world.
 
 Therefore we need different coordinate systems. This is done through a process
 of defining 'layers'. In the World, we can `define layer do` and in that section
-place actors and load maps. A Layer is useful since it can have effects applied
+place actors and load scenes. A Layer is useful since it can have effects applied
 to it as well.
 
 A Layer does NOT own a Camera. Cameras are the World's (see above) and are
@@ -457,12 +457,12 @@ the thing that reads as broken.
 `fit` is what makes an interface layer work, and it is why one is not a special
 kind of object. Nothing SCALES a layer to anything — the viewport is a fixed
 window (see the correction above) — so a `fit` layer sits at 1:1 and never
-scrolls, which is screen space. A HUD map larger than the viewport shows only
-what fits, exactly as a game map does; making the HUD the viewport's size is the
-answer, and the map editor's resize-to-viewport is meant to make that one click.
+scrolls, which is screen space. A HUD scene larger than the viewport shows only
+what fits, exactly as a game scene does; making the HUD the viewport's size is the
+answer, and the scene editor's resize-to-viewport is meant to make that one click.
 
 A FACTOR OF `(0, 0)` IS NOT `fit`, and the difference arrives with the camera's
-zoom rather than with the map's size. A factor covers translation only, so a
+zoom rather than with the scene's size. A factor covers translation only, so a
 layer at zero still zooms when the camera does; `fit` does not consult the
 camera at all. A score that shrinks when the player zooms out is not a HUD. The
 two look identical for as long as no camera has a zoom, which is today. They are
@@ -471,7 +471,7 @@ and both are wanted.
 
 ### A layer's background and foreground
 
-(FOREGROUNDS RETIRED, Oct 2026: a layer has one image slot, its background. A foreground was the background of a layer one further forward by another name, so something in front of the actors is a layer above them, made in the map editor; specs/LAYERS_PLAN.md, "Foregrounds retired".)
+(FOREGROUNDS RETIRED, Oct 2026: a layer has one image slot, its background. A foreground was the background of a layer one further forward by another name, so something in front of the actors is a layer above them, made in the scene editor; specs/LAYERS_PLAN.md, "Foregrounds retired".)
 
 A Layer has a BACKGROUND image, drawn behind its actors, and a FOREGROUND image,
 drawn in front of them. Both are properties of the layer rather than objects in
@@ -569,12 +569,12 @@ They do not exist yet at all, so there is nothing to migrate.
 ### Which layer a thing is placed in
 
 Layers complicate the scene graph. Two blocks place things — `add actor` and
-`load map` — and each has to end up in some layer. (There were three:
-`create actor in map` is gone, its placements being the world's main map,
+`load scene` — and each has to end up in some layer. (There were three:
+`create actor in scene` is gone, its placements being the world's main scene,
 where a placement names its layer itself. specs/RETIREMENTS_PLAN.md.)
 
 (Superseded: `define layer` and `within layer` are gone, and a layer is the
-map's, made in the map editor, with each placement naming its own layer;
+scene's, made in the scene editor, with each placement naming its own layer;
 code places into the default layer. WORLD_AS_DATA_PLAN.md, step 8. What
 follows is the design as it was.)
 
@@ -586,9 +586,9 @@ define world "My World"
   define layer "Sky"        parallax 0.2   background <Clouds>
   define layer "Game"       parallax 1.0 do
     add actor <Player>
-    load map <Level 1>
+    load scene <Level 1>
   define layer "Interface"  fit do
-    load map <HUD>
+    load scene <HUD>
 ```
 
 Declaration order is depth: the Sky is drawn first and the Interface last. Depth
@@ -692,13 +692,13 @@ and `<actor> is in layer <layer name via dropdown>` query.
 ## Viewports
 
 AND NOW THE GAME IS IN ONE. A game is a Main Screen holding one Viewport the
-size of the screen, showing `maps/main.map`; the level's actors live in the
-Viewport's space and the screen is the root (specs/SCREEN_MAP_PLAN.md). The
+size of the screen, showing `scenes/main.scene`; the level's actors live in the
+Viewport's space and the screen is the root (specs/SCREEN_SCENE_PLAN.md). The
 "basic case" below — one implicit viewport — is what a world still is, and
 what a Main Screen is for an app, which holds no Viewport.
 
-PROPOSED DEPARTURE: specs/MAP_FIRST.md makes a Viewport a stock ACTOR placed
-on a world's main map, which CONTAINS the map it holds rather than selecting
+PROPOSED DEPARTURE: specs/SCENE_FIRST.md makes a Viewport a stock ACTOR placed
+on a world's main scene, which CONTAINS the scene it holds rather than selecting
 from the world's layers; a second view of the same contents is a Viewport
 that mirrors another. The three-way split below, and the camera and layer
 sections above, stand; the selection model in this section is what that
@@ -754,7 +754,7 @@ scrolls the score off the screen.
 
 ## Viewport size
 
-A Main Screen's size is the view's (specs/SCREEN_MAP_PLAN.md): its compiled
+A Main Screen's size is the view's (specs/SCREEN_SCENE_PLAN.md): its compiled
 module sets the view and the root's bounds to the screen's extent before
 anything loads, and the size is FIXED once the game runs. `World.setViewSize`
 throws after the first frame, and `set size of view`, the block a world once
@@ -766,8 +766,8 @@ still reads it.
 DEFERRED, and worth knowing why it is not the cheap one it looks like.
 `VIEWPORT_WIDTH` and `VIEWPORT_HEIGHT` are constants today, and `viewport.ts`
 exists precisely because they were once two constants that could disagree. A
-settable viewport turns them into state, which reaches `PhaserBinding`, the map
-editor's fit and border, `FieldMapPlacements` / `PlacementGrid` (whose grid is
+settable viewport turns them into state, which reaches `PhaserBinding`, the scene
+editor's fit and border, `FieldScenePlacements` / `PlacementGrid` (whose grid is
 hardcoded to `VIEWPORT_TILES`), the backdrop draw, and `sandbox/preview.html` —
 whose CSS is a hardcoded square (`min(100vw, 100vh)`) and is, per that same
 file, "the one place that has to be kept in step by hand".
@@ -788,7 +788,7 @@ Deferred with the rest, and the findings recorded so they are not rediscovered:
 - `PhaserBinding`'s game config sets no `pixelArt` and no `antialias`. Phaser
   defaults to `antialias: true`, so game textures filter LINEAR.
 - `sandbox/preview.html` sets no `image-rendering` on the game canvas.
-- Every EDITOR surface does — the map editor, animation editor, placement grid,
+- Every EDITOR surface does — the scene editor, animation editor, placement grid,
   appearance dialog and cell thumbnails all use `image-rendering: pixelated`,
   and the effect preview sets `antialias: false` outright.
 - `#game` is `width: min(100vw, 100vh); max-width: 800px` over a 320px native
@@ -797,7 +797,7 @@ Deferred with the rest, and the findings recorded so they are not rediscovered:
 
 Which means the running game is already softer than every editor that draws the
 same pixels — today, at 10x10, with no resizing involved. A learner draws crisp
-pixels and runs blurry ones. Map resizing does not cause this; it adds a second
+pixels and runs blurry ones. Scene resizing does not cause this; it adds a second
 fractional scale on top of it.
 
 Three sub-decisions for whoever picks this up:

@@ -1,0 +1,133 @@
+// The head of the scene editor's toolbar: the mode, then the Screen's or Scene's
+// name, drawn as a dropdown that opens the switcher, and beside it the
+// actions on it (SIMPLE_INTERFACE.md, "Screen/Scene Toolbar"; specs/SHELL_PLAN.md,
+// step 4 and "Modes").
+//
+// Rename, Clone and Delete are the file menus' own acts, asked for through
+// `files/fileActs`; the Main Screen can be renamed and not deleted, since a
+// project is run from it.
+
+import {Button, IconButton, ListItemText, Menu, MenuItem} from '@mui/material';
+import {useMemo, useState} from 'react';
+
+import {activateFile} from '@code-dot-org/codebridge';
+import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+
+import {requestFileAct} from '../files/fileActs';
+import {fileLabel} from '../files/fileLabel';
+import {useWorldSources} from '../files/useWorldSources';
+import {ModeSwitcher} from '../layout/ModeSwitcher';
+import {entryFileOf} from '../mainWorld';
+import {filePath} from '../runtime/projectFiles';
+
+import styles from './placeHeading.module.css';
+import {PlaceSwitcher, placesOf} from './PlaceSwitcher';
+
+export interface PlaceHeadingProps {
+  fileId: string;
+  isReadOnly: boolean;
+}
+
+export const PlaceHeading = ({fileId, isReadOnly}: PlaceHeadingProps) => {
+  const {currentSources, updateSources} = useWorldSources();
+  const source = currentSources.source;
+  const [switching, setSwitching] = useState(false);
+  const [actionsAt, setActionsAt] = useState<HTMLElement | null>(null);
+
+  const file = source.files[fileId];
+  const name = file ? fileLabel(file) : '';
+  // What it is, for the words its actions are labelled with. A world is
+  // what a Main Screen was.
+  const kind = file?.name.endsWith('.scene') ? 'Scene' : 'Screen';
+  // The entry is the one place a project cannot be without (`entryFileOf`).
+  const isEntry = useMemo(
+    () => filePath(source, fileId) === entryFileOf(),
+    [source, fileId],
+  );
+  // The switcher lists this one's kind only; the other is another mode.
+  const placeKind = kind === 'Scene' ? 'scenes' : 'screens';
+  const places = useMemo(
+    () => placesOf(source, placeKind),
+    [source, placeKind],
+  );
+
+  const open = (id: string) => {
+    setSwitching(false);
+    updateSources({...currentSources, source: activateFile(source, id)});
+  };
+  const act = (request: Parameters<typeof requestFileAct>[0]) => {
+    setSwitching(false);
+    setActionsAt(null);
+    void requestFileAct(request);
+  };
+  /** Make or clone one, which the file acts open. */
+  const besideIt = async (request: Parameters<typeof requestFileAct>[0]) => {
+    setSwitching(false);
+    setActionsAt(null);
+    await requestFileAct(request);
+  };
+
+  return (
+    <div className={styles.heading}>
+      <ModeSwitcher isReadOnly={isReadOnly} />
+      <Button
+        variant="text"
+        size="small"
+        className={styles.name}
+        // Where focus comes back to when the screen does (`useTrailFocus`).
+        data-trail-home
+        endIcon={<FontAwesomeV6Icon iconName="caret-down" iconStyle="solid" />}
+        aria-haspopup="dialog"
+        onClick={() => setSwitching(true)}
+      >
+        {name}
+      </Button>
+      {!isReadOnly && (
+        <>
+          <IconButton
+            size="small"
+            aria-label={`${kind} actions`}
+            aria-haspopup="menu"
+            onClick={event => setActionsAt(event.currentTarget)}
+          >
+            <FontAwesomeV6Icon iconName="ellipsis" iconStyle="solid" />
+          </IconButton>
+          <Menu
+            open={Boolean(actionsAt)}
+            anchorEl={actionsAt}
+            onClose={() => setActionsAt(null)}
+          >
+            <MenuItem onClick={() => act({act: 'rename', fileId})}>
+              <ListItemText>Rename</ListItemText>
+            </MenuItem>
+            {/* A copy under a new name, opened: a second level that starts
+                as this one. */}
+            <MenuItem
+              onClick={() =>
+                void besideIt({act: 'clone', fileId, answer: 'id'})
+              }
+            >
+              <ListItemText>Clone</ListItemText>
+            </MenuItem>
+            {!isEntry && (
+              <MenuItem onClick={() => act({act: 'delete', fileId})}>
+                <ListItemText>Delete</ListItemText>
+              </MenuItem>
+            )}
+          </Menu>
+        </>
+      )}
+      {switching && (
+        <PlaceSwitcher
+          kind={placeKind}
+          places={places}
+          currentId={fileId}
+          onOpen={open}
+          onNew={folder => void besideIt({act: 'make', folder, answer: 'id'})}
+          onClose={() => setSwitching(false)}
+          isReadOnly={isReadOnly}
+        />
+      )}
+    </div>
+  );
+};

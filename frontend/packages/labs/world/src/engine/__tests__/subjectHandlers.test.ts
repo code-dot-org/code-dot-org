@@ -7,7 +7,7 @@ import {ActorBuilder} from '../builders/ActorBuilder';
 import {WorldBuilder} from '../builders/WorldBuilder';
 import type {Actor} from '../core/Actor';
 import type {GameEvent} from '../core/types';
-import type {World, WorldMap} from '../core/World';
+import type {World, WorldScene} from '../core/World';
 
 const HURT: GameEvent = {id: 'hurt', ownerId: 'rules/health'};
 
@@ -18,7 +18,7 @@ const makeWorld = () => {
     'actors/player',
     new ActorBuilder({id: 'player', name: 'Player'}),
   );
-  const [one, two] = world.loadWorldMap({
+  const [one, two] = world.loadWorldScene({
     actors: [
       {type: 'actors/player', id: 'One'},
       {type: 'actors/player', id: 'Two'},
@@ -92,7 +92,7 @@ describe('a subject read when the event happens', () => {
   it('goes with the screen whose script hung it', () => {
     const {world, one} = makeWorld();
     const heard: string[] = [];
-    const hud: WorldMap = {
+    const hud: WorldScene = {
       actors: [],
       script: on =>
         on.onSubject(
@@ -102,7 +102,7 @@ describe('a subject read when the event happens', () => {
         ),
     };
     world.loadScreen({actors: []});
-    world.defineMap('screens/hud', hud);
+    world.defineScene('screens/hud', hud);
 
     world.showScreen('screens/hud');
     hurt(world, one);

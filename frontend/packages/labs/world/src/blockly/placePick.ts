@@ -1,9 +1,9 @@
-// Asking the lab for a map or a screen: what a MAP or a SCREEN field does when
+// Asking the lab for a scene or a screen: what a SCENE or a SCREEN field does when
 // pressed, in place of its menu (`fields/placeField`). The editor
-// answers with the Maps or Screens picker, the one the Maps mode opens.
+// answers with the Scenes or Screens picker, the one the Scenes mode opens.
 
 /** Which places to choose among. */
-export type PlaceKind = 'maps' | 'screens';
+export type PlaceKind = 'scenes' | 'screens';
 
 /** Ask for a place, given what the field holds. Undefined = canceled. */
 export type PlacePickHandler = (

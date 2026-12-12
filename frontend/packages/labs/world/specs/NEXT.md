@@ -136,7 +136,7 @@ is the one place everything reads a project through. A new project went from
 from it. Twelve rule files now weigh 470 bytes and resolve to 1,028,513.
 
 **There is no promotion step, and that is the part worth keeping.** Every
-project-wide rewrite already went through `mapWorkspaces`; resolving there
+project-wide rewrite already went through `sceneWorkspaces`; resolving there
 means a rewrite that CHANGES something writes the rule where the reference was,
 and a rewrite that changes nothing leaves the reference alone. Renaming a rule
 materializes it and the rules that named it, and nothing else. The editor
@@ -163,7 +163,7 @@ count of exceptions is the honest measure of how well that worked:
 - the Rules menu, which read `Jump`, `Solid`, `Arrows` where the rest of the
   lab reads `Jumping`, `Solid Bodies`, `Arrow Keys`;
 - the file tab, doing the same;
-- the tutor, which builds its own path→contents map and would have lost the
+- the tutor, which builds its own path→contents scene and would have lost the
   project's entire rule vocabulary and the block catalogue built from it.
 
 Renaming and cloning a rule file were two more, both of which read the
@@ -195,13 +195,13 @@ _Status, 2026-09-03: measured, not yet decided._ The first step is done —
 number moves, so the creep this section is about can no longer happen quietly.
 What it found, in UTF-8 bytes of what a save actually carries:
 
-|                                                                                                    |                 |
-| -------------------------------------------------------------------------------------------------- | --------------- |
-| a new project, serialized                                                                          | 1,191,452       |
-| …of which twelve rule workspaces                                                                   | 1,103,970 (93%) |
-| …of which `solid.rule` alone                                                                       | 500,346 (42%)   |
-| everything the starter level IS — a world, six actors, a map, an animation, six sprites, an effect | 40,759          |
-| the shelf a project copies from, 47 rules                                                          | 4,186,278       |
+|                                                                                                      |                 |
+| ---------------------------------------------------------------------------------------------------- | --------------- |
+| a new project, serialized                                                                            | 1,191,452       |
+| …of which twelve rule workspaces                                                                     | 1,103,970 (93%) |
+| …of which `solid.rule` alone                                                                         | 500,346 (42%)   |
+| everything the starter level IS — a world, six actors, a scene, an animation, six sprites, an effect | 40,759          |
+| the shelf a project copies from, 47 rules                                                            | 4,186,278       |
 
 The last row of that table is the one to argue with. Forty thousand bytes is
 the learner's game; the other 1.15MB is the library, copied in, and the
@@ -310,35 +310,35 @@ Re-keying block types on rule ids was measured and NOT done: 466 types, 1,634
 occurrences, 132 files, and it buys nothing the invariant does not. Nothing is
 actually translated yet; with no LocalizeJS loaded the plugin is identity.
 
-## 5. Make the map editor testable, then test it
+## 5. Make the scene editor testable, then test it
 
-**The problem.** `MapStage.tsx` is 1.4k lines of canvas and has no test at all:
+**The problem.** `SceneStage.tsx` is 1.4k lines of canvas and has no test at all:
 jsdom gives a canvas no context and no size, so nothing in it can be driven.
 The other custom editors (pixel, animation, effect graph) are pointer-first and
 thinly covered. The distribution is inverted from where bugs are likely — 109
-test files on engine and Blockly, where the code is pure, and two on the map
+test files on engine and Blockly, where the code is pure, and two on the scene
 editor, where it is stateful and mouse-driven.
 
-**What to do.** Split `MapStage` so that hit-testing, selection and the
-tile-under-a-pointer arithmetic are functions of `(map, viewport, point)` with
+**What to do.** Split `SceneStage` so that hit-testing, selection and the
+tile-under-a-pointer arithmetic are functions of `(scene, viewport, point)` with
 no canvas in them, and test those. What is left is drawing, which a canvas
 mock (`vitest-canvas-mock`, or a hand-rolled `getContext` returning a
 recording stub) can at least prove is called with the right rectangles for a
-given map. Keyboard equivalents for pointer actions — arrow keys move a
+given scene. Keyboard equivalents for pointer actions — arrow keys move a
 selection, Delete removes it — follow from the same split and are what the
-accessibility floor needs anyway (`mapEditor` has five aria attributes and no
+accessibility floor needs anyway (`sceneEditor` has five aria attributes and no
 roles today).
 
 **Done when.** A test places an actor, selects it by a click at a computed
-point, moves it with arrow keys, and reads the map document back; the
+point, moves it with arrow keys, and reads the scene document back; the
 selection outlining for actor-set properties — built, and never once rendered
 in a test — is one of those tests.
 
-_Status, 2026-09-04: done._ The arithmetic is `mapEditor/stageGeometry.ts` —
+_Status, 2026-09-04: done._ The arithmetic is `sceneEditor/stageGeometry.ts` —
 the camera, the fit, the wheel zoom's pin, snapping, the hit test's inversion
 of translate → skew → rotate → scale, the pan-into-view margin, the selection
 cycle, and the keyboard step — thirty tests, each one a fact the handlers ask
-for. `MapStage` dropped from 1,395 lines to 1,348 and does no arithmetic of
+for. `SceneStage` dropped from 1,395 lines to 1,348 and does no arithmetic of
 its own.
 
 The stage itself turned out to be testable after all, once two things were
@@ -516,7 +516,7 @@ always was).
 | Digs Through Blocks          | Digs Holes            |
 | Eases the Camera             | Catches Up Smoothly   |
 | Ignores Small Movements      | Ignores Small Moves   |
-| Keeps the View in the Map    | Keeps the View Inside |
+| Keeps the View in the Scene  | Keeps the View Inside |
 
 Trait names were left alone: a trait is what an ACTOR elects and is stored by
 name in every file that elects it, so Turning's trait is still `Turns When It

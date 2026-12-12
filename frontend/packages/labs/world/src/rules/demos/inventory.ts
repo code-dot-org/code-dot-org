@@ -19,7 +19,7 @@ import {ActorBuilder, PositionProperty, Vector} from '../../engine';
 
 import {demoWorld, type RuleDemo, type RuleModules} from './types';
 
-/** The kind of thing being carried, as a map or a dropdown names it. */
+/** The kind of thing being carried, as a scene or a dropdown names it. */
 const KEY = 'actors/key';
 
 /** Set by `build`, read by `look` — the bag is the walker's. */

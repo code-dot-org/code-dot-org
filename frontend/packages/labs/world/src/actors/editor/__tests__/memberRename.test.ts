@@ -65,7 +65,7 @@ const project = (): MultiFileSource => ({
       blocks: {blocks: {languageVersion: 0, blocks: []}},
     }),
     w: file('w', 'main.screen', {
-      type: 'map',
+      type: 'scene',
       name: 'Main',
       actors: [],
       blocks: {

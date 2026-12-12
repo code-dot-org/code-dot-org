@@ -21,20 +21,20 @@ import {
 } from '../rulePlacements';
 import {resolveRuleContents} from '../ruleReference';
 
-const map = (contents: unknown): ProjectFile => ({
+const scene = (contents: unknown): ProjectFile => ({
   id: 'm',
-  name: 'level.map',
+  name: 'level.scene',
   folderId: '0',
-  language: 'map',
+  language: 'scene',
   contents: JSON.stringify(contents),
 });
 
-/** A map whose one Ball is lighter than the rest, and a camera aimed. */
+/** A scene whose one Ball is lighter than the rest, and a camera aimed. */
 const placed = (): MultiFileSource => ({
   folders: {},
   files: {
-    m: map({
-      type: 'map',
+    m: scene({
+      type: 'scene',
       actors: [
         {
           type: 'actors/ball',
@@ -120,14 +120,14 @@ describe('a trait of a stock rule', () => {
   const fileOf = (name: string) =>
     Object.values(STARTER.files).find(file => file.name === name)!;
   const gravity = fileOf('gravity.rule');
-  const withMap: MultiFileSource = {
+  const withScene: MultiFileSource = {
     ...STARTER,
     files: {...STARTER.files, m: placed().files.m},
   };
 
   it('is found wherever it is named', () => {
     const uses = traitUses(
-      withMap,
+      withScene,
       gravity.id,
       'Gravity',
       'Affected by Gravity',
@@ -138,7 +138,7 @@ describe('a trait of a stock rule', () => {
 
   it('is renamed in its rule, its holders, its users and its placements', () => {
     const next = renameTrait(
-      withMap,
+      withScene,
       gravity.id,
       'Affected by Gravity',
       'Falls',
@@ -157,8 +157,13 @@ describe('a trait of a stock rule', () => {
 
   it('is refused a name another trait of the rule has', () => {
     expect(
-      renameTrait(withMap, gravity.id, 'Affected by Gravity', 'Acts as Ground'),
-    ).toBe(withMap);
+      renameTrait(
+        withScene,
+        gravity.id,
+        'Affected by Gravity',
+        'Acts as Ground',
+      ),
+    ).toBe(withScene);
   });
 
   it('is deleted with all it declared', () => {
@@ -171,7 +176,7 @@ describe('a trait of a stock rule', () => {
 
   it('takes a renamed property’s placements with it, and a deleted one’s away', () => {
     const renamed = renameProperty(
-      withMap,
+      withScene,
       gravity.id,
       'Affected by Gravity',
       'gravity scale',
@@ -181,7 +186,7 @@ describe('a trait of a stock rule', () => {
       actorsOf(renamed).actors[0].properties.Affected_by_Gravity,
     ).toHaveProperty('weight', 0.5);
     const deleted = deletePropertyInProject(
-      withMap,
+      withScene,
       gravity.id,
       'Affected by Gravity',
       'ignores ground',

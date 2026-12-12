@@ -38,7 +38,7 @@ of the same name, which is what writes and deletes it.
 | `rule`   | `src/rules/editor/RuleEditor`     | its data, its bodies as blocks     |
 | `world`  | `src/blockly/BlocklyFileEditor`   | a Blockly workspace (JSON)         |
 | `actor`  | `src/actors/editor/ActorEditor`   | its data, and its code's workspace |
-| `map`    | `src/mapEditor/MapEditor`         | world population (JSON)            |
+| `scene`  | `src/sceneEditor/SceneEditor`     | world population (JSON)            |
 | `effect` | `src/effect/EffectFileEditor`     | a shader graph (JSON)              |
 | `png`    | `src/imageEditor/ImageFileEditor` | bytes, on the file's `url`         |
 
@@ -262,7 +262,7 @@ names, in the console, any icon nothing drew —
     World Lab: FontAwesome Free has no glyph for fa-… — add a substitute to
     src/freeIconShims.ts
 
-which is a line to add to the map rather than a gap to notice. It watches rather
+which is a line to add to the scene rather than a gap to notice. It watches rather
 than samples because most icons here live in menus and dialogs that do not exist
 until they are opened.
 

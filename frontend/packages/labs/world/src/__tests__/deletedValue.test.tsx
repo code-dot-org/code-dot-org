@@ -8,9 +8,9 @@ import {describe, expect, it} from 'vitest';
 
 import {PositionProperty} from '../engine/rules/spatial';
 import {WORLD_SCENARIOS} from '../fixtures/scenarios';
-import {removeScreenProperty} from '../mapEditor/screenProperties';
 import {refFor} from '../runtime/fileIds';
 import {projectFiles} from '../runtime/projectFiles';
+import {removeScreenProperty} from '../sceneEditor/screenProperties';
 
 import {compileProject} from './support/compileProject';
 

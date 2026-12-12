@@ -3,7 +3,7 @@
 // The language could hold one number, one word, one vector, and any number of
 // ACTORS. These are the types that let it hold two numbers, and they are the
 // smallest thing that could: a stored list says what it holds so that it has a
-// default and something for the map editor's inspector to draw, and a SOCKET
+// default and something for the scene editor's inspector to draw, and a SOCKET
 // says only `List`, because a check cannot say "list of numbers" without
 // generics.
 //
@@ -32,7 +32,7 @@ export function asList(type: string, value: unknown): unknown[] {
   if (!Array.isArray(value)) {
     return [];
   }
-  // A vector list holds VECTORS, however it was written: a `.map` file's JSON
+  // A vector list holds VECTORS, however it was written: a `.scene` file's JSON
   // has `{x, y}` in it and a block hands over the real thing, and a property
   // whose items were sometimes one and sometimes the other would be a list that
   // works until somebody saves the project.

@@ -12,7 +12,7 @@ has ever been tested by anything else.
 
 A described picture is the first thing that is anything else. A model draws at
 a thousand pixels and up; kept at 256, the actor is EIGHT TILES ACROSS in the
-world while the map editor still draws it as one — so it looks right where it
+world while the scene editor still draws it as one — so it looks right where it
 is placed and is wrong where it is played. The same has always been true of an
 uploaded picture; drawing one just made it the common case rather than a rare
 one.
@@ -54,7 +54,7 @@ different sources**, and they agree today only by coincidence of both being
   `setScale(state.scaleX × frame.scale)` on a Phaser image — which multiplies
   the TEXTURE's own pixels. Nothing here reads any size property.
 - **Box.** The Animation rule writes `IntrinsicSizeProperty` from what the
-  project measured (`World.imageSize`), and Collision and "Stays in the Map"
+  project measured (`World.imageSize`), and Collision and "Stays in the Scene"
   read it times `scale`.
 
 So the fit has to be applied twice, in two files, and **a change that does one
@@ -104,7 +104,7 @@ undefined). It keeps today's behaviour, which is the only honest answer.
 
 **Leave `TILE_SIZE` at 32.** Making it 64 is a different change wearing the
 same coat: every position, speed, gravity, jump impulse, camera deadzone and
-map extent in the library is in world pixels, so doubling the tile halves the
+scene extent in the library is in world pixels, so doubling the tile halves the
 apparent speed of every constant anybody ever tuned. That is a re-tuning pass
 across every fixture and stock rule, and it buys nothing this change does not.
 
@@ -117,7 +117,7 @@ how many pixels they hold, and that separation is the whole point of the fit.
 
 ## What follows, and is not this
 
-**Telling the map editor the real size.** It admits the gap itself: a
+**Telling the scene editor the real size.** It admits the gap itself: a
 sprite-backed actor's size "is not measured here — a frame names a sprite and
 carries no dimensions… which is exactly right for the 32-pixel sprites
 everything ships with and wrong for any other"
@@ -128,7 +128,7 @@ ratio, which a non-square sprite still needs sent.
 **A default scale on the kind.** `scale = [1, 2]` for something twice as tall
 as it is wide is a real want, and once `scale` means the same thing everywhere
 it is finally a number worth defaulting. Needs a home in the actor file and a
-story for what the map editor draws.
+story for what the scene editor draws.
 
 _The half of this that was about drawing is done._ The Actor Creator's drawing
 door asks the size before it asks for the picture — a four-by-four grid filled

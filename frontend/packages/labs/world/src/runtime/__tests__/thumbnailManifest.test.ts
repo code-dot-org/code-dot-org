@@ -1,9 +1,9 @@
 // The module the sandbox introspects actors through.
 //
-// It exists so the map editor can say what an actor's editable properties are,
+// It exists so the scene editor can say what an actor's editable properties are,
 // which it learns by building one and looking. That works by importing every
 // actor MODULE — and a world's own actors are not modules, so they arrive the
-// only way they can: from the world, which is imported here anyway (MAPS.md §5).
+// only way they can: from the world, which is imported here anyway (SCENES.md §5).
 //
 // The manifest is source text, so these read it as text. What it has to be is
 // valid, complete, and honest about where each entry came from.
@@ -55,44 +55,47 @@ describe('thumbnailManifest', () => {
 });
 
 describe('manifestFiles', () => {
-  it('replaces every map with an empty one and leaves the rest alone', () => {
-    // The compile is content-addressed: with the maps stubbed, a map edit
+  it('replaces every scene with an empty one and leaves the rest alone', () => {
+    // The compile is content-addressed: with the scenes stubbed, a scene edit
     // leaves the manifest's bundle where it was and costs no esbuild.
     const files = {
       'actors/label.actor': '{"blocks":{}}',
-      'maps/interface.map': '{"type":"map","actors":[{"type":"actors/label"}]}',
+      'scenes/interface.scene':
+        '{"type":"scene","actors":[{"type":"actors/label"}]}',
     };
     const stubbed = manifestFiles(files);
     expect(Object.keys(stubbed).sort()).toEqual(Object.keys(files).sort());
     expect(stubbed['actors/label.actor']).toBe(files['actors/label.actor']);
-    expect(JSON.parse(stubbed['maps/interface.map'])).toEqual({
-      type: 'map',
+    expect(JSON.parse(stubbed['scenes/interface.scene'])).toEqual({
+      type: 'scene',
       actors: [],
     });
   });
 
-  it('gives two projects that differ only in a map the same files', () => {
-    const before = manifestFiles({'maps/a.map': '{"type":"map","actors":[]}'});
+  it('gives two projects that differ only in a scene the same files', () => {
+    const before = manifestFiles({
+      'scenes/a.scene': '{"type":"scene","actors":[]}',
+    });
     const after = manifestFiles({
-      'maps/a.map': '{"type":"map","actors":[{"type":"actors/coin"}]}',
+      'scenes/a.scene': '{"type":"scene","actors":[{"type":"actors/coin"}]}',
     });
     expect(after).toEqual(before);
   });
 
-  it('keeps a map’s own workspace, whose events a world imports by name', () => {
+  it('keeps a scene’s own workspace, whose events a world imports by name', () => {
     // A stub without them would fail the bundle on a missing export
-    // (specs/MAP_FIRST.md); a placement's workspace is not kept, since
+    // (specs/SCENE_FIRST.md); a placement's workspace is not kept, since
     // nothing in the manifest reads one.
     const blocks = {blocks: {blocks: [{type: 'world_rule_event'}]}};
     const stubbed = manifestFiles({
-      'maps/menu.map': JSON.stringify({
-        type: 'map',
+      'scenes/menu.scene': JSON.stringify({
+        type: 'scene',
         actors: [{type: 'actors/button', id: 'Quit', blocks}],
         blocks,
       }),
     });
-    expect(JSON.parse(stubbed['maps/menu.map'])).toEqual({
-      type: 'map',
+    expect(JSON.parse(stubbed['scenes/menu.scene'])).toEqual({
+      type: 'scene',
       actors: [],
       blocks,
     });

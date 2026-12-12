@@ -104,7 +104,7 @@ export const PHASES: readonly PhaseDef[] = [
     subject: 'actor',
     summary:
       'Correct a position after moving — wrap at the edges, clamp to the ' +
-      'map, snap to a grid.',
+      'scene, snap to a grid.',
   },
   {
     id: 'touch',
@@ -156,7 +156,7 @@ export const PHASES: readonly PhaseDef[] = [
     id: 'confine',
     name: 'confine',
     subject: 'camera',
-    summary: 'Keep the view somewhere legal — inside the map, on one axis.',
+    summary: 'Keep the view somewhere legal — inside the scene, on one axis.',
   },
   {
     id: 'view',

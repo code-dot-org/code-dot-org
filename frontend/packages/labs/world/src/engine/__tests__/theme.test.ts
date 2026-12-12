@@ -106,7 +106,7 @@ describe('reading a theme', () => {
 
 describe('the cascade', () => {
   // THE WHOLE POINT OF THE RESHAPE. A drawing names a CLASS and never a file;
-  // which file that class is looked up in is the world's, the map's, or the
+  // which file that class is looked up in is the world's, the scene's, or the
   // placement's — so "this one button is the dangerous one" costs a property
   // on a placement rather than a second kind (specs/STYLES_PLAN.md).
   const FILES: Record<string, unknown> = {
@@ -167,7 +167,7 @@ describe('the cascade', () => {
   });
 
   it('falls through a theme that names no such file', () => {
-    // A placement pointing at a theme somebody deleted takes its map's, which
+    // A placement pointing at a theme somebody deleted takes its scene's, which
     // is the world's here — visible and ordinary rather than blank.
     const {builder, world} = worldOnBase();
     builder.addActor(kind().set(ThemeProperty, 'styles/gone'), 'a', 'label');

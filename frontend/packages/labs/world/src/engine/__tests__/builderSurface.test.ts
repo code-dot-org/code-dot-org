@@ -34,15 +34,15 @@ import {World, WorldBuilder} from '../index';
  * They throw through `requireNoActors`, which is why these are written down
  * rather than merely tolerated.
  */
-// `define` and `loadMap` were here — "registering a template is part of
+// `define` and `loadScene` were here — "registering a template is part of
 // describing a world", "placement instantiates templates" — and both moved to
-// the World the day a map had to be loaded while the game runs: `load map` in a
+// the World the day a scene had to be loaded while the game runs: `load scene` in a
 // handler is a menu coming up over a game, and neither call could be made from
 // one. The builder keeps its own registry and hands it over on the way
-// past, so a description still says `define` before it says `load map`.
+// past, so a description still says `define` before it says `load scene`.
 const BUILDER_ONLY: Record<string, string> = {
   defineLayer: 'a layer cannot be spliced into a scene graph that exists',
-  nameMap: 'the maps are lent while the module that names them is imported',
+  nameScene: 'the scenes are lent while the module that names them is imported',
   useAnimations: 'the animation registry is seeded once, at construction',
   useRules: 'rules decide trait membership for every actor, at construction',
 };
@@ -51,7 +51,7 @@ const BUILDER_ONLY: Record<string, string> = {
  * Runtime-only, because the question has no answer while a world is described.
  *
  * This list used to be longer. `removeActor` was on it — "nothing is placed
- * to remove" — which stopped being true once `loadMap` placed actors into a
+ * to remove" — which stopped being true once `loadScene` placed actors into a
  * world the builder holds. What is left is the three that need a world that
  * is RUNNING, not merely populated.
  */
@@ -72,7 +72,7 @@ const RUNTIME_ONLY: Record<string, string> = {
   keyboardJustArrived:
     'a world being described is not on a screen anybody could have tabbed onto',
   valueNamed:
-    'read by name from a map or another screen, whose code runs once the ' +
+    'read by name from a scene or another screen, whose code runs once the ' +
     'world is built and the screen is shown (specs/SCREEN_STACK_PLAN.md)',
   setValueNamed: 'the same, to write one',
   placeEffectValue:
@@ -101,19 +101,19 @@ const RUNTIME_ONLY: Record<string, string> = {
     '(`rules/mouse`), so a world\u2019s body saying it once would be ' +
     'overwritten before anybody could turn a wheel',
   emitNamed:
-    'a MAP raises the world\u2019s event by name, and a map is loaded into a ' +
-    'world that already exists \u2014 there is no map, and so no raising, ' +
-    'while one is still being described (specs/MAP_EVENTS_PLAN.md)',
+    'a SCENE raises the world\u2019s event by name, and a scene is loaded into a ' +
+    'world that already exists \u2014 there is no scene, and so no raising, ' +
+    'while one is still being described (specs/SCENE_EVENTS_PLAN.md)',
   styleFor:
     'the same, and more so: it takes the ACTOR, and resolves the actor’s own ' +
-    'theme, then its map’s, then the world’s — none of which a world still ' +
+    'theme, then its scene’s, then the world’s — none of which a world still ' +
     'being described has (specs/STYLES_PLAN.md)',
   styleNamed:
     'a drawing ASKS the theme what a role means, and a drawing runs against ' +
     'the live world by definition — a world still being described has ' +
     'painted nothing (specs/STYLES_PLAN.md)',
   canReach:
-    'what covers what is a fact about the maps that are LOADED, and a world ' +
+    'what covers what is a fact about the scenes that are LOADED, and a world ' +
     'still being described has loaded none of them \u2014 it is also a ' +
     "rule's question rather than a project's, which is why the block is in " +
     'the Engine drawer (specs/MODALITY_PLAN.md)',

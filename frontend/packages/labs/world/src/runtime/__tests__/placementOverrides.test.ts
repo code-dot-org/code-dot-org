@@ -12,7 +12,7 @@ const template = (id: string) => new ActorBuilder({id, name: id});
 describe('applyPlacementOverrides', () => {
   it('sets a property the kind declared for itself', () => {
     // THE BUG. A Label's `text` belongs to no trait, and a lookup over the
-    // actor's traits alone never found it: every Label on a map drew the
+    // actor's traits alone never found it: every Label on a scene drew the
     // kind's default words whatever its placement said.
     const label = template('Label');
     const Text = label.defineProperty('text', 'string', 'LABEL');
@@ -23,7 +23,7 @@ describe('applyPlacementOverrides', () => {
 
   it('finds an inherited property under the kind that declared it', () => {
     // A Button ACTS LIKE a Label, and its `text` is keyed under `Label` in a
-    // map — where `acts like` found it, and where the inspector writes it.
+    // scene — where `acts like` found it, and where the inspector writes it.
     const label = template('Label');
     const Text = label.defineProperty('text', 'string', 'LABEL');
     const button = template('Button').actsLike(label);

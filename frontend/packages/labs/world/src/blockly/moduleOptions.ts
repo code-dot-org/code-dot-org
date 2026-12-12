@@ -1,5 +1,5 @@
 // The world dropdowns list the project's modules: `world_add_actor` (ACTOR) the
-// actor templates, `world_load_map` (MAP) the map files, and
+// actor templates, `world_load_scene` (SCENE) the scene files, and
 // `world_use_animations` (FILE) the animation files. Blockly JSON dropdowns take
 // static options, so — like the animation-id dropdown (animationOptions.ts) — an
 // extension swaps each field's `menuGenerator_` for one that reads this module's
@@ -12,7 +12,7 @@ import {localization} from '@code-dot-org/core/plugins/localization';
 import {IMPORT_ACTOR_VALUE} from '../actors/actorImport';
 import {IMPORT_BACKGROUND_VALUE} from '../appearance/appearanceImport';
 import type {EffectParameter} from '../effect/model/types';
-import {IMPORT_SCREEN_VALUE} from '../maps/screenImport';
+import {IMPORT_SCREEN_VALUE} from '../scenes/screenImport';
 import {IMPORT_SOUND_VALUE} from '../sound/soundImport';
 
 import {actorIconImage} from './actorIcons';
@@ -43,16 +43,16 @@ let projectStyleNameList: string[] = [];
 // `[label, path]` for the project's own rule modules under `rules/`, each of
 // which the world imports and puts in play (`worldModulePrologue`).
 let projectRuleModules: Array<[string, string]> = [];
-// Map path -> the actor module paths it places (for the load-map generator).
-let projectMaps: Record<string, string[]> = {};
+// Scene path -> the actor module paths it places (for the load-scene generator).
+let projectScenes: Record<string, string[]> = {};
 /** The World's layers, back to front, as `[name, id]`: what a LAYER dropdown offers. */
 let worldLayers: Array<[string, string]> = [];
 /**
- * The placements of the map whose workspace is open — `[id, id]` rows.
+ * The placements of the scene whose workspace is open — `[id, id]` rows.
  *
- * Set by whoever opens one: the map editor when it shows a placement's or the
- * map's own workspace, the headless generator before it loads one
- * (specs/MAP_SCRIPTS_PLAN.md). A dropdown value the list does not hold is
+ * Set by whoever opens one: the scene editor when it shows a placement's or the
+ * scene's own workspace, the headless generator before it loads one
+ * (specs/SCENE_SCRIPTS_PLAN.md). A dropdown value the list does not hold is
  * rejected by Blockly on load, so the list is set before the blocks are.
  */
 let currentPlacements: string[] = [];
@@ -160,7 +160,7 @@ export function setProjectStyleNames(names: string[]): void {
 }
 
 /**
- * The project's `.style` files, by path, for the game's preamble: a map's
+ * The project's `.style` files, by path, for the game's preamble: a scene's
  * theme is a string in its document and a placement's a string in a
  * property, so the game is handed every one and looks one up
  * (specs/STYLES_PLAN.md).
@@ -213,12 +213,12 @@ export function ruleModuleOptions(): Array<[string, string]> {
   return projectRuleModules;
 }
 
-/** Name the placements of the map being edited or generated. */
+/** Name the placements of the scene being edited or generated. */
 export function setCurrentPlacements(ids: readonly string[]): void {
   currentPlacements = [...ids];
 }
 
-/** The placements of the map being edited or generated, by id. */
+/** The placements of the scene being edited or generated, by id. */
 export function currentPlacementIds(): readonly string[] {
   return currentPlacements;
 }
@@ -233,41 +233,41 @@ export function worldLayerRows(): Array<[string, string]> {
   return worldLayers;
 }
 
-/** Replace the map registry (id -> the actor kinds each map places). */
-export function setProjectMaps(maps: Record<string, string[]>): void {
-  projectMaps = maps;
+/** Replace the scene registry (id -> the actor kinds each scene places). */
+export function setProjectScenes(scenes: Record<string, string[]>): void {
+  projectScenes = scenes;
 }
 
-/** The maps with code (`runtime/projectMaps.scriptedMaps`), by id. */
+/** The scenes with code (`runtime/projectScenes.scriptedScenes`), by id. */
 let scripted: ReadonlySet<string> = new Set();
 
-export function setScriptedMaps(ids: readonly string[]): void {
+export function setScriptedScenes(ids: readonly string[]): void {
   scripted = new Set(ids);
 }
 
-/** Whether the map has code, so the world imports its module for its script. */
-export const mapHasScript = (id: string): boolean => scripted.has(id);
+/** Whether the scene has code, so the world imports its module for its script. */
+export const sceneHasScript = (id: string): boolean => scripted.has(id);
 
-/** What each map and screen is called, by id (`projectPlaceNames`). */
+/** What each scene and screen is called, by id (`projectPlaceNames`). */
 let placeNames: Record<string, string> = {};
 
-/** Replace the names of the project's maps and screens. */
+/** Replace the names of the project's scenes and screens. */
 export function setPlaceNames(names: Record<string, string>): void {
   placeNames = names;
 }
 
-/** How wide each map and screen is for its height, by id. */
+/** How wide each scene and screen is for its height, by id. */
 let placeAspects: Record<string, number> = {};
 
-/** Replace the shapes of the project's maps and screens. */
+/** Replace the shapes of the project's scenes and screens. */
 export function setPlaceAspects(aspects: Record<string, number>): void {
   placeAspects = aspects;
 }
 
-/** How wide the map or screen with this id is for its height; square if unknown. */
+/** How wide the scene or screen with this id is for its height; square if unknown. */
 export const placeAspect = (ref: string): number => placeAspects[ref] ?? 1;
 
-/** What the map or screen with this id is called. */
+/** What the scene or screen with this id is called. */
 export function placeName(ref: string): string {
   return placeNames[ref] ?? label(ref.split('/').pop() ?? ref);
 }
@@ -284,15 +284,15 @@ export function effectParameters(path: string): EffectParameter[] {
   return projectEffectParams[path] ?? [];
 }
 
-/** Every map the project holds, by id — what a world registers. */
-export function projectMapPaths(): string[] {
-  return Object.keys(projectMaps).sort();
+/** Every scene the project holds, by id — what a world registers. */
+export function projectScenePaths(): string[] {
+  return Object.keys(projectScenes).sort();
 }
 
 /**
  * The screens the game can show, by module path, with the kinds each places:
  * every `.screen` but the Main Screen, which is the game
- * (specs/SCREEN_STACK_PLAN.md). Apart from the maps, which the World loads.
+ * (specs/SCREEN_STACK_PLAN.md). Apart from the scenes, which the World loads.
  */
 let projectScreens: Record<string, string[]> = {};
 
@@ -318,7 +318,7 @@ export function projectScreenPaths(): string[] {
  * NAME at runtime. `bring back what was remembered` is handed a path that was
  * stored in a browser — one no import could have followed — so unlike
  * `add actor`, which has the template in hand, it can only look one up
- * (specs/RECORDS_PLAN.md). Maps are registered for the same reason one level
+ * (specs/RECORDS_PLAN.md). Scenes are registered for the same reason one level
  * over: a Viewport names one by path in a property.
  */
 export function projectActorPaths(): string[] {
@@ -341,7 +341,7 @@ export const NONE_VALUE = '';
  * a list of the project's OWN FILES it is not one: a project with no sounds is
  * not a project that chose silence, it is one with nothing in `sounds/` yet.
  * So every dropdown listing the project's own files says so: actors, sprites,
- * backgrounds, animations, sounds, effects, maps. The line between the two
+ * backgrounds, animations, sounds, effects, scenes. The line between the two
  * groups is whether an empty list is a state of the PROJECT or an answer the
  * learner might mean, and it is drawn here rather than at each call so that
  * adding a dropdown is a decision about which group it is in.
@@ -451,14 +451,14 @@ export function effectFileImportOptions(): Array<[string, string]> {
   ];
 }
 
-/** Current MAP dropdown options (the project's map files). */
-export function mapOptions(): Array<[string, string]> {
-  const paths = Object.keys(projectMaps);
-  // No `(import…)` row: the shelf holds no maps now, only screens, which a
-  // map's dropdown cannot hold (specs/SCREEN_STACK_PLAN.md, step 6).
+/** Current SCENE dropdown options (the project's scene files). */
+export function sceneOptions(): Array<[string, string]> {
+  const paths = Object.keys(projectScenes);
+  // No `(import…)` row: the shelf holds no scenes now, only screens, which a
+  // scene's dropdown cannot hold (specs/SCREEN_STACK_PLAN.md, step 6).
   return orNone(
     paths.map(ref => [placeName(ref), ref]),
-    '(no maps yet)',
+    '(no scenes yet)',
   );
 }
 
@@ -539,7 +539,7 @@ function reselect(field: Blockly.FieldDropdown): void {
  *     `getOptions(true)` — the CACHED list — and, on a miss, leaves exactly as
  *     it was. For a live list that cache is a lie: it is generated when the
  *     block is built, which during a load is before the rest of the file
- *     exists. A `create ⟨actor⟩ in map` naming a `define actor` further down
+ *     exists. A `create ⟨actor⟩ in scene` naming a `define actor` further down
  *     the file therefore held the right value and drew the wrong name — the
  *     first actor in the list, because that is what the block was defaulted to
  *     a moment earlier. The value was right, so the game ran with the right
@@ -831,16 +831,16 @@ export const soundOptionsExtension = liveDropdown(
   soundImportOptions,
 );
 
-export const mapOptionsExtension = liveDropdown(
-  'world_map_options',
-  'MAP',
-  mapOptions,
+export const sceneOptionsExtension = liveDropdown(
+  'world_scene_options',
+  'SCENE',
+  sceneOptions,
 );
 
 /**
  * The screens `show screen` can put on top: every one but the Main Screen,
  * and the shelf's, which a pause menu or a confirm arranged already
- * (`maps/stock`). The row is answered by `screenImportField`.
+ * (`scenes/stock`). The row is answered by `screenImportField`.
  */
 export function screenOptions(): Array<[string, string]> {
   return [

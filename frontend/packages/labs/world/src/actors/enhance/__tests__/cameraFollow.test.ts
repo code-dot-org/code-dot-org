@@ -3,7 +3,7 @@
 // It is the GAME's enhancement, and the actor is its answer: nothing here
 // lands in an actor's file, and what lands on the Main Screen is a camera on
 // the Viewport the level is shown through. The half that matters is the
-// second: a camera aimed at nobody sits at the middle of the map for the rest
+// second: a camera aimed at nobody sits at the middle of the scene for the rest
 // of the game with nothing in the console to say why.
 
 import {describe, expect, it} from 'vitest';
@@ -77,7 +77,7 @@ describe('the camera-follow enhancement, as edits', () => {
     const file = JSON.parse(once.files[id].contents);
     file.actors
       .find((actor: {id: string}) => actor.id === 'Game')
-      .camera.traits.push('Camera Confined#ConfinedToTheMapTrait');
+      .camera.traits.push('Camera Confined#ConfinedToTheSceneTrait');
     const confined = {
       ...once,
       files: {
@@ -89,7 +89,7 @@ describe('the camera-follow enhancement, as edits', () => {
     const twice = aim(confined, GROUND);
     expect(gameOf(screenOf(twice)).camera?.traits).toEqual([
       'Camera Follow#FollowsTrait',
-      'Camera Confined#ConfinedToTheMapTrait',
+      'Camera Confined#ConfinedToTheSceneTrait',
     ]);
   });
 
@@ -129,13 +129,13 @@ describe('the camera-follow enhancement, as edits', () => {
 });
 
 describe('the camera-follow enhancement, played', () => {
-  /** The enhanced game, with a player placed on its map. */
+  /** The enhanced game, with a player placed on its scene. */
   const placed = () => {
     const source = aim(withActors(), PLAYER);
-    const mapId = fileIdAt(source, 'maps/main.map')!;
-    const map = JSON.parse(source.files[mapId].contents);
-    map.actors = [
-      ...map.actors,
+    const sceneId = fileIdAt(source, 'scenes/main.scene')!;
+    const scene = JSON.parse(source.files[sceneId].contents);
+    scene.actors = [
+      ...scene.actors,
       {
         type: 'actors/player',
         id: 'Player',
@@ -146,7 +146,7 @@ describe('the camera-follow enhancement, played', () => {
       ...source,
       files: {
         ...source.files,
-        [mapId]: {...source.files[mapId], contents: JSON.stringify(map)},
+        [sceneId]: {...source.files[sceneId], contents: JSON.stringify(scene)},
       },
     });
   };

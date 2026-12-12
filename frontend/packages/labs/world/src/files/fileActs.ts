@@ -23,7 +23,7 @@ export type MadeAnswer = 'id' | 'name';
 
 export type FileAct =
   /**
-   * A new one in `folder` — `maps`, `screens`, `sprites`, `styles` — by a
+   * A new one in `folder` — `scenes`, `screens`, `sprites`, `styles` — by a
    * name the learner gives; of `extension` where the folder makes more than
    * one kind.
    */

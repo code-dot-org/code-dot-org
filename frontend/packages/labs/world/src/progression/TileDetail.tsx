@@ -355,8 +355,8 @@ const unlockIcon = (unlock: Unlock): string => {
         : iconFor('sprites');
     case 'editor':
     case 'affordance':
-      // Both affordances there are belong to the map editor.
-      return iconFor('maps');
+      // Both affordances there are belong to the scene editor.
+      return iconFor('scenes');
     case 'category':
       return 'shapes';
     default:
@@ -366,11 +366,11 @@ const unlockIcon = (unlock: Unlock): string => {
 
 /** What an editor affordance is called: what it lets a learner do. */
 const AFFORDANCE_NAMES: Record<Affordance, string> = {
-  'map-scripts': 'Code on a map',
-  'map-layers': 'Layers in a map',
-  'map-enhance': 'Abilities, from the map',
-  'map-open-kind': 'An actor’s blocks, from the map',
-  'map-new-actor': 'New actors, from the map',
+  'scene-scripts': 'Code on a scene',
+  'scene-layers': 'Layers in a scene',
+  'scene-enhance': 'Abilities, from the scene',
+  'scene-open-kind': 'An actor’s blocks, from the scene',
+  'scene-new-actor': 'New actors, from the scene',
   'rule-new': 'Rules of your own',
   'rule-properties': 'Properties in a rule',
   'rule-traits': 'Traits in a rule',

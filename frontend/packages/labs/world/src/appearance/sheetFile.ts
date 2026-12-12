@@ -24,7 +24,7 @@ import {newFileId} from '../runtime/fileIds';
  * neighbors. Both exist to keep a cell's pixels away from its neighbor's —
  * a renderer sampling a texture at a scaled or rotated size reaches slightly
  * past the rectangle it was given, and without a moat it fetches the sprite
- * next door (the "bleeding" that plagues tile maps). Absent means zero, which
+ * next door (the "bleeding" that plagues tile scenes). Absent means zero, which
  * is the strip-of-frames case.
  */
 export interface SheetFile {

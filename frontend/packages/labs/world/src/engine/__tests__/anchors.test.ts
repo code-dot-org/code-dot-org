@@ -1,4 +1,4 @@
-// Where a placement sits when the window is not the shape the map was drawn at
+// Where a placement sits when the window is not the shape the scene was drawn at
 // (specs/ANCHORS_PLAN.md).
 
 import {describe, expect, it} from 'vitest';
@@ -30,7 +30,7 @@ describe('anchorPoint', () => {
 
 describe('anchored', () => {
   it('keeps a thing the same distance from its corner', () => {
-    // Sixteen in from the bottom right of a 200x100 map, and still sixteen in
+    // Sixteen in from the bottom right of a 200x100 scene, and still sixteen in
     // from the bottom right of a 300x400 window.
     const where = anchored(
       at(184, 84),
@@ -42,9 +42,9 @@ describe('anchored', () => {
     expect(where).toEqual(at(284, 384));
   });
 
-  it('moves nothing when the window is the map’s own shape', () => {
-    // The ordinary case, and the one the map editor draws: authoring happens
-    // at the map's own size, so an anchor changes nothing until the map is
+  it('moves nothing when the window is the scene’s own shape', () => {
+    // The ordinary case, and the one the scene editor draws: authoring happens
+    // at the scene's own size, so an anchor changes nothing until the scene is
     // loaded somewhere else.
     for (const anchor of ANCHORS) {
       expect(anchored(at(37, 61), anchor, at(200, 100), at(200, 100))).toEqual(
@@ -61,7 +61,7 @@ describe('anchored', () => {
 
   it('leaves the axis an edge does not name alone, relative to its middle', () => {
     // `top` is about the TOP, and across is the middle — so a title centred
-    // on a narrow map is centred on a wide one, and stays at its distance
+    // on a narrow scene is centred on a wide one, and stays at its distance
     // from the top either way.
     expect(anchored(at(100, 12), 'top', at(200, 100), at(400, 900))).toEqual(
       at(200, 12),
@@ -115,7 +115,7 @@ describe('anchoredIn', () => {
 
 describe('isAnchor', () => {
   it('knows the nine, and nothing else', () => {
-    // A stored map is JSON and may say anything; an anchor it does not know
+    // A stored scene is JSON and may say anything; an anchor it does not know
     // has to mean "not anchored" rather than throw a world away.
     expect(isAnchor('bottom right')).toBe(true);
     expect(isAnchor('middle')).toBe(false);

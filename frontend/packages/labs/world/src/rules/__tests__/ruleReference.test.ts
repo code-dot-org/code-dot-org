@@ -106,7 +106,7 @@ describe('what a reference resolves to', () => {
 
 describe('the moment a rule becomes the learner’s', () => {
   // COPY ON EDIT, and it has no promotion step: every project-wide rewrite
-  // goes through `mapWorkspaces`, which resolves on the way in and writes what
+  // goes through `sceneWorkspaces`, which resolves on the way in and writes what
   // comes back. A rewrite that changed something is an edit.
   const renamed = renameRuleInSource(
     DEFAULT_PROJECT.source,

@@ -233,7 +233,7 @@ import-hygiene rule with a build-output check behind it (§11).
 there.
 
 `src/runtime/compile/virtualFsPlugin.ts`: `.effect` joined `EXT_ORDER` and the
-JSON branch of `loaderFor`, beside `.map` and `.anim`.
+JSON branch of `loaderFor`, beside `.scene` and `.anim`.
 
 `src/effect/examples.ts` holds the annotated Ripple graph (promoted from the
 standalone playground's `src/dev/examples.ts`, the one file worth keeping from
@@ -694,11 +694,11 @@ perfectly fine, since an ACTOR socket filled from a loop has a live subject
 whatever encloses it, and a warning on a working program is worse than none.
 
 **A bug the unit tests caught, that a browser probably would not have.** The
-first `reconcile` captured the attached-map once and rebuilt it per attach, so
-the _second_ effect on an actor replaced the map holding the first — the first
+first `reconcile` captured the attached-scene once and rebuilt it per attach, so
+the _second_ effect on an actor replaced the scene holding the first — the first
 then looked unattached on the next frame and was attached again, every frame,
 stacking filters without bound. One actor with one effect (every manual test)
-looks perfect. The map is now resolved once and mutated in place, and a test
+looks perfect. The scene is now resolved once and mutated in place, and a test
 covers "keeps one effect while removing another".
 
 **Verified in Chromium**, with the player gaining the ripple on `startsFalling`
@@ -736,7 +736,7 @@ only asks whether the set changed.
 the attach-once bookkeeping, the shared `WeakMap`, and the compile cache are
 one `reconcileInto`, and the two public entry points differ only in whether
 they call `applyEffectToActor` or `applyEffectToWorld`. A camera is just
-another key in the same map, so an effect used by both the world and an actor
+another key in the same scene, so an effect used by both the world and an actor
 still compiles and uploads one shader program.
 
 **Block.** `world_world_use_effect` — `use effect <EFFECT>` in the World
@@ -1086,7 +1086,7 @@ gave `WorldBuilder` a blanket rule: once the world is built, every declarative
 method throws. Applied to `addEffect` that was wrong, and the merge made it
 visibly wrong — `add effect … to the world` is one block meant to work in a
 `.world` body and in a handler, and the guard made it throw when dragged below
-`load map`, for no reason anyone could state. A viewport filter has no
+`load scene`, for no reason anyone could state. A viewport filter has no
 relationship to the actors; the driver re-reads `world.effects()` every frame.
 
 The right test is not "is this declarative" but "can the live World still answer
@@ -1153,7 +1153,7 @@ from ⟨place⟩` (`world_add_place_effect`, `world_remove_place_effect`)
    replace the four pairs for the world, the screen, this layer and the
    background. The dropdown's value is `world`, `screen`, `layer`,
    `background`, `layer:<id>` or `background:<id>` (`effectPlaceCall`). The
-   compiler writes a map's, a screen's and a map's layers' effects as rows
+   compiler writes a scene's, a screen's and a scene's layers' effects as rows
    of it (`placementCameras.effectRows`, `screenData`), so the layer a row
    acts on is a field a learner can read, where it was extra state only the
    compiler wrote. BUILT.

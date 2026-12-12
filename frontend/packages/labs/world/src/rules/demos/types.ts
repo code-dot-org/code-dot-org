@@ -30,7 +30,7 @@ export const DEMO_SIZE = {width: 192, height: 128} as const;
  * The same frame in TILES, which is what a world states its size in.
  *
  * The two have to agree, and that is not tidiness. Boundaries and Screen Wrap
- * happen at the MAP's edges, and a world's map is 320 by 320 unless it says
+ * happen at the SCENE's edges, and a world's scene is 320 by 320 unless it says
  * otherwise — so a demo drawn in a 200-pixel frame would have wrapped somewhere
  * off to the right of the picture, and recorded a box walking calmly out of
  * shot. Six tiles by four is 192 by 128, which is why the frame is that size
@@ -102,12 +102,12 @@ export interface RuleDemo {
   /** How long to run it for, in seconds — the length of the recording. */
   seconds: number;
   /**
-   * How big the demo's MAP is, when it is not the frame.
+   * How big the demo's SCENE is, when it is not the frame.
    *
    * Bigger than the view is the whole point of a camera demo: a camera that
    * pans across a world no larger than the picture pans across nothing. Every
-   * other demo leaves this alone and gets a map the size of its frame, so that
-   * "inside the frame" and "inside the map" are one statement.
+   * other demo leaves this alone and gets a scene the size of its frame, so that
+   * "inside the frame" and "inside the scene" are one statement.
    */
   readonly tiles?: {columns: number; rows: number};
   /**
@@ -169,7 +169,7 @@ export interface RuleDemo {
  * Naming what it needs is what a demo already does in `rules`; using that list
  * is what makes the declaration mean something.
  *
- * Sized here, so "inside the frame" and "inside the map" are one statement
+ * Sized here, so "inside the frame" and "inside the scene" are one statement
  * rather than two that can disagree — see `DEMO_TILES`.
  */
 export function demoWorld(
@@ -181,7 +181,7 @@ export function demoWorld(
   const world = new WorldBuilder({id, name: id})
     .useRules(paths.map(path => modules[path].default) as never)
     .instantiate();
-  world.setMapSize(tiles.columns, tiles.rows);
+  world.setSceneSize(tiles.columns, tiles.rows);
   // The camera at the FRAME's middle, which is what makes the recorder's
   // world-to-view transform an identity for a demo that has no camera in it.
   // A camera rests at the middle of the ENGINE's viewport, which is a
@@ -203,7 +203,7 @@ export function demoWorld(
  *
  * Shared by the recorder and by the test that checks a demo stays in frame,
  * because those two have to agree about what "in frame" means. They did not
- * while the recorder drew world space: the camera demos ran a 384-pixel map
+ * while the recorder drew world space: the camera demos ran a 384-pixel scene
  * through a 192-pixel view, and every actor past the halfway mark was both
  * correctly filmed and loudly out of bounds.
  */

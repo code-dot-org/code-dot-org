@@ -116,7 +116,7 @@ export async function stageActorDemo(
       ...source.files,
       [file.id]: {
         ...file,
-        contents: JSON.stringify({type: 'map', name: 'Demo', actors}),
+        contents: JSON.stringify({type: 'scene', name: 'Demo', actors}),
       },
     },
   };

@@ -177,12 +177,12 @@ A rule the data cannot say whole opens in blocks, as every rule did.
 The edits are `rules/ruleEdits`. A property's name is unique across the
 whole rule, its traits included: its blocks are named by the rule and the
 property alone. A rename rewrites the declaration and every block type and
-qualified reference to it (`renameMemberInSource`); map placements, which
+qualified reference to it (`renameMemberInSource`); scene placements, which
 hold an override by trait and property, are not followed yet (step 6).
 
 Three readers had to learn the data shape on the way. `parseRuleMeta`
 reads a data-shaped rule through its view. A rewrite across the project
-(`mapWorkspaces`) and a rename (`renameThing`) write a rule they found as
+(`sceneWorkspaces`) and a rename (`renameThing`) write a rule they found as
 data, or as a reference, back as data; one written in blocks stays in
 blocks. Both walk the data itself since (COMPILE_FROM_DATA_PLAN.md, 5e,
 step 2).
@@ -267,7 +267,7 @@ body under its head, with focus on the step's heading.
 
 DONE. A trait is renamed and deleted from its view. A rename rewrites its
 declaration; every reference to it (`<Rule>#<Export>Trait`), in an actor's
-traits, a trait's needs, a rule's code and any list in a map; and every
+traits, a trait's needs, a rule's code and any list in a scene; and every
 placement's overrides of it, which are keyed by its id (`rulePlacements`).
 A delete says which files name it, and takes the trait with its
 properties, events, blocks and steps; what named it is left to say so in

@@ -39,7 +39,7 @@ handler, which runs once the instance exists and before it is first drawn.
   shelf (`asTab`), and is offered by the Actor Editor's purpose dropdown;
   Label, Progress Bar, Health Bar, Viewport and Image are both in the
   library, and the starter's Health Bar and Scoreboard are written so
-  (PURPOSE_PLAN.md). Either tab is open on a Screen and on a Map, which only
+  (PURPOSE_PLAN.md). Either tab is open on a Screen and on a Scene, which only
   chooses the one shown first, so an interface actor can be placed in a
   level. Rules and enhancements say game, interface or both too, meaning
   which kind of actor they are offered to. A new interface actor already
@@ -67,7 +67,7 @@ handler, which runs once the instance exists and before it is first drawn.
   enhancements add their company from this handler.
 - **Lessons.** Thirteen of the 79 lessons' instructions work in an actor
   file's blocks: `first-world`, `arrows`, `speed`, `sprite`, `drawing`,
-  `effect`, `andOr`, `map`, `placementScript`, `reveal`, `ownTrait`,
+  `effect`, `andOr`, `scene`, `placementScript`, `reveal`, `ownTrait`,
   `ownRule`, `actorState`. Two tiles unlock `define actor`, `use trait` and
   `is a record` as blocks. The lesson-check tests edit actors through a
   merged `define actor` workspace (`editingWorld`).
@@ -82,7 +82,7 @@ handler, which runs once the instance exists and before it is first drawn.
 - **Definitional logic is a creation handler.** A row that is not data
   becomes a row of the actor's `when this actor is created` handler, in the
   order it was written. It runs after the placed instance has its own
-  values, so a computed `set` there overrides the map's value for that
+  values, so a computed `set` there overrides the scene's value for that
   actor, before any step and before any render. A literal stays data and
   keeps its override. `setup` is deleted.
 - **Every actor file is data.** No blocks-shaped actor is written, loaded or
@@ -246,14 +246,14 @@ type, a file name held as a string as a color is; `world_picture` reports
 one, from the same field, list, open button and `(import…)` row as `set
 sprite`, and is a picture socket's shadow (`PICTURE_CHECK`). The Actor
 Editor offers it as a kind of own property; its fields (`ValueField`) and
-the map inspector's are a list of the project's pictures, with "(none)" or
+the scene inspector's are a list of the project's pictures, with "(none)" or
 "(its kind's)" first and the one held kept even when the project no longer
 has it. A picture set on an actor is kept as data.
 
 **Drawing it:** `draw image ⟨picture⟩ in x y width height, fitted |
 stretched` (`world_draw_picture`), whose `image` command carries the box;
 the painter fits it, keeping its shape and centered, or stretches it, where
-the picture's size is known (`paintDrawing.placeInBox`). The map editor's
+the picture's size is known (`paintDrawing.placeInBox`). The scene editor's
 reader reads the block and the picture.
 
 **Image and Portrait:** the Image declares `picture` (the stock face to
@@ -321,34 +321,34 @@ through by that rule; a first pass:
 - **Leaves, the Actor Editor's:** `define actor`, `use trait` as an
   actor's row, `acts like`, `is a record`, `show as`, and `define
 property` as an actor's row. `use trait` stays under `define trait`.
-- **Leaves, the Screen and map editors':** `define world`, of which a
-  project has one; `use theme`, a Screen's and a Map's property; `define
+- **Leaves, the Screen and scene editors':** `define world`, of which a
+  project has one; `use theme`, a Screen's and a Scene's property; `define
 camera`, the Viewport's inspector; `define layer`, `layer parallax` and
-  `layer fixed`, the map editor's layers; and `define property` in the
-  World drawer, the game-wide values of All maps.
+  `layer fixed`, the scene editor's layers; and `define property` in the
+  World drawer, the game-wide values of All scenes.
 - **Stays:** the background setters and effects, which a game switches
-  in play; loading and unloading maps; adding and removing actors;
+  in play; loading and unloading scenes; adding and removing actors;
   moving and using cameras; adding and removing effects, which code and
   animations turn on and off; the code rows, offered by the "+".
-- **To settle when this step is built:** `world_map` and
-  `world_placement`, and whether `set map size` and `set view size` are
+- **To settle when this step is built:** `world_scene` and
+  `world_placement`, and whether `set scene size` and `set view size` are
   ever said at runtime or only as definitions.
 
 The tiles that unlock blocks which leave unlock the editor affordances
 instead, or nothing, and the unlock list says so
 (`progression/TileDetail`). What `define world`'s rows hold moving to the
-Screen and the maps is not this step's; only the blocks leave.
+Screen and the scenes is not this step's; only the blocks leave.
 
 BUILT, all but two. Out of the toolbox: `define actor`, `acts like` and
 `is a record` (the Actor Editor's); `define world` (a project has one);
-`use theme` (the Screen's Theme); `set map size` and `set view size` (the
-map editor's and the Screen's; the two reporters that read them stay);
+`use theme` (the Screen's Theme); `set scene size` and `set view size` (the
+scene editor's and the Screen's; the two reporters that read them stay);
 `define camera` (the Viewport's inspector); and `define layer`, `layer
-parallax` and `layer fixed` (the map editor's layers). Every one is a
+parallax` and `layer fixed` (the scene editor's layers). Every one is a
 definition — `define layer` is hoisted by `define world`, and the sizes,
 the theme and the camera describe the world as it is built — so none has
-a reason to be said again while the game runs. `world_map` and
-`world_placement` stay: they name a map and a placement from a map's
+a reason to be said again while the game runs. `world_scene` and
+`world_placement` stay: they name a scene and a placement from a scene's
 code, which runs. So do the background setters and effects.
 
 Found on the way, and the larger half of the step: a file may HOLD only
@@ -360,8 +360,8 @@ blocks taken out (`ESTABLISHED_ELSEWHERE`), less a definition whose home
 is another kind of file.
 
 The tiles that granted the blocks taken out grant them no longer:
-`origin/first-world` (`define actor`, `define world`), `place/map` (`set
-map size`), `place/layers` (the three layer blocks; `within layer`
+`origin/first-world` (`define actor`, `define world`), `place/scene` (`set
+scene size`), `place/layers` (the three layer blocks; `within layer`
 stays, and the lesson names it where it said blocks change a layer while
 the game runs, which they did not), and `story/form` (`use theme`, `is a
 record`). App Builder's hidden list loses the four no toolbox shows.
@@ -374,7 +374,7 @@ lesson asking for a block nobody can find is worse than a block still
 offered. They leave with step 7's rewrites, `use trait` staying under
 `define trait` and `define property` in a rule.
 
-In the browser: `place/layers`' world, whose `set size of map` no drawer
+In the browser: `place/layers`' world, whose `set size of scene` no drawer
 offers now, opens with `define world` and that row enabled, and runs.
 
 ### 7. The lessons
@@ -384,7 +384,7 @@ actor or the world, or `define actor` — about thirty, not the thirteen
 first counted — is rewritten for the panel: a trait is added with Add trait, a
 property in Self, a value in its field, code with Code and the "+", and what
 happens when an actor is made in its `is created` handler; a world's own
-value is added in All maps' values. Their checks watch the running game and
+value is added in All scenes' values. Their checks watch the running game and
 stay as they are; the tests that solve them edit data. With them, `use
 trait` and an actor's and a world's `define property` leave the toolbox
 (step 6), and the lesson test that every block a lesson asks for is
@@ -398,7 +398,7 @@ it **Jumps** from **Enhance Actor**") and taken off with its **Remove**;
 a trait's own value is its field ("set its **Lifetime** to 1"); an
 actor's code is read and changed with **Code**; an actor's own property
 is a **New property** in **Self**; a world's own value is a **New value**
-on the Map with nothing selected. An effect is added from the Effects
+on the Scene with nothing selected. An effect is added from the Effects
 tab's **Add Effect**. Rules are still blocks, so `use trait` under
 `define trait` and a rule's `define property` are taught as they were;
 and a world is still blocks, so a world value is deleted where it is
@@ -443,8 +443,8 @@ Sprites with delays); the README says what an actor is. A level that turns
 too, which is the same door, and the README's `levelData` table says so.
 
 In the browser, `motion/speed` from its start: the Hero opened from the
-Map, Can Move from Enhance Actor, its `each frame` deleted in its Code; on
-the Map the Hero chosen with the arrow keys, its Can Move group opened,
+Scene, Can Move from Enhance Actor, its `each frame` deleted in its Code; on
+the Scene the Hero chosen with the arrow keys, its Can Move group opened,
 and its Velocity set to 2 — and the Hero crossed the screen when the game
 was restarted. One wording fixed on the way: the Velocity is a dial, and
 its first box is behind it, so the step says to open it.
@@ -462,7 +462,7 @@ it. Left for its own investigation.
 - **Check my work in the browser checks an empty world** (step 8): found
   here, older than this phase. FIXED, November 2026. The sandbox played
   `instantiate()`, which replays what the project declares and places
-  nothing: maps and screens place actors as the module loads, into the
+  nothing: scenes and screens place actors as the module loads, into the
   builder's own world. It now loads the check's bundle under a URL of its
   own (`checkModuleUrl`), so the project's setup runs again into a world
   of its own, and plays that world's `getWorld()`, as the test runner
@@ -484,10 +484,10 @@ it. Left for its own investigation.
 ## Not in this phase
 
 - Scrolling in an interface. The Scroll View elects the Viewport's trait
-  and scrolls by moving a camera over a map: an interface's scrolling runs
+  and scrolls by moving a camera over a scene: an interface's scrolling runs
   on a game's machinery, where a Screen might hold it. A design question
   of its own.
-- Moving what `define world`'s rows hold to the Screen and the maps;
+- Moving what `define world`'s rows hold to the Screen and the scenes;
   step 6 only takes its blocks out of the toolbox.
 - A rule's or a trait's own workspace, which stays blocks.
 - Easing, and the other animation work ANIMATION_PLAN.md left.

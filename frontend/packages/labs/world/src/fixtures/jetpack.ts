@@ -66,11 +66,11 @@
 // left, the one just taken is already gone.
 //
 // NONE OF THEM LEAVES THE ROOM, and it costs one trait each rather than a
-// rule. "Stays in the Map" puts a body back where it was when it reaches an
+// rule. "Stays in the Scene" puts a body back where it was when it reaches an
 // edge — and a body that got nowhere is exactly what both enemy rules read as
 // a moment to decide something. So the ball turns round at the edge, the
 // rocket takes the corner, and the robot picks a new direction, with nothing
-// in any of the three rules that has ever heard of a map.
+// in any of the three rules that has ever heard of a scene.
 //
 // THE ROBOT IS THE ONE THAT THINKS, and it is the only actor in the level that
 // knows the Pilot exists. It walks the floor, takes the ladder when the Pilot
@@ -128,11 +128,11 @@ const at = (index: number) => index * TILE_SIZE + TILE_SIZE / 2;
  *
  * 26 by 16 is a jetpack room: wide enough that crossing it is a journey and
  * short enough that the ledges above you are all in sight. Both numbers reach
- * the world, one as the map and one as the window onto it, and they are equal
+ * the world, one as the scene and one as the window onto it, and they are equal
  * on purpose — the moment they differ this level needs a camera.
  */
-export const MAP_COLUMNS = 26;
-export const MAP_ROWS = 16;
+export const SCENE_COLUMNS = 26;
+export const SCENE_ROWS = 16;
 
 const place = (type: string, id: string, column: number, row: number) => ({
   type,
@@ -206,13 +206,13 @@ const run = (
 /** The border: floor, ceiling and both walls, which is the room. */
 const border = () => {
   const tiles: ReturnType<typeof place>[] = [];
-  for (let column = 0; column < MAP_COLUMNS; column++) {
+  for (let column = 0; column < SCENE_COLUMNS; column++) {
     tiles.push(place('actors/wall', `Ceiling${column}`, column, 0));
-    tiles.push(place('actors/wall', `Floor${column}`, column, MAP_ROWS - 1));
+    tiles.push(place('actors/wall', `Floor${column}`, column, SCENE_ROWS - 1));
   }
-  for (let row = 1; row < MAP_ROWS - 1; row++) {
+  for (let row = 1; row < SCENE_ROWS - 1; row++) {
     tiles.push(place('actors/wall', `Left${row}`, 0, row));
-    tiles.push(place('actors/wall', `Right${row}`, MAP_COLUMNS - 1, row));
+    tiles.push(place('actors/wall', `Right${row}`, SCENE_COLUMNS - 1, row));
   }
   return tiles;
 };
@@ -286,7 +286,7 @@ const RED = '#e0484a';
  * pads on it (`rules/teleport`). Three files to hold three values.
  *
  * A placement carries per-instance overrides, keyed by the declaring trait and
- * then the property (`blockly/mapPlacements`), and `placementKey` gives each
+ * then the property (`blockly/scenePlacements`), and `placementKey` gives each
  * distinct set its own drawing — so six placements of one kind draw as three
  * colors with nothing written twice. The color is a fact about THIS PAD,
  * which is what an override is for, and a seventh network is a seventh entry
@@ -384,7 +384,7 @@ const BALL_AIM = 0;
 const ROCKET_AIM = 0;
 
 /**
- * Everything the level places, in the order the map lists it.
+ * Everything the level places, in the order the scene lists it.
  *
  * Exported for the same reason `FLAPPY_ACTORS` is: a board written twice is
  * two boards unless both readings come from one list.
@@ -443,10 +443,10 @@ export const JETPACK_ACTORS = [
   place('actors/pilot', 'Pilot', 2, 14),
 ];
 
-const JETPACK_MAP = JSON.stringify(
+const JETPACK_SCENE = JSON.stringify(
   {
-    type: 'map',
-    size: {width: MAP_COLUMNS, height: MAP_ROWS},
+    type: 'scene',
+    size: {width: SCENE_COLUMNS, height: SCENE_ROWS},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
     actors: JETPACK_ACTORS,
   },
@@ -1112,7 +1112,7 @@ const enemyActor = (
  * A teleport pad, which is a floor that is somewhere else.
  *
  * ONE ACTOR PER COLOR rather than one actor and six colors, because a pad's
- * color is set where the actor is defined and a map placement cannot say a
+ * color is set where the actor is defined and a scene placement cannot say a
  * property. Three kinds is also the truer reading of what a color IS here: it
  * is not a setting on a pad, it is which network the pad belongs to, and a
  * level with two networks has two kinds of thing in it.
@@ -1587,7 +1587,7 @@ const ROBOT_ACTOR = actorDocument({
     'Climbing#ClimbsTrait',
     'Prowling#ProwlsTrait',
     // Across only: a robot walks, and staying DOWN as well would have
-    // it hovering at the ceiling of the map rather than falling.
+    // it hovering at the ceiling of the scene rather than falling.
     'Boundaries#StaysAcrossTrait',
     'Health#DealsDamageTrait',
     // The floor is where the blue pair is, so the Robot is the enemy
@@ -1754,7 +1754,7 @@ const canActor = (name: string, sprite: string) =>
  * being made is that this IS a progress bar, showing a different number.
  *
  * The step reaches the pilot BY KIND, which is the one cross-actor line in the
- * project. `first actor in ⟨any Pilot⟩` is empty for the frame before the map
+ * project. `first actor in ⟨any Pilot⟩` is empty for the frame before the scene
  * has placed one; `fuel fraction` of nothing is nothing, and the bar draws
  * empty for that frame rather than failing.
  */
@@ -1789,11 +1789,11 @@ const FUEL_BAR_ACTOR = actorDocument({
 const JETPACK_SCREEN = gameScreen(
   'Jetpack',
   {},
-  {width: MAP_COLUMNS, height: MAP_ROWS},
+  {width: SCENE_COLUMNS, height: SCENE_ROWS},
 );
 
 export const JETPACK_SPEC: ProjectSpec = {
-  folders: ['screens', 'actors', 'rules', 'maps', 'sprites'],
+  folders: ['screens', 'actors', 'rules', 'scenes', 'sprites'],
   files: {
     main: {
       name: 'main.screen',
@@ -1983,11 +1983,11 @@ export const JETPACK_SPEC: ProjectSpec = {
       contents: FUEL_BAR_ACTOR,
       folderId: 'actors',
     },
-    jetpackMap: {
-      name: 'main.map',
-      language: 'map',
-      contents: JETPACK_MAP,
-      folderId: 'maps',
+    jetpackScene: {
+      name: 'main.scene',
+      language: 'scene',
+      contents: JETPACK_SCENE,
+      folderId: 'scenes',
     },
     motionRuleFile: {
       name: 'motion.rule',

@@ -285,13 +285,13 @@ const place = (
  *    data, its code chained under it, and its handlers beside it (`actorIn`);
  *  - `screen`: the rest of the Main Screen — its properties, events, rules
  *    and placements, among them the Game Viewport and its camera;
- *  - `map`: `main.map`, the level, when the game has one.
+ *  - `scene`: `main.scene`, the level, when the game has one.
  */
 interface GameView {
   blocks: {blocks: Row[]};
   variables?: unknown[];
   screen: Record<string, unknown> & {actors?: Array<Record<string, unknown>>};
-  map?: Record<string, unknown>;
+  scene?: Record<string, unknown>;
 }
 
 /** Declare a property of the Main Screen's own, as its inspector does. */
@@ -319,7 +319,7 @@ const editingGame = (
   const named = (name: string) =>
     entries.find(([, file]) => file.name === name);
   const screenFile = named('main.screen');
-  const mapFile = named('main.map');
+  const sceneFile = named('main.scene');
   if (!screenFile) {
     throw new Error('no file called main.screen');
   }
@@ -340,7 +340,7 @@ const editingGame = (
     },
     ...(code?.variables ? {variables: code.variables} : {}),
     screen,
-    ...(mapFile ? {map: JSON.parse(mapFile[1].contents)} : {}),
+    ...(sceneFile ? {scene: JSON.parse(sceneFile[1].contents)} : {}),
   };
   for (const [id, file] of actors) {
     const data = JSON.parse(file.contents) as ActorData;
@@ -428,10 +428,10 @@ const editingGame = (
       2,
     ),
   };
-  if (mapFile && changed.map) {
-    files[mapFile[0]] = {
-      ...mapFile[1],
-      contents: JSON.stringify(changed.map, null, 2),
+  if (sceneFile && changed.scene) {
+    files[sceneFile[0]] = {
+      ...sceneFile[1],
+      contents: JSON.stringify(changed.scene, null, 2),
     };
   }
   return {...source, files};
@@ -597,7 +597,7 @@ describe('the gravity lesson’s check', () => {
     expect(passes).toBe(true);
   });
 
-  it('accepts it done on the map, by two ticks in Enhance', async () => {
+  it('accepts it done on the scene, by two ticks in Enhance', async () => {
     // How the lesson is told now (specs/PILOT_PLAN.md): the Hero falls and
     // the Ground holds things up, each by a tick. What the ticks write is
     // the rows above, so the check that was there is the check there is.
@@ -642,14 +642,14 @@ describe('the first world lesson’s check', () => {
     expect(passes).toBe(false);
   });
 
-  it('accepts a second Hero placed on the map', async () => {
+  it('accepts a second Hero placed on the scene', async () => {
     // How the lesson is told (specs/PILOT_PLAN.md): a click on the palette
-    // and a click on the map, which is one more entry in the world's `map`.
+    // and a click on the scene, which is one more entry in the world's `scene`.
     const solved = editing(lesson.source, GAME, contents => {
       const file = JSON.parse(contents) as {
-        map: {actors: Array<Record<string, unknown>>};
+        scene: {actors: Array<Record<string, unknown>>};
       };
-      file.map.actors.push({
+      file.scene.actors.push({
         type: actorPath('hero'),
         id: 'hero-1a2b3c4d',
         properties: {positional: {position: {x: 240, y: 80}}},
@@ -702,7 +702,7 @@ describe('the speed lesson’s check', () => {
   it('accepts a Hero whose speed is a field on the placement', async () => {
     // How the lesson is told now (specs/INPUT_MOTION_PLAN.md): electing is a
     // row in the Hero's file, and the speed is the Hero's own, typed into
-    // the map's inspector rather than set by a block.
+    // the scene's inspector rather than set by a block.
     const elected = editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
       // Shuffles Right, the one trait it starts with.
@@ -715,9 +715,9 @@ describe('the speed lesson’s check', () => {
     });
     const solved = editing(elected, GAME, contents => {
       const file = JSON.parse(contents) as {
-        map: {actors: Array<{properties: Record<string, unknown>}>};
+        scene: {actors: Array<{properties: Record<string, unknown>}>};
       };
-      file.map.actors[0].properties.Can_Move = {velocity: {x: 2, y: 0}};
+      file.scene.actors[0].properties.Can_Move = {velocity: {x: 2, y: 0}};
       return JSON.stringify(file);
     });
     const {passes, result} = await check('motion/speed', solved);
@@ -761,11 +761,11 @@ describe('the position lesson’s check', () => {
     ];
     const solved = editing(lesson.source, GAME, contents => {
       const file = JSON.parse(contents) as {
-        map: {
+        scene: {
           actors: Array<{properties: {positional: {position: object}}}>;
         };
       };
-      file.map.actors.forEach((actor, at) => {
+      file.scene.actors.forEach((actor, at) => {
         actor.properties.positional.position = places[at];
       });
       return JSON.stringify(file);
@@ -1217,9 +1217,11 @@ describe('the units lesson’s check', () => {
   const goingAt = (across: number) =>
     editing(lesson.source, GAME, contents => {
       const file = JSON.parse(contents) as {
-        map: {actors: Array<{properties: {Can_Move: {velocity: {x: number}}}}>};
+        scene: {
+          actors: Array<{properties: {Can_Move: {velocity: {x: number}}}}>;
+        };
       };
-      file.map.actors[0].properties.Can_Move.velocity.x = across;
+      file.scene.actors[0].properties.Can_Move.velocity.x = across;
       return JSON.stringify(file);
     });
 
@@ -1582,7 +1584,7 @@ const appendRows = (
   };
 };
 
-/** A placement on the lesson's level, as `main.map` holds it. */
+/** A placement on the lesson's level, as `main.scene` holds it. */
 interface Placement {
   type: string;
   id: string;
@@ -1591,7 +1593,7 @@ interface Placement {
 
 /** The placements of one kind on the level, in order. */
 const placementsOf = (workspace: object, kind: string): Placement[] =>
-  (workspace as {map: {actors: Placement[]}}).map.actors.filter(
+  (workspace as {scene: {actors: Placement[]}}).scene.actors.filter(
     one => one.type === kind,
   );
 
@@ -1601,8 +1603,8 @@ const placementsOf = (workspace: object, kind: string): Placement[] =>
  * `rows`.
  */
 const asCode = (workspace: object, placement: Placement, rows: Row[]): void => {
-  const map = (workspace as {map: {actors: Placement[]}}).map;
-  map.actors = map.actors.filter(one => one !== placement);
+  const scene = (workspace as {scene: {actors: Placement[]}}).scene;
+  scene.actors = scene.actors.filter(one => one !== placement);
   const {x, y} = placement.properties?.positional?.position as {
     x: number;
     y: number;
@@ -1630,7 +1632,7 @@ const asCode = (workspace: object, placement: Placement, rows: Row[]): void => {
   ]);
 };
 
-/** A value the map inspector sets on a placement, under the trait it is of. */
+/** A value the scene inspector sets on a placement, under the trait it is of. */
 const override = (
   placement: Placement,
   owner: string,
@@ -2092,13 +2094,13 @@ describe('the backdrop lesson’s check', () => {
     expect(passes).toBe(false);
   });
 
-  it('accepts one set, tiled and slid on the map’s layer', async () => {
+  it('accepts one set, tiled and slid on the scene’s layer', async () => {
     // How the lesson is told now (specs/LOOK_PLAN.md): the three steps are
-    // the map's Background controls, which write what the map gives its back
+    // the scene's Background controls, which write what the scene gives its back
     // layer (specs/WORLD_LAYERS_PLAN.md).
     const solved = editing(lesson.source, GAME, contents => {
-      const file = JSON.parse(contents) as {map: Record<string, unknown>};
-      file.map.layers = [
+      const file = JSON.parse(contents) as {scene: Record<string, unknown>};
+      file.scene.layers = [
         {
           id: 'main',
           background: {
@@ -2117,8 +2119,8 @@ describe('the backdrop lesson’s check', () => {
 
   it('refuses a backdrop set on the layer but never tiled', async () => {
     const half = editing(lesson.source, GAME, contents => {
-      const file = JSON.parse(contents) as {map: Record<string, unknown>};
-      file.map.layers = [
+      const file = JSON.parse(contents) as {scene: Record<string, unknown>};
+      file.scene.layers = [
         {id: 'main', background: {sprite: 'meadow.png', offset: {x: 40, y: 0}}},
       ];
       return JSON.stringify(file);
@@ -2384,21 +2386,21 @@ describe('the edges lesson’s check', () => {
   });
 });
 
-describe('the map lesson’s check', () => {
-  const lesson = LESSONS['place/map'];
+describe('the scene lesson’s check', () => {
+  const lesson = LESSONS['place/scene'];
 
   it('refuses a floor of three tiles', async () => {
-    const {passes} = await check('place/map', lesson.source);
+    const {passes} = await check('place/scene', lesson.source);
     expect(passes).toBe(false);
   });
 
-  /** The room, painted — which is an edit to the world's main map. */
+  /** The room, painted — which is an edit to the world's main scene. */
   const painted = (rows: number) =>
     editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {
-        map: {actors: Array<{type: string; id: string}>};
+        scene: {actors: Array<{type: string; id: string}>};
       };
-      const kind = workspace.map.actors[0].type;
+      const kind = workspace.scene.actors[0].type;
       const tiles = [];
       for (let row = 0; row < rows; row++) {
         for (let column = 0; column < 10; column++) {
@@ -2413,12 +2415,12 @@ describe('the map lesson’s check', () => {
           });
         }
       }
-      workspace.map.actors = tiles;
+      workspace.scene.actors = tiles;
       return JSON.stringify(workspace);
     });
 
   it('accepts a room painted on the grid', async () => {
-    const {passes, result} = await check('place/map', painted(2));
+    const {passes, result} = await check('place/scene', painted(2));
     expect(result.error).toBeUndefined();
     expect(passes).toBe(true);
   });
@@ -2427,13 +2429,13 @@ describe('the map lesson’s check', () => {
   // has: the check asks for a second row so that "paint the walls" is part of
   // the lesson rather than an afterthought.
   it('refuses a single row', async () => {
-    const {passes} = await check('place/map', painted(1));
+    const {passes} = await check('place/scene', painted(1));
     expect(passes).toBe(false);
   });
 });
 
 /**
- * The Game Viewport's camera, edited as the map editor edits it: its traits
+ * The Game Viewport's camera, edited as the scene editor edits it: its traits
  * and values live on the placement, not in blocks (`placementCameras`).
  */
 const withMainCamera = (
@@ -2454,12 +2456,12 @@ const withMainCamera = (
 describe('the camera lesson’s check', () => {
   const lesson = LESSONS['place/camera'];
 
-  /** Follows, onto the Hero, and Confined to the Map if asked. */
+  /** Follows, onto the Hero, and Confined to the Scene if asked. */
   const chasing = (confined: boolean) =>
     withMainCamera(lesson.source, () => ({
       traits: [
         'Camera Follow#FollowsTrait',
-        ...(confined ? ['Camera Confined#ConfinedToTheMapTrait'] : []),
+        ...(confined ? ['Camera Confined#ConfinedToTheSceneTrait'] : []),
       ],
       values: [
         {
@@ -2569,13 +2571,13 @@ describe('the layers lesson’s check', () => {
     expect(passes).toBe(false);
   });
 
-  interface MainMap {
+  interface MainScene {
     actors: Array<{type: string; id: string; layer?: string}>;
   }
 
   /**
    * The Hills on a layer of the World's that lags: the lesson's second half.
-   * The layer is the Main Screen's to declare; the map places on it
+   * The layer is the Main Screen's to declare; the scene places on it
    * (specs/WORLD_LAYERS_PLAN.md).
    */
   const hillsLag = (from: MultiFileSource = lesson.source) =>
@@ -2589,27 +2591,27 @@ describe('the layers lesson’s check', () => {
         ];
         return JSON.stringify(screen);
       }),
-      'main.map',
+      'main.scene',
       contents => {
-        const map = JSON.parse(contents) as MainMap;
-        map.actors = map.actors.map(actor =>
+        const scene = JSON.parse(contents) as MainScene;
+        scene.actors = scene.actors.map(actor =>
           actor.type === actorPath('hill')
             ? {...actor, layer: 'layer2'}
             : actor,
         );
-        return JSON.stringify(map);
+        return JSON.stringify(scene);
       },
     );
 
-  /** The Score off the map and onto the Main Screen: the first half. */
+  /** The Score off the scene and onto the Main Screen: the first half. */
   const scoreOnScreen = (from: MultiFileSource = lesson.source) =>
     editing(
-      editing(from, 'main.map', contents => {
-        const map = JSON.parse(contents) as MainMap;
-        map.actors = map.actors.filter(
+      editing(from, 'main.scene', contents => {
+        const scene = JSON.parse(contents) as MainScene;
+        scene.actors = scene.actors.filter(
           actor => actor.type !== actorPath('score'),
         );
-        return JSON.stringify(map);
+        return JSON.stringify(scene);
       }),
       'main.screen',
       contents => {
@@ -2653,10 +2655,10 @@ describe('the layers lesson’s check', () => {
     expect(spaces('actors/hill')).toEqual(['world']);
   });
 
-  it('follows a Hero who is on the map, from the Game Viewport’s camera', async () => {
+  it('follows a Hero who is on the scene, from the Game Viewport’s camera', async () => {
     // The camera is told whom to follow as the level is built. The Hero is a
-    // placement, and the map is loaded before the rows, so there is a Hero to
-    // be told about (specs/MAP_BEFORE_ROWS_PLAN.md). Loaded after them, the
+    // placement, and the scene is loaded before the rows, so there is a Hero to
+    // be told about (specs/SCENE_BEFORE_ROWS_PLAN.md). Loaded after them, the
     // camera followed nobody and the view never moved.
     const {world} = await compileProject(projectFiles(lesson.source));
     const {samples} = playCheck(world, {
@@ -2686,11 +2688,18 @@ describe('the layers lesson’s check', () => {
   it('refuses a layer that is declared and holds nothing', async () => {
     // The strip used and the Layer dropdown not: a lagging layer in the
     // World, and the Hills still on `main`.
-    const source = editing(scoreOnScreen(hillsLag()), 'main.map', contents => {
-      const map = JSON.parse(contents) as MainMap;
-      map.actors = map.actors.map(actor => ({type: actor.type, id: actor.id}));
-      return JSON.stringify(map);
-    });
+    const source = editing(
+      scoreOnScreen(hillsLag()),
+      'main.scene',
+      contents => {
+        const scene = JSON.parse(contents) as MainScene;
+        scene.actors = scene.actors.map(actor => ({
+          type: actor.type,
+          id: actor.id,
+        }));
+        return JSON.stringify(scene);
+      },
+    );
     const {passes} = await check('place/layers', source);
     expect(passes).toBe(false);
   });
@@ -2841,14 +2850,14 @@ describe('the placement-script lesson’s check', () => {
     editing(lesson.source, GAME, contents => {
       const file = JSON.parse(contents) as {
         blocks: {blocks: Row[]};
-        map: {actors: Placement[]};
+        scene: {actors: Placement[]};
       };
       if (!keepWorldHat) {
         file.blocks.blocks = file.blocks.blocks.filter(
           root => root.type !== 'world_on_Mouse_IsClickedWithEvent',
         );
       }
-      file.map.actors = file.map.actors.map(actor =>
+      file.scene.actors = file.scene.actors.map(actor =>
         actor.id === 'Red'
           ? {...actor, blocks: says(red)}
           : actor.id === 'Blue'
@@ -3694,7 +3703,7 @@ describe('the words lesson’s check', () => {
     ).source;
     const solved = editing(withBox, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      // The Label taken off the map and a Speech Box put down, saying what
+      // The Label taken off the scene and a Speech Box put down, saying what
       // it said.
       const [label] = placementsOf(workspace, 'actors/label');
       label.type = 'actors/speechBox';
@@ -4233,7 +4242,7 @@ describe('the rule-property lesson’s check', () => {
     }
     return editing(declared, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
-      // One Leaf blown harder, from the map inspector.
+      // One Leaf blown harder, from the scene inspector.
       const [leaf] = placementsOf(workspace, actorPath('leaf'));
       override(leaf, 'Blown', 'strength', 3);
       return JSON.stringify(workspace);
@@ -4720,12 +4729,12 @@ describe('the big-world lesson’s check', () => {
           return JSON.stringify(workspace);
         })
       : lesson.source;
-    // The camera as the map editor makes it: the main camera's, on the map.
+    // The camera as the scene editor makes it: the main camera's, on the scene.
     return options.camera
       ? withMainCamera(sky, () => ({
           traits: [
             'Camera Follow#FollowsTrait',
-            'Camera Confined#ConfinedToTheMapTrait',
+            'Camera Confined#ConfinedToTheSceneTrait',
           ],
           values: [
             {
@@ -5336,7 +5345,7 @@ describe('the flocking lesson’s check', () => {
         second.inputs!.DO = {block: chained(options.rules)};
       }
       if (options.aligned) {
-        // Every Boid launched the same way, from the map inspector.
+        // Every Boid launched the same way, from the scene inspector.
         for (const boid of placementsOf(workspace, actorPath('boid'))) {
           override(boid, 'Can_Move', 'velocity', {x: 0.6, y: 0});
         }
@@ -5574,12 +5583,14 @@ describe('the two-rooms lesson’s check', () => {
       } as unknown as Row);
       return JSON.stringify(workspace);
     });
-  /** `load map ⟨room2⟩`, which replaces the World's map. */
+  /** `load scene ⟨room2⟩`, which replaces the World's scene. */
   const intoTheWorld = (): Row =>
     ({
-      type: 'world_load_map',
+      type: 'world_load_scene',
       inputs: {
-        MAP: {shadow: {type: 'world_map_name', fields: {MAP: 'maps/room2'}}},
+        SCENE: {
+          shadow: {type: 'world_scene_name', fields: {SCENE: 'scenes/room2'}},
+        },
       },
     }) as unknown as Row;
 
@@ -5600,7 +5611,7 @@ describe('the two-rooms lesson’s check', () => {
   it('refuses a teleport within one room', async () => {
     // The near-miss the tile has always named: the Player is suddenly at the
     // doorway and the world is the same world. What the check reads is which
-    // map is loaded, so a Door still standing is the answer.
+    // scene is loaded, so a Door still standing is the answer.
     const {passes} = await check(
       'adventure/rooms',
       doorway({

@@ -14,11 +14,11 @@ import {isRuleData, ruleKeyRows, withRuleKeyRows} from '../rules/ruleData';
 import {resolveRuleContents} from '../rules/ruleReference';
 
 /**
- * File kinds that hold Blockly workspaces, and so can hold a reference. A map
+ * File kinds that hold Blockly workspaces, and so can hold a reference. A scene
  * and a screen are documents, but their own code and each placement's are
  * workspaces inside them, and the walk below finds them there.
  */
-export const WORKSPACE_FILE = /\.(rule|actor|map|screen)$/;
+export const WORKSPACE_FILE = /\.(rule|actor|scene|screen)$/;
 
 /** How a saved workspace is rewritten: block types, and reference fields. */
 export interface Rewriter {
@@ -110,7 +110,7 @@ export function rewriteWorkspace(
  * and the reference stays a reference. Nothing else has to decide when to
  * promote one.
  */
-export function mapWorkspaces(
+export function sceneWorkspaces(
   source: MultiFileSource,
   rewrite: (contents: string) => string | undefined,
 ): MultiFileSource {

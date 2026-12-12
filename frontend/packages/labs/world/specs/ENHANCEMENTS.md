@@ -132,7 +132,7 @@ It is the nearer of the two routes: a learner looking at an actor's blocks and
 wanting it to have health is already pointing at the actor.
 
 **And on the Main Screen's inspector**, with nothing selected, which is the
-same button on the other kind of subject (`mapEditor/MapEditor`). A game
+same button on the other kind of subject (`sceneEditor/SceneEditor`). A game
 enhancement is asked for from the game, for the same reason an actor's is
 asked for from the actor.
 
@@ -163,7 +163,7 @@ enough to keep for as long as it was kept.
 It was retired because that branch was not the shelf's alone. Everything in
 the lab that names an actor names it by module path, and every one of those
 grew the same second address; what a world-defined actor still could not do
-— declare a block or an event, be placed from a map — was the next instalment
+— declare a block or an event, be placed from a scene — was the next instalment
 of the same bill. Every actor is a file now, and a target is a file path.
 
 What the branch taught outlives it: a patch is written against `this actor`,
@@ -269,7 +269,7 @@ rival: a second answer is a learner changing their mind. Whatever else the
 camera elects is left as it was.
 
 It used to write a `define camera ⟨Follow Camera⟩` and a `look through camera`
-at the end of the world, after `load map`, because `any ⟨Player⟩` is read where
+at the end of the world, after `load scene`, because `any ⟨Player⟩` is read where
 the camera is declared and one declared earlier sits still for the whole game.
 A stored camera is declared after the screen's rows whatever they hold, so that
 ordering is no longer something to get right.

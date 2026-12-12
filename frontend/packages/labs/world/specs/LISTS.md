@@ -91,16 +91,16 @@ storage:
   value they can turn while the game runs;
 - a restart does not carry one, which is right for scratch (`contacts` is
   recomputed every tick) and merely accepted for a bag;
-- the map editor cannot author a list of them — a single `actor` property can be
-  a placement's reference to another entry by id (`WorldBuilder.loadMap`), and a
+- the scene editor cannot author a list of them — a single `actor` property can be
+  a placement's reference to another entry by id (`WorldBuilder.loadScene`), and a
   list has no such spelling.
 
 A list of numbers, words or vectors is plain data with no cycle in it. It
 stringifies, so it is in the snapshot; it compares, so a reload patches it live;
 and it is authorable as data. That is what makes a high-score table survive a
 rebuild and History's tape one property instead of eight — and what lets the
-map editor's inspector edit one a row at a time, with Add and Remove, which
-a Dropdown's `choices` was the first placement to want (`MapStage`).
+scene editor's inspector edit one a row at a time, with Add and Remove, which
+a Dropdown's `choices` was the first placement to want (`SceneStage`).
 
 ## The blocks
 
@@ -133,7 +133,7 @@ cursor that will index it and with Blockly's own convention.
   a promise it could not keep. A list holds plain values; what a learner puts in
   is what they get out.
 - **A property says what it holds** — `numbers`, `words`, `vectors` — because a
-  stored list has a default and a shape the map editor's inspector has to draw.
+  stored list has a default and a shape the scene editor's inspector has to draw.
   The socket still says `List`.
 - **An empty list is ordinary**, as an empty actor value is: the loop runs
   nothing, the count is zero, `has` is false, `item` of nothing is the type's
@@ -147,13 +147,13 @@ of` gave it a reason.
 
 ## What this unblocks
 
-| lesson               | today                                  | with lists                   |
-| -------------------- | -------------------------------------- | ---------------------------- |
-| `memory/*`           | a variable, and no array               | a list lesson worth its tile |
-| `story/script`       | one `if` per line                      | the script as data           |
-| `adventure/errand`   | a count                                | the things still to find     |
-| `rules/history`      | eight properties written out (now one) | one property, any depth      |
-| `rules/conversation` | the project maps index → words by hand | `item ⟨line⟩ of ⟨lines⟩`     |
+| lesson               | today                                    | with lists                   |
+| -------------------- | ---------------------------------------- | ---------------------------- |
+| `memory/*`           | a variable, and no array                 | a list lesson worth its tile |
+| `story/script`       | one `if` per line                        | the script as data           |
+| `adventure/errand`   | a count                                  | the things still to find     |
+| `rules/history`      | eight properties written out (now one)   | one property, any depth      |
+| `rules/conversation` | the project scenes index → words by hand | `item ⟨line⟩ of ⟨lines⟩`     |
 
 ## What is deliberately not solved
 
@@ -174,8 +174,8 @@ of` gave it a reason.
 
   **What wants it is cells that are VALUES, not cells that are THINGS.** A tile
   puzzle does not: an actor per cell is idiomatic here and brings drawing,
-  collisions and the map editor with it, which is why Sokoban is written that
-  way and is better for it. A distance field for a search, a heat map,
+  collisions and the scene editor with it, which is why Sokoban is written that
+  way and is better for it. A distance field for a search, a heat scene,
   minesweeper's neighbor counts, a cellular automaton — those are numbers in a
   rectangle, and there is nowhere to keep them.
 
@@ -200,7 +200,7 @@ of` gave it a reason.
    every actor that elected the trait: two players, one bag, and every coin
    either of them picked up in both. `Traited` and `World` coerce through the
    same door, and a `vectors` list holds Vectors however its items were written
-   — a `.map` file has `{x, y}` in it and a block hands over the real thing.
+   — a `.scene` file has `{x, y}` in it and a block hands over the real thing.
 
 2. ✅ **The blocks.** Nine in a `Lists` drawer, and three of them are Blockly's
    own: `lists_create_with` for its MUTATOR — the thing that makes a literal

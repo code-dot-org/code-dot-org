@@ -11,7 +11,7 @@ import type {EffectDocument} from '../model/types';
 /**
  * Turns an actor to ice: icy blues by brightness, and frost along its edges.
  *
- * Two earlier ideas, put to work together. The color is Gradient Map's: a
+ * Two earlier ideas, put to work together. The color is Gradient Scene's: a
  * brightness through a Ramp, here of fixed ice colors. The frost is Edge
  * Detect, which is large only where the brightness changes sharply, so it
  * finds the outline and the lines inside the actor without being told where

@@ -103,7 +103,7 @@ past the picture's edge, an outline or a glow, says how far in its document's
 
 Every read of a texture, by Sample, Sample Nearby, Blur and Edge Detect, goes
 through one helper (`effectRead`), which applies the Edge in the effect's UV,
-where 0 to 1 is the picture or, for a world effect, the map, then finds the
+where 0 to 1 is the picture or, for a world effect, the scene, then finds the
 point in the texture through its frame (`uFrame`; see VIEWPORT.md, "World"). It never leaves the edge to the
 texture: Phaser wraps a
 power-of-two texture with REPEAT and any other with CLAMP_TO_EDGE, so a
@@ -143,7 +143,7 @@ the first frame of both clocks, except where a document's `stillTime` names
 the Effect Time to draw it at: a transition has not begun at 0.
 
 - Color: Tint, Invert, Brightness & Contrast, Fade, Silhouette, Grayscale,
-  Sepia, Gradient Map, Hue Shift, Posterize.
+  Sepia, Gradient Scene, Hue Shift, Posterize.
 - Over time: Pulse, Flash, Rainbow, Shine, Film Grain.
 - Moving the picture: Pixelate, Shake, Ripple, Wave, Radial Ripple, Swirl,
   Bulge, Kaleidoscope.
@@ -163,7 +163,7 @@ Time, and is meant for the screen.
 Heat Haze, Underwater, Rain and Snow count in pixels too. Rain and Snow
 draw over the picture from a grid that slides down with Time, each cell
 holding a drop or a flake by its own Random; on the world they belong to the
-map and scroll with it, and on the screen they stay put as the camera moves.
+scene and scroll with it, and on the screen they stay put as the camera moves.
 
 Shake's jump is turned off at a speed of 0 by Step, since Random of the one
 tick there would otherwise hold the picture a step off its place.

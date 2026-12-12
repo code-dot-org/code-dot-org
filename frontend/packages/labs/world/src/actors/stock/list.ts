@@ -457,7 +457,7 @@ export const listActor = actorDocument({
     boxValue('Width', WIDTH),
     boxValue('Height', HEIGHT),
     labelValue('TextAnchorProperty', {type: 'string', value: 'left'}),
-    // Placeholders, so a List dragged onto a map has something to show; a
+    // Placeholders, so a List dragged onto a scene has something to show; a
     // project replaces them.
     {
       setter: `world_set_${OWN}_ItemsProperty`,

@@ -1,6 +1,6 @@
 // A trait's description, carried from where it is written to where it is
 // read: a rule's `define trait` and an engine rule's `addTrait` both reach the
-// editor's metadata (the `use trait` tooltip) and the running trait (the map
+// editor's metadata (the `use trait` tooltip) and the running trait (the scene
 // editor's inspector, which reads the sandbox's live actors).
 
 import {describe, expect, it} from 'vitest';

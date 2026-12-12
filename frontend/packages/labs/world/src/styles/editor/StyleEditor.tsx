@@ -15,7 +15,7 @@
 // reads — so the editor edits what the file already holds.
 
 // MUI for the button and the headings, the component library for the form
-// fields — which is the mix the map editor's inspector already uses, two
+// fields — which is the mix the scene editor's inspector already uses, two
 // directories over, for the same kind of surface.
 import {Button, Typography} from '@mui/material';
 import {useCallback, useMemo, useState, type ChangeEvent} from 'react';

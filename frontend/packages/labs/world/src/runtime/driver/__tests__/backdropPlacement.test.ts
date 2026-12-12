@@ -113,21 +113,25 @@ describe('a tiled slot', () => {
 });
 
 describe('a stretched slot', () => {
-  const MAP = {x: VIEWPORT_WIDTH * 3, y: VIEWPORT_HEIGHT * 2};
+  const SCENE = {x: VIEWPORT_WIDTH * 3, y: VIEWPORT_HEIGHT * 2};
 
   /** Camera positions whose view the picture fails to cover. */
-  const uncovered = (depth: number, map: Shift = MAP, view: Shift = VIEW) => {
+  const uncovered = (
+    depth: number,
+    scene: Shift = SCENE,
+    view: Shift = VIEW,
+  ) => {
     const {position, size} = stretchedPlacement(
       at(depth),
       NO_OFFSET,
-      map,
+      scene,
       view,
     );
     const misses: string[] = [];
     for (let step = 0; step <= 20; step++) {
       const look = {
-        x: view.x / 2 + (Math.max(0, map.x - view.x) * step) / 20,
-        y: view.y / 2 + (Math.max(0, map.y - view.y) * step) / 20,
+        x: view.x / 2 + (Math.max(0, scene.x - view.x) * step) / 20,
+        y: view.y / 2 + (Math.max(0, scene.y - view.y) * step) / 20,
       };
       const pan = {x: look.x - view.x / 2, y: look.y - view.y / 2};
       const {scale, position: origin} = layerTransform(at(depth), look, pan);
@@ -147,10 +151,10 @@ describe('a stretched slot', () => {
     return misses;
   };
 
-  it('stretches over the map, centred on it, at depth 1', () => {
-    const {position, size} = stretchedPlacement(at(1), NO_OFFSET, MAP, VIEW);
-    expect(size).toEqual(MAP);
-    expect(position).toEqual({x: MAP.x / 2, y: MAP.y / 2});
+  it('stretches over the scene, centred on it, at depth 1', () => {
+    const {position, size} = stretchedPlacement(at(1), NO_OFFSET, SCENE, VIEW);
+    expect(size).toEqual(SCENE);
+    expect(position).toEqual({x: SCENE.x / 2, y: SCENE.y / 2});
   });
 
   it('covers the view from every camera position, at every depth', () => {
@@ -170,7 +174,7 @@ describe('a stretched slot', () => {
     const {position, size} = stretchedPlacement(
       undefined,
       NO_OFFSET,
-      MAP,
+      SCENE,
       VIEW,
     );
     expect(size).toEqual(VIEW);
@@ -178,7 +182,7 @@ describe('a stretched slot', () => {
   });
 
   it('still lets the author slide it off the edge', () => {
-    const {position} = stretchedPlacement(at(1), {x: 30, y: 10}, MAP, VIEW);
-    expect(position).toEqual({x: MAP.x / 2 + 30, y: MAP.y / 2 + 10});
+    const {position} = stretchedPlacement(at(1), {x: 30, y: 10}, SCENE, VIEW);
+    expect(position).toEqual({x: SCENE.x / 2 + 30, y: SCENE.y / 2 + 10});
   });
 });

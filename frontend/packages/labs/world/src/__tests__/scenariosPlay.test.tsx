@@ -2,7 +2,7 @@
 //
 // There are five, and until this file none of them had ever been RUN by
 // anything. `fixtures.test` reads them — counts their files, checks a
-// subtraction, compares a board against the map it was made from — and every
+// subtraction, compares a board against the scene it was made from — and every
 // one of those checks passes for a project that throws on its first frame.
 //
 // The one that prompted this got further than that. The starter's scoreboard
@@ -34,8 +34,8 @@ const built = async (tag: WorldScenarioTag): Promise<CompiledProject> =>
 
 describe.each(WORLD_SCENARIO_TAGS)('the %s scenario', tag => {
   it('builds, and puts something in the world', async () => {
-    // A world that builds EMPTY is the failure mode to fear here: `load map`
-    // emits its `world.define` lines from a registry, and an empty map is
+    // A world that builds EMPTY is the failure mode to fear here: `load scene`
+    // emits its `world.define` lines from a registry, and an empty scene is
     // legal, so nothing downstream complains. Which is why `empty` is named
     // rather than skipped — it is the one scenario whose level is empty, and
     // saying so is what keeps the check meaningful for the others. What it

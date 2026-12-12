@@ -81,7 +81,7 @@
 // from the velocity rather than recorded, so a parked speed told Solid the
 // climber had always been exactly where it is, and a climber a few pixels
 // inside a floor was pushed a whole tile sideways, every frame, until it left
-// the map. Physics writes the position down now (`note where each body
+// the scene. Physics writes the position down now (`note where each body
 // starts`), and Solid's answer no longer depends on what is written here.
 
 /** The `rules/climb.rule` rule. GENERATED — edit scripts/rules/climb.mjs. */

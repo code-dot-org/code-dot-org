@@ -67,10 +67,10 @@ describe('what App Builder names', () => {
     );
   });
 
-  it('hides blocks a screen’s or a map’s toolbox actually lists', () => {
-    // A layer is a map's, so the blocks naming one are in a map's palette.
+  it('hides blocks a screen’s or a scene’s toolbox actually lists', () => {
+    // A layer is a scene's, so the blocks naming one are in a scene's palette.
     const listed = new Set(
-      (['screen', 'map'] as const).flatMap(fileKind =>
+      (['screen', 'scene'] as const).flatMap(fileKind =>
         (
           buildDomainPalette([], {fileKind}).toolbox as Array<{
             blocks?: unknown[];

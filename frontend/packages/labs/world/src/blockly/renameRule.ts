@@ -18,7 +18,7 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
-import {mapWorkspaces, rewriteWorkspace} from './rewriteWorkspaces';
+import {sceneWorkspaces, rewriteWorkspace} from './rewriteWorkspaces';
 import {ruleSlug} from './ruleRegistry';
 
 /**
@@ -121,7 +121,7 @@ export function renameRuleInSource(
   from: string,
   to: string,
 ): MultiFileSource {
-  return mapWorkspaces(source, contents =>
+  return sceneWorkspaces(source, contents =>
     renameRuleReferences(contents, from, to),
   );
 }
@@ -133,7 +133,7 @@ export function renameMemberInSource(
   from: string,
   to: string,
 ): MultiFileSource {
-  return mapWorkspaces(source, contents =>
+  return sceneWorkspaces(source, contents =>
     renameMemberReferences(contents, rule, from, to),
   );
 }

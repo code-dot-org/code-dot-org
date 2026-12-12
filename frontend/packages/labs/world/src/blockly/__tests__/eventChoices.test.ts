@@ -66,8 +66,8 @@ describe('the events that can reach a kind', () => {
     // Dealing damage and being collected are other kinds' traits.
     expect(player).not.toContain('when … damages …');
     expect(player).not.toContain('when … is collected by …');
-    // …and showing a map is a Viewport's.
-    expect(player).not.toContain('when … shows a map');
+    // …and showing a scene is a Viewport's.
+    expect(player).not.toContain('when … shows a scene');
     // Every actor is positioned and drawn, so the built-in rules' events
     // reach it — though they name no trait of their own.
     expect(player).toContain('when … is created');

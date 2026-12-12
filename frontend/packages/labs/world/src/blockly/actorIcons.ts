@@ -14,7 +14,7 @@
 // DRAWN ON A PLATE, which is the whole of how it stays legible. A glyph in one
 // fixed color is a bet on the menu's background, and this lab has themes; a
 // dark rounded tile with a light glyph on it reads on any of them, and it
-// matches how a picture already appears in the map editor's palette.
+// matches how a picture already appears in the scene editor's palette.
 
 import barsProgress from '@fortawesome/fontawesome-free/svgs/solid/bars-progress.svg?raw';
 import circleUser from '@fortawesome/fontawesome-free/svgs/solid/circle-user.svg?raw';

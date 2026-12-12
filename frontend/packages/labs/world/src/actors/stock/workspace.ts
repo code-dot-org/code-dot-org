@@ -424,7 +424,7 @@ export const rectangle = (
  *
  * All four come from the Writing rule's trait rather than being typed here, which is the
  * whole point of the trait: they are per-instance state, so two Labels of one
- * kind can say different things at different sizes, set from the map editor's
+ * kind can say different things at different sizes, set from the scene editor's
  * inspector with no editor work (specs/UI_ACTORS.md).
  */
 export const drawText = (x: number, y: number, own: string = LABEL_OWNER) => ({
@@ -546,28 +546,28 @@ export const alongY = () =>
     ),
   );
 
-// ── A map, and the world's events ───────────────────────────────────────────
+// ── A scene, and the world's events ───────────────────────────────────────────
 
 /**
- * `define map ⟨Pause Menu⟩` — the root a map's workspace opens with.
+ * `define scene ⟨Pause Menu⟩` — the root a scene's workspace opens with.
  *
- * Returns a whole workspace serialization, which is what a `.map`'s `blocks`
- * key holds. What the map RAISES is not said here: it is what the `emit`
+ * Returns a whole workspace serialization, which is what a `.scene`'s `blocks`
+ * key holds. What the scene RAISES is not said here: it is what the `emit`
  * blocks in its placements say, and a row restating it was a second place for
- * one fact (specs/MAP_EVENTS_PLAN.md).
+ * one fact (specs/SCENE_EVENTS_PLAN.md).
  */
-export const defineMap = (name: string) => ({
+export const defineScene = (name: string) => ({
   blocks: {
-    blocks: [{type: 'world_map', x: 20, y: 20, fields: {NAME: name}}],
+    blocks: [{type: 'world_scene', x: 20, y: 20, fields: {NAME: name}}],
   },
 });
 
 /**
- * `emit ⟨quit⟩` as a MAP says it — the world's event, raised from a placement.
+ * `emit ⟨quit⟩` as a SCENE says it — the world's event, raised from a placement.
  *
  * The block type is minted from the module the event is DECLARED in, and a
- * map's events are the game's, so this is `world_emit_ScreensMain_QuitEvent`.
- * A shipped map can name that only because a game has one Main Screen and it
+ * scene's events are the game's, so this is `world_emit_ScreensMain_QuitEvent`.
+ * A shipped scene can name that only because a game has one Main Screen and it
  * is always at the same path (`mainWorld`).
  *
  * `carrying` is the value input for an event with a parameter — `a tab is
@@ -584,7 +584,7 @@ export const emitWorldEvent = (
 
 /**
  * `when ⟨quit⟩` — the hat the Main Screen hangs on one of the game's own
- * events (specs/SCREEN_MAP_PLAN.md).
+ * events (specs/SCREEN_SCENE_PLAN.md).
  */
 export const hearWorldEvent = (name: string, owner = MAIN_SCREEN_PATH) =>
   worldEventBlock('on', name, owner);

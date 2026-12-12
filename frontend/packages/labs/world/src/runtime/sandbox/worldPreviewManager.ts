@@ -5,7 +5,7 @@
 // console / engine-error reports are handed to the supplied callbacks (the
 // Console/Debugger box wires these in milestone 5).
 
-import type {WorldMap} from '../../engine/core/World';
+import type {WorldScene} from '../../engine/core/World';
 import type {CheckResult, CheckRun} from '../checks';
 import {
   ASSET_BASE_PARAM,
@@ -21,7 +21,7 @@ import {
 } from '../messages';
 import {SANDBOX_SURFACE_DIR} from '../worldConfig';
 
-/** The map editor's per-type picker thumbnails + inspector schemas. */
+/** The scene editor's per-type picker thumbnails + inspector schemas. */
 export interface ActorInfo {
   thumbnails: Record<string, string>;
   schemas: Record<string, ActorSchema>;
@@ -129,7 +129,7 @@ export class WorldPreviewManager {
   async load(
     moduleUrl: string,
     assets?: Record<string, string>,
-    maps?: Record<string, WorldMap>,
+    scenes?: Record<string, WorldScene>,
   ): Promise<unknown> {
     await this.ready;
     const id = crypto.randomUUID();
@@ -137,7 +137,7 @@ export class WorldPreviewManager {
       this.pending.set(id, {resolve, reject});
     });
     this.iframe.contentWindow?.postMessage(
-      {type: ToPreviewMessage.LOAD, id, moduleUrl, assets, maps},
+      {type: ToPreviewMessage.LOAD, id, moduleUrl, assets, scenes},
       this.sandboxOrigin,
     );
     return result;
@@ -186,7 +186,7 @@ export class WorldPreviewManager {
     moduleUrl: string,
     run: CheckRun,
     assets?: Record<string, string>,
-    maps?: Record<string, WorldMap>,
+    scenes?: Record<string, WorldScene>,
   ): Promise<CheckResult> {
     await this.ready;
     const id = crypto.randomUUID();
@@ -197,7 +197,7 @@ export class WorldPreviewManager {
       });
     });
     this.iframe.contentWindow?.postMessage(
-      {type: ToPreviewMessage.CHECK, id, moduleUrl, run, assets, maps},
+      {type: ToPreviewMessage.CHECK, id, moduleUrl, run, assets, scenes},
       this.sandboxOrigin,
     );
     return result;

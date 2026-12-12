@@ -272,7 +272,7 @@ describe('every stock actor', () => {
 describe('Label', () => {
   it('draws one thing, and reads all of it off the actor', () => {
     // Text, size, color and anchor are per-instance state, which is what lets
-    // two Labels of one kind say different things — set from the map editor's
+    // two Labels of one kind say different things — set from the scene editor's
     // inspector with no editor work, because `describeActor` reports every
     // writable actor-scoped property a trait declares.
     const drawn = types(labelActor);
@@ -302,7 +302,7 @@ describe('Label', () => {
   });
 
   it('arrives with something to show', () => {
-    // A Label dragged onto a map is visible before anybody types into it — and
+    // A Label dragged onto a scene is visible before anybody types into it — and
     // the picker has a picture rather than a blank.
     expect(labelActor).toContain('world_set_ActorsLabel_TextProperty');
     expect(labelActor).toContain('"TEXT": "Label"');
@@ -325,7 +325,7 @@ describe('Progress Bar', () => {
 
   it('reads every part of itself off the actor', () => {
     // Which is what lets two bars of one kind show two different things, set
-    // from the map editor's inspector with no editor work.
+    // from the scene editor's inspector with no editor work.
     const drawn = types(progressBarActor);
 
     expect(drawn).toContain('world_get_ActorsProgressBar_FractionProperty');
@@ -511,7 +511,7 @@ describe('Button', () => {
 //     chained under it ran at the top of the module;
 //   • and `Boxed#HasABoxTrait` named an export called `BoxedTrait`, so NINE
 //     interface actors had no box — which nothing noticed until a person
-//     looked at the map editor and saw no resize handles
+//     looked at the scene editor and saw no resize handles
 //     (specs/BOXES_PLAN.md).
 //
 // The other checks in this file read what a file READS, through property

@@ -1,7 +1,7 @@
 // The head of a mode's page: the mode, then the page's name, drawn as a
 // dropdown that opens its mode's picker, and beside it the actions on it
 // (specs/SHELL_PLAN.md, "Modes"). The actor's, the rule's and the effect's;
-// the Screen/Map toolbar has its own (`mapEditor/PlaceHeading`).
+// the Screen/Scene toolbar has its own (`sceneEditor/PlaceHeading`).
 
 import {Button, IconButton, ListItemText, Menu, MenuItem} from '@mui/material';
 import {useState, type ReactNode} from 'react';

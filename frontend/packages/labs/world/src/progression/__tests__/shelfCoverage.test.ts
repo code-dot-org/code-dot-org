@@ -76,7 +76,7 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_move_to',
     'world_layer_of',
   ],
-  // Withheld whole: a world's cameras are made in the map editor, so the
+  // Withheld whole: a world's cameras are made in the scene editor, so the
   // camera lessons teach the camera inspector rather than these.
   Cameras: [
     'world_camera_of',
@@ -110,23 +110,23 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
   ],
   // `world_time` stands out: every delay and cooldown is measured against it.
   Clock: ['world_time'],
-  // The two map hats. A map that does something when it loads is a real
+  // The two scene hats. A scene that does something when it loads is a real
   // thing (the pause menu is one) and no lesson reaches it. The screen's
   // hat is in every lesson's Main Screen from the start, where its once-only
   // code goes, so none offers it (specs/LESSONS_AS_SCREENS_PLAN.md).
-  // Next and reload are `load map` with the map worked out, and the two
-  // questions ask which map it is: all written for a starter level's
-  // drawers. The lessons teach `load map` itself.
-  Map: [
-    'world_load_next_map',
-    'world_reload_map',
-    'world_map_is',
-    'world_is_last_map',
-    'world_on_map_loads',
-    'world_on_map_unloads',
+  // Next and reload are `load scene` with the scene worked out, and the two
+  // questions ask which scene it is: all written for a starter level's
+  // drawers. The lessons teach `load scene` itself.
+  Scene: [
+    'world_load_next_scene',
+    'world_reload_scene',
+    'world_scene_is',
+    'world_is_last_scene',
+    'world_on_scene_loads',
+    'world_on_scene_unloads',
     'world_on_screen_loads',
-    // The World's map loading, heard from the game's code.
-    'world_on_a_map_loads',
+    // The World's scene loading, heard from the game's code.
+    'world_on_a_scene_loads',
   ],
   // Parenting, and the engine's own transform vocabulary. `is created` is on
   // this list, which is worth noticing: it is where an app restores what it
@@ -146,7 +146,7 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_get_Space_SkewProperty',
     'world_get_Space_IntrinsicSizeProperty',
     'world_get_Space_ParentProperty',
-    'world_query_Space_OutsideMapQuery',
+    'world_query_Space_OutsideSceneQuery',
     'world_do_Space_MoveAction',
     'world_do_Space_RotateAction',
     'world_do_Space_ScaleAction',
@@ -155,7 +155,7 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_on_Space_LostParentEvent',
     'world_on_Space_GainedChildEvent',
     'world_on_Space_LostChildEvent',
-    'world_on_Space_LeftMapEvent',
+    'world_on_Space_LeftSceneEvent',
     'world_on_Space_CreatedEvent',
     'world_on_Space_RemovedEvent',
     'world_on_Space_TweenFinishedEvent',

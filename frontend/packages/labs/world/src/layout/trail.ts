@@ -4,19 +4,19 @@
 //
 // The trail follows the active file rather than being told where the learner
 // went. Every way of opening a file already ends in `activateFile` — the
-// file acts' `open`, a block naming a module, the map editor's Open, Show me — so
+// file acts' `open`, a block naming a module, the scene editor's Open, Show me — so
 // watching that one fact keeps the trail right without any of them knowing it
 // exists.
 
 /**
- * A placed actor's code, or the Screen's or Map's own, open in its file; or
+ * A placed actor's code, or the Screen's or Scene's own, open in its file; or
  * an actor's code, open from the Actor Editor (`code`); or one of its own
  * events or blocks, being designed there (`member`, by the member's id); or
  * one of a rule's traits, open in the Rule Editor (`trait`, by its name).
  */
 export type ScriptStep =
   | {kind: 'placement'; id: string}
-  | {kind: 'map'}
+  | {kind: 'scene'}
   | {kind: 'code'}
   /** …from a trait, when a rule's: the trail goes back to it. */
   | {kind: 'member'; id: string; trait?: string}
@@ -47,11 +47,11 @@ export const sameTrail = (a: Trail, b: Trail): boolean =>
   );
 
 /** What a top step's editor is a mode of. */
-export type Mode = 'screens' | 'maps' | 'actors' | 'rules' | 'effects';
+export type Mode = 'screens' | 'scenes' | 'actors' | 'rules' | 'effects';
 
 const MODE_OF_EXTENSION: Readonly<Record<string, Mode>> = {
   screen: 'screens',
-  map: 'maps',
+  scene: 'scenes',
   world: 'screens',
   actor: 'actors',
   rule: 'rules',
@@ -64,7 +64,7 @@ const extensionOf = (name: string | undefined): string =>
 /**
  * Whether a file is a TOP step: a page a mode opens on, with its own header
  * and no way back to offer, which the trail therefore starts again at. A
- * screen or a world is the Screens mode's; a map, an actor, a rule and an
+ * screen or a world is the Screens mode's; a scene, an actor, a rule and an
  * effect are each their own mode's.
  */
 export const isTopFile = (name: string | undefined): boolean =>

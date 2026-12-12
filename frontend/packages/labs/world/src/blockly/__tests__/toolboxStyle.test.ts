@@ -7,7 +7,7 @@
 // text nobody reads. The lab injects an offscreen workspace at startup
 // (`BlocklyGenerator`), so anything that waits for a `.rule` file to be opened
 // before registering has already missed it — which is how the toolbox came up
-// in Blockly's own gray when the lab loaded on the map editor and the learner
+// in Blockly's own gray when the lab loaded on the scene editor and the learner
 // clicked through to a rule afterwards.
 //
 // The claim, therefore, is about IMPORTING and not about calling: loading the

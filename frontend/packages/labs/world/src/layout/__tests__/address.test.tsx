@@ -97,7 +97,7 @@ describe('the address', () => {
   });
 
   it('leaves a name it does not know alone, and clears it when gone', () => {
-    window.history.replaceState(null, '', '/levels/2#maps/nowhere');
+    window.history.replaceState(null, '', '/levels/2#scenes/nowhere');
     const {visit, unmount} = show(MAIN);
     expect(visit).not.toHaveBeenCalled();
     expect(hash()).toBe('#/screens/main');

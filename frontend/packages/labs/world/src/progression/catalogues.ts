@@ -18,7 +18,7 @@ export const WORLD_CATALOGUE: Catalogue = {
   name: 'World Lab',
   version: 1,
   tiles: TILES,
-  // Cameras are taught in the map editor (`place/camera`), not as blocks.
+  // Cameras are taught in the scene editor (`place/camera`), not as blocks.
   // Look is taught by no lesson yet; until one grants its blocks, a gated
   // lesson shows none of them, as it did while they were in Space.
   withheld: ['Cameras', 'Look'],

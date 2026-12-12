@@ -1,5 +1,5 @@
 /* The mode, the name and its actions, at the head of a mode's page, as
-   the Screen/Map toolbar has them (`mapEditor/placeHeading.module.css`). */
+   the Screen/Scene toolbar has them (`sceneEditor/placeHeading.module.css`). */
 .heading {
   display: flex;
   align-items: center;

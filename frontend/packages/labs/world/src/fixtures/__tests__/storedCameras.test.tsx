@@ -1,4 +1,4 @@
-// A Viewport's camera set up in the map editor: data on its placement, never
+// A Viewport's camera set up in the scene editor: data on its placement, never
 // blocks in anybody's code — set up by the compiler alone
 // (`blockly/placementCameras`, specs/SPACE_CAMERAS_PLAN.md,
 // specs/ONE_WORLD_PLAN.md).
@@ -33,7 +33,7 @@ const MINE = {
 
 const JETPACK = projectFiles(WORLD_SCENARIOS.jetpack.source);
 
-/** The camera the map editor set up: following the Pilot. */
+/** The camera the scene editor set up: following the Pilot. */
 const FOLLOWING = {
   traits: ['Camera Follow#FollowsTrait'],
   values: [
@@ -61,7 +61,7 @@ const withMinimap = (camera: object = FOLLOWING): Record<string, string> => {
   return {...files, 'screens/main.screen': JSON.stringify(screen)};
 };
 
-describe('a Viewport’s camera set up in the map editor', () => {
+describe('a Viewport’s camera set up in the scene editor', () => {
   it('takes the zoom the inspector gave it', async () => {
     // A minimap that takes in more of the level than the game does.
     const {code, world} = await compileProject(

@@ -248,7 +248,7 @@ describe('the drawer for the file being edited', () => {
           ...own.filter(meta => meta.modulePath !== 'screens/main'),
           screen,
         ],
-        ownMapModule: 'screens/main',
+        ownSceneModule: 'screens/main',
       }).toolbox,
     );
 
@@ -343,7 +343,7 @@ describe('an actor’s own blocks', () => {
     // and a Progress Bar declares the fraction and the two colors it is drawn
     // from. Those were a rule with no behavior in it. Sokoban as written,
     // before the scenario adds the Viewport its screen shows it in, which
-    // declares the map it holds.
+    // declares the scene it holds.
     const files = projectFiles(SOKOBAN.source);
     const rows = shape(
       buildDomainPalette(projectRuleMetas(files), {

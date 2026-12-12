@@ -8,7 +8,7 @@
 //
 // THAT STOPPED BEING THE ONLY CALLER. The file menus in the tab bar offer the
 // same import for the same folder, and they are there whatever is open — an
-// image, a map, nothing at all. An editor that owns the dialogs can only open
+// image, a scene, nothing at all. An editor that owns the dialogs can only open
 // them while it is mounted, so `import a sound` from the Sound menu did
 // nothing at all with a PNG in the editor: the seam has no handler registered,
 // and a request with nobody listening resolves undefined, which is the right
@@ -25,7 +25,7 @@
 // does — by asking, and awaiting what comes back.
 //
 // THE RULES PANEL MOVED HERE TOO, later and for the same reason the shelves
-// did: the map editor's World inspector opens it, and is on screen while no
+// did: the scene editor's World inspector opens it, and is on screen while no
 // Blockly editor is mounted at all (`blockly/rulesConfig`).
 
 import {useCallback, useEffect, useRef, useState} from 'react';
@@ -75,16 +75,16 @@ import {importStockEffect} from '../effect/importStockEffect';
 import type {StockEffect} from '../effect/stock';
 import {requestFileAct} from '../files/fileActs';
 import {useWorldSources} from '../files/useWorldSources';
-import {ImportScreenDialog} from '../maps/ImportScreenDialog';
-import {importStockMap} from '../maps/importStockMap';
-import {setScreenImportHandler} from '../maps/screenImport';
-import type {StockMap} from '../maps/stock';
 import {ImportRuleDialog} from '../rules/ImportRuleDialog';
 import {importStockRule} from '../rules/importStockRule';
 import {removeRule, type HeldRule} from '../rules/removeRule';
 import {RulesInPlayDialog} from '../rules/RulesInPlayDialog';
 import type {StockRule} from '../rules/stock';
 import {fileIdAt} from '../runtime/projectFiles';
+import {ImportScreenDialog} from '../scenes/ImportScreenDialog';
+import {importStockScene} from '../scenes/importStockScene';
+import {setScreenImportHandler} from '../scenes/screenImport';
+import type {StockScene} from '../scenes/stock';
 import {fetchStockSound} from '../sound/fetchStockSound';
 import {importStockSound} from '../sound/importStockSound';
 import {SOUNDS_FOLDER} from '../sound/soundFiles';
@@ -454,11 +454,11 @@ export const LibraryImports = () => {
       )}
       {shelf === 'screen' && (
         <ImportScreenDialog
-          onImport={(map: StockMap) => {
+          onImport={(scene: StockScene) => {
             // The SCREEN's id, which is what `show screen` stores.
-            const {source, ref} = importStockMap(
+            const {source, ref} = importStockScene(
               sourcesRef.current.source,
-              map,
+              scene,
             );
             took(source, ref);
           }}

@@ -6,13 +6,13 @@ import {
   projectActorOptions,
   projectEffectFileOptions,
   projectEffectParameters,
-  projectMapActorTypes,
+  projectSceneActorTypes,
   projectRuleOptions,
   projectWorldRules,
 } from '../projectModules';
 
 const FILES = {
-  'maps/level1.map': '{}',
+  'scenes/level1.scene': '{}',
   'screens/main.screen': levelScreen({
     blocks: {blocks: [{type: 'world_on_screen_loads'}]},
   }),
@@ -54,28 +54,28 @@ describe('projectModules', () => {
   it('ignores non-code files and other directories', () => {
     const paths = projectActorOptions(FILES).map(([, path]) => path);
     expect(paths).not.toContain('effects/glow');
-    expect(paths).not.toContain('maps/level1');
+    expect(paths).not.toContain('scenes/level1');
   });
 });
 
-describe('projectMapActorTypes', () => {
-  it('maps a map path to the distinct actor modules it places', () => {
+describe('projectSceneActorTypes', () => {
+  it('scenes a scene path to the distinct actor modules it places', () => {
     const files = {
-      'maps/level1.map': JSON.stringify({
-        type: 'map',
+      'scenes/level1.scene': JSON.stringify({
+        type: 'scene',
         actors: [
           {type: 'actors/player'},
           {type: 'actors/coin'},
           {type: 'actors/coin'}, // deduped
         ],
       }),
-      'maps/empty.map': 'not json yet',
+      'scenes/empty.scene': 'not json yet',
       'actors/player.actor': '{}',
     };
-    const maps = projectMapActorTypes(files);
-    expect(maps['maps/level1']).toEqual(['actors/player', 'actors/coin']);
-    expect(maps['maps/empty']).toEqual([]); // invalid JSON → no types
-    expect(maps['actors/player']).toBeUndefined(); // not under maps/
+    const scenes = projectSceneActorTypes(files);
+    expect(scenes['scenes/level1']).toEqual(['actors/player', 'actors/coin']);
+    expect(scenes['scenes/empty']).toEqual([]); // invalid JSON → no types
+    expect(scenes['actors/player']).toBeUndefined(); // not under scenes/
   });
 });
 

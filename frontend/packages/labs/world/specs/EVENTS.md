@@ -18,7 +18,7 @@ actors — and which of those answers a game would want too.
   — or with `object actor`, which is the same one thing typed as an Actor
   (`event actor` until specs/PROPERTY_SUBJECTS_PLAN.md renamed it).
 - **It is declared, not invented.** `define event ⟨quit⟩` in an actor, a
-  map or a rule; a rule's own events are the world's, a trait's are an
+  scene or a rule; a rule's own events are the world's, a trait's are an
   actor's (`EventMeta.scope`). There is no string-keyed bus.
 - **A hat may filter on a choice.** specs/ENUMS.md gave `define event` a
   designed phrasing whose parameters are enums, so `when ⟨space⟩ is
@@ -36,7 +36,7 @@ pressed` is one block instead of a hat and an `if`. Some hats filter on a
 A handler about an actor's event says whose it is in words, from one
 stored field, `SUBJECT` (`blockly/eventSubject`):
 
-- **In an actor file, and in one placed actor's code on a map**, it is
+- **In an actor file, and in one placed actor's code on a scene**, it is
   the actor the code is about: `when this actor starts falling`, and never
   anyone else (specs/ACTOR_SUBJECT_PLAN.md). Nothing is stored, and the
   handler registers on `actor`.
@@ -178,8 +178,8 @@ is the more valuable — `when ⟨the Save button⟩ is clicked` is the sentence
 a learner writes, and today they either write a placement script or an `if`
 about `this actor`.
 
-Placement scripts already answer it per instance (specs/MAP_SCRIPTS_PLAN.md
-— the whole reason the map-first work happened). So this is a smaller idea
+Placement scripts already answer it per instance (specs/SCENE_SCRIPTS_PLAN.md
+— the whole reason the scene-first work happened). So this is a smaller idea
 than it looks: it is a hat that filters on a PLACEMENT NAME, in a world's
 file, for people who would rather keep their behavior in one place.
 
@@ -207,17 +207,17 @@ leaves somebody writing the row that copies it into the text.
     write into one private method, so there is a place to put one; there
     was one, and it is gone. A property could carry watchers called with
     the value before and after, and one rule used it to notice an actor
-    leaving the map. That rule uses a step now, which turned out to be
+    leaving the scene. That rule uses a step now, which turned out to be
     both cheaper and more correct, and the hook was retired with it. So
     this idea starts from a plain write.
-  - **A step is the shape that worked.** Leaving the map is decided once
+  - **A step is the shape that worked.** Leaving the scene is decided once
     a tick, on the position the tick ended with, against a private map of
     where each actor was last tick. No slot on the actor, nothing to
     sweep, and no event raised on an intermediate value that a later step
     undoes. What it gives up is a value that changes and changes back
     inside one tick, which nothing draws and nobody sees.
   - **The world's properties are a second store.** `World.set` writes
-    its own map through its own copy of `coerce`. There are two `coerce`
+    its own scene through its own copy of `coerce`. There are two `coerce`
     functions in the engine, one in `Traited` and one in `World`, which
     is worth reconciling whatever is built on top. A step over the
     world's properties would have to compare the whole set each tick,
@@ -293,8 +293,8 @@ and `when ⟨this⟩ is dragged` carries a place (idea 1).
 ### 9. Subjects that are not actors
 
 An event is about an actor or about the world. An app has things that are
-neither: a save, a request, a screen. A MAP already declares its own events
-(specs/MAP_SCRIPTS_PLAN.md — the pause menu's `quit`), which is the
+neither: a save, a request, a screen. A SCENE already declares its own events
+(specs/SCENE_SCRIPTS_PLAN.md — the pause menu's `quit`), which is the
 precedent: the subject can be a thing that is not an actor, and the hat
 says whose it is.
 

@@ -59,7 +59,7 @@ const expires = rule
   .trait('Expires')
   .describe('Leaves the world once it is older than its lifetime.');
 // Seconds. Two is a bullet that crosses a screen and a bit; short enough that
-// misses do not pile up, long enough that a shot across the map still arrives.
+// misses do not pile up, long enough that a shot across the scene still arrives.
 const lifetime = expires.number('lifetime', 2);
 
 export const Expires = rule.traitRef('Expires');

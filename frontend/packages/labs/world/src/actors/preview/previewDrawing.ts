@@ -5,7 +5,7 @@
 // a Speech Box is choosing between three pictures.
 //
 // SO IT DRAWS THE ACTOR'S OWN DRAWING, read out of the file by the reader the
-// map editor also uses (`drawingReader`), over the shelf's files as though
+// scene editor also uses (`drawingReader`), over the shelf's files as though
 // they were a project: every stock actor and every stock rule, so an `acts
 // like` and a read of a rule's property resolve exactly as they would once
 // imported. The DRIVER'S OWN painter then paints the commands

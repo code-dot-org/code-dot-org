@@ -33,7 +33,7 @@ export const VALUE_TYPES: ReadonlyArray<{type: string; label: string}> = [
   {type: 'actor', label: 'Actor'},
   {type: 'list', label: 'List'},
   {type: 'kind', label: 'Kind'},
-  {type: 'map', label: 'Map'},
+  {type: 'scene', label: 'Scene'},
 ];
 
 /** A value's name when it is made, by type: the designer's own defaults. */
@@ -45,7 +45,7 @@ const DEFAULT_NAMES: Readonly<Record<string, string>> = {
   actor: 'other',
   list: 'items',
   kind: 'kind',
-  map: 'map',
+  scene: 'scene',
 };
 
 /** What a part is called in words: a type's label, or "Word" and "Line break". */

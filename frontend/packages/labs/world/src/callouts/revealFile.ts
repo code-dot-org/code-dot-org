@@ -18,7 +18,7 @@ import {fileIdAt, projectFiles} from '../runtime/projectFiles';
 /**
  * The id of the file a reveal asks for, or nothing when the project holds no
  * such thing — an actor by the NAME its file declares, whatever its file is
- * called; the level, which is the map the World starts on, `main.map`, or the
+ * called; the level, which is the scene the World starts on, `main.scene`, or the
  * Main Screen where that is the level; or the Main Screen.
  */
 export function fileToReveal(
@@ -35,13 +35,13 @@ export function fileToReveal(
     return first(`${MAIN_SCREEN_PATH}.screen`);
   }
   if (level) {
-    // The map the World starts on, which the Main Screen names, first.
-    const worldMap = parseScreenData(
+    // The scene the World starts on, which the Main Screen names, first.
+    const worldScene = parseScreenData(
       files[`${MAIN_SCREEN_PATH}.screen`] ?? '',
-    )?.worldMap;
+    )?.worldScene;
     return first(
-      ...(worldMap ? [`${pathFor(files, worldMap)}.map`] : []),
-      'maps/main.map',
+      ...(worldScene ? [`${pathFor(files, worldScene)}.scene`] : []),
+      'scenes/main.scene',
       `${MAIN_SCREEN_PATH}.screen`,
     );
   }

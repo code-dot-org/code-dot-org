@@ -52,7 +52,7 @@ Give pads **Is a Teleport Pad** and travelers **Uses Teleport Pads**.`,
 //
 // THE COLOR IS THE LINK, and it is a color rather than a number or a name
 // because it is a thing the PLAYER has to read at a glance from across the
-// room. \`pad color\` is a real color: its socket takes a swatch and the map
+// room. \`pad color\` is a real color: its socket takes a swatch and the scene
 // editor draws a picker, so a level author paints the network rather than
 // remembering that channel two is the blue one.
 //

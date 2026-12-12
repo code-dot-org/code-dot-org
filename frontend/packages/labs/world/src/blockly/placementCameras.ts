@@ -1,7 +1,7 @@
-// A Viewport's camera, as the map stores it (specs/SPACE_CAMERAS_PLAN.md,
+// A Viewport's camera, as the scene stores it (specs/SPACE_CAMERAS_PLAN.md,
 // specs/ONE_WORLD_PLAN.md).
 //
-// MADE IN THE MAP EDITOR AND NOWHERE ELSE. A Viewport has one camera, and what
+// MADE IN THE SCENE EDITOR AND NOWHERE ELSE. A Viewport has one camera, and what
 // it elects is data on the Viewport's placement — the camera traits, the
 // starting value of each of their properties, and its zoom — and not blocks in
 // the placement's code, which a learner reads and may change. One place to set
@@ -10,7 +10,7 @@
 // WHAT THE ENGINE NEEDS is still a call. So the compiler writes a
 // `setViewportCamera` at the head of the placement's own code
 // (`BlocklyGenerator`), which runs as the screen loads — after the World has
-// its map, and before the first tick. The values the camera starts with are
+// its scene, and before the first tick. The values the camera starts with are
 // `set` rows on `this camera`, made here and generated inside that call; no
 // editor loads them.
 //
@@ -106,7 +106,7 @@ const chain = (blocks: Block[]): Block | undefined =>
 /** The id of the stack that holds a placement's effects while it compiles. */
 export const PLACEMENT_EFFECTS_ID = 'placement_effects';
 
-/** A map's effects on one of the World's layers, as the map stores them. */
+/** A scene's effects on one of the World's layers, as the scene stores them. */
 export interface LayerEffects {
   id?: string;
   effects?: readonly ActorEffect[];
@@ -131,9 +131,9 @@ export const PLACE_EFFECT = 'world_add_place_effect';
 
 /**
  * The switched-on effects as one chain of `add effect` rows: about this actor
- * for a placement, or on the world or the screen for a map's or a screen's
- * own. A map's effect set to its background is on the background of the layer
- * its code runs in. Then a map's effects on each layer, on that layer or its
+ * for a placement, or on the world or the screen for a scene's or a screen's
+ * own. A scene's effect set to its background is on the background of the layer
+ * its code runs in. Then a scene's effects on each layer, on that layer or its
  * background by id. Nothing when none is on.
  */
 export function effectRows(

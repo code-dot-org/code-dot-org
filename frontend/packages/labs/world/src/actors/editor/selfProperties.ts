@@ -13,7 +13,7 @@
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {
-  mapWorkspaces,
+  sceneWorkspaces,
   rewriteWorkspace,
   WORKSPACE_FILE,
 } from '../../blockly/rewriteWorkspaces';
@@ -136,7 +136,7 @@ export function renameProperty(
   const kind = pathSlug(modulePath);
   const fromKey = propertyKey(from);
   const toKey = propertyKey(name);
-  const blocks = mapWorkspaces(declared, contents =>
+  const blocks = sceneWorkspaces(declared, contents =>
     rewriteWorkspace(contents, {
       type(type) {
         const parts = MEMBER_TYPE.exec(type);

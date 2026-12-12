@@ -1,16 +1,16 @@
-// "Viewport" — a window onto a map of its own (specs/MAP_FIRST.md, "Levels:
+// "Viewport" — a window onto a scene of its own (specs/SCENE_FIRST.md, "Levels:
 // the Viewport"; specs/VIEWPORT_PLAN.md).
 //
 // A Panel in shape — a width and a height it acts like a Label to get, and a
-// face — and one thing more: it Shows a Map, the engine's own trait
-// (`rules/viewport`), whose one property is the map it holds by path. Set
-// that in the map editor and the engine gives the Viewport a space of its
-// own, loads the map into it on the first tick, and draws it inside the
-// Viewport's rectangle through a camera of the space's own. `load map ⟨…⟩
+// face — and one thing more: it Shows a Scene, the engine's own trait
+// (`rules/viewport`), whose one property is the scene it holds by path. Set
+// that in the scene editor and the engine gives the Viewport a space of its
+// own, loads the scene into it on the first tick, and draws it inside the
+// Viewport's rectangle through a camera of the space's own. `load scene ⟨…⟩
 // into ⟨this actor⟩` changes what it shows; `unload ⟨this actor⟩` empties it.
 //
 // The face is the window's own backdrop: a dark fill and an edge, drawn
-// under whatever the map in it draws. The map's own backgrounds are step 4's.
+// under whatever the scene in it draws. The scene's own backgrounds are step 4's.
 
 import {actorDocument} from '../actorDocument';
 

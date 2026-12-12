@@ -3,7 +3,7 @@
 // A screen is flat: one background, behind its placements, and no layers
 // (specs/ONE_WORLD_PLAN.md). Its data says the picture, whether it tiles and
 // where it sits, and the generator says them as `setScreenBackground` and its
-// two companions. The World's layers are its map's.
+// two companions. The World's layers are its scene's.
 
 /** The screen's background, as its data states it. */
 export interface ScreenBackground {

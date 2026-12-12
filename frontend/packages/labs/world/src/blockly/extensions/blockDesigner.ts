@@ -105,7 +105,7 @@ export const shadowed = (state: SocketState): ShadowSpec | undefined => {
  * is a syntax error.
  */
 export function bindParams(
-  map: Blockly.IVariableMap<Blockly.IVariableModel<Blockly.IVariableState>>,
+  scene: Blockly.IVariableMap<Blockly.IVariableModel<Blockly.IVariableState>>,
   parts: BlockPart[],
 ): void {
   const used = new Set<string>();
@@ -114,7 +114,7 @@ export function bindParams(
       continue;
     }
     const tag = paramFlavour(part.type).type;
-    let variable = part.var ? map.getVariableById(part.var) : null;
+    let variable = part.var ? scene.getVariableById(part.var) : null;
     // A variable's type is fixed, so a retyped part rebinds rather than
     // carrying a variable of the wrong type into the body's getters.
     if (variable && variable.getType() !== tag) {
@@ -134,9 +134,9 @@ export function bindParams(
       name = `${wanted}${suffix}`;
     }
     if (!variable) {
-      variable = map.createVariable(name, tag);
+      variable = scene.createVariable(name, tag);
     } else if (variable.getName() !== name) {
-      map.renameVariable(variable, name);
+      scene.renameVariable(variable, name);
     }
     used.add(name.toLowerCase());
     part.var = variable.getId();

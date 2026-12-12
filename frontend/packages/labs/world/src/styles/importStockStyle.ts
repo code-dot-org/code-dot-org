@@ -1,7 +1,7 @@
 // Copying a stock theme into the learner's project.
 //
 // The simplest of the importers, because a theme names nothing: an `.actor`
-// drags its rules and pictures along and a `.map` drags its actors, and a
+// drags its rules and pictures along and a `.scene` drags its actors, and a
 // `.style` is a leaf — tokens and styles and no references out of the file.
 //
 // What it does share with the others is the promise every import makes: it

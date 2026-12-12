@@ -83,7 +83,7 @@ describe('readDrawing, over the shelf', () => {
   });
 
   it('finds an inherited property under the kind that declared it', () => {
-    // A Button's `text` is the Label's, which is how a map keys it.
+    // A Button's `text` is the Label's, which is how a scene keys it.
     const drawing = readDrawing(SHELF, 'actors/button', {
       Label: {text: 'SAY HELLO'},
     })!;
@@ -100,7 +100,7 @@ describe('readDrawing, over the shelf', () => {
   });
 
   it('ignores an override for an owner it has no declaration for', () => {
-    // A map's `positional.position` rides along with every placement.
+    // A scene's `positional.position` rides along with every placement.
     const drawing = readDrawing(SHELF, 'actors/label', {
       positional: {position: {x: 1, y: 2}},
       Nobody: {text: 'no'},
@@ -112,7 +112,7 @@ describe('readDrawing, over the shelf', () => {
     // EVERY KIND, not the four this used to name. Adding a pen block the
     // reader did not know turned the Button's still incomplete, and exactly
     // one assertion noticed — where the symptom is that an interface picture
-    // in the map editor falls back to the sandbox's slow path, for however
+    // in the scene editor falls back to the sandbox's slow path, for however
     // many kinds happened to use the new block (specs/STYLES_PLAN.md).
     for (const id of [
       'label',
@@ -148,14 +148,14 @@ describe('readDrawing, over the shelf', () => {
       STOCK_STYLES.map(one => [`styles/${one.id}.style`, one.contents]),
     ),
     'screens/main.screen': JSON.stringify({
-      type: 'map',
+      type: 'scene',
       actors: [],
       theme: `styles/${id}`,
     }),
   });
 
   it('paints the stock kit out of whichever theme the game names', () => {
-    // END TO END, through the map editor's own path: the stock Button's own
+    // END TO END, through the scene editor's own path: the stock Button's own
     // rows, the stock themes, the theme on the Main Screen, and the reader
     // finding it. Nothing here is a fixture — it is the kit a learner gets.
     const face = (id: string) =>
@@ -175,8 +175,8 @@ describe('readDrawing, over the shelf', () => {
     expect(face('modern')).not.toHaveProperty('stroke');
   });
 
-  it('lets a MAP override the world, and a placement override the map', () => {
-    // The cascade, through the map editor's own path. Same kind, same
+  it('lets a SCENE override the world, and a placement override the scene', () => {
+    // The cascade, through the scene editor's own path. Same kind, same
     // drawing, three answers (specs/STYLES_PLAN.md).
     const files = withTheme('modern');
     const fillOf = (drawing: ReturnType<typeof readDrawing>) =>
@@ -184,7 +184,7 @@ describe('readDrawing, over the shelf', () => {
 
     // The world's.
     expect(fillOf(readDrawing(files, 'actors/button'))).toBe('#3050a0');
-    // …the map's, which is the argument a caller passes when it has one.
+    // …the scene's, which is the argument a caller passes when it has one.
     expect(
       fillOf(
         readDrawing(files, 'actors/button', {}, undefined, 'styles/classic'),
@@ -255,7 +255,7 @@ describe('readDrawing, over the shelf', () => {
     const face = (held: boolean) =>
       rectangles(
         readDrawing(files, 'actors/button', {
-          // Keyed as a MAP keys a trait's property: the owning trait's id and
+          // Keyed as a SCENE keys a trait's property: the owning trait's id and
           // the property's (`declarationsOf`).
           Takes_Gestures: {being_pressed: held},
         })!.commands,
@@ -283,7 +283,7 @@ describe('readDrawing, over the shelf', () => {
 
   it('reads a corner and a shadow as the engine writes them', () => {
     // The reader is a SECOND implementation of the pen: the engine's runs in
-    // the game, this one makes the map editor's stills without one. Two
+    // the game, this one makes the scene editor's stills without one. Two
     // implementations that disagree are two pictures, and the editor shows
     // the wrong one — so what this puts in a command has to be what
     // `CommandPen` would have put there.

@@ -105,7 +105,7 @@ type="file">`, MIME gating from a new config `validMimeTypes` /
   (`${assetBase}sprites/<name>.png`) or, if it matches an uploaded asset, to the
   SW-served self-origin URL. `.anim` frames reference sprites by name/path;
   resolution folds into the `ANIMATIONS.md` render descriptor (`frame.sprite` →
-  resolved self-origin URL). The esbuild file-map stays text.
+  resolved self-origin URL). The esbuild file-scene stays text.
 
   **Superseded (§9).** There is no vendor half to resolve any more: every image
   a game draws is a file the project holds, so `frame.sprite` is always a project

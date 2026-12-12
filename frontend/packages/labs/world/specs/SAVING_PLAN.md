@@ -21,7 +21,7 @@ So this plan has to say what a saved thing is before it builds one.
 **A saved thing is the world's own memory, under a name the project
 chooses.** Every property a world declared for itself — a number, a word,
 a list — written together under one name, and read back under the same
-name. Not actors, not their positions, not which maps are loaded.
+name. Not actors, not their positions, not which scenes are loaded.
 
 That definition is narrow on purpose:
 

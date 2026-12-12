@@ -84,7 +84,7 @@ export class EventQueue {
         continue;
       }
       // With the subject IN HAND while its handlers run, so a spawn lands in
-      // its space and a query about the map is about its map
+      // its space and a query about the scene is about its scene
       // (`World.withActor`).
       for (const handler of actor.handlersFor(event)) {
         world.withActor(actor, () => handler(world, actor, ...values));

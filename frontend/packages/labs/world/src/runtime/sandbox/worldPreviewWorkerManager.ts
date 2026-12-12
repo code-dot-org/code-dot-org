@@ -16,7 +16,7 @@ import type {
 } from 'world-lab';
 
 import type {WorldStorage} from '../../engine/core/types';
-import type {WorldMap} from '../../engine/core/World';
+import type {WorldScene} from '../../engine/core/World';
 import {checkModuleUrl} from '../checkModuleUrl';
 import type {CheckResult} from '../checks';
 import {browserStorage} from '../driver/browserStorage';
@@ -100,7 +100,7 @@ function describeActor(
           // `going to` is the goals a follower walks between, and a level that
           // could name one goal and not three had to say the rest in blocks.
           //
-          // What either stores is an ID, or a list of them, that `loadMap`
+          // What either stores is an ID, or a list of them, that `loadScene`
           // resolves in a second pass once every entry exists.
           !DEFERRED_PROPS.has(`${property.ownerId}.${property.id}`),
       )
@@ -108,7 +108,7 @@ function describeActor(
         // The actor template's configured value (what an unset placement
         // inherits) — e.g. the player's `playerBob` animation — not the
         // property's static default.
-        // An actor-typed property holds a REFERENCE in a map, and the
+        // An actor-typed property holds a REFERENCE in a scene, and the
         // template's value is an actor value rather than an id — there is no
         // sensible inherited default, so it starts unset. A set of them starts
         // empty for the same reason.
@@ -136,7 +136,7 @@ function describeActor(
           ...(property.unit ? {unit: property.unit} : {}),
         };
       });
-  // Every elected trait, even one with nothing to set: the map editor knows a
+  // Every elected trait, even one with nothing to set: the scene editor knows a
   // Viewport by its trait, which has no properties (specs/ONE_WORLD_PLAN.md).
   for (const trait of actor.traits()) {
     groups.push({
@@ -150,7 +150,7 @@ function describeActor(
   // so appeared in no group. A `define property` invents none on purpose
   // (`ActorBuilder.defineProperty`), so a walk over traits alone left them out
   // of the inspector entirely — the stock Health Bar's `subject` was a
-  // property nothing in the map editor could see.
+  // property nothing in the scene editor could see.
   //
   // Under the ACTOR's own name rather than a trait's, which is what they are:
   // an actor's own state, grouped as one thing the way a trait's is.
@@ -219,8 +219,8 @@ export async function start(): Promise<void> {
   let runningTextures = '';
 
   /**
-   * Import a module and build its world with `storage` and `maps` lent, one
-   * import at a time (`WorldBuilder.lendStorage`, `lendMaps`).
+   * Import a module and build its world with `storage` and `scenes` lent, one
+   * import at a time (`WorldBuilder.lendStorage`, `lendScenes`).
    *
    * A Main Screen's `when this screen loads` runs as its module is evaluated,
    * so its `load what the world remembered` needs storage then. Only the game
@@ -238,19 +238,19 @@ export async function start(): Promise<void> {
     url: string,
     storage: WorldStorage | undefined,
     build: (mod: T) => void = () => {},
-    maps?: Record<string, WorldMap>,
+    scenes?: Record<string, WorldScene>,
   ): Promise<T> => {
     const next = importing.then(async () => {
       const Lender = (await engine)?.WorldBuilder;
       Lender?.lendStorage(storage);
-      Lender?.lendMaps(maps);
+      Lender?.lendScenes(scenes);
       try {
         const mod: T = await import(/* @vite-ignore */ url);
         build(mod);
         return mod;
       } finally {
         Lender?.lendStorage(undefined);
-        Lender?.lendMaps(undefined);
+        Lender?.lendScenes(undefined);
       }
     });
     importing = next.catch(() => {});
@@ -306,11 +306,11 @@ export async function start(): Promise<void> {
    * mean (../checks) — which keeps this side, the side that runs somebody
    * else's code, as small as it can be.
    */
-  async function runCheck({id, moduleUrl, assets, maps, run}: CheckMessage) {
+  async function runCheck({id, moduleUrl, assets, scenes, run}: CheckMessage) {
     let result: CheckResult = {samples: {}, console: []};
     try {
       lastAssets = assets ?? lastAssets;
-      // A URL of its own is a module of its own, whose setup places the map
+      // A URL of its own is a module of its own, whose setup places the scene
       // again; the build worker serves by path, so it is the same bundle.
       // Not `instantiate()`, which places nothing, nor the game's `getWorld()`,
       // which is the world the learner has been playing.
@@ -318,7 +318,7 @@ export async function start(): Promise<void> {
         checkModuleUrl(moduleUrl, id),
         undefined,
         built => built.default?.getWorld?.(),
-        maps,
+        scenes,
       );
       const builder = mod.default;
       if (!builder || typeof builder.getWorld !== 'function') {
@@ -347,7 +347,7 @@ export async function start(): Promise<void> {
    *
    * A described picture wins over a frame for the same reason it wins in the
    * driver: it is the more specific of two things said about one actor, and it
-   * is what the map will draw (specs/DRAWING.md).
+   * is what the scene will draw (specs/DRAWING.md).
    */
   const pictureOf = (state: RenderState): Promise<string> =>
     state.drawing
@@ -385,12 +385,12 @@ export async function start(): Promise<void> {
         // painted by the same painter with the same font: a kind whose size or
         // whose picture asks how wide its words are (`World.textWidth`) must
         // answer the picker what it will answer the game, or the palette shows
-        // a box the map will not draw.
+        // a box the scene will not draw.
         const metrics = browserTextMetrics();
         if (metrics) {
           world.useTextMetrics(metrics);
         }
-        // Uploaded sprites: the same asset map the thumbnails render from — its
+        // Uploaded sprites: the same asset scene the thumbnails render from — its
         // keys are the sprite names a placement may reference.
         const uploadedSprites = Object.keys(lastAssets);
         const typeOf = new Map<unknown, string>();
@@ -415,7 +415,7 @@ export async function start(): Promise<void> {
         }
         // …and one actor per REQUESTED PLACEMENT, wearing that placement's
         // overrides. A kind's picture is not a placement's — three Labels say
-        // three different things — and the map editors draw placements
+        // three different things — and the scene editors draw placements
         // (specs/UI_ACTORS.md). Placed in the same throwaway world and read out
         // of the same snapshot, so nothing here knows it is doing two jobs.
         const placedFor = new Map<unknown, string>();
@@ -445,7 +445,7 @@ export async function start(): Promise<void> {
         // An actor's size is published by the Animation rule's step, and a
         // step only runs on a tick — so the first cut of this ticked by zero
         // seconds to make the measuring happen. It also ran every OTHER rule's
-        // step, and the map editor's coins came out as green rectangles: a
+        // step, and the scene editor's coins came out as green rectangles: a
         // world built for introspection is not a world that has been played,
         // and playing it for a moment is not free. `renderSnapshot` publishes
         // the size itself now, which is what it already did for drawings.
@@ -560,14 +560,14 @@ export async function start(): Promise<void> {
       .map(name => `${name}:${assets[name].length}:${assets[name].slice(-32)}`)
       .join('|');
 
-  async function load({id, moduleUrl, assets, maps}: LoadMessage) {
+  async function load({id, moduleUrl, assets, scenes}: LoadMessage) {
     lastAssets = assets ?? {};
     try {
       const mod = await importLent<EntryModule>(
         moduleUrl,
         browserStorage(),
         built => built.default?.getWorld?.(),
-        maps,
+        scenes,
       );
       const entry = mod.default;
       if (!entry || typeof entry.getWorld !== 'function') {

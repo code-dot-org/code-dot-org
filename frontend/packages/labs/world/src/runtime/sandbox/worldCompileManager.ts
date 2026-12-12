@@ -2,7 +2,7 @@
 // sandbox origin, forwards the origin + asset base on its `src`, and exposes
 // `compile()` — which resolves with the URL of the stored bundle. Mirrors
 // python-lab's pyodideSandboxManager: origin-checked messages, a READY
-// handshake gating requests, and a run-id → callback map.
+// handshake gating requests, and a run-id → callback scene.
 
 import {
   ASSET_BASE_PARAM,

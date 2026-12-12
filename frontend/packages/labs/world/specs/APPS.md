@@ -16,15 +16,15 @@ graph. What follows from it is most of an app builder already:
 - **Eleven interface kinds are built**: Label, Button, Panel, Text Input,
   Text Area, Dropdown, Toggle, Slider, Progress Bar, Speech Box, Viewport
   (`src/actors/stock/`). Each is an `.actor` a learner can open and change.
-- **A screen is a map.** `load map` puts one over what is there, `load map
-⟨…⟩ into ⟨…⟩` replaces what a Viewport holds, `unload this map` takes one
-  away. The stock pause menu (`src/maps/stock/pauseMenu.ts`) is a panel, a
+- **A screen is a scene.** `load scene` puts one over what is there, `load scene
+⟨…⟩ into ⟨…⟩` replaces what a Viewport holds, `unload this scene` takes one
+  away. The stock pause menu (`src/scenes/stock/pauseMenu.ts`) is a panel, a
   title and two buttons, each button carrying its own script — which is
   exactly the shape of a screen in an app.
 - **A control carries its own behavior.** A placement's script is per-
-  instance blocks (specs/MAP_SCRIPTS_PLAN.md): "this button, this one, does
+  instance blocks (specs/SCENE_SCRIPTS_PLAN.md): "this button, this one, does
   this". An app is mostly that.
-- **The map editor is a layout canvas.** Place, drag, and a field for every
+- **The scene editor is a layout canvas.** Place, drag, and a field for every
   property of every trait a kind elects — which is how a control is
   configured.
 - **A phone shape already runs.** A Main Screen 10 by 18 tiles is that
@@ -119,23 +119,23 @@ save.
 
 BUILT — specs/SCREENS_PLAN.md. And the assessment below was right that it
 is a rule over what already works, with one correction: it needed two
-small language additions first, because a rule could neither load a map by
-a path it worked out nor take a map as an argument at all.
+small language additions first, because a rule could neither load a scene by
+a path it worked out nor take a scene as an argument at all.
 
-Screens exist as maps; "which screen is showing" is whatever maps are
+Screens exist as scenes; "which screen is showing" is whatever scenes are
 loaded, and there is no back. A stack — go to, go back, replace — is a
 rule over what already works, not new machinery.
 
 ### 6. Text entry
 
 BUILT, keyboard and all — specs/FIELDS_PLAN.md and
-specs/KEYBOARD_PLAN.md. (Since: the stock keyboard map is gone, and the
+specs/KEYBOARD_PLAN.md. (Since: the stock keyboard scene is gone, and the
 Notes app has none; it waits for a screen that lets input through to the
 one under it, specs/SCREEN_STACK_PLAN.md.) A hint, a number kind, a "looks wrong" a project
-sets, and Enter saying the answer is finished; and `maps/keyboard`, five
+sets, and Enter saying the answer is finished; and `scenes/keyboard`, five
 rows of Buttons that type.
 
-The guess below was half right. The keyboard IS a stock map, and no
+The guess below was half right. The keyboard IS a stock scene, and no
 new kind of actor was wanted — but it took two engine additions after
 all, neither of them the one anybody would have guessed. `type ⟨…⟩` and
 `press the ⟨…⟩ key` exist because a click handler runs after the step
@@ -151,7 +151,7 @@ phone.
 ## What would NOT have to change
 
 Worth saying, because it is most of the lab: the file model, the actor
-model, rules and traits, the map editor, placement scripts, drawing,
+model, rules and traits, the scene editor, placement scripts, drawing,
 effects, sound, the sandbox, the generator. An app is a world with
 interface actors in it.
 
@@ -164,14 +164,14 @@ something in it") is not the first lesson of an app.
 Six regions, five or so tiles each, by the same shape the game tree has —
 foundations first, then what is built out of them:
 
-| Region         | What it is about                                        |
-| -------------- | ------------------------------------------------------- |
-| **Screen**     | a phone-shaped world; placing controls; anchoring       |
-| **Controls**   | label, button, field, toggle, slider, dropdown          |
-| **Navigation** | a screen is a map; going to one; coming back; a tab bar |
-| **Data**       | state; a list; a list view; saving it                   |
-| **Feel**       | touch, feedback, transitions, sound                     |
-| **Making**     | a control of one's own — an actor file, then a rule     |
+| Region         | What it is about                                          |
+| -------------- | --------------------------------------------------------- |
+| **Screen**     | a phone-shaped world; placing controls; anchoring         |
+| **Controls**   | label, button, field, toggle, slider, dropdown            |
+| **Navigation** | a screen is a scene; going to one; coming back; a tab bar |
+| **Data**       | state; a list; a list view; saving it                     |
+| **Feel**       | touch, feedback, transitions, sound                       |
+| **Making**     | a control of one's own — an actor file, then a rule       |
 
 Every one of those depends on something in the missing list, except
 Controls, which could be written today.
@@ -193,7 +193,7 @@ CATALOGUE's version, so two trees keep their progress apart and editing one
 does not invalidate the other. A level names its tree with
 `levelData.catalogue`, defaulting to the original.
 
-What made it a day rather than an afternoon is the callers. The map already
+What made it a day rather than an afternoon is the callers. The scene already
 took its `tiles` as a prop; the dialog and the list did not, and now do. The
 two callers that are not components — the flyout's "How this works" button
 and the rule library's region grouping — read an `activeCatalogue()` seam the
@@ -228,7 +228,7 @@ catalogue; the second is now possible rather than present.
    replace, and which screen is showing.
 6. **Text entry** — DONE (specs/FIELDS_PLAN.md, specs/KEYBOARD_PLAN.md):
    a hint, a number kind, a validity a project sets, a done key, and a
-   keyboard to type it all on. The keyboard is a stock map, and what it
+   keyboard to type it all on. The keyboard is a stock scene, and what it
    needed from the engine was a frame's worth of ordering rather than a
    new control.
 
@@ -283,7 +283,7 @@ added to the library tomorrow stays out of apps until somebody decides:
   import brings the camera rules; none of the game pieces. A test holds that
   no offered actor requires a rule outside the rule list.
 - **Enhance**: types out text. Every other row makes a character.
-- **Map editor**: no Layers button, no strip, no Layer on a placement, no
+- **Scene editor**: no Layers button, no strip, no Layer on a placement, no
   Cameras section in an inspector; a lesson pointing at the strip is told
   no.
 - **Toolbox**: the layer, camera and Viewport blocks leave the toolbox — the
@@ -300,26 +300,26 @@ exists.
 
 ## What the first app found
 
-**A world's body could not start a screen.** `go to screen ⟨maps/home⟩` as the
-first row of a `.world` did nothing at all — no throw, no empty map, a blank
+**A world's body could not start a screen.** `go to screen ⟨scenes/home⟩` as the
+first row of a `.world` did nothing at all — no throw, no empty scene, a blank
 world that looked deliberate. A body's rows are DEFERRED and replayed when the
 world is built (`WorldBuilder.defer`), and the replay ran before the builder
-handed over the actor templates and the maps it had been told about. So any
+handed over the actor templates and the scenes it had been told about. So any
 deferred call that needed one quietly got nothing: a rule action that loads a
-map by path, or an `add actor` of a defined kind. The handover moved ahead of
+scene by path, or an `add actor` of a defined kind. The handover moved ahead of
 the replay (`WorldBuilder.instantiate`), and `builderDefers.test` pins it.
 
 This is the bug an app was always going to hit first, because a game's world
-body says `load map` — a method on the builder — and an app's says `go to
+body says `load scene` — a method on the builder — and an app's says `go to
 screen`, which is a rule ACTION. Nothing before this fixture took that path.
 
-**A screen did not block the screen underneath it — FIXED.** Two maps stacked
+**A screen did not block the screen underneath it — FIXED.** Two scenes stacked
 means two sets of actors, and a click went to EVERY actor under the pointer
 (`rules/mouse`, `clickTargets`), so a key on the on-screen keyboard also
 pressed the NEW NOTE button on the home screen behind it and opened a second
 copy of the form, mid-word.
 
-A map now says whether it covers what is under it, and input stops at the
+A scene now says whether it covers what is under it, and input stops at the
 topmost one that does — the pointer, the tab route and the keyboard all ask
 (specs/MODALITY_PLAN.md). Notes' write screen says yes and its keyboard says
 no, which is the case that decides the design: measured from the top of the

@@ -30,7 +30,7 @@ import {PositionProperty, Vector, type World} from '../engine';
 import {keyName} from '../engine/core/keys';
 import {OpacityProperty, SpriteProperty} from '../engine/rules/animation';
 import {RotationProperty} from '../engine/rules/spatial';
-import {MAP_COLUMNS, MAP_ROWS} from '../fixtures/jetpack';
+import {SCENE_COLUMNS, SCENE_ROWS} from '../fixtures/jetpack';
 import {WORLD_SCENARIOS} from '../fixtures/scenarios';
 import {projectFiles} from '../runtime/projectFiles';
 import {TILE_SIZE} from '../runtime/viewport';
@@ -47,7 +47,7 @@ const play = (world: World, seconds: number, keys: string[] = []): void => {
   }
 };
 
-// A map's placements keep the ids the document gave them, so the level names
+// A scene's placements keep the ids the document gave them, so the level names
 // its own actors and this can find them by those names.
 const named = (world: World, id: string) =>
   [...world.actors].find(one => one.id === id)!;
@@ -404,7 +404,7 @@ describe('the jetpack level', () => {
     // THE PADS ARE ONE ACTOR FILE. They were three that differed in a single
     // `set pad color` row, and the color is a fact about a particular pad
     // rather than about the kind — so it is a per-instance override on the
-    // placement instead (`blockly/mapPlacements`, `PADS`).
+    // placement instead (`blockly/scenePlacements`, `PADS`).
     //
     // A WRONG OVERRIDE KEY IS SILENT, which is the whole reason this is here.
     // The keys are the declaring trait's id and the property's, both slugged
@@ -744,10 +744,10 @@ describe('the jetpack level', () => {
   });
 
   it('keeps every enemy in the room', () => {
-    // One trait each rather than a rule: "Stays in the Map" puts a body back
+    // One trait each rather than a rule: "Stays in the Scene" puts a body back
     // where it was at an edge, and a body that got nowhere is what both enemy
     // rules read as a moment to decide something. So they turn round there,
-    // and nothing in either rule has ever heard of a map.
+    // and nothing in either rule has ever heard of a scene.
     const {world} = project;
     play(world, 0.5);
 
@@ -756,9 +756,9 @@ describe('the jetpack level', () => {
     for (const id of ['Enemy0', 'Enemy1', 'Enemy2']) {
       const where = named(world, id).get(PositionProperty);
       expect(where.x, id).toBeGreaterThan(0);
-      expect(where.x, id).toBeLessThan(MAP_COLUMNS * 32);
+      expect(where.x, id).toBeLessThan(SCENE_COLUMNS * 32);
       expect(where.y, id).toBeGreaterThan(0);
-      expect(where.y, id).toBeLessThan(MAP_ROWS * 32);
+      expect(where.y, id).toBeLessThan(SCENE_ROWS * 32);
     }
   });
 });

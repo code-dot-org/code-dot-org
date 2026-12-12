@@ -63,9 +63,9 @@ const SOURCE: MultiFileSource = {
     b: {
       id: 'b',
       // …and one that declares nothing, so its own stem is the only name.
-      name: 'level1.map',
-      language: 'map',
-      contents: JSON.stringify({type: 'map', actors: []}),
+      name: 'level1.scene',
+      language: 'scene',
+      contents: JSON.stringify({type: 'scene', actors: []}),
       folderId: 'f1',
     },
     c: {
@@ -556,9 +556,9 @@ describe('the file acts, as each door asks them', () => {
   });
 });
 
-describe('the Actor Creator, asked for from the map', () => {
-  // The map editor's palette has `Add New Actor`
-  // (specs/KINDS_FROM_THE_MAP_PLAN.md).
+describe('the Actor Creator, asked for from the scene', () => {
+  // The scene editor's palette has `Add New Actor`
+  // (specs/KINDS_FROM_THE_SCENE_PLAN.md).
   it('draws nothing of its own, and answers', async () => {
     render(<FileMenus />);
     expect(screen.queryAllByRole('button')).toHaveLength(0);
@@ -633,7 +633,7 @@ describe('an actor deleted from the palette', () => {
         message: expect.stringMatching(/^Delete coin\.actor\?/),
       }),
     );
-    // Replaced, so the map open beside the palette reads its file again.
+    // Replaced, so the scene open beside the palette reads its file again.
     const written = replaceSources.mock.calls.at(-1)![0] as {
       source: MultiFileSource;
     };
@@ -655,19 +655,19 @@ describe('an actor deleted from the palette', () => {
   });
 });
 
-describe('a Screen or Map acted on from the toolbar', () => {
-  // The toolbar over the map editor asks these menus, which own the
+describe('a Screen or Scene acted on from the toolbar', () => {
+  // The toolbar over the scene editor asks these menus, which own the
   // prompts (`files/fileActs`, specs/SHELL_PLAN.md).
-  it('makes a new map, asking its name', async () => {
+  it('makes a new scene, asking its name', async () => {
     render(<FileMenus />);
     promptForName.mockResolvedValueOnce('Level 2');
-    await requestFileAct({act: 'make', folder: 'maps'});
+    await requestFileAct({act: 'make', folder: 'scenes'});
 
     expect(promptForName).toHaveBeenCalledWith(
-      expect.objectContaining({title: 'New map'}),
+      expect.objectContaining({title: 'New scene'}),
     );
     expect(createNewFile).toHaveBeenCalledWith(
-      expect.objectContaining({fileName: 'level2.map'}),
+      expect.objectContaining({fileName: 'level2.scene'}),
     );
   });
 
@@ -686,7 +686,7 @@ describe('a Screen or Map acted on from the toolbar', () => {
     promptForName.mockResolvedValueOnce('Level One');
     await requestFileAct({act: 'rename', fileId: 'b'});
     expect(promptForName).toHaveBeenCalledWith(
-      expect.objectContaining({title: 'Rename level1.map'}),
+      expect.objectContaining({title: 'Rename level1.scene'}),
     );
     expect(replaceSources).toHaveBeenCalled();
 

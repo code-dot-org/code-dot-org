@@ -138,18 +138,18 @@ export function enumRefOfParamType(type: string): string | undefined {
 
 /**
  * A designed parameter's type: one of the plain kinds, an enum, a KIND, or a
- * MAP.
+ * SCENE.
  *
  * `ArgType` is the ENGINE's list, and none of the other three is on it — the
  * engine never hears about an enum, and what reaches it for a `kind` or a
- * `map` is a module path as an ordinary string. This is the editor's wider
+ * `scene` is a module path as an ordinary string. This is the editor's wider
  * list, and every place the two differ is about what a SOCKET offers rather
  * than about what arrives through it.
  */
 export type ParamType =
   | ArgType
   | 'kind'
-  | 'map'
+  | 'scene'
   | `${typeof ENUM_TYPE_PREFIX}${string}`;
 
 /**

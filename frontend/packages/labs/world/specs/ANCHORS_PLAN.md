@@ -12,9 +12,9 @@ optional:
 
 > A position is a position. This is safe TODAY and only today… What would
 > pull it is one interface shared between two worlds of different shapes,
-> which is exactly what a stock interface MAP is.
+> which is exactly what a stock interface SCENE is.
 
-Stock interface maps exist. The pause menu is on the shelf and is loaded
+Stock interface scenes exist. The pause menu is on the shelf and is loaded
 over whatever world asked for it, and specs/SCREENS_PLAN.md has just made
 screens something a project moves between. A panel placed at (304, 16) is
 in the corner of one world and the middle of the next.
@@ -22,8 +22,8 @@ in the corner of one world and the middle of the next.
 ## What a position is today
 
 - **A placement's position is a property override**, keyed by the trait
-  that owns it, and it is a place in the MAP.
-- **A map knows how big it is** — `size` and `tile`, which is what the map
+  that owns it, and it is a place in the SCENE.
+- **A scene knows how big it is** — `size` and `tile`, which is what the scene
   editor's width and height set.
 - **A world knows how big its view is** — `viewSize`, which is the world's
   own or a Viewport's drawn size. Fixed for a given world, and different
@@ -40,13 +40,13 @@ arrangement says where things sit.
 
 - **One optional field per placement**, `anchor`, naming one of nine
   places: the four corners, the four edge middles, and the centre. Absent
-  means what absent has always meant, which is a position in the map.
-- **Resolved WHEN THE MAP LOADS**, and never again. A world's view does
+  means what absent has always meant, which is a position in the scene.
+- **Resolved WHEN THE SCENE LOADS**, and never again. A world's view does
   not change while it runs, so there is nothing to keep up to date; what
-  differs is which world the map was loaded into.
+  differs is which world the scene was loaded into.
 - **The offset is measured, not authored.** A placement keeps the position
   it was dragged to. At load, the distance from that position to the
-  anchor's point IN THE MAP is measured, and the placement is put that far
+  anchor's point IN THE SCENE is measured, and the placement is put that far
   from the anchor's point IN THE VIEW. So a learner drags a thing into the
   corner and says "bottom right", and it is in the corner of any window.
 - **A dropdown in the inspector**, beside the Layer one it is shaped
@@ -58,11 +58,11 @@ arrangement says where things sit.
   layout engine's idea and wants a vocabulary this lab does not have. Nine
   named places is what a person means when they say "keep it in the top
   right".
-- **The map's own size is the reference.** It is what the editor draws
+- **The scene's own size is the reference.** It is what the editor draws
   against, so what a learner sees while authoring is the arrangement at
-  the map's shape, and the anchor says what survives a different one.
-- **A map with no size anchors nothing.** There is nothing to measure the
-  offset against, and guessing one would move things for no reason. A map
+  the scene's shape, and the anchor says what survives a different one.
+- **A scene with no size anchors nothing.** There is nothing to measure the
+  offset against, and guessing one would move things for no reason. A scene
   block synthesising placements has no size, and that case stays exactly
   as it is.
 - **Not a property on the spatial trait**, though that would have come
@@ -79,7 +79,7 @@ arrangement says where things sit.
 1. This plan.
 2. The format and the loader, with the arithmetic in a pure module. Tests.
 3. The inspector's dropdown. Tests.
-4. The stock interface maps anchored, so the pause menu is right in a
+4. The stock interface scenes anchored, so the pause menu is right in a
    world of any shape.
 5. Specs: UI_ACTORS.md's deferral answered, APPS.md's second thing, and
    this record.
@@ -100,32 +100,32 @@ arrangement says where things sit.
   the loader.
 - **Where to apply it was the only real decision.** After the reference
   pass, so a parent is known and a child can be skipped; before the
-  script, so a map's own blocks see final positions rather than the ones
+  script, so a scene's own blocks see final positions rather than the ones
   it was drawn with.
 
 ## Found in the browser: once was not enough
 
-Anchors were measured at LOAD and never again, and a world's main map is
-loaded between its prologue and its rows so that a row can name what the map
-placed (specs/MAP_BEFORE_ROWS_PLAN.md). So `set view size` in a world's body
+Anchors were measured at LOAD and never again, and a world's main scene is
+loaded between its prologue and its rows so that a row can name what the scene
+placed (specs/SCENE_BEFORE_ROWS_PLAN.md). So `set view size` in a world's body
 runs AFTER the load: every anchored placement had been fitted to the DEFAULT
 320x320 window and was never fitted to the one the world asked for.
 
-Notes showed it. NEW NOTE is anchored to the bottom of a 320x576 map, was
+Notes showed it. NEW NOTE is anchored to the bottom of a 320x576 scene, was
 placed against the default window at y=264, and stayed there when the body
 made the window 576 tall — which is the middle of it. The header was fine,
 because `top` shifts nothing when the top is the top.
 
 `World.setViewSize` now places them again (`World.reanchor`), from the
-position the MAP gave them rather than from where the last fitting put them —
+position the SCENE gave them rather than from where the last fitting put them —
 measuring twice from an already-shifted position would shift twice. **One that
 has been MOVED is left where it was put**, which is the rule the cameras in
 the same method already followed: a placement a program has dragged somewhere
 is somewhere for a reason.
 
-Every test of this had called `setViewSize` before `loadMap`, which is the
+Every test of this had called `setViewSize` before `loadScene`, which is the
 order nothing actually runs in. Two now do it the other way round
-(`engine/mapScript.test`), and `appPlays` pins the button itself.
+(`engine/sceneScript.test`), and `appPlays` pins the button itself.
 
 ## Since: on a screen only, within its docked region
 
@@ -167,7 +167,7 @@ the editor draws is what the game shows.
   (specs/DOCKING_PLAN.md).
 - **Nothing anchors to another PLACEMENT.** Beside, above, after — that
   is a layout engine, and parenting answers the part of it worth having.
-- **A map with no size anchors nothing**, which is every map a `map`
+- **A scene with no size anchors nothing**, which is every scene a `scene`
   block synthesises.
 
 ## What to look at in the browser

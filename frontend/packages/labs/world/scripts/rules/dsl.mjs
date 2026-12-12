@@ -60,16 +60,16 @@ const withInputs = (block, inputs) =>
 const VARIABLE_TYPE = type =>
   // A `kind` is a String for the same reason an enum choice is: the dropdown is
   // about what may be CHOSEN, and what the body is handed is the name of the
-  // kind that was. A `map` is the same again, holding a map file's path.
+  // kind that was. A `scene` is the same again, holding a scene file's path.
   //
   // THE FALLBACK IS A NUMBER, so a type this does not know is bound to a
   // Number variable and the body's getter refuses to connect — which is how a
-  // `map` parameter failed the moment one existed, at workspace load and not
+  // `scene` parameter failed the moment one existed, at workspace load and not
   // at authoring time.
   type.startsWith('enum:') ||
   type === 'string' ||
   type === 'kind' ||
-  type === 'map'
+  type === 'scene'
     ? 'String'
     : type === 'actor'
       ? 'Actor'
@@ -143,7 +143,7 @@ export const thisActor = () => ({type: 'world_this_actor'});
 export const frameTime = () => ({type: 'world_step_delta'});
 /** The world's clock in seconds — what a delay or a cooldown measures against. */
 export const time = () => ({type: 'world_time'});
-export const mapSize = () => ({type: 'world_map_size'});
+export const sceneSize = () => ({type: 'world_scene_size'});
 export const viewSize = () => ({type: 'world_view_size'});
 
 export const axisOf = (which, vector) => ({
@@ -480,11 +480,11 @@ export const when = (branches, otherwise) => {
  *
  * Made through `rule.local` rather than on its own, because a workspace has to
  * DECLARE its variables as well as use them — a block referring to one that is
- * not in the map loads with an empty field.
+ * not in the scene loads with an empty field.
  *
  * Blockly resolves a variable by ID and treats the name on a block as a hint,
  * so both live here — the committed `cameraConfined` had the two disagreeing,
- * which showed up nowhere because the map won.
+ * which showed up nowhere because the scene won.
  */
 /** The `let` block that DECLARES each flavour, by the variable type it binds. */
 const LET_BLOCK = {
@@ -1158,7 +1158,7 @@ export function defineRule({name, ability, header, purpose}) {
             ...opts,
           }),
         /** A color, `#rrggbb`. Held as a string and asked about as its own
-         *  kind: its socket takes a swatch and the map editor's inspector
+         *  kind: its socket takes a swatch and the scene editor's inspector
          *  shows a picker (engine/core/types). */
         color: (propName, initial, opts) =>
           self.property({

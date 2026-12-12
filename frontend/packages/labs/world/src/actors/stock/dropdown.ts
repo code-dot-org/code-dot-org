@@ -10,7 +10,7 @@
 // THE CHOICES ARE A LIST OF WORDS, the Dropdown's own property, and the first
 // list an actor keeps for itself. A list's default is always empty, so the
 // file fills its own with three placeholders; a project replaces them with
-// `set choices of ⟨…⟩ to make a list of ⟨…⟩`. The map editor cannot author a
+// `set choices of ⟨…⟩ to make a list of ⟨…⟩`. The scene editor cannot author a
 // list yet, so a placement's choices are set in blocks rather than in the
 // inspector.
 //
@@ -18,7 +18,7 @@
 // sets the height to hold them — and moves the actor down by half the growth,
 // because a box grows about its centre and the closed face should stay where
 // it was. Closing undoes both. Everything that asks how big the actor is
-// (the click box, the map editor's outline) then agrees with what is drawn.
+// (the click box, the scene editor's outline) then agrees with what is drawn.
 //
 // DRAWING THE ROWS is what forced `item ⟨n⟩ of ⟨list⟩` into the language:
 // a `count with` over the rows and the word at each place (`core/lists`). The
@@ -309,7 +309,7 @@ export const dropdownActor = actorDocument({
     boxValue('Width', WIDTH),
     boxValue('Height', ROW),
     labelValue('TextAnchorProperty', {type: 'string', value: 'left'}),
-    // Three placeholders, so a Dropdown dragged onto a map has something
+    // Three placeholders, so a Dropdown dragged onto a scene has something
     // to open; a project replaces them.
     {
       setter: `world_set_${OWN}_ChoicesProperty`,

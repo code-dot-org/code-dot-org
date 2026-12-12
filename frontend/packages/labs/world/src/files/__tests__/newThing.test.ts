@@ -60,13 +60,16 @@ describe('what a new file starts as', () => {
   });
 
   it('is the empty document for a kind that carries no name', () => {
-    // A map is an arrangement rather than a thing with a name — but a file
+    // A scene is an arrangement rather than a thing with a name — but a file
     // created with no contents gets Codebridge's "Add your changes to …"
-    // placeholder, and that sentence inside a `.map` is a document nothing can
+    // placeholder, and that sentence inside a `.scene` is a document nothing can
     // parse.
-    const seed = seedFor('map', 'Level 2') as {contents: string};
+    const seed = seedFor('scene', 'Level 2') as {contents: string};
 
-    expect(JSON.parse(seed.contents)).toMatchObject({type: 'map', actors: []});
+    expect(JSON.parse(seed.contents)).toMatchObject({
+      type: 'scene',
+      actors: [],
+    });
   });
 
   it('is nothing for a kind with no way to start one', () => {
@@ -76,9 +79,9 @@ describe('what a new file starts as', () => {
 });
 
 describe('renaming a copy', () => {
-  it('rewrites a map’s `define map` name', () => {
+  it('rewrites a scene’s `define scene` name', () => {
     const file = JSON.stringify({
-      blocks: {blocks: [{type: 'world_map', fields: {NAME: 'Cave'}}]},
+      blocks: {blocks: [{type: 'world_scene', fields: {NAME: 'Cave'}}]},
     });
 
     expect(
@@ -93,9 +96,9 @@ describe('renaming a copy', () => {
   });
 
   it('leaves alone what it does not recognise', () => {
-    // A map names nothing; a clone of one is a copy with a new FILE name, and
+    // A scene names nothing; a clone of one is a copy with a new FILE name, and
     // rewriting its contents would be inventing a field.
-    const file = JSON.stringify({type: 'map', actors: []});
+    const file = JSON.stringify({type: 'scene', actors: []});
 
     expect(renamed(file, 'Level 2')).toBe(file);
     expect(renamed('not json at all', 'Level 2')).toBe('not json at all');

@@ -14,7 +14,7 @@ export function thumbnailManifest(
   // The world's own actors come with the world. They are not modules and have
   // no path — that is what makes them the world's — so an importer cannot name
   // one; the module hands them over instead, keyed by the type a placed one
-  // carries (`assembleWorldModule`, MAPS.md §5). Without this the map editor
+  // carries (`assembleWorldModule`, SCENES.md §5). Without this the scene editor
   // would draw an actor it can say nothing about.
   const imports = [
     `import {poseAnimation} from 'world-lab';`,
@@ -34,33 +34,33 @@ export function thumbnailManifest(
   );
 }
 
-/** A map with nothing in it, as a module the manifest's world can import. */
-const EMPTY_MAP = JSON.stringify({type: 'map', actors: []});
+/** A scene with nothing in it, as a module the manifest's world can import. */
+const EMPTY_SCENE = JSON.stringify({type: 'scene', actors: []});
 
 /**
- * A map with its placements taken out and its own workspace kept.
+ * A scene with its placements taken out and its own workspace kept.
  *
  * The placements are what an edit changes and what nothing in the manifest
- * reads; the map's own workspace declares the events a world's hat imports
- * by name (`parseMapOwnMeta`), and a stub without them would fail the bundle
- * on a missing export. So the stub keeps that one part, and a map edit still
- * leaves the bundle where it was unless it touched the map's events.
+ * reads; the scene's own workspace declares the events a world's hat imports
+ * by name (`parseSceneOwnMeta`), and a stub without them would fail the bundle
+ * on a missing export. So the stub keeps that one part, and a scene edit still
+ * leaves the bundle where it was unless it touched the scene's events.
  */
-const stubMap = (contents: string): string => {
+const stubScene = (contents: string): string => {
   try {
     const parsed = JSON.parse(contents) as {blocks?: unknown};
     return parsed.blocks
-      ? JSON.stringify({type: 'map', actors: [], blocks: parsed.blocks})
-      : EMPTY_MAP;
+      ? JSON.stringify({type: 'scene', actors: [], blocks: parsed.blocks})
+      : EMPTY_SCENE;
   } catch {
-    return EMPTY_MAP;
+    return EMPTY_SCENE;
   }
 };
 
 /**
  * A screen with its placements taken out, for the same reason: the rest of
  * it is the game's name, values and events, which the manifest's world
- * declares (specs/SCREEN_MAP_PLAN.md, step 4).
+ * declares (specs/SCREEN_SCENE_PLAN.md, step 4).
  */
 const stubScreen = (contents: string): string => {
   try {
@@ -72,25 +72,25 @@ const stubScreen = (contents: string): string => {
 };
 
 /**
- * The project's files as the manifest compile should see them: every `.map`
+ * The project's files as the manifest compile should see them: every `.scene`
  * replaced by an empty one.
  *
  * The compile is content-addressed, so a bundle built from the same files is
  * a cache hit and costs no esbuild at all. The manifest imports the world and
- * the actors, and the world imports its maps — so an edit to a map changed
- * the bundle, and every keystroke in the map editor's inspector paid for a
+ * the actors, and the world imports its scenes — so an edit to a scene changed
+ * the bundle, and every keystroke in the scene editor's inspector paid for a
  * whole compile to draw one placement. Nothing the sandbox draws from the
- * manifest reads a map: the kinds come from the actor modules and the
- * placements from the request. So the maps are stubbed, the import still
- * resolves, and a map edit leaves the bundle where it was.
+ * manifest reads a scene: the kinds come from the actor modules and the
+ * placements from the request. So the scenes are stubbed, the import still
+ * resolves, and a scene edit leaves the bundle where it was.
  */
 export function manifestFiles(
   files: Record<string, string>,
 ): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [path, contents] of Object.entries(files)) {
-    out[path] = path.endsWith('.map')
-      ? stubMap(contents)
+    out[path] = path.endsWith('.scene')
+      ? stubScene(contents)
       : path.endsWith('.screen')
         ? stubScreen(contents)
         : contents;

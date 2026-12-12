@@ -791,7 +791,7 @@ const TYPE_ICONS: Readonly<Record<string, string>> = {
   actor: 'user',
   list: 'list',
   kind: 'shapes',
-  map: 'map',
+  scene: 'scene',
 };
 
 /** The instruction every grip points at. */

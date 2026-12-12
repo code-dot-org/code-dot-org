@@ -233,15 +233,15 @@ setLessonHref(
 
 // Start the mock API and register World Lab's fixtures before rendering, so the
 // host's level_properties / app_options / channel / sources requests are served.
-// The progression map, on its own: `?map` (specs/PROGRESSION_UI.md, milestone
+// The progression map, on its own: `?scene` (specs/PROGRESSION_UI.md, milestone
 // 2). It has no project, no host and no API behind it, so everything below that
 // exists to serve one — the mock worker, the tutor transport — is skipped.
 //
-// `?map` AND NOT `?tree`, which is what it was until the loop was walked end to
+// `?scene` AND NOT `?tree`, which is what it was until the loop was walked end to
 // end. `?tree=<tileId>` is what the MODAL writes to the URL so a region can be
-// linked to, so a reload after opening the map swapped the whole lab for this
+// linked to, so a reload after opening the scene swapped the whole lab for this
 // harness — one parameter with two meanings, and the second one silently wins.
-const showTree = new URLSearchParams(window.location.search).has('map');
+const showTree = new URLSearchParams(window.location.search).has('scene');
 
 async function enableMocks() {
   const {

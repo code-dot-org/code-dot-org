@@ -370,9 +370,9 @@ function draw(
 /**
  * Run a whole command list onto a context.
  *
- * Shared with the map editor's thumbnails (`frameThumbnail`), which draw the
+ * Shared with the scene editor's thumbnails (`frameThumbnail`), which draw the
  * same picture at a different size: a palette entry showing something other
- * than what will land on the map would be a picker that lies.
+ * than what will land on the scene would be a picker that lies.
  */
 export function paintDrawing(
   context: CanvasRenderingContext2D,

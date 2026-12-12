@@ -8,7 +8,7 @@ import {Vector} from '../core/Vector';
 
 describe('a world that says how much of it is on screen', () => {
   it('answers in pixels, and moves a resting camera to the new middle', () => {
-    // TILES in, pixels out, for the reason `setMapSize` gives: a level is
+    // TILES in, pixels out, for the reason `setSceneSize` gives: a level is
     // authored in tiles and read in pixels.
     const builder = new WorldBuilder({id: 'w', name: 'w'});
     const world = builder.getWorld();

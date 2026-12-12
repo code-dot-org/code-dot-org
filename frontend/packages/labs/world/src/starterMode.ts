@@ -73,8 +73,8 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_on_Health_IsDamagedEvent',
       'world_on_Health_RunsOutOfHealthEvent',
       'world_on_Space_CreatedEvent',
-      // Where a scene starts: each map the World loads, the first included.
-      'world_on_a_map_loads',
+      // Where a scene starts: each scene the World loads, the first included.
+      'world_on_a_scene_loads',
       'world_on_Goals_TheGameIsWonEvent',
       'world_on_Goals_TheGameIsLostEvent',
     ],
@@ -106,9 +106,9 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_do_Goals_WinTheGameAction',
       'world_do_Goals_LoseTheGameAction',
       'world_do_Goals_StartAgainAction',
-      'world_load_next_map',
-      'world_load_map',
-      'world_reload_map',
+      'world_load_next_scene',
+      'world_load_scene',
+      'world_reload_scene',
     ],
   },
   {
@@ -148,8 +148,8 @@ export const STARTER_BLOCKS: ReadonlyArray<{
     blocks: [
       'world_query_Collection_EveryIsCollectedQuery',
       'world_query_Health_HasHealthRemainingQuery',
-      'world_is_last_map',
-      'world_map_is',
+      'world_is_last_scene',
+      'world_scene_is',
       ...['world_is_size', 'world_is_turned', 'world_is_facing'].map(subjectOf),
     ],
   },
@@ -351,8 +351,8 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   },
   {
     id: 'camera-confined',
-    sentence: 'Stays inside the map',
-    about: 'It never shows past the edges of the map.',
+    sentence: 'Stays inside the scene',
+    about: 'It never shows past the edges of the scene.',
     demo: 'cameraConfined',
   },
   {

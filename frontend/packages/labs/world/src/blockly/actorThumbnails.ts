@@ -3,7 +3,7 @@
 //
 // The sandbox renders these (it is the only thing that can: an actor's
 // appearance is its rules, its traits and its animation frame resolved
-// together), and the map editor asks for them through the runtime context. A
+// together), and the scene editor asks for them through the runtime context. A
 // Blockly field cannot reach that context — it is not in the React tree — so
 // the editor pushes them here, the same arrangement the project dropdowns use
 // (`moduleOptions`).

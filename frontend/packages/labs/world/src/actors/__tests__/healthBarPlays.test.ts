@@ -92,7 +92,7 @@ describe('a Health Bar placed alone', () => {
 
   it('is a Progress Bar’s size, having inherited its picture', async () => {
     // A declared picture IS the actor's size — the click box, the collision
-    // box and "Stays in the Map" all read `intrinsic size` (`World.place`,
+    // box and "Stays in the Scene" all read `intrinsic size` (`World.place`,
     // specs/DRAWING.md) — so this is the observable end of an inherited
     // drawing. 64 by 8 is the Progress Bar's canvas, and a Health Bar that
     // inherited nothing would have no size at all.

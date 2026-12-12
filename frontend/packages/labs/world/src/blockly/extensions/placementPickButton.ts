@@ -49,7 +49,7 @@ export const placementPickButtonExtension: Extension = defineExtension(
       );
       const field = block.getField(FIELD_NAME);
       field?.setTooltip(
-        `Pick the actor on the ${placementPickOn() ?? 'screen or map'}`,
+        `Pick the actor on the ${placementPickOn() ?? 'screen or scene'}`,
       );
       field?.recomputeAriaContext();
       // Not saved: it has no value (`openSourceButton`, which says why both).

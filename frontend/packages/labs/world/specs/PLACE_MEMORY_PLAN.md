@@ -1,4 +1,4 @@
-# Plan: Place and Memory onto the map (CANVAS_FIRST.md, step 4)
+# Plan: Place and Memory onto the scene (CANVAS_FIRST.md, step 4)
 
 STATUS: BUILT, and seen in the browser in November 2026. The last two foundation regions
 of specs/CANVAS_FIRST.md's step 4, after Look (specs/LOOK_PLAN.md). The
@@ -6,22 +6,22 @@ working record, as before.
 
 ## What moves, and how far
 
-- **`place/position`, map then blocks.** Three Markers in a heap, and a
+- **`place/position`, scene then blocks.** Three Markers in a heap, and a
   position is two numbers: this is the inspector's own pair, and moving
   them is dragging them. The fourth Marker, somewhere random, stays a
   block — a random place is worked out when the world is built, which no
   field can say.
-- **`memory/world-state`, blocks then map.** Declaring the number and
+- **`memory/world-state`, blocks then scene.** Declaring the number and
   reading it are blocks, and stay. What moves is the last step, which is
   the lesson's point made twice: changing the default to five. That is a
-  field in the world's own properties, with nothing selected on the map.
+  field in the world's own properties, with nothing selected on the scene.
 - **`memory/actor-state` was to move and does not.** It was written here
   and taken out again; see "Learned".
 
 ## What does not move, and why
 
 - **`place/edges` stays in blocks.** Enhance has a row for wrapping and
-  none for staying in the map, and its rows are named for what a game
+  none for staying in the scene, and its rows are named for what a game
   wants ("Comes back on the other side") rather than for the traits. This
   lesson is ABOUT the four trait names and which axis each is on, so a
   checklist that hides them works against it.
@@ -65,7 +65,7 @@ working record, as before.
 ## Learned while building
 
 - **An actor's file cannot read the world's own state.** `memory/actor-state`
-  was moved onto the map and put back within the hour. Its two Lamps read
+  was moved onto the scene and put back within the hour. Its two Lamps read
   the WORLD's number to start with, which is the lesson's opening
   complaint; a placement has no room for the row that does the reading, so
   the row would have to live in the Lamp's file — and a `.actor` has no
@@ -78,17 +78,17 @@ working record, as before.
   lost too much (`place/edges` is about the four trait names, which Enhance
   hides), one was impossible (above), and one wants a feature nobody has
   built (`memory/score`).
-- **What `memory/score` wants is already asked for.** specs/MAP_FIRST.md
+- **What `memory/score` wants is already asked for.** specs/SCENE_FIRST.md
   says the world's window shows "the starting value of each property its
   rows declare — that is where `set target score to 30` goes". What was
   built reads the world's OWN `define property` rows only. A rule's
   world-scoped property is set by a `set` row under `define world`, which
   is a block to read and rewrite rather than a field's default: different
   machinery, and a step of its own.
-- **A lesson that ends on the map need not open there.**
+- **A lesson that ends on the scene need not open there.**
   `memory/world-state` is four steps of blocks and one field, so it opens
   on the workspace and points at the world's properties for the last one.
-  `worldView` and "is this lesson on the map" are not the same question.
+  `worldView` and "is this lesson on the scene" are not the same question.
 
 ## Not built, and known
 
@@ -107,6 +107,6 @@ said two ways.
 
 Still to look at. `place/position`: typing an exact number into one of those
 fields should move the Marker, which is the other half of the same claim.
-`memory/world-state`: after declaring **lives**, the Map tab with nothing
+`memory/world-state`: after declaring **lives**, the Scene tab with nothing
 selected should list it under the world's properties, and typing 5 there
 should be the same edit as changing the block's default.

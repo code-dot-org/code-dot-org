@@ -85,7 +85,7 @@ const GAME_HEIGHT = VIEW_HEIGHT * RENDER_SCALE;
 /**
  * How far past a Viewport, in world pixels, a camera wearing world effects
  * draws, unless an effect asks for more room (`padding`): enough that a
- * gentle warp at the edge reads the map rather than stretching the border.
+ * gentle warp at the edge reads the scene rather than stretching the border.
  */
 const WORLD_EFFECT_MARGIN = 16;
 
@@ -230,7 +230,7 @@ interface OuterView {
   id: string;
   /** Its middle on the canvas. */
   middle: {x: number; y: number};
-  /** The point on the map it shows at its middle. */
+  /** The point on the scene it shows at its middle. */
   looks: {x: number; y: number};
   zoom: number;
   /** Phaser's own turn of the camera, in radians. */
@@ -327,7 +327,7 @@ export class PhaserBinding {
      */
     /** The World's space, whose Viewports wear the World's effects. */
     let worldSpace: string | undefined;
-    /** The map's size, which a world effect's UV spans. */
+    /** The scene's size, which a world effect's UV spans. */
     let worldBounds: {x: number; y: number} | undefined;
     /**
      * This frame's first Viewport on the screen onto the World: its space,
@@ -345,7 +345,7 @@ export class PhaserBinding {
     const spaceOfOwner = new Map<unknown, string>();
     /**
      * The effects a Viewport's camera wears, world effects first so the
-     * view's own filter what the map's left; one already worn as a world
+     * view's own filter what the scene's left; one already worn as a world
      * effect is not worn twice, since an effect is attached once per camera.
      */
     const cameraEffectsOf = (id: string, mirrors: string | undefined) => {
@@ -396,8 +396,8 @@ export class PhaserBinding {
 
     /**
      * Frame each effect a Viewport's camera wears. A world effect's frame is
-     * the camera's window, margin and all, as a share of the map, so its UV
-     * is a place on the map; a pixel is a world pixel. The Viewport's own
+     * the camera's window, margin and all, as a share of the scene, so its UV
+     * is a place on the scene; a pixel is a world pixel. The Viewport's own
      * effects come after, framed to the Viewport's rectangle without the
      * margin, so their UV spans just the view. The last crops the margin.
      * UV counts up, as it counts up an actor's picture.
@@ -405,7 +405,7 @@ export class PhaserBinding {
     const frameCameraEffects = (
       camera: Phaser.Cameras.Scene2D.Camera,
       at: {x: number; y: number},
-      map: {x: number; y: number} | undefined,
+      scene: {x: number; y: number} | undefined,
       zoom: number,
       margin: number,
       forWorld: number,
@@ -418,11 +418,11 @@ export class PhaserBinding {
         x: camera.width - margin * 2,
         y: camera.height - margin * 2,
       };
-      const onMap = map && [
-        left / map.x,
-        1 - (top + down) / map.y,
-        across / map.x,
-        down / map.y,
+      const onScene = scene && [
+        left / scene.x,
+        1 - (top + down) / scene.y,
+        across / scene.x,
+        down / scene.y,
       ];
       const onView = [
         -margin / inner.x,
@@ -432,10 +432,10 @@ export class PhaserBinding {
       ];
       const applied = effectRegistry.appliedOn(camera);
       applied.forEach(({controller}, index) => {
-        const world = index < forWorld && map && onMap;
-        controller.frame = world ? onMap : onView;
+        const world = index < forWorld && scene && onScene;
+        controller.frame = world ? onScene : onView;
         controller.resolution = world
-          ? [map.x, map.y]
+          ? [scene.x, scene.y]
           : [inner.x / zoom, inner.y / zoom];
         const crop = index === applied.length - 1 ? margin : 0;
         controller.setPaddingOverride(crop, crop, -crop, -crop);
@@ -764,7 +764,7 @@ export class PhaserBinding {
       /** The layer point the camera shows at the middle of the view. */
       look: {x: number; y: number},
       /** How big the level is, which is what a stretched slot covers. */
-      mapSize: {x: number; y: number},
+      sceneSize: {x: number; y: number},
       /**
        * How much of it is on screen, in the layer's own pixels — `World.viewSize`
        * for the world's; for a space's, what its camera takes in.
@@ -829,7 +829,7 @@ export class PhaserBinding {
           const {position, size} = stretchedPlacement(
             layerOf(index),
             slot.offset,
-            mapSize,
+            sceneSize,
             viewSize,
           );
           image.setDisplaySize(size.x, size.y);
@@ -874,7 +874,7 @@ export class PhaserBinding {
       const viewSize = world.screenSize();
       const offset = cameraOffset(view, viewSize);
       const look = {x: offset.x + viewSize.x / 2, y: offset.y + viewSize.y / 2};
-      const mapSize = world.mapBounds();
+      const sceneSize = world.sceneBounds();
 
       syncSlots(
         scene,
@@ -883,7 +883,7 @@ export class PhaserBinding {
         BACKGROUND_DEPTH,
         index => layers[index],
         look,
-        mapSize,
+        sceneSize,
         () => viewSize,
       );
 
@@ -1251,8 +1251,8 @@ export class PhaserBinding {
       syncBackdrops(scene);
 
       // World effects are filters on each Viewport camera onto the World
-      // (specs/VIEWPORT.md, "Effects on a Camera"), reading the map in its
-      // own coordinates, so an effect stays put on the map as the camera
+      // (specs/VIEWPORT.md, "Effects on a Camera"), reading the scene in its
+      // own coordinates, so an effect stays put on the scene as the camera
       // moves (`uFrame`, set with the cameras below). Without a Viewport onto
       // the World, the main camera draws it, and wears them. Reconciled each
       // frame, as last frame left the cameras, so one can come and go.
@@ -1655,7 +1655,7 @@ export class PhaserBinding {
         const rotation = own.rotation + (drawn?.turn ?? 0);
         if (state.drawing && object instanceof Phaser.GameObjects.Image) {
           // `acquire` is what notices a change: the key is computed from the
-          // commands, so this is a map lookup on every frame where the picture
+          // commands, so this is a scene lookup on every frame where the picture
           // is the same, and a rasterization on exactly the frames it is not.
           object.setTexture(
             drawings.acquire(scene, state.actor, state.drawing),
@@ -1704,14 +1704,14 @@ export class PhaserBinding {
       // The space cameras LAST, once every group is where this frame put
       // it. Each draws into the Viewport's rectangle on the canvas: the
       // Viewport's group's world transform gives its middle, half its size
-      // up and left of that is its corner, and the main camera maps the
+      // up and left of that is its corner, and the main camera scenes the
       // world onto the canvas at the render scale from the origin
       // (`fitCamera`) — so a Viewport carried by a parent, or on a scrolled
       // layer, is still drawn where it is. The camera is then pointed at
-      // the space's own camera, which the engine keeps inside the map.
+      // the space's own camera, which the engine keeps inside the scene.
       //
       // A Viewport placed IN the World is drawn where the outer view shows
-      // it: its group's transform is a place on the map, not on the canvas.
+      // it: its group's transform is a place on the scene, not on the canvas.
       // So the screen's Viewports go first, and the first onto the World is
       // the view an inset is placed through and cut into (`band`).
       const inWorld = (space: {owner: string}) =>
@@ -1742,7 +1742,7 @@ export class PhaserBinding {
         const zoom: number =
           scale * Math.abs(matrix.scaleX) * space.camera.zoom;
         // A camera wearing effects draws a margin past the Viewport, so a
-        // filter reading just off-screen finds the map there; its last
+        // filter reading just off-screen finds the scene there; its last
         // filter crops the margin away again.
         const {forWorld, own, screen} = cameraEffectsOf(space.id, host.mirrors);
         const worn = [...forWorld, ...own, ...screen];

@@ -59,7 +59,7 @@ export const inputGhosts: readonly EffectGhost[] = [
       'Which pixel this run is computing, from (0,0) at one corner to (1,1) at the other.',
     type: 'vec2',
     role: 'source',
-    // On the world, a place on the map rather than in the camera's window.
+    // On the world, a place on the scene rather than in the camera's window.
     glsl: `(${VARYING_TEX_COORD} * ${UNIFORM_FRAME}.zw + ${UNIFORM_FRAME}.xy)`,
   },
   {

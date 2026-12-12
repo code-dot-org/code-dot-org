@@ -1,7 +1,7 @@
 // One value in the Actor Editor's panel: a field shaped for its type, which
 // says what was typed when it is left (specs/ACTOR_EDITOR_PLAN.md, step 4).
 //
-// The Map Editor's inspector's fields, for an actor (`mapEditor/MapStage`):
+// The Scene Editor's inspector's fields, for an actor (`sceneEditor/SceneStage`):
 // a box for a truth value, the dial for an angle, the dial and arrow grid for
 // a vector, two numbers for a point, a swatch opening the lab's color picker
 // for a color (`ColorField`), and text for the rest, and for a number with
@@ -18,9 +18,9 @@ import Slider from '@code-dot-org/component-library/slider';
 import TextField from '@code-dot-org/component-library/textField';
 
 import {ColorField} from '../../colorPicker/ColorField';
-import {AngleInput} from '../../mapEditor/AngleInput';
-import {VectorInput} from '../../mapEditor/VectorInput';
-import {parseVectorText, vectorText} from '../../mapEditor/worldProperties';
+import {AngleInput} from '../../sceneEditor/AngleInput';
+import {VectorInput} from '../../sceneEditor/VectorInput';
+import {parseVectorText, vectorText} from '../../sceneEditor/worldProperties';
 
 import styles from './actorEditor.module.css';
 import {withinRange, type SettingRange} from './actorEdits';

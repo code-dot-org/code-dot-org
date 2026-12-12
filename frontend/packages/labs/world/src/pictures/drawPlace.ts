@@ -1,10 +1,10 @@
-// A map's or a screen's picture, made of its placements' pictures.
+// A scene's or a screen's picture, made of its placements' pictures.
 //
 // The sandbox draws each placement as it draws an actor, wearing that
 // placement's own values (`ActorInfo.placements`); this lays them out where
 // the place puts them, back layer first, over the place's own color.
 // Docking, backgrounds and effects are not drawn: this is the picture of a
-// place nobody has opened, and the map editor's own is kept once somebody
+// place nobody has opened, and the scene editor's own is kept once somebody
 // does (specs/THUMBNAIL_CACHE_PLAN.md).
 
 import type {PlacementRequest} from '../runtime/messages';

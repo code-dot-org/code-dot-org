@@ -30,7 +30,7 @@ interface SavedBlock {
  * variable's, and neither is a block. Contents that are not a workspace at
  * all — an image — walk as nothing. An actor's data names blocks in its
  * code, its values' setters, its effects and its blocks' bodies; a rule's,
- * in its bodies; a screen's or map's, in its own workspace and each
+ * in its bodies; a screen's or scene's, in its own workspace and each
  * placement's.
  */
 export function typesIn(contents: string): string[] {
@@ -74,7 +74,7 @@ export function typesIn(contents: string): string[] {
     ruleBodies(parsed).forEach(block => visit(block as SavedBlock));
     return found;
   }
-  if (parsed.type === 'map') {
+  if (parsed.type === 'scene') {
     const own = parsed.blocks as {blocks?: {blocks?: SavedBlock[]}} | undefined;
     [
       ...(own?.blocks?.blocks ?? []),

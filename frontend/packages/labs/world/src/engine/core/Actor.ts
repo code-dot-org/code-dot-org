@@ -89,7 +89,7 @@ export class Actor {
    *
    * Set by the same call as {@link world} and {@link layer}, for the same
    * reason. Zero rather than undefined before placement, so an actor described
-   * in the Main Screen or its map (placed before the first tick) is as old as the game
+   * in the Main Screen or its scene (placed before the first tick) is as old as the game
    * is — which is the answer a learner expects for something that has been
    * there the whole time.
    */
@@ -131,7 +131,7 @@ export class Actor {
    * `position`, `rotation` and `scale` on an actor that has a parent are
    * stored in the parent's frame and answered in the world's, composed up the
    * chain on every read (`core/parenting`). Every other property, and every
-   * property of an actor with no parent, is one map lookup as it always was.
+   * property of an actor with no parent, is one scene lookup as it always was.
    */
   get<T>(property: Property<T>): T {
     if (isWorldTransformProperty(property) && this.parent()) {
@@ -180,7 +180,7 @@ export class Actor {
    *
    * KEEPS THE WORLD POSITION unless told otherwise: the local transform is
    * worked out from where the actor already is, so nothing jumps. `keepWorld:
-   * false` is for a map, whose stored values are already local. A cycle — a
+   * false` is for a scene, whose stored values are already local. A cycle — a
    * parent that is this actor or is carried by it — is refused with a warning
    * and nothing changes. The same parent again changes nothing and raises
    * nothing.
@@ -249,7 +249,7 @@ export class Actor {
    *
    * NOTHING OBSERVES THE WRITE. There was a hook here once — a property could
    * carry watchers, called with the value before and after — and one rule used
-   * it to notice an actor leaving the map. A step does that now
+   * it to notice an actor leaving the scene. A step does that now
    * (`rules/spatial`), and the hook is gone: a write is a write.
    */
   set<T>(property: Property<T>, value: T): this {

@@ -68,7 +68,7 @@ describe('a Coin just imported', () => {
 // They asked whether a block could be opened — the registry's question — and
 // never whether anything WOULD open, which is a different list in a different
 // file. `.actor` went into the first and not the second, so the button appeared
-// on `create ⟨Coin⟩ in map ⟨…⟩` and clicking it did nothing whatsoever.
+// on `create ⟨Coin⟩ in scene ⟨…⟩` and clicking it did nothing whatsoever.
 //
 // The lists are now one list. This checks that every kind it names is a kind
 // the project can actually hold, so adding a sixth cannot quietly offer an eye

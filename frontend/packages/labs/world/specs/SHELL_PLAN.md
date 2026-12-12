@@ -2,11 +2,11 @@
 
 STATUS: BUILT. Every step is in, with two departures recorded under step 4. The working record, as the other plans are.
 
-The second phase of the simple interface. Phase one (SCREEN_MAP_PLAN.md)
-made Screens and Maps files and put the game in a Viewport. This phase
+The second phase of the simple interface. Phase one (SCREEN_SCENE_PLAN.md)
+made Screens and Scenes files and put the game in a Viewport. This phase
 puts the editors that already exist inside the shell SIMPLE_INTERFACE.md
 describes: one place at a time with a breadcrumb back, the Actor Palette
-down the side, and a toolbar over the Screen or Map. Nothing about what a
+down the side, and a toolbar over the Screen or Scene. Nothing about what a
 file holds changes; that is the Actor Editor's phase.
 
 ## What exists
@@ -16,24 +16,24 @@ file holds changes; that is the Actor Editor's phase.
   which is in front is kept in the project source itself (`openFiles`,
   `files[id].active`) and changed with `activateFile`. Everything that
   moves the learner to another file calls that: the folder menus, a block
-  naming a module (`blockly/openModule`), the map editor's `openKind`, and
+  naming a module (`blockly/openModule`), the scene editor's `openKind`, and
   Show me (`WorldLayout`'s revealer).
 - **The folder menus sit before the tabs.** One icon button per folder
   (`files/FileMenus.tsx`, `files/folderMenus.ts`); the World button opens
   the Main Screen.
 - **One editor per file kind** (`config.editorComponents`). A Screen is the
-  map editor with the screen document (`ScreenEditor`).
-- **A placed actor's code, or the map's own, replaces the map editor**
-  while it is open: `MapEditor` keeps a `script` state and renders
-  `PlacementScriptEditor`, whose header has a "← Map" button.
-- **The actor strip runs along the top of the map editor**: the map's width
+  scene editor with the screen document (`ScreenEditor`).
+- **A placed actor's code, or the scene's own, replaces the scene editor**
+  while it is open: `SceneEditor` keeps a `script` state and renders
+  `PlacementScriptEditor`, whose header has a "← Scene" button.
+- **The actor strip runs along the top of the scene editor**: the scene's width
   and height, one picture per actor kind, and "New actor…", which opens the
   actor creation wizard (`actors/create/ActorCreator`). A click on a
-  picture takes that kind as the brush; a click on the map places one.
-- **The stage toolbar** (`MapStage`) has zoom, Reset view, Code marks,
-  Layers, Cameras, and the map's or screen's code.
+  picture takes that kind as the brush; a click on the scene places one.
+- **The stage toolbar** (`SceneStage`) has zoom, Reset view, Code marks,
+  Layers, Cameras, and the scene's or screen's code.
 - **There is no undo** in any editor but Blockly's own.
-- **Nothing draws a Screen or a Map** as a picture; the thumbnails are of
+- **Nothing draws a Screen or a Scene** as a picture; the thumbnails are of
   actors only (`runtime/thumbnailManifest`).
 
 ## What is being built
@@ -65,13 +65,13 @@ step whose file has been deleted is dropped. The trail is not saved: a
 project opens with the entry, and the active file after it if that is
 another.
 
-**A placed actor's code is a step too**, within its map's file: Main ›
+**A placed actor's code is a step too**, within its scene's file: Main ›
 Level 1 › Hero, where Hero is the code of the placement called Hero, and
-Main › Level 1 › Code for the map's own. `MapEditor` reads which script is
+Main › Level 1 › Code for the scene's own. `SceneEditor` reads which script is
 open from the trail rather than from state of its own, so going back a
-step closes it. Rendered without the layout (as tests render it), the map
+step closes it. Rendered without the layout (as tests render it), the scene
 editor keeps its own state as now. The script header keeps its title and
-loses "← Map", which the breadcrumb replaces.
+loses "← Scene", which the breadcrumb replaces.
 
 **Each step is named as the rest of the lab names it**: a file by
 `config.fileLabel`, as its tab was; a placement by its name.
@@ -85,15 +85,15 @@ The trail's rules are a pure module with tests; the breadcrumb is checked
 in the browser.
 
 BUILT. `layout/trail.ts` (`follow`, `withScript`, `scriptOf`), kept by
-`WorldLayout` and handed down through `TrailContext`; `MapEditor` takes its
+`WorldLayout` and handed down through `TrailContext`; `SceneEditor` takes its
 open script from `useScriptStep`. The breadcrumb's separator is the
 character `›`, not an icon. In the browser: opening the level from the
-Maps menu, then its code, then going back a step at a time, closes the
+Scenes menu, then its code, then going back a step at a time, closes the
 code and returns to the Main Screen.
 
 ### 2. The Actor Palette
 
-The actor strip becomes a column down the left of the map editor:
+The actor strip becomes a column down the left of the scene editor:
 
 - two tabs, **Game** and **Interface**;
 - one picture per actor kind under the chosen tab;
@@ -105,12 +105,12 @@ The actor strip becomes a column down the left of the map editor:
 A second click on the actor in hand puts it down, and so does Escape, on
 its tile or on the stage. In hand, a click on a placement of the same kind
 takes it away, so a brush nobody can put down is an eraser waiting. The
-map's size moves to the toolbar (step 4).
+scene's size moves to the toolbar (step 4).
 
 The column is now Properties or the Toolbox, the palette being the
-Toolbox, and a selection's inspector, the screen's or map's own properties
+Toolbox, and a selection's inspector, the screen's or scene's own properties
 and the World's are all under Properties (PROPERTIES_PANEL_PLAN.md). The
-column keeps the palette's width, so the map does not move.
+column keeps the palette's width, so the scene does not move.
 
 The tabs need to know what each actor is for. A stock actor says so
 (`StockActor.for`: `game`, `interface` or `both`), and importing one writes
@@ -120,15 +120,15 @@ nothing; a copy keeps its original's flag. An actor for both is under both
 tabs. The flag's other uses (which wizard, what each import dialog offers)
 are a later phase.
 
-A Screen opens on the Interface tab, a Map on the Game tab.
+A Screen opens on the Interface tab, a Scene on the Game tab.
 
-BUILT. `mapEditor/ActorPalette`; the flag is `actors/actorPurpose` and
+BUILT. `sceneEditor/ActorPalette`; the flag is `actors/actorPurpose` and
 `StockActor.for`, written by `importedContents`. Delete is asked of the
 file menus, which own the prompts (`actors/actorDelete`), and says where
 the actor is placed and whose code names it (`files/actorUses`). It writes
-with `replaceSources`, so the open map reads its file again rather than
+with `replaceSources`, so the open scene reads its file again rather than
 keeping the placements it took away. Building it found that renaming an
-actor missed `.screen` placements and the code kept inside maps; that is
+actor missed `.screen` placements and the code kept inside scenes; that is
 fixed (`WORKSPACE_FILE`). The size fields stay over the stage until step 4. In the browser: the starter's Main Screen shows the Viewport under
 Interface; its level shows the eight game actors; deleting the Ball takes
 it off the palette, the stage and the running game.
@@ -145,7 +145,7 @@ selects, as now.
 The cell arithmetic is in a pure module (`stageGeometry`); the strokes are
 checked in the browser.
 
-BUILT. `MapStage`'s stroke (`strokeRef`, `brushAt`), with `strokePoints`
+BUILT. `SceneStage`'s stroke (`strokeRef`, `brushAt`), with `strokePoints`
 and a `hitTest` that asks after one kind only, so a coin under a ground
 block is still a coin to erase. A click with no press before it is a
 stroke of one cell. In the browser: a drag with Ground in hand painted a
@@ -154,46 +154,46 @@ cells out, and the running game followed each stroke.
 
 ### 4. The toolbar
 
-Over the stage, shared by the Screen and the Map:
+Over the stage, shared by the Screen and the Scene:
 
 - **the name**, drawn as a dropdown. It opens the switcher: a dialog with
-  a section of Screens and a section of Maps, each listing its files by
+  a section of Screens and a section of Scenes, each listing its files by
   name with an Add button. Choosing or making one opens it as the step
   after the entry, as does Clone in the actions menu.
 - **an actions menu** beside the name: Rename, and Delete after a
   confirmation. The Main Screen can be renamed but not deleted.
-- **the size**: tiles for a Map, as now; pixels for a Screen.
-- **Code**, which opens the Screen's or Map's own code (now on the stage
+- **the size**: tiles for a Scene, as now; pixels for a Screen.
+- **Code**, which opens the Screen's or Scene's own code (now on the stage
   toolbar).
 - **Reset view.**
 
 The stage keeps zoom, Code marks, Layers and Cameras.
 
-The switcher lists names. Pictures of Screens and Maps need a renderer and
+The switcher lists names. Pictures of Screens and Scenes need a renderer and
 a place in the project to keep them, and are later work.
 
 BUILT, with two departures. **Code and Reset view stay on the stage's own
 toolbar**, beside the zoom and the layers: they act on the stage's camera
 and the stage's script view, which the stage owns, and moving them up a
 row would only have put a wire between the two. **A Screen's size is
-still in tiles.** It is stored in tiles, as a map's is, and showing pixels
+still in tiles.** It is stored in tiles, as a scene's is, and showing pixels
 over a value kept in tiles would round whatever was typed; a Screen sized
 in pixels, or by device, is a change to what the file holds.
 
-`mapEditor/PlaceHeading` (the name and the actions menu) and
-`mapEditor/PlaceSwitcher`. Make, Rename and Delete are asked of the file
+`sceneEditor/PlaceHeading` (the name and the actions menu) and
+`sceneEditor/PlaceSwitcher`. Make, Rename and Delete are asked of the file
 menus through `files/fileActs`; a new screen is made from `SCREENS_MENU`,
 which has no folder button. A screen now renames as one: its module path
 is what other files name (`renameThing`'s `CODE`), and the Main Screen's
 name is written into its own `name` key. The file label moved out of
-`config` into `files/fileLabel`, which the map editor reads without
+`config` into `files/fileLabel`, which the scene editor reads without
 importing the lab's config. In the browser: the switcher opened the
 starter's level, made a screen called Title, and renamed it Pause, with
 the breadcrumb following each.
 
 Later, the switcher stopped adding to the trail. Choosing Level 3 while
 on Level 2 read as Main › Level 2 › Level 3, a path into Level 2, and a
-learner making maps in a row grew a trail that never shortened. Its
+learner making scenes in a row grew a trail that never shortened. Its
 choices now land after the entry (`TrailContextValue.openBeside`). A
 made one lands after its name prompt, and a cancelled prompt leaves the
 trail as it was. Clone does the same, and answers its copy's id as
@@ -201,21 +201,21 @@ trail as it was. Clone does the same, and answers its copy's id as
 
 ### 5. Undo and redo
 
-Each Screen and Map editor keeps a history of its file's contents: every
+Each Screen and Scene editor keeps a history of its file's contents: every
 write the editor makes is a step, and a run of writes from one gesture (a
 drag, a typed number) is one. Undo and redo are buttons on the toolbar and
 the usual keys while the stage has focus. Adding an actor or a rule to the
 project is not in the history, as SIMPLE_INTERFACE.md says. The history is
 a pure module with tests.
 
-BUILT. `mapEditor/editHistory` (`record`, `undo`, `redo`), kept by
-`MapEditor` around its one `writeFile`. A write names its gesture, and a
+BUILT. `sceneEditor/editHistory` (`record`, `undo`, `redo`), kept by
+`SceneEditor` around its one `writeFile`. A write names its gesture, and a
 write of the same gesture within 1.5 seconds joins its step; the size
 fields name theirs, and the stage already writes once per drag or stroke.
 The history lasts while the editor is open and is forgotten when the
 document is replaced from outside (a rename, a deleted actor, a restored
 version). It holds the whole file, so code edited in a placement's
-workspace is a step too, undone from the map once the code is closed.
+workspace is a step too, undone from the scene once the code is closed.
 The buttons follow the size; the keys are Ctrl or Cmd with Z, and with
 Shift or Y for redo, while the stage has focus, which a stroke now gives
 it. In the browser: a painted row went with Ctrl+Z and came back with
@@ -229,52 +229,52 @@ ends with Add New Actor.
 
 BUILT. A toolbox item of its own kind (`TOOLBOX_ADD_RULES`, registered
 beside the heading), appended by `withAddRules` after every filter, in the
-file editor and in a placement's or map's workspace. It is an ordinary
+file editor and in a placement's or scene's workspace. It is an ordinary
 button, reached by Tab. In the browser: the Player's code, opened from the
 palette, ends with Add Rules, and pressing it opens Add a rule.
 
 ### 7. Documents, fixtures and the browser
 
-SIMPLE_INTERFACE.md, FILES.md and MAPS.md are brought into line; every
+SIMPLE_INTERFACE.md, FILES.md and SCENES.md are brought into line; every
 fixture is opened and edited in the browser through the shell alone.
 
 BUILT. FILES.md says how a project is got around now; SIMPLE_INTERFACE.md
-names the two plans; MAPS.md describes the map block of a world and needed
+names the two plans; SCENES.md describes the scene block of a world and needed
 nothing. In the browser, every fixture opened on its Main Screen (or its
 world, for tapper and novel) with the breadcrumb at its first step and the
-palette on the Interface tab, opened its first map from the switcher onto
+palette on the Interface tab, opened its first scene from the switcher onto
 the Game tab, and went back by the breadcrumb, with no page errors.
 
 ## Modes
 
 SUPERSEDES the first-step rule of step 1 and the switcher's "beside" of
-step 4. The lab has five MODES: Screens, Maps, Actors, Rules and Effects.
-Each has its own PAGES: a screen or a world is a page of Screens; a map,
-an actor, a rule and an effect are each a page of their own mode. Maps
-were pages of Screens, with one switcher for both, until a map came to
+step 4. The lab has five MODES: Screens, Scenes, Actors, Rules and Effects.
+Each has its own PAGES: a screen or a world is a page of Screens; a scene,
+an actor, a rule and an effect are each a page of their own mode. Scenes
+were pages of Screens, with one switcher for both, until a scene came to
 hold the World's properties (PROPERTIES_PANEL_PLAN.md). A page's header
 is one row, and its first control is the mode:
 
     [←] [Screens ▾] [Platform World ▾] ⋯ | Width  Height | undo redo
-    [←] [Maps ▾]    [Main ▾]           ⋯ | Width  Height | undo redo
+    [←] [Scenes ▾]    [Main ▾]           ⋯ | Width  Height | undo redo
     [←] [Actors ▾]  [Player ▾]  ⋯ | Game actor           Code
     [←] [Rules ▾]   [Gravity ▾] ⋯                          JS
     [←] [Effects ▾] [Ripple ▾]  ⋯
 
 The second control is the page's name, opening its mode's picker: the
-Screens switcher, the Maps switcher (`PlaceSwitcher`, one kind each); the
+Screens switcher, the Scenes switcher (`PlaceSwitcher`, one kind each); the
 actor picker (game actors and interface
 actors, each with New); the rule picker (the project's `.rule` files, with
 New and the stock shelf); or the effect picker (likewise). Actors, rules
 and effects are rows of names in columns rather than tiles (`Switcher`'s
 `list`), an actor's or an effect's with a 40-pixel picture before the name;
-screens and maps keep tiles, where a larger picture says more. A picker of
+screens and scenes keep tiles, where a larger picture says more. A picker of
 one section does not repeat its title over it.
 An effect's row has a 40-pixel picture of its first frame, drawn in the
 browser since the learner may have changed it (`useEffectPreviews`), and
 runs the effect while pointed at or focused, one row at a time; with
 reduced motion asked for, or no WebGL, it stays still. ⋯ is Rename,
-Clone and Delete on a screen, a map, a rule or an effect, and Rename and
+Clone and Delete on a screen, a scene, a rule or an effect, and Rename and
 Delete on an actor. A rule another rule needs is refused at Delete
 (`rules/deleteGuard`). The Effect Editor's own name field is not drawn
 under the header (`EffectEditor`'s `showName`); its description is.
@@ -306,9 +306,9 @@ trail's first file (`modeOf`).
 
 **A mode comes back as it was left.** The layout remembers each mode's
 last page this session. Choosing Screens goes back to the screen last
-open, else the Main Screen; choosing Maps, Actors, Rules or Effects goes
-back to the page last open, else opens its picker (Maps' is
-`MapSwitcher`), and Escape there stays where it was.
+open, else the Main Screen; choosing Scenes, Actors, Rules or Effects goes
+back to the page last open, else opens its picker (Scenes' is
+`SceneSwitcher`), and Escape there stays where it was.
 Opening an actor from a screen (the palette's Open) is going to it in
 Actors; opening a trait's rule or an effect from an actor is going to it
 in Rules or Effects. The mode switch brings the learner back.
@@ -328,11 +328,11 @@ last step on a step inside a page, and to the page's name in its header
 **There is no workspace bar.** The panel's header — its name, Code,
 Preview and Split View, and JavaScript — is gone: the editor and the
 preview are always side by side, and JavaScript is in the header of the page
-it reads (`debug/JavaScriptButton`), at the end of the Screen/Map toolbar,
+it reads (`debug/JavaScriptButton`), at the end of the Screen/Scene toolbar,
 of the Actor Editor's header, or of the breadcrumb's bar, for the four kinds
 written in blocks. Both toolbars are one row exactly as tall as the
 preview's header (2.5rem and its rule), so the two read as one band: the
-map's Width and Height carry their labels beside their boxes, not over
+scene's Width and Height carry their labels beside their boxes, not over
 them. The breadcrumb's bar is Codebridge's 40-pixel row, which draws no rule
 under it, and is a pixel short of the band.
 
@@ -343,7 +343,7 @@ uses), `layout/PageHeading` (the actor's, rule's and effect's head),
 and `RuleHeading`, `effect/EffectSwitcher` and `EffectHeading`; Codebridge's
 `Workspace.hideTabBar`, and `FileMenus` moved from the tab bar into the
 workspace's children so the file acts stay mounted without it. The actor
-picker asks the sandbox for any picture not yet known, and the map editor
+picker asks the sandbox for any picture not yet known, and the scene editor
 now shares the ones it has (`addActorThumbnails`). In the browser: the
 Main Screen with no breadcrumb row; Player opened from the palette in
 Actors, focus on its name; its Code as Player › Code with focus on the
@@ -373,7 +373,7 @@ follows it:
 
     /screens/main                     the Main Screen
     /screens/main/code                its own code
-    /maps/level-1/Coin7/code          a placed actor's code
+    /scenes/level-1/Coin7/code          a placed actor's code
     /actors/pilot/code                an actor's code
     /actors/pilot/members/<id>        one of its events or blocks
     /actors/pilot/steps/<id>          one of its steps
@@ -418,7 +418,7 @@ browser: each mode's page written as it opens, with the history's length
 unchanged; a fresh load of `#/rules/gravity`, `#/actors/player/code`,
 `#/screens/main/code`, `#/effects/ripple`, and
 `#/rules/gravity/traits/Affected%20by%20Gravity` each opening that view;
-`#/maps/nowhere` opening the Main Screen and writing `#/screens/main`; a
+`#/scenes/nowhere` opening the Main Screen and writing `#/screens/main`; a
 fragment typed by hand opening Player › Code, and Back on Player then
 naming Gravity.
 
@@ -426,5 +426,5 @@ naming Gravity.
 
 - The Actor Editor, and an actor as data and events.
 - Docking and the grid layout.
-- Pictures of Screens and Maps.
+- Pictures of Screens and Scenes.
 - Taking the folder buttons away.

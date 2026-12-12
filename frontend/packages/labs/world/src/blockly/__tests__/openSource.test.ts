@@ -161,7 +161,7 @@ describe('what the level says', () => {
 // student had to already know it was there.
 describe('an actor a block names', () => {
   it('is the module the field holds', () => {
-    // Direct, like a map and unlike a rule: an actor declares no name for a
+    // Direct, like a scene and unlike a rule: an actor declares no name for a
     // registry to resolve, so the field IS the path.
     expect(moduleNamedBy(block({ACTOR: 'actors/coin'}))).toBe('actors/coin');
   });

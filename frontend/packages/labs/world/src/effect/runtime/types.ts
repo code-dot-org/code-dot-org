@@ -69,10 +69,10 @@ export interface EffectFilterController {
   /**
    * `uFrame`: where the picture it filters sits in the effect's UV, as
    * offset x, y and scale x, y. Identity for an actor; for the world, the
-   * camera's window onto the map, set each frame.
+   * camera's window onto the scene, set each frame.
    */
   frame: number[];
-  /** `uResolution` in place of the drawing's size: the map's, for the world. */
+  /** `uResolution` in place of the drawing's size: the scene's, for the world. */
   resolution?: number[];
   /** The wrap code for `uWrap`, which a reading node set to Auto uses (`hostWrap`). */
   wrap: number;

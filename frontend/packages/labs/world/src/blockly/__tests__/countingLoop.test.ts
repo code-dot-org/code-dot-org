@@ -2,7 +2,7 @@
 //
 // `for each` walks actors and `repeat` walks nothing, so before this the only
 // way to say "nine of these, each a little different" was nine blocks — or nine
-// map placements carrying values no editor can set, which is what Tapper did.
+// scene placements carrying values no editor can set, which is what Tapper did.
 
 import {describe, expect, it} from 'vitest';
 

@@ -43,10 +43,10 @@
 // A slow frame makes a longer jump rather than a late arrival.
 //
 // TILE SIZE IS THE ACTOR'S, not the world's. The engine has a tile size and the
-// map editor draws that grid, but an actor is the thing that has to agree with
+// scene editor draws that grid, but an actor is the thing that has to agree with
 // its own neighbors, and a project with two grids in it (a board and a
 // sidebar) is a project this does not have to argue with. The default is the
-// map editor's, so an actor placed on the grid steps along it.
+// scene editor's, so an actor placed on the grid steps along it.
 
 /** The `rules/grid.rule` rule. GENERATED — edit scripts/rules/grid.mjs. */
 export const gridRule =

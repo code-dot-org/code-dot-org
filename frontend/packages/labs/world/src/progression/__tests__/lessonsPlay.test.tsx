@@ -135,7 +135,7 @@ describe('every dropdown a lesson fills in', () => {
 // ── The words a lesson leaves on screen ─────────────────────────────────────
 //
 // Three stock actors ship with a placeholder in their `text`, so that one
-// dragged onto a map says something before anybody has typed anything and the
+// dragged onto a scene says something before anybody has typed anything and the
 // picker has a picture to show. A lesson that places one and never sets its
 // text leaves that placeholder on screen — and "Once upon a time…" in the
 // middle of a story about a knock at the door is a line from somebody else's.
@@ -257,26 +257,28 @@ describe('what a lesson starts out doing', () => {
 // There is no list of a project's files to browse (specs/SHELL_FINISH_PLAN.md,
 // step 5). A lesson that sends the learner to a file has to say how they get
 // there: Rules in Play for a rule, the open button on the block that names
-// it, the switcher for a map.
+// it, the switcher for a scene.
 
 /** A path a learner would once have used the file browser to reach. */
-const PATHS = /`(actors|rules|sprites|screens|backgrounds|maps|effects)\//;
+const PATHS = /`(actors|rules|sprites|screens|backgrounds|scenes|effects)\//;
 
 /** The ways in a lesson may name instead. */
 const DOORS =
-  /Rules in Play|\*\*open\*\* button|open button|Screens and Maps|switcher|Open [A-Z]/;
+  /Rules in Play|\*\*open\*\* button|open button|Screens and Scenes|switcher|Open [A-Z]/;
 
 describe('the view a lesson’s world opens on', () => {
-  // A world opens on its map, and a lesson's task is nearly always a block
+  // A world opens on its scene, and a lesson's task is nearly always a block
   // (specs/CURRICULUM_PLAN.md). The two ways this rots: a lesson that opens on
-  // a canvas it never mentions, and one that opens on a map it does not have.
-  const onTheMap = ids.filter(id => LESSONS[id].levelData?.worldView === 'map');
+  // a canvas it never mentions, and one that opens on a scene it does not have.
+  const onTheScene = ids.filter(
+    id => LESSONS[id].levelData?.worldView === 'scene',
+  );
 
-  it('is the workspace unless the lesson is about the map', () => {
+  it('is the workspace unless the lesson is about the scene', () => {
     for (const id of ids) {
       expect(LESSONS[id].levelData?.worldView, id).toBeDefined();
     }
-    expect(onTheMap.sort()).toEqual([
+    expect(onTheScene.sort()).toEqual([
       'input/arrows',
       'input/two-hands',
       'look/background',
@@ -287,19 +289,19 @@ describe('the view a lesson’s world opens on', () => {
       'motion/units',
       'origin/first-world',
       'place/layers',
-      'place/map',
       'place/position',
+      'place/scene',
       'place/script',
     ]);
   });
 
-  it.each(onTheMap)('%s has a map to open on, and says so', id => {
+  it.each(onTheScene)('%s has a scene to open on, and says so', id => {
     const files = projectFiles(LESSONS[id].source);
     const level = JSON.parse(
-      files['maps/main.map'] ?? files['screens/main.screen'],
+      files['scenes/main.scene'] ?? files['screens/main.screen'],
     ) as {actors?: unknown[]};
     expect(level.actors?.length, id).toBeGreaterThan(0);
-    expect(LESSONS[id].instructions).toMatch(/\bmap\b/i);
+    expect(LESSONS[id].instructions).toMatch(/\bscene\b/i);
   });
 });
 

@@ -52,8 +52,8 @@ The world holds `backdrops: Backdrop[]`, and every block written today addresses
 index 0. The color is the world's, not a layer's: there is one sky behind
 everything, and a per-layer color would only ever be visible on the bottom one.
 
-A MAP brings its own sky. Its `backgroundColor`, set in the Map inspector, is
-the World's while the map is loaded (`World.loadWorldMap`), and a map with
+A SCENE brings its own sky. Its `backgroundColor`, set in the Scene inspector, is
+the World's while the scene is loaded (`World.loadWorldScene`), and a scene with
 none leaves each Viewport showing its own face. The Main Screen's color is a
 different thing: the screen's, behind the Viewport.
 
@@ -100,12 +100,12 @@ remove effect [ripple ▾] from the background
 **World effect vs backdrop effect.** A world effect filters the camera, so it
 covers everything the frame drew, backdrop included. A backdrop effect filters
 the backdrop's own pixels. Underwater-the-view is the first; ripple-the-water-
-behind-the-player is the second. Both use the same `.effect` file. A map
+behind-the-player is the second. Both use the same `.effect` file. A scene
 says either without a block: its World effects panel sets each one to the
 whole world or, with Background only, to the backdrop (specs/VIEWPORT.md).
-A backdrop effect filters the picture, not the color behind it, so on a map
+A backdrop effect filters the picture, not the color behind it, so on a scene
 with no background picture it draws nothing. Each of the World's layers has a
-backdrop of its own on each map, set on the layer's page, with an effects
+backdrop of its own on each scene, set on the layer's page, with an effects
 panel of its own beside it (specs/WORLD_LAYERS_PLAN.md).
 
 ## 4. Rendering

@@ -15,7 +15,7 @@ import {
   parseTrack,
   traitTrack,
 } from '../../engine/core/keyframes';
-import {parseVectorText} from '../../mapEditor/worldProperties';
+import {parseVectorText} from '../../sceneEditor/worldProperties';
 
 import type {TraitChoice} from './actorEdits';
 import {LOOK_PROPERTIES, lookStarts} from './lookProperties';

@@ -1,8 +1,8 @@
 # Showing more than fits
 
 STATUS: SUPERSEDED (specs/ONE_WORLD_PLAN.md, step 2, and "Clipping"). The
-Scroll View is no longer a Viewport onto a map of its own: there is one
-World, and a Scroll View holding a map would be a second. Its content is its
+Scroll View is no longer a Viewport onto a scene of its own: there is one
+World, and a Scroll View holding a scene would be a second. Its content is its
 children, placed under it on the screen; Phaser 4's mask FILTER, which this
 plan did not know of, clips them, and `scroll` and `content` belong to its
 `Scrolls Its Children` trait. The screen editor opens one to arrange what it
@@ -23,14 +23,14 @@ in it.
 So anything that clips OTHER ACTORS is a camera, and the thing in this lab
 with a camera of its own is the Viewport. That is not a compromise: a Viewport
 is already a window onto a space, the engine already grows that space to the
-size of the map loaded into it (`growSpaceToFit`), and `settleSpace` already
+size of the scene loaded into it (`growSpaceToFit`), and `settleSpace` already
 clamps its camera into those bounds every tick — for a camera that elects no
 traits, which is what a scroll view's is. A scrolling container is those three
 facts plus a way to say where it is scrolled to.
 
 _Since specs/SPACE_CAMERAS_PLAN.md:_ a Viewport's camera elects traits like the
 world's, and a camera that elects any is the RULES' to aim — `settleSpace`
-leaves it alone, and `Confined to the Map` is what clamps it, or nothing does.
+leaves it alone, and `Confined to the Scene` is what clamps it, or nothing does.
 The scroll path is the other case, unchanged: a camera that elects nothing is
 the Viewport's to scroll, and that path still clamps and still writes back.
 
@@ -55,7 +55,7 @@ owns the number.
 
 A Viewport that FOLLOWS an actor ignores `scroll` — following is what a level
 does, scrolling is what a page does, and an actor cannot be doing both. That
-used to be a fact about the map's `camera.follows`; it is a fact about the
+used to be a fact about the scene's `camera.follows`; it is a fact about the
 camera's traits now, and the line between the two is exactly "does this camera
 elect anything" (specs/SPACE_CAMERAS_PLAN.md, step 6).
 
@@ -72,8 +72,8 @@ elect anything" (specs/SPACE_CAMERAS_PLAN.md, step 6).
   engine-settled numbers, so it cannot disagree with where the window is.
 
 IT IS NOT A LIST. It knows nothing about rows, choosing, or what is in it. A
-list whose rows are actors is this with a map of rows loaded into it, and the
-choosing is that map's business — which is what makes it worth building once
+list whose rows are actors is this with a scene of rows loaded into it, and the
+choosing is that scene's business — which is what makes it worth building once
 rather than per kind of list.
 
 ## What building it cost, and it was all the same mistake
@@ -127,6 +127,6 @@ knowing: it checks the rules an actor READS through property blocks, and a
   finger and the keys.
 - **A FIXTURE THAT PLACES ONE**, which this did not have for months: it was
   on the shelf with five passing tests and had never once been seen running.
-  The Interface Kit places one now, showing a settings map taller than its
+  The Interface Kit places one now, showing a settings scene taller than its
   window, and `interfaceKitPlays` scrolls it. A headless test says the
   arithmetic is right; it cannot say anybody can see the thing.

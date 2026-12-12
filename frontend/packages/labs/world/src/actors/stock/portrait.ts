@@ -1,7 +1,7 @@
 // "Portrait" — the character whose turn it is to speak.
 //
 // A picture, and a default of INVISIBLE. That is a thin actor, and the second
-// half is the half that earns it a place: a portrait placed on a map before
+// half is the half that earns it a place: a portrait placed on a scene before
 // anybody has spoken should not be standing there, and a default of visible
 // makes its own entrance a thing you cannot see happen. Choosing a picture is
 // one field anybody can fill in; knowing to start at nothing is the part

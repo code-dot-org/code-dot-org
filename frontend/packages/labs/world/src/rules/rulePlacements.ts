@@ -2,9 +2,9 @@
 // renamed or deleted (specs/RULE_EDITOR_PLAN.md, step 6), and about a kind's
 // own properties, which a placement overrides the same way.
 //
-// A placement in a map, a screen or a world overrides a trait's properties
+// A placement in a scene, a screen or a world overrides a trait's properties
 // for that one instance, keyed by the trait's id and then the property's
-// (`{Can_Move: {velocity: …}}`, `mapEditor/mapModel`); both ids are slugs of
+// (`{Can_Move: {velocity: …}}`, `sceneEditor/sceneModel`); both ids are slugs of
 // names (`ruleMeta.slug`). And a list in such a file may name a trait whole,
 // as `<Rule>#<Export>Trait`. Neither is a workspace, so the rewrites that
 // follow block types and fields do not reach them; this does.
@@ -14,7 +14,7 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 import {slug} from '../blockly/ruleMeta';
 
 /** The files that place actors. */
-const PLACES = /\.(map|screen|world)$/;
+const PLACES = /\.(scene|screen|world)$/;
 
 type Overrides = Record<string, Record<string, unknown>>;
 

@@ -104,12 +104,12 @@ describe('a Main Screen’s own properties', () => {
 });
 
 describe('a Main Screen’s own EVENTS', () => {
-  // THE APP'S VOCABULARY: the words its maps raise. A map used to declare its
-  // own and the world heard them, which meant a hundred level maps minted a
+  // THE APP'S VOCABULARY: the words its scenes raise. A scene used to declare its
+  // own and the world heard them, which meant a hundred level scenes minted a
   // hundred different `complete` events — and a world that wanted to hear "a
-  // level finished" needed a hundred handlers, because many maps raising ONE
+  // level finished" needed a hundred handlers, because many scenes raising ONE
   // signal was a sentence the language could not say
-  // (specs/MAP_EVENTS_PLAN.md).
+  // (specs/SCENE_EVENTS_PLAN.md).
   const DONE: ScreenEvent = {name: 'level complete'};
 
   it('are read off its data, world-scoped', () => {
@@ -124,7 +124,7 @@ describe('a Main Screen’s own EVENTS', () => {
     });
   });
 
-  it('mint a hat and an emit, as an actor’s and a map’s do', () => {
+  it('mint a hat and an emit, as an actor’s and a scene’s do', () => {
     const types = buildDomainPalette([], {ownProperties: [screen([], [DONE])]})
       .blocks.map(block => block.type)
       .filter(type => type.includes('LevelComplete'));
@@ -138,9 +138,9 @@ describe('a Main Screen’s own EVENTS', () => {
   it('compile to an identity AND a registration', () => {
     // The second line is the whole plan. The export is what a hat in this
     // module refers to; the registration puts the same identity in the
-    // world's registry under the words a MAP raises it by, because a map
-    // cannot import this module — the world loads the map, which is a cycle
-    // (specs/MAP_EVENTS_PLAN.md).
+    // world's registry under the words a SCENE raises it by, because a scene
+    // cannot import this module — the world loads the scene, which is a cycle
+    // (specs/SCENE_EVENTS_PLAN.md).
     expect(worldOwnPropertyDeclarations(screen([], [DONE]))).toBe(
       'export const LevelCompleteEvent = {id: "level_complete", ' +
         'name: "level complete", ownerId: "screens/main"};\n' +
@@ -148,14 +148,14 @@ describe('a Main Screen’s own EVENTS', () => {
     );
   });
 
-  it('are raised BY NAME from a map, and offered there', () => {
-    // A map is not a reader of the world's vocabulary, it is one of the two
+  it('are raised BY NAME from a scene, and offered there', () => {
+    // A scene is not a reader of the world's vocabulary, it is one of the two
     // places that speaks it — so the `emit` beside the hat is offered in a
-    // placement's workspace and the map's own, and generates a named raise
+    // placement's workspace and the scene's own, and generates a named raise
     // rather than an import that would be a cycle.
     const palette = buildDomainPalette([], {
       ownProperties: [screen([], [DONE])],
-      ownMapModule: 'maps/level',
+      ownSceneModule: 'scenes/level',
     });
     // Named for the world, as every own-declaration drawer is — while the
     // block TYPES are namespaced by the module, which is `screens/main`.
@@ -183,7 +183,7 @@ describe('a Main Screen’s own EVENTS', () => {
         {
           valueToCode: () => '',
           statementToCode: () => '',
-          __mapModule: 'maps/level',
+          __sceneModule: 'scenes/level',
         },
       ),
     ).toBe('world.emitNamed("level complete");\n');
@@ -203,11 +203,11 @@ describe('another screen’s words', () => {
     properties: [COUNT],
     events: [],
   });
-  const drawers = (ownMapModule?: string) =>
+  const drawers = (ownSceneModule?: string) =>
     (
       buildDomainPalette([], {
         ownProperties: [MAIN, SETTINGS],
-        ownMapModule,
+        ownSceneModule,
       }).toolbox as Array<{name?: string}>
     ).map(one => one.name);
 
@@ -218,9 +218,9 @@ describe('another screen’s words', () => {
   });
 
   it('are offered nowhere else, though their blocks are defined', () => {
-    expect(drawers('maps/level')).not.toContain('Settings');
+    expect(drawers('scenes/level')).not.toContain('Settings');
     expect(drawers()).not.toContain('Settings');
-    expect(drawers('maps/level')).toContain('Tapper');
+    expect(drawers('scenes/level')).toContain('Tapper');
     const types = buildDomainPalette([], {
       ownProperties: [MAIN, SETTINGS],
     }).blocks.map(block => block.type);

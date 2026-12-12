@@ -15,7 +15,7 @@ import {useShowCode} from './showCode';
 
 /** The kinds of file authored in blocks, which compile to a module to read. */
 export const readsAsJavaScript = (name: string | undefined): boolean =>
-  /\.(rule|actor|map|screen)$/.test(name ?? '');
+  /\.(rule|actor|scene|screen)$/.test(name ?? '');
 
 export const JavaScriptButton = () => {
   const {showing, show, hide} = useShowCode();

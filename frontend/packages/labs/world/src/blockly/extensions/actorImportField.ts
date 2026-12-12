@@ -6,7 +6,7 @@
 // resolves.
 //
 // Bound by field NAME because the two blocks that want it disagree: `add actor`
-// and `create in map` both call it ACTOR, and that is the only one an actor
+// and `create in scene` both call it ACTOR, and that is the only one an actor
 // dropdown offering an import ever is.
 
 import type {Block, FieldDropdown} from 'blockly';

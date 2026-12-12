@@ -6,7 +6,7 @@ import {
   doc,
   give,
   lessThan,
-  mapSize,
+  sceneSize,
   minus,
   moduleFor,
   moreThan,
@@ -39,7 +39,7 @@ Give an actor whichever directions it should wrap in.`,
 // \`move\` has turned velocity into a position, and before \`touch\` works out what
 // is against what. Both halves matter. Wrapping before the move would correct a
 // position nothing had changed yet, and wrapping after collisions would mean an
-// actor spent a frame being solid at the far edge of the map from where it
+// actor spent a frame being solid at the far edge of the scene from where it
 // appears to be.
 //
 // The two steps share a moment, and a moment is unordered — so they have to
@@ -93,9 +93,9 @@ export const wrapped = rule.block({
   say: ['wrap', param('value'), 'within', param('size')],
   body: ({value, size}) => [
     doc(
-      '**One axis, wrapped.** A position that has gone off one end comes back on the other, a whole map along.\n\nThe arithmetic is deliberately not a remainder. `value mod size` would also bring a stray number back inside, but it would teleport an actor that had wandered several maps away, and it answers oddly for negatives in most languages. Adding or subtracting the map ONCE moves an actor exactly as far as the map is wide — the same distance every time, which is what makes the far side line up with the near one.\n\nIt is on the rule rather than on either trait because it is the same sum both ways round, and because it is the block to reach for to wrap anything else: a score, an angle, a frame number.',
+      '**One axis, wrapped.** A position that has gone off one end comes back on the other, a whole scene along.\n\nThe arithmetic is deliberately not a remainder. `value mod size` would also bring a stray number back inside, but it would teleport an actor that had wandered several scenes away, and it answers oddly for negatives in most languages. Adding or subtracting the scene ONCE moves an actor exactly as far as the scene is wide — the same distance every time, which is what makes the far side line up with the near one.\n\nIt is on the rule rather than on either trait because it is the same sum both ways round, and because it is the block to reach for to wrap anything else: a score, an angle, a frame number.',
     ),
-    note('Off the near side? Come back on the far side, a whole map along.'),
+    note('Off the near side? Come back on the far side, a whole scene along.'),
     when([[lessThan(value.get(), n(0)), [give(add(value.get(), size.get()))]]]),
     note('Off the far side? The same the other way.'),
     when([
@@ -120,7 +120,7 @@ across.step('come back across', 'adjust', [
     thisActor(),
     wrapped({
       value: position.x(thisActor()),
-      size: axisOf('x', mapSize()),
+      size: axisOf('x', sceneSize()),
     }),
     position.y(thisActor()),
   ),
@@ -133,7 +133,7 @@ down.step('come back down', 'adjust', [
     position.x(thisActor()),
     wrapped({
       value: position.y(thisActor()),
-      size: axisOf('y', mapSize()),
+      size: axisOf('y', sceneSize()),
     }),
   ),
 ]);

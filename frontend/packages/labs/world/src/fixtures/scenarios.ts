@@ -33,8 +33,8 @@ import {
   type ProjectSpec,
 } from '../constants';
 import type {WorldLevelData} from '../levelData';
-import {importStockMap} from '../maps/importStockMap';
-import {stockMapById} from '../maps/stock';
+import {importStockScene} from '../scenes/importStockScene';
+import {stockSceneById} from '../scenes/stock';
 
 import {notesApp} from './app';
 import {BREAKOUT_SPEC} from './breakout';
@@ -44,7 +44,7 @@ import {FLAPPY_SPEC} from './flappy';
 import {interfaceKit} from './interfaceKit';
 import {JETPACK_SPEC} from './jetpack';
 import {KART_SPEC} from './kart';
-import {MANY_MAPS_COUNT, MANY_MAPS_SPEC} from './manyMaps';
+import {MANY_SCENES_COUNT, MANY_SCENES_SPEC} from './manyScenes';
 import {METEORS_SPEC} from './meteors';
 import {NOVEL} from './novel';
 import {SOKOBAN} from './sokoban';
@@ -74,7 +74,7 @@ export const WORLD_SCENARIO_TAGS = [
   'interface',
   'app',
   'empty',
-  'many-maps',
+  'many-scenes',
   'starter',
 ] as const;
 
@@ -104,7 +104,7 @@ export interface WorldScenario {
 
 /**
  * An empty app: a Main Screen with nothing on it and no Viewport, which the
- * two apps write their screens into (specs/SCREEN_MAP_PLAN.md), and a test
+ * two apps write their screens into (specs/SCREEN_SCENE_PLAN.md), and a test
  * about an actor or a rule its level.
  */
 const EMPTY_APP_SPEC: ProjectSpec = {
@@ -114,14 +114,14 @@ const EMPTY_APP_SPEC: ProjectSpec = {
     'actors',
     'sprites',
     'backgrounds',
-    'maps',
+    'scenes',
     'effects',
   ],
   files: {
     main: {
       name: 'main.screen',
       language: 'screen',
-      contents: JSON.stringify({type: 'map', name: 'Main', actors: []}),
+      contents: JSON.stringify({type: 'scene', name: 'Main', actors: []}),
       folderId: 'screens',
       active: true,
       open: true,
@@ -136,7 +136,7 @@ export const EMPTY_APP_PROJECT: MultiFileSource =
 
 /**
  * An empty game: a Main Screen whose Viewport shows an empty level
- * (specs/SCREEN_MAP_PLAN.md). What a learner starting from scratch sees.
+ * (specs/SCREEN_SCENE_PLAN.md). What a learner starting from scratch sees.
  *
  * The folders are there and empty on purpose — the same ones the starter
  * has, because a folder is what gives a file its meaning here (an image under
@@ -151,7 +151,7 @@ const EMPTY_SPEC: ProjectSpec = {
     'actors',
     'sprites',
     'backgrounds',
-    'maps',
+    'scenes',
     'effects',
   ],
   files: {
@@ -164,10 +164,10 @@ const EMPTY_SPEC: ProjectSpec = {
       open: true,
     },
     level: {
-      name: 'main.map',
-      language: 'map',
-      contents: JSON.stringify({type: 'map', actors: []}, null, 2),
-      folderId: 'maps',
+      name: 'main.scene',
+      language: 'scene',
+      contents: JSON.stringify({type: 'scene', actors: []}, null, 2),
+      folderId: 'scenes',
     },
   },
   open: ['main'],
@@ -175,7 +175,7 @@ const EMPTY_SPEC: ProjectSpec = {
 
 /**
  * A project with the stock Viewport its Main Screen shows the level in, and
- * the rules the Viewport requires (specs/SCREEN_MAP_PLAN.md).
+ * the rules the Viewport requires (specs/SCREEN_SCENE_PLAN.md).
  */
 const withViewport = (source: MultiFileSource): MultiFileSource =>
   importStockActor(source, stockActorById('viewport')!).source;
@@ -189,7 +189,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'score to reach, and something walking about that will damage you.',
     source: DEFAULT_PROJECT.source,
     instructions:
-      '## World Lab\n\nBuild a game in code. The level is `maps/main.map`, ' +
+      '## World Lab\n\nBuild a game in code. The level is `scenes/main.scene`, ' +
       'shown on the Main Screen; the actors are under `actors/`.\n\n' +
       '- The preview runs your game as you edit\n' +
       '- Click the preview, then use the arrow keys to move the player, and space to jump\n' +
@@ -215,9 +215,9 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
     // …with the stock pause menu, imported the way a project imports one.
     // …and the stock Viewport its level is played in.
     source: importStockActor(
-      importStockMap(
+      importStockScene(
         buildProject(BREAKOUT_SPEC).source,
-        stockMapById('pauseMenu')!,
+        stockSceneById('pauseMenu')!,
       ).source,
       stockActorById('viewport')!,
     ).source,
@@ -226,14 +226,14 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- Click the preview, then use the left and right arrow keys\n' +
       '- The bricks are `Can Be Collected` and the ball `Collects` them — the ' +
       'Console counts what it has taken\n' +
-      '- The room is open at the bottom: `when ⟨Ball⟩ leaves the map` is how ' +
+      '- The room is open at the bottom: `when ⟨Ball⟩ leaves the scene` is how ' +
       'it notices\n' +
-      '- The level is `maps/main.map`, played inside the Viewport on ' +
-      'the Main Screen: select it there to see which map it holds\n' +
+      '- The level is `scenes/main.scene`, played inside the Viewport on ' +
+      'the Main Screen: select it there to see which scene it holds\n' +
       '- Press P to pause: the stock Pause Menu screen is shown over the ' +
       'game, which stops moving and shows dimmed behind it. Resume goes ' +
       'back; Quit loads the level into the World again. Pick Pause Menu ' +
-      'from the screens under My World, above the map, to move it\n' +
+      'from the screens under My World, above the scene, to move it\n' +
       '- Try a bouncier ball, a wider paddle, or a third row of bricks',
   },
   meteors: {
@@ -249,14 +249,14 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- Space zaps. `make ⟨this actor⟩ zap` asks; the recharge time answers\n' +
       '- A zap sends whatever the `zaps` handler makes — look in ' +
       '`ship.actor`\n' +
-      '- Everything wraps at the edges, which is what makes a small map a ' +
+      '- Everything wraps at the edges, which is what makes a small scene a ' +
       'whole world',
   },
   flappy: {
     name: 'Flappy',
     description:
       'A bird that only falls, a key that un-falls it, and a level 48 tiles ' +
-      'wide — the first scenario whose map is bigger than the screen, so the ' +
+      'wide — the first scenario whose scene is bigger than the screen, so the ' +
       'camera has something to do.',
     // …with the stock Viewport the level is played in.
     source: withViewport(buildProject(FLAPPY_SPEC).source),
@@ -283,7 +283,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
     instructions:
       '## Depths\n\nArrows to walk, space to jump, up at a door to go ' +
       'through it.\n\n' +
-      '- The map has two layers. **Back** is at depth 2: twice as far away ' +
+      '- The scene has two layers. **Back** is at depth 2: twice as far away ' +
       'as the game, so it is drawn half the size and scrolls half as fast\n' +
       '- The door in the middle is on both layers. Up while touching it runs ' +
       '`move ⟨this actor⟩ to layer ⟨…⟩` in `player.actor`\n' +
@@ -291,12 +291,12 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'through everything on the other\n' +
       '- The coins are up a staircase on Back, which the front has not got\n' +
       '- The camera follows the player whichever layer it is on. Select the ' +
-      'Back layer in the map’s Layers list and try another **Depth**',
+      'Back layer in the scene’s Layers list and try another **Depth**',
   },
   kart: {
     name: 'Kart',
     description:
-      'An experiment: a racer seen from behind, its track an ordinary map ' +
+      'An experiment: a racer seen from behind, its track an ordinary scene ' +
       'tipped back into the distance by an effect on the track’s layer, ' +
       'under a camera that turns with the driver.',
     source: withViewport(buildProject(KART_SPEC).source),
@@ -306,7 +306,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'and back; spikes stop you, and the corner counts your coins.\n\n' +
       '- The Driver **Drives Like a Kart** (`kart.rule`): a top speed, ' +
       'steering that needs speed, and grip that pulls a slide straight\n' +
-      '- The circuit is a top-down map on the **Track** layer, at depth 8, ' +
+      '- The circuit is a top-down scene on the **Track** layer, at depth 8, ' +
       'so the view holds eight times as much of it\n' +
       '- `perspective.effect` on that layer reads each row of the screen from ' +
       'further up the track the nearer it is to the horizon. Try its knobs ' +
@@ -323,7 +323,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'shake are animations played from events, and the Driver sets how ' +
       'bright it is each time its **charge changes**\n' +
       '- The **Sky** is a wide picture on a layer behind the track, placed ' +
-      'by the map. **Is a Sky** (`sky.rule`) turns it with the driver, which ' +
+      'by the scene. **Is a Sky** (`sky.rule`) turns it with the driver, which ' +
       'holds it level on the screen, and slides it as the driver turns\n' +
       '- The count is a **Label** on the Main Screen. The Driver sets its ' +
       'text each time it **collects**',
@@ -444,7 +444,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
     levelData: {mode: 'app'},
     instructions:
       '## The interface kit\n\nType your name and press the button.\n\n' +
-      '- The Main Screen is a MAP. The title, the ' +
+      '- The Main Screen is a SCENE. The title, the ' +
       'field, the button, the bar and the box are placements on a ' +
       'phone-shaped canvas; the words on the title and the button are ' +
       'property overrides on their placements, in the inspector\n' +
@@ -469,7 +469,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'wrote, and it is all still there after a reload.',
     source: notesApp(buildProject(EMPTY_APP_SPEC).source),
     // App Builder: no game rules or actors on offer, and no layers or
-    // cameras in the map editor (`appBuilder`, specs/APPS.md).
+    // cameras in the scene editor (`appBuilder`, specs/APPS.md).
     levelData: {mode: 'app'},
     instructions:
       '## Notes\n\nWrite something down. Come back tomorrow and it is ' +
@@ -490,14 +490,14 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       'the Main Screen declares and its code answers, so moving a button ' +
       'rewires nothing',
   },
-  'many-maps': {
-    name: 'Many Maps',
+  'many-scenes': {
+    name: 'Many Scenes',
     description:
-      `Depths with ${MANY_MAPS_COUNT} levels of 200 actors each: for ` +
+      `Depths with ${MANY_SCENES_COUNT} levels of 200 actors each: for ` +
       'measuring what a large project costs to build and start.',
-    source: withViewport(buildProject(MANY_MAPS_SPEC).source),
+    source: withViewport(buildProject(MANY_SCENES_SPEC).source),
     instructions:
-      '## Many Maps\n\nDepths, with more levels than any lesson has. ' +
+      '## Many Scenes\n\nDepths, with more levels than any lesson has. ' +
       'Only the first is shown; the rest are there to be built.',
   },
   empty: {
@@ -511,7 +511,7 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- Import a rule to give the game an ability, then `use trait` to give ' +
       'an actor a share of it\n' +
       '- Actors are files under `actors/`; add one and place it in ' +
-      '`maps/main.map`, the level the screen shows\n' +
+      '`scenes/main.scene`, the level the screen shows\n' +
       '- Upload a picture into `sprites/` to draw with, or `backgrounds/` for a backdrop',
   },
   starter: {

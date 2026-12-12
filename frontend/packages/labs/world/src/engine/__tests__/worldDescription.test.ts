@@ -132,7 +132,7 @@ describe('when a declaration is too late', () => {
 
 describe('reading the world from its own description', () => {
   it('gives no actors before any are placed', () => {
-    // `first actor of type ⟨Player⟩` above `load map`. Empty is the truth, not
+    // `first actor of type ⟨Player⟩` above `load scene`. Empty is the truth, not
     // an error: at that point in the program there are none.
     expect([...builder().actors]).toEqual([]);
   });
@@ -156,70 +156,70 @@ describe('reading the world from its own description', () => {
 
 describe('how big the world is', () => {
   // A camera that keeps the view inside the level has to ask. The size was in
-  // every `.map` file the editor writes — it is what the map editor's
-  // Width/Height set — and it stopped there: `loadMap` took the whole object
+  // every `.scene` file the editor writes — it is what the scene editor's
+  // Width/Height set — and it stopped there: `loadScene` took the whole object
   // and read only `actors`.
-  const map = (tiles: number) => ({
+  const scene = (tiles: number) => ({
     size: {width: tiles, height: tiles},
     tile: {width: 32, height: 32},
     actors: [],
   });
 
-  it('is one screen before any map is loaded', () => {
+  it('is one screen before any scene is loaded', () => {
     // Not zero. A world with nothing placed in it is still somewhere.
-    expect(builder().mapBounds()).toEqual(builder().viewSize());
+    expect(builder().sceneBounds()).toEqual(builder().viewSize());
   });
 
   it('is a VECTOR, because that is what its block reports', () => {
-    // `map size` and `view size` are typed `Vector`, and every block that takes
-    // one apart reads `.x`/`.y`. Reporting `{width, height}` made `x of ⟨map
+    // `scene size` and `view size` are typed `Vector`, and every block that takes
+    // one apart reads `.x`/`.y`. Reporting `{width, height}` made `x of ⟨scene
     // size⟩` undefined and everything downstream NaN, with nothing thrown —
     // which is how the camera's clamp broke.
-    const bounds = builder().mapBounds();
+    const bounds = builder().sceneBounds();
 
     expect(bounds).toBeInstanceOf(Vector);
     expect(bounds.x).toBe(builder().viewSize().x);
     expect((bounds as unknown as {width?: number}).width).toBeUndefined();
   });
 
-  it('is the map’s once one is', () => {
+  it('is the scene’s once one is', () => {
     const made = builder();
-    made.loadMap(map(30));
+    made.loadScene(scene(30));
 
-    expect(made.mapBounds()).toEqual(new Vector(960, 960));
+    expect(made.sceneBounds()).toEqual(new Vector(960, 960));
   });
 
-  it('is the last map’s, which replaces the one before', () => {
-    // The World holds one map at a time; a HUD is the screen's, and does not
+  it('is the last scene’s, which replaces the one before', () => {
+    // The World holds one scene at a time; a HUD is the screen's, and does not
     // shrink it (specs/ONE_WORLD_PLAN.md).
     const made = builder();
-    made.loadMap(map(30));
-    made.loadMap(map(10));
+    made.loadScene(scene(30));
+    made.loadScene(scene(10));
 
-    expect(made.mapBounds()).toEqual(new Vector(320, 320));
+    expect(made.sceneBounds()).toEqual(new Vector(320, 320));
   });
 
-  it('is one window big for a map that carries no size', () => {
-    // A map block synthesises its placements without one; the World is still
+  it('is one window big for a scene that carries no size', () => {
+    // A scene block synthesises its placements without one; the World is still
     // somewhere rather than nowhere.
     const made = builder();
-    made.loadMap(map(30));
-    made.loadMap({actors: []});
+    made.loadScene(scene(30));
+    made.loadScene({actors: []});
 
-    expect(made.mapBounds()).toEqual(made.viewSize());
+    expect(made.sceneBounds()).toEqual(made.viewSize());
   });
 });
 
 describe('somewhere in it, at random', () => {
-  const map = (tiles: number) => ({
+  const scene = (tiles: number) => ({
     size: {width: tiles, height: tiles},
     tile: {width: 32, height: 32},
     actors: [],
   });
 
-  it('lands inside the map, both axes, every time', () => {
+  it('lands inside the scene, both axes, every time', () => {
     const made = builder();
-    made.loadMap(map(30));
+    made.loadScene(scene(30));
 
     for (let attempt = 0; attempt < 200; attempt += 1) {
       const place = made.randomPlace();
@@ -236,7 +236,7 @@ describe('somewhere in it, at random', () => {
     // diagonal, which looks deliberate enough to ship by accident. Two hundred
     // points landing exactly on x === y is not luck.
     const made = builder();
-    made.loadMap(map(30));
+    made.loadScene(scene(30));
 
     const places = Array.from({length: 200}, () => made.randomPlace());
 
@@ -244,15 +244,15 @@ describe('somewhere in it, at random', () => {
   });
 
   it('is a Vector, like every other place', () => {
-    // Same reason `map size` is one: everything downstream reads `.x`/`.y`.
+    // Same reason `scene size` is one: everything downstream reads `.x`/`.y`.
     expect(builder().randomPlace()).toBeInstanceOf(Vector);
   });
 
-  it('follows the map when it grows', () => {
+  it('follows the scene when it grows', () => {
     // The point of asking the world rather than doing the arithmetic by hand:
-    // a bigger map scatters over the bigger area with nothing else changed.
+    // a bigger scene scatters over the bigger area with nothing else changed.
     const made = builder();
-    made.loadMap(map(60));
+    made.loadScene(scene(60));
 
     const widest = Math.max(
       ...Array.from({length: 500}, () => made.randomPlace().x),

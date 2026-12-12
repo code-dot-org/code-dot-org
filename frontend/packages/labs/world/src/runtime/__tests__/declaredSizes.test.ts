@@ -1,6 +1,6 @@
 // The window a game is seen through, as its Main Screen says it.
 //
-// The map editor draws a guide from it, so a reader that quietly returns the
+// The scene editor draws a guide from it, so a reader that quietly returns the
 // wrong one puts a dashed rectangle in the wrong place, which does not look
 // like a bug in this file.
 
@@ -19,7 +19,7 @@ describe('the window a game is seen through', () => {
   });
 
   it('is the standard one when the screen says nothing, or there is none', () => {
-    expect(gameViewSize(JSON.stringify({type: 'map'}))).toEqual(SCREEN);
+    expect(gameViewSize(JSON.stringify({type: 'scene'}))).toEqual(SCREEN);
     expect(gameViewSize(undefined)).toEqual(SCREEN);
   });
 });

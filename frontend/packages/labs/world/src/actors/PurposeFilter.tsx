@@ -38,7 +38,7 @@ export function purposeHere(source: MultiFileSource): PaletteTab | undefined {
   if (file.name.endsWith('.screen')) {
     return 'interface';
   }
-  if (file.name.endsWith('.map')) {
+  if (file.name.endsWith('.scene')) {
     return 'game';
   }
   return undefined;

@@ -25,8 +25,8 @@
 // it is the best short demonstration in the catalogue of what the actor-list
 // blocks are for (specs/ACTOR_LISTS.md).
 //
-// THE BOARD IS THE MAP FILE, which is the other half of the argument for a
-// grid rule: the map editor already draws a grid and snaps to it, so a level
+// THE BOARD IS THE SCENE FILE, which is the other half of the argument for a
+// grid rule: the scene editor already draws a grid and snaps to it, so a level
 // designed by dragging is already aligned with the only movement this game
 // has. Nothing had to be taught to agree.
 
@@ -352,9 +352,9 @@ const TARGET_ACTOR = actorDocument({
   name: 'Target',
 });
 
-const LEVEL1_MAP = JSON.stringify(
+const LEVEL1_SCENE = JSON.stringify(
   {
-    type: 'map',
+    type: 'scene',
     size: {width: BOARD[0].length, height: BOARD.length},
     tile: {width: 32, height: 32},
     actors: BOARD_ACTORS,
@@ -364,7 +364,7 @@ const LEVEL1_MAP = JSON.stringify(
 );
 
 const SPEC: ProjectSpec = {
-  folders: ['screens', 'actors', 'maps', 'rules', 'sprites'],
+  folders: ['screens', 'actors', 'scenes', 'rules', 'sprites'],
   files: {
     main: {
       name: 'main.screen',
@@ -398,10 +398,10 @@ const SPEC: ProjectSpec = {
       folderId: 'actors',
     },
     level1: {
-      name: 'main.map',
-      language: 'map',
-      contents: LEVEL1_MAP,
-      folderId: 'maps',
+      name: 'main.scene',
+      language: 'scene',
+      contents: LEVEL1_SCENE,
+      folderId: 'scenes',
     },
     'rule-grid': {
       name: 'grid.rule',

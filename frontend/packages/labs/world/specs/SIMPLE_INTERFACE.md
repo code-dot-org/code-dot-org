@@ -10,9 +10,9 @@ For the second iteration, we follow up on what we have learned about the types
 of objects and events in the system. We know that for game development, there
 are a few different types of objects:
 
-- World - The overall screen we load the map into
+- World - The overall screen we load the scene into
 - Actor - An object that acts upon the world and other actors.
-- Map - The sets of actors that stage a view of the world.
+- Scene - The sets of actors that stage a view of the world.
 - Camera - A lens to view the world through
 - Rule (System) - A set of behaviors that offer 'traits' that actors can elect.
 
@@ -20,18 +20,18 @@ We just need to present an interface that models these objects in the
 appropriate places, particularly where those objects generally live naturally.
 
 What we are intending to do is to remove or essentially hide the file tabs and
-buttons altogether to maximize just the Map Editor, effectively, to the full
+buttons altogether to maximize just the Scene Editor, effectively, to the full
 workspace area.
 
-Built in phases, each with its own plan and record: the Screen and Map
-file kinds and the game inside a Viewport (SCREEN_MAP_PLAN.md), then the
+Built in phases, each with its own plan and record: the Screen and Scene
+file kinds and the game inside a Viewport (SCREEN_SCENE_PLAN.md), then the
 editor shell — the breadcrumb, the Actor Palette, the brush, the toolbar,
 undo, and Add Rules (SHELL_PLAN.md), then an actor as data and events, with
 the Actor Editor (ACTOR_EDITOR_PLAN.md), then docking and the grid layout
 (DOCKING_PLAN.md), then game or interface all the way through: the
 wizards, the shelves, a drawing the size of its box, and docking and
 placing from the keyboard (PURPOSE_PLAN.md), then the shell finished: a
-picture of each Screen and Map in the switcher, layers in front hidden
+picture of each Screen and Scene in the switcher, layers in front hidden
 while one is edited, a Viewport's cameras in its own inspector, a way in
 for every kind of file where it is used, and the folder buttons gone
 (SHELL_FINISH_PLAN.md), then animations as the actor's own timelines,
@@ -59,7 +59,7 @@ World view. We get rid of having multiple Worlds for now to ensure that we just
 have this main nexus.
 
 For our game view, the World is now the Main Screen. We orient ourselves with
-the concept of a Screen. The Screen Editor is the same as the Map Editor except
+the concept of a Screen. The Screen Editor is the same as the Scene Editor except
 it only deals with Interface Actors and instead of a grid for tiles, it is a
 grid for interface components. The screen is sized for the display. The Main
 screen decides the dimensions of the application. When one switches to a
@@ -77,7 +77,7 @@ of the Screen dictate just how big that modal is. We will worry about the
 properties and mechanics of modal Screens when they should differ at a later
 point.
 
-A Screen can add Interface Actors directly within it like any other map by
+A Screen can add Interface Actors directly within it like any other scene by
 snapping that to grid or being adjusted like any other actor. There is no
 specific way that any element needs to be placed. However, screens also offer
 anchors to 'dock' Interface Actors into a grid layout. These anchors exist as
@@ -94,11 +94,11 @@ This Grid Layout serves as a fairly easy way to create rich interfaces quickly.
 
 A World is now the Main Screen. For a Game, that Main Screen automatically
 contains a Viewport that is docked to the entire screen. That Viewport is
-already loading a Main Map, as Viewports elect to show a Map. When you click
-on a Viewport Actor, there is an option to select the map and to open that
-map. The Game itself is made via the Map Editor via this Viewport.
+already loading a Main Scene, as Viewports elect to show a Scene. When you click
+on a Viewport Actor, there is an option to select the scene and to open that
+scene. The Game itself is made via the Scene Editor via this Viewport.
 
-(Superseded in part: a Viewport shows the one World, and the map the World
+(Superseded in part: a Viewport shows the one World, and the scene the World
 starts with is the Main Screen's, chosen as "World starts with" in its
 inspector (specs/ONE_WORLD_PLAN.md).)
 
@@ -114,16 +114,16 @@ The Screen Editor just shows Interface Actors. These can be dragged off of the
 side panel Actor Palette and materialize in the view, potentially placed in the
 Grid Layout if dragged onto the anchor regions.
 
-The Map Editor is now the only true place to manage and place Game Actors. This
-is an editor that is used when a Map is opened. This will be described later.
+The Scene Editor is now the only true place to manage and place Game Actors. This
+is an editor that is used when a Scene is opened. This will be described later.
 
 ## Actor Palette
 
-So, we need a way to move Actors into the Screen/Map. Instead of the top bar in
-the map editor to present the actors, we should move to a vertical side bar of
+So, we need a way to move Actors into the Screen/Scene. Instead of the top bar in
+the scene editor to present the actors, we should move to a vertical side bar of
 current Actors. Visually, they work the sawe: we see the visual depictions of
 each Actor. Clicking on them places them as the current Brush and clicking into
-the map will place them on the grid in the same way the Map Editor already does.
+the scene will place them on the grid in the same way the Scene Editor already does.
 From the keyboard, with an actor in hand, the arrows move a cursor a cell at a
 time on the stage and Enter or Space places one there, each said aloud. An
 Interface Actor's tile can also be dragged out, which places one, and docks
@@ -145,7 +145,7 @@ make sense in a game context (health bars, etc) but also are different enough
 that separating them is useful. As each is mutually toggled, it updates the list
 to show just game actors or just user interface actors. The behavior otherwise
 is the same: clicking loads the brush, two buttons are presented, and clicking
-on the map while they are selected will apply them to the view.
+on the scene while they are selected will apply them to the view.
 
 Sticky at the bottom of the Actor Palette will be the 'Add New Actor' button
 that will present our actor creation wizard dialog to add an actor to your
@@ -153,19 +153,19 @@ game. Similar side panels will attempt to have their own `Add` buttons in the
 same place to keep a very consistent interface and convention across all
 editors.
 
-## Map Editor
+## Scene Editor
 
-The Map Editor is used when editing a Map. A Map is a Game level. It contains
-Game actors. Therefore, the Map Editor is essentially the same as it is now.
-The Screen Editor is just a Map Editor that only shows Interface Actors and
-has a Grid Layout option. The Map Editor is not representing a screen but
+The Scene Editor is used when editing a Scene. A Scene is a Game level. It contains
+Game actors. Therefore, the Scene Editor is essentially the same as it is now.
+The Screen Editor is just a Scene Editor that only shows Interface Actors and
+has a Grid Layout option. The Scene Editor is not representing a screen but
 rather a wider and larger space occupied by Game Actors. Therefore, it shows
 all Actors (Interface Actors are allowed inside game worlds, too.)
 
-These changes to the Map Editor are following from the updates to lift Actors
+These changes to the Scene Editor are following from the updates to lift Actors
 in the interface. Primarily, the Actor Palette, as discussed, is now present in
-the map editor. Also, clicking on an actor selects it as a 'Brush', which means
-that clicking in the Map Editor will create an instance of that Actor.
+the scene editor. Also, clicking on an actor selects it as a 'Brush', which means
+that clicking in the Scene Editor will create an instance of that Actor.
 
 Clicking and dragging should also apply such actors at though they were pixels
 in a grid. When you click on an established actor of the same type, it would
@@ -175,71 +175,71 @@ accident. Removing the actor is the proper feedback of clicking with a brush
 loaded.
 
 When the Actor in the palette is clicked on when it was active would make it
-inactive as a brush. Clicking in the map editor, when no actor is active as a
-brush, will select existing actor instances within the map. This behavior will
+inactive as a brush. Clicking in the scene editor, when no actor is active as a
+brush, will select existing actor instances within the scene. This behavior will
 match the existing behavior: it will bring up handles for resizing and rotation
 and bring up the properties window for setting specific values to the instance.
 
 While an actor instance is selected, a button will present itself to view the
-specific code for the actor in the map, and a delete button to remove the actor
-from the map. The code area for an actor instance is a Blockly Workspace. When
+specific code for the actor in the scene, and a delete button to remove the actor
+from the scene. The code area for an actor instance is a Blockly Workspace. When
 one navigates to it, it will present a Blockly Workspace to the screen with the
 '+' style interface that when the '+' is pressed will list possible events and
 allow wiring up event handlers that are specific to that instance of the actor.
 This event-driven workspace is already implemented and should be used for this.
 
-## Screen/Map Toolbar
+## Screen/Scene Toolbar
 
-The Screen/Map Editor will have a toolbar at the top that helps define the
-size and name of the Screen or Map. For a map, the size is given in 'tiles'
+The Screen/Scene Editor will have a toolbar at the top that helps define the
+size and name of the Screen or Scene. For a scene, the size is given in 'tiles'
 as it does already. For a Screen, this is the size in pixels potentially, or
 a set of device profiles to choose from (mobile, desktop, etc). The Screen
-and Map editor will share this toolbar.
+and Scene editor will share this toolbar.
 
-The Screen/Map Editor toolbar should also have a set of buttons.
+The Screen/Scene Editor toolbar should also have a set of buttons.
 
-Two buttons are undo and redo to update the map accordingly to undo or redo
+Two buttons are undo and redo to update the scene accordingly to undo or redo
 user actions (adding actors, moving actors, rotating, etc) Major actions like
 adding rules or actors to projects are not reflected in the action buffer for
 undo/redo. Property setting could be, however.
 
-Another button is one to add events to the Screen/Map. This is the 'Code'
+Another button is one to add events to the Screen/Scene. This is the 'Code'
 button, which brings up a Blockly workspace with the list of events. We want to
 use the '+' interface that lists possible events and just have it be only
 events in that workspace. This will also be true for Actor code spaces, so it
-is also true for the Actor scripts spaces for actor instances in the map. The
+is also true for the Actor scripts spaces for actor instances in the scene. The
 event-driven workspace is already implemented and should be used for this.
 
 Then there is a view reset button to zoom out to a fitted view or some default
 zoom.
 
-The name of the Screen/Map looks like a dropdown and serves as a way to access
-other screens and maps in the project. When you click on the name, it opens a
-modal to show the other Screens and Maps in the project. There will be a section
-of screens and a section of maps following it. Each is represented as some
-visual snapshot of the Screen or Map (which is a thumbnail that should be saved
+The name of the Screen/Scene looks like a dropdown and serves as a way to access
+other screens and scenes in the project. When you click on the name, it opens a
+modal to show the other Screens and Scenes in the project. There will be a section
+of screens and a section of scenes following it. Each is represented as some
+visual snapshot of the Screen or Scene (which is a thumbnail that should be saved
 within the project itself for recall later and use in imports across projects)
-and clicking on it will update the editor to view that Screen or Map.
+and clicking on it will update the editor to view that Screen or Scene.
 
 Much like the actor and image modals, this is a grid of thumbnails to list all
-screens and maps in the project.
+screens and scenes in the project.
 
-This modal will have a way of adding a new Screen or Map in that relevant
+This modal will have a way of adding a new Screen or Scene in that relevant
 section as a button in that section. There will possibly be, in the future, a
-way to import a Screen or Map from another project.
+way to import a Screen or Scene from another project.
 
-We could also possibly try to use tabs to switch/filter between screens and maps
+We could also possibly try to use tabs to switch/filter between screens and scenes
 in the project instead of showing both kinds in separate lists.
 
-Next to the faux dropdown that shows the current Screen or Map by name is an
+Next to the faux dropdown that shows the current Screen or Scene by name is an
 actions button that will house the rename and delete action that will either
-bring up a means of renaming the Screen or Map or delete the Screen or Map from
+bring up a means of renaming the Screen or Scene or delete the Screen or Scene from
 the project. It should confirm deletion before committing to it as we will
 likely only be able to undo it via the version history.
 
 ## Code Workspaces
 
-The Code Workspaces will have a layout similar to the map editor. Instead of the
+The Code Workspaces will have a layout similar to the scene editor. Instead of the
 Actor Palette on the left-hand side, this will be the Blockly toolbox as we have
 it today: categories of blocks based on our main set, and then a section for
 each rule and for each actor. The only additional thing we are adding is a
@@ -247,7 +247,7 @@ button to mirror the `Add New Actor` button which will be the `Add Rules` button
 which will present the rule import dialog.
 
 Rules will generally be the domain of the code spaces just as actors will be in
-the domain of the screen/map spaces.
+the domain of the screen/scene spaces.
 
 As mentioned before, our Blockly workspaces will not be ones where you can place
 the blocks anywhere. These workspaces are just oriented around event handling.
@@ -257,14 +257,14 @@ events when dragging the top block of that event, and clicking the '+' buttons
 lists only available events for the context. We have already implemented this
 system and we will reuse it.
 
-## Screen and Map Properties
+## Screen and Scene Properties
 
-The initial definition of a Screen or Map is done via the visual editor. We will
+The initial definition of a Screen or Scene is done via the visual editor. We will
 not offer the code interface of the `define world` (which would be something
-like `define screen` now) or `define map` anymore. The properties will be set
-via the base properties window when nothing is selected in a screen or map.
+like `define screen` now) or `define scene` anymore. The properties will be set
+via the base properties window when nothing is selected in a screen or scene.
 
-The Map properties are ones provided by the base engine or by rules. The base
+The Scene properties are ones provided by the base engine or by rules. The base
 engine properties deal with backgrounds and user interface themes. Backgrounds
 are set via representing the background as an image and then clicking on the
 image brings up the backgrounds dialog. The backgrounds dialog has the ability
@@ -272,29 +272,29 @@ to clone, create from scratch, import, and AI generate options. Existing
 backgrounds can be edited with the image editor, similar to how sprites and
 animations are dealt with in the Actor Editor, to be described later.
 
-This somewhat contradicts earlier ideas about maps and the purpose of a world
+This somewhat contradicts earlier ideas about scenes and the purpose of a world
 where the world was the general arbiter of the world properties. We now need
-some kind of general properties for which all maps adhere. It is unclear how
-to best do this, but it seems reasonable to do it in the Map view when looking
-at any Map to have the general properties toggle between 'World' and 'Map' to
-allow setting properties for ALL maps and properties for just the one being
-edited. For a project with just one map, this is effectively the same, but
+some kind of general properties for which all scenes adhere. It is unclear how
+to best do this, but it seems reasonable to do it in the Scene view when looking
+at any Scene to have the general properties toggle between 'World' and 'Scene' to
+allow setting properties for ALL scenes and properties for just the one being
+edited. For a project with just one scene, this is effectively the same, but
 useful for games that eventually get more than one level or possibly travel to
 levels with different rules and behaviors.
 
 ### Effects
 
-Effects with respect to screens and maps are effects that are applied to the
-entire screen or map. This is applied to all objects by essentially being an
-effect applied to the entire surface. For a Map, this effect is applied to the
-space where the size is governed by the dimensions of the map and it is as seen
+Effects with respect to screens and scenes are effects that are applied to the
+entire screen or scene. This is applied to all objects by essentially being an
+effect applied to the entire surface. For a Scene, this effect is applied to the
+space where the size is governed by the dimensions of the scene and it is as seen
 through the camera of a Viewport. This is different than an effect applied to
 the Viewport actor as that is applied to the surface that is viewing and
-rendering the part of the Map visible via the Viewport, though in practice this
+rendering the part of the Scene visible via the Viewport, though in practice this
 may result in very similar looks and it is something that is able to apply to
-all maps that are loaded and not require every Map apply the same effect.
+all scenes that are loaded and not require every Scene apply the same effect.
 
-Applying an Effect to all maps is an interesting idea but we will punt on that
+Applying an Effect to all scenes is an interesting idea but we will punt on that
 for the time being.
 
 ## Actor Editor
@@ -316,12 +316,12 @@ categorize them to fit each type so we can filter what we offer to reflect the
 context of when the import dialogs are shown.
 
 The Actor Editor retains the same shape as other editing modes. In the left-hand
-side, where the Map Editor had the actor list and the Code Workspaces places the
+side, where the Scene Editor had the actor list and the Code Workspaces places the
 toolbox will be an equally wide panel that houses the actor definition. This
 panel lists traits and effects in the top tabs of the panel much like the
-game actor and interface actor toggles in the map editor's Actor Palette.
+game actor and interface actor toggles in the scene editor's Actor Palette.
 
-The traits section of the side panel works like it does in the Map Editor when
+The traits section of the side panel works like it does in the Scene Editor when
 you select an Actor and it lists the properties for each trait when you select
 it to expand the trait. The effects tab will list the current Effects that are
 loaded for the Actor. When you select the Effect, you can toggle it on for the
@@ -421,7 +421,7 @@ follows is the design as it was.)
 
 Cameras are only owned by Viewports since the World is now a Screen. A Screen
 does not have a Camera. A Camera is used to decide how a Viewport sees which
-part of the Map it is currently viewing.
+part of the Scene it is currently viewing.
 
 When you select a Viewport, there is now a Cameras tab alongside the Traits
 and Effects tabs. This will list the Cameras that are part of the Viewport.
@@ -442,16 +442,16 @@ and traits out of the main rule and trait import.
 ## Viewports
 
 Viewports basically do not change that much. Much of the changes were already
-discussed with discussions of Screens and Maps earlier.
+discussed with discussions of Screens and Scenes earlier.
 
-## Map Layers
+## Scene Layers
 
-The only remaining issue is the Map Editor with layers. Screens do not have
-layers. Screens have panels and inlay views via other screens. Maps, instead,
+The only remaining issue is the Scene Editor with layers. Screens do not have
+layers. Screens have panels and inlay views via other screens. Scenes, instead,
 have layers in order to have foreground and background elements. They are an
 advanced tool to create richer levels.
 
-In the Map Editor, the top toolbar will have a layer toggle. It will be a
+In the Scene Editor, the top toolbar will have a layer toggle. It will be a
 button that has a dropdown to list layers in their render order and a way
 to add or remove the layer. We may need to experiment with how this looks
 and feels. Layers have names and can be referred by layer dropdowns in code
@@ -460,14 +460,14 @@ blocks that target layers.
 When a layer is toggled, that layer is shown. If there are any layers
 underneath, these are still potentially shown. Layers above are hidden so that
 these layers do not impede visibility of the editing layer. The base properties
-which typically show Map properties in general will also show layer properties.
+which typically show Scene properties in general will also show layer properties.
 Layers have a background and can get their own Effect toggled for it.
 
 (As built, specs/WORLD_LAYERS_PLAN.md: the layers are the World's, the same
-on every map. The strip picks the layer new actors go on; a layer's page,
-opened from the strip, holds this map's background and effects for
+on every scene. The strip picks the layer new actors go on; a layer's page,
+opened from the strip, holds this scene's background and effects for
 it and the World's name and depth. Main has one only beside another
-layer; alone, its page is the Map page. The layers above are not hidden
+layer; alone, its page is the Scene page. The layers above are not hidden
 but faded, those below dimmed, more the further down, and only the
 selected layer can be clicked. A button beside the zoom steps the other
 layers from dimmed to hidden to shown plainly, where any can be clicked.)
@@ -488,7 +488,7 @@ building. These include:
 - Sprites/Animations for different collectables
 - Spritesheets for blocks and tiles for environments
 - Camera effects and interesting traits
-- Effects that are interesting for entire maps and for characters and objects
+- Effects that are interesting for entire scenes and for characters and objects
 - Enhancements and code updates that add interesting behaviors
 
 These Actor premades dictate many interesting rules that can applied on import
@@ -551,23 +551,23 @@ own: an actor's Self, a Screen, and the game as a whole.
 | Under `define world`              | Where it lives                              |
 | --------------------------------- | ------------------------------------------- |
 | name                              | the project's name; the Main Screen is Main |
-| own properties (a score, lives)   | All maps, as game-wide values               |
-| rule settings (amount of gravity) | All maps; This map may override             |
-| theme                             | a Screen's properties, and a Map's          |
-| background image and color        | a Screen's properties, and a Map's          |
+| own properties (a score, lives)   | All scenes, as game-wide values             |
+| rule settings (amount of gravity) | All scenes; This scene may override         |
+| theme                             | a Screen's properties, and a Scene's        |
+| background image and color        | a Screen's properties, and a Scene's        |
 | view size                         | the Main Screen's size                      |
 | cameras                           | the Viewport's inspector, a Cameras section |
-| layers                            | the Map's layer control                     |
-| `load map`                        | the Viewport's map                          |
+| layers                            | the Scene's layer control                   |
+| `load scene`                      | the Viewport's scene                        |
 
-A map's properties window switches between "All maps" and "This map". The
-word World is not used for either. A project with one map does not show the
+A scene's properties window switches between "All scenes" and "This scene". The
+word World is not used for either. A project with one scene does not show the
 switch.
 
-Game-wide values can be read and set from any code, a Screen's or a Map's: a
-score is shown by a label on the Main Screen and changed by a coin in a map.
+Game-wide values can be read and set from any code, a Screen's or a Scene's: a
+score is shown by a label on the Main Screen and changed by a coin in a scene.
 
-A Map takes the Main Screen's theme unless it sets its own.
+A Scene takes the Main Screen's theme unless it sets its own.
 
 ### The grid layout is a tree of splits
 
@@ -591,7 +591,7 @@ Every stock rule and enhancement says whether it is for interfaces, for
 games, or for both; every actor says interfaces or games, never both,
 and says it from when it is made: the Actor Editor shows it and does not
 change it (ACTORS_AS_DATA_PLAN.md, step 3 and "Decided after"). An interface actor is drawn and shown by
-its icon, and either tab is open on a Screen and on a Map, so a Health Bar
+its icon, and either tab is open on a Screen and on a Scene, so a Health Bar
 is an interface actor placed in a level. Whether a level with no game
 offers one is a separate list (`appBuilder`), which leaves out the
 Viewport, the Health Bar and the Portrait. The flag decides which tab of
@@ -616,7 +616,7 @@ one host for the act, with the same prompts:
 
 | Kind                 | Where                                                     |
 | -------------------- | --------------------------------------------------------- |
-| Screens and Maps     | the switcher, and the actions beside the name             |
+| Screens and Scenes   | the switcher, and the actions beside the name             |
 | Actors               | the Actor Palette, and the Actor Editor                   |
 | Pictures, animations | an actor's Looks like; the open button on `set sprite`    |
 | Backgrounds          | the Background field                                      |
@@ -642,7 +642,7 @@ after the rest is built.
 
 Done for actors (ACTORS_AS_DATA_PLAN.md, step 7): forty-four lessons give
 traits from Enhance Actor, keep an actor's own values in Self and a world's
-on the Map, and read an actor's code behind Code. `define world`'s rows
+on the Scene, and read an actor's code behind Code. `define world`'s rows
 remain, and so do the lessons that teach them.
 
 ### First, the game inside a Viewport
@@ -655,18 +655,18 @@ Screen, to find what rules, collisions, cameras and pointer input do
 differently there.
 
 Done, October 2026, for the lesson checks (249 cases), by moving each
-project's game at the point it is checked: the world's main map and its
-`set size of map` became `maps/game.map`, each `add actor` row became a
+project's game at the point it is checked: the world's main scene and its
+`set size of scene` became `scenes/game.scene`, each `add actor` row became a
 placement there whose script ran the row's body when it was created, the
-main camera became a camera of the Viewport, and the world's main map held
+main camera became a camera of the Viewport, and the world's main scene held
 only the Viewport. Every actor landed in the Viewport's space, and the
 engine played the same games there. What differed:
 
 - **Backgrounds set from the world's code land on the screen.** A
   `set background` row or handler acts on the root, which is the Main
-  Screen now, not on the map in the Viewport (`look/background`,
+  Screen now, not on the scene in the Viewport (`look/background`,
   `adventure/world`, `story/scene`). The blocks that act on "the world" —
-  background, effects, layers, map size — take their target from where the
+  background, effects, layers, scene size — take their target from where the
   code runs; see "World blocks act where they run" below.
 - **A placement cannot read the world's variables.** Rows that placed
   actors from a variable declared in the world's code lost it in a
@@ -678,41 +678,41 @@ engine played the same games there. What differed:
   click). Placements keep their values as data, which the inspector already
   does, rather than as code.
 - **A Viewport looks through its chosen camera one tick after loading.**
-  The camera followed and stopped at the map's edge as before, but the first
+  The camera followed and stopped at the scene's edge as before, but the first
   frame was seen through the Viewport's main camera.
-- **Seven lessons' static checks** read the world file's own blocks and map,
+- **Seven lessons' static checks** read the world file's own blocks and scene,
   and fail against a moved project before anything runs. They are rewritten
   with the lessons.
 
 Not covered by the checks, and still to see in the browser: drawing, the
 pointer while the Viewport's camera has scrolled, where keyboard focus goes,
 the cost of the extra space, and the root-only behavior of anchors and of
-modal maps stacked over the screen.
+modal scenes stacked over the screen.
 
 ### World blocks act where they run
 
-A block that acts on "the world" has no dropdown naming a screen or a map.
+A block that acts on "the world" has no dropdown naming a screen or a scene.
 It acts on the place its code belongs to:
 
 | Code belongs to      | `set background` sets                 |
 | -------------------- | ------------------------------------- |
 | a Screen             | that Screen's background              |
-| a Map                | that Map's background                 |
+| a Scene              | that Scene's background               |
 | an actor on a Screen | the background of the Screen it is on |
-| an actor in a Map    | the background of the layer it is in  |
+| an actor in a Scene  | the background of the layer it is in  |
 
 An actor's place is where it is when the block runs, not where it was put:
-an actor that moves to another layer, or is carried into another map, sets
-that one's. An actor in a map with no layers of its own is in the map's one
-layer, so it sets the map's background.
+an actor that moves to another layer, or is carried into another scene, sets
+that one's. An actor in a scene with no layers of its own is in the scene's one
+layer, so it sets the scene's background.
 
 The other blocks that act on "the world" follow the same rule. Effects act
-on the Screen, Map or layer the code runs in; map size and layer visibility
-act on the Map it runs in. Code that means some other place has to name it.
+on the Screen, Scene or layer the code runs in; scene size and layer visibility
+act on the Scene it runs in. Code that means some other place has to name it.
 
-A Viewport is the one thing on a Screen that is also a way into a Map, and
+A Viewport is the one thing on a Screen that is also a way into a Scene, and
 its handlers are code on the Screen like any other actor's, whichever event
-they hear. Screen code that means the level names it: `in the map ⟨Game⟩
-shows do ⟨…⟩` runs its body in the map that Viewport shows, so `add actor`
+they hear. Screen code that means the level names it: `in the scene ⟨Game⟩
+shows do ⟨…⟩` runs its body in the scene that Viewport shows, so `add actor`
 there adds to the level and `set background` sets the level's
 (`World.enterShown`).

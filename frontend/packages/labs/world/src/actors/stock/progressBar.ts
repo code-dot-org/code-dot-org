@@ -45,7 +45,7 @@ const HEIGHT = 8;
  *
  * IT WAS THE ONE THAT HAD NONE. Every other boxed control took its width and
  * height from `Has a Box`; a bar drew at two constants, so it was the single
- * thing in the kit a project could not resize and the map editor could not
+ * thing in the kit a project could not resize and the scene editor could not
  * put handles on (specs/BOXES_PLAN.md).
  */
 const box = (name: 'Width' | 'Height') => ({

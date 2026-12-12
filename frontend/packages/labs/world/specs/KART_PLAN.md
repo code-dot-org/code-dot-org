@@ -131,13 +131,13 @@ Each step is checked in the browser on Kart.
 - **Camera rotation.** `Camera.rotation`, answered for Space's `rotation`
   by key as `position` is, so the actor's own getter and setter work on a
   camera. `core/Camera.seenAt` is the point a camera shows at an offset from
-  its window's middle, and maps the pointer. The driver turns Phaser's
+  its window's middle, and scenes the pointer. The driver turns Phaser's
   camera the other way (`PhaserBinding`), and a layer's effects are applied
   after the turn, so Perspective needs no heading of its own.
 - **A stored camera's rotation.** A Viewport's camera inspector has a
   Rotation field beside Zoom, kept on the placement (`camera.rotation`, 0
-  said by saying none) and compiled into `setViewportCamera`. The map
-  editor's stage draws the map a Viewport holds turned back by it.
+  said by saying none) and compiled into `setViewportCamera`. The scene
+  editor's stage draws the scene a Viewport holds turned back by it.
 - **Camera Follow.** `turns with the actor`, set in the `aim` step with no
   easing: the pose has a goal for where it looks and none for its turn.
 - **Kart.** The effect's `heading` knob, its rotate node and the Driver's
@@ -184,7 +184,7 @@ Each step is checked in the browser on Kart.
   numbers default to Perspective's. `how far` is readable; `size` scales
   the picture; `fades from` and `gone by` repeat the effect's far edge.
 - **The sky.** `skyline`, a stock picture eight cells wide that holds the
-  same scene twice, is the sprite of a Sky actor that the track map places
+  same scene twice, is the sprite of a Sky actor that the track scene places
   on a `sky` layer behind the track. Its rule, Is a Sky
   (`scripts/rules/sky.mjs`), is Kart's own like Stands on a Floor, and is
   not on the shelf. Each frame it takes the Driver's position and rotation,
@@ -192,15 +192,15 @@ Each step is checked in the browser on Kart.
   with the Driver, and slides across the view by the Driver's rotation,
   wrapped to half a loop either way. `reaches` is how far down the view it
   is scaled to cover, `loops` how many copies of the scene the picture
-  holds, `loops per turn` how many pass in a whole turn. The map owns it: a
-  Viewport holding another map shows that map's sky, or none. The engine
+  holds, `loops per turn` how many pass in a whole turn. The scene owns it: a
+  Viewport holding another scene shows that scene's sky, or none. The engine
   has no code for it.
 - **The far edge.** Perspective drew far rows fading to nothing from 3.5 to
   5 times the bottom row's distance, to hide where the drawn layer runs
   out. Over a sky that read as a dark band. It now cuts off between 4.95
   and 5, a level line 0.44 of the way down the view, and the sky reaches
-  down to it. The track map's background color is the sky's near hills,
-  for where the map itself ends short of that line.
+  down to it. The track scene's background color is the sky's near hills,
+  for where the scene itself ends short of that line.
 - **The coin count.** A Label on the Main Screen, over the Viewport. The
   Driver sets its text to the number of coins it holds each time it
   collects one.
@@ -243,10 +243,10 @@ OPEN:
 - The sky is not at the layer's depth of 1 by any rule of its own; a `sky`
   layer given another depth would scroll it.
 - A `view` layer is sorted the frame after an actor moves.
-- The map editor's stage orders a `view` layer by each placement's place,
+- The scene editor's stage orders a `view` layer by each placement's place,
   not its foot.
 - An actor carried by a parent is drawn with its parent, in list order.
-- A turned camera shows past the corners of what a `Confined to the Map`
+- A turned camera shows past the corners of what a `Confined to the Scene`
   camera keeps in view, and past a backdrop sized to the unturned view.
 
 ## Accessibility

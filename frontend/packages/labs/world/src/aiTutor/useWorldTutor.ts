@@ -4,7 +4,7 @@
 // HTML and CSS: a model writes a whole file and the lab applies it, and a wrong
 // stylesheet is visibly wrong and undoable. A world project is Blockly
 // workspaces, and a model producing one is emitting block ids, nested input
-// maps and matching field types by hand. It sometimes succeeds, and a failure
+// scenes and matching field types by hand. It sometimes succeeds, and a failure
 // lands as a `.actor` that no longer opens — the student's work, gone, with an
 // Accept button next to it.
 //
@@ -68,17 +68,17 @@ const ANSWER_TYPES = [
   'explainCode',
   'buildActor',
   'buildScreen',
-  'buildMap',
+  'buildScene',
   'buildRule',
   'refusal',
 ] as const;
 
-const REWRITE_TYPES = ['buildActor', 'buildScreen', 'buildMap', 'buildRule'];
+const REWRITE_TYPES = ['buildActor', 'buildScreen', 'buildScene', 'buildRule'];
 
 /** What the model is told to put in `code`, which here is not code. */
 const CODE_DESCRIPTION =
   'Whole files, as JSON. `filename` is the file to write ' +
-  '(`actors/player.actor`, `maps/main.map`, `rules/lava.rule`) and ' +
+  '(`actors/player.actor`, `scenes/main.scene`, `rules/lava.rule`) and ' +
   '`sourceCode` is the entire file in the same shape you were shown — never ' +
   'a fragment, never a diff. Use only block types from the catalogue. The ' +
   'list may be empty when you are only explaining something.';
@@ -141,7 +141,7 @@ export const useWorldTutor = (): TutorConfig | undefined => {
       context: () => {
         const source = sources.current?.source as MultiFileSource | undefined;
         // Resolved, the way `projectFiles` resolves for everything else: the
-        // rules below are parsed out of this map, and a reference parses to
+        // rules below are parsed out of this scene, and a reference parses to
         // nothing — the tutor would lose the project's entire rule vocabulary
         // and the block catalogue built from it. It costs the prompt nothing,
         // because a rule is never sent whole (`SENT_WHOLE`); what is sent is

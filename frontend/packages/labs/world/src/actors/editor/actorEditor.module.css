@@ -1,5 +1,5 @@
 /* The Actor Editor: a head with the actor's name, then the panel beside the
-   preview, as the map editor puts its palette beside the stage. */
+   preview, as the scene editor puts its palette beside the stage. */
 .editor {
   display: flex;
   flex-direction: column;
@@ -9,8 +9,8 @@
   background: var(--background-neutral-primary);
 }
 
-/* One row, as tall as the preview's header beside it, as the Screen/Map
-   toolbar is (`mapEditor.module.css`, `.picker`). */
+/* One row, as tall as the preview's header beside it, as the Screen/Scene
+   toolbar is (`sceneEditor.module.css`, `.picker`). */
 .head {
   display: flex;
   align-items: center;
@@ -789,7 +789,7 @@
   white-space: nowrap;
 }
 
-/* The traits, as the Map Editor's inspector lists them. */
+/* The traits, as the Scene Editor's inspector lists them. */
 .traits {
   padding: 0.5rem;
 }

@@ -161,8 +161,8 @@ export function resolveTheme(
   /**
    * How to find a named parent, or nothing to resolve a file on its own.
    *
-   * A FUNCTION RATHER THAN A MAP OF EVERY FILE, because the two callers know
-   * different things: the driver has the project's modules and the map
+   * A FUNCTION RATHER THAN A SCENE OF EVERY FILE, because the two callers know
+   * different things: the driver has the project's modules and the scene
    * editor's reader has its text. Both can answer "the document at this
    * path"; neither wants to hand over the lot.
    */

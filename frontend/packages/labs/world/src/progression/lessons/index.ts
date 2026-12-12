@@ -7,12 +7,12 @@
 //
 // SEPARATE FROM THE CATALOGUE, and the reason is weight rather than taste. A
 // lesson holds whole rule workspaces — the biggest stock rule is 390KB — and
-// the catalogue is imported by the map, by the layout test and by anything that
+// the catalogue is imported by the scene, by the layout test and by anything that
 // wants to know what a tile is called. Those should not drag a megabyte of
 // Blockly JSON behind them. So `catalogue.ts` stays data about tiles, and the
 // projects live here, looked up by tile id.
 //
-// SEVENTY-THREE OF SEVENTY-THREE: every tile on the map has a lesson, a
+// SEVENTY-THREE OF SEVENTY-THREE: every tile on the scene has a lesson, a
 // starting project, and a check tested in both directions.
 //
 // What is written is milestone 4 of specs/PROGRESSION_UI.md and then some: all
@@ -48,7 +48,7 @@ import {
   declareProperty,
   actorPath,
   placeAt,
-  placeInMap,
+  placeInScene,
   placedAt,
   screenFile,
   type ActorSpec,
@@ -57,11 +57,11 @@ import {
 
 // No `tiles` on any of these worlds: a world that says nothing is one screen,
 // ten tiles each way, 320 by 320 (`VIEWPORT_TILES`). Saying so out loud is an
-// idea about maps bigger than the view, and none of these lessons has one.
+// idea about scenes bigger than the view, and none of these lessons has one.
 
 // ── origin/first-world ───────────────────────────────────────────────────────
 
-/** A placement, as the main map stores one: an id and where it sits. */
+/** A placement, as the main scene stores one: an id and where it sits. */
 const placed = (id: string, x: number, y: number) => ({
   id,
   properties: {positional: {position: {x, y}}},
@@ -88,18 +88,18 @@ const movingAt = (
 });
 
 const firstWorld: WorldScenario = {
-  // ON THE MAP, which is where a world starts (specs/CANVAS_FIRST.md,
+  // ON THE SCENE, which is where a world starts (specs/CANVAS_FIRST.md,
   // specs/PILOT_PLAN.md). The task is an arrangement — a second Hero,
   // somewhere else — and an arrangement is made by clicking. Blocks are READ
   // here and not written: the first thing a learner sees of them is the one
   // file that says what a Hero is.
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'First light',
   description: 'A world with one actor in it, and a Run button.',
   source: lessonSource({
     screen: screenFile({
       name: 'My World',
-      placed: [placeInMap(actorPath('hero'), [placed('Hero', 160, 160)])],
+      placed: [placeInScene(actorPath('hero'), [placed('Hero', 160, 160)])],
       actors: [
         {
           id: 'hero',
@@ -116,25 +116,25 @@ const firstWorld: WorldScenario = {
 
 Press **Run**. There is a world, and there is one thing in it.
 
-What you are looking at is the game's **map**, **Main**: what is on it is
+What you are looking at is the game's **scene**, **Main**: what is on it is
 what the game starts with, where you see it. The column beside it is every kind
 of thing this project has. It has one, the **Hero**.
 
 ### What you do
 
-1. Click [Hero](#clickable=map.palette:Hero) in the column, then click
-   somewhere on the map the first Hero is not. That is a second Hero. Drag either of them about.
-2. Run it. Two Heroes, from one kind: the map says how many there are and
-   where, and nothing on the map says what a Hero IS.
-3. Click a Hero on the map and press
-   [Open Hero](#clickable=map.openKind:Hero). This is the answer: a Hero, which
+1. Click [Hero](#clickable=scene.palette:Hero) in the column, then click
+   somewhere on the scene the first Hero is not. That is a second Hero. Drag either of them about.
+2. Run it. Two Heroes, from one kind: the scene says how many there are and
+   where, and nothing on the scene says what a Hero IS.
+3. Click a Hero on the scene and press
+   [Open Hero](#clickable=scene.openKind:Hero). This is the answer: a Hero, which
    looks like one picture and does nothing else.
 4. Change the picture with **set sprite**, go back to
    [Main](#clickable=level) and run it again. Both change, because both are
    Heroes.
 
-**My World**, before Main in the trail above the map, is the game itself: a
-window onto the map. Its [Screen code](#clickable=screen.code) is where the
+**My World**, before Main in the trail above the scene, is the game itself: a
+window onto the scene. Its [Screen code](#clickable=screen.code) is where the
 game's own blocks go. There is not much in it yet. Look whenever
 you like.
 
@@ -146,16 +146,16 @@ points at the thing it names.
 // ── input/arrows ─────────────────────────────────────────────────────────────
 
 const arrows: WorldScenario = {
-  // ON THE MAP, with Enhance: the task is an ELECTION, and a tick elects
+  // ON THE SCENE, with Enhance: the task is an ELECTION, and a tick elects
   // (specs/PILOT_PLAN.md). What a tick hides is the row that says so, which
   // is the lesson's point — so the second half opens the Hero and finds it.
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'Make it go',
   description: 'A player that ignores you, and the trait that changes that.',
   source: lessonSource({
     screen: screenFile({
       name: 'My World',
-      placed: [placeInMap(actorPath('hero'), [placed('Hero', 160, 160)])],
+      placed: [placeInScene(actorPath('hero'), [placed('Hero', 160, 160)])],
       actors: [
         {
           id: 'hero',
@@ -177,13 +177,13 @@ by itself: an actor has to *elect* what it offers.
 
 ### What you do
 
-1. Click the Hero on the map and press
-   [Enhance Hero…](#clickable=map.enhance:Hero). Tick **Moves in all four
+1. Click the Hero on the scene and press
+   [Enhance Hero…](#clickable=scene.enhance:Hero). Tick **Moves in all four
    directions**, and press **Enhance**.
 2. Run it. It walks in every direction — which is what a game seen from above
    wants and a platformer does not.
 3. Now see what the tick did. Press
-   [Open Hero](#clickable=map.openKind:Hero): it has two new traits, **Moves
+   [Open Hero](#clickable=scene.openKind:Hero): it has two new traits, **Moves
    Across** and **Moves Down**. That is electing, and it is all the tick
    was.
 4. Press **Remove** on **Moves Down** and run it. Left and right work; up
@@ -266,16 +266,16 @@ const SHUFFLE_RULE = stepsRule('Shuffle', 'Shuffles Right', [
 ]);
 
 const speed: WorldScenario = {
-  // ON THE MAP, THEN IN BLOCKS (specs/INPUT_MOTION_PLAN.md). Electing is
+  // ON THE SCENE, THEN IN BLOCKS (specs/INPUT_MOTION_PLAN.md). Electing is
   // what the lesson is ABOUT, so it keeps the row in front; what moves is
   // the speed, which becomes a field on the one Hero the lesson has.
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'Speed is not a place',
   description: 'Moving by hand every frame, and the rule that replaces it.',
   source: lessonSource({
     screen: screenFile({
       name: 'My World',
-      placed: [placeInMap(actorPath('hero'), [placed('Hero', 40, 160)])],
+      placed: [placeInScene(actorPath('hero'), [placed('Hero', 40, 160)])],
       actors: [
         {
           id: 'hero',
@@ -294,7 +294,7 @@ const speed: WorldScenario = {
 
 The Hero crosses the screen, and it does it the way everybody writes first:
 **every frame, put it two pixels further right**. Press
-[Open Hero](#clickable=map.openKind:Hero): it has one trait, **Shuffles
+[Open Hero](#clickable=scene.openKind:Hero): it has one trait, **Shuffles
 Right**, from a rule this project holds, \`rules/shuffle.rule\`. That rule's one
 step is the whole of how it does it.
 
@@ -305,7 +305,7 @@ it cannot be pushed, and nothing else can affect it.
 
 1. Give the Hero **Can Move** from **Enhance Actor** — that is the Physics
    rule.
-2. Go back to [main.map](#clickable=level) and click the Hero. It has a
+2. Go back to [main.scene](#clickable=level) and click the Hero. It has a
    **Can Move** group in its properties now, with a **Velocity** in it. Open
    the Velocity and put **2** in the first box.
 3. Press **Remove** on **Shuffles Right** in the Hero's traits. It should
@@ -320,18 +320,18 @@ still until you give it one.
 // ── motion/gravity ───────────────────────────────────────────────────────────
 
 const gravity: WorldScenario = {
-  // ON THE MAP FIRST, AND THEN IN BLOCKS (specs/PILOT_PLAN.md). Falling and
-  // ground are two elections and an arrangement, which is the map. Hearing
+  // ON THE SCENE FIRST, AND THEN IN BLOCKS (specs/PILOT_PLAN.md). Falling and
+  // ground are two elections and an arrangement, which is the scene. Hearing
   // "stops falling" is behavior, which is blocks, reached from the Hero.
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'Down',
   description: 'A thing in the air, some ground, and nothing pulling.',
   source: lessonSource({
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('hero'), [placed('Hero', 160, 40)]),
-        placeInMap(actorPath('ground'), [placed('Ground', 160, 272)]),
+        placeInScene(actorPath('hero'), [placed('Hero', 160, 40)]),
+        placeInScene(actorPath('ground'), [placed('Ground', 160, 272)]),
       ],
       actors: [
         {
@@ -357,20 +357,20 @@ and nothing has elected it.
 
 ### What you do
 
-1. Click the Hero on the map, press
-   [Enhance Hero…](#clickable=map.enhance:Hero), and tick **Falls when
+1. Click the Hero on the scene, press
+   [Enhance Hero…](#clickable=scene.enhance:Hero), and tick **Falls when
    nothing holds it up**. Run it: it falls, and it keeps falling, straight
    through the floor.
 2. Click the Ground, press
-   [Enhance Ground…](#clickable=map.enhance:Ground), and tick **Holds things
+   [Enhance Ground…](#clickable=scene.enhance:Ground), and tick **Holds things
    up**. Now it lands.
 3. One tile is not much of a floor. Press **Actors** above the Ground's
-   properties, or click an empty part of the map, and the column beside the
-   map holds the kinds again. Click [Ground](#clickable=map.palette:Ground)
+   properties, or click an empty part of the scene, and the column beside the
+   scene holds the kinds again. Click [Ground](#clickable=scene.palette:Ground)
    there and paint a few more along the bottom.
 4. Falling and landing are things that HAPPEN, and saying what to do when
    something happens is what blocks are for. Press
-   [Open Hero](#clickable=map.openKind:Hero), add
+   [Open Hero](#clickable=scene.openKind:Hero), add
    [when this actor stops falling](#clickable=toolbox.block:world_on_Gravity_StopsFallingEvent@Hero),
    and print something in it, so you can see the moment.
 5. Press **Rule** on the Hero's **Affected by Gravity** to open the rule
@@ -386,17 +386,17 @@ const sprite: WorldScenario = {
   // paints on it, from the open button on `set sprite`, as `use trait`'s
   // opens a rule.
   //
-  // ON THE MAP, for the last step only (specs/LOOK_PLAN.md). The import and
-  // the painting are file work and stay where they are; what the map adds is
+  // ON THE SCENE, for the last step only (specs/LOOK_PLAN.md). The import and
+  // the painting are file work and stay where they are; what the scene adds is
   // the proof that the picture is the PROJECT's — a second kind, made from
   // the palette, is offered the same file.
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'A picture is a file',
   description: 'An actor drawing a gray box, and the picture it could have.',
   source: lessonSource({
     screen: screenFile({
       name: 'My World',
-      placed: [placeInMap(actorPath('hero'), [placed('Hero', 160, 160)])],
+      placed: [placeInScene(actorPath('hero'), [placed('Hero', 160, 160)])],
       actors: [
         {
           id: 'hero',
@@ -423,7 +423,7 @@ like everything else.
 
 ### What you do
 
-1. Press [Open Hero](#clickable=map.openKind:Hero) and add **set sprite**.
+1. Press [Open Hero](#clickable=scene.openKind:Hero) and add **set sprite**.
    Click its picture, and press **Import** to bring a picture in. It lands in
    \`sprites/\`, and it is yours, not a link to the library's.
 2. Run it. The sprite wins; the drawing underneath is what an actor does when it
@@ -431,8 +431,8 @@ like everything else.
 3. Press the **open** button at the end of your **set sprite** block to open
    the picture, and **paint on it**. It is yours now — the copy in the library
    is untouched.
-4. Go back to [main.map](#clickable=level) and press
-   [Add New Actor](#clickable=map.newActor). Its picture step offers the picture
+4. Go back to [main.scene](#clickable=level) and press
+   [Add New Actor](#clickable=scene.newActor). Its picture step offers the picture
    you imported: it was never the Hero's, it is the project's.
 `.trim(),
 };
@@ -506,18 +506,18 @@ own.
 // ── look/background ──────────────────────────────────────────────────────────
 
 const background: WorldScenario = {
-  // ON THE MAP (specs/LOOK_PLAN.md): a backdrop is a LAYER's, and the back
-  // layer's is in the map's own properties, whose four background controls
+  // ON THE SCENE (specs/LOOK_PLAN.md): a backdrop is a LAYER's, and the back
+  // layer's is in the scene's own properties, whose four background controls
   // are this lesson's four steps. The blocks stay granted, for what changes
   // while the game runs.
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'Behind everything',
   description:
     'A world on a flat color, and the picture that belongs behind it.',
   source: lessonSource({
     screen: screenFile({
       name: 'My World',
-      placed: [placeInMap(actorPath('hero'), [placed('Hero', 160, 200)])],
+      placed: [placeInScene(actorPath('hero'), [placed('Hero', 160, 200)])],
       mapColor: '#7ec8e3',
       actors: [
         {
@@ -532,22 +532,22 @@ const background: WorldScenario = {
   instructions: `
 ## Behind everything
 
-A flat blue sky, and a Hero standing on nothing. The blue is the map's
-**background color**: one color behind everything on it, which is what a map
-shows when nobody has given it a picture. Click the map where nothing is, and
-it is **Background color** in the map's properties.
+A flat blue sky, and a Hero standing on nothing. The blue is the scene's
+**background color**: one color behind everything on it, which is what a scene
+shows when nobody has given it a picture. Click the scene where nothing is, and
+it is **Background color** in the scene's properties.
 
 A **backdrop** is that picture. It is not an actor: it has no position, nothing
 can touch it, and no rule can reach it. It is what is behind the game.
 
 A backdrop belongs to a **layer**, and every world has one to start with,
-Main. The [Layers](#clickable=map.layers) button above the map lists them.
-The map's properties show the backdrop of the layer at the back, which is
+Main. The [Layers](#clickable=scene.layers) button above the scene lists them.
+The scene's properties show the backdrop of the layer at the back, which is
 Main until there are more.
 
 ### What you do
 
-1. Click the map where nothing is. Its **Background** is (none): choose
+1. Click the scene where nothing is. Its **Background** is (none): choose
    \`(import…)\` and bring a backdrop in from the library.
 2. Run it. It is stretched to fill the view — one copy, whatever shape it is.
 3. Tick **Tiled**. Now it repeats instead of stretching, which is what a
@@ -594,7 +594,7 @@ and when.
 
 ### What you do
 
-1. On the **Map**, choose the Hero and press **Open Hero**. Under **Looks
+1. On the **Scene**, choose the Hero and press **Open Hero**. Under **Looks
    like**, choose **(an animation from the library…)** and take **Player
    Walk**. It becomes the Hero's **Main**, which plays from the moment a
    Hero is made.
@@ -746,18 +746,18 @@ A knob can also be turned while the game runs, and read back:
 // ── place/position ───────────────────────────────────────────────────────────
 
 const position: WorldScenario = {
-  // ON THE MAP, THEN A BLOCK (specs/PLACE_MEMORY_PLAN.md): a position is the
+  // ON THE SCENE, THEN A BLOCK (specs/PLACE_MEMORY_PLAN.md): a position is the
   // inspector's own pair of numbers, and three Markers in a heap are three
   // things to drag apart. A RANDOM place is worked out as the world is
   // built, which no field can say, so the fourth Marker is a block.
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'x and y',
   description: 'Three markers in a heap, and three places to put them.',
   source: lessonSource({
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('marker'), [
+        placeInScene(actorPath('marker'), [
           placed('Marker', 160, 160),
           placed('Marker2', 160, 160),
           placed('Marker3', 160, 160),
@@ -788,7 +788,7 @@ down.
 
 ### What you do
 
-1. On the map, drag one Marker to the **top left** corner and another to the
+1. On the scene, drag one Marker to the **top left** corner and another to the
    **bottom right**. Leave the third in the middle.
 2. Click each one and read its **Position X** and **Position Y**. Dragging and typing
    are the same thing said two ways; type an exact number into one and watch
@@ -904,17 +904,17 @@ and it is not an event — it is a block you can ask at any moment.
 // ── input/two-hands ──────────────────────────────────────────────────────────
 
 const twoHands: WorldScenario = {
-  // ON THE MAP, THEN IN BLOCKS (specs/INPUT_MOTION_PLAN.md). A tick in
+  // ON THE SCENE, THEN IN BLOCKS (specs/INPUT_MOTION_PLAN.md). A tick in
   // Enhance ADDS the second reading; taking the first off is a row deleted,
   // which is the lesson's own sentence — never both — done by hand.
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'Two readings of four keys',
   description:
     'The same four keys as a walk, and as a ship. Elect one or the other, never both.',
   source: lessonSource({
     screen: screenFile({
       name: 'My World',
-      placed: [placeInMap(actorPath('ship'), [placed('Ship', 160, 160)])],
+      placed: [placeInScene(actorPath('ship'), [placed('Ship', 160, 160)])],
       actors: [
         {
           id: 'ship',
@@ -938,11 +938,11 @@ the way it is pointing.
 
 ### What you do
 
-1. Click the Ship and press [Enhance Ship…](#clickable=map.enhance:Ship). Tick
+1. Click the Ship and press [Enhance Ship…](#clickable=scene.enhance:Ship). Tick
    **Drives like a car**, and press **Enhance**.
 2. Run it. Left and right turn it AND walk it sideways: two rules reading the
    same four keys, each doing exactly what it says. Both at once is neither.
-3. Press [Open Ship](#clickable=map.openKind:Ship) and **Remove**
+3. Press [Open Ship](#clickable=scene.openKind:Ship) and **Remove**
    **Moves Across**. Run it again: left and right turn, up thrusts, and
    letting go leaves it coasting, because nothing in space slows down.
 4. Give it **Slows Down** from **Enhance Actor** and watch it become a car
@@ -1027,9 +1027,9 @@ after you have let go.
 // ── motion/units ─────────────────────────────────────────────────────────────
 
 const units: WorldScenario = {
-  // ON THE MAP: the whole lesson is one number, and the number is a field on
+  // ON THE SCENE: the whole lesson is one number, and the number is a field on
   // the one Ball it has (specs/INPUT_MOTION_PLAN.md).
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'Units per second',
   description:
     'A ball traveling far too fast, and the arithmetic that fixes it.',
@@ -1037,7 +1037,7 @@ const units: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ball'), [
+        placeInScene(actorPath('ball'), [
           movingAt('Ball', 16, 160, {x: 60, y: 0}),
         ]),
       ],
@@ -1049,7 +1049,7 @@ const units: WorldScenario = {
   instructions: `
 ## Units per second
 
-The Ball is gone before you can see it. Click it on the map and open its
+The Ball is gone before you can see it. Click it on the scene and open its
 **Can Move** group: its **Velocity** says **60** across, and 60 is an enormous
 number here.
 
@@ -1065,18 +1065,18 @@ The world is 10 tiles each way, and a tile is 32 pixels: **320 across**.
 3. Run it and count. If it arrives early, the number is too big.
 
 You changed nothing about what a Ball IS. The speed belongs to this one, the
-way its place on the map does.
+way its place on the scene does.
 `.trim(),
 };
 
 // ── motion/drag ──────────────────────────────────────────────────────────────
 
 const drag: WorldScenario = {
-  // ON THE MAP, THEN IN BLOCKS (specs/INPUT_MOTION_PLAN.md): the push is a
+  // ON THE SCENE, THEN IN BLOCKS (specs/INPUT_MOTION_PLAN.md): the push is a
   // field on the Ball, and electing Slows Down is a row in its file — there
   // is no Enhance row for Drag, and inventing one would put the engine's
   // vocabulary in a checklist written to avoid it.
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'Coasting to a stop',
   description:
     'A ball that drifts forever, and the one trait that makes it a car.',
@@ -1084,7 +1084,7 @@ const drag: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ball'), [
+        placeInScene(actorPath('ball'), [
           movingAt('Ball', 24, 160, {x: 2.5, y: 0}),
         ]),
       ],
@@ -1117,16 +1117,16 @@ edges and keeps going, at exactly the speed it began with, forever.
 That is what having a speed MEANS — nothing takes it away unless something is
 written to. In space that is correct. On a road it is not.
 
-Click the Ball on the map and look at its **Can Move** group: the push it was
+Click the Ball on the scene and look at its **Can Move** group: the push it was
 given is a **Velocity** of 2.5, and nothing takes it away.
 
 ### What you do
 
-1. Press [Open Ball](#clickable=map.openKind:Ball) and give it
+1. Press [Open Ball](#clickable=scene.openKind:Ball) and give it
    **Slows Down** from **Enhance Actor**.
 2. Run it. It coasts to a halt instead of going round for ever.
 3. Find the trait's own numbers and make it slippery, then make it sticky.
-4. Change the Ball's **Velocity** on the map and watch how much further a
+4. Change the Ball's **Velocity** on the scene and watch how much further a
    faster one gets before it stops.
 `.trim(),
 };
@@ -1455,19 +1455,20 @@ moment: **⟨object actor⟩ is a ⟨Coin⟩**.
 `.trim(),
 };
 
-// ── place/map ────────────────────────────────────────────────────────────────
+// ── place/scene ────────────────────────────────────────────────────────────────
 
-const map: WorldScenario = {
-  // ON THE MAP, because the lesson is: the task is painting, and the canvas is
+const scene: WorldScenario = {
+  // ON THE SCENE, because the lesson is: the task is painting, and the canvas is
   // where that is done.
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'A room drawn, not typed',
-  description: 'A floor made of twenty blocks, and the map that replaces them.',
+  description:
+    'A floor made of twenty blocks, and the scene that replaces them.',
   source: lessonSource({
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), [
+        placeInScene(actorPath('ground'), [
           placed('floor0', 16, 304),
           placed('floor1', 48, 304),
           placed('floor2', 80, 304),
@@ -1496,15 +1497,15 @@ Three floor tiles, and then nothing. You could add the rest with \`add actor\`,
 one block each, all the same — and the day you want the floor a tile lower you
 would edit twenty of them.
 
-The world's **map** places as many as you like, and none of them is a block.
+The world's **scene** places as many as you like, and none of them is a block.
 What it holds is not code: it is an ARRANGEMENT — a list of what is where,
 painted on a grid, kept with the world. The kind says what a Ground *is*,
 once; the arrangement says where they are.
 
 ### What you do
 
-1. Open the world. It opens on its map: the three tiles are there already.
-2. Pick **Ground** from the column beside the map, and paint a floor along the
+1. Open the world. It opens on its scene: the three tiles are there already.
+2. Pick **Ground** from the column beside the scene, and paint a floor along the
    bottom of the room and walls up both sides.
 3. Run it. Every tile you painted is a Ground, and you wrote no block.
 4. Paint some more, and run it again. You never opened the Ground — what a
@@ -1532,7 +1533,7 @@ const camera: WorldScenario = {
       // one-screen world is a camera that cannot move.
       tiles: [30, 10],
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(30)),
+        placeInScene(actorPath('ground'), floorAcross(30)),
         placedAt(actorPath('hero'), 'hero', 48, 272, {
           Can_Move: {velocity: {x: 6, y: 0}},
         }),
@@ -1567,12 +1568,12 @@ one, sitting still.
 
 ### What you do
 
-1. In the map, open **Cameras** and choose **Main camera** — the one every
+1. In the scene, open **Cameras** and choose **Main camera** — the one every
    world has, and the one this world looks through.
 2. Under **Camera traits**, tick **Follows**, and set **Actor to follow** to
    **any Hero**. Run: the view goes with the Hero — off the end of the room,
    showing nothing.
-3. Tick **Confined to the Map** too. The view stops where the room stops, and
+3. Tick **Confined to the Scene** too. The view stops where the room stops, and
    the Hero walks on out of shot.
 `.trim(),
 };
@@ -1580,14 +1581,14 @@ one, sitting still.
 // ── place/camera-feel ────────────────────────────────────────────────────────
 
 /**
- * The main camera following a kind and kept in the room, as the map editor
- * stores it on the world's main map (`placementCameras`): where the camera
+ * The main camera following a kind and kept in the room, as the scene editor
+ * stores it on the world's main scene (`placementCameras`): where the camera
  * lesson leaves a learner, and where the lessons after it start.
  */
 const followingCamera = (kind: string): MainCameraSettings => ({
   traits: [
     'Camera Follow#FollowsTrait',
-    'Camera Confined#ConfinedToTheMapTrait',
+    'Camera Confined#ConfinedToTheSceneTrait',
   ],
   values: [
     {
@@ -1607,7 +1608,7 @@ const cameraFeel: WorldScenario = {
       name: 'My World',
       tiles: [30, 10],
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(30)),
+        placeInScene(actorPath('ground'), floorAcross(30)),
         placedAt(actorPath('hero'), 'hero', 160, 272),
       ],
       // Where the last lesson left it.
@@ -1650,7 +1651,7 @@ Two traits change how it FEELS, and neither changes where it ends up.
 
 ### What you do
 
-1. In the map, open **Cameras** and choose **Main camera**. Under **Camera
+1. In the scene, open **Cameras** and choose **Main camera**. Under **Camera
    traits**, tick **Eases**, and set its **Smoothness** to **0.25**. The view
    now catches up over a few frames instead of arriving with you.
 2. Tick **Has a Deadzone**, and set its **Slack** to **64** across and **32**
@@ -1671,10 +1672,10 @@ Two traits change how it FEELS, and neither changes where it ends up.
 const SCORE_OWNER = 'ActorsScore';
 
 const layers: WorldScenario = {
-  // ON THE MAP: a layer is made in the map editor's strip, and is the
+  // ON THE SCENE: a layer is made in the scene editor's strip, and is the
   // World's (specs/WORLD_LAYERS_PLAN.md); what is on it is said by selecting
   // the thing (specs/CURRICULUM_PLAN.md).
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'What is in front',
   description:
     'A score that scrolls away with the scenery, and the hills that do not lag.',
@@ -1683,14 +1684,14 @@ const layers: WorldScenario = {
       name: 'My World',
       tiles: [30, 10],
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(30)),
-        placeInMap(actorPath('hill'), [
+        placeInScene(actorPath('ground'), floorAcross(30)),
+        placeInScene(actorPath('hill'), [
           placed('Hill1', 80, 272),
           placed('Hill2', 400, 272),
           placed('Hill3', 720, 272),
         ]),
-        placeInMap(actorPath('score'), [placed('Score', 60, 30)]),
-        placeInMap(actorPath('hero'), [placed('Hero', 160, 272)]),
+        placeInScene(actorPath('score'), [placed('Score', 60, 30)]),
+        placeInScene(actorPath('hero'), [placed('Hero', 160, 272)]),
       ],
       mainCamera: followingCamera('hero'),
       actors: [
@@ -1755,15 +1756,15 @@ stays where it is put whatever the camera does. A score belongs there.
 A **layer** is a depth in the World: a place in the drawing order, and how
 far from the camera it is. Everything so far has been in one layer, which is
 why everything so far has moved together. The layers are the World's: every
-map has the same ones, listed beside it, front at the top.
+scene has the same ones, listed beside it, front at the top.
 
 ### What you do
 
-1. On the map, select the Score and delete it.
+1. On the scene, select the Score and delete it.
 2. Open the **Main Screen**, and from the **Game** tab of the actor list put a
    Score where it should be drawn. Run it: the score stays where it is,
    whatever the camera does.
-3. Back on the map, add a layer in the **Layers** list and move it BACK
+3. Back on the scene, add a layer in the **Layers** list and move it BACK
    until it is at the bottom of the list — lower in the list is further
    back, and the hills belong behind the floor.
 4. Press **Layer properties** to open the layer's page. Call it Hills, and
@@ -1786,9 +1787,9 @@ const saying = (id: string, x: number, y: number, text: string) => ({
 });
 
 const placementScript: WorldScenario = {
-  // ON THE MAP: a script belongs to a thing placed there, and the way into
+  // ON THE SCENE: a script belongs to a thing placed there, and the way into
   // one is a button in that thing's properties (specs/CURRICULUM_PLAN.md).
-  levelData: {worldView: 'map'},
+  levelData: {worldView: 'scene'},
   name: 'This one, not the other',
   description:
     'Two buttons of one kind, and a handler that cannot tell them apart.',
@@ -1796,8 +1797,8 @@ const placementScript: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap('actors/label', [saying('Sign', 160, 80, '…')]),
-        placeInMap('actors/button', [
+        placeInScene('actors/label', [saying('Sign', 160, 80, '…')]),
+        placeInScene('actors/button', [
           saying('Red', 96, 200, 'RED'),
           saying('Blue', 224, 200, 'BLUE'),
         ]),
@@ -1831,18 +1832,18 @@ the world's handler is about **any ⟨Button⟩** and both of them are Buttons.
 A kind cannot tell two of its own apart — and giving each its own kind, a
 RedButton file and a BlueButton file, is a lot of file for one word.
 
-The **map** can tell them apart: it is where there are two. Anything placed
-on a map can carry **code** of its own, which is blocks about THIS one.
+The **scene** can tell them apart: it is where there are two. Anything placed
+on a scene can carry **code** of its own, which is blocks about THIS one.
 
 ### What you do
 
 1. Open the Main Screen's [Screen code](#clickable=screen.code) and delete the
-   handler about any Button. Go back to \`main.map\`.
-2. Click the RED button on the map, and press **Code** in its properties.
+   handler about any Button. Go back to \`main.scene\`.
+2. Click the RED button on the scene, and press **Code** in its properties.
 3. Add **when this actor is clicked**, and in it **set text of ⟨the ⟨Sign⟩⟩
-   to ⟨RED⟩**. **the ⟨…⟩** is in the Map drawer: it names a thing on this map
-   by the name the map gives it, and the Sign is called Sign.
-4. Go **Back** to the map and do the same for BLUE. Each button now has a
+   to ⟨RED⟩**. **the ⟨…⟩** is in the Scene drawer: it names a thing on this scene
+   by the name the scene gives it, and the Sign is called Sign.
+4. Go **Back** to the scene and do the same for BLUE. Each button now has a
    small mark on its corner, which says it has code of its own.
 5. Run it. Two Buttons of one kind, doing two different things — and the
    Button has not changed at all.
@@ -1859,7 +1860,7 @@ const jump: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(10)),
+        placeInScene(actorPath('ground'), floorAcross(10)),
         placedAt(actorPath('hero'), 'hero', 160, 272),
       ],
       actors: [
@@ -1935,7 +1936,7 @@ const jetpack: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), [
+        placeInScene(actorPath('ground'), [
           ...floorAcross(10),
           // Six tiles up, which no jump in the lab reaches: the default
           // clears 139 pixels and this is 192 above the floor.
@@ -2023,14 +2024,14 @@ const ladders: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(10)),
-        placeInMap(
+        placeInScene(actorPath('ground'), floorAcross(10)),
+        placeInScene(
           actorPath('ledge'),
           [4, 5, 6, 7, 8, 9].map(column =>
             placed(`ledge${column}`, column * 32 + 16, 144),
           ),
         ),
-        placeInMap(
+        placeInScene(
           actorPath('ladder'),
           [272, 240, 208, 176, 144, 112].map((y, index) =>
             placed(`rung${index}`, 144, y),
@@ -2136,7 +2137,7 @@ const surfaces: WorldScenario = {
       // is long enough for the thing the lesson asks you to try.
       tiles: [12, 10],
       placed: [
-        placeInMap(actorPath('ground'), [
+        placeInScene(actorPath('ground'), [
           ...[0, 1].map(column =>
             placed(`floor${column}`, column * 32 + 16, 304),
           ),
@@ -2144,19 +2145,19 @@ const surfaces: WorldScenario = {
             placed(`floor${column}`, column * 32 + 16, 304),
           ),
         ]),
-        placeInMap(
+        placeInScene(
           actorPath('belt'),
           [2, 3, 4].map(column =>
             placed(`belt${column}`, column * 32 + 16, 304),
           ),
         ),
-        placeInMap(
+        placeInScene(
           actorPath('sludge'),
           [5, 6].map(column =>
             placed(`sludge${column}`, column * 32 + 16, 304),
           ),
         ),
-        placeInMap(
+        placeInScene(
           actorPath('ice'),
           [7, 8, 9, 10].map(column =>
             placed(`ice${column}`, column * 32 + 16, 304),
@@ -2256,7 +2257,7 @@ const pads: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), [
+        placeInScene(actorPath('ground'), [
           ...floorAcross(10),
           // The wall, floor to ceiling. There is no way round it, which is
           // what makes the pads the only answer rather than the quick one.
@@ -2434,8 +2435,8 @@ const walls: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(10)),
-        placeInMap(
+        placeInScene(actorPath('ground'), floorAcross(10)),
+        placeInScene(
           actorPath('wall'),
           [176, 208, 240, 272].map(y => placed(`bar${y}`, 208, y)),
         ),
@@ -2533,13 +2534,13 @@ const digging: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(
+        placeInScene(
           actorPath('soil'),
           [2, 3, 4, 5, 6, 7].map(column =>
             placed(`soil${column}`, column * 32 + 16, 272),
           ),
         ),
-        placeInMap(actorPath('ground'), floorAcross(10)),
+        placeInScene(actorPath('ground'), floorAcross(10)),
         placedAt(actorPath('hero'), 'hero', 112, 240),
       ],
       actors: [
@@ -2656,7 +2657,7 @@ const enemies: WorldScenario = {
       // clock and turning on a wall visibly differ.
       tiles: [14, 10],
       placed: [
-        placeInMap(actorPath('ground'), [
+        placeInScene(actorPath('ground'), [
           ...floorAcross(14),
           // Walls at both ends, reaching DOWN TO THE FLOOR — a wall that
           // stops above the thing meant to hit it is a wall it rolls under,
@@ -2751,7 +2752,7 @@ const hunter: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), [
+        placeInScene(actorPath('ground'), [
           ...floorAcross(10),
           // The upper floor, with the hole at the FAR END from where the
           // Robot and the Hero stand. That is the whole geometry of the
@@ -2768,7 +2769,7 @@ const hunter: WorldScenario = {
             placed(`east${y}`, 304, y),
           ]),
         ]),
-        placeInMap(
+        placeInScene(
           actorPath('ladder'),
           [144, 176, 208, 240, 272].map((y, index) =>
             placed(`rung${index}`, 48, y),
@@ -2832,7 +2833,7 @@ const hunter: WorldScenario = {
             'Gravity#AffectedByGravityTrait',
             'Solid Bodies#SolidTrait',
             'Climbing#ClimbsTrait',
-            // The map's edge stops it, which is a robot that got nowhere,
+            // The scene's edge stops it, which is a robot that got nowhere,
             // which is a moment to decide something. Two rules that have
             // never heard of each other, and no wall needed.
             'Boundaries#StaysAcrossTrait',
@@ -2908,7 +2909,7 @@ pursuit, and in a room it is a machine pressed against a ceiling.
    "the same x as me" is a thing that is almost never true and almost always
    nearly true, and that number is what stops it mattering.
 6. It also has **⟨Stays Across⟩**, and that is worth looking at. Nothing in
-   **Prowls** has ever heard of a map — but the edge stops the Robot, and a
+   **Prowls** has ever heard of a scene — but the edge stops the Robot, and a
    Robot that got nowhere is one of its four moments to think. So it turns
    round at the edge, out of two rules that know nothing about each other.
 `.trim(),
@@ -2923,7 +2924,7 @@ const flier: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), [
+        placeInScene(actorPath('ground'), [
           ...floorAcross(10),
           // A ledge to stand on, high and to one side, so that the thing
           // below has somewhere to climb TO and something to be blocked by.
@@ -3041,7 +3042,7 @@ const pickups: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(10)),
+        placeInScene(actorPath('ground'), floorAcross(10)),
         placedAt(actorPath('coin'), 'coin', 100, 272),
         placedAt(actorPath('coin'), 'coin2', 180, 272),
         placedAt(actorPath('coin'), 'coin3', 260, 272),
@@ -3104,7 +3105,7 @@ const hazards: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(10)),
+        placeInScene(actorPath('ground'), floorAcross(10)),
         placedAt(actorPath('spike'), 'spike', 200, 272),
         placedAt(actorPath('hero'), 'hero', 60, 272),
       ],
@@ -3175,7 +3176,7 @@ const level: WorldScenario = {
       name: 'My World',
       tiles: [20, 10],
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(20)),
+        placeInScene(actorPath('ground'), floorAcross(20)),
         placedAt(actorPath('coin'), 'coin', 150, 272),
         placedAt(actorPath('coin'), 'coin2', 250, 272),
         placedAt(actorPath('spike'), 'spike', 360, 272),
@@ -3298,7 +3299,7 @@ const bounce: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('wall'), wallsRound()),
+        placeInScene(actorPath('wall'), wallsRound()),
         placedAt(actorPath('ball'), 'ball', 160, 160, {
           Can_Move: {velocity: {x: 4, y: 3}},
         }),
@@ -3996,14 +3997,14 @@ nothing on screen says so, or says how to carry on.
 A **screen** is put on top of what is showing, and taken off again. Only the
 screen on top takes clicks and keys, so the game under it waits for an
 answer. This project already has one, the **Pause Menu**: press **My World**
-above the map and pick it from the screens, to see a panel with a Resume and
+above the scene and pick it from the screens, to see a panel with a Resume and
 a Quit button.
 
 ### What you do
 
 1. Open the Main Screen's code and find **when ⟨p⟩ is pressed**.
 2. Under **pause the game**, add **show screen ⟨Pause Menu⟩** from the
-   **Map** drawer.
+   **Scene** drawer.
 3. Run it and press P. The menu comes up over the game, which shows dimmed
    behind it.
 4. Click **Resume**. The button's own code says **resume the game** and
@@ -4143,7 +4144,7 @@ same way.
 
 // ── story/scene ──────────────────────────────────────────────────────────────
 
-const scene: WorldScenario = {
+const storyScene: WorldScenario = {
   name: 'Staged',
   description:
     'Two people talking in an empty gray room, with nobody to look at.',
@@ -4510,7 +4511,7 @@ the kind you write everywhere else.
    What you declared became vocabulary.
 3. Open **Blown**, then **Edit** the **drift** step, and multiply the 2 by
    **strength of ⟨this actor⟩**.
-4. On the map, click one Leaf and give it a **strength** of 3 in its
+4. On the scene, click one Leaf and give it a **strength** of 3 in its
    properties, and leave the other. One wind, two speeds, and the rule did not
    have to know there would be two.
 `.trim(),
@@ -4525,7 +4526,7 @@ const grid: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('wall'), wallsRound()),
+        placeInScene(actorPath('wall'), wallsRound()),
         placedAt(actorPath('player'), 'player', 144, 144),
       ],
       actors: [
@@ -4591,7 +4592,7 @@ const push: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('wall'), wallsRound()),
+        placeInScene(actorPath('wall'), wallsRound()),
         placedAt(actorPath('crate'), 'crate', 144, 144),
         placedAt(actorPath('player'), 'player', 240, 144),
       ],
@@ -5029,7 +5030,7 @@ const bigWorld: WorldScenario = {
       name: 'My World',
       tiles: [30, 10],
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(30)),
+        placeInScene(actorPath('ground'), floorAcross(30)),
         placedAt(actorPath('walker'), 'walker', 60, 272),
       ],
       mapColor: '#101822',
@@ -5065,14 +5066,14 @@ putting them together, which is what a genre is.
 
 ### What you do
 
-1. In the map, open **Cameras** and choose **Main camera**. Under **Camera
-   traits**, tick **Follows** and **Confined to the Map**, and set **Actor to
+1. In the scene, open **Cameras** and choose **Main camera**. Under **Camera
+   traits**, tick **Follows** and **Confined to the Scene**, and set **Actor to
    follow** to **any Walker**.
 2. Add a **backdrop**, and **draw background ⟨tiled⟩** so it covers a room
    three screens wide rather than being stretched across one.
 3. Walk to the far end. The view goes with you and stops at the wall, and there
    is something behind the floor the whole way.
-4. Look at what you did NOT have to change: the map, the Walker, the floor. A
+4. Look at what you did NOT have to change: the scene, the Walker, the floor. A
    world bigger than the screen is a camera and a backdrop, not a different
    kind of world.
 `.trim(),
@@ -5087,7 +5088,7 @@ const readRule: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(10)),
+        placeInScene(actorPath('ground'), floorAcross(10)),
         placedAt(actorPath('hero'), 'hero', 160, 40),
       ],
       properties: [declareProperty('number', 'how hard it pulls', '0')],
@@ -5276,7 +5277,7 @@ const movingGround: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('ground'), floorAcross(10)),
+        placeInScene(actorPath('ground'), floorAcross(10)),
         placedAt(actorPath('platform'), 'platform', 120, 200),
         placedAt(actorPath('hero'), 'hero', 120, 168),
       ],
@@ -5356,7 +5357,7 @@ const goal: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('wall'), wallsRound()),
+        placeInScene(actorPath('wall'), wallsRound()),
         placedAt(actorPath('mark'), 'mark', 240, 144),
         placedAt(actorPath('mark'), 'mark2', 240, 208),
         placedAt(actorPath('crate'), 'crate', 144, 144),
@@ -5457,18 +5458,18 @@ won anyway.
 
 // ── adventure/rooms ──────────────────────────────────────────────────────────
 
-/** One actor in a `.map` file, at a tile's middle. */
-const inMap = (type: string, id: string, x: number, y: number) => ({
+/** One actor in a `.scene` file, at a tile's middle. */
+const inScene = (type: string, id: string, x: number, y: number) => ({
   type,
   id,
   properties: {positional: {position: {x, y}}},
 });
 
-/** A `.map` file: ten tiles square, and what is in it. */
-const mapFile = (actors: object[]) =>
+/** A `.scene` file: ten tiles square, and what is in it. */
+const sceneFile = (actors: object[]) =>
   JSON.stringify(
     {
-      type: 'map',
+      type: 'scene',
       size: {width: 10, height: 10},
       tile: {width: 32, height: 32},
       actors,
@@ -5478,18 +5479,18 @@ const mapFile = (actors: object[]) =>
   );
 
 const rooms: WorldScenario = {
-  // The lesson is about there being two files: a room is a `.map`, and
-  // "somewhere else" is another one, reached from the map editor's switcher.
+  // The lesson is about there being two files: a room is a `.scene`, and
+  // "somewhere else" is another one, reached from the scene editor's switcher.
   name: 'A door to somewhere else',
   description: 'Two rooms in two files, and a door that does nothing.',
   source: lessonSource({
     // The Main Screen holds one thing: the window a room is seen through,
     // the size of the screen, and the World starts in room one
-    // (specs/MAP_FIRST.md, "Levels: the Viewport").
+    // (specs/SCENE_FIRST.md, "Levels: the Viewport").
     screen: {
       screen: JSON.stringify(
         {
-          type: 'map',
+          type: 'scene',
           actors: [
             {
               type: 'actors/viewport',
@@ -5502,7 +5503,7 @@ const rooms: WorldScenario = {
             },
           ],
           name: 'My World',
-          worldMap: 'maps/room1',
+          worldScene: 'scenes/room1',
           blocks: {
             blocks: {
               languageVersion: 0,
@@ -5531,16 +5532,16 @@ const rooms: WorldScenario = {
         sprite: 'coin.png',
       }),
     },
-    maps: {
-      room1: mapFile([
-        inMap('actors/player', 'Player', 48, 176),
-        inMap('actors/door', 'Door', 272, 176),
+    scenes: {
+      room1: sceneFile([
+        inScene('actors/player', 'Player', 48, 176),
+        inScene('actors/door', 'Door', 272, 176),
       ]),
       // The same Player, at the same doorway: arriving somewhere is being put
-      // where its entrance is, and a map is where that is written down.
-      room2: mapFile([
-        inMap('actors/player', 'Player', 48, 176),
-        inMap('actors/chest', 'Chest', 272, 176),
+      // where its entrance is, and a scene is where that is written down.
+      room2: sceneFile([
+        inScene('actors/player', 'Player', 48, 176),
+        inScene('actors/chest', 'Chest', 272, 176),
       ]),
     },
     rules: ['motion', 'arrows', 'collisions'],
@@ -5552,25 +5553,25 @@ const rooms: WorldScenario = {
   instructions: `
 ## A door to somewhere else
 
-Two rooms, in two files. **maps/room1.map** is the one you are in — a Player
-and a Door — and **maps/room2.map** is the other one, which nothing has ever
+Two rooms, in two files. **scenes/room1.scene** is the one you are in — a Player
+and a Door — and **scenes/room2.scene** is the other one, which nothing has ever
 loaded. Walk into the Door and nothing happens.
 
 Click the big box on the Main Screen. That is a **Viewport**
-called Game: a window onto the World, and the World holds one map at a time.
-Right now it holds room one. A room is a map, and going somewhere else is
+called Game: a window onto the World, and the World holds one scene at a time.
+Right now it holds room one. A room is a scene, and going somewhere else is
 **the World holding a different one**.
 
 ### What you do
 
 1. Add **when ⟨any Door⟩ starts touching**.
-2. In it, **load map ⟨room2⟩**. What the World held goes, and room two takes
+2. In it, **load scene ⟨room2⟩**. What the World held goes, and room two takes
    its place.
 3. Walk into the Door. The Chest is a room-two thing, so if you can see one you
    are somewhere else.
 
-Open **room2.map** and look at where the Player is. That is why you arrive at
-the doorway rather than wherever you happened to be standing: **a map says
+Open **room2.scene** and look at where the Player is. That is why you arrive at
+the doorway rather than wherever you happened to be standing: **a scene says
 where everything starts**, and the Player is one of the things in it.
 `.trim(),
 };
@@ -5951,7 +5952,7 @@ const neighbors: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('dot'), dotGrid()),
+        placeInScene(actorPath('dot'), dotGrid()),
         placedAt(actorPath('walker'), 'walker', 10, 160, {
           Can_Move: {velocity: {x: 1, y: 0}},
         }),
@@ -6026,7 +6027,7 @@ const turns: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('wall'), wallsRound()),
+        placeInScene(actorPath('wall'), wallsRound()),
         placedAt(actorPath('enemy'), 'enemy', 48, 240),
         placedAt(actorPath('player'), 'player', 80, 144),
       ],
@@ -6115,7 +6116,7 @@ const undo: WorldScenario = {
     screen: screenFile({
       name: 'My World',
       placed: [
-        placeInMap(actorPath('wall'), wallsRound()),
+        placeInScene(actorPath('wall'), wallsRound()),
         placedAt(actorPath('mark'), 'mark', 240, 176),
         placedAt(actorPath('crate'), 'crate', 144, 176),
         placedAt(actorPath('player'), 'player', 80, 176),
@@ -6207,7 +6208,7 @@ Nothing is wrong: the world has an edge, and nothing said what should happen
 there.
 
 There are two answers, and a game usually wants both — one per axis. **Stays
-in the Map** stops an actor at the edge. **Wraps at the Edges** brings it back
+in the Scene** stops an actor at the edge. **Wraps at the Edges** brings it back
 on the opposite side. Each comes as two traits, across and down, because which
 axis you want them on is the whole question.
 
@@ -6601,11 +6602,11 @@ already in it.
 };
 
 /**
- * A lesson OPENS ON ITS WORKSPACE. A world opens on its map
- * (specs/MAP_FIRST.md), and nearly every lesson's task is a block: "add
+ * A lesson OPENS ON ITS WORKSPACE. A world opens on its scene
+ * (specs/SCENE_FIRST.md), and nearly every lesson's task is a block: "add
  * **when ⟨…⟩**". A lesson that opened on a canvas its instructions never
  * mention would start a learner one click from their work and not say so.
- * The lessons that ARE about the map say `worldView: 'map'` in their own
+ * The lessons that ARE about the scene say `worldView: 'scene'` in their own
  * `levelData` (specs/CURRICULUM_PLAN.md).
  */
 const IN_THE_WORKSPACE: WorldScenario['levelData'] = {worldView: 'world'};
@@ -6640,7 +6641,7 @@ const written: Readonly<Record<TileId, WorldScenario>> = {
   'look/knob': knob,
   'place/position': position,
   'place/edges': edges,
-  'place/map': map,
+  'place/scene': scene,
   'place/camera': camera,
   'place/camera-feel': cameraFeel,
   'place/layers': layers,
@@ -6670,7 +6671,7 @@ const written: Readonly<Record<TileId, WorldScenario>> = {
   'story/screen': screenLesson,
   'story/watch': watchLesson,
   'story/form': form,
-  'story/scene': scene,
+  'story/scene': storyScene,
   'simulation/many': crowd,
   'simulation/steering': steering,
   'making/property': ruleProperty,
@@ -6704,10 +6705,10 @@ export const LESSONS: Readonly<Record<TileId, WorldScenario>> =
         id,
         {
           ...lesson,
-          // On the map, a lesson opens on its level; in the workspace, on
-          // the Main Screen's code (`MapEditor`).
+          // On the scene, a lesson opens on its level; in the workspace, on
+          // the Main Screen's code (`SceneEditor`).
           source:
-            levelData.worldView === 'map'
+            levelData.worldView === 'scene'
               ? opensOnTheLevel(lesson.source)
               : lesson.source,
           levelData,

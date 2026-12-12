@@ -11,7 +11,7 @@ export const levelScreen = (
   data: Record<string, unknown> = {},
 ): string =>
   JSON.stringify({
-    type: 'map',
+    type: 'scene',
     name: 'Main',
     actors: [],
     ...data,

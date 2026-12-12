@@ -8,7 +8,7 @@
 // ── URL params (set on an iframe `src`, never postMessage'd) ─────────────────
 
 /** The lab's origin, forwarded so the sandbox knows whom to trust. */
-import type {WorldMap} from '../engine/core/World';
+import type {WorldScene} from '../engine/core/World';
 
 import type {CheckResult, CheckRun} from './checks';
 
@@ -127,8 +127,8 @@ export interface LoadMessage {
   moduleUrl: string;
   /** Uploaded assets as `{fileName: dataURL}`, for the driver's textures. */
   assets?: Record<string, string>;
-  /** The project's maps by id, lent to the world as it is built (`projectMaps`). */
-  maps?: Record<string, WorldMap>;
+  /** The project's scenes by id, lent to the world as it is built (`projectScenes`). */
+  scenes?: Record<string, WorldScene>;
 }
 
 export interface StopMessage {
@@ -151,7 +151,7 @@ export interface ColorsMessage {
  * Render a static thumbnail for each actor a compiled "thumbnail manifest"
  * module lists (its default export is `{world, actors: [{type, builder}]}`). The
  * sandbox instantiates them and draws each one's current frame — the actor
- * picker in the map editor shows these. Reply: `ThumbnailsReadyMessage`.
+ * picker in the scene editor shows these. Reply: `ThumbnailsReadyMessage`.
  */
 export interface ThumbnailsMessage {
   type: typeof ToPreviewMessage.THUMBNAILS;
@@ -161,7 +161,7 @@ export interface ThumbnailsMessage {
    * Particular placements to draw, beyond one of each kind.
    *
    * A kind's picture is not a placement's: a Label placed three times says
-   * three different things, and drawing all of them from the kind is a map
+   * three different things, and drawing all of them from the kind is a scene
    * editor showing three identical smudges (specs/UI_ACTORS.md). These travel
    * as DATA rather than baked into the manifest module, because the module is
    * compiled and the overrides change on every keystroke in the inspector.
@@ -177,7 +177,7 @@ export interface ThumbnailsMessage {
 /** One placement to draw: what kind it is, and what it overrides. */
 export interface PlacementRequest {
   /** Content-derived, so two placements that differ in nothing are drawn once
-   *  and share the answer (`mapModel.placementKey`). */
+   *  and share the answer (`sceneModel.placementKey`). */
   key: string;
   type: string;
   properties: Record<string, Record<string, unknown>>;
@@ -228,8 +228,8 @@ export interface CheckMessage {
   moduleUrl: string;
   /** The uploaded images, as `load` sends them — a world may draw them. */
   assets?: Record<string, string>;
-  /** The maps, as `load` sends them. */
-  maps?: Record<string, WorldMap>;
+  /** The scenes, as `load` sends them. */
+  scenes?: Record<string, WorldScene>;
   run: CheckRun;
 }
 
@@ -297,16 +297,16 @@ export interface EngineErrorMessage {
 
 /** One editable property in an actor's schema (introspected in the sandbox). */
 export interface PropertySchema {
-  /** The declaring trait's id (the `.map` override key's first level). */
+  /** The declaring trait's id (the `.scene` override key's first level). */
   ownerId: string;
   propId: string;
   /** Localizable label. */
   name: string;
   /**
    * `actor` is a REFERENCE: the value stored is another placement's id, and
-   * `WorldBuilder.loadMap` resolves it once every entry exists. The inspector
-   * offers the map's own placements, which is the one list the sandbox cannot
-   * supply — it knows the actor kinds, not what a particular map holds.
+   * `WorldBuilder.loadScene` resolves it once every entry exists. The inspector
+   * offers the scene's own placements, which is the one list the sandbox cannot
+   * supply — it knows the actor kinds, not what a particular scene holds.
    *
    * `actors` is several of those, stored as an array of ids and resolved in
    * the same pass. Only a SETTABLE one appears: the read-only ones are what a
@@ -357,7 +357,7 @@ export type ActorSchema = TraitSchema[];
 /**
  * Rendered actor thumbnails (type → data URL) plus each type's editable property
  * schema (type → trait groups), both from one introspection pass in the sandbox.
- * The map editor's picker uses the thumbnails; its inspector uses the schemas.
+ * The scene editor's picker uses the thumbnails; its inspector uses the schemas.
  */
 export interface ThumbnailsReadyMessage {
   type: typeof FromPreviewMessage.THUMBNAILS;
@@ -369,7 +369,7 @@ export interface ThumbnailsReadyMessage {
    *
    * A drawing declares its canvas and that canvas is the actor's size — its
    * click box and its collision box are worked out from it (specs/DRAWING.md).
-   * The map editor drew every kind at one nominal tile, so a 64-by-8 bar came
+   * The scene editor drew every kind at one nominal tile, so a 64-by-8 bar came
    * out 32 by 4: the right shape at the wrong scale, a quarter of the width it
    * will have beside a 32-pixel player.
    *

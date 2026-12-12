@@ -27,14 +27,14 @@ import {filePath} from '../runtime/projectFiles';
  * disagree: which paths get an open button (`setOpenableModules` filters the project's
  * files by this) and which file the open button then opens (`fileIdForModule` tries
  * these suffixes in turn). They were separate lists, and `.actor` was added to
- * the first and not the second — so the open button appeared on `create ⟨Coin⟩ in map`
+ * the first and not the second — so the open button appeared on `create ⟨Coin⟩ in scene`
  * and clicking it did nothing at all.
  *
  * Ordered, because the first three follow the compiler's own resolution: a
  * module path is tried as `.rule`, then `.js`, then `.ts`, so the file the open button
  * opens is the file the project would compile.
- * `.actor` is a module with a namespace of its own. `.map` is last and is not
- * a module at all — a map is data a world names — but it has an editor, and
+ * `.actor` is a module with a namespace of its own. `.scene` is last and is not
+ * a module at all — a scene is data a world names — but it has an editor, and
  * the open button opens FILES. `.png` is the same: a picture `set sprite`
  * names, opened in the image editor (specs/SHELL_FINISH_PLAN.md, step 5).
  */
@@ -43,7 +43,7 @@ export const OPENABLE_EXTENSIONS = [
   'js',
   'ts',
   'actor',
-  'map',
+  'scene',
   'png',
 ] as const;
 
@@ -107,9 +107,9 @@ export function openModule(modulePath: string): void {
  * compiler's own resolution tries `.rule`, then `.js`, then `.ts`, and this
  * follows it so the file a block opens is the file the project would compile.
  *
- * `.map` is tried last and is not part of that resolution — a map is data a
+ * `.scene` is tried last and is not part of that resolution — a scene is data a
  * world names, not a module anything imports. It is here because the open button opens
- * FILES, and a map has an editor like the rest.
+ * FILES, and a scene has an editor like the rest.
  */
 export function fileIdForModule(
   source: MultiFileSource,

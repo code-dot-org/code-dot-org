@@ -1,8 +1,8 @@
 // What each file's thing calls itself, kept beside its id in the manifest.
 //
-// A map is listed by name, and `load map "Level Two"` finds one by name, so
+// A scene is listed by name, and `load scene "Level Two"` finds one by name, so
 // the names have to be known before any file is read; the lab means to read
-// a map only when the game loads it (specs/KIND_IDS_PLAN.md). So each file's
+// a scene only when the game loads it (specs/KIND_IDS_PLAN.md). So each file's
 // record carries a `title`, the name its contents declare, rewritten whenever
 // the contents change.
 
@@ -12,7 +12,7 @@ import {authoredName} from '../blockly/projectModules';
 import {resolveRuleContents} from '../rules/ruleReference';
 
 /** The kinds of file that declare a name. */
-const NAMED = /\.(actor|map|screen|rule|effect|style)$/;
+const NAMED = /\.(actor|scene|screen|rule|effect|style)$/;
 
 // By record: an edit makes a new one, so each is read once.
 const known = new WeakMap<ProjectFile, string | undefined>();

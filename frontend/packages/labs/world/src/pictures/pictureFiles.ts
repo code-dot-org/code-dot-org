@@ -1,4 +1,4 @@
-// What an actor, a map or a screen looks like, kept in the project
+// What an actor, a scene or a screen looks like, kept in the project
 // (specs/THUMBNAIL_CACHE_PLAN.md).
 //
 // A picture is a hidden file beside its owner, `player.picture` next to
@@ -23,9 +23,9 @@ export const isPicture = (file: Pick<ProjectFile, 'name'>): boolean =>
   file.name.endsWith(`.${PICTURE_EXTENSION}`);
 
 /** The kinds of file that have a picture. */
-const OWNER = /\.(actor|map|screen|world)$/;
+const OWNER = /\.(actor|scene|screen|world)$/;
 
-/** `main.map` → `main.picture`. */
+/** `main.scene` → `main.picture`. */
 export const pictureFileName = (ownerName: string): string =>
   `${ownerName.replace(/\.[^.]+$/, '')}.${PICTURE_EXTENSION}`;
 

@@ -22,7 +22,7 @@ interface Shim {
 }
 
 /**
- * The map. Each entry is a judgement about what an icon MEANS, so it belongs
+ * The scene. Each entry is a judgement about what an icon MEANS, so it belongs
  * beside a note about where it appears — a stand-in that is merely a picture
  * of something is worse than a box.
  */
@@ -53,7 +53,7 @@ export const FREE_ICON_SHIMS: Shim[] = [
     substitute: 'angles-right',
   },
   {
-    // `Enhance…` — the map inspector's, and the sparkles on `define actor`
+    // `Enhance…` — the scene inspector's, and the sparkles on `define actor`
     // (`blockly/extensions/enhanceButton`, which carries the same pair for the
     // glyph it draws in a block). Free has no bare sparkles at all: every
     // sparkle it ships is attached to a wand, a hand, or a spray can, and the

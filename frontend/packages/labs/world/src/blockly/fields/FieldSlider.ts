@@ -302,7 +302,7 @@ export class FieldSlider extends Blockly.FieldNumber {
   }
 
   /**
-   * Map a pointer position to a value.
+   * Scene a pointer position to a value.
    *
    * Measured off the track's own client rect, so workspace zoom and scroll are
    * already accounted for — converting through the workspace transform by hand

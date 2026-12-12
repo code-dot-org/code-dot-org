@@ -5,7 +5,7 @@
 // in it. It was removed because it never was a separate thing: every method on
 // it opened by reaching for the world it held, so it was a partial application
 // of world operations rather than an abstraction. What it really owned was the
-// actor-type registry that `loadMap` needs, which lives here now.
+// actor-type registry that `loadScene` needs, which lives here now.
 //
 // A builder is a DESCRIPTION, and the description is a call log. Everything a
 // World can be told after it exists is recorded here and replayed into one —
@@ -51,7 +51,7 @@ import type {
   WorldStorage,
 } from '../core/types';
 import type {Vector} from '../core/Vector';
-import {World, type WorldMap} from '../core/World';
+import {World, type WorldScene} from '../core/World';
 import {AnimationRule} from '../rules/animation';
 import {BoxedRule} from '../rules/boxed';
 import {ScrollingRule} from '../rules/scrolling';
@@ -72,7 +72,7 @@ const FOUNDATION_RULES: readonly Rule[] = [
   AnimationRule,
   ViewportRule,
   // …and a box, which every interface actor has and which a resize handle in
-  // the map editor must be able to ask about without knowing what it is
+  // the scene editor must be able to ask about without knowing what it is
   // looking at (specs/BOXES_PLAN.md).
   BoxedRule,
   // …and which theme an actor is painted out of, for the same reason: an
@@ -84,9 +84,9 @@ const FOUNDATION_RULES: readonly Rule[] = [
   ScrollingRule,
 ];
 
-// A Map — the data a level is — is the World's now, because loading one is
-// (`World.loadMap`). Re-exported because every caller here named it here.
-export type {WorldMap};
+// A Scene — the data a level is — is the World's now, because loading one is
+// (`World.loadScene`). Re-exported because every caller here named it here.
+export type {WorldScene};
 
 /** Any method name on World — what a recorded call may name. */
 type WorldOp = {
@@ -126,14 +126,16 @@ export class WorldBuilder {
   }
 
   /**
-   * The project's maps, and its screens' placements, by id, lent while a
+   * The project's scenes, and its screens' placements, by id, lent while a
    * learner's module is imported: they travel beside the bundle, not in it
-   * (specs/LAZY_MAPS_PLAN.md).
+   * (specs/LAZY_SCENES_PLAN.md).
    */
-  private static maps: Readonly<Record<string, WorldMap>> | undefined;
+  private static scenes: Readonly<Record<string, WorldScene>> | undefined;
 
-  static lendMaps(maps: Readonly<Record<string, WorldMap>> | undefined): void {
-    WorldBuilder.maps = maps;
+  static lendScenes(
+    scenes: Readonly<Record<string, WorldScene>> | undefined,
+  ): void {
+    WorldBuilder.scenes = scenes;
   }
 
   private readonly id: string;
@@ -144,12 +146,12 @@ export class WorldBuilder {
   // the World fills in the default layer either way.
   private readonly layers: LayerInit[] = [];
   private readonly types = new Map<string, ActorBuilder>();
-  /** The project's maps by path — see {@link defineMap}. */
-  private readonly maps = new Map<string, WorldMap>();
-  /** What each map is called, by key (`defineMap`). */
-  private readonly mapNames = new Map<string, string>();
-  /** The maps the World can be, as `nameMap` registered them. */
-  private readonly worldMaps = new Set<string>();
+  /** The project's scenes by path — see {@link defineScene}. */
+  private readonly scenes = new Map<string, WorldScene>();
+  /** What each scene is called, by key (`defineScene`). */
+  private readonly sceneNames = new Map<string, string>();
+  /** The scenes the World can be, as `nameScene` registered them. */
+  private readonly worldScenes = new Set<string>();
   /** State this WORLD carries, without a rule to carry it (specs/WORLD_STATE.md). */
   private readonly own: Array<Property<unknown>> = [];
   /**
@@ -191,7 +193,7 @@ export class WorldBuilder {
   /**
    * Refuse a declaration the actors already placed could not be given.
    *
-   * Blocks can be reordered in the workspace, so `use rule` below `load map` is
+   * Blocks can be reordered in the workspace, so `use rule` below `load scene` is
    * a mistake a learner can make by dragging.
    *
    * When the world exists but is EMPTY the declaration is still in time, and
@@ -207,7 +209,7 @@ export class WorldBuilder {
     if (this.built.actorCount() > 0) {
       throw new Error(
         `World '${this.id}': ${what} must come before the actors are placed ` +
-          `(move it above "load map" / "add actor").`,
+          `(move it above "load scene" / "add actor").`,
       );
     }
     // Empty: nothing has been built under the old laws, so start over. Anything
@@ -268,7 +270,7 @@ export class WorldBuilder {
   }
 
   /**
-   * Register an actor template under the name a Map refers to it by.
+   * Register an actor template under the name a Scene refers to it by.
    *
    * Declarative — it records a template rather than placing anything — so it
    * may come before or after the world is built.
@@ -368,7 +370,7 @@ export class WorldBuilder {
    *
    * Builds the world, because it hands back a value out of it rather than
    * telling it something — the same family as `camera`, `actors` and
-   * `mapBounds`. And it has to exist here at all because `world` in the Main
+   * `sceneBounds`. And it has to exist here at all because `world` in the Main
    * Screen's code IS this builder, including inside the event handlers written there:
    * `get score` in a click handler landed on the builder and threw
    * "world.get is not a function" (specs/WORLD_STATE.md).
@@ -382,9 +384,9 @@ export class WorldBuilder {
    *
    * Forwarded rather than deferred, like `get` and for the same reason: it
    * hands back a value out of the world instead of telling it something. And it
-   * has to be here at all because the Main Screen's code may ask — `load map`, then
+   * has to be here at all because the Main Screen's code may ask — `load scene`, then
    * "is anything solid where this door opens" — which is a question about the
-   * actors the map just placed.
+   * actors the scene just placed.
    */
   actorsNear(
     at: {x: number; y: number},
@@ -523,76 +525,76 @@ export class WorldBuilder {
   }
 
   /**
-   * The world's spaces, forwarded (specs/VIEWPORT_PLAN.md): a map registered by
-   * id, a map loaded into a Viewport or taken out of it, and the actor in
+   * The world's spaces, forwarded (specs/VIEWPORT_PLAN.md): a scene registered by
+   * id, a scene loaded into a Viewport or taken out of it, and the actor in
    * hand a generated loop keeps. All of them are said in handlers, where
    * `world` is the live World, and under `when this screen loads`, where it is
    * this.
    */
-  defineMap(key: string, map: WorldMap, name?: string): this {
-    map = this.lentScreen(key, map);
+  defineScene(key: string, scene: WorldScene, name?: string): this {
+    scene = this.lentScreen(key, scene);
     // Declarative, like `define`: recorded, and handed over with the
     // templates whenever the world is asked to load anything — so a world
-    // that registers its maps before it is built is not built early by it.
-    this.maps.set(key, map);
+    // that registers its scenes before it is built is not built early by it.
+    this.scenes.set(key, scene);
     if (name !== undefined) {
-      this.mapNames.set(key, name);
+      this.sceneNames.set(key, name);
     }
     if (this.built) {
-      this.built.defineMap(key, map, name, this.worldMaps.has(key));
+      this.built.defineScene(key, scene, name, this.worldScenes.has(key));
     }
     return this;
   }
 
   /**
-   * Register a map the host supplies (`lendMaps`) under its id, with what it
+   * Register a scene the host supplies (`lendScenes`) under its id, with what it
    * is called and the script its module compiled. One not supplied is an
-   * empty map, so it still loads.
+   * empty scene, so it still loads.
    */
-  nameMap(key: string, name: string, script?: WorldMap['script']): this {
-    const map = WorldBuilder.maps?.[key] ?? {actors: []};
-    this.worldMaps.add(key);
-    return this.defineMap(key, script ? {...map, script} : map, name);
+  nameScene(key: string, name: string, script?: WorldScene['script']): this {
+    const scene = WorldBuilder.scenes?.[key] ?? {actors: []};
+    this.worldScenes.add(key);
+    return this.defineScene(key, script ? {...scene, script} : scene, name);
   }
 
   /**
    * A screen with the placements the host lent under its id; as compiled,
-   * its placements are cut to what its code names (`projectMaps`). One not
+   * its placements are cut to what its code names (`projectScenes`). One not
    * lent is as compiled.
    */
-  lentScreen(key: string, map: WorldMap): WorldMap {
-    const lent = WorldBuilder.maps?.[key];
-    return lent ? {...map, actors: lent.actors} : map;
+  lentScreen(key: string, scene: WorldScene): WorldScene {
+    const lent = WorldBuilder.scenes?.[key];
+    return lent ? {...scene, actors: lent.actors} : scene;
   }
 
-  /** The World's map, replaced — the map a Main Screen says it starts with. */
-  loadWorldMap(map: WorldMap | string, layer?: string): Actor[] {
-    return this.readyWorld().loadWorldMap(map, layer);
+  /** The World's scene, replaced — the scene a Main Screen says it starts with. */
+  loadWorldScene(scene: WorldScene | string, layer?: string): Actor[] {
+    return this.readyWorld().loadWorldScene(scene, layer);
   }
 
-  /** See {@link World.loadNextWorldMap}. */
-  loadNextWorldMap(): boolean {
-    return this.readyWorld().loadNextWorldMap();
+  /** See {@link World.loadNextWorldScene}. */
+  loadNextWorldScene(): boolean {
+    return this.readyWorld().loadNextWorldScene();
   }
 
-  /** See {@link World.worldMapIs}. */
-  worldMapIs(named: string): boolean {
-    return this.readyWorld().worldMapIs(named);
+  /** See {@link World.worldSceneIs}. */
+  worldSceneIs(named: string): boolean {
+    return this.readyWorld().worldSceneIs(named);
   }
 
-  /** See {@link World.onLastWorldMap}. */
-  onLastWorldMap(): boolean {
-    return this.readyWorld().onLastWorldMap();
+  /** See {@link World.onLastWorldScene}. */
+  onLastWorldScene(): boolean {
+    return this.readyWorld().onLastWorldScene();
   }
 
-  /** See {@link World.reloadWorldMap}. */
-  reloadWorldMap(): boolean {
-    return this.readyWorld().reloadWorldMap();
+  /** See {@link World.reloadWorldScene}. */
+  reloadWorldScene(): boolean {
+    return this.readyWorld().reloadWorldScene();
   }
 
   /** The screen's own placements. See {@link World.loadScreen}. */
-  loadScreen(map: WorldMap, layer?: string): Actor[] {
-    return this.readyWorld().loadScreen(map, layer);
+  loadScreen(scene: WorldScene, layer?: string): Actor[] {
+    return this.readyWorld().loadScreen(scene, layer);
   }
 
   enter(subject: Actor | Camera): void {
@@ -763,22 +765,22 @@ export class WorldBuilder {
   }
 
   /**
-   * How big the world is. See {@link World.mapBounds}.
+   * How big the world is. See {@link World.sceneBounds}.
    *
    * Builds the world, because it hands back a value out of it rather than
    * telling it something — the same family as `camera` and `actors`. Read
-   * before any map is loaded it is one screen, which is the truth about a world
+   * before any scene is loaded it is one screen, which is the truth about a world
    * with nothing placed in it.
    */
-  mapBounds(): Vector {
-    return this.getWorld().mapBounds();
+  sceneBounds(): Vector {
+    return this.getWorld().sceneBounds();
   }
 
   /**
-   * Say how big the world is, in tiles. See {@link World.setMapSize}.
+   * Say how big the world is, in tiles. See {@link World.setSceneSize}.
    *
    * The SAME NAME the live World uses, deliberately: a world's size is as
-   * answerable while it runs as while it is described, so `set size of map`
+   * answerable while it runs as while it is described, so `set size of scene`
    * generates one call that works either side of the seam. A builder-only name
    * would have made the block throw the moment it appeared anywhere but a
    * screen's setup.
@@ -788,8 +790,8 @@ export class WorldBuilder {
    * A size declared once and then lost on the next rebuild would be a camera
    * that stopped moving for no reason a learner could see.
    */
-  setMapSize(columns: number, rows: number): this {
-    return this.defer('setMapSize', columns, rows);
+  setSceneSize(columns: number, rows: number): this {
+    return this.defer('setSceneSize', columns, rows);
   }
 
   /**
@@ -804,7 +806,7 @@ export class WorldBuilder {
     return this.defer('setViewSize', columns, rows);
   }
 
-  /** Somewhere in the map, at random. See {@link World.randomPlace}. */
+  /** Somewhere in the scene, at random. See {@link World.randomPlace}. */
   randomPlace(): Vector {
     return this.getWorld().randomPlace();
   }
@@ -831,7 +833,7 @@ export class WorldBuilder {
    *
    * Builds the world for the reason `camera` does. Read before anything is
    * placed this is empty, which is the truth rather than an error: `first actor
-   * of type ⟨Player⟩` above `load map` finds none because at that point there
+   * of type ⟨Player⟩` above `load scene` finds none because at that point there
    * are none.
    */
   get actors(): World['actors'] {
@@ -908,16 +910,16 @@ export class WorldBuilder {
   }
 
   /**
-   * Place the actors a Map describes. See {@link World.loadMap}.
+   * Place the actors a Scene describes. See {@link World.loadScene}.
    *
    * Named as the World names it, because one block calls whichever object it
-   * lands on: `load map` means the same under `when this screen loads` and in a
+   * lands on: `load scene` means the same under `when this screen loads` and in a
    * handler. What this adds is the REGISTRY — a builder's
    * `define` records templates before there is a world to record them in, so
    * they are handed over here, on the way past.
    */
-  loadMap(map: WorldMap, layer?: string): Actor[] {
-    return this.readyWorld().loadMap(map, layer);
+  loadScene(scene: WorldScene, layer?: string): Actor[] {
+    return this.readyWorld().loadScene(scene, layer);
   }
 
   /** Hear an actor's event through a subject. See {@link World.onSubject}. */
@@ -940,7 +942,7 @@ export class WorldBuilder {
   }
 
   /**
-   * The world, with every template and map this builder was told about
+   * The world, with every template and scene this builder was told about
    * handed over — what any load needs first.
    */
   private readyWorld(): World {
@@ -948,12 +950,12 @@ export class WorldBuilder {
     for (const [type, builder] of this.types) {
       world.define(type, builder);
     }
-    for (const [key, map] of this.maps) {
-      world.defineMap(
+    for (const [key, scene] of this.scenes) {
+      world.defineScene(
         key,
-        map,
-        this.mapNames.get(key),
-        this.worldMaps.has(key),
+        scene,
+        this.sceneNames.get(key),
+        this.worldScenes.has(key),
       );
     }
     return world;
@@ -1052,26 +1054,26 @@ export class WorldBuilder {
     if (WorldBuilder.storage) {
       world.useStorage(WorldBuilder.storage);
     }
-    // What was recorded before it existed — every template, every map — so a
-    // Viewport placed under `when this screen loads` finds its map registered
-    // on the first tick (`World.showHeldMap`).
+    // What was recorded before it existed — every template, every scene — so a
+    // Viewport placed under `when this screen loads` finds its scene registered
+    // on the first tick (`World.showHeldScene`).
     //
     // BEFORE THE LOG, which is the whole of why this is here rather than
     // around the call that builds the world. A deferred call may NEED one of
     // them: `show screen ⟨screens/home⟩` in a world's body shows a screen by
     // path, and `add actor ⟨Coin⟩` needs the template. Replayed
     // against a world that has not been told, each one quietly does nothing —
-    // no throw, no empty map, just a screen that never appears. That is how
+    // no throw, no empty scene, just a screen that never appears. That is how
     // the Notes fixture opened on a blank world (specs/APPS.md).
     for (const [type, builder] of this.types) {
       world.define(type, builder);
     }
-    for (const [key, map] of this.maps) {
-      world.defineMap(
+    for (const [key, scene] of this.scenes) {
+      world.defineScene(
         key,
-        map,
-        this.mapNames.get(key),
-        this.worldMaps.has(key),
+        scene,
+        this.sceneNames.get(key),
+        this.worldScenes.has(key),
       );
     }
     for (const call of this.log) {

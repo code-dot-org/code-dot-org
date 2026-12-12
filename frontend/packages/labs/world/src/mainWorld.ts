@@ -1,12 +1,12 @@
 // Where a project's game lives.
 //
 // A project's game is its Main Screen — the game or app's general state — and
-// maps for its levels, screens and dialogs (specs/SCREEN_MAP_PLAN.md). That
+// scenes for its levels, screens and dialogs (specs/SCREEN_SCENE_PLAN.md). That
 // decision has a consequence worth one constant: the Main Screen's module
 // path is known ahead of time, so a file written before the project exists
 // can refer to it.
 //
-// Which is what a stock map needs. A map raises the game's events, and an
+// Which is what a stock scene needs. A scene raises the game's events, and an
 // `emit` block's type is minted from the module the event is DECLARED in
 // (`memberKey`) — so the Pause Menu's Quit button says
 // `world_emit_ScreensMain_QuitEvent`, and it can say that in a shipped file
@@ -15,7 +15,7 @@
 // A leaf on purpose: `constants.ts` would be the natural home and it imports
 // every stock actor, which would make a cycle out of a string.
 
-/** The Main Screen's module path: the game (specs/SCREEN_MAP_PLAN.md). */
+/** The Main Screen's module path: the game (specs/SCREEN_SCENE_PLAN.md). */
 export const MAIN_SCREEN_PATH = 'screens/main';
 
 /** The file a project's game is compiled from: its Main Screen. */

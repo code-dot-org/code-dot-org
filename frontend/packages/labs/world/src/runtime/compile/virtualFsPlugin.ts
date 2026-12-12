@@ -18,7 +18,7 @@ const EXT_ORDER = [
   '.ts',
   '.js',
   '.json',
-  '.map',
+  '.scene',
   '.effect',
   '.style',
   '.rule',
@@ -85,10 +85,10 @@ function loaderFor(path: string): Loader {
     path.endsWith('.style')
   ) {
     // An `.effect` (a shader graph) is raw JSON on disk, imported like
-    // `.json`, by an `add effect` block. A `.map` is
+    // `.json`, by an `add effect` block. A `.scene` is
     // JSON on disk too, and used to be one of these; it carries workspaces
     // now and is generated into a module before the bundler sees it
-    // (specs/MAP_FIRST.md), so it falls through to `js` with the rest.
+    // (specs/SCENE_FIRST.md), so it falls through to `js` with the rest.
     //
     // An `.effect` travels through the bundle as DATA, not as generated code:
     // it is compiled to GLSL in the preview surface, where Phaser is, so the
@@ -102,13 +102,13 @@ function loaderFor(path: string): Loader {
 }
 
 /**
- * @param getFiles - returns the current project map (path -> source). Read lazily
+ * @param getFiles - returns the current project scene (path -> source). Read lazily
  *   so a warm esbuild context sees each rebuild's latest sources.
  * @param externals - specifier -> replacement URL. `world-lab` / `phaser` are
  *   rewritten to their self-hosted absolute URLs (e.g. `/vendor/world-lab.mjs`)
  *   rather than left as bare specifiers, so the compiled module imports them
- *   directly under the preview's `script-src 'self'` — no import map needed
- *   (an inline import map would itself be blocked by that CSP).
+ *   directly under the preview's `script-src 'self'` — no import scene needed
+ *   (an inline import scene would itself be blocked by that CSP).
  */
 export function virtualFsPlugin(
   getFiles: () => ReadonlyMap<string, string>,

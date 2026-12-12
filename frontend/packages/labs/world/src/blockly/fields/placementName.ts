@@ -2,7 +2,7 @@
 //
 // A text field rather than a dropdown, so a long screen's ids are found by
 // typing rather than by scrolling. While it is edited the input carries a
-// native `<datalist>` of the ids of the screen or map the code belongs to
+// native `<datalist>` of the ids of the screen or scene the code belongs to
 // (`moduleOptions.setCurrentPlacements`), which the browser offers as the
 // learner types and a screen reader reads as a combobox. When editing ends the
 // text completes to an id: itself, the one it spells in other case, or the

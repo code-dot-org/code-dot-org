@@ -44,9 +44,9 @@ import type {Vector} from './Vector';
  */
 const CELL = 64;
 
-/** One bucket's key, packed so the map is keyed by a number rather than a string. */
+/** One bucket's key, packed so the scene is keyed by a number rather than a string. */
 const keyOf = (column: number, row: number): number =>
-  // A row is offset into the top half of a 32-bit pair; the map is sparse, so
+  // A row is offset into the top half of a 32-bit pair; the scene is sparse, so
   // this only has to be collision-free over the range a world spans.
   ((row & 0xffff) << 16) | (column & 0xffff);
 

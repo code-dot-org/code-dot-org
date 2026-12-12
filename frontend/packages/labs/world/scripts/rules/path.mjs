@@ -16,7 +16,7 @@ import {
   forEachPlace,
   listHolds,
   makeList,
-  mapSize,
+  sceneSize,
   moduleFor,
   n,
   no,
@@ -115,7 +115,7 @@ const rethink = finder.number('think every', 0.5);
  *
  * A bound and not a preference: there is no `while` in the language, so the
  * flood is a `repeat`, and this is the number it repeats. Twelve squares is a
- * room and a bit; a hundred is most of a map and most of a frame.
+ * room and a bit; a hundred is most of a scene and most of a frame.
  */
 const reach = finder.number('how far to look', 12);
 /**
@@ -142,17 +142,17 @@ const normalised = v =>
  *
  * Without it the flood spreads over the edge and comes back round the outside,
  * which is a way that exists only in the arithmetic: the walker set off upward,
- * left the map, and stood there.
+ * left the scene, and stood there.
  */
-const insideMap = place =>
+const insideScene = place =>
   both(
     both(
       atLeast(axisOf('x', place), n(0)),
-      atMost(axisOf('x', place), axisOf('x', mapSize())),
+      atMost(axisOf('x', place), axisOf('x', sceneSize())),
     ),
     both(
       atLeast(axisOf('y', place), n(0)),
-      atMost(axisOf('y', place), axisOf('y', mapSize())),
+      atMost(axisOf('y', place), axisOf('y', sceneSize())),
     ),
   );
 
@@ -262,7 +262,7 @@ finder.step('think', 'decide', [
                         [
                           both(
                             not(listHolds(seen.get(), square.get())),
-                            insideMap(square.get()),
+                            insideScene(square.get()),
                           ),
                           [
                             addToList(square.get(), seen),

@@ -136,7 +136,7 @@ mechanisms — `bounciness` scaling and reflecting the normal component,
    and every actor is seeded from it — sharing it would make one actor's
    contacts every actor's), and never in the hot-reload baseline (an actor holds
    the world, so stringifying one throws, and a set worked out this tick is
-   scratch). It is also kept out of the map editor's property panel: there is no
+   scratch). It is also kept out of the scene editor's property panel: there is no
    field that would edit one.
 
 2. **`Contacts`.** ✅ Everything that MEASURES moved: the `Can Collide` trait

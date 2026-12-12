@@ -12,7 +12,7 @@
 // THE SLOT IS THE LOCAL VALUE. There is no second property for "local
 // position": the store an actor already has for `position` holds the local
 // one, and for a root the local and the world are the same number. That is
-// what keeps a map file honest without a new field — a placement's stored
+// what keeps a scene file honest without a new field — a placement's stored
 // position is its local one when it has a parent — and it is why the
 // derivation lives in `Actor.get` and `Actor.set` rather than in a rule: the
 // property is the same property, read through the parent.

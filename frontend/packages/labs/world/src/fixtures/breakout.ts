@@ -13,7 +13,7 @@
 //                 body that hits one comes off it.
 //   the bricks    "Can Be Collected", so hitting one takes it out of the world
 //                 and puts it in the ball's `collected`, which is the score.
-//   losing        `when ⟨Ball⟩ leaves the map`. The map is walled on three
+//   losing        `when ⟨Ball⟩ leaves the scene`. The scene is walled on three
 //                 sides and open at the bottom, so the only way out is past the
 //                 paddle. The ball goes back to the middle, at rest, and waits
 //                 to be served again.
@@ -27,10 +27,10 @@
 // plank of turf is a platform, which is what a paddle is, and the two things
 // that were both floor tiles are no longer the same picture.
 //
-// NOT "Stays in the Map", though a paddle is the example that rule was written
+// NOT "Stays in the Scene", though a paddle is the example that rule was written
 // for. A room made of solid walls already bounds everything in it, and it binds
 // FIRST: Solid Bodies stops the paddle at the wall's inner face, which is a
-// wall's width inside the map's edge, so the clamp never has anything to do.
+// wall's width inside the scene's edge, so the clamp never has anything to do.
 // The walls have to stay — they are what the ball bounces off, and nothing
 // bounces off a boundary — so the redundant one is the clamp.
 //
@@ -82,9 +82,9 @@ export const BRICK_ROWS = [1, 2];
 export const SIDE_ROWS = [1, 2, 3, 4, 5, 6, 7, 8];
 export const ALL_COLUMNS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-const BREAKOUT_MAP = JSON.stringify(
+const BREAKOUT_SCENE = JSON.stringify(
   {
-    type: 'map',
+    type: 'scene',
     size: {width: 10, height: 10},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
     actors: [
@@ -145,7 +145,7 @@ export const setNumber = (type: string, value: number) => ({
  * quitting means — here, start the level over, which is loading it into the
  * World again: what the World held goes, and the screens are not touched.
  * The menu is the project's `screens/pauseMenu.screen`, imported with the
- * kinds it places (`maps/importStockMap`), and a project may open it in the
+ * kinds it places (`scenes/importStockScene`), and a project may open it in the
  * editor and move things or change what its buttons do.
  */
 export const pauseHandlers = (level: string) => {
@@ -181,7 +181,7 @@ export const pauseHandlers = (level: string) => {
     // The menu's Resume goes back itself; Quit is the game's to
     // answer, and here it starts the level over. `quit` is the Main Screen's
     // event — declared in its data below and raised by the menu, which says
-    // it raises it and declares nothing (specs/MAP_EVENTS_PLAN.md).
+    // it raises it and declares nothing (specs/SCENE_EVENTS_PLAN.md).
     {
       type: hearWorldEvent('quit', MAIN_SCREEN_PATH),
       x: 20,
@@ -190,9 +190,11 @@ export const pauseHandlers = (level: string) => {
         block: stack([
           {type: 'world_resume_game'},
           {
-            type: 'world_load_map',
+            type: 'world_load_scene',
             inputs: {
-              MAP: {shadow: {type: 'world_map_name', fields: {MAP: level}}},
+              SCENE: {
+                shadow: {type: 'world_scene_name', fields: {SCENE: level}},
+              },
             },
           },
         ]),
@@ -337,7 +339,7 @@ const PADDLE_ACTOR = actorDocument({
     },
     // A tile, stretched: 64 wide and 16 tall. What it collides as, too
     // — `intrinsic size` times scale is one notion of how big an actor
-    // is, shared by Collisions and "Stays in the Map".
+    // is, shared by Collisions and "Stays in the Scene".
     {
       setter: 'world_set_Space_ScaleProperty',
       type: 'vector',
@@ -386,7 +388,7 @@ const BALL_ACTOR = actorDocument({
       },
     },
     // Losing. The room is open at the bottom and nowhere else.
-    {type: 'world_on_Space_LeftMapEvent', next: {block: lostBall()}},
+    {type: 'world_on_Space_LeftSceneEvent', next: {block: lostBall()}},
   ],
 });
 
@@ -395,18 +397,18 @@ const SCREEN = ALL_COLUMNS.length * TILE_SIZE;
 
 /**
  * The Main Screen: the window the level is played in, and the game's own
- * code, which serves the ball and pauses (specs/SCREEN_MAP_PLAN.md). The
- * level is `maps/main.map`, which the World starts with; starting it over is
+ * code, which serves the ball and pauses (specs/SCREEN_SCENE_PLAN.md). The
+ * level is `scenes/main.scene`, which the World starts with; starting it over is
  * loading it again (specs/ONE_WORLD_PLAN.md).
  */
 const BREAKOUT_SCREEN = JSON.stringify({
-  type: 'map',
+  type: 'scene',
   name: 'Breakout',
   size: {width: ALL_COLUMNS.length, height: ALL_COLUMNS.length},
   tile: {width: TILE_SIZE, height: TILE_SIZE},
-  worldMap: 'maps/main',
+  worldScene: 'scenes/main',
   // The one word the pause menu says back. The import adds it when a
-  // learner adds the menu themselves (`maps/declareEvents`); here the
+  // learner adds the menu themselves (`scenes/declareEvents`); here the
   // fixture ships with it.
   events: [{name: 'quit'}],
   // The Viewport docked to the whole screen (specs/DOCKING_PLAN.md).
@@ -414,7 +416,7 @@ const BREAKOUT_SCREEN = JSON.stringify({
   blocks: {
     blocks: {
       languageVersion: 0,
-      blocks: [serveHandler('actors/ball'), ...pauseHandlers('maps/main')],
+      blocks: [serveHandler('actors/ball'), ...pauseHandlers('scenes/main')],
     },
   },
   actors: [
@@ -445,7 +447,7 @@ export const BREAKOUT_SUPPORT_FILES: ProjectSpec['files'] = {
     contents: referenceToStock('input'),
     folderId: 'rules',
   },
-  // The Viewport's own: a camera that follows and stays in the map, and the
+  // The Viewport's own: a camera that follows and stays in the scene, and the
   // Camera rule both build on (specs/SPACE_CAMERAS_PLAN.md, "simplifying").
   cameraRuleFile: {
     name: 'camera.rule',
@@ -505,7 +507,7 @@ export const BREAKOUT_SPEC: ProjectSpec = {
     'actors',
     'sprites',
     'backgrounds',
-    'maps',
+    'scenes',
     'effects',
   ],
   files: {
@@ -541,11 +543,11 @@ export const BREAKOUT_SPEC: ProjectSpec = {
       contents: WALL_ACTOR,
       folderId: 'actors',
     },
-    breakoutMap: {
-      name: 'main.map',
-      language: 'map',
-      contents: BREAKOUT_MAP,
-      folderId: 'maps',
+    breakoutScene: {
+      name: 'main.scene',
+      language: 'scene',
+      contents: BREAKOUT_SCENE,
+      folderId: 'scenes',
     },
     ...BREAKOUT_SUPPORT_FILES,
   },

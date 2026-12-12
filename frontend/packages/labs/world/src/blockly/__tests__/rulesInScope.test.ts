@@ -182,7 +182,7 @@ describe('a rule', () => {
   it('does not keep a rule for a block that belongs to nobody', () => {
     // `if`, `set position`, a variable getter — in no rule category, so no
     // rule is kept alive by one. Without this the closure would be seeded by
-    // whatever the owner map happened not to know about.
+    // whatever the owner scene happened not to know about.
     const plain = ruleFile(
       {type: 'world_rule', fields: {NAME: 'Climbing'}},
       {type: 'controls_if'},

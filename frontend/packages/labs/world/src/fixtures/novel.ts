@@ -268,7 +268,7 @@ const MAIN = screenFile({
 });
 
 const SPEC: ProjectSpec = {
-  folders: ['screens', 'maps', 'actors', 'rules', 'sprites'],
+  folders: ['screens', 'scenes', 'actors', 'rules', 'sprites'],
   files: {
     main: {
       name: 'main.screen',
@@ -279,10 +279,10 @@ const SPEC: ProjectSpec = {
       open: true,
     },
     level: {
-      name: 'main.map',
-      language: 'map',
-      contents: MAIN.map,
-      folderId: 'maps',
+      name: 'main.scene',
+      language: 'scene',
+      contents: MAIN.scene,
+      folderId: 'scenes',
       open: true,
     },
     // The Label the Speech Box ACTS LIKE. `acts like` names a module path, and

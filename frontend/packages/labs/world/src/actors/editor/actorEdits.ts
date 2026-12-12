@@ -31,8 +31,8 @@ import {
   type Ease,
   type Timeline,
 } from '../../engine/core/keyframes';
-import {parseVectorText, vectorText} from '../../mapEditor/worldProperties';
 import {STOCK_RULES} from '../../rules/stock';
+import {parseVectorText, vectorText} from '../../sceneEditor/worldProperties';
 import type {
   ActorData,
   ActorEffect,
@@ -537,7 +537,7 @@ export interface SettingRange {
 }
 
 /**
- * Whatever holds a list of effects: an actor's data, or a placement in a map
+ * Whatever holds a list of effects: an actor's data, or a placement in a scene
  * or screen. The edits below are the same for each.
  */
 export type HasEffects = {effects?: ActorEffect[]};
@@ -600,7 +600,7 @@ export const switchEffect = <D extends HasEffects>(
     ),
   );
 
-/** The data with a map's effect on its background alone, or the world. */
+/** The data with a scene's effect on its background alone, or the world. */
 export const placeEffect = <D extends HasEffects>(
   data: D,
   effect: string,

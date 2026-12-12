@@ -1,7 +1,7 @@
 // Whose event a handler is (specs/EVENTS.md, "Whose event").
 //
 // An actor's event block says whose event it hears in words, not in a socket.
-// In an actor file, and in the code one placed actor carries on a map, it is
+// In an actor file, and in the code one placed actor carries on a scene, it is
 // always the actor the code is about: `when this actor starts falling`, and
 // nothing else. A handler about another actor, kept in this one's code, is a
 // handler a reader of that actor's code never finds (specs/ACTOR_SUBJECT_PLAN.md).

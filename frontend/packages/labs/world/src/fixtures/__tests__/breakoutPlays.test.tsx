@@ -1,8 +1,8 @@
 // Breakout, compiled and run: its level is played inside a Viewport on the
-// main map, and starting over is loading the level into that Viewport again
+// main scene, and starting over is loading the level into that Viewport again
 // (specs/RETIREMENTS_PLAN.md). The first whole game run inside a space, so
 // what is pinned here is what a space has to get right for one: the level's
-// actors are the space's, the rules that read the map's size read the
+// actors are the space's, the rules that read the scene's size read the
 // level's, and a restart replaces the level and nothing else.
 
 import {describe, expect, it} from 'vitest';
@@ -52,7 +52,7 @@ describe('breakout, in a Viewport', () => {
     expect(panel).toHaveLength(1);
 
     // BY NAME, which is how the menu's Quit button says it: `quit` is the
-    // Main Screen's event (specs/MAP_EVENTS_PLAN.md).
+    // Main Screen's event (specs/SCENE_EVENTS_PLAN.md).
     world.emitNamed('quit');
     world.tick(16);
     world.tick(16);

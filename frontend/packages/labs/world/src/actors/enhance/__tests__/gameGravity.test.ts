@@ -5,13 +5,13 @@ import {describe, expect, it} from 'vitest';
 
 import {COLLECTOR_SOURCE} from '../../../fixtures/collector';
 import {EMPTY_APP_PROJECT} from '../../../fixtures/scenarios';
+import {ruleDataOf} from '../../../rules/ruleEdits';
 import {
   starterVerbsFor,
   withoutStarterVerb,
   withStarterVerb,
   withStarterVerbSet,
-} from '../../../mapEditor/starterVerbs';
-import {ruleDataOf} from '../../../rules/ruleEdits';
+} from '../../../sceneEditor/starterVerbs';
 import {screenAt} from '../screenPatch';
 
 const GAME = {kind: 'game' as const, path: 'screens/main', name: 'The game'};

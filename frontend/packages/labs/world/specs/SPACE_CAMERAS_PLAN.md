@@ -14,18 +14,18 @@ list of cameras on a placement, camera ids, `shows through` and the blocks
 that name a camera are gone, and code reaches a Viewport's camera through
 `camera of ⟨Viewport⟩`. A kind no longer elects camera traits for the camera
 of a Viewport it is. What stands is the claim this plan was for: a
-Viewport's camera elects `Follows`, `Eases` and `Confined to the Map` as any
+Viewport's camera elects `Follows`, `Eases` and `Confined to the Scene` as any
 camera does, and the camera rules aim it.
 
 ONE REFINEMENT THE BUILD FORCED, in step 6. `settleSpace` did three jobs, not
-one: it followed what the map named, it positioned the camera from the
+one: it followed what the scene named, it positioned the camera from the
 Viewport's `scroll`, and it clamped. Only the first was the duplicate. The
 scroll stays — a scroll view is the Viewport deciding about the scene it shows,
 and `ViewportScrollProperty` promises a reading of where it actually stopped, so
 that path still clamps. What decides between them is whether the camera elects
 anything: a camera with traits is the rules' to aim and the engine leaves it
 alone, a camera with none is the Viewport's to scroll. Which also means a
-trait-aimed camera is confined by `Confined to the Map` or by nothing at all,
+trait-aimed camera is confined by `Confined to the Scene` or by nothing at all,
 exactly as the world's cameras have always been. specs/VIEWPORT_PLAN.md left one
 question open with a single line — "the Viewport's camera is the engine's, not
 the camera rules'" — and this is what answering it would take. The line was
@@ -39,12 +39,12 @@ Following a subject is implemented twice.
 A world's camera follows through the rules. `Camera Follow` declares a trait
 `Follows` holding `actor to follow` and `look offset`, with one step in the
 `aim` phase that puts the goal where the followed actor is. Around it,
-`Camera Ease`, `Camera Deadzone` and `Camera Confined to the Map` each add a
+`Camera Ease`, `Camera Deadzone` and `Camera Confined to the Scene` each add a
 step in a named phase, and they compose: adding easing later changes nothing in
 the follow rule. All of it is authored in blocks a learner can open.
 
 A Viewport's camera follows through `World.settleSpace`. It reads
-`camera.follows` off the map document — a placement id, matched as
+`camera.follows` off the scene document — a placement id, matched as
 `actor.id === follows || actor.id.startsWith(follows + '#')` — and clamps the
 result into the space's bounds with arithmetic written out by hand. That clamp
 is `Camera Confined`'s step, said a second time in TypeScript, and the two will
@@ -54,29 +54,29 @@ So a Viewport's camera cannot ease, cannot have a deadzone, cannot have a look
 offset, and cannot be aimed by a block. It can only do the one thing the engine
 hard-codes.
 
-## The mistake underneath it: a map does not own logic
+## The mistake underneath it: a scene does not own logic
 
 The duplication above is the symptom. The cause is that `camera.follows` is on
-the MAP at all, and the lab has already settled that question in a neighbouring
+the SCENE at all, and the lab has already settled that question in a neighbouring
 domain.
 
-specs/MAP_EVENTS_PLAN.md inverted events for three reasons, and the first is
-this one exactly: "A hundred level maps mint a hundred different `complete`
+specs/SCENE_EVENTS_PLAN.md inverted events for three reasons, and the first is
+this one exactly: "A hundred level scenes mint a hundred different `complete`
 events. This is the one that matters, and it is not about tidiness." Its
-conclusion generalises past events — a map is "a thing that USES a vocabulary
+conclusion generalises past events — a scene is "a thing that USES a vocabulary
 declared elsewhere", which places kinds it did not declare and raises events it
-did not mint. A map is data. It does not own the program's logic.
+did not mint. A scene is data. It does not own the program's logic.
 
 A camera is logic. Where the view looks, how hard it chases, how far it leads
 and what it refuses to leave are decisions about how the game is PLAYED, and a
-hundred level maps should no more each configure a camera than they should each
-declare a `complete`. Today they must: `camera.follows` is a per-map field, so a
+hundred level scenes should no more each configure a camera than they should each
+declare a `complete`. Today they must: `camera.follows` is a per-scene field, so a
 hundred-level game is a hundred places to say "follow the player", and changing
 that decision is a hundred edits.
 
 The reason given for putting it there was circular besides. The value is a
-placement id, and placement ids are local to a map, so the reference had to live
-in the map that owned them — but it is an id BECAUSE it was put on the map.
+placement id, and placement ids are local to a scene, so the reference had to live
+in the scene that owned them — but it is an id BECAUSE it was put on the scene.
 `Camera Follow` never had the problem: `actor to follow` holds an actor, and an
 actor reference cannot dangle the way a name can.
 
@@ -100,11 +100,11 @@ Most of this is subtraction, because the pieces exist:
   write and has to do something reasonable". Selecting a kind and following the
   first of it needs no engine work.
 - **The editor already knows the project's actor kinds.** The placement
-  inspector's own comment draws the line: a map's placements are "the one thing
+  inspector's own comment draws the line: a scene's placements are "the one thing
   the sandbox cannot supply: it introspects actor KINDS". Kinds are the easy
   direction.
-- **Nothing depends on `camera.follows`.** No fixture and no stock map sets it.
-  It exists in `World.ts`, `mapModel.ts`, `MapStage.tsx` and their tests, so it
+- **Nothing depends on `camera.follows`.** No fixture and no stock scene sets it.
+  It exists in `World.ts`, `sceneModel.ts`, `SceneStage.tsx` and their tests, so it
   comes out by deletion with no content to migrate.
 
 ## The shape of the answer
@@ -114,15 +114,15 @@ Most of this is subtraction, because the pieces exist:
   unusual about the world is only that it owns its cameras directly, with no
   placement standing for it. Say it once in the world and every level it loads
   is framed that way.
-- **A map has no camera.** It is data: it says where things are, and nothing
+- **A scene has no camera.** It is data: it says where things are, and nothing
   about how the view behaves. This is the field that comes out.
 
-  A VIEWPORT PLACED ON A MAP IS NOT AN EXCEPTION, though it looks like one: its
-  cameras are stored with the placement, so a map can end up carrying camera
-  data. The distinction that matters is which way the camera points. A map
+  A VIEWPORT PLACED ON A SCENE IS NOT AN EXCEPTION, though it looks like one: its
+  cameras are stored with the placement, so a scene can end up carrying camera
+  data. The distinction that matters is which way the camera points. A scene
   saying how the view onto ITSELF behaves is a level dictating play, and that is
   what comes out; a Viewport is the viewer and not the viewed, and what it holds
-  is about the scene it shows, not about the map it sits on.
+  is about the scene it shows, not about the scene it sits on.
 
 - **Cameras are not shared between spaces**, and cannot be. A position belongs
   to a space — "the only thing between two spaces is nothing at all"
@@ -156,7 +156,7 @@ So: **top left, uniformly, and already true.** No visible change, and the look a
 `fixtures/jetpack` and `fixtures/meteors` the draft asked for is unnecessary —
 nothing moved.
 
-**Fitting the map to the view is NOT proposed here**, though it is the other
+**Fitting the scene to the view is NOT proposed here**, though it is the other
 sensible default, because it needs zoom — which specs/VIEWPORT_PLAN.md lists as
 not built and waiting on "the engine's cameras having any". Top left costs
 nothing and fit drags zoom in with it, so fit waits for zoom and is a
@@ -175,16 +175,16 @@ So a camera stays the thing it already is: an object with its own trait set and
 its own property values, owned by a space. What is new is that a Viewport's are
 authored and listed somewhere, and that something says which one takes the view.
 
-**The editor surface is the map editor, beside the layers.** A map's layers are
+**The editor surface is the scene editor, beside the layers.** A scene's layers are
 already a strip of them with add, remove, reorder and select, and an inspector
-for the selected one (`mapEditor/LayerPanel`, `LayerInspector`,
+for the selected one (`sceneEditor/LayerPanel`, `LayerInspector`,
 specs/LAYERS_PLAN.md). Cameras are the same shape of thing — a short list
 belonging to what is being edited, each with properties — so they get the same
 treatment:
 
-- On a world's main map, the strip lists the WORLD's cameras.
+- On a world's main scene, the strip lists the WORLD's cameras.
 - With a Viewport placement selected, it lists that Viewport's.
-- On a level `.map`, there is no strip, because a map has no cameras. That
+- On a level `.scene`, there is no strip, because a scene has no cameras. That
   absence is the plan's point made visible.
 
 A camera's inspector is then the Enhance row and a field per property of every
@@ -200,7 +200,7 @@ after it — and two of the four were ceremony. Every space already has a `main`
 camera; the ceremony existed only because nothing but a `define camera` could
 give a camera a trait.
 
-**A kind that `Shows a Map` may elect camera traits, and they go to its own
+**A kind that `Shows a Scene` may elect camera traits, and they go to its own
 main camera.** The palette offers the camera traits to a `use trait` under a
 `define actor` whose rows elect `Viewport#ViewportTrait` (`traitOptions`,
 read off the rows since that is where it is said), and nowhere else — a Label
@@ -216,16 +216,16 @@ steps run, so a target set this frame is aimed at this frame; only the traits
 the kind elected directly, since a dependency's properties (`Aimed`'s goal)
 are the camera's own working state.
 
-**The stock Viewport elects `Follows` and `Confined to the Map`.** `Follows`
+**The stock Viewport elects `Follows` and `Confined to the Scene`.** `Follows`
 with no target does nothing — its step is guarded on there being one — so a
 Viewport told nothing is the Viewport it was, and one given an `actor to
 follow` in its inspector follows it with no blocks at all. `define camera ⟨…⟩
 for ⟨…⟩` stays for a second framing, which is what it was always for.
 
-**What this does not reach.** The inspector's actor picker offers this map's
+**What this does not reach.** The inspector's actor picker offers this scene's
 placements, so a box holding its own copy of a level cannot pick the Pilot
 inside it — that wants `actor to follow` by kind (step 10) or the `set` under
-`shows a map`. A mirror, whose scene is the map the box sits on, needs nothing
+`shows a scene`. A mirror, whose scene is the scene the box sits on, needs nothing
 more. And traits are elected per KIND: every stock Viewport can follow; which
 one follows what is per placement.
 
@@ -239,8 +239,8 @@ times over: `DEFAULT_CAMERA_ID`, `ROOT_SPACE_ID` and `DEFAULT_LAYER` are the
 same word, and a `World` is constructed with `cameraList = [makeCamera({id:
 'main'})]` and `activeCameraId = DEFAULT_CAMERA_ID`. A space's main camera is
 that, one level down: made with the space, never removable, and SYNTHESISED
-rather than stored — which is how `mapLayers` already treats the default layer,
-splicing `{id: 'main'}` in when a document does not mention it. A map that says
+rather than stored — which is how `sceneLayers` already treats the default layer,
+splicing `{id: 'main'}` in when a document does not mention it. A scene that says
 nothing about cameras therefore has one, and a project written before any of
 this reads exactly as it did.
 
@@ -257,13 +257,13 @@ and a Viewport is only the SURFACE it is set through:
 
 **The property's choices are SIBLING knowledge**, and that makes it the third
 dropdown of its kind rather than a new idea. A theme's choices are the project's
-`.style` files; an `actor` property's are "the map's own placements, which is the
-one thing the sandbox cannot supply" (`mapEditor/MapStage`). A camera property's
+`.style` files; an `actor` property's are "the scene's own placements, which is the
+one thing the sandbox cannot supply" (`sceneEditor/SceneStage`). A camera property's
 are this Viewport's own cameras, authored in the strip beside the field — so it
 patterns with `actor`, not with theme.
 
 That is worth recording rather than glossing: the inspector now special-cases a
-dropdown for the second time, and `MapStage` already says what the third should
+dropdown for the second time, and `SceneStage` already says what the third should
 trigger — "an enum property type is what would replace it the day a second
 property wants one". The choices here are per-placement rather than
 statically declared, so a plain enum type would not cover it; what would is a
@@ -279,9 +279,9 @@ point at which it has earned itself, and the next one should build it instead.
    finds a new subject and the suite should not move. Tests: the collection
    answers with a Viewport's camera; `with(trait)` still filters.
 2. **Engine: the queries the steps ask.** `Camera Confined` clamps against the
-   map and `take the view` moves the camera; both must answer for the camera's
+   scene and `take the view` moves the camera; both must answer for the camera's
    own space — the space's bounds, and the Viewport's window rather than the
-   world's view. The same treatment `mapSize(actor)` and `mousePosition(actor)`
+   world's view. The same treatment `sceneSize(actor)` and `mousePosition(actor)`
    already got in specs/VIEWPORT_PLAN.md step 2.
 3. **A camera belongs to a space, and is declared against one.** `defineCamera`
    takes the Viewport it is for — the actor, or its id — defaulting to the root,
@@ -303,9 +303,9 @@ point at which it has earned itself, and the next one should build it instead.
    every camera the collection offers. No rule source changes shape — `Follows`
    already holds an actor and aims a goal — so this is step 1 and 2 paying off.
    Tests per trait, through a Viewport.
-6. **Delete what the map owned.** `settleSpace`'s follow-and-clamp branch,
-   `Space.follows`, `MapDoc.camera`, `withCameraFollows`, the inspector's
-   "Camera follows" field and the tests of each. A level `.map` then says
+6. **Delete what the scene owned.** `settleSpace`'s follow-and-clamp branch,
+   `Space.follows`, `SceneDoc.camera`, `withCameraFollows`, the inspector's
+   "Camera follows" field and the tests of each. A level `.scene` then says
    nothing about cameras, which is the plan's point.
 7. **The default.** Every camera with no traits looks at the top left of its
    space — WHICH IT ALREADY DID. No engine change; four assertions instead, and
@@ -319,7 +319,7 @@ for ⟨actor⟩`, a socket.**
 
    The draft said a socket; the first build replaced it with a live dropdown of
    the world's Viewport placements, on the grounds that a world's prologue
-   declares cameras BEFORE the map places its Viewports, so a live actor would be
+   declares cameras BEFORE the scene places its Viewports, so a live actor would be
    empty at the one moment it is read. That is true of the prologue and the wrong
    conclusion: the prologue is not where a Viewport's camera belongs. In the
    Viewport placement's own `on create` the Viewport exists, `world` is bound
@@ -328,7 +328,7 @@ for ⟨actor⟩`, a socket.**
    `ROOT_HOMES` does not restrict it — so nothing had to be opened for it.
 
    The socket is also the more correct of the two, which the dropdown build
-   missed. A dropdown holds an AUTHORED placement id, and a map loaded twice
+   missed. A dropdown holds an AUTHORED placement id, and a scene loaded twice
    suffixes those, so a name matches the first copy and silently misses the
    second. `this actor` names the instance that is there.
 
@@ -337,24 +337,24 @@ for ⟨actor⟩`, a socket.**
    the declaration lives in the handler that fires when the space is made. And
    the "only Viewport kinds are offered" filter is gone, so the protection it
    gave moved into the engine, which now THROWS for an owner that is not a
-   Viewport — as `loadMapInto` does, and covering a hole the dropdown had anyway
+   Viewport — as `loadSceneInto` does, and covering a hole the dropdown had anyway
    (a Viewport deleted after the fact left a name held pending forever, in
    silence).
 
 9. **Editor: the camera strip.** THREE STEPS, not one, and priced here because
    the draft under-read it. Step 8 put camera declarations in the world's
    BLOCKS, so a strip is a block-editing surface and not a document-editing one
-   — the shape to copy for the reading and writing is `mapEditor/worldProperties`,
+   — the shape to copy for the reading and writing is `sceneEditor/worldProperties`,
    which already reads `define world`'s rows and rewrites their fields in the
    JSON without opening a workspace, and the shape to copy for the UI is
    `LayerPanel` / `LayerInspector`.
 
-   - **9a. Read and show. BUILT.** `mapEditor/worldCameras` reads every
+   - **9a. Read and show. BUILT.** `sceneEditor/worldCameras` reads every
      `define camera` in a workspace — the world's are those with an empty owner
      socket, a placement's are those `for ⟨this actor⟩` in its script — and
-     `CameraPanel` lists them beside the layers: the world's on a main map with
+     `CameraPanel` lists them beside the layers: the world's on a main scene with
      nothing selected, a placement's with one selected, nothing on a level
-     `.map`. Name and traits, and one button: Script, which opens where they
+     `.scene`. Name and traits, and one button: Script, which opens where they
      are declared. That is the whole of what a read-only strip can honestly
      offer, and it says so where the list is empty rather than reading as "no
      view", since every space has a main camera regardless. It starts
@@ -362,12 +362,12 @@ for ⟨actor⟩`, a socket.**
      only where there would be a list to show. (The strip and its button
      are gone since: the list is a section of the Viewport's, or the
      world's, inspector — specs/SHELL_FINISH_PLAN.md, step 3.)
-   - **9b. Add, remove, rename. BUILT, and as MAP DATA.** A camera is made
-     in one place, the visual one. The world's are stored on its main map
-     (`map.cameras`, with `map.startingCamera` saying which one it starts
+   - **9b. Add, remove, rename. BUILT, and as SCENE DATA.** A camera is made
+     in one place, the visual one. The world's are stored on its main scene
+     (`scene.cameras`, with `scene.startingCamera` saying which one it starts
      through), and the strip lists the main camera first, then those, and
      adds, removes and renames them. The compiler declares them as `define
-camera` rows at the end of `define world`, after any `load map` has
+camera` rows at the end of `define world`, after any `load scene` has
      placed what they follow, and a `look through camera` after them — rows
      that exist only while the world is compiled (`blockly/placementCameras`).
      The world's code may still look through one: the `look through camera`
@@ -375,7 +375,7 @@ camera` rows at the end of `define world`, after any `load map` has
      world's code declares itself are listed as "in code", and changed there.
      **A VIEWPORT'S TOO, AND AS DATA.** With a Viewport selected the strip
      lists its main camera and its own, and edits them with the same
-     inspector — but they are stored on the placement in the map
+     inspector — but they are stored on the placement in the scene
      (`placement.cameras`), never as blocks in its code: a camera is made in
      one place, the visual one. The compiler declares them, in a `when this
 actor is created` handler only it ever sees, placed FIRST so a learner's
@@ -397,7 +397,7 @@ trait` and `set … of ⟨this camera⟩` rows its declaration needs. Its "Add a
      world's Rules no longer show among an actor's, where they read as
      specialist machinery; the rule brought is ticked on the camera that
      asked. The WORLD's main camera takes traits here too,
-     stored on its main map apart from the cameras it adds (`mainCamera`),
+     stored on its main scene apart from the cameras it adds (`mainCamera`),
      and compiled into `add trait ⟨…⟩ to ⟨camera main⟩` and `set` rows — so
      following the player needs no second camera. A Viewport's main camera
      does not: its traits are its kind's, and their values are already the
@@ -405,7 +405,7 @@ trait` and `set … of ⟨this camera⟩` rows its declaration needs. Its "Add a
 
 10. **`actor to follow` by kind.** A property type the inspector can offer as a
     dropdown of the project's actor kinds, so a Viewport's camera can be aimed at
-    something inside a map it does not yet hold.
+    something inside a scene it does not yet hold.
 
     **AND THE QUESTION IT RAISES, found by reading `Camera Follow` for this.**
     That rule aims at `position of ⟨actor to follow⟩` and asks nothing about
@@ -416,7 +416,7 @@ trait` and `set … of ⟨this camera⟩` rows its declaration needs. Its "Add a
     hit it because until step 5 a space's camera could not follow at all.
 
     **ANSWERED AND BUILT, ahead of the step it was a prerequisite for.** The
-    engine already drew the right line: `actorsNear`, `mapSize` and `the mouse`
+    engine already drew the right line: `actorsNear`, `sceneSize` and `the mouse`
     answer for the space of the thing in hand, and `any ⟨Kind⟩` does not — a HUD
     counting coins wants all of them. Following is spatial, so the narrowing
     went with the follow: a block `⟨actors⟩ in this space` (the engine's
@@ -430,13 +430,13 @@ trait` and `set … of ⟨this camera⟩` rows its declaration needs. Its "Add a
     What it does NOT fix is timing. `any ⟨Pilot⟩` is a SNAPSHOT at the moment of
     the `set` — `world.actors.ofType(…)`, an array — despite its tooltip
     promising "the ones placed later". Set in a Viewport's `on create`, before
-    the Viewport's map has loaded, it freezes to the root's Pilots or to
+    the Viewport's scene has loaded, it freezes to the root's Pilots or to
     nothing. Making the stored value lazy was considered and rejected as a
     surprise in how values work; the answer is an EVENT for the moment the
-    map lands (step 12).
+    scene lands (step 12).
 
 11. **Specs. DONE.** This file's status, VIEWPORT_PLAN's open line, STYLES_PLAN's
-    table, MAP_EVENTS_PLAN's principle extended to cameras, and SCROLLING_PLAN on
+    table, SCENE_EVENTS_PLAN's principle extended to cameras, and SCROLLING_PLAN on
     what a camera with no traits now means for a scroll view — which is that it
     is the Viewport's to scroll, and one with traits is the rules' to aim.
 
@@ -445,17 +445,17 @@ trait` and `set … of ⟨this camera⟩` rows its declaration needs. Its "Add a
     onto the world's own scene, which is where the second person to build a
     Viewport went next.
 
-12. **An event for when a Viewport's map lands.** The other half of step 10's
+12. **An event for when a Viewport's scene lands.** The other half of step 10's
     finding. `set actor to follow` in a Viewport's `on create` runs before the
-    Viewport's map has loaded, and the value it stores is a snapshot, so the
-    camera follows the root's Pilot or nobody. A hat for the moment the map is
-    shown — the same moment `showHeldMap` already knows — is where that `set`
+    Viewport's scene has loaded, and the value it stores is a snapshot, so the
+    camera follows the root's Pilot or nobody. A hat for the moment the scene is
+    shown — the same moment `showHeldScene` already knows — is where that `set`
     belongs. Either that, or a kind's `is created` heard by OTHER actors, which
     would let the Viewport's script say "when any Pilot is created, follow it";
-    both were proposed. BUILT as the first: `when ⟨this Viewport⟩ shows a map`,
-    raised by `loadMapInto` after the map's actors exist in the space, for a
+    both were proposed. BUILT as the first: `when ⟨this Viewport⟩ shows a scene`,
+    raised by `loadSceneInto` after the scene's actors exist in the space, for a
     load by path and by value alike, with the path as the event value. Queued
-    like every event, so the handler runs on the tick the map landed and a
+    like every event, so the handler runs on the tick the scene landed and a
     `set actor to follow` there snapshots the Viewport's own Pilot. The kind's
     `is created` heard by other actors is still not built; it would be the
     general answer and this is the specific one.
@@ -470,7 +470,7 @@ trait` and `set … of ⟨this camera⟩` rows its declaration needs. Its "Add a
     `BUILTIN_RULES` entry is one line and the right line — and it makes those
     blocks earned, so a tile has to grant each of them or `shelfCoverage` will
     say nobody can reach it. Which tile teaches `set width`, and which a
-    Viewport's map, is curriculum. Left for that decision, with the threshold
+    Viewport's scene, is curriculum. Left for that decision, with the threshold
     raised by one and the reason written where the number is.
 
 Steps 1 to 4 are invisible; 5 is where it starts working; 6 is where the lab
@@ -487,13 +487,13 @@ is not capability but reach, and it is a larger piece than 1 to 8 together.
   camera selector is the third instance of. It special-cases a dropdown as the
   theme and the actor reference already do, and says where the abstraction is
   owed (see "Which camera takes the view").
-- **It does not add zoom**, so "fit the map to the view" is still out of reach
+- **It does not add zoom**, so "fit the scene to the view" is still out of reach
   and the default is top left.
-- **It does not answer a Viewport inside a loaded map.** Nothing forbids it and
+- **It does not answer a Viewport inside a loaded scene.** Nothing forbids it and
   nothing tests it, which is where specs/VIEWPORT_PLAN.md left it.
 - **It does not make a camera an actor.** A camera holds traits and has a
-  position; it has no drawing, no box and no place in a map.
-- **It does not add a "map loaded into a Viewport" event.** Step 6 is what
+  position; it has no drawing, no box and no place in a scene.
+- **It does not add a "scene loaded into a Viewport" event.** Step 6 is what
   removes the need for one here. The event is worth having on its own merits —
   it is the general answer to "configure the thing I just loaded" — and should
   be argued for there rather than smuggled in as a prerequisite.
@@ -501,7 +501,7 @@ is not capability but reach, and it is a larger piece than 1 to 8 together.
 ## Obligations
 
 - Every camera trait, elected through a Viewport, gets a test that runs it —
-  the four are `Follows`, `Eases`, `Has a Deadzone` and `Confined to the Map`,
+  the four are `Follows`, `Eases`, `Has a Deadzone` and `Confined to the Scene`,
   and the last is the one whose duplicate this deletes, so it wants the
   arithmetic pinned on both sides of the change.
 - `shelfCoverage` will want a tile granting whatever new block step 6 mints, as
@@ -523,7 +523,7 @@ is not capability but reach, and it is a larger piece than 1 to 8 together.
   demonstration this plan is for, and two cameras switched between is what proves
   the property.
 - `projectWeight` will notice a `main` camera that is SYNTHESISED rather than
-  stored only if something stores it. It must not: a map that says nothing about
-  cameras has to keep saying nothing, or every map in every project grows a
+  stored only if something stores it. It must not: a scene that says nothing about
+  cameras has to keep saying nothing, or every scene in every project grows a
   camera entry for no change in meaning — the same discipline
   `modal: undefined` keeps (specs/MODALITY_PLAN.md).

@@ -1,6 +1,6 @@
 // What the WORLD types, as against what the player types.
 //
-// An on-screen keyboard is a map of Buttons, and a Button's handler runs after
+// An on-screen keyboard is a scene of Buttons, and a Button's handler runs after
 // every step in the frame — which is after the step that reads what was typed,
 // and before the drain at the end of the tick. So a character added the
 // driver's way from a handler would be cleared without ever having been read,

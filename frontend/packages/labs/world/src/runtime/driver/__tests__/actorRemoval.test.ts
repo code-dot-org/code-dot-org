@@ -157,8 +157,8 @@ const world = (actors: string[]) => {
       ],
       screenColor: () => [0, 0, 0, 1],
       // Only the backdrop code reads them; one viewport is a world with no
-      // map, seen through the standard window.
-      mapBounds: () => ({x: 320, y: 320}),
+      // scene, seen through the standard window.
+      sceneBounds: () => ({x: 320, y: 320}),
       viewSize: () => ({x: 320, y: 320}),
       screenSize: () => ({x: 320, y: 320}),
       screenLayerSnapshot: () => [{id: 'main', effects: [], depth: 1}],

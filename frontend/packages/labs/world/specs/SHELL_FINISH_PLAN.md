@@ -3,10 +3,10 @@
 STATUS: BUILT. The working record, as the other plans are.
 
 The sixth phase of the simple interface. SIMPLE_INTERFACE.md opens with
-the aim of hiding the file tabs and folder buttons, so the Screen or Map
+the aim of hiding the file tabs and folder buttons, so the Screen or Scene
 editor fills the workspace. Phase two (SHELL_PLAN.md) built the shell
 around the editors and left four things for later: pictures of Screens and
-Maps, taking the folder buttons away, and (by omission) the spec's layer
+Scenes, taking the folder buttons away, and (by omission) the spec's layer
 and camera sections. This phase does those four, in an order that makes
 the last one safe.
 
@@ -19,7 +19,7 @@ the last one safe.
   sets `showFileBrowser: false`.
 - **FileMenus is also the host of every file seam.** With the buttons off
   it stays mounted and draws nothing, and the seams it answers still work:
-  `fileActs` (make, rename and delete for screens and maps), actor create
+  `fileActs` (make, rename and delete for screens and scenes), actor create
   and delete, the import shelves. So the buttons can go without the acts
   going, as long as each act has another door.
 - **What only the folder buttons reach** (an audit of `FileMenus`, October
@@ -32,11 +32,11 @@ the last one safe.
   3. Uploading anything: sprites, backgrounds, sounds.
   4. An AI-drawn background (a sprite can also be drawn in the wizard).
   5. Rename, clone and delete for rules, sprites, backgrounds, animations,
-     sounds, effects and themes. Screens, maps and actors have other doors
-     (the switcher, the palette, the Actor Editor); clone has none for maps.
+     sounds, effects and themes. Screens, scenes and actors have other doors
+     (the switcher, the palette, the Actor Editor); clone has none for scenes.
   6. Opening a rule that no block on screen names.
   7. A list of everything of one kind: all rules, sounds, effects, themes.
-- **The switcher lists names.** Nothing draws a Screen or a Map as a
+- **The switcher lists names.** Nothing draws a Screen or a Scene as a
   picture (`PlaceSwitcher`).
 - **Layers** are a strip toggled from the stage's toolbar (`LayerPanel`),
   with the selected layer's properties in the base inspector. Every layer
@@ -61,7 +61,7 @@ the last one safe.
 - **An opened asset is a step on the trail.** Opening an actor's picture
   from the Actor Editor puts "Player › its picture" on the breadcrumb, and
   the crumb before it is the way back, as with a placement's code.
-- **A picture of a Screen or Map is a project file**, written when the map
+- **A picture of a Screen or Scene is a project file**, written when the scene
   editor leaves a place it changed, and hidden from every list as a sheet
   is. The spec asks for it to be saved "for recall later and use in
   imports across projects", which a cache in the browser would not be.
@@ -75,15 +75,15 @@ the last one safe.
 
 One commit each, or a few where a step names several kinds.
 
-### 1. Pictures of Screens and Maps
+### 1. Pictures of Screens and Scenes
 
-The switcher shows each Screen and Map as a picture above its name. The
+The switcher shows each Screen and Scene as a picture above its name. The
 picture is drawn from the place's document, fitted, small, by the same
 drawing the stage does, when the editor leaves a place whose document
 changed, and written beside it as a hidden PNG. A place with no picture
 yet shows its name on a plain tile.
 
-BUILT. The stage's painting is one function (`MapStage.paint`), which the
+BUILT. The stage's painting is one function (`SceneStage.paint`), which the
 stage calls DECORATED — the grid, the border, the selection, the marks,
 the ghosts — and the picture calls plain: the place as the game shows it,
 a Viewport's contents undimmed. It is painted 240 pixels on its longer
@@ -93,18 +93,18 @@ first paint, are in it; and written only when it differs.
 
 Where it is kept departs from the decision above in one respect: not a
 PNG, which in this project is an upload behind a URL, but a hidden text
-file of the image as a data URL, `main.picture` beside `main.map`
-(`mapEditor/placePicture`). It follows its place through a rename and a
+file of the image as a data URL, `main.picture` beside `main.scene`
+(`sceneEditor/placePicture`). It follows its place through a rename and a
 delete as a `.sheet` follows its image; that reconciling is now one
 helper for both (`files/companions`). It is no part of the program
 (`projectFiles` leaves it out), so writing one does not recompile the
-game. In the browser, Breakout's Screen and both its Maps showed as
+game. In the browser, Breakout's Screen and both its Scenes showed as
 pictures after each was opened once, and the preview did not restart.
 
 ### 2. Layers as the spec has them
 
 - No Layers toggle on a Screen.
-- While a layer is selected on a Map, the layers in front of it are not
+- While a layer is selected on a Scene, the layers in front of it are not
   drawn; those behind it are. "Show all" in the strip draws every one.
 
 BUILT, then changed: hiding the layers in front, and the strip's "Show
@@ -112,7 +112,7 @@ all layers" box, are gone. With more than one layer, only the selected
 layer's placements can be clicked, selected with the arrow keys, or taken
 away by the brush; the layers in front of it are drawn at 35% opacity, and
 each layer behind it darker, by 0.75 a step down to 0.45
-(`mapModel.layerShade`). The selected layer is the strip's, whether the
+(`sceneModel.layerShade`). The selected layer is the strip's, whether the
 strip is open or not. A button on the toolbar steps through three views
 of the other layers: dimmed, as above, which is the default; hidden; and
 shown plainly, where every layer can be clicked. A
@@ -169,7 +169,7 @@ folder). Then, by kind:
   and New, and is reached from the toolbox beside Add Rules.
 - **Sounds**, from the sound shelf: Upload, and the project's own sounds
   with Rename and Delete.
-- **Maps**: Clone in the switcher's actions.
+- **Scenes**: Clone in the switcher's actions.
 
 BUILT, door by door; each line below is a commit.
 
@@ -194,7 +194,7 @@ BUILT, door by door; each line below is a commit.
   animation opened the Player's, and New picture made Crab, opened it in
   the image editor as "Player › Crab", and the Player looked like it.
 - **Backgrounds.** The Background field — in a layer's inspector, the
-  map's, and the world's — has Edit background, which opens the chosen
+  scene's, and the world's — has Edit background, which opens the chosen
   one, and a Backgrounds menu: New background, Upload a background, Draw
   a background with AI, and Rename and Delete of the chosen one. A new or
   drawn one is the one shown. For it the acts take a file by its path as
@@ -202,8 +202,8 @@ BUILT, door by door; each line below is a commit.
   and `draw` can answer the new file's name; `open` now opens on the file
   menus' next render, so a door may save and open in one breath, and the
   Actor Editor no longer waits for its save itself. In the browser: New
-  background on the starter's Main map made Dark Cave, opened it as
-  "Main › Dark Cave", and the map's background was `darkCave.png`.
+  background on the starter's Main scene made Dark Cave, opened it as
+  "Main › Dark Cave", and the scene's background was `darkCave.png`.
 - **Effects.** Each effect on the Actor Editor's Effects tab is headed by
   its square (its first frame, running while the row is pointed at or
   focused) and name, then Open, which opens it in the effect editor, and
@@ -212,14 +212,14 @@ BUILT, door by door; each line below is a commit.
   New effect, which makes one, adds it to the actor and opens it. In the
   browser: New effect on the starter's Player made Glow, opened it as
   "Player › Glow", and the Player had it.
-- **Themes.** The Theme field, the map's and the world's, has Edit theme
+- **Themes.** The Theme field, the scene's and the world's, has Edit theme
   for the chosen one and New theme (since in a Themes menu, below), which
-  makes one, gives it to the map and opens it in the theme editor. A placement's own Theme dropdown is
-  left as it was. In the browser: New theme on the starter's Main map made
-  Dusk, opened it, and the map's theme was `styles/dusk`.
-- **Maps.** The place's actions beside its name, a Map's or a Screen's,
+  makes one, gives it to the scene and opens it in the theme editor. A placement's own Theme dropdown is
+  left as it was. In the browser: New theme on the starter's Main scene made
+  Dusk, opened it, and the scene's theme was `styles/dusk`.
+- **Scenes.** The place's actions beside its name, a Scene's or a Screen's,
   gain Clone, which asks a name and opens the copy. In the browser: Clone
-  on the starter's Main map, named Level Two, opened the copy.
+  on the starter's Main scene, named Level Two, opened the copy.
 - **Rules.** Rules in Play has Open on each rule, and a More menu with
   Rename and Clone, beside Remove; Write a new rule makes one and opens
   it. A project handed out to read still opens its rules. The panel is
@@ -285,18 +285,18 @@ reached. LAYOUT.md and CANVAS_FIRST.md note that `showFileBrowser` is
 gone. ACCESSIBILITY.md has this phase's gaps under "Finishing the shell".
 
 In the browser every scenario opened with no page errors; the switcher
-and the breadcrumb walked to a map and back; and once a place had been
+and the breadcrumb walked to a scene and back; and once a place had been
 opened, the switcher showed it as a picture. The pass found one bug, in
-the App's maps, which never got a picture: the map editor asked the
+the App's scenes, which never got a picture: the scene editor asked the
 sandbox for a picture of the Note records, which it cannot make, and
 counted each empty answer as a change, so it asked again every few
 hundred milliseconds and the stage never sat still long enough to paint.
-An answer that adds nothing now changes nothing (`MapEditor.withAnswers`),
+An answer that adds nothing now changes nothing (`SceneEditor.withAnswers`),
 with a test that fails without it.
 
 ## What it left
 
-- **A placement's own Theme dropdown** has no Edit or New; the map's and
+- **A placement's own Theme dropdown** has no Edit or New; the scene's and
   the world's Theme field have both.
 - **No single list of pictures or effects.** Each is reached through what
   uses it. A picture nothing uses yet is reached by making an actor look
@@ -312,8 +312,8 @@ with a test that fails without it.
 
 ## Not in this phase
 
-- Importing a Screen or Map from another project, which the pictures
+- Importing a Screen or Scene from another project, which the pictures
   make possible.
 - Animations kept on the actor rather than in the project, and the
   timeline, which are the next phase.
-- Effects on a whole Screen or Map, and the World/Map properties toggle.
+- Effects on a whole Screen or Scene, and the World/Scene properties toggle.

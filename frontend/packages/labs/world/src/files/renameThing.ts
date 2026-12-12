@@ -5,7 +5,7 @@
 // inside the file, and the file's own stem, because a file whose name has
 // nothing to do with the thing in it is a confusion nothing should start.
 //
-// AN ACTOR, A MAP OR A SCREEN COSTS NOTHING MORE. Each is named by its file's
+// AN ACTOR, A SCENE OR A SCREEN COSTS NOTHING MORE. Each is named by its file's
 // id, and an actor's member block types are minted from that id, so nothing
 // that names it changes (specs/KIND_IDS_PLAN.md). A screen's own blocks are
 // minted from its path and are only ever in its own file, which is rewritten.
@@ -14,7 +14,7 @@
 // lives, so a rename has to go and find them:
 //
 //   a MODULE PATH   `effects/ripple`, on the fields that add an effect. Also
-//                   in a `.map` or `.screen`, which is not a workspace and
+//                   in a `.scene` or `.screen`, which is not a workspace and
 //                   needs its own pass.
 //   a FILE NAME     `ball.png`, `coin.mp3` — an asset is named by its file, and
 //                   a spritesheet cell carries `#3` on the end of it.
@@ -29,11 +29,11 @@ import type {MultiFileSource, ProjectFile} from '@code-dot-org/core/api';
 
 import {pathSlug} from '../blockly/domainBlocks';
 import {renameRuleInSource} from '../blockly/renameRule';
-import {mapWorkspaces, rewriteWorkspace} from '../blockly/rewriteWorkspaces';
+import {sceneWorkspaces, rewriteWorkspace} from '../blockly/rewriteWorkspaces';
 import {namedRootOf} from '../blockly/topBlocks';
 import {entryFileOf} from '../mainWorld';
-import {writeScreenName} from '../mapEditor/screenProperties';
 import {resolveRuleContents} from '../rules/ruleReference';
+import {writeScreenName} from '../sceneEditor/screenProperties';
 
 import {fileStem, renamed} from './newThing';
 
@@ -48,7 +48,7 @@ export const MEMBER_TYPE =
 const extensionOf = (name: string): string => name.split('.').pop() ?? '';
 
 /** A code file is referred to by its module path; an asset by its file name. */
-const CODE = /\.(rule|actor|world|map|screen|anim|effect)$/;
+const CODE = /\.(rule|actor|world|scene|screen|anim|effect)$/;
 
 /**
  * What this file is called from elsewhere, before and after.
@@ -91,7 +91,7 @@ export function renameReferences(
 ): MultiFileSource {
   const fromSlug = pathSlug(from);
   const toSlug = pathSlug(to);
-  const rewritten = mapWorkspaces(source, contents =>
+  const rewritten = sceneWorkspaces(source, contents =>
     rewriteWorkspace(contents, {
       type(type) {
         if (!types) {
@@ -120,19 +120,19 @@ export function renameReferences(
       },
     }),
   );
-  return renameInMaps(rewritten, from, to);
+  return renameInScenes(rewritten, from, to);
 }
 
 /**
- * …and the same in every `.map` and `.screen`, whose keys are a document
+ * …and the same in every `.scene` and `.screen`, whose keys are a document
  * rather than a workspace.
  *
  * Every string in it is compared, not a list of keys: a path is kept in a
  * placement's `type`, its properties, its camera's values and the screen's
- * `worldMap`, and a list would miss the next key somebody adds. A `text`
+ * `worldScene`, and a list would miss the next key somebody adds. A `text`
  * block's words are still left alone.
  */
-function renameInMaps(
+function renameInScenes(
   source: MultiFileSource,
   from: string,
   to: string,
@@ -140,7 +140,10 @@ function renameInMaps(
   const files = {...source.files};
   let changed = false;
   for (const [id, file] of Object.entries(source.files)) {
-    if (!/\.(map|screen)$/.test(file.name) || !file.contents?.includes(from)) {
+    if (
+      !/\.(scene|screen)$/.test(file.name) ||
+      !file.contents?.includes(from)
+    ) {
       continue;
     }
     let document: unknown;
@@ -240,7 +243,7 @@ export function renameThing(
   const held = resolveRuleContents(current.contents ?? '');
   const named = renamed(held, name);
   // …and a screen's own key, which the Main Screen keeps its name in and
-  // which one never renamed does not hold yet (`mapEditor/screenProperties`).
+  // which one never renamed does not hold yet (`sceneEditor/screenProperties`).
   const contents = file.name.endsWith('.screen')
     ? writeScreenName(named, name)
     : named;
@@ -250,13 +253,13 @@ export function renameThing(
     files: {...next.files, [file.id]: {...current, name: toFileName, contents}},
   };
 
-  // An actor, a map or a screen is named by its file's id, which a rename
+  // An actor, a scene or a screen is named by its file's id, which a rename
   // leaves alone, so nothing that names it changes (`runtime/fileIds`). A
   // screen's own blocks are minted from its path, and live in its own file.
   const folder = source.folders[file.folderId]?.name;
   const byId =
     (folder === 'actors' && file.name.endsWith('.actor')) ||
-    (folder === 'maps' && file.name.endsWith('.map')) ||
+    (folder === 'scenes' && file.name.endsWith('.scene')) ||
     (folder === 'screens' && file.name.endsWith('.screen'));
   if (toFileName !== file.name && byId) {
     const references = referencesOf(source, file, toFileName);

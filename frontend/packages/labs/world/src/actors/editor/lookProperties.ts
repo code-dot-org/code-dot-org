@@ -2,7 +2,7 @@
 // moves: one list, for the panel's Look group, an animation's Look tracks
 // and a timeline's lane names (specs/ANIMATION_EDITOR_PLAN.md, step 11).
 
-import {parseVectorText} from '../../mapEditor/worldProperties';
+import {parseVectorText} from '../../sceneEditor/worldProperties';
 import type {ActorData} from '../actorData';
 
 import {valueText} from './actorEdits';

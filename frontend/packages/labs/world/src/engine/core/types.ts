@@ -56,7 +56,7 @@ export type PropertyType =
    * separate name buys is the same thing `color` buys — the two places that ask
    * what a property IS want a different answer for an angle. A call site's
    * socket starts with a dial you can point rather than four characters to
-   * type, and the map editor's inspector can show the same.
+   * type, and the scene editor's inspector can show the same.
    *
    * The convention is the engine's own, so nothing converts: it is the angle
    * `Vector.angle()` reports and `Vector.fromAngle` takes.
@@ -71,7 +71,7 @@ export type PropertyType =
    * every color block a learner meets produces exactly this spelling. It is
    * its own type anyway, because the two places that ask what a property IS
    * both want a different answer for a color than for words: a block's socket
-   * takes a swatch rather than a text box, and the map editor's inspector shows
+   * takes a swatch rather than a text box, and the scene editor's inspector shows
    * a picker rather than six characters to type by hand.
    */
   | 'color'
@@ -130,7 +130,7 @@ export type PropertyType =
    * a check cannot say "list of numbers" without generics and a lab that
    * promised it would be spending its complexity on a lie. What the type is for
    * is the two places a stored list has to say what it is — its default (an
-   * empty list of the right shape) and the map editor's inspector, which draws
+   * empty list of the right shape) and the scene editor's inspector, which draws
    * a number differently from a word.
    *
    * SNAPSHOTTED, unlike `actors`, and that is the whole reason this is worth
@@ -301,7 +301,7 @@ export interface GameEvent {
  *
  * The three methods of the browser's `Storage` this needs, named as an
  * interface so the engine depends on the SHAPE and not on a browser: the
- * driver lends the real one, a test lends a Map, and a headless world is lent
+ * driver lends the real one, a test lends a Scene, and a headless world is lent
  * nothing at all.
  */
 export interface WorldStorage {

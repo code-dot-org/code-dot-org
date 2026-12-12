@@ -1,7 +1,7 @@
 // Flappy: a bird that only ever falls, a key that only ever un-falls it, and a
 // level too wide to see.
 //
-// Here for the WIDE MAP, which is the thing none of the other scenarios have.
+// Here for the WIDE SCENE, which is the thing none of the other scenarios have.
 // Every board so far has been ten tiles by ten — one screen, nothing off it,
 // which is the right answer for a first level and means the camera has never
 // had anything to do. This one is 48 tiles across and still ten tall, so most
@@ -15,11 +15,11 @@
 //                      screens do not show the void past the level
 //
 // NOT Camera Ease and NOT Camera Deadzone, though both are stock rules and this
-// looked like the game for them. The map is exactly one screen TALL, so
+// looked like the game for them. The scene is exactly one screen TALL, so
 // "Confined" pins the view's y to the middle of it and nothing that smooths or
 // slackens y has anything left to do — and the x motion is a constant, which
 // easing turns into a constant lag rather than into smoothing. A game that
-// wants those is one with vertical room: a platformer on a tall map, where the
+// wants those is one with vertical room: a platformer on a tall scene, where the
 // view should ignore a jump and follow a climb.
 //
 // The MECHANIC is two blocks, and both are choices worth reading:
@@ -57,9 +57,9 @@ import {TILE_SIZE, VIEWPORT_TILES} from '../runtime/viewport';
 const at = (index: number) => index * TILE_SIZE + TILE_SIZE / 2;
 
 /** How many tiles across the level is — four and a bit screens. */
-export const MAP_COLUMNS = 48;
+export const SCENE_COLUMNS = 48;
 /** …and how many down, which is exactly one screen. See the header. */
-export const MAP_ROWS = 10;
+export const SCENE_ROWS = 10;
 
 const place = (type: string, id: string, column: number, row: number) => ({
   type,
@@ -89,7 +89,7 @@ const PIPES: ReadonlyArray<readonly [number, number]> = GAP_TOPS.map(
 /** One pipe: every tile in its column that is not the gap. */
 const pipe = (column: number, gapTop: number) => {
   const rows: number[] = [];
-  for (let row = 0; row < MAP_ROWS; row++) {
+  for (let row = 0; row < SCENE_ROWS; row++) {
     if (row < gapTop || row >= gapTop + GAP_ROWS) {
       rows.push(row);
     }
@@ -100,7 +100,7 @@ const pipe = (column: number, gapTop: number) => {
 };
 
 /**
- * Everything the level places, in the order the map lists it.
+ * Everything the level places, in the order the scene lists it.
  *
  * Exported because the jetpack level places the same board, and a second
  * hand-written copy would be a second board.
@@ -115,12 +115,12 @@ export const FLAPPY_ACTORS = [
   ),
 ];
 
-const FLAPPY_MAP = JSON.stringify(
+const FLAPPY_SCENE = JSON.stringify(
   {
-    type: 'map',
-    // The whole point of this scenario. `world.mapBounds()` reads this, which
-    // is what "Confined to the Map" stops the view against.
-    size: {width: MAP_COLUMNS, height: MAP_ROWS},
+    type: 'scene',
+    // The whole point of this scenario. `world.sceneBounds()` reads this, which
+    // is what "Confined to the Scene" stops the view against.
+    size: {width: SCENE_COLUMNS, height: SCENE_ROWS},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
     actors: FLAPPY_ACTORS,
   },
@@ -193,7 +193,7 @@ const BIRD_ACTOR = actorDocument({
     // because gravity already has a per-actor dial for exactly this.
     //
     // Not a nicety. A world starts running the moment it compiles, so
-    // a bird that falls from frame one has left the map before a
+    // a bird that falls from frame one has left the scene before a
     // reader has finished looking at the level, and the scenario
     // greets them with an empty screen and "Out of the world!".
     {
@@ -248,10 +248,10 @@ const BIRD_ACTOR = actorDocument({
         ]),
       },
     },
-    // …and the other way to lose, which needs no pipes at all. The map is
+    // …and the other way to lose, which needs no pipes at all. The scene is
     // one screen tall, so the floor and the ceiling ARE its edges.
     {
-      type: 'world_on_Space_LeftMapEvent',
+      type: 'world_on_Space_LeftSceneEvent',
       next: {
         block: stack([
           {
@@ -319,18 +319,18 @@ const SCREEN = VIEWPORT_TILES * TILE_SIZE;
 
 /**
  * The Main Screen: one Viewport the size of the screen, showing the level
- * (specs/SCREEN_MAP_PLAN.md). Its camera follows the Bird and stays inside
- * the level, as the map editor stores a Viewport's camera
+ * (specs/SCREEN_SCENE_PLAN.md). Its camera follows the Bird and stays inside
+ * the level, as the scene editor stores a Viewport's camera
  * (`placementCameras`), and the Viewport looks through it from the first
  * frame.
  */
 const FLAPPY_SCREEN = JSON.stringify(
   {
-    type: 'map',
+    type: 'scene',
     name: 'Flappy',
     size: {width: VIEWPORT_TILES, height: VIEWPORT_TILES},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
-    worldMap: 'maps/main',
+    worldScene: 'scenes/main',
     // The Viewport docked to the whole screen (specs/DOCKING_PLAN.md).
     layout: {dock: 'Game'},
     // Said out loud although it is also the rule's default, because it is
@@ -356,7 +356,7 @@ const FLAPPY_SCREEN = JSON.stringify(
         camera: {
           traits: [
             'Camera Follow#FollowsTrait',
-            'Camera Confined#ConfinedToTheMapTrait',
+            'Camera Confined#ConfinedToTheSceneTrait',
           ],
           values: [
             {
@@ -452,7 +452,7 @@ export const FLAPPY_SPEC: ProjectSpec = {
     'actors',
     'sprites',
     'backgrounds',
-    'maps',
+    'scenes',
     'effects',
   ],
   files: {
@@ -482,11 +482,11 @@ export const FLAPPY_SPEC: ProjectSpec = {
       contents: COIN_ACTOR,
       folderId: 'actors',
     },
-    flappyMap: {
-      name: 'main.map',
-      language: 'map',
-      contents: FLAPPY_MAP,
-      folderId: 'maps',
+    flappyScene: {
+      name: 'main.scene',
+      language: 'scene',
+      contents: FLAPPY_SCENE,
+      folderId: 'scenes',
     },
     ...FLAPPY_SUPPORT_FILES,
   },

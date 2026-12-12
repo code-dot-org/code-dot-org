@@ -288,7 +288,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       // whatever it does; an enemy that shoots at somebody would be a row of
       // its own, asked on a rate rather than a key (specs/ENHANCEMENTS.md).
       shootsEnhancement,
-      // …and what happens at the edge of the map, which is a fact about how a
+      // …and what happens at the edge of the scene, which is a fact about how a
       // thing travels rather than about how it is steered.
       wrapsAcrossEnhancement,
       wrapsDownEnhancement,

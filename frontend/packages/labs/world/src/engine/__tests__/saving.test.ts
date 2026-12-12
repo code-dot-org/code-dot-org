@@ -2,7 +2,7 @@
 //
 // The world-state spec refused persistence until there was a reason to say
 // what a saved thing IS. It is the world's own properties under a name the
-// project chooses — not actors, not where they are, not which maps are
+// project chooses — not actors, not where they are, not which scenes are
 // loaded.
 
 import {describe, expect, it} from 'vitest';
@@ -10,7 +10,7 @@ import {describe, expect, it} from 'vitest';
 import {RuleBuilder, WorldBuilder} from '..';
 import type {WorldStorage} from '../core/types';
 
-/** A storage that is just a Map, which is all the engine asks for. */
+/** A storage that is just a Scene, which is all the engine asks for. */
 const held = (): WorldStorage & {seen: Map<string, string>} => {
   const seen = new Map<string, string>();
   return {

@@ -643,7 +643,7 @@ describe('the Actor Editor', () => {
     expect(written().traits).not.toContain('Jumping#JumpsTrait');
   });
 
-  it('shows each trait closed, as the Map Editor does', () => {
+  it('shows each trait closed, as the Scene Editor does', () => {
     open();
     const jumps = screen
       .getByText('Jumps', {selector: 'summary *'})

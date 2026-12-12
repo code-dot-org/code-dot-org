@@ -79,13 +79,13 @@ describe('assembleWorldModule', () => {
     // template every actor had already been made from: it would compile, run,
     // and never fire.
     const code = assembleWorldModule(
-      'const world = mk();\nworld.loadMap(m);\n',
+      'const world = mk();\nworld.loadScene(m);\n',
       [{type: 'world_on_startsFalling', code: 'ActorsCoin.on(E, h);\n'}],
     );
 
     expect(code).toBe(
       'ActorsCoin.on(E, h);\n' +
-        'const world = mk();\nworld.loadMap(m);\n' +
+        'const world = mk();\nworld.loadScene(m);\n' +
         'export default world;\n',
     );
   });

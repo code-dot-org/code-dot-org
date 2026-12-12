@@ -73,7 +73,7 @@ export const SkewProperty = PositionalTrait.addProperty(
  *
  * A degenerate `(0, 0)` means "unknown": no appearance, or a picture nobody has
  * measured. Collision falls back to its own default box, and so does "Stays in
- * the Map".
+ * the Scene".
  */
 export const IntrinsicSizeProperty = PositionalTrait.addProperty(
   SPATIAL.intrinsicSize,
@@ -154,14 +154,14 @@ export const ResizeAction = PositionalTrait.addAction(
   {name: 'Resize to', params: [{name: 'factor', type: 'number', default: 1}]},
 );
 
-// ── Leaving the map ──────────────────────────────────────────────────────────
+// ── Leaving the scene ──────────────────────────────────────────────────────────
 // Two ways to ask one question, because a game asks it two ways. A brick game
 // asks "has the ball gone past the paddle" at the moment it happens; a shooter
 // asks "is this bullet still worth keeping" while it is looking at all of them
 // anyway. An event answers the first and a query the second, and neither reads
 // well in the other's place.
 //
-// In the foundation rather than in a rule of their own, because the map's edges
+// In the foundation rather than in a rule of their own, because the scene's edges
 // are not something an actor opts into having. Every actor with a position has
 // a position relative to them, and a game that wants to notice one crossing
 // should not have to elect a trait to say so.
@@ -169,7 +169,7 @@ export const ResizeAction = PositionalTrait.addAction(
 /**
  * What an actor whose picture nobody measured is assumed to be.
  *
- * The same guess "Stays in the Map" and `collision size of` make, for the same
+ * The same guess "Stays in the Scene" and `collision size of` make, for the same
  * reason: an actor is drawn before anything has said how big its picture is,
  * and one drawn from outside the project may never be measured at all.
  */
@@ -193,28 +193,28 @@ function halfExtent(actor: Actor): Vector {
 }
 
 /**
- * Whether an actor at `at` would be ENTIRELY past one of the map's edges.
+ * Whether an actor at `at` would be ENTIRELY past one of the scene's edges.
  *
  * Wholly outside, not "its middle is outside", and that is the difference that
  * makes the block do the useful thing: `remove` a bullet when it leaves and it
  * goes once it is out of sight, rather than while half of it is still drawn.
  *
- * "Stays in the Map" measures the same way. Screen Wrap deliberately does not,
+ * "Stays in the Scene" measures the same way. Screen Wrap deliberately does not,
  * and says so in its own header — a thing that vanishes and reappears wants its
  * middle to be what crosses, or it pops.
  *
  * Takes the position rather than reading it, so the watcher below can ask the
  * question of where the actor WAS as easily as where it is.
  *
- * An actor that has not been placed is in no map, and so outside nothing.
+ * An actor that has not been placed is in no scene, and so outside nothing.
  */
-function outsideMapAt(actor: Actor, at: Vector): boolean {
+function outsideSceneAt(actor: Actor, at: Vector): boolean {
   const world = actor.world;
   if (!world) {
     return false;
   }
   const half = halfExtent(actor);
-  const bounds = world.mapBounds(actor);
+  const bounds = world.sceneBounds(actor);
   return (
     at.x + half.x < 0 ||
     at.y + half.y < 0 ||
@@ -314,16 +314,16 @@ function gap(one: Actor, other: Actor): number {
   return Math.hypot(here.x - there.x, here.y - there.y);
 }
 
-/** Asked of an actor: `⟨this actor⟩ is outside the map`. */
-export const OutsideMapQuery = PositionalTrait.addQuery(
-  'outsideMap',
-  (actor: Actor) => outsideMapAt(actor, actor.get(PositionProperty)),
-  {name: 'is outside the map', returns: 'boolean'},
+/** Asked of an actor: `⟨this actor⟩ is outside the scene`. */
+export const OutsideSceneQuery = PositionalTrait.addQuery(
+  'outsideScene',
+  (actor: Actor) => outsideSceneAt(actor, actor.get(PositionProperty)),
+  {name: 'is outside the scene', returns: 'boolean'},
 );
 
-/** Raised the frame an actor's last edge passes one of the map's. */
-export const LeftMapEvent = rule.addEvent('leftMap', {
-  name: 'leaves the map',
+/** Raised the frame an actor's last edge passes one of the scene's. */
+export const LeftSceneEvent = rule.addEvent('leftScene', {
+  name: 'leaves the scene',
 });
 
 /**
@@ -334,7 +334,7 @@ export const LeftMapEvent = rule.addEvent('leftMap', {
  * bookkeeping bit in the inspector or in a getter block, and an actor that is
  * removed takes its entry with it, so there is nothing to sweep.
  *
- * ABSENT MEANS NEVER SEEN, and is why this is a map of booleans rather than a
+ * ABSENT MEANS NEVER SEEN, and is why this is a scene of booleans rather than a
  * set of the ones outside. An actor placed off the edge — which is how a
  * bullet spawner works — must not be reported as having left on the first
  * tick it is looked at. Its first sighting records where it is and says
@@ -349,7 +349,7 @@ const wasOutside = new WeakMap<Actor, boolean>();
  * has wrapped or clamped, and after `settle` has pushed bodies apart. That
  * ordering is the point rather than an incidental: this used to be noticed
  * inside the write itself, so a fast actor whose step carried it past the edge
- * raised "leaves the map" on an intermediate position that the Bounds rule's
+ * raised "leaves the scene" on an intermediate position that the Bounds rule's
  * clamp then pulled back inside — the handler ran after the tick and found an
  * actor sitting comfortably in the middle. A step judges the position the
  * frame actually ended on.
@@ -372,11 +372,11 @@ export const NoticeLeavingStep = rule.addStepIn(
   'react',
   world => {
     for (const actor of world.actors.with(PositionalTrait)) {
-      const outside = outsideMapAt(actor, actor.get(PositionProperty));
+      const outside = outsideSceneAt(actor, actor.get(PositionProperty));
       const before = wasOutside.get(actor);
       wasOutside.set(actor, outside);
       if (outside && before === false) {
-        world.emit(LeftMapEvent, actor);
+        world.emit(LeftSceneEvent, actor);
       }
     }
   },
@@ -386,7 +386,7 @@ export const NoticeLeavingStep = rule.addStepIn(
  * Raised on an actor the first time a world holds it.
  *
  * ON THE SPATIAL RULE because being in a world is what this rule is about: an
- * actor's position, its scale, whether it has left the map — and now the
+ * actor's position, its scale, whether it has left the scene — and now the
  * moment it arrived. It is not an ability and nothing elects it; every actor
  * is created, the way every actor has a position.
  *

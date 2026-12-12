@@ -10,7 +10,7 @@
 import * as Blockly from 'blockly/core';
 import {beforeAll, describe, expect, it} from 'vitest';
 
-import {mapGridSize} from '../fields/mapGridSize';
+import {sceneGridSize} from '../fields/sceneGridSize';
 import {boundIds} from '../variableScope';
 import {
   hasIndexedBlock,
@@ -39,7 +39,7 @@ beforeAll(() => {
       nextStatement: null,
     },
     {
-      type: 'world_set_map_size',
+      type: 'world_set_scene_size',
       message0: 'size %1 %2',
       args0: [
         {type: 'input_value', name: 'X'},
@@ -76,7 +76,7 @@ const number = (value: number) => ({
   shadow: {type: 'math_number', fields: {NUM: value}},
 });
 
-/** A screen whose body holds a named row, a map size and a variable. */
+/** A screen whose body holds a named row, a scene size and a variable. */
 const FILE = {
   variables: [{id: 'v-count', name: 'count', type: 'Number'}],
   blocks: {
@@ -92,7 +92,7 @@ const FILE = {
             fields: {NAME: 'Sky'},
             next: {
               block: {
-                type: 'world_set_map_size',
+                type: 'world_set_scene_size',
                 id: 'size',
                 inputs: {X: number(20), Y: number(12)},
                 next: {
@@ -133,7 +133,7 @@ const unbuild = (workspace: Blockly.Workspace) => {
 const answers = (workspace: Blockly.Workspace) => {
   const screen = workspace.getBlockById('screen')!;
   return {
-    grid: mapGridSize(screen),
+    grid: sceneGridSize(screen),
     bound: [...boundIds(workspace)],
   };
 };

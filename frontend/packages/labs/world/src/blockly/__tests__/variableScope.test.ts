@@ -1,6 +1,6 @@
 // Which names a block can see from where it sits.
 //
-// A Blockly variable belongs to the WORKSPACE — the map is flat, and a getter's
+// A Blockly variable belongs to the WORKSPACE — the scene is flat, and a getter's
 // dropdown offered every name of its flavour whether or not the block could
 // reach it. That was nearly true while the only variables in the lab were the
 // ones a loop bound and the ones a rule took as parameters, because there was
@@ -64,7 +64,7 @@ const define = () => {
     },
     {
       // A block that WRITES a variable, which is what makes one the file's.
-      // The map holds every default the toolbox ever drew, and a getter
+      // The scene holds every default the toolbox ever drew, and a getter
       // dragged out of the drawer carries one — so a READ cannot be what makes
       // a name, or that getter would turn `flag` into one.
       type: 'variables_set_Number',
@@ -163,9 +163,9 @@ describe('what a block can see', () => {
   });
 
   it('does not see a name nothing in the file writes', () => {
-    // THE TOOLBOX PUTS NAMES IN THE MAP. Every `let` and every getter in the
+    // THE TOOLBOX PUTS NAMES IN THE SCENE. Every `let` and every getter in the
     // flyout carries a default name, and Blockly makes the variable so the
-    // flyout can draw it — so the workspace's map holds `amount`, `flag`,
+    // flyout can draw it — so the workspace's scene holds `amount`, `flag`,
     // `text` and the rest before a learner has dragged anything out.
     //
     // The additive rule offered them all, because a name no binder declares is

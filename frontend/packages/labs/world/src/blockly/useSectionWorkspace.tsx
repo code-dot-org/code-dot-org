@@ -4,8 +4,8 @@
 // first.
 //
 // SHARED by the two editors that show a file's code: the file editor
-// (`BlocklyFileEditor`), and the map editor's editor for one actor's or the
-// map's own code (`mapEditor/PlacementScriptEditor`). What is here is the
+// (`BlocklyFileEditor`), and the scene editor's editor for one actor's or the
+// scene's own code (`sceneEditor/PlacementScriptEditor`). What is here is the
 // part of an editor that is about sections; what the file is, how it is saved
 // and what else the editor shows stay with each editor.
 //
@@ -243,7 +243,7 @@ const tidyTopBlocks = (
 export interface SectionWorkspaceOptions {
   /**
    * What the session remembers this workspace's collapsed sections under: a
-   * file's id, or whatever names one actor's code in the map editor.
+   * file's id, or whatever names one actor's code in the scene editor.
    */
   memoryKey: string;
   /** The palette's block definitions: statement mouths, and hat wording. */

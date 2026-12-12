@@ -12,7 +12,7 @@
 // arriving at from both directions: `text` is the Label's because a Label and
 // a Button and a Score all mean the same by it, and `fraction` is the Progress
 // Bar's because nobody else means anything by it. A box is the first kind:
-// every interface kind means exactly the same thing, and the map editor asks
+// every interface kind means exactly the same thing, and the scene editor asks
 // "does this have a box" without knowing any of their names.
 //
 // A FOUNDATION RULE, in play in every world, for the same reason the Viewport

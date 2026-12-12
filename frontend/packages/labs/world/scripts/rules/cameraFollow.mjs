@@ -38,7 +38,7 @@ It needs **Has a Camera**, which is what actually moves the view.`,
 // is how a camera shows what a player is about to jump onto. It is added HERE,
 // into the goal, rather than to the position at the end: everything downstream
 // then reads the point actually being framed, so a deadzone measures its
-// slack against that point and \`confine\` keeps THAT inside the map. Add it
+// slack against that point and \`confine\` keeps THAT inside the scene. Add it
 // last and looking up at the top of a level would show off the top of it.
 //
 // \`turns with the actor\` gives the camera the actor's rotation, so the way
@@ -77,7 +77,7 @@ const turns = follows.boolean('turns with the actor', false);
 
 follows.step('aim at the actor', 'aim', [
   doc(
-    'Where the camera WANTS to be: the actor it follows, plus whatever `look` offset the project set — ahead of a runner, or above a jumper.\n\nOnly an actor IN THIS CAMERA’S SPACE counts. `any Pilot` is every Pilot in the world, and a camera in a Viewport following one in the main map would track a place that means nothing where it is looking; with none in its own space it stays where it is.\n\nThis only sets the goal. What actually happens to the view is the rest of the camera pipeline: a deadzone may ignore it, easing may approach it slowly, and being confined to the map may refuse part of it.',
+    'Where the camera WANTS to be: the actor it follows, plus whatever `look` offset the project set — ahead of a runner, or above a jumper.\n\nOnly an actor IN THIS CAMERA’S SPACE counts. `any Pilot` is every Pilot in the world, and a camera in a Viewport following one in the main scene would track a place that means nothing where it is looking; with none in its own space it stays where it is.\n\nThis only sets the goal. What actually happens to the view is the rest of the camera pipeline: a deadzone may ignore it, easing may approach it slowly, and being confined to the scene may refuse part of it.',
   ),
   when([
     [

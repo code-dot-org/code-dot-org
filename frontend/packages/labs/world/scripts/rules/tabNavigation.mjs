@@ -183,7 +183,7 @@ const release = () =>
  * AND NOTHING IF THIS ACTOR SAYS NOT TO. `takes the keyboard` is how a control
  * that is only ever pointed at stays out of the way of whatever is being typed
  * into — the refusal is HERE rather than in each caller, because the Button
- * that calls this is on the shelf and a map that places one cannot edit it.
+ * that calls this is on the shelf and a scene that places one cannot edit it.
  *
  * AND NOTHING IF A SCREEN IN FRONT COVERS IT. Same place and same reason: a
  * field on the screen behind a dialog is not somewhere the keyboard may go

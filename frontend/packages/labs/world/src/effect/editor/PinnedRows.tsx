@@ -323,7 +323,7 @@ function Knob({ghost, registerAnchor, control, onEdit}: KnobProps) {
   // The ref callback has to keep its identity across renders. An inline arrow
   // would be a new function every time, so React would detach it with `null`
   // and reattach it on each render — and since detaching updates the anchor
-  // map, that is an infinite render loop rather than a cosmetic waste.
+  // scene, that is an infinite render loop rather than a cosmetic waste.
   const setAnchor = useCallback(
     (element: HTMLElement | null) => {
       registerAnchor(ghost.id, element);

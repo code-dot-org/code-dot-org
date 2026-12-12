@@ -22,8 +22,8 @@ type Door = [file: string, asks: RegExp];
 const ACTOR_EDITOR = 'actors/editor/ActorEditor.tsx';
 // The effects list an actor and a placement share.
 const EFFECTS_PANEL = 'actors/editor/EffectsPanel.tsx';
-const BACKGROUND_FIELD = 'mapEditor/BackgroundField.tsx';
-const THEME_FIELD = 'mapEditor/ThemeField.tsx';
+const BACKGROUND_FIELD = 'sceneEditor/BackgroundField.tsx';
+const THEME_FIELD = 'sceneEditor/ThemeField.tsx';
 const EFFECT_HEADING = 'effect/EffectHeading.tsx';
 const SHELVES = 'library/LibraryImports.tsx';
 
@@ -119,7 +119,10 @@ const AUDIT: ReadonlyArray<[item: string, doors: readonly Door[]]> = [
     'renaming, cloning and deleting a theme',
     [[THEME_FIELD, /\['rename', 'clone', 'delete'\] as const/]],
   ],
-  ['cloning a map', [['mapEditor/PlaceHeading.tsx', /act: 'clone', fileId/]]],
+  [
+    'cloning a scene',
+    [['sceneEditor/PlaceHeading.tsx', /act: 'clone', fileId/]],
+  ],
   // 6. A rule no block on screen names.
   [
     'opening any rule',

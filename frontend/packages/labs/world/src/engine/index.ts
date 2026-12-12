@@ -5,8 +5,8 @@
 
 // Builders (INTERFACE.md).
 export {RuleBuilder} from './builders/RuleBuilder';
-export {WorldBuilder, type WorldMap} from './builders/WorldBuilder';
-export {MapLoad} from './core/World';
+export {WorldBuilder, type WorldScene} from './builders/WorldBuilder';
+export {SceneLoad} from './core/World';
 export {ActorBuilder, FOUNDATION_TRAIT_IDS} from './builders/ActorBuilder';
 
 // Core value type and runtime classes.
@@ -87,8 +87,8 @@ export {
   type StyleSpec,
   type ThemeDocument,
 } from './core/theme';
-// …and where a PLACEMENT holds on when the window is not the map's shape
-// (specs/ANCHORS_PLAN.md). The map editor offers the nine; the loader applies
+// …and where a PLACEMENT holds on when the window is not the scene's shape
+// (specs/ANCHORS_PLAN.md). The scene editor offers the nine; the loader applies
 // them.
 export {
   ANCHORS,
@@ -125,7 +125,7 @@ export type {
 // Animation).
 export * from './rules/spatial';
 export * from './rules/looks';
-export {WorldMapLoadsEvent} from './core/mapEvents';
+export {WorldSceneLoadsEvent} from './core/sceneEvents';
 export * from './rules/animation';
 export * from './rules/boxed';
 // …and which theme it is painted out of (specs/STYLES_PLAN.md).
@@ -134,7 +134,7 @@ export * from './rules/viewport';
 // …and a window onto its own children (specs/ONE_WORLD_PLAN.md).
 export * from './rules/scrolling';
 export {Space, ROOT_SPACE_ID, WORLD_SPACE_ID} from './core/Space';
-export type {MapLayer, MapSlot} from './core/Layer';
+export type {SceneLayer, SceneSlot} from './core/Layer';
 
 // What the driver is told of a picture, and an animation as keyframes
 // (specs/ANIMATION_PLAN.md).

@@ -6,7 +6,7 @@
 // drawing named one style and every Button in the project drew the same
 // (specs/STYLES_PLAN.md).
 //
-// A placement points at this file in the map editor. Nothing about the
+// A placement points at this file in the scene editor. Nothing about the
 // Button's kind, its drawing or its handlers changes, and `any ⟨Button⟩`
 // still finds it — which is what the whole plan exists to protect.
 //

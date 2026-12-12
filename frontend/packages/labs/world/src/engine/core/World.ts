@@ -12,7 +12,7 @@ import {
 } from '../rules/scrolling';
 import {PositionProperty} from '../rules/spatial';
 import {STYLED} from '../rules/styled';
-import {ViewportShowsMapEvent, ViewportTrait} from '../rules/viewport';
+import {ViewportShowsSceneEvent, ViewportTrait} from '../rules/viewport';
 
 import type {Actor} from './Actor';
 import {all, type ActorValue} from './actorValue';
@@ -60,16 +60,16 @@ import {
   type LayerInit,
   type LayerOrder,
   type LayerSlot,
-  type MapLayer,
+  type SceneLayer,
   validDepth,
   validOrder,
 } from './Layer';
 import {dockedIds, isLayout, layoutBoxes, type LayoutNode} from './layout';
 import {asList, isListType} from './lists';
-import {WorldMapLoadsEvent} from './mapEvents';
 import {parentingKeys} from './parenting';
 import {phaseIndex} from './phases';
 import {ruleContentHash} from './ruleIds';
+import {WorldSceneLoadsEvent} from './sceneEvents';
 import {Scheduler} from './Scheduler';
 import {ROOT_SPACE_ID, Space, WORLD_SPACE_ID} from './Space';
 import {SpatialIndex} from './spatialIndex';
@@ -150,7 +150,7 @@ export interface AnimationEffect {
 }
 
 /**
- * A Map: initial actor instances as data (GLOSSARY.md), loaded into a World.
+ * A Scene: initial actor instances as data (GLOSSARY.md), loaded into a World.
  *
  * The only way a project expresses an arrangement of actors — a level, a menu,
  * a HUD. A world may load several.
@@ -169,25 +169,25 @@ export type TextMeasure = (
   weight?: 'bold',
 ) => number;
 
-export interface WorldMap {
+export interface WorldScene {
   /**
-   * How big the map is, in tiles, and how big one tile is.
+   * How big the scene is, in tiles, and how big one tile is.
    *
-   * Already in every `.map` file the editor writes — it is what the map
-   * editor's Width/Height set — and it used to stop there: `loadMap` took the
+   * Already in every `.scene` file the editor writes — it is what the scene
+   * editor's Width/Height set — and it used to stop there: `loadScene` took the
    * whole object and read only `actors`, so nothing downstream could ask how
    * big the level was. A camera that keeps the view inside the level is the
-   * first thing that needs to (`World.mapBounds`).
+   * first thing that needs to (`World.sceneBounds`).
    *
-   * Optional, because a map block synthesises its placements without one.
+   * Optional, because a scene block synthesises its placements without one.
    */
   size?: {width: number; height: number};
   tile?: {width: number; height: number};
   /**
-   * The color behind the map's placements. Shown as a screen
+   * The color behind the scene's placements. Shown as a screen
    * (specs/SCREEN_STACK_PLAN.md), it is that screen's: opaque, it covers the
    * screens under it, which are not drawn; partly clear, they show through.
-   * Loaded into the World (`loadWorldMap`), it is the World's sky, which
+   * Loaded into the World (`loadWorldScene`), it is the World's sky, which
    * every Viewport showing the World paints. Absent there, a Viewport shows
    * its own face.
    */
@@ -198,12 +198,12 @@ export interface WorldMap {
    */
   values?: readonly Property<unknown>[];
   /**
-   * The theme this map's controls are painted out of, by module path.
+   * The theme this scene's controls are painted out of, by module path.
    *
    * THE MIDDLE OF THREE. A drawing names a class and never a file; which file
    * cascades — the world sets the base, this overrides it for everything the
-   * map places, and a placement overrides that. A map that says nothing takes
-   * the world's, which is every map written before this
+   * scene places, and a placement overrides that. A scene that says nothing takes
+   * the world's, which is every scene written before this
    * (specs/STYLES_PLAN.md).
    */
   theme?: string;
@@ -211,7 +211,7 @@ export interface WorldMap {
    * The grid layout its placements dock into, a tree of splits
    * (`core/layout`, specs/DOCKING_PLAN.md). A docked placement fills its
    * region, against the window it was loaded into; one not in it is placed
-   * where the map says, anchored or not.
+   * where the scene says, anchored or not.
    */
   layout?: unknown;
   actors: Array<{
@@ -227,39 +227,43 @@ export interface WorldMap {
      */
     layer?: string;
     /**
-     * Where this placement holds on, when the window is not the shape the map
+     * Where this placement holds on, when the window is not the shape the scene
      * was drawn at — one of nine named places (`core/anchors`).
      *
      * A fact about the ARRANGEMENT and not about the kind, which is why it is
      * here and not a property: a Label is a Label wherever it is put
      * (specs/ANCHORS_PLAN.md). Absent means what it has always meant, which
-     * is a position in the map.
+     * is a position in the scene.
      */
     anchor?: string;
   }>;
   /**
-   * What the map says about the World's layers: each one's background while
+   * What the scene says about the World's layers: each one's background while
    * it is loaded. The layers are the World's (specs/WORLD_LAYERS_PLAN.md).
    */
-  layers?: MapLayer[];
+  layers?: SceneLayer[];
   /**
-   * Where the space's camera looks once the map is loaded: the entry id of
-   * the placement it keeps in the middle (specs/MAP_FIRST.md, "Camera-follow
-   * is the level's property"). Read when the map is loaded into a Viewport;
+   * Where the space's camera looks once the scene is loaded: the entry id of
+   * the placement it keeps in the middle (specs/SCENE_FIRST.md, "Camera-follow
+   * is the level's property"). Read when the scene is loaded into a Viewport;
    * the world's own camera is the camera rules' to steer.
    */
 
   /**
-   * What the map DOES, run once per load — see {@link MapLoad}.
+   * What the scene DOES, run once per load — see {@link SceneLoad}.
    *
-   * A `.map` file's placements each carry a workspace of hats about that one
-   * instance, and the map one for its own events (specs/MAP_FIRST.md, "What
-   * a map script looks like"). The generator compiles them to this function:
-   * `placed` is the actors this load placed, by the id the map gave each
-   * entry, and `map` is the load itself, for `unload this map` and the hats
-   * about it. Absent on a map that says nothing, which is most of them.
+   * A `.scene` file's placements each carry a workspace of hats about that one
+   * instance, and the scene one for its own events (specs/SCENE_FIRST.md, "What
+   * a scene script looks like"). The generator compiles them to this function:
+   * `placed` is the actors this load placed, by the id the scene gave each
+   * entry, and `scene` is the load itself, for `unload this scene` and the hats
+   * about it. Absent on a scene that says nothing, which is most of them.
    */
-  script?: (world: World, placed: Record<string, Actor>, map: MapLoad) => void;
+  script?: (
+    world: World,
+    placed: Record<string, Actor>,
+    scene: SceneLoad,
+  ) => void;
 }
 
 /** The index of the last item that answers yes, or -1 (ES2023's `findLastIndex`). */
@@ -273,14 +277,14 @@ const lastIndexWhere = <T>(items: readonly T[], test: (item: T) => boolean) => {
 };
 
 /**
- * One loading of a map: what it placed, and the way to take it back.
+ * One loading of a scene: what it placed, and the way to take it back.
  *
- * A map loaded twice is two of these, each closed over its own actors, so a
+ * A scene loaded twice is two of these, each closed over its own actors, so a
  * pause menu's Resume closes its own menu and not the other one's. Nothing on
  * an Actor says which load placed it; the load holds the list, and that is
  * the whole record.
  */
-export class MapLoad {
+export class SceneLoad {
   private readonly unloadHandlers: Array<(world: World) => void> = [];
   private readonly world: World;
   /**
@@ -292,25 +296,25 @@ export class MapLoad {
    * moment anything asks which load is on TOP. `go back` asks exactly that
    * (specs/SCREENS_PLAN.md).
    */
-  private readonly among: MapLoad[];
+  private readonly among: SceneLoad[];
   /**
    * The space this load was loaded into: the root, or a Viewport's. What
-   * the map's own script does — a background, a size, another load — is
+   * the scene's own script does — a background, a size, another load — is
    * done there (`World.here`).
    */
   readonly space: Space;
   /** Every actor this load placed, in placement order. */
   readonly actors: readonly Actor[];
-  /** The theme this map named, or empty — see `WorldMap.theme`. */
+  /** The theme this scene named, or empty — see `WorldScene.theme`. */
   readonly theme: string;
 
   /**
-   * Whether this load is a SCREEN on the stack, rather than a map put up over
+   * Whether this load is a SCREEN on the stack, rather than a scene put up over
    * one (specs/SCREEN_STACK_PLAN.md). The Main Screen's is the bottom one.
    */
   readonly screen: boolean;
 
-  /** A screen's own color, or none — see `WorldMap.backgroundColor`. */
+  /** A screen's own color, or none — see `WorldScene.backgroundColor`. */
   readonly color: Rgba | undefined;
 
   /** Which load this is, for the driver to keep a screen's color by. */
@@ -341,7 +345,7 @@ export class MapLoad {
     this.theme = theme;
     this.screen = screen;
     this.color = color;
-    this.id = MapLoad.loaded += 1;
+    this.id = SceneLoad.loaded += 1;
     for (const property of values) {
       this.store.set(property, coerce(property, property.default));
     }
@@ -396,7 +400,7 @@ export class MapLoad {
    */
   unload(): void {
     // OFF THE LIST FIRST, and before the handlers, because a handler is a
-    // map's own `when this map unloads` and may unload another — a screen
+    // scene's own `when this scene unloads` and may unload another — a screen
     // that closes the one under it. Left on, it would still look like the
     // newest to whatever ran next.
     const at = this.among.indexOf(this);
@@ -411,7 +415,7 @@ export class MapLoad {
     }
   }
 
-  /** Hear this load being unloaded — `when this map unloads`. */
+  /** Hear this load being unloaded — `when this scene unloads`. */
   onUnload(handler: (world: World) => void): void {
     this.unloadHandlers.push(handler);
   }
@@ -697,7 +701,7 @@ export interface WorldInit {
   /** Explicitly-used rules; their dependencies are pulled in implicitly. */
   rules: Rule[];
   /**
-   * The World's layers, back to front (core/Layer), until a map that names
+   * The World's layers, back to front (core/Layer), until a scene that names
    * its own is loaded into it.
    *
    * A world that names none still has one — the default — so there is never a
@@ -863,7 +867,7 @@ export class World {
    * A COUNT and not the actor, because the list has never promised ids are
    * unique: `addActor(template, …)` goes through {@link resolveInstanceId} and
    * cannot collide, but the overload that places an actor somebody else built
-   * takes whatever id it was given. A map to the actor would have to choose
+   * takes whatever id it was given. A scene to the actor would have to choose
    * which of two duplicates it held, and deleting one would leave `hasActor`
    * lying about the other. A count cannot: it is `some(…)` with the scan taken
    * out, and it answers the same for every input.
@@ -926,7 +930,7 @@ export class World {
   private readonly worldHandlers = new Map<GameEvent, WorldEventHandler[]>();
   /**
    * The world's spaces (specs/ONE_WORLD_PLAN.md): the root, which is the
-   * screen; the World, which maps fill; and one per Viewport placed, which
+   * screen; the World, which scenes fill; and one per Viewport placed, which
    * is that Viewport's camera and window onto the World. Every actor is in
    * the root or the World; see `Actor.space`.
    */
@@ -939,10 +943,10 @@ export class World {
     // (specs/SPACE_CAMERAS_PLAN.md).
   );
   private readonly worldSpace = World.emptyWorld();
-  /** Whether `set map size` has said how big the World is, with no map yet. */
+  /** Whether `set scene size` has said how big the World is, with no scene yet. */
   private worldSized = false;
 
-  /** The World before any map: the size of the standard window. */
+  /** The World before any scene: the size of the standard window. */
   private static emptyWorld(): Space {
     const space = new Space(
       WORLD_SPACE_ID,
@@ -956,22 +960,22 @@ export class World {
   /**
    * The actor IN HAND: the subject whose handler is running, the actor a
    * per-kind step or a loop is at, the candidate a predicate is asked about.
-   * What the world is asked without an actor — the map's size, the mouse's
+   * What the world is asked without an actor — the scene's size, the mouse's
    * place, what is near a point, where to put a spawn — is answered for this
    * actor's space, so a rule written before spaces existed keeps meaning
    * what it meant in each space (specs/VIEWPORT_PLAN.md).
    *
-   * A SPACE in hand is a map's script running: no actor, but a place — the
-   * space the map was loaded into (`withSpace`).
+   * A SPACE in hand is a scene's script running: no actor, but a place — the
+   * space the scene was loaded into (`withSpace`).
    */
   private readonly inHand: Array<Actor | Camera | Space> = [];
 
-  /** The project's maps by module path — see `defineMap`. */
-  private readonly maps = new Map<string, WorldMap>();
-  /** What each registered map is called, by key (`defineMap`). */
-  private readonly mapNames = new Map<string, string>();
-  /** The maps the World can be, in order; the screens are not among them. */
-  private readonly worldMaps: string[] = [];
+  /** The project's scenes by module path — see `defineScene`. */
+  private readonly scenes = new Map<string, WorldScene>();
+  /** What each registered scene is called, by key (`defineScene`). */
+  private readonly sceneNames = new Map<string, string>();
+  /** The scenes the World can be, in order; the screens are not among them. */
+  private readonly worldScenes: string[] = [];
 
   /**
    * How much of the world is on screen at once, in pixels — the game's native
@@ -1012,7 +1016,7 @@ export class World {
   private clearColor: Rgba;
   // The layers actors are drawn in, back to front. Never empty: index 0 is the
   // default, which is where an actor placed without being told a layer goes.
-  /** The World's layers when its map names none (`WorldInit.layers`). */
+  /** The World's layers when its scene names none (`WorldInit.layers`). */
   private readonly baseLayers: readonly LayerInit[];
   /** The SCREEN's one layer, as a list; the World's are `worldSpace.layers`. */
   private readonly layerList: Layer[];
@@ -1027,7 +1031,7 @@ export class World {
   // Which load placed each actor, for `canReach`. A WeakMap because an actor
   // removed from the world should not be held alive by this, and because the
   // question is only ever asked of an actor somebody already has in hand.
-  private readonly loadOf = new WeakMap<Actor, MapLoad>();
+  private readonly loadOf = new WeakMap<Actor, SceneLoad>();
   // The set of currently-pressed input keys, refreshed by the driver each frame
   // before `tick` (the engine is DOM-free, so input arrives as plain data).
   // Rule steps read it through `isKeyDown`; keys carry OUR names — 'left arrow',
@@ -1145,7 +1149,7 @@ export class World {
    * run backwards within a frame.
    */
   private moment = NO_CLOCK;
-  /** Actor templates by the module path a map names them with (`define`). */
+  /** Actor templates by the module path a scene names them with (`define`). */
   private readonly types = new Map<string, ActorTemplate>();
   // The previous tick's pressed set, so a rule step can detect rising/falling
   // edges (a key *just* pressed or released) rather than only the held state.
@@ -1287,7 +1291,7 @@ export class World {
    * Place an actor, in `layer` or in the default one.
    *
    * An unknown layer id is the default rather than an error: the id comes from
-   * a map or a dropdown naming a layer, and a layer deleted while something
+   * a scene or a dropdown naming a layer, and a layer deleted while something
    * still names it should put its actors somewhere visible
    * rather than take the world down. The same reasoning as a `use rule` naming
    * a rule that has gone.
@@ -1366,7 +1370,7 @@ export class World {
    * Take what an actor KIND declares for all of its actors: its drawing, its
    * animations and its change events. Once per type, however many of the
    * kind there are. Called where the template and the TYPE it is placed
-   * under are both in hand: `addActor` here and `loadMap` on the builder.
+   * under are both in hand: `addActor` here and `loadScene` on the builder.
    */
   useActorKind(type: string, template: ActorTemplate): void {
     // A kind's picture, remembered against the same type its steps are bound
@@ -1443,7 +1447,7 @@ export class World {
     // Into the space asked for; else a Viewport onto the screen, which is
     // the only place one means anything; else the World
     // (specs/ONE_WORLD_PLAN.md). Against that space's layers: the root's
-    // own, the World's map's (specs/LAYERS_PLAN.md).
+    // own, the World's scene's (specs/LAYERS_PLAN.md).
     const target =
       space ?? (actor.has(ViewportTrait) ? this.rootSpace : this.here().space);
     const known =
@@ -1455,7 +1459,7 @@ export class World {
     // A drawn actor's size is DECLARED, so it is known the moment the actor
     // exists and never measured. Everything that asks how big an actor is
     // reads `intrinsic size` — the click box (rules/mouse), the collision box,
-    // "Stays in the Map" — so a Button is the size of the picture it draws
+    // "Stays in the Scene" — so a Button is the size of the picture it draws
     // without anything looking at pixels (specs/DRAWING.md).
     const drawing = this.kindDrawings.get(actor.type);
     if (drawing) {
@@ -1481,18 +1485,18 @@ export class World {
         this.worldSpace.bounds,
       );
       // Every Viewport shows the World (specs/ONE_WORLD_PLAN.md), which
-      // until a map says otherwise is as big as the first Viewport's window.
+      // until a scene says otherwise is as big as the first Viewport's window.
       space.mirrorOf = this.worldSpace;
       this.viewportSpaces.push(space);
       if (this.worldSpace.loads.length === 0) {
-        // One in the World is part of a map still loading, whose size wins.
+        // One in the World is part of a scene still loading, whose size wins.
         if (!this.worldSized && actor.space !== this.worldSpace) {
           this.worldSpace.bounds = this.worldFloor();
         }
       } else {
-        // …and one placed after the World has its map is shown it at once,
-        // so `when ⟨Viewport⟩ shows a map` means the same for either.
-        this.emit(ViewportShowsMapEvent, actor, this.worldSpace.shown ?? '');
+        // …and one placed after the World has its scene is shown it at once,
+        // so `when ⟨Viewport⟩ shows a scene` means the same for either.
+        this.emit(ViewportShowsSceneEvent, actor, this.worldSpace.shown ?? '');
       }
       space.bounds = this.worldSpace.bounds;
       // THE VIEWPORT'S ONE CAMERA, at the middle of its window, looking at
@@ -1698,12 +1702,12 @@ export class World {
   }
 
   /**
-   * The World's layers for a map: the ones the world was described with
-   * (`WorldInit.layers`), the default among them, and any the map uses that
-   * it was not, with the map's backgrounds (specs/WORLD_LAYERS_PLAN.md).
+   * The World's layers for a scene: the ones the world was described with
+   * (`WorldInit.layers`), the default among them, and any the scene uses that
+   * it was not, with the scene's backgrounds (specs/WORLD_LAYERS_PLAN.md).
    */
-  private worldLayersFor(map: WorldMap | undefined): Layer[] {
-    return layersFor(this.baseLayers, map);
+  private worldLayersFor(scene: WorldScene | undefined): Layer[] {
+    return layersFor(this.baseLayers, scene);
   }
 
   /** A space's layers, back to front. */
@@ -2078,7 +2082,7 @@ export class World {
     this.events.enqueue(event, undefined, ...values);
   }
 
-  /** Queue a screen's own event for that screen alone (`MapLoad.emit`). */
+  /** Queue a screen's own event for that screen alone (`SceneLoad.emit`). */
   emitTo(
     holder: EventHolder,
     event: GameEvent,
@@ -2091,7 +2095,7 @@ export class World {
    * One of the Main Screen's values, by the name it was declared with, or
    * undefined for a name it did not declare.
    *
-   * BY NAME, as its events are (`emitNamed`): another screen, a map, a
+   * BY NAME, as its events are (`emitNamed`): another screen, a scene, a
    * placement or a kind reads the game's values without importing the Main
    * Screen, which shows them and so cannot be imported back
    * (specs/SCREEN_STACK_PLAN.md).
@@ -2119,12 +2123,12 @@ export class World {
   /**
    * Register one of the world's own events under the name it reads by.
    *
-   * WHY A REGISTRY AND NOT AN IMPORT. A map raises the world's events, and a
-   * map's module cannot import the world's: the world LOADS the map, so that
-   * is a cycle, and a `.map` is meant to be loadable by several worlds, so it
-   * cannot name one anyway (specs/MAP_EVENTS_PLAN.md).
+   * WHY A REGISTRY AND NOT AN IMPORT. A scene raises the world's events, and a
+   * scene's module cannot import the world's: the world LOADS the scene, so that
+   * is a cycle, and a `.scene` is meant to be loadable by several worlds, so it
+   * cannot name one anyway (specs/SCENE_EVENTS_PLAN.md).
    *
-   * So the world says what it holds and the map names one — the third time a
+   * So the world says what it holds and the scene names one — the third time a
    * name arriving as DATA has needed this, beside `define` for actor kinds and
    * `defineTheme` for themes. The preamble emits one call per declared event.
    */
@@ -2137,13 +2141,13 @@ export class World {
   /**
    * Raise one of the world's events, by name.
    *
-   * BY NAME, because a map cannot import the world that loads it: the world
-   * registers what it declares and the map says the word
-   * (specs/MAP_EVENTS_PLAN.md).
+   * BY NAME, because a scene cannot import the world that loads it: the world
+   * registers what it declares and the scene says the word
+   * (specs/SCENE_EVENTS_PLAN.md).
    *
    * A name that names nothing raises nothing and says so, which is the
    * emptiest correct answer rather than a guard against anything reachable. A
-   * project has one world, and a map's `emit` is a block type that exists only
+   * project has one world, and a scene's `emit` is a block type that exists only
    * because that world declared the event — so the name is always one the
    * preamble registered. Nothing calls this with a name of its own invention.
    */
@@ -2185,7 +2189,7 @@ export class World {
   }
 
   /** The load whose script is running, while it runs. */
-  private scriptLoad: MapLoad | undefined;
+  private scriptLoad: SceneLoad | undefined;
 
   /**
    * Hear an actor's event for whichever actors `subject` answers when it
@@ -2236,26 +2240,26 @@ export class World {
   }
 
   /**
-   * How big the world is, in world pixels — the largest map loaded into it.
+   * How big the world is, in world pixels — the largest scene loaded into it.
    *
    * The LARGEST rather than the first or the last, because a world may load
    * several (a level and a HUD) and the honest answer to "how big is this
    * world" is as big as the biggest thing in it. A HUD the size of the viewport
    * must not shrink the level.
    *
-   * The viewport's own size until a map says otherwise, so a world with no map
+   * The viewport's own size until a scene says otherwise, so a world with no scene
    * is one screen big rather than zero.
    *
    * Safe to hand out directly: a Vector is immutable.
    */
-  mapBounds(actor?: Actor | Camera): Vector {
+  sceneBounds(actor?: Actor | Camera): Vector {
     return this.spaceOf(actor ?? this.inHand.at(-1)).bounds;
   }
 
   /**
-   * Somewhere in the map, picked at random — uniform over the whole rectangle.
+   * Somewhere in the scene, picked at random — uniform over the whole rectangle.
    *
-   * Here rather than in the block that offers it, because "the map" is the
+   * Here rather than in the block that offers it, because "the scene" is the
    * world's own idea and the block would otherwise have to ask for the bounds
    * and then do arithmetic on them in generated code. It also means the builder
    * can answer it (`WorldBuilder.randomPlace`), so scattering asteroids while
@@ -2265,7 +2269,7 @@ export class World {
    * a repeatable game is a bigger idea than this block should smuggle in.
    */
   randomPlace(): Vector {
-    const bounds = this.mapBounds();
+    const bounds = this.sceneBounds();
     return new Vector(Math.random() * bounds.x, Math.random() * bounds.y);
   }
 
@@ -2310,7 +2314,7 @@ export class World {
     const subject = actor ?? this.inHand.at(-1);
     const window = this.windowSize(subject);
     // What a camera takes in is its window over its zoom, so a rule that
-    // keeps a view inside the map, or ignores small moves, measures what is
+    // keeps a view inside the scene, or ignores small moves, measures what is
     // seen (specs/MIRRORING_PLAN.md, step 7).
     return subject instanceof Camera
       ? new Vector(window.x / subject.zoom, window.y / subject.zoom)
@@ -2383,7 +2387,7 @@ export class World {
    * in hand if there is one (specs/ONE_WORLD_PLAN.md).
    *
    * THE WORLD FROM ANY CODE, the screen's included: `add actor`, `set
-   * background` and `load map` mean the game. The screen is acted on only
+   * background` and `load scene` mean the game. The screen is acted on only
    * through the calls its own module makes for it (`loadScreen`,
    * `setScreenColor` and the rest), which hold the root while they run.
    */
@@ -2416,8 +2420,8 @@ export class World {
    * shown over them (`showScreen`). What a Viewport it places shows is the
    * World, which the Main Screen's module has loaded first.
    */
-  loadScreen(map: WorldMap, layer?: string): Actor[] {
-    return this.onScreen(() => this.placeOnScreen(map, layer, true));
+  loadScreen(scene: WorldScene, layer?: string): Actor[] {
+    return this.onScreen(() => this.placeOnScreen(scene, layer, true));
   }
 
   /**
@@ -2426,7 +2430,7 @@ export class World {
    * two screens. A key nothing registered shows nothing.
    */
   showScreen(key: string): Actor[] {
-    const held = this.maps.get(key);
+    const held = this.scenes.get(key);
     return held ? this.loadScreen(held) : [];
   }
 
@@ -2448,7 +2452,7 @@ export class World {
   }
 
   /** The screens on the stack, the Main Screen first. */
-  screens(): readonly MapLoad[] {
+  screens(): readonly SceneLoad[] {
     return this.rootSpace.loads.filter(load => load.screen);
   }
 
@@ -2465,7 +2469,7 @@ export class World {
 
   /** How big the screen is, in tiles: its own bounds, beside `setViewSize`. */
   setScreenSize(columns: number, rows: number): void {
-    this.onScreen(() => this.setMapSize(columns, rows));
+    this.onScreen(() => this.setSceneSize(columns, rows));
   }
 
   /** The color behind the screen, which the Main Screen's data says. */
@@ -2538,85 +2542,85 @@ export class World {
   }
 
   /**
-   * Register a map under the id the project names it by, with what it is
+   * Register a scene under the id the project names it by, with what it is
    * called, so it can be loaded by a reference held in a property — a
-   * Viewport's `map` — or by name. The world module registers every map and
+   * Viewport's `scene` — or by name. The world module registers every scene and
    * screen the project holds (specs/VIEWPORT_PLAN.md, specs/KIND_IDS_PLAN.md).
    */
-  defineMap(
+  defineScene(
     key: string,
-    map: WorldMap,
+    scene: WorldScene,
     name?: string,
     ofTheWorld = false,
   ): void {
-    this.maps.set(key, map);
+    this.scenes.set(key, scene);
     if (name !== undefined) {
-      this.mapNames.set(key, name);
+      this.sceneNames.set(key, name);
     }
-    if (ofTheWorld && !this.worldMaps.includes(key)) {
-      this.worldMaps.push(key);
+    if (ofTheWorld && !this.worldScenes.includes(key)) {
+      this.worldScenes.push(key);
     }
   }
 
   /**
-   * Make the map after the World's the World — `load the next map`. The
-   * order is the one the maps were registered in. After the last there is
+   * Make the scene after the World's the World — `load the next scene`. The
+   * order is the one the scenes were registered in. After the last there is
    * none, and nothing is loaded; the answer says whether one was.
    */
-  loadNextWorldMap(): boolean {
-    const at = this.worldMaps.indexOf(this.worldSpace.shown ?? '');
-    const next = at < 0 ? undefined : this.worldMaps[at + 1];
+  loadNextWorldScene(): boolean {
+    const at = this.worldScenes.indexOf(this.worldSpace.shown ?? '');
+    const next = at < 0 ? undefined : this.worldScenes[at + 1];
     if (next === undefined) {
       return false;
     }
-    this.loadWorldMap(next);
+    this.loadWorldScene(next);
     return true;
   }
 
-  /** Whether the World's map is the one `named` names — `the current map is`. */
-  worldMapIs(named: string): boolean {
-    return this.worldSpace.shown === this.mapKeyFor(named);
+  /** Whether the World's scene is the one `named` names — `the current scene is`. */
+  worldSceneIs(named: string): boolean {
+    return this.worldSpace.shown === this.sceneKeyFor(named);
   }
 
-  /** Whether no map comes after the World's — `this is the last map?`. */
-  onLastWorldMap(): boolean {
-    const at = this.worldMaps.indexOf(this.worldSpace.shown ?? '');
-    return at >= 0 && at === this.worldMaps.length - 1;
+  /** Whether no scene comes after the World's — `this is the last scene?`. */
+  onLastWorldScene(): boolean {
+    const at = this.worldScenes.indexOf(this.worldSpace.shown ?? '');
+    return at >= 0 && at === this.worldScenes.length - 1;
   }
 
   /**
-   * Load the World's map again, as it was placed — `reload the current map`.
-   * A World given its map by value, not by id, has none to load again.
+   * Load the World's scene again, as it was placed — `reload the current scene`.
+   * A World given its scene by value, not by id, has none to load again.
    */
-  reloadWorldMap(): boolean {
+  reloadWorldScene(): boolean {
     const shown = this.worldSpace.shown;
     if (shown === undefined) {
       return false;
     }
-    this.loadWorldMap(shown);
+    this.loadWorldScene(shown);
     return true;
   }
 
-  /** A registered map, by the key it was registered under. */
-  mapNamed(key: string): WorldMap | undefined {
-    return this.maps.get(key);
+  /** A registered scene, by the key it was registered under. */
+  sceneNamed(key: string): WorldScene | undefined {
+    return this.scenes.get(key);
   }
 
   /**
-   * The key of the map `named` names: the key itself, or what the map is
+   * The key of the scene `named` names: the key itself, or what the scene is
    * called, or the last part of its key, ignoring case and spaces, so
-   * "Level Two" finds the map called Level Two. A name no map has is an
-   * error, naming the maps there are.
+   * "Level Two" finds the scene called Level Two. A name no scene has is an
+   * error, naming the scenes there are.
    */
-  mapKeyFor(named: string): string {
-    if (this.maps.has(named)) {
+  sceneKeyFor(named: string): string {
+    if (this.scenes.has(named)) {
       return named;
     }
     const fold = (text: string) => text.replace(/\s+/g, '').toLowerCase();
     const wanted = fold(String(named));
-    const keys = [...this.maps.keys()];
+    const keys = [...this.scenes.keys()];
     const called = (key: string) =>
-      this.mapNames.get(key) ?? key.split('/').pop() ?? key;
+      this.sceneNames.get(key) ?? key.split('/').pop() ?? key;
     const found =
       keys.find(key => fold(called(key)) === wanted) ??
       keys.find(
@@ -2625,7 +2629,7 @@ export class World {
       );
     if (found === undefined) {
       throw new Error(
-        `There is no map called “${named}”. The maps are ` +
+        `There is no scene called “${named}”. The scenes are ` +
           `${keys.map(key => `“${called(key)}”`).join(', ') || 'none'}.`,
       );
     }
@@ -2633,20 +2637,22 @@ export class World {
   }
 
   /**
-   * Replace what the World holds with `map` — by value, or by an id or name
-   * (`mapKeyFor`) — and say so to every Viewport onto it. What it held is
-   * unloaded first, so the World holds one map at a time; its bounds start
-   * over at the map's size, and each Viewport's camera at the middle of its
+   * Replace what the World holds with `scene` — by value, or by an id or name
+   * (`sceneKeyFor`) — and say so to every Viewport onto it. What it held is
+   * unloaded first, so the World holds one scene at a time; its bounds start
+   * over at the scene's size, and each Viewport's camera at the middle of its
    * window.
    */
-  loadWorldMap(map: WorldMap | string, layer?: string): Actor[] {
-    const path = typeof map === 'string' ? this.mapKeyFor(map) : undefined;
+  loadWorldScene(scene: WorldScene | string, layer?: string): Actor[] {
+    const path =
+      typeof scene === 'string' ? this.sceneKeyFor(scene) : undefined;
     const world = this.worldSpace;
     this.unloadSpace(world);
-    const held = path !== undefined ? this.maps.get(path) : (map as WorldMap);
+    const held =
+      path !== undefined ? this.scenes.get(path) : (scene as WorldScene);
     world.shown = path;
-    // The World's layers, with the map's backgrounds and none of the last
-    // map's effects, made before anything is placed.
+    // The World's layers, with the scene's backgrounds and none of the last
+    // scene's effects, made before anything is placed.
     world.layers = this.worldLayersFor(held);
     world.bounds = this.worldFloor();
     for (const space of this.viewportSpaces) {
@@ -2656,7 +2662,7 @@ export class World {
         space.camera.position = new Vector(view.x / 2, view.y / 2);
       }
     }
-    // The sky is the map's, set before its script runs so the script may
+    // The sky is the scene's, set before its script runs so the script may
     // change it.
     world.clearColor =
       held?.backgroundColor !== undefined
@@ -2667,29 +2673,29 @@ export class World {
     }
     const added = this.loadInto(world, held, layer);
     if (path !== undefined) {
-      this.emitToWorld(WorldMapLoadsEvent, path);
+      this.emitToWorld(WorldSceneLoadsEvent, path);
     }
-    // A map that says no size leaves the World one window big rather than
+    // A scene that says no size leaves the World one window big rather than
     // nowhere.
     if (world.bounds.x === 0 && world.bounds.y === 0) {
       world.bounds = this.worldWindow();
     }
     for (const space of this.viewportSpaces) {
       space.bounds = world.bounds;
-      // …and each Viewport hears that the map has landed, with the path as
+      // …and each Viewport hears that the scene has landed, with the path as
       // the value when there is one. AFTER the load and queued, so a handler
-      // that aims the Viewport's camera finds the map's actors already there
-      // — which an `on create` handler does not (`ViewportShowsMapEvent`).
+      // that aims the Viewport's camera finds the scene's actors already there
+      // — which an `on create` handler does not (`ViewportShowsSceneEvent`).
       if (space.owner?.has(ViewportTrait)) {
-        this.emit(ViewportShowsMapEvent, space.owner, world.shown ?? '');
+        this.emit(ViewportShowsSceneEvent, space.owner, world.shown ?? '');
       }
     }
     return added;
   }
 
   /**
-   * How big the World is before a map says: the first Viewport's window, or
-   * nothing for a World no Viewport shows yet, which a map then sizes.
+   * How big the World is before a scene says: the first Viewport's window, or
+   * nothing for a World no Viewport shows yet, which a scene then sizes.
    */
   private worldFloor(): Vector {
     const first = this.firstWindow();
@@ -2720,7 +2726,7 @@ export class World {
   }
 
   /**
-   * Keep each Viewport's bounds the World's, which a map loaded into it may
+   * Keep each Viewport's bounds the World's, which a scene loaded into it may
    * have grown since (`growSpaceToFit`). Where its camera looks is the
    * camera rules' (specs/SPACE_CAMERAS_PLAN.md). Run at the end of every tick.
    */
@@ -2882,7 +2888,7 @@ export class World {
    * a camera panning over it would be hiding the puzzle rather than following
    * the action.
    *
-   * TILES, for the reason `setMapSize` gives: a level is authored in tiles and
+   * TILES, for the reason `setSceneSize` gives: a level is authored in tiles and
    * read in pixels, so each end uses its own unit and the conversion happens
    * here.
    *
@@ -2975,9 +2981,9 @@ export class World {
     Actor,
     {
       readonly anchor: Anchor;
-      /** Where the MAP put it — what the offset is measured from. */
+      /** Where the SCENE put it — what the offset is measured from. */
       readonly at: Vector;
-      /** The map's drawn size, which the offset is measured against. */
+      /** The scene's drawn size, which the offset is measured against. */
       readonly drawn: Vector;
       /** Where this last put it; a position that differs was set elsewhere. */
       put: Vector;
@@ -2991,16 +2997,16 @@ export class World {
    * Say how big the world is, in TILES.
    *
    * The other way bounds are decided, and the only one a world without a
-   * `.map` file has: `growToFit` learns the size from a document, and this is
-   * a world stating it. A world that places its actors with `create in map`
+   * `.scene` file has: `growToFit` learns the size from a document, and this is
+   * a world stating it. A world that places its actors with `create in scene`
    * arranges them in the block rather than in a document, so nothing would
    * otherwise ever tell it that the level is four screens wide — and every
-   * rule that asks (`Camera Confined`, "Stays in the Map", `random place`)
+   * rule that asks (`Camera Confined`, "Stays in the Scene", `random place`)
    * would go on answering "one screen" without complaining.
    *
-   * TILES, although `mapBounds` answers in pixels, and the asymmetry is the
-   * right way round. A map is AUTHORED in tiles — it is what the map editor's
-   * Width and Height are, and what a `.map` file's `size` holds — while
+   * TILES, although `sceneBounds` answers in pixels, and the asymmetry is the
+   * right way round. A scene is AUTHORED in tiles — it is what the scene editor's
+   * Width and Height are, and what a `.scene` file's `size` holds — while
    * everything that reads a size is doing arithmetic against positions, which
    * are pixels. So the unit each end uses is the unit its own side works in,
    * and the conversion happens once, here.
@@ -3009,10 +3015,10 @@ export class World {
    * no document to carry a tile size of its own.
    *
    * SET rather than grow, unlike `growToFit`. This is a world saying what it
-   * is, so it wins over the default; a map loaded afterwards may still grow it
+   * is, so it wins over the default; a scene loaded afterwards may still grow it
    * past this, which keeps "as big as the biggest thing in it" true.
    */
-  setMapSize(columns: number, rows: number): void {
+  setSceneSize(columns: number, rows: number): void {
     // The World's, or the screen's from the screen's own module (`here`).
     const {space} = this.here();
     if (space === this.worldSpace) {
@@ -3025,26 +3031,26 @@ export class World {
   }
 
   /**
-   * Take a map's size into account. Called by `loadMap`, which is the only
-   * thing that knows a map was loaded.
+   * Take a scene's size into account. Called by `loadScene`, which is the only
+   * thing that knows a scene was loaded.
    */
-  growToFit(map: {
+  growToFit(scene: {
     size?: {width: number; height: number};
     tile?: {width: number; height: number};
   }): void {
-    this.growSpaceToFit(this.rootSpace, map);
+    this.growSpaceToFit(this.rootSpace, scene);
   }
 
   /**
    * Move each anchored placement to where it belongs in this window.
    *
    * WHAT IS MEASURED is how far the placement sits from its anchor's point in
-   * the MAP; what is applied is that same distance from the anchor's point in
+   * the SCENE; what is applied is that same distance from the anchor's point in
    * the VIEW. A learner drags a thing into the corner and says which corner;
    * nobody types an offset (specs/ANCHORS_PLAN.md).
    *
-   * A map with no size anchors nothing: there is nothing to measure against,
-   * and a synthesised map — one a `map` block builds out of blocks — has
+   * A scene with no size anchors nothing: there is nothing to measure against,
+   * and a synthesised scene — one a `scene` block builds out of blocks — has
    * none.
    *
    * ONLY ON THE SCREEN. A level's placements live in the World and its camera
@@ -3053,25 +3059,25 @@ export class World {
    * region the placement sits over (`anchoredIn`).
    *
    * A CHILD IS LEFT ALONE. A parented placement's position is its local one,
-   * measured from its parent rather than from the map, so an anchor on one
+   * measured from its parent rather than from the scene, so an anchor on one
    * would move it by the distance between two things it is not between. The
    * parent's anchor carries the child, which is what parenting is for.
    */
   private applyAnchors(
     space: Space,
-    map: WorldMap,
+    scene: WorldScene,
     anchoring: ReadonlyArray<[Actor, Anchor]>,
     placed: ReadonlyMap<string, Actor>,
   ): void {
     if (
       anchoring.length === 0 ||
       space !== this.rootSpace ||
-      !map.size ||
-      !map.tile
+      !scene.size ||
+      !scene.tile
     ) {
       return;
     }
-    const layout = isLayout(map.layout) ? map.layout : undefined;
+    const layout = isLayout(scene.layout) ? scene.layout : undefined;
     const docked = new Set(
       dockedIds(layout)
         .map(id => placed.get(id))
@@ -3083,8 +3089,8 @@ export class World {
       return;
     }
     const drawn = new Vector(
-      map.size.width * map.tile.width,
-      map.size.height * map.tile.height,
+      scene.size.width * scene.tile.width,
+      scene.size.height * scene.tile.height,
     );
     const view = this.windowOf(space);
     for (const [actor, anchor] of anchoring) {
@@ -3095,7 +3101,7 @@ export class World {
       const put = anchoredIn(at, anchor, drawn, view, layout, present);
       actor.set(property, put);
       // Kept, so that a window resized afterwards can measure again from the
-      // MAP's position rather than from this one (`reanchor`).
+      // SCENE's position rather than from this one (`reanchor`).
       this.anchorHolds.set(actor, {anchor, at, drawn, put, layout, present});
     }
   }
@@ -3111,16 +3117,16 @@ export class World {
     readonly placed: ReadonlyMap<string, Actor>;
   }> = [];
 
-  /** Dock a map's placements into its layout, if it has one. */
+  /** Dock a scene's placements into its layout, if it has one. */
   private applyLayout(
     space: Space,
-    map: WorldMap,
+    scene: WorldScene,
     placed: ReadonlyMap<string, Actor>,
   ): void {
-    if (!isLayout(map.layout)) {
+    if (!isLayout(scene.layout)) {
       return;
     }
-    const held = {space, layout: map.layout, placed};
+    const held = {space, layout: scene.layout, placed};
     this.layouts.push(held);
     this.layOut(held);
   }
@@ -3220,65 +3226,65 @@ export class World {
 
   private growSpaceToFit(
     space: Space,
-    map: {
+    scene: {
       size?: {width: number; height: number};
       tile?: {width: number; height: number};
     },
   ): void {
-    if (!map.size || !map.tile) {
-      return; // a synthesised map has no size; the space keeps the one it had
+    if (!scene.size || !scene.tile) {
+      return; // a synthesised scene has no size; the space keeps the one it had
     }
     space.bounds = new Vector(
-      Math.max(space.bounds.x, map.size.width * map.tile.width),
-      Math.max(space.bounds.y, map.size.height * map.tile.height),
+      Math.max(space.bounds.x, scene.size.width * scene.tile.width),
+      Math.max(space.bounds.y, scene.size.height * scene.tile.height),
     );
   }
 
   /**
-   * Place the actors a Map describes.
+   * Place the actors a Scene describes.
    *
    * A world may load several — a HUD, a menu over a game. Loading is additive,
    * so they stack in call order, and each load can be taken back by the
-   * handle its script is given (`MapLoad.unload`). REPLACING a level is not
-   * this: a level is what a Viewport holds, and `loadMapInto` replaces it.
+   * handle its script is given (`SceneLoad.unload`). REPLACING a level is not
+   * this: a level is what a Viewport holds, and `loadSceneInto` replaces it.
    *
    * IT WORKS WHILE THE GAME RUNS, which is what lets a menu come up in a
    * handler. It lived on `WorldBuilder` alone until that was wanted.
    *
-   * `layer` puts every actor the map describes into one layer, which is what
-   * makes a HUD a HUD: the map is an ordinary map, and the layer it is loaded
+   * `layer` puts every actor the scene describes into one layer, which is what
+   * makes a HUD a HUD: the scene is an ordinary scene, and the layer it is loaded
    * into is the whole of what makes it an interface (specs/VIEWPORT.md).
    *
    * INTO THE SPACE THE CODE IS IN: the root from the Screen's code or a world
    * event, and the Viewport's space from a level's own code or an actor in it
    * (specs/SIMPLE_INTERFACE.md, "World blocks act where they run").
    */
-  loadMap(map: WorldMap, layer?: string): Actor[] {
-    // From code in the World, the World's map is replaced: a level change,
+  loadScene(scene: WorldScene, layer?: string): Actor[] {
+    // From code in the World, the World's scene is replaced: a level change,
     // a restart and the overworld are all this (specs/ONE_WORLD_PLAN.md).
     if (this.here().space === this.worldSpace) {
-      return this.loadWorldMap(map, layer);
+      return this.loadWorldScene(scene, layer);
     }
-    return this.placeOnScreen(map, layer, false);
+    return this.placeOnScreen(scene, layer, false);
   }
 
   /**
-   * Place a map over what the screen holds: a screen on the stack, or a map
+   * Place a scene over what the screen holds: a screen on the stack, or a scene
    * put up over one until screens replace those (specs/SCREEN_STACK_PLAN.md).
    */
   private placeOnScreen(
-    map: WorldMap,
+    scene: WorldScene,
     layer: string | undefined,
     screen: boolean,
   ): Actor[] {
-    // Over what the screen holds. A Viewport this map placed looks at the
+    // Over what the screen holds. A Viewport this scene placed looks at the
     // World, which the screen's module loads first, so its cameras can be
-    // aimed BEFORE THIS MAP'S SCRIPT, which is where they are declared and
+    // aimed BEFORE THIS SCENE'S SCRIPT, which is where they are declared and
     // told what to follow (`placementCameras`).
     const held: Space[] = [];
     const added = this.loadInto(
       this.rootSpace,
-      map,
+      scene,
       layer,
       placed => {
         for (const actor of placed) {
@@ -3293,8 +3299,8 @@ export class World {
       screen,
     );
     // The World is at least as big as the first window onto it, measured
-    // now that the screen's layout has sized it, as a map loaded after the
-    // Viewport would be (`loadWorldMap`).
+    // now that the screen's layout has sized it, as a scene loaded after the
+    // Viewport would be (`loadWorldScene`).
     if (held.length) {
       const floor = this.worldFloor();
       this.worldSpace.bounds = this.worldSpace.loads.length
@@ -3314,28 +3320,28 @@ export class World {
   }
 
   /**
-   * Place a map's actors into `space` — `loadMap`'s body, for any space.
+   * Place a scene's actors into `space` — `loadScene`'s body, for any space.
    *
    * `beforeScript` is told what was placed once every reference is followed
-   * and before the map's script runs.
+   * and before the scene's script runs.
    */
   private loadInto(
     space: Space,
-    map: WorldMap,
+    scene: WorldScene,
     layer?: string,
     beforeScript?: (placed: readonly Actor[]) => void,
     screen = false,
   ): Actor[] {
-    this.growSpaceToFit(space, map);
+    this.growSpaceToFit(space, scene);
     const lookup = this.propertyLookup();
     const added: Actor[] = [];
     /** The placements that hold on to an edge, and which edge. */
     const anchoring: Array<[Actor, Anchor]> = [];
     /**
-     * Placements by the id the MAP gave them, and the actor-typed values
+     * Placements by the id the SCENE gave them, and the actor-typed values
      * waiting on one.
      *
-     * A map is JSON and JSON holds no actors, so a placement names another by
+     * A scene is JSON and JSON holds no actors, so a placement names another by
      * its entry id and this resolves it — in a SECOND PASS, once every entry
      * exists, which is what lets a reference point forwards or in a circle.
      *
@@ -3345,22 +3351,22 @@ export class World {
      * filled), and a cycle has no order at all.
      *
      * By ENTRY id, not by the actor's. `resolveInstanceId` disambiguates a
-     * taken id to `base#2`, and maps stack — a level and a HUD — so looking a
-     * name up in the world could find an actor from another map or the wrong
+     * taken id to `base#2`, and scenes stack — a level and a HUD — so looking a
+     * name up in the world could find an actor from another scene or the wrong
      * one of two. What a placement means by "Player" is the Player in THIS
-     * map.
+     * scene.
      */
     const placed = new Map<string, Actor>();
     const deferred: Array<[Actor, Property, string | string[]]> = [];
-    for (const entry of map.actors) {
+    for (const entry of scene.actors) {
       const builder = this.types.get(entry.type);
       if (!builder) {
         throw new Error(
-          `World '${this.id}': map references unregistered actor type ` +
+          `World '${this.id}': scene references unregistered actor type ` +
             `'${entry.type}' (register it with define())`,
         );
       }
-      // Stamp the actor's kind with the map's registered type (the module), so
+      // Stamp the actor's kind with the scene's registered type (the module), so
       // "actors of a type" lookups match it regardless of the template's id/name.
       const actor = builder.instantiate(
         this.resolveInstanceId(builder, entry.id),
@@ -3414,13 +3420,13 @@ export class World {
     }
     // Every entry exists now, so the references can be followed.
     //
-    // One that names nothing is LEFT UNSET, which is what a map already does
+    // One that names nothing is LEFT UNSET, which is what a scene already does
     // with a property it cannot resolve. A placement may point at one that has
-    // since been deleted, and refusing to load the map over it would take a
+    // since been deleted, and refusing to load the scene over it would take a
     // whole level away for a bar pointed at a missing enemy.
     for (const [actor, property, id] of deferred) {
       if (Array.isArray(id)) {
-        // The ones that still exist, in the order the map listed them. Names
+        // The ones that still exist, in the order the scene listed them. Names
         // that resolve to nothing are dropped rather than kept as holes: a
         // list with a gap in it is a list every reader has to check.
         const targets = id
@@ -3431,9 +3437,9 @@ export class World {
       }
       const target = placed.get(id);
       if (!target) {
-        // A KIND, where a map names no placement of that id: the first
+        // A KIND, where a scene names no placement of that id: the first
         // actor of the kind, wherever it is — which is how a HUD on a Screen
-        // points at the Player in the level its Viewport shows, a map it
+        // points at the Player in the level its Viewport shows, a scene it
         // cannot name a placement in (specs/DOCKING_PLAN.md). Looked for once
         // the world is loaded, since that level may not be yet.
         if (id.includes('/') && parentingKeys()?.parent !== property) {
@@ -3442,7 +3448,7 @@ export class World {
         continue;
       }
       // A placement's stored position is its LOCAL one when it has a parent
-      // (specs/PARENTING.md, "The map"), and it was stored before the parent
+      // (specs/PARENTING.md, "The scene"), and it was stored before the parent
       // could be known; so the parent is set WITHOUT converting, and the
       // events a parent raises are raised here, after every entry's
       // `is created`.
@@ -3455,23 +3461,23 @@ export class World {
     // …and the anchored ones moved to where they belong in THIS window,
     // after the references are followed so a parent is known, and before the
     // script runs so it sees final positions (specs/ANCHORS_PLAN.md).
-    this.applyAnchors(space, map, anchoring, placed);
+    this.applyAnchors(space, scene, anchoring, placed);
     // …and the docked ones fitted to their regions, for the same reasons at
     // the same moment (specs/DOCKING_PLAN.md).
-    this.applyLayout(space, map, placed);
-    // What the map DOES, once everything it placed exists and every reference
+    this.applyLayout(space, scene, placed);
+    // What the scene DOES, once everything it placed exists and every reference
     // is followed, so a hat about the Resume button registers on the button
     // and `the ⟨Door⟩` finds the door.
-    const load = new MapLoad(
+    const load = new SceneLoad(
       this,
       added,
       space,
-      typeof map.theme === 'string' ? map.theme : '',
+      typeof scene.theme === 'string' ? scene.theme : '',
       screen,
-      screen && map.backgroundColor !== undefined
-        ? rgba(map.backgroundColor)
+      screen && scene.backgroundColor !== undefined
+        ? rgba(scene.backgroundColor)
         : undefined,
-      screen ? (map.values ?? []) : [],
+      screen ? (scene.values ?? []) : [],
     );
     space.loads.push(load);
     for (const actor of added) {
@@ -3479,11 +3485,11 @@ export class World {
     }
     beforeScript?.(added);
     this.resolveKindRefs();
-    if (typeof map.script === 'function') {
+    if (typeof scene.script === 'function') {
       // In the space it was loaded into, so what the script does without
       // naming an actor — a background, a spawn, another load — happens
       // there and not in the root (`here`).
-      const script = map.script;
+      const script = scene.script;
       const outer = this.scriptLoad;
       this.scriptLoad = load;
       try {
@@ -3499,7 +3505,7 @@ export class World {
 
   /**
    * Placements whose actor-typed value names a kind, not yet given the first
-   * actor of it: a map loaded before the level that holds that kind.
+   * actor of it: a scene loaded before the level that holds that kind.
    */
   private kindRefs: Array<[Actor, Property, string]> = [];
 
@@ -3537,7 +3543,7 @@ export class World {
     return property && actor.hasProperty(property) ? property : undefined;
   }
 
-  /** Map `${ownerId}.${propId}` -> Property across the world's rules + traits. */
+  /** Scene `${ownerId}.${propId}` -> Property across the world's rules + traits. */
   private propertyLookup(): Map<string, Property> {
     const lookup = new Map<string, Property>();
     const add = (property: Property) =>
@@ -3556,9 +3562,9 @@ export class World {
   }
 
   /**
-   * Register an actor template under the name a Map refers to it by.
+   * Register an actor template under the name a Scene refers to it by.
    *
-   * A map is JSON: it names a kind by its module path and nothing more, so
+   * A scene is JSON: it names a kind by its module path and nothing more, so
    * something has to hold the templates those names mean. `WorldBuilder.define`
    * is the same call one level up, and hands its own over before it loads.
    */
@@ -3727,7 +3733,7 @@ export class World {
    *
    * LENT, like the storage, the clock and the channel — and read the same way,
    * by whoever draws. A `.style` file is JSON the bundler loads, so this takes
-   * the document and resolves it ONCE: `styleNamed` is then a map lookup,
+   * the document and resolves it ONCE: `styleNamed` is then a scene lookup,
    * which matters because a drawing asks for one per shape per actor per
    * frame (specs/STYLES_PLAN.md).
    *
@@ -3739,10 +3745,10 @@ export class World {
    *
    * WHY THE WORLD IS HANDED THE LOT. Only one of the three ways a theme is
    * chosen is a path an import could follow: the Main Screen's theme.
-   * A map's is a string in its document, a placement's is a string in a
+   * A scene's is a string in its document, a placement's is a string in a
    * property, and a file's `extends` is a fourth — none of which a bundler
    * can see. So the preamble imports every `.style` the project holds and
-   * says so here, exactly as it does for actor kinds and maps
+   * says so here, exactly as it does for actor kinds and scenes
    * (specs/STYLES_PLAN.md).
    */
   defineTheme(path: string, document: unknown): void {
@@ -3757,7 +3763,7 @@ export class World {
    *
    * TAKES A PATH OR A DOCUMENT. The block passes the imported document, which
    * is what a bundler gives it; a test passes one in hand. Either way the
-   * lookup below is what answers `extends`, a map's theme and a placement's.
+   * lookup below is what answers `extends`, a scene's theme and a placement's.
    */
   useTheme(
     document: unknown,
@@ -3775,7 +3781,7 @@ export class World {
   /**
    * How to find a theme by path — the same function `useTheme` resolved the
    * base with, kept because the OTHER two levels are found at draw time: a
-   * map names its theme in its own document, and a placement in a property,
+   * scene names its theme in its own document, and a placement in a property,
    * and neither is known when the world is built.
    */
   private findTheme: ((path: string) => unknown) | undefined;
@@ -3813,11 +3819,11 @@ export class World {
   }
 
   /**
-   * The theme an ACTOR is painted out of: its own, else its map's, else the
+   * The theme an ACTOR is painted out of: its own, else its scene's, else the
    * world's.
    *
    * THREE LEVELS AND NO MORE. The actor's own is a property a placement sets
-   * in the inspector; the map's is a field on the map document; the world's
+   * in the inspector; the scene's is a field on the scene document; the world's
    * is the Main Screen's. Each is a whole FILE rather than a class, which
    * is what keeps the drawings out of it — a drawing names a class and never
    * learns which file answered (specs/STYLES_PLAN.md).
@@ -3833,7 +3839,7 @@ export class World {
     // Reading a property an actor does not carry THROWS (`Traited.get`), and
     // it would throw inside a drawing routine, sixty times a second, on an
     // actor whose only mistake was not opting into a trait it does not need.
-    // An actor with no theme of its own simply takes its map's.
+    // An actor with no theme of its own simply takes its scene's.
     const property = this.styleThemeProperty();
     const own =
       property && actor.hasProperty(property) ? actor.get(property) : '';
@@ -3974,8 +3980,8 @@ export class World {
    * direction this lab already pushes.
    *
    * REFERENCES ARE REFUSED. A property holding an actor has nothing to point
-   * at in another run: `loadMap` resolves one in a second pass because both
-   * ends are in the same map, and two runs are not. Storing it would write
+   * at in another run: `loadScene` resolves one in a second pass because both
+   * ends are in the same scene, and two runs are not. Storing it would write
    * something that cannot come back.
    */
   rememberActors(actors: Iterable<Actor>, name: string): boolean {
@@ -4487,7 +4493,7 @@ export class World {
    * and which the sprite branches do now. The Animation rule publishes the
    * same number on every tick, and that is the path the game runs on; this is
    * for the reader that never ticks — the sandbox's introspection pass builds
-   * a world, reads it once and throws it away, and a map editor told nothing
+   * a world, reads it once and throws it away, and a scene editor told nothing
    * draws every kind at one nominal tile (`sandbox/worldPreviewWorkerManager`).
    *
    * Only when it moved, so an ordinary actor's is set once and never again.
@@ -4538,7 +4544,7 @@ export class World {
    * THE OTHER HALF OF HOW BIG IT IS, and the half an editor could not read. A
    * `set scale of this to x 1 y 2` row runs when the actor is defined, so it
    * is true of a world that was never played — but nothing outside the engine
-   * asked, and the map editor filled in a scale of one for every kind. A
+   * asked, and the scene editor filled in a scale of one for every kind. A
    * two-tile actor was drawn as a square there: right in the game, square in
    * the editor, with nothing on screen to say which was lying.
    *
@@ -4594,7 +4600,7 @@ export class World {
    * (specs/SCREEN_STACK_PLAN.md). The World's are reached while the Main
    * Screen is on top, as the game is the World whether or not a Viewport
    * shows it; under another screen, only through that screen's Viewports.
-   * An actor on the screen that no map placed is the Main Screen's.
+   * An actor on the screen that no scene placed is the Main Screen's.
    */
   private onTopScreen(actor: Actor): boolean {
     const loads = this.rootSpace.loads;
@@ -4618,7 +4624,7 @@ export class World {
    * The loads on the screen that are not drawn: every one under the topmost
    * screen whose color is opaque, since that screen covers them.
    */
-  private coveredLoads(): ReadonlySet<MapLoad> {
+  private coveredLoads(): ReadonlySet<SceneLoad> {
     const loads = this.rootSpace.loads;
     const cover = lastIndexWhere(
       loads,
@@ -4628,12 +4634,12 @@ export class World {
   }
 
   /** Whether an actor on the screen is under a screen that covers it. */
-  private isCovered(actor: Actor, covered: ReadonlySet<MapLoad>): boolean {
+  private isCovered(actor: Actor, covered: ReadonlySet<SceneLoad>): boolean {
     if (actor.space === this.worldSpace || covered.size === 0) {
       return false;
     }
     const load = this.loadOf.get(actor);
-    // One no map placed is the Main Screen's, which is the bottom.
+    // One no scene placed is the Main Screen's, which is the bottom.
     return load ? covered.has(load) : true;
   }
 
@@ -4697,7 +4703,7 @@ export class World {
   tick(delta: number): void {
     this.ticked = true;
     this.inTick = true;
-    // A placement pointed at a kind that had nothing in it when its map
+    // A placement pointed at a kind that had nothing in it when its scene
     // loaded is pointed now, if there is one (`kindRefs`).
     this.resolveKindRefs();
     // Before the steps, so every step in this frame reads one value, and that
@@ -4935,7 +4941,7 @@ export class World {
    * A layer of the space the running code is in (`here`): the one named, else
    * the layer of the actor in hand, else the default.
    *
-   * IN THAT SPACE'S OWN LIST. A Viewport's layers are the map's it shows, and
+   * IN THAT SPACE'S OWN LIST. A Viewport's layers are the scene's it shows, and
    * looking a block's layer up among the root's would paint the screen behind
    * the game instead of the game (specs/SIMPLE_INTERFACE.md, "World blocks
    * act where they run"). An id the space does not hold is its default layer,
@@ -5072,7 +5078,7 @@ export class World {
    *
    * One sky per space, not one per layer: a color on any layer but the bottom
    * would be hidden by the layer under it. The root's is the world's; a
-   * Viewport's is behind the map it shows (`here`).
+   * Viewport's is behind the scene it shows (`here`).
    */
   setBackgroundColor(color: ColorValue): this {
     const {space} = this.here();
@@ -5085,8 +5091,8 @@ export class World {
   }
 
   /**
-   * Take a Viewport's sky away, so it shows its own face again: what a map
-   * with no color of its own leaves (`loadWorldMap`). The screen always has
+   * Take a Viewport's sky away, so it shows its own face again: what a scene
+   * with no color of its own leaves (`loadWorldScene`). The screen always has
    * a color, so there this does nothing.
    */
   clearBackgroundColor(): this {

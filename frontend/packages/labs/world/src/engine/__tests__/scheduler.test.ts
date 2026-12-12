@@ -33,7 +33,7 @@ describe('Scheduler', () => {
       // the stock rules are phased too, so `adjust` lands after `move` and a
       // tween is the later word on a position than the simulation is.
       'spatial.advanceTweens',
-      // …and `react` is later still: leaving the map is decided on the
+      // …and `react` is later still: leaving the scene is decided on the
       // position the tick ended with, after wrapping and clamping
       // (`spatial.NoticeLeavingStep`).
       'spatial.noticeLeaving',

@@ -227,19 +227,19 @@ import PlayerActor from 'actors/player';
 const player = world.addActor(PlayerActor);
 player.set(PositionActorProperty, {x: 100, y: 100});
 
-// Setting each by hand is intensive, so the usual way is a Map: a JSON
+// Setting each by hand is intensive, so the usual way is a Scene: a JSON
 // description of instances and their property overrides.
-import Level1 from 'maps/level_1.json';
+import Level1 from 'scenes/level_1.json';
 
-// Every actor type a map names must be registered under that name first.
+// Every actor type a scene names must be registered under that name first.
 world.define('player', PlayerActor);
-world.loadMap(Level1);
+world.loadScene(Level1);
 
-// Loading is additive — a world can stack several maps, e.g. a level and a
+// Loading is additive — a world can stack several scenes, e.g. a level and a
 // heads-up display. `clear()` empties it first when replacing rather than
 // adding.
 world.clear();
-world.loadMap(Level2);
+world.loadScene(Level2);
 
 // Export the world
 export default world;
@@ -251,7 +251,7 @@ call arriving afterwards depends on whether the live World can still answer it.
 `useRules` and `useAnimations` must come first. Rules decide trait membership
 for every actor, and the animation registry is seeded once when the World is
 constructed, so neither can be applied to a world that already exists. Placing
-`use rule` below `load map` throws rather than doing nothing quietly — Blockly
+`use rule` below `load scene` throws rather than doing nothing quietly — Blockly
 blocks are reordered by dragging, and a world silently missing a rule the
 learner can see they asked for is the worse outcome.
 
@@ -316,25 +316,25 @@ export default actor;
 There will be user interface Actors that are there to enable menus and
 such.
 
-A World can then load a Map of these to define the interface of the
-game at that moment. A "Main Menu" is a Map you load into a world of
-its own; a pop-up dialog is a Map you load on top of the level.
+A World can then load a Scene of these to define the interface of the
+game at that moment. A "Main Menu" is a Scene you load into a world of
+its own; a pop-up dialog is a Scene you load on top of the level.
 
 They are actors, not DOM elements (specs/UI_ACTORS.md), and the first such
-map is on the shelf: the pause menu (`maps/stock`), imported with the actors
+scene is on the shelf: the pause menu (`scenes/stock`), imported with the actors
 it places and loaded from a handler with `pause the game` beside it.
 
-## Map
+## Scene
 
-A Map can be used to quickly load and instantiate actors as a dataset.
-It is the arrangement half of a game — the World supplies the laws, a Map
+A Scene can be used to quickly load and instantiate actors as a dataset.
+It is the arrangement half of a game — the World supplies the laws, a Scene
 supplies what lives under them — and a World may load several.
 
-A Map editor can be used to populate that data file with actor types
+A Scene editor can be used to populate that data file with actor types
 and their properties.
 
 ```
-// maps/level_1.json
+// scenes/level_1.json
 
 {
   "actors": [
@@ -354,7 +354,7 @@ and their properties.
 }
 ```
 
-The Map editor can have a grid and grid-aware assets. We will explore
+The Scene editor can have a grid and grid-aware assets. We will explore
 that in our asset and animations sections.
 
 ## Animations
@@ -424,7 +424,7 @@ imported.
 An Actor might be aware that it is using a tile-based 'animation'.
 
 This is important for AI image generation but also more importantly
-the Map editor. The Map editor can 'instantiate' tiles for ground and
+the Scene editor. The Scene editor can 'instantiate' tiles for ground and
 other surfaces using the tile-based asset such that it automatically
 creates nice borders or edges for top-down games or platformer
 platforms.
@@ -435,14 +435,14 @@ is defining a "wall" or "border", then there will be many sprites of
 the same dimensions that are defining all of the permutations where
 the border exists or does not exist on any particular side.
 
-In these cases, the Map editor can then paint the sprites for the
+In these cases, the Scene editor can then paint the sprites for the
 actors on a grid and then differ their appearance based on whether or
 not the same type of actor using the same tile-based asset is its
 neighbor. So, two next to each other and otherwise alone would use
 the sprite assets for a block with walls on all sides except the
 respective sides that face each other, for instance.
 
-This is likely best facilitated by a Map Editor which shows you all
+This is likely best facilitated by a Scene Editor which shows you all
 of your Actors including the Tile-Based Actors. When you select a
 Tile-Based Actor (one with a tile-set as its animation), it will
 automatically show the grid when you select it and paint to that
@@ -459,7 +459,7 @@ be blocks representing the tops and bottoms of platforms so they can
 have height and show the ground surface on the top-most tiles. Then,
 there may be options for switching certain tiles to be sloped. This
 can be done by adding sloped tiles to the Tile Editor for the asset
-and then in the Map editor a context menu to switch the ground tile to
+and then in the Scene editor a context menu to switch the ground tile to
 the set of available slopes. The slope degree is written to the tile
 as state that the engine can read. This is advanced and may not be
 included in our prototype, but something to keep in mind.
@@ -610,7 +610,7 @@ That works because a template takes the same messages its instances do
 (`ActorBuilder.on` and `Actor.on` agree on name, arguments and meaning), so one
 block serves both files and reads correctly in each: "when any Coin starts
 falling" in a world, "when this actor starts falling" in the coin's own file.
-Registering on the kind means every actor of it — the ones the map places and
+Registering on the kind means every actor of it — the ones the scene places and
 the ones placed later.
 
 One ordering consequence, and it is not optional: `ActorBuilder.instantiate`

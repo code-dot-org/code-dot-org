@@ -1,6 +1,6 @@
 // Building a lesson's starting project.
 //
-// A lesson's project is small — a screen and its map, an actor or two, and whatever stock
+// A lesson's project is small — a screen and its scene, an actor or two, and whatever stock
 // rules and pictures the lesson is about — and it is built the way a LEARNER'S
 // project gets those things: by running the same import functions the dropdowns
 // run (`importStockRule`, `importStockSprite`, `importStockActor`). So a rule's
@@ -26,10 +26,10 @@ import {stockAnimation, stockSprite} from '../../appearance/stock';
 import {buildProject, type ProjectSpec} from '../../constants';
 import {importStockEffect} from '../../effect/importStockEffect';
 import {stockEffect} from '../../effect/stock';
-import {importStockMap} from '../../maps/importStockMap';
-import {stockMapById} from '../../maps/stock';
 import {importStockRule} from '../../rules/importStockRule';
 import {stockRule} from '../../rules/stock';
+import {importStockScene} from '../../scenes/importStockScene';
+import {stockSceneById} from '../../scenes/stock';
 
 import type {LessonScreen} from './worlds';
 
@@ -40,17 +40,19 @@ export const LESSON_FOLDERS = [
   'actors',
   'sprites',
   'backgrounds',
-  'maps',
+  'scenes',
   'effects',
 ] as const;
 
 export interface LessonSpec {
   /**
-   * The Main Screen, the map its Game Viewport shows and the actor files
+   * The Main Screen, the scene its Game Viewport shows and the actor files
    * beside them, as `screenFile` hands them over; or a screen with no level
-   * of its own, whose Viewports show the lesson's `maps`.
+   * of its own, whose Viewports show the lesson's `scenes`.
    */
-  screen: LessonScreen | {screen: string; map?: undefined; actors?: undefined};
+  screen:
+    | LessonScreen
+    | {screen: string; scene?: undefined; actors?: undefined};
   /**
    * Actor files, by stem: `hero` becomes `actors/hero.actor`.
    *
@@ -69,12 +71,12 @@ export interface LessonSpec {
    */
   ruleFiles?: Record<string, string>;
   /**
-   * Map files, by stem: `room1` becomes `maps/room1.map`.
+   * Scene files, by stem: `room1` becomes `scenes/room1.scene`.
    *
-   * The data a level is (`WorldMap` as JSON). One lesson has two of them, and
+   * The data a level is (`WorldScene` as JSON). One lesson has two of them, and
    * it is the lesson about there being two (`adventure/rooms`).
    */
-  maps?: Record<string, string>;
+  scenes?: Record<string, string>;
   /** Stock rules to import, by id. Their dependencies come with them. */
   rules?: readonly string[];
   /** Stock sprites to import, by id. */
@@ -100,8 +102,8 @@ export interface LessonSpec {
  * it says otherwise, and the tab a learner lands on is the first thing the
  * lesson says to them. The actors the screen spec listed are open beside it,
  * so a learner asked to change the Hero reaches the Hero without a list of
- * files to find it in, and so is the level, since a lesson on the map is done
- * there: the screen draws it, but only as a picture (`MapStage`).
+ * files to find it in, and so is the level, since a lesson on the scene is done
+ * there: the screen draws it, but only as a picture (`SceneStage`).
  */
 export const lessonSource = (spec: LessonSpec): MultiFileSource => {
   const listed = spec.screen.actors ?? {};
@@ -135,21 +137,21 @@ export const lessonSource = (spec: LessonSpec): MultiFileSource => {
       open: true,
     };
   }
-  if (spec.screen.map !== undefined) {
+  if (spec.screen.scene !== undefined) {
     files.level = {
-      name: 'main.map',
-      language: 'map',
-      contents: spec.screen.map,
-      folderId: 'maps',
+      name: 'main.scene',
+      language: 'scene',
+      contents: spec.screen.scene,
+      folderId: 'scenes',
       open: true,
     };
   }
-  for (const [stem, contents] of Object.entries(spec.maps ?? {})) {
+  for (const [stem, contents] of Object.entries(spec.scenes ?? {})) {
     files[stem] = {
-      name: `${stem}.map`,
-      language: 'map',
+      name: `${stem}.scene`,
+      language: 'scene',
       contents,
-      folderId: 'maps',
+      folderId: 'scenes',
     };
   }
   for (const [stem, contents] of Object.entries(spec.ruleFiles ?? {})) {
@@ -168,7 +170,7 @@ export const lessonSource = (spec: LessonSpec): MultiFileSource => {
       'main',
       ...Object.keys(listed),
       ...Object.keys(spec.actors ?? {}),
-      ...(spec.screen.map === undefined ? [] : ['level']),
+      ...(spec.screen.scene === undefined ? [] : ['level']),
     ],
   }).source;
 
@@ -208,9 +210,9 @@ export const lessonSource = (spec: LessonSpec): MultiFileSource => {
     need(stockActorById('viewport'), 'actor', 'viewport'),
   ).source;
   for (const id of spec.stockScreens ?? []) {
-    source = importStockMap(
+    source = importStockScene(
       source,
-      need(stockMapById(id), 'screen', id),
+      need(stockSceneById(id), 'screen', id),
     ).source;
   }
   return source;
@@ -225,13 +227,13 @@ const need = <T>(found: T | undefined, kind: string, id: string): T => {
 };
 
 /**
- * The project with its level in front: a lesson whose task is on the map
+ * The project with its level in front: a lesson whose task is on the scene
  * opens there, and one whose work is in blocks on the Main Screen's code
  * (`levelData.worldView`).
  */
 export function opensOnTheLevel(source: MultiFileSource): MultiFileSource {
   const level = Object.values(source.files).find(
-    file => file.name === 'main.map',
+    file => file.name === 'main.scene',
   );
   return level ? activateFile(source, level.id) : source;
 }

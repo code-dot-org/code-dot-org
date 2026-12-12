@@ -1,10 +1,10 @@
 // A file is named by its Codebridge id wherever something refers to it, so a
 // rename moves one file and nothing that names it (specs/KIND_IDS_PLAN.md).
 //
-// Everything that reads a project reads the path-keyed map `projectFiles`
-// makes, and an id is not a path. So the map carries the project's ids under
+// Everything that reads a project reads the path-keyed scene `projectFiles`
+// makes, and an id is not a path. So the scene carries the project's ids under
 // one more key, `FILE_IDS`, and this is how a reader turns an id into the file
-// it names and back. A map with no such entry, which is one a test wrote by
+// it names and back. A scene with no such entry, which is one a test wrote by
 // hand, names each file by its module path, as the lab did before ids.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
@@ -99,7 +99,7 @@ export function nameFor(
 }
 
 /**
- * The ids of the files under `folder` (`maps/`) whose thing is called
+ * The ids of the files under `folder` (`scenes/`) whose thing is called
  * `name`, ignoring case and spaces; the name's file stem counts too, so a
  * record that keeps no name is still found.
  */
@@ -123,7 +123,7 @@ export function idsNamed(
 
 /**
  * What a reference to the file at `modulePath` holds: its id, or the path
- * itself in a map that carries no ids.
+ * itself in a scene that carries no ids.
  */
 export function refFor(
   files: Readonly<Record<string, string>>,

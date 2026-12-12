@@ -188,7 +188,7 @@ actor⟩ is damaged by` — the sentence trailed off and the number was
   values makes mixing them ordinary. Both are numbered across both now.
 - **Blockly had already solved "a name that is not real yet".** A flyout's
   workspace reads the target's variables and creates new ones in a
-  POTENTIAL map instead (`Flyout.init` calls `setVariableMap` then
+  POTENTIAL scene instead (`Flyout.init` calls `setVariableMap` then
   `createPotentialVariableMap`), and `getOrCreateVariablePackage` looks in
   both. So a getter offered in the hat's `+` names `character` without any
   file having one, and the variable becomes real when somebody drags the

@@ -1,14 +1,14 @@
 // What kind of file a Blockly file is, and what it may therefore contain.
 //
 // A project's Blockly files come in kinds, and the kind is in the name:
-// `.actor`, `.rule`, `.map`, `.screen`. Two very different things need to agree about it
+// `.actor`, `.rule`, `.scene`, `.screen`. Two very different things need to agree about it
 // — the palette, which decides what blocks a learner may put in the file, and
 // the generator, which decides what module the file compiles to. When they
 // disagree, a file is offered a block that then changes what the file IS. So
 // both ask here.
 
 /** Which kind of file this is. */
-export type FileKind = 'actor' | 'rule' | 'map' | 'placement' | 'screen';
+export type FileKind = 'actor' | 'rule' | 'scene' | 'placement' | 'screen';
 
 /**
  * A Blockly file's kind, from its path — the one place the extensions are read.
@@ -18,23 +18,23 @@ export type FileKind = 'actor' | 'rule' | 'map' | 'placement' | 'screen';
  * callers with no path (tests), and treats it as "work it out from the blocks".
  */
 export const fileKindOf = (path?: string): FileKind | undefined => {
-  const match = /\.(rule|actor|map|screen)$/.exec(path ?? '');
+  const match = /\.(rule|actor|scene|screen)$/.exec(path ?? '');
   return match ? (match[1] as FileKind) : undefined;
 };
 
 /**
- * The two kinds a `.map` holds, and one of them is no file.
+ * The two kinds a `.scene` holds, and one of them is no file.
  *
- * A `.map` is JSON with a workspace on each placement and one for the map
- * itself (specs/MAP_FIRST.md, "The file"). The map's own workspace is kind
- * `map`: it declares events and hears the map load and unload. A
+ * A `.scene` is JSON with a workspace on each placement and one for the scene
+ * itself (specs/SCENE_FIRST.md, "The file"). The scene's own workspace is kind
+ * `scene`: it declares events and hears the scene load and unload. A
  * placement's is kind `placement`: an actor file's shape for one placed
  * instance, so it takes the kind's events with `this actor` as subject and
  * none of the definition rows. `fileKindOf` never answers `placement`; the
  * editor and the generator name it when they open one.
  */
-export const isMapKind = (kind: FileKind | undefined): boolean =>
-  kind === 'map' || kind === 'placement';
+export const isSceneKind = (kind: FileKind | undefined): boolean =>
+  kind === 'scene' || kind === 'placement';
 
 /**
  * The DEFINITION roots, and which kinds of file may hold one.
@@ -45,31 +45,31 @@ export const isMapKind = (kind: FileKind | undefined): boolean =>
  * `world_actor` belongs to an `.actor` file alone; every actor is a file.
  *
  *
- * A type absent from this map is offered everywhere. Most blocks are neither
+ * A type absent from this scene is offered everywhere. Most blocks are neither
  * roots nor file-bound.
  */
 export const ROOT_HOMES: ReadonlyMap<string, ReadonlySet<FileKind>> = new Map([
   ['world_actor', new Set<FileKind>(['actor'])],
-  // A map's own blocks (specs/MAP_FIRST.md): naming another placement and
-  // unloading the map belong to the map and its placements; hearing the map
-  // load and unload belongs to the map's own workspace alone.
-  // …and the root a map's workspace opens with, which every other Blockly
-  // file kind already had (specs/MAP_EVENTS_PLAN.md).
-  ['world_map', new Set<FileKind>(['map'])],
+  // A scene's own blocks (specs/SCENE_FIRST.md): naming another placement and
+  // unloading the scene belong to the scene and its placements; hearing the scene
+  // load and unload belongs to the scene's own workspace alone.
+  // …and the root a scene's workspace opens with, which every other Blockly
+  // file kind already had (specs/SCENE_EVENTS_PLAN.md).
+  ['world_scene', new Set<FileKind>(['scene'])],
   // A screen's own code names its placements as well (`the ⟨HealthBar⟩`).
-  ['world_placement', new Set<FileKind>(['map', 'placement', 'screen'])],
-  ['world_unload_this_map', new Set<FileKind>(['map', 'placement'])],
-  ['world_on_map_loads', new Set<FileKind>(['map'])],
-  ['world_on_map_unloads', new Set<FileKind>(['map'])],
+  ['world_placement', new Set<FileKind>(['scene', 'placement', 'screen'])],
+  ['world_unload_this_scene', new Set<FileKind>(['scene', 'placement'])],
+  ['world_on_scene_loads', new Set<FileKind>(['scene'])],
+  ['world_on_scene_unloads', new Set<FileKind>(['scene'])],
   ['world_on_screen_loads', new Set<FileKind>(['screen'])],
-  ['world_on_a_map_loads', new Set<FileKind>(['screen'])],
+  ['world_on_a_scene_loads', new Set<FileKind>(['screen'])],
 ]);
 
 /**
  * The roots that DEFINE what a file is, and how each reads in the error.
  *
  * One in the wrong kind of file is refused rather than compiled: a `define
- * map` in an actor is not an actor with something extra in it, it is a file
+ * scene` in an actor is not an actor with something extra in it, it is a file
  * that cannot be what its name says. `define actor` joined the list when
  * every actor became a file — until then a world could hold one, and before
  * that "actor" was the shape a file fell back to, so it never had a wrong
@@ -78,7 +78,7 @@ export const ROOT_HOMES: ReadonlyMap<string, ReadonlySet<FileKind>> = new Map([
  */
 const DEFINING_ROOTS: ReadonlyMap<string, string> = new Map([
   ['world_actor', 'define actor'],
-  ['world_map', 'define map'],
+  ['world_scene', 'define scene'],
 ]);
 
 /** Which module a file's blocks are assembled into. */

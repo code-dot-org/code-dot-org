@@ -38,8 +38,8 @@ import {
   type Timeline,
 } from '../../engine/core/keyframes';
 import fields from '../../formFields.module.css';
-import {IconAction} from '../../mapEditor/IconAction';
-import {parseVectorText, vectorText} from '../../mapEditor/worldProperties';
+import {IconAction} from '../../sceneEditor/IconAction';
+import {parseVectorText, vectorText} from '../../sceneEditor/worldProperties';
 
 import styles from './actorEditor.module.css';
 import {strayTrack, type AnimationTrack} from './animationTracks';

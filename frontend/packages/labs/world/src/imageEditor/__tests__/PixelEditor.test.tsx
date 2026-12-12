@@ -1,6 +1,6 @@
 // The pixel editor, drawn on.
 //
-// It had no tests, and the reason is the same one the map stage had: jsdom
+// It had no tests, and the reason is the same one the scene stage had: jsdom
 // implements no canvas at all. This editor needs more of one than the stage
 // did, because its canvas is not a view of a document — it IS the document,
 // and every tool reads and writes its pixels. So the harness below is a small
@@ -8,7 +8,7 @@
 // `putImageData` faithfully; everything else it is asked to do, it records
 // and ignores. Four more stubs go with it, each for something jsdom does not
 // have: `ImageData`, an `Image` that loads, a rectangle for the display
-// canvas (`getBoundingClientRect` is all zeros, and a zero-width canvas maps
+// canvas (`getBoundingClientRect` is all zeros, and a zero-width canvas scenes
 // every pointer to NaN), and pointer capture.
 //
 // What that buys is the three behaviors nothing was checking, all of which
@@ -380,7 +380,7 @@ describe('a locked workspace', () => {
     // Reaching it takes a history to undo, and a locked level cannot build
     // one — so this is the case where the lock arrives AFTER the drawing,
     // which is what a project finishing its load does (the lab is read-only
-    // for a moment, and `MapStage` carries the same note about it).
+    // for a moment, and `SceneStage` carries the same note about it).
     const {canvas, rerender} = await open();
     stroke(canvas);
     const drawn = pictureDigest();

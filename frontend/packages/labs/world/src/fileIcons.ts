@@ -36,7 +36,7 @@ export const FILE_ICONS = {
   actor: icon('masks-theater'),
   effect: icon('wand-sparkles'),
   rule: icon('scroll'),
-  map: icon('map'),
+  scene: icon('map'),
   screen: icon('display'),
   sheet: icon('table-cells'),
 } as const satisfies Record<string, FileIcon>;

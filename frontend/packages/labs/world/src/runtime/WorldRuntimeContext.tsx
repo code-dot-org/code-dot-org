@@ -42,7 +42,7 @@ import {
   projectImagePaths,
   projectSoundPaths,
 } from './projectFiles';
-import {compiledFiles, mapsSignature, projectMaps} from './projectMaps';
+import {compiledFiles, scenesSignature, projectScenes} from './projectScenes';
 import {projectSignature} from './projectSignature';
 import {WorldCompileManager} from './sandbox/worldCompileManager';
 import {
@@ -53,7 +53,7 @@ import {manifestFiles, thumbnailManifest} from './thumbnailManifest';
 import {getAssetBaseUrl, getSandboxUrl} from './worldConfig';
 
 /**
- * A Blockly-authored file (.rule/.actor/.map/.screen) needs generation.
+ * A Blockly-authored file (.rule/.actor/.scene/.screen) needs generation.
  *
  * Asked through `fileKindOf` so this list cannot drift from the one the
  * generator routes on: a file sent for generation whose kind that cannot name
@@ -91,7 +91,7 @@ interface WorldRuntimeValue {
    */
   focusPreview: () => void;
   /**
-   * Introspect the actor templates (map editor): picker thumbnails and inspector
+   * Introspect the actor templates (scene editor): picker thumbnails and inspector
    * property schemas, both keyed by actor type (module path).
    */
   getActorInfo: (
@@ -171,7 +171,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
   const [status, setStatus] = useState<RuntimeStatus>('idle');
   // True once the project has compiled at least once — esbuild is warm and the
   // sandbox surfaces are up, so thumbnails can be rendered without racing the
-  // game's first compile. Flips before the game's Phaser boot, so the map editor
+  // game's first compile. Flips before the game's Phaser boot, so the scene editor
   // can render its picker in parallel with the game coming up.
   const [hasCompiled, setHasCompiled] = useState(false);
   const [previewIframe, setPreviewIframe] = useState<HTMLIFrameElement | null>(
@@ -186,9 +186,9 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
   const generation = useRef(0);
   /** How many times Restart has been pressed; distinguishes module instances. */
   const restarts = useRef(0);
-  /** The bundle the game runs, and the maps it was lent (`projectMaps`). */
-  const loaded = useRef<{moduleUrl: string; maps: string} | null>(null);
-  /** Whether a compile is under way; it lends the maps current when it loads. */
+  /** The bundle the game runs, and the scenes it was lent (`projectScenes`). */
+  const loaded = useRef<{moduleUrl: string; scenes: string} | null>(null);
+  /** Whether a compile is under way; it lends the scenes current when it loads. */
   const compiling = useRef(false);
 
   // The Blockly → world-lab generator (a hidden workspace); ready once injected.
@@ -358,16 +358,16 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     // compileAndLoad closes over refs and stable state setters only.
   }, [signature, sizeSignature, generatorReady]);
 
-  // A map's edit reaches the game as data, not through a compile.
-  const mapSignature = useMemo(
-    () => mapsSignature(projectFiles(currentSources.source)),
+  // A scene's edit reaches the game as data, not through a compile.
+  const sceneSignature = useMemo(
+    () => scenesSignature(projectFiles(currentSources.source)),
     [currentSources],
   );
   useEffect(() => {
-    const handle = window.setTimeout(() => void reloadMaps(), DEBOUNCE_MS);
+    const handle = window.setTimeout(() => void reloadScenes(), DEBOUNCE_MS);
     return () => window.clearTimeout(handle);
-    // reloadMaps closes over refs and stable state setters only.
-  }, [mapSignature]);
+    // reloadScenes closes over refs and stable state setters only.
+  }, [sceneSignature]);
 
   /**
    * A module URL nothing has imported yet.
@@ -445,19 +445,19 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
         return; // a newer edit superseded this compile
       }
       performance.mark('world:compile-done');
-      // The compiler is now warm and the surfaces are up; let the map editor
+      // The compiler is now warm and the surfaces are up; let the scene editor
       // start rendering thumbnails in parallel with the Phaser boot below.
       setHasCompiled(true);
-      const mapFiles = projectFiles(sourcesRef.current.source);
+      const sceneFiles = projectFiles(sourcesRef.current.source);
       const detail = (await pair.preview.load(
         fresh ? freshModuleUrl(moduleUrl) : moduleUrl,
         assets,
-        projectMaps(mapFiles),
+        projectScenes(sceneFiles),
       )) as ReloadReport | undefined;
       if (mine !== generation.current) {
         return;
       }
-      loaded.current = {moduleUrl, maps: mapsSignature(mapFiles)};
+      loaded.current = {moduleUrl, scenes: scenesSignature(sceneFiles)};
       reportReload(detail);
       performance.mark('world:running');
     } catch (error) {
@@ -487,10 +487,10 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
   }
 
   /**
-   * Lend the running bundle the maps as they are now, without a compile: a
+   * Lend the running bundle the scenes as they are now, without a compile: a
    * fresh instance of the same module, reconciled against the game.
    */
-  async function reloadMaps() {
+  async function reloadScenes() {
     const pair = managers.current;
     const last = loaded.current;
     if (!pair || !last || compiling.current) {
@@ -498,8 +498,8 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     }
     const source = sourcesRef.current.source;
     const files = projectFiles(source);
-    const maps = mapsSignature(files);
-    if (maps === last.maps) {
+    const scenes = scenesSignature(files);
+    if (scenes === last.scenes) {
       return;
     }
     const mine = ++generation.current;
@@ -508,12 +508,12 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
       const detail = (await pair.preview.load(
         freshModuleUrl(last.moduleUrl),
         assets,
-        projectMaps(files),
+        projectScenes(files),
       )) as ReloadReport | undefined;
       if (mine !== generation.current) {
         return;
       }
-      loaded.current = {moduleUrl: last.moduleUrl, maps};
+      loaded.current = {moduleUrl: last.moduleUrl, scenes};
       reportReload(detail);
     } catch (error) {
       if (mine === generation.current) {
@@ -546,7 +546,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
   };
 
   /**
-   * Introspect each actor template for the map editor: compiles a throwaway
+   * Introspect each actor template for the scene editor: compiles a throwaway
    * "thumbnail manifest" entry importing the given world (for its animations) and
    * actors, then has the preview surface draw a thumbnail and read each actor's
    * editable property schema — independent of the running game.
@@ -600,7 +600,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
       };
     }
     // Thumbnails are decoration, and generation can now refuse a file outright
-    // (a `define map` in an `.actor`). The compile path reports that properly;
+    // (a `define scene` in an `.actor`). The compile path reports that properly;
     // throwing here would only add an unhandled rejection, since both callers
     // are a bare `void getActorInfo(…).then(…)`.
     let files: Record<string, string>;
@@ -617,9 +617,9 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
         sizesRef.current,
         projectSoundPaths(source),
       );
-      // The maps stubbed BEFORE generation, since a `.map` is generated now
-      // (specs/MAP_FIRST.md): the stub is source the generator turns into a
-      // module with the map's events and no placements, and a placement edit
+      // The scenes stubbed BEFORE generation, since a `.scene` is generated now
+      // (specs/SCENE_FIRST.md): the stub is source the generator turns into a
+      // module with the scene's events and no placements, and a placement edit
       // is a cache hit in the generator and in the compile alike.
       files = generateBlocklyFiles(manifestFiles(projectFiles(source)));
     } catch {
@@ -634,7 +634,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
       };
     }
     const entry = '__thumbnails__.js';
-    // With the maps stubbed above, so a map edit is a cache hit rather than
+    // With the scenes stubbed above, so a scene edit is a cache hit rather than
     // a compile (`manifestFiles`).
     const moduleUrl = await pair.compile.compile(
       {
@@ -688,7 +688,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
       moduleUrl,
       run,
       assets,
-      projectMaps(projectFiles(sourcesRef.current.source)),
+      projectScenes(projectFiles(sourcesRef.current.source)),
     );
   };
 

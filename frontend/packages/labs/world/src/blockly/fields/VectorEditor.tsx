@@ -54,8 +54,8 @@ const fitRange = (value: VectorValue): number => {
  * exact ones.
  *
  * Takes only the value and the change, of all a field editor is handed, so the
- * map editor can show the same grid for a vector with no field behind it
- * (`mapEditor/VectorInput`).
+ * scene editor can show the same grid for a vector with no field behind it
+ * (`sceneEditor/VectorInput`).
  */
 export function VectorEditor({
   value,

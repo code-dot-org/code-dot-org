@@ -51,22 +51,22 @@ export const WorldLevelDataSchema = z.object({
   // there are more to take out (`fields/thisActorChip`). Default ON; `false`
   // turns it off.
   chipStacks: z.boolean().optional(),
-  // Where a game opens: on its map, or on its Main Screen's code
-  // (mapEditor/MapEditor). Default `map` — a game is its map first
-  // (specs/MAP_FIRST.md) — and a lesson whose task is in the workspace says
+  // Where a game opens: on its scene, or on its Main Screen's code
+  // (sceneEditor/SceneEditor). Default `scene` — a game is its scene first
+  // (specs/SCENE_FIRST.md) — and a lesson whose task is in the workspace says
   // `world`, so a learner lands where the instructions are
-  // (specs/CURRICULUM_PLAN.md). A lesson on the map opens on `main.map`
+  // (specs/CURRICULUM_PLAN.md). A lesson on the scene opens on `main.scene`
   // (specs/LESSONS_AS_SCREENS_PLAN.md).
-  worldView: z.enum(['map', 'world']).optional(),
+  worldView: z.enum(['scene', 'world']).optional(),
   // Which TREE of lessons this level belongs to, by catalogue id. Default is
   // the original one, which is every level written before there was more than
   // one. An app progression is a second tree over the same machinery, and it
-  // is the thing a level has to name so that the map, the shelf and the
+  // is the thing a level has to name so that the scene, the shelf and the
   // learner's finished tiles all agree which one is meant
   // (progression/catalogues, specs/APPS.md).
   catalogue: z.string().optional(),
   // What is being made: a game, or an app. Default `game`. An app level
-  // leaves out what only a game wants — the game rules and actors, the map's
+  // leaves out what only a game wants — the game rules and actors, the scene's
   // layers and cameras, and their blocks — without refusing a project that
   // already has them (`appBuilder`, specs/APPS.md, "App Builder").
   mode: z.enum(['game', 'app']).optional(),

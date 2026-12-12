@@ -31,7 +31,7 @@ vi.mock('@code-dot-org/lab/contexts', () => ({
 const {LibraryImports} = await import('../LibraryImports');
 const {requestRuleImport} = await import('../../blockly/ruleImport');
 const {requestActorEnhance} = await import('../../actors/enhance/actorEnhance');
-const {requestScreenImport} = await import('../../maps/screenImport');
+const {requestScreenImport} = await import('../../scenes/screenImport');
 
 describe('the import shelves', () => {
   beforeEach(() => {

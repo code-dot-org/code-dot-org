@@ -1,5 +1,5 @@
 // A game whose Main Screen is a `.screen` file: the world built from the
-// screen's data, with the level inside a Viewport (specs/SCREEN_MAP_PLAN.md,
+// screen's data, with the level inside a Viewport (specs/SCREEN_SCENE_PLAN.md,
 // step 4).
 //
 // COMPILED AND RUN, since what is claimed is that the screen's data is
@@ -12,9 +12,9 @@ import {describe, expect, it} from 'vitest';
 
 import {projectOwnMetas} from '../blockly/projectModules';
 import {WORLD_SCENARIOS} from '../fixtures/scenarios';
-import {worldRuleProperties} from '../mapEditor/worldRuleProperties';
 import {refFor} from '../runtime/fileIds';
 import {projectFiles} from '../runtime/projectFiles';
+import {worldRuleProperties} from '../sceneEditor/worldRuleProperties';
 
 import {compileProject} from './support/compileProject';
 
@@ -27,7 +27,7 @@ const ref = (path: string) =>
   refFor(projectFiles(WORLD_SCENARIOS.simple.source), path);
 
 /**
- * The starter, whose Main Screen holds a Viewport onto `maps/main.map`, at
+ * The starter, whose Main Screen holds a Viewport onto `scenes/main.scene`, at
  * a size of its own and with `screen` laid over its data.
  */
 function simpleOnAScreen(screen: object = {}): Record<string, string> {

@@ -213,7 +213,7 @@ pointer lands.
 
 ## What to look at in the browser
 
-Put a List on a map and give it eight or ten words. Drag it with the
+Put a List on a scene and give it eight or ten words. Drag it with the
 pointer: the words should follow the finger and stop dead at either end
 rather than rubber-banding. Click a row and it should highlight.
 

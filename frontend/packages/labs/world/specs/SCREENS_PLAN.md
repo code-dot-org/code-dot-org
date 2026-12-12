@@ -5,15 +5,15 @@ STATUS: BUILT, and seen in the browser through what replaced it (below,
 app. The working record, as the other plans are.
 
 SUPERSEDED (specs/SCREEN_STACK_PLAN.md). Screens are built in, not a rule's:
-the `Screens` rule, `load the map named` and `unload the newest map` are
+the `Screens` rule, `load the scene named` and `unload the newest scene` are
 gone. A screen is a `.screen` file, `show screen ⟨…⟩` puts one on top of the
 stack, and `go back` takes the top one off and never the Main Screen. What
 follows is the design as it was built.
 
 SINCE: the screen everything sits on is a FILE now, the Main Screen
-(`screens/main.screen`), and what a world's main map was is that file
-(specs/SCREEN_MAP_PLAN.md). The stack below is unchanged: a map loaded from
-the Main Screen's code goes over the screen, and `unload the newest map`
+(`screens/main.screen`), and what a world's main scene was is that file
+(specs/SCREEN_SCENE_PLAN.md). The stack below is unchanged: a scene loaded from
+the Main Screen's code goes over the screen, and `unload the newest scene`
 takes back the newest load of the space the code runs in — the root from
 the screen's code, a Viewport's from a level's (specs/SIMPLE_INTERFACE.md,
 "World blocks act where they run"). The "world's own space" below is that
@@ -21,25 +21,25 @@ root.
 
 ## What a screen already is
 
-- **A screen is a map**, and the lab has had them all along. `load map
+- **A screen is a scene**, and the lab has had them all along. `load scene
 ⟨…⟩` ADDS one over what is there — the comment on the block says so, and
   the stock pause menu is exactly that: a panel, a title and two buttons,
   coming up over a game that is still underneath.
-- **A map loaded twice is two loads.** `MapLoad` closes over the actors
+- **A scene loaded twice is two loads.** `SceneLoad` closes over the actors
   one loading placed, so a pause menu's Resume closes its own menu and not
   the other one's, and a space keeps its loads oldest first.
-- **`unload this map` takes one back**, from inside that map's own script,
+- **`unload this scene` takes one back**, from inside that scene's own script,
   through the binding the script is given.
-- **A map can say what happened to it**: `when this map unloads` is a hat
-  a map's own script can carry.
+- **A scene can say what happened to it**: `when this scene unloads` is a hat
+  a scene's own script can carry.
 
 So the stack is already there in everything but name: loading pushes, and
 each load knows how to take itself back.
 
 ## What is missing, and it is one thing
 
-**Nothing can close the screen on top from outside it.** `unload this map`
-needs the binding only a map's own script has, so a Back button on the
+**Nothing can close the screen on top from outside it.** `unload this scene`
+needs the binding only a scene's own script has, so a Back button on the
 screen BELOW, or a rule managing screens, has no way to say it. That is
 precisely what "back" is.
 
@@ -51,16 +51,16 @@ stack does.
 
 ## What is being built
 
-- **`unload the newest map`**, a block that closes the topmost load of the
+- **`unload the newest scene`**, a block that closes the topmost load of the
   world's own space. One block, over machinery that exists.
 - **A load deregisters itself**, so "the newest" is the newest and not the
   newest thing that has already gone.
 - **A `Screens` stock rule**, ability `Shows Screens`:
-  - **`screens`**, a world list of the map paths showing, deepest first —
+  - **`screens`**, a world list of the scene paths showing, deepest first —
     the stack, made of the list vocabulary that already exists.
-  - **`go to screen ⟨map⟩`** — load it, and remember it.
+  - **`go to screen ⟨scene⟩`** — load it, and remember it.
   - **`go back`** — close the newest, and forget it.
-  - **`replace the screen with ⟨map⟩`** — go back, then go to.
+  - **`replace the screen with ⟨scene⟩`** — go back, then go to.
   - **`the screen showing`** — the last of the list.
   - **`a screen opens ⟨name⟩` and `a screen closes ⟨name⟩`**, world
     events carrying which.
@@ -76,12 +76,12 @@ stack does.
   engine's business and the path is the project's.
 - **Back closes the NEWEST, not a named one.** A stack has one end that
   moves. Closing a named screen from the middle is a different idea, and a
-  list of paths cannot even say which of two loads of one map it meant.
+  list of paths cannot even say which of two loads of one scene it meant.
 - **Go to does not unload what is under it.** That is what makes it a
-  stack rather than a channel, and it is already what `load map` does — a
+  stack rather than a channel, and it is already what `load scene` does — a
   menu over a game leaves the game there.
 - **No transitions.** A screen appears and is there. Sliding one in is a
-  tween over a whole map's actors, which is its own piece of work and
+  tween over a whole scene's actors, which is its own piece of work and
   wants the anchoring question answered first.
 
 ## Order of work
@@ -98,8 +98,8 @@ stack does.
 
 - `d021f8ea403` — this plan.
 - `64b4e381021` — a load takes itself off its list, and anything can close
-  the newest map.
-- `2761d841f84` — loading a map by PATH, a `map` parameter type, and the
+  the newest scene.
+- `2761d841f84` — loading a scene by PATH, a `scene` parameter type, and the
   `Screens` rule.
 - `e826e5f1a41` — the demo the shelf asks for, the tile that grants it,
   and this record.
@@ -107,16 +107,16 @@ stack does.
 ## Learned while building
 
 - **The stack needed two things the plan had not counted.** A rule's `go
-to screen ⟨…⟩` takes the map as an argument, and neither half of that
-  existed: `load map` names one in a dropdown and cannot take a path a
-  rule worked out, and a parameter could not BE a map at all. Both are
+to screen ⟨…⟩` takes the scene as an argument, and neither half of that
+  existed: `load scene` names one in a dropdown and cannot take a path a
+  rule worked out, and a parameter could not BE a scene at all. Both are
   small and both are useful past this rule — a level chosen by number
   wants the first, and anything that takes a screen wants the second.
-- **Every map is already registered by path**, because a Viewport names
+- **Every scene is already registered by path**, because a Viewport names
   one in a property and no import can follow that. So loading by path
   needed no bookkeeping whatever; the registry was built for somebody
   else and was waiting.
-- **A `map` parameter is a FIELD at a call site and a SOCKET on an
+- **A `scene` parameter is a FIELD at a call site and a SOCKET on an
   `emit`**, which is the exception an enum already makes and for the same
   reason: an `emit` supplies the path the code worked out. Missed, the
   rule failed at workspace load with a socket nothing could fill.
@@ -127,18 +127,18 @@ to screen ⟨…⟩` takes the map as an argument, and neither half of that
   back is the shortest run that shows both directions and still ends
   somewhere new.
 - **The rule DSL binds an unknown parameter type to a Number.** So the
-  moment a `map` parameter existed, its getter refused to connect — at
+  moment a `scene` parameter existed, its getter refused to connect — at
   workspace load, not where it was written. A fallback that guesses is
   worse than one that refuses, and the comment there now says so.
 
-## The floor moved, because a world got a map under it
+## The floor moved, because a world got a scene under it
 
 `go back` used to refuse to pop the LAST screen. The reasoning was sound at
 the time: the engine would happily close it and leave an empty world, and a
 stack with a floor under it is what a project means by "back".
 
-It stopped being sound when an app's home became the world's own map
-(specs/MAIN_MAP_PLAN.md). Home is then never pushed and never popped — it is
+It stopped being sound when an app's home became the world's own scene
+(specs/MAIN_SCENE_PLAN.md). Home is then never pushed and never popped — it is
 what the stack SITS ON — so a rule keeping a second floor meant the last
 screen a project put up could never be taken down. The Notes fixture is
 exactly that shape, and the symptom is a write form with no way to close it:
@@ -153,7 +153,7 @@ a state the rule pretends is impossible.
 ## Not built, and known
 
 - **No transitions.** A screen appears and is there. Sliding one in is a
-  tween over a whole map's actors and wants the anchoring question
+  tween over a whole scene's actors and wants the anchoring question
   answered first.
 - **Nothing pauses the screen underneath.** A menu over a running game is
   the existing idea and still works; a project that wants the game to stop
@@ -161,11 +161,11 @@ a state the rule pretends is impossible.
 - **Going back is the only way off the stack.** There is no "back to the
   first screen", which a deep flow wants.
 - **The stack is the world's**, so a Viewport showing screens of its own
-  is not this. That is `load map into`, which has its own meaning.
+  is not this. That is `load scene into`, which has its own meaning.
 
 ## What to look at in the browser
 
-Two maps and three blocks. `go to screen ⟨the second⟩` should bring it up
+Two scenes and three blocks. `go to screen ⟨the second⟩` should bring it up
 over the first, with the first still there underneath. `go back` should
 take it off and leave the first exactly as it was, including anything the
 player had changed on it — that is the whole difference between a stack

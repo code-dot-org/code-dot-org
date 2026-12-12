@@ -275,10 +275,10 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     for: 'interface',
     name: 'Viewport',
     description:
-      'A window onto a map of its own. Set its map and the level shows inside it, with a camera of its own; what is around the window stays put — a level inside its interface.',
-    // Shows a Map is the engine's own, in play everywhere (`rules/viewport`).
+      'A window onto a scene of its own. Set its scene and the level shows inside it, with a camera of its own; what is around the window stays put — a level inside its interface.',
+    // Shows a Scene is the engine's own, in play everywhere (`rules/viewport`).
     // What it brings are the rules its camera's inspector offers first: to
-    // follow, and to stay in the map (specs/ONE_WORLD_PLAN.md).
+    // follow, and to stay in the scene (specs/ONE_WORLD_PLAN.md).
     requires: ['Camera Follow', 'Camera Confined'],
     actors: ['label'],
     contents: viewportActor,

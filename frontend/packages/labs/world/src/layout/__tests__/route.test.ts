@@ -11,7 +11,7 @@ import type {Trail} from '../trail';
 const FILES: Record<string, [string, string]> = {
   main: ['main.screen', 'screens'],
   mainPicture: ['main.picture', 'screens'],
-  level: ['level-1.map', 'maps'],
+  level: ['level-1.scene', 'scenes'],
   pilot: ['pilot.actor', 'actors'],
   pilotJs: ['pilot.js', 'actors'],
   ship: ['ship.actor', 'actors'],
@@ -27,7 +27,7 @@ const source: MultiFileSource = {
     ]),
   ),
   folders: Object.fromEntries(
-    ['screens', 'maps', 'actors', 'rules', 'effects'].map(id => [
+    ['screens', 'scenes', 'actors', 'rules', 'effects'].map(id => [
       id,
       {id, name: id, parentId: '0'},
     ]),
@@ -65,10 +65,10 @@ describe('a route', () => {
         {fileId: 'level'},
         {fileId: 'level', script: {kind: 'placement', id: 'Coin7'}},
       ],
-      '/maps/level-1/Coin7/code',
+      '/scenes/level-1/Coin7/code',
     );
     both(
-      [{fileId: 'main'}, {fileId: 'main', script: {kind: 'map'}}],
+      [{fileId: 'main'}, {fileId: 'main', script: {kind: 'scene'}}],
       '/screens/main/code',
     );
     both(
@@ -105,7 +105,7 @@ describe('a route', () => {
   });
 
   it('stops at what the project does not have', () => {
-    expect(trailOf('maps/nowhere', source)).toBeUndefined();
+    expect(trailOf('scenes/nowhere', source)).toBeUndefined();
     expect(trailOf('', source)).toBeUndefined();
     expect(trailOf('#/', source)).toBeUndefined();
     expect(routeOf([], source)).toBe('');

@@ -261,7 +261,7 @@ would be off by a little at one text size and by a word at another.
 is an image. A drawn actor takes a Tint or a Ripple with no work in either the
 engine or the effect registry.
 
-**The map editor.** A drawing reads the actor's own properties, and
+**The scene editor.** A drawing reads the actor's own properties, and
 `describeActor` walks every trait an actor carries and reports each writable
 actor-scoped property to the inspector — which is how Tapper's `Spin:
 {spin_speed: 40 + index * 35}` is edited per placement today. So a Health Bar's
@@ -279,9 +279,9 @@ vocabulary is closed, so a file's `define drawing` can be READ rather than
 run: resolve each property against the declared default, the file's own `set`
 rows and whatever a placement overrides, and hand the commands to the same
 painter (`actors/preview/drawingReader`). The import dialog previews a stock
-actor that way before it is in any project, and the map editor paints a
+actor that way before it is in any project, and the scene editor paints a
 placement that way on the keystroke, with no compile between the edit and
-the picture (`mapEditor/localPictures`). The reader says when it met a block
+the picture (`sceneEditor/localPictures`). The reader says when it met a block
 it does not know, and whoever has a sandbox prefers the sandbox for those.
 
 ## What it takes

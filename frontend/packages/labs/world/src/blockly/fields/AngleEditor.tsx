@@ -15,7 +15,7 @@
 // three.
 //
 // THE CONVENTION IS THE ENGINE'S: 0° points right and 90° points DOWN, because
-// `+y` is down on a screen and in the map. It is the angle `direction of ⟨…⟩`
+// `+y` is down on a screen and in the scene. It is the angle `direction of ⟨…⟩`
 // reports, the one `⟨1⟩ in direction ⟨…⟩` takes, and the one an actor's rotation
 // is in, so the dial and every block agree without anyone converting.
 
@@ -98,8 +98,8 @@ export const angleLabel = (value: number): string =>
 
 /**
  * Takes only the value and the change, of all a field editor is handed, so the
- * map editor can show the same ring for an angle with no field behind it
- * (`mapEditor/AngleInput`).
+ * scene editor can show the same ring for an angle with no field behind it
+ * (`sceneEditor/AngleInput`).
  */
 export function AngleEditor({
   value,

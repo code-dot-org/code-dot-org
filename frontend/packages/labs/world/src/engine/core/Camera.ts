@@ -48,7 +48,7 @@ export const DEFAULT_CAMERA_ID = 'main';
  *
  * The consequence of a position meaning the CENTRE. A camera reporting (0, 0)
  * would be one showing the world origin in the middle of the screen, which is
- * half a viewport from where every map is drawn.
+ * half a viewport from where every scene is drawn.
  */
 const RESTING_POSITION = (): Vector =>
   new Vector(VIEWPORT_WIDTH / 2, VIEWPORT_HEIGHT / 2);
@@ -126,9 +126,9 @@ export class Camera {
    *
    * WHY A CAMERA NEEDS TO KNOW. A camera step runs with its camera in hand
    * (`world.enter(camera)`, from the loop a camera-scoped trait step
-   * generates), and what the world is asked without a subject — the map's size,
+   * generates), and what the world is asked without a subject — the scene's size,
    * the size of the view — is answered for the space the thing in hand is in.
-   * So `Camera Confined to the Map` asks `map size` and gets the space's bounds
+   * So `Camera Confined to the Scene` asks `scene size` and gets the space's bounds
    * and the Viewport's window rather than the world's, and confining a
    * Viewport's camera means what it says (specs/SPACE_CAMERAS_PLAN.md).
    */
@@ -141,7 +141,7 @@ export class Camera {
    * Distinct from {@link space} once a Viewport can mirror the world
    * (specs/MIRRORING_PLAN.md): a mirror's camera looks at the ROOT — so actor
    * queries with it in hand answer about the root — but is seen through the
-   * Viewport's window, which is what `view size` and `Confined to the Map` have
+   * Viewport's window, which is what `view size` and `Confined to the Scene` have
    * to measure by. For a Viewport with a space of its own the two agree.
    */
   window: Actor | undefined;

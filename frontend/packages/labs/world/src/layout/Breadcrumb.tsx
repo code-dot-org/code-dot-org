@@ -29,7 +29,7 @@ export const Breadcrumb = () => {
   /**
    * What a step is called where the rest of the lab names it: a file as its
    * tab was (`config.fileLabel`), a placement or a trait by its own name, and
-   * the Screen's or Map's own code as Code.
+   * the Screen's or Scene's own code as Code.
    */
   const nameOf = (step: TrailStep): string => {
     const file = currentSources.source.files[step.fileId];

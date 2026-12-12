@@ -1,4 +1,4 @@
-// Draws a single resolved appearance frame to a square PNG data URL, for the map
+// Draws a single resolved appearance frame to a square PNG data URL, for the scene
 // editor's actor picker. Runs in the preview sandbox (same origin as the vendor
 // sprites, so the canvas is not tainted and `toDataURL` works). A frameless
 // actor — one with no sprite — falls back to the plain-rectangle color the

@@ -45,7 +45,7 @@ const play = (world: World, seconds: number, keys: string[] = []): void => {
  * An actor by the name the project gave it.
  *
  * By SUFFIX as well as exactly, because the two tellings of this project name
- * their instances differently and both are right. A `.map` file's entry is
+ * their instances differently and both are right. A `.scene` file's entry is
  * `Player`; an arrangement's is `placePlayer:Player`, scoped by the block that
  * placed it, since two arrangements may each place a "Player" and they are not
  * the same one.
@@ -72,8 +72,8 @@ beforeAll(async () => {
 }, 30000);
 
 describe('the project a learner opens', () => {
-  it('builds a world with its map in it', () => {
-    // The guard on every other test here: `load map` emits its
+  it('builds a world with its scene in it', () => {
+    // The guard on every other test here: `load scene` emits its
     // `world.define` lines from a registry, and a registry nobody populated
     // yields a world that builds cleanly with nothing in it.
     const ids = [...project.world.actors].map(one => one.id);
@@ -181,7 +181,7 @@ describe('the project a learner opens', () => {
     // The starter could be WON and not lost, which left Health with a demo,
     // tests and no user at all. Four files have to agree again — the rule
     // being held, the crawler electing Deals Damage, the player electing Has
-    // Health, and the map putting one where the player will walk.
+    // Health, and the scene putting one where the player will walk.
     const {world, modules} = await opened();
     const health = modules['rules/health'].HealthProperty;
     const player = () =>
@@ -273,7 +273,7 @@ describe('the project a learner opens', () => {
 
   it('takes a coin by walking into it, and the coin leaves the world', async () => {
     // Four files have to agree for this — the rule being held, the coin
-    // electing Can Be Collected, the player electing Collects, and the map
+    // electing Can Be Collected, the player electing Collects, and the scene
     // putting one where the player will walk. Three of the four failures are
     // silent (constants.test), and this is what silence looks like when run.
     const {world} = await opened();

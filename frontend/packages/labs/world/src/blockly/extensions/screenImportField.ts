@@ -12,7 +12,7 @@ import {defineExtension, type Extension} from '@code-dot-org/blockly';
 import {
   IMPORT_SCREEN_VALUE,
   requestScreenImport,
-} from '../../maps/screenImport';
+} from '../../scenes/screenImport';
 
 export const SCREEN_IMPORT_FIELD_EXTENSION = 'world_screen_import_field';
 

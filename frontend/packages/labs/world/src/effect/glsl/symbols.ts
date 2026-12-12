@@ -28,8 +28,8 @@ export const UNIFORM_WRAP = 'uWrap';
 /**
  * Where the picture being filtered sits in the effect's UV: UV is the frame's
  * coordinate times `.zw` plus `.xy`. Identity for an actor and in the
- * preview; for the world, the camera's window onto the map, so UV is a place
- * on the map and an effect stays put as the camera moves.
+ * preview; for the world, the camera's window onto the scene, so UV is a place
+ * on the scene and an effect stays put as the camera moves.
  */
 export const UNIFORM_FRAME = 'uFrame';
 /** The frame of a picture that is all of itself, a picture parameter's. */

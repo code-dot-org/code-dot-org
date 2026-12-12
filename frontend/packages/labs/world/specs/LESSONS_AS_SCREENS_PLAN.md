@@ -3,15 +3,15 @@
 STATUS: BUILT, October 2026.
 
 SUPERSEDED IN TWO PARTS. The lessons are written as screens and are not
-converted (COMPILE_FROM_DATA_PLAN.md, step 5f). `in the map ⟨Game⟩ shows`
+converted (COMPILE_FROM_DATA_PLAN.md, step 5f). `in the scene ⟨Game⟩ shows`
 is gone, and the lessons' code is no longer wrapped in it: a world block
 acts on the one World from any code, the screen's included
 (specs/ONE_WORLD_PLAN.md, step 5).
 
 A game is a Main Screen whose Viewport is docked over the whole surface and
-shows `main.map` (specs/SCREEN_MAP_PLAN.md). Every stock game is written
+shows `main.scene` (specs/SCREEN_SCENE_PLAN.md). Every stock game is written
 that way. The lessons are not: each is a `main.world`, a `define world`
-workspace that holds a main map. So the World Editor, the world's main map
+workspace that holds a main scene. So the World Editor, the world's main scene
 and the world's own cameras survive for the lessons alone. This plan moves
 the lessons to screens, so that COMPILE_FROM_DATA_PLAN.md, step 4, can
 delete the world's cameras, and then retires the `.world` file.
@@ -20,17 +20,17 @@ delete the world's cameras, and then retires the `.world` file.
 
 - **One funnel.** Every lesson's project is made by `lessonSource`
   (`progression/lessons/support.ts`) from a `worldFile` spec
-  (`progression/lessons/worlds.ts`). Its rows are `world_world` rows, map
-  rows (`placeInMap`) and handlers; the spec's actors are files of their own.
+  (`progression/lessons/worlds.ts`). Its rows are `world_world` rows, scene
+  rows (`placeInScene`) and handlers; the spec's actors are files of their own.
 - **What the 79 lesson worlds hold.**
 
   | Held                              | Count      |
   | --------------------------------- | ---------- |
-  | a main map (`placeInMap`)         | 39 lessons |
+  | a main scene (`placeInScene`)     | 39 lessons |
   | `add actor` rows                  | 155        |
   | handlers                          | 30         |
   | `define property` (world state)   | 6          |
-  | `set map size`                    | 7          |
+  | `set scene size`                  | 7          |
   | `set background color`            | 4          |
   | a rule's value set (target score) | 1          |
   | `mainCamera`                      | 3          |
@@ -39,12 +39,12 @@ delete the world's cameras, and then retires the `.world` file.
   property (velocity, a label's text, a bar's fraction, a timer's
   period, a conversation's length), and 5 add a trait.
 
-- **What a screen holds.** A `.screen` is a map document with the game's
+- **What a screen holds.** A `.screen` is a scene document with the game's
   data beside it (`screenData`): its name, its properties and events, the
   rule settings that differ from the rules' own, and its background color.
   Its own workspace holds event handlers and nothing else (`fileKind`). A
   placement holds per-trait overrides, and a workspace of its own for what
-  that one instance does (`mapModel.Placement`). A Viewport's cameras are
+  that one instance does (`sceneModel.Placement`). A Viewport's cameras are
   data on its placement (`PlacementCamera`), made in its inspector.
 - **Who reads `worlds/main.world`.** The lessons' text (about a dozen
   places), six checks in `progression/catalogue.ts`, the tutor's context
@@ -54,7 +54,7 @@ delete the world's cameras, and then retires the `.world` file.
 ## Decisions
 
 - **`worldFile` writes a screen.** The same spec makes `main.screen`, a
-  `gameScreen` whose Viewport shows `main.map`, and `main.map`. No lesson's
+  `gameScreen` whose Viewport shows `main.scene`, and `main.scene`. No lesson's
   spec changes shape; each lesson's source is rewritten by the one function.
 - **An `add actor` is a placement.** Its position is the placement's; a
   `set` of a trait's or an actor's own property is that placement's
@@ -62,14 +62,14 @@ delete the world's cameras, and then retires the `.world` file.
   placement's own workspace, under `when created`. A row that is none of
   these is a fault the converter reports, not one it guesses at.
 - **A world's state is the screen's.** `define property` rows become the
-  screen's properties; `set map size` is the map's size; the background
+  screen's properties; `set scene size` is the scene's size; the background
   color and a rule's set value are the screen's data.
 - **Handlers go in the screen's workspace**, which is where a game's hats
   are written.
 - **A camera is the Viewport's.** A lesson's `mainCamera` becomes a camera
   on the `Game` Viewport's placement, and the Viewport looks through it.
 - **The text says what the learner sees.** "`main.world`" becomes the Main
-  Screen, the map, or the Viewport's inspector, whichever the step is
+  Screen, the scene, or the Viewport's inspector, whichever the step is
   about; a check reads the file the lesson now writes to.
 
 ## What is being built
@@ -83,15 +83,15 @@ number (memory/actor-state). A screen's workspace holds only handlers, so
 these go under a hat, and what they add has to reach the level.
 
 - **`when this screen loads`** (`world_on_screen_loads`): a screen's
-  `when this map loads`, run once its placements exist. The Main Screen's
+  `when this scene loads`, run once its placements exist. The Main Screen's
   is the game starting, sorted after the world block that places its
-  actors; another screen's runs as that map's script, each time the game
+  actors; another screen's runs as that scene's script, each time the game
   goes to it.
-- **`in the map ⟨Game⟩ shows do ⟨…⟩`** (`world_in_shown_map`): runs its
+- **`in the scene ⟨Game⟩ shows do ⟨…⟩`** (`world_in_shown_scene`): runs its
   body holding the space a Viewport shows (`World.enterShown`), so `add
 actor` there adds to the level. Without it, screen code acts on the
   screen.
-- **`when ⟨Game⟩ shows a map`** (`ViewportShowsMapEvent`) already exists,
+- **`when ⟨Game⟩ shows a scene`** (`ViewportShowsSceneEvent`) already exists,
   for code that waits for the level's actors. Its handler acts on the
   screen, as every Viewport handler does; it names the level with the block
   above. An event that moved its own handler into the level was built and
@@ -99,13 +99,13 @@ actor` there adds to the level. Without it, screen code acts on the
   that differs.
 
 A lesson's once-only statements go under `when this screen loads`, inside
-`in the map ⟨Game⟩ shows` where they place or move the level's actors.
+`in the scene ⟨Game⟩ shows` where they place or move the level's actors.
 
 ### 1. The converter — BUILT
 
 `asScreenProject` (`progression/lessons/asScreen`) runs last in
 `lessonSource`: it brings the stock Viewport, turns `main.world` into
-`main.screen` and `main.map` (`screenOfWorld`), and renames what the world
+`main.screen` and `main.scene` (`screenOfWorld`), and renames what the world
 declared for itself from `worlds/main` to `screens/main`. Where a setter's
 property is kept on a placement is read from the project's own rules and
 actors. Two cases the decisions did not foresee:
@@ -114,7 +114,7 @@ actors. Two cases the decisions did not foresee:
 created` runs after its overrides are applied, so a value set on the
   trait it adds was lost. The story lessons do this, and their rows were
   code in the world.
-- **A main map that places a Viewport is the screen.** adventure/rooms is a
+- **A main scene that places a Viewport is the screen.** adventure/rooms is a
   window onto a room already; wrapped in another screen, its Viewport sat
   inside the level.
 
@@ -146,27 +146,27 @@ match with their positions and velocities left out.
 ### 3. What a lesson opens on, and its text — BUILT
 
 - **Where once-only code goes.** Every lesson's Main Screen starts with
-  `when this screen loads` holding `in the map ⟨Game⟩ shows`, empty or not,
+  `when this screen loads` holding `in the scene ⟨Game⟩ shows`, empty or not,
   as a world started with `define world`; the instructions say "inside **in
-  the map ⟨Game⟩ shows**". No early toolbox offers either block, and none
+  the scene ⟨Game⟩ shows**". No early toolbox offers either block, and none
   needs to.
 - **Rows a lesson reads stay rows.** A lesson about its `add actor` rows —
   memory/variable's positions, memory/many's seventh Coin, story/form's tab
   order — says `rowsAsCode` in its world spec, and every `add actor` stays
   code. A placement's position cannot be `⟨gap⟩ + 60`.
-- **Which file is in front.** A lesson on the map opens on `main.map`, where
+- **Which file is in front.** A lesson on the scene opens on `main.scene`, where
   its actors can be selected (the Main Screen draws the level inside its
   Viewport only as a picture); one in the workspace opens on the Main
   Screen's code. Both are tabs.
-- **The Main Screen's code is never locked.** Its button was the map code
-  button, which `map-scripts` withholds until the placement-script lesson;
+- **The Main Screen's code is never locked.** Its button was the scene code
+  button, which `scene-scripts` withholds until the placement-script lesson;
   a world's World view never was.
-- **Show me.** A place on the map reveals the level's file (`main.map`, or
+- **Show me.** A place on the scene reveals the level's file (`main.scene`, or
   the screen where it is the level); `world.properties` the Main Screen;
-  `view.map` and `view.world` are `level` and `screen.code`; `world.blocks`
-  and `@world` are `screen.blocks` and `@screen`. The map editor answers a
+  `view.scene` and `view.world` are `level` and `screen.code`; `world.blocks`
+  and `@world` are `screen.blocks` and `@screen`. The scene editor answers a
   `code` reveal by opening the screen's code.
-- **The text.** Fifteen passages that named `main.world`, its Map or World
+- **The text.** Fifteen passages that named `main.world`, its Scene or World
   view, `define world` or "the top of the world" are rewritten against what
   each lesson opens on.
 
@@ -187,16 +187,16 @@ The comparison of step 1 holds: all 79 lessons build the same game.
   the Main Screen, docked in a bar above the game. Both had looked for a
   `.world`, and neither could be asked for on a screen; the Main Screen's
   properties offer them.
-- **What read the world.** The map editor's window is the Main Screen's
-  size; the stills' theme, the style preview's and a stock map's events are
-  the Main Screen's; the tutor is sent screens and maps and writes back
-  with `buildScreen` and `buildMap`.
+- **What read the world.** The scene editor's window is the Main Screen's
+  size; the stills' theme, the style preview's and a stock scene's events are
+  the Main Screen's; the tutor is sent screens and scenes and writes back
+  with `buildScreen` and `buildScene`.
 - **Deleted.** The World Editor, `worldFileDocument` and the world
-  inspector's readers; the compiler's world route and main map; a map's
+  inspector's readers; the compiler's world route and main scene; a scene's
   `mainCamera`, `cameras` and `startingCamera`, the world camera list and
   the stored cameras; `.world` as a file kind, icon, folder, seed and
   extension; and the world fallbacks in the entry file, the reveals, the
-  scanners and the stock map import.
+  scanners and the stock scene import.
 
 `define world` stays as a block, and `world` as the file kind of the
 game's own code (`fileKind`). Whether `define world` goes is
@@ -207,7 +207,7 @@ COMPILE_FROM_DATA_PLAN.md's step 5.
 - **`all actors` held the Viewport. ANSWERED.** It reached the screen's
   Viewport as well as the level's actors, so a loop that set every picture
   set the Viewport's. It is the actors HERE now, in the space of whatever is
-  in hand (`actorValue.actorsHere`): inside `in the map ⟨Game⟩ shows` the
+  in hand (`actorValue.actorsHere`): inside `in the scene ⟨Game⟩ shows` the
   level, as `add actor` adds there, and in the screen's own code the
   screen. Telling a game's actors from an interface's by their `for`
   waits on a case where the two lines part: an interface actor placed in a

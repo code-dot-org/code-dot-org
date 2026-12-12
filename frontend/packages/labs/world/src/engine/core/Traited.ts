@@ -236,8 +236,8 @@ export class Traited {
    * `traits()` is how everything else asks what an actor carries, and it
    * cannot answer for these: a `define property` invents no trait, on purpose
    * (`ActorBuilder.defineProperty`). So anything walking traits to find out
-   * what may be configured missed them entirely — the map editor's inspector
-   * showed none of them, and a map placement carrying one was dropped in
+   * what may be configured missed them entirely — the scene editor's inspector
+   * showed none of them, and a scene placement carrying one was dropped in
    * silence at load.
    *
    * Read off the STORE rather than kept in a second list, because the store is

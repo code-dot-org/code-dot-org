@@ -40,10 +40,10 @@ vi.mock('@xterm/addon-image', () => ({ImageAddon: class {}}));
 vi.mock('../blockly/BlocklyFileEditor', () => ({
   BlocklyFileEditor: () => <div>blockly editor</div>,
 }));
-// The Main Screen opens in the screen editor, which is the map editor over
-// it (specs/SCREEN_MAP_PLAN.md).
+// The Main Screen opens in the screen editor, which is the scene editor over
+// it (specs/SCREEN_SCENE_PLAN.md).
 // Its header's JavaScript button stays, since it is how the view is asked for.
-vi.mock('../mapEditor/ScreenEditor', async () => {
+vi.mock('../sceneEditor/ScreenEditor', async () => {
   const {JavaScriptButton} = await import('../debug/JavaScriptButton');
   return {
     ScreenEditor: () => (

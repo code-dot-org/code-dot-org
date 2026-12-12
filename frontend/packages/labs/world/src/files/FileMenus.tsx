@@ -71,12 +71,6 @@ import {actorIconImage} from '../blockly/actorIcons';
 import {actorIcon, actorThumbnail} from '../blockly/actorThumbnails';
 import {label} from '../blockly/label';
 import {authoredName} from '../blockly/projectModules';
-import {
-  setLayerRemoveHandler,
-  withoutWorldLayer,
-} from '../mapEditor/layerRemove';
-import {layerName} from '../mapEditor/mapModel';
-import {projectWorldLayers} from '../mapEditor/worldLayers';
 import {folderIn, withRandomIds} from '../projectWrite';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {modulePathOf} from '../runtime/fileIds';
@@ -86,6 +80,12 @@ import {
   pathAt,
   projectFiles,
 } from '../runtime/projectFiles';
+import {
+  setLayerRemoveHandler,
+  withoutWorldLayer,
+} from '../sceneEditor/layerRemove';
+import {layerName} from '../sceneEditor/sceneModel';
+import {projectWorldLayers} from '../sceneEditor/worldLayers';
 
 import {actorUses, withoutPlacementsOf} from './actorUses';
 import {DrawPictureDialog} from './DrawPictureDialog';
@@ -173,12 +173,12 @@ export const FileMenus = () => {
    * What is in a folder, by the name each file DECLARES.
    *
    * `player.actor` is called "Player" everywhere else a learner looks — on its
-   * own blocks, in every dropdown that offers it, in the map editor — and the
+   * own blocks, in every dropdown that offers it, in the scene editor — and the
    * file name is where that lives rather than what it is. So the Actor
    * Creator's list of actors to copy says the word the rest of the lab says.
    *
    * A file that declares NOTHING is titled from its own stem, which is the
-   * same fallback every dropdown makes: a map is an arrangement and a `.png`
+   * same fallback every dropdown makes: a scene is an arrangement and a `.png`
    * is bytes, and "Coin Spin" is what the animation dropdown calls the file
    * the sprite picker calls "Coin Spin" (`blockly/label`).
    *
@@ -611,7 +611,7 @@ export const FileMenus = () => {
   const commitActor = useCallback(
     async (source: MultiFileSource): Promise<boolean> => {
       await thenAsk();
-      // Asked for from the map (`actorCreate`): the tab the learner was on
+      // Asked for from the scene (`actorCreate`): the tab the learner was on
       // stays the active one, and the asker is told which kind was made.
       const waiting = asked.current;
       asked.current = null;
@@ -755,7 +755,7 @@ export const FileMenus = () => {
 
   /**
    * A file made, uploaded, opened, renamed, cloned or deleted, asked for by
-   * the place its kind is used — the switcher over the map editor, a look
+   * the place its kind is used — the switcher over the scene editor, a look
    * in the Actor Editor, the Theme field (`files/fileActs`).
    */
   useEffect(() => {
@@ -896,7 +896,7 @@ export const FileMenus = () => {
       if (!(await confirm({title: 'Delete actor', message}))) {
         return undefined;
       }
-      // REPLACED, not edited, as a rename is: the map open beside the
+      // REPLACED, not edited, as a rename is: the scene open beside the
       // palette still holds the placements this takes away, and only a new
       // epoch makes it read its file again (`replaceSources`).
       const before = live.current;
@@ -912,9 +912,9 @@ export const FileMenus = () => {
   }, [isReadOnly, thenAsk, config, confirm, replaceSources, currentSources]);
 
   /**
-   * One of the World's layers taken out, from the map editor's strip
-   * (`mapEditor/layerRemove`). Every map loses it, so this says how many
-   * have something on it before asking. REPLACED, as a deletion is: the map
+   * One of the World's layers taken out, from the scene editor's strip
+   * (`sceneEditor/layerRemove`). Every scene loses it, so this says how many
+   * have something on it before asking. REPLACED, as a deletion is: the scene
    * open beside the strip changes with the others.
    */
   useEffect(() => {
@@ -928,12 +928,12 @@ export const FileMenus = () => {
       }
       await thenAsk();
       const made = withoutWorldLayer(source, id);
-      const count = made.maps.length;
+      const count = made.scenes.length;
       const message = [
-        `Remove the ${layerName(layer)} layer? Every map loses it.`,
+        `Remove the ${layerName(layer)} layer? Every scene loses it.`,
         count
-          ? `What is on it in ${count} map${count === 1 ? '' : 's'} moves to the Main layer, and what ${count === 1 ? 'that map gives' : 'those maps give'} it — a background, effects — goes.`
-          : 'No map has anything on it.',
+          ? `What is on it in ${count} scene${count === 1 ? '' : 's'} moves to the Main layer, and what ${count === 1 ? 'that scene gives' : 'those scenes give'} it — a background, effects — goes.`
+          : 'No scene has anything on it.',
       ].join(' ');
       if (!(await confirm({title: 'Remove layer', message}))) {
         return undefined;
@@ -952,7 +952,7 @@ export const FileMenus = () => {
    * saving was imaginary: a decode is remembered per picture
    * (`appearance/useProjectImages`), the runtime and the Blockly editor both
    * decode the whole project unconditionally anyway, and this hook shares
-   * neither of their maps.
+   * neither of their scenes.
    *
    * What the condition bought instead was a WINDOW. A picture kept inside the
    * Actor Creator was requested while the wizard was up and arrived after it

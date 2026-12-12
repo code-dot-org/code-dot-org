@@ -6,7 +6,7 @@
 // The panel is about the learner's own project — their file names, their rules
 // — and those are theirs, so it fences them off (`data-notranslate`).
 //
-// A GRID OF WHAT EACH RULE DOES, under the heading of the part of the map it
+// A GRID OF WHAT EACH RULE DOES, under the heading of the part of the scene it
 // comes from. Forty-five rules as a column of sentences was four screens of
 // scrolling to answer a question — "what kind of game am I making" — that the
 // progression already answers: Motion, Platformer, Arcade, Puzzle. The grouping
@@ -126,7 +126,7 @@ export const ImportRuleDialog = ({
       title={subject === 'camera' ? 'Add a camera rule' : 'Add a rule'}
       description={
         subject === 'camera'
-          ? 'What a camera can do: follow something, ease after it, stay in the map. Pick one to copy into your project.'
+          ? 'What a camera can do: follow something, ease after it, stay in the scene. Pick one to copy into your project.'
           : 'Pick one to copy into your project. You can open it afterwards and change anything you like.'
       }
       onClose={onCancel}

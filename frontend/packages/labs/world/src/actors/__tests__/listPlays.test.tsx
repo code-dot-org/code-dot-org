@@ -220,7 +220,7 @@ describe('a List', () => {
         world.setPointer({x, y}, down ? ['left'] : []);
         world.tick(1 / 60);
       },
-      /** Turn the list, as the map editor's rotate handle does. */
+      /** Turn the list, as the scene editor's rotate handle does. */
       turn: (degrees: number) => {
         list.set(RotationProperty, degrees);
         world.tick(1 / 60);

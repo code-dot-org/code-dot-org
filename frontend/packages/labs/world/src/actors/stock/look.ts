@@ -55,7 +55,7 @@ export const LOOK = {
   inkLight: '#6b7394',
   /**
    * The inside of anything that HOLDS content: a Text Input's words, a Scroll
-   * View's rows, a Viewport's map.
+   * View's rows, a Viewport's scene.
    *
    * IT ABSORBED `well`, which was a second name for the same idea and was one
    * nobody could read off the page. The two values differed by a few points

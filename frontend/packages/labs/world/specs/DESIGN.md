@@ -53,7 +53,7 @@ These are all where `Actor` is an Actor with that particular Trait.
 
 ### Units
 
-Positions and sizes are in pixels, because a map, a sprite and the map editor all
+Positions and sizes are in pixels, because a scene, a sprite and the scene editor all
 deal in pixels. RATES are not: a walking thing covers a couple of hundred pixels and a thing crosses
 it in about a second, so a rate written in pixels per second comes out in the
 hundreds — gravity's strength read `900`, a walk `150`, a jump `-500`. Those are
@@ -115,7 +115,7 @@ So, it might also have a "After Collision Do:" and for each collected Collision,
 These implementation handlers are called 'Steps'.
 
 Let's say we greatly simplify the toolbox for a student.
-We give them a World, a 'Has Gravity' Rule, a way to create a Player or other objects and a map with tiles, and then the 'Affected by Gravity' and 'Acts as Ground' Traits.
+We give them a World, a 'Has Gravity' Rule, a way to create a Player or other objects and a scene with tiles, and then the 'Affected by Gravity' and 'Acts as Ground' Traits.
 We can easily create a platformer if we add one additional method to abstract the 'Apply {x} force to {Actor} in {y} direction' and provide a '{Actor} jumps' method to apply the instantaneous upward force.
 By limiting the toolbox and leaning on inherited Rules/Traits, we can scope down the complexity which we can later reveal.
 For instance, they might be applying the `Has Gravity` Rule, but later we can show them that is also brought in these lower-level Rules, too, which we can manipulate in various ways.

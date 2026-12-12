@@ -93,27 +93,27 @@ export const tiledPlacement = (
 };
 
 /**
- * How far the camera can travel, per axis — the map less one viewport.
+ * How far the camera can travel, per axis — the scene less one viewport.
  *
- * Zero for a world no bigger than its window, which is a world with no map.
+ * Zero for a world no bigger than its window, which is a world with no scene.
  */
-const panRange = (mapSize: Shift, view: Shift): Shift => ({
-  x: Math.max(0, mapSize.x - view.x),
-  y: Math.max(0, mapSize.y - view.y),
+const panRange = (sceneSize: Shift, view: Shift): Shift => ({
+  x: Math.max(0, sceneSize.x - view.x),
+  y: Math.max(0, sceneSize.y - view.y),
 });
 
 /**
  * Where a STRETCHED slot's image sits in its layer, and how big it is drawn.
  *
  * The smallest picture that covers the view from every camera position over
- * the map. The camera's middle runs from half a view to half a view plus the
+ * the scene. The camera's middle runs from half a view to half a view plus the
  * pan range, and at depth `d` the view takes in `d` views of the layer about
  * it, so:
  *
  *     size     = range + d × view
  *     position = (view + range) ÷ 2
  *
- * At depth 1 that is the map, centred on it: the sky belongs to the level, not
+ * At depth 1 that is the scene, centred on it: the sky belongs to the level, not
  * to the window onto it. A slot on a layer that is not there is one view at
  * the view's middle. The author's offset moves it bodily, gap and all, which
  * is what an offset on a stretched slot means.
@@ -121,7 +121,7 @@ const panRange = (mapSize: Shift, view: Shift): Shift => ({
 export const stretchedPlacement = (
   layer: LayerMotion | undefined,
   offset: Shift,
-  mapSize: Shift,
+  sceneSize: Shift,
   /** How much of the world is on screen — `World.viewSize`, in pixels. */
   view: Shift,
 ): {position: Shift; size: Shift} => {
@@ -131,7 +131,7 @@ export const stretchedPlacement = (
       position: {x: view.x / 2 + offset.x, y: view.y / 2 + offset.y},
     };
   }
-  const range = panRange(mapSize, view);
+  const range = panRange(sceneSize, view);
   return {
     size: {
       x: range.x + layer.depth * view.x,

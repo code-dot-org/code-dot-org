@@ -1,7 +1,7 @@
 // A `.effect` file is a serialized node graph (specs/EFFECT_EDITOR.md). This is
 // the editor Codebridge mounts for that language via the `editorComponents`
-// seam — the same seam `.rule`/`.actor` use for Blockly and `.map` uses for the
-// map editor — so a `.effect` persists through the same file `onChange` as a
+// seam — the same seam `.rule`/`.actor` use for Blockly and `.scene` uses for the
+// scene editor — so a `.effect` persists through the same file `onChange` as a
 // CodeMirror file.
 //
 // It is deliberately thin: everything about editing an effect lives under

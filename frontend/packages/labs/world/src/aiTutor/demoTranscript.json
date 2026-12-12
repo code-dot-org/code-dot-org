@@ -29,7 +29,7 @@
             "answerType": "buildActor",
             "goal": "Make the coin dangerous.",
             "explanation": "Being hurt has two sides, and the two actors do not have to know about each other. The Player already elects `Health#HasHealthTrait`; the Coin needs the other half, `Health#DealsDamageTrait`.\n\nI added that row to your Coin. It keeps everything it already had \u2014 the spin animation and being collectable \u2014 so it is still a coin, just one that costs you something.",
-            "nextSteps": "- Open the Coin actor and look at the new `use trait` row\n- Set its `damage` property in the map if you want it to hurt more than 1",
+            "nextSteps": "- Open the Coin actor and look at the new `use trait` row\n- Set its `damage` property in the scene if you want it to hurt more than 1",
             "code": [
               {
                 "filename": "coin.actor",
@@ -50,8 +50,8 @@
           "answer": {
             "answerType": "debug",
             "goal": "Read the console.",
-            "explanation": "Look at the console under the game \u2014 a world says what went wrong there.\n\nA message about reading a property of nothing usually means a block points at an actor that is not in the map, or one removed while a rule still held it.",
-            "nextSteps": "- Check the actor-typed properties in your map for a name that no longer exists",
+            "explanation": "Look at the console under the game \u2014 a world says what went wrong there.\n\nA message about reading a property of nothing usually means a block points at an actor that is not in the scene, or one removed while a rule still held it.",
+            "nextSteps": "- Check the actor-typed properties in your scene for a name that no longer exists",
             "code": []
           }
         }

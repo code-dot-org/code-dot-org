@@ -11,15 +11,15 @@ below, and are listed last.
 
 ## What already holds
 
-- **The map stage speaks.** A placement is pixels on a canvas, not an
+- **The scene stage speaks.** A placement is pixels on a canvas, not an
   element, so the stage announces what keyboard actions did through a
   polite live region: a resize's size, a turn's angle, the box it is in
-  (`MapStage`, `say`; specs/BOXES_PLAN.md). The arrow keys cycle the
+  (`SceneStage`, `say`; specs/BOXES_PLAN.md). The arrow keys cycle the
   selection, Shift and an arrow nudges it, Enter opens its code, Delete
   removes it.
 - **The breadcrumb is a list in a `nav` landmark**, the separators hidden
   from assistive technology and the last step marked `aria-current`.
-- **Icon-only buttons carry names**: Undo, Redo, the Screen or Map actions,
+- **Icon-only buttons carry names**: Undo, Redo, the Screen or Scene actions,
   every folder button.
 
 ## Open
@@ -46,12 +46,12 @@ below, and are listed last.
   is not announced, and the stage's region says only what the keyboard
   moved. (4.1.3 Status Messages.)
   CLOSED: an undo or a redo says what it changed ("Undid: moved Score"),
-  found by comparing the map before and after (`mapChange`), since the
+  found by comparing the scene before and after (`sceneChange`), since the
   history keeps whole files and no names for its steps.
 - **The keys are found only by hovering**, in the buttons' titles. Nothing
   lists them.
-  CLOSED: `/` anywhere outside a field, or the map editor's Keyboard
-  shortcuts button, opens a dialog listing the keys of the map, the
+  CLOSED: `/` anywhere outside a field, or the scene editor's Keyboard
+  shortcuts button, opens a dialog listing the keys of the scene, the
   palette and the animation timeline (`layout/worldShortcuts`). The
   dialog is lab2's, moved to `@code-dot-org/lab`; the listing is kept by
   hand beside the code that handles each key.
@@ -158,7 +158,7 @@ below, and are listed last.
 ### Placing and docking from the keyboard (PURPOSE_PLAN.md, step 5)
 
 - **The cursor is found only by being moved.** It starts in the middle of
-  the map on the first arrow, and nothing says where it is before then;
+  the scene on the first arrow, and nothing says where it is before then;
   Enter before any arrow does nothing, silently.
   CLOSED: it is put in the middle when the keyboard reaches the stage, and
   said ("Cursor at column 6, row 6. Enter or Space places a Player
@@ -282,7 +282,7 @@ below, and are listed last.
 - **What it is** is a named group: Acts like is a labelled dropdown, Is a
   record a checkbox with its meaning in a line of text after it.
 - **A picture is chosen from a labelled list**, in the Actor Editor and
-  in the map inspector alike, never typed; the one held is said even when
+  in the scene inspector alike, never typed; the one held is said even when
   the project no longer has it. Not done: the list names files, and says
   nothing of what is in them.
 - **A trait's Rule button** is named for the rule it opens ("Open the
@@ -501,7 +501,7 @@ below, and are listed last.
   counting only placements on its layer that it overlaps, which are the
   ones a step moves it past. Every move is said through the stage's
   polite region, by button or key.
-- **Home, Page Up, Page Down and End** on the map do what the buttons do,
+- **Home, Page Up, Page Down and End** on the scene do what the buttons do,
   and each button names its key (`aria-keyshortcuts`). The buttons are
   never disabled at an end, which would drop the focus.
 
@@ -515,10 +515,10 @@ below, and are listed last.
 
 ### Pictures of places (THUMBNAIL_CACHE_PLAN.md)
 
-- **The name is the field's text.** A `load map` or `show screen` field draws
+- **The name is the field's text.** A `load scene` or `show screen` field draws
   the place's picture beside its name; the picture adds nothing a reader
   needs, and the name is what the field says. The picker it opens is the
-  Maps or Screens dialog, tiles that are buttons with the place's name.
+  Scenes or Screens dialog, tiles that are buttons with the place's name.
 - **Focus returns to the field** when the picker closes, chosen or
   canceled, so the keyboard carries on from where it was.
 
@@ -587,13 +587,13 @@ steps, which use the same list and page.
   from is gone.
 - **Untested**: no screen reader; seen by mouse and a headless browser.
 
-### A map's background color (LOOK_PLAN.md)
+### A scene's background color (LOOK_PLAN.md)
 
 - **The same field the Main Screen's color is**, a text field labelled
   Background color and a swatch beside it. Emptying the field takes the
   color away; its placeholder says None.
 - **Both swatches are named "pick background color"**, so a screen reader
-  cannot tell the map's from the screen's by the swatch alone; they are
+  cannot tell the scene's from the screen's by the swatch alone; they are
   never on screen together.
 - **Untested**: no screen reader; seen by mouse and a headless browser.
 
@@ -613,15 +613,15 @@ steps, which use the same list and page.
 - **The chooser is a native select named "Properties of"**, its label
   hidden; a screen's column has a level-two heading in its place, its icon
   hidden from readers.
-- **The column is before the map in the page**, so Tab from the map goes
-  away from it. I on the map moves focus to the selection's first button,
-  and the canvas's name says so. Escape on the map lets go.
+- **The column is before the scene in the page**, so Tab from the scene goes
+  away from it. I on the scene moves focus to the selection's first button,
+  and the canvas's name says so. Escape on the scene lets go.
 - **The Toolbox is hidden, not removed**, so its filter is kept; while it
   is hidden its tiles are out of the tab order. The same for Properties.
-- **Selecting is announced** through the map's live region: the box as
-  before and "Its properties are in the column beside the map. I goes
-  there, and Escape lets go."; on letting go, "The ⟨World, Map, Screen⟩
-  properties are back in the column beside the map."
+- **Selecting is announced** through the scene's live region: the box as
+  before and "Its properties are in the column beside the scene. I goes
+  there, and Escape lets go."; on letting go, "The ⟨World, Scene, Screen⟩
+  properties are back in the column beside the scene."
 - **Untested**: no screen reader; the announcements are seen in unit tests.
 
 ### Picking a placement for the code (ACTOR_SUBJECT_PLAN.md)
@@ -659,7 +659,7 @@ by Tab and the stage's keys. Not seen with a screen reader.
 
 - **Dark theme:** the Actors bar, the column inspector, the folded
   inspector's head, the palette's ring on the kind in hand and the brush's
-  ghost all read. The inspector over the map was 92% opaque, and the map's
+  ghost all read. The inspector over the scene was 92% opaque, and the scene's
   words showed through its fields; it is opaque now.
 - **The dock zone has an edge.** Its tint alone measured 1.9:1 against the
   stage, under 1.4.11 Non-text Contrast's 3:1, and a screen's background
@@ -668,16 +668,16 @@ by Tab and the stage's keys. Not seen with a screen reader.
   measured 6.6:1, and the palette's ring 4.2:1 on dark and 4.5:1 on light
   (3.2:1 against its own fill).
 - **Tab order** from the size fields: the palette's tabs, its tiles, Add New
-  Actor, the map, the map's toolbar, the folded inspector's Show button,
-  then the preview. With a placement selected, I on the map reaches Back to
+  Actor, the scene, the scene's toolbar, the folded inspector's Show button,
+  then the preview. With a placement selected, I on the scene reaches Back to
   the actors, and Tab goes through the inspector's actions, its fields,
   Dock and Undock, the Camera section and each trait group in turn, then
-  back to the map. Focus is visible throughout.
+  back to the scene. Focus is visible throughout.
 - **The trait groups arrive after the rest of the inspector**, once the
   game has described the kind. Until then the inspector says "Loading its
   traits…" where they will be, and the stage's announcer says when they
   have come. A kind the game cannot describe stays undescribed
-  (`MapEditor`'s `withAnswers`), so it says it is loading until it can.
+  (`SceneEditor`'s `withAnswers`), so it says it is loading until it can.
 
 ### A keyboard pass over the rest of the editor (November 2026)
 
@@ -716,7 +716,7 @@ themes. Not seen with a screen reader.
   placement, the layer strip, the Actor Editor, and its Effects tab with
   an effect added. Labelled checkboxes are measured with their labels;
   links inside a sentence are exempt; Blockly's SVG is not measured.
-- **The map editor passes.** Its only small controls are labelled
+- **The scene editor passes.** Its only small controls are labelled
   checkboxes, and the demo's own project switcher, which a learner never
   sees.
 - **An animation's keys were 14 pixels square**, and the key at 0 s on
@@ -732,9 +732,9 @@ themes. Not seen with a screen reader.
   exception: no two are within 24 pixels centre to centre. A block that
   holds a field is not counted as crowding it.
 
-### Locks on withheld controls (KINDS_FROM_THE_MAP_PLAN.md, ENHANCE_GATE_PLAN.md)
+### Locks on withheld controls (KINDS_FROM_THE_SCENE_PLAN.md, ENHANCE_GATE_PLAN.md)
 
-- **A withheld control in the map editor keeps its tab stop and its name**
+- **A withheld control in the scene editor keeps its tab stop and its name**
   (`aria-disabled`, not `disabled`) and is described by a hidden note,
   "Unlocked by:" and the lesson, or "Not unlocked yet". The note used to
   be visible text beside it; it is now the tooltip, shown on focus as on
@@ -754,7 +754,7 @@ themes. Not seen with a screen reader.
   button's colour at full strength (6.4:1, 12.9:1); only the icon, or Add
   New Actor's words, is dimmed.
 - **The popover is white in the dark theme**, as is every MUI `Menu` and
-  `Popover` in the lab (the "⋯" beside the map's name among them). Their
+  `Popover` in the lab (the "⋯" beside the scene's name among them). Their
   palette comes from `getMuiThemeForBrand` (component-library), which
   takes the brand and not the Light or Dark setting. A fix there would
   serve every lab that uses it.
@@ -782,15 +782,15 @@ themes. Not seen with a screen reader.
 
 - **A layer's page is a Toolbox page button**, named "⟨name⟩ layer",
   and its column head says "Modifying ⟨name⟩ layer". Main alone has
-  none: its Layer properties lands on the Map page, and nothing on the
+  none: its Layer properties lands on the Scene page, and nothing on the
   strip says so beforehand.
-- **The page's two owners are two headings**, On this map and On every
-  map, so a reader moving by heading hears which fields change one map
+- **The page's two owners are two headings**, On this scene and On every
+  scene, so a reader moving by heading hears which fields change one scene
   and which change all of them.
 - **The strip's Layer properties button is an icon**, named in words for
   a reader and as a pointer's tooltip, as the strip's others are.
 - **Remove layer asks first** in the lab's own dialog, saying how many
-  maps lose something, with Cancel to keep the layer and the strip's
+  scenes lose something, with Cancel to keep the layer and the strip's
   selection where it was.
 - **Untested**: no screen reader; seen by mouse and a headless browser.
 
@@ -878,8 +878,8 @@ themes. Not seen with a screen reader.
   background": the Background dropdown and the Color swatch are labeled
   for a screen reader though their visible words are separate text; the
   swatch says the color it holds as hex, and it is the only way in.
-  Map size is a named group of the design system's segmented buttons, and
-  a size picked is said through the stage's announcer ("Map is now 20 by
+  Scene size is a named group of the design system's segmented buttons, and
+  a size picked is said through the stage's announcer ("Scene is now 20 by
   20 tiles"). A
   background brought in by Get more… is chosen without being announced.
 
@@ -910,8 +910,8 @@ themes. Not seen with a screen reader.
 
 - **The starter mode's camera card** (specs/STARTER_MODE_PLAN.md). The
   game card's, named Camera, its icon hidden. The Camera button is in the
-  Tab order after New actor only while the map is bigger than the viewport;
-  nothing announces its coming or going when the map size changes.
+  Tab order after New actor only while the scene is bigger than the viewport;
+  nothing announces its coming or going when the scene size changes.
 
 - **The starter mode's card** (specs/STARTER_MODE_PLAN.md). A labeled
   section. Its pen is a button named "Rename ⟨name⟩" that says it opens a

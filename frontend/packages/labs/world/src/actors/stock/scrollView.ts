@@ -11,7 +11,7 @@
 // box and nowhere else, moved up the page by `scroll`, and the engine
 // measures `content` from them and keeps `scroll` inside it
 // (`engine/rules/scrolling`, specs/ONE_WORLD_PLAN.md). It used to be a
-// Viewport holding a map of its own, which with one World would be a second
+// Viewport holding a scene of its own, which with one World would be a second
 // one.
 //
 // WHAT IT ADDS is a finger and a scrollbar. Dragging moves the content with

@@ -1,7 +1,7 @@
 // The window a game is seen through, read from its Main Screen.
 //
 // Read from the saved file rather than from a running world, because what
-// asks is not running one: the map editor draws a guide for a document.
+// asks is not running one: the scene editor draws a guide for a document.
 
 import {TILE_SIZE, VIEWPORT_HEIGHT, VIEWPORT_WIDTH} from './viewport';
 
@@ -15,7 +15,7 @@ const clamp = (value: number): number =>
  * The window a game is seen through, in PIXELS: its Main Screen's size, in
  * the engine's tiles, or the standard one for a screen that states none.
  *
- * For the map editor's dashed guide, which is drawn on a document that
+ * For the scene editor's dashed guide, which is drawn on a document that
  * belongs to no screen. The Main Screen is the game, so its size is the size
  * the game is shown at (`BlocklyGenerator.screenSize`).
  */

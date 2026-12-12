@@ -24,7 +24,7 @@ the toolbox the course never explains.
 This document designs the other shape. **The lessons are a map, and finishing
 one adds something permanent to what a learner's own projects can do.** A
 lesson is still a set of instructions over a starting project. What changes is
-that the reward is not a checkmark: it is the Gravity rule, or the map editor,
+that the reward is not a checkmark: it is the Gravity rule, or the scene editor,
 or the `for each actor` block, added to the shelf that a New Project is built
 from and kept forever.
 
@@ -237,7 +237,7 @@ type Unlock =
   | {kind: 'block'; type: string} // 'world_for_each'
   | {kind: 'category'; name: string} // a whole toolbox drawer
   | {kind: 'asset'; id: string} // a sprite, animation, background
-  | {kind: 'editor'; id: EditorId} // map, animation, effect, image
+  | {kind: 'editor'; id: EditorId} // scene, animation, effect, image
   | {kind: 'template'; id: string}; // a New Project starting point
 ```
 
@@ -372,14 +372,14 @@ the canvas, and blocks are opened from the thing they are about when a lesson
 needs behavior. Fifteen lessons are told that way — this one, four in Input
 and Motion (specs/INPUT_MOTION_PLAN.md), two in Look (specs/LOOK_PLAN.md),
 three in Place and Memory (specs/PLACE_MEMORY_PLAN.md and
-specs/WORLD_RULE_FIELDS_PLAN.md), Place's three about the map, and
+specs/WORLD_RULE_FIELDS_PLAN.md), Place's three about the scene, and
 `input/arrows` and `motion/gravity` from the pilot (specs/PILOT_PLAN.md).
 Every foundation region has been through it. No check changed for any of them.
 Everything else in these tables is still told in the workspace.
 
-| Tile                 | The lesson                                                                                                          | Unlocks                                                                                          | Check                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `origin/first-world` | A world with one actor in it, and a Run button. Place a second on the map; open what a Hero is, change its picture. | Actor and World basics; the sprite shelf; the "empty world" template; `Open ⟨kind⟩` from the map | `[o]` the built world holds two actors, both with a sprite |
+| Tile                 | The lesson                                                                                                            | Unlocks                                                                                          | Check                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `origin/first-world` | A world with one actor in it, and a Run button. Place a second on the scene; open what a Hero is, change its picture. | Actor and World basics; the sprite shelf; the "empty world" template; `Open ⟨kind⟩` from the map | `[o]` the built world holds two actors, both with a sprite |
 
 ### Foundation: Input
 
@@ -435,22 +435,22 @@ The first thing anybody wants is for something to move when they press a key.
 
 ### Foundation: Place
 
-The map editor is Place's, and what a gated lab offers of it is granted here
-(specs/CURRICULUM_PLAN.md): a map's layers by `place/layers`, and scripts on a
-map by `place/script`, the region's seventh tile, in the one free cell that
-keeps it one shape. The three lessons about the map open on it; every other
+The scene editor is Place's, and what a gated lab offers of it is granted here
+(specs/CURRICULUM_PLAN.md): a scene's layers by `place/layers`, and scripts on a
+scene by `place/script`, the region's seventh tile, in the one free cell that
+keeps it one shape. The three lessons about the scene open on it; every other
 lesson opens on its workspace. Neither view of a world is ever withheld, in
 any lesson.
 
-| Tile                | The lesson                                                                                       | Unlocks                                                  | Check                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `place/position`    | Where things are: three markers in a heap, and the numbers that separate them.                   | `set position`, random place, a number                   | `[o]` the three are apart, one of them in the middle                       |
-| `place/edges`       | What happens at a boundary is a choice. Stop across, come round downwards.                       | Boundaries; Screen Wrap                                  | `[o]` never leaves across, and wraps down                                  |
-| `place/map`         | A level is data: an arrangement painted on a grid, held by the world's own map.                  | the map editor; `load map`                               | `[o]`+`[s]` a dozen tiles, in two rows, and the MAP holds them             |
-| `place/camera`      | A room three screens wide and a view showing the first. Follow, and stop at the walls.           | Camera, Camera Follow, Camera Confined                   | `[o]` the view travels and never passes the end of the room                |
-| `place/camera-feel` | Correct and unpleasant: slack for small movements, and a moment to catch up on large ones.       | Camera Ease; Camera Deadzone                             | `[o]` a short step moves nothing; a long walk is still settling afterwards |
-| `place/layers`      | Drawing order is declared, and some things should not move with the view at all.                 | layers in a map; `define layer`, within, fixed, parallax | `[s]` the Score's layer is fixed, the Hills' lags: on the map or in blocks |
-| `place/script`      | Two Buttons of one kind and a handler that cannot tell them apart. A script on each, in the map. | scripts on a map; `the ⟨…⟩`                              | `[o]`+`[s]` RED says RED, BLUE says BLUE, and two placements carry scripts |
+| Tile                | The lesson                                                                                         | Unlocks                                                    | Check                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `place/position`    | Where things are: three markers in a heap, and the numbers that separate them.                     | `set position`, random place, a number                     | `[o]` the three are apart, one of them in the middle                       |
+| `place/edges`       | What happens at a boundary is a choice. Stop across, come round downwards.                         | Boundaries; Screen Wrap                                    | `[o]` never leaves across, and wraps down                                  |
+| `place/scene`       | A level is data: an arrangement painted on a grid, held by the world's own scene.                  | the scene editor; `load scene`                             | `[o]`+`[s]` a dozen tiles, in two rows, and the MAP holds them             |
+| `place/camera`      | A room three screens wide and a view showing the first. Follow, and stop at the walls.             | Camera, Camera Follow, Camera Confined                     | `[o]` the view travels and never passes the end of the room                |
+| `place/camera-feel` | Correct and unpleasant: slack for small movements, and a moment to catch up on large ones.         | Camera Ease; Camera Deadzone                               | `[o]` a short step moves nothing; a long walk is still settling afterwards |
+| `place/layers`      | Drawing order is declared, and some things should not move with the view at all.                   | layers in a scene; `define layer`, within, fixed, parallax | `[s]` the Score's layer is fixed, the Hills' lags: on the map or in blocks |
+| `place/script`      | Two Buttons of one kind and a handler that cannot tell them apart. A script on each, in the scene. | scripts on a scene; `the ⟨…⟩`                              | `[o]`+`[s]` RED says RED, BLUE says BLUE, and two placements carry scripts |
 
 ### Genre: Platformer — entered from Input and Motion
 
@@ -499,7 +499,7 @@ any lesson.
 | Tile               | The lesson                                                         | Unlocks                               | Check                                                                         |
 | ------------------ | ------------------------------------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
 | `adventure/world`  | A room three screens wide, seen through a window that never moves. | (Camera family, if not held)          | `[o]` the player leaves the first screen and the view follows                 |
-| `adventure/rooms`  | Two rooms in two files, and a door that does nothing.              | Viewport; `load map ⟨…⟩ into ⟨…⟩`     | `[o]` the Door is gone, a Chest has arrived, and the Player is at the doorway |
+| `adventure/rooms`  | Two rooms in two files, and a door that does nothing.              | Viewport; `load scene ⟨…⟩ into ⟨…⟩`   | `[o]` the Door is gone, a Chest has arrived, and the Player is at the doorway |
 | `adventure/keys`   | Two locked doors, one key, and no way through either of them.      | Inventory rule                        | `[o]` the first door opens, the second stays shut                             |
 | `adventure/people` | A villager who walks her beat and leaves her own name behind.      | Patrol rule; parenting                | `[o]` the NPC patrols and its conversation starts on contact                  |
 | `adventure/errand` | Four things to find, and a bar that has no idea how it is going.   | Progress rule; the adventure template | `[o]` progress reaches 1 exactly when the last item is found                  |
@@ -758,11 +758,11 @@ idea works.
    rather than a mechanic somebody opted into.
 
    **A lesson's world says as little as it can.** The early lessons all carried
-   `set size of map to x 12 y 9 tiles`, put there out of a half-remembered
+   `set size of scene to x 12 y 9 tiles`, put there out of a half-remembered
    warning that a world arranging its own actors has no bounds. It has bounds —
    the viewport's, ten tiles each way. What it lacks is bounds OF ITS OWN, which
    only a camera or a boundary rule would notice, and no early lesson has one.
-   So the block is gone from every lesson and granted by `place/map`, where a
+   So the block is gone from every lesson and granted by `place/scene`, where a
    world bigger than the view is the actual subject. The first lesson's world is
    now three blocks: a world, an actor, a place to put it.
 

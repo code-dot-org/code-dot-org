@@ -1,4 +1,4 @@
-# Assessment: the genres onto the map
+# Assessment: the genres onto the scene
 
 STATUS: PROPOSED. Nothing here is built. specs/CANVAS_FIRST.md left the
 genres out of its table — "they are built from the foundations' vocabulary
@@ -10,7 +10,7 @@ the order to build them in.
 ## What changed the answer
 
 When CANVAS_FIRST.md guessed, a placement's inspector was a position, a
-few own properties and a Viewport's map. Since then a placement shows a
+few own properties and a Viewport's scene. Since then a placement shows a
 field for every property of every trait its kind elects — seen in the
 browser when `motion/speed` gained a **Can Move** group the moment the
 trait was elected — and the world's window shows a rule's world-scoped
@@ -24,7 +24,7 @@ lessons that read as blocks are fields.
 
 ## The rule, unchanged
 
-An arrangement, a value a thing holds, or an election is told on the map.
+An arrangement, a value a thing holds, or an election is told on the scene.
 Behavior — a handler, a condition, a loop, an expression — is told in
 blocks, opened from the thing it is about. A lesson moves as far as the
 lab can take it and no further, and a lesson ABOUT an election keeps the
@@ -35,9 +35,9 @@ row in front rather than hiding it behind a tick
 
 | Tile                  | Where  | What moves                                            |
 | --------------------- | ------ | ----------------------------------------------------- |
-| `platformer/ground`   | map    | two elections, Carries and Rides, both Enhance rows   |
-| `platformer/pads`     | map    | pad colour is a field; the third pad is a click       |
-| `platformer/walls`    | map    | wall colour and "passes through" are fields           |
+| `platformer/ground`   | scene  | two elections, Carries and Rides, both Enhance rows   |
+| `platformer/pads`     | scene  | pad colour is a field; the third pad is a click       |
+| `platformer/walls`    | scene  | wall colour and "passes through" are fields           |
 | `platformer/jump`     | both   | jumps allowed is a field; the swap is blocks          |
 | `platformer/jetpack`  | both   | the jetpack is an Enhance row; the handlers are not   |
 | `platformer/ladders`  | both   | already sends a learner to Enhance; the keys are rows |
@@ -85,7 +85,7 @@ row in front rather than hiding it behind a tick
 
 | Tile               | Where  | What moves                                     |
 | ------------------ | ------ | ---------------------------------------------- |
-| `adventure/rooms`  | map    | BUILT (specs/RETIREMENTS_PLAN.md)              |
+| `adventure/rooms`  | scene  | BUILT (specs/RETIREMENTS_PLAN.md)              |
 | `adventure/people` | both   | the parent is a field on the Label's placement |
 | `adventure/world`  | both   | the backdrop is the layer inspector's          |
 | `adventure/keys`   | blocks | conditions about what an actor is carrying     |
@@ -103,9 +103,9 @@ row in front rather than hiding it behind a tick
 
 ## The count
 
-Of forty lessons: four told on the map, nineteen half told there, and
+Of forty lessons: four told on the scene, nineteen half told there, and
 seventeen in blocks. The foundations came out fourteen of twenty-nine, and
-the genres are no more map-first than the foundations were — what changes
+the genres are no more scene-first than the foundations were — what changes
 is WHICH half moves. A foundation moves its subject; a genre keeps its
 subject in blocks and moves the numbers it is tuned with.
 
@@ -113,7 +113,7 @@ subject in blocks and moves the numbers it is tuned with.
 
 - **An Enhance row for several traits the genres elect**: Steps on the
   Grid, Can Be Pushed, Can Be Dug, Turns When It Hits Something, Can Be
-  Climbed, Stays in the Map. Each is a `use trait` row today. Where the
+  Climbed, Stays in the Scene. Each is a `use trait` row today. Where the
   lesson is ABOUT the election, that is right; where it is scaffolding for
   a lesson about something else, a row would help. Not needed for any
   lesson to move.

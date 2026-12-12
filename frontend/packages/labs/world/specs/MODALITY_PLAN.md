@@ -1,6 +1,6 @@
 # A screen over a screen
 
-STATUS: SUPERSEDED (specs/SCREEN_STACK_PLAN.md). A map no longer says it
+STATUS: SUPERSEDED (specs/SCREEN_STACK_PLAN.md). A scene no longer says it
 covers what is under it: the modal flag, the inspector's "Covers what is
 under it" and `canReach`'s walk over modal loads are gone. Covering is what
 a screen does: only the top screen takes input, and the World only through
@@ -26,7 +26,7 @@ route straight through the dialog into the form behind it.
 
 ## The shape of the answer
 
-NOT "the topmost map wins", which was the first thing to try and is wrong by
+NOT "the topmost scene wins", which was the first thing to try and is wrong by
 one case. An on-screen keyboard is loaded OVER the form it fills
 (specs/KEYBOARD_PLAN.md). Measured from the top of the stack, the keyboard
 would lock out the form it exists to type into — the SAVE button under it
@@ -34,11 +34,11 @@ would be dead, and so would the field.
 
 So the stack is not a ranking, it is a stack with one line drawn across it:
 
-- **A map says whether it covers what is under it.** `WorldMap.modal`, written
-  in the `.map` file and ticked in the map editor's inspector with nothing
+- **A scene says whether it covers what is under it.** `WorldScene.modal`, written
+  in the `.scene` file and ticked in the scene editor's inspector with nothing
   selected ("Covers what is under it") — beside the theme, since both are facts
-  about the map that are not about where things are. A world's main map is not
-  offered it: that map shows the world's inspector instead, and nothing can ever
+  about the scene that are not about where things are. A world's main scene is not
+  offered it: that scene shows the world's inspector instead, and nothing can ever
   be under it.
   A screen says yes. A HUD, a keyboard, a toast say no.
 - **Input stops at the TOPMOST modal load.** Everything placed by that load or
@@ -48,10 +48,10 @@ So the stack is not a ranking, it is a stack with one line drawn across it:
 Home, then a modal form, then a keyboard: the form and the keyboard are both
 live, home is not. That is the arrangement an app actually has.
 
-## Why it is on the map
+## Why it is on the scene
 
 A dialog is a dialog wherever it is put on, so the fact belongs to the thing
-rather than to the block that loads it. `load map` and `go to screen` both
+rather than to the block that loads it. `load scene` and `go to screen` both
 honour it, which is how the pause menu got it for one line: it is a screen and
 always was, and `pause the game` was never the same promise — a paused game
 still turns clicks into events, so the level's buttons were live underneath a
@@ -59,7 +59,7 @@ menu asking whether to quit.
 
 It is a property rather than a default because the two kinds of overlay are
 genuinely different and the lab cannot guess which is meant. A default of
-"modal" breaks every HUD; a default of "not" is what every map already says,
+"modal" breaks every HUD; a default of "not" is what every scene already says,
 so nothing written before this changed behaviour.
 
 ## What asks
@@ -112,7 +112,7 @@ the game` is for, and the two are deliberately separate: a menu that pauses
   stack, and a modal in the root covers every other space whole — a level
   playing in a Viewport is behind whatever is over the window. A modal loaded
   INSIDE a Viewport is not a case anybody has needed.
-- **An actor no map placed is behind everything.** `add actor` in a world's
+- **An actor no scene placed is behind everything.** `add actor` in a world's
   body, a bullet a handler made: they belong to no load, so a dialog covers
   them. That is what a dialog over a game has to mean, and it is why the
   question is asked of the LOAD rather than of a layer.
@@ -120,6 +120,6 @@ the game` is for, and the two are deliberately separate: a menu that pauses
 ## Obligations
 
 - `world_can_reach` in the Engine drawer — a rule's question, not a
-  project's. What a project says instead is which of its maps are screens.
-- The map editor's tick box, or the flag is one only a fixture can set.
+  project's. What a project says instead is which of its scenes are screens.
+- The scene editor's tick box, or the flag is one only a fixture can set.
 - `modality.test` for the arithmetic, `appPlays` for the case that found it.

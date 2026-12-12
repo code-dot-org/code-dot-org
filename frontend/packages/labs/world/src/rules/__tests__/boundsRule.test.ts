@@ -1,4 +1,4 @@
-// "Stays in the Map" — Screen Wrap's opposite, and deliberately its mirror.
+// "Stays in the Scene" — Screen Wrap's opposite, and deliberately its mirror.
 //
 // The same two edges split into the same two axes at the same moment; only the
 // answer at the edge differs. These pin the mirroring, because the two rules
@@ -30,7 +30,7 @@ describe('rules/bounds.rule', () => {
   it('runs in the same moment wrapping does', () => {
     // After `move` has turned velocity into a position and before `touch` works
     // out what is against what. Correcting earlier would clamp a position
-    // nothing had changed; later, an actor spends a frame solid outside the map.
+    // nothing had changed; later, an actor spends a frame solid outside the scene.
     const phases = meta.steps.map(step => step.order);
 
     expect(phases).toEqual([
@@ -83,7 +83,7 @@ describe('rules/bounds.rule', () => {
 
   it('measures a flipped sprite the right way round', () => {
     // A scale of -1 is how a sprite faces the other way. Left signed, a flipped
-    // actor gets a negative half-width and is held half a body OUTSIDE the map
+    // actor gets a negative half-width and is held half a body OUTSIDE the scene
     // — this rule's own bug, inverted.
     expect(boundsRule).toContain('"OP": "ABS"');
   });

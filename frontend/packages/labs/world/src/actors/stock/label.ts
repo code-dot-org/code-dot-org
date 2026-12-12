@@ -53,7 +53,7 @@ const HEIGHT = 24;
  * `⟨width⟩ of this actor`, and its sibling — what the box is drawn from.
  *
  * THE BOX IS NOT THE LABEL'S ANY MORE. It is the `Has a Box` trait's, which
- * every interface kind elects and which the map editor can ask about without
+ * every interface kind elects and which the scene editor can ask about without
  * knowing what
  * it is looking at (`engine/rules/boxed`, specs/BOXES_PLAN.md). This still
  * lives here and is still what everything reads through, because everything
@@ -139,7 +139,7 @@ export const labelActor = actorDocument({
   values: [
     boxValue('Width', WIDTH),
     boxValue('Height', HEIGHT),
-    // A default, so a Label dragged onto a map is visible before anybody has
+    // A default, so a Label dragged onto a scene is visible before anybody has
     // typed anything into it — and so the picker has a picture to show.
     labelValue('TextProperty', {type: 'string', value: 'Label'}),
   ],

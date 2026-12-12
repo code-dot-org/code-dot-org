@@ -2,8 +2,8 @@
 
 STATUS: BUILT. The working record, as the other plans are.
 
-The third phase of the simple interface. Phase one made Screens and Maps
-files (SCREEN_MAP_PLAN.md); phase two put the editors in a shell
+The third phase of the simple interface. Phase one made Screens and Scenes
+files (SCREEN_SCENE_PLAN.md); phase two put the editors in a shell
 (SHELL_PLAN.md). This phase makes an actor's file what SIMPLE_INTERFACE.md
 says it is, data and an event workspace, and gives it the Actor Editor.
 The animation timeline, the two wizards, and the simpler drawing for an
@@ -52,7 +52,7 @@ Interface Actor are later phases.
 
 ## The shape
 
-A data-shaped actor file is a document, as a map is:
+A data-shaped actor file is a document, as a scene is:
 
 ```json
 {
@@ -145,12 +145,12 @@ against both shapes.
 
 So do the project-wide rewrites. A rename finds a reference by a block's
 `type` and its fields, and the data keeps a setter and a trait under keys
-of its own, so `mapWorkspaces` rewrites a data-shaped actor's view and
+of its own, so `sceneWorkspaces` rewrites a data-shaped actor's view and
 folds it back: renaming an actor, a rule or an animation, and asking where
 an actor is used, then reach the data without knowing its shape.
 
 BUILT. `throughView` (in `actorData`) makes a change written for rows to
-contents of either shape. `mapWorkspaces` viewed and folded a data-shaped
+contents of either shape. `sceneWorkspaces` viewed and folded a data-shaped
 actor, and `actorUses` read its view, until a walk read the data itself
 (COMPILE_FROM_DATA_PLAN.md, 5d, step 3).
 The enhancements, `withLook`, `withScale` and `lookOf` went through the
@@ -164,7 +164,7 @@ A data-shaped actor opens in it; a block-shaped one opens in the block
 editor as now. New actors from the wizard are data-shaped.
 
 - **The side panel**, as wide as the Actor Palette, with a Properties tab
-  (its traits) and an Effects tab, as a selection in the map editor has.
+  (its traits) and an Effects tab, as a selection in the scene editor has.
   Under Properties, Self comes first, an accordion closed until
   asked for as a trait is: the actor's own properties, each with its
   starting value, Edit and Delete, and Add property. Then each trait,
@@ -234,14 +234,14 @@ editor from the palette; a property and Affected by Gravity were added, the
 trait showing its two fields; Code opened the view as a step on the
 breadcrumb, and the breadcrumb led back.
 
-**Each trait is an item of the Map Editor's accordion**, with its classes
-(`mapEditor.module.css`, `inspectorAccordion`), so a trait reads alike on
+**Each trait is an item of the Scene Editor's accordion**, with its classes
+(`sceneEditor.module.css`, `inspectorAccordion`), so a trait reads alike on
 an actor and on a placement. Every item starts closed; the one just taken
 from Enhance Actor opens, and is scrolled to. Open, it shows the trait's
 description, its fields, then Rule and Remove at its foot. A button cannot
 go inside the `<summary>` an item's header is drawn in, so a menu in the
 header would need an accordion with the menu beside its toggle.
-`ValueField` draws an angle as the Map Editor's dial (`AngleInput`) and a
+`ValueField` draws an angle as the Scene Editor's dial (`AngleInput`) and a
 vector as its dial and arrow grid (`VectorInput`); a point stays two
 numbers. In the browser: the Player's six traits shown closed, Affected by
 Gravity opened to its two fields, and Can Move taken from the menu opened
@@ -301,7 +301,7 @@ default project and each scenario are folded where they are listed
 tests that compare the two shapes. The stock library keeps its entries in
 blocks: what a learner imports, from the shelf or the wizard, is written in
 the data shape (`importStockActorAsData`), while an import made in building
-a lesson, a map or an enhancement writes blocks as before, since the
+a lesson, a scene or an enhancement writes blocks as before, since the
 lessons' checks read actors' rows. The tests that read a shipped actor as
 blocks now read its view. "Looks like" offers the project's pictures (they
 are files with a URL, which `projectFiles` leaves out) and always holds the
@@ -316,7 +316,7 @@ blocks are named after it. A delete first says where it is used.
 
 BUILT. `actors/editor/selfProperties` (`renameProperty`, `propertyUses`,
 `deleteProperty`) and `SelfProperty`, the row that offers both in place.
-A rename rewrites the declaration and, through `mapWorkspaces`, every
+A rename rewrites the declaration and, through `sceneWorkspaces`, every
 block type made from the old name (`world_get_ActorsPlayer_LivesProperty`
 and its kin), the actor's own starting value among them; it is written with
 `replaceSources`, since it reaches files other editors may have open. A

@@ -2,18 +2,18 @@
 
 This plan covers the _driver_ — the machinery that serves a sandboxed Phaser 4
 runtime on a separate origin and runs (or interprets) the learner's sources. It
-does not cover the eventual Blockly editors, the map/animation editors, or the
+does not cover the eventual Blockly editors, the scene/animation editors, or the
 `.rule` Blockly-to-JavaScript compiler; those are named where the driver must
 leave room for them, and otherwise deferred.
 
 Read `DESIGN.md`, `GLOSSARY.md`, `ENGINE.md`, `SANDBOX.md`, and `INTERFACE.md`
 first — this plan assumes their vocabulary (World, Rule, Trait, Actor, Event,
-Step, Tick, Map, Animation).
+Step, Tick, Scene, Animation).
 
 ## 1. Goal
 
 A learner edits a multi-file project (`rules/`, `worlds/`, `actors/`,
-`maps/`, `animations/`, sprites) in the Codebridge editor. The
+`scenes/`, `animations/`, sprites) in the Codebridge editor. The
 driver compiles that project, runs it as a Phaser 4 game inside an isolated
 iframe, shows the game in the preview pane, and relays console output and
 engine errors back to the lab. Small edits reload in place where possible;
@@ -230,7 +230,7 @@ Adapted from `HTMLPreview.tsx`. Responsibilities:
 - **A JavaScript view IN THE EDITOR'S PLACE** (`debug/GeneratedCodeView`), off
   until a JavaScript button asks for it, and dismissed by its own "Back" or by
   the button again. The button is in the header of the page it reads
-  (`debug/JavaScriptButton`): the Screen/Map toolbar, the Actor Editor's, or
+  (`debug/JavaScriptButton`): the Screen/Scene toolbar, the Actor Editor's, or
   the breadcrumb's bar over anything opened inside one. The workspace panel
   has no header of its own: the editor and the preview are always side by
   side, as tall as each other's headers (SHELL_PLAN.md, "Modes"). It shows the module the OPEN FILE
@@ -280,7 +280,7 @@ worlds/main.world  ← default entry: default-exports a WorldBuilder
 worlds/*.js        ← WorldBuilder → world-lab
 actors/*.js        ← ActorBuilder → world-lab
 rules/*.js|.ts     ← RuleBuilder → world-lab   (.rule Blockly deferred)
-maps/*.json        ← Map data
+scenes/*.json        ← Scene data
 animations/*.json  ← Animation/spritesheet/tileset descriptors
 sprites/*.png      ← images
 ```
@@ -293,13 +293,13 @@ the bare specifier `world-lab`. `phaser` is not learner-facing.
 **There is no project `index.html`.** Unlike Web Lab — where the page _is_ the
 artifact and the service worker serves the project's own `index.html` to the
 iframe — a World project is the game defined by `worlds`/`actors`/`rules`/
-`maps`. The host page is a fixed, uneditable shell that only mounts the canvas
+`scenes`. The host page is a fixed, uneditable shell that only mounts the canvas
 and `import()`s the compiled bundle; in this architecture that shell **is
 `preview.html`** (§2), served static by the sandbox origin, and the SW transport
 carries a compiled _JS module_, not an HTML page. Consequences: `config.ts`
 `editableFileTypes` is code (`js`/`ts`/`json`, later `.rule`/`.anim`), **not**
 `html`; `png` stays supported-but-not-editable; and `DEFAULT_PROJECT` is the
-engine demo (worlds/actors/rules/maps + a sprite), never an `index.html`. The
+engine demo (worlds/actors/rules/scenes + a sprite), never an `index.html`. The
 current scaffold's editable `index.html` + `'html'` type are placeholders cloned
 from Web Lab, replaced when the demo project lands (§11, milestone 3).
 
@@ -316,7 +316,7 @@ network. The compile sandbox keeps a **warm `esbuild.context()`** so rebuilds
 are incremental and sub-10 ms — this is what makes hot reload feel live. On
 `compile`, it runs the context's `rebuild()` over the posted `PreviewFiles` map
 through an in-memory resolve/load plugin: project-relative specifiers resolve to
-files in the map; `.json` as JSON; `.png` as an asset URL the engine hands to
+files in the scene; `.json` as JSON; `.png` as an asset URL the engine hands to
 Phaser's loader; `.ts` transpiled; `world-lab` and `phaser` marked **external**.
 Compile errors surface with file/line as `compile_error`. The compiler never
 executes the result — it only writes it out. esbuild is initialized with
@@ -330,7 +330,7 @@ Verified in milestone-0 Spike B: a warm `esbuild.context()` over the
 `PreviewFiles` map bundles multi-file TS + JSON + external `world-lab` with cold
 build ~89 ms and warm incremental rebuild ~10 ms.
 
-Rejected as primary: **service-worker + import-maps serving raw learner files**
+Rejected as primary: **service-worker + import-scenes serving raw learner files**
 (web-lab's SW without a bundler). It runs only native ESM (no `.ts` — the design
 wants `.js` _or_ `.ts`), needs per-file bare-specifier rewriting, and gives no
 compile-time error surface. Kept in reserve only if esbuild-wasm's size proves
@@ -364,9 +364,9 @@ post-generation file map, the entry, and a salt of the esbuild version + asset
 base) names the module `/__world_build__/<hash>.mjs`. Before compiling it checks
 `CacheStorage` on the sandbox origin; on a **hit** it returns that URL without
 running esbuild at all, and the transport SW serves the persisted bundle (its
-`fetch` falls back from the in-memory map to `CacheStorage`, so a bundle survives
+`fetch` falls back from the in-memory scene to `CacheStorage`, so a bundle survives
 both the reload and the worker being evicted). A **miss** compiles, persists the
-output (FIFO-capped), and warms the in-memory map. Two tiers, two jobs: this
+output (FIFO-capped), and warms the in-memory scene. Two tiers, two jobs: this
 persistent tier covers the **unchanged** case (refresh / reopen); the warm
 context covers **edits**. The key folds in the toolchain (esbuild version +
 asset base), so a version or deploy bump misses rather than serving stale output
@@ -446,7 +446,7 @@ compiler's `changed` hint and sends it as `ToPreviewMessage.load{strategy}`:
   Always correct, always the fallback.
 - **Level 1 — data patch (no recompile).** Many edits per `DESIGN.md` are
   declarative metadata: a property default, gravity strength, an actor's start
-  position, a map's actor list. The lab detects a pure-data delta (a changed
+  position, a scene's actor list. The lab detects a pure-data delta (a changed
   `.json`, or a changed literal the compiler flags) and sends `set_property` /
   `populate`; the engine writes it into live state and the next tick reflects
   it. This is the `ENGINE.md` example — change gravity, see the jump change
@@ -494,7 +494,7 @@ src/engine/
     RuleBuilder.ts             ← addProperty/addAction/addTrait/addEvent/addStepBefore/After, build()
     WorldBuilder.ts            ← useRules/hideRule, build()
     ActorBuilder.ts            ← useTraits/set/on, build()
-    WorldBuilder.ts            ← useRules/define/addActor/loadMap/clear, getWorld()
+    WorldBuilder.ts            ← useRules/define/addActor/loadScene/clear, getWorld()
   phaser/
     PhaserBinding.ts           ← World → Phaser.Game; the Phaser Scene bridge
     spatialBinding.ts          ← Spatial trait → GameObject transform
@@ -565,7 +565,7 @@ Driver + sandboxes (browser, Playwright-verified):
   and `set_property` on gravity strength changes the fall live (§9 Level 1).
 
 Out of the slice: collisions beyond ground-stop, keyboard control, animations
-beyond a static sprite, maps/tilesets, the editors, the Blockly `.rule` path,
+beyond a static sprite, scenes/tilesets, the editors, the Blockly `.rule` path,
 the rich debug panel, per-project subdomains, and §9 Levels 2–3.
 
 ## 12. File-by-file work
@@ -705,7 +705,7 @@ Unit first, then browser:
    constructs `Phaser.Game` from the built World and reconciles each positional
    actor each frame; the preview imports the compiled World and runs it,
    relaying console. `world-lab` resolves via a **compiler URL rewrite** to the
-   self-hosted `/vendor/world-lab.mjs` (one engine instance) — not an import map,
+   self-hosted `/vendor/world-lab.mjs` (one engine instance) — not an import scene,
    which the preview's `script-src 'self'` would block inline. The round-trip
    renders a gravity actor that falls and lands, under the production CSPs.
 4. **Hot reload Levels 0–1** — DONE (`spikes/milestone-4/roundtrip.mjs`). The

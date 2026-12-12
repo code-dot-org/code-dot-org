@@ -88,10 +88,10 @@ Tile**, and anything shovable **Can Be Pushed**.`,
 // A slow frame makes a longer jump rather than a late arrival.
 //
 // TILE SIZE IS THE ACTOR'S, not the world's. The engine has a tile size and the
-// map editor draws that grid, but an actor is the thing that has to agree with
+// scene editor draws that grid, but an actor is the thing that has to agree with
 // its own neighbors, and a project with two grids in it (a board and a
 // sidebar) is a project this does not have to argue with. The default is the
-// map editor's, so an actor placed on the grid steps along it.`,
+// scene editor's, so an actor placed on the grid steps along it.`,
 });
 
 // ── The three kinds of thing on a board ──────────────────────────────────────
@@ -115,7 +115,7 @@ const mover = rule
 /**
  * How big a square is, in pixels.
  *
- * The map editor's tile by default, so an actor dropped on the grid steps
+ * The scene editor's tile by default, so an actor dropped on the grid steps
  * along it. An actor's own rather than the world's, so two boards at two
  * scales can share a project.
  */
@@ -210,7 +210,7 @@ const oneOver = (from, by) =>
  * may step, which the step itself answers by refusing.
  *
  * WITHIN HALF A TILE counts as the same square. Positions are floats and a
- * step lands on its target exactly, but an actor placed by hand in the map
+ * step lands on its target exactly, but an actor placed by hand in the scene
  * editor is only as square as the person who dragged it.
  */
 const fillerAt = where =>

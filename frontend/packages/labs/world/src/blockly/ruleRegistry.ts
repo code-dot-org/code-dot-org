@@ -176,7 +176,7 @@ export function refResolves(ref: MemberRef): boolean {
 
 // A stand-in's rule, which is known LESS precisely: it was read back out of
 // the block type, where the name has had its punctuation taken out and been
-// guessed at again (standInBlocks). Kept apart from the real map so that
+// guessed at again (standInBlocks). Kept apart from the real scene so that
 // registering the rule again overwrites the guess with the rule's own name,
 // rather than the guess shadowing it.
 const standInRuleByBlockType = new Map<string, string>();

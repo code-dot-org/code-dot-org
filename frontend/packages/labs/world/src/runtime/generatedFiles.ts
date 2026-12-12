@@ -15,7 +15,7 @@
 //   - the ENVIRONMENT the generator reads (`blockly/projectDropdowns`).
 //
 // The last two are not obvious, and they are the reason this is a key rather
-// than a plain path→JS map. A block that says `use rule Gravity` names a rule,
+// than a plain path→JS scene. A block that says `use rule Gravity` names a rule,
 // not a file; generation resolves the name to whatever module currently holds
 // it (`ruleRegistry`). Move that rule to another file and this file's contents
 // have not changed, but its generated import has. A rename needs nothing
@@ -32,7 +32,7 @@
 // The engine then read those actors as the fallback 32-by-32 box
 // (`rules/stock/collisions`), so a player dropped onto a wide ground tile fell
 // straight past it. Only a page reload fixed it, because only a page reload
-// emptied this map.
+// emptied this scene.
 
 /** Turn one Blockly file into a module. Throws on malformed input. */
 export type Generate = (contents: string, path: string) => string;

@@ -1,4 +1,4 @@
-// What a `.screen` holds besides the map it is (specs/SCREEN_MAP_PLAN.md,
+// What a `.screen` holds besides the scene it is (specs/SCREEN_SCENE_PLAN.md,
 // step 4, "The file").
 //
 // A screen's workspace holds events only, so the rest is data: the game's
@@ -10,7 +10,7 @@
 import {writeEffect, type ActorEffect} from '../actors/actorData';
 import type {BlockParam} from '../actors/stock/workspace';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
-import type {WorldLayerDoc} from '../mapEditor/mapModel';
+import type {WorldLayerDoc} from '../sceneEditor/sceneModel';
 
 import {PLACE_EFFECT} from './placementCameras';
 
@@ -28,7 +28,7 @@ export interface ScreenProperty {
   value: string;
 }
 
-/** A game-wide event: what a map raises by name. */
+/** A game-wide event: what a scene raises by name. */
 export interface ScreenEvent {
   name: string;
   /** Its one parameter, for an event that carries a value. */
@@ -43,25 +43,25 @@ export interface ScreenRuleSetting {
   value: string;
 }
 
-/** The keys a `.screen` has that a `.map` does not. */
+/** The keys a `.screen` has that a `.scene` does not. */
 export interface ScreenData {
   name?: string;
   properties?: ScreenProperty[];
   events?: ScreenEvent[];
   rules?: ScreenRuleSetting[];
   backgroundColor?: string;
-  /** A map's own key, read here because a screen's theme is the game's. */
+  /** A scene's own key, read here because a screen's theme is the game's. */
   theme?: string;
   /**
-   * The map the World starts with, by module path — `maps/main`
+   * The scene the World starts with, by module path — `scenes/main`
    * (specs/ONE_WORLD_PLAN.md). Absent for a game whose World starts empty.
    */
-  worldMap?: string;
+  worldScene?: string;
   /** Effects on the whole screen, set in its inspector (`ActorEffect` rows). */
   effects?: ActorEffect[];
   /**
    * The World's layers, back to front: the Main Screen's alone
-   * (specs/WORLD_LAYERS_PLAN.md). Not `layers`, which is a map's key.
+   * (specs/WORLD_LAYERS_PLAN.md). Not `layers`, which is a scene's key.
    */
   worldLayers?: WorldLayerDoc[];
 }

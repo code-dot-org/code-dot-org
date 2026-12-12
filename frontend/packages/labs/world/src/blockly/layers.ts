@@ -21,7 +21,7 @@ export const layerOptions = (): Array<[string, string]> => {
 
 /**
  * The runtime layer id a LAYER dropdown's value names: the value itself, or
- * the default for none. A layer a map has since lost is the engine's to
+ * the default for none. A layer a scene has since lost is the engine's to
  * resolve, which places into the default (`World.addActor`).
  */
 export const layerIdFromValue = (
@@ -29,7 +29,7 @@ export const layerIdFromValue = (
   value: string,
 ): string => value || DEFAULT_LAYER_ID;
 
-/** The LAYER dropdown, kept live as maps gain and lose layers. */
+/** The LAYER dropdown, kept live as scenes gain and lose layers. */
 export const layerOptionsExtension = liveDropdown(
   'world_layer_options',
   'LAYER',

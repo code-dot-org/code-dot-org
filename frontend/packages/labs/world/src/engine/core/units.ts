@@ -1,7 +1,7 @@
 // What a rate is measured in.
 //
-// Positions and sizes are pixels, because that is what a map, a sprite and the
-// map editor all deal in. Rates are not: a walking thing covers a couple of
+// Positions and sizes are pixels, because that is what a scene, a sprite and the
+// scene editor all deal in. Rates are not: a walking thing covers a couple of
 // hundred pixels a second, so anything expressed as pixels per second comes out
 // in the hundreds. Gravity's strength read `900`. A move speed read
 // `150`. A jump was `-500`. Numbers like that are hard to reason about, hard to

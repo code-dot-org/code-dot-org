@@ -265,7 +265,7 @@ export function standInBlocks(
         : // …and a rule in the bodies of its blocks and steps.
           isRuleData(parsed)
           ? (ruleBodies(parsed) as BlockState[])
-          : // A workspace on its own, or a map's or a screen's: its own and
+          : // A workspace on its own, or a scene's or a screen's: its own and
             // each placement's, which are whole workspaces one level down.
             [
               ...rootsOf(parsed),

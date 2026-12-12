@@ -37,13 +37,13 @@ export function showsRuleSource(
 }
 
 /**
- * Which view a world's file opens on in this level: its map, unless the
+ * Which view a world's file opens on in this level: its scene, unless the
  * level says its work is in the workspace (specs/CURRICULUM_PLAN.md).
  */
 export function worldOpensOn(
   properties: WorldLevelProperties | undefined,
-): 'map' | 'world' {
-  return properties?.levelData?.worldView ?? 'map';
+): 'scene' | 'world' {
+  return properties?.levelData?.worldView ?? 'scene';
 }
 
 /** Toolbox categories this level leaves out, by their displayed name. */
@@ -128,7 +128,7 @@ export function gatesShelf(
  * Which tree of lessons this level is on, by its catalogue id.
  *
  * Absent means the original one, which is every level written before there
- * was more than one. It decides what the map draws, what the shelf holds and
+ * was more than one. It decides what the scene draws, what the shelf holds and
  * where the learner's finished tiles are filed — two trees are two sets of
  * progress (`progression/catalogues`, specs/APPS.md).
  */

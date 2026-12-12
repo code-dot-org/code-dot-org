@@ -33,25 +33,25 @@ each a way back (`layout/Breadcrumb`, specs/SHELL_PLAN.md). It names a file
 as the menus do (`files/fileLabel`, which is also `CodebridgeConfig.fileLabel`):
 by the `authoredName` it declares, never by its file name. The other ways to
 a file all end in the same `activateFile`, and the breadcrumb follows that:
-the name at the head of the map editor opens a switcher of the project's
-Screens and Maps, and the Actor Palette's Open opens an actor.
+the name at the head of the scene editor opens a switcher of the project's
+Screens and Scenes, and the Actor Palette's Open opens an actor.
 
 **Rows are named by what the file DECLARES**, not by what it is called.
 `player.actor` reads as "Player" — the word on its own blocks, in every
-dropdown that offers it, in the map editor — because the file name is where
+dropdown that offers it, in the scene editor — because the file name is where
 that lives rather than what it is (`authoredName`). A file that declares
 nothing is titled from its own stem, the same fallback every dropdown makes:
-`level1.map` is "Level1". A `.sheet` is left out entirely, as it is from the
+`level1.scene` is "Level1". A `.sheet` is left out entirely, as it is from the
 tree: it belongs to the `.png` of the same name and is not a file to open.
 
 **Rename means the THING.** The row says "Player", so that is what changes —
 and the file's stem is made from the new name, the way `New` makes one, so the
 two cannot drift apart (`files/renameThing`).
 
-An ACTOR, A MAP OR A SCREEN costs nothing more. Everything that names one
+An ACTOR, A SCENE OR A SCREEN costs nothing more. Everything that names one
 holds its file's id (specs/KIND_IDS_PLAN.md): a field that places an actor,
-filters an event or counts a kind; a placement in a `.map` or `.screen`; a
-camera's value; `acts like`; the map the World starts with, `load map` and
+filters an event or counts a kind; a placement in a `.scene` or `.screen`; a
+camera's value; `acts like`; the scene the World starts with, `load scene` and
 `show screen`; and the type of each of an actor's own property and action
 blocks, minted from the id. A rename changes the file's name and the name
 inside it, and nothing that names it. A screen's own blocks are minted from
@@ -61,8 +61,8 @@ Anything else costs every reference, since nothing in this lab records where
 one lives:
 
 - a MODULE PATH — `effects/ripple`, on the fields that add an effect, and in
-  every `.map` and `.screen`, which are a document rather than a workspace
-  and need their own pass; the code kept inside a map or screen is walked as
+  every `.scene` and `.screen`, which are a document rather than a workspace
+  and need their own pass; the code kept inside a scene or screen is walked as
   any other workspace;
 - a FILE NAME — an asset is named by its file, and a spritesheet cell carries
   `#3` on the end of it;
@@ -71,11 +71,11 @@ one lives:
   (`blockly/renameRule`).
 
 Prose is left alone: the walk reads fields, and a `log` block saying
-"maps/level1" is a sentence about the project rather than a reference to it.
+"scenes/level1" is a sentence about the project rather than a reference to it.
 
 **One file does not move.** The game's own file is the entry BY PATH —
 `screens/main.screen`, the Main Screen, or `worlds/main.world` in a project
-still in the world's shape (`entryFileOf`, specs/SCREEN_MAP_PLAN.md). Without
+still in the world's shape (`entryFileOf`, specs/SCREEN_SCENE_PLAN.md). Without
 it the runtime says "No entry file" and nothing runs, so renaming the game
 renames the thing and leaves the file where the runtime looks. The World
 button opens that file rather than listing a folder: the Main Screen when
@@ -90,9 +90,9 @@ the lab's veto on deleting a rule another rule requires (`rules/deleteGuard`).
 Nothing is possible from here that was not possible before; this is a second
 reading of one project, not a second file system.
 
-**The menus answer for the editors too.** They own the prompts, so the map
+**The menus answer for the editors too.** They own the prompts, so the scene
 editor asks them rather than prompting itself: its toolbar makes, renames and
-deletes a Screen or a Map through `files/fileActs`, and the Actor Palette's
+deletes a Screen or a Scene through `files/fileActs`, and the Actor Palette's
 Delete goes through `actors/actorDelete`, which says where the actor is
 placed and whose code names it, and takes its placements with it
 (`files/actorUses`). Screens have no folder button; the switcher is how one
@@ -101,7 +101,7 @@ is made (`SCREENS_MENU`).
 **What a row does not offer says something.** A folder with no `New` is one
 where making a file from nothing means nothing: a SOUND is bytes, and an empty
 one is silence nobody can draw. A folder with no `Import…` is one nobody
-stocks — nothing ships a world or a map to copy in.
+stocks — nothing ships a world or a scene to copy in.
 
 Sprites and backdrops were in the first list and are not any more. An empty PNG
 is not a starting point for a game and is exactly one for a drawing, which is

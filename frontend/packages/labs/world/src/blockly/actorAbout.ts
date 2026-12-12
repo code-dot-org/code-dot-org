@@ -216,7 +216,7 @@ export function actorAbout(
       }
       if (which === 'this') {
         // A world's hat names a kind, and in the game's own code `this actor`
-        // is that kind's actor. In a map's or a placement's code it is the
+        // is that kind's actor. In a scene's or a placement's code it is the
         // placement, whatever the hat is about. An actor file's hat is `this actor`, and then the answer is the
         // file's own.
         const subject = at.getFieldValue?.(SUBJECT_FIELD);

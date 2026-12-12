@@ -111,7 +111,7 @@ describe('whose event a handler is', () => {
 });
 
 describe('in a placed actor’s code', () => {
-  /** A Player's code on a map, and a handler in it. */
+  /** A Player's code on a scene, and a handler in it. */
   const placed = (saved?: object) => {
     const workspace = new Blockly.Workspace();
     setEditingActor(workspace, 'actors/player');

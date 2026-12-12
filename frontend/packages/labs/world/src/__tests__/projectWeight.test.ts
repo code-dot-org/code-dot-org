@@ -65,7 +65,7 @@ describe('what a new project weighs', () => {
     // written down, which is what this test is for.
     //
     // The last fifteen are THE VIEWPORT the game is played in, now that a
-    // new project is a Main Screen showing its level (specs/SCREEN_MAP_PLAN.md):
+    // new project is a Main Screen showing its level (specs/SCREEN_SCENE_PLAN.md):
     // its actor file, 14KB, and the three camera rules it requires, which are
     // references of forty bytes each.
     const whole = bytes(JSON.stringify(DEFAULT_PROJECT.source));
@@ -76,7 +76,7 @@ describe('what a new project weighs', () => {
   it('is dominated by the game, which is the inversion', () => {
     // The old assertion here was `is dominated by rules nobody typed`, and the
     // numbers behind it were 1.10MB of rules against 40KB of everything the
-    // starter level IS — a world, six actors, a map, an animation, six
+    // starter level IS — a world, six actors, a scene, an animation, six
     // sprites, an effect. Those 40KB have not moved. The megabyte beside them
     // has become 470 bytes.
     // …and three more for the Viewport's cameras.

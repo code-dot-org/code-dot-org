@@ -12,7 +12,7 @@ a second, smaller way in to the same project.
 
 ## The problem
 
-The lab's smallest lesson still opens an editor with a map, a palette, an
+The lab's smallest lesson still opens an editor with a scene, a palette, an
 inspector, an Actor Editor of several pages and a toolbox of drawers. The
 progression (PROGRESSION.md) answers "which of these thirty rules" by
 handing them over one at a time. It does not make the editor itself
@@ -35,11 +35,11 @@ Read from `apps/src/p5lab/spritelab` and its `lab2`.
 
 | Offered                      | Sprite Lab                                | Sprite Lab 2                                    | World Lab's own                                |
 | ---------------------------- | ----------------------------------------- | ----------------------------------------------- | ---------------------------------------------- |
-| A place to put things        | a location picker on a block              | a World tab: a grid of cells                    | the map editor                                 |
+| A place to put things        | a location picker on a block              | a World tab: a grid of cells                    | the scene editor                               |
 | A thing                      | a sprite with a costume                   | an image, a character or an object              | an actor and its placements                    |
 | Doing something always       | behaviors: wandering, patrolling, chasing | player actions, platform physics                | traits, ticked in Enhance (ENHANCEMENTS.md)    |
 | Doing something when         | when clicked, when touching, when key     | the same, per scene                             | event pages in the Actor Editor                |
-| Several screens              | a title screen block                      | scenes                                          | maps and Screens                               |
+| Several screens              | a title screen block                      | scenes                                          | scenes and Screens                             |
 | Pictures                     | a costume library and a paint tool        | generated and painted images                    | the appearance shelf, the image editor         |
 | How much of it a level shows | one toolbox per level                     | level kinds: code, world, play, image, freeplay | `levelData` flags, the shelf gate, App Builder |
 
@@ -79,7 +79,7 @@ a wide one.
 
 ### Stage
 
-The map editor, on one scene at a time, each the size of the window.
+The scene editor, on one scene at a time, each the size of the window.
 
 Kept: the palette of the project's actors as pictures; click to pick one up
 and click to put it down; drag to move; an eraser; undo and redo; the
@@ -87,7 +87,7 @@ keyboard cursor that places a cell at a time; a strip of the project's
 scenes.
 
 Left out: the breadcrumb and switcher, layers, cameras, the layer view
-toggle, docking, the map's size fields, the inspector's trait fields, the
+toggle, docking, the scene's size fields, the inspector's trait fields, the
 World page, placement scripts, and the resize and turn grips.
 
 **A placed actor is changed by choices, not handles.** Selecting one on the
@@ -99,7 +99,7 @@ grips:
 | Size   | small, medium, big | the placement's scale                |
 | Facing | left, right        | the placement's scale, mirrored in x |
 | Turned | four quarter turns | the placement's rotation             |
-| Front  | in front, behind   | the placement's order in the map     |
+| Front  | in front, behind   | the placement's order in the scene   |
 
 A grip is a small target that a drag meant as a move hits by accident, and
 a free resize produces sizes no two actors share. Three sizes line up with
@@ -112,7 +112,7 @@ value.
 
 ### Scenes
 
-A scene is a map. The strip under the stage shows a picture of each, in
+A scene is a scene. The strip under the stage shows a picture of each, in
 order, with a button to add one. Picking a scene edits it.
 
 Scenes are why a story or a game of several levels is possible at this age
@@ -121,7 +121,7 @@ strip is the switcher's job done with pictures and no menu, so the Stage
 still has no breadcrumb.
 
 Left out: a scene's size, which is the window's; Screens, of which a
-starter project has the one; maps loaded into Viewports.
+starter project has the one; scenes loaded into Viewports.
 
 ### Card
 
@@ -203,8 +203,8 @@ About twenty, in one flat list with no drawers.
 - Sound: play sound (`world_play_sound`).
 - Things: make a ⟨kind⟩ here, remove this actor.
 - Score: add ⟨n⟩ to the score.
-- Game: `load the next map`, `load map ⟨map⟩`, `reload the current map`
-  (built; a scene is a map, and the blocks say map as the full lab's do).
+- Game: `load the next scene`, `load scene ⟨scene⟩`, `reload the current scene`
+  (built; a scene is a scene, and the blocks say scene as the full lab's do).
 - Waiting: wait ⟨n⟩ seconds (missing; see below).
 
 No expressions beyond a number, a dropdown and a place picked on the
@@ -238,18 +238,18 @@ Nothing here is a new write path.
 
 | In the mode                   | In the project                                                    |
 | ----------------------------- | ----------------------------------------------------------------- |
-| Put an actor on the stage     | a placement in `main.map`                                         |
+| Put an actor on the stage     | a placement in `main.scene`                                       |
 | Make a new actor              | an `.actor` file, as the Actor Creator writes it                  |
 | Choose a picture              | the actor's Main look                                             |
 | Tick a verb                   | the enhancement's patch: traits on the actor, rule files imported |
 | Add an event                  | a handler in the actor's document, and the trait that raises it   |
 | Add a block under it          | that handler's blocks                                             |
-| Add a scene                   | a `.map` file                                                     |
+| Add a scene                   | a `.scene` file                                                   |
 | Pick a size, a facing, a turn | the placement's scale or rotation                                 |
-| "Go to the next scene"        | the block that loads the next map, in the scenes' order           |
+| "Go to the next scene"        | the block that loads the next scene, in the scenes' order         |
 
 So a starter project opened in the full editor shows a Main Screen, a
-Viewport, a map, actors with traits and handlers, and the rules they use.
+Viewport, a scene, actors with traits and handlers, and the rules they use.
 It reads as a small project made the long way.
 
 ## What the mode cannot show
@@ -446,13 +446,13 @@ OPEN:
 - **The game goes on after it ends.** The Bat still flies and a Hero that
   has won can still be hurt. Goals stops nothing, by design: what stopping
   means differs by game. The mode wants one answer, and has none.
-- **Starting again is a stack, not a button.** `reload the current map`
+- **Starting again is a stack, not a button.** `reload the current scene`
   puts the level back, `start again` (Goals) puts the game back to neither
   won nor lost, and `reset the score` the score. The Banner clears when it
   sees a new game. Nothing offers the three as one "play again".
 - **An ending is the whole game's.** The last Gem of one scene wins the
   game though another scene holds more. A stack can now say otherwise:
-  "if this is the last map?, win the game, else load the next map". The
+  "if this is the last scene?, win the game, else load the next scene". The
   win verb does not write that stack.
 - **One of each.** The game is won by one kind and lost by one kind.
 - **The Banner is white words with nothing behind them.** It reads on
@@ -516,7 +516,7 @@ does not yet.
 
 ## What exists, and what is missing
 
-Exists: the map editor and its keyboard placing; the Actor Palette; the
+Exists: the scene editor and its keyboard placing; the Actor Palette; the
 Enhance checklist and its patches (`actors/enhance`); the Actor Creator;
 event pages and handlers as data; the shelf gate and its block and
 category unlocks (`progression/types`); App Builder's allowlists; sound
@@ -551,8 +551,8 @@ Missing, each checked against the code:
    block types.
 10. **The choices row on the stage.** New. It reads and writes placement
     properties the inspector already does.
-11. **The scene strip.** The switcher's pictures of each map exist
-    (SHELL_FINISH_PLAN.md); the strip, and an order among maps that "next
+11. **The scene strip.** The switcher's pictures of each scene exist
+    (SHELL_FINISH_PLAN.md); the strip, and an order among scenes that "next
     scene" can follow, do not.
 12. **Grants that are rows of the card.** An unlock names a rule, an
     actor, a block, a category or an affordance (`progression/types`).
@@ -581,7 +581,7 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
 
 1. The setting, and the **place** tier.
    - BUILT, December 2026: `levelData.interface` (`starterMode`), and the
-     map editor with its chrome left out. A starter level's stage has the
+     scene editor with its chrome left out. A starter level's stage has the
      palette's tiles, undo, redo and the zoom. It has no breadcrumb, size
      fields, pages, tabs, Open, Delete, Add New Actor, layers, code,
      order bar, records, inspector or grips, and a placement on any layer
@@ -598,38 +598,38 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      default, or one of the project's backgrounds by name. With Color, a
      swatch beside it opens the picker, with no hex to type; with a
      picture, Fit (Stretch, Tile) takes its place. Get more… opens the
-     backdrop library. It writes what the map's inspector would: the back
-     layer's background, or a screen's own, and the map's background
+     backdrop library. It writes what the scene's inspector would: the back
+     layer's background, or a screen's own, and the scene's background
      color. The offset is not offered.
-   - BUILT: on a line of its own under the background, Map size: Small,
-     Medium or Large, 10, 20 or 30 tiles square (`STARTER_MAP_SIZES`). Ten
-     is the viewport, and stays so; a bigger map is more screens of it. A
-     map of any other size marks none. Picking one frames the whole map on
+   - BUILT: on a line of its own under the background, Scene size: Small,
+     Medium or Large, 10, 20 or 30 tiles square (`STARTER_SCENE_SIZES`). Ten
+     is the viewport, and stays so; a bigger scene is more screens of it. A
+     scene of any other size marks none. Picking one frames the whole scene on
      the stage. Placements stay where they are, as the full editor's size
      fields leave them, so a room walled at ten keeps its walls there. A
      screen offers no size.
-   - BUILT: a map bigger than the viewport has a camera card. Camera, under
-     New actor while the map is Medium or Large, opens it; choosing an actor
+   - BUILT: a scene bigger than the viewport has a camera card. Camera, under
+     New actor while the scene is Medium or Large, opens it; choosing an actor
      or Game rules puts it away. Its abilities are camera traits on the
      game Viewport, where the camera inspector keeps them
      (`actors/enhance/cameraAbilities`, `Enhancement.subject` `camera`):
      Follows ⟨whom⟩, Catches up smoothly (Speed: slow, medium, fast, Camera
-     Ease's `smoothness`), Ignores small moves, and Stays inside the map.
+     Ease's `smoothness`), Ignores small moves, and Stays inside the scene.
      Taking one away takes its trait and its rule's values; the rule stays
      in the project. The full editor's shelf does not offer them.
-   - BUILT: the camera's card is gone while the map is Small, and what it
-     was given stays on the camera, ready for when the map grows again. A
-     camera that follows still moves on a map one screen big. Kept on
+   - BUILT: the camera's card is gone while the scene is Small, and what it
+     was given stays on the camera, ready for when the scene grows again. A
+     camera that follows still moves on a scene one screen big. Kept on
      purpose, the user's call, 2026-12-11.
-   - OPEN: a color set from the bar cannot be taken off there; the map's
+   - OPEN: a color set from the bar cannot be taken off there; the scene's
      inspector, which a starter level hides, is the only way back to none.
-   - BUILT: the scene strip (`SceneStrip`). The project's maps as a row of
+   - BUILT: the scene strip (`SceneStrip`). The project's scenes as a row of
      pictures under the stage, the one on the stage marked, and New scene.
      A starter level opened on a Screen goes to its first scene.
-   - OPEN: scenes are in name order in the strip, and `load the next map`
-     goes by the maps' ids in order. The two agree while a file is called
-     what its map is. An order a learner sets is not built.
-   - OPEN: New scene asks for a name in the lab's "New map" dialog. A
+   - OPEN: scenes are in name order in the strip, and `load the next scene`
+     goes by the scenes' ids in order. The two agree while a file is called
+     what its scene is. An order a learner sets is not built.
+   - OPEN: New scene asks for a name in the lab's "New scene" dialog. A
      scene cannot be renamed, copied or removed from the strip.
    - BUILT: the lab around the stage. A starter level has the
      instructions, the editor and the game. The console, the AI tutor's
@@ -648,7 +648,7 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      (`addSectionButtons.drawAddEventBox`). No "+" in the gaps. Its menu is
      the "+"'s, and the event picked is put where the outline was. An
      event's hat is told by its type, `world_on_`; a question named so
-     (`this is the last map?`, once) was offered as an event.
+     (`this is the last scene?`, once) was offered as an event.
 2. The card with Looks like and Can: the **verbs** tier.
    - BUILT, December 2026: the card (`StarterCard`, `starterVerbs`), at
      the foot of the palette for the actor in hand. Its picture and name,
@@ -710,9 +710,9 @@ allowed` (once, twice, three times); Steering's `chase speed` (slow
      holding only that.
    - BUILT: `⟨actor⟩ is falling?`, Gravity's question for its `falling`,
      marked simple in its place, so it is asked rather than got.
-   - BUILT: `when a map loads`, a hat for the game's code: each time the
-     World loads a map by its id, the first at the start included
-     (`engine/core/mapEvents`). It is under When, and in the lab's Map
+   - BUILT: `when a scene loads`, a hat for the game's code: each time the
+     World loads a scene by its id, the first at the start included
+     (`engine/core/sceneEvents`). It is under When, and in the lab's Scene
      drawer.
    - BUILT: the touching events' other actor is called `touched`, not
      `other`.
@@ -727,7 +727,7 @@ allowed` (once, twice, three times); Steering's `chase speed` (slow
      such field.
    - BUILT: in the game's code an actor socket starts on `subject actor`
      under a hat about an actor, and on `all actors` under one about nobody
-     (`when a map loads`, a world event). It moves with the
+     (`when a scene loads`, a world event). It moves with the
      block. Every other file keeps `this actor`.
    - OPEN: a simple block says what its rule says: "set gravity scale of",
      "Invert Gravity", "get falling of". A rule cannot yet give a simple
@@ -749,7 +749,7 @@ allowed` (once, twice, three times); Steering's `chase speed` (slow
    - BUILT, December 2026: Scene and Code, a toggle at the right of the
      panel's head, as the full lab's Editor and Code. The head is the
      lab's own (`PanelContainer`), says Workspace over both views, and
-     holds undo and redo at its left: the map's over the scene, Blockly's
+     holds undo and redo at its left: the scene's over the scene, Blockly's
      over the code. Code is ONE workspace for
      the game, the Main Screen's, shown from whichever scene is on the
      stage. A stack there names a kind, "when any ⟨Hero⟩ collects ⟨some
@@ -784,20 +784,20 @@ collected?`, `has health remaining?`). Asked for by the user,
    - BUILT: the lab's logic blocks in Control: compare, and/or, not, a
      number, and `the score` once the game has one. "If the score is more
      than 50" can be said. Asked for by the user, 2026-12-10.
-   - BUILT: three blocks for maps in the Do drawer. Asked for by the
+   - BUILT: three blocks for scenes in the Do drawer. Asked for by the
      user, 2026-12-10.
 
-     - `load the next map`, new: the map after the World's, and nothing
+     - `load the next scene`, new: the scene after the World's, and nothing
        after the last.
-     - `load map ⟨map⟩`, the lab's.
-     - `reload the current map`, new: the World's map placed again, which
+     - `load scene ⟨scene⟩`, the lab's.
+     - `reload the current scene`, new: the World's scene placed again, which
        restarts a level.
 
-     All three are in the lab's Map drawer too. With them `start again`,
+     All three are in the lab's Scene drawer too. With them `start again`,
      Goals' block, once the game has an ending.
 
-   - BUILT: two questions in Control, `this is the last map?` and `the
-current map is ⟨map⟩ ?`. Asked for by the user, 2026-12-10.
+   - BUILT: two questions in Control, `this is the last scene?` and `the
+current scene is ⟨scene⟩ ?`. Asked for by the user, 2026-12-10.
    - BUILT: a fourth drawer, Look, between Do and Control, and a Look
      category after Actor in the full lab (`engine/rules/looks`). Asked for
      by the user, 2026-12-10 and 2026-12-11. - Size: `make ⟨actor⟩ ⟨small/medium/large⟩` (half, its own, twice),
@@ -821,8 +821,8 @@ facing ⟨left/right⟩ ?`. - Size is a range when asked, since grow and shrink 
    - BUILT: a small thing snaps by the quarter tile (specs/BOXES_PLAN.md,
      "A kind with no box"). In the full lab too.
    - OPEN: undo over the scene does not take back what the card did,
-     which is written to an actor's file and not the map's.
-   - OPEN: the blocks say "map" and the strip says "scene".
+     which is written to an actor's file and not the scene's.
+   - OPEN: the blocks say "scene" and the strip says "scene".
    - OPEN: the words are the full lab's. A hat reads "is collected by
      some ⟨actor⟩", and `subject actor` loose in the drawer has no picture
      until it is under a hat.
@@ -845,7 +845,7 @@ Answered by the user, 2026-12-10.
   pre-reader mode is a different design and is not this one.
 - **A level's setting.** The mode is set by a level, not chosen by a
   learner at New Project.
-- **Several maps, as scenes.**
+- **Several scenes, as scenes.**
 - **Choices, not handles**, for the size and other properties of an actor
   on the stage.
 - **Its own progression**, of guided lessons that build a game a piece at

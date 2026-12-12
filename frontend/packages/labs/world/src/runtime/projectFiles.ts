@@ -1,7 +1,7 @@
 // Flattens the Codebridge project (a `MultiFileSource` of files + nested
 // folders) into the path-keyed `{path: contents}` map the compiler bundles.
 // Adapted from web-lab's projectFiles.ts folder-path walking; World needs only
-// the text map (the compiler resolves imports against it), not mime types.
+// the text scene (the compiler resolves imports against it), not mime types.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
@@ -30,7 +30,7 @@ function folderPath(source: MultiFileSource, folderId: string): string {
 /**
  * One file's folder-prefixed path (`rules/gravity.rule`), or undefined if the
  * id is unknown. The same path {@link projectFiles} keys by, for a caller that
- * has an id rather than the whole map — the Blockly editor asking "which file
+ * has an id rather than the whole scene — the Blockly editor asking "which file
  * am I editing?".
  */
 export function filePath(
@@ -72,13 +72,13 @@ export function projectFiles(
       continue;
     }
     // A place's picture is for the switcher, not the program: left out, so
-    // drawing one does not recompile the game (mapEditor/placePicture).
+    // drawing one does not recompile the game (sceneEditor/placePicture).
     if (file.name.endsWith(`.${PICTURE_EXTENSION}`)) {
       continue;
     }
     // A rule nobody has edited is a REFERENCE — the library's rule, named
     // rather than copied (rules/ruleReference). Resolved here and nowhere
-    // else: everything that reads a project reads this map, so the palette,
+    // else: everything that reads a project reads this scene, so the palette,
     // the dropdowns, the generator, the compiler and the tutor all see the
     // rule itself and none of them has to know a second shape for one.
     //

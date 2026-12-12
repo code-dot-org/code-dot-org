@@ -11,18 +11,18 @@
 // `Ripple` writes `ripple.effect` holding `"name": "Ripple"` — the same
 // pair an import leaves behind.
 //
-// A `.map` is seeded twice over: with the empty map the editor would have made
+// A `.scene` is seeded twice over: with the empty scene the editor would have made
 // — a file created with no contents at all gets Codebridge's "Add your changes
-// to …" placeholder, and that sentence inside a `.map` is a document nothing
-// can parse — and with the `define map` its workspace now opens with, so that
-// it declares its name like every other kind (specs/MAP_EVENTS_PLAN.md).
+// to …" placeholder, and that sentence inside a `.scene` is a document nothing
+// can parse — and with the `define scene` its workspace now opens with, so that
+// it declares its name like every other kind (specs/SCENE_EVENTS_PLAN.md).
 
 import {namedRootOf} from '../blockly/topBlocks';
 import {createEffectDocument} from '../effect/model/document';
-import {DEFAULT_MAP_SIZE, DEFAULT_TILE} from '../mapEditor/mapModel';
 import {RULE_DOCUMENT} from '../rules/ruleData';
 import {addTrait} from '../rules/ruleEdits';
 import {addStep} from '../rules/ruleSteps';
+import {DEFAULT_SCENE_SIZE, DEFAULT_TILE} from '../sceneEditor/sceneModel';
 import {modernStyle} from '../styles/stock/modern';
 
 /** What a new file is made of: text, or bytes that live on a URL. */
@@ -102,27 +102,27 @@ export const seedFor = (extension: string, name: string): Seed | undefined => {
           2,
         )}\n`,
       };
-    // A map, and a screen, which is a map shown over the root rather than in
-    // a Viewport (specs/SCREEN_MAP_PLAN.md).
-    case 'map':
+    // A scene, and a screen, which is a scene shown over the root rather than in
+    // a Viewport (specs/SCREEN_SCENE_PLAN.md).
+    case 'scene':
     case 'screen':
-      // The empty map the editor would make, rather than nothing (see above).
+      // The empty scene the editor would make, rather than nothing (see above).
       return {
         contents: `${JSON.stringify(
           {
-            type: 'map',
-            size: {...DEFAULT_MAP_SIZE},
+            type: 'scene',
+            size: {...DEFAULT_SCENE_SIZE},
             tile: {width: DEFAULT_TILE, height: DEFAULT_TILE},
             actors: [],
             // …and the root its workspace opens with, seeded here rather than
-            // when the script is first opened, so that a map DECLARES ITS NAME
+            // when the script is first opened, so that a scene DECLARES ITS NAME
             // from the moment it exists — which is what every other Blockly
             // file kind does and what lets a rename carry
-            // (specs/MAP_EVENTS_PLAN.md).
+            // (specs/SCENE_EVENTS_PLAN.md).
             blocks: {
               blocks: {
                 blocks: [
-                  {type: 'world_map', x: 20, y: 20, fields: {NAME: name}},
+                  {type: 'world_scene', x: 20, y: 20, fields: {NAME: name}},
                 ],
               },
             },
@@ -164,7 +164,7 @@ export const fileStem = (name: string): string => {
  *
  * Rewrites the one name a file declares, wherever it keeps it: a Blockly
  * root's NAME field, or a document's own `name` (`authoredName` reads the same
- * two). Contents it does not recognise come back unchanged, so cloning a map
+ * two). Contents it does not recognise come back unchanged, so cloning a scene
  * copies it and renames only the file.
  *
  * NOT a general rename. It runs on a copy nothing references yet, which is why

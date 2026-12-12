@@ -1,7 +1,7 @@
 // Kart: a racer seen from behind, the track tipped back into the distance.
 //
 // Here as an EXPERIMENT in drawing a layer in perspective with nothing but a
-// layer effect. The track is an ordinary top-down map on the Track layer, at
+// layer effect. The track is an ordinary top-down scene on the Track layer, at
 // depth 8, so the view takes in eight times as much of it as it would at the
 // game's own scale. The Perspective effect on that layer then reads each row
 // of the screen from further up the track the nearer the row is to the
@@ -18,7 +18,7 @@
 //   the count     is a Label on the Main Screen, which the driver writes its
 //                 coins on each time it collects one
 //   the sky       is a wide picture on a layer behind the track, placed by
-//                 the map; `Is a Sky` (sky.rule) holds it level and slides
+//                 the scene; `Is a Sky` (sky.rule) holds it level and slides
 //                 it as the driver turns
 //   the horizon   is where the effect runs out of track to read: past the
 //                 drawn layer it reads nothing, and the sky shows through
@@ -113,7 +113,7 @@ const spikes = lane
   );
 
 export const KART_ACTORS = [
-  // The map's own sky: another map places another, or none.
+  // The scene's own sky: another scene places another, or none.
   {...place('actors/sky', 'Sky', START.column, START.row), layer: SKY_LAYER},
   place('actors/driver', 'Driver', START.column, START.row),
   ...ring('Out', 0, TRACK_SIZE - 1),
@@ -122,9 +122,9 @@ export const KART_ACTORS = [
   ...spikes,
 ];
 
-const KART_MAP = JSON.stringify(
+const KART_SCENE = JSON.stringify(
   {
-    type: 'map',
+    type: 'scene',
     size: {width: TRACK_SIZE, height: TRACK_SIZE},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
     // The sky's near hills: what shows where the track stops short of the sky.
@@ -777,11 +777,11 @@ const SCREEN = VIEWPORT_TILES * TILE_SIZE;
  */
 const KART_SCREEN = JSON.stringify(
   {
-    type: 'map',
+    type: 'scene',
     name: 'Kart',
     size: {width: VIEWPORT_TILES, height: VIEWPORT_TILES},
     tile: {width: TILE_SIZE, height: TILE_SIZE},
-    worldMap: 'maps/track',
+    worldScene: 'scenes/track',
     worldLayers: [
       {id: SKY_LAYER, name: 'Sky'},
       {id: TRACK_LAYER, name: 'Track', depth: TRACK_DEPTH},
@@ -845,7 +845,7 @@ export const KART_SPEC: ProjectSpec = {
     'actors',
     'sprites',
     'backgrounds',
-    'maps',
+    'scenes',
     'effects',
   ],
   files: {
@@ -906,10 +906,10 @@ export const KART_SPEC: ProjectSpec = {
       folderId: 'actors',
     },
     track: {
-      name: 'track.map',
-      language: 'map',
-      contents: KART_MAP,
-      folderId: 'maps',
+      name: 'track.scene',
+      language: 'scene',
+      contents: KART_SCENE,
+      folderId: 'scenes',
     },
     perspective: {
       name: 'perspective.effect',

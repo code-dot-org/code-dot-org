@@ -5,7 +5,7 @@ import {describe, expect, it} from 'vitest';
 import {ActorBuilder} from '../builders/ActorBuilder';
 import {WorldBuilder} from '../builders/WorldBuilder';
 import type {GameEvent, Property} from '../core/types';
-import type {World, WorldMap} from '../core/World';
+import type {World, WorldScene} from '../core/World';
 import {
   BoxedRule,
   HasABoxTrait,
@@ -32,18 +32,18 @@ const at = (type: string, id: string, x = 160, y = 160) => ({
 });
 
 /** The Main Screen: a Viewport onto the World, and a button beside it. */
-const MAIN: WorldMap = {
+const MAIN: WorldScene = {
   actors: [at('actors/window', 'Game'), at('actors/panel', 'Menu', 40, 20)],
 };
 /** A level with one coin in it. */
-const LEVEL: WorldMap = {actors: [at('actors/coin', 'Coin', 100, 100)]};
+const LEVEL: WorldScene = {actors: [at('actors/coin', 'Coin', 100, 100)]};
 /** A menu over everything, which hides what is under it. */
-const PAUSE: WorldMap = {
+const PAUSE: WorldScene = {
   backgroundColor: '#000000',
   actors: [at('actors/panel', 'Resume')],
 };
 /** A scoreboard the game shows through: half clear, with a Viewport. */
-const PEEK: WorldMap = {
+const PEEK: WorldScene = {
   backgroundColor: [0, 0, 0, 0.5],
   actors: [at('actors/panel', 'Score', 40, 300), at('actors/window', 'Mini')],
 };
@@ -55,9 +55,9 @@ const makeWorld = () => {
   world.define('actors/panel', boxed('panel'));
   world.define('actors/window', boxed('window', [HasABoxTrait, ViewportTrait]));
   world.define('actors/coin', boxed('coin'));
-  world.defineMap('screens/pause', PAUSE);
-  world.defineMap('screens/peek', PEEK);
-  world.loadWorldMap(LEVEL);
+  world.defineScene('screens/pause', PAUSE);
+  world.defineScene('screens/peek', PEEK);
+  world.loadWorldScene(LEVEL);
   world.loadScreen(MAIN);
   return world;
 };
@@ -190,13 +190,13 @@ describe('what a screen holds of its own', () => {
     ownerKind: 'world',
   };
   const CHANGED: GameEvent = {id: 'changed', ownerId: 'screens/settings'};
-  const SETTINGS: WorldMap = {
+  const SETTINGS: WorldScene = {
     values: [VOLUME as Property<unknown>],
     actors: [at('actors/panel', 'Slider')],
   };
   const withSettings = () => {
     const world = makeWorld();
-    world.defineMap('screens/settings', SETTINGS);
+    world.defineScene('screens/settings', SETTINGS);
     return world;
   };
   const shown = (world: World) => {

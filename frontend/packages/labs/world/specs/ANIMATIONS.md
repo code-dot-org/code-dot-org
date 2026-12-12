@@ -145,7 +145,7 @@ ones (`INTERFACE.md` §Animations is the reference):
 - **`AnimationDef.name` is gone.** An animation is named by the key it is filed
   under, which is what a `play animation` block holds; the friendly name was
   never displayed anywhere.
-- **The spritesheet file is `.sheet`**, holding one cell size rather than a map
+- **The spritesheet file is `.sheet`**, holding one cell size rather than a scene
   of named cells. Nothing needed the names: a frame stores its own rectangle.
   Only the editor reads it.
 
@@ -253,7 +253,7 @@ the import dialog copies from (§9).
   `src/constants.ts` (default project references stock animations),
   `scripts/generate-sprites.mjs` (still emits the vendor PNGs/spritesheets),
   `src/sprites.ts` (the `ANIMATIONS` map retires; `SPRITE_NAMES` stays as the
-  vendor manifest). No `virtualFsPlugin` binary change — the map stays text.
+  vendor manifest). No `virtualFsPlugin` binary change — the scene stays text.
 
 ## 7. Prerequisites and risks
 
@@ -275,7 +275,7 @@ the import dialog copies from (§9).
   invent a base64-in-`contents` hack that diverges from that direction. Stock
   sprite bytes stay in `public/vendor/sprites/` and are referenced by name,
   resolved to self-origin URLs at render time (§2). _(Superseded once the upload
-  port landed: the decision held — the file MAP is still text — but stock bytes
+  port landed: the decision held — the file SCENE is still text — but stock bytes
   no longer live in vendor. An image is a project file with a `url`, forwarded to
   the preview as a `data:` URL, exactly as an uploaded one is. §9.)_ `.anim`/spritesheet
   definitions are text and flow through the existing text pipeline untouched.
@@ -303,7 +303,7 @@ the import dialog copies from (§9).
 ## 8. Deferred (named so the loader leaves room)
 
 - **Tilesets** (`type: 'tileset'`, Wang/blob coordinates, `mirror`) and the
-  neighbor-aware Map editor painting. The loader recognizes the `type` and skips
+  neighbor-aware Scene editor painting. The loader recognizes the `type` and skips
   it for now; the render/rule model above is the substrate they build on.
 - **Slope tiles / platformer angles** — advanced, per `INTERFACE.md`.
 

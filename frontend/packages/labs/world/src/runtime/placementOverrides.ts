@@ -1,8 +1,8 @@
 // A placement's overrides, put onto the actor drawn for it.
 //
-// A `.map` names what a placement overrides by `${ownerId}.${propId}` — the
+// A `.scene` names what a placement overrides by `${ownerId}.${propId}` — the
 // declaring rule, trait or KIND, then the property — and the sandbox draws a
-// placement by instantiating its kind and setting those (`World.loadMap` does
+// placement by instantiating its kind and setting those (`World.loadScene` does
 // the same for the game). The two have to find the same slots, or a Label
 // says its own words in the game and the kind's default in the editor.
 //
@@ -10,12 +10,12 @@
 // actor's TRAITS alone, and an actor's own properties — `text`, `width`, the
 // ones an interface actor is placed for — belong to no trait
 // (`ActorBuilder.defineProperty`). Every override on a Label was skipped in
-// silence, and the map drew the kind. The game had the same hole and closed it
+// silence, and the scene drew the kind. The game had the same hole and closed it
 // first; this is the closing, shared.
 
 import type {Actor, Property} from 'world-lab';
 
-/** Every slot a placement may name on this actor, by the path a map uses. */
+/** Every slot a placement may name on this actor, by the path a scene uses. */
 export function placementSlots(actor: Actor): Map<string, Property> {
   const slots = new Map<string, Property>();
   for (const trait of actor.traits()) {

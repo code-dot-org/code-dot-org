@@ -33,7 +33,7 @@ describe('rules/wrap.rule', () => {
   it('corrects the position in `adjust`', () => {
     // After `move` has turned velocity into a position and before `touch` works
     // out what is against what — wrapping after collisions would leave an actor
-    // solid for a frame at the far edge of the map from where it appears.
+    // solid for a frame at the far edge of the scene from where it appears.
     for (const trait of meta.traits) {
       expect(stepFor(trait.id)?.order, trait.id).toEqual({
         kind: 'phase',
@@ -56,10 +56,10 @@ describe('rules/wrap.rule', () => {
     expect(wrapRule).toContain('wrap');
   });
 
-  it('reads the map, so the edge is the level and not the window', () => {
+  it('reads the scene, so the edge is the level and not the window', () => {
     // `view size` would wrap at the edge of what is on screen, which is a
-    // different and almost always wrong thing on a map bigger than the view.
-    expect(wrapRule).toContain('world_map_size');
+    // different and almost always wrong thing on a scene bigger than the view.
+    expect(wrapRule).toContain('world_scene_size');
     expect(wrapRule).not.toContain('world_view_size');
   });
 

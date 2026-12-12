@@ -10,13 +10,13 @@ were weighed, with the revisions the weighing made.
 
 A survey of what the repository has for drawing a learner's eye to a piece of
 the screen, the options for World Lab, and a recommendation. Written after the
-pilot of lessons on the map (specs/PILOT_PLAN.md), whose instructions say
+pilot of lessons on the scene (specs/PILOT_PLAN.md), whose instructions say
 "press **Enhance Hero…**" and have no way to show where that is.
 
 ## The question
 
 A lesson unlocks things: a drawer of blocks, a rule on a shelf, a button in
-the map editor. A learner has to find each one. There are four moments
+the scene editor. A learner has to find each one. There are four moments
 when pointing would help, and they want different answers:
 
 1. **The unlock.** A lesson has just been finished. What did it give me?
@@ -25,7 +25,7 @@ when pointing would help, and they want different answers:
 3. **The middle of a step.** The instructions name a control. Where is it?
 4. **Looking round.** This is greyed out. Why, and what brings it?
 
-The fourth is built (`mapEditor/WithheldNote`, and the locked rows of the
+The fourth is built (`sceneEditor/WithheldNote`, and the locked rows of the
 import dialogs): a withheld control names the lesson that grants it. The
 other three are this document.
 
@@ -111,8 +111,8 @@ Taken from the checklist and from what the legacy callouts got wrong.
 
 ### A. "Show me" in the instructions (moment 3)
 
-`press [Enhance Hero…](#clickable=map.enhance)`. Activating it REVEALS the
-target and points at it: switches to the Map view if the World view is up,
+`press [Enhance Hero…](#clickable=scene.enhance)`. Activating it REVEALS the
+target and points at it: switches to the Scene view if the World view is up,
 selects a placement if the target is in a placement's properties, opens
 the toolbox drawer if it is a block, scrolls it into view, draws the ring
 of option B, announces where it is, and moves focus there.
@@ -134,7 +134,7 @@ used, when something else is pointed at, or on Esc. A slow pulse, off
 under `prefers-reduced-motion`. For a DOM target it is a positioned
 element, not a style on the target, so that it cannot be clipped by the
 target's container and does not fight the target's own focus ring. For a
-target on the map's canvas, a placement, the stage draws it, as it draws
+target on the scene's canvas, a placement, the stage draws it, as it draws
 the selection.
 
 This is Shepherd's `.tour-step-highlight` without Shepherd.
@@ -142,7 +142,7 @@ This is Shepherd's `.tour-step-highlight` without Shepherd.
 ### C. "New" until used (moments 1 and 2)
 
 A thing unlocked and not yet used carries a mark: a dot and the word "new"
-on a toolbox drawer, on a block in the flyout, on a shelf row, on a map
+on a toolbox drawer, on a block in the flyout, on a shelf row, on a scene
 editor control. It goes the first time the thing is used. It needs one
 more set in the progress store, beside `completed`: unlocks seen. The word
 is part of the accessible name ("Script, new"), so it is not visual only.
@@ -155,7 +155,7 @@ work (`blockly/toolboxStyle`).
 
 ### D. What a lesson gave you (moment 1)
 
-On finishing a lesson, a visible summary: "You unlocked Scripts on a map
+On finishing a lesson, a visible summary: "You unlocked Scripts on a scene
 and two blocks", each with Show me (A). Today that moment is an off-screen
 status line about which TILES opened. The summary is the same list the
 tile's detail already renders under "Unlocks", moved to where the learner
@@ -181,7 +181,7 @@ anchor, repositioned on scroll and resize.
 
 The checklist says to avoid exactly this where possible, and A to E cover
 the four moments without it. One place it may earn its cost: the first
-time the lab is ever opened, to say that Map and World are two views of
+time the lab is ever opened, to say that Scene and World are two views of
 one world. That is one coach mark, not a system of them.
 
 ### G. A tour
@@ -201,8 +201,8 @@ Not proposed.
 
 ## The registry
 
-A to E all need one thing: a name for a place. `map.enhance`,
-`map.script`, `map.layers`, `map.palette`, `map.newActor`, `view.world`,
+A to E all need one thing: a name for a place. `scene.enhance`,
+`scene.script`, `scene.layers`, `scene.palette`, `scene.newActor`, `view.world`,
 `toolbox.drawer:Gravity`, `toolbox.block:world_print`, `shelf.rule:gravity`,
 `run`. Each name resolves to:
 
@@ -211,8 +211,8 @@ A to E all need one thing: a name for a place. `map.enhance`,
   canvas, a function that answers a rectangle);
 - what it is CALLED and where, in words, for the announcement.
 
-Every `UnlockTarget` maps to a name by rule (`affordance: map-scripts` is
-`map.script`; `block: x` is `toolbox.block:x`), which is what lets C, D and
+Every `UnlockTarget` maps to a name by rule (`affordance: scene-scripts` is
+`scene.script`; `block: x` is `toolbox.block:x`), which is what lets C, D and
 E be derived from the catalogue with no per-lesson authoring.
 
 It also answers a gap the pilot recorded: nothing ties a lesson's words to
@@ -241,7 +241,7 @@ was built:
   tile's `offers` are often a list of small blocks.
 - **C is the most work for the least certain gain.** "Used" is unclear for
   a drawer or a shelf row.
-- **F is not needed.** Its one use was the Map and World tabs, which the
+- **F is not needed.** Its one use was the Scene and World tabs, which the
   first lesson says in a sentence that A can make a pointer.
 
 ## Recommendation (as first written)
@@ -251,7 +251,7 @@ was built:
 2. What a lesson gave you, and what is new here (D, E), derived from the
    catalogue.
 3. "New" until used (C), DOM controls first and the toolbox after.
-4. One coach mark for Map and World on first run (F), if watching learners
+4. One coach mark for Scene and World on first run (F), if watching learners
    says the two tabs are missed.
 
 No tour and no legacy callouts.

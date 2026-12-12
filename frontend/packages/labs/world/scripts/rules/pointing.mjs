@@ -68,8 +68,8 @@ const offset = (which, subject) =>
  * wrong one for every other: a button turned forty-five degrees kept a hit
  * box that was still square to the screen, so its corners answered clicks it
  * does not cover and its own corners answered nothing. Rotating the OFFSET is
- * the whole fix, and it is the same arithmetic the map editor's resize does
- * in the other direction (`mapEditor/rotatedResize`).
+ * the whole fix, and it is the same arithmetic the scene editor's resize does
+ * in the other direction (`sceneEditor/rotatedResize`).
  */
 const localOffset = (which, subject) => {
   const turn = rotation.of(subject);

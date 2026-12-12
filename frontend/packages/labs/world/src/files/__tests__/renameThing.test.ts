@@ -20,14 +20,14 @@ const file = (over: Partial<ProjectFile> & {id: string}): ProjectFile => ({
 });
 
 /**
- * `player.actor`, the Main Screen placing it, and a map that puts one down,
+ * `player.actor`, the Main Screen placing it, and a scene that puts one down,
  * each naming the actor by its file's id, `a`.
  */
 const project = (): MultiFileSource => ({
   folders: {
     actors: {id: 'actors', name: 'actors', parentId: '0', open: true},
     screens: {id: 'screens', name: 'screens', parentId: '0', open: true},
-    maps: {id: 'maps', name: 'maps', parentId: '0', open: true},
+    scenes: {id: 'scenes', name: 'scenes', parentId: '0', open: true},
   },
   files: {
     a: file({
@@ -78,11 +78,11 @@ const project = (): MultiFileSource => ({
     }),
     m: file({
       id: 'm',
-      name: 'level1.map',
-      language: 'map',
-      folderId: 'maps',
+      name: 'level1.scene',
+      language: 'scene',
+      folderId: 'scenes',
       contents: JSON.stringify({
-        type: 'map',
+        type: 'scene',
         actors: [{type: 'a', id: 'Player'}],
       }),
     }),
@@ -110,14 +110,14 @@ describe('renaming an actor', () => {
     const screen = JSON.parse(read(next, 's'));
 
     expect(screen.blocks.blocks.blocks[0].next.block.fields.ACTOR).toBe('a');
-    // …and the map, which is a document rather than a workspace.
+    // …and the scene, which is a document rather than a workspace.
     expect(JSON.parse(read(next, 'm')).actors[0].type).toBe('a');
     expect(read(next, 'm')).toBe(read(source, 'm'));
     expect(pathAt(next, 'a')).toBe('actors/hero');
   });
 
-  it('leaves it on a screen, and in code kept in a map', () => {
-    // A screen places actors as a map does, and a map's own code and each
+  it('leaves it on a screen, and in code kept in a scene', () => {
+    // A screen places actors as a scene does, and a scene's own code and each
     // placement's are workspaces inside the document.
     const source = project();
     source.files.s = file({
@@ -126,14 +126,14 @@ describe('renaming an actor', () => {
       language: 'screen',
       folderId: 'screens',
       contents: JSON.stringify({
-        type: 'map',
+        type: 'scene',
         actors: [{type: 'a', id: 'Player'}],
       }),
     });
     source.files.m = {
       ...source.files.m,
       contents: JSON.stringify({
-        type: 'map',
+        type: 'scene',
         actors: [
           {
             type: 'actors/coin',
@@ -258,7 +258,7 @@ describe('renaming a screen', () => {
       language: 'screen',
       folderId: 'screens',
       // One never renamed holds no name of its own.
-      contents: JSON.stringify({type: 'map', actors: []}),
+      contents: JSON.stringify({type: 'scene', actors: []}),
     });
 
     const {source: next} = renameThing(source, source.files.s, 'Coins');
@@ -268,12 +268,12 @@ describe('renaming a screen', () => {
   });
 });
 
-describe('renaming a map', () => {
-  it('leaves the World’s starting map and a placement naming it by id alone', () => {
+describe('renaming a scene', () => {
+  it('leaves the World’s starting scene and a placement naming it by id alone', () => {
     const source = project();
     const screen = JSON.stringify({
-      type: 'map',
-      worldMap: 'm',
+      type: 'scene',
+      worldScene: 'm',
       actors: [{type: 'a', id: 'Door', properties: {Door: {to: 'm'}}}],
     });
     source.files.s = file({
@@ -291,10 +291,10 @@ describe('renaming a map', () => {
     );
 
     expect(refusal).toBeUndefined();
-    expect(next.files.m.name).toBe('levelTwo.map');
+    expect(next.files.m.name).toBe('levelTwo.scene');
     // Nothing that names it changes, and what names it finds it moved.
     expect(read(next, 's')).toBe(screen);
-    expect(pathAt(next, 'm')).toBe('maps/levelTwo');
+    expect(pathAt(next, 'm')).toBe('scenes/levelTwo');
   });
 });
 

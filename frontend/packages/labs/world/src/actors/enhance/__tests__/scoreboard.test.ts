@@ -132,15 +132,15 @@ describe('the pair, played', () => {
     properties: {positional: {position: {x, y}}},
   });
 
-  /** A player standing on a coin, on the map, with a scoreboard watching. */
+  /** A player standing on a coin, on the scene, with a scoreboard watching. */
   const game = () => {
     let source = scoring(enhance(withActors(), PLAYER, 'collects'));
     source = enhance(source, GAME, 'scoreboard');
-    const mapId = fileIdAt(source, 'maps/main.map')!;
-    const map = JSON.parse(source.files[mapId].contents);
+    const sceneId = fileIdAt(source, 'scenes/main.scene')!;
+    const scene = JSON.parse(source.files[sceneId].contents);
     const ref = (path: string) => refAt(source, path);
-    map.actors = [
-      ...map.actors,
+    scene.actors = [
+      ...scene.actors,
       place(ref('actors/ground'), 'Ground', 100, 200),
       place(ref('actors/coin'), 'Coin', 100, 100),
       place(ref('actors/player'), 'Player', 100, 100),
@@ -149,7 +149,7 @@ describe('the pair, played', () => {
       ...source,
       files: {
         ...source.files,
-        [mapId]: {...source.files[mapId], contents: JSON.stringify(map)},
+        [sceneId]: {...source.files[sceneId], contents: JSON.stringify(scene)},
       },
     };
   };

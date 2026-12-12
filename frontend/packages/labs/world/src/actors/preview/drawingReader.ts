@@ -5,13 +5,13 @@
 // anything (specs/DRAWING.md). So a picture of an actor can be had by reading
 // the rows and resolving each read against what the actor's properties hold:
 // the declared default, what the file's own `set` rows put there, and, for a
-// placement on a map, what the inspector wrote over both. No module, no
+// placement on a scene, what the inspector wrote over both. No module, no
 // compile, no sandbox; the commands go to the driver's own painter
 // (`runtime/driver/paintDrawing`), so the picture and the game share one
 // painter and what can drift is this reading.
 //
 // This began as the import dialog's preview of a STOCK actor
-// (`previewDrawing`) and was widened to any project actor for the map editor,
+// (`previewDrawing`) and was widened to any project actor for the scene editor,
 // which draws a placement while its words are being typed. Two things changed
 // in the widening and are worth knowing:
 //
@@ -22,7 +22,7 @@
 // for exactly the drawings this could not finish. The Text Input's caret is
 // one: it reads the time and a rule's `focused`, which a still cannot know.
 //
-// A READ MAY BE OVERRIDDEN. A map names what a placement overrides by the
+// A READ MAY BE OVERRIDDEN. A scene names what a placement overrides by the
 // declaring kind's id and the property's (`Label.text`), and a block names the
 // same property by the file's path and the export
 // (`world_get_ActorsLabel_TextProperty`). `declarationsOf` builds both keys
@@ -79,7 +79,7 @@ export type Measure = (text: string, size: number, weight?: 'bold') => number;
 /** The project as text: `actors/label.actor` → its JSON, and so on. */
 export type Files = Record<string, string>;
 
-/** Overrides as a map holds them: declaring owner id, then property id. */
+/** Overrides as a scene holds them: declaring owner id, then property id. */
 export type Overrides = Record<string, Record<string, unknown>>;
 
 /**
@@ -87,7 +87,7 @@ export type Overrides = Record<string, Record<string, unknown>>;
  *
  * `defaults` is keyed as a READ block is — `ActorsLabel_TextProperty`,
  * `Health_HealthProperty` — and answers what a read finds when nothing has
- * written the property. `blockKeyOf` is keyed as a MAP is — `Label.text` —
+ * written the property. `blockKeyOf` is keyed as a SCENE is — `Label.text` —
  * and says which read that override feeds.
  */
 export interface Declarations {
@@ -97,7 +97,7 @@ export interface Declarations {
 
 /**
  * The id a `define actor` NAME compiles to, which is the owner id its
- * properties carry in a map (`domainBlocks.id_from_name`, copied rather than
+ * properties carry in a scene (`domainBlocks.id_from_name`, copied rather than
  * imported so this file does not pull Blockly in).
  */
 const ownerIdOf = (name: string): string =>
@@ -130,7 +130,7 @@ export function declarationsOf(files: Files): Declarations {
         // then the property's export name (`domainBlocks.memberKey`).
         const key = `${(meta?.name ?? '').replaceAll(' ', '')}_${property.ref.exportName}`;
         defaults.set(key, property);
-        // A map keys a rule's property by whichever owns it — the trait, for
+        // A scene keys a rule's property by whichever owns it — the trait, for
         // a trait's own; the rule, for the rest — so both are answered.
         blockKeyOf.set(`${meta?.id ?? ''}.${property.id}`, key);
         if (property.ownerTraitId) {
@@ -284,7 +284,7 @@ class Reading {
       // therefore the one a shadow is written in. Through the engine's own
       // `cssColor` rather than a second spelling of the same arithmetic: a
       // still and the live picture that disagree by a rounding are two
-      // pictures, and the map editor would show the wrong one.
+      // pictures, and the scene editor would show the wrong one.
       case 'world_rgba':
         return cssColor([
           this.number(socket(node, 'R')),
@@ -457,7 +457,7 @@ function written(
 /**
  * The theme the project's worlds point at, resolved.
  *
- * THE READER IS A SECOND IMPLEMENTATION OF THE PEN — it makes the map
+ * THE READER IS A SECOND IMPLEMENTATION OF THE PEN — it makes the scene
  * editor's stills without running a game — so it has to find the theme the
  * same way the game does: the Main Screen's.
  * Without this every drawing naming a style would read INCOMPLETE and every
@@ -481,7 +481,7 @@ function themeDocumentAt(files: Files, path: string): unknown {
 /**
  * The theme a drawing is read under: the one given, else the world's.
  *
- * THE READER SEES TWO OF THE THREE LEVELS. A still is of a KIND — the map
+ * THE READER SEES TWO OF THE THREE LEVELS. A still is of a KIND — the scene
  * editor's palette thumbnail, the picker's picture — so there is no placement
  * to ask, and the caller passes one in when it has one (a placement being
  * drawn on the stage does). What is found here is the base: the theme the
@@ -521,15 +521,15 @@ export function readDrawing(
   overrides: Overrides = {},
   measure?: Measure,
   /**
-   * The theme of the MAP this is being drawn on, if it is being drawn on one.
+   * The theme of the SCENE this is being drawn on, if it is being drawn on one.
    *
    * The middle level of the cascade, and the one a reading cannot find for
    * itself: the placement's own theme is in `overrides` and the game's is on
-   * its Main Screen, but which map a still belongs to is the caller's
-   * question. A palette thumbnail belongs to no map and passes nothing
+   * its Main Screen, but which scene a still belongs to is the caller's
+   * question. A palette thumbnail belongs to no scene and passes nothing
    * (specs/STYLES_PLAN.md).
    */
-  mapTheme?: string,
+  sceneTheme?: string,
 ): ReadDrawing | undefined {
   // …AND WHAT IT ACTS LIKE, nearest first. A Health Bar says nothing about a
   // picture: it acts like a Progress Bar and inherits one, so a reading of
@@ -547,7 +547,7 @@ export function readDrawing(
   }
   const declarations = declarationsOf(files);
   const set = new Map<string, unknown>();
-  // The actor's own theme beats the map's, which beats the world's — the
+  // The actor's own theme beats the scene's, which beats the world's — the
   // same order `World.themeFor` resolves in, because a still that disagreed
   // with the game would be a second picture. Resolved BEFORE the reading
   // because the reading needs it: a measurement names the style it will be
@@ -555,7 +555,7 @@ export function readDrawing(
   const own = overrides[STYLED.trait]?.[STYLED.theme];
   const theme = themeOf(
     files,
-    (typeof own === 'string' && own) || mapTheme || undefined,
+    (typeof own === 'string' && own) || sceneTheme || undefined,
   );
   const reading = new Reading(set, declarations, measure, theme);
   // Merged from the far end inward, so a child's `set` overrides an inherited
@@ -633,7 +633,7 @@ export function readDrawing(
         // colour. A reader that did not know them reported the drawing
         // INCOMPLETE — which is not nothing: an incomplete reading falls back
         // to the sandbox's picture, so every still of every interface actor
-        // in the map editor would have gone the slow way round
+        // in the scene editor would have gone the slow way round
         // (specs/STYLES_PLAN.md).
         case 'world_pen_corner':
           radius = Math.max(0, number(row, 'RADIUS', 0));

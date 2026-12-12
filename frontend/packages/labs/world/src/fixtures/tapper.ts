@@ -49,7 +49,7 @@ import {
   type ProjectSpec,
 } from '../constants';
 import {referByIds} from '../files/referByIds';
-import {placeInMap, screenFile} from '../progression/lessons/worlds';
+import {placeInScene, screenFile} from '../progression/lessons/worlds';
 import type {RuleData} from '../rules/ruleData';
 import {referenceToStock} from '../rules/ruleReference';
 
@@ -189,7 +189,7 @@ const countTo = (variable: object, body: object) => ({
  * Nine coins, in three rows of three, each spinning a little faster than the
  * last.
  *
- * TWO NESTED COUNTING LOOPS rather than nine placements on a map. The map popup
+ * TWO NESTED COUNTING LOOPS rather than nine placements on a scene. The scene popup
  * places prefabs — it has no inspector, so a placement's properties are not
  * something a learner can set there — and this scenario used to carry a
  * per-coin `spin speed` written straight into the file, which is a program
@@ -402,8 +402,8 @@ const MAIN = screenFile({
   events: [{name: 'scored'}],
   // THE GAME. Its interface is the Main Screen's (`INTERFACE`).
   placed: [
-    placeInMap(SCOREBOARD, [{id: 'scoreboard'}]),
-    placeInMap('actors/crosshair', [{id: 'crosshair'}]),
+    placeInScene(SCOREBOARD, [{id: 'scoreboard'}]),
+    placeInScene('actors/crosshair', [{id: 'crosshair'}]),
   ],
   loads: [COIN_GRID],
   handlers: [
@@ -466,7 +466,7 @@ const MAIN = screenFile({
 });
 
 export const TAPPER_SPEC: ProjectSpec = {
-  folders: ['actors', 'rules', 'screens', 'maps', 'sprites'],
+  folders: ['actors', 'rules', 'screens', 'scenes', 'sprites'],
   files: {
     main: {
       name: 'main.screen',
@@ -477,10 +477,10 @@ export const TAPPER_SPEC: ProjectSpec = {
       open: true,
     },
     level: {
-      name: 'main.map',
-      language: 'map',
-      contents: MAIN.map,
-      folderId: 'maps',
+      name: 'main.scene',
+      language: 'scene',
+      contents: MAIN.scene,
+      folderId: 'scenes',
       open: true,
     },
     spinRule: {

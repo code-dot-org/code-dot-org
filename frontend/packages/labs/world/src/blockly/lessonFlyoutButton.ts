@@ -56,7 +56,7 @@ export function lessonFlyoutButton(
 export function registerLessonButtons(workspace: Blockly.WorkspaceSvg): void {
   for (const tile of activeCatalogue().tiles) {
     workspace.registerButtonCallback(key(tile.id), () => {
-      // After the press, not during it: opening the map takes focus while
+      // After the press, not during it: opening the scene takes focus while
       // Blockly is still inside its own gesture handling (the same reason the
       // open button and the lesson button on a block defer).
       setTimeout(() => openLesson(tile.id), 0);

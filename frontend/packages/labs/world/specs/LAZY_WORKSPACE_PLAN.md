@@ -45,10 +45,10 @@ only when the learner expands it.
 ## Why it can be lazy
 
 What a file MEANS is already read from its JSON: the generator builds a
-hidden workspace from the saved file, and the rule, property and map readers
+hidden workspace from the saved file, and the rule, property and scene readers
 never touch a live block. What needed live blocks was the editor's own
 questions about what a file declares — which layers, which cameras, which
-variables are written, how big the map is — and most of those declarations
+variables are written, how big the scene is — and most of those declarations
 are rows inside a `define world` or `define actor` body. A dropdown drops a
 stored value its options do not hold, so a layer declared in an unbuilt body
 would be rewritten out of every block that names it.
@@ -56,7 +56,7 @@ would be rewritten out of every block that names it.
 So those questions are answered by a WORKSPACE INDEX
 (`blockly/workspaceIndex`), which reads the live blocks AND the JSON of every
 body not yet built. The JSON is the one source of truth, as it already is for
-the compiler and the map editor.
+the compiler and the scene editor.
 
 Not moved, and why:
 
@@ -90,7 +90,7 @@ same way, since a hat dragged out is a top block being placed.
 
 ## The definition stays first — BUILT
 
-`define actor`, `define world`, `define rule` and `define map` are what
+`define actor`, `define world`, `define rule` and `define scene` are what
 their file is, so the block is held first and in place: it cannot be
 dragged or deleted, the layout puts it at the top whatever else says, and
 while another section is dragged no gap opens above it (`pinnedRoots`). A
@@ -112,7 +112,7 @@ workspace's own canvas, so it scrolls and zooms with the blocks; it is not
 drawn on a body surface, in a read-only file, or while a section is being
 dragged.
 
-The map inspector has the quick version for one placement: a bolt beside
+The scene inspector has the quick version for one placement: a bolt beside
 Code opens the events an actor of that kind can actually hear — its own,
 its parents', and those of the traits it holds, the built-in rules'
 reaching through their one trait (`eventChoicesForKind`). An event of a
@@ -135,9 +135,9 @@ they were the language's own — a Button was offered the Slider's
 
 ## One actor's code is sections too — BUILT
 
-The map editor's view of one placement's code, or the map's own
-(`mapEditor/PlacementScriptEditor`), is a workspace of its own and not the
-file editor: a placement is a subtree of a map document, not a file. What
+The scene editor's view of one placement's code, or the scene's own
+(`sceneEditor/PlacementScriptEditor`), is a workspace of its own and not the
+file editor: a placement is a subtree of a scene document, not a file. What
 makes a workspace sections is shared between the two
 (`blockly/useSectionWorkspace`): the column layout and its memory of the
 order, bodies held unbuilt behind each header's chevron, dragging a header
@@ -146,7 +146,7 @@ and the undo and copy that know about held bodies. Each editor hands its
 documents through the hook on the way in and saves through it on the way
 out; what the file is, and what else the editor shows, stays with the
 editor. Which sections a placement's code had collapsed is remembered for
-the session under the map file and the placement.
+the session under the scene file and the placement.
 
 A placement's code has no definition at its head, so the first "+" sits
 above its first section. Half a gap above it was above the canvas's top
@@ -173,7 +173,7 @@ nowhere to jump.
 
 1. **The index.** `workspaceIndex` over live blocks and unbuilt bodies; the
    layer and camera dropdowns, their deleted-declaration checks, variable
-   scope and the map grid size moved onto it. No visible change. Tested by
+   scope and the scene grid size moved onto it. No visible change. Tested by
    taking a body out of a loaded workspace, holding it as JSON, and getting
    the same answers.
 2. **The layout.** Columns placed by the editor; free-floating blocks
@@ -188,7 +188,7 @@ nowhere to jump.
 - `20af30a3f87` — step 1, the workspace index.
 - `37e18e12103` — step 2, the layout and no free-floating blocks.
 - step 3, bodies built on demand.
-- the sections shared with one actor's code in the map editor.
+- the sections shared with one actor's code in the scene editor.
 - jumping to a section from a list.
 
 ## Learned while building
@@ -279,6 +279,6 @@ nowhere to jump.
   wears its open and lesson buttons in the other order from one built on
   load: two extensions add them, and which runs first differs. Cosmetic.
 - **A lesson's "show me" into a collapsed body.** No place a lesson points
-  at is inside a body today (they ring toolbox drawers and map controls),
+  at is inside a body today (they ring toolbox drawers and scene controls),
   so nothing expands for one. A reveal that pointed into a body would have
   to call `expandHolding` first.
