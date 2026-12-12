@@ -995,7 +995,13 @@ themes. Not seen with a screen reader.
 - **Real buttons, named for what they do**: "Jump, Space", "Action, E",
   "Left Arrow"; the arrows in a group named "Arrows", the two in one
   named "Buttons", the whole a region named "Gamepad". An arrow the game
-  does not read is disabled. "Swap sides" says whether it is pressed.
+  does not read is disabled. The two buttons are told apart by shape as
+  well as color (a triangle, a circle) and are named by what they do.
+- **The layout menu** is a menu of radio items named for each layout
+  ("D-pad on the left"), opened by a labelled "Gamepad" button.
+- **The joystick takes no keyboard**: it is a pointer's and a finger's.
+  A keyboard or a switch user chooses a D-pad layout, whose arrows are
+  buttons.
 - **A pointer press takes no focus**, so the keyboard stays on the game.
 - OPEN: a screen reader can press them but cannot see what the game did;
   the game itself says nothing to one (specs/UI_ACTORS.md).

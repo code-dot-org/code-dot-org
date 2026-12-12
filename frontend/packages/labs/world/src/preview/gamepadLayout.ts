@@ -127,3 +127,41 @@ export const keyLabel = (key: string): string => {
   const label = KEY_CHOICES.find(([, value]) => value === key)?.[0] ?? key;
   return label.replace(/\b\w/g, letter => letter.toUpperCase());
 };
+
+/** Where a direction points on the screen, y downward. */
+const POINTS: Readonly<Record<Direction, readonly [number, number]>> = {
+  up: [0, -1],
+  down: [0, 1],
+  left: [-1, 0],
+  right: [1, 0],
+};
+
+/**
+ * The arrow a joystick dragged by (`dx`, `dy`) holds, of those the game
+ * reads; nothing inside the middle, or for a drag no lit arrow is near.
+ * With all four lit each takes a quarter of the circle, so the nearest
+ * arrow wins; with two, a drag straight across them holds neither.
+ */
+export function stickDirection(
+  dx: number,
+  dy: number,
+  radius: number,
+  lit: Readonly<Record<Direction, boolean>>,
+): Direction | undefined {
+  const length = Math.hypot(dx, dy);
+  if (length < radius * 0.3) {
+    return undefined;
+  }
+  let best: Direction | undefined;
+  let nearest = 0.2;
+  for (const [direction, [x, y]] of Object.entries(POINTS) as Array<
+    [Direction, readonly [number, number]]
+  >) {
+    const along = (dx * x + dy * y) / length;
+    if (lit[direction] && along > nearest) {
+      nearest = along;
+      best = direction;
+    }
+  }
+  return best;
+}

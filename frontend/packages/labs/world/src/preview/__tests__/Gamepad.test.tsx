@@ -1,7 +1,7 @@
 // The gamepad under the preview: what it shows, and what a press holds.
 
 import {fireEvent, render, screen} from '@testing-library/react';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 
 import {Gamepad} from '../Gamepad';
 
@@ -12,8 +12,6 @@ const layout = {
 };
 
 describe('the gamepad', () => {
-  beforeEach(() => window.localStorage.clear());
-
   it('holds a key while a button is held, and lets go after', () => {
     const onKey = vi.fn();
     render(<Gamepad layout={layout} onKey={onKey} />);
@@ -45,24 +43,48 @@ describe('the gamepad', () => {
     expect(screen.getByRole('button', {name: 'Up Arrow'})).toBeDisabled();
   });
 
-  it('swaps its sides, and remembers that it did', () => {
-    const {unmount} = render(<Gamepad layout={layout} onKey={() => {}} />);
-    const swap = screen.getByRole('button', {name: 'Swap sides'});
-    expect(swap).toHaveAttribute('aria-pressed', 'false');
-
-    fireEvent.click(swap);
-    expect(swap).toHaveAttribute('aria-pressed', 'true');
-    unmount();
-    render(<Gamepad layout={layout} onKey={() => {}} />);
-    expect(screen.getByRole('button', {name: 'Swap sides'})).toHaveAttribute(
-      'aria-pressed',
-      'true',
+  it('puts the arrows on the side asked, and a joystick in their place', () => {
+    const {container, unmount} = render(
+      <Gamepad layout={layout} onKey={() => {}} side="right" />,
     );
+    expect(container.querySelector('section')?.className).toMatch(/mirrored/);
+    unmount();
+    render(<Gamepad layout={layout} onKey={() => {}} stick />);
+    expect(screen.getByRole('group', {name: 'Joystick'})).toBeInTheDocument();
+    expect(screen.queryByRole('group', {name: 'Arrows'})).toBeNull();
   });
 
-  it('shows only what there is: no swap without both sides', () => {
+  it('holds the arrow a joystick is dragged toward, one at a time', () => {
+    // jsdom has no PointerEvent, and a fired one keeps no coordinates
+    // without it.
+    if (!('PointerEvent' in window)) {
+      class StandIn extends MouseEvent {
+        pointerId: number;
+        constructor(type: string, init: PointerEventInit = {}) {
+          super(type, init);
+          this.pointerId = init.pointerId ?? 0;
+        }
+      }
+      Object.assign(window, {PointerEvent: StandIn});
+    }
+    const onKey = vi.fn();
+    render(<Gamepad layout={layout} onKey={onKey} stick />);
+    const stick = screen.getByRole('group', {name: 'Joystick'});
+    // jsdom lays nothing out, so the stick's middle is at the origin.
+    fireEvent.pointerDown(stick, {pointerId: 1, clientX: -30, clientY: 4});
+    expect(onKey.mock.calls).toEqual([['left arrow', true]]);
+    // Upward, which this game does not read: let go, hold nothing.
+    fireEvent.pointerMove(stick, {pointerId: 1, clientX: 0, clientY: -30});
+    fireEvent.pointerUp(stick, {pointerId: 1});
+    expect(onKey.mock.calls).toEqual([
+      ['left arrow', true],
+      ['left arrow', false],
+    ]);
+  });
+
+  it('shows only what there is', () => {
     render(<Gamepad layout={{jump: 'space'}} onKey={() => {}} />);
-    expect(screen.queryByRole('button', {name: 'Swap sides'})).toBeNull();
     expect(screen.queryByRole('group', {name: 'Arrows'})).toBeNull();
+    expect(screen.queryByRole('button', {name: /^Action/})).toBeNull();
   });
 });

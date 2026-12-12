@@ -1,5 +1,6 @@
 /* A Game Boy's face: a light shell, a dark cross on one side, two raised
-   buttons on the other set on a diagonal, B low and A high. The colors are
+   buttons on the other set on a diagonal, Action low and Jump high, each
+   told by a colored shape. The colors are
    the device's own, the same in both themes. */
 .pad {
   flex: none;
@@ -80,23 +81,29 @@
   color: #e8e8ee;
 }
 
-.swap {
-  align-self: flex-end;
-  width: 28px;
-  height: 28px;
+/* The joystick: a well, and a knob that follows the finger within it. */
+.stick {
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
-  border: 1px solid #8e8c86;
-  background: #b4b2ac;
-  color: #3a3a40;
-  cursor: pointer;
-  font-size: 12px;
+  background: radial-gradient(circle, #3a3a42 0%, #2f2f36 70%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
 }
 
-.swap[aria-pressed='true'] {
-  background: #9e9c96;
+.knob {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #6a6a74;
+  box-shadow: 0 2px 0 #1c1c22;
+  pointer-events: none;
 }
 
-/* The two faces, B low and A high, as the device sets them. */
+/* The two faces, Action low and Jump high, as the device sets them. */
 .buttons {
   display: flex;
   align-items: flex-start;
@@ -108,10 +115,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
 }
 
-.b {
+.action {
   margin-top: 28px;
 }
 
@@ -120,19 +127,18 @@
   height: 48px;
   border-radius: 50%;
   border: none;
-  background: #9b2257;
-  color: #f4dbe6;
-  font:
-    700 16px/1 system-ui,
-    sans-serif;
+  background: #2f2f36;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  box-shadow: 0 3px 0 #6a1239;
+  box-shadow: 0 3px 0 #1c1c22;
 }
 
 .round.held {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #6a1239;
-  background: #7f1a46;
+  box-shadow: 0 1px 0 #1c1c22;
+  background: #1c1c22;
 }
 
 .caption {
@@ -144,8 +150,7 @@
 }
 
 .arrow:focus-visible,
-.round:focus-visible,
-.swap:focus-visible {
+.round:focus-visible {
   outline: 2px solid #1660d6;
   outline-offset: 2px;
 }

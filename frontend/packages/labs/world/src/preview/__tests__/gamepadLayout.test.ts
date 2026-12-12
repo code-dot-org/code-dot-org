@@ -10,7 +10,7 @@ import {stockActorById} from '../../actors/stock';
 import {EMPTY_APP_PROJECT} from '../../fixtures/scenarios';
 import {MAIN_SCREEN_PATH} from '../../mainWorld';
 import {projectFiles} from '../../runtime/projectFiles';
-import {gamepadLayout, keyLabel} from '../gamepadLayout';
+import {gamepadLayout, keyLabel, stickDirection} from '../gamepadLayout';
 
 const COIN = {kind: 'actor' as const, path: 'actors/coin', name: 'Coin'};
 const withCoin = () =>
@@ -58,5 +58,25 @@ describe('the gamepad', () => {
   it('says a key as the keyboard labels it', () => {
     expect(keyLabel('space')).toBe('Space');
     expect(keyLabel('e')).toBe('E');
+  });
+});
+
+describe('a joystick', () => {
+  const all = {up: true, down: true, left: true, right: true};
+  const across = {up: false, down: false, left: true, right: true};
+
+  it('holds nothing in its middle', () => {
+    expect(stickDirection(3, 2, 34, all)).toBeUndefined();
+  });
+
+  it('holds the arrow whose quarter it is dragged into', () => {
+    expect(stickDirection(30, 10, 34, all)).toBe('right');
+    expect(stickDirection(10, -30, 34, all)).toBe('up');
+    expect(stickDirection(-20, 25, 34, all)).toBe('down');
+  });
+
+  it('holds only arrows the game reads: up and left is left, up is nothing', () => {
+    expect(stickDirection(-20, -25, 34, across)).toBe('left');
+    expect(stickDirection(0, -30, 34, across)).toBeUndefined();
   });
 });

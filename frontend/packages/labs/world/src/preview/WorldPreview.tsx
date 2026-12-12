@@ -11,7 +11,13 @@ import {projectFiles} from '../runtime/projectFiles';
 import {useWorldRuntime} from '../runtime/WorldRuntimeContext';
 
 import {Gamepad} from './Gamepad';
+import {
+  readGamepadChoice,
+  writeGamepadChoice,
+  type GamepadChoice,
+} from './gamepadChoice';
 import {gamepadLayout} from './gamepadLayout';
+import {GamepadMenu} from './GamepadMenu';
 import styles from './worldPreview.module.css';
 
 /**
@@ -61,6 +67,11 @@ export const WorldPreview = () => {
     () => gamepadLayout(projectFiles(currentSources.source)),
     [currentSources.source],
   );
+  const [padChoice, setPadChoice] = useState<GamepadChoice>(readGamepadChoice);
+  const choosePad = (choice: GamepadChoice) => {
+    setPadChoice(choice);
+    writeGamepadChoice(choice);
+  };
   const containerRef = useRef<HTMLDivElement | null>(null);
   // THE PANEL, not the frame inside it. Fullscreening the game alone would
   // leave nothing on screen to press to get back — the browser's own hint
@@ -191,21 +202,31 @@ export const WorldPreview = () => {
         ) : undefined
       }
       rightHeaderContent={
-        <Button
-          variant="text"
-          size="extraSmall"
-          startIcon={
-            <FontAwesomeV6Icon iconName="rotate-right" iconStyle="solid" />
-          }
-          onClick={restart}
-          disabled={status === 'compiling'}
-        >
-          Restart
-        </Button>
+        <>
+          {layout && <GamepadMenu choice={padChoice} onChoose={choosePad} />}
+          <Button
+            variant="text"
+            size="extraSmall"
+            startIcon={
+              <FontAwesomeV6Icon iconName="rotate-right" iconStyle="solid" />
+            }
+            onClick={restart}
+            disabled={status === 'compiling'}
+          >
+            Restart
+          </Button>
+        </>
       }
     >
       <div ref={containerRef} className={styles.frame} />
-      {layout && <Gamepad layout={layout} onKey={padKey} />}
+      {layout && padChoice !== 'hidden' && (
+        <Gamepad
+          layout={layout}
+          onKey={padKey}
+          side={padChoice.endsWith('right') ? 'right' : 'left'}
+          stick={padChoice.startsWith('stick')}
+        />
+      )}
     </PanelContainer>
   );
 };
