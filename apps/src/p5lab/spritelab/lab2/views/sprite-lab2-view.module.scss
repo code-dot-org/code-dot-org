@@ -580,6 +580,8 @@ $arrow-gap: 6px;
 
 .arrowCross {
   display: grid;
+  // The left key stays on the left in a right-to-left language.
+  direction: ltr;
   grid-template-columns: repeat(3, $arrow-key);
   grid-template-rows: repeat(2, $arrow-key);
   gap: $arrow-gap;

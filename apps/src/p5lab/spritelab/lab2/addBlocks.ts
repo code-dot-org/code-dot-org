@@ -116,8 +116,17 @@ export function missingBlocks(
   );
 }
 
-/** Where the next added block begins: a gap under the lowest stack, at
-    the leftmost stack's x. An empty workspace starts at the origin. */
+/** A workspace x as Blockly saves it: the distance from the left edge, or
+    from the right edge in a right-to-left workspace. */
+export function savedX(
+  workspace: {RTL: boolean; getWidth: () => number},
+  x: number
+): number {
+  return workspace.RTL ? workspace.getWidth() - x : x;
+}
+
+/** Where the next added block begins: a gap under the lowest stack, at the
+    smallest saved x (see savedX). An empty workspace starts at the origin. */
 export function placeBelow(stacks: {x: number; y: number; height: number}[]): {
   x: number;
   y: number;
@@ -581,7 +590,12 @@ export async function addMissingBlocks(
   const missing = missingBlocks(present, blocks);
   const added: BlocklyCore.BlockSvg[] = [];
   for (const entry of missing) {
-    const {x, y} = placeBelow(workspace.getTopBlocks(false).map(measureStack));
+    const {x, y} = placeBelow(
+      workspace
+        .getTopBlocks(false)
+        .map(measureStack)
+        .map(stack => ({...stack, x: savedX(workspace, stack.x)}))
+    );
     try {
       const block = BlocklyCore.serialization.blocks.append(
         {...entry, x, y},
