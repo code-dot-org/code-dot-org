@@ -65,12 +65,6 @@ import Sounds from '@cdo/apps/Sounds';
 import {TestResults, ResultType} from '@cdo/apps/constants';
 import {showHideWorkspaceCallouts} from '@cdo/apps/code-studio/callouts';
 import wrap from './gamelab/debugger/replay';
-import {
-  clearMarks,
-  clearMeasures,
-  mark,
-  measure,
-} from '@cdo/apps/util/performance';
 import MobileControls from './gamelab/MobileControls';
 import Exporter from './gamelab/Exporter';
 import project from '@cdo/apps/code-studio/initApp/project';
@@ -93,9 +87,6 @@ const CAPTURE_TICK_COUNT = 250;
 
 const validationLibraryName = 'ValidationSetup';
 
-const DRAW_LOOP_START = 'drawLoopStart';
-const DRAW_LOOP_MEASURE = 'drawLoop';
-
 /**
  * An instantiable GameLab class
  * @implements LogTarget
@@ -108,8 +99,6 @@ export default class P5Lab {
     this.level = null;
     this.tickIntervalId = 0;
     this.tickCount = 0;
-    this.drawLoopTotalTime = 0;
-    this.spriteTotalCount = 0;
 
     /** @type {StudioApp} */
     this.studioApp_ = null;
@@ -131,8 +120,6 @@ export default class P5Lab {
     this.p5Wrapper = new P5Wrapper();
     this.apiJS = apiJavascript;
     this.apiJS.injectGameLab(this);
-    this.reportPerf =
-      experiments.isEnabled('reportGameLabPerf') || Math.random() < 0.05;
 
     dropletConfig.injectGameLab(this);
 
@@ -762,10 +749,6 @@ export default class P5Lab {
   }
 
   haltExecution_() {
-    clearMarks(DRAW_LOOP_START);
-    clearMeasures(DRAW_LOOP_MEASURE);
-    this.spriteTotalCount = 0;
-
     this.eventHandlers = {};
     this.stopTickTimer();
     this.tickCount = 0;
@@ -1393,18 +1376,6 @@ export default class P5Lab {
     }
   }
 
-  measureDrawLoop(name, callback) {
-    if (this.reportPerf) {
-      mark(`${name}_start`);
-      callback();
-      measure(name, `${name}_start`);
-      clearMarks(`${name}_start`);
-      this.spriteTotalCount += this.p5Wrapper.p5.allSprites.length;
-    } else {
-      callback();
-    }
-  }
-
   /**
    * This is called while this.p5Wrapper is in a draw() call. We call the user's
    * draw function.
@@ -1413,10 +1384,8 @@ export default class P5Lab {
     if (this.JSInterpreter && this.eventHandlers.draw) {
       this.drawInProgress = true;
       if (getStore().getState().runState.isRunning) {
-        this.measureDrawLoop(DRAW_LOOP_MEASURE, () => {
-          this.eventHandlers.draw.apply(null);
-          this.runValidationCode();
-        });
+        this.eventHandlers.draw.apply(null);
+        this.runValidationCode();
       } else if (this.isBlockly) {
         this.eventHandlers.draw.apply(null);
       }
