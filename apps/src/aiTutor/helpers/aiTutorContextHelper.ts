@@ -1,5 +1,8 @@
-import {renderTemplate} from '@cdo/apps/aiTutor/arize/arizePromptClient';
-
+import {getPhoenixPrompt} from '@cdo/apps/aiTutor/phoenix/phoenixPromptClient';
+import {
+  editorContextVariables,
+  renderTemplate,
+} from '@cdo/apps/aiTutor/phoenix/promptTemplates';
 import {AiTutorContext, MaybePromise} from '../types';
 
 export const MAX_CONSOLE_LINES = 50;
@@ -31,12 +34,14 @@ const CONSOLE_OUTPUT_INTRO = `Here is the output currently shown in the student'
 export abstract class AiTutorContextHelper<AiTutorParams extends object> {
   protected documentationLocation: string = '';
   protected examplesLocation: string = '';
+  // Name of the Phoenix prompt whose editor-context part replaces the text built here.
+  protected phoenixPromptName?: string;
 
   protected abstract getAiTutorContext(): MaybePromise<AiTutorContext>;
 
   protected abstract setAiTutorContext(params: AiTutorParams): void;
 
-  private async getHiddenContextString(): Promise<string> {
+  private buildHiddenContextString(context: AiTutorContext): string {
     const {
       sourceCode,
       hiddenSourceCode,
@@ -48,64 +53,57 @@ export abstract class AiTutorContextHelper<AiTutorParams extends object> {
       consoleOutput,
       hasRun,
       hasEdited,
-    } = await this.getAiTutorContext();
+    } = context;
 
-    const validationNotRun = !!(validationContents && !validationResults);
+    const validationNotRun = validationContents && !validationResults;
 
-    // If an Arize editorContext template was loaded, render it with Mustache.
-    const arizeTemplate = (
-      window as Window & {__arizeEditorContextTemplate?: string}
-    ).__arizeEditorContextTemplate;
+    return [
+      sourceCode ? `${SOURCE_CODE_INTRO} ${sourceCode}` : '',
+      hasRun === false ? HAS_NOT_RUN : '',
+      hasEdited === false ? HAS_NOT_EDITED : '',
+      hiddenSourceCode ? `${HIDDEN_SOURCE_CODE_INTRO} ${hiddenSourceCode}` : '',
+      readOnlySourceCode
+        ? `${READ_ONLY_SOURCE_CODE_INTRO} ${readOnlySourceCode}`
+        : '',
+      validationNotRun ? VALIDATION_NOT_RUN : '',
+      validationContents
+        ? `${VALIDATION_CONTENTS_INTRO} ${validationContents}`
+        : '',
+      validationResults
+        ? `${VALIDATION_RESULTS_INTRO} ${validationResults}`
+        : '',
+      longInstructions ? `${INSTRUCTIONS_INTRO} ${longInstructions}` : '',
+      documentation ? `${DOCUMENTATION_INTRO} ${documentation}` : '',
+      this.documentationLocation
+        ? `${DOCUMENTATION_LOCATION_INTRO} ${this.documentationLocation}`
+        : '',
+      this.examplesLocation
+        ? `${EXAMPLES_LOCATION_INTRO} ${this.examplesLocation}`
+        : '',
+      consoleOutput ? `${CONSOLE_OUTPUT_INTRO} ${consoleOutput}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
 
-    let hiddenContextString: string;
+    // TODO: This log is a bit chatty, but useful while we're working on this feature.
+    // remove once tutor context is more stable, or if it gets annoying.;
+  }
 
-    if (arizeTemplate) {
-      hiddenContextString = renderTemplate(arizeTemplate, {
-        sourceCode: sourceCode ?? '',
-        hasNotRun: hasRun === false,
-        hasNotEdited: hasEdited === false,
-        hiddenSourceCode: hiddenSourceCode ?? '',
-        readOnlySourceCode: readOnlySourceCode ?? '',
-        validationNotRun,
-        validationContents: validationContents ?? '',
-        validationResults: validationResults ?? '',
-        longInstructions: longInstructions ?? '',
-        documentation: documentation ?? '',
-        documentationLocation: this.documentationLocation,
-        examplesLocation: this.examplesLocation,
-        consoleOutput: consoleOutput ?? '',
-      });
-    } else {
-      hiddenContextString = [
-        sourceCode ? `${SOURCE_CODE_INTRO} ${sourceCode}` : '',
-        hasRun === false ? HAS_NOT_RUN : '',
-        hasEdited === false ? HAS_NOT_EDITED : '',
-        hiddenSourceCode
-          ? `${HIDDEN_SOURCE_CODE_INTRO} ${hiddenSourceCode}`
-          : '',
-        readOnlySourceCode
-          ? `${READ_ONLY_SOURCE_CODE_INTRO} ${readOnlySourceCode}`
-          : '',
-        validationNotRun ? VALIDATION_NOT_RUN : '',
-        validationContents
-          ? `${VALIDATION_CONTENTS_INTRO} ${validationContents}`
-          : '',
-        validationResults
-          ? `${VALIDATION_RESULTS_INTRO} ${validationResults}`
-          : '',
-        longInstructions ? `${INSTRUCTIONS_INTRO} ${longInstructions}` : '',
-        documentation ? `${DOCUMENTATION_INTRO} ${documentation}` : '',
-        this.documentationLocation
-          ? `${DOCUMENTATION_LOCATION_INTRO} ${this.documentationLocation}`
-          : '',
-        this.examplesLocation
-          ? `${EXAMPLES_LOCATION_INTRO} ${this.examplesLocation}`
-          : '',
-        consoleOutput ? `${CONSOLE_OUTPUT_INTRO} ${consoleOutput}` : '',
-      ]
-        .filter(Boolean)
-        .join('\n\n');
-    }
+  private async getHiddenContextString(): Promise<string> {
+    const context = await this.getAiTutorContext();
+    const phoenixPrompt = this.phoenixPromptName
+      ? await getPhoenixPrompt(this.phoenixPromptName)
+      : null;
+    const hiddenContextString = phoenixPrompt
+      ? renderTemplate(
+          phoenixPrompt.editorContext,
+          editorContextVariables(context, {
+            documentationLocation: this.documentationLocation,
+            examplesLocation: this.examplesLocation,
+            maxConsoleLines: MAX_CONSOLE_LINES,
+          })
+        ).trim()
+      : this.buildHiddenContextString(context);
 
     console.log(`🤖: Tutor context:`, hiddenContextString);
     return hiddenContextString;
