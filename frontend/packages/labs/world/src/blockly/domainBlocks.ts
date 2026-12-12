@@ -2311,11 +2311,11 @@ export const ROOT_BLOCK_TYPES: ReadonlySet<string> = new Set([
   ...EVENT_BLOCKS.map(block => block.type),
   'world_actor',
   // A scene's own hats (specs/SCENE_FIRST.md): the body chains below them.
-  'world_on_scene_loads',
+  'world_on_scene_starts',
   'world_on_scene_unloads',
   // …and a screen's, and the World's scene as the game's code hears it.
   'world_on_screen_loads',
-  'world_on_a_scene_loads',
+  'world_on_a_scene_starts',
   // …and a scene's definition root (specs/SCENE_EVENTS_PLAN.md). It generates
   // nothing and has no body today, so this changes no output; it is here
   // because it is a definition root, and one whose body the default `scrub_`
@@ -2623,7 +2623,7 @@ const typedValueCode = (
       return str(String(block.getFieldValue(names.value) ?? d ?? ''));
     case 'scene':
       // A socket wearing a `scene` shadow, holding a path or a name — which is
-      // what `load scene` takes, so a rule's argument and the built-in agree.
+      // what `start scene` takes, so a rule's argument and the built-in agree.
       return read(names.value) || str(String(d ?? ''));
     case 'number':
       return read(names.value) || String(Number(d ?? 0));
@@ -2953,7 +2953,7 @@ const typedValueInputs = (
         ],
       };
     case 'scene':
-      // A socket like `load scene`'s, wearing the project's scenes as a shadow so
+      // A socket like `start scene`'s, wearing the project's scenes as a shadow so
       // that any words — a level worked out in code — can go in instead. An
       // `emit` supplies the path the code worked out and wears none.
       return {
@@ -5228,7 +5228,7 @@ const worldThisCamera = defineBlock({
  * Under `when this screen loads` this is FINE, and used to warn. The builder
  * now hands back the actors of the world it is describing
  * (`WorldBuilder.actors`), so
- * `load scene` followed by `first actor of type ⟨Player⟩` reads the actors the
+ * `start scene` followed by `first actor of type ⟨Player⟩` reads the actors the
  * scene just placed. Read before anything is placed it finds none, which is the
  * truth about that point in the program rather than an error.
  */
@@ -5421,7 +5421,7 @@ const worldGoBack = defineBlock({
 });
 
 /**
- * The two hats a scene's own workspace has: `when this scene loads` and
+ * The two hats a scene's own workspace has: `when this scene starts` and
  * `when this scene unloads`.
  *
  * Loading is when the script itself runs, so the first is its body run in
@@ -5429,9 +5429,9 @@ const worldGoBack = defineBlock({
  * the load, which calls it before it removes anything, so the body still
  * finds the placements.
  */
-const worldOnSceneLoads = defineBlock({
-  type: 'world_on_scene_loads',
-  message0: 'when this scene loads',
+const worldOnSceneStarts = defineBlock({
+  type: 'world_on_scene_starts',
+  message0: 'when this scene starts',
   nextStatement: true,
   style: 'event_blocks',
   tooltip: 'Run the blocks below as soon as this scene has been placed.',
@@ -5443,24 +5443,24 @@ const worldOnSceneLoads = defineBlock({
 });
 
 /**
- * `when a scene loads`: each time the World loads a scene, the first one at the
+ * `when a scene starts`: each time the World loads a scene, the first one at the
  * start included (`engine/core/sceneEvents`). The game's own code says it, as a
- * place to start a scene from; a scene's own code has `when this scene loads`.
+ * place to start a scene from; a scene's own code has `when this scene starts`.
  */
-export const A_SCENE_LOADS = 'world_on_a_scene_loads';
+export const A_SCENE_STARTS = 'world_on_a_scene_starts';
 
-const worldOnASceneLoads = defineBlock({
-  type: A_SCENE_LOADS,
-  message0: 'when a scene loads',
+const worldOnASceneStarts = defineBlock({
+  type: A_SCENE_STARTS,
+  message0: 'when a scene starts',
   nextStatement: true,
   style: 'event_blocks',
   tooltip:
-    'Run the blocks below each time a scene is loaded: the first one, when ' +
+    'Run the blocks below each time a scene starts: the first one, when ' +
     'the game starts, and every one after.',
   generator: {
     javascript(block, generator) {
       return onWorldHandler(
-        'WorldLab.WorldSceneLoadsEvent',
+        'WorldLab.SceneStartsEvent',
         nextChainCode(block, generator),
       );
     },
@@ -5468,7 +5468,7 @@ const worldOnASceneLoads = defineBlock({
 });
 
 /**
- * `when this screen loads`: a screen's `when this scene loads`, run once its
+ * `when this screen loads`: a screen's `when this scene starts`, run once its
  * placements exist. The Main Screen's is the game starting; another's runs
  * each time the game goes to it. A screen's own hat because a screen is a
  * game's and a scene is a level's, though both run their body in place.
@@ -6154,7 +6154,7 @@ const worldLayerOf = defineBlock({
 /**
  * A scene, chosen from the project's — the shadow every SCENE socket wears. It
  * holds the scene's id and shows its name and picture; pressed, it opens the
- * Scenes picker (`fields/placeField`). `load scene` also finds a scene by
+ * Scenes picker (`fields/placeField`). `start scene` also finds a scene by
  * name, from any words in its place.
  */
 const worldSceneName = defineBlock({
@@ -6198,7 +6198,7 @@ for (const type of [
 ]) {
   registerValueShadows(type, [{name: 'LAYER', shadow: layerShadow}]);
 }
-registerValueShadows('world_load_scene', [
+registerValueShadows('world_start_scene', [
   {name: 'SCENE', shadow: sceneShadow()},
 ]);
 registerValueShadows('world_scene_is', [
@@ -7230,7 +7230,7 @@ const worldIsA = defineBlock({
 });
 
 // ── Placing actors ───────────────────────────────────────────────────────────
-// `world_add_actor` and `world_load_scene` chain under a screen's `when this
+// `world_add_actor` and `world_start_scene` chain under a screen's `when this
 // screen loads` and PLACE actors in the game. An `add` block binds `const actor
 // = world.addActor( Template, <id>)` in its own block scope, so the very same
 // `set`-style body blocks that target `actor` in an actor definition compose
@@ -7655,7 +7655,7 @@ const worldGameIsPaused = defineBlock({
 });
 
 /**
- * `load scene ⟨scene⟩` — the World's scene replaced, from any code
+ * `start scene ⟨scene⟩` — the World's scene replaced, from any code
  * (specs/ONE_WORLD_PLAN.md). A level change, a restart and the overworld are
  * all this.
  *
@@ -7663,11 +7663,11 @@ const worldGameIsPaused = defineBlock({
  * can work out which scene by name (`World.sceneKeyFor`). Every scene the
  * project holds is registered on the world (`worldModulePrologue`), so
  * nothing is imported here: the world finds the scene by its id
- * (`World.loadWorldScene`).
+ * (`World.startScene`).
  */
-const worldLoadScene = defineBlock({
-  type: 'world_load_scene',
-  message0: 'load scene %1',
+const worldStartScene = defineBlock({
+  type: 'world_start_scene',
+  message0: 'start scene %1',
   args0: [{type: 'input_value', name: 'SCENE', check: 'String'}],
   previousStatement: true,
   nextStatement: true,
@@ -7679,46 +7679,46 @@ const worldLoadScene = defineBlock({
   generator: {
     javascript(block, generator) {
       const scene = generator.valueToCode(block, 'SCENE', Order.NONE);
-      return scene ? `world.loadWorldScene(${scene});\n` : '';
+      return scene ? `world.startScene(${scene});\n` : '';
     },
   },
 });
 
 /**
- * `load the next scene` — the scene after the World's becomes the World. The
+ * `start the next scene` — the scene after the World's becomes the World. The
  * order is the scenes' by id (`worldModulePrologue`). After the last, nothing.
  */
-const worldLoadNextScene = defineBlock({
-  type: 'world_load_next_scene',
-  message0: 'load the next scene',
+const worldStartNextScene = defineBlock({
+  type: 'world_start_next_scene',
+  message0: 'start the next scene',
   previousStatement: true,
   nextStatement: true,
   extensions: [worldContextExtension],
   style: 'setup_blocks',
   tooltip:
-    'Make the next scene the World, as load scene does. After the last scene ' +
+    'Make the next scene the World, as start scene does. After the last scene ' +
     'there is no next one, and nothing happens.',
   generator: {
     javascript() {
-      return 'world.loadNextWorldScene();\n';
+      return 'world.startNextScene();\n';
     },
   },
 });
 
-/** `reload the current scene` — the World's scene, placed again: a level restarted. */
-const worldReloadScene = defineBlock({
-  type: 'world_reload_scene',
-  message0: 'reload the current scene',
+/** `restart the current scene` — the World's scene, placed again: a level restarted. */
+const worldRestartScene = defineBlock({
+  type: 'world_restart_scene',
+  message0: 'restart the current scene',
   previousStatement: true,
   nextStatement: true,
   extensions: [worldContextExtension],
   style: 'setup_blocks',
   tooltip:
-    'Load the scene the World is now, again: everything in the World goes, ' +
+    'Start the scene the World is now, again: everything in the World goes, ' +
     'and the scene’s actors are placed where they started.',
   generator: {
     javascript() {
-      return 'world.reloadWorldScene();\n';
+      return 'world.restartScene();\n';
     },
   },
 });
@@ -7744,7 +7744,7 @@ const worldSceneIs = defineBlock({
   },
 });
 
-/** `this is the last scene?` — whether `load the next scene` has none to load. */
+/** `this is the last scene?` — whether `start the next scene` has none to load. */
 const worldOnLastScene = defineBlock({
   type: 'world_is_last_scene',
   message0: 'this is the last scene?',
@@ -10382,9 +10382,9 @@ export const DOMAIN_BLOCKS = [
   worldUnloadThisScene,
   worldShowScreen,
   worldGoBack,
-  worldOnSceneLoads,
+  worldOnSceneStarts,
   worldOnSceneUnloads,
-  worldOnASceneLoads,
+  worldOnASceneStarts,
   worldOnScreenLoads,
   ActorVariable.getterBlock,
   worldAllActors,
@@ -10425,9 +10425,9 @@ export const DOMAIN_BLOCKS = [
   worldForgetMemory,
   worldResumeGame,
   worldGameIsPaused,
-  worldLoadScene,
-  worldLoadNextScene,
-  worldReloadScene,
+  worldStartScene,
+  worldStartNextScene,
+  worldRestartScene,
   worldSceneIs,
   worldOnLastScene,
   memberHead,
@@ -10812,7 +10812,7 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       'world_add_actor',
       // …and taking one back out again, while the game runs. Taking ALL of
       // them out was `clear world`, for changing level; a level is what a
-      // Viewport holds now, and `load scene ⟨…⟩ into ⟨…⟩` replaces it.
+      // Viewport holds now, and `start scene ⟨…⟩ into ⟨…⟩` replaces it.
       'world_remove_actor',
       // …and onto another layer, which is a door to the level behind.
       'world_move_to_layer',
@@ -10849,9 +10849,9 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
     name: 'Scene',
     blocks: [
       // The World's scene, replaced (specs/ONE_WORLD_PLAN.md).
-      'world_load_scene',
-      'world_load_next_scene',
-      'world_reload_scene',
+      'world_start_scene',
+      'world_start_next_scene',
+      'world_restart_scene',
       'world_scene_is',
       'world_is_last_scene',
       // …and the screens the game shows (specs/SCREEN_STACK_PLAN.md).
@@ -10862,10 +10862,10 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       'world_scene',
       'world_placement',
       'world_unload_this_scene',
-      'world_on_scene_loads',
+      'world_on_scene_starts',
       'world_on_scene_unloads',
       'world_on_screen_loads',
-      A_SCENE_LOADS,
+      A_SCENE_STARTS,
     ],
   },
   {

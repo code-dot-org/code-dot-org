@@ -133,7 +133,7 @@ describe('Collector', () => {
           languageVersion: 0,
           blocks: [
             {
-              type: 'world_on_a_scene_loads',
+              type: 'world_on_a_scene_starts',
               next: {
                 block: {
                   type: 'world_do_Scoring_AddToTheScoreAction',
@@ -153,7 +153,7 @@ describe('Collector', () => {
     };
     world.tick(1 / 60);
     expect(world.get(scoring.ScoreProperty)).toBe(10);
-    world.reloadWorldScene();
+    world.restartScene();
     world.tick(1 / 60);
     expect(world.get(scoring.ScoreProperty)).toBe(20);
   }, 60000);
@@ -279,7 +279,7 @@ describe('Collector', () => {
             {
               type: 'world_on_Collection_IsCollectedByEvent',
               fields: {SUBJECT: refAt(source, 'actors/gem')},
-              next: {block: {type: 'world_reload_scene'}},
+              next: {block: {type: 'world_restart_scene'}},
             },
           ],
         },

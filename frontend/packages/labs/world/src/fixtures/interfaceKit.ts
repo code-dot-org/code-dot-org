@@ -24,7 +24,7 @@
 // forget, and `importStockActor` already walks both (`actors/importStockActor`).
 //
 // THE SCREEN IS A SCENE. The five actors were `add actor` rows under the world,
-// each placing itself with `set position`, and the world now says `load scene`
+// each placing itself with `set position`, and the world now says `start scene`
 // and `scenes/interface.scene` holds where each one is and what it says. That is
 // the claim specs/UI_ACTORS.md makes about the scene editor — that arranging a
 // HUD is arranging actors, on the same canvas, with the same inspector — and

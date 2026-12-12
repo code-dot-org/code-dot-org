@@ -569,7 +569,7 @@ They do not exist yet at all, so there is nothing to migrate.
 ### Which layer a thing is placed in
 
 Layers complicate the scene graph. Two blocks place things — `add actor` and
-`load scene` — and each has to end up in some layer. (There were three:
+`start scene` — and each has to end up in some layer. (There were three:
 `create actor in scene` is gone, its placements being the world's main scene,
 where a placement names its layer itself. specs/RETIREMENTS_PLAN.md.)
 

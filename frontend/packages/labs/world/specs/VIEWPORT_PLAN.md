@@ -9,8 +9,8 @@ the screen. The working record, as before.
 SUPERSEDED IN PART (specs/ONE_WORLD_PLAN.md). A Viewport no longer holds a
 scene in a space of its own: there is one World, every Viewport shows it, and
 the scene it starts with is named on the Main Screen (`worldScene`, "World
-starts with" in its inspector). The Viewport's `scene` property, `load scene …
-into` and `unload ⟨Viewport⟩` are gone; `load scene` replaces the World's scene.
+starts with" in its inspector). The Viewport's `scene` property, `start scene …
+into` and `unload ⟨Viewport⟩` are gone; `start scene` replaces the World's scene.
 A Viewport keeps a space only to hold its camera and its window.
 
 ## What is being built
@@ -28,10 +28,10 @@ A Viewport keeps a space only to hold its camera and its window.
   scene's bounds; both are gone with the field, and a Viewport's camera now
   follows and confines by electing the traits that do
   (specs/SPACE_CAMERAS_PLAN.md).
-- **Loading into a space.** `load scene ⟨scene⟩ into ⟨viewport⟩` replaces what a
+- **Loading into a space.** `start scene ⟨scene⟩ into ⟨viewport⟩` replaces what a
   viewport holds; `unload ⟨viewport⟩` empties it. The load handle a scene's
   script gets is the same `SceneLoad` step 1 built; a viewport remembers its
-  loads so it can take them back. `load scene` alone keeps meaning the root
+  loads so it can take them back. `start scene` alone keeps meaning the root
   space.
 - **Rules stay inside a space.** The collision broadphase pairs an actor
   only with actors in its space; the mouse hit-tests an actor against the
@@ -73,9 +73,9 @@ A Viewport keeps a space only to hold its camera and its window.
 - **Every project scene is registered on the world.** The world module emits
   `world.defineScene(path, module)` for each `scenes/*.scene`, as it uses every
   rule and animation the project holds, so a scene can be loaded by a path
-  held in a property — a Viewport's — and `load scene ⟨…⟩ into ⟨…⟩` takes a scene
+  held in a property — a Viewport's — and `start scene ⟨…⟩ into ⟨…⟩` takes a scene
   VALUE, with `scene ⟨dropdown⟩` as its shadow, rather than a dropdown of its
-  own. `load scene` alone is unchanged.
+  own. `start scene` alone is unchanged.
 - **The Viewport's camera is the engine's, not the camera rules'.** The
   rules that follow and confine a camera are traits a `define camera`
   elects; a space's camera has no block to elect anything on. The engine
@@ -103,7 +103,7 @@ A Viewport keeps a space only to hold its camera and its window.
    frame's `space` and a `spaceSnapshot`. Tests.
 2. Rule sources: `sceneSize(actor)`, `mousePosition(actor)`, the near query by
    space; the stock rules rebuilt. Tests.
-3. Blocks and generator: `scene ⟨…⟩`, `load scene ⟨…⟩ into ⟨…⟩`, `unload ⟨…⟩`;
+3. Blocks and generator: `scene ⟨…⟩`, `start scene ⟨…⟩ into ⟨…⟩`, `unload ⟨…⟩`;
    `defineScene` per project scene in the world module; `camera.follows` read
    from a scene. Tests.
 4. Driver: the space container, mask and shift; fake-scene test.
@@ -118,7 +118,7 @@ A Viewport keeps a space only to hold its camera and its window.
   mouse, the near query by space, the actor in hand, the frame's `space`
   and `spaceSnapshot`.
 - `0dc0f38af7a` — the two generated loops take their actor in hand.
-- `08c543dd183` — blocks: `scene ⟨…⟩`, `load scene ⟨…⟩ into ⟨…⟩`, `unload ⟨…⟩`;
+- `08c543dd183` — blocks: `scene ⟨…⟩`, `start scene ⟨…⟩ into ⟨…⟩`, `unload ⟨…⟩`;
   every project scene registered on the world; a Viewport shows the scene its
   property names.
 - `48176fc3fed` — driver: a masked container pair per space inside the

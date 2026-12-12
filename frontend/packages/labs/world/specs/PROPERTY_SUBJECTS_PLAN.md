@@ -67,7 +67,7 @@ actor`, or `subject actor` where the subject is a kind or a property),
     properties (the Health Bar's `subject`);
   - a scene's own code and its placements': the Main Screen's, as above.
 - **The game sets the property.** Nothing does it on its own. The usual
-  place is beside the `load scene` that brings a level in, and `when this
+  place is beside the `start scene` that brings a level in, and `when this
 screen loads` for the first: `set current player to ⟨any Player⟩`.
 
 ## Decisions

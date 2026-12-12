@@ -394,7 +394,7 @@ describe('`⟨…⟩ in this space`', () => {
     const world = new WorldBuilder({id: 'w', name: 'W'}).instantiate();
     world.define('actors/coin', Coin);
     world.define('actors/window', Window);
-    const [held] = world.loadWorldScene({
+    const [held] = world.startScene({
       actors: [{type: 'actors/coin', id: 'held'}],
     });
     const [onScreen, win] = world.loadScreen({
@@ -442,7 +442,7 @@ describe('`⟨…⟩ in this space`', () => {
 
   it('is empty, not the first anyway, when nothing is in this space', () => {
     const {world, win} = build();
-    world.loadWorldScene({actors: []});
+    world.startScene({actors: []});
     const camera = world.viewportSpaceOf(win)!.camera!;
     expect(
       world.withActor(camera, () => [...inThisSpace(world, coins(world))]),

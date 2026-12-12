@@ -114,19 +114,19 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
   // thing (the pause menu is one) and no lesson reaches it. The screen's
   // hat is in every lesson's Main Screen from the start, where its once-only
   // code goes, so none offers it (specs/LESSONS_AS_SCREENS_PLAN.md).
-  // Next and reload are `load scene` with the scene worked out, and the two
+  // Next and reload are `start scene` with the scene worked out, and the two
   // questions ask which scene it is: all written for a starter level's
-  // drawers. The lessons teach `load scene` itself.
+  // drawers. The lessons teach `start scene` itself.
   Scene: [
-    'world_load_next_scene',
-    'world_reload_scene',
+    'world_start_next_scene',
+    'world_restart_scene',
     'world_scene_is',
     'world_is_last_scene',
-    'world_on_scene_loads',
+    'world_on_scene_starts',
     'world_on_scene_unloads',
     'world_on_screen_loads',
     // The World's scene loading, heard from the game's code.
-    'world_on_a_scene_loads',
+    'world_on_a_scene_starts',
   ],
   // Parenting, and the engine's own transform vocabulary. `is created` is on
   // this list, which is worth noticing: it is where an app restores what it

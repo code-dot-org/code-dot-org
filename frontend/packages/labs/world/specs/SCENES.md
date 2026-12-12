@@ -7,7 +7,7 @@ a `scene` beside the `blocks` in its file, edited on the scene canvas
 The argument of §1 — that such an arrangement belongs in the world's file
 and not beside it — is the one the main scene rests on, and is why this is
 kept. What is said here of `.scene` files, of placements, of references
-between them and of `load scene` stands.
+between them and of `start scene` stands.
 
 And the main scene is itself the old shape now. A game's level is
 `scenes/main.scene`, a `.scene` like any other, shown by the Viewport on its Main
@@ -16,7 +16,7 @@ What a world's main scene was, a Main Screen is, and the level moved out of
 it into a file — which is §6's question answered the other way.
 
 A world places actors two ways today. `add actor` places one, with its
-per-instance values set by blocks chained under it; `load scene` places everything
+per-instance values set by blocks chained under it; `start scene` places everything
 a `.scene` file describes, which is where an arrangement of twenty coins belongs
 because twenty `add actor` stacks is not an arrangement, it is a wall of blocks.
 
@@ -32,7 +32,7 @@ them, and the arrangement lives in the world rather than beside it.
 
 ## A scene's EVENTS are proposed to move — PLANNED
 
-What is said below of `.scene` files, placements and `load scene` stands. What is
+What is said below of `.scene` files, placements and `start scene` stands. What is
 changing is where a scene's events are DECLARED: `specs/SCENE_EVENTS_PLAN.md`
 proposes that a world declares them and a scene says which it raises, for the
 reason a scene already places actor kinds it does not declare. A hundred level
@@ -341,7 +341,7 @@ gone. What this section was for is done by there being nothing to do.
 
 ## 6. What happens to `.scene` files
 
-Nothing, for now. `load scene` and `scenes/*.scene` keep working and keep their reason
+Nothing, for now. `start scene` and `scenes/*.scene` keep working and keep their reason
 to exist: an arrangement several worlds load, authored in a file, is a real
 thing — the starter project's `level1.scene` is one.
 

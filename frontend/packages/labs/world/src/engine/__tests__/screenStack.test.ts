@@ -57,7 +57,7 @@ const makeWorld = () => {
   world.define('actors/coin', boxed('coin'));
   world.defineScene('screens/pause', PAUSE);
   world.defineScene('screens/peek', PEEK);
-  world.loadWorldScene(LEVEL);
+  world.startScene(LEVEL);
   world.loadScreen(MAIN);
   return world;
 };

@@ -6,7 +6,7 @@
 // (`rules/viewport`), whose one property is the scene it holds by path. Set
 // that in the scene editor and the engine gives the Viewport a space of its
 // own, loads the scene into it on the first tick, and draws it inside the
-// Viewport's rectangle through a camera of the space's own. `load scene ⟨…⟩
+// Viewport's rectangle through a camera of the space's own. `start scene ⟨…⟩
 // into ⟨this actor⟩` changes what it shows; `unload ⟨this actor⟩` empties it.
 //
 // The face is the window's own backdrop: a dark fill and an edge, drawn

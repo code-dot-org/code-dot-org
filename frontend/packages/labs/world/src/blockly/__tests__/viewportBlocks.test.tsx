@@ -1,5 +1,5 @@
 // The Viewport's blocks and what a world does for them
-// (specs/VIEWPORT_PLAN.md): `scene ⟨…⟩` as a value, `load scene ⟨…⟩ into ⟨…⟩`,
+// (specs/VIEWPORT_PLAN.md): `scene ⟨…⟩` as a value, `start scene ⟨…⟩ into ⟨…⟩`,
 // `unload ⟨…⟩`, every project scene registered on the world, and a placed
 // Viewport showing the scene its property names.
 
@@ -41,12 +41,12 @@ const emit = (
 describe('the blocks', () => {
   it('loads the scene its socket names into the World', () => {
     const scene = emit('world_scene_name', {SCENE: 'scenes/level1'});
-    expect(emit('world_load_scene', {}, {SCENE: scene})).toBe(
-      'world.loadWorldScene("scenes/level1");\n',
+    expect(emit('world_start_scene', {}, {SCENE: scene})).toBe(
+      'world.startScene("scenes/level1");\n',
     );
     // A project with no scenes yet loads nothing rather than an empty path.
     expect(
-      emit('world_load_scene', {}, {SCENE: emit('world_scene_name')}),
+      emit('world_start_scene', {}, {SCENE: emit('world_scene_name')}),
     ).toBe('');
   });
 });
@@ -115,10 +115,10 @@ describe('the Main Screen’s module', () => {
     expect(js).toContain('world.nameScene("scenes/level1", "Level1");');
     // …and loads the World's scene before it places the screen, so a camera
     // the screen aims finds what the level holds (specs/ONE_WORLD_PLAN.md).
-    expect(
-      js.indexOf('world.loadWorldScene("scenes/level1");'),
-    ).toBeGreaterThan(js.indexOf('world.nameScene("scenes/level1"'));
-    expect(js.indexOf('world.loadWorldScene("scenes/level1");')).toBeLessThan(
+    expect(js.indexOf('world.startScene("scenes/level1");')).toBeGreaterThan(
+      js.indexOf('world.nameScene("scenes/level1"'),
+    );
+    expect(js.indexOf('world.startScene("scenes/level1");')).toBeLessThan(
       js.indexOf('world.loadScreen(world.lentScreen('),
     );
     // Before the screen is loaded, so a Viewport on it finds its scene.
@@ -207,7 +207,7 @@ describe('the World’s layers', () => {
     );
     expect(js).toContain('world.defineLayer({"id":"main","order":"view"});');
     expect(js.indexOf('world.defineLayer(')).toBeLessThan(
-      js.indexOf('world.loadWorldScene('),
+      js.indexOf('world.startScene('),
     );
 
     const {world} = await compileProject(layered);

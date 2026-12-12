@@ -923,6 +923,9 @@
 
 /* Stage or code, at the right of the strip over the editor. */
 .starterToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
   margin-left: auto;
 }
 
@@ -1040,4 +1043,10 @@
 .starterNew {
   padding: 0.5rem;
   border-top: var(--lab-border-default);
+}
+
+/* A starter level's stage and its Workspace head, beside the Toolbox. */
+.starterStage {
+  flex: 1;
+  min-width: 0;
 }

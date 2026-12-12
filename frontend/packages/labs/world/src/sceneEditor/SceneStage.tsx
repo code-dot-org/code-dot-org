@@ -55,6 +55,7 @@ import {
   type Divider,
   type Side,
 } from '../engine/core/layout';
+import {DEFAULT_SCENE_COLOR} from '../engine/core/sceneColor';
 import {SCROLLING} from '../engine/rules/scrolling';
 import {STYLED} from '../engine/rules/styled';
 import {VIEWPORT} from '../engine/rules/viewport';
@@ -3278,7 +3279,9 @@ export const SceneStage = ({
   // space) the scene region, grid, its border, the placed actors, and the ghost.
   /** What the scene region is painted with, under its layers' images. */
   const skyColor =
-    scene.backgroundColor ?? world?.header.backgroundColor?.color ?? SCENE_BG;
+    scene.backgroundColor ??
+    world?.header.backgroundColor?.color ??
+    (canDock ? SCENE_BG : DEFAULT_SCENE_COLOR);
   /**
    * Paint the scene onto `canvas` through `view`. DECORATED, it is the
    * stage: the grid, the border, the selection, the marks and the ghosts.

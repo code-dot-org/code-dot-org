@@ -167,7 +167,7 @@ uppercase can add a row; the stock one stays one screen of one alphabet.
 NO AUTOMATIC PLACEMENT. It comes up at the bottom of the standard window and
 holds on to the bottom edge (specs/ANCHORS_PLAN.md), so a taller window puts
 it where a keyboard goes. Whether it is on screen at all is the project's:
-`load scene ⟨scenes/keyboard⟩` when a field is focused, `unload` when it is not.
+`start scene ⟨scenes/keyboard⟩` when a field is focused, `unload` when it is not.
 
 The field does not summon it, and that is the decision the two audiences make
 necessary. An app being shown off on a desktop wants it up whenever a field is

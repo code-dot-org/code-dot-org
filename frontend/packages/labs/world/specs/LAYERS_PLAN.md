@@ -56,7 +56,7 @@ data says as `background`. Everything else here stands for a scene's layers.
   generator, which knows them because the main scene is in the world's file;
   a scene loaded into a VIEWPORT gets them as the space's own, which the
   driver is free to build since a space's containers are its own; and a scene
-  loaded into the root by `load scene` while the game runs does not define
+  loaded into the root by `start scene` while the game runs does not define
   layers at all — its placements' `layer` ids resolve against the world's
   layers, and one that names none lands where the block says, as today.
 - **A layer's id is the document's, its name is the learner's.** Ids are

@@ -73,7 +73,7 @@ beforeAll(async () => {
 
 describe('the project a learner opens', () => {
   it('builds a world with its scene in it', () => {
-    // The guard on every other test here: `load scene` emits its
+    // The guard on every other test here: `start scene` emits its
     // `world.define` lines from a registry, and a registry nobody populated
     // yields a world that builds cleanly with nothing in it.
     const ids = [...project.world.actors].map(one => one.id);

@@ -40,7 +40,7 @@ and every row that names one hits this.
 - **The scene's own size still yields to `set scene size`.** Loading grows the
   root to fit the scene; a `set scene size` row afterwards sets it outright, as
   it did when the order was the other way.
-- **Not changed**: a `.scene` loaded by a `load scene` row is a row, and loads
+- **Not changed**: a `.scene` loaded by a `start scene` row is a row, and loads
   where the row is.
 
 ## Order of work
@@ -72,9 +72,9 @@ and every row that names one hits this.
   Breakout hold their levels there. Every one passed unchanged. The one
   visible difference is the one wanted: the Hero is drawn over the floor.
 - **MAIN_SCENE_PLAN.md had argued the other order**, for a readout over a
-  level: the level from a `load scene` row, the readout on the main scene,
+  level: the level from a `start scene` row, the readout on the main scene,
   drawn last. That case is a Viewport now (the level inside it, the readout
-  beside it), and a `load scene` in a HANDLER still lands on top, since it
+  beside it), and a `start scene` in a HANDLER still lands on top, since it
   runs after everything: Breakout's pause menu is that, and is unchanged.
 - **A test that matches text in a module has to know what else says it.**
   The ordering test looked for `world.pause();` after the load, and found
@@ -87,7 +87,7 @@ and every row that names one hits this.
 
 ## Not built, and known
 
-- A `load scene` ROW under `define world`, in a world that also has a main
+- A `start scene` ROW under `define world`, in a world that also has a main
   scene, now draws over the main scene where it drew under it. No fixture or
   lesson has both. A readout wants a layer in front, or the level in a
   Viewport.

@@ -218,7 +218,7 @@ describe('an anchored placement', () => {
     const world = makeWorld();
     world.setViewSize(20, 10);
 
-    world.loadWorldScene(cornered('bottom right') as never);
+    world.startScene(cornered('bottom right') as never);
 
     expect(placed(world)).toMatchObject({x: 300, y: 300});
   });

@@ -59,10 +59,10 @@ export const ROOT_HOMES: ReadonlyMap<string, ReadonlySet<FileKind>> = new Map([
   // A screen's own code names its placements as well (`the ⟨HealthBar⟩`).
   ['world_placement', new Set<FileKind>(['scene', 'placement', 'screen'])],
   ['world_unload_this_scene', new Set<FileKind>(['scene', 'placement'])],
-  ['world_on_scene_loads', new Set<FileKind>(['scene'])],
+  ['world_on_scene_starts', new Set<FileKind>(['scene'])],
   ['world_on_scene_unloads', new Set<FileKind>(['scene'])],
   ['world_on_screen_loads', new Set<FileKind>(['screen'])],
-  ['world_on_a_scene_loads', new Set<FileKind>(['screen'])],
+  ['world_on_a_scene_starts', new Set<FileKind>(['screen'])],
 ]);
 
 /**

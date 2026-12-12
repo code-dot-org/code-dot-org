@@ -69,7 +69,8 @@ import {asList, isListType} from './lists';
 import {parentingKeys} from './parenting';
 import {phaseIndex} from './phases';
 import {ruleContentHash} from './ruleIds';
-import {WorldSceneLoadsEvent} from './sceneEvents';
+import {DEFAULT_SCENE_COLOR} from './sceneColor';
+import {SceneStartsEvent} from './sceneEvents';
 import {Scheduler} from './Scheduler';
 import {ROOT_SPACE_ID, Space, WORLD_SPACE_ID} from './Space';
 import {SpatialIndex} from './spatialIndex';
@@ -187,7 +188,7 @@ export interface WorldScene {
    * The color behind the scene's placements. Shown as a screen
    * (specs/SCREEN_STACK_PLAN.md), it is that screen's: opaque, it covers the
    * screens under it, which are not drawn; partly clear, they show through.
-   * Loaded into the World (`loadWorldScene`), it is the World's sky, which
+   * Loaded into the World (`startScene`), it is the World's sky, which
    * every Viewport showing the World paints. Absent there, a Viewport shows
    * its own face.
    */
@@ -2387,7 +2388,7 @@ export class World {
    * in hand if there is one (specs/ONE_WORLD_PLAN.md).
    *
    * THE WORLD FROM ANY CODE, the screen's included: `add actor`, `set
-   * background` and `load scene` mean the game. The screen is acted on only
+   * background` and `start scene` mean the game. The screen is acted on only
    * through the calls its own module makes for it (`loadScreen`,
    * `setScreenColor` and the rest), which hold the root while they run.
    */
@@ -2563,17 +2564,17 @@ export class World {
   }
 
   /**
-   * Make the scene after the World's the World — `load the next scene`. The
+   * Make the scene after the World's the World — `start the next scene`. The
    * order is the one the scenes were registered in. After the last there is
    * none, and nothing is loaded; the answer says whether one was.
    */
-  loadNextWorldScene(): boolean {
+  startNextScene(): boolean {
     const at = this.worldScenes.indexOf(this.worldSpace.shown ?? '');
     const next = at < 0 ? undefined : this.worldScenes[at + 1];
     if (next === undefined) {
       return false;
     }
-    this.loadWorldScene(next);
+    this.startScene(next);
     return true;
   }
 
@@ -2589,15 +2590,15 @@ export class World {
   }
 
   /**
-   * Load the World's scene again, as it was placed — `reload the current scene`.
+   * Load the World's scene again, as it was placed — `restart the current scene`.
    * A World given its scene by value, not by id, has none to load again.
    */
-  reloadWorldScene(): boolean {
+  restartScene(): boolean {
     const shown = this.worldSpace.shown;
     if (shown === undefined) {
       return false;
     }
-    this.loadWorldScene(shown);
+    this.startScene(shown);
     return true;
   }
 
@@ -2643,7 +2644,7 @@ export class World {
    * over at the scene's size, and each Viewport's camera at the middle of its
    * window.
    */
-  loadWorldScene(scene: WorldScene | string, layer?: string): Actor[] {
+  startScene(scene: WorldScene | string, layer?: string): Actor[] {
     const path =
       typeof scene === 'string' ? this.sceneKeyFor(scene) : undefined;
     const world = this.worldSpace;
@@ -2667,13 +2668,15 @@ export class World {
     world.clearColor =
       held?.backgroundColor !== undefined
         ? rgba(held.backgroundColor)
-        : undefined;
+        : held
+          ? rgba(DEFAULT_SCENE_COLOR)
+          : undefined;
     if (!held) {
       return [];
     }
     const added = this.loadInto(world, held, layer);
     if (path !== undefined) {
-      this.emitToWorld(WorldSceneLoadsEvent, path);
+      this.emitToWorld(SceneStartsEvent, path);
     }
     // A scene that says no size leaves the World one window big rather than
     // nowhere.
@@ -3263,7 +3266,7 @@ export class World {
     // From code in the World, the World's scene is replaced: a level change,
     // a restart and the overworld are all this (specs/ONE_WORLD_PLAN.md).
     if (this.here().space === this.worldSpace) {
-      return this.loadWorldScene(scene, layer);
+      return this.startScene(scene, layer);
     }
     return this.placeOnScreen(scene, layer, false);
   }
@@ -3300,7 +3303,7 @@ export class World {
     );
     // The World is at least as big as the first window onto it, measured
     // now that the screen's layout has sized it, as a scene loaded after the
-    // Viewport would be (`loadWorldScene`).
+    // Viewport would be (`startScene`).
     if (held.length) {
       const floor = this.worldFloor();
       this.worldSpace.bounds = this.worldSpace.loads.length
@@ -5092,7 +5095,7 @@ export class World {
 
   /**
    * Take a Viewport's sky away, so it shows its own face again: what a scene
-   * with no color of its own leaves (`loadWorldScene`). The screen always has
+   * with no color of its own leaves (`startScene`). The screen always has
    * a color, so there this does nothing.
    */
   clearBackgroundColor(): this {

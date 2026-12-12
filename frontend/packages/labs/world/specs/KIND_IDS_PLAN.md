@@ -76,9 +76,9 @@ random id holds a letter, the two never collide.
 ## Scope
 
 Actors first. Scenes, screens and effects are referred to by path in the same
-way (the World's starting scene, `load scene`, `show screen`, `add effect`) and
+way (the World's starting scene, `start scene`, `show screen`, `add effect`) and
 take the same change after it, which also settles what a name such as
-`load scene "Level Two"` matches. Sprites and sounds are named by file name;
+`start scene "Level Two"` matches. Sprites and sounds are named by file name;
 whether they follow is not decided. Rules are named by their declared name
 and have their own rename (`blockly/renameRule`); they are out of scope.
 
@@ -157,7 +157,7 @@ OPEN:
 ## Scenes and screens, and names in the manifest (BUILT)
 
 A scene and a screen are named by id as an actor is: the World's starting scene,
-`load scene`, `show screen`, a Viewport's scene. `load scene` shows a dropdown of
+`start scene`, `show screen`, a Viewport's scene. `start scene` shows a dropdown of
 the scenes by name whose value is the id. A string block in its place is a
 name: the game finds the scene called that and loads it by its id, and stops
 with an error naming the scenes there are when none is called that
@@ -191,7 +191,7 @@ load and on save drops a key the schema does not list.
 - **Scenes and screens by id.** The scene and screen registries are keyed by
   id, and their dropdowns are labeled by name (`projectPlaceNames`,
   `placeName`). The world module registers each with its name,
-  `world.defineScene(id, scene, "Level Two")`; `show screen`, `load scene` and
+  `world.defineScene(id, scene, "Level Two")`; `show screen`, `start scene` and
   the World's starting scene hold the id. `World.sceneKeyFor` finds a scene by
   id, then by name, then by the last part of its key.
 - **Path to id.** `referByIds` covers scenes and screens, leaving a screen's

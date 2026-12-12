@@ -1191,9 +1191,9 @@ export const TILES: readonly Tile[] = [
       {kind: 'editor', id: 'scene'},
       // …and the same arrangement in a FILE, which is what a level shared
       // between games is. The lesson's own is `main.scene`, which is what it
-      // opens on (specs/LESSONS_AS_SCREENS_PLAN.md). `load scene` makes one the
+      // opens on (specs/LESSONS_AS_SCREENS_PLAN.md). `start scene` makes one the
       // World's (specs/ONE_WORLD_PLAN.md).
-      {kind: 'block', type: 'world_load_scene'},
+      {kind: 'block', type: 'world_start_scene'},
       // How big the level is, which is an idea about a world BIGGER than the
       // view (`place/camera`). Read here; said by the scene editor's Width and
       // Height, which is where it is set.
@@ -3035,10 +3035,10 @@ export const TILES: readonly Tile[] = [
     teaches: 'More than one scene, and what should survive going between them.',
     task: 'Two rooms in two files, and a door that does nothing.',
     requires: ['adventure/world'],
-    // NOT a Scenes rule, which is what this tile asked for while `load scene`
+    // NOT a Scenes rule, which is what this tile asked for while `start scene`
     // was a thing only a world being BUILT could do. A room is a scene, the
     // World holds one at a time, and the screen is a window onto it: the
-    // Viewport, a stock actor on the Main Screen. A door is `load scene`,
+    // Viewport, a stock actor on the Main Screen. A door is `start scene`,
     // which replaces the World's scene (specs/ONE_WORLD_PLAN.md) and which
     // `place/scene` has already given.
     //

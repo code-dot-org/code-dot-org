@@ -363,7 +363,7 @@ function generateLoad(
     rootTypes,
   );
   // The kinds the scene places, each imported and defined so `loadScene` can
-  // make them — what the `load scene` block does for a `.scene` from the
+  // make them — what the `start scene` block does for a `.scene` from the
   // registry, done here from the scene itself.
   const kinds = [
     ...new Set(source.actors.flatMap(a => (a.type ? [a.type] : []))),
@@ -666,7 +666,7 @@ function generateMainScreen(
     mainScene:
       screenSize(scene) +
       (typeof data.worldScene === 'string' && data.worldScene
-        ? `world.loadWorldScene(${str(data.worldScene)});\n`
+        ? `world.startScene(${str(data.worldScene)});\n`
         : '') +
       (load?.code ?? ''),
   });

@@ -93,7 +93,7 @@ export async function compileProject(
   files: Record<string, string>,
 ): Promise<CompiledProject> {
   // The registries the generator reads besides each file. Without them a
-  // `load scene` block emits no `world.define` lines at all, and the world
+  // `start scene` block emits no `world.define` lines at all, and the world
   // builds with nothing in it — silently, since an empty scene is legal.
   refreshProjectDropdowns(files, [], {}, []);
 

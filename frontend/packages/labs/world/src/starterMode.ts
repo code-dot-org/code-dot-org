@@ -74,7 +74,7 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_on_Health_RunsOutOfHealthEvent',
       'world_on_Space_CreatedEvent',
       // Where a scene starts: each scene the World loads, the first included.
-      'world_on_a_scene_loads',
+      'world_on_a_scene_starts',
       'world_on_Goals_TheGameIsWonEvent',
       'world_on_Goals_TheGameIsLostEvent',
     ],
@@ -106,9 +106,9 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_do_Goals_WinTheGameAction',
       'world_do_Goals_LoseTheGameAction',
       'world_do_Goals_StartAgainAction',
-      'world_load_next_scene',
-      'world_load_scene',
-      'world_reload_scene',
+      'world_start_next_scene',
+      'world_start_scene',
+      'world_restart_scene',
     ],
   },
   {

@@ -26,7 +26,7 @@ compiles anything.
   still rebundles.
 - **Loading is synchronous.** `World.loadScene(scene)` and
   `World.showScreen(key)` return the actors they placed, and the code after
-  `load scene` reads them on the same tick.
+  `start scene` reads them on the same tick.
 - **A scene can have code.** A `.scene` is placements plus, sometimes, a
   workspace of its own, its effects, and on a placement blocks, a camera or
   effects; all of it generates the module's `sceneData.script`
@@ -86,11 +86,11 @@ What this says:
    is compiled as now; its placements travel with the scenes. Screens are few
    and their code is what costs.
 4. **Loading stays synchronous.** Every scene is in the sandbox before the
-   first frame, so `load scene` finds one at once. What is saved is the
+   first frame, so `start scene` finds one at once. What is saved is the
    compile, not the transfer: the data was already in the one sources file.
 5. **Later, and not here: true laziness.** Once Codebridge can store a file
    apart from `main.json`, the host can send a scene on first load, and
-   `load scene` becomes a wait. That changes what a block after it may assume,
+   `start scene` becomes a wait. That changes what a block after it may assume,
    and needs its own plan.
 
 ## Steps

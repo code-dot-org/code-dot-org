@@ -269,7 +269,7 @@ rival: a second answer is a learner changing their mind. Whatever else the
 camera elects is left as it was.
 
 It used to write a `define camera ⟨Follow Camera⟩` and a `look through camera`
-at the end of the world, after `load scene`, because `any ⟨Player⟩` is read where
+at the end of the world, after `start scene`, because `any ⟨Player⟩` is read where
 the camera is declared and one declared earlier sits still for the whole game.
 A stored camera is declared after the screen's rows whatever they hold, so that
 ordering is no longer something to get right.

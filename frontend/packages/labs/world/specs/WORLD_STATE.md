@@ -32,7 +32,7 @@ variable is gone at the end of the tick that made it.
 ## The construct
 
 **`define property` in a `.world` file**, chained under `define world` where
-`use rule` and `load scene` already sit:
+`use rule` and `start scene` already sit:
 
 ```
 define world named ⟨Tapper⟩ with ⟨6 rules⟩

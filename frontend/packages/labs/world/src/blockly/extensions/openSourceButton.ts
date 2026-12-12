@@ -55,7 +55,7 @@ const OPEN = '';
  * `use rule` holds a rule's NAME, which the registry resolves to the module the
  * rule currently lives in — or, for a hand-written `.js` rule, the module path
  * itself, since a `.js` rule declares no name to be looked up by. `use trait`
- * holds `<RuleName>#<Export>`, which resolves the same way. `load scene` holds
+ * holds `<RuleName>#<Export>`, which resolves the same way. `start scene` holds
  * the path itself.
  */
 export function moduleNamedBy(block: Block): string | undefined {

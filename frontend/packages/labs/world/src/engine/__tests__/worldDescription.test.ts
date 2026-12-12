@@ -132,7 +132,7 @@ describe('when a declaration is too late', () => {
 
 describe('reading the world from its own description', () => {
   it('gives no actors before any are placed', () => {
-    // `first actor of type ⟨Player⟩` above `load scene`. Empty is the truth, not
+    // `first actor of type ⟨Player⟩` above `start scene`. Empty is the truth, not
     // an error: at that point in the program there are none.
     expect([...builder().actors]).toEqual([]);
   });

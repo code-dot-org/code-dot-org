@@ -14,7 +14,7 @@ before building, each commit as it lands, and what was decided or learned.
 - **The main scene, in the world's file.** A `.world` gains a `scene` beside its
   `blocks`: the same shape a `.scene` holds — size, tile, placements each with
   an optional workspace. The generator compiles it into the world module and
-  loaded it after the world's own rows, so it drew over whatever `load scene`
+  loaded it after the world's own rows, so it drew over whatever `start scene`
   rows placed. (Since reversed: it loads BEFORE the rows, so a row can name
   a placement — specs/SCENE_BEFORE_ROWS_PLAN.md.) A world with no `scene`, or
   an empty one, compiles as it did.
@@ -45,7 +45,7 @@ before building, each commit as it lands, and what was decided or learned.
 - **The main scene loads after the world's rows.** (REVERSED since, for the
   reason this paragraph did not weigh: a row could not name a placement.
   specs/SCENE_BEFORE_ROWS_PLAN.md.) `use rule` must precede any
-  load, and the rows chained under `define world` may hold `load scene`s of
+  load, and the rows chained under `define world` may hold `start scene`s of
   their own; the main scene's load is emitted after the whole root chain, so
   rules are in force and the main scene draws over a loaded level, which is
   what a readout over a level wants. Its script binds `placed` and `scene` as
@@ -87,7 +87,7 @@ before building, each commit as it lands, and what was decided or learned.
 
 ## Learned while building
 
-- **A world with a main scene and no `load scene` row is a world the starter
+- **A world with a main scene and no `start scene` row is a world the starter
   project is not yet.** The mechanics work on any world; the starter still
   loads `scenes/level1`. Moving its level into the main scene is content, and
   the fixtures test pins the files a starter holds, so it is a change of

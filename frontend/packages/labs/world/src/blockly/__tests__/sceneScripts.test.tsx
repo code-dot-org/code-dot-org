@@ -192,7 +192,7 @@ describe('assembleSceneModule', () => {
       {type: 'scene', actors: []},
       [
         {type: 'world_scene', code: ''},
-        {type: 'world_on_scene_loads', code: '(() => {\n})();\n'},
+        {type: 'world_on_scene_starts', code: '(() => {\n})();\n'},
       ],
       [{id: 'a', blocks: [{type: 'x', code: 'actor.on();\n'}]}],
     );

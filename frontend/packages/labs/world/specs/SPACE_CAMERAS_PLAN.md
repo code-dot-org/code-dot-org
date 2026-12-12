@@ -367,7 +367,7 @@ for ⟨actor⟩`, a socket.**
      (`scene.cameras`, with `scene.startingCamera` saying which one it starts
      through), and the strip lists the main camera first, then those, and
      adds, removes and renames them. The compiler declares them as `define
-camera` rows at the end of `define world`, after any `load scene` has
+camera` rows at the end of `define world`, after any `start scene` has
      placed what they follow, and a `look through camera` after them — rows
      that exist only while the world is compiled (`blockly/placementCameras`).
      The world's code may still look through one: the `look through camera`

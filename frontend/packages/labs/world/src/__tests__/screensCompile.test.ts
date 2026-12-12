@@ -30,7 +30,7 @@ const SETTINGS = {
       languageVersion: 0,
       blocks: [
         {
-          type: 'world_on_scene_loads',
+          type: 'world_on_scene_starts',
           x: 20,
           y: 20,
           next: {

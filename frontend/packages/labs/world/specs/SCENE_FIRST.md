@@ -27,9 +27,9 @@ dialogs that appear over it and the levels that are loaded into it.
 
 A project opens on `worlds/main.world`, pinned when there is nothing to browse
 (`layout/WorldLayout`). That file is a block stack: `define world`, then
-`load scene ⟨level1⟩`, then a few `set` rows, then hats about KINDS — `when
+`start scene ⟨level1⟩`, then a few `set` rows, then hats about KINDS — `when
 ⟨any Coin⟩ is collected`. The arrangement itself is a `.scene`, a document with
-no behavior, opened from the Scenes menu or from the `load scene` block's field.
+no behavior, opened from the Scenes menu or from the `start scene` block's field.
 
 Behavior has three homes and none of them is a place:
 
@@ -45,7 +45,7 @@ every scene in the project, which fixed the two files and introduced a worse
 thing: a Player in level one and a Player in level two are the same name, and a
 hat about one is about both.
 
-Levels are `clear world` then `load scene`, in a handler, which empties the
+Levels are `clear world` then `start scene`, in a handler, which empties the
 score readout and the pause menu along with the bricks. Menus are scenes loaded
 on top, with an actor that presumes the buttons its scene places.
 
@@ -231,7 +231,7 @@ and hats on `this scene`: `loads` and `unloads`. Most scenes never open it.
 
 The WORLD'S workspace is today's world file less what moved into the
 properties window and the scene: world events, kind hats, `define property`,
-`use rule` where a project still says it, and `load scene … into ⟨viewport⟩`.
+`use rule` where a project still says it, and `start scene … into ⟨viewport⟩`.
 
 A fourth file kind, `scene`, beside `actor`, `world` and `rule`
 (`blockly/fileKind`), and within it the instance workspaces, which are
@@ -342,7 +342,7 @@ opens the scene in its own tab. It has a camera, with the pose properties
 VIEWPORT.md gives a camera, and a default that shows the scene's top-left at
 1:1, which is what the implicit camera does today.
 
-`load scene ⟨level2⟩ into ⟨the Game⟩` replaces what a Viewport holds; `unload
+`start scene ⟨level2⟩ into ⟨the Game⟩` replaces what a Viewport holds; `unload
 ⟨the Game⟩` empties it. The same Viewport shows `title.scene`, then `level1`,
 then `level2`, and what is outside it stays. `clear world` goes.
 
@@ -439,7 +439,7 @@ draw. A scene's layers take effect in two places and not in a third. The MAIN
 scene's are declared into the world by the world's module, since the world's
 layer list is fixed when it is built and the generator can read the main
 scene. A scene loaded into a VIEWPORT brings them as the space's own. A scene
-loaded into the root by `load scene` while the game runs cannot add any; its
+loaded into the root by `start scene` while the game runs cannot add any; its
 placements' layers resolve against the world's, and one that names none is
 on the layer the block says.
 
@@ -619,8 +619,8 @@ What scene-first does better:
   file. `World.named`, `World.actorsNamed`, `ActorBuilder.named` and the
   placement-name registry go.
 - `Viewport` joins the stock actors, with the scene it holds as its property.
-  BUILT. `scene ⟨…⟩`, `load scene ⟨…⟩ into ⟨viewport⟩` and `unload ⟨viewport⟩`
-  join the world's blocks; `load scene` alone keeps meaning the main scene's own
+  BUILT. `scene ⟨…⟩`, `start scene ⟨…⟩ into ⟨viewport⟩` and `unload ⟨viewport⟩`
+  join the world's blocks; `start scene` alone keeps meaning the main scene's own
   space, which is what a dialog wants. A scene's `camera.follows` is read when
   it is loaded into a Viewport, and set in the scene's inspector with nothing
   selected. `clear world` is deleted. Mirroring is not yet; the world's

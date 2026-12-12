@@ -316,7 +316,7 @@ is DRAWN, which is what `is data` bought.
 **One thing the rewrite found**, and the reshape then settled. `world.define`
 was only emitted for kinds a SCENE places, so bringing records back got nothing
 on a fresh world while saving worked perfectly. With a kind on the block that
-could be answered at the call site, as `load scene` answers it; with no kind on
+could be answered at the call site, as `start scene` answers it; with no kind on
 the block there is nothing to answer it WITH, because the path comes out of a
 browser and no import could have followed it.
 

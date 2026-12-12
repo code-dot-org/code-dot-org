@@ -367,7 +367,7 @@ socket on a _value_ block is the exception: it fails at LOAD with "An error
 occurred while loading the lab", and the reason is only in the page console.
 
 **A world that arranges its own actors has no size unless it says so.**
-`load scene` learns the bounds from the document; a `create in scene` world has no
+`start scene` learns the bounds from the document; a `create in scene` world has no
 document, so it stays one screen, and `Camera Confined` then clamps the view to
 the single place it fits — a camera that looks correctly wired and never moves,
 with nothing in any console. Add `set size of scene to x N y M tiles`

@@ -190,7 +190,7 @@ describe('a placement pointing at a kind', () => {
   // An actor-typed property holds what it points at as a list of one.
   it('is the first of it, when there is one already', () => {
     const made = world();
-    made.loadWorldScene(level);
+    made.startScene(level);
     made.loadScreen(hud);
     expect(named(made, 'bar').get(Subject)).toEqual([named(made, 'Hero')]);
   });
@@ -200,7 +200,7 @@ describe('a placement pointing at a kind', () => {
     made.loadScreen(hud);
     expect(named(made, 'bar').get(Subject)).toEqual([]);
 
-    made.loadWorldScene(level);
+    made.startScene(level);
     made.tick(1 / 60);
 
     expect(named(made, 'bar').get(Subject)).toEqual([named(made, 'Hero')]);

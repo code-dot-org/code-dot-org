@@ -55,7 +55,9 @@ import {
 import {placementKey} from '../blockly/scenePlacements';
 import {parseScreenData} from '../blockly/screenData';
 import {setRevealer} from '../callouts/reveal';
+import {GeneratedCodeView} from '../debug/GeneratedCodeView';
 import {JavaScriptButton} from '../debug/JavaScriptButton';
+import {ShowCodeContext} from '../debug/showCode';
 import {VIEWPORT_TILES} from '../engine/core/viewport';
 import {requestFileAct} from '../files/fileActs';
 import {fileLabel} from '../files/fileLabel';
@@ -985,6 +987,8 @@ export const SceneEditor = ({
     blockId: string;
   } | null>(null);
   const [starterCode, setStarterCode] = useState(false);
+  /** Whether a starter level's code shows the JavaScript it becomes. */
+  const [starterJs, setStarterJs] = useState(false);
   // How big the next thing put down on a starter level's stage is.
   const [placeSize, setPlaceSize] = useState<StarterSize>('medium');
   const pickOn = document.scriptKind === 'screen' ? 'screen' : 'scene';
@@ -1035,10 +1039,14 @@ export const SceneEditor = ({
   // shown from whichever scene is on the stage.
   const codeToggle = starter && showsCode(starterTier) && (
     <div className={styles.starterToggle}>
+      {starterCode && <JavaScriptButton />}
       <SegmentedButtons
         size="s"
         selectedButtonValue={starterCode ? 'code' : 'stage'}
-        onChange={value => setStarterCode(value === 'code')}
+        onChange={value => {
+          setStarterCode(value === 'code');
+          setStarterJs(false);
+        }}
         buttons={[
           {label: 'Scene', value: 'stage'},
           {label: 'Code', value: 'code'},
@@ -1059,26 +1067,49 @@ export const SceneEditor = ({
   );
   if (starterCode && codeToggle) {
     const game = screenHeld(files[mainScreenPath]);
+    const gameId = fileIdAt(currentSources.source, mainScreenPath);
+    // The JavaScript of the game's code, in the same panel: its own switch,
+    // since the lab's would show the scene this editor has open.
+    const showingJs = {
+      showing: starterJs,
+      show: () => setStarterJs(true),
+      hide: () => setStarterJs(false),
+    };
+    if (starterJs && gameId) {
+      return (
+        <ShowCodeContext.Provider value={showingJs}>
+          <div className={styles.editor}>
+            {starterPanel(null, <GeneratedCodeView fileId={gameId} />)}
+          </div>
+        </ShowCodeContext.Provider>
+      );
+    }
     return (
-      <div className={styles.editor}>
-        <PlacementScriptEditor
-          key="game"
-          memoryKey="starter#game"
-          title="The game"
-          frame={starterPanel}
-          kind="screen"
-          sceneModule={MAIN_SCREEN_PATH}
-          placements={(game.actors ?? []).map(actor => actor.id)}
-          contents={game.blocks}
-          onChange={next =>
-            writeMainScreen(contents =>
-              JSON.stringify({...screenHeld(contents), blocks: next}, null, 2),
-            )
-          }
-          drawers={STARTER_BLOCKS}
-          isReadOnly={isReadOnly}
-        />
-      </div>
+      <ShowCodeContext.Provider value={showingJs}>
+        <div className={styles.editor}>
+          <PlacementScriptEditor
+            key="game"
+            memoryKey="starter#game"
+            title="The game"
+            frame={starterPanel}
+            kind="screen"
+            sceneModule={MAIN_SCREEN_PATH}
+            placements={(game.actors ?? []).map(actor => actor.id)}
+            contents={game.blocks}
+            onChange={next =>
+              writeMainScreen(contents =>
+                JSON.stringify(
+                  {...screenHeld(contents), blocks: next},
+                  null,
+                  2,
+                ),
+              )
+            }
+            drawers={STARTER_BLOCKS}
+            isReadOnly={isReadOnly}
+          />
+        </div>
+      </ShowCodeContext.Provider>
     );
   }
   if (script && (script.kind === 'scene' || scripted)) {
@@ -1490,6 +1521,22 @@ export const SceneEditor = ({
         </div>
       </div>
     );
+  // A starter level's stage under the Workspace head, beside the column's
+  // Toolbox head: two sections of one row, as the lab's panels are.
+  const starterStageHead = (element: ReactNode) =>
+    starter ? (
+      <PanelContainer
+        id="starter-workspace"
+        className={styles.starterStage}
+        headerContent="Workspace"
+        leftHeaderContent={historyButtons(true)}
+        rightHeaderContent={codeToggle}
+      >
+        {element}
+      </PanelContainer>
+    ) : (
+      element
+    );
   const stage = (
     <div className={styles.editor}>
       {!starter && (
@@ -1670,103 +1717,105 @@ export const SceneEditor = ({
             </div>
           </PanelContainer>
         </div>
-        <SceneStage
-          placeScale={starter ? STARTER_SIZES[placeSize] : 1}
-          propertiesSlot={propertiesSlot}
-          page={shownPage}
-          onSelection={onSelection}
-          letGoAsked={letGoAsked}
-          facet={facet}
-          onShowProperties={choosePage}
-          onShowToolbox={letGo}
-          screenName={screenName}
-          incoming={incoming}
-          onPicture={isReadOnly ? undefined : keepPicture}
-          doc={scene}
-          onDocChange={commit}
-          onDocPreview={setLiveScene}
-          placing={selected}
-          focusAsked={stageFocus}
-          onPutDown={() => {
-            if (selected) {
-              setTileFocus({path: selected});
-            }
-            setSelected(null);
-          }}
-          onBackToTile={
-            takenByKey && selected
-              ? () => {
-                  setTileFocus({path: selected});
-                  setTakenByKey(false);
-                }
-              : undefined
-          }
-          thumbnails={thumbnails}
-          pictures={shown.pictures}
-          schemas={shownSchemas}
-          themeOptions={themeOptions}
-          pictureChoices={pictureChoices}
-          sizes={shown.sizes}
-          placementSizes={shown.placementSizes}
-          scales={scales}
-          isReadOnly={isReadOnly}
-          visible={visible}
-          onUndo={undoEdit}
-          onRedo={redoEdit}
-          // A Screen's placements dock; a level's do not
-          // (specs/DOCKING_PLAN.md).
-          canDock={(filePath(currentSources.source, fileId) ?? '').endsWith(
-            '.screen',
-          )}
-          pickPlacement={
-            pickFor
-              ? {
-                  on: pickOn,
-                  onPick: id => backToCode(id),
-                  onCancel: () => backToCode(),
-                }
-              : undefined
-          }
-          onEditScript={
-            starter
-              ? undefined
-              : id => {
-                  setScript(
-                    id !== undefined
-                      ? {kind: 'placement', id}
-                      : {kind: 'scene'},
-                  );
-                }
-          }
-          starter={starter}
-          withheld={withheld}
-          appBuilder={appBuilder}
-          eventsFor={eventsFor}
-          kinds={kinds}
-          onEnhanceKind={enhanceKind}
-          onOpenKind={openKind}
-          sceneScriptLabel={
-            document.scriptKind === 'screen' ? 'Screen code' : 'Scene code'
-          }
-          sceneTitle={document.scriptKind === 'screen' ? 'Screen' : 'Scene'}
-          screenCode={isMainScreen}
-          world={worldInspector}
-          cameraChoices={cameraChoices}
-          heldScenes={heldScenes}
-          worldLayers={worldLayers}
-          onWorldLayers={
-            hasMainScreen && !isReadOnly ? writeWorldLayers : undefined
-          }
-          onRemoveLayer={id =>
-            void requestLayerRemove(id).then(removed => {
-              if (removed && page === `layer:${id}`) {
-                setPage('scene');
+        {starterStageHead(
+          <SceneStage
+            placeScale={starter ? STARTER_SIZES[placeSize] : 1}
+            propertiesSlot={propertiesSlot}
+            page={shownPage}
+            onSelection={onSelection}
+            letGoAsked={letGoAsked}
+            facet={facet}
+            onShowProperties={choosePage}
+            onShowToolbox={letGo}
+            screenName={screenName}
+            incoming={incoming}
+            onPicture={isReadOnly ? undefined : keepPicture}
+            doc={scene}
+            onDocChange={commit}
+            onDocPreview={setLiveScene}
+            placing={selected}
+            focusAsked={stageFocus}
+            onPutDown={() => {
+              if (selected) {
+                setTileFocus({path: selected});
               }
-            })
-          }
-          backgroundChoices={backgroundChoices}
-          backgroundImages={images}
-        />
+              setSelected(null);
+            }}
+            onBackToTile={
+              takenByKey && selected
+                ? () => {
+                    setTileFocus({path: selected});
+                    setTakenByKey(false);
+                  }
+                : undefined
+            }
+            thumbnails={thumbnails}
+            pictures={shown.pictures}
+            schemas={shownSchemas}
+            themeOptions={themeOptions}
+            pictureChoices={pictureChoices}
+            sizes={shown.sizes}
+            placementSizes={shown.placementSizes}
+            scales={scales}
+            isReadOnly={isReadOnly}
+            visible={visible}
+            onUndo={undoEdit}
+            onRedo={redoEdit}
+            // A Screen's placements dock; a level's do not
+            // (specs/DOCKING_PLAN.md).
+            canDock={(filePath(currentSources.source, fileId) ?? '').endsWith(
+              '.screen',
+            )}
+            pickPlacement={
+              pickFor
+                ? {
+                    on: pickOn,
+                    onPick: id => backToCode(id),
+                    onCancel: () => backToCode(),
+                  }
+                : undefined
+            }
+            onEditScript={
+              starter
+                ? undefined
+                : id => {
+                    setScript(
+                      id !== undefined
+                        ? {kind: 'placement', id}
+                        : {kind: 'scene'},
+                    );
+                  }
+            }
+            starter={starter}
+            withheld={withheld}
+            appBuilder={appBuilder}
+            eventsFor={eventsFor}
+            kinds={kinds}
+            onEnhanceKind={enhanceKind}
+            onOpenKind={openKind}
+            sceneScriptLabel={
+              document.scriptKind === 'screen' ? 'Screen code' : 'Scene code'
+            }
+            sceneTitle={document.scriptKind === 'screen' ? 'Screen' : 'Scene'}
+            screenCode={isMainScreen}
+            world={worldInspector}
+            cameraChoices={cameraChoices}
+            heldScenes={heldScenes}
+            worldLayers={worldLayers}
+            onWorldLayers={
+              hasMainScreen && !isReadOnly ? writeWorldLayers : undefined
+            }
+            onRemoveLayer={id =>
+              void requestLayerRemove(id).then(removed => {
+                if (removed && page === `layer:${id}`) {
+                  setPage('scene');
+                }
+              })
+            }
+            backgroundChoices={backgroundChoices}
+            backgroundImages={images}
+          />,
+        )}
       </div>
       {starter && (
         <SceneStrip
@@ -1781,7 +1830,7 @@ export const SceneEditor = ({
       )}
     </div>
   );
-  return starter ? starterPanel(historyButtons(true), stage) : stage;
+  return stage;
 };
 
 export default SceneEditor;

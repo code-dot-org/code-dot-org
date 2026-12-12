@@ -32,15 +32,15 @@ step 3 left it without, and says why the fifth stays.
 - **Breakout's level moves into a Viewport, and `clear world` is deleted.**
   Breakout is the one fixture that clears the world, to start a level over
   under a pause menu. With the level in a Viewport, starting over is
-  `load scene ⟨level⟩ into ⟨…⟩` and the menu is untouched. It is also the first
+  `start scene ⟨level⟩ into ⟨…⟩` and the menu is untouched. It is also the first
   real game run inside a space, which is worth having under test. The
   block's one other user is the lesson `adventure/rooms`, whose door was
-  `clear world` then `load scene`: its rooms move into a Viewport too, and
+  `clear world` then `start scene`: its rooms move into a Viewport too, and
   the door is one block. The engine's `clearActors`, which only the block
   called, goes with it.
 - **The starter project's level is its main scene.** A new project opens on
   the scene editor; it should open on its level, not on an empty canvas with a
-  `load scene` row behind it.
+  `start scene` row behind it.
 
 ## What is deliberately not done
 
@@ -104,7 +104,7 @@ step 3 left it without, and says why the fifth stays.
      what follows, after the space. A layer's container is seen by every
      band camera and each child by one (`cameraFilter`, which a Phaser 4
      container does consult per child).
-  2. _The property fought the block._ `load scene ⟨room2⟩ into ⟨…⟩` recorded
+  2. _The property fought the block._ `start scene ⟨room2⟩ into ⟨…⟩` recorded
      what the space shows and left the Viewport's `scene` property naming
      room one; the next tick saw a Viewport not showing what its property
      names and loaded room one back. A load by path now writes the

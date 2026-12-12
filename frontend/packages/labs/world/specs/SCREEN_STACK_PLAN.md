@@ -94,7 +94,7 @@ There are no migrations (specs/RETIREMENTS_PLAN.md).
 
 - The `Screens` stock rule, its demo, and the tile and lessons that grant
   it.
-- `load the scene named ⟨…⟩` and `unload the newest scene`. `load scene` takes a
+- `load the scene named ⟨…⟩` and `unload the newest scene`. `start scene` takes a
   path worked out in code.
 - `WorldScene.modal`, `SceneLoad.modal`, and `canReach`'s walk over modal loads.
 - The pause menu and the stock dialogs as scenes; they come back as screens.
@@ -280,12 +280,12 @@ scene`. The `Screens` rule has a demo.
   handler, and the Scene drawer offers `show screen ⟨Pause Menu⟩` and
   `go back`.
 
-- **`load scene` is a plain dropdown of the project's scenes**, as `show
+- **`start scene` is a plain dropdown of the project's scenes**, as `show
 screen` is, and `scene ⟨…⟩` is gone. Nothing worked a path out in code, so
   the socket only ever held that one block. Level select is deferred with
   it; see below. Five lessons' instructions still sent the learner to
   `in the scene ⟨Game⟩ shows`, gone since the one-World plan's step 5, and
-  one to `load scene ⟨scene scenes/room2⟩`; they are corrected.
+  one to `start scene ⟨scene scenes/room2⟩`; they are corrected.
 
 - **Step 8 marked what this replaces**: SCREENS_PLAN.md and
   MODALITY_PLAN.md as superseded, WORLD_AS_DATA_PLAN.md in the part about
@@ -300,7 +300,7 @@ screen` is, and `scene ⟨…⟩` is gone. Nothing worked a path out in code, so
   setting. The on-screen keyboard is the first thing that needs it.
 - **Transitions.** A screen appears and is there.
 - **Level select.** A screen raising `level chosen ⟨path⟩` for the Main
-  Screen to load. BUILT on the loading side: `load scene` takes a string
+  Screen to load. BUILT on the loading side: `start scene` takes a string
   socket whose default is a dropdown of the project's scenes, and finds a
   scene by id or name (`World.sceneKeyFor`); see LAYER_DEPTH_PLAN.md,
   "Names as values". The screen raising the event is not built.

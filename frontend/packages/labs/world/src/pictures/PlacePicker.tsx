@@ -1,4 +1,4 @@
-// The Scenes or Screens picker a `load scene` or `show screen` field opens
+// The Scenes or Screens picker a `start scene` or `show screen` field opens
 // (`blockly/fields/placeField`), answered once for the whole lab, so a
 // field in any editor gets it. New makes a place and chooses it unopened; a
 // screen may also be imported from the shelf.

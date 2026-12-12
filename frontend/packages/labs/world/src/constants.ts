@@ -336,7 +336,7 @@ const STARTER_HUD = {
 
 /**
  * The Main Screen's own code: the health bar follows the Player, from the
- * moment it is made, which is again after each `load scene`.
+ * moment it is made, which is again after each `start scene`.
  */
 const MAIN_SCREEN_CODE = {
   blocks: {

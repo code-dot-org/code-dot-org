@@ -13,6 +13,7 @@ import SegmentedButtons from '@code-dot-org/component-library/segmentedButtons';
 import {requestAppearanceImport} from '../appearance/appearanceImport';
 import {label} from '../blockly/label';
 import {ColorSwatch} from '../colorPicker/ColorField';
+import {DEFAULT_SCENE_COLOR} from '../engine/core/sceneColor';
 
 import styles from './sceneEditor.module.css';
 import type {SceneSlotDoc} from './sceneModel';
@@ -77,7 +78,7 @@ export const StarterSceneChoices = ({
           <ColorSwatch
             className={styles.starterColor}
             label="Background color"
-            value={color ?? ''}
+            value={color ?? DEFAULT_SCENE_COLOR}
             onValue={value => onColor(value || undefined)}
           />
         )}

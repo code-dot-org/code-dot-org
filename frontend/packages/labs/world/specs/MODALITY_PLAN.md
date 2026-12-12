@@ -51,7 +51,7 @@ live, home is not. That is the arrangement an app actually has.
 ## Why it is on the scene
 
 A dialog is a dialog wherever it is put on, so the fact belongs to the thing
-rather than to the block that loads it. `load scene` and `go to screen` both
+rather than to the block that loads it. `start scene` and `go to screen` both
 honour it, which is how the pause menu got it for one line: it is a screen and
 always was, and `pause the game` was never the same promise — a paused game
 still turns clicks into events, so the level's buttons were live underneath a

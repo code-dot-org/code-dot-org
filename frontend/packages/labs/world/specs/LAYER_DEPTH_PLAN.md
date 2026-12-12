@@ -132,7 +132,7 @@ A layer or a scene is named by words, so code can work one out.
   its default: `world_layer` says the chosen layer's name, `world_scene_name`
   the chosen scene's id. Any string block can go in its place. The blocks
   are `move ⟨actor⟩ to layer`, `⟨actor⟩ is in layer`, `all actors in
-layer`, `load scene`, and a rule parameter of type `scene`.
+layer`, `start scene`, and a rule parameter of type `scene`.
 - `layer of ⟨actor⟩` gives the name of the layer an actor is on.
 - `World.layerNamed` finds a layer of a space by name, then id, then name
   ignoring case and surrounding space. The default layer is called Main.

@@ -210,7 +210,7 @@ const ASKS_FOR: Partial<Record<TileId, readonly string[]>> = {
   'simulation/neighbors': ['world_actors_within'],
   // One block and the value it wears: `scene ⟨…⟩` is the shadow in its socket,
   // and `the ⟨Viewport⟩` is the kind block every handler here already uses.
-  'adventure/rooms': ['world_load_scene'],
+  'adventure/rooms': ['world_start_scene'],
   'adventure/keys': [
     'controls_if',
     'world_object_actor',

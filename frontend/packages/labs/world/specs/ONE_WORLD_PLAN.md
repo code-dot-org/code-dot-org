@@ -35,12 +35,12 @@ cannot have two Worlds.
 
 - **One World.** It runs from Run to Stop, whether or not a Viewport shows
   it.
-- **`load scene ⟨…⟩` replaces what the World holds.** Everything in it goes,
+- **`start scene ⟨…⟩` replaces what the World holds.** Everything in it goes,
   placed or added by code, and the scene is loaded. The old scene hears `when
-this scene unloads` and the new one `when this scene loads`. A level change,
+this scene unloads` and the new one `when this scene starts`. A level change,
   going to the overworld and restarting a level are all this one block.
   Adding a second scene to the World is not in this plan.
-- **`load the next scene` and `reload the current scene`** are `load scene` with
+- **`start the next scene` and `restart the current scene`** are `start scene` with
   the scene worked out. BUILT. Next is the scene registered after the World's,
   in the order the game's module registers scenes, which is by id; screens
   are not counted, and after the last scene nothing is loaded. Reload loads
@@ -68,7 +68,7 @@ this scene unloads` and the new one `when this scene loads`. A level change,
   (0, 0); it still zooms with the camera, which is right for weather in the
   scene. Anything that must ignore the camera entirely belongs on a screen.
 - **World blocks act on the World**, from whatever code runs them: `add
-actor`, `set background`, `load scene`. A screen's own actors are its
+actor`, `set background`, `start scene`. A screen's own actors are its
   placements, made in the screen editor and named in its code.
 - **Actor queries search the World.** `all actors` and `any ⟨kind⟩` find
   the World's actors from any code. A screen names its own placements.
@@ -178,7 +178,7 @@ There are no migrations (specs/RETIREMENTS_PLAN.md).
 - `fit` on a layer, `this layer is fixed`, `setLayerFit` and
   `LAYER_FIXED_OPTIONS`.
 - A screen's layers, and the screens' share of `projectLayerOptions`.
-- `load scene … into ⟨…⟩`, `unload ⟨Viewport⟩` and `in the scene ⟨…⟩ shows`.
+- `start scene … into ⟨…⟩`, `unload ⟨Viewport⟩` and `in the scene ⟨…⟩ shows`.
 
 ## Order of work
 
@@ -195,7 +195,7 @@ There are no migrations (specs/RETIREMENTS_PLAN.md).
    fixtures moved to it. The Main Screen dump compared before and after:
    every difference accounted for.
 5. World blocks act on the World: `here` and `in the scene ⟨…⟩ shows` go, and
-   with them `load scene … into` and `unload ⟨Viewport⟩`.
+   with them `start scene … into` and `unload ⟨Viewport⟩`.
 6. Cameras: one per Viewport, with the camera traits as now; `actor to
 follow` by kind. Removing camera lists, `shows through`, and the
    Viewport's own `scroll` and `content`. Tests.
@@ -242,8 +242,8 @@ world` and a layer's `inMirrors` mean nothing, and leaving them for three
 - **A Viewport's `scene` loads when that Viewport's property changes**, not
   when it differs from what the World holds. Two Viewports naming two scenes
   would otherwise take turns every tick; the one that changed last wins.
-- **`load scene` from code in the World replaces the World's scene.** The
-  two-rooms lesson's near miss, `load scene` from the door instead of `load
+- **`start scene` from code in the World replaces the World's scene.** The
+  two-rooms lesson's near miss, `start scene` from the door instead of `load
 scene … into ⟨Game⟩`, is now a correct answer, and its test says so.
 - **Seen in the browser**: Breakout, Flappy, Tapper, Meteors and the
   Interface Kit draw as before, and Meteors moves.
@@ -279,8 +279,8 @@ scene … into ⟨Game⟩`, is now a correct answer, and its test says so.
   This was step 7's in part, brought forward: with blocks acting on the World
   and the old names describing the screen, every engine test about layers and
   backgrounds read one thing and checked another.
-- **`load scene` takes its scene as a value** (`scene ⟨…⟩`, or a path worked out in
-  code) and replaces the World's, which `load scene … into` used to be the only
+- **`start scene` takes its scene as a value** (`scene ⟨…⟩`, or a path worked out in
+  code) and replaces the World's, which `start scene … into` used to be the only
   way to do. `load the scene named` and `unload the newest scene` put scenes up over
   the screen and take them down, from any code, until screens do it
   (specs/SCREEN_STACK_PLAN.md). Breakout's pause menu uses the first.

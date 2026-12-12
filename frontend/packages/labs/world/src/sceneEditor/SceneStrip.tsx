@@ -1,7 +1,7 @@
 // A starter level's scenes: the project's scenes as a row of pictures under
 // the stage (specs/STARTER_MODE_PLAN.md). The switcher's job, with no menu.
 //
-// In name order, as the switcher lists them. `load the next scene` goes by
+// In name order, as the switcher lists them. `start the next scene` goes by
 // id; an order a learner sets is not built.
 
 import {Button, Typography} from '@mui/material';

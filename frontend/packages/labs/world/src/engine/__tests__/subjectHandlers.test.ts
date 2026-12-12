@@ -18,7 +18,7 @@ const makeWorld = () => {
     'actors/player',
     new ActorBuilder({id: 'player', name: 'Player'}),
   );
-  const [one, two] = world.loadWorldScene({
+  const [one, two] = world.startScene({
     actors: [
       {type: 'actors/player', id: 'One'},
       {type: 'actors/player', id: 'Two'},

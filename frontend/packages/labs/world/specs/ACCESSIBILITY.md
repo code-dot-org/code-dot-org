@@ -515,7 +515,7 @@ below, and are listed last.
 
 ### Pictures of places (THUMBNAIL_CACHE_PLAN.md)
 
-- **The name is the field's text.** A `load scene` or `show screen` field draws
+- **The name is the field's text.** A `start scene` or `show screen` field draws
   the place's picture beside its name; the picture adds nothing a reader
   needs, and the name is what the field says. The picker it opens is the
   Scenes or Screens dialog, tiles that are buttons with the place's name.

@@ -24,7 +24,7 @@
 //
 // WHERE THERE IS NO "THIS", ALL ACTORS. The game's code has no actor of its
 // own: under a hat about an actor its row is about `subject actor`, and under
-// one about nobody (`when a scene loads`, `when this screen loads`, a world
+// one about nobody (`when a scene starts`, `when this screen loads`, a world
 // event), it is about every actor there is. Every other file keeps `this
 // actor`, and so does a block on its own.
 

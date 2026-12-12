@@ -190,7 +190,7 @@ export const pauseHandlers = (level: string) => {
         block: stack([
           {type: 'world_resume_game'},
           {
-            type: 'world_load_scene',
+            type: 'world_start_scene',
             inputs: {
               SCENE: {
                 shadow: {type: 'world_scene_name', fields: {SCENE: level}},

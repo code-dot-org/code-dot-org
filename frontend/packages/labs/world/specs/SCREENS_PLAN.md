@@ -21,7 +21,7 @@ root.
 
 ## What a screen already is
 
-- **A screen is a scene**, and the lab has had them all along. `load scene
+- **A screen is a scene**, and the lab has had them all along. `start scene
 ⟨…⟩` ADDS one over what is there — the comment on the block says so, and
   the stock pause menu is exactly that: a panel, a title and two buttons,
   coming up over a game that is still underneath.
@@ -78,7 +78,7 @@ stack does.
   moves. Closing a named screen from the middle is a different idea, and a
   list of paths cannot even say which of two loads of one scene it meant.
 - **Go to does not unload what is under it.** That is what makes it a
-  stack rather than a channel, and it is already what `load scene` does — a
+  stack rather than a channel, and it is already what `start scene` does — a
   menu over a game leaves the game there.
 - **No transitions.** A screen appears and is there. Sliding one in is a
   tween over a whole scene's actors, which is its own piece of work and
@@ -108,7 +108,7 @@ stack does.
 
 - **The stack needed two things the plan had not counted.** A rule's `go
 to screen ⟨…⟩` takes the scene as an argument, and neither half of that
-  existed: `load scene` names one in a dropdown and cannot take a path a
+  existed: `start scene` names one in a dropdown and cannot take a path a
   rule worked out, and a parameter could not BE a scene at all. Both are
   small and both are useful past this rule — a level chosen by number
   wants the first, and anything that takes a screen wants the second.
@@ -161,7 +161,7 @@ a state the rule pretends is impossible.
 - **Going back is the only way off the stack.** There is no "back to the
   first screen", which a deep flow wants.
 - **The stack is the world's**, so a Viewport showing screens of its own
-  is not this. That is `load scene into`, which has its own meaning.
+  is not this. That is `start scene into`, which has its own meaning.
 
 ## What to look at in the browser
 

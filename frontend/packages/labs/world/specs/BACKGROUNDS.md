@@ -53,7 +53,7 @@ index 0. The color is the world's, not a layer's: there is one sky behind
 everything, and a per-layer color would only ever be visible on the bottom one.
 
 A SCENE brings its own sky. Its `backgroundColor`, set in the Scene inspector, is
-the World's while the scene is loaded (`World.loadWorldScene`), and a scene with
+the World's while the scene is loaded (`World.startScene`), and a scene with
 none leaves each Viewport showing its own face. The Main Screen's color is a
 different thing: the screen's, behind the Viewport.
 

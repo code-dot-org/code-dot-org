@@ -1147,7 +1147,7 @@ button ⟨left⟩ is down`, letting go when it comes up. There is no drag
 
 The pause menu is on the shelf (`scenes/stock`, `scenes/importStockScene`): a
 `.scene` placing a Pause Menu panel and two plain Buttons named Resume and
-Quit, imported whole with the two actor kinds, from the `load scene`
+Quit, imported whole with the two actor kinds, from the `start scene`
 dropdown's `(import…)` row or the Scenes folder's menu. Breakout uses it — P
 pauses and loads it, and what follows is below. What building it found:
 
@@ -1172,9 +1172,9 @@ game` runs the `sense` phase and nothing else, so keys and clicks still
   handler were the cost of that, and the named-actor block replaced them.
 - **Removing the panel removes the menu**, buttons and all
   (specs/PARENTING.md), which is the whole of what "take the menu away" costs.
-- **A scene has no layer of its own.** `load scene` in a handler puts the menu on
+- **A scene has no layer of its own.** `start scene` in a handler puts the menu on
   the layer the block is in, which for a handler is the default one; a game
-  with a camera wants it on a fixed layer, and a `load scene … into layer`
+  with a camera wants it on a fixed layer, and a `start scene … into layer`
   form is the next thing this asks for. Anchoring is still deferred: the scene
   places the menu at the standard window's middle, and a project with
   another view moves it in the scene editor.

@@ -1259,7 +1259,7 @@ describe('domain block generators', () => {
         c => c.name === name,
       )?.blocks;
     expect(drawer('Scene')).toEqual(
-      expect.arrayContaining(['world_load_scene']),
+      expect.arrayContaining(['world_start_scene']),
     );
     expect(drawer('World')).toEqual(
       expect.arrayContaining([
@@ -2742,26 +2742,24 @@ describe('the Look blocks', () => {
   });
 });
 
-describe('world_load_scene generator', () => {
+describe('world_start_scene generator', () => {
   it('replaces the World’s scene with the one its socket names', () => {
     // By path or name: every scene is registered on the world, so nothing is
     // imported (specs/ONE_WORLD_PLAN.md).
-    expect(emit('world_load_scene', {}, {}, {SCENE: '"scenes/level1"'})).toBe(
-      'world.loadWorldScene("scenes/level1");\n',
+    expect(emit('world_start_scene', {}, {}, {SCENE: '"scenes/level1"'})).toBe(
+      'world.startScene("scenes/level1");\n',
     );
-    expect(emit('world_load_scene', {}, {}, {SCENE: 'next'})).toBe(
-      'world.loadWorldScene(next);\n',
+    expect(emit('world_start_scene', {}, {}, {SCENE: 'next'})).toBe(
+      'world.startScene(next);\n',
     );
-    expect(emit('world_load_scene', {}, {})).toBe('');
+    expect(emit('world_start_scene', {}, {})).toBe('');
   });
 
   it('loads the next scene, and the current one again, with nothing to name', () => {
-    expect(emit('world_load_next_scene', {}, {})).toBe(
-      'world.loadNextWorldScene();\n',
+    expect(emit('world_start_next_scene', {}, {})).toBe(
+      'world.startNextScene();\n',
     );
-    expect(emit('world_reload_scene', {}, {})).toBe(
-      'world.reloadWorldScene();\n',
-    );
+    expect(emit('world_restart_scene', {}, {})).toBe('world.restartScene();\n');
   });
 
   it('names only event hats as events', () => {
@@ -3064,7 +3062,7 @@ describe('builder-context warnings', () => {
     // on them is `worldContext` alone — the ordinary question of whether
     // `world` is bound — where `builderWorld` used to subsume it, so neither
     // block carries two warnings that say one thing.
-    for (const type of ['world_load_scene']) {
+    for (const type of ['world_start_scene']) {
       expect(extensionsOf(type), type).toContain(WORLD_CONTEXT_EXTENSION);
     }
   });
@@ -3079,7 +3077,7 @@ describe('builder-context warnings', () => {
   });
 
   it('lets the actor-reading blocks sit under `when this screen loads`', () => {
-    // `load scene` then `set actor to follow ⟨camera⟩` ← `first actor of type
+    // `start scene` then `set actor to follow ⟨camera⟩` ← `first actor of type
     // ⟨Player⟩` is the program this is for. It warned before, correctly: the
     // builder had no `actors`, so the call was a TypeError. It has them now —
     // it hands back the actors of the world it is describing — so the warning

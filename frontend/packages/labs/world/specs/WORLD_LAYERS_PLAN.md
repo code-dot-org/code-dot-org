@@ -17,7 +17,7 @@ A layer also says how its actors are ordered, `list` or `view`
 ## Why
 
 Today each scene declares its own layers, and loading a scene into the World
-rebuilds the World's layer list from that scene's (`World.loadWorldScene`).
+rebuilds the World's layer list from that scene's (`World.startScene`).
 Three things follow, all of them awkward:
 
 - A LAYER dropdown in code can offer only the layers of the scene the code is
@@ -62,7 +62,7 @@ Making it the World's makes that true of the data as well.
 - The world's module declares the World's layers before anything is
   placed (`WorldBuilder.defineLayer`), from the Main Screen's
   `worldLayers`.
-- `loadWorldScene` remakes that list for each scene (`layersFor`), with the
+- `startScene` remakes that list for each scene (`layersFor`), with the
   scene's backgrounds and with no effects, adding any layer the scene uses
   that was not declared. The ids are the same from scene to scene, so the
   driver keeps its containers.

@@ -267,7 +267,7 @@ export function worldLayerOptions(
 
 /**
  * Actor module paths referenced by each scene file (JSON under `scenes/`), keyed by
- * the scene's extension-less path. The `world_load_scene` block reads this to emit
+ * the scene's extension-less path. The `world_start_scene` block reads this to emit
  * an import + `world.define` for each actor a scene places, then `world.loadScene`.
  */
 export function projectSceneActorTypes(

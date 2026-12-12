@@ -1086,7 +1086,7 @@ gave `WorldBuilder` a blanket rule: once the world is built, every declarative
 method throws. Applied to `addEffect` that was wrong, and the merge made it
 visibly wrong — `add effect … to the world` is one block meant to work in a
 `.world` body and in a handler, and the guard made it throw when dragged below
-`load scene`, for no reason anyone could state. A viewport filter has no
+`start scene`, for no reason anyone could state. A viewport filter has no
 relationship to the actors; the driver re-reads `world.effects()` every frame.
 
 The right test is not "is this declarative" but "can the live World still answer

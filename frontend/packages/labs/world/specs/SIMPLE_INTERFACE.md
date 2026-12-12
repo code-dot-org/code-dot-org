@@ -558,7 +558,7 @@ own: an actor's Self, a Screen, and the game as a whole.
 | view size                         | the Main Screen's size                      |
 | cameras                           | the Viewport's inspector, a Cameras section |
 | layers                            | the Scene's layer control                   |
-| `load scene`                      | the Viewport's scene                        |
+| `start scene`                     | the Viewport's scene                        |
 
 A scene's properties window switches between "All scenes" and "This scene". The
 word World is not used for either. A project with one scene does not show the

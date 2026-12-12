@@ -36,10 +36,10 @@ import {World, WorldBuilder} from '../index';
  */
 // `define` and `loadScene` were here — "registering a template is part of
 // describing a world", "placement instantiates templates" — and both moved to
-// the World the day a scene had to be loaded while the game runs: `load scene` in a
+// the World the day a scene had to be loaded while the game runs: `start scene` in a
 // handler is a menu coming up over a game, and neither call could be made from
 // one. The builder keeps its own registry and hands it over on the way
-// past, so a description still says `define` before it says `load scene`.
+// past, so a description still says `define` before it says `start scene`.
 const BUILDER_ONLY: Record<string, string> = {
   defineLayer: 'a layer cannot be spliced into a scene graph that exists',
   nameScene: 'the scenes are lent while the module that names them is imported',

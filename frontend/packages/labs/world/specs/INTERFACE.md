@@ -251,7 +251,7 @@ call arriving afterwards depends on whether the live World can still answer it.
 `useRules` and `useAnimations` must come first. Rules decide trait membership
 for every actor, and the animation registry is seeded once when the World is
 constructed, so neither can be applied to a world that already exists. Placing
-`use rule` below `load scene` throws rather than doing nothing quietly — Blockly
+`use rule` below `start scene` throws rather than doing nothing quietly — Blockly
 blocks are reordered by dragging, and a world silently missing a rule the
 learner can see they asked for is the worse outcome.
 

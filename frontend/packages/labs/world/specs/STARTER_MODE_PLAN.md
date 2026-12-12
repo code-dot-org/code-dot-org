@@ -203,7 +203,7 @@ About twenty, in one flat list with no drawers.
 - Sound: play sound (`world_play_sound`).
 - Things: make a ⟨kind⟩ here, remove this actor.
 - Score: add ⟨n⟩ to the score.
-- Game: `load the next scene`, `load scene ⟨scene⟩`, `reload the current scene`
+- Game: `start the next scene`, `start scene ⟨scene⟩`, `restart the current scene`
   (built; a scene is a scene, and the blocks say scene as the full lab's do).
 - Waiting: wait ⟨n⟩ seconds (missing; see below).
 
@@ -446,13 +446,13 @@ OPEN:
 - **The game goes on after it ends.** The Bat still flies and a Hero that
   has won can still be hurt. Goals stops nothing, by design: what stopping
   means differs by game. The mode wants one answer, and has none.
-- **Starting again is a stack, not a button.** `reload the current scene`
+- **Starting again is a stack, not a button.** `restart the current scene`
   puts the level back, `start again` (Goals) puts the game back to neither
   won nor lost, and `reset the score` the score. The Banner clears when it
   sees a new game. Nothing offers the three as one "play again".
 - **An ending is the whole game's.** The last Gem of one scene wins the
   game though another scene holds more. A stack can now say otherwise:
-  "if this is the last scene?, win the game, else load the next scene". The
+  "if this is the last scene?, win the game, else start the next scene". The
   win verb does not write that stack.
 - **One of each.** The game is won by one kind and lost by one kind.
 - **The Banner is white words with nothing behind them.** It reads on
@@ -626,11 +626,23 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
    - BUILT: the scene strip (`SceneStrip`). The project's scenes as a row of
      pictures under the stage, the one on the stage marked, and New scene.
      A starter level opened on a Screen goes to its first scene.
-   - OPEN: scenes are in name order in the strip, and `load the next scene`
+   - OPEN: scenes are in name order in the strip, and `start the next scene`
      goes by the scenes' ids in order. The two agree while a file is called
      what its scene is. An order a learner sets is not built.
    - OPEN: New scene asks for a name in the lab's "New scene" dialog. A
      scene cannot be renamed, copied or removed from the strip.
+   - BUILT: a scene that names no color is `#002752`, a deep blue, on the
+     stage and in the game (`engine/core/sceneColor`); a screen stays
+     see-through. The bar's swatch shows it.
+   - BUILT: the column's Toolbox head and the stage's Workspace head share
+     one row, each its own section of the lab's panel heads. The code view
+     has the Workspace head alone, over the drawers and the workspace.
+   - BUILT: the code view's head has the lab's JavaScript button, which
+     shows what the game's code becomes, in the same panel; Back, or the
+     button again, returns to the blocks.
+   - BUILT: a scene STARTS: `when a scene starts`, `when this scene starts`,
+     `start scene ⟨…⟩`, `start the next scene`, `restart the current scene`,
+     and `world.startScene` in what they generate. Unloading keeps its word.
    - BUILT: the lab around the stage. A starter level has the
      instructions, the editor and the game. The console, the AI tutor's
      tab, the documentation link, the block color setting and the way to
@@ -710,7 +722,7 @@ allowed` (once, twice, three times); Steering's `chase speed` (slow
      holding only that.
    - BUILT: `⟨actor⟩ is falling?`, Gravity's question for its `falling`,
      marked simple in its place, so it is asked rather than got.
-   - BUILT: `when a scene loads`, a hat for the game's code: each time the
+   - BUILT: `when a scene starts`, a hat for the game's code: each time the
      World loads a scene by its id, the first at the start included
      (`engine/core/sceneEvents`). It is under When, and in the lab's Scene
      drawer.
@@ -727,7 +739,7 @@ allowed` (once, twice, three times); Steering's `chase speed` (slow
      such field.
    - BUILT: in the game's code an actor socket starts on `subject actor`
      under a hat about an actor, and on `all actors` under one about nobody
-     (`when a scene loads`, a world event). It moves with the
+     (`when a scene starts`, a world event). It moves with the
      block. Every other file keeps `this actor`.
    - OPEN: a simple block says what its rule says: "set gravity scale of",
      "Invert Gravity", "get falling of". A rule cannot yet give a simple
@@ -787,10 +799,10 @@ collected?`, `has health remaining?`). Asked for by the user,
    - BUILT: three blocks for scenes in the Do drawer. Asked for by the
      user, 2026-12-10.
 
-     - `load the next scene`, new: the scene after the World's, and nothing
+     - `start the next scene`, new: the scene after the World's, and nothing
        after the last.
-     - `load scene ⟨scene⟩`, the lab's.
-     - `reload the current scene`, new: the World's scene placed again, which
+     - `start scene ⟨scene⟩`, the lab's.
+     - `restart the current scene`, new: the World's scene placed again, which
        restarts a level.
 
      All three are in the lab's Scene drawer too. With them `start again`,

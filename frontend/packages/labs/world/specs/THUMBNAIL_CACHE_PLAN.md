@@ -43,7 +43,7 @@ through a rename or a delete as a `.sheet` follows its image
 ## What uses the pictures
 
 - The actor dropdowns, the palettes and the Actor Switcher, at once on load.
-- `load scene` and `show screen`: the chosen place's picture beside its name,
+- `start scene` and `show screen`: the chosen place's picture beside its name,
   and the field opening the Scenes or Screens picker instead of a menu, as
   `set sprite`'s opens the picture picker (`extensions/spritePickField`).
   The picker offers New scene or New screen; the screen picker keeps Import.
@@ -57,7 +57,7 @@ through a rename or a delete as a `.sheet` follows its image
 2. Actors: cached pictures shown on load; missing and stale ones drawn
    after the compile and uploaded.
 3. Scenes and screens drawn by the sandbox.
-4. The `load scene` and `show screen` fields and their pickers.
+4. The `start scene` and `show screen` fields and their pickers.
 
 ## Decisions to take
 
@@ -98,7 +98,7 @@ Dec 2026, in the order above.
   taller than a line of words, shaped like the place. Pressed anywhere it
   opens the Scenes or Screens picker (`pictures/PlacePicker`, mounted once, so
   a field in any editor has it); New makes a place unopened and chooses it,
-  and the screen picker keeps Import. `load scene`'s `world_scene_name` and
+  and the screen picker keeps Import. `start scene`'s `world_scene_name` and
   `show screen` use it.
 - **Random ids, everywhere the lab makes a file.** Codebridge's
   `createNewFile` numbers a file one past the highest id; the file acts now

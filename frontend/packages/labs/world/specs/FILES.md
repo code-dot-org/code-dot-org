@@ -51,7 +51,7 @@ two cannot drift apart (`files/renameThing`).
 An ACTOR, A SCENE OR A SCREEN costs nothing more. Everything that names one
 holds its file's id (specs/KIND_IDS_PLAN.md): a field that places an actor,
 filters an event or counts a kind; a placement in a `.scene` or `.screen`; a
-camera's value; `acts like`; the scene the World starts with, `load scene` and
+camera's value; `acts like`; the scene the World starts with, `start scene` and
 `show screen`; and the type of each of an actor's own property and action
 blocks, minted from the id. A rename changes the file's name and the name
 inside it, and nothing that names it. A screen's own blocks are minted from

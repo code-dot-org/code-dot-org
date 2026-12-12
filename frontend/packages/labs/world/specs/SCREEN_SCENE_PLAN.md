@@ -73,7 +73,7 @@ layer named, the actor's own layer is meant.
 The background color becomes the space's: a Viewport paints its own sky.
 The driver has to draw it, so this is seen in the browser.
 
-`load scene` and `unload the newest scene` from a scene's code act on that scene's
+`start scene` and `unload the newest scene` from a scene's code act on that scene's
 space, so a door in Level 1 changes what its Viewport shows. From Screen
 code they act on the root, as now.
 

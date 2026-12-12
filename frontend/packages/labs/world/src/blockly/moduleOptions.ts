@@ -1,5 +1,5 @@
 // The world dropdowns list the project's modules: `world_add_actor` (ACTOR) the
-// actor templates, `world_load_scene` (SCENE) the scene files, and
+// actor templates, `world_start_scene` (SCENE) the scene files, and
 // `world_use_animations` (FILE) the animation files. Blockly JSON dropdowns take
 // static options, so — like the animation-id dropdown (animationOptions.ts) — an
 // extension swaps each field's `menuGenerator_` for one that reads this module's

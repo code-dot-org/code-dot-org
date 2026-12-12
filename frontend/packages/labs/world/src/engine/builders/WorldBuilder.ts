@@ -193,7 +193,7 @@ export class WorldBuilder {
   /**
    * Refuse a declaration the actors already placed could not be given.
    *
-   * Blocks can be reordered in the workspace, so `use rule` below `load scene` is
+   * Blocks can be reordered in the workspace, so `use rule` below `start scene` is
    * a mistake a learner can make by dragging.
    *
    * When the world exists but is EMPTY the declaration is still in time, and
@@ -209,7 +209,7 @@ export class WorldBuilder {
     if (this.built.actorCount() > 0) {
       throw new Error(
         `World '${this.id}': ${what} must come before the actors are placed ` +
-          `(move it above "load scene" / "add actor").`,
+          `(move it above "start scene" / "add actor").`,
       );
     }
     // Empty: nothing has been built under the old laws, so start over. Anything
@@ -384,7 +384,7 @@ export class WorldBuilder {
    *
    * Forwarded rather than deferred, like `get` and for the same reason: it
    * hands back a value out of the world instead of telling it something. And it
-   * has to be here at all because the Main Screen's code may ask — `load scene`, then
+   * has to be here at all because the Main Screen's code may ask — `start scene`, then
    * "is anything solid where this door opens" — which is a question about the
    * actors the scene just placed.
    */
@@ -568,13 +568,13 @@ export class WorldBuilder {
   }
 
   /** The World's scene, replaced — the scene a Main Screen says it starts with. */
-  loadWorldScene(scene: WorldScene | string, layer?: string): Actor[] {
-    return this.readyWorld().loadWorldScene(scene, layer);
+  startScene(scene: WorldScene | string, layer?: string): Actor[] {
+    return this.readyWorld().startScene(scene, layer);
   }
 
-  /** See {@link World.loadNextWorldScene}. */
-  loadNextWorldScene(): boolean {
-    return this.readyWorld().loadNextWorldScene();
+  /** See {@link World.startNextScene}. */
+  startNextScene(): boolean {
+    return this.readyWorld().startNextScene();
   }
 
   /** See {@link World.worldSceneIs}. */
@@ -587,9 +587,9 @@ export class WorldBuilder {
     return this.readyWorld().onLastWorldScene();
   }
 
-  /** See {@link World.reloadWorldScene}. */
-  reloadWorldScene(): boolean {
-    return this.readyWorld().reloadWorldScene();
+  /** See {@link World.restartScene}. */
+  restartScene(): boolean {
+    return this.readyWorld().restartScene();
   }
 
   /** The screen's own placements. See {@link World.loadScreen}. */
@@ -833,7 +833,7 @@ export class WorldBuilder {
    *
    * Builds the world for the reason `camera` does. Read before anything is
    * placed this is empty, which is the truth rather than an error: `first actor
-   * of type ⟨Player⟩` above `load scene` finds none because at that point there
+   * of type ⟨Player⟩` above `start scene` finds none because at that point there
    * are none.
    */
   get actors(): World['actors'] {
@@ -913,7 +913,7 @@ export class WorldBuilder {
    * Place the actors a Scene describes. See {@link World.loadScene}.
    *
    * Named as the World names it, because one block calls whichever object it
-   * lands on: `load scene` means the same under `when this screen loads` and in a
+   * lands on: `start scene` means the same under `when this screen loads` and in a
    * handler. What this adds is the REGISTRY — a builder's
    * `define` records templates before there is a world to record them in, so
    * they are handed over here, on the way past.

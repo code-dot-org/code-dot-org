@@ -5583,10 +5583,10 @@ describe('the two-rooms lesson’s check', () => {
       } as unknown as Row);
       return JSON.stringify(workspace);
     });
-  /** `load scene ⟨room2⟩`, which replaces the World's scene. */
+  /** `start scene ⟨room2⟩`, which replaces the World's scene. */
   const intoTheWorld = (): Row =>
     ({
-      type: 'world_load_scene',
+      type: 'world_start_scene',
       inputs: {
         SCENE: {
           shadow: {type: 'world_scene_name', fields: {SCENE: 'scenes/room2'}},

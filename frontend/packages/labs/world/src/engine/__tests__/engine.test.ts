@@ -394,7 +394,7 @@ describe('an actor’s own properties, enumerated', () => {
 describe('World.loadScene (a second scene, while the game runs)', () => {
   // Loading a scene was the builder's alone, so a project could describe as many
   // scenes as it liked so long as it never wanted another while it ran. A level
-  // change is `load scene` in a handler, which a live World has to answer, and
+  // change is `start scene` in a handler, which a live World has to answer, and
   // it REPLACES what the World held (specs/ONE_WORLD_PLAN.md). A menu over a
   // game is the screen's (`loadScreen`, `sceneScript.test`).
   const room = (type: string) => ({actors: [{type}]});
@@ -964,7 +964,7 @@ describe('WorldBuilder declaration order', () => {
   it('names the block to move, not the internal state', () => {
     // The message is read by a learner in the console, so it says what to drag.
     expect(() => placed().defineLayer({id: 'front'} as never)).toThrow(
-      /move it above "load scene"/,
+      /move it above "start scene"/,
     );
   });
 

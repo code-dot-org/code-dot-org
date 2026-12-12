@@ -16,7 +16,7 @@ graph. What follows from it is most of an app builder already:
 - **Eleven interface kinds are built**: Label, Button, Panel, Text Input,
   Text Area, Dropdown, Toggle, Slider, Progress Bar, Speech Box, Viewport
   (`src/actors/stock/`). Each is an `.actor` a learner can open and change.
-- **A screen is a scene.** `load scene` puts one over what is there, `load scene
+- **A screen is a scene.** `start scene` puts one over what is there, `start scene
 ⟨…⟩ into ⟨…⟩` replaces what a Viewport holds, `unload this scene` takes one
   away. The stock pause menu (`src/scenes/stock/pauseMenu.ts`) is a panel, a
   title and two buttons, each button carrying its own script — which is
@@ -310,7 +310,7 @@ scene by path, or an `add actor` of a defined kind. The handover moved ahead of
 the replay (`WorldBuilder.instantiate`), and `builderDefers.test` pins it.
 
 This is the bug an app was always going to hit first, because a game's world
-body says `load scene` — a method on the builder — and an app's says `go to
+body says `start scene` — a method on the builder — and an app's says `go to
 screen`, which is a rule ACTION. Nothing before this fixture took that path.
 
 **A screen did not block the screen underneath it — FIXED.** Two scenes stacked

@@ -1468,7 +1468,7 @@ describe('a level, with nothing selected', () => {
   });
 
   it('never offers that on a world’s main scene, which has nothing under it', () => {
-    // A main scene lives inside the screen, so `load scene` cannot name it
+    // A main scene lives inside the screen, so `start scene` cannot name it
     // and nothing can ever be loaded over it — the flag could only ever be a
     // field nothing reads. It is absent by being in the SCENE inspector: a main
     // scene shows the world's instead.

@@ -83,7 +83,7 @@ number (memory/actor-state). A screen's workspace holds only handlers, so
 these go under a hat, and what they add has to reach the level.
 
 - **`when this screen loads`** (`world_on_screen_loads`): a screen's
-  `when this scene loads`, run once its placements exist. The Main Screen's
+  `when this scene starts`, run once its placements exist. The Main Screen's
   is the game starting, sorted after the world block that places its
   actors; another screen's runs as that scene's script, each time the game
   goes to it.
