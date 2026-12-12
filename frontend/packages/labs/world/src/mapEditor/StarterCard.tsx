@@ -22,7 +22,7 @@ export interface StarterCardProps {
   /** What the actor is called, or "The game". */
   name: string;
   picture?: string;
-  /** Whether it is the game's: an icon for a picture, and "Rules" for "Can". */
+  /** Whether it is the game's: an icon, and "This game…" for "The ⟨name⟩…". */
   game?: boolean;
   /** The verbs it has and could be given; none on a level with no Can list. */
   verbs: readonly StarterVerb[];
@@ -35,6 +35,8 @@ export interface StarterCardProps {
   onSet?: (setter: string, value: number) => void;
   /** Choose what it looks like. Absent leaves the way to out. */
   onPicture?: () => void;
+  /** Give it another name. Absent leaves the way to out. */
+  onRename?: () => void;
   isReadOnly: boolean;
 }
 
@@ -48,6 +50,7 @@ export const StarterCard = ({
   onTell,
   onSet,
   onPicture,
+  onRename,
   isReadOnly,
 }: StarterCardProps) => {
   const [adding, setAdding] = useState(false);
@@ -65,6 +68,18 @@ export const StarterCard = ({
         <Typography variant="subtitle2" component="h2">
           {name}
         </Typography>
+        {onRename && !isReadOnly && (
+          <Tooltip title="Rename">
+            <IconButton
+              size="small"
+              aria-label={`Rename ${name}`}
+              aria-haspopup="dialog"
+              onClick={onRename}
+            >
+              <FontAwesomeV6Icon iconName="pen" iconStyle="solid" />
+            </IconButton>
+          </Tooltip>
+        )}
       </div>
       {onPicture && !isReadOnly && (
         <Button
@@ -82,7 +97,7 @@ export const StarterCard = ({
       {verbs.length > 0 && (
         <>
           <Typography variant="overline1" component="h3">
-            {game ? 'Rules' : 'Can'}
+            {game ? 'This game…' : `The ${name}…`}
           </Typography>
           {held.length > 0 ? (
             <ul

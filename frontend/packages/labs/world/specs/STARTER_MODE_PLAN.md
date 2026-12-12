@@ -387,10 +387,14 @@ had only actors' cards.
 
 BUILT, December 2026. With no actor in hand, the card at the foot of the
 palette is the game's. It has no picture and no Change picture. Its list
-is headed Rules, and holds the game's rules, added with "+ Add a rule"
-(the dialog "Add a rule to the game") and taken away as an actor's
-abilities are. An actor's card says "+ Add an ability". Both names were
-the user's, 2026-12-11.
+is headed "This game…", and holds the game's rules, added with "+ Add a
+rule" (the dialog "Add a rule to the game") and taken away as an actor's
+abilities are. An actor's card says "+ Add an ability", and its list is
+headed "The ⟨name⟩…": each line finishes the sentence ("The Bat… Chases
+Hero"). Both names were the user's, 2026-12-11.
+
+An actor's card has a pen beside its name that renames the actor, by the
+file menus' Rename (`fileActs`), which rewrites every reference to it.
 
 | The card says                        | Asks       | What it writes (`actors/enhance`)                  |
 | ------------------------------------ | ---------- | -------------------------------------------------- |
@@ -411,8 +415,10 @@ the user's, 2026-12-11.
 - OPEN, the user's idea to try: in place of a disabled ×, ask to confirm,
   list the abilities that need the rule, and take them all away with it.
 
-With an actor in hand, a button named The game, over the actor's card,
-puts the actor down.
+The card is the actor in hand from the palette, else the actor of the
+placement clicked on the stage. Over it, New actor, and with an actor's
+card shown, Game rules, which puts the actor down and lets go of what is
+selected on the stage.
 
 An ending is offered only where something can bring it. "Is over when"
 lists the actors that have health, and is left off the pop-up when none
@@ -587,6 +593,16 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      actor: beside it, it covered the neighbours and moved as the actor
      was dragged. Front and behind are two buttons, since "in front" is
      against whatever overlaps, not a state to mark.
+   - BUILT: the scene's choices (`StarterSceneChoices`). With nothing
+     selected, the same bar offers the scene's Background: Color, the
+     default, or one of the project's backgrounds by name. With Color, a
+     swatch beside it opens the picker, with no hex to type; with a
+     picture, Fit (Stretch, Tile) takes its place. Get more… opens the
+     backdrop library. It writes what the map's inspector would: the back
+     layer's background, or a screen's own, and the map's background
+     color. The offset is not offered.
+   - OPEN: a color set from the bar cannot be taken off there; the map's
+     inspector, which a starter level hides, is the only way back to none.
    - BUILT: the scene strip (`SceneStrip`). The project's maps as a row of
      pictures under the stage, the one on the stage marked, and New scene.
      A starter level opened on a Screen goes to its first scene.

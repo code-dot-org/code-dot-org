@@ -194,6 +194,7 @@ import {
   withStarterSize,
 } from './starterChoices';
 import {StarterChoices} from './StarterChoices';
+import {StarterSceneChoices} from './StarterSceneChoices';
 import {useAfterImport} from './useAfterImport';
 import {VectorInput} from './VectorInput';
 import {
@@ -4072,6 +4073,15 @@ export const MapStage = ({
           : withBackground(mapRef.current, backLayer.id, change),
       ),
   };
+  const setBackgroundColor = (color: string | undefined) => {
+    const next = {...mapRef.current};
+    if (color) {
+      next.backgroundColor = color;
+    } else {
+      delete next.backgroundColor;
+    }
+    commit(next);
+  };
 
   // The selection's Script button, floated just outside its top-right corner
   // (`stageGeometry.scriptButtonAt`). Around the box the grips are drawn on,
@@ -4687,15 +4697,7 @@ export const MapStage = ({
       name={screenName?.name}
       onRename={screenName?.onRename}
       backgroundColor={map.backgroundColor}
-      onBackgroundColor={color => {
-        const next = {...mapRef.current};
-        if (color) {
-          next.backgroundColor = color;
-        } else {
-          delete next.backgroundColor;
-        }
-        commit(next);
-      }}
+      onBackgroundColor={setBackgroundColor}
       theme={map.theme}
       themeOptions={themeOptions}
       onTheme={path => commit({...mapRef.current, theme: path})}
@@ -4905,6 +4907,15 @@ export const MapStage = ({
           onFront={() => reorder(selectedActor.id, 'front')}
           onBack={() => reorder(selectedActor.id, 'back')}
           onRemove={() => deleteActor(selectedActor.id)}
+        />
+      )}
+      {starter && !selectedActor && !selected && !isReadOnly && (
+        <StarterSceneChoices
+          slot={backgroundProps.background}
+          backgrounds={backgroundProps.backgrounds}
+          onBackground={backgroundProps.onBackground}
+          color={map.backgroundColor}
+          onColor={setBackgroundColor}
         />
       )}
       {withheldPopover}

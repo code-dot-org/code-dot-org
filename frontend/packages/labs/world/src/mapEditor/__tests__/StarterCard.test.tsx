@@ -53,6 +53,25 @@ describe('a starter level’s card', () => {
     expect(within(held).queryByText('Falls')).toBeNull();
   });
 
+  it('renames it from beside its name', () => {
+    const onRename = vi.fn();
+    card({onRename});
+    fireEvent.click(screen.getByRole('button', {name: 'Rename Ball'}));
+    expect(onRename).toHaveBeenCalled();
+  });
+
+  it('offers no rename to a reader', () => {
+    card({onRename: vi.fn(), isReadOnly: true});
+    expect(screen.queryByRole('button', {name: 'Rename Ball'})).toBeNull();
+  });
+
+  it('heads its abilities with its name, which each one finishes', () => {
+    card();
+    expect(
+      screen.getByRole('heading', {name: 'The Ball…'}),
+    ).toBeInTheDocument();
+  });
+
   it('takes one away', () => {
     const {onTake} = card();
     fireEvent.click(
@@ -216,7 +235,9 @@ describe('a starter level’s card', () => {
         }),
       ],
     });
-    expect(screen.getByRole('heading', {name: 'Rules'})).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {name: 'This game…'}),
+    ).toBeInTheDocument();
     expect(
       within(screen.getByRole('list', {name: 'The game’s rules'})).getByText(
         'Has a score',

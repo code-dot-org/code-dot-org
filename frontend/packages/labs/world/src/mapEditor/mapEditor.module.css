@@ -788,6 +788,13 @@
   gap: 0.35rem;
 }
 
+/* Over the swatch's own full-width rule, whichever sheet loads last. */
+.starterChoice .starterColor {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
 /* A starter level's scenes, in a row under the stage (`SceneStrip`). */
 .sceneStrip {
   display: flex;

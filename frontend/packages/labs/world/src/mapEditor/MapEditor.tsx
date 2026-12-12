@@ -1138,19 +1138,22 @@ export const MapEditor = ({
   };
 
   // A starter level's card, for the actor in hand: what it can do.
-  const cardKind = starter && selected ? kinds[selected] : undefined;
+  // The card's actor: the kind in hand from the palette, else the kind of
+  // the placement clicked on the stage, so a click on either shows it.
+  const cardPath = starter ? (selected ?? selectedKind ?? null) : null;
+  const cardKind = cardPath ? kinds[cardPath] : undefined;
   const cardTarget =
-    cardKind && selected
+    cardKind && cardPath
       ? {
           kind: 'actor' as const,
-          path: pathAt(currentSources.source, selected),
+          path: pathAt(currentSources.source, cardPath),
           name: cardKind.name,
         }
       : undefined;
   const actorCard = cardTarget && (
     <StarterCard
       name={cardTarget.name}
-      picture={selected ? pictureOf(selected) : undefined}
+      picture={cardPath ? pictureOf(cardPath) : undefined}
       verbs={
         showsVerbs(starterTier)
           ? starterVerbsFor(currentSources.source, cardTarget)
@@ -1195,8 +1198,14 @@ export const MapEditor = ({
           ),
         })
       }
+      onRename={() => {
+        const fileId = fileIdForModule(currentSources.source, cardPath ?? '');
+        if (fileId) {
+          void requestFileAct({act: 'rename', fileId});
+        }
+      }}
       onPicture={() => {
-        const id = fileIdForModule(currentSources.source, selected ?? '');
+        const id = fileIdForModule(currentSources.source, cardPath ?? '');
         const file = id ? currentSources.source.files[id] : undefined;
         if (!id || !file) {
           return;
@@ -1221,7 +1230,7 @@ export const MapEditor = ({
             },
           });
           // Asked for again: the picture this editor holds is the old one.
-          const kind = selected ?? '';
+          const kind = cardPath ?? '';
           setThumbnails(held =>
             Object.fromEntries(
               // Its placements' own pictures too, which are keyed under it.
@@ -1288,27 +1297,10 @@ export const MapEditor = ({
     />
   );
   const starterCard = actorCard || gameCard;
-  // …and under it, the way to a new one: the lab's Actor Creator.
+  // Over the card, the way to a new actor (the lab's Actor Creator), then
+  // the way to the game's card, then the card.
   const starterFoot = starter && (
     <>
-      {actorCard && showsVerbs(starterTier) && (
-        <div className={styles.starterNew}>
-          <Button
-            variant="text"
-            color="secondary"
-            size="small"
-            fullWidth
-            startIcon={
-              <FontAwesomeV6Icon iconName="planet-ringed" iconStyle="solid" />
-            }
-            // Putting the actor down leaves the game's card in its place.
-            onClick={() => setSelected(null)}
-          >
-            The game
-          </Button>
-        </div>
-      )}
-      {starterCard}
       {showsVerbs(starterTier) && !isReadOnly && (
         <div className={styles.starterNew}>
           <Button
@@ -1324,6 +1316,32 @@ export const MapEditor = ({
           </Button>
         </div>
       )}
+      {actorCard && showsVerbs(starterTier) && (
+        <div className={styles.starterNew}>
+          <Button
+            variant="text"
+            color="secondary"
+            size="small"
+            fullWidth
+            startIcon={
+              <FontAwesomeV6Icon iconName="planet-ringed" iconStyle="solid" />
+            }
+            // Putting the actor down, and letting go of a placement on the
+            // stage, leaves the game's card in its place.
+            onClick={() => {
+              setSelected(null);
+              if (selection) {
+                setLetGoAsked(asked => asked + 1);
+                setSelection(null);
+                setSelectedKind(undefined);
+              }
+            }}
+          >
+            Game rules
+          </Button>
+        </div>
+      )}
+      {starterCard}
       {pictures.dialog}
     </>
   );

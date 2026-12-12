@@ -33,6 +33,8 @@ vi.mock('../MapStage', () => ({
     page?: string;
     facet?: string;
     screenName?: {name: string};
+    onSelection?: (label: string | null, kind?: string) => void;
+    letGoAsked?: number;
   }) => (
     <div
       data-testid="stage"
@@ -45,12 +47,21 @@ vi.mock('../MapStage', () => ({
       data-withheld={[...(props.withheld ?? [])].sort().join(' ')}
       data-page={props.page}
       data-screen-name={props.screenName?.name}
+      data-let-go={props.letGoAsked}
       data-kinds={Object.entries(props.kinds ?? {})
         .map(([type, kind]) => `${type}=${kind.name}`)
         .join(' ')}
     >
       <button type="button" onClick={() => props.onEnhanceKind?.('2')}>
         Enhance kind
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          props.onSelection?.('placed', Object.keys(props.kinds ?? {})[0])
+        }
+      >
+        Select a placement
       </button>
       <button type="button" onClick={() => props.onOpenKind?.('2')}>
         Open kind
@@ -802,5 +813,16 @@ describe('a starter level (specs/STARTER_MODE_PLAN.md)', () => {
     levelData = {interface: 'verbs'};
     openScreen();
     expect(screen.getByRole('region', {name: 'The game'})).toBeInTheDocument();
+  });
+
+  it('shows a placement’s card when it is clicked on the stage', () => {
+    levelData = {interface: 'verbs'};
+    openScreen();
+    fireEvent.click(screen.getByRole('button', {name: 'Select a placement'}));
+    expect(screen.queryByRole('region', {name: 'The game'})).toBeNull();
+    // Game rules goes back to the game's, and lets go of the stage.
+    fireEvent.click(screen.getByRole('button', {name: 'Game rules'}));
+    expect(screen.getByRole('region', {name: 'The game'})).toBeInTheDocument();
+    expect(screen.getByTestId('stage')).toHaveAttribute('data-let-go', '1');
   });
 });

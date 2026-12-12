@@ -874,6 +874,11 @@ themes. Not seen with a screen reader.
   scene strip is a navigation landmark of buttons, the current one marked
   `aria-current`. The stage's spoken name says what a starter level's
   keys do. Not tried with a screen reader.
+  With nothing selected the bar is the scene's, a group named "Change the
+  background": the Background dropdown and the Color swatch are labeled
+  for a screen reader though their visible words are separate text; the
+  swatch says the color it holds as hex, and it is the only way in. A
+  background brought in by Get more… is chosen without being announced.
 
 - **Building a picture from words** (specs/BUILD_FROM_WORDS_PLAN.md). The
   word chips are Quest Builder's: each set of words is a named group of
@@ -896,7 +901,8 @@ themes. Not seen with a screen reader.
   actor is placed by key. Not tried with a screen reader.
 
 - **The starter mode's card** (specs/STARTER_MODE_PLAN.md). A labeled
-  section. What the actor can do is a named list, each line with a button
+  section. Its pen is a button named "Rename ⟨name⟩" that says it opens a
+  dialog. What the actor can do is a named list, each line with a button
   named "Take away ⟨verb⟩". Add says it opens a dialog. In the dialog each
   tile is a toggle button named by its sentence and its line; its picture
   is hidden from a screen reader, and plays on hover, focus or when
