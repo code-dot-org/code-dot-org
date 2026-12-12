@@ -4097,6 +4097,55 @@ describe('Teleport', () => {
       of('rules/teleport', 'UseThePadAction'),
     );
 
+  it('is used from a pad’s center, not from its edge', () => {
+    const {world, walker} = pads(['#ff0000', '#ff0000']);
+    const put = (x: number, y: number) => {
+      (walker as {set(p: unknown, v: unknown): void}).set(
+        PositionProperty,
+        new Vector(x, y),
+      );
+      run(world, 1 / 60);
+    };
+
+    // Touching the pad's left edge: its middle is not within the walker.
+    put(80, 200);
+    step(walker);
+    run(world, 1);
+    expect(spotOf(walker).x).toBeCloseTo(80, 0);
+
+    // Over its middle, it goes.
+    put(96, 200);
+    step(walker);
+    run(world, 1);
+    expect(spotOf(walker).x).toBeGreaterThan(150);
+  });
+
+  it('waits for the center when it comes at a pad from above', () => {
+    // Seen from above, walking down onto a pad: over it across, touching
+    // its top edge and still moving. Taken at the middle, not at the edge.
+    const {world, walker} = pads(['#ff0000', '#ff0000']);
+    const set = (property: unknown, value: unknown) =>
+      (walker as {set(p: unknown, v: unknown): void}).set(property, value);
+    // Clear of every pad first, and only then something a pad takes: what it
+    // touches is a frame old, and it was put down on a pad's middle.
+    set(PositionProperty, new Vector(100, 100));
+    run(world, 2 / 60);
+    set(of('rules/teleport', 'TakesAnyPadItTouchesProperty'), true);
+    set(PositionProperty, new Vector(100, 178));
+    set(of('rules/motion', 'VelocityProperty'), new Vector(0, 0.3));
+
+    run(world, 3 / 60);
+    expect(spotOf(walker).x).toBeCloseTo(100, 0);
+    expect(
+      (walker as {get(p: unknown): boolean}).get(
+        of('rules/teleport', 'TravelingProperty'),
+      ),
+    ).toBe(false);
+
+    run(world, 2);
+    expect(spotOf(walker).x).toBeCloseTo(200, 0);
+  });
+
   it('stands still on the way, on a floor it is standing in', () => {
     // THE BUG A PLAYER SAW: a traveler whipped across the room and then
     // popped up where it was meant to go. Holding it still was written as

@@ -2267,7 +2267,9 @@ const pads: WorldScenario = {
         ]),
         placedAt(actorPath('here'), 'here', 64, 288),
         placedAt(actorPath('there'), 'there', 272, 288),
-        placedAt(actorPath('hero'), 'hero', 48, 272),
+        // Over the near pad's middle: a pad is used from its center, not
+        // from its edge (`rules/teleport`).
+        placedAt(actorPath('hero'), 'hero', 64, 272),
       ],
       actors: [
         {

@@ -205,6 +205,19 @@ handler; the stock Platformer Player wears it the same way. A project
 that wrote its own `presses ⟨space⟩` handler, as the default project and
 Jetpack do, keeps it.
 
+### 7. A pad is used from its center
+
+BUILT, 2026-12-12, at the user's asking. A traveler leaves by a pad only
+when it has reached the pad's center, whether it chose to (`use the pad`)
+or was taken: the pad's middle within its own width, and within its own
+height too unless it is moving neither up nor down. The exception is a
+pad set into a floor, whose middle is below the feet of everything that
+stands on it; a body standing there is still, and a body walking down
+onto a pad in a game seen from above is not, and waits for the middle.
+Before, a chooser could leave from a pad's edge, and one taken was
+measured across only. The pads lesson starts its Hero over the near
+pad's middle.
+
 DEFERRED, the user's call: showing the action key and the jump key on a
 starter card, and a binding per actor (a second player's).
 

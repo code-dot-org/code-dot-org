@@ -19,6 +19,7 @@ import {
   countOf,
   defineRule,
   doc,
+  either,
   equals,
   filter,
   firstActor,
@@ -252,17 +253,48 @@ const padsUnder = () =>
   });
 
 /**
- * Whether this actor's own middle has reached the middle of a pad it is on.
+ * Whether this actor has reached the CENTER of a pad it touches.
  *
- * Measured against HALF ITS OWN WIDTH rather than a number in this rule: a
- * body has arrived at the middle of something when the middle is inside it,
+ * ACROSS, always: the pad's middle is within this actor's own width.
+ * Touching starts at a pad's edge, half a body before that, and a thing that
+ * vanished on the touch would vanish while it still looked beside the pad.
+ *
+ * UP AND DOWN TOO, unless it is not moving up or down. A pad set into a floor
+ * is stood ON, and its middle is below the feet of everything that will ever
+ * use it; a body standing there is going neither up nor down. A body walking
+ * down onto a pad in a game seen from above is, and waits for the middle.
+ *
+ * Measured against HALF ITS OWN SIZE rather than a number in this rule: a
+ * body has reached the middle of something when the middle is inside it,
  * which is true of a coin and of a robot without either being told a distance.
  */
-const overTheMiddle = pad =>
-  lessThan(
-    absolute(minus(position.x(thisActor()), position.x(pad))),
-    over(axisOf('x', collisionSizeOf({sizeActor: thisActor()})), n(2)),
+const overTheCenter = pad =>
+  both(
+    lessThan(
+      absolute(minus(position.x(thisActor()), position.x(pad))),
+      over(axisOf('x', collisionSizeOf({sizeActor: thisActor()})), n(2)),
+    ),
+    either(
+      lessThan(
+        absolute(minus(position.y(thisActor()), position.y(pad))),
+        over(axisOf('y', collisionSizeOf({sizeActor: thisActor()})), n(2)),
+      ),
+      lessThan(absolute(axisOf('y', velocity.of(thisActor()))), n(0.01)),
+    ),
   );
+
+/**
+ * The pads this actor may leave by: those whose center it touches. Whether
+ * it chose to (\`use the pad\`) or was taken, the pad is the same pad.
+ */
+const padsReached = () =>
+  filter(here, {
+    from: contacts.of(thisActor()),
+    where: both(
+      hasTrait(here.get(), IsATeleportPad),
+      overTheCenter(here.get()),
+    ),
+  });
 
 /**
  * `⟨who⟩ use the pad` — the player's half, for a key handler to call.
@@ -273,13 +305,13 @@ const overTheMiddle = pad =>
 export const usePad = travels.block({
   returns: 'none',
   description:
-    'Step through the pad this actor is standing on, if it is standing on one. Does nothing otherwise.',
+    'Step through the pad whose center this actor is touching, if there is one. Does nothing otherwise.',
   say: ['use the pad'],
   body: () => [
     doc(
       'One pad is a pad with nowhere to go, which is the right answer rather than a special case — see the header.',
     ),
-    here.let(firstActor(padsUnder())),
+    here.let(firstActor(padsReached())),
     when([
       [
         both(
@@ -428,18 +460,12 @@ travels.step('travel', 'push', [
     ],
     [
       doc(
-        'An enemy has no choice, which is what makes a room with pads in it one you cannot plan a route through — but it waits until it is OVER THE MIDDLE of one. Touching starts at the edge, half a body before that, and a thing that vanishes on the touch has vanished while it still looks beside the pad rather than on it. The pad is read out first: asking where nothing is is asking an actor that is not there for its position (`rules/prowling` makes the same guard for the same reason).',
+        'An enemy has no choice, which is what makes a room with pads in it one you cannot plan a route through — but it waits, as a chooser does, until it touches the CENTER of one (`overTheCenter`).',
       ),
-      here.let(firstActor(padsUnder())),
+      here.let(firstActor(padsReached())),
       when([
         [
-          both(
-            takesAny.of(thisActor()),
-            both(
-              moreThan(countOf(here.get()), n(0)),
-              overTheMiddle(here.get()),
-            ),
-          ),
+          both(takesAny.of(thisActor()), moreThan(countOf(here.get()), n(0))),
           [usePad({}, thisActor())],
         ],
       ]),
