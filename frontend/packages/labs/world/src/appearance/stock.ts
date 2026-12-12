@@ -341,6 +341,13 @@ export const STOCK_SPRITES: readonly StockSprite[] = [
     dataUrl: image('leverOn'),
   },
   {
+    id: 'teleportPad',
+    name: 'Teleport Pad',
+    description:
+      'A low base with a glowing ring on top and motes rising off it, for something that sends whatever stands on it elsewhere.',
+    dataUrl: image('teleportPad'),
+  },
+  {
     id: 'plate',
     name: 'Plate',
     description:

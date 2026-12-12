@@ -1644,7 +1644,12 @@ export const TILES: readonly Tile[] = [
       'A way across a room that is not a way through it, and why "one of them" is a thing a language has to be able to say.',
     task: 'A wall with no way round it, and a pad on each side that have nothing to do with each other. Make them one place.',
     requires: ['platformer/surfaces'],
-    unlocks: [{kind: 'rule', id: 'teleport'}],
+    unlocks: [
+      {kind: 'rule', id: 'teleport'},
+      // …and the pad itself, with its picture.
+      {kind: 'actor', id: 'teleport-pad'},
+      {kind: 'asset', id: 'teleportPad'},
+    ],
     check: {
       kind: 'outcome',
       says: 'The Hero gets to the far side of a wall it cannot walk round, climb or jump.',

@@ -89,6 +89,9 @@ export const SPRITE_NAMES = [
   'lever',
   'leverOn',
   'plate',
+  // A teleport pad: a low base with a glowing ring on top, so it reads as
+  // something to stand on and as nothing like a plate.
+  'teleportPad',
   // Three floors that do something to you (rules/surfaces). Each fills the
   // cell the way `ground` does, so a row of them lies flat and what you can
   // see is what acts on you — and each is told apart by COLOR before shape,
@@ -850,6 +853,24 @@ const STATIC = {
   },
   leverOn(c) {
     leverDrawing(c, 1);
+  },
+  teleportPad(c) {
+    // An ellipse is a squashed circle, as many points as reads round here.
+    const ring = (rx, ry, cy) =>
+      Array.from({length: 24}, (_, at) => {
+        const t = (at / 24) * 2 * Math.PI;
+        return [16 + Math.cos(t) * rx, cy + Math.sin(t) * ry];
+      });
+    c.rect(3, 25, 26, 7, [52, 48, 72]); // the base's side
+    c.polygon(ring(13, 4, 25), [72, 66, 100]); // the base's top
+    c.polygon(ring(11, 3.2, 24), [92, 236, 236]); // the glowing ring
+    c.polygon(ring(8, 2.2, 24), [40, 150, 170]); // and its well
+    c.polygon(ring(5, 1.2, 24), [150, 250, 250]); // lit in the middle
+    // Motes rising off it, which is what says it does something.
+    c.rect(9, 14, 2, 2, [150, 250, 250]);
+    c.rect(20, 10, 2, 2, [150, 250, 250]);
+    c.rect(15, 17, 1, 1, [210, 255, 255]);
+    c.rect(23, 18, 1, 1, [210, 255, 255]);
   },
   plate(c) {
     // A metal plate set into the floor: low, so it is walked over rather

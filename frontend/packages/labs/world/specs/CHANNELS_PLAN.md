@@ -135,6 +135,9 @@ a key`, a boolean rather than a choice: false is a plate, stepped on;
   handlers in its own code) and Plate, with their pictures. Unlocked by
   the tile that unlocks Switches (`platformer/walls`) rather than by the
   keys and doors: a lever without the rule it needs is not a lever.
+- Stock Teleport Pad (Is a Teleport Pad, a glowing pad picture), a
+  template in New actor, unlocked by the tile that unlocks Teleport
+  (`platformer/pads`). Two placed are a pair with nothing set.
 - With a placement selected, its card shows `Channel ⟨Red ▾⟩` and the
   channel's swatch, for an actor that has a channel.
 - A kind's abilities changed on its card make the scene editor ask the

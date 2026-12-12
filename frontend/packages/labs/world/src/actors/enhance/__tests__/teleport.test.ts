@@ -193,4 +193,25 @@ describe('the teleport rows, played', () => {
     // Taken by the pad it is standing on, and put at the other one.
     expect(coin.get(PositionProperty).x).not.toBe(from);
   });
+
+  it('works with two stock Teleport Pads, placed and nothing set', async () => {
+    let source = importStockActor(
+      project(),
+      stockActorById('teleport-pad')!,
+    ).source;
+    source = takenByAnyPadEnhancement.apply(source, COIN);
+    const {world} = await compileProject(
+      projectFiles(
+        roomOf(source, [
+          ['actors/teleport-pad', 100, 200],
+          ['actors/teleport-pad', 400, 200],
+          ['actors/coin', 100, 200],
+        ]),
+      ),
+    );
+    const coin = [...world.actors].find(actor => actor.type === 'actors/coin')!;
+    play(world, 2);
+
+    expect(coin.get(PositionProperty).x).toBeCloseTo(400, 0);
+  });
 });

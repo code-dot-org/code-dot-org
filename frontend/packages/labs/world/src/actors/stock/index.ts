@@ -34,6 +34,7 @@ import {shotActor} from './shot';
 import {sliderActor} from './slider';
 import {speechBoxActor} from './speechBox';
 import {speechBubbleActor} from './speechBubble';
+import {TELEPORT_PAD_SPRITE, teleportPadActor} from './teleportPad';
 import {textAreaActor} from './textArea';
 import {textInputActor} from './textInput';
 import {toggleActor} from './toggle';
@@ -428,6 +429,16 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     requires: ['Switches'],
     sprites: [PLATE_SPRITE],
     contents: plateActor,
+  },
+  {
+    id: 'teleport-pad',
+    for: 'game',
+    name: 'Teleport Pad',
+    description:
+      'A way across a room that is not a way through it: whatever uses pads goes from one to another on its channel. Place two and they are a pair.',
+    requires: ['Teleport'],
+    sprites: [TELEPORT_PAD_SPRITE],
+    contents: teleportPadActor,
   },
 ];
 
