@@ -56,6 +56,7 @@ import {
 import {parseScreenData} from '../blockly/screenData';
 import {setRevealer} from '../callouts/reveal';
 import {JavaScriptButton} from '../debug/JavaScriptButton';
+import {VIEWPORT_TILES} from '../engine/core/viewport';
 import {requestFileAct} from '../files/fileActs';
 import {fileLabel} from '../files/fileLabel';
 import {useWorldSources} from '../files/useWorldSources';
@@ -469,6 +470,8 @@ export const MapEditor = ({
   /** What is selected on the stage, by name, and a placement's kind. */
   const [selection, setSelection] = useState<string | null>(null);
   const [selectedKind, setSelectedKind] = useState<string | undefined>();
+  /** Whether a starter level's card is the camera's (`cameraAbilities`). */
+  const [cameraChosen, setCameraChosen] = useState(false);
   /** Counts the times the column let go of the selection. */
   const [letGoAsked, setLetGoAsked] = useState(0);
   const starterRef = useRef(starter);
@@ -476,6 +479,10 @@ export const MapEditor = ({
   const onSelection = useCallback((label: string | null, kind?: string) => {
     setSelection(label);
     setSelectedKind(label ? kind : undefined);
+    // An actor chosen on the stage puts the camera's card away.
+    if (label) {
+      setCameraChosen(false);
+    }
     // A starter level has no inspector: the column stays the palette.
     if (label && !starterRef.current) {
       pageChosen.current = false;
@@ -1296,7 +1303,73 @@ export const MapEditor = ({
       isReadOnly={isReadOnly}
     />
   );
-  const starterCard = actorCard || gameCard;
+  // A map bigger than the viewport has a camera worth choosing for: the
+  // game Viewport's, given what it does on its own card.
+  const bigMap = Math.max(map.size.width, map.size.height) > VIEWPORT_TILES;
+  const cameraTarget = {
+    kind: 'camera' as const,
+    path: MAIN_SCREEN_PATH,
+    name: 'Camera',
+  };
+  const cameraShown =
+    starter && cameraChosen && bigMap && !cardTarget && showsVerbs(starterTier);
+  const cameraCard = cameraShown && (
+    <StarterCard
+      name={cameraTarget.name}
+      camera
+      verbs={starterVerbsFor(currentSources.source, cameraTarget)}
+      onGive={(id, answer) =>
+        updateSources({
+          ...currentSources,
+          source: withStarterVerb(
+            currentSources.source,
+            cameraTarget,
+            id,
+            answer,
+          ),
+        })
+      }
+      onTake={id =>
+        updateSources({
+          ...currentSources,
+          source: withoutStarterVerb(currentSources.source, cameraTarget, id),
+        })
+      }
+      onTell={(id, answer) =>
+        updateSources({
+          ...currentSources,
+          source: withStarterVerbTold(
+            currentSources.source,
+            cameraTarget,
+            id,
+            answer,
+          ),
+        })
+      }
+      onSet={(setter, value) =>
+        updateSources({
+          ...currentSources,
+          source: withStarterVerbSet(
+            currentSources.source,
+            cameraTarget,
+            setter,
+            value,
+          ),
+        })
+      }
+      isReadOnly={isReadOnly}
+    />
+  );
+  const starterCard = actorCard || cameraCard || gameCard;
+  /** Put the actor in hand down and let go of the stage's selection. */
+  const putDown = () => {
+    setSelected(null);
+    if (selection) {
+      setLetGoAsked(asked => asked + 1);
+      setSelection(null);
+      setSelectedKind(undefined);
+    }
+  };
   // Over the card, the way to a new actor (the lab's Actor Creator), then
   // the way to the game's card, then the card.
   const starterFoot = starter && (
@@ -1316,7 +1389,24 @@ export const MapEditor = ({
           </Button>
         </div>
       )}
-      {actorCard && showsVerbs(starterTier) && (
+      {bigMap && !cameraShown && showsVerbs(starterTier) && (
+        <div className={styles.starterNew}>
+          <Button
+            variant="text"
+            color="secondary"
+            size="small"
+            fullWidth
+            startIcon={<FontAwesomeV6Icon iconName="video" iconStyle="solid" />}
+            onClick={() => {
+              putDown();
+              setCameraChosen(true);
+            }}
+          >
+            Camera
+          </Button>
+        </div>
+      )}
+      {(actorCard || cameraShown) && showsVerbs(starterTier) && (
         <div className={styles.starterNew}>
           <Button
             variant="text"
@@ -1329,12 +1419,8 @@ export const MapEditor = ({
             // Putting the actor down, and letting go of a placement on the
             // stage, leaves the game's card in its place.
             onClick={() => {
-              setSelected(null);
-              if (selection) {
-                setLetGoAsked(asked => asked + 1);
-                setSelection(null);
-                setSelectedKind(undefined);
-              }
+              putDown();
+              setCameraChosen(false);
             }}
           >
             Game rules
@@ -1547,6 +1633,9 @@ export const MapEditor = ({
               onSelect={path => {
                 setSelected(path);
                 setTakenByKey(false);
+                if (path) {
+                  setCameraChosen(false);
+                }
               }}
               onOpen={openKind}
               onDelete={deleteKind}

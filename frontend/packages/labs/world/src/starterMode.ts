@@ -325,6 +325,36 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     about: 'Things that fall are pulled down. You say how hard.',
     demo: 'gravity',
   },
+  // The camera's, on a starter level's camera card (`cameraAbilities`).
+  {
+    id: 'camera-follows',
+    sentence: 'Follows',
+    told: whom => `Follows ${whom}`,
+    question: 'Follows whom?',
+    about: 'The view keeps somebody in the middle. You say who.',
+    demo: 'cameraFollow',
+  },
+  {
+    id: 'camera-eases',
+    sentence: 'Catches up smoothly',
+    settingsFrom: [
+      {label: 'Speed', rule: 'Camera Ease', property: 'smoothness'},
+    ],
+    about: 'It slides after them instead of jumping.',
+    demo: 'cameraEase',
+  },
+  {
+    id: 'camera-deadzone',
+    sentence: 'Ignores small moves',
+    about: 'It waits until they leave the middle of the view.',
+    demo: 'cameraDeadzone',
+  },
+  {
+    id: 'camera-confined',
+    sentence: 'Stays inside the map',
+    about: 'It never shows past the edges of the map.',
+    demo: 'cameraConfined',
+  },
   {
     id: 'scoreboard',
     sentence: 'Has a score',

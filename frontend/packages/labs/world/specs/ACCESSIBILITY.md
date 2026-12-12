@@ -877,7 +877,10 @@ themes. Not seen with a screen reader.
   With nothing selected the bar is the scene's, a group named "Change the
   background": the Background dropdown and the Color swatch are labeled
   for a screen reader though their visible words are separate text; the
-  swatch says the color it holds as hex, and it is the only way in. A
+  swatch says the color it holds as hex, and it is the only way in.
+  Map size is a named group of the design system's segmented buttons, and
+  a size picked is said through the stage's announcer ("Map is now 20 by
+  20 tiles"). A
   background brought in by Get more… is chosen without being announced.
 
 - **Building a picture from words** (specs/BUILD_FROM_WORDS_PLAN.md). The
@@ -904,6 +907,11 @@ themes. Not seen with a screen reader.
   on a trait's event page, labeled by its visible question, with the
   default `subject actor` as its placeholder, which a screen reader may
   not say. Saved on each keystroke, as What it is for is.
+
+- **The starter mode's camera card** (specs/STARTER_MODE_PLAN.md). The
+  game card's, named Camera, its icon hidden. The Camera button is in the
+  Tab order after New actor only while the map is bigger than the viewport;
+  nothing announces its coming or going when the map size changes.
 
 - **The starter mode's card** (specs/STARTER_MODE_PLAN.md). A labeled
   section. Its pen is a button named "Rename ⟨name⟩" that says it opens a

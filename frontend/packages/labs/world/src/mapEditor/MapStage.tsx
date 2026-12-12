@@ -187,7 +187,9 @@ import {
   zoomToward,
 } from './stageGeometry';
 import {
+  STARTER_MAP_SIZES,
   starterFacingOf,
+  starterMapSizeOf,
   starterSizeOf,
   withQuarterTurn,
   withStarterFacing,
@@ -991,6 +993,16 @@ export const MapStage = ({
       setView(fitView(size.w, size.h, extentRef.current));
     }
   }, [size, view]);
+
+  // …and again when a starter level's size is picked, which asks to see
+  // the whole of the map it made.
+  const [refitAsked, setRefitAsked] = useState(false);
+  useEffect(() => {
+    if (refitAsked && size.w > 0 && size.h > 0) {
+      setRefitAsked(false);
+      setView(fitView(size.w, size.h, extent));
+    }
+  }, [refitAsked, size, extent]);
 
   // Wheel zoom toward the cursor. A native, non-passive listener so we can
   // preventDefault (the pane must not scroll under the zoom).
@@ -4916,6 +4928,21 @@ export const MapStage = ({
           onBackground={backgroundProps.onBackground}
           color={map.backgroundColor}
           onColor={setBackgroundColor}
+          mapSize={starterMapSizeOf(map.size)}
+          // A screen's size is its anchors' business, not three choices.
+          onMapSize={
+            canDock
+              ? undefined
+              : to => {
+                  const tiles = STARTER_MAP_SIZES[to];
+                  commit({
+                    ...mapRef.current,
+                    size: {width: tiles, height: tiles},
+                  });
+                  setRefitAsked(true);
+                  say(`Map is now ${tiles} by ${tiles} tiles`);
+                }
+          }
         />
       )}
       {withheldPopover}

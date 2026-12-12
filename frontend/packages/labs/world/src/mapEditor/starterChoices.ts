@@ -5,6 +5,8 @@
 // could have typed. A placement holding a value no choice names reads as
 // nothing picked.
 
+import {VIEWPORT_TILES} from '../engine/core/viewport';
+
 import {
   propValue,
   transformOf,
@@ -92,3 +94,24 @@ export const withQuarterTurn = (actor: Placement): Placement => {
     normalizeRotation(Math.round(was / 90) * 90 + 90),
   );
 };
+
+export type StarterMapSize = 'small' | 'medium' | 'large';
+
+/** Tiles across and down each is: one screen, and two and three across. */
+export const STARTER_MAP_SIZES: Readonly<Record<StarterMapSize, number>> = {
+  small: VIEWPORT_TILES,
+  medium: VIEWPORT_TILES * 2,
+  large: VIEWPORT_TILES * 3,
+};
+
+/** Which size a map is; undefined for one that is not square at one of them. */
+export function starterMapSizeOf(size: {
+  width: number;
+  height: number;
+}): StarterMapSize | undefined {
+  return (Object.keys(STARTER_MAP_SIZES) as StarterMapSize[]).find(
+    name =>
+      size.width === STARTER_MAP_SIZES[name] &&
+      size.height === STARTER_MAP_SIZES[name],
+  );
+}

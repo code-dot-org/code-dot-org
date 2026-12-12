@@ -9,6 +9,7 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {purposeOf} from '../actors/actorPurpose';
 import {actorAt, editActor} from '../actors/enhance/actorPatch';
+import {cameraAt, editCamera} from '../actors/enhance/cameraAbilities';
 import {
   enhancementById,
   enhanceWith,
@@ -113,15 +114,20 @@ const settingsOf = (
   if (!settings.length) {
     return undefined;
   }
-  // An actor's in its own values; the game's in its Main Screen's rules.
+  // An actor's in its own values; the game's in its Main Screen's rules;
+  // the camera's in its own values on the game Viewport.
   const data = target.kind === 'actor' ? actorAt(source, target) : undefined;
   const screen = target.kind === 'game' ? screenAt(source, target) : undefined;
+  const camera =
+    target.kind === 'camera' ? cameraAt(source, target) : undefined;
   return Object.fromEntries(
     settings.map(setting => {
       const held =
         target.kind === 'actor'
           ? valueOf(data, setting.setter)
-          : screen?.rules?.find(one => one.setter === setting.setter);
+          : (camera?.values ?? screen?.rules)?.find(
+              one => one.setter === setting.setter,
+            );
       const number = held?.type === 'number' ? Number(held.value) : NaN;
       const value = Number.isFinite(number) ? number : setting.unset;
       const nearest = setting.choices.reduce((best, choice) =>
@@ -217,17 +223,25 @@ export const withStarterVerbSet = (
   setter: string,
   value: number,
 ): MultiFileSource =>
-  target.kind === 'game'
-    ? editScreen(source, target, screen => ({
-        ...screen,
-        rules: [
-          ...(screen.rules ?? []).filter(one => one.setter !== setter),
+  target.kind === 'camera'
+    ? editCamera(source, target, camera => ({
+        ...camera,
+        values: [
+          ...camera.values.filter(one => one.setter !== setter),
           {setter, type: 'number', value: String(value)},
         ],
       }))
-    : editActor(source, target, data =>
-        withValue(data, {setter, type: 'number', value}),
-      );
+    : target.kind === 'game'
+      ? editScreen(source, target, screen => ({
+          ...screen,
+          rules: [
+            ...(screen.rules ?? []).filter(one => one.setter !== setter),
+            {setter, type: 'number', value: String(value)},
+          ],
+        }))
+      : editActor(source, target, data =>
+          withValue(data, {setter, type: 'number', value}),
+        );
 
 /** The project with the verb `id` taken from `target`, and what it was set to. */
 export const withoutStarterVerb = (
@@ -241,7 +255,8 @@ export const withoutStarterVerb = (
       settingSetter,
     ),
   );
-  if (!setters.size || taken === source) {
+  // A camera's ability takes its values with it (`cameraAbilities`).
+  if (!setters.size || taken === source || target.kind === 'camera') {
     return taken;
   }
   return target.kind === 'game'

@@ -1,5 +1,6 @@
 // The bar a starter level shows under the stage with nothing selected: the
-// scene's picture, stretched or tiled, or with none, its color
+// scene's picture, stretched or tiled, or with none, its color; and on a
+// line of its own, how big the map is
 // (specs/STARTER_MODE_PLAN.md). The scene's counterpart to `StarterChoices`;
 // it writes what the map's inspector would (`BackgroundField`).
 
@@ -15,6 +16,7 @@ import {ColorSwatch} from '../colorPicker/ColorField';
 
 import styles from './mapEditor.module.css';
 import type {MapSlotDoc} from './mapModel';
+import type {StarterMapSize} from './starterChoices';
 import {useAfterImport} from './useAfterImport';
 
 export interface StarterSceneChoicesProps {
@@ -26,6 +28,10 @@ export interface StarterSceneChoicesProps {
   /** The color behind everything, if the map sets one. */
   color: string | undefined;
   onColor: (color: string | undefined) => void;
+  /** Undefined where it is none of the three. */
+  mapSize: StarterMapSize | undefined;
+  /** Resize the map; absent leaves the size off the bar. */
+  onMapSize?: (size: StarterMapSize) => void;
 }
 
 export const StarterSceneChoices = ({
@@ -34,6 +40,8 @@ export const StarterSceneChoices = ({
   onBackground,
   color,
   onColor,
+  mapSize,
+  onMapSize,
 }: StarterSceneChoicesProps) => {
   const importThen = useAfterImport(backgrounds, file =>
     onBackground({sprite: file}),
@@ -100,6 +108,30 @@ export const StarterSceneChoices = ({
             ]}
           />
         </div>
+      )}
+      {onMapSize && (
+        <>
+          <span className={styles.starterBreak} aria-hidden />
+          <div
+            className={styles.starterChoice}
+            role="group"
+            aria-label="Map size"
+          >
+            <Typography variant="body4" component="span" aria-hidden>
+              Map size
+            </Typography>
+            <SegmentedButtons
+              size="xs"
+              selectedButtonValue={mapSize ?? ''}
+              onChange={value => onMapSize(value as StarterMapSize)}
+              buttons={[
+                {value: 'small', label: 'Small'},
+                {value: 'medium', label: 'Medium'},
+                {value: 'large', label: 'Large'},
+              ]}
+            />
+          </div>
+        </>
       )}
     </div>
   );

@@ -7,6 +7,8 @@ import {
   withQuarterTurn,
   withStarterFacing,
   withStarterSize,
+  STARTER_MAP_SIZES,
+  starterMapSizeOf,
 } from '../starterChoices';
 
 const placed = (positional: Record<string, unknown> = {}): Placement => ({
@@ -71,5 +73,17 @@ describe('a starter level’s choices about a placement', () => {
         'rotation',
       ),
     ).toBe(90);
+  });
+});
+
+describe('a starter level’s map sizes', () => {
+  it('are one screen, and two and three across', () => {
+    expect(STARTER_MAP_SIZES).toEqual({small: 10, medium: 20, large: 30});
+  });
+
+  it('read a square map at one of them, and nothing else', () => {
+    expect(starterMapSizeOf({width: 20, height: 20})).toBe('medium');
+    expect(starterMapSizeOf({width: 20, height: 10})).toBeUndefined();
+    expect(starterMapSizeOf({width: 16, height: 16})).toBeUndefined();
   });
 });

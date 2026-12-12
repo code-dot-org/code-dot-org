@@ -789,6 +789,12 @@
 }
 
 /* Over the swatch's own full-width rule, whichever sheet loads last. */
+/* Ends a row of the bar, so what follows starts the next. */
+.starterBreak {
+  flex-basis: 100%;
+  height: 0;
+}
+
 .starterChoice .starterColor {
   flex: none;
   width: 1.75rem;

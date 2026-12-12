@@ -78,6 +78,10 @@ describe('what the shelves hold is for', () => {
       'lost-when-out': 'game',
       'won-when-collected': 'game',
       'game-gravity': 'game',
+      'camera-follows': 'game',
+      'camera-eases': 'game',
+      'camera-deadzone': 'game',
+      'camera-confined': 'game',
     });
   });
 

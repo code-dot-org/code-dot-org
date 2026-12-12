@@ -72,7 +72,11 @@ const eases = rule
     'Catches up with what it is aiming at over a few frames, instead of snapping to it.',
   );
 eases.uses(Aimed);
-const smoothness = eases.number('smoothness', 0.2);
+// A starter level's camera card offers it by its words (specs/STARTER_MODE_PLAN.md).
+const smoothness = eases.number('smoothness', 0.2, {
+  simple: true,
+  words: {slow: 0.08, medium: 0.2, fast: 0.4},
+});
 
 /** position + (goal - position) x the fraction to travel this frame. */
 const eased = which =>

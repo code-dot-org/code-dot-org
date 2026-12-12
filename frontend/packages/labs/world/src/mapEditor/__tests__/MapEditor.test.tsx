@@ -21,6 +21,7 @@ import type {MapDoc} from '../mapModel';
 vi.mock('../MapStage', () => ({
   MapStage: (props: {
     doc: MapDoc;
+    onDocChange?: (doc: MapDoc) => void;
     onEditScript?: (id: string | undefined) => void;
     withheld?: ReadonlySet<string>;
     kinds?: Record<string, {name: string}>;
@@ -62,6 +63,14 @@ vi.mock('../MapStage', () => ({
         }
       >
         Select a placement
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          props.onDocChange?.({...props.doc, size: {width: 20, height: 20}})
+        }
+      >
+        Grow the map
       </button>
       <button type="button" onClick={() => props.onOpenKind?.('2')}>
         Open kind
@@ -824,5 +833,23 @@ describe('a starter level (specs/STARTER_MODE_PLAN.md)', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Game rules'}));
     expect(screen.getByRole('region', {name: 'The game'})).toBeInTheDocument();
     expect(screen.getByTestId('stage')).toHaveAttribute('data-let-go', '1');
+  });
+
+  it('offers the camera’s card once the map is bigger than the viewport', () => {
+    levelData = {interface: 'verbs'};
+    openScreen();
+    const camera = () => screen.queryByRole('button', {name: 'Camera'});
+    expect(camera()).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: 'Grow the map'}));
+    fireEvent.click(camera()!);
+    expect(screen.getByRole('region', {name: 'Camera'})).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {name: 'The camera…'}),
+    ).toBeInTheDocument();
+    // An actor chosen puts the camera away; Game rules goes to the game's.
+    fireEvent.click(screen.getByRole('button', {name: 'Select a placement'}));
+    expect(screen.queryByRole('region', {name: 'Camera'})).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: 'Game rules'}));
+    expect(screen.getByRole('region', {name: 'The game'})).toBeInTheDocument();
   });
 });

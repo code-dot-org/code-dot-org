@@ -64,6 +64,12 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 import {referByIds} from '../../files/referByIds';
 import type {OfferedTo} from '../actorPurpose';
 
+import {
+  cameraConfinedEnhancement,
+  cameraDeadzoneEnhancement,
+  cameraEasesEnhancement,
+  cameraFollowsEnhancement,
+} from './cameraAbilities';
 import {cameraFollowEnhancement} from './cameraFollow';
 import {canBeCollectedEnhancement} from './canBeCollected';
 import {carriesEnhancement} from './carries';
@@ -111,9 +117,10 @@ export interface Enhancement {
   /**
    * WHOSE it is: the thing whose files this edits, and so where it is asked
    * for. An actor's sparkles offer the actor ones; the Main Screen's offers
-   * the game's.
+   * the game's. A camera's are offered only on a starter level's camera
+   * card, and edit the Main Screen's game Viewport (`cameraAbilities`).
    */
-  subject: 'actor' | 'game';
+  subject: 'actor' | 'game' | 'camera';
   /** What it is called, on the shelf — a sentence about the thing, not a file. */
   name: string;
   /**
@@ -223,10 +230,10 @@ export interface EnhanceChoice {
  */
 export interface EnhanceTarget {
   /** Which kind of thing this is, and so which enhancements are on offer. */
-  kind: 'actor' | 'game';
+  kind: 'actor' | 'game' | 'camera';
   /**
    * The module path of the FILE it lives in: `actors/player` for an actor,
-   * `screens/main` for the game.
+   * `screens/main` for the game, and for the camera the game's too.
    */
   path: string;
   /** What it calls itself, for the words on the dialog. */
@@ -373,6 +380,16 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
   {
     name: 'The world',
     members: [gameGravityEnhancement],
+  },
+  {
+    // The camera's, offered only on a starter level's camera card.
+    name: 'The camera',
+    members: [
+      cameraFollowsEnhancement,
+      cameraEasesEnhancement,
+      cameraDeadzoneEnhancement,
+      cameraConfinedEnhancement,
+    ],
   },
 ];
 

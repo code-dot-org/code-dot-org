@@ -21,6 +21,7 @@ const setup = (
     onBackground,
     color: undefined,
     onColor,
+    mapSize: 'small' as const,
     ...rest,
   };
   const view = render(<StarterSceneChoices {...props} />);
@@ -77,5 +78,19 @@ describe('StarterSceneChoices', () => {
       screen.getByRole('button', {name: 'Pick Background color: #336699'}),
     ).toHaveAttribute('aria-haspopup', 'dialog');
     expect(screen.queryByRole('textbox')).toBeNull();
+  });
+
+  it('sizes the map on a line of its own', () => {
+    const onMapSize = vi.fn();
+    setup({mapSize: 'small', onMapSize});
+    const group = screen.getByRole('group', {name: 'Map size'});
+    expect(group).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Large'}));
+    expect(onMapSize).toHaveBeenCalledWith('large');
+  });
+
+  it('offers no map size where there is none to choose', () => {
+    setup();
+    expect(screen.queryByRole('group', {name: 'Map size'})).toBeNull();
   });
 });

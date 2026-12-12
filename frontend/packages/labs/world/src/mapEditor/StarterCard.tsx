@@ -24,6 +24,8 @@ export interface StarterCardProps {
   picture?: string;
   /** Whether it is the game's: an icon, and "This game…" for "The ⟨name⟩…". */
   game?: boolean;
+  /** Whether it is the camera's: an icon, and "The camera…". */
+  camera?: boolean;
   /** The verbs it has and could be given; none on a level with no Can list. */
   verbs: readonly StarterVerb[];
   /** Give the actor a verb, told `answer` where the verb asks. */
@@ -44,6 +46,7 @@ export const StarterCard = ({
   name,
   picture,
   game = false,
+  camera = false,
   verbs,
   onGive,
   onTake,
@@ -64,6 +67,7 @@ export const StarterCard = ({
           {game && (
             <FontAwesomeV6Icon iconName="planet-ringed" iconStyle="solid" />
           )}
+          {camera && <FontAwesomeV6Icon iconName="video" iconStyle="solid" />}
         </span>
         <Typography variant="subtitle2" component="h2">
           {name}
@@ -97,12 +101,18 @@ export const StarterCard = ({
       {verbs.length > 0 && (
         <>
           <Typography variant="overline1" component="h3">
-            {game ? 'This game…' : `The ${name}…`}
+            {game ? 'This game…' : camera ? 'The camera…' : `The ${name}…`}
           </Typography>
           {held.length > 0 ? (
             <ul
               className={styles.starterVerbs}
-              aria-label={game ? 'The game’s rules' : `What ${name} can do`}
+              aria-label={
+                game
+                  ? 'The game’s rules'
+                  : camera
+                    ? 'What the camera does'
+                    : `What ${name} can do`
+              }
             >
               {held.map(verb => (
                 <li key={verb.id} className={styles.starterVerb}>
@@ -219,7 +229,13 @@ export const StarterCard = ({
       )}
       {adding && (
         <StarterVerbDialog
-          title={game ? 'Add a rule to the game' : `What can ${name} do?`}
+          title={
+            game
+              ? 'Add a rule to the game'
+              : camera
+                ? 'What can the camera do?'
+                : `What can ${name} do?`
+          }
           verbs={offered}
           onGive={(id, answer) => {
             setAdding(false);

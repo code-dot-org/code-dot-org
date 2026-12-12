@@ -601,6 +601,26 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      backdrop library. It writes what the map's inspector would: the back
      layer's background, or a screen's own, and the map's background
      color. The offset is not offered.
+   - BUILT: on a line of its own under the background, Map size: Small,
+     Medium or Large, 10, 20 or 30 tiles square (`STARTER_MAP_SIZES`). Ten
+     is the viewport, and stays so; a bigger map is more screens of it. A
+     map of any other size marks none. Picking one frames the whole map on
+     the stage. Placements stay where they are, as the full editor's size
+     fields leave them, so a room walled at ten keeps its walls there. A
+     screen offers no size.
+   - BUILT: a map bigger than the viewport has a camera card. Camera, under
+     New actor while the map is Medium or Large, opens it; choosing an actor
+     or Game rules puts it away. Its abilities are camera traits on the
+     game Viewport, where the camera inspector keeps them
+     (`actors/enhance/cameraAbilities`, `Enhancement.subject` `camera`):
+     Follows ⟨whom⟩, Catches up smoothly (Speed: slow, medium, fast, Camera
+     Ease's `smoothness`), Ignores small moves, and Stays inside the map.
+     Taking one away takes its trait and its rule's values; the rule stays
+     in the project. The full editor's shelf does not offer them.
+   - BUILT: the camera's card is gone while the map is Small, and what it
+     was given stays on the camera, ready for when the map grows again. A
+     camera that follows still moves on a map one screen big. Kept on
+     purpose, the user's call, 2026-12-11.
    - OPEN: a color set from the bar cannot be taken off there; the map's
      inspector, which a starter level hides, is the only way back to none.
    - BUILT: the scene strip (`SceneStrip`). The project's maps as a row of
