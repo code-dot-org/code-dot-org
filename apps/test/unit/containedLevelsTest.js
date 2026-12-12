@@ -1,7 +1,6 @@
 import $ from 'jquery';
 import React from 'react';
 import ReactDOM from 'react-dom';
-import {act} from 'react-dom/test-utils';
 import {Provider} from 'react-redux';
 import sinon from 'sinon'; // eslint-disable-line no-restricted-imports
 
@@ -52,20 +51,18 @@ describe('getContainedLevelResultInfo', () => {
     registerReducers(commonReducers);
 
     gameButtons = document.createElement('div');
-    act(() => {
-      ReactDOM.render(
-        <Provider store={getStore()}>
-          <GameButtons
-            hideRunButton={false}
-            runButtonText={'Run'}
-            nextLevelUrl={'nextUrl'}
-            showSkipButton
-            showFinishButton
-          />
-        </Provider>,
-        gameButtons
-      );
-    });
+    ReactDOM.render(
+      <Provider store={getStore()}>
+        <GameButtons
+          hideRunButton={false}
+          runButtonText={'Run'}
+          nextLevelUrl={'nextUrl'}
+          showSkipButton
+          showFinishButton
+        />
+      </Provider>,
+      gameButtons
+    );
     document.body.appendChild(gameButtons);
 
     sinon.stub(codeStudioLevels, 'lockContainedLevelAnswers');
@@ -149,13 +146,12 @@ describe('getContainedLevelResultInfo', () => {
   it('disables run button if no valid answer and reenables when answer is valid', () => {
     setHasContainedLevels(true);
     codeStudioLevels.hasValidContainedLevelResult.returns(false);
-    act(() => initializeContainedLevel());
+    initializeContainedLevel();
     const runButton = $('#runButton');
     const gameButtons = $('#gameButtons');
     assert.isTrue(callouts.addCallouts.calledOnce);
     assert.isTrue(runButton.prop('disabled'));
-    assert.isTrue(runButton.hasClass('Mui-disabled'));
-    // The DOM disabled attribute alone lets a tap through.
+    // The disabled attribute alone lets a tap through.
     assert.equal(getComputedStyle(runButton[0]).pointerEvents, 'none');
 
     gameButtons.click();
@@ -166,9 +162,9 @@ describe('getContainedLevelResultInfo', () => {
 
     // Change answer to valid, should re-enable run button and unbind click listener.
     codeStudioLevels.hasValidContainedLevelResult.returns(true);
-    act(() => codeStudioLevels.registerAnswerChangedFn.firstCall.args[0]());
+    codeStudioLevels.registerAnswerChangedFn.firstCall.args[0]();
     assert.isFalse(runButton.prop('disabled'));
-    assert.isFalse(runButton.hasClass('Mui-disabled'));
+    assert.notEqual(getComputedStyle(runButton[0]).pointerEvents, 'none');
 
     attemptedRunButtonClickListener.resetHistory();
     runButton.click();

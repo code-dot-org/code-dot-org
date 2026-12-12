@@ -30,9 +30,12 @@ export function getRunButtonSx(setupBlockColor?: string | null): SxProps {
     '&:active, a&:active': {
       color: RUN_BUTTON_FOREGROUND,
     },
-    '&.Mui-disabled': {
+    // :disabled covers code that sets the DOM attribute without going
+    // through React. pointer-events stops a tap, which the attribute does not.
+    '&.Mui-disabled, &:disabled': {
       backgroundColor: 'var(--background-neutral-octonary)',
       color: 'var(--text-neutral-white-fixed)',
+      pointerEvents: 'none',
     },
     // MUI marks a pending button disabled too, so these must follow the
     // disabled rules to win the specificity tie.
