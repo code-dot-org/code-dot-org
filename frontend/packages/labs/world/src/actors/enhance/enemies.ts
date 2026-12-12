@@ -69,3 +69,23 @@ export const stompsEnhancement = traitRow({
   rules: ['Collisions'],
   trait: 'Collisions#StompsTrait',
 });
+
+export const wandersEnhancement = traitRow({
+  id: 'wanders',
+  name: 'Wanders about',
+  description:
+    'Sends this actor one way for a while and then another, with nothing on its mind. Given something to chase as well, it wanders until it notices its quarry and again once it loses sight. How fast it goes and how often it changes its way are blocks in its file.',
+  brings: ['Wanders'],
+  rules: ['Steering'],
+  trait: 'Steering#WandersTrait',
+});
+
+export const goesHomeEnhancement = traitRow({
+  id: 'goes-home',
+  name: 'Goes back home',
+  description:
+    'Sends this actor back to where it started whenever it is not chasing, and stands it there: a guard that gives up a chase and returns to its post. It needs a chase with a sight range to give up, since a chaser that sees from anywhere never stops.',
+  brings: ['Goes Home'],
+  rules: ['Steering'],
+  trait: 'Steering#GoesHomeTrait',
+});

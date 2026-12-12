@@ -389,12 +389,30 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'jump',
   },
   {
+    id: 'wanders',
+    sentence: 'Wanders about',
+    settingsFrom: [
+      {label: 'Speed', rule: 'Steering', property: 'wander speed'},
+    ],
+    about: 'It goes one way for a while, then picks another.',
+    demo: 'steering',
+  },
+  {
     id: 'chases',
     sentence: 'Chases',
     told: whom => `Chases ${whom}`,
     question: 'Chases whom?',
-    settingsFrom: [{label: 'Speed', rule: 'Steering', property: 'chase speed'}],
+    settingsFrom: [
+      {label: 'Speed', rule: 'Steering', property: 'chase speed'},
+      {label: 'Sees', rule: 'Steering', property: 'sight range'},
+    ],
     about: 'It goes after somebody. You say who.',
+    demo: 'steering',
+  },
+  {
+    id: 'goes-home',
+    sentence: 'Goes back home',
+    about: 'When it stops chasing, it goes back to where it started.',
     demo: 'steering',
   },
   {

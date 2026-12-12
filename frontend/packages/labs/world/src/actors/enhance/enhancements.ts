@@ -82,9 +82,11 @@ import {drivesEnhancement} from './drives';
 import {lostWhenOutEnhancement, wonWhenCollectedEnhancement} from './endings';
 import {
   canBeStompedEnhancement,
+  goesHomeEnhancement,
   hopsEnhancement,
   stompsEnhancement,
   turnsAtLedgesEnhancement,
+  wandersEnhancement,
 } from './enemies';
 import {expiresEnhancement} from './expires';
 import {fallsEnhancement} from './falls';
@@ -377,7 +379,9 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       dealsDamageEnhancement,
       canBeStompedEnhancement,
       stompsEnhancement,
+      wandersEnhancement,
       chasesEnhancement,
+      goesHomeEnhancement,
       fleesEnhancement,
       // …and the two that chase differently: one that gives up and goes back
       // to its beat, and one that ignores the ground entirely.

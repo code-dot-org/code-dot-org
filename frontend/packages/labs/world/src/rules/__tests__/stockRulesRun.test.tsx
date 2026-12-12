@@ -118,6 +118,111 @@ describe('Steering', () => {
     // …and it stopped rather than climbing onto it.
     expect(apart).toBeGreaterThan(10);
   });
+
+  /** A world of steerers: each made with the traits and settings given. */
+  const steering = () => {
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([rule('rules/motion'), rule('rules/steering')])
+      .instantiate();
+    const make = (
+      id: string,
+      where: Vector,
+      traits: readonly string[] = [],
+      settings: Record<string, unknown> = {},
+    ) => {
+      const one = new ActorBuilder({id, name: id})
+        .useTraits([
+          of('rules/motion', 'CanMoveTrait'),
+          ...traits.map(trait => of('rules/steering', trait)),
+        ])
+        .set(PositionProperty, where)
+        .instantiate(id);
+      for (const [name, value] of Object.entries(settings)) {
+        one.set(of('rules/steering', name), value as never);
+      }
+      world.addActor(one);
+      return one;
+    };
+    return {world, make};
+  };
+  const placeOf = (one: unknown) =>
+    (one as {get(p: unknown): Vector}).get(PositionProperty);
+
+  it('minds its own business until its quarry is in sight, and says so', () => {
+    const {world, make} = steering();
+    const prey = make('prey', at(400, 100));
+    const guard = make('guard', at(100, 100), ['ChasesTrait'], {
+      SightRangeProperty: 120,
+    });
+    guard.set(of('rules/steering', 'ActorToChaseProperty'), [prey] as never);
+    const said: string[] = [];
+    guard.on(of('rules/steering', 'NoticesEvent'), () => said.push('notices'));
+    guard.on(of('rules/steering', 'LosesSightOfEvent'), () =>
+      said.push('loses'),
+    );
+
+    run(world, 0.5);
+    expect(placeOf(guard).x).toBeCloseTo(100, 0);
+    expect(said).toEqual([]);
+
+    // Near enough: it notices, once, and comes.
+    prey.set(PositionProperty, at(200, 100));
+    run(world, 0.3);
+    expect(said).toEqual(['notices']);
+    expect(placeOf(guard).x).toBeGreaterThan(110);
+
+    // Away again: it loses sight, once, and stops where it is.
+    prey.set(PositionProperty, at(600, 100));
+    run(world, 0.1);
+    const stopped = placeOf(guard).x;
+    run(world, 0.5);
+    expect(said).toEqual(['notices', 'loses']);
+    expect(placeOf(guard).x).toBeCloseTo(stopped, 0);
+  });
+
+  it('wanders: goes somewhere at its speed, and changes its way', () => {
+    const {world, make} = steering();
+    const one = make('one', at(300, 300), ['WandersTrait'], {
+      ChangesWayEveryProperty: 0.5,
+    });
+    const ways = new Set<number>();
+    for (let frame = 0; frame < 600; frame++) {
+      world.tick(1 / 60);
+      ways.add(
+        (one as {get(p: unknown): number}).get(
+          of('rules/steering', 'WanderWayProperty'),
+        ),
+      );
+    }
+    const speed = one.get(of('rules/motion', 'VelocityProperty')) as Vector;
+
+    // Twenty choices in ten seconds; all the same would be no wandering.
+    expect(ways.size).toBeGreaterThan(3);
+    expect(Math.hypot(speed.x, speed.y)).toBeCloseTo(1, 5);
+    expect(placeOf(one)).not.toEqual(at(300, 300));
+  });
+
+  it('goes home when it loses sight, and stands there', () => {
+    const {world, make} = steering();
+    const prey = make('prey', at(180, 100));
+    const guard = make(
+      'guard',
+      at(100, 100),
+      ['ChasesTrait', 'GoesHomeTrait'],
+      {
+        SightRangeProperty: 120,
+      },
+    );
+    guard.set(of('rules/steering', 'ActorToChaseProperty'), [prey] as never);
+
+    run(world, 0.4);
+    expect(placeOf(guard).x).toBeGreaterThan(115);
+
+    prey.set(PositionProperty, at(900, 100));
+    run(world, 3);
+    expect(placeOf(guard).x).toBeCloseTo(100, -1);
+    expect(placeOf(guard).y).toBeCloseTo(100, -1);
+  });
 });
 
 describe('Collection', () => {

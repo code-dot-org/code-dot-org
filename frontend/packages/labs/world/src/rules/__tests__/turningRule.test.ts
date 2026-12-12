@@ -97,7 +97,7 @@ describe('rules/turning.rule', () => {
 
   it('is offered in the library', () => {
     expect(STOCK_RULES.find(stock => stock.id === 'turning')?.provides).toEqual(
-      ['Turns When It Hits Something'],
+      ['Turns When It Hits Something', 'Turns at Ledges'],
     );
   });
 });

@@ -1,27 +1,38 @@
 import {CanMove, position, rotation, velocity} from './builtins.mjs';
 import {
+  add,
   anyOf,
+  atLeast,
   axisOf,
   both,
   defineRule,
   doc,
+  either,
+  equals,
   give,
+  hasTrait,
   lessThan,
   minus,
   moduleFor,
   moreThan,
   n,
+  no,
+  not,
   note,
   param,
   pick,
+  time,
   times,
   thisActor,
   vector,
   vectorDirection,
+  vectorFromAngle,
   vectorLength,
+  vectorMinus,
   vectorOver,
   vectorTimes,
   when,
+  yes,
 } from './dsl.mjs';
 
 const rule = defineRule({
@@ -181,6 +192,25 @@ const keepAway = chases.number('keep distance', 0);
  * does — and setting the vertical would be a chaser that flies.
  */
 const chaseBothWays = chases.boolean('chases up and down', true);
+/**
+ * How near its quarry has to be before it gives chase, in pixels; nothing
+ * means from anywhere. What turns a chaser into a guard: it minds its own
+ * business until somebody comes close, and gives up when they get away.
+ */
+const sightRange = chases.number('sight range', 0, {
+  simple: true,
+  words: {anywhere: 0, near: 120, far: 300},
+});
+/** Whether it is giving chase now, so that starting and stopping are moments. */
+const chasing = chases.boolean('chasing', 'false', {readonly: true});
+
+/** `when ⟨Bat⟩ notices ⟨whom⟩`, and `when ⟨Bat⟩ loses sight of ⟨whom⟩`. */
+const noticesIt = chases.event(['notices', param('whom', 'actor')], {
+  simple: true,
+});
+const losesIt = chases.event(['loses sight of', param('whom', 'actor')], {
+  simple: true,
+});
 
 /** Who to run from. */
 const threat = flees.actor('actor to avoid');
@@ -246,10 +276,52 @@ chases.step('chase', 'push', [
       anyOf(quarry.of(thisActor())),
       [
         gap.let(distance({a: thisActor(), b: quarry.of(thisActor())})),
+        doc(
+          'In sight, or not: a sight range of nothing sees from anywhere. Noticing and losing sight are each said once, on the frame it changes, and a chaser that has lost its quarry stops where it is rather than gliding on at the speed it last had. After that its velocity is left alone, for whatever else moves it.',
+        ),
         when(
           [
             [
-              moreThan(gap.get(), keepAway.of(thisActor())),
+              either(
+                equals(sightRange.of(thisActor()), n(0)),
+                lessThan(gap.get(), sightRange.of(thisActor())),
+              ),
+              [
+                when([
+                  [
+                    not(chasing.of(thisActor())),
+                    [
+                      chasing.set(thisActor(), yes()),
+                      noticesIt({whom: quarry.of(thisActor())}, thisActor()),
+                    ],
+                  ],
+                ]),
+              ],
+            ],
+          ],
+          [
+            when([
+              [
+                chasing.of(thisActor()),
+                [
+                  chasing.set(thisActor(), no()),
+                  velocity.set(
+                    thisActor(),
+                    vector(n(0), verticalOf(vector(n(0), n(0)), thisActor())),
+                  ),
+                  losesIt({whom: quarry.of(thisActor())}, thisActor()),
+                ],
+              ],
+            ]),
+          ],
+        ),
+        when(
+          [
+            [
+              both(
+                chasing.of(thisActor()),
+                moreThan(gap.get(), keepAway.of(thisActor())),
+              ),
               [
                 note('Head for it at the chase speed.'),
                 heading.let(
@@ -277,10 +349,17 @@ chases.step('chase', 'push', [
           ],
           [
             note('Close enough. Stop, rather than jitter on the spot.'),
-            velocity.set(
-              thisActor(),
-              vector(n(0), verticalOf(vector(n(0), n(0)), thisActor())),
-            ),
+            when([
+              [
+                chasing.of(thisActor()),
+                [
+                  velocity.set(
+                    thisActor(),
+                    vector(n(0), verticalOf(vector(n(0), n(0)), thisActor())),
+                  ),
+                ],
+              ],
+            ]),
           ],
         ),
       ],
@@ -318,6 +397,154 @@ flees.step('flee', 'push', [
             ],
           ],
         ]),
+      ],
+    ],
+  ]),
+]);
+
+// ── Wandering ────────────────────────────────────────────────────────────────
+
+/**
+ * Goes somewhere, and then somewhere else: the enemy with nothing on its
+ * mind. Its way is chosen afresh every so often and held between, so it
+ * walks in lines rather than shaking on the spot.
+ *
+ * DECIDED BEFORE A CHASE PUSHES. This writes its velocity in \`decide\` and a
+ * chase writes in \`push\`, so something that wanders and chases wanders until
+ * it notices its quarry, chases, and wanders again when it loses sight.
+ */
+const wanders = rule
+  .trait('Wanders')
+  .describe('Goes one way for a while, then picks another.');
+wanders.uses(CanMove);
+
+const wanderSpeed = wanders.number('wander speed', 1, {
+  simple: true,
+  words: {slow: 0.5, medium: 1, fast: 1.5},
+});
+/** Seconds it holds a way before choosing another. */
+const changesEvery = wanders.number('changes way every', 2);
+/**
+ * Whether it wanders up and down as well as across. On for a game seen from
+ * above; off for a walker, whose up and down is gravity's.
+ */
+const wandersBothWays = wanders.boolean('wanders up and down', true);
+/** The way it is going, in degrees, and when it next chooses. */
+const wanderWay = wanders.number('wander way', 0, {readonly: true});
+const nextChange = wanders.number('next change', 0, {readonly: true});
+
+/** A whole number from \`low\` to \`high\`, chosen afresh each time it is asked. */
+const anyNumber = (low, high) => ({
+  type: 'math_random_int',
+  inputs: {FROM: {block: n(low)}, TO: {block: n(high)}},
+});
+
+const wayNow = rule.local('wayNow', 'Vector');
+
+wanders.step('wander', 'decide', [
+  when([
+    [
+      atLeast(time(), nextChange.of(thisActor())),
+      [
+        doc(
+          'Any way at all, or for a walker one of the two it has: left or right.',
+        ),
+        wanderWay.set(
+          thisActor(),
+          pick(
+            wandersBothWays.of(thisActor()),
+            anyNumber(0, 359),
+            times(anyNumber(0, 1), n(180)),
+          ),
+        ),
+        nextChange.set(thisActor(), add(time(), changesEvery.of(thisActor()))),
+      ],
+    ],
+  ]),
+  wayNow.let(
+    vectorFromAngle(wanderSpeed.of(thisActor()), wanderWay.of(thisActor())),
+  ),
+  velocity.set(
+    thisActor(),
+    vector(
+      axisOf('x', wayNow.get()),
+      pick(
+        wandersBothWays.of(thisActor()),
+        axisOf('y', wayNow.get()),
+        axisOf('y', velocity.of(thisActor())),
+      ),
+    ),
+  ),
+]);
+
+// ── Going home ───────────────────────────────────────────────────────────────
+
+/**
+ * Goes back to where it started when it has nothing to chase, and stands
+ * there: a chase does not drag a guard across the map for good. Where it
+ * started is where it was the first time this ran.
+ */
+const goesHome = rule
+  .trait('Goes Home')
+  .describe('Goes back to where it started, when it is not chasing.');
+goesHome.uses(CanMove);
+
+const homeSpeed = goesHome.number('home speed', 1);
+const home = goesHome.vector('home', {x: 0, y: 0}, {readonly: true});
+const knowsHome = goesHome.boolean('knows home', 'false', {readonly: true});
+
+const wayHome = rule.local('wayHome', 'Vector');
+const farFromHome = rule.local('farFromHome', 'Number');
+
+goesHome.step('go home', 'decide', [
+  when([
+    [
+      not(knowsHome.of(thisActor())),
+      [
+        home.set(
+          thisActor(),
+          vector(position.x(thisActor()), position.y(thisActor())),
+        ),
+        knowsHome.set(thisActor(), yes()),
+      ],
+    ],
+  ]),
+  doc(
+    'Not while it is giving chase. A chaser that sees from anywhere is always chasing, and never goes home.',
+  ),
+  when([
+    [
+      not(
+        both(
+          hasTrait(thisActor(), rule.traitRef('Chases')),
+          chasing.of(thisActor()),
+        ),
+      ),
+      [
+        wayHome.let(
+          vectorMinus(
+            home.of(thisActor()),
+            vector(position.x(thisActor()), position.y(thisActor())),
+          ),
+        ),
+        farFromHome.let(vectorLength(wayHome.get())),
+        when(
+          [
+            [
+              moreThan(farFromHome.get(), n(4)),
+              [
+                velocity.set(
+                  thisActor(),
+                  vectorTimes(
+                    vectorOver(wayHome.get(), farFromHome.get()),
+                    homeSpeed.of(thisActor()),
+                  ),
+                ),
+              ],
+            ],
+          ],
+          [velocity.set(thisActor(), vector(n(0), n(0)))],
+        ),
       ],
     ],
   ]),

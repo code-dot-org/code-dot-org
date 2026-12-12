@@ -65,9 +65,31 @@ BUILT.
 - **Hops**, in Jumping, requiring Jumps: jumps on a beat of its own,
   `hops every` seconds. On the card: Hops (`hops`).
 
-### 3. Top-down: wandering, and noticing somebody
+### 3. Top-down: noticing, wandering, going home
 
-PROPOSED.
+BUILT, in Steering.
+
+- **A sight range on Chases.** `sight range`, in pixels, nothing meaning
+  from anywhere (anywhere, near, far). Out of sight a chaser does not
+  chase, and leaves its velocity for whatever else moves it. Coming into
+  sight raises `notices ⟨whom⟩` and going out of it `loses sight of
+⟨whom⟩`, each once, and on losing sight it stops where it is rather than
+  gliding on. `chasing`, read-only, says which. On the card it is a
+  setting of Chases, Sees.
+- **Wanders.** Holds a way for `changes way every` seconds and then picks
+  another, any way at all or, with `wanders up and down` off, left or
+  right. It decides in `decide` and a chase pushes in `push`, so something
+  that wanders and chases wanders until it notices its quarry and again
+  after it loses sight. On the card: Wanders about (`wanders`, Speed).
+- **Goes Home.** Remembers where it was the first frame, and when it is
+  not giving chase goes back there and stands. Not for something that
+  also wanders: both decide a velocity, and one wins. On the card: Goes
+  back home (`goes-home`).
+- **Keeping a distance** was there already, as Chases' `keep distance`.
+
+NOT BUILT: noticing as a trait of its own, for a guard that watches and
+does not chase. The events are Chases', so a watcher today is a chaser
+with a chase speed of nothing.
 
 ### 4. Turn-based: stepping toward, and hurting what is stepped into
 

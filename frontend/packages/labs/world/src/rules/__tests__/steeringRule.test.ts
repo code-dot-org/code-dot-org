@@ -77,9 +77,16 @@ describe('rules/steering.rule', () => {
   it('steers in `push`, before Physics moves anything', () => {
     // The phase Gravity adds its acceleration in. Setting velocity after the
     // integration would be a frame late every frame.
-    expect(meta.steps).toHaveLength(2);
+    // Chasing and fleeing. Wandering and going home decide a phase earlier,
+    // so a chase's push overrides them while it has its quarry in sight.
+    const phaseOf = (id: string) =>
+      meta.steps.find(step => step.id === id)?.order;
+    expect(meta.steps).toHaveLength(4);
+    expect(phaseOf('chase')).toMatchObject({phase: 'push'});
+    expect(phaseOf('flee')).toMatchObject({phase: 'push'});
+    expect(phaseOf('wander')).toMatchObject({phase: 'decide'});
+    expect(phaseOf('go_home')).toMatchObject({phase: 'decide'});
     for (const step of meta.steps) {
-      expect(step.order).toMatchObject({phase: 'push'});
       expect(step.scope).toBe('actor');
     }
   });
@@ -93,7 +100,12 @@ describe('rules/steering.rule', () => {
   it('is on the shelf, with both abilities named', () => {
     const shelved = stockRule('steering');
 
-    expect(shelved?.provides).toEqual(['Chases', 'Flees']);
+    expect(shelved?.provides).toEqual([
+      'Chases',
+      'Flees',
+      'Wanders',
+      'Goes Home',
+    ]);
     expect(shelved?.description).toContain('distance');
   });
 });

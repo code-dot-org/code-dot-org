@@ -129,7 +129,7 @@ export const STOCK_RULES: readonly StockRule[] = [
     ability: 'Notices Collisions',
     description:
       'Works out which actors are touching which, once a tick, and writes each one down. Says nothing about what to do about it.',
-    provides: ['Can Collide'],
+    provides: ['Can Collide', 'Stomps', 'Can Be Stomped'],
     contents: collisionsRule,
   },
   {
@@ -179,7 +179,7 @@ export const STOCK_RULES: readonly StockRule[] = [
     ability: 'Chases and Flees',
     description:
       'Lets an actor go after another one, or run from it. A chaser walks toward what it is told to chase and stops when it is close enough; a fleer runs only when the thing it avoids is too near. It sets velocity, so walls still stop it and gravity still owns the vertical when you say so \u2014 and it brings the \u201cdistance from \u2039a\u203a to \u2039b\u203a\u201d block, which is what \u201cthe nearest enemy\u201d is asked with.',
-    provides: ['Chases', 'Flees'],
+    provides: ['Chases', 'Flees', 'Wanders', 'Goes Home'],
     contents: steeringRule,
   },
   {
@@ -279,7 +279,11 @@ export const STOCK_RULES: readonly StockRule[] = [
     ability: 'Reads the Keyboard',
     description:
       'Raises an event when a key goes down or comes up, so a handler can react to a press rather than to it being held. The world hears every key; an actor hears the ones it elected to.',
-    provides: ['Takes Keyboard Input'],
+    provides: [
+      'Takes Keyboard Input',
+      'Uses the Action Key',
+      'Uses the Jump Key',
+    ],
     contents: inputRule,
   },
   {
@@ -369,7 +373,7 @@ export const STOCK_RULES: readonly StockRule[] = [
     ability: 'Jumps',
     description:
       'Pushes an actor away from the ground when it asks, and only when it has a jump left. Carries a jump height, a moment of grace after walking off a ledge, and a count for double jumps.',
-    provides: ['Jumps'],
+    provides: ['Jumps', 'Jumps on the Jump Key', 'Hops'],
     contents: jumpRule,
   },
   {
@@ -409,7 +413,7 @@ export const STOCK_RULES: readonly StockRule[] = [
     ability: 'Turns at Walls',
     description:
       'Goes the way it is facing and turns when it stops getting anywhere. One number decides what kind of enemy it is: a hundred and eighty is a ball rolling back and forth, ninety is a rocket taking the next turning.',
-    provides: ['Turns When It Hits Something'],
+    provides: ['Turns When It Hits Something', 'Turns at Ledges'],
     contents: turningRule,
   },
   {
@@ -439,7 +443,11 @@ export const STOCK_RULES: readonly StockRule[] = [
     ability: 'Has Teleport Pads',
     description:
       'Pads that are two ends of one place. Step on one and come out of another of the same color, chosen afresh each time — a player when it asks to, an enemy whether it wants to or not.',
-    provides: ['Is a Teleport Pad', 'Uses Teleport Pads'],
+    provides: [
+      'Is a Teleport Pad',
+      'Uses Teleport Pads',
+      'Uses Pads on the Action Key',
+    ],
     contents: teleportRule,
   },
   {
@@ -449,7 +457,7 @@ export const STOCK_RULES: readonly StockRule[] = [
     ability: 'Has Switches',
     description:
       'Pads on the floor that flip every wall painted the same color — each wall from wherever it was, so a switch swaps a corridor rather than opening one. Anything that moves can press one.',
-    provides: ['Is a Switch', 'Is a Switched Wall'],
+    provides: ['Is a Switch', 'Is a Switched Wall', 'Flips Switches'],
     contents: switchesRule,
   },
   {
