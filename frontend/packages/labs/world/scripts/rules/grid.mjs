@@ -119,7 +119,7 @@ const mover = rule
  * along it. An actor's own rather than the world's, so two boards at two
  * scales can share a project.
  */
-const tileSize = mover.number('tile size', 32);
+export const tileSize = mover.number('tile size', 32);
 
 /** How long one square takes. Short enough to feel responsive, long enough to see. */
 const stepTime = mover.number('step time', 0.12);
@@ -173,6 +173,15 @@ const arrives = mover.event(['finishes a step']);
  * "walked into a wall" from "never pressed anything".
  */
 const blocked = mover.event(['is blocked']);
+/**
+ * `when ⟨Enemy⟩ bumps into ⟨what⟩` — raised beside `is blocked`, when what
+ * was in the way is an actor rather than nothing to step onto. It carries
+ * what was bumped, and does no more: hurting it, or anything else a bump
+ * means, is a handler's.
+ */
+const bumps = mover.event(['bumps into', param('what', 'actor')], {
+  simple: true,
+});
 
 // ── Reading the board ────────────────────────────────────────────────────────
 
@@ -255,7 +264,7 @@ const begin = (who, by) => [
  * project would get wrong by hand, and it is the difference between Sokoban
  * and a game where crates eat each other.
  */
-const stepBy = mover.block({
+export const stepBy = mover.block({
   returns: 'none',
   description:
     'Move a whole number of squares across and down, if the way is clear. Pushes what can be pushed, and raises “is blocked” when it cannot.',
@@ -289,11 +298,23 @@ const stepBy = mover.block({
                       not(anyOf(beyond.get())),
                       [...begin(into.get(), by()), ...begin(thisActor(), by())],
                     ],
-                    [yes(), [blocked({}, thisActor())]],
+                    [
+                      yes(),
+                      [
+                        blocked({}, thisActor()),
+                        bumps({what: into.get()}, thisActor()),
+                      ],
+                    ],
                   ]),
                 ],
               ],
-              [yes(), [blocked({}, thisActor())]],
+              [
+                yes(),
+                [
+                  blocked({}, thisActor()),
+                  bumps({what: into.get()}, thisActor()),
+                ],
+              ],
             ]),
           ],
         ],

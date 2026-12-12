@@ -50,6 +50,7 @@ import {tabNavigationDemo} from './tabNavigation';
 import {teleportDemo} from './teleport';
 import {timeDemo} from './time';
 import {turningDemo} from './turning';
+import {turnMovesDemo} from './turnMoves';
 import {turnsDemo} from './turns';
 import {framesIn, type RuleDemo} from './types';
 import {wrapDemo} from './wrap';
@@ -76,6 +77,7 @@ export const RULE_DEMOS: Readonly<Record<string, RuleDemo>> = {
   goals: goalsDemo,
   history: historyDemo,
   turns: turnsDemo,
+  turnMoves: turnMovesDemo,
   input: inputDemo,
   gestures: gesturesDemo,
   mouse: mouseDemo,

@@ -91,9 +91,35 @@ NOT BUILT: noticing as a trait of its own, for a guard that watches and
 does not chase. The events are Chases', so a watcher today is a chaser
 with a chase speed of nothing.
 
-### 4. Turn-based: stepping toward, and hurting what is stepped into
+### 4. Turn-based: a rule for what a turn is spent on
 
-PROPOSED.
+BUILT.
+
+- **Turn Moves**, a new stock rule that needs Grid and Turns. Its own,
+  because neither of those needs the other: a Sokoban has a grid and no
+  turns, and putting these traits in either would make every project
+  that held one hold both. Unlocked with Turns.
+- **Steps Toward** (an actor, `steps toward`), **Wanders on the Grid** and
+  **Walks a Beat on the Grid** (`beat across`, `beat down`). Each is a
+  reaction to `takes its turn` and steps with Grid's own `step`; the beat
+  turns back on `is blocked`, the turn that found the way shut being spent
+  finding it. Each requires Steps on the Grid, Takes a Turn and Fills a
+  Tile, so an enemy is bumped into rather than walked through.
+- **`bumps into ⟨what⟩`**, Grid's, raised beside `is blocked` when what
+  was in the way is an actor. It carries what was bumped and does no more:
+  hurting it is a handler's, as with a stomp. This is what "hurts what it
+  steps into" became.
+- **The card could not make a turn-based game at all**, so it gains the
+  player's side too: Moves a square at a time (`grid-controls`: the four
+  arrow keys, its square, and a line ending the turn on each step
+  finished), Fills its square (`fills-a-tile`, a wall on a grid) and Can
+  be pushed (`can-be-pushed`); and the enemy's: Steps toward ⟨whom⟩
+  (`steps-toward`), Wanders a square at a time (`grid-wanders`) and Paces
+  a square at a time (`grid-beat`).
+
+OPEN: the actor-demo recorder (`yarn build:demos`) fails on a drawing's
+"image" command. Found while recording this rule's strip, which recorded;
+not caused by this work, and not fixed by it.
 
 ### 5. Everywhere: knocked back when hurt, and leaving something behind
 

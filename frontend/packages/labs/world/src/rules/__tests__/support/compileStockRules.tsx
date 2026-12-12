@@ -80,6 +80,7 @@ import {
   tabNavigationRule,
   teleportRule,
   timeRule,
+  turnMovesRule,
   turnsRule,
   wrapRule,
 } from '../../stock';
@@ -266,6 +267,8 @@ export const ALL_STOCK_SOURCES: Record<string, string> = {
   'rules/goals': goalsRule,
   'rules/history': historyRule,
   'rules/turns': turnsRule,
+  // After Grid and Turns, between which it stands.
+  'rules/turnMoves': turnMovesRule,
   'rules/camera': cameraRule,
   'rules/cameraFollow': cameraFollowRule,
   'rules/cameraEase': cameraEaseRule,

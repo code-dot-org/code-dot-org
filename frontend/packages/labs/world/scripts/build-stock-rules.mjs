@@ -67,6 +67,8 @@ const RULES = [
   'goals',
   'history',
   'turns',
+  // After both it stands between.
+  'turnMoves',
   'inventory',
 ];
 

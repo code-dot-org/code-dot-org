@@ -4827,6 +4827,107 @@ describe('the jump key', () => {
   });
 });
 
+describe('Turn Moves', () => {
+  /** A board, a way to put things on it, and a way to pass a turn. */
+  const board = () => {
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([
+        rule('rules/grid'),
+        rule('rules/turns'),
+        rule('rules/turnMoves'),
+      ])
+      .instantiate();
+    const put = (
+      id: string,
+      where: Vector,
+      traits: ReadonlyArray<[string, string]>,
+    ) => {
+      const one = new ActorBuilder({id, name: id})
+        .useTraits(traits.map(([path, name]) => of(path, name)))
+        .set(PositionProperty, where)
+        .instantiate(id);
+      world.addActor(one);
+      return one;
+    };
+    /** A turn, and long enough after it for a step to finish. */
+    const turn = () => {
+      world.act(of('rules/turns', 'EndTheTurnAction'));
+      run(world, 0.25);
+    };
+    return {world, put, turn};
+  };
+  const FILLS: [string, string] = ['rules/grid', 'FillsATileTrait'];
+  const cell = (one: unknown) =>
+    (one as {get(p: unknown): Vector}).get(PositionProperty);
+
+  it('steps a square closer each turn, the longer way first', () => {
+    const {put, turn} = board();
+    const prey = put('prey', at(16 + 96, 16 + 32), [FILLS]);
+    const hunter = put('hunter', at(16, 16), [
+      ['rules/turnMoves', 'StepsTowardTrait'],
+    ]);
+    hunter.set(of('rules/turnMoves', 'StepsTowardProperty'), [prey] as never);
+
+    turn();
+    expect(cell(hunter)).toMatchObject({x: 48, y: 16});
+    turn();
+    expect(cell(hunter)).toMatchObject({x: 80, y: 16});
+    // As far across as down now: across still, and then it is above it.
+    turn();
+    expect(cell(hunter)).toMatchObject({x: 112, y: 16});
+  });
+
+  it('bumps into what fills the square it steps at, and says what', () => {
+    const {put, turn} = board();
+    const prey = put('prey', at(48, 16), [FILLS]);
+    const hunter = put('hunter', at(16, 16), [
+      ['rules/turnMoves', 'StepsTowardTrait'],
+    ]);
+    hunter.set(of('rules/turnMoves', 'StepsTowardProperty'), [prey] as never);
+    const bumped: unknown[] = [];
+    hunter.on(of('rules/grid', 'BumpsIntoEvent'), (_w, _a, what) =>
+      bumped.push(what),
+    );
+
+    turn();
+
+    expect(cell(hunter)).toMatchObject({x: 16, y: 16});
+    expect(bumped).toEqual([prey]);
+  });
+
+  it('walks a beat, and turns back the turn after the way is shut', () => {
+    const {put, turn} = board();
+    put('wall', at(16 + 64, 16), [FILLS]);
+    const guard = put('guard', at(16, 16), [
+      ['rules/turnMoves', 'WalksABeatOnTheGridTrait'],
+    ]);
+
+    turn();
+    expect(cell(guard).x).toBe(48);
+    // The wall: this turn is spent finding it, and the next goes back.
+    turn();
+    expect(cell(guard).x).toBe(48);
+    turn();
+    expect(cell(guard).x).toBe(16);
+  });
+
+  it('wanders a square at a time, and never off the grid’s lines', () => {
+    const {put, turn} = board();
+    const one = put('one', at(176, 176), [
+      ['rules/turnMoves', 'WandersOnTheGridTrait'],
+    ]);
+    const seen = new Set<string>();
+    for (let turns = 0; turns < 12; turns++) {
+      turn();
+      const {x, y} = cell(one);
+      seen.add(`${x},${y}`);
+      expect((x - 16) % 32).toBe(0);
+      expect((y - 16) % 32).toBe(0);
+    }
+    expect(seen.size).toBeGreaterThan(2);
+  });
+});
+
 describe('Digging', () => {
   /** A floor of diggable blocks, and something standing on it that digs. */
   const ground = (closesAfter = 4) => {

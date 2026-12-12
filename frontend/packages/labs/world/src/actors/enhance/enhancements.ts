@@ -91,6 +91,14 @@ import {
 import {expiresEnhancement} from './expires';
 import {fallsEnhancement} from './falls';
 import {gameGravityEnhancement} from './gameGravity';
+import {
+  canBePushedEnhancement,
+  fillsATileEnhancement,
+  gridBeatEnhancement,
+  gridControlsEnhancement,
+  gridWandersEnhancement,
+  stepsTowardEnhancement,
+} from './gridMoves';
 import {healthEnhancement} from './health';
 import {holdsThingsUpEnhancement} from './holdsThingsUp';
 import {
@@ -307,6 +315,11 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       // of the three a learner wants is answered by what kind of game they are
       // making, so they are three rows rather than one with a question.
       drivesEnhancement,
+      // …and a fourth, for a game that takes turns: a square at a time, with
+      // its walls and its crates (`gridMoves`).
+      gridControlsEnhancement,
+      fillsATileEnhancement,
+      canBePushedEnhancement,
       climbArrowsEnhancement,
       // …and what it climbs (`ladder`).
       isALadderEnhancement,
@@ -383,6 +396,10 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       chasesEnhancement,
       goesHomeEnhancement,
       fleesEnhancement,
+      // …and what an enemy does with its turn, in a game that takes them.
+      stepsTowardEnhancement,
+      gridWandersEnhancement,
+      gridBeatEnhancement,
       // …and the two that chase differently: one that gives up and goes back
       // to its beat, and one that ignores the ground entirely.
       prowlsEnhancement,

@@ -255,6 +255,24 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'arrows',
   },
   {
+    id: 'grid-controls',
+    sentence: 'Moves a square at a time',
+    about: 'Each arrow key steps it one square, and each step is a turn.',
+    demo: 'grid',
+  },
+  {
+    id: 'fills-a-tile',
+    sentence: 'Fills its square',
+    about: 'Nothing can step into its square: a wall, on a grid.',
+    demo: 'grid',
+  },
+  {
+    id: 'can-be-pushed',
+    sentence: 'Can be pushed',
+    about: 'Stepped into, it slides a square along, if there is room.',
+    demo: 'grid',
+  },
+  {
     id: 'climbs-with-arrows',
     sentence: 'Climbs ladders',
     about: 'Up and down arrows take it up and down a ladder.',
@@ -414,6 +432,26 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     sentence: 'Goes back home',
     about: 'When it stops chasing, it goes back to where it started.',
     demo: 'steering',
+  },
+  {
+    id: 'steps-toward',
+    sentence: 'Steps toward',
+    told: whom => `Steps toward ${whom}`,
+    question: 'Steps toward whom?',
+    about: 'Each turn, it steps a square closer to somebody.',
+    demo: 'turns',
+  },
+  {
+    id: 'grid-wanders',
+    sentence: 'Wanders a square at a time',
+    about: 'Each turn, it steps a square any way it can.',
+    demo: 'turns',
+  },
+  {
+    id: 'grid-beat',
+    sentence: 'Paces a square at a time',
+    about: 'Each turn it steps along its beat, and turns back at a wall.',
+    demo: 'turns',
   },
   {
     id: 'flees',

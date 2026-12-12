@@ -2371,7 +2371,11 @@ export const TILES: readonly Tile[] = [
     teaches: 'Turn order: a game where time is a sequence rather than a rate.',
     task: 'An enemy on a timer, in a game where nothing else has a clock.',
     requires: ['puzzle/grid'],
-    unlocks: [{kind: 'rule', id: 'turns'}],
+    unlocks: [
+      {kind: 'rule', id: 'turns'},
+      // …and what something on a grid does with one.
+      {kind: 'rule', id: 'turnMoves'},
+    ],
     check: {
       kind: 'outcome',
       says: 'The Enemy has taken exactly one step for each step the Player finished.',

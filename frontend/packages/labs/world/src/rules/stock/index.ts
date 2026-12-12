@@ -56,6 +56,7 @@ import {tabNavigationRule} from './tabNavigation';
 import {teleportRule} from './teleport';
 import {timeRule} from './time';
 import {turningRule} from './turning';
+import {turnMovesRule} from './turnMoves';
 import {turnsRule} from './turns';
 import {wrapRule} from './wrap';
 import {zapsRule} from './zaps';
@@ -357,6 +358,20 @@ export const STOCK_RULES: readonly StockRule[] = [
     contents: turnsRule,
   },
   {
+    id: 'turnMoves',
+    name: 'Turn Moves',
+    for: 'game',
+    ability: 'Moves on Its Turn',
+    description:
+      'What something on a grid does with its turn: step toward somebody, step any way, or step along a beat and turn back when the way is shut. Each steps as anything on the grid steps, pushing what can be pushed and bumping what cannot.',
+    provides: [
+      'Steps Toward',
+      'Wanders on the Grid',
+      'Walks a Beat on the Grid',
+    ],
+    contents: turnMovesRule,
+  },
+  {
     id: 'gravity',
     name: 'Gravity',
     for: 'game',
@@ -651,6 +666,7 @@ export {
   carryRule,
   goalsRule,
   historyRule,
+  turnMovesRule,
   turnsRule,
   gridRule,
   conversationRule,
