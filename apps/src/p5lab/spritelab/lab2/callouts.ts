@@ -124,7 +124,7 @@ const blockByType = (home: 'toolbox' | 'workspace', type: string) => () => {
   const block = holder?.getBlocksByType(type, true)[0] as
     | BlocklyCore.BlockSvg
     | undefined;
-  return block?.getSvgRoot() ?? null;
+  return block?.pathObject.svgPath ?? null;
 };
 
 const codeTabSpot = {selector: calloutSelector({target: 'code-tab'})};

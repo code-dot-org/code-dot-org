@@ -285,7 +285,8 @@ const EMPTY_ANIMATION_LIST = {orderedKeys: [], propsByKey: {}};
 
 // Focused controls own the game keys pressed on them (see the
 // swallowOnControls effect).
-const INTERACTIVE_CONTROLS = 'button, a, input, select, textarea';
+const INTERACTIVE_CONTROLS =
+  'button, a, input, select, textarea, [role="button"]';
 
 const NO_EARLIER_LEVELS: readonly SpriteLab2LevelProperties[] = [];
 
