@@ -268,6 +268,36 @@ describe('a rule’s member', () => {
     ).toBeInTheDocument();
   });
 
+  it('names what its handler calls the actor, for a trait’s event', () => {
+    open();
+    fireEvent.click(definition('Affected by Gravity'));
+    const events = screen.getByRole('region', {name: 'Events'});
+    fireEvent.click(within(events).getByRole('button', {name: 'New event'}));
+    fireEvent.change(
+      screen.getByRole('textbox', {
+        name: 'What a handler calls the actor it happens to',
+      }),
+      {target: {value: 'faller'}},
+    );
+    const members = traitOf(written()).members as Array<{subject?: string}>;
+    expect(members.at(-1)?.subject).toBe('faller');
+  });
+
+  it('names nothing for the world’s event', () => {
+    open();
+    const events = screen.getAllByRole('region', {name: 'Events'})[0];
+    fireEvent.click(within(events).getByRole('button', {name: 'New event'}));
+    expect(
+      screen.getByRole('heading', {name: 'Event: happens'}),
+    ).toBeInTheDocument();
+    expect(written().members.at(-1)).toMatchObject({kind: 'event'});
+    expect(
+      screen.queryByRole('textbox', {
+        name: 'What a handler calls the actor it happens to',
+      }),
+    ).toBeNull();
+  });
+
   it('is deleted once the question is answered', async () => {
     open();
     fireEvent.click(

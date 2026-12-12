@@ -900,6 +900,11 @@ themes. Not seen with a screen reader.
   palette, the picked one pressed. Nothing announces the size when an
   actor is placed by key. Not tried with a screen reader.
 
+- **An event's subject name** (specs/STARTER_MODE_PLAN.md). A text field
+  on a trait's event page, labeled by its visible question, with the
+  default `subject actor` as its placeholder, which a screen reader may
+  not say. Saved on each keystroke, as What it is for is.
+
 - **The starter mode's card** (specs/STARTER_MODE_PLAN.md). A labeled
   section. Its pen is a button named "Rename ⟨name⟩" that says it opens a
   dialog. What the actor can do is a named list, each line with a button

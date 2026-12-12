@@ -955,7 +955,13 @@ function declareEvent(rule, ruleSlug, into, say, scope, variables, opts = {}) {
     return {kind: 'param', type: part.type, var: id};
   });
   into.push({
-    member: {kind: 'event', parts, ...(opts.simple ? {simple: true} : {})},
+    member: {
+      kind: 'event',
+      parts,
+      ...(opts.simple ? {simple: true} : {}),
+      // What a handler calls the actor it happened to; a world's has none.
+      ...(scope !== 'world' && opts.subject ? {subject: opts.subject} : {}),
+    },
   });
   const wording = say
     .filter(part => typeof part === 'string')
@@ -1187,7 +1193,10 @@ export function defineRule({name, ability, header, purpose}) {
           self.property({name: propName, type: 'actor', value: '', ...opts}),
         /** A block this trait adds, asked OF whatever elected it. */
         block: spec => declareBlock(ruleSlug, members, variables, spec, true),
-        /** An event about whatever elected this trait. */
+        /**
+         * An event about whatever elected this trait; `{subject}` is what a
+         * handler calls that one (`collector`).
+         */
         event(say, opts) {
           return declareEvent(
             rule,

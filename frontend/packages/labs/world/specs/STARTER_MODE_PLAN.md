@@ -699,6 +699,12 @@ allowed` (once, twice, three times); Steering's `chase speed` (slow
    - BUILT: an event may say what its subject is called
      (`GameEvent.subjectName`), and `subject actor` under its hat says that:
      `created` under `when ⟨actor⟩ is created`.
+   - BUILT: a rule's event about an actor may say the same: its member's
+     `subject`, kept in the row's data, set by the rule script's
+     `event(parts, {subject})` and in the Rule Editor on the event's page,
+     "What a handler calls the actor it happens to". `collects` calls its
+     subject `collector`. A world's event happens to nobody and has no
+     such field.
    - BUILT: in the game's code an actor socket starts on `subject actor`
      under a hat about an actor, and on `all actors` under one about nobody
      (`when a map loads`, a world event). It moves with the

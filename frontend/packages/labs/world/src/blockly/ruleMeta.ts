@@ -763,6 +763,8 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
       scope: ownerTraitId ? ownerSubject : 'world',
       ...(ownerTraitId ? {ownerTraitId} : {}),
       ...(parts.length > 0 ? {parts} : {}),
+      // A world's event happens to no actor, so has none to name.
+      ...(ownerTraitId && member.subject ? {subjectName: member.subject} : {}),
     });
   };
 

@@ -178,6 +178,11 @@ export interface ActorMember {
   body?: Block;
   /** Offered in a starter level's drawers (specs/STARTER_MODE_PLAN.md). */
   simple?: true;
+  /**
+   * An event's: what a handler calls the actor it happened to, as `collects`
+   * calls it `collector`; absent, the handler says `subject actor`.
+   */
+  subject?: string;
 }
 
 const ROOT = 'world_actor';
@@ -481,6 +486,8 @@ const isPart = (part: unknown): part is ActorMemberPart =>
 export interface RowMarks {
   simple?: true;
   words?: Record<string, number>;
+  /** An event's: what its handler calls the actor it happened to. */
+  subject?: string;
 }
 
 /** The marks a row's `data` holds; none for a row with none, or with other data. */
@@ -503,6 +510,9 @@ export function marksOf(row: Block): RowMarks {
     return {
       ...(held.simple === true ? {simple: true as const} : {}),
       ...(words && Object.keys(words).length ? {words} : {}),
+      ...(typeof held.subject === 'string' && held.subject
+        ? {subject: held.subject}
+        : {}),
     };
   } catch {
     return {};
@@ -514,6 +524,7 @@ export function marksData(marks: RowMarks): {data?: string} {
   const said = {
     ...(marks.simple ? {simple: true} : {}),
     ...(marks.words ? {words: marks.words} : {}),
+    ...(marks.subject ? {subject: marks.subject} : {}),
   };
   return Object.keys(said).length ? {data: JSON.stringify(said)} : {};
 }
@@ -549,8 +560,9 @@ export function readMember(
   const parts = state.parts.map(part => ({...part}));
   const simple = marksOf(row).simple ? {simple: true as const} : {};
   if (kind === 'event') {
+    const {subject} = marksOf(row);
     return only(row, ['type', 'extraState', 'data', 'next'])
-      ? {id, kind, parts, ...simple}
+      ? {id, kind, parts, ...simple, ...(subject ? {subject} : {})}
       : undefined;
   }
   const fields = fieldsOf(row);
@@ -611,7 +623,12 @@ export function writeMember(member: ActorMember): Block {
   const extraState = {parts: member.parts};
   const marks = marksData({simple: member.simple});
   if (member.kind === 'event') {
-    return {type: MEMBER_ROWS.event, id: member.id, extraState, ...marks};
+    return {
+      type: MEMBER_ROWS.event,
+      id: member.id,
+      extraState,
+      ...marksData({simple: member.simple, subject: member.subject}),
+    };
   }
   return {
     type: MEMBER_ROWS.block,

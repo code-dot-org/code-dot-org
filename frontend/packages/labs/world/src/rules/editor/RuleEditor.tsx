@@ -974,6 +974,12 @@ export const RuleEditor = (props: CustomEditorProps) => {
           language="rule"
           palette={palette}
           reports={member.kind === 'block' ? RULE_REPORTS : undefined}
+          namesSubject={
+            member.kind === 'event' &&
+            Boolean(owner) &&
+            data.traits?.find(trait => trait.name === owner)?.subject !==
+              'camera'
+          }
           onUpdate={change =>
             update(now =>
               fromMemberHost(now, change(asMemberHost(now, owner)), owner),

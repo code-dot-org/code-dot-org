@@ -84,6 +84,11 @@ export interface MemberPageProps {
    * something and reports nothing, as an actor's blocks do.
    */
   reports?: readonly string[];
+  /**
+   * An event that happens to an actor, whose handler may call that actor
+   * something of its own (`ActorMember.subject`); absent, nothing to name.
+   */
+  namesSubject?: boolean;
 }
 
 /** The arranged parts with what the data has bound since: a new value's variable. */
@@ -128,6 +133,7 @@ export const MemberPage = ({
   palette: given,
   language = 'actor',
   reports,
+  namesSubject = false,
 }: MemberPageProps) => {
   const opened = useRef(member);
   const latest = useRef(member);
@@ -249,6 +255,23 @@ export const MemberPage = ({
     />
   );
 
+  const subjectName = namesSubject && (
+    <TextField
+      name="member-subject"
+      label="What a handler calls the actor it happens to"
+      size="s"
+      readOnly={isReadOnly}
+      value={member.subject ?? ''}
+      placeholder="subject actor"
+      className={styles.memberDescription}
+      onChange={event => {
+        const text = event.target.value;
+        const rest = without(member, 'subject');
+        write(text.trim() ? {...rest, subject: text} : rest);
+      }}
+    />
+  );
+
   const title = `${isBlock ? 'Block' : 'Event'}: ${name || 'no words yet'}`;
 
   if (!isBlock) {
@@ -284,6 +307,7 @@ export const MemberPage = ({
           </div>
         )}
         {chips}
+        {subjectName}
         {purpose}
         <div className={styles.announcer} aria-live="polite" role="status">
           {said}
