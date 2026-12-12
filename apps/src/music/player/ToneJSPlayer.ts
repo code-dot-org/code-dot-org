@@ -30,8 +30,9 @@ import {generateEffectsKeyString} from './utils';
 
 const EMPTY_EFFECTS_KEY = '';
 
-// With the default audio session type, 'auto', iOS silences Web Audio when the
-// device is muted. With 'playback' it plays anyway, as <audio> and <video> do.
+// WebKit engineers advise the 'playback' audio session type for Web Audio that
+// should play on a muted iOS device:
+// https://bugs.webkit.org/show_bug.cgi?id=237322
 function setAudioSessionType(type: 'auto' | 'playback') {
   const {audioSession} = navigator as Navigator & {
     audioSession?: {type: string};
@@ -366,7 +367,6 @@ class ToneJSPlayer {
     Transport.cancel();
     Transport.stop();
     this.stopAllPlayers();
-    // The 'playback' type covers the whole page and stops audio from other apps.
     setAudioSessionType('auto');
   }
 
