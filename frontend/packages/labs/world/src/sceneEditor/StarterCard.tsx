@@ -59,6 +59,8 @@ export const StarterCard = ({
   const [adding, setAdding] = useState(false);
   const held = verbs.filter(verb => verb.has);
   const offered = verbs.filter(verb => !verb.has);
+  // The game's and the camera's sentence starts in the head, saving a line.
+  const lead = game ? 'This game…' : camera ? 'The camera…' : undefined;
   return (
     <section className={styles.starterCard} aria-label={name}>
       <div className={styles.starterCardHead}>
@@ -70,7 +72,7 @@ export const StarterCard = ({
           {camera && <FontAwesomeV6Icon iconName="video" iconStyle="solid" />}
         </span>
         <Typography variant="subtitle2" component="h2">
-          {name}
+          {lead && verbs.length > 0 ? lead : name}
         </Typography>
         {onRename && !isReadOnly && (
           <Tooltip title="Rename">
@@ -100,9 +102,11 @@ export const StarterCard = ({
       )}
       {verbs.length > 0 && (
         <>
-          <Typography variant="overline1" component="h3">
-            {game ? 'This game…' : camera ? 'The camera…' : `The ${name}…`}
-          </Typography>
+          {!lead && (
+            <Typography variant="overline1" component="h3">
+              {`The ${name}…`}
+            </Typography>
+          )}
           {held.length > 0 ? (
             <ul
               className={styles.starterVerbs}

@@ -393,6 +393,10 @@ abilities are. An actor's card says "+ Add an ability", and its list is
 headed "The ⟨name⟩…": each line finishes the sentence ("The Bat… Chases
 Hero"). Both names were the user's, 2026-12-11.
 
+The game's card and the camera's say "This game…" and "The camera…" in
+the head, in place of their names, saving the line an actor's card spends
+on its own (the user's, 2026-12-12).
+
 An actor's card has a pen beside its name that renames the actor, by the
 file menus' Rename (`fileActs`), which rewrites every reference to it.
 
