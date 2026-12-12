@@ -1208,6 +1208,21 @@ export function defineRule({name, ability, header, purpose}) {
             opts,
           );
         },
+        /**
+         * What the one wearing this does when an event happens to it: `hat`
+         * is the event's hat block type and `body` what is done. Heard by
+         * every wearer, in the frame it happens (`Trait.on`). What the event
+         * carries is read as `object actor` and `event value`: a hat binds
+         * its values to variables only where it shows them as chips, and a
+         * rule's code is generated without.
+         */
+        reacts(hat, body) {
+          const does = chain(body);
+          members.push({
+            reaction: {type: hat, ...(does ? {next: {block: does}} : {})},
+          });
+          return self;
+        },
         /** Runs once a frame for each subject that has this trait. */
         step(stepName, phase, body) {
           const does = chain(body);
@@ -1238,7 +1253,7 @@ export function defineRule({name, ability, header, purpose}) {
       );
       ownBindings(
         definitions.flat().flatMap(one => {
-          const body = (one.member ?? one.step)?.body;
+          const body = (one.member ?? one.step)?.body ?? one.reaction;
           return body ? [body] : [];
         }),
         variables,
@@ -1257,11 +1272,13 @@ export function defineRule({name, ability, header, purpose}) {
           ...rest,
         }));
         const steps = of('step');
+        const reactions = of('reaction');
         return {
           ...(uses.length ? {uses} : {}),
           ...(properties.length ? {properties} : {}),
           ...(members.length ? {members} : {}),
           ...(steps.length ? {steps} : {}),
+          ...(reactions.length ? {reactions} : {}),
         };
       };
       const [own, ...theirs] = definitions;

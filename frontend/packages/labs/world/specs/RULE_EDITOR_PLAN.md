@@ -263,6 +263,36 @@ whatever orders itself against the step (`<Rule>#<id>`) is rewritten.
 In the browser: Gravity's `applyVelocity` from Affected by Gravity, its
 body under its head, with focus on the step's heading.
 
+### 5a. Reactions
+
+BUILT. A trait may handle an event for every actor wearing it: a
+reaction. `Trait.on(event, handler)` files it; `Actor.handlersFor` gives an
+actor's own handlers and then the reactions of the traits it wears now, so
+an actor given the trait later hears it, and one losing it stops. A rule
+file stores them on the trait (`RuleTrait.reactions`), each the event's hat
+with its body below, and compiles each to
+`<Trait>.on(<Event>, (world, actor, eventValue) => …)`, `this actor` being
+the wearer (`BlocklyGenerator`, `__traitTarget`). What the event carries is
+read with `world_object_actor`: a hat's named values are chips, and the
+headless generator draws none.
+
+A trait's view lists its reactions under Reactions, by what the hat reads,
+with Edit and Delete, and New reaction. A reaction has no name, so the
+trail names it by its trait and place (`ruleReactions.reactionId`). Its
+page (`ReactionPage`) chooses the event above the workspace, from what an
+actor's file may handle (a rule's own toolbox offers no rule's events);
+another choice keeps the body and drops the old hat's own fields. The
+workspace holds the hat; a rule's page otherwise disables a hat as
+misplaced, so the page names the hats it may hold (`memberHead.hats`).
+Delete asks, as a step's does.
+
+In the browser: Inventory's Carries, its reaction to `collects`, its
+`if collected has trait Can Be Carried …` under the hat.
+
+OPEN: the heading reads the hat with its sockets as "…" ("when … collects
+…"). Whose event it is ("this actor") is always the wearer, and the hat
+still offers the subject's dropdown.
+
 ### 6. Rename and delete
 
 DONE. A trait is renamed and deleted from its view. A rename rewrites its

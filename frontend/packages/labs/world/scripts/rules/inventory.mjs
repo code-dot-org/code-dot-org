@@ -1,4 +1,3 @@
-import {Collects, collected} from './collect.mjs';
 import {
   anyOf,
   both,
@@ -7,7 +6,6 @@ import {
   equals,
   filter,
   firstActor,
-  forEach,
   give,
   hasTrait,
   isIn,
@@ -113,12 +111,6 @@ rule
   .describe('Can be put in the bag of something that carries.');
 
 /**
- * Everything this bag has ever taken from what its carrier collected, so a
- * thing spent is not taken back from the record that still holds it.
- */
-const kept = carries.actors('kept', {readonly: true});
-
-/**
  * Something that shows what is in a bag: the HUD's, drawing the pictures of
  * what its carrier has. `whose bag` is a KIND, read as its first actor, as a
  * camera follows one.
@@ -161,16 +153,12 @@ export const takes = carries.block({
     ),
     when([
       [
-        // Only once, and kept, so the step that keeps what is collected
-        // does not take it again, now or after it is spent.
+        // Only once: a thing already in the bag is not put there twice.
         both(
           hasTrait(item.get(), CanBeCarried),
-          not(isIn(item.get(), kept.of(thisActor()))),
+          not(isIn(item.get(), things.of(thisActor()))),
         ),
-        [
-          things.push(thisActor(), item.get()),
-          kept.push(thisActor(), item.get()),
-        ],
+        [things.push(thisActor(), item.get())],
       ],
     ]),
   ],
@@ -216,41 +204,27 @@ export const spends = carries.block({
   ],
 });
 
-const picked = rule.local('picked', 'Actor');
+/** The thing an event carries first: here, what was collected. */
+const collectedThing = () => ({type: 'world_object_actor'});
 
 /**
  * A carrier that collects keeps what it collects that can be carried: the
  * key walked into is in the bag, and a coin is only counted. So a game needs
  * no handler between the two rules for the commonest bag there is, and one
- * that wants to choose writes `takes` itself.
+ * that wants to choose writes `takes` itself. Collection's own event, heard
+ * once for each thing taken, in the frame it is taken.
  */
-carries.step('keep what is collected', 'react', [
+carries.reacts('world_on_Collection_CollectsEvent', [
   doc(
-    'Each thing this actor has collected that can be carried, once: a thing already kept is not kept again after it is spent.',
+    'Only a thing that can be carried, and only once: a thing already in the bag, put there by `takes`, is not put there twice.',
   ),
-  // Only a carrier that collects has collected anything to keep.
   when([
     [
-      hasTrait(thisActor(), Collects),
-      [
-        forEach(picked, {
-          from: collected.of(thisActor()),
-          body: [
-            when([
-              [
-                both(
-                  hasTrait(picked.get(), CanBeCarried),
-                  not(isIn(picked.get(), kept.of(thisActor()))),
-                ),
-                [
-                  things.push(thisActor(), picked.get()),
-                  kept.push(thisActor(), picked.get()),
-                ],
-              ],
-            ]),
-          ],
-        }),
-      ],
+      both(
+        hasTrait(collectedThing(), CanBeCarried),
+        not(isIn(collectedThing(), things.of(thisActor()))),
+      ),
+      [things.push(thisActor(), collectedThing())],
     ],
   ]),
 ]);

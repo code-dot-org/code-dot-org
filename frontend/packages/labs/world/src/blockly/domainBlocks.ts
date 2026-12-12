@@ -1606,6 +1606,11 @@ const subjectTarget = (
   block: Block,
   generator: JavascriptGenerator,
 ): string => {
+  // A trait's reaction: every wearer hears it (`Trait.on`).
+  const trait = (generator as {__traitTarget?: string}).__traitTarget;
+  if (trait) {
+    return trait;
+  }
   const kind = subjectKindOf(block);
   if (!kind) {
     return 'actor';

@@ -1003,7 +1003,10 @@ export function ruleMetaToModule(
 ): string {
   const q = (value: string): string => JSON.stringify(value);
   const hasBehavior =
-    meta.actions.length > 0 || meta.queries.length > 0 || meta.steps.length > 0;
+    meta.actions.length > 0 ||
+    meta.queries.length > 0 ||
+    meta.steps.length > 0 ||
+    [...bodies.keys()].some(key => key.startsWith('reaction:'));
 
   // Imports are collected as dependency references are resolved.
   const worldLabNames: string[] = ['RuleBuilder'];
@@ -1220,6 +1223,15 @@ export function ruleMetaToModule(
         ? `rule.addStepIn(${q(step.id)}, ${q(phase)}, ${closure})`
         : `rule.addStep(${q(step.id)}, ${closure})`;
     body.push(`export const ${stepExport(step.name)} = ${call};`);
+  }
+
+  // Reactions — what a trait's wearer does when an event happens to it,
+  // each its hat generated whole on the trait (`ruleBodies.reactionKey`).
+  // Before `build`, which freezes the traits.
+  for (const [key, reaction] of bodies) {
+    if (key.startsWith('reaction:')) {
+      body.push(reaction.body.trimEnd());
+    }
   }
 
   return [

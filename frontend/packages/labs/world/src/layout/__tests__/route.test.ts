@@ -95,6 +95,20 @@ describe('a route', () => {
     );
   });
 
+  it('names a trait’s reaction by its trait and place', () => {
+    both(
+      [
+        {fileId: 'gravity'},
+        {fileId: 'gravity', script: {kind: 'trait', id: 'Has Gravity'}},
+        {
+          fileId: 'gravity',
+          script: {kind: 'reaction', id: 'Has Gravity#0', trait: 'Has Gravity'},
+        },
+      ],
+      '/rules/gravity/traits/Has%20Gravity/reactions/Has%20Gravity%230',
+    );
+  });
+
   it('accepts a path with its extension, a leading #, and no slash', () => {
     expect(trailOf('#/effects/radial-ripple.effect', source)).toEqual([
       {fileId: 'ripple'},

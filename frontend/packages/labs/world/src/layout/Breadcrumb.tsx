@@ -41,6 +41,9 @@ export const Breadcrumb = () => {
       const place = data && stepAtOf(data, step.script.id);
       return (place && stepOf(data, place)?.name) || 'Step';
     }
+    if (step.script?.kind === 'reaction') {
+      return 'Reaction';
+    }
     if (step.script?.kind === 'member') {
       return file?.name.endsWith('.rule')
         ? ruleMemberName(ruleDataOf(file.contents ?? ''), step.script.id)

@@ -8,6 +8,8 @@ import type {Actor} from './Actor';
 import type {
   ActionParam,
   ActorAction,
+  EventHandler,
+  GameEvent,
   Property,
   PropertyType,
   Query,
@@ -28,6 +30,8 @@ export class Trait {
   readonly actions: Record<string, ActorAction> = {};
   readonly queries: Record<string, Query> = {};
   requiredTraits: Trait[] = [];
+  /** What the one wearing this does when an event happens to it. */
+  private readonly reactions: Array<[GameEvent, EventHandler]> = [];
   private frozen = false;
 
   constructor(
@@ -121,6 +125,26 @@ export class Trait {
   }
 
   /** Called by `RuleBuilder.build`; no further description is allowed after. */
+  /**
+   * React to an event raised for whatever wears this trait: a handler every
+   * wearer has, as if each had written it, for as long as it wears the trait
+   * (`Actor.handlersFor`).
+   */
+  on(event: GameEvent, handler: EventHandler): this {
+    if (this.frozen) {
+      frozenError(this.id);
+    }
+    this.reactions.push([event, handler]);
+    return this;
+  }
+
+  /** This trait's reactions to `event`, in the order they were added. */
+  reactionsTo(event: GameEvent): EventHandler[] {
+    return this.reactions.flatMap(([on, handler]) =>
+      on === event ? [handler] : [],
+    );
+  }
+
   freeze(): void {
     this.frozen = true;
   }

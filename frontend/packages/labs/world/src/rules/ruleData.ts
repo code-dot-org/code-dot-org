@@ -56,6 +56,11 @@ export interface RuleTrait {
   properties?: RuleProperty[];
   members?: ActorMember[];
   steps?: RuleStep[];
+  /**
+   * What the one wearing this does when an event happens to it: each an
+   * event's hat with its body below, heard by every wearer (`Trait.on`).
+   */
+  reactions?: Block[];
 }
 
 export interface RuleData {
@@ -207,11 +212,13 @@ function oneField(row: Block, field: string): string | undefined {
 }
 
 /** The code a rule holds: each block's and each step's body, the rule's and its traits'. */
-export const ruleBodies = (data: RuleData): Block[] =>
-  [data, ...(data.traits ?? [])].flatMap(definition => [
+export const ruleBodies = (data: RuleData): Block[] => [
+  ...[data, ...(data.traits ?? [])].flatMap(definition => [
     ...(definition.members ?? []).flatMap(one => (one.body ? [one.body] : [])),
     ...(definition.steps ?? []).flatMap(one => (one.body ? [one.body] : [])),
-  ]);
+  ]),
+  ...(data.traits ?? []).flatMap(trait => trait.reactions ?? []),
+];
 
 /** A definition's keys that name something, each as the block it stands for. */
 interface DefinitionRows {
@@ -219,6 +226,8 @@ interface DefinitionRows {
   properties: Block[];
   members: Block[];
   steps: Block[];
+  /** A trait's reactions, each the hat it is. */
+  reactions: Block[];
 }
 
 /**
@@ -234,7 +243,10 @@ export interface RuleKeyRows extends DefinitionRows {
 }
 
 const definitionRows = (
-  definition: Pick<RuleTrait, 'uses' | 'properties' | 'members' | 'steps'>,
+  definition: Pick<
+    RuleTrait,
+    'uses' | 'properties' | 'members' | 'steps' | 'reactions'
+  >,
   trait: boolean,
 ): DefinitionRows => ({
   uses: (definition.uses ?? []).map(used =>
@@ -245,6 +257,7 @@ const definitionRows = (
   properties: (definition.properties ?? []).map(writeProperty),
   members: (definition.members ?? []).map(writeMember),
   steps: (definition.steps ?? []).map(step => writeStep(step, trait)),
+  reactions: [...(definition.reactions ?? [])],
 });
 
 export const ruleKeyRows = (data: RuleData): RuleKeyRows => ({
@@ -266,10 +279,13 @@ export const ruleKeyRows = (data: RuleData): RuleKeyRows => ({
 
 /** A definition with what its rows now say; a row it cannot read keeps its key. */
 function withDefinitionRows(
-  definition: Pick<RuleTrait, 'uses' | 'properties' | 'members' | 'steps'>,
+  definition: Pick<
+    RuleTrait,
+    'uses' | 'properties' | 'members' | 'steps' | 'reactions'
+  >,
   rows: DefinitionRows,
   trait: boolean,
-): Pick<RuleTrait, 'uses' | 'properties' | 'members' | 'steps'> {
+): Pick<RuleTrait, 'uses' | 'properties' | 'members' | 'steps' | 'reactions'> {
   const next = {...definition};
   if (definition.uses) {
     next.uses = definition.uses.map(
@@ -291,6 +307,9 @@ function withDefinitionRows(
     next.steps = definition.steps.map(
       (step, at) => readStep(rows.steps[at], trait) ?? step,
     );
+  }
+  if (definition.reactions) {
+    next.reactions = rows.reactions;
   }
   return next;
 }

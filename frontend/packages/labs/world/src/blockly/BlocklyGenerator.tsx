@@ -564,6 +564,24 @@ function generateRule(
   (generator as {__ruleModule?: string}).__ruleModule = modulePath;
   const bodies = new Map<string, RuleBody>();
   for (const at of sheet.bodies) {
+    if (at.whole) {
+      // A reaction: its hat, registered on the trait rather than an actor.
+      const owner = at.key.split(':')[1];
+      const target = meta.traits.find(trait => trait.id === owner)?.ref
+        .exportName;
+      const hat = workspace.getBlockById(at.head);
+      if (!target || !hat) {
+        continue;
+      }
+      (generator as {__traitTarget?: string}).__traitTarget = target;
+      const code = generator.blockToCode(hat, true);
+      (generator as {__traitTarget?: string}).__traitTarget = undefined;
+      bodies.set(at.key, {
+        params: [],
+        body: Array.isArray(code) ? code[0] : code,
+      });
+      continue;
+    }
     const first = workspace.getBlockById(at.head)?.getNextBlock();
     const code = first ? generator.blockToCode(first) : '';
     bodies.set(at.key, {

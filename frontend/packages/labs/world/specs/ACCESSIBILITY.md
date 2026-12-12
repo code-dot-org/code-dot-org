@@ -321,6 +321,11 @@ below, and are listed last.
   its name and when it runs are a labelled field and dropdown, with the
   moment's own summary below them in words. A step's Edit and Delete are
   named for it ("Edit applyVelocity, during push").
+- **A reaction's page** opens with focus on its heading ("Carries: when …
+  collects …"); the event it answers is a labelled dropdown ("Answers").
+  Its rows' Edit and Delete are named by the hat's words, whose sockets
+  read as "…", so two reactions to one event cannot be told apart by name.
+  OPEN.
 - **A trait's Rename and Delete** are named for it ("Rename Acts as
   Ground"); the rename is a labelled field in place, Enter saving and
   Escape not, and the trait stays open under its new name. A delete asks

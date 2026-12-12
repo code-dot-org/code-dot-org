@@ -24,7 +24,16 @@ export interface RuleBodyAt {
   head: string;
   /** The variables its closure takes, in order; none for a step. */
   params: string[];
+  /**
+   * A reaction: the head is the body, an event's hat generated whole, on the
+   * trait it is filed under (`reactionKey`).
+   */
+  whole?: true;
 }
+
+/** Where a trait's reaction is filed: the trait, and its place among them. */
+export const reactionKey = (trait: string, at: number): string =>
+  `reaction:${trait}:${at}`;
 
 export interface RuleBodySheet {
   /** A workspace: each body under its head, and the rule's variables. */
@@ -40,10 +49,10 @@ export interface RuleBodySheet {
 export function ruleBodySheet(data: RuleData): RuleBodySheet {
   const heads: Block[] = [];
   const bodies: RuleBodyAt[] = [];
-  const add = (key: string, head: Block, params: string[]) => {
+  const add = (key: string, head: Block, params: string[], whole = false) => {
     const id = `body-${heads.length}`;
     heads.push({...head, id, x: 20, y: 20 + heads.length * 200});
-    bodies.push({key, head: id, params});
+    bodies.push({key, head: id, params, ...(whole ? {whole: true} : {})});
   };
   const below = (body: Block | undefined) =>
     body ? {next: {block: body}} : {};
@@ -88,6 +97,9 @@ export function ruleBodySheet(data: RuleData): RuleBodySheet {
       trait.steps ?? [],
       trait.subject === 'camera' ? 'camera' : 'actor',
       slug(trait.name),
+    );
+    (trait.reactions ?? []).forEach((hat, at) =>
+      add(reactionKey(slug(trait.name), at), hat, [], true),
     );
   }
   return {

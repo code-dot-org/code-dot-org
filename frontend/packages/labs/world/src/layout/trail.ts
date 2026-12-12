@@ -23,6 +23,8 @@ export type ScriptStep =
   | {kind: 'trait'; id: string}
   /** …and a step, a rule's by its owner and place (`ruleSteps`), an actor's by its place (`actorSteps`). */
   | {kind: 'step'; id: string; trait?: string}
+  /** …and a trait's reaction, by its trait and place (`ruleReactions`). */
+  | {kind: 'reaction'; id: string; trait: string}
   /** An actor's drawing (`actorDrawing`). */
   | {kind: 'drawing'};
 
@@ -156,7 +158,10 @@ export function withScript(
   }
   const kept = trail.slice(0, at + 1);
   const from: TrailStep[] =
-    (script?.kind === 'member' || script?.kind === 'step') && script.trait
+    (script?.kind === 'member' ||
+      script?.kind === 'step' ||
+      script?.kind === 'reaction') &&
+    script.trait
       ? [{fileId, script: {kind: 'trait', id: script.trait}}]
       : [];
   return script ? [...kept, ...from, {fileId, script}] : kept;

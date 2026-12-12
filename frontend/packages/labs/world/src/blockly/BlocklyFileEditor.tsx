@@ -157,8 +157,14 @@ export interface BlocklyFileEditorProps extends CustomEditorProps {
    * head is the block being made (`memberHead`), and its design is the
    * page's, handed to the head as `parts`; a step's (`stepHead`) has none.
    * A drawing's page (`drawingHead`) is the one with the Drawing drawer.
+   * A reaction's page (`ruleReactions`) holds an event hat, which a rule's
+   * file is otherwise never right to (`hats`).
    */
-  memberHead?: {parts?: readonly BlockPart[]; drawing?: boolean};
+  memberHead?: {
+    parts?: readonly BlockPart[];
+    drawing?: boolean;
+    hats?: readonly string[];
+  };
 }
 
 export const BlocklyFileEditor = ({
@@ -172,6 +178,7 @@ export const BlocklyFileEditor = ({
   memberHeadRef.current = memberHead;
   const isMemberPage = Boolean(memberHead);
   const drawingPage = Boolean(memberHead?.drawing);
+  const pageHats = memberHead?.hats?.join(' ') ?? '';
   // What this file SAYS, which is not always what it holds.
   //
   // A rule the learner has not edited is stored as a reference to the
@@ -522,6 +529,7 @@ export const BlocklyFileEditor = ({
       holdable: new Set([
         ...typesOffered(palette.toolbox),
         ...heldNotOffered(fileKind),
+        ...pageHats.split(' ').filter(Boolean),
       ]),
     };
   }, [
@@ -534,6 +542,7 @@ export const BlocklyFileEditor = ({
     app,
     ownActorProperties,
     shelf,
+    pageHats,
   ]);
 
   /** The toolbox of the surface shown, for the add-a-section menu. */

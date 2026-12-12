@@ -27,11 +27,10 @@ describe('rules/inventory.rule', () => {
     // and `how many ⟨Coin⟩ in ⟨…⟩` offer. It was a string on the thing first,
     // and a string can be typed two ways with only the game running to say so.
     expect(meta.traits.map(trait => trait.id)).toContain('Can_Be_Carried');
-    // The bag and what it has kept are the holder's, and whose bag is the
-    // showing's; the thing being carried has none of its own.
+    // The bag is the holder's, and whose bag is the showing's; the thing
+    // being carried has none of its own.
     expect(meta.properties.map(property => property.id)).toEqual([
       'things',
-      'kept',
       'whose_bag',
     ]);
   });
@@ -95,13 +94,17 @@ describe('rules/inventory.rule', () => {
     ).toEqual(['actor']);
   });
 
-  it('runs one step: keeping what a collecting carrier collects', () => {
-    // A bag is state, and everything else that changes it is something the
-    // project said. This one is what makes a key walked into a key in the bag,
-    // with no handler between Collection and this rule.
-    expect(meta.steps.map(step => step.name)).toEqual([
-      'keep what is collected',
+  it('runs no steps, and keeps what is collected by reacting', () => {
+    // A bag is state, and everything that changes it is something the project
+    // said — or the one thing it reacts to: Collection's `collects`, heard by
+    // each carrier once for each thing taken (`Trait.on`).
+    expect(meta.steps).toEqual([]);
+    const data = JSON.parse(inventoryRule) as {
+      traits: Array<{name: string; reactions?: Array<{type: string}>}>;
+    };
+    const carries = data.traits.find(trait => trait.name === 'Carries');
+    expect(carries?.reactions?.map(one => one.type)).toEqual([
+      'world_on_Collection_CollectsEvent',
     ]);
-    expect(meta.steps[0].scope).toBe('actor');
   });
 });

@@ -349,9 +349,15 @@ export class Actor {
     }
   }
 
-  /** Handlers registered for `event`; used by the EventQueue on flush. */
+  /**
+   * Handlers for `event`, used by the EventQueue on flush: the actor's own,
+   * then its traits' reactions — read from the traits it wears NOW, so one
+   * given or taken away mid-game brings or takes its reactions with it.
+   */
   handlersFor(event: GameEvent): readonly EventHandler[] {
-    return this.handlers.get(event) ?? [];
+    const own = this.handlers.get(event) ?? [];
+    const reactions = this.traits().flatMap(trait => trait.reactionsTo(event));
+    return reactions.length ? [...own, ...reactions] : own;
   }
 
   /**

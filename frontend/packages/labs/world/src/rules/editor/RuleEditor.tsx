@@ -28,7 +28,7 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 import TextField from '@code-dot-org/component-library/textField';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
-import type {ActorMember} from '../../actors/actorData';
+import type {ActorMember, Block} from '../../actors/actorData';
 import actorStyles from '../../actors/editor/actorEditor.module.css';
 import {
   addMember,
@@ -40,6 +40,9 @@ import type {MemberPalette} from '../../actors/editor/memberPalette';
 import {MemberGroup, NamedList} from '../../actors/editor/MembersTab';
 import {PropertyForm} from '../../actors/editor/SelfProperty';
 import {BUILTIN_RULE_META} from '../../blockly/builtinMeta';
+import {buildDomainPalette} from '../../blockly/domainBlocks';
+import {eventChoicesIn, type EventChoice} from '../../blockly/eventChoices';
+import {projectRuleMetas} from '../../blockly/projectModules';
 import {parseRuleMeta, type RuleMeta} from '../../blockly/ruleMeta';
 import {JavaScriptButton} from '../../debug/JavaScriptButton';
 import {PHASES} from '../../engine/core/phases';
@@ -78,6 +81,14 @@ import {
   ruleMemberUses,
   rulePalette,
 } from '../ruleMembers';
+import {
+  addReaction,
+  reactionAtOf,
+  reactionId,
+  reactionsOf,
+  removeReaction,
+  type ReactionAt,
+} from '../ruleReactions';
 import {resolveRuleContents} from '../ruleReference';
 import {
   addStep,
@@ -91,6 +102,7 @@ import {
 } from '../ruleSteps';
 import {RuleHeading} from '../switch/RuleHeading';
 
+import {ReactionPage, reactionLabel} from './ReactionPage';
 import styles from './ruleEditor.module.css';
 import {RulePropertyRow} from './RulePropertyRow';
 import {StepPage} from './StepPage';
@@ -228,6 +240,49 @@ const StepList = ({
       remove: isReadOnly ? undefined : () => onDelete(at),
     }))}
     add={{label: 'New step', focus: `new-step:${owner ?? ''}`, act: onNew}}
+    isReadOnly={isReadOnly}
+    refs={buttons}
+  />
+);
+
+const ReactionList = ({
+  trait,
+  reactions,
+  choices,
+  modulePath,
+  isReadOnly,
+  buttons,
+  onEdit,
+  onDelete,
+  onNew,
+}: {
+  trait: string;
+  reactions: readonly Block[];
+  choices: readonly EventChoice[];
+  modulePath: string;
+  isReadOnly: boolean;
+  buttons: MemberFocus;
+  onEdit: (at: number) => void;
+  onDelete: (at: number) => void;
+  onNew: () => void;
+}) => (
+  <NamedList
+    heading="Reactions"
+    headingId={headingIdOf(modulePath, trait, 'reactions')}
+    empty={`Nothing yet. A reaction is what each actor with ${trait} does when an event reaches it, with no code in the actor.`}
+    rows={reactions.map((hat, at) => ({
+      key: `${hat.type}-${at}`,
+      name: reactionLabel(choices, hat.type),
+      detail: hat.next ? `for each actor with ${trait}` : 'does nothing yet',
+      focus: reactionId({trait, at}),
+      edit: () => onEdit(at),
+      remove: isReadOnly ? undefined : () => onDelete(at),
+    }))}
+    add={
+      choices.length
+        ? {label: 'New reaction', focus: `new-reaction:${trait}`, act: onNew}
+        : undefined
+    }
     isReadOnly={isReadOnly}
     refs={buttons}
   />
@@ -762,7 +817,11 @@ export const RuleEditor = (props: CustomEditorProps) => {
   const memberButtons = useRef<MemberFocus>(new Map());
   const [returnToMember, setReturnToMember] = useState<string | null>(null);
   const openId =
-    script?.kind === 'member' || script?.kind === 'step' ? script.id : null;
+    script?.kind === 'member' ||
+    script?.kind === 'step' ||
+    script?.kind === 'reaction'
+      ? script.id
+      : null;
   const modulePath = (filePath(currentSources.source, fileId) ?? '').replace(
     /\.rule$/,
     '',
@@ -774,6 +833,17 @@ export const RuleEditor = (props: CustomEditorProps) => {
     [modulePath, contents],
   );
   const palette = openId ? listPalette : undefined;
+  // The events a reaction may answer: what an actor's file may handle, since
+  // a reaction is a handler every wearer has. A rule's own toolbox offers no
+  // rule's events at all.
+  const reactionChoices = useMemo(() => {
+    const files = projectFiles(currentSources.source);
+    const offered = buildDomainPalette(projectRuleMetas(files), {
+      ownRuleModule: modulePath,
+      fileKind: 'actor',
+    });
+    return eventChoicesIn(offered.toolbox, offered.blocks);
+  }, [currentSources.source, modulePath]);
   useEffect(() => {
     if (!openId && returnToMember) {
       memberButtons.current.get(returnToMember)?.focus();
@@ -872,6 +942,72 @@ export const RuleEditor = (props: CustomEditorProps) => {
         : `new-step:${place.owner ?? ''}`,
     );
   };
+
+  const openReaction = (place: ReactionAt) => {
+    setReturnToMember(reactionId(place));
+    setScript({kind: 'reaction', id: reactionId(place), trait: place.trait});
+  };
+  const makeReaction = (trait: string) => {
+    const made = addReaction(data, trait, reactionChoices[0].type);
+    edit(made.data);
+    openReaction(made.place);
+  };
+  const deleteReaction = async (place: ReactionAt, fromPage = false) => {
+    const hat = reactionsOf(data, place.trait)[place.at];
+    if (
+      !hat ||
+      !(await confirm({
+        title: 'Delete reaction',
+        message: `Delete the reaction to “${reactionLabel(reactionChoices, hat.type)}”? What it does goes with it.`,
+      }))
+    ) {
+      return;
+    }
+    if (fromPage) {
+      setScript({kind: 'trait', id: place.trait});
+    }
+    const left = reactionsOf(data, place.trait).length - 1;
+    edit(removeReaction(data, place));
+    setReturnToMember(
+      left > 0
+        ? reactionId({trait: place.trait, at: Math.min(place.at, left - 1)})
+        : `new-reaction:${place.trait}`,
+    );
+  };
+  const openedReaction =
+    script?.kind === 'reaction' ? reactionAtOf(data, script.id) : undefined;
+  if (openedReaction) {
+    return (
+      <div className={styles.code}>
+        {!onTrail && (
+          <div className={styles.codeHeader}>
+            <Button
+              variant="text"
+              size="extraSmall"
+              startIcon={
+                <FontAwesomeV6Icon iconName="arrow-left" iconStyle="solid" />
+              }
+              onClick={() =>
+                setScript({kind: 'trait', id: openedReaction.trait})
+              }
+            >
+              {openedReaction.trait}
+            </Button>
+          </div>
+        )}
+        <ReactionPage
+          key={reactionId(openedReaction)}
+          data={data}
+          place={openedReaction}
+          choices={reactionChoices}
+          fileId={fileId}
+          isReadOnly={isReadOnly}
+          onUpdate={update}
+          onDelete={() => void deleteReaction(openedReaction, true)}
+        />
+      </div>
+    );
+  }
 
   const openedStep =
     script?.kind === 'step' ? stepAtOf(data, script.id) : undefined;
@@ -1259,6 +1395,17 @@ export const RuleEditor = (props: CustomEditorProps) => {
                 onEdit={at => openStep({owner: trait.name, at})}
                 onDelete={at => void deleteStep({owner: trait.name, at})}
                 onNew={() => makeStep(trait.name)}
+              />
+              <ReactionList
+                modulePath={modulePath}
+                trait={trait.name}
+                reactions={trait.reactions ?? []}
+                choices={reactionChoices}
+                isReadOnly={isReadOnly}
+                buttons={memberButtons.current}
+                onEdit={at => openReaction({trait: trait.name, at})}
+                onDelete={at => void deleteReaction({trait: trait.name, at})}
+                onNew={() => makeReaction(trait.name)}
               />
             </div>
           ) : (

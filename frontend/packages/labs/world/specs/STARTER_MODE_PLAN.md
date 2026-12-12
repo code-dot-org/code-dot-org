@@ -461,11 +461,12 @@ is on the HUD and each Bat's is over the Bat.
 Keys and doors. A thing that Goes in the bag (`actors/enhance/bag`) can be
 collected and carried, and everything that collects is given a bag
 (Inventory's Carries); Collects things gives one too where something already
-goes in a bag. Inventory's Carries keeps what a collecting carrier collects
-that can be carried, once (its step "keep what is collected"), so a Key
-walked into is in the bag with no code, and a Coin is only counted;
-`takes` marks what it keeps as well, so the two never keep one thing
-twice, and a thing spent is not kept again. `⟨Hero⟩ has a ⟨Key⟩?` is in
+goes in a bag. Carries reacts to `collects` (RULE_EDITOR_PLAN.md,
+"Reactions"): what a carrier collects goes in its bag when it can be
+carried and is not there already, so a Key walked into is in the bag with
+no code, and a Coin is only counted. `takes` puts a thing in the bag under
+the same test, so a handler that also says `takes` keeps one key, not
+two. `⟨Hero⟩ has a ⟨Key⟩?` is in
 Ask and `⟨Hero⟩ spends a ⟨Key⟩` in Do. A door is the learner's code: `when
 ⟨Hero⟩ starts touching ⟨Door⟩: if ⟨Hero⟩ has a ⟨Key⟩?, ⟨Hero⟩ spends a
 ⟨Key⟩ and the Door is removed`. Stock Key (Can Be Collected, Can Be
@@ -479,10 +480,11 @@ of ⟨whose bag of this actor⟩⟩ in a row` — a drawing cannot loop, so the
 row is the engine's (`drawPictures`), each actor's picture its current
 frame. The HUD's middle stacks as its sides do.
 
-OPEN, the user's call, 2026-12-11: a rule cannot handle an event, only
-an actor's code and the game's can, so the bag keeps by a step. Trait
-reactions (`when the one wearing me collects …`, attached to every wearer)
-are next; the bag moves to one when they exist, and `kept` goes.
+BUILT, the user's call, 2026-12-11: a trait handles an event for every
+actor wearing it (a reaction), so the bag keeps by reacting to `collects`
+rather than by a step watching each frame. The collect, the keeping and
+whatever a learner's handler does about it settle in the same frame
+(`EventQueue.flush`).
 
 An ending is offered only where something can bring it. "Is over when"
 lists the actors that have health, and is left off the pop-up when none
