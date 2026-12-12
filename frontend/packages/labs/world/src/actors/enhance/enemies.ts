@@ -3,9 +3,21 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
-import {actorAt, editActor, importRules} from './actorPatch';
+import type {ActorData} from '../actorData';
+
+import {actorChoices} from './actorChoices';
+import {actorAt, editActor, importRules, me} from './actorPatch';
 import type {Enhancement, EnhanceTarget} from './enhancements';
-import {electTraits, wears} from './patch';
+import {
+  addRoot,
+  changeRoots,
+  down,
+  electTraits,
+  rootsOf,
+  wears,
+  withVariable,
+  type BlockJson,
+} from './patch';
 
 /** A row that is one trait of one rule, and nothing else. */
 const traitRow = (spec: {
@@ -89,3 +101,108 @@ export const goesHomeEnhancement = traitRow({
   rules: ['Steering'],
   trait: 'Steering#GoesHomeTrait',
 });
+
+export const knockedBackEnhancement = traitRow({
+  id: 'knocked-back',
+  name: 'Is knocked back when hurt',
+  description:
+    'Shoves this actor away from whatever hurts it by touching it: the knock that says a hit landed, and that gets it out from under the thing still touching it. How far is a block in its file.',
+  brings: ['Is Knocked Back', 'Has Health'],
+  rules: ['Health'],
+  trait: 'Health#IsKnockedBackTrait',
+});
+
+const RUNS_OUT = 'world_on_Health_RunsOutOfHealthEvent';
+const ADD = 'world_add_actor';
+
+/** The name the handler gives what it has just left behind. */
+const LEFT_VAR = {id: 'leaves_behind_left', name: 'left behind', type: 'Actor'};
+
+const left = () => ({
+  block: {type: 'variables_get_Actor', fields: {VAR: LEFT_VAR}},
+});
+const mine = (component: 'x' | 'y') => ({
+  block: {
+    type: 'world_get_Space_PositionProperty',
+    fields: {COMPONENT: component},
+    inputs: {ACTOR: me()},
+  },
+});
+
+/** `when ⟨me⟩ runs out of health → add actor ⟨kind⟩ where ⟨me⟩ is`. */
+const leaving = (kind: string): BlockJson => ({
+  type: RUNS_OUT,
+  next: {
+    block: {
+      type: ADD,
+      fields: {ACTOR: kind, NAMED: 'named', VAR: LEFT_VAR},
+      extraState: {named: true},
+      inputs: {
+        DO: {
+          block: {
+            type: 'world_set_position',
+            inputs: {ACTOR: left(), X: mine('x'), Y: mine('y')},
+          },
+        },
+      },
+    },
+  },
+});
+
+/** The hat this row wrote: this actor's own, holding an `add actor`. */
+const leaves = (block: BlockJson) =>
+  block.type === RUNS_OUT &&
+  !block.fields?.SUBJECT &&
+  [...down(block)].some(row => row.type === ADD);
+
+/** What it leaves, if its file says. */
+const leavesWhat = (data: ActorData | undefined): string | undefined => {
+  for (const root of rootsOf(data)) {
+    if (leaves(root)) {
+      for (const row of down(root)) {
+        if (row.type === ADD) {
+          return row.fields?.ACTOR as string | undefined;
+        }
+      }
+    }
+  }
+  return undefined;
+};
+
+export const leavesBehindEnhancement: Enhancement = {
+  id: 'leaves-behind',
+  subject: 'actor',
+  name: 'Leaves something behind',
+  description:
+    'Puts another actor of your choosing where this one is when its health runs out: a coin, a key, a heart. It only leaves the thing; taking this actor out of the game then is still a line of your own.',
+  brings: ['Has Health', 'a handler that leaves it when health runs out'],
+  asks: {label: 'Leaving', options: actorChoices},
+  applied(source: MultiFileSource, target: EnhanceTarget, answer?: string) {
+    return (
+      answer !== undefined && leavesWhat(actorAt(source, target)) === answer
+    );
+  },
+  apply(source: MultiFileSource, target: EnhanceTarget, answer?: string) {
+    if (answer === undefined) {
+      return source;
+    }
+    const current = importRules(source, ['Health']);
+    return editActor(current, target, data => {
+      const next = withVariable(
+        electTraits(data, ['Health#HasHealthTrait']),
+        LEFT_VAR,
+      );
+      return leavesWhat(next) === undefined
+        ? addRoot(next, leaving(answer))
+        : changeRoots(next, root => {
+            if (leaves(root)) {
+              for (const row of down(root)) {
+                if (row.type === ADD) {
+                  row.fields = {...row.fields, ACTOR: answer};
+                }
+              }
+            }
+          });
+    });
+  },
+};

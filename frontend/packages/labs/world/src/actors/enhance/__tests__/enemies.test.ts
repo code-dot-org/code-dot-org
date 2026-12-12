@@ -9,6 +9,7 @@ import {stockActorById} from '../../stock';
 import {
   canBeStompedEnhancement,
   hopsEnhancement,
+  leavesBehindEnhancement,
   stompsEnhancement,
   turnsAtLedgesEnhancement,
 } from '../enemies';
@@ -41,5 +42,27 @@ describe('an enemy’s rows', () => {
 
     const stomper = stompsEnhancement.apply(project(), COIN);
     expect(coin(stomper)).toContain('Collisions#StompsTrait');
+  });
+
+  it('leaves what it is told behind, and is told again in place', () => {
+    const withPlayer = importStockActor(
+      project(),
+      stockActorById('player')!,
+    ).source;
+    const once = leavesBehindEnhancement.apply(withPlayer, COIN, 'actors/coin');
+    expect(coin(once)).toContain('world_on_Health_RunsOutOfHealthEvent');
+    expect(coin(once)).toContain('Health#HasHealthTrait');
+    expect(leavesBehindEnhancement.applied(once, COIN, 'actors/coin')).toBe(
+      true,
+    );
+
+    const again = leavesBehindEnhancement.apply(once, COIN, 'actors/player');
+    expect(leavesBehindEnhancement.applied(again, COIN, 'actors/player')).toBe(
+      true,
+    );
+    // One handler still, pointed somewhere else.
+    expect(
+      coin(again).split('world_on_Health_RunsOutOfHealthEvent').length - 1,
+    ).toBe(1);
   });
 });

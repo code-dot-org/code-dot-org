@@ -92,6 +92,8 @@ describe('what the shelves hold is for', () => {
       'steps-toward': 'game',
       'grid-wanders': 'game',
       'grid-beat': 'game',
+      'knocked-back': 'game',
+      'leaves-behind': 'game',
       'is-a-switched-wall': 'game',
       'works-levers': 'game',
       cameraFollow: 'game',

@@ -1,7 +1,7 @@
 # Plan: enemy behaviors
 
-IN PROGRESS, 2026-12-12, from a conversation with the user: "let's do it
-all". Each step is built and committed on its own.
+BUILT, 2026-12-12, from a conversation with the user: "let's do it all".
+Each step was built and committed on its own.
 
 What an enemy does is a trait, as everything an actor does is. The library
 had most of the basics and the starter card offered two of them; the gaps
@@ -123,4 +123,26 @@ not caused by this work, and not fixed by it.
 
 ### 5. Everywhere: knocked back when hurt, and leaving something behind
 
-PROPOSED.
+BUILT.
+
+- **Is Knocked Back**, in Health, requiring Has Health: contact damage
+  shoves it `knock back` pixels (small, medium, big) straight away from
+  what dealt it. A move and not a speed: whatever steers it sets its speed
+  again the next frame, and a knock that lasted one frame would be none.
+  Only contact damage knocks; `take ⟨n⟩ damage` said in code has nothing
+  to be knocked away from. On the card: Is knocked back when hurt
+  (`knocked-back`, How far).
+- **Leaves ⟨what⟩ behind** (`leaves-behind`), a row and no rule: it asks a
+  kind and writes `when this actor runs out of health: add actor ⟨kind⟩`
+  at where this actor is. Asked again it is repointed in place. It leaves
+  the thing and no more; removing the actor is still the game's own line.
+
+## Not built
+
+- Noticing as a trait of its own (step 3).
+- Drops when you pass under, and charges when you line up: both want a
+  line of sight, which nothing here measures yet.
+- A rule demo for stomping; its rows borrow Health's picture.
+- The stock library outside the bundle (the user's note, 2026-12-12): it
+  is 3.46 MB, and its ceiling was raised from 3.25 MB to 3.6 MB for this
+  plan.

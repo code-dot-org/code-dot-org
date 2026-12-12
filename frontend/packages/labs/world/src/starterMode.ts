@@ -507,6 +507,21 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'health',
   },
   {
+    id: 'knocked-back',
+    sentence: 'Is knocked back when hurt',
+    settingsFrom: [{label: 'How far', rule: 'Health', property: 'knock back'}],
+    about: 'What hurts it shoves it away.',
+    demo: 'health',
+  },
+  {
+    id: 'leaves-behind',
+    sentence: 'Leaves behind',
+    told: what => `Leaves ${what} behind`,
+    question: 'Leaves what behind?',
+    about: 'When its health runs out, something is left where it was.',
+    demo: 'health',
+  },
+  {
     id: 'can-be-stomped',
     sentence: 'Can be stomped',
     settingsFrom: [

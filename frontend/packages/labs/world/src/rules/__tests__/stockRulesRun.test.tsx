@@ -533,6 +533,30 @@ describe('Health', () => {
     expect(healthOf(player)).toBe(2);
   });
 
+  it('is shoved away from what hurt it, when it is knocked back', () => {
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([rule('rules/health')])
+      .instantiate();
+    const player = new ActorBuilder({id: 'player', name: 'player'})
+      .useTraits([of('rules/health', 'IsKnockedBackTrait')])
+      .set(PositionProperty, at(100, 70))
+      .instantiate('player');
+    world.addActor(player);
+    world.addActor(
+      new ActorBuilder({id: 'spike', name: 'spike'})
+        .useTraits([of('rules/health', 'DealsDamageTrait')])
+        .set(PositionProperty, at(104, 70))
+        .instantiate('spike'),
+    );
+
+    run(world, 0.1);
+
+    // One hit, and sixteen pixels straight away from the spike on its right.
+    expect(player.get(of('rules/health', 'HealthProperty'))).toBe(2);
+    expect(player.get(PositionProperty).x).toBeCloseTo(84, 5);
+    expect(player.get(PositionProperty).y).toBeCloseTo(70, 5);
+  });
+
   it('heals back up to full and no further', () => {
     // What the ceiling is FOR. Without one a potion is a way to become
     // invincible, and "half health" is not a fact anything could draw.

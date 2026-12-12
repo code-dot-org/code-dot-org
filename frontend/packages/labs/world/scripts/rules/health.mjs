@@ -1,9 +1,11 @@
+import {position, setPosition} from './builtins.mjs';
 import {CanCollide, contacts, isStomping} from './collisions.mjs';
 import {
   add,
   anyOf,
   atLeast,
   atMost,
+  axisOf,
   both,
   defineRule,
   doc,
@@ -23,6 +25,10 @@ import {
   pick,
   thisActor,
   time,
+  times,
+  vector,
+  vectorLength,
+  vectorMinus,
   when,
 } from './dsl.mjs';
 
@@ -284,6 +290,24 @@ export const staySafe = hurtable.block({
 
 const source = rule.local('source', 'Actor');
 
+/**
+ * Shoved away from whatever hurts it by touching it, by so many pixels: the
+ * knock that says a hit landed, and that gets a player out from under the
+ * thing still touching it.
+ */
+const knockedBack = rule
+  .trait('Is Knocked Back')
+  .describe('Is shoved away from what hurts it by touching it.');
+knockedBack.uses(rule.traitRef('Has Health'));
+
+const knockBack = knockedBack.number('knock back', 16, {
+  simple: true,
+  words: {small: 8, medium: 16, big: 32},
+});
+
+const knockedFrom = rule.local('knockedFrom', 'Vector');
+const knockedFar = rule.local('knockedFar', 'Number');
+
 hurtable.step('take contact damage', 'react', [
   note('Anything touching this that deals damage, if mercy time has passed.'),
   forEach(source, {
@@ -310,6 +334,56 @@ hurtable.step('take contact damage', 'react', [
             takeDamage({amount: damage.of(source.get())}, thisActor()),
             note('And what dealt it is told what it touched.'),
             damages({other: thisActor()}, source.get()),
+            doc(
+              'Shoved away from what hurt it, if it is something that is. A MOVE rather than a speed: whatever steers this sets its speed again next frame, and a knock that lasted one frame would be no knock. Solid stops it at a wall as it stops anything.',
+            ),
+            when([
+              [
+                hasTrait(thisActor(), rule.traitRef('Is Knocked Back')),
+                [
+                  knockedFrom.let(
+                    vectorMinus(
+                      vector(position.x(thisActor()), position.y(thisActor())),
+                      vector(
+                        position.x(source.get()),
+                        position.y(source.get()),
+                      ),
+                    ),
+                  ),
+                  knockedFar.let(vectorLength(knockedFrom.get())),
+                  when([
+                    [
+                      moreThan(knockedFar.get(), n(0)),
+                      [
+                        setPosition(
+                          thisActor(),
+                          add(
+                            position.x(thisActor()),
+                            times(
+                              over(
+                                axisOf('x', knockedFrom.get()),
+                                knockedFar.get(),
+                              ),
+                              knockBack.of(thisActor()),
+                            ),
+                          ),
+                          add(
+                            position.y(thisActor()),
+                            times(
+                              over(
+                                axisOf('y', knockedFrom.get()),
+                                knockedFar.get(),
+                              ),
+                              knockBack.of(thisActor()),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ]),
+                ],
+              ],
+            ]),
           ],
         ],
       ]),

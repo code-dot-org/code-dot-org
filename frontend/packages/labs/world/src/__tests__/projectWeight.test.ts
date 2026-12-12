@@ -147,9 +147,8 @@ describe('what the references stand for', () => {
     const shelf = STOCK_RULES.map(rule => bytes(rule.contents));
 
     expect(shelf).toHaveLength(48);
-    // Raised from 3.25 MB in December 2026 for the action and jump keys,
-    // stomping, ledges and hops (specs/ENEMIES_PLAN.md), with room for the
-    // enemy traits still to come.
-    expect(shelf.reduce((sum, one) => sum + one, 0)).toBeLessThan(3_450_000);
+    // Raised from 3.25 MB in December 2026 for the action and jump keys and
+    // the enemy traits (specs/ENEMIES_PLAN.md), which came to 3.46 MB.
+    expect(shelf.reduce((sum, one) => sum + one, 0)).toBeLessThan(3_600_000);
   });
 });
