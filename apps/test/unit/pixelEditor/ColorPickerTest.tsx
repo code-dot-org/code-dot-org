@@ -74,6 +74,9 @@ describe('ColorPicker with a palette', () => {
       key: 'c',
     });
     expect(screen.queryByRole('group', {name: 'Colors'})).toBeNull();
+    // A key sent to the window has a target that is not an element.
+    fireEvent.keyDown(window, {key: 'c'});
+    expect(screen.queryByRole('group', {name: 'Colors'})).toBeNull();
     fireEvent.keyDown(document.body, {key: 'c'});
     expect(screen.getByRole('group', {name: 'Colors'})).toBeTruthy();
   });
