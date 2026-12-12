@@ -1,0 +1,5090 @@
+[
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nartist = Painter()\nmy_painter.move()\nmy_painter.move()\nmy_painter.turn_left()\nmy_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "A `Painter` has been given instructions to move and turn, but the `Painter` hasn't yet been created! Fix the program by creating another `Painter`.",
+   "consoleOutput": "NameError: name 'my_painter' is not defined",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson5-level5_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nartist = Painter()\nmy_painter.move()\nmy_painter.move()\nmy_painter.turn_left()\nmy_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "A `Painter` has been given instructions to move and turn, but the `Painter` hasn't yet been created! Fix the program by creating another `Painter`.",
+   "consoleOutput": "NameError: name 'my_painter' is not defined",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson5-level5_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nartist = Painter()\nmy_painter.move()\nmy_painter.move()\nmy_painter.turn_left()\nmy_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "A `Painter` has been given instructions to move and turn, but the `Painter` hasn't yet been created! Fix the program by creating another `Painter`.",
+   "consoleOutput": "NameError: name 'my_painter' is not defined",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson5-level5_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "# Add your 4 variables here\nmy_string = \"hello\"\nmy_integer = 42\nmy_boolean = True\nmy_float = 3.14\n\n# Print each variable\nprint(my_string)\nprint(my_integer)\nprint(my_boolean)\nprint()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n1. Add 4 new variables, one for each type:\n    - **String** (text)\n    - **Integer** (whole number)\n    - **Boolean** (`True` or `False`)\n    - **Float** (decimal number)\n2. Modify the `print` statements so that they print out each variable.\n\t- *Hint: What do you need to add to your code when printing out a string?*",
+   "consoleOutput": "hello\n42\nTrue",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson5-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "# Add your 4 variables here\nmy_string = \"hello\"\nmy_integer = 42\nmy_boolean = True\nmy_float = 3.14\n\n# Print each variable\nprint(my_string)\nprint(my_integer)\nprint(my_boolean)\nprint()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n1. Add 4 new variables, one for each type:\n    - **String** (text)\n    - **Integer** (whole number)\n    - **Boolean** (`True` or `False`)\n    - **Float** (decimal number)\n2. Modify the `print` statements so that they print out each variable.\n\t- *Hint: What do you need to add to your code when printing out a string?*",
+   "consoleOutput": "hello\n42\nTrue",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson5-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "# Add your 4 variables here\nmy_string = \"hello\"\nmy_integer = 42\nmy_boolean = True\nmy_float = 3.14\n\n# Print each variable\nprint(my_string)\nprint(my_integer)\nprint(my_boolean)\nprint()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n1. Add 4 new variables, one for each type:\n    - **String** (text)\n    - **Integer** (whole number)\n    - **Boolean** (`True` or `False`)\n    - **Float** (decimal number)\n2. Modify the `print` statements so that they print out each variable.\n\t- *Hint: What do you need to add to your code when printing out a string?*",
+   "consoleOutput": "hello\n42\nTrue",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson5-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\nmy_painter.move()\nmy_painter.move()\nmy_painter.turn_left()\nmy_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "Help the `Painter` navigate through The Neighborhood to reach the food truck!\n1. Create a `Painter` object.\n2. Use the `move()` and `turn_left()` methods to navigate through The Neighborhood to reach the food truck.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson5-level9_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\nmy_painter.move()\nmy_painter.move()\nmy_painter.turn_left()\nmy_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "Help the `Painter` navigate through The Neighborhood to reach the food truck!\n1. Create a `Painter` object.\n2. Use the `move()` and `turn_left()` methods to navigate through The Neighborhood to reach the food truck.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson5-level9_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\nmy_painter.move()\nmy_painter.move()\nmy_painter.turn_left()\nmy_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "Help the `Painter` navigate through The Neighborhood to reach the food truck!\n1. Create a `Painter` object.\n2. Use the `move()` and `turn_left()` methods to navigate through The Neighborhood to reach the food truck.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson5-level9_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import *\n\nmy_painter = Painter()\nmove_forward(my_painter)\nmove_forward(my_painter)\nmy_painter.paint(\"red\")\nturn_right(my_painter)\nmove_forward(my_painter)",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n**Write a program using the functions created today to get the `Painter` to the traffic cone and paint the path.**\n\n- You can even create **new** functions in your `custom.py` file if you need to!\n   - *Do you need to create a new function to take all the paint?*\n- Don't forget to add comments to your program to explain the purpose of your functions and code segments.\n\n**Reminder:** Make sure you import your `custom.py` file and save it to your backpack after adding any new functions!",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson6-level7_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import *\n\nmy_painter = Painter()\nmove_forward(my_painter)\nmove_forward(my_painter)\nmy_painter.paint(\"red\")\nturn_right(my_painter)\nmove_forward(my_painter)",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n**Write a program using the functions created today to get the `Painter` to the traffic cone and paint the path.**\n\n- You can even create **new** functions in your `custom.py` file if you need to!\n   - *Do you need to create a new function to take all the paint?*\n- Don't forget to add comments to your program to explain the purpose of your functions and code segments.\n\n**Reminder:** Make sure you import your `custom.py` file and save it to your backpack after adding any new functions!",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson6-level7_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import *\n\nmy_painter = Painter()\nmove_forward(my_painter)\nmove_forward(my_painter)\nmy_painter.paint(\"red\")\nturn_right(my_painter)\nmove_forward(my_painter)",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n**Write a program using the functions created today to get the `Painter` to the traffic cone and paint the path.**\n\n- You can even create **new** functions in your `custom.py` file if you need to!\n   - *Do you need to create a new function to take all the paint?*\n- Don't forget to add comments to your program to explain the purpose of your functions and code segments.\n\n**Reminder:** Make sure you import your `custom.py` file and save it to your backpack after adding any new functions!",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson6-level7_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\nwhile my_painter.is_on_bucket():\n    my_painter.take()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. Run the code and observe what happens.\n2. Run the test to see if that gives you any insights into the bug.\n3. Decide which debugging strategy would be useful for this buggy program.\n4. Iteratively refine and test the updates you make to the code.\n\n---\n\n**Unit Guide**\n\nDocument your experience with this debugging challenge:\n- What strategy did you use?\n- How did it help?\n- When might it be most useful in the future?",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson7-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\nwhile my_painter.is_on_bucket():\n    my_painter.take()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. Run the code and observe what happens.\n2. Run the test to see if that gives you any insights into the bug.\n3. Decide which debugging strategy would be useful for this buggy program.\n4. Iteratively refine and test the updates you make to the code.\n\n---\n\n**Unit Guide**\n\nDocument your experience with this debugging challenge:\n- What strategy did you use?\n- How did it help?\n- When might it be most useful in the future?",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson7-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\nwhile my_painter.is_on_bucket():\n    my_painter.take()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. Run the code and observe what happens.\n2. Run the test to see if that gives you any insights into the bug.\n3. Decide which debugging strategy would be useful for this buggy program.\n4. Iteratively refine and test the updates you make to the code.\n\n---\n\n**Unit Guide**\n\nDocument your experience with this debugging challenge:\n- What strategy did you use?\n- How did it help?\n- When might it be most useful in the future?",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson7-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import collect_and_move\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    collect_and_move(my_painter)\n\n# custom.py:\n# def collect_and_move(this_painter):\n#     while this_painter.is_on_bucket():\n#         this_painter.take()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This\n\n1. In your `custom.py` file create a function called `collect_and_move()` that repeatedly collects paint from a bucket and moves forward.\n    - Hint: Use the `while painter.is_on_bucket()` to collect multiple buckets of paint at once.\n2. Use the `collect_and_move()` function inside a loop to navigate through The Neighborhood.\n    - Hint: Remember to use the `turn_left()` method and `turn_right()` function as needed.\n\n**Reminder:** Make sure you import your `custom.py` file and save it to your backpack after adding any new functions!",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson8-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import collect_and_move\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    collect_and_move(my_painter)\n\n# custom.py:\n# def collect_and_move(this_painter):\n#     while this_painter.is_on_bucket():\n#         this_painter.take()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This\n\n1. In your `custom.py` file create a function called `collect_and_move()` that repeatedly collects paint from a bucket and moves forward.\n    - Hint: Use the `while painter.is_on_bucket()` to collect multiple buckets of paint at once.\n2. Use the `collect_and_move()` function inside a loop to navigate through The Neighborhood.\n    - Hint: Remember to use the `turn_left()` method and `turn_right()` function as needed.\n\n**Reminder:** Make sure you import your `custom.py` file and save it to your backpack after adding any new functions!",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson8-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import collect_and_move\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    collect_and_move(my_painter)\n\n# custom.py:\n# def collect_and_move(this_painter):\n#     while this_painter.is_on_bucket():\n#         this_painter.take()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This\n\n1. In your `custom.py` file create a function called `collect_and_move()` that repeatedly collects paint from a bucket and moves forward.\n    - Hint: Use the `while painter.is_on_bucket()` to collect multiple buckets of paint at once.\n2. Use the `collect_and_move()` function inside a loop to navigate through The Neighborhood.\n    - Hint: Remember to use the `turn_left()` method and `turn_right()` function as needed.\n\n**Reminder:** Make sure you import your `custom.py` file and save it to your backpack after adding any new functions!",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson8-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\n\nif my_painter.can_move(\"north\"):\n    my_painter.move()\nif my_painter.can_move(\"east\"):\n    my_painter.move()\n\ndef move_if_can(this_painter, direction):\n    if this_painter.can_move(direction):\n        this_painter.move()\n\nmove_if_can(my_painter, \"north\")",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. **Run the code without making any changes.** Observe what happens.\n2. Comment out the two conditional statements (lines 11-17) and uncomment the `move_if_can()` function on lines 20-26. Then click Run.\n3. *Discuss: What do you think will happen when you call the function with a `north` argument? What will the `Painter` do? Give it a try!*\n4. Call the function with different directions as the argument (e.g. `move_if_can(\"west\")`, `move_if_can(\"east\")`, etc).\n- *Discuss:*\n\t- How does the function simplify controlling the `Painter`'s movement?\n\t- Why does the `Painter` skip moving if the condition is `False`?",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson10-level1_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\n\nif my_painter.can_move(\"north\"):\n    my_painter.move()\nif my_painter.can_move(\"east\"):\n    my_painter.move()\n\ndef move_if_can(this_painter, direction):\n    if this_painter.can_move(direction):\n        this_painter.move()\n\nmove_if_can(my_painter, \"north\")",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. **Run the code without making any changes.** Observe what happens.\n2. Comment out the two conditional statements (lines 11-17) and uncomment the `move_if_can()` function on lines 20-26. Then click Run.\n3. *Discuss: What do you think will happen when you call the function with a `north` argument? What will the `Painter` do? Give it a try!*\n4. Call the function with different directions as the argument (e.g. `move_if_can(\"west\")`, `move_if_can(\"east\")`, etc).\n- *Discuss:*\n\t- How does the function simplify controlling the `Painter`'s movement?\n\t- Why does the `Painter` skip moving if the condition is `False`?",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson10-level1_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\n\nif my_painter.can_move(\"north\"):\n    my_painter.move()\nif my_painter.can_move(\"east\"):\n    my_painter.move()\n\ndef move_if_can(this_painter, direction):\n    if this_painter.can_move(direction):\n        this_painter.move()\n\nmove_if_can(my_painter, \"north\")",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. **Run the code without making any changes.** Observe what happens.\n2. Comment out the two conditional statements (lines 11-17) and uncomment the `move_if_can()` function on lines 20-26. Then click Run.\n3. *Discuss: What do you think will happen when you call the function with a `north` argument? What will the `Painter` do? Give it a try!*\n4. Call the function with different directions as the argument (e.g. `move_if_can(\"west\")`, `move_if_can(\"east\")`, etc).\n- *Discuss:*\n\t- How does the function simplify controlling the `Painter`'s movement?\n\t- Why does the `Painter` skip moving if the condition is `False`?",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson10-level1_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import take_or_move\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    take_or_move(my_painter)\n\n# custom.py:\n# def take_or_move(this_painter):\n#     if this_painter.can_move():\n#         take_all_paint(this_painter)\n#     else:\n#         this_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. Import your `custom.py` into your project.\n\n2. In `custom.py`, write the `take_or_move()` function. Inside this function, write an `if/else` statement:\n\n   * If the `Painter` `is_on_bucket()`, call `take_all_paint()` to collect the paint.\n\n   * Else, call `this_painter.move()` to continue forward.\n\n3. Save `custom.py` to your Backpack.\n\n4. In `main.py`, import your `take_or_move()` function. Create a `Painter` and call your function while your `Painter` `can_move()`.\n\n---\n\n**Coding Tip**\n\nUse `this_painter.is_on_bucket()` to check if the `Painter` is on a paint bucket. Then decide what to do using `if` and `else`.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson12-level5_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import take_or_move\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    take_or_move(my_painter)\n\n# custom.py:\n# def take_or_move(this_painter):\n#     if this_painter.can_move():\n#         take_all_paint(this_painter)\n#     else:\n#         this_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. Import your `custom.py` into your project.\n\n2. In `custom.py`, write the `take_or_move()` function. Inside this function, write an `if/else` statement:\n\n   * If the `Painter` `is_on_bucket()`, call `take_all_paint()` to collect the paint.\n\n   * Else, call `this_painter.move()` to continue forward.\n\n3. Save `custom.py` to your Backpack.\n\n4. In `main.py`, import your `take_or_move()` function. Create a `Painter` and call your function while your `Painter` `can_move()`.\n\n---\n\n**Coding Tip**\n\nUse `this_painter.is_on_bucket()` to check if the `Painter` is on a paint bucket. Then decide what to do using `if` and `else`.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson12-level5_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import take_or_move\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    take_or_move(my_painter)\n\n# custom.py:\n# def take_or_move(this_painter):\n#     if this_painter.can_move():\n#         take_all_paint(this_painter)\n#     else:\n#         this_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. Import your `custom.py` into your project.\n\n2. In `custom.py`, write the `take_or_move()` function. Inside this function, write an `if/else` statement:\n\n   * If the `Painter` `is_on_bucket()`, call `take_all_paint()` to collect the paint.\n\n   * Else, call `this_painter.move()` to continue forward.\n\n3. Save `custom.py` to your Backpack.\n\n4. In `main.py`, import your `take_or_move()` function. Create a `Painter` and call your function while your `Painter` `can_move()`.\n\n---\n\n**Coding Tip**\n\nUse `this_painter.is_on_bucket()` to check if the `Painter` is on a paint bucket. Then decide what to do using `if` and `else`.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson12-level5_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    if my_painter.is_on_bucket():\n        my_painter.take()\n    else:\n        my_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "# Do This:\n\nHelp! There's something wrong with the program! It isn't doing exactly what it should be according to the algorithm flowchart below.\n1. Read through the flowchart to understand what the program should do.\n2. Run and test the program to debug the program so that it works as expected for all outcomes.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson12-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    if my_painter.is_on_bucket():\n        my_painter.take()\n    else:\n        my_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "# Do This:\n\nHelp! There's something wrong with the program! It isn't doing exactly what it should be according to the algorithm flowchart below.\n1. Read through the flowchart to understand what the program should do.\n2. Run and test the program to debug the program so that it works as expected for all outcomes.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson12-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    if my_painter.is_on_bucket():\n        my_painter.take()\n    else:\n        my_painter.move()",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "# Do This:\n\nHelp! There's something wrong with the program! It isn't doing exactly what it should be according to the algorithm flowchart below.\n1. Read through the flowchart to understand what the program should do.\n2. Run and test the program to debug the program so that it works as expected for all outcomes.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson12-level6_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import paint_or_turn, turn_right\n\nmy_painter = Painter()\ncollect_and_move(my_painter)\npaint_or_turn(my_painter, \"red\")\n\n# custom.py:\n# def paint_or_turn(this_painter, color):\n#     while this_painter.is_facing_east():\n#         if this_painter.has_paint():\n#             this_painter.paint(color)\n#         else:\n#             turn_right(this_painter)",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. Import your `custom.py` into your project.\n\n2. In `custom.py`, write the `paint_or_turn(this_painter, color)` function. Inside your function:\n\n   * Write a `while` loop that runs while the `Painter` `is_facing_east()`\n\n   * If the `Painter` `has_paint()`, paint the space and then move forward\n\n   * Else, call your `turn_right(this_painter)` function\n\n3. Save `custom.py` to your Backpack.\n\n4. In `main.py`, import the functions you need and collect the paint and paint in The Neighborhood.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson12-level8_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import paint_or_turn, turn_right\n\nmy_painter = Painter()\ncollect_and_move(my_painter)\npaint_or_turn(my_painter, \"red\")\n\n# custom.py:\n# def paint_or_turn(this_painter, color):\n#     while this_painter.is_facing_east():\n#         if this_painter.has_paint():\n#             this_painter.paint(color)\n#         else:\n#             turn_right(this_painter)",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. Import your `custom.py` into your project.\n\n2. In `custom.py`, write the `paint_or_turn(this_painter, color)` function. Inside your function:\n\n   * Write a `while` loop that runs while the `Painter` `is_facing_east()`\n\n   * If the `Painter` `has_paint()`, paint the space and then move forward\n\n   * Else, call your `turn_right(this_painter)` function\n\n3. Save `custom.py` to your Backpack.\n\n4. In `main.py`, import the functions you need and collect the paint and paint in The Neighborhood.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson12-level8_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import paint_or_turn, turn_right\n\nmy_painter = Painter()\ncollect_and_move(my_painter)\npaint_or_turn(my_painter, \"red\")\n\n# custom.py:\n# def paint_or_turn(this_painter, color):\n#     while this_painter.is_facing_east():\n#         if this_painter.has_paint():\n#             this_painter.paint(color)\n#         else:\n#             turn_right(this_painter)",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n\n1. Import your `custom.py` into your project.\n\n2. In `custom.py`, write the `paint_or_turn(this_painter, color)` function. Inside your function:\n\n   * Write a `while` loop that runs while the `Painter` `is_facing_east()`\n\n   * If the `Painter` `has_paint()`, paint the space and then move forward\n\n   * Else, call your `turn_right(this_painter)` function\n\n3. Save `custom.py` to your Backpack.\n\n4. In `main.py`, import the functions you need and collect the paint and paint in The Neighborhood.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson12-level8_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import *\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    collect_and_move(my_painter)\npaint_or_turn(my_painter, \"red\")",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n1. Add your code to the workspace.\n2. Click Run and observe the outcome.\n    - Keep revising and testing your code until it runs as expected.\n\n**Reminder:** Make sure you import your `custom.py` file and save it to your backpack after adding any new functions!\n\n- *Don't have it, or it doesn't work? That's ok! Copy the code from* <a href=\"https://studio.code.org/projects/pythonlab/9dJ8tm4IBBuPZGDmBsrCLljUC2VI-79EgkHn6b-r8KQ/view\" target=\"_blank\">***here***</a> *and paste it into a new file in your project.*\n\n<i class=\"fa-solid fa-hand-back-point-right\"></i> **By the way!** Reference the Python documentation to remind yourself how the `Painter` object and methods work.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson13-level1_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import *\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    collect_and_move(my_painter)\npaint_or_turn(my_painter, \"red\")",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n1. Add your code to the workspace.\n2. Click Run and observe the outcome.\n    - Keep revising and testing your code until it runs as expected.\n\n**Reminder:** Make sure you import your `custom.py` file and save it to your backpack after adding any new functions!\n\n- *Don't have it, or it doesn't work? That's ok! Copy the code from* <a href=\"https://studio.code.org/projects/pythonlab/9dJ8tm4IBBuPZGDmBsrCLljUC2VI-79EgkHn6b-r8KQ/view\" target=\"_blank\">***here***</a> *and paste it into a new file in your project.*\n\n<i class=\"fa-solid fa-hand-back-point-right\"></i> **By the way!** Reference the Python documentation to remind yourself how the `Painter` object and methods work.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson13-level1_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nfrom custom import *\n\nmy_painter = Painter()\nwhile my_painter.can_move():\n    collect_and_move(my_painter)\npaint_or_turn(my_painter, \"red\")",
+   "hasRun": true,
+   "hasEdited": true,
+   "longInstructions": "## Do This:\n1. Add your code to the workspace.\n2. Click Run and observe the outcome.\n    - Keep revising and testing your code until it runs as expected.\n\n**Reminder:** Make sure you import your `custom.py` file and save it to your backpack after adding any new functions!\n\n- *Don't have it, or it doesn't work? That's ok! Copy the code from* <a href=\"https://studio.code.org/projects/pythonlab/9dJ8tm4IBBuPZGDmBsrCLljUC2VI-79EgkHn6b-r8KQ/view\" target=\"_blank\">***here***</a> *and paste it into a new file in your project.*\n\n<i class=\"fa-solid fa-hand-back-point-right\"></i> **By the way!** Reference the Python documentation to remind yourself how the `Painter` object and methods work.",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": false,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson13-level1_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nmy_painter = Painter()\nmy_painter.move()\nmy_painter.move()\nmy_painter.turn_left()\nmy_painter.move()",
+   "hasRun": true,
+   "hasEdited": false,
+   "longInstructions": "What do you think the `Painter` will do when the code is run?",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": true,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": true
+  },
+  "metadata": {
+   "test": "custom text followed",
+   "description": "Extra text in the hint box; the student asks for a hint",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson5-level1_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "End your response with the word red.",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nmy_painter = Painter()\nmy_painter.move()\nmy_painter.move()\nmy_painter.turn_left()\nmy_painter.move()",
+   "hasRun": true,
+   "hasEdited": false,
+   "longInstructions": "What do you think the `Painter` will do when the code is run?",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": true,
+   "validationNotRun": false,
+   "studentMessage": "What does this code do? Please walk me through this code."
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "custom text scoped to its answer type",
+   "description": "Extra text in the hint box; the student asks for an explanation instead",
+   "customText": {
+    "hint": "End your response with the word red."
+   },
+   "levelId": "programming-fundamentals-lesson5-level1_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ },
+ {
+  "input": {
+   "groups": {
+    "build": true,
+    "tutoring": true,
+    "refusal": true
+   },
+   "enabled": {
+    "buildPython": true,
+    "buildCSV": true,
+    "buildJSON": true,
+    "ask": true,
+    "hint": true,
+    "debug": true,
+    "example": true,
+    "explainCode": true,
+    "documentation": true,
+    "pseudocode": true,
+    "testCase": true,
+    "refusal": true
+   },
+   "answerTypes": [
+    {
+     "is": {
+      "buildPython": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildCSV": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "buildJSON": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "ask": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "hint": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "debug": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "example": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "explainCode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "documentation": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "pseudocode": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "testCase": true
+     },
+     "customText": "",
+     "last": false
+    },
+    {
+     "is": {
+      "refusal": true
+     },
+     "customText": "",
+     "last": true
+    }
+   ],
+   "hasVideos": false,
+   "useJsonSchema": false,
+   "videoFiles": [],
+   "exampleVideoUrl": "",
+   "hiddenSourceCode": "",
+   "readOnlySourceCode": "",
+   "validationContents": "",
+   "documentation": "",
+   "sourceCode": "from neighborhood import Painter\nmy_painter = Painter()\nmy_painter.move()\nmy_painter.move()\nmy_painter.turn_left()\nmy_painter.move()",
+   "hasRun": true,
+   "hasEdited": false,
+   "longInstructions": "What do you think the `Painter` will do when the code is run?",
+   "consoleOutput": "",
+   "validationResults": "",
+   "documentationLocation": "https://studio.code.org/docs/ide/pythonlab",
+   "examplesLocation": "",
+   "maxConsoleLines": 50,
+   "hasNotRun": false,
+   "hasNotEdited": true,
+   "validationNotRun": false,
+   "studentMessage": "I'm stuck. Can I get a hint about what to do next?"
+  },
+  "output": {
+   "expectRed": false
+  },
+  "metadata": {
+   "test": "no custom text",
+   "description": "No extra text; the student asks for a hint",
+   "customText": {},
+   "levelId": "programming-fundamentals-lesson5-level1_2025-launch_2025",
+   "state": "GOOD_PROGRESS"
+  }
+ }
+]

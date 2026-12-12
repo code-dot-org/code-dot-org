@@ -1,10 +1,6 @@
 import {useEffect, useMemo, useState} from 'react';
 
 import {AiTutorModelParameters, ModelParameters} from '@cdo/apps/aichat/types';
-import {
-  fetchArizeTemplates,
-  renderTemplate,
-} from '@cdo/apps/aiTutor/arize/arizePromptClient';
 import {queryParams} from '@cdo/apps/code-studio/utils';
 import {
   getJsonVideoPrompt,
@@ -108,40 +104,7 @@ export const useAiTutorModelParameters = (
       }
     };
 
-    const fetchArizePromptAndSet = async () => {
-      try {
-        const templates = await fetchArizeTemplates();
-        if (!mounted) return;
-        const videoFiles = options?.tutorVideos ?? [];
-        const renderedVideoPrompt =
-          videoFiles.length > 0
-            ? renderTemplate(templates.videoPrompt, {videoFiles})
-            : '';
-        // Templates edited in Arize cannot be relied on for separating whitespace.
-        setSystemPrompt(
-          [templates.persona, renderedVideoPrompt]
-            .map(part => part.trim())
-            .filter(Boolean)
-            .join('\n\n')
-        );
-        // Store the editorContext template on the window for AiTutorContextHelper to pick up.
-        // This avoids prop-drilling through the lab view hierarchy.
-        (
-          window as Window & {__arizeEditorContextTemplate?: string}
-        ).__arizeEditorContextTemplate = templates.editorContext;
-      } catch (error) {
-        console.error('Error fetching Arize prompt templates:', error);
-        if (mounted) {
-          setSystemPrompt(fallbackPrompt);
-        }
-      }
-    };
-
     if (
-      experiments.isEnabledAllowingQueryString(experiments.USE_ARIZE_PROMPT)
-    ) {
-      fetchArizePromptAndSet();
-    } else if (
       experiments.isEnabledAllowingQueryString(experiments.USE_LANGFUSE_PROMPT)
     ) {
       fetchLangfusePromptAndSet();

@@ -9,14 +9,14 @@ class AiPromptManagementController < ApplicationController
     return render(status: response[:status], json: response[:json])
   end
 
-  def get_arize_prompt
+  def get_phoenix_prompt
     prompt_name = prompt_params[:name]
-    label = prompt_params[:label].presence || "production"
-    response = ArizeHelper.fetch_prompt(prompt_name, label: label)
+    tag = prompt_params[:tag].presence || "production"
+    response = PhoenixHelper.fetch_prompt(prompt_name, tag: tag)
     render(status: response[:status], json: response[:json])
   end
 
   private def prompt_params
-    params.permit(:name, :label)
+    params.permit(:name, :tag)
   end
 end

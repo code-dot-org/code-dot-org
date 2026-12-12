@@ -644,9 +644,11 @@ openai_lesson_summaries_api_key: !Secret
 openai_lesson_deep_dive_api_key: !Secret
 elevenlabs_api_key: !Secret
 
-# Credentials for Arize AX API; set only in the environments that call it.
-arize_api_key:
-arize_space_id:
+# Phoenix holds the AI Tutor prompt and runs prompt evals; see aitutor-phoenix-proof/README.md.
+# Set only where a Phoenix is running.
+phoenix_url:
+# Signs the AI gateway tokens for model calls Phoenix makes.
+ai_gateway_arize_jwt_auth_key:
 
 # Credentials for Langfuse API
 tutor_langfuse_secret_key: !Secret
