@@ -1,10 +1,11 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {Button as MuiButton} from '@mui/material';
 import PropTypes from 'prop-types';
-import React from 'react';
+import React, {useSyncExternalStore} from 'react';
 import {connect} from 'react-redux';
 
 import {useSetupBlockColor} from '@cdo/apps/blockly/utils/useSetupBlockColor';
+import {getStore} from '@cdo/apps/redux';
 import msg from '@cdo/locale';
 
 import ProtectedStatefulDiv from './ProtectedStatefulDiv';
@@ -22,14 +23,29 @@ export const FinishButton = () => (
   </MuiButton>
 );
 
+// Reads the global store directly: RunButton sits inside a
+// ProtectedStatefulDiv, so props never reach it after mount, and it also
+// renders without a react-redux Provider.
+const useAwaitingContainedResponse = () => {
+  const store = getStore();
+  return useSyncExternalStore(
+    store.subscribe,
+    () => !!store.getState()?.runState?.awaitingContainedResponse
+  );
+};
+
 export const RunButton = props => {
   const setupBlockColor = useSetupBlockColor();
+  const awaitingContainedResponse = useAwaitingContainedResponse();
   return (
     <MuiButton
       id={props.id || 'runButton'}
       variant="contained"
       size="medium"
       color="primary"
+      // MUI's disabled state carries pointer-events: none. The DOM disabled
+      // attribute alone does not stop a tap.
+      disabled={awaitingContainedResponse}
       className={props.hidden ? 'hide' : ''}
       sx={getRunButtonSx(setupBlockColor)}
       startIcon={props.icon ?? <FontAwesomeV6Icon iconName="play" />}
