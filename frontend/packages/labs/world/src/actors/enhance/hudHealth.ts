@@ -27,13 +27,16 @@ const GAME: EnhanceTarget = {kind: 'game', path: MAIN_SCREEN_PATH, name: ''};
 export const isFraction = (type: unknown): boolean =>
   typeof type === 'string' && /^world_set_.+_FractionProperty$/.test(type);
 
-/** Whether a block says whose health a bar shows. */
-const isWhose = (type: unknown): boolean =>
-  typeof type === 'string' && /^world_set_.+_WhoseHealthProperty$/.test(type);
-
-/** The kind the HUD Health kind's code names, or none. */
-function namedKind(source: MultiFileSource): string | undefined {
-  const id = fileIdAt(source, `${HUD_HEALTH_PATH}.actor`);
+/**
+ * The kind a HUD kind's own code names, in `when this actor is created: set
+ * ⟨…⟩ of this actor to ⟨kind⟩`, whose setter ends `property`; or none.
+ */
+export function kindToldIn(
+  source: MultiFileSource,
+  path: string,
+  property: string,
+): string | undefined {
+  const id = fileIdAt(source, `${path}.actor`);
   let data: unknown;
   try {
     data = id ? JSON.parse(source.files[id].contents ?? '') : undefined;
@@ -43,12 +46,13 @@ function namedKind(source: MultiFileSource): string | undefined {
   if (!isActorData(data)) {
     return undefined;
   }
+  const setter = new RegExp(`^world_set_.+_${property}$`);
   for (const root of rootsOf(data)) {
     const set = root.next?.block;
     const kind = (set?.inputs?.VALUE as {block?: BlockJson} | undefined)?.block;
     if (
       root.type === CREATED_HAT &&
-      isWhose(set?.type) &&
+      setter.test(String(set?.type)) &&
       kind?.type === 'world_actor_kind' &&
       typeof kind.fields?.ACTOR === 'string'
     ) {
@@ -63,7 +67,9 @@ export function hudHealthKind(source: MultiFileSource): string | undefined {
   const placed = (screenAt(source, GAME)?.actors ?? []).some(
     one => one.id === HUD_HEALTH,
   );
-  return placed ? namedKind(source) : undefined;
+  return placed
+    ? kindToldIn(source, HUD_HEALTH_PATH, 'WhoseHealthProperty')
+    : undefined;
 }
 
 /** Whether the HUD shows this actor's health, named by path or by id. */

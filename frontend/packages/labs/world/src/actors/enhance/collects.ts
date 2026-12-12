@@ -10,6 +10,7 @@
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {actorAt, editActor, importRules} from './actorPatch';
+import {CARRIES, carriedSomewhere} from './bag';
 import type {Enhancement, EnhanceTarget} from './enhancements';
 import {electTraits, wears} from './patch';
 
@@ -26,7 +27,15 @@ export const collectsEnhancement: Enhancement = {
     return wears(actorAt(source, target), COLLECTS);
   },
   apply(source: MultiFileSource, target: EnhanceTarget) {
-    const current = importRules(source, ['Collection']);
-    return editActor(current, target, data => electTraits(data, [COLLECTS]));
+    // …and a bag, where something already goes in one, so what it collects
+    // that can be carried is kept to spend (`bag`).
+    const bagged = carriedSomewhere(source);
+    const current = importRules(
+      source,
+      bagged ? ['Collection', 'Inventory'] : ['Collection'],
+    );
+    return editActor(current, target, data =>
+      electTraits(data, bagged ? [COLLECTS, CARRIES] : [COLLECTS]),
+    );
   },
 };

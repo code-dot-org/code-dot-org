@@ -3144,6 +3144,10 @@ export const TILES: readonly Tile[] = [
     // exist is as good a place to hand it over as the catalogue has.
     unlocks: [
       {kind: 'rule', id: 'inventory'},
+      // …and the two it is about, with the key's picture.
+      {kind: 'actor', id: 'key'},
+      {kind: 'actor', id: 'door'},
+      {kind: 'asset', id: 'key'},
       {kind: 'block', type: 'world_remove_actor'},
     ],
     // Three lent blocks, all for the same reason `adventure/world` lends the

@@ -321,6 +321,13 @@ export const STOCK_SPRITES: readonly StockSprite[] = [
     dataUrl: image('gem'),
   },
   {
+    id: 'key',
+    name: 'Key',
+    description:
+      'A gold key lying on its side, for the thing a locked door asks for.',
+    dataUrl: image('key'),
+  },
+  {
     id: 'conveyor',
     name: 'Conveyor Belt',
     description:

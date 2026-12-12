@@ -89,7 +89,7 @@ export const CanBeCollected = rule.traitRef('Can Be Collected');
  * Read-only: a step owns it. What a learner does with it is ask questions —
  * how many, of which kind, was this one of them.
  */
-const collected = collects.actors('collected', {readonly: true});
+export const collected = collects.actors('collected', {readonly: true});
 
 /**
  * Whether this thing has already been taken.

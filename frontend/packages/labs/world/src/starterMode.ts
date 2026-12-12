@@ -322,6 +322,12 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'collect',
   },
   {
+    id: 'goes-in-the-bag',
+    sentence: 'Goes in the bag',
+    about: 'Picked up and kept, to use later: a key for a door.',
+    demo: 'inventory',
+  },
+  {
     id: 'patrols',
     sentence: 'Walks back and forth',
     about: 'It walks one way, turns round, and walks back.',
@@ -407,6 +413,14 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     sentence: 'Stays inside the scene',
     about: 'It never shows past the edges of the scene.',
     demo: 'cameraConfined',
+  },
+  {
+    id: 'hud-bag',
+    sentence: 'Shows the bag of',
+    told: whom => `Shows the bag of ${whom}`,
+    question: 'Whose bag?',
+    about: 'What they carry, in the middle at the top of the game.',
+    demo: 'inventory',
   },
   {
     id: 'hud-health',

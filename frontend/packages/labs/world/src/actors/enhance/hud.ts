@@ -28,10 +28,16 @@ import {progressBarDrawing} from '../stock/progressBar';
 import {drawing, fill, labelValue, rectangle} from '../stock/workspace';
 
 import {edit, importRules, me} from './actorPatch';
+import {CARRIES} from './bag';
 import {kindsWearing} from './endings';
 import type {Enhancement, EnhanceTarget} from './enhancements';
 import {hasHealthTrait, withoutRidingBar, withRidingBar} from './health';
-import {HUD_HEALTH, HUD_HEALTH_PATH, hudHealthKind} from './hudHealth';
+import {
+  HUD_HEALTH,
+  HUD_HEALTH_PATH,
+  hudHealthKind,
+  kindToldIn,
+} from './hudHealth';
 import {boardName, boardPath, withScoreboardKind} from './scoreboard';
 import {editScreen, screenAt, type ScreenData} from './screenPatch';
 
@@ -49,7 +55,7 @@ const STRIP = '#00000080';
 /** The kinds that are a bar, wherever a kind acting like one comes from. */
 const BARS = ['actors/progressBar', 'actors/healthBar'];
 
-type Side = 'left' | 'right';
+type Side = 'left' | 'center' | 'right';
 type Placement = NonNullable<ScreenData['actors']>[number] & {
   properties?: Record<string, Record<string, unknown>>;
 };
@@ -88,6 +94,10 @@ function sideOf(
   const lineage = lineageOf(source, placement.type);
   if (lineage.includes(boardPath)) {
     return 'left';
+  }
+  // What a bag holds, in the middle (`writeHudBag`).
+  if (lineage.includes(HUD_BAG_PATH)) {
+    return 'center';
   }
   // A bar on the screen is about nobody's head: one that rides on an actor
   // is that actor's child, made by its code, and never placed here.
@@ -151,7 +161,7 @@ export function withHudLaidOut(
   const half = tile / 2;
   const screenWidth = (screen.size?.width ?? 10) * (screen.tile?.width ?? 32);
   const actors = (screen.actors ?? []) as Placement[];
-  const sides: Record<Side, Placement[]> = {left: [], right: []};
+  const sides: Record<Side, Placement[]> = {left: [], center: [], right: []};
   for (const placement of actors) {
     const side = sideOf(source, placement);
     if (side) {
@@ -161,7 +171,11 @@ export function withHudLaidOut(
   const others = actors.filter(
     one => one.id !== HUD_NAME && !sideOf(source, one),
   );
-  const most = Math.max(sides.left.length, sides.right.length);
+  const most = Math.max(
+    sides.left.length,
+    sides.center.length,
+    sides.right.length,
+  );
   if (!most) {
     return actors.length === others.length
       ? screen
@@ -188,7 +202,12 @@ export function withHudLaidOut(
         BARS.includes(path),
       );
       const inset = isBar ? MARGIN + width / 2 : MARGIN;
-      const x = side === 'left' ? inset : screenWidth - inset;
+      const x =
+        side === 'center'
+          ? screenWidth / 2
+          : side === 'left'
+            ? inset
+            : screenWidth - inset;
       return {
         ...placement,
         properties: {
@@ -209,7 +228,13 @@ export function withHudLaidOut(
   // After everything else, so the strip covers the game and not the HUD.
   return {
     ...screen,
-    actors: [...others, strip, ...laid('left'), ...laid('right')],
+    actors: [
+      ...others,
+      strip,
+      ...laid('left'),
+      ...laid('center'),
+      ...laid('right'),
+    ],
   };
 }
 
@@ -261,6 +286,196 @@ export const hudScoreEnhancement: Enhancement = {
       ),
     }));
     return relaidOut(taken, target);
+  },
+};
+
+/** What collects, which a bag is given to (`bag`). */
+const COLLECTS = 'Collection#CollectsTrait';
+
+/** The HUD's bag: its placement's name, and its kind. */
+const HUD_BAG = 'Bag';
+const HUD_BAG_PATH = 'actors/hudBag';
+/** How many of the bag's things its box has room for, side by side. */
+const BAG_ROOM = 6;
+
+/** Write a HUD kind's file at `path`, or over the one already there. */
+const writeKind = (
+  source: MultiFileSource,
+  path: string,
+  contents: string,
+): MultiFileSource => {
+  const at = fileIdAt(source, `${path}.actor`);
+  if (at) {
+    return edit(source, at, () => contents);
+  }
+  const placedIn = folderIn(source, 'actors');
+  const fileId = newFileId(placedIn.source);
+  return {
+    ...placedIn.source,
+    files: {
+      ...placedIn.source.files,
+      [fileId]: {
+        id: fileId,
+        name: `${path.split('/').pop()}.actor`,
+        language: 'actor',
+        contents,
+        folderId: placedIn.folderId,
+      },
+    },
+  };
+};
+
+/** The project with a HUD placement and its kind's file taken away. */
+const withoutHudThing = (
+  source: MultiFileSource,
+  target: EnhanceTarget,
+  id: string,
+  path: string,
+): MultiFileSource => {
+  const off = editScreen(source, target, screen => ({
+    ...screen,
+    actors: (screen.actors ?? []).filter(one => one.id !== id),
+  }));
+  const fileId = fileIdAt(off, `${path}.actor`);
+  if (!fileId) {
+    return off;
+  }
+  const files = {...off.files};
+  delete files[fileId];
+  return {...off, files};
+};
+
+/** `when this actor is created: set ⟨setter⟩ of this actor to ⟨kind⟩`. */
+const toldWhom = (setter: string, kind: string) => ({
+  type: CREATED_HAT,
+  next: {
+    block: {
+      type: setter,
+      inputs: {
+        ACTOR: me(),
+        VALUE: {block: {type: 'world_actor_kind', fields: {ACTOR: kind}}},
+      },
+    },
+  },
+});
+
+/**
+ * The HUD Bag kind, told whose bag it shows: a box that draws the pictures
+ * of what that actor carries, in a row. Told in its own code, as the HUD
+ * Health is, so the game's code holds nothing about it.
+ */
+const writeHudBag = (source: MultiFileSource, kind: string) => {
+  const current = importStockActor(
+    importRules(source, ['Inventory']),
+    stockActorById('label')!,
+  ).source;
+  const height = labelSizeOf('Height');
+  return writeKind(
+    current,
+    HUD_BAG_PATH,
+    actorDocument({
+      name: 'HUD Bag',
+      for: 'interface',
+      // The Label's box, so the bag is as big as its placement says.
+      actsLike: 'actors/label',
+      traits: ['Inventory#ShowsABagTrait'],
+      values: [
+        boxValue('Width', BAG_ROOM * 20),
+        boxValue('Height', 16),
+        labelValue('TextProperty', {type: 'string', value: ''}),
+      ],
+      drawing: drawing({
+        width: labelSizeOf('Width'),
+        height,
+        commands: [
+          {
+            type: 'world_draw_pictures',
+            inputs: {
+              ACTORS: {
+                block: {
+                  type: 'world_get_Inventory_ThingsProperty',
+                  inputs: {
+                    ACTOR: {
+                      block: {
+                        type: 'world_get_Inventory_WhoseBagProperty',
+                        inputs: {ACTOR: me()},
+                      },
+                    },
+                  },
+                },
+              },
+              X: {shadow: {type: 'math_number', fields: {NUM: 0}}},
+              Y: {shadow: {type: 'math_number', fields: {NUM: 0}}},
+              SIZE: height,
+            },
+          },
+        ],
+      }),
+      code: [toldWhom('world_set_Inventory_WhoseBagProperty', kind)],
+    }),
+  );
+};
+
+/** The kind whose bag the HUD shows, while its bag is on the screen. */
+export const hudBagKind = (source: MultiFileSource): string | undefined => {
+  const game = {kind: 'game' as const, path: 'screens/main', name: ''};
+  if (!(screenAt(source, game)?.actors ?? []).some(one => one.id === HUD_BAG)) {
+    return undefined;
+  }
+  return kindToldIn(source, HUD_BAG_PATH, 'WhoseBagProperty');
+};
+
+/** "Shows the bag of ⟨whom⟩": what they carry, in the middle of the HUD. */
+export const hudBagEnhancement: Enhancement = {
+  id: 'hud-bag',
+  subject: 'game',
+  name: 'The bag on the HUD',
+  description:
+    'Shows what one kind of actor carries in the middle of the game, on the HUD: a picture of each thing in its bag.',
+  brings: ['a HUD Bag', 'a HUD actor'],
+  // Whatever carries, or collects: a collector is given a bag the moment
+  // something goes in one (`bag`), so its bag may be shown before then.
+  asks: {
+    label: 'Whose',
+    options: source => {
+      const carriers = kindsWearing(source, CARRIES);
+      return [
+        ...carriers,
+        ...kindsWearing(source, COLLECTS).filter(
+          one => !carriers.some(carrier => carrier.value === one.value),
+        ),
+      ];
+    },
+  },
+  applied(source, _target, answer) {
+    const kind = hudBagKind(source);
+    return answer === undefined
+      ? kind !== undefined
+      : kind === answer || kind === refAt(source, answer);
+  },
+  apply(source, target, answer) {
+    if (!answer) {
+      return source;
+    }
+    let current = hudBagEnhancement.remove!(source, target);
+    current = writeStrip(writeHudBag(current, refAt(current, answer)));
+    current = editScreen(current, target, screen => ({
+      ...screen,
+      actors: [
+        ...(screen.actors ?? []),
+        {type: refAt(current, HUD_BAG_PATH), id: HUD_BAG},
+      ],
+    }));
+    return relaidOut(current, target);
+  },
+  remove(source, target) {
+    if (hudBagKind(source) === undefined) {
+      return source;
+    }
+    return relaidOut(
+      withoutHudThing(source, target, HUD_BAG, HUD_BAG_PATH),
+      target,
+    );
   },
 };
 

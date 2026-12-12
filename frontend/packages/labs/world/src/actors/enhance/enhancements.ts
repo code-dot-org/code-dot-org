@@ -64,6 +64,7 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 import {referByIds} from '../../files/referByIds';
 import type {OfferedTo} from '../actorPurpose';
 
+import {goesInTheBagEnhancement} from './bag';
 import {
   cameraConfinedEnhancement,
   cameraDeadzoneEnhancement,
@@ -84,7 +85,11 @@ import {fallsEnhancement} from './falls';
 import {gameGravityEnhancement} from './gameGravity';
 import {healthEnhancement} from './health';
 import {holdsThingsUpEnhancement} from './holdsThingsUp';
-import {hudHealthEnhancement, hudScoreEnhancement} from './hud';
+import {
+  hudBagEnhancement,
+  hudHealthEnhancement,
+  hudScoreEnhancement,
+} from './hud';
 import {flapsEnhancement, prowlsEnhancement} from './hunts';
 import {canBeCarriedEnhancement, carriesThingsEnhancement} from './inventory';
 import {jetpackEnhancement} from './jetpack';
@@ -340,6 +345,8 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       // total cannot give back.
       carriesThingsEnhancement,
       canBeCarriedEnhancement,
+      // …and the two at once, collected and kept (`bag`).
+      goesInTheBagEnhancement,
       saysThingsEnhancement,
       typesOutTextEnhancement,
     ],
@@ -389,7 +396,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
   {
     // A starter level's score, on a strip over the game (`hud`).
     name: 'The HUD',
-    members: [hudScoreEnhancement, hudHealthEnhancement],
+    members: [hudScoreEnhancement, hudHealthEnhancement, hudBagEnhancement],
   },
   {
     name: 'How the game ends',

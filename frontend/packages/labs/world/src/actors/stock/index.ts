@@ -15,10 +15,12 @@ import type {ActorPurpose} from '../actorPurpose';
 
 import {buttonActor} from './button';
 import {COIN_ANIMATION, coinActor} from './coin';
+import {DOOR_SPRITE, doorActor} from './door';
 import {dropdownActor} from './dropdown';
 import {GROUND_SPRITE, groundActor} from './ground';
 import {healthBarActor} from './healthBar';
 import {imageActor} from './image';
+import {KEY_SPRITE, keyActor} from './key';
 import {labelActor} from './label';
 import {LADDER_SPRITE, ladderActor} from './ladder';
 import {listActor} from './list';
@@ -385,6 +387,26 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     requires: ['Climbing', 'Gravity'],
     sprites: [LADDER_SPRITE],
     contents: ladderActor,
+  },
+  {
+    id: 'key',
+    for: 'game',
+    name: 'Key',
+    description:
+      'Something to pick up and keep for a door. Whatever collects it has it in its bag until it is spent: ask “has a Key?” and say “spends a Key”.',
+    requires: ['Collection', 'Inventory'],
+    sprites: [KEY_SPRITE],
+    contents: keyActor,
+  },
+  {
+    id: 'door',
+    for: 'game',
+    name: 'Door',
+    description:
+      'A wall that looks like a door. Nothing walks through it until your code takes it away — when somebody with a Key touches it, say.',
+    requires: ['Solid Bodies'],
+    sprites: [DOOR_SPRITE],
+    contents: doorActor,
   },
 ];
 

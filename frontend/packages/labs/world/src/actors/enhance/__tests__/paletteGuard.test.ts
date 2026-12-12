@@ -234,11 +234,12 @@ describe('the enhancement shelf', () => {
   });
 
   describe('on the Main Screen', () => {
-    // A Player with health, for the ending that asks who can run out of it.
+    // A Player with health, for the ending that asks who can run out of it,
+    // and that collects, for the HUD's bag that asks whose to show.
     const base = enhanceWith(
       withActors('coin', 'player', 'ground'),
       {kind: 'actor', path: 'actors/player', name: 'Player'},
-      {picked: ['health'], answers: {}},
+      {picked: ['health', 'collects'], answers: {}},
     );
     const GAME = {kind: 'game' as const, path: 'screens/main', name: 'Main'};
 

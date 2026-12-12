@@ -16,6 +16,7 @@
 
 import {RuleBuilder} from '../builders/RuleBuilder';
 import type {Actor} from '../core/Actor';
+import {all, type ActorValue} from '../core/actorValue';
 import type {Cell} from '../core/animationTypes';
 import {
   parseTrack,
@@ -25,6 +26,7 @@ import {
   type Timeline,
 } from '../core/keyframes';
 import {APPEARANCE} from '../core/spatialKeys';
+import type {Pen} from '../core/drawing';
 import type {AppliedEffectSpec, Property} from '../core/types';
 import {Vector} from '../core/Vector';
 import {fitToTile} from '../core/viewport';
@@ -1106,3 +1108,27 @@ export function poseAnimation(
 // what the kind declares (`ActorBuilder.useAnimations`).
 
 export const AnimationRule = rule.build();
+
+/**
+ * Draw what each of `actors` looks like now, in a row from `x`, each fitted
+ * in a square `size` across with a quarter of that between them: a bag's
+ * contents, on the HUD. A picture is the frame its animation shows.
+ */
+export function drawPictures(
+  pen: Pen,
+  actors: ActorValue | undefined,
+  x: number,
+  y: number,
+  size: number,
+): void {
+  all(actors ?? []).forEach((actor, at) =>
+    pen.picture(
+      actor.get(SpriteProperty),
+      x + at * size * 1.25,
+      y,
+      size,
+      size,
+      false,
+    ),
+  );
+}

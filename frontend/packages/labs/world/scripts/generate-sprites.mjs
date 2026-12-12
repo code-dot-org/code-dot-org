@@ -82,6 +82,8 @@ export const SPRITE_NAMES = [
   // coin by shape and color both, because "collect these and not those" only
   // works if the two cannot be confused at a glance.
   'gem',
+  // Something a door asks for. Gold, lying flat, the ring to the left.
+  'key',
   // Three floors that do something to you (rules/surfaces). Each fills the
   // cell the way `ground` does, so a row of them lies flat and what you can
   // see is what acts on you — and each is told apart by COLOR before shape,
@@ -810,6 +812,19 @@ const STATIC = {
     ); // …and the shaded half, which is what makes it read as cut
     c.rect(7, 5, 18, 4, [88, 224, 176]); // the table, brightest
     c.rect(7, 5, 18, 2, [180, 250, 230]);
+  },
+  key(c) {
+    // An old key lying on its side: a ring to hold, a shaft, and two teeth
+    // hanging off the end. GOLD, as a coin is, but no coin is long and thin,
+    // and the hole through the ring is what reads as a key across a room.
+    c.disc(10, 16, 7, [150, 110, 24]); // the ring's edge
+    c.disc(10, 16, 6, [226, 184, 56]); // the ring
+    c.disc(10, 16, 3, [26, 24, 38]); // the hole through it
+    c.rect(15, 14, 14, 4, [150, 110, 24]); // the shaft's edge
+    c.rect(15, 15, 14, 2, [226, 184, 56]); // the shaft
+    c.rect(15, 14, 14, 1, [250, 222, 120]); // lit along the top
+    c.rect(22, 18, 3, 5, [226, 184, 56]); // a tooth
+    c.rect(27, 18, 3, 7, [226, 184, 56]); // and a longer one at the end
   },
   post(c) {
     // A stake driven into the ground, lit from the left. The shaded half is

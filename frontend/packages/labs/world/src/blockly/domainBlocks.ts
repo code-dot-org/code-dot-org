@@ -9155,6 +9155,54 @@ registerValueShadows('world_draw_picture', [
   {name: 'HEIGHT', shadow: {type: 'math_number', fields: {NUM: 32}}},
 ]);
 
+/**
+ * `draw the pictures of ⟨…⟩ in a row` — a list of actors, each as it looks
+ * now, side by side: a bag's contents on the HUD. A drawing cannot loop, so
+ * the row is the engine's (`drawPictures`).
+ */
+const worldDrawPictures = defineBlock({
+  type: 'world_draw_pictures',
+  message0: 'draw the pictures of %1 in a row at x %2 y %3 size %4',
+  args0: [
+    {type: 'input_value', name: 'ACTORS', check: 'Actor'},
+    numberArg('X'),
+    numberArg('Y'),
+    numberArg('SIZE'),
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [drawingContextExtension, valueShadowExtension],
+  style: 'sprite_blocks',
+  tooltip:
+    'Draw how each of these actors looks, in a row, each fitted in a square ' +
+    'this size.',
+  generator: {
+    javascript(block, generator) {
+      const actors = generator.valueToCode(block, 'ACTORS', Order.NONE);
+      if (!actors) {
+        return '';
+      }
+      addImport(
+        generator,
+        'world_lab',
+        `import * as WorldLab from 'world-lab';`,
+      );
+      const at = (name: string, fallback: string) =>
+        generator.valueToCode(block, name, Order.NONE) || fallback;
+      return (
+        `WorldLab.drawPictures(pen, ${actors}, ${at('X', '0')}, ` +
+        `${at('Y', '0')}, ${at('SIZE', '16')});\n`
+      );
+    },
+  },
+});
+registerValueShadows('world_draw_pictures', [
+  {name: 'X', shadow: {type: 'math_number', fields: {NUM: 0}}},
+  {name: 'Y', shadow: {type: 'math_number', fields: {NUM: 0}}},
+  {name: 'SIZE', shadow: {type: 'math_number', fields: {NUM: 16}}},
+]);
+
 const worldDrawImage = defineBlock({
   type: 'world_draw_image',
   message0: 'draw image %1 at x %2 y %3',
@@ -10475,6 +10523,7 @@ export const DOMAIN_BLOCKS = [
   worldTextAnchor,
   worldDrawImage,
   worldDrawPicture,
+  worldDrawPictures,
   worldKey,
   worldForEachKey,
   worldComment,

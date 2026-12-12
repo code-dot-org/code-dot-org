@@ -1,14 +1,19 @@
+import {Collects, collected} from './collect.mjs';
 import {
   anyOf,
+  both,
   defineRule,
   doc,
   equals,
   filter,
   firstActor,
+  forEach,
   give,
   hasTrait,
+  isIn,
   kindOf,
   moduleFor,
+  not,
   param,
   thisActor,
   when,
@@ -81,6 +86,8 @@ Give the carrier **Carries** and anything pocketable **Can Be Carried**.`,
 // looks like is the project's: \`uses a ⟨key⟩\` is where the door opens.`,
 });
 
+rule.uses('Collection');
+
 const carries = rule
   .trait('Carries')
   .describe('Holds things in a bag, and can spend one of a kind.');
@@ -104,6 +111,22 @@ const things = carries.actors('things', {readonly: true});
 rule
   .trait('Can Be Carried')
   .describe('Can be put in the bag of something that carries.');
+
+/**
+ * Everything this bag has ever taken from what its carrier collected, so a
+ * thing spent is not taken back from the record that still holds it.
+ */
+const kept = carries.actors('kept', {readonly: true});
+
+/**
+ * Something that shows what is in a bag: the HUD's, drawing the pictures of
+ * what its carrier has. `whose bag` is a KIND, read as its first actor, as a
+ * camera follows one.
+ */
+const showsABag = rule
+  .trait('Shows a Bag')
+  .describe('Shows what is in the bag of the actor it names.');
+showsABag.actor('whose bag');
 
 export const Carries = rule.traitRef('Carries');
 export const CanBeCarried = rule.traitRef('Can Be Carried');
@@ -138,8 +161,16 @@ export const takes = carries.block({
     ),
     when([
       [
-        hasTrait(item.get(), CanBeCarried),
-        [things.push(thisActor(), item.get())],
+        // Only once, and kept, so the step that keeps what is collected
+        // does not take it again, now or after it is spent.
+        both(
+          hasTrait(item.get(), CanBeCarried),
+          not(isIn(item.get(), kept.of(thisActor()))),
+        ),
+        [
+          things.push(thisActor(), item.get()),
+          kept.push(thisActor(), item.get()),
+        ],
       ],
     ]),
   ],
@@ -150,6 +181,7 @@ export const hasA = carries.block({
   description:
     'Whether this actor is carrying one of a kind of thing. The question a locked door asks.',
   say: ['has a', param('what', 'kind')],
+  simple: true,
   body: ({what}) => [give(anyOf(ofKind(what.get())))],
 });
 
@@ -163,6 +195,7 @@ export const spends = carries.block({
   description:
     'Take one thing of a kind out of the bag and raise "uses a thing". Does nothing if there is none — ask first if that matters.',
   say: ['spends a', param('what', 'kind')],
+  simple: true,
   body: ({what}) => [
     doc(
       'The oldest one of that kind, which is what "a key" means when the bag holds three.',
@@ -182,5 +215,44 @@ export const spends = carries.block({
     ]),
   ],
 });
+
+const picked = rule.local('picked', 'Actor');
+
+/**
+ * A carrier that collects keeps what it collects that can be carried: the
+ * key walked into is in the bag, and a coin is only counted. So a game needs
+ * no handler between the two rules for the commonest bag there is, and one
+ * that wants to choose writes `takes` itself.
+ */
+carries.step('keep what is collected', 'react', [
+  doc(
+    'Each thing this actor has collected that can be carried, once: a thing already kept is not kept again after it is spent.',
+  ),
+  // Only a carrier that collects has collected anything to keep.
+  when([
+    [
+      hasTrait(thisActor(), Collects),
+      [
+        forEach(picked, {
+          from: collected.of(thisActor()),
+          body: [
+            when([
+              [
+                both(
+                  hasTrait(picked.get(), CanBeCarried),
+                  not(isIn(picked.get(), kept.of(thisActor()))),
+                ),
+                [
+                  things.push(thisActor(), picked.get()),
+                  kept.push(thisActor(), picked.get()),
+                ],
+              ],
+            ]),
+          ],
+        }),
+      ],
+    ],
+  ]),
+]);
 
 export default () => moduleFor(rule, 'inventory');

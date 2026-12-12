@@ -27,9 +27,13 @@ describe('rules/inventory.rule', () => {
     // and `how many ⟨Coin⟩ in ⟨…⟩` offer. It was a string on the thing first,
     // and a string can be typed two ways with only the game running to say so.
     expect(meta.traits.map(trait => trait.id)).toContain('Can_Be_Carried');
-    // The bag is the holder's and is the rule's only property; the thing being
-    // carried has none of its own.
-    expect(meta.properties.map(property => property.id)).toEqual(['things']);
+    // The bag and what it has kept are the holder's, and whose bag is the
+    // showing's; the thing being carried has none of its own.
+    expect(meta.properties.map(property => property.id)).toEqual([
+      'things',
+      'kept',
+      'whose_bag',
+    ]);
   });
 
   it('takes a kind where it used to take a word', () => {
@@ -52,9 +56,11 @@ describe('rules/inventory.rule', () => {
   it('has two sides, like the rule it is written beside', () => {
     // Collection's shape: one trait for the actor that does it and one for the
     // thing it is done to, so neither has to know about the other.
+    // …and a third, for what shows a bag on the HUD.
     expect(meta.traits.map(trait => trait.id).sort()).toEqual([
       'Can_Be_Carried',
       'Carries',
+      'Shows_a_Bag',
     ]);
     expect(
       parseRuleMeta('rules/collect', collectRule)!
@@ -89,9 +95,13 @@ describe('rules/inventory.rule', () => {
     ).toEqual(['actor']);
   });
 
-  it('runs no steps at all', () => {
-    // Nothing happens every frame: a bag is state, and everything that changes
-    // it is something the project said.
-    expect(meta.steps).toEqual([]);
+  it('runs one step: keeping what a collecting carrier collects', () => {
+    // A bag is state, and everything else that changes it is something the
+    // project said. This one is what makes a key walked into a key in the bag,
+    // with no handler between Collection and this rule.
+    expect(meta.steps.map(step => step.name)).toEqual([
+      'keep what is collected',
+    ]);
+    expect(meta.steps[0].scope).toBe('actor');
   });
 });
