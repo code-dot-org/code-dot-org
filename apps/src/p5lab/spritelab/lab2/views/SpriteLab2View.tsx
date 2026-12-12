@@ -196,12 +196,14 @@ import {useObjectives, usePlayProgress} from './useObjectives';
 import usePicturesSheet from './usePicturesSheet';
 import usePreviewRefresh from './usePreviewRefresh';
 import useProjectPicture from './useProjectPicture';
+import useReclaimAsset from './useReclaimAsset';
 import useReleaseRemovedImages from './useReleaseRemovedImages';
 import useReportImageLoadFailures from './useReportImageLoadFailures';
 import useSceneEditing from './useSceneEditing';
 import useSceneMusic from './useSceneMusic';
 import useSceneThumbnails from './useSceneThumbnails';
 import useTabFade from './useTabFade';
+import whenProjectSaved from './whenProjectSaved';
 import WorldTab from './WorldTab';
 
 import moduleStyles from './sprite-lab2-view.module.scss';
@@ -304,6 +306,7 @@ const START_OVER_RETURNS_MESSAGE = `${START_OVER_MESSAGE} You'll start again fro
 const START_OVER_RESETS_LEVEL_MESSAGE =
   'This puts the level back the way it started.';
 const START_OVER_LEAVES_MESSAGE = "You'll start again from the first level.";
+const START_OVER_SAVE_TIMEOUT_MS = 5000;
 
 interface SpriteLab2ViewProps {
   levelProperties: SpriteLab2LevelProperties;
@@ -421,6 +424,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const isRunning = useAppSelector(state => state.runState.isRunning);
   const isBlockedAbuse = useAppSelector(state => state.lab.isBlockedAbuse);
   const releaseRemovedImages = useReleaseRemovedImages();
+  const reclaimAsset = useReclaimAsset();
   const hasRun = useAppSelector(state => state.spriteLab2.hasRun);
   // Analytics only for a student working on their own level: not for someone
   // playing or viewing another person's project, nor in level edit mode.
@@ -2443,10 +2447,22 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                 reinitBefore: sourcesReinitializedCount,
               };
             }
+            // Start Over replaces every scene, so the scenes' thumbnail files
+            // are unused afterwards and can be deleted.
+            const sceneThumbnailUrls = scenes.map(
+              scene => scene.thumbnail?.url
+            );
             startOver();
+            sceneThumbnailUrls.forEach(url => void reclaimAsset(url));
             setShowStartOver(false);
             if (leaving) {
-              dispatch(navigateToLevelId(firstLevelId));
+              // Leaving the level destroys its project manager, and the files
+              // Start Over leaves unused are deleted only when that manager
+              // finishes saving the project.
+              void whenProjectSaved(
+                Lab2Registry.getInstance().getProjectManager(),
+                START_OVER_SAVE_TIMEOUT_MS
+              ).then(() => dispatch(navigateToLevelId(firstLevelId)));
             }
           }}
           onCancel={() => {
