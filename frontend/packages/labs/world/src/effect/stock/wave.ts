@@ -64,7 +64,7 @@ export const waveEffect: EffectDocument = {
       size: {width: 285, height: 245},
       note: [
         'A wave has three parts: how many there are, how fast they move and how big they are. Here each one is a knob.',
-        'As in the Ripple, no color changes. Each column of the picture is read from a little above or below where it really is, and neighbouring columns by different amounts. The Ripple pushes rows sideways; this pushes columns up and down.',
+        'As in the Ripple, no color changes. Each column of the picture is read from a little above or below where it really is, and neighboring columns by different amounts. The Ripple pushes rows sideways; this pushes columns up and down.',
         'Turn one knob at a time and watch which part of the wave it changes.',
       ].join('\n\n'),
     },

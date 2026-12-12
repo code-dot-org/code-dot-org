@@ -141,7 +141,7 @@ const each = rule.local('each', 'Actor');
 const target = rule.local('target', 'Actor');
 const button = rule.local('button', 'String');
 const moved = rule.local('moved', 'Vector');
-const travelled = rule.local('travelled', 'Number');
+const traveled = rule.local('traveled', 'Number');
 const lasted = rule.local('lasted', 'Number');
 const way = rule.local('way', 'String');
 
@@ -226,7 +226,7 @@ rule.step('gestures', 'sense', [
       [
         both(leftButton(), pressing.of()),
         [
-          travelled.let(travelSoFar()),
+          traveled.let(travelSoFar()),
           lasted.let(minus(time(), pressStarted.of())),
           // TWO QUESTIONS, NOT A CHOICE BETWEEN THEM. A swipe travels far by
           // definition, so it has already become a drag by the time the finger
@@ -246,7 +246,7 @@ rule.step('gestures', 'sense', [
           when([
             [
               both(
-                moreThan(travelled.get(), swipeDistance.of()),
+                moreThan(traveled.get(), swipeDistance.of()),
                 lessThan(lasted.get(), swipeTime.of()),
               ),
               [
@@ -275,13 +275,13 @@ rule.step('gestures', 'sense', [
       pressing.of(),
       [
         moved.let(vectorMinus(mousePosition(), lastPlace.of())),
-        travelled.let(travelSoFar()),
+        traveled.let(travelSoFar()),
         lasted.let(minus(time(), pressStarted.of())),
         when([
           [
             both(
               not(dragging.of()),
-              moreThan(travelled.get(), dragDistance.of()),
+              moreThan(traveled.get(), dragDistance.of()),
             ),
             [dragging.set(yes())],
           ],

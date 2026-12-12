@@ -61,7 +61,7 @@ export const heatHazeEffect: EffectDocument = {
       size: {width: 290, height: 250},
       note: [
         'No color changes here. Each spot reads the picture a few pixels to its left or right, by how much Noise says.',
-        'Noise changes smoothly, so neighbouring spots shift by nearly the same amount and the picture bends instead of breaking up.',
+        'Noise changes smoothly, so neighboring spots shift by nearly the same amount and the picture bends instead of breaking up.',
         'The noise is read from lower down as time passes, so its soft blobs climb the picture, and the shimmer rises with them, as hot air does.',
       ].join('\n\n'),
     },

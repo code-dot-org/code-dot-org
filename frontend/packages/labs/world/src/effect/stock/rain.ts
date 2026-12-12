@@ -168,7 +168,7 @@ export const rainEffect: EffectDocument = {
       id: 'add-3',
       type: 'add',
       position: {x: 0, y: 200},
-      note: 'Plus the column’s own start, so neighbouring columns are out of step.',
+      note: 'Plus the column’s own start, so neighboring columns are out of step.',
     },
     {
       id: 'divide-2',

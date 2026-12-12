@@ -5,7 +5,7 @@
 // place however far apart they are (`rules/stock/teleport`).
 //
 // SO A PAD NEEDS NO SECOND ACTOR, which is worth saying because it looks as
-// though it should. Pads find each other by their colour rather than by naming
+// though it should. Pads find each other by their color rather than by naming
 // one another, so two placements of the SAME actor are already a working pair
 // — there is nothing to point at, and so nothing to ask.
 //
@@ -53,7 +53,7 @@ export const isATeleportPadEnhancement: Enhancement = {
   subject: 'actor',
   name: 'Is a teleport pad',
   description:
-    'Makes this actor a pad: a traveller that uses it is moved to another pad of the same colour, however far away it is. Its colour is a block in its file, and the colour is what pairs them — so put two of these in a map and they are two ends of one door. Three of the same colour is a door with three ends, and a traveller takes whichever one it is not standing on.',
+    'Makes this actor a pad: a traveler that uses it is moved to another pad of the same color, however far away it is. Its color is a block in its file, and the color is what pairs them — so put two of these in a map and they are two ends of one door. Three of the same color is a door with three ends, and a traveler takes whichever one it is not standing on.',
   brings: ['Is a Teleport Pad'],
   applied(source: MultiFileSource, target: EnhanceTarget) {
     const actor = actorAt(source, target);
@@ -98,7 +98,7 @@ export const usesTeleportPadsEnhancement: Enhancement = {
   subject: 'actor',
   name: 'Can step onto a teleport pad',
   description:
-    'Lets this actor travel by pad, when it chooses to: stand on one and press the down arrow, and it is moved to another pad of the same colour. Standing on a pad is not using it — a mechanic that fires wherever you happen to stand is one that has taken the level away from you. For something that should have no choice, “Is taken by any pad it touches” is the other row.',
+    'Lets this actor travel by pad, when it chooses to: stand on one and press the down arrow, and it is moved to another pad of the same color. Standing on a pad is not using it — a mechanic that fires wherever you happen to stand is one that has taken the level away from you. For something that should have no choice, “Is taken by any pad it touches” is the other row.',
   brings: ['Uses Teleport Pads', 'Reads the Keyboard', 'a key to press'],
   offered: (source: MultiFileSource) => somePad(source),
   applied(source: MultiFileSource, target: EnhanceTarget) {
@@ -130,7 +130,7 @@ export const takenByAnyPadEnhancement: Enhancement = {
   subject: 'actor',
   name: 'Is taken by any pad it touches',
   description:
-    'Makes this actor travel the moment it stands on a pad, without being asked — which is what makes a room with pads in it a room nobody can plan a route through. Meant for the things you are avoiding rather than the one you are steering. It will not loop: arriving somewhere does not count as touching, so a traveller has to step off a pad before any pad can take it again.',
+    'Makes this actor travel the moment it stands on a pad, without being asked — which is what makes a room with pads in it a room nobody can plan a route through. Meant for the things you are avoiding rather than the one you are steering. It will not loop: arriving somewhere does not count as touching, so a traveler has to step off a pad before any pad can take it again.',
   brings: ['Uses Teleport Pads', 'a line saying it does not choose'],
   offered: (source: MultiFileSource) => somePad(source),
   applied(source: MultiFileSource, target: EnhanceTarget) {

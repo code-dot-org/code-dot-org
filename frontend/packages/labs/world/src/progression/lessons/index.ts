@@ -4096,7 +4096,7 @@ const form: WorldScenario = {
       loads: [
         prompt(100, 'name'),
         prompt(150, 'town'),
-        prompt(200, 'colour'),
+        prompt(200, 'color'),
         field(100),
         field(200),
         field(150),

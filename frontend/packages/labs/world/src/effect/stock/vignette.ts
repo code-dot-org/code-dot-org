@@ -68,7 +68,7 @@ export const vignetteEffect: EffectDocument = {
       id: 'distance-1',
       type: 'distance',
       position: {x: -260, y: 60},
-      note: 'How far this spot is from the middle of the picture, as a fraction of it: 0 at the centre, 0.5 at an edge, about 0.7 in a corner.',
+      note: 'How far this spot is from the middle of the picture, as a fraction of it: 0 at the center, 0.5 at an edge, about 0.7 in a corner.',
     },
     {
       id: 'smoothstep-1',

@@ -73,7 +73,7 @@ export const rainbowEffect: EffectDocument = {
       size: {width: 300, height: 280},
       note: [
         'A rainbow is a hue that keeps going round: red, yellow, green, blue, purple, and back to red.',
-        'Here the hue is worked out from WHERE a spot is along the direction you choose, so neighbouring spots get neighbouring colors and a band of rainbow appears. The clock slides every band along at once, the way the direction points.',
+        'Here the hue is worked out from WHERE a spot is along the direction you choose, so neighboring spots get neighboring colors and a band of rainbow appears. The clock slides every band along at once, the way the direction points.',
         'The picture keeps its own alpha: the rainbow is given it before the two are blended, so see-through parts stay see-through.',
       ].join('\n\n'),
     },

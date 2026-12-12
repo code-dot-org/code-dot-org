@@ -5,12 +5,12 @@
 // appear or vanish (`rules/stock/switches`).
 //
 // MATCHED BY COLOUR, like teleport pads, and with the same consequence: there
-// is nothing to point at and so nothing to ask. Both colours default to the
+// is nothing to point at and so nothing to ask. Both colors default to the
 // same red, so a plate and a wall made by these two rows already work together
-// without a learner setting anything — and two plates of one colour throw the
+// without a learner setting anything — and two plates of one color throw the
 // same walls, which is a level design rather than a bug.
 //
-// BOTH OFFERED ALWAYS, unlike the teleport traveller or the platform rider.
+// BOTH OFFERED ALWAYS, unlike the teleport traveler or the platform rider.
 // Those are nonsense with nothing to travel to and nothing to ride, and the
 // thing they need is plainly the thing you make first. A plate and a wall are
 // not like that: either is an equally sensible place to start, and a plate
@@ -52,7 +52,7 @@ export const isASwitchEnhancement = switchRow(
   'is-a-switch',
   SWITCH,
   'Is a switch to stand on',
-  'Makes this actor a plate: stand on it and the walls of its colour change — the ones that were there go, and the ones that were not appear. Its colour is a block in its file, and the colour is all that ties it to a wall, so two plates of one colour throw the same walls. It notices being walked ONTO rather than stood on, so resting on it does not flicker the room.',
+  'Makes this actor a plate: stand on it and the walls of its color change — the ones that were there go, and the ones that were not appear. Its color is a block in its file, and the color is all that ties it to a wall, so two plates of one color throw the same walls. It notices being walked ONTO rather than stood on, so resting on it does not flicker the room.',
   'Is a Switch',
 );
 
@@ -60,6 +60,6 @@ export const isASwitchedWallEnhancement = switchRow(
   'is-a-switched-wall',
   WALL,
   'Is a wall a switch opens',
-  'Makes this actor a wall that a plate of its colour throws: solid until the switch is stood on, and then not — or the other way round, for a wall the level starts open by setting “passes through things” on it. The colour is a block in its file, and matches the plate’s by default, so a switch and a wall made this way already work together.',
+  'Makes this actor a wall that a plate of its color throws: solid until the switch is stood on, and then not — or the other way round, for a wall the level starts open by setting “passes through things” on it. The color is a block in its file, and matches the plate’s by default, so a switch and a wall made this way already work together.',
   'Is a Switched Wall',
 );
