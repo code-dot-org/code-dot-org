@@ -40,6 +40,11 @@ half. Then:
 
 It prints how many cases passed in each test and how the failing replies ended.
 
+![The Phoenix playground after a run](docs/eval-run.png)
+
+The playground after a run: the stored prompt above, and below it one row per dataset case with
+the reply and the `red_as_expected` result. This run used a stand-in for the gateway.
+
 ### Drive the live tutor
 
 With Phoenix running, start dashboard and apps as usual, open a Python Lab level that has AI Tutor,
