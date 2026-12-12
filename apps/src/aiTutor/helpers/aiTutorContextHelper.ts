@@ -3,6 +3,7 @@ import {
   editorContextVariables,
   renderTemplate,
 } from '@cdo/apps/aiTutor/phoenix/promptTemplates';
+
 import {AiTutorContext, MaybePromise} from '../types';
 
 export const MAX_CONSOLE_LINES = 50;
