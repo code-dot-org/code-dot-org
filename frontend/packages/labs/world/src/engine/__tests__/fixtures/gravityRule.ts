@@ -56,7 +56,7 @@ export const InvertAction = rule.addAction(
   'invert',
   world =>
     world.set(DirectionProperty, world.get(DirectionProperty).rotate(180)),
-  {name: 'Invert Gravity'},
+  {name: 'invert gravity'},
 );
 
 export const AffectedByGravityTrait = rule.addTrait({

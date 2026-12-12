@@ -294,7 +294,17 @@ export interface GameEvent {
    * `subject actor` says less: `created` for `is created`.
    */
   readonly subjectName?: string;
+  /**
+   * How a hat says it, with the values it carries, for one written in the
+   * engine: as a rule's designed event says its own (`EventMeta.parts`).
+   */
+  readonly parts?: readonly EventPart[];
 }
+
+/** One piece of an engine event's phrasing: words, or a value it carries. */
+export type EventPart =
+  | {readonly kind: 'label'; readonly text: string}
+  | {readonly kind: 'param'; readonly name: string; readonly type: string};
 
 /**
  * Somewhere a world can remember things between runs (specs/SAVING_PLAN.md).

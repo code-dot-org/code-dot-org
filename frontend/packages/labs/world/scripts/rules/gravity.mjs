@@ -226,7 +226,7 @@ rule.block({
   returns: 'none',
   description:
     'Turns gravity upside down: things fall the other way from now on.',
-  say: ['Invert Gravity'],
+  say: ['invert gravity'],
   simple: true,
   body: () => [
     // 180° is the socket's default, not something typed in.

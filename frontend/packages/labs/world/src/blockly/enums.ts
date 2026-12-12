@@ -19,6 +19,7 @@
 import type {ArgType} from '../engine';
 import {KEY_CHOICES} from '../engine/core/keys';
 import {BUTTON_CHOICES, DIRECTION_CHOICES} from '../engine/core/pointer';
+import {EDGE_CHOICES} from '../engine/rules/spatial';
 
 /** A named set of string choices. */
 export interface EnumMeta {
@@ -86,11 +87,22 @@ export const DIRECTION_ENUM: EnumMeta = {
   options: DIRECTION_CHOICES.map(([label, value]) => [label, value] as const),
 };
 
+/**
+ * The scene's edges, as an enum: which one `leaves the scene` says an actor
+ * went out by. The engine decides that, as it decides a swipe's direction.
+ */
+export const EDGE_ENUM: EnumMeta = {
+  owner: ENGINE_OWNER,
+  name: 'Edge',
+  options: EDGE_CHOICES.map(([label, value]) => [label, value] as const),
+};
+
 /** The enums the engine provides. */
 export const ENGINE_ENUMS: readonly EnumMeta[] = [
   KEY_ENUM,
   BUTTON_ENUM,
   DIRECTION_ENUM,
+  EDGE_ENUM,
 ];
 
 /** Every enum in play: the engine's. */

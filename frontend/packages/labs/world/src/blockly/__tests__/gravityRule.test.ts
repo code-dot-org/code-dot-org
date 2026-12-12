@@ -152,9 +152,9 @@ describe('rules/gravity.rule', () => {
 
   it('declares the invert action on the rule, not on a trait', () => {
     // Gravity's direction is world-scoped, so inverting it is the world's to do.
-    const action = meta.actions.find(a => a.id === 'Invert_Gravity');
+    const action = meta.actions.find(a => a.id === 'invert_gravity');
     expect(action?.scope).toBe('world');
-    expect(module_).toContain('rule.addAction("Invert_Gravity", (world) =>');
+    expect(module_).toContain('rule.addAction("invert_gravity", (world) =>');
   });
 
   it('names its own members locally, not through an import of itself', () => {

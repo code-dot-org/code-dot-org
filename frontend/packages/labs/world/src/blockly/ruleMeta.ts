@@ -451,6 +451,7 @@ export function builtinRuleMeta(
         ref: ref(e),
         scope: 'actor' as const,
         ...(e.subjectName ? {subjectName: e.subjectName} : {}),
+        ...(e.parts ? {parts: e.parts as readonly MemberPart[]} : {}),
       }),
     );
     // Steps are surfaced only as ordering anchors — a project step may run

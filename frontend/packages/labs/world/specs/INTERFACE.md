@@ -79,8 +79,8 @@ export const Invert = rule.addAction(
   {
     // Friendly name for the Blockly version of the action.
     // Otherwise, the default Blockly block is 'Gravity %1' where %1 is a dropdown
-    // of actions. This creates an 'Invert Gravity' block.
-    name: 'Invert Gravity',
+    // of actions. This creates an 'invert gravity' block.
+    name: 'invert gravity',
   },
 );
 

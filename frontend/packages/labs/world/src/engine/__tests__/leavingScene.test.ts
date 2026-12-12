@@ -137,6 +137,29 @@ describe('when an actor leaves the scene', () => {
     expect(left).toEqual(['a']);
   });
 
+  it('says which edge it went out by', () => {
+    const edges: unknown[] = [];
+    const leave = (x: number, y: number) => {
+      const {world, actor, bounds} = makeWorld();
+      actor.on(LeftSceneEvent, (_world, _who, edge) => edges.push(edge));
+      actor.set(PositionProperty, new Vector(bounds.x / 2, bounds.y / 2));
+      world.tick(0.016);
+      actor.set(
+        PositionProperty,
+        new Vector(
+          x < 0 ? -100 : x > 0 ? bounds.x + 100 : bounds.x / 2,
+          y < 0 ? -100 : y > 0 ? bounds.y + 100 : bounds.y / 2,
+        ),
+      );
+      world.tick(0.016);
+    };
+    leave(-1, 0);
+    leave(1, 0);
+    leave(0, -1);
+    leave(0, 1);
+    expect(edges).toEqual(['left', 'right', 'top', 'bottom']);
+  });
+
   it('says nothing about an actor placed outside the scene', () => {
     // It did not leave; it was never there. This is how a bullet spawner works
     // — actors appear off the edge and fly in — and firing for each of them on

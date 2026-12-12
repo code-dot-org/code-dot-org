@@ -1467,8 +1467,9 @@ describe('the scene edges', () => {
       '%1 is outside the scene',
     );
     // `%1`…`%5` are `when` and whose event it is (`eventSubject`).
-    expect(message('world_on_Space_LeftSceneEvent')).toBe(
-      'when %1 %2 %3 %4 %5 leaves the scene',
+    // …then the edge it went out by, its value's chip and its filter.
+    expect(message('world_on_Space_LeftSceneEvent')).toMatch(
+      /^when %1 %2 %3 %4 %5 leaves the scene at %6( %\d+)*$/,
     );
   });
 });

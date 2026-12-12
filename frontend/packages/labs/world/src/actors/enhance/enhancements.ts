@@ -96,6 +96,11 @@ import {scoreboardEnhancement} from './scoreboard';
 import {shootsEnhancement} from './shoots';
 import {shootsAtEnhancement} from './shootsAt';
 import {
+  staysAcrossEnhancement,
+  staysDownEnhancement,
+  staysInsideEnhancement,
+} from './stays';
+import {
   conveysEnhancement,
   slipperyEnhancement,
   slowsEnhancement,
@@ -293,6 +298,10 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       // thing travels rather than about how it is steered.
       wrapsAcrossEnhancement,
       wrapsDownEnhancement,
+      // …and the opposite answer at the edge: stopping there (`stays`).
+      staysInsideEnhancement,
+      staysAcrossEnhancement,
+      staysDownEnhancement,
     ],
   },
   {

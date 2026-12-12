@@ -123,7 +123,11 @@ export class RuleBuilder {
 
   addEvent(
     id: string,
-    opts: {name?: string; subjectName?: string} = {},
+    opts: {
+      name?: string;
+      subjectName?: string;
+      parts?: GameEvent['parts'];
+    } = {},
   ): GameEvent {
     this.assertMutable();
     const event: GameEvent = {
@@ -131,6 +135,7 @@ export class RuleBuilder {
       name: opts.name,
       ownerId: this.id,
       ...(opts.subjectName ? {subjectName: opts.subjectName} : {}),
+      ...(opts.parts ? {parts: opts.parts} : {}),
     };
     this.events[id] = event;
     return event;

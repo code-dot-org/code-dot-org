@@ -699,3 +699,30 @@ describe('an event that carries several values', () => {
     expect(code).toContain(', 3)');
   });
 });
+
+describe('an engine event with a value', () => {
+  // `leaves the scene at ⟨edge⟩`: written in the engine, phrased and
+  // filtered as a rule's designed event is (`GameEvent.parts`).
+  const hat = () =>
+    paletteFor([]).blocks.find(
+      block => block.type === 'world_on_Space_LeftSceneEvent',
+    ) as ReturnType<typeof hatFor>;
+
+  it('says which edge, `(any)` first', () => {
+    const left = hat();
+    expect(left.message0).toMatch(/leaves the scene at %\d+( %\d+)*$/);
+    const filter = left.args0.find(arg => arg.name === 'FILTER0')!;
+    expect(filter.options).toEqual([
+      ['(any)', ''],
+      ['left', 'left'],
+      ['right', 'right'],
+      ['top', 'top'],
+      ['bottom', 'bottom'],
+    ]);
+  });
+
+  it('runs for the edge chosen and no other', () => {
+    const code = codeFor(hat(), 'left');
+    expect(code).toContain('if (eventValue !== "left") return;');
+  });
+});

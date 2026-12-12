@@ -673,6 +673,19 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
    - BUILT: the code view's head has the lab's JavaScript button, which
      shows what the game's code becomes, in the same panel; Back, or the
      button again, returns to the blocks.
+   - BUILT: `when ⟨actor⟩ leaves the scene at ⟨edge (any)⟩` says which edge
+     it went out by: left, right, top or bottom, the one it is furthest past
+     (`engine/rules/spatial`, the engine's Edge enum). It is under When. An
+     engine event may now carry values and a filter as a rule's designed
+     event does (`GameEvent.parts`). The words end at the value because its
+     chip says its own name: `edge (any)`.
+   - BUILT: an actor can be kept inside the scene: Stays inside the scene
+     (every edge) and Stops at the sides (left and right, so it may still
+     fall off the bottom), the Boundaries rule's traits as rows
+     (`actors/enhance/stays`). The full shelf has Stops at the top and bottom
+     as well. The three are one choice of edges; giving one replaces another.
+   - BUILT: a rule's blocks are worded in lower case as every other block
+     is: `invert gravity`, not `Invert Gravity`.
    - BUILT: a scene STARTS: `when a scene starts`, `when this scene starts`,
      `start scene ⟨…⟩`, `start the next scene`, `restart the current scene`,
      and `world.startScene` in what they generate. Unloading keeps its word.
@@ -740,7 +753,7 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      setting starts on its default's word. - A card verb names a setting by rule and property (`settingsFrom`);
      its words, its default and its setter are read from the project's
      copy of the rule. A project without the rule offers no list. - Marked: Gravity's `starts falling`, `stops falling`, `is on the
-ground?`, `falling`, `Invert Gravity`, and `gravity scale` (slow 0.5,
+ground?`, `falling`, `invert gravity`, and `gravity scale` (slow 0.5,
      medium 1, fast 2); Jumping's `jumps`, `can jump?`, `make ⟨actor⟩
 jump`, `jump strength` (low 3.5, medium 5, high 6) and `jumps
 allowed` (once, twice, three times); Steering's `chase speed` (slow
@@ -775,7 +788,7 @@ allowed` (once, twice, three times); Steering's `chase speed` (slow
      (`when a scene starts`, a world event). It moves with the
      block. Every other file keeps `this actor`.
    - OPEN: a simple block says what its rule says: "set gravity scale of",
-     "Invert Gravity", "get falling of". A rule cannot yet give a simple
+     "invert gravity", "get falling of". A rule cannot yet give a simple
      block words of its own.
    - OPEN: no other rule is marked yet: walking speed, health, patrolling.
    - BUILT: the game's card, with Has a score and the two endings.

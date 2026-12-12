@@ -402,7 +402,7 @@ arrangement says so —
 ```
 [faller] rest height of [ground]
 [faller] is resting on [ground] [frame]
-Invert Gravity
+invert gravity
 ```
 
 which is also what closed the last gap in the call-site builder: a query used to

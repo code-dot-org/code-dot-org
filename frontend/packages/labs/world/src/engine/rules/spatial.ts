@@ -208,6 +208,30 @@ function halfExtent(actor: Actor): Vector {
  *
  * An actor that has not been placed is in no scene, and so outside nothing.
  */
+/** The scene's four edges, as the `leaves the scene` filter offers them. */
+export const EDGE_CHOICES: ReadonlyArray<readonly [string, string]> = [
+  ['left', 'left'],
+  ['right', 'right'],
+  ['top', 'top'],
+  ['bottom', 'bottom'],
+];
+
+/**
+ * The edge an actor wholly outside the scene went out by: the one it is
+ * furthest past, so a corner is the side it is more beyond.
+ */
+function edgeLeftBy(actor: Actor, at: Vector): string {
+  const half = halfExtent(actor);
+  const bounds = actor.world!.sceneBounds(actor);
+  const past: Array<[string, number]> = [
+    ['left', -(at.x + half.x)],
+    ['right', at.x - half.x - bounds.x],
+    ['top', -(at.y + half.y)],
+    ['bottom', at.y - half.y - bounds.y],
+  ];
+  return past.reduce((most, one) => (one[1] > most[1] ? one : most))[0];
+}
+
 function outsideSceneAt(actor: Actor, at: Vector): boolean {
   const world = actor.world;
   if (!world) {
@@ -324,6 +348,13 @@ export const OutsideSceneQuery = PositionalTrait.addQuery(
 /** Raised the frame an actor's last edge passes one of the scene's. */
 export const LeftSceneEvent = rule.addEvent('leftScene', {
   name: 'leaves the scene',
+  // …and which edge, which a handler may filter on: `(any)` is every one.
+  // The value's chip says its name, so the words end where it begins:
+  // `leaves the scene at ⟨edge (any)⟩`.
+  parts: [
+    {kind: 'label', text: 'leaves the scene at'},
+    {kind: 'param', name: 'edge', type: 'enum:Engine#Edge'},
+  ],
 });
 
 /**
@@ -376,7 +407,11 @@ export const NoticeLeavingStep = rule.addStepIn(
       const before = wasOutside.get(actor);
       wasOutside.set(actor, outside);
       if (outside && before === false) {
-        world.emit(LeftSceneEvent, actor);
+        world.emit(
+          LeftSceneEvent,
+          actor,
+          edgeLeftBy(actor, actor.get(PositionProperty)),
+        );
       }
     }
   },

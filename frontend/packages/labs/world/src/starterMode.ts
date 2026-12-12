@@ -73,6 +73,8 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_on_Health_IsDamagedEvent',
       'world_on_Health_RunsOutOfHealthEvent',
       'world_on_Space_CreatedEvent',
+      // Which edge it went off by, or any (`engine/rules/spatial`).
+      'world_on_Space_LeftSceneEvent',
       // Where a scene starts: each scene the World loads, the first included.
       'world_on_a_scene_starts',
       'world_on_Goals_TheGameIsWonEvent',
@@ -251,6 +253,19 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     sentence: 'Moves with the arrow keys',
     about: 'Press an arrow key and it goes that way.',
     demo: 'arrows',
+  },
+  {
+    id: 'stays-inside',
+    sentence: 'Stays inside the scene',
+    about: 'It stops at every edge instead of going off.',
+    demo: 'bounds',
+  },
+  {
+    id: 'stays-across',
+    sentence: 'Stops at the sides',
+    about:
+      'It stops at the left and right edges, and can still fall off the bottom.',
+    demo: 'bounds',
   },
   {
     id: 'platformer-controls',

@@ -301,14 +301,14 @@ describe('a rule’s member', () => {
   it('is deleted once the question is answered', async () => {
     open();
     fireEvent.click(
-      screen.getByRole('button', {name: 'Delete Invert Gravity'}),
+      screen.getByRole('button', {name: 'Delete invert gravity'}),
     );
     await vi.waitFor(() =>
       expect(
         written().members.map((one: {parts: Array<{text?: string}>}) =>
           one.parts.map(part => part.text).join(' '),
         ),
-      ).not.toContain('Invert Gravity'),
+      ).not.toContain('invert gravity'),
     );
   });
 });
