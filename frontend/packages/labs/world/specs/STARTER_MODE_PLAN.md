@@ -462,6 +462,10 @@ disabled, its tooltip saying "The game shows its health on the HUD".
 Other kinds with health keep the bar over their heads, so the Hero's health
 is on the HUD and each Bat's is over the Bat.
 
+Enemies (ENEMIES_PLAN.md). Beside Walks back and forth and Chases, the
+card offers what the library already had: Turns round at walls, Runs from
+⟨whom⟩, Hunts ⟨whom⟩ when near, Flies after ⟨whom⟩ and Shoots ⟨what⟩.
+
 Switches and channels (CHANNELS_PLAN.md). Is a lever, Is a plate, Opens
 with a switch and Works levers; a lever is flipped with E by whatever
 works levers. A switch and a wall are linked by their channel, a color

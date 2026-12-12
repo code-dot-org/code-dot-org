@@ -55,15 +55,17 @@ describe('the two new hunters', () => {
     expect(at(after, 'rules/flapping.rule')).toBeTruthy();
   });
 
-  it('gives a prowler the three a walker needs', () => {
+  it('gives a prowler its one trait, and the rules a walker needs', () => {
     // Prowling is a walker's behaviour rather than a flier's: it falls, and it
-    // climbs what can be climbed to follow.
+    // climbs what can be climbed to follow. The trait requires both, so the
+    // row names it alone and taking the row away leaves nothing behind.
     const after = prowlsEnhancement.apply(project(), COIN, 'actors/player');
     const actor = at(after, 'actors/coin.actor')!;
 
     expect(actor).toContain('Prowling#ProwlsTrait');
-    expect(actor).toContain('Gravity#AffectedByGravityTrait');
-    expect(actor).toContain('Climbing#ClimbsTrait');
+    expect(actor).not.toContain('Gravity#AffectedByGravityTrait');
+    expect(at(after, 'rules/gravity.rule')).toBeTruthy();
+    expect(at(after, 'rules/climb.rule')).toBeTruthy();
     expect(actor).toContain('world_set_Prowling_ActorToHuntProperty');
   });
 

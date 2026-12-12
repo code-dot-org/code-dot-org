@@ -197,6 +197,22 @@ export const flapsEnhancement = huntRow({
 });
 
 /**
+ * "Runs from somebody" — Steering's other half, asked and written as a
+ * chase is: whom to avoid is a line in the actor's own code.
+ */
+export const fleesEnhancement = huntRow({
+  id: 'flees',
+  name: 'Runs from somebody',
+  description:
+    'Sets this actor running from another one whenever it comes too near, and stopping once it is far enough away. How fast it goes and how far is far enough are blocks in its file.',
+  brings: ['Flees', 'a line saying who'],
+  label: 'Running from',
+  rules: ['Steering'],
+  traits: ['Steering#FleesTrait'],
+  property: 'world_set_Steering_ActorToAvoidProperty',
+});
+
+/**
  * "Hunts you when you get close" — the prowler.
  *
  * THREE TRAITS, because prowling is a walker's behaviour rather than a flier's:
@@ -212,11 +228,10 @@ export const prowlsEnhancement = huntRow({
   brings: ['Prowls', 'Affected by Gravity', 'Climbs', 'a line saying who'],
   label: 'Hunting',
   rules: ['Gravity', 'Climbing', 'Prowling'],
-  traits: [
-    'Gravity#AffectedByGravityTrait',
-    'Climbing#ClimbsTrait',
-    'Prowling#ProwlsTrait',
-  ],
+  // Prowls alone: it requires being pulled down and climbing, and a trait
+  // brings what it requires. Named here as well, taking the row away left
+  // the actor falling.
+  traits: ['Prowling#ProwlsTrait'],
   property: 'world_set_Prowling_ActorToHuntProperty',
 });
 

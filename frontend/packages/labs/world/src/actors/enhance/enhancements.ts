@@ -90,7 +90,7 @@ import {
   hudHealthEnhancement,
   hudScoreEnhancement,
 } from './hud';
-import {flapsEnhancement, prowlsEnhancement} from './hunts';
+import {flapsEnhancement, fleesEnhancement, prowlsEnhancement} from './hunts';
 import {canBeCarriedEnhancement, carriesThingsEnhancement} from './inventory';
 import {jetpackEnhancement} from './jetpack';
 import {isALadderEnhancement} from './ladder';
@@ -124,6 +124,7 @@ import {
   usesTeleportPadsEnhancement,
 } from './teleport';
 import {topDownControlsEnhancement} from './topDownControls';
+import {turnsAtWallsEnhancement} from './turnsAtWalls';
 import {typesOutTextEnhancement} from './typesOutText';
 import {wrapsAcrossEnhancement, wrapsDownEnhancement} from './wraps';
 
@@ -364,8 +365,10 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
     name: 'Being an enemy',
     members: [
       patrolsEnhancement,
+      turnsAtWallsEnhancement,
       dealsDamageEnhancement,
       chasesEnhancement,
+      fleesEnhancement,
       // …and the two that chase differently: one that gives up and goes back
       // to its beat, and one that ignores the ground entirely.
       prowlsEnhancement,

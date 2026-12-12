@@ -78,6 +78,8 @@ describe('what the shelves hold is for', () => {
       'taken-by-any-pad': 'game',
       'is-a-switch': 'game',
       'is-a-lever': 'game',
+      flees: 'game',
+      'turns-at-walls': 'game',
       'is-a-switched-wall': 'game',
       'works-levers': 'game',
       cameraFollow: 'game',
