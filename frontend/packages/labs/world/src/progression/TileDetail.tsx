@@ -21,6 +21,7 @@ import {STOCK_ACTORS} from '../actors/stock';
 import {STOCK_ANIMATIONS, STOCK_SPRITES} from '../appearance/stock';
 import {FOLDER_MENUS} from '../files/folderMenus';
 import {STOCK_RULES} from '../rules/stock';
+import {useStock} from '../rules/stock/useStock';
 
 import {BlockPreview, blockForRule, type PreviewBlock} from './BlockPreview';
 import {lessonHref} from './lessonRoute';
@@ -60,6 +61,11 @@ export const TileDetail = ({
 }: TileDetailProps) => {
   const properties = levelPropertiesFor(tile.id);
   const instructions = properties?.longInstructions ?? previewMarkdown(tile);
+  // The rules this tile unlocks, loaded so their blocks can be drawn; until
+  // they come the list says them in words.
+  useStock(
+    tile.unlocks.flatMap(unlock => (unlock.kind === 'rule' ? [unlock.id] : [])),
+  );
   const checker = useCheck();
   const checkable = isOpenLesson && checker.canCheck(tile.id);
 

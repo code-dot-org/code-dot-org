@@ -9,6 +9,7 @@ import WorldLayout from './layout/WorldLayout';
 import {PictureKeeper} from './pictures/PictureKeeper';
 import {PlacePicker} from './pictures/PlacePicker';
 import {ProgressionProvider} from './progression/ProgressionProvider';
+import {StockGate} from './rules/stock/StockGate';
 import {WorldRuntimeProvider} from './runtime/WorldRuntimeContext';
 import {LevelKindSchema} from './schema';
 
@@ -28,18 +29,22 @@ registerLevelKindSchema('world', LevelKindSchema);
 const WorldLab = () => (
   <div className={styles.app}>
     <CodebridgeLab config={worldConfig} defaultSources={DEFAULT_PROJECT}>
-      <WorldRuntimeProvider>
-        <WorldBlocklyThemeProvider>
-          {/* Holds what the learner has unlocked, and the one progression
+      {/* Nothing under this reads a project before its stock rules are
+          loaded (`rules/stock/contents`). */}
+      <StockGate>
+        <WorldRuntimeProvider>
+          <WorldBlocklyThemeProvider>
+            {/* Holds what the learner has unlocked, and the one progression
               modal — see specs/PROGRESSION_UI.md. Outside the layout because
               the scene is opened from several places inside it. */}
-          <ProgressionProvider>
-            <WorldLayout />
-          </ProgressionProvider>
-          <PictureKeeper />
-          <PlacePicker />
-        </WorldBlocklyThemeProvider>
-      </WorldRuntimeProvider>
+            <ProgressionProvider>
+              <WorldLayout />
+            </ProgressionProvider>
+            <PictureKeeper />
+            <PlacePicker />
+          </WorldBlocklyThemeProvider>
+        </WorldRuntimeProvider>
+      </StockGate>
     </CodebridgeLab>
   </div>
 );

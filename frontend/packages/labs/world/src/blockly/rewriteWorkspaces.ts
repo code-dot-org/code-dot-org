@@ -11,7 +11,7 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 
 import {isActorData, keyRows, withKeyRows} from '../actors/actorData';
 import {isRuleData, ruleKeyRows, withRuleKeyRows} from '../rules/ruleData';
-import {resolveRuleContents} from '../rules/ruleReference';
+import {isRuleReference, resolveRuleContents} from '../rules/ruleReference';
 
 /**
  * File kinds that hold Blockly workspaces, and so can hold a reference. A scene
@@ -109,15 +109,25 @@ export function rewriteWorkspace(
  * A rewrite that changes nothing returns undefined, the file is not touched,
  * and the reference stays a reference. Nothing else has to decide when to
  * promote one.
+ *
+ * `leaveStock` skips a reference without resolving it, for a rewrite that
+ * cannot change a stock rule: one about an actor, a scene or a screen, none
+ * of which the library's rules name. A project is rewritten that way as it is
+ * built (`referByIds`), before the lab has loaded any rule's contents
+ * (`rules/stock/contents`).
  */
 export function sceneWorkspaces(
   source: MultiFileSource,
   rewrite: (contents: string) => string | undefined,
+  {leaveStock = false}: {leaveStock?: boolean} = {},
 ): MultiFileSource {
   const files = {...source.files};
   let changed = false;
   for (const [id, file] of Object.entries(source.files)) {
     if (!WORKSPACE_FILE.test(file.name)) {
+      continue;
+    }
+    if (leaveStock && isRuleReference(file.contents ?? '')) {
       continue;
     }
     const renamed = rewrite(resolveRuleContents(file.contents));

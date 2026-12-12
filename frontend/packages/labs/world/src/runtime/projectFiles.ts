@@ -57,6 +57,17 @@ export function fileIdAt(
   return Object.keys(source.files).find(id => filePath(source, id) === path);
 }
 
+/**
+ * The paths a project's files are at, with no file read: for a question about
+ * which files there are, of a project that may reference stock rules not yet
+ * loaded (`rules/stock/contents`), as one about to be written may.
+ */
+export function projectPaths(source: MultiFileSource | undefined): string[] {
+  return Object.values(source?.files ?? {}).map(
+    file => `${folderPath(source!, file.folderId)}${file.name}`,
+  );
+}
+
 export function projectFiles(
   source: MultiFileSource | undefined,
 ): Record<string, string> {

@@ -143,6 +143,5 @@ BUILT.
 - Drops when you pass under, and charges when you line up: both want a
   line of sight, which nothing here measures yet.
 - A rule demo for stomping; its rows borrow Health's picture.
-- The stock library outside the bundle (the user's note, 2026-12-12): it
-  is 3.46 MB, and its ceiling was raised from 3.25 MB to 3.6 MB for this
-  plan.
+- The stock library outside the bundle: BUILT since, for rules
+  (STOCK_LOADING.md).

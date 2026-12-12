@@ -10,9 +10,10 @@ import {useEffect, useRef} from 'react';
 
 import {readDrawing} from '../../actors/preview/drawingReader';
 import {LOOK} from '../../actors/stock/look';
+import {useStock} from '../../rules/stock/useStock';
 import {paintDrawing} from '../../runtime/driver/paintDrawing';
 
-import {PREVIEW_KINDS, previewFiles} from './previewFiles';
+import {PREVIEW_KINDS, PREVIEW_RULES, previewFiles} from './previewFiles';
 import styles from './styleEditor.module.css';
 
 export interface ThemePreviewProps {
@@ -25,6 +26,8 @@ const noImages = () => undefined;
 
 export const ThemePreview = ({theme}: ThemePreviewProps) => {
   const holder = useRef<HTMLDivElement>(null);
+  // The rules the controls name, which their drawings may read.
+  const rulesReady = useStock(PREVIEW_RULES);
 
   // What the controls are read AGAINST. A theme that expects a dark page and
   // one that expects a light one both look wrong on the other's, and neither
@@ -70,7 +73,7 @@ export const ThemePreview = ({theme}: ThemePreviewProps) => {
       }
       into.appendChild(canvas);
     }
-  }, [theme]);
+  }, [theme, rulesReady]);
 
   return (
     <div className={styles.preview}>

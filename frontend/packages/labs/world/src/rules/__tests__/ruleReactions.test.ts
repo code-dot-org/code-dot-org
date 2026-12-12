@@ -17,7 +17,7 @@ import {
   setReactionHat,
   withReactionDocument,
 } from '../ruleReactions';
-import {collectRule, inventoryRule} from '../stock';
+import {collectRule, inventoryRule} from '../stock/all';
 
 const PRINT = {type: 'world_print'};
 

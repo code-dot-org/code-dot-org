@@ -139,11 +139,10 @@ describe('what the references stand for', () => {
   it('has a library that no longer sets a ceiling on a project', () => {
     // 48 rules. This used to be "the reason the ceiling rises every time a
     // rule is added", because a project copied from it. It does not any more:
-    // what a project holds is one line per rule, so the shelf can grow without
-    // a project growing with it. The number is kept because it is still what
-    // the BUNDLE carries, and because a count nobody updates is a count
-    // nobody reads — Gestures and Screens both landed without it moving, and
-    // Screens went when screens were built in (specs/SCREEN_STACK_PLAN.md).
+    // what a project holds is one line per rule. And the bundle no longer
+    // carries their contents either: each is loaded when a project wants it
+    // (specs/STOCK_LOADING.md). The number is kept as what the whole shelf
+    // weighs, since a count nobody updates is a count nobody reads.
     const shelf = STOCK_RULES.map(rule => bytes(rule.contents));
 
     expect(shelf).toHaveLength(48);

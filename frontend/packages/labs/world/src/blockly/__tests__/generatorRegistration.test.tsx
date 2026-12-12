@@ -26,7 +26,7 @@ import {describe, expect, it} from 'vitest';
 
 import {BlocklyProvider} from '@code-dot-org/blockly';
 
-import {expiresRule} from '../../rules/stock';
+import {expiresRule} from '../../rules/stock/all';
 import BlocklyGenerator, {
   type BlocklyGeneratorHandle,
 } from '../BlocklyGenerator';

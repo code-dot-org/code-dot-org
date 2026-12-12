@@ -14,13 +14,14 @@
 import {useEffect, useRef} from 'react';
 
 import {STOCK_SPRITES} from '../../appearance/stock';
+import {useStock} from '../../rules/stock/useStock';
 import {paintDrawing} from '../../runtime/driver/paintDrawing';
 import {ACTOR_DEMO_SIZE} from '../demos';
 import {actorAnimations, actorSprites} from '../importStockActor';
 import type {StockActor} from '../stock';
 
 import styles from './actorPreview.module.css';
-import {previewDrawing} from './previewDrawing';
+import {previewDrawing, stockRuleIdsFor} from './previewDrawing';
 
 /**
  * The box every preview is drawn in, in CSS pixels.
@@ -56,6 +57,8 @@ const actorStrip = (
 
 export const ActorPreview = ({actor}: {actor: StockActor}) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // The rules it names, which its drawing may read; drawn again once loaded.
+  const rulesReady = useStock(stockRuleIdsFor(actor));
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -136,7 +139,7 @@ export const ActorPreview = ({actor}: {actor: StockActor}) => {
     return () => {
       canceled = true;
     };
-  }, [actor]);
+  }, [actor, rulesReady]);
 
   return (
     <canvas

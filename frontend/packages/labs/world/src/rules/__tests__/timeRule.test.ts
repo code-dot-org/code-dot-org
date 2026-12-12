@@ -11,7 +11,8 @@ import {describe, expect, it} from 'vitest';
 
 import {parseRuleMeta} from '../../blockly/ruleMeta';
 import type {RuleData} from '../ruleData';
-import {stockRule, timeRule} from '../stock';
+import {stockRule} from '../stock';
+import {timeRule} from '../stock/all';
 
 const meta = parseRuleMeta('rules/time', timeRule)!;
 

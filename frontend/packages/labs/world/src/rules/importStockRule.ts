@@ -15,8 +15,9 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 import {parseRuleMeta} from '../blockly/ruleMeta';
 import {newFileId} from '../runtime/fileIds';
 
-import {resolveRuleContents, ruleFileContents} from './ruleReference';
-import {stockRuleByName, type StockRule} from './stock';
+import {referencedRuleName, ruleFileContents} from './ruleReference';
+import {stockRule, stockRuleByName, type StockRule} from './stock';
+import {STOCK_LISTING} from './stock/listing';
 
 /** Where rules live, by the lab's directory convention (GLOSSARY.md). */
 const RULES_FOLDER = 'rules';
@@ -115,6 +116,14 @@ function alreadyImported(source: MultiFileSource, modulePath: string): boolean {
  * itself, not by which file it happens to ship in.
  */
 export function stockDependencies(rule: StockRule): StockRule[] {
+  // From the listing where it knows the rule, since a shelf rule's contents
+  // may not be loaded yet and importing one writes only a reference.
+  const listed = STOCK_LISTING[rule.id];
+  if (listed && stockRule(rule.id) === rule) {
+    return listed.requires
+      .map(id => stockRule(id))
+      .filter((dep): dep is StockRule => dep !== undefined);
+  }
   const meta = parseRuleMeta(`${RULES_FOLDER}/${rule.id}`, rule.contents);
   return (meta?.requires ?? [])
     .map(dep => stockRuleByName(dep))
@@ -128,9 +137,13 @@ function importedName(
 ): string | undefined {
   const stem = modulePath.slice(`${RULES_FOLDER}/`.length);
   const file = Object.values(source.files).find(f => f.name === `${stem}.rule`);
-  return file
-    ? parseRuleMeta(modulePath, resolveRuleContents(file.contents))?.name
-    : undefined;
+  if (!file) {
+    return undefined;
+  }
+  return (
+    referencedRuleName(file.contents ?? '') ??
+    parseRuleMeta(modulePath, file.contents ?? '')?.name
+  );
 }
 
 /** Write one rule's file into `rules/`, under `stem`. */

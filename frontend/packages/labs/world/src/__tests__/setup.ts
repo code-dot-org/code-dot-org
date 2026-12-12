@@ -9,10 +9,18 @@ import '@testing-library/jest-dom/vitest';
 import {expect} from 'vitest';
 import * as axeMatchers from 'vitest-axe/matchers';
 
+import {loadAllStock} from '../rules/stock/contents';
+
 // `toHaveNoViolations`, for the accessibility tests (src/progression). Global
 // because vitest applies one setup to the run; inert for every test that does
 // not call it.
 expect.extend(axeMatchers);
+
+// Every stock rule's contents, loaded before any test runs. The lab loads a
+// rule when a project wants it (`rules/stock/contents`), which a test of
+// anything downstream would otherwise have to arrange for itself; what loads
+// them, and when, has tests of its own.
+await loadAllStock();
 
 /**
  * jsdom shims for React Flow.

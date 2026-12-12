@@ -8,7 +8,7 @@
 
 import {describe, expect, it} from 'vitest';
 
-import {cameraFollowRule} from '../../rules/stock';
+import {cameraFollowRule} from '../../rules/stock/all';
 import {buildDomainPalette, DOMAIN_BLOCKS} from '../domainBlocks';
 import {parseRuleMeta} from '../ruleMeta';
 

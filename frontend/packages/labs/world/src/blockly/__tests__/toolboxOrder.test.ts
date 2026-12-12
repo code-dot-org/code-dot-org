@@ -23,7 +23,7 @@ import {healthBarActor} from '../../actors/stock/healthBar';
 import {referByIds} from '../../files/referByIds';
 import {WORLD_SCENARIOS} from '../../fixtures/scenarios';
 import {SOKOBAN} from '../../fixtures/sokoban';
-import {mouseRule} from '../../rules/stock';
+import {mouseRule} from '../../rules/stock/all';
 import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {buildDomainPalette, DOMAIN_TOOLBOX, pathSlug} from '../domainBlocks';

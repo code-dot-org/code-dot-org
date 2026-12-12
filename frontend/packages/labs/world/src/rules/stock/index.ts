@@ -12,54 +12,7 @@
 
 import type {OfferedTo} from '../../actors/actorPurpose';
 
-import {arrowsRule} from './arrows';
-import {boundsRule} from './bounds';
-import {cameraRule} from './camera';
-import {cameraConfinedRule} from './cameraConfined';
-import {cameraDeadzoneRule} from './cameraDeadzone';
-import {cameraEaseRule} from './cameraEase';
-import {cameraFollowRule} from './cameraFollow';
-import {carryRule} from './carry';
-import {climbRule} from './climb';
-import {collectRule} from './collect';
-import {collisionsRule} from './collisions';
-import {conversationRule} from './conversation';
-import {diggingRule} from './digging';
-import {dragRule} from './drag';
-import {driveRule} from './drive';
-import {expiresRule} from './expires';
-import {flappingRule} from './flapping';
-import {gesturesRule} from './gestures';
-import {goalsRule} from './goals';
-import {gravityRule} from './gravity';
-import {gridRule} from './grid';
-import {healthRule} from './health';
-import {historyRule} from './history';
-import {inputRule} from './input';
-import {inventoryRule} from './inventory';
-import {jetpackRule} from './jetpack';
-import {jumpRule} from './jump';
-import {kartRule} from './kart';
-import {motionRule} from './motion';
-import {mouseRule} from './mouse';
-import {pathRule} from './path';
-import {patrolRule} from './patrol';
-import {prowlingRule} from './prowling';
-import {scoreRule} from './score';
-import {solidRule} from './solid';
-import {spawnerRule} from './spawner';
-import {speechRule} from './speech';
-import {steeringRule} from './steering';
-import {surfacesRule} from './surfaces';
-import {switchesRule} from './switches';
-import {tabNavigationRule} from './tabNavigation';
-import {teleportRule} from './teleport';
-import {timeRule} from './time';
-import {turningRule} from './turning';
-import {turnMovesRule} from './turnMoves';
-import {turnsRule} from './turns';
-import {wrapRule} from './wrap';
-import {zapsRule} from './zaps';
+import {stockContents} from './contents';
 
 /** One entry in the library. */
 export interface StockRule {
@@ -104,7 +57,10 @@ export interface StockRule {
    * which decides what the rule shelf offers where (specs/PURPOSE_PLAN.md).
    */
   for: OfferedTo;
-  /** The `.rule` workspace JSON, copied verbatim on import. */
+  /**
+   * The `.rule` workspace JSON. A shelf rule's is loaded when wanted, and
+   * reading it before then throws (`STOCK_RULES`).
+   */
   contents: string;
 }
 
@@ -112,7 +68,7 @@ export interface StockRule {
  * The library: the mechanics that used to be engine code, in the order a project
  * is likely to want them.
  */
-export const STOCK_RULES: readonly StockRule[] = [
+const SHELF: ReadonlyArray<Omit<StockRule, 'contents'>> = [
   {
     id: 'motion',
     name: 'Physics',
@@ -121,7 +77,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Gives actors a speed, moves them by it every frame, and lets a force change it.',
     provides: ['Can Move'],
-    contents: motionRule,
   },
   {
     id: 'collisions',
@@ -131,7 +86,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Works out which actors are touching which, once a tick, and writes each one down. Says nothing about what to do about it.',
     provides: ['Can Collide', 'Stomps', 'Can Be Stomped'],
-    contents: collisionsRule,
   },
   {
     id: 'solid',
@@ -141,7 +95,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Stops moving actors passing through solid ones, pushing them out at the face they entered.',
     provides: ['Solid'],
-    contents: solidRule,
   },
   {
     id: 'collect',
@@ -151,7 +104,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Lets an actor pick up the things it walks into, and says which kinds can be picked up. It keeps what each collector has taken, so a game can ask how many of a kind somebody holds, and raises an event on both sides of the moment.',
     provides: ['Collects', 'Can Be Collected'],
-    contents: collectRule,
   },
   {
     id: 'inventory',
@@ -161,7 +113,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'A bag: what an actor is holding, and the way to spend one of a kind. Collection keeps a record of everything picked up, which only grows; this is the half that can go down, for a key that is gone once the door is open.',
     provides: ['Carries', 'Can Be Carried'],
-    contents: inventoryRule,
   },
   {
     id: 'health',
@@ -171,7 +122,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Lets actors be damaged and run out. One ability says what can be damaged and the other says what damages it, so a spike, an energy ball and a patrolling crawler are dangerous without knowing who to. Contact damage is spaced by a mercy time, and running out raises an event rather than removing anything — what running out means is the game\u2019s to say.',
     provides: ['Has Health', 'Deals Damage'],
-    contents: healthRule,
   },
   {
     id: 'steering',
@@ -181,7 +131,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Lets an actor go after another one, or run from it. A chaser walks toward what it is told to chase and stops when it is close enough; a fleer runs only when the thing it avoids is too near. It sets velocity, so walls still stop it and gravity still owns the vertical when you say so \u2014 and it brings the \u201cdistance from \u2039a\u203a to \u2039b\u203a\u201d block, which is what \u201cthe nearest enemy\u201d is asked with.',
     provides: ['Chases', 'Flees', 'Wanders', 'Goes Home'],
-    contents: steeringRule,
   },
   {
     id: 'path',
@@ -191,7 +140,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Works out the next step toward something, around whatever solid is in between \u2014 which is what Steering cannot do: going toward a thing walks into the wall in front of it. It floods outward from the goal a square at a time and hands back the square to walk to, on a beat rather than every frame. What a square IS is a setting, so a tiled room and a room of scattered crates search the same way.',
     provides: ['Finds a Way'],
-    contents: pathRule,
   },
   {
     id: 'patrol',
@@ -201,7 +149,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Walks an actor out and back on a beat of its own, across or down or both. What an enemy does when the player is not there, and what a moving platform does always.',
     provides: ['Patrols Across', 'Patrols Down'],
-    contents: patrolRule,
   },
   {
     id: 'carry',
@@ -211,7 +158,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Moves whatever is standing on an actor along with it, however that actor is being moved \u2014 a lift, a raft, a platform on a track. Two abilities: what carries, and what rides.',
     provides: ['Carries', 'Rides'],
-    contents: carryRule,
   },
   {
     id: 'time',
@@ -221,7 +167,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Lets things happen every so often, and lets things be done only every so often. A timer belongs to an actor and raises an event on its own beat \u2014 a spawner, a blinking lamp, a bomb \u2014 and each one starts, stops and restarts on its own. A cooldown is the same idea with the sides swapped: ask whether it is ready, and start the wait when it is used. And an actor can ask to be told as each frame ends, with how long it lasted.',
     provides: ['Has a Timer', 'Has a Cooldown', 'Hears Each Frame'],
-    contents: timeRule,
   },
   {
     id: 'spawner',
@@ -231,7 +176,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Sends something on a beat that closes as the game goes on \u2014 which is what makes a wave a wave rather than a metronome. It says WHEN and how many, and never what: the handler for "sends something" places whatever the wave is made of. Set how many to send to stop after a number of them, and closer each time to under one to make each gap shorter than the last.',
     provides: ['Sends Things'],
-    contents: spawnerRule,
   },
   {
     id: 'conversation',
@@ -241,7 +185,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Keeps a place in a script and moves through it. It raises an event each time it moves, so the project decides what each line is — a portrait, a sound, a question — and `go to line` is how a choice sends the talk somewhere else.',
     provides: ['Has a Conversation'],
-    contents: conversationRule,
   },
   {
     id: 'speech',
@@ -251,7 +194,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Holds the words an actor is saying and how long for. "make \u2026 say" starts it, and the rule raises "starts saying" and "stops saying" \u2014 it draws nothing, so a bubble or a caption is whatever answers those. The Speech Bubble enhancement answers them with a bubble over the actor.',
     provides: ['Speaks'],
-    contents: speechRule,
   },
   {
     id: 'score',
@@ -261,7 +203,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'A score the whole world shares, and an event the moment it reaches the target. Says when the game is won; what winning looks like is the project\u2019s to write.',
     provides: ['Watches the Score'],
-    contents: scoreRule,
   },
   {
     id: 'goals',
@@ -271,7 +212,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Won, lost, and the way back to neither \u2014 the two moments every game has, in one place that guards them. The first ending is the one that counts; what winning LOOKS like is still the project\u2019s.',
     provides: ['Watches the Ending'],
-    contents: goalsRule,
   },
   {
     id: 'input',
@@ -285,7 +225,6 @@ export const STOCK_RULES: readonly StockRule[] = [
       'Uses the Action Key',
       'Uses the Jump Key',
     ],
-    contents: inputRule,
   },
   {
     id: 'mouse',
@@ -295,7 +234,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Raises an event when a mouse button goes down or comes up, on the same terms as the keyboard rule, and tells an actor when a press landed on it. Where the pointer is is not an event — it is the “mouse position” block, which answers at any moment.',
     provides: ['Takes Mouse Input', 'Can Be Clicked'],
-    contents: mouseRule,
   },
   {
     id: 'gestures',
@@ -305,7 +243,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'What a press, a movement and a release add up to: a drag, a swipe, a hold. A gesture belongs to what the press began on, so a thing stays yours to drag once the finger has left it. How far and how fast before a press counts as one of these are numbers you can change.',
     provides: ['Takes Gestures'],
-    contents: gesturesRule,
   },
   {
     id: 'tabNavigation',
@@ -315,7 +252,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'One actor at a time holds the keyboard. Tab moves the focus to the next control and Escape drops it, which is also what hands Tab back to the page. An actor can take the focus when it is clicked — or say it never does, for a control that is only ever pointed at.',
     provides: ['Can Be Focused'],
-    contents: tabNavigationRule,
   },
   {
     id: 'arrows',
@@ -325,7 +261,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Moves an actor while the arrow keys are held, at a speed the actor carries. Across and down are separate abilities: a platformer takes one, a top-down game takes both.',
     provides: ['Moves Across', 'Moves Down'],
-    contents: arrowsRule,
   },
   {
     id: 'grid',
@@ -335,7 +270,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Moves an actor one whole square at a time instead of by a speed, refusing a step it cannot finish. Walls block a step and crates are pushed by one, which is the whole of a board game.',
     provides: ['Steps on the Grid', 'Fills a Tile', 'Can Be Pushed'],
-    contents: gridRule,
   },
   {
     id: 'history',
@@ -345,7 +279,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Writes down where everything is when the project says a move is happening, and puts it all back when the project says to undo one. Eight moves deep, and it remembers places rather than everything.',
     provides: ['Remembers Where It Was'],
-    contents: historyRule,
   },
   {
     id: 'turns',
@@ -355,7 +288,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'A clock only the player can wind: the project says when a turn has happened, and everything that takes turns is told to act. A number on each actor says how often \u2014 every turn, every other one, never.',
     provides: ['Takes a Turn'],
-    contents: turnsRule,
   },
   {
     id: 'turnMoves',
@@ -369,7 +301,6 @@ export const STOCK_RULES: readonly StockRule[] = [
       'Wanders on the Grid',
       'Walks a Beat on the Grid',
     ],
-    contents: turnMovesRule,
   },
   {
     id: 'gravity',
@@ -379,7 +310,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Pulls actors downward, lands them on solid ground, and tells them when they start and stop falling. Landing is about DIRECTION \u2014 a faller has to be coming down onto a thing to rest on it \u2014 so a ledge that only acts as ground is one you jump up through, and a ledge that is also Solid is one you cannot.',
     provides: ['Affected by Gravity', 'Acts as Ground'],
-    contents: gravityRule,
   },
   {
     id: 'jump',
@@ -389,7 +319,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Pushes an actor away from the ground when it asks, and only when it has a jump left. Carries a jump height, a moment of grace after walking off a ledge, and a count for double jumps.',
     provides: ['Jumps', 'Jumps on the Jump Key', 'Hops'],
-    contents: jumpRule,
   },
   {
     id: 'jetpack',
@@ -399,7 +328,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Thrust for as long as a key is held, against gravity, out of a tank that empties. Carries the push, a top climbing speed, the fuel and how fast it burns — and says when the flying starts, stops, or runs dry.',
     provides: ['Flies with a Jetpack'],
-    contents: jetpackRule,
   },
   {
     id: 'climb',
@@ -409,7 +337,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'A ladder to go up, and — the part a one-way platform cannot do on its own — to go back down through. Says what a ladder is, what climbs one, and offers a control scheme for the arrow keys that a climber need not take.',
     provides: ['Can Be Climbed', 'Climbs'],
-    contents: climbRule,
   },
   {
     id: 'surfaces',
@@ -419,7 +346,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Three kinds of floor that do something to whoever stands on them: a belt that carries you along, ice you cannot stop or turn on, and sludge that drags. A tile takes one; a walker takes one trait and meets all three.',
     provides: ['Conveys', 'Slippery', 'Slows', 'Stands on Surfaces'],
-    contents: surfacesRule,
   },
   {
     id: 'turning',
@@ -429,7 +355,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Goes the way it is facing and turns when it stops getting anywhere. One number decides what kind of enemy it is: a hundred and eighty is a ball rolling back and forth, ninety is a rocket taking the next turning.',
     provides: ['Turns When It Hits Something', 'Turns at Ledges'],
-    contents: turningRule,
   },
   {
     id: 'prowling',
@@ -439,7 +364,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'An enemy that goes the way it is going and reconsiders only where reconsidering is possible — when it lands, when it reaches a ladder, when a climb ends. It takes ladders using the same trait a player does.',
     provides: ['Prowls'],
-    contents: prowlingRule,
   },
   {
     id: 'flapping',
@@ -449,7 +373,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'An enemy that flies in two phases: a few short flutters, each upward and a little towards you, and then a long straight glide aimed at where you were when it began. The glide commits, so walking under it is the way past.',
     provides: ['Flaps and Glides'],
-    contents: flappingRule,
   },
   {
     id: 'teleport',
@@ -463,7 +386,6 @@ export const STOCK_RULES: readonly StockRule[] = [
       'Uses Teleport Pads',
       'Uses Pads on the Action Key',
     ],
-    contents: teleportRule,
   },
   {
     id: 'switches',
@@ -473,7 +395,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Pads on the floor that flip every wall painted the same color — each wall from wherever it was, so a switch swaps a corridor rather than opening one. Anything that moves can press one.',
     provides: ['Is a Switch', 'Is a Switched Wall', 'Flips Switches'],
-    contents: switchesRule,
   },
   {
     id: 'digging',
@@ -483,7 +404,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'A hole you make in the ground where you point, and one that fills itself back in on whoever is standing in it. The block owns how long it lasts, so two kinds of floor can close at two speeds.',
     provides: ['Can Be Dug', 'Digs'],
-    contents: diggingRule,
   },
   {
     id: 'drive',
@@ -493,7 +413,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Left and right TURN an actor, up thrusts the way it faces, and letting go leaves it coasting. The other reading of the arrow keys — elect this or "Moves with Arrow Keys", not both.',
     provides: ['Driven by Arrow Keys'],
-    contents: driveRule,
   },
   {
     id: 'drag',
@@ -503,7 +422,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Bleeds off an actor\u2019s speed while nothing is pushing it, so it coasts to a stop instead of drifting forever. Elect it beside anything that moves \u2014 it is what makes a car a car rather than a spaceship, and it gives a top speed for free.',
     provides: ['Slows Down'],
-    contents: dragRule,
   },
   {
     id: 'kart',
@@ -513,7 +431,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'The arrow keys as an arcade kart racer reads them: up to a top speed, steering that needs speed, a slide that grip pulls straight, and a drift on space that charges a boost.',
     provides: ['Drives Like a Kart'],
-    contents: kartRule,
   },
   {
     id: 'zaps',
@@ -523,7 +440,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Limits how often an actor may zap and raises "zaps" when one happens \u2014 your handler decides what a zap SENDS, so it can be an energy ball or anything else. Pair "make \u2026 zap" on a key press with a "zaps" handler.',
     provides: ['Zaps'],
-    contents: zapsRule,
   },
   {
     id: 'expires',
@@ -533,7 +449,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Takes an actor out of the world once it is older than its lifetime \u2014 the other half of spawning. Without it, bullets and sparks pile up forever and the game slowly grinds down.',
     provides: ['Expires'],
-    contents: expiresRule,
   },
   {
     id: 'bounds',
@@ -543,7 +458,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Stops an actor at the edge of the scene instead of letting it leave \u2014 the whole actor, not its middle. Two abilities, so a paddle can stay across without hovering, and a platformer can stay down without sticking to the sides.',
     provides: ['Stays Across', 'Stays Down'],
-    contents: boundsRule,
   },
   {
     id: 'wrap',
@@ -553,7 +467,6 @@ export const STOCK_RULES: readonly StockRule[] = [
     description:
       'Brings an actor back on the opposite side of the scene when it walks off an edge. Two abilities, so you can wrap across, down, or both.',
     provides: ['Wraps Across', 'Wraps Down'],
-    contents: wrapRule,
   },
   {
     id: 'camera',
@@ -564,7 +477,6 @@ export const STOCK_RULES: readonly StockRule[] = [
       'Gives a camera somewhere it wants to look, and moves it there at the end of each frame. On its own it holds the view still; other camera rules decide where to look.',
     provides: ['Aimed'],
     subject: 'camera',
-    contents: cameraRule,
   },
   {
     id: 'cameraFollow',
@@ -575,7 +487,6 @@ export const STOCK_RULES: readonly StockRule[] = [
       'Points a camera at an actor, so the view keeps up as it moves. Needs Camera, which is what actually moves the view.',
     provides: ['Follows'],
     subject: 'camera',
-    contents: cameraFollowRule,
   },
   {
     id: 'cameraEase',
@@ -586,7 +497,6 @@ export const STOCK_RULES: readonly StockRule[] = [
       'Lets a camera catch up to what it is aiming at over a few frames instead of snapping to it. Needs Camera.',
     provides: ['Eases'],
     subject: 'camera',
-    contents: cameraEaseRule,
   },
   {
     id: 'cameraDeadzone',
@@ -597,7 +507,6 @@ export const STOCK_RULES: readonly StockRule[] = [
       'Holds a camera still while what it follows moves about inside a box, so the view only travels when the player really goes somewhere. Needs Camera.',
     provides: ['Has a Deadzone'],
     subject: 'camera',
-    contents: cameraDeadzoneRule,
   },
   {
     id: 'cameraConfined',
@@ -608,9 +517,33 @@ export const STOCK_RULES: readonly StockRule[] = [
       'Stops a camera at the edge of the scene, so the view never shows past the level. Needs Camera.',
     provides: ['Confined to the Scene'],
     subject: 'camera',
-    contents: cameraConfinedRule,
   },
 ];
+
+/**
+ * The shelf, each rule's `contents` read from what has been loaded
+ * (`contents`). Asking for one that has not been is a mistake in the asker,
+ * who was to load it first, and says so rather than answering nothing: an
+ * empty rule fails three layers from here, as `ruleReference` records.
+ *
+ * Not enumerable, so that a shelf entry copied or written out whole is its
+ * words and not three megabytes, or an error.
+ */
+export const STOCK_RULES: readonly StockRule[] = SHELF.map(
+  entry =>
+    Object.defineProperty({...entry}, 'contents', {
+      get() {
+        const contents = stockContents(entry.id);
+        if (contents === undefined) {
+          throw new Error(
+            `The stock rule "${entry.id}" was read before it was loaded. ` +
+              'Load it first (`loadStock`).',
+          );
+        }
+        return contents;
+      },
+    }) as StockRule,
+);
 
 /** Look one up by its file stem. */
 export function stockRule(id: string): StockRule | undefined {
@@ -622,54 +555,3 @@ export function stockRule(id: string): StockRule | undefined {
 export function stockRuleByName(name: string): StockRule | undefined {
   return STOCK_RULES.find(rule => rule.name === name);
 }
-
-export {
-  arrowsRule,
-  gesturesRule,
-  climbRule,
-  surfacesRule,
-  turningRule,
-  diggingRule,
-  switchesRule,
-  tabNavigationRule,
-  teleportRule,
-  flappingRule,
-  prowlingRule,
-  mouseRule,
-  boundsRule,
-  collectRule,
-  healthRule,
-  pathRule,
-  steeringRule,
-  timeRule,
-  spawnerRule,
-  dragRule,
-  driveRule,
-  kartRule,
-  expiresRule,
-  zapsRule,
-  solidRule,
-  wrapRule,
-  collisionsRule,
-  gravityRule,
-  inputRule,
-  motionRule,
-  cameraRule,
-  cameraFollowRule,
-  cameraEaseRule,
-  cameraConfinedRule,
-  cameraDeadzoneRule,
-  jumpRule,
-  jetpackRule,
-  scoreRule,
-  patrolRule,
-  carryRule,
-  goalsRule,
-  historyRule,
-  turnMovesRule,
-  turnsRule,
-  gridRule,
-  conversationRule,
-  speechRule,
-  inventoryRule,
-};

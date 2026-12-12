@@ -31,6 +31,8 @@
 // promotion step to get wrong, and no state in which a file is half of each.
 
 import {stockRule, type StockRule} from './stock';
+import {stockContents} from './stock/contents';
+import {STOCK_LISTING} from './stock/listing';
 
 /** What a `.rule` file holds when it is still the library's. */
 export interface RuleReference {
@@ -79,18 +81,14 @@ function hash(text: string): string {
   return (value >>> 0).toString(16).padStart(8, '0');
 }
 
-/** Hashes are asked for repeatedly and the shelf does not change at runtime. */
-const hashes = new Map<string, string>();
-
-/** The version a stock rule is at now. */
+/**
+ * The version a stock rule is at now: the hash the build wrote beside it
+ * (`stock/listing`), so that a reference is written without the rule's
+ * contents, which may not be loaded. A rule the listing does not know is
+ * hashed here, from the contents it was handed with.
+ */
 export function stockVersion(rule: StockRule): string {
-  const known = hashes.get(rule.id);
-  if (known !== undefined) {
-    return known;
-  }
-  const made = hash(rule.contents);
-  hashes.set(rule.id, made);
-  return made;
+  return STOCK_LISTING[rule.id]?.version ?? hash(rule.contents);
 }
 
 /** What to write into `rules/<id>.rule` when a rule is imported unedited. */
@@ -162,7 +160,47 @@ export function resolveRuleContents(contents: string): string {
   if (!reference) {
     return contents;
   }
-  return stockRule(reference.stock)?.contents ?? '';
+  if (!stockRule(reference.stock)) {
+    return '';
+  }
+  // Loaded before the project reached anything that reads it
+  // (`stock/contents`). One that was not is said, since an empty rule is a
+  // failure nobody is told about; and nothing is still what it resolves to,
+  // since this runs over a whole project in a render and must not take it down.
+  const held = stockContents(reference.stock);
+  if (held === undefined) {
+    console.error(
+      `The stock rule "${reference.stock}" was resolved before it was loaded.`,
+    );
+  }
+  return held ?? '';
+}
+
+/**
+ * The name a `.rule` file's rule declares, when the file is a reference:
+ * from the listing, so that naming a file, and finding an imported rule by
+ * its name, need no rule's contents. Nothing for a file that is not one;
+ * that one's name is in it.
+ */
+export function referencedRuleName(contents: string): string | undefined {
+  const reference = parseRuleReference(contents);
+  return reference && stockRule(reference.stock)
+    ? STOCK_LISTING[reference.stock]?.name
+    : undefined;
+}
+
+/** The stock rules a project's files reference, by id. */
+export function stockReferencedIn(
+  files: Iterable<{contents?: string | null}>,
+): string[] {
+  const ids: string[] = [];
+  for (const file of files) {
+    const reference = parseRuleReference(file.contents ?? '');
+    if (reference) {
+      ids.push(reference.stock);
+    }
+  }
+  return ids;
 }
 
 /**

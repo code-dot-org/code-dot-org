@@ -91,34 +91,38 @@ export function renameReferences(
 ): MultiFileSource {
   const fromSlug = pathSlug(from);
   const toSlug = pathSlug(to);
-  const rewritten = sceneWorkspaces(source, contents =>
-    rewriteWorkspace(contents, {
-      type(type) {
-        if (!types) {
-          return type;
-        }
-        const parts = MEMBER_TYPE.exec(type);
-        return parts && parts[2] === fromSlug
-          ? `${parts[1]}_${toSlug}_${parts[3]}`
-          : type;
-      },
-      fields(fields, blockType) {
-        if (blockType && SAYS_WORDS.has(blockType)) {
-          return;
-        }
-        for (const [name, value] of Object.entries(fields)) {
-          if (value === from) {
-            fields[name] = to;
-          } else if (
-            typeof value === 'string' &&
-            value.startsWith(`${from}#`)
-          ) {
-            // A cell of a spritesheet: `coinSpin.png#3`.
-            fields[name] = `${to}#${value.slice(from.length + 1)}`;
+  const rewritten = sceneWorkspaces(
+    source,
+    contents =>
+      rewriteWorkspace(contents, {
+        type(type) {
+          if (!types) {
+            return type;
           }
-        }
-      },
-    }),
+          const parts = MEMBER_TYPE.exec(type);
+          return parts && parts[2] === fromSlug
+            ? `${parts[1]}_${toSlug}_${parts[3]}`
+            : type;
+        },
+        fields(fields, blockType) {
+          if (blockType && SAYS_WORDS.has(blockType)) {
+            return;
+          }
+          for (const [name, value] of Object.entries(fields)) {
+            if (value === from) {
+              fields[name] = to;
+            } else if (
+              typeof value === 'string' &&
+              value.startsWith(`${from}#`)
+            ) {
+              // A cell of a spritesheet: `coinSpin.png#3`.
+              fields[name] = `${to}#${value.slice(from.length + 1)}`;
+            }
+          }
+        },
+      }),
+    // A stock rule names other rules, and nothing else of a project's.
+    {leaveStock: !from.startsWith('rules/')},
   );
   return renameInScenes(rewritten, from, to);
 }

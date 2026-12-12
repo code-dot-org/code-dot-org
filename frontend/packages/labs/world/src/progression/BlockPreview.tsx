@@ -26,6 +26,7 @@ import {buildDomainPalette} from '../blockly/domainBlocks';
 import {parseRuleMeta, type RuleMeta} from '../blockly/ruleMeta';
 import {ruleSlug} from '../blockly/ruleRegistry';
 import {STOCK_RULES} from '../rules/stock';
+import {stockContents, stockLoadedCount} from '../rules/stock/contents';
 
 import styles from './progressionDialog.module.css';
 
@@ -44,20 +45,32 @@ export interface PreviewBlock {
 }
 
 let cached: {
+  /** How many stock rules were loaded when this was built. */
+  from: number;
   blocks: ReturnType<typeof buildDomainPalette>['blocks'];
   byRule: Map<string, string[]>;
 } | null = null;
 
+/**
+ * The blocks of the stock rules that are LOADED (`rules/stock/contents`),
+ * built again when more arrive. Whoever draws a rule's block loads the rule
+ * first (`useStock`); until it comes there is no block to draw, and the
+ * words stand in for it.
+ */
 const library = () => {
-  if (cached) {
+  if (cached && cached.from === stockLoadedCount()) {
     return cached;
   }
-  const parsed = STOCK_RULES.map(rule => ({
-    id: rule.id,
-    meta: parseRuleMeta(`rules/${rule.id}`, rule.contents),
-  })).filter(
-    (one): one is {id: string; meta: RuleMeta} => one.meta !== undefined,
-  );
+  const parsed = STOCK_RULES.filter(
+    rule => stockContents(rule.id) !== undefined,
+  )
+    .map(rule => ({
+      id: rule.id,
+      meta: parseRuleMeta(`rules/${rule.id}`, rule.contents),
+    }))
+    .filter(
+      (one): one is {id: string; meta: RuleMeta} => one.meta !== undefined,
+    );
   const {blocks} = buildDomainPalette(
     parsed.map(one => one.meta),
     {allRuleModules: true},
@@ -75,7 +88,7 @@ const library = () => {
         .filter(type => type.includes(`_${slug}_`)),
     );
   }
-  cached = {blocks, byRule};
+  cached = {from: stockLoadedCount(), blocks, byRule};
   return cached;
 };
 

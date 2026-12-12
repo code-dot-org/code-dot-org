@@ -23,7 +23,8 @@
 // Health rule's own defaults, which is the bar a learner will see the moment
 // they point it at something.
 
-import {STOCK_RULES} from '../../rules/stock';
+import {STOCK_RULES, stockRuleByName} from '../../rules/stock';
+import {stockContents, stockLoadedCount} from '../../rules/stock/contents';
 import {STOCK_ACTORS, type StockActor} from '../stock';
 
 import {readDrawing, type ReadDrawing} from './drawingReader';
@@ -31,20 +32,35 @@ import {readDrawing, type ReadDrawing} from './drawingReader';
 /** The drawing a preview paints. */
 export type PreviewDrawing = ReadDrawing;
 
-/** The shelf as a project's files, built once: nine actors ask the same. */
-let shelf: Record<string, string> | undefined;
+/**
+ * The shelf as a project's files, built once for the rules that are loaded:
+ * nine actors ask the same. A preview loads the rules its actor needs first
+ * (`stockRuleIdsFor`, `useStock`), and is drawn again when they come.
+ */
+let shelf: {from: number; files: Record<string, string>} | undefined;
 const shelfFiles = (): Record<string, string> => {
-  if (!shelf) {
-    shelf = {};
+  if (!shelf || shelf.from !== stockLoadedCount()) {
+    const files: Record<string, string> = {};
     for (const actor of STOCK_ACTORS) {
-      shelf[`actors/${actor.id}.actor`] = actor.contents;
+      files[`actors/${actor.id}.actor`] = actor.contents;
     }
     for (const rule of STOCK_RULES) {
-      shelf[`rules/${rule.id}.rule`] = rule.contents;
+      const contents = stockContents(rule.id);
+      if (contents !== undefined) {
+        files[`rules/${rule.id}.rule`] = contents;
+      }
     }
+    shelf = {from: stockLoadedCount(), files};
   }
-  return shelf;
+  return shelf.files;
 };
+
+/** The stock rules an actor names, by id: what a preview of it must load. */
+export const stockRuleIdsFor = (actor: StockActor): string[] =>
+  actor.requires.flatMap(name => {
+    const rule = stockRuleByName(name);
+    return rule ? [rule.id] : [];
+  });
 
 /**
  * The drawing a stock actor declares, as commands — or nothing for an actor

@@ -14,7 +14,7 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
-import {projectFiles} from '../../runtime/projectFiles';
+import {projectPaths} from '../../runtime/projectFiles';
 
 import type {Enhancement, EnhanceTarget} from './enhancements';
 
@@ -23,7 +23,7 @@ const RULE_PATH = /^rules\/(.+)\.rule$/;
 /** The stock rule ids a project holds, by the file each one lands in. */
 const ruleIdsIn = (source: MultiFileSource): Set<string> => {
   const found = new Set<string>();
-  for (const path of Object.keys(projectFiles(source))) {
+  for (const path of projectPaths(source)) {
     const matched = RULE_PATH.exec(path);
     if (matched) {
       found.add(matched[1]);

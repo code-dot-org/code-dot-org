@@ -21,7 +21,7 @@ import {beforeAll, describe, expect, it} from 'vitest';
 
 import {ActorBuilder, WorldBuilder, type Actor, type World} from '../../engine';
 import {keyName} from '../../engine/core/keys';
-import {tabNavigationRule} from '../stock';
+import {tabNavigationRule} from '../stock/all';
 
 import {compileStockRules, type RuleModule} from './support/compileStockRules';
 

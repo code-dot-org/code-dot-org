@@ -14,7 +14,8 @@
 import type {Files} from '../../actors/preview/drawingReader';
 import {STOCK_ACTORS} from '../../actors/stock';
 import {MAIN_SCREEN_PATH} from '../../mainWorld';
-import {STOCK_RULES} from '../../rules/stock';
+import {STOCK_RULES, stockRuleByName} from '../../rules/stock';
+import {stockContents} from '../../rules/stock/contents';
 
 /** Where the theme under edit is mounted in the invented project. */
 const THEME_PATH = 'styles/__preview';
@@ -38,14 +39,35 @@ export const PREVIEW_KINDS = [
   'progressBar',
 ] as const;
 
+/** The stock rules those kinds name, by id: what the preview loads first. */
+export const PREVIEW_RULES: readonly string[] = [
+  ...new Set(
+    STOCK_ACTORS.filter(actor =>
+      (PREVIEW_KINDS as readonly string[]).includes(actor.id),
+    ).flatMap(actor =>
+      actor.requires.flatMap(name => {
+        const rule = stockRuleByName(name);
+        return rule ? [rule.id] : [];
+      }),
+    ),
+  ),
+];
+
 /** The stock shelf, plus a Main Screen that names the theme being edited. */
 export function previewFiles(theme: string): Files {
   return {
     ...Object.fromEntries(
       STOCK_ACTORS.map(actor => [`actors/${actor.id}.actor`, actor.contents]),
     ),
+    // The rules that are loaded, which the preview asks for first
+    // (`PREVIEW_RULES`, `useStock`).
     ...Object.fromEntries(
-      STOCK_RULES.map(rule => [`rules/${rule.id}.rule`, rule.contents]),
+      STOCK_RULES.flatMap(rule => {
+        const contents = stockContents(rule.id);
+        return contents === undefined
+          ? []
+          : [[`rules/${rule.id}.rule`, contents]];
+      }),
     ),
     [`${THEME_PATH}.style`]: theme,
     [`${MAIN_SCREEN_PATH}.screen`]: JSON.stringify({

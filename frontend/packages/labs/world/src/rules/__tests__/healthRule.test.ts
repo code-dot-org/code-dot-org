@@ -9,7 +9,8 @@
 import {describe, expect, it} from 'vitest';
 
 import {parseRuleMeta} from '../../blockly/ruleMeta';
-import {healthRule, stockRule} from '../stock';
+import {stockRule} from '../stock';
+import {healthRule} from '../stock/all';
 
 const meta = parseRuleMeta('rules/health', healthRule)!;
 

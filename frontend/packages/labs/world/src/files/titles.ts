@@ -9,7 +9,7 @@
 import type {MultiFileSource, ProjectFile} from '@code-dot-org/core/api';
 
 import {authoredName} from '../blockly/projectModules';
-import {resolveRuleContents} from '../rules/ruleReference';
+import {referencedRuleName} from '../rules/ruleReference';
 
 /** The kinds of file that declare a name. */
 const NAMED = /\.(actor|scene|screen|rule|effect|style)$/;
@@ -22,9 +22,12 @@ export function titleOf(file: ProjectFile): string | undefined {
   if (known.has(file)) {
     return known.get(file);
   }
+  // A stock rule's name is the listing's, with no need of its contents.
   const title = NAMED.test(file.name)
-    ? authoredName(resolveRuleContents(file.contents ?? ''))?.trim() ||
-      undefined
+    ? (
+        referencedRuleName(file.contents ?? '') ??
+        authoredName(file.contents ?? '')
+      )?.trim() || undefined
     : undefined;
   known.set(file, title);
   return title;

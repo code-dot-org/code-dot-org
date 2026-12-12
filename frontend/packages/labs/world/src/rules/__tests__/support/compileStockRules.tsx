@@ -83,7 +83,7 @@ import {
   turnMovesRule,
   turnsRule,
   wrapRule,
-} from '../../stock';
+} from '../../stock/all';
 
 export type RuleModule = Record<string, unknown>;
 

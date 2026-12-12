@@ -11,7 +11,8 @@ import {describe, expect, it} from 'vitest';
 import {buildDomainPalette} from '../../blockly/domainBlocks';
 import {parseRuleMeta} from '../../blockly/ruleMeta';
 import {registerProjectRules} from '../../blockly/ruleRegistry';
-import {steeringRule, stockRule} from '../stock';
+import {stockRule} from '../stock';
+import {steeringRule} from '../stock/all';
 
 const meta = parseRuleMeta('rules/steering', steeringRule)!;
 

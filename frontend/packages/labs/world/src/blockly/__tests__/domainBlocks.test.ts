@@ -3,7 +3,7 @@ import {describe, expect, it} from 'vitest';
 
 import {Blockly} from '@code-dot-org/blockly';
 
-import {mouseRule} from '../../rules/stock';
+import {mouseRule} from '../../rules/stock/all';
 import {ACTOR_INPUT_EXTENSION} from '../actorInput';
 import {COLOUR_CHECK} from '../colorCheck';
 import {installColorMessages} from '../colorMessages';
