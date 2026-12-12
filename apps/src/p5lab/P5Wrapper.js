@@ -608,9 +608,12 @@ P5Wrapper.prototype.preloadBackgrounds = function () {
       })
     );
   }
-  return this.preloadBackgrounds_.then(
-    () => (this.p5._preloadedBackgrounds = this.preloadedBackgrounds)
-  );
+  return this.preloadBackgrounds_.then(() => {
+    // resetExecution() can remove p5 during this load.
+    if (this.p5) {
+      this.p5._preloadedBackgrounds = this.preloadedBackgrounds;
+    }
+  });
 };
 
 /**
@@ -630,6 +633,10 @@ P5Wrapper.prototype.preloadSpriteImages = function (
   if (!this.preloadedSprites) {
     this.preloadedSprites = {};
   }
+  // resetExecution() can remove p5 before or during this load.
+  if (!this.p5) {
+    return Promise.resolve();
+  }
   this.preloadSpriteImages_ = Promise.all(
     animationList.orderedKeys.map(key => {
       const props = animationList.propsByKey[key];
@@ -643,6 +650,10 @@ P5Wrapper.prototype.preloadSpriteImages = function (
         this.p5.loadImage(
           props.dataURI,
           image => {
+            if (!this.p5) {
+              resolve();
+              return;
+            }
             const asSheet =
               multiFrame && props.frameCount > 1 && props.frameSize;
             const loaded = asSheet
@@ -661,9 +672,11 @@ P5Wrapper.prototype.preloadSpriteImages = function (
     })
   );
 
-  return this.preloadSpriteImages_.then(
-    () => (this.p5._predefinedSpriteAnimations = this.preloadedSprites)
-  );
+  return this.preloadSpriteImages_.then(() => {
+    if (this.p5) {
+      this.p5._predefinedSpriteAnimations = this.preloadedSprites;
+    }
+  });
 };
 
 P5Wrapper.prototype.animationFromSheet_ = function (image, props) {
@@ -692,6 +705,11 @@ P5Wrapper.prototype.preloadAnimations = function (
   animationList,
   pauseAnimationsByDefault
 ) {
+  // resetExecution() can remove p5 before this load.
+  if (!this.p5) {
+    return Promise.resolve();
+  }
+  const p5 = this.p5;
   // Preload project animations as _predefinedSpriteAnimations:
   this.p5._predefinedSpriteAnimations = {};
 
@@ -704,6 +722,11 @@ P5Wrapper.prototype.preloadAnimations = function (
         : props.frameCount;
       return new Promise(resolve => {
         const image = this.p5.loadImage(props.dataURI, () => {
+          // resetExecution() removes p5, and a later run makes another one.
+          if (this.p5 !== p5) {
+            resolve();
+            return;
+          }
           const spriteSheet = this.p5.loadSpriteSheet(
             image,
             props.frameSize.x,

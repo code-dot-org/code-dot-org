@@ -62,9 +62,12 @@ export default class Poetry extends SpriteLab {
       });
     }
 
-    return this.preloadInstructorImage_.then(
-      image => (this.p5Wrapper.p5._preloadedInstructorImage = image)
-    );
+    return this.preloadInstructorImage_.then(image => {
+      // reset() can remove p5 during this load.
+      if (this.p5Wrapper.p5) {
+        this.p5Wrapper.p5._preloadedInstructorImage = image;
+      }
+    });
   }
 
   preloadFrames() {
@@ -108,9 +111,14 @@ export default class Poetry extends SpriteLab {
     }
 
     return this.preloadFrames_.then(values => {
-      this.p5Wrapper.p5._preloadedFrames = {};
+      const p5 = this.p5Wrapper.p5;
+      // reset() can remove p5 during this load.
+      if (!p5) {
+        return;
+      }
+      p5._preloadedFrames = {};
       values.forEach(value => {
-        this.p5Wrapper.p5._preloadedFrames[value.name] = value.image;
+        p5._preloadedFrames[value.name] = value.image;
       });
     });
   }

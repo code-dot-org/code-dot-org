@@ -1253,6 +1253,10 @@ export default class SpriteLab2Engine extends SpriteLab {
     // background commands silently no-op on unknown names. Already-loaded
     // entries are skipped and trims are cached, so re-runs are cheap.
     await this.preloadTrimmedImages_(getStore().getState().animationList);
+    // reset() removes p5, and a later execute() makes another one.
+    if (this.p5Wrapper.p5 !== p5) {
+      return;
+    }
     p5.allSprites.removeSprites();
     // removeSprites destroyed the edge sprites too; clear the handle so the
     // next edgesCollide/edgesDisplace recreates them instead of colliding
@@ -1410,7 +1414,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     const scoped = this.referencedImages
       ? filterAnimationsToNames(animationList, this.referencedImages)
       : animationList;
-    const preloaded = await this.p5Wrapper.preloadSpriteImages(
+    await this.p5Wrapper.preloadSpriteImages(
       loadedAnimations(
         await trimAnimationListImages(scoped, {
           keepNames: animationNames(animationList),
@@ -1420,7 +1424,6 @@ export default class SpriteLab2Engine extends SpriteLab {
       {multiFrame: true}
     );
     this.pruneUnusedPreloads_(scoped);
-    return preloaded;
   }
 
   // Frees decoded images the current scene can't reference; a later scene
@@ -1449,6 +1452,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     if (!key) {
       return false;
     }
+    const p5 = this.p5Wrapper.p5;
     const single = {
       orderedKeys: [key],
       propsByKey: {[key]: list.propsByKey[key]},
@@ -1462,7 +1466,8 @@ export default class SpriteLab2Engine extends SpriteLab {
       ),
       {multiFrame: true}
     );
-    return true;
+    // reset() removes p5, and a later execute() makes another one.
+    return !!p5 && this.p5Wrapper.p5 === p5;
   }
 
   /**
