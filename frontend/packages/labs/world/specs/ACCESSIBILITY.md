@@ -987,6 +987,22 @@ themes. Not seen with a screen reader.
   who needs another. The starter card says E and does not yet offer a
   change.
 
+### The gamepad (GAMEPAD.md)
+
+- **A second way to play** for a learner who cannot hold keys easily, or
+  who has no keyboard: each button holds its key for as long as it is
+  held, by a pointer, a touch, or Enter or Space on it.
+- **Real buttons, named for what they do**: "Jump, Space", "Action, E",
+  "Left Arrow"; the arrows in a group named "Arrows", the two in one
+  named "Buttons", the whole a region named "Gamepad". An arrow the game
+  does not read is disabled. "Swap sides" says whether it is pressed.
+- **A pointer press takes no focus**, so the keyboard stays on the game.
+- OPEN: a screen reader can press them but cannot see what the game did;
+  the game itself says nothing to one (specs/UI_ACTORS.md).
+- OPEN: the buttons are 32 pixels in the cross and 48 round, which meets
+  the target size floor; the dimmed arrows' contrast is below it, as a
+  disabled control's may be.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

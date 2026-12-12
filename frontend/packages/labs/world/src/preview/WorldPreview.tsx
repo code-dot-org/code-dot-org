@@ -1,13 +1,17 @@
 import {Button} from '@mui/material';
 import classNames from 'classnames';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
 import {useTheme} from '@code-dot-org/component-library/common/contexts';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {PanelContainer} from '@code-dot-org/lab/components';
 
+import {useWorldSources} from '../files/useWorldSources';
+import {projectFiles} from '../runtime/projectFiles';
 import {useWorldRuntime} from '../runtime/WorldRuntimeContext';
 
+import {Gamepad} from './Gamepad';
+import {gamepadLayout} from './gamepadLayout';
 import styles from './worldPreview.module.css';
 
 /**
@@ -49,7 +53,14 @@ export const WorldPreview = () => {
     status,
     setPreviewColors,
     focusPreview,
+    padKey,
   } = useWorldRuntime();
+  // The buttons the game reads, under it (`Gamepad`).
+  const {currentSources} = useWorldSources();
+  const layout = useMemo(
+    () => gamepadLayout(projectFiles(currentSources.source)),
+    [currentSources.source],
+  );
   const containerRef = useRef<HTMLDivElement | null>(null);
   // THE PANEL, not the frame inside it. Fullscreening the game alone would
   // leave nothing on screen to press to get back — the browser's own hint
@@ -194,6 +205,7 @@ export const WorldPreview = () => {
       }
     >
       <div ref={containerRef} className={styles.frame} />
+      {layout && <Gamepad layout={layout} onKey={padKey} />}
     </PanelContainer>
   );
 };

@@ -90,6 +90,8 @@ interface WorldRuntimeValue {
    * where no keyboard listener is (`sandbox/worldPreviewManager`).
    */
   focusPreview: () => void;
+  /** Hold or let go of a key from the gamepad under the preview. */
+  padKey: (key: string, down: boolean) => void;
   /**
    * Introspect the actor templates (scene editor): picker thumbnails and inspector
    * property schemas, both keyed by actor type (module path).
@@ -703,6 +705,8 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     setPreviewColors: (background, border) =>
       void managers.current?.preview.setColors(background, border),
     focusPreview: () => managers.current?.preview.focusGame(),
+    padKey: (key: string, down: boolean) =>
+      managers.current?.preview.padKey(key, down),
     runCheck,
     getActorInfo,
     generatedProject: generateBlocklyFiles,

@@ -1,0 +1,156 @@
+/* A Game Boy's face: a light shell, a dark cross on one side, two raised
+   buttons on the other set on a diagonal, B low and A high. The colors are
+   the device's own, the same in both themes. */
+.pad {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #c8c6c0;
+  border-top: 1px solid #a8a6a0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mirrored {
+  flex-direction: row-reverse;
+}
+
+.spacer {
+  width: 96px;
+}
+
+/* The cross: a three by three grid with the middle as its hub. */
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 32px);
+  grid-template-rows: repeat(3, 32px);
+}
+
+.arrow,
+.hub {
+  background: #2f2f36;
+  color: #9a9aa4;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arrow {
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.arrow:disabled {
+  cursor: default;
+  color: #4a4a52;
+}
+
+.up {
+  grid-area: 1 / 2;
+  border-radius: 4px 4px 0 0;
+}
+
+.left {
+  grid-area: 2 / 1;
+  border-radius: 4px 0 0 4px;
+}
+
+.right {
+  grid-area: 2 / 3;
+  border-radius: 0 4px 4px 0;
+}
+
+.down {
+  grid-area: 3 / 2;
+  border-radius: 0 0 4px 4px;
+}
+
+.hub {
+  grid-area: 2 / 2;
+}
+
+.arrow.held {
+  background: #1c1c22;
+  color: #e8e8ee;
+}
+
+.swap {
+  align-self: flex-end;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #8e8c86;
+  background: #b4b2ac;
+  color: #3a3a40;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.swap[aria-pressed='true'] {
+  background: #9e9c96;
+}
+
+/* The two faces, B low and A high, as the device sets them. */
+.buttons {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  height: 96px;
+}
+
+.face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.b {
+  margin-top: 28px;
+}
+
+.round {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: #9b2257;
+  color: #f4dbe6;
+  font:
+    700 16px/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #6a1239;
+}
+
+.round.held {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #6a1239;
+  background: #7f1a46;
+}
+
+.caption {
+  font:
+    600 11px/1 system-ui,
+    sans-serif;
+  color: #3a3a40;
+  white-space: nowrap;
+}
+
+.arrow:focus-visible,
+.round:focus-visible,
+.swap:focus-visible {
+  outline: 2px solid #1660d6;
+  outline-offset: 2px;
+}
+
+/* Mirrored, A stays at the outer edge, where the thumb rests. */
+.mirrored .buttons {
+  flex-direction: row-reverse;
+}

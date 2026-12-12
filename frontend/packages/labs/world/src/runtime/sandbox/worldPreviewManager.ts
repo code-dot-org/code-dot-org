@@ -238,6 +238,14 @@ export class WorldPreviewManager {
     );
   }
 
+  /** Hold or let go of a key from the on-screen gamepad. */
+  padKey(key: string, down: boolean): void {
+    this.iframe.contentWindow?.postMessage(
+      {type: ToPreviewMessage.PAD_KEY, key, down},
+      this.sandboxOrigin,
+    );
+  }
+
   destroy(): void {
     window.removeEventListener('message', this.onMessage);
     this.iframe.remove();

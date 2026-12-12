@@ -278,6 +278,8 @@ export async function start(): Promise<void> {
       binding = null;
       runningWorld = null;
       baseline = null;
+    } else if (data?.type === ToPreviewMessage.PAD_KEY) {
+      binding?.padKey(data.key, data.down);
     } else if (data?.type === ToPreviewMessage.FOCUS) {
       // The `#game` div, which is focusable because `PhaserBinding` gives it a
       // tabindex, and which is where the keyboard listeners are. `preventScroll`

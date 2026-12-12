@@ -114,7 +114,16 @@ export const ToPreviewMessage = {
    * inside it.
    */
   FOCUS: 'focus',
+  /** Hold or let go of a key from the on-screen gamepad. */
+  PAD_KEY: 'padKey',
 } as const;
+
+export interface PadKeyMessage {
+  type: typeof ToPreviewMessage.PAD_KEY;
+  /** By our name (`engine/core/keys`): `space`, `left arrow`, `e`. */
+  key: string;
+  down: boolean;
+}
 
 export interface FocusRequest {
   type: typeof ToPreviewMessage.FOCUS;
@@ -239,7 +248,8 @@ export type ToPreview =
   | StopMessage
   | ColorsMessage
   | ThumbnailsMessage
-  | FocusRequest;
+  | FocusRequest
+  | PadKeyMessage;
 
 // ── Preview surface → lab ────────────────────────────────────────────────────
 

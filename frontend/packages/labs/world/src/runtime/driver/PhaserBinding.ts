@@ -253,6 +253,12 @@ export class PhaserBinding {
   private readonly onWheel: (event: WheelEvent) => void;
   private readonly onKeyUp: (event: KeyboardEvent) => void;
   private readonly onBlur: () => void;
+  /**
+   * Keys held on the on-screen gamepad under the preview, apart from the
+   * keyboard's: pressing a pad button blurs the game, and a blur clears what
+   * the keyboard holds, which must not let go of a pad button still held.
+   */
+  private readonly padKeys = new Set<string>();
   /** Fires when the game's element takes the keyboard — see the constructor. */
   private readonly onFocus: () => void;
 
@@ -547,6 +553,8 @@ export class PhaserBinding {
     // Every key currently held (by our name, `engine/core/keys`); fed to the
     // engine each frame. `update` reads it; the listeners below keep it current.
     const downKeys = new Set<string>();
+    // …and what the on-screen gamepad holds, kept apart (`padKey`).
+    const padKeys = this.padKeys;
     // …and what was TYPED since the last frame, in order. A QUEUE and not a
     // set: "aa" is two characters and "ab" is not "ba", both of which a set
     // loses (`World.addTyped`).
@@ -2032,7 +2040,9 @@ export class PhaserBinding {
         update(this: Phaser.Scene, _time: number, delta: number) {
           guard(() => {
             // Feed this frame's held keys in before advancing the simulation.
-            world.setInput(downKeys);
+            world.setInput(
+              padKeys.size ? [...downKeys, ...padKeys] : downKeys,
+            );
             // Handed over and cleared together: the world drains what it was
             // given each tick, so anything left here would be typed twice.
             if (typed.length > 0) {
@@ -2101,6 +2111,15 @@ export class PhaserBinding {
    * new game's canvas stacked on top of it — the "phantom canvas" a learner
    * sees after a crash.
    */
+  /** Hold or let go of a key from the on-screen gamepad, by our name. */
+  padKey(key: string, down: boolean): void {
+    if (down) {
+      this.padKeys.add(key);
+    } else {
+      this.padKeys.delete(key);
+    }
+  }
+
   stop(): void {
     this.halted = true;
     const forgive = (step: () => void) => {
