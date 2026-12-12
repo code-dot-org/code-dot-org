@@ -2,6 +2,12 @@
 // one of the lab's tabs, scene controls or the Continue button, shown while
 // the level's condition holds. The first callout whose condition holds is
 // the one shown.
+//
+// Instructions can also summon an arrow: [text](#clickable=id) in the
+// level's markdown renders as clickable text, and clickedCallout maps the
+// clicked id to a spot.
+
+import * as BlocklyCore from 'blockly/core';
 
 import {instructionsContinueButtonElementId} from '@cdo/apps/lab2/views/components/Instructions/ResourcePanel/constants';
 
@@ -97,4 +103,78 @@ export function activeCallout(
   state: CalloutState
 ): LevelCallout | undefined {
   return callouts?.find(callout => calloutHolds(callout, state));
+}
+
+/** A callout summoned from the instructions. */
+export interface ClickedCallout {
+  /** A CSS selector, or a lookup run per poll for elements Blockly
+      re-creates, such as blocks. */
+  selector: string | (() => Element | null);
+  direction?: CalloutDirection;
+  fallback?: {selector: string; direction?: CalloutDirection};
+}
+
+/** The first block of the type, in the toolbox's flyout or the workspace. */
+const blockByType = (home: 'toolbox' | 'workspace', type: string) => () => {
+  const workspace = BlocklyCore.getMainWorkspace() as
+    | BlocklyCore.WorkspaceSvg
+    | undefined;
+  const holder =
+    home === 'toolbox' ? workspace?.getFlyout()?.getWorkspace() : workspace;
+  const block = holder?.getBlocksByType(type, true)[0] as
+    | BlocklyCore.BlockSvg
+    | undefined;
+  return block?.pathObject.svgPath ?? null;
+};
+
+const codeTabSpot = {selector: calloutSelector({target: 'code-tab'})};
+
+/**
+ * The spot a clicked instructions id names, or undefined for an id this lab
+ * does not know. Ids are the CalloutTarget names, `scene-option:<sceneId>`,
+ * or a block as `toolbox:<blockType>` / `workspace:<blockType>`. A block
+ * spot points at the Code tab's button until the student is on the Code
+ * tab: a hidden pane is clipped, not unmounted, so its blocks still have
+ * on-page rectangles.
+ */
+export function clickedCallout(
+  id: string,
+  tab: Tab
+): ClickedCallout | undefined {
+  const colon = id.indexOf(':');
+  const kind = colon === -1 ? id : id.slice(0, colon);
+  const arg = colon === -1 ? undefined : id.slice(colon + 1);
+  switch (kind) {
+    case 'images-tab':
+    case 'world-tab':
+    case 'code-tab':
+    case 'scene-menu':
+    case 'continue-button':
+      return {selector: calloutSelector({target: kind})};
+    case 'scene-option':
+      if (!arg) {
+        break;
+      }
+      return {
+        selector: calloutSelector({target: 'scene-option', scene: arg}),
+        // At the menu's button while the menu is closed.
+        fallback: {selector: calloutSelector({target: 'scene-menu'})},
+      };
+    case 'toolbox':
+    case 'workspace':
+      if (!arg) {
+        break;
+      }
+      if (tab !== 'Code') {
+        return codeTabSpot;
+      }
+      return {
+        selector: blockByType(kind, arg),
+        direction: 'left',
+        // While the block is not in the toolbox or workspace.
+        fallback: codeTabSpot,
+      };
+  }
+  console.warn(`clickable callout names no known spot: ${id}`);
+  return undefined;
 }

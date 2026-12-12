@@ -98,7 +98,9 @@ export class ClickableTextWrapper extends React.Component {
       clickableText.setAttribute('tabIndex', '0');
       clickableText.onclick = () => this.props.handleInstructionsTextClick(id);
       clickableText.onkeydown = event => {
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' || event.key === ' ') {
+          // preventDefault keeps Space from scrolling the panel.
+          event.preventDefault();
           clickableText.click();
         }
       };
