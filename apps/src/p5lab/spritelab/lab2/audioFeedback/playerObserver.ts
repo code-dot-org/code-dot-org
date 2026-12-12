@@ -75,9 +75,12 @@ export function createPlayerObserver(
       const up = weightless
         ? Math.sign(requestedY - previousY)
         : -Math.sign(gravity);
+      // A sideways move the physics made to clear a wall overhead is not a
+      // turn.
+      const steered = moved - (sprite.__slab2Nudge ?? 0);
       // Follows the key when a move was refused, so a player pressed against
       // a wall faces it; held while still, so the warning tone holds too.
-      facing = nextFacing(facing, isMoving(moved) ? moved : requested);
+      facing = nextFacing(facing, isMoving(steered) ? steered : requested);
       const direction = facing === 'left' ? -1 : 1;
 
       if (listeners.onSound) {

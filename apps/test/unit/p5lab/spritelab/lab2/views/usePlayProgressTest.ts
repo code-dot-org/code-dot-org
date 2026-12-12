@@ -17,6 +17,7 @@ describe('usePlayProgress', () => {
           height,
           x,
           speed: 15,
+          nudge: 0,
         });
       });
     report(100, 0.2);
@@ -43,6 +44,7 @@ describe('usePlayProgress', () => {
           height,
           x,
           speed: 15,
+          nudge: 0,
         });
       });
     report(100, 0.3);
@@ -60,6 +62,7 @@ describe('usePlayProgress', () => {
           height,
           x,
           speed: 15,
+          nudge: 0,
         });
       });
     report(100, 0.1);
@@ -68,6 +71,23 @@ describe('usePlayProgress', () => {
     expect(view.result.current.runtime.risen).toBe(0);
     report(415, 0.4);
     expect(view.result.current.runtime.farthest).toBe(15);
+  });
+
+  it('counts a step the physics made longer to clear a wall overhead', () => {
+    const view = renderHook(() => usePlayProgress(true, NEEDS));
+    const report = (x: number, nudge: number) =>
+      act(() => {
+        view.result.current.onPlayerProgress?.({
+          touching: [],
+          height: 0.2,
+          x,
+          speed: 5,
+          nudge,
+        });
+      });
+    report(100, 0);
+    report(112, 7);
+    expect(view.result.current.runtime.farthest).toBe(12);
   });
 
   it('drops the preview before Play, so the fall and respawn are not a jump', () => {
@@ -83,6 +103,7 @@ describe('usePlayProgress', () => {
           height,
           x,
           speed: 15,
+          nudge: 0,
         });
       });
     report(100, 0.4);
