@@ -89,4 +89,26 @@ describe('giving a kind what another expects', () => {
       ).map(one => one.expectsName),
     ).not.toContain('Can Be Climbed');
   });
+
+  it('gives a collector a bag, and does not make it a thing to collect', () => {
+    // A stock Key can be carried from the start; nothing gave its
+    // collector a bag (the user's report, 2026-12-12).
+    const collecting = importStockActor(
+      withExpected(
+        importStockActor(EMPTY_APP_PROJECT, stockActorById('player')!).source,
+        player,
+        'Collection#CollectsTrait',
+      ),
+      stockActorById('key')!,
+    ).source;
+    expect(
+      unmetExpectations(projectFiles(collecting)).map(one => one.phrase),
+    ).toEqual(['can carry this item']);
+    const given = withExpected(collecting, player, 'Inventory#CarriesTrait');
+    const traits = actorAt(given, player)?.traits ?? [];
+    expect(traits).toContain('Inventory#CarriesTrait');
+    expect(traits).not.toContain('Collection#CanBeCollectedTrait');
+    expect(traits).not.toContain('Inventory#CanBeCarriedTrait');
+    expect(unmetExpectations(projectFiles(given))).toEqual([]);
+  });
 });
