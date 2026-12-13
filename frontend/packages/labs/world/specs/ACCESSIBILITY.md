@@ -1025,6 +1025,16 @@ themes. Not seen with a screen reader.
 - OPEN: the keycap is drawn in the game, so it is as invisible to a
   screen reader as the rest of the game is (specs/UI_ACTORS.md).
 
+### Event dropdowns by trait (EVENT_TRAITS.md)
+
+- **Shorter menus**: an event's kind menus list only the kinds that can
+  take part, which is less to read through with a screen reader or a
+  switch.
+- **The reason in words**: a hat naming a kind without the trait says
+  which trait is missing, in Blockly's warning, as text.
+- OPEN: Blockly's warning is an icon to open; a screen reader is not
+  told one appeared.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

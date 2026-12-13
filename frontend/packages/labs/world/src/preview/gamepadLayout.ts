@@ -3,8 +3,7 @@
 // (`rules/input`'s `jump key` and `action key`), each pressing the key the
 // game binds.
 
-import {projectRuleMetas} from '../blockly/projectModules';
-import {memberValue} from '../blockly/ruleRegistry';
+import {projectKindTraits} from '../blockly/kindTraits';
 import {keyLabel} from '../engine/core/keys';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 
@@ -37,32 +36,8 @@ const parsed = (contents: string | undefined): Record<string, unknown> => {
 };
 
 /** Every trait an actor of the project wears, those its traits require too. */
-function traitsWorn(files: Readonly<Record<string, string>>): Set<string> {
-  const byValue = new Map(
-    projectRuleMetas({...files}).flatMap(rule =>
-      rule.traits.map(trait => [memberValue(trait.ref), trait] as const),
-    ),
-  );
-  const worn = new Set<string>();
-  const visit = (value: string) => {
-    if (worn.has(value)) {
-      return;
-    }
-    worn.add(value);
-    byValue.get(value)?.requires.forEach(visit);
-  };
-  for (const [path, contents] of Object.entries(files)) {
-    if (path.endsWith('.actor')) {
-      const traits = parsed(contents).traits;
-      (Array.isArray(traits) ? traits : []).forEach(value => {
-        if (typeof value === 'string') {
-          visit(value);
-        }
-      });
-    }
-  }
-  return worn;
-}
+const traitsWorn = (files: Readonly<Record<string, string>>): Set<string> =>
+  new Set(Object.values(projectKindTraits(files)).flat());
 
 /** What the game binds a named key to, or the rule's own default. */
 function boundKey(

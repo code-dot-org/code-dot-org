@@ -18,14 +18,17 @@ import {
   type ActorData,
 } from '../actors/actorData';
 import {projectSheets} from '../appearance/sheetFile';
-import {refFor, setProjectFileIds} from '../runtime/fileIds';
+import {pathFor, refFor, setProjectFileIds} from '../runtime/fileIds';
 import type {ImageSize} from '../runtime/imageSize';
 import {scriptedScenes} from '../runtime/projectScenes';
 
 import {setKindAnimations} from './animationOptions';
+import {projectKindTraits} from './kindTraits';
 import {
   setActorParents,
   setInterfaceActors,
+  setKindNames,
+  setKindTraits,
   setProjectActors,
   setProjectEffectFiles,
   setProjectStyleFiles,
@@ -142,6 +145,17 @@ export function refreshProjectDropdowns(
   );
   const actors = projectActorOptions(files);
   setProjectActors(actors);
+  // …and what each wears, so an event offers only the kinds that can take
+  // part in it (specs/EVENT_TRAITS.md).
+  setKindTraits(projectKindTraits(files));
+  setKindNames(
+    Object.fromEntries(
+      actors.flatMap(([name, ref]) => [
+        [ref, name],
+        [pathFor(files, ref), name],
+      ]),
+    ),
+  );
   setInterfaceActors(projectInterfaceActors(files));
   // …and which of them acts like which, so the `acts like` dropdown can leave
   // out the choices that would make a cycle (`moduleOptions.actorParentOptions`).

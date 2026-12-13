@@ -751,7 +751,16 @@ export const forEachButton = (edge, variable, body) => ({
 // ── Members ──────────────────────────────────────────────────────────────────
 
 /** A parameter of a designed block: a socket, named from the parameter. */
-export const param = (name, type = 'number') => ({kind: 'param', name, type});
+/**
+ * A value an event or block carries. An actor one may say which trait it
+ * wears, `{wears: CanBeCollected}`, so its dropdown offers only those kinds.
+ */
+export const param = (name, type = 'number', {wears} = {}) => ({
+  kind: 'param',
+  name,
+  type,
+  ...(wears ? {wears} : {}),
+});
 
 /**
  * A property, and the blocks that read and write it.
@@ -961,7 +970,12 @@ function declareEvent(rule, ruleSlug, into, say, scope, variables, opts = {}) {
     if (!variables.some(v => v.id === id)) {
       variables.push({id, name: part.name, type: VARIABLE_TYPE(part.type)});
     }
-    return {kind: 'param', type: part.type, var: id};
+    return {
+      kind: 'param',
+      type: part.type,
+      var: id,
+      ...(part.wears ? {wears: part.wears} : {}),
+    };
   });
   into.push({
     member: {

@@ -155,10 +155,14 @@ export interface ActorDrawing {
 export type ActorMemberPart =
   | {kind: 'label'; text: string}
   | {kind: 'row'}
-  | ({kind: 'param'; type: string; var: string; name?: string} & Record<
-      string,
-      unknown
-    >);
+  | ({
+      kind: 'param';
+      type: string;
+      var: string;
+      name?: string;
+      /** The trait an actor value wears, as `Rule#Trait` (an event's). */
+      wears?: string;
+    } & Record<string, unknown>);
 
 /**
  * A block or an event the actor adds to the language: `define block` or

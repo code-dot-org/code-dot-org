@@ -64,6 +64,7 @@ import {setEditingActor} from './editingRule';
 import {movedItself} from './editorEvents';
 import {type EventChoice} from './eventChoices';
 import type {BlockPart} from './extensions/blockDesigner';
+import {refreshEventTraitWarnings} from './extensions/eventTraits';
 import {refreshMissingRuleWarnings} from './extensions/missingRule';
 import {setSimpleColors} from './fields/FieldColorPicker';
 import {FieldMarkdown, setMarkdownOpener} from './fields/FieldMarkdown';
@@ -390,6 +391,7 @@ export const BlocklyFileEditor = ({
   // otherwise go on looking fine while quietly generating nothing.
   useEffect(() => {
     refreshMissingRuleWarnings(workspaceRef.current);
+    refreshEventTraitWarnings(workspaceRef.current);
   }, [files]);
 
   // The block palette + toolbox for this project: the built-ins, extended with

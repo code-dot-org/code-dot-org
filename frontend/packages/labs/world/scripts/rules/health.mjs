@@ -165,7 +165,10 @@ const runsOut = hurtable.event(['runs out of health']);
 const isHealed = hurtable.event(['is healed']);
 
 /** `when ⟨Spike⟩ damages ⟨Player⟩` — the dangerous thing's side. */
-const damages = dangerous.event(['damages', param('other', 'actor')]);
+const damages = dangerous.event([
+  'damages',
+  param('other', 'actor', {wears: rule.traitRef('Has Health')}),
+]);
 
 /**
  * `⟨Player⟩ has health remaining?` — whether there is any of it left.

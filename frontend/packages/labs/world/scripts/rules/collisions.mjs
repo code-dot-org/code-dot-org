@@ -325,11 +325,11 @@ const noLongerTouching = canCollide.actors('no longer touching', {
 // `touched`: what the hat's other actor is called, the one touched.
 export const startsTouching = canCollide.event([
   'starts touching',
-  param('touched', 'actor'),
+  param('touched', 'actor', {wears: rule.traitRef('Can Collide')}),
 ]);
 export const stopsTouching = canCollide.event([
   'stops touching',
-  param('touched', 'actor'),
+  param('touched', 'actor', {wears: rule.traitRef('Can Collide')}),
 ]);
 
 const met = rule.local('met', 'Actor');
@@ -424,12 +424,18 @@ const springiness = stompable.number('springiness', 1, {
 });
 
 /** `when ⟨Hero⟩ stomps ⟨what⟩`, and `when ⟨Blob⟩ is stomped by ⟨who⟩`. */
-const stompsIt = stomps.event(['stomps', param('what', 'actor')], {
-  simple: true,
-});
-const stompedBy = stompable.event(['is stomped by', param('who', 'actor')], {
-  simple: true,
-});
+const stompsIt = stomps.event(
+  ['stomps', param('what', 'actor', {wears: rule.traitRef('Can Be Stomped')})],
+  {
+    simple: true,
+  },
+);
+const stompedBy = stompable.event(
+  ['is stomped by', param('who', 'actor', {wears: rule.traitRef('Stomps')})],
+  {
+    simple: true,
+  },
+);
 
 /**
  * Whether one actor's feet are above another's middle: it came down on top

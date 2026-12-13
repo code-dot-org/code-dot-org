@@ -102,14 +102,14 @@ const taken = collectible.boolean('taken', false, {readonly: true});
 
 /** `when ⟨Player⟩ collects ⟨Coin⟩` — the collector's side. */
 export const collectsItem = collects.event(
-  ['collects', param('collected', 'actor')],
+  ['collects', param('collected', 'actor', {wears: CanBeCollected})],
   {subject: 'collector'},
 );
 
 /** `when ⟨Coin⟩ is collected by ⟨Player⟩` — the item's side. */
 export const isCollected = collectible.event([
   'is collected by',
-  param('collector', 'actor'),
+  param('collector', 'actor', {wears: Collects}),
 ]);
 
 const item = rule.local('item', 'Actor');

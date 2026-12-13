@@ -130,7 +130,10 @@ export const CanBeCarried = rule.traitRef('Can Be Carried');
  * specific answer and the kind can be got from it (`is a ⟨Key⟩`) — and because
  * a handler that wants to show what was spent wants the thing, not a word.
  */
-const uses = carries.event(['uses a thing', param('item', 'actor')]);
+const uses = carries.event([
+  'uses a thing',
+  param('item', 'actor', {wears: rule.traitRef('Can Be Carried')}),
+]);
 
 const each = rule.local('each', 'Actor');
 const found = rule.local('found', 'Actor');

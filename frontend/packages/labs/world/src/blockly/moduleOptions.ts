@@ -699,6 +699,56 @@ export function actorFieldOptions(
   );
 }
 
+/** The traits each kind wears, by its ref (`kindTraits`). */
+let kindTraits: Readonly<Record<string, readonly string[]>> = {};
+
+export function setKindTraits(
+  traits: Readonly<Record<string, readonly string[]>>,
+): void {
+  kindTraits = traits;
+}
+
+/**
+ * The kinds `actorFieldOptions` offers that wear `trait`: what an event's
+ * dropdown offers for a value that must (specs/EVENT_TRAITS.md). A kind
+ * nothing is known of is kept, as is the one the field already names, which
+ * Blockly would otherwise refuse on load.
+ */
+export function actorOptionsWearing(
+  trait: string | undefined,
+  field?: unknown,
+): DropdownOptions {
+  const options = actorFieldOptions(field);
+  if (!trait) {
+    return options;
+  }
+  const from = field as {getValue?: () => unknown} | undefined;
+  const held =
+    typeof from?.getValue === 'function' ? from.getValue() : undefined;
+  return options.filter(
+    ([, value]) =>
+      value === '' ||
+      value === held ||
+      !kindTraits[value] ||
+      kindTraits[value].includes(trait),
+  );
+}
+
+/** What each kind is called, by its ref and by its module path. */
+let kindNames: Readonly<Record<string, string>> = {};
+
+export function setKindNames(names: Readonly<Record<string, string>>): void {
+  kindNames = names;
+}
+
+/** A kind's name, for a sentence; its path's last part if none is known. */
+export const kindName = (kind: string): string =>
+  kindNames[kind] ?? kind.split('/').pop() ?? kind;
+
+/** Whether the kind `ref` wears `trait`, as far as the project says. */
+export const kindWears = (ref: string, trait: string): boolean =>
+  !kindTraits[ref] || kindTraits[ref].includes(trait);
+
 /**
  * An actor option as its PICTURE, where we have one.
  *

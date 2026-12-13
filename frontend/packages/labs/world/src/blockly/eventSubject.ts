@@ -24,6 +24,7 @@ import {localization} from '@code-dot-org/core/plugins/localization';
 import {editingActorModule} from './editingRule';
 import {
   actorFieldOptions,
+  actorOptionsWearing,
   bindLiveOptions,
   type DropdownOptions,
 } from './moduleOptions';
@@ -40,6 +41,20 @@ export const ANY_INPUT = 'SUBJECT_ANY_INPUT';
 export const EVENT_SUBJECT_EXTENSION = 'world_event_subject';
 
 const translate = (text: string): string => localization.translate(text);
+
+/** The trait each actor event's subject wears, by the hat's block type. */
+const subjectTraits = new Map<string, string>();
+
+export const registerSubjectTrait = (
+  blockType: string,
+  trait: string,
+): void => {
+  subjectTraits.set(blockType, trait);
+};
+
+/** The trait an event's subject wears, by its hat's block type. */
+export const subjectTraitOf = (blockType: string): string | undefined =>
+  subjectTraits.get(blockType);
 
 /** The kind a handler is about, or undefined for this actor. */
 export const subjectKindOf = (block: Block): string | undefined =>
@@ -64,7 +79,12 @@ const inActorCode = (block: Block): boolean =>
 export const subjectOptions = (field?: FieldDropdown): DropdownOptions => {
   const block = field?.getSourceBlock();
   const empty = block && inGameCode(block) ? '(pick a kind)' : 'this actor';
-  const kinds = actorFieldOptions(field).filter(([, value]) => value !== '');
+  // Only the kinds wearing the trait the event belongs to: nobody else can
+  // have it happen to them (specs/EVENT_TRAITS.md).
+  const kinds = actorOptionsWearing(
+    block ? subjectTraits.get(block.type) : undefined,
+    field,
+  ).filter(([, value]) => value !== '');
   return [
     [translate(empty), ''],
     // `actorFieldOptions` says "(no actors yet)" with the empty value when

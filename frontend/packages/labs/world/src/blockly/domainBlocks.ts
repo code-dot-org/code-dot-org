@@ -68,6 +68,7 @@ import {
 import {
   ANY_INPUT,
   eventSubjectExtension,
+  registerSubjectTrait,
   SUBJECT_FIELD,
   subjectKindOf,
   THIS_FIELD,
@@ -103,6 +104,10 @@ import {
   eventHatToolboxExtension,
   registerEventFlyout,
 } from './extensions/eventActorToolbox';
+import {
+  eventTraitsExtension,
+  registerFilterTrait,
+} from './extensions/eventTraits';
 import {installIfPlusMinus} from './extensions/ifPlusMinus';
 import {
   KIND_WORD_FIELD,
@@ -148,6 +153,7 @@ import {registerManyActorBlock, yieldsMany} from './manyActors';
 import {memberHead} from './memberHead';
 import {
   actorFieldOptions,
+  actorOptionsWearing,
   type DropdownOptions,
   actorImportOptionsExtension,
   actorOptionsExtension,
@@ -1753,6 +1759,9 @@ const defineEventBlock = (event: EventMeta) => {
   if (event.subjectName) {
     registerSubjectName(eventBlockType(event), event.subjectName);
   }
+  if (event.ownerTrait) {
+    registerSubjectTrait(eventBlockType(event), event.ownerTrait);
+  }
   // A world event has no subject to socket: it happened to the world, not to
   // anybody in it. So the hat reads `when ⟨space⟩ is pressed` rather than
   // `when ⟨actor⟩ …`, and registers on the world.
@@ -1889,9 +1898,12 @@ const defineEventBlock = (event: EventMeta) => {
       // The one actor an event carries is a chip, `some ⟨Coin▾⟩`, that a
       // press takes `object actor` out of, called by its name in the
       // signature (`fields/kindChip`); there `(any)` reads `some actor`.
+      // Only the kinds that wear what the event says this value wears: a
+      // collector collects what can be collected (specs/EVENT_TRAITS.md).
+      const wears = part.wears;
       const options = (held?: unknown): DropdownOptions => [
         chipped ? ANY_CHOICE : SOME_ACTOR,
-        ...actorFieldOptions(held).filter(([, value]) => value !== ''),
+        ...actorOptionsWearing(wears, held).filter(([, value]) => value !== ''),
       ];
       args0.push({
         type: KIND_CHIP,
@@ -1910,6 +1922,9 @@ const defineEventBlock = (event: EventMeta) => {
       // to (`actorAbout`): from here, an enum filter and a kind filter are two
       // dropdowns with numbered names, and only this side knows which is which.
       registerKindFilter(eventBlockType(event), field);
+      if (wears) {
+        registerFilterTrait(eventBlockType(event), field, wears);
+      }
       message0 += ` %${args0.length}`;
       continue;
     }
@@ -1995,7 +2010,7 @@ const defineEventBlock = (event: EventMeta) => {
     args0,
     nextStatement: true,
     inputsInline: true,
-    extensions: [...extensions, missingRuleExtension],
+    extensions: [...extensions, missingRuleExtension, eventTraitsExtension],
     style: 'event_blocks',
     tooltip: forActor
       ? `Run the blocks below when this actor ${event.name}.`

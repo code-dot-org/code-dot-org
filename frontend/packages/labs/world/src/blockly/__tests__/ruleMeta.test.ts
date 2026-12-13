@@ -429,6 +429,8 @@ describe('parseRuleMeta', () => {
       {
         id: 'gusted',
         name: 'gusted',
+        // As an actor file lists it, for the hat's subject dropdown.
+        ownerTrait: 'Has Wind#WindblownTrait',
         // Chained under a trait, so it is about an ACTOR — a handler gets one.
         // Declared on the rule instead it would be the world's, with no actor
         // to hand over (`EventMeta.scope`).

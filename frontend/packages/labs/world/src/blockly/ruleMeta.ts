@@ -152,6 +152,8 @@ export type MemberPart =
       readonly shadow?: SocketState;
       /** Its chip's name after the choice, not before: `⟨(any)⟩ edge`. */
       readonly wordAfter?: boolean;
+      /** The trait an actor value wears, as `Rule#Trait`: what it offers. */
+      readonly wears?: string;
     };
 
 /**
@@ -250,6 +252,11 @@ export interface EventMeta {
   readonly scope: MemberScope;
   /** The trait that owns an actor-scoped event (absent for world-scoped). */
   readonly ownerTraitId?: string;
+  /**
+   * That trait as an actor file lists it, `Rule#Trait`: what its subject
+   * wears, and so which kinds its subject dropdown offers.
+   */
+  readonly ownerTrait?: string;
   /**
    * The own property, by its export name, whose changes this event says. The
    * World raises it, so it has a hat and no `emit` (`defineChange`).
@@ -738,6 +745,7 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
             ...(part.shadow === undefined
               ? {}
               : {shadow: part.shadow as SocketState}),
+            ...(typeof part.wears === 'string' ? {wears: part.wears} : {}),
           },
         ];
       }
@@ -903,7 +911,17 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
     properties,
     actions,
     queries,
-    events,
+    events: events.map(event => {
+      const owner = traits.find(trait => trait.id === event.ownerTraitId);
+      return owner
+        ? {
+            ...event,
+            ownerTrait: owner.ref.ruleName
+              ? `${owner.ref.ruleName}#${owner.ref.exportName}`
+              : owner.ref.exportName,
+          }
+        : event;
+    }),
     steps,
   };
 }

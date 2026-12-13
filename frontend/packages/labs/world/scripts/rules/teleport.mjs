@@ -140,9 +140,15 @@ pad.uses(ListensOnItsChannel);
  * project's business. A game where only the player fades wants the traveler's
  * side; a game where every pad flashes wants this one.
  */
-const sends = pad.event(['sends', param('who', 'actor')]);
+const sends = pad.event([
+  'sends',
+  param('who', 'actor', {wears: rule.traitRef('Uses Teleport Pads')}),
+]);
 /** …and the far pad, which is a different pad and a different moment. */
-const receives = pad.event(['receives', param('who', 'actor')]);
+const receives = pad.event([
+  'receives',
+  param('who', 'actor', {wears: rule.traitRef('Uses Teleport Pads')}),
+]);
 
 export const IsATeleportPad = rule.traitRef('Is a Teleport Pad');
 
