@@ -149,6 +149,7 @@ export const CanBeClimbed = rule.traitRef('Can Be Climbed');
 
 const climbs = rule.trait('Climbs').describe('Goes up and down ladders.');
 climbs.uses(AffectedByGravity);
+climbs.expects(rule.traitRef('Can Be Climbed'));
 
 // Units a second — a hundred pixels each, so 2 is a little over six tiles a
 // second. Deliberately slower than walking: a ladder is a place you are

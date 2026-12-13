@@ -75,5 +75,7 @@ describe('a trait as the end of "which actor can…"', () => {
     ['Climbs', 'climb'],
     ['Carries', 'carry'],
     ['Stomps', 'stomp'],
+    ['Deals Damage', 'deal damage'],
+    ['Is a Teleport Pad', 'be a teleport pad'],
   ])('%s', (trait, said) => expect(asAbility(trait)).toBe(said));
 });

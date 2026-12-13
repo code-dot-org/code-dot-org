@@ -398,6 +398,7 @@ const stomps = rule
   .describe('Stomps what it lands on top of, if that can be stomped.');
 stomps.uses(CanCollide);
 stomps.uses(CanMove);
+stomps.expects(rule.traitRef('Can Be Stomped'));
 
 /**
  * How hard a stomp sends it back up, in the units a jump is. Its own: a

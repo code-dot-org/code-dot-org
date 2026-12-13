@@ -27,6 +27,11 @@ Stock traits that expect:
 | Can Be Climbed     | Climbs                           |
 | Can Be Carried     | Carries                          |
 | Is a Switched Wall | Is a Switch                      |
+| Stomps             | Can Be Stomped                   |
+| Climbs             | Can Be Climbed                   |
+| Flips Switches     | Is a Switch                      |
+| Uses Teleport Pads | Is a Teleport Pad                |
+| Has Health         | Deals Damage                     |
 
 Is a Switch expects nothing: a plate answers anything that moves, and
 which it is lives in a setting a hint cannot read.

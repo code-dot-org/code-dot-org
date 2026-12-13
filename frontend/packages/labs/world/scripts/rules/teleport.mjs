@@ -160,6 +160,7 @@ const travels = rule
   .describe('Can travel from one teleport pad to another.');
 travels.uses(CanMove);
 travels.uses(CanCollide);
+travels.expects(rule.traitRef('Is a Teleport Pad'));
 
 export const UsesTeleportPads = rule.traitRef('Uses Teleport Pads');
 

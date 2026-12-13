@@ -34,6 +34,7 @@ export const asAbility = (traitName: string): string =>
     .replace(/^climbs\b/, 'climb')
     .replace(/^carries\b/, 'carry')
     .replace(/^stomps\b/, 'stomp')
+    .replace(/^deals\b/, 'deal')
     .replace(/^is\b/, 'be')
     .replace(/^can be\b/, 'be');
 

@@ -42,6 +42,16 @@ describe('giving a kind what another expects', () => {
     ).toBe(true);
   });
 
+  it.each([
+    ['Collisions#CanBeStompedTrait', 'can-be-stomped'],
+    ['Climbing#CanBeClimbedTrait', 'is-a-ladder'],
+    ['Health#DealsDamageTrait', 'deals-damage'],
+    ['Switches#IsASwitchTrait', 'is-a-switch'],
+    ['Teleport#IsATeleportPadTrait', 'teleport-pad'],
+  ])('finds the ability that gives %s', (trait, id) => {
+    expect(abilityGiving(coinAndPlayer(), player, trait)?.id).toBe(id);
+  });
+
   it('leaves a kind that wears it already as it was', () => {
     const source = withExpected(
       coinAndPlayer(),

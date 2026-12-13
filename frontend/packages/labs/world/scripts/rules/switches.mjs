@@ -237,6 +237,7 @@ const flipper = rule
     'Flips a switch worked by a key, by pressing the action key while touching it.',
   );
 flipper.uses(CanCollide);
+flipper.expects(rule.traitRef('Is a Switch'));
 // The game's action key, whichever it is (`rules/input`).
 flipper.uses('Input#UsesTheActionKeyTrait');
 
