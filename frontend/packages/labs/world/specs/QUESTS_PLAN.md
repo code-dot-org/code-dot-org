@@ -54,11 +54,11 @@ are never filled by the same kind.
 
 A **step** has a sentence to show and one piece of evidence:
 
-| Evidence | Says                                                                                                      | Read from   |
-| -------- | --------------------------------------------------------------------------------------------------------- | ----------- |
-| `has`    | the game has something: a kind filling a role, N placements of it, a background, an ability               | the files   |
-| `block`  | a block exists: a type, in a file or under a hat, with its subject and its kind arguments filled by roles | the files   |
-| `ran`    | a block ran, or an event was raised, N times in one play, on actors of the roles named                    | the run log |
+| Evidence | Says                                                                                                                      | Read from       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `has`    | the game has something: a kind filling a role, N placements of it, a background, an ability                               | the files       |
+| `block`  | a block exists in the game's code: a type, under a hat or a loop, with its subject and its kind arguments filled by roles | the game's code |
+| `ran`    | a block ran, or an event was raised, N times in one play, on actors of the roles named                                    | the run log     |
 
 ## The run log
 
@@ -71,13 +71,24 @@ The sandbox sends the counts to the page as they change, the way action
 prompts are sent. A play starts on Run and on Restart; the counts of the
 last play are kept until the next begins.
 
-Counted in three places (`World.countRun`): `Actor.act`, for a rule's
-action; `EventQueue.dispatch`, for an event as it is delivered; and
-`World.addActor` and `removeActor`, while the world ticks, as the blocks
-`add actor` and `remove actor` of owner `world`. A rule's own code counts
-as a learner's does: Collection removing a coin is a `remove actor` on a
-Coin. A step that must be the learner's doing is preceded by a `block`
-step. A live reload that keeps the game keeps its counts.
+An event is counted as it is delivered (`EventQueue.dispatch`), whoever
+raised it: that Collection raised `collects` says the game did something.
+
+A block is counted only where it is a block of the learner's own code,
+and in the simple lab that is the game's code: the Main Screen's
+workspace, the one workspace shown (the user's call, 2026-12-13). An
+actor's own code and a rule's are not the learner's. Collection removing
+a coin is not a `remove actor`.
+
+Every file compiles through the same generators, so the generator says
+which it is: compiling the Main Screen it writes `(WorldLab.mine(), …)`
+around the call, and the engine counts the one call that follows
+(`engine/core/learner`). What that call goes on to do is not counted.
+The blocks counted are a rule's actions (`Actor.act`, `World.act`),
+`add actor` and `remove actor`.
+
+`block` evidence and a `block` unlock read the same one workspace
+(`quests/game`). A live reload that keeps the game keeps its counts.
 
 ## Judging
 

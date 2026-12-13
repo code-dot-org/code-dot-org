@@ -54,5 +54,83 @@ describe('Treasure hunter', () => {
       world.tick(1 / 60);
       expect(judge(QUEST, game, world.runCounts()).complete).toBe(at === 2);
     }
+    // Collection took the gems away; no block of the learner's did.
+    expect(world.runCounts().some(run => run.what === 'block')).toBe(false);
+  });
+
+  it('counts a block in the game’s code as having run, and no other', async () => {
+    const files = projectFiles(
+      withStarterVerb(
+        withStarterVerb(COLLECTOR_SOURCE, HERO, 'collects'),
+        GEM,
+        'can-be-collected',
+      ),
+    );
+    const bat = refFor(files, 'actors/bat');
+    const gem = refFor(files, 'actors/gem');
+    const withCode = (path: string, blocks: unknown[]) =>
+      JSON.stringify({
+        ...JSON.parse(files[path]),
+        blocks: {blocks: {languageVersion: 0, blocks}},
+      });
+    const {world} = await compileProject({
+      ...files,
+      // An actor's own code is not the learner's in the simple lab.
+      'actors/gem.actor': withCode('actors/gem.actor', [
+        {
+          type: 'world_on_Collection_IsCollectedByEvent',
+          next: {
+            block: {
+              type: 'world_remove_actor',
+              inputs: {ACTOR: {block: {type: 'world_this_actor'}}},
+            },
+          },
+        },
+      ]),
+      'screens/main.screen': JSON.stringify({
+        ...JSON.parse(files['screens/main.screen']),
+        blocks: {
+          blocks: {
+            languageVersion: 0,
+            blocks: [
+              {
+                type: 'world_on_Collection_CollectsEvent',
+                fields: {SUBJECT: refFor(files, 'actors/hero')},
+                next: {
+                  block: {
+                    type: 'world_remove_actor',
+                    inputs: {
+                      ACTOR: {
+                        block: {type: 'world_actor_kind', fields: {ACTOR: bat}},
+                      },
+                    },
+                  },
+                },
+              },
+            ],
+          },
+        },
+      }),
+    });
+    world.tick(1 / 60);
+    const of = (path: string) =>
+      [...world.actors].filter(one => one.type === refFor(files, path));
+    of('actors/hero')[0].set(
+      PositionProperty,
+      of('actors/gem')[0].get(PositionProperty),
+    );
+    world.tick(1 / 60);
+    world.tick(1 / 60);
+    expect(of('actors/bat')).toEqual([]);
+    expect(gem).toBeDefined();
+    expect(world.runCounts().filter(run => run.what === 'block')).toEqual([
+      {
+        what: 'block',
+        owner: 'world',
+        id: 'remove actor',
+        kinds: [bat],
+        count: 1,
+      },
+    ]);
   });
 });

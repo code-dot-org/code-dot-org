@@ -880,6 +880,10 @@ export const BlocklyGenerator = forwardRef<
         // A rule's bodies are a rule's, with no `define rule` among them
         // (`markCode`); the Main Screen marks its own (`generateMainScreen`).
         markCode(workspace, fileKindOf(path) === 'rule' ? 'rule' : undefined);
+        // The game's code is the learner's own: the one workspace the simple
+        // lab shows (`domainBlocks.asMine`).
+        (generator as {__learner?: boolean}).__learner =
+          path === `${MAIN_SCREEN_PATH}.screen`;
         generator.addReservedWords(
           'actor,camera,world,eventValue,delta,scene,placed,sceneData',
         );

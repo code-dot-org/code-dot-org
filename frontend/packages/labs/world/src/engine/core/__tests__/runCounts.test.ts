@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest';
 
 import {ActorBuilder} from '../../builders/ActorBuilder';
 import {WorldBuilder} from '../../builders/WorldBuilder';
+import {mine} from '../learner';
 
 const build = () => {
   const builder = new WorldBuilder({id: 'w', name: 'W'});
@@ -15,8 +16,11 @@ const build = () => {
 describe('what a world counts as having run', () => {
   it('counts an action by the kinds it ran on', () => {
     const {world, hero, coin, take} = build();
+    mine();
     hero.act(take, coin);
+    mine();
     hero.act(take, [coin]);
+    mine();
     hero.act(take, 3);
     expect(world.runCounts()).toEqual([
       {
@@ -46,13 +50,34 @@ describe('what a world counts as having run', () => {
     expect(world.runCountsVersion).toBeGreaterThan(before);
   });
 
-  it('counts a removal made while the world ticks, and no other', () => {
+  it('does not count a block that is not the learner’s own', () => {
+    const {world, hero, coin, take} = build();
+    hero.act(take, coin);
+    world.removeActor(coin);
+    expect(world.runCounts()).toEqual([]);
+  });
+
+  it('counts the one call a learner’s block makes, not what that call does', () => {
+    const builder = new WorldBuilder({id: 'w', name: 'W'});
+    const kind = new ActorBuilder({id: 'hero', name: 'Hero'});
+    const inner = kind.defineAction('inner', () => {});
+    const outer = kind.defineAction('outer', actor => actor.act(inner));
+    const hero = builder.addActor(kind);
+    mine();
+    hero.act(outer);
+    expect(
+      builder
+        .getWorld()
+        .runCounts()
+        .map(run => run.id),
+    ).toEqual(['outer']);
+  });
+
+  it('counts a removal the learner’s code makes, and no other', () => {
     const {world, hero, coin} = build();
-    const event = {id: 'shines', ownerId: 'coin'};
-    coin.on(event, () => world.removeActor(coin));
     world.removeActor(hero);
-    world.emit(event, coin);
-    world.tick(0.016);
+    mine();
+    world.removeActor(coin);
     expect(world.runCounts().filter(run => run.id === 'remove actor')).toEqual([
       {
         what: 'block',

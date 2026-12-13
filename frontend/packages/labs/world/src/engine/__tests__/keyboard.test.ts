@@ -13,8 +13,8 @@
 
 import {describe, expect, it} from 'vitest';
 
-import {WorldBuilder} from '../index';
 import {KEY_REPEAT_DELAY, KEY_REPEAT_INTERVAL} from '../core/keys';
+import {WorldBuilder} from '../index';
 
 const makeWorld = () => new WorldBuilder({id: 'w', name: 'W'}).getWorld();
 

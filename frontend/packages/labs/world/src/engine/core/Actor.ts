@@ -11,6 +11,7 @@ import {
   type EffectKnobValue,
 } from './effectKnobs';
 import {fnv1a} from './hash';
+import {takeMine} from './learner';
 import {
   childFrameOf,
   isDescendantOf,
@@ -337,7 +338,9 @@ export class Actor {
   }
 
   act(action: ActorAction, ...args: unknown[]): void {
-    this.world?.countRun('block', action, this, args);
+    if (takeMine()) {
+      this.world?.countRun('block', action, this, args);
+    }
     action.apply(this, ...args);
   }
 

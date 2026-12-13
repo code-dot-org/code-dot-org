@@ -32,13 +32,13 @@ describe('reading a game for its quests', () => {
     expect(read(wall).placed).toBeGreaterThan(4);
   });
 
-  it('says what an actor’s own hat names, and what is under it', () => {
+  it('says what a hat in the game’s code names, and what is under it', () => {
     const game = readGame({
       ...files,
-      'actors/hero.actor': withBlocks(files['actors/hero.actor'], [
+      'screens/main.screen': withBlocks(files['screens/main.screen'], [
         {
           type: 'world_on_Collection_CollectsEvent',
-          fields: {FILTER0: gem},
+          fields: {SUBJECT: hero, FILTER0: gem},
           next: {
             block: {
               type: 'controls_repeat_ext',
@@ -53,7 +53,7 @@ describe('reading a game for its quests', () => {
               next: {
                 block: {
                   type: 'world_do_Motion_StopAction',
-                  inputs: {ACTOR: {block: {type: 'world_this_actor'}}},
+                  inputs: {ACTOR: {block: {type: 'world_subject_actor'}}},
                 },
               },
             },
@@ -75,6 +75,16 @@ describe('reading a game for its quests', () => {
       'world_on_Collection_CollectsEvent',
     ]);
     expect([...read('world_do_Motion_StopAction').names]).toEqual([hero]);
+  });
+
+  it('does not read an actor’s own code', () => {
+    const game = readGame({
+      ...files,
+      'actors/hero.actor': withBlocks(files['actors/hero.actor'], [
+        {type: 'world_on_Collection_CollectsEvent', fields: {FILTER0: gem}},
+      ]),
+    });
+    expect(game.blocks).toEqual([]);
   });
 
   it('reads the subject a hat in the game’s code picks', () => {

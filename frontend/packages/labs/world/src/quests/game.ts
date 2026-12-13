@@ -1,7 +1,10 @@
 // What a quest reads of a game's files: its kinds of actor, how many of each
-// are placed, and the blocks of its code with the kinds each names.
+// are placed, and the blocks of the game's code with the kinds each names.
+// The game's code is the learner's own: an actor's file and a rule's are not
+// read for blocks (specs/QUESTS_PLAN.md).
 
 import {projectKindTraits} from '../blockly/kindTraits';
+import {MAIN_SCREEN_PATH} from '../mainWorld';
 import {refFor} from '../runtime/fileIds';
 
 export interface GameKind {
@@ -43,7 +46,6 @@ const parsed = (contents: string): Record<string, unknown> | undefined => {
   }
 };
 
-const THIS_ACTOR = 'world_this_actor';
 const SUBJECT_ACTOR = 'world_subject_actor';
 const OBJECT_ACTOR = 'world_object_actor';
 
@@ -55,7 +57,6 @@ interface Hat {
 
 function blocksOf(
   tops: readonly SavedBlock[],
-  own: string | undefined,
   kindIds: ReadonlySet<string>,
 ): GameBlock[] {
   const found: GameBlock[] = [];
@@ -79,7 +80,7 @@ function blocksOf(
             subject:
               typeof block.fields?.SUBJECT === 'string'
                 ? block.fields.SUBJECT
-                : own,
+                : undefined,
             filters: Object.entries(block.fields ?? {})
               .filter(([name]) => name.startsWith('FILTER'))
               .map(([, value]) => value)
@@ -95,9 +96,7 @@ function blocksOf(
     }
     for (const input of Object.values(block.inputs ?? {})) {
       const held = input.block ?? input.shadow;
-      if (held?.type === THIS_ACTOR && own) {
-        names.add(own);
-      } else if (held?.type === SUBJECT_ACTOR && mine?.subject) {
+      if (held?.type === SUBJECT_ACTOR && mine?.subject) {
         names.add(mine.subject);
       } else if (held?.type === OBJECT_ACTOR && mine?.filters[0]) {
         names.add(mine.filters[0]);
@@ -131,26 +130,16 @@ export function readGame(files: Readonly<Record<string, string>>): Game {
   const kindIds = new Set(idOf.values());
 
   const placed = new Map<string, number>();
-  const blocks: GameBlock[] = [];
   for (const [path, contents] of Object.entries(files)) {
-    const doc = /\.(actor|scene|screen)$/.test(path)
-      ? parsed(contents)
-      : undefined;
-    if (!doc) {
-      continue;
-    }
-    if (path.endsWith('.scene')) {
-      for (const one of (doc.actors as {type?: string}[] | undefined) ?? []) {
-        if (one.type) {
-          placed.set(one.type, (placed.get(one.type) ?? 0) + 1);
-        }
+    const doc = path.endsWith('.scene') ? parsed(contents) : undefined;
+    for (const one of (doc?.actors as {type?: string}[] | undefined) ?? []) {
+      if (one.type) {
+        placed.set(one.type, (placed.get(one.type) ?? 0) + 1);
       }
     }
-    const own = path.endsWith('.actor')
-      ? idOf.get(path.replace(/\.actor$/, ''))
-      : undefined;
-    blocks.push(...blocksOf(topsOf(doc), own, kindIds));
   }
+  const code = parsed(files[`${MAIN_SCREEN_PATH}.screen`] ?? '');
+  const blocks = code ? blocksOf(topsOf(code), kindIds) : [];
 
   return {
     kinds: actorPaths.map(path => {

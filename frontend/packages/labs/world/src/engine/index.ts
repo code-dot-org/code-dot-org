@@ -56,6 +56,8 @@ export {
   type ActorSource,
   type ActorValue,
 } from './core/actorValue';
+// Said by a learner's generated code before a block that is counted.
+export {mine} from './core/learner';
 // A value said as words — a list joins with one space (`core/textValue`).
 export {text} from './core/textValue';
 export {

@@ -3864,7 +3864,10 @@ const defineActionBlock = (action: ActionMeta) => {
           )
           .join('');
         const call = (subject: string) =>
-          `${subject}.act(${refCode(action.ref, generator)}${argCode})`;
+          asMine(
+            generator,
+            `${subject}.act(${refCode(action.ref, generator)}${argCode})`,
+          );
         return subjectScoped
           ? forEachActor(actorTarget(block, generator, Order.MEMBER), call)
           : `${call('world')};\n`;
@@ -7311,6 +7314,18 @@ const addImport = (generator: unknown, key: string, code: string): void => {
     code;
 };
 
+/**
+ * A call that is counted as having run, said to be the learner's own where
+ * the file being compiled is the game's code (`engine/core/learner`).
+ */
+const asMine = (generator: unknown, call: string): string => {
+  if (!(generator as {__learner?: boolean}).__learner) {
+    return call;
+  }
+  addImport(generator, 'world_lab', `import * as WorldLab from 'world-lab';`);
+  return `(WorldLab.mine(), ${call})`;
+};
+
 const worldAddActor = defineBlock({
   type: 'world_add_actor',
   message0: 'add actor %1',
@@ -7375,9 +7390,12 @@ const worldAddActor = defineBlock({
         ? generator.getVariableName(block.getFieldValue('VAR'))
         : 'actor';
       return (
-        `{\nconst ${binding} = world.addActor(${template}, ${str(
-          block.id,
-        )}, ${str(type)}, ${str(DEFAULT_LAYER_ID)});\n` + `${body}}\n`
+        `{\nconst ${binding} = ${asMine(
+          generator,
+          `world.addActor(${template}, ${str(block.id)}, ${str(type)}, ${str(
+            DEFAULT_LAYER_ID,
+          )})`,
+        )};\n` + `${body}}\n`
       );
     },
   },
@@ -7447,7 +7465,9 @@ const worldRemoveActor = defineBlock({
   generator: {
     javascript(block, generator) {
       const target = actorTarget(block, generator, Order.MEMBER);
-      return forEachActor(target, actor => `world.removeActor(${actor})`);
+      return forEachActor(target, actor =>
+        asMine(generator, `world.removeActor(${actor})`),
+      );
     },
   },
 });

@@ -65,6 +65,7 @@ import {
   validOrder,
 } from './Layer';
 import {dockedIds, isLayout, layoutBoxes, type LayoutNode} from './layout';
+import {takeMine} from './learner';
 import {asList, isListType} from './lists';
 import {parentingKeys} from './parenting';
 import {phaseIndex} from './phases';
@@ -858,8 +859,9 @@ export interface ActionOffer {
 }
 
 /**
- * How often one thing ran this play, on which kinds: a rule's block, an
- * event, or `add actor` and `remove actor` (specs/QUESTS_PLAN.md).
+ * How often one thing ran this play, on which kinds: an event, or a block
+ * of the learner's own code — a rule's action, `add actor`, `remove actor`
+ * (`learner.ts`, specs/QUESTS_PLAN.md).
  */
 export interface RunCount {
   what: 'block' | 'event';
@@ -1284,6 +1286,9 @@ export class World {
   }
 
   act(action: WorldAction, ...args: unknown[]): void {
+    if (takeMine()) {
+      this.countRun('block', action, undefined, args);
+    }
     action.apply(this, ...args);
   }
 
@@ -1358,6 +1363,7 @@ export class World {
     type?: string,
     layer?: string,
   ): Actor {
+    const own = takeMine();
     if (typeof (subject as ActorTemplate).instantiate !== 'function') {
       return this.place(subject as Actor, idOrLayer);
     }
@@ -1370,7 +1376,7 @@ export class World {
     // the type is settled: `Actor.type` falls back to the instance id when the
     // caller named none, and that is the type the step has to walk.
     this.useActorKind(actor.type, template);
-    if (this.inTick) {
+    if (own) {
       this.countRun('block', ADDED_ACTOR, actor, []);
     }
     return this.place(actor, layer);
@@ -1862,11 +1868,14 @@ export class World {
       typeof actor === 'string'
         ? this.actorList.find(candidate => candidate.id === actor)
         : actor;
+    const own = takeMine();
     if (!target || !this.actorList.includes(target)) {
       return false;
     }
-    if (this.inTick) {
+    if (own) {
       this.countRun('block', REMOVED_ACTOR, target, []);
+    }
+    if (this.inTick) {
       this.leaving.add(target);
       return true;
     }

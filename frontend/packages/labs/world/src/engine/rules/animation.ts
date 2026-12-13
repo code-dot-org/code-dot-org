@@ -18,6 +18,7 @@ import {RuleBuilder} from '../builders/RuleBuilder';
 import type {Actor} from '../core/Actor';
 import {all, type ActorValue} from '../core/actorValue';
 import type {Cell} from '../core/animationTypes';
+import type {Pen} from '../core/drawing';
 import {
   parseTrack,
   timeIn,
@@ -26,7 +27,6 @@ import {
   type Timeline,
 } from '../core/keyframes';
 import {APPEARANCE} from '../core/spatialKeys';
-import type {Pen} from '../core/drawing';
 import type {AppliedEffectSpec, Property} from '../core/types';
 import {Vector} from '../core/Vector';
 import {fitToTile} from '../core/viewport';
