@@ -1057,9 +1057,18 @@
 }
 
 /* A starter level's stage and its Workspace head, beside the Toolbox. */
+.starterColumn {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
 .starterStage {
   flex: 1;
   min-width: 0;
+  min-height: 0;
 }
 
 /* A count on a starter level's card: down one, the number, up one

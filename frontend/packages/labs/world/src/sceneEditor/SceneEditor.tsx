@@ -1650,15 +1650,27 @@ export const SceneEditor = ({
   // Toolbox head: two sections of one row, as the lab's panels are.
   const starterStageHead = (element: ReactNode) =>
     starter ? (
-      <PanelContainer
-        id="starter-workspace"
-        className={styles.starterStage}
-        headerContent="Workspace"
-        leftHeaderContent={historyButtons(true)}
-        rightHeaderContent={codeToggle}
-      >
-        {element}
-      </PanelContainer>
+      // The scenes sit under the stage, so the toolbox keeps the full height.
+      <div className={styles.starterColumn}>
+        <PanelContainer
+          id="starter-workspace"
+          className={styles.starterStage}
+          headerContent="Workspace"
+          leftHeaderContent={historyButtons(true)}
+          rightHeaderContent={codeToggle}
+        >
+          {element}
+        </PanelContainer>
+        <SceneStrip
+          scenes={scenes}
+          currentId={fileId}
+          onOpen={openScene}
+          onNew={() =>
+            void requestFileAct({act: 'make', folder: 'scenes', answer: 'id'})
+          }
+          isReadOnly={isReadOnly}
+        />
+      </div>
     ) : (
       element
     );
@@ -1999,17 +2011,6 @@ export const SceneEditor = ({
           />,
         )}
       </div>
-      {starter && (
-        <SceneStrip
-          scenes={scenes}
-          currentId={fileId}
-          onOpen={openScene}
-          onNew={() =>
-            void requestFileAct({act: 'make', folder: 'scenes', answer: 'id'})
-          }
-          isReadOnly={isReadOnly}
-        />
-      )}
       {expectsDialog}
     </div>
   );
