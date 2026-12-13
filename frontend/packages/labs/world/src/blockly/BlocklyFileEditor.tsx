@@ -1,3 +1,4 @@
+import * as BlocklyCore from 'blockly/core';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
 import {
@@ -73,6 +74,7 @@ import {fileKindOf} from './fileKind';
 import {eventsNarrowerFor, eventsUnheardBy} from './kindEvents';
 import {registerLessonButtons} from './lessonFlyoutButton';
 import {localizeBlocks, localizeToolbox} from './localizeBlocks';
+import {refreshMemberTraitWarnings} from './memberTraits';
 import {
   MisplacedBlocksPlugin,
   setFileContext,
@@ -128,6 +130,14 @@ const plugins = [
   // The category list, drawn like the lab's other navigation (toolboxStyle).
   DesignSystemToolboxPlugin,
 ];
+
+// Every workspace, for a browser driving the dev server to read blocks
+// rather than judge them from pixels. Not in a production build.
+if (import.meta.env.DEV) {
+  (globalThis as {__worldLabBlocks?: unknown}).__worldLabBlocks = {
+    workspaces: () => BlocklyCore.Workspace.getAll(),
+  };
+}
 
 // A `.rule` / `.actor` file is a Blockly workspace stored as serialized JSON
 // (INTERFACE.md). This is the editor Codebridge mounts for those languages via
@@ -392,6 +402,7 @@ export const BlocklyFileEditor = ({
   useEffect(() => {
     refreshMissingRuleWarnings(workspaceRef.current);
     refreshEventTraitWarnings(workspaceRef.current);
+    refreshMemberTraitWarnings(workspaceRef.current);
   }, [files]);
 
   // The block palette + toolbox for this project: the built-ins, extended with
