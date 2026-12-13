@@ -19,7 +19,7 @@
 // films is the world a test asserts on, and a rule that stops doing the thing
 // fails here, on the commit that caused it.
 
-import {beforeAll, describe, expect, it} from 'vitest';
+import {beforeAll, describe, expect, it, onTestFinished, vi} from 'vitest';
 
 import {
   ActorBuilder,
@@ -4940,6 +4940,13 @@ describe('Turn Moves', () => {
     const one = put('one', at(176, 176), [
       ['rules/turnMoves', 'WandersOnTheGridTrait'],
     ]);
+    // Each way in turn: a fair walk may pace between two squares for all
+    // twelve turns, rarely, and fail the last line.
+    let draws = 0;
+    const random = vi
+      .spyOn(Math, 'random')
+      .mockImplementation(() => [0.1, 0.1, 0.4, 0.6, 0.9][draws++ % 5]);
+    onTestFinished(() => random.mockRestore());
     const seen = new Set<string>();
     for (let turns = 0; turns < 12; turns++) {
       turn();
