@@ -186,7 +186,11 @@ export const placed = canMove.block({
   returns: 'none',
   description:
     'Treat this actor as having always been where it is now. For a rule that moves a body by hand: nothing that asks which way it came will answer with the place it left.',
-  say: ['forget how', param('who', 'actor'), 'got here'],
+  say: [
+    'forget how',
+    param('who', 'actor', {wears: rule.traitRef('Can Move')}),
+    'got here',
+  ],
   body: ({who}) => [
     positionBefore.set(who.get(), position.x(who.get()), position.y(who.get())),
   ],

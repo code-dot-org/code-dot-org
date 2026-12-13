@@ -114,7 +114,11 @@ rule.block({
   returns: 'none',
   description:
     'Begin at the first line. Raises “moves to a line”, so whatever answers that says the first thing.',
-  say: ['make', param('who', 'actor'), 'start talking'],
+  say: [
+    'make',
+    param('who', 'actor', {wears: rule.traitRef('Has a Conversation')}),
+    'start talking',
+  ],
   body: ({who}) => [
     note('From the top, whatever was happening before.'),
     ...goTo(who.get(), n(1)),
@@ -125,7 +129,11 @@ rule.block({
   returns: 'none',
   description:
     'Move on to the next line — what a click does. Ends the conversation if there is no next one.',
-  say: ['make', param('who', 'actor'), 'say the next thing'],
+  say: [
+    'make',
+    param('who', 'actor', {wears: rule.traitRef('Has a Conversation')}),
+    'say the next thing',
+  ],
   body: ({who}) => [
     doc(
       'One line on. Running off the end is not an error — it is how a conversation finishes, and the `ends` event is raised for it.',
@@ -138,7 +146,12 @@ rule.block({
   returns: 'none',
   description:
     'Jump somewhere else in the script. This is how a choice works: a button sends the conversation to the line its answer starts at.',
-  say: ['send', param('who', 'actor'), 'to line', param('which')],
+  say: [
+    'send',
+    param('who', 'actor', {wears: rule.traitRef('Has a Conversation')}),
+    'to line',
+    param('which'),
+  ],
   body: ({who, which}) => [
     doc(
       'Jump to a line by number, which is what a branching conversation is made of: ask a question, then send the speaker to the line the answer belongs to.\n\nA number off either end finishes the conversation rather than sitting silently on a line that is not there.',
@@ -150,7 +163,11 @@ rule.block({
 rule.block({
   returns: 'none',
   description: 'Stop talking. Raises “ends”, as running off the end does.',
-  say: ['make', param('who', 'actor'), 'stop talking'],
+  say: [
+    'make',
+    param('who', 'actor', {wears: rule.traitRef('Has a Conversation')}),
+    'stop talking',
+  ],
   body: ({who}) => [line.set(who.get(), n(0)), ended({}, who.get())],
 });
 

@@ -154,7 +154,11 @@ export const everyCollected = rule.block({
   returns: 'boolean',
   description:
     'Whether every thing of a kind that can be collected has been. Ask it when one is collected, to say the game is won.',
-  say: ['every', param('what', 'kind'), 'is collected?'],
+  say: [
+    'every',
+    param('what', 'kind', {wears: rule.traitRef('Can Be Collected')}),
+    'is collected?',
+  ],
   body: ({what}) => [
     note('None of that kind is left that nobody has taken.'),
     give(

@@ -44,6 +44,12 @@ export function registerFilterTrait(
   filterTraits.set(blockType, fields);
 }
 
+/** The trait one actor filter of a hat needs, if it needs one. */
+export const filterTraitOf = (
+  blockType: string,
+  field: string,
+): string | undefined => filterTraits.get(blockType)?.get(field);
+
 /**
  * A trait as a person says it: its author's name for it, where the rules in
  * play declare it, else its export spelled out (`CanBeCollectedTrait`).

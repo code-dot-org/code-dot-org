@@ -47,9 +47,13 @@ const subjectTraits = new Map<string, string>();
 
 export const registerSubjectTrait = (
   blockType: string,
-  trait: string,
+  trait: string | undefined,
 ): void => {
-  subjectTraits.set(blockType, trait);
+  if (trait) {
+    subjectTraits.set(blockType, trait);
+  } else {
+    subjectTraits.delete(blockType);
+  }
 };
 
 /** The trait an event's subject wears, by its hat's block type. */

@@ -34,6 +34,7 @@ import {defineExtension, type Extension} from '@code-dot-org/blockly';
 
 import {SUBJECT_FIELD} from './eventSubject';
 import {addOnChange, isStructuralChange} from './extensions/onChange';
+import {subjectWearing} from './memberTraits';
 import {subjectOfTraitValue} from './traitOptions';
 import {holdsGameCode, workspaceOfBlock} from './workspaceRoots';
 
@@ -62,7 +63,10 @@ const seedShadow = (
  * The subject a block in this position is about: the actor, unless the block
  * names a camera trait.
  */
-export const subjectShadow = (block: Block): string => {
+export const subjectShadow = (block: Block): string =>
+  subjectWearing(block, usualSubject(block));
+
+const usualSubject = (block: Block): string => {
   // A block that NAMES a trait is a special case, and `add trait ⟨…⟩ to ⟨…⟩`
   // is the one that matters: the trait decides whose it is. A camera trait
   // given to `this actor` is a sentence that reads fine and does nothing.

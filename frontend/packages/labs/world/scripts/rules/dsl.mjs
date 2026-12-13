@@ -910,6 +910,7 @@ function declareBlock(ruleSlug, into, variables, spec, scoped) {
               type: part.type,
               var: `${ruleSlug}_${SLUG(part.name)}`,
               name: part.name,
+              ...(part.wears ? {wears: part.wears} : {}),
             },
       ),
       ...(description ? {description} : {}),

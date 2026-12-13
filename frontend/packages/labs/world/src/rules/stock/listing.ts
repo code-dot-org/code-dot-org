@@ -40,7 +40,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   drive: {
     name: 'Arrow Drive',
-    version: 'f47cebf7',
+    version: 'c04d6623',
     requires: ['motion'],
   },
   drag: {
@@ -65,7 +65,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   zaps: {
     name: 'Zapping',
-    version: '8180c204',
+    version: '12d1e484',
     requires: [],
   },
   expires: {
@@ -75,12 +75,12 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   motion: {
     name: 'Physics',
-    version: 'f1472287',
+    version: '3bd51038',
     requires: [],
   },
   collisions: {
     name: 'Collisions',
-    version: '0e90dba7',
+    version: 'ee29922b',
     requires: ['motion'],
   },
   gravity: {
@@ -90,17 +90,17 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   jump: {
     name: 'Jumping',
-    version: '7970be8b',
+    version: '0a75af45',
     requires: ['gravity', 'input'],
   },
   jetpack: {
     name: 'Jetpack',
-    version: '2e68194f',
+    version: '03009026',
     requires: ['gravity'],
   },
   climb: {
     name: 'Climbing',
-    version: 'd6dc2dba',
+    version: '7484c39c',
     requires: ['gravity', 'motion'],
   },
   surfaces: {
@@ -155,7 +155,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   collect: {
     name: 'Collection',
-    version: '85bfaeb5',
+    version: '66838db8',
     requires: ['collisions'],
   },
   health: {
@@ -195,12 +195,12 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   conversation: {
     name: 'Conversation',
-    version: 'd2807c34',
+    version: 'f8402fc2',
     requires: [],
   },
   speech: {
     name: 'Speech',
-    version: '52c60c3b',
+    version: '4a896f1f',
     requires: [],
   },
   camera: {
@@ -260,7 +260,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   inventory: {
     name: 'Inventory',
-    version: 'f7828272',
+    version: '283b30b4',
     requires: ['collect'],
   },
 };

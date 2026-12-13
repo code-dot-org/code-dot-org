@@ -272,7 +272,11 @@ export const climbUp = rule.block({
   returns: 'none',
   description:
     'Start this actor climbing up, if it is on a ladder. Does nothing if it is not.',
-  say: ['start', param('who', 'actor'), 'climbing up'],
+  say: [
+    'start',
+    param('who', 'actor', {wears: rule.traitRef('Climbs')}),
+    'climbing up',
+  ],
   body: ({who}) => [
     doc(
       'Take hold of the ladder, going up. Which way is remembered because the climb step needs it every frame, and because letting go at the TOP and letting go at the BOTTOM are different endings.',
@@ -286,7 +290,11 @@ export const climbDown = rule.block({
   returns: 'none',
   description:
     'Start this actor climbing down, if it is on a ladder. Does nothing if it is not.',
-  say: ['start', param('who', 'actor'), 'climbing down'],
+  say: [
+    'start',
+    param('who', 'actor', {wears: rule.traitRef('Climbs')}),
+    'climbing down',
+  ],
   body: ({who}) => [goingUp.set(who.get(), no()), ...begin(who.get())],
 });
 
@@ -316,7 +324,11 @@ export const stopClimbing = rule.block({
   returns: 'none',
   description:
     'Stop this actor climbing. Gravity takes over from wherever it had got to.',
-  say: ['stop', param('who', 'actor'), 'climbing'],
+  say: [
+    'stop',
+    param('who', 'actor', {wears: rule.traitRef('Climbs')}),
+    'climbing',
+  ],
   body: ({who}) => [
     doc(
       'Let go, whatever the climb was doing. The one way off a ladder, however the climb ended — arriving at the top, stepping off the side, or releasing the key — so that giving gravity back is written once and cannot be forgotten in one of the three.',
@@ -352,7 +364,11 @@ const stopIfGoing = (up, way) =>
       `Stop this actor climbing, if it is climbing ${way}. Does nothing if it ` +
       'is going the other way — so releasing one arrow cannot cancel a climb ' +
       'the other arrow just started.',
-    say: ['stop', param('who', 'actor'), `climbing ${way}`],
+    say: [
+      'stop',
+      param('who', 'actor', {wears: rule.traitRef('Climbs')}),
+      `climbing ${way}`,
+    ],
     body: ({who}) => [
       when([
         [

@@ -152,6 +152,12 @@ import {localizeText} from './localizeBlocks';
 import {registerManyActorBlock, yieldsMany} from './manyActors';
 import {memberHead} from './memberHead';
 import {
+  memberTraitsExtension,
+  registerMemberArg,
+  registerMemberSubject,
+  subjectKindOptionsExtension,
+} from './memberTraits';
+import {
   actorFieldOptions,
   actorOptionsWearing,
   type DropdownOptions,
@@ -191,6 +197,7 @@ import {PICTURE_BLOCK, PICTURE_CHECK} from './pictureCheck';
 import {inHand} from './ruleMeta';
 import type {
   ActionMeta,
+  EditorParam,
   EventMeta,
   MemberRef,
   MemberScope,
@@ -2538,6 +2545,8 @@ interface TypedValue {
   // enum (`blockly/enums`), whose socket wears a dropdown.
   type: ParamType;
   default?: unknown;
+  /** The trait a kind argument wears: which kinds its dropdown offers. */
+  wears?: string;
   /**
    * The whole BLOCK a call site starts with, when the author gave one.
    *
@@ -2953,24 +2962,27 @@ const typedValueInputs = (
       // Live also means a kind added a moment ago is in the list, and a kind
       // that has been deleted still reads as itself rather than becoming the
       // first thing in it.
-      return {
+      //
+      // Only the kinds that wear what the argument says it wears: `spends a
+      // ⟨Key⟩` spends what can be carried (`memberTraits`).
+      return (wears => ({
         message: `%${slot}`,
         args: [
           {
             type: 'field_dropdown',
             name: names.value,
-            options: actorFieldOptions(),
+            options: actorOptionsWearing(wears),
           },
         ],
         shadows: [],
         extensions: [
           liveDropdown(
-            `world_kind_field_${names.value}`,
+            `world_kind_field_${names.value}${wears ? `_${wears.replace(/\W/g, '_')}` : ''}`,
             names.value,
-            actorFieldOptions,
+            field => actorOptionsWearing(wears, field),
           ),
         ],
-      };
+      }))(value.wears);
     case 'scene':
       // A socket like `start scene`'s, wearing the project's scenes as a shadow so
       // that any words — a level worked out in code — can go in instead. An
@@ -3720,6 +3732,24 @@ const paramValueNames = (name: string): ValueNames => {
   return {value: upper, x: `${upper}_X`, y: `${upper}_Y`};
 };
 
+/** Say what a member block's subject and its kind and actor arguments wear. */
+const registerMemberTraits = (
+  type: string,
+  member: {scope: MemberScope; ownerTrait?: string},
+  params: readonly EditorParam[],
+  names: readonly ValueNames[],
+): void => {
+  registerMemberSubject(
+    type,
+    member.scope === 'actor' ? member.ownerTrait : undefined,
+  );
+  params.forEach((param, at) => {
+    if (param.type === 'kind' || param.type === 'actor') {
+      registerMemberArg(type, names[at].value, param.wears);
+    }
+  });
+};
+
 /**
  * A "do this action" block for one rule action, generated from its definition.
  * A world action runs on `world`; an actor action takes an `on …` ACTOR socket
@@ -3800,6 +3830,7 @@ const defineActionBlock = (action: ActionMeta) => {
   // "Ball". This site guarded against it and the event and query sites did
   // not, which is why the registry decides now (`registerMemberBlockType`).
   registerMemberBlockType(type, action.ref);
+  registerMemberTraits(type, action, params, paramNames);
   return defineBlock({
     type,
     message0,
@@ -3814,6 +3845,7 @@ const defineActionBlock = (action: ActionMeta) => {
         : [worldContextExtension]),
       ...(shadows.length ? [valueShadowExtension] : []),
       ...slotExtensions,
+      memberTraitsExtension,
     ]),
     style: 'default',
     // The author's own sentence, when they wrote one.
@@ -3964,6 +3996,7 @@ const defineQueryBlock = (query: QueryMeta) => {
     registerValueShadows(type, shadows);
   }
   registerMemberBlockType(type, query.ref);
+  registerMemberTraits(type, query, params, paramNames);
 
   return defineBlock({
     type,
@@ -3977,6 +4010,7 @@ const defineQueryBlock = (query: QueryMeta) => {
         : [worldContextExtension]),
       ...(shadows.length ? [valueShadowExtension] : []),
       ...slotExtensions,
+      memberTraitsExtension,
     ]),
     style: valueStyle(returns),
     tooltip:
@@ -5262,7 +5296,8 @@ const worldActorKind = defineBlock({
   output: 'Actor',
   extensions: [
     kindWordExtension,
-    actorOptionsExtension,
+    // In a subject socket, only the kinds that block's subject wears.
+    subjectKindOptionsExtension,
     worldContextExtension,
     openSourceButtonExtension,
   ],

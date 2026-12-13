@@ -107,7 +107,7 @@ export const say = rule.block({
     'Say some words for a number of seconds. Raises “starts saying”, and “stops saying” when the time is up. Saying something else meanwhile replaces it.',
   say: [
     'make',
-    param('who', 'actor'),
+    param('who', 'actor', {wears: rule.traitRef('Speaks')}),
     'say',
     param('words', 'string'),
     'for',
@@ -134,7 +134,11 @@ export const say = rule.block({
 rule.block({
   returns: 'none',
   description: 'Stop saying anything. Raises “stops saying” if it was.',
-  say: ['make', param('who', 'actor'), 'stop saying'],
+  say: [
+    'make',
+    param('who', 'actor', {wears: rule.traitRef('Speaks')}),
+    'stop saying',
+  ],
   body: ({who}) => quiet(who.get()),
 });
 

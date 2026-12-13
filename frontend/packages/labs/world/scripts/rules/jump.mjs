@@ -181,7 +181,7 @@ export const makeJump = rule.block({
   returns: 'none',
   description:
     'Jump, if this actor has a jump left. Does nothing if it is in the air with none — handle "jumps" to say what a jump sounds or looks like.',
-  say: ['make', param('who', 'actor'), 'jump'],
+  say: ['make', param('who', 'actor', {wears: rule.traitRef('Jumps')}), 'jump'],
   simple: true,
   body: ({who}) => [
     note('A jump left? Then this one happens.'),

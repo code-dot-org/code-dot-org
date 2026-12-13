@@ -749,6 +749,12 @@ export const kindName = (kind: string): string =>
 export const kindWears = (ref: string, trait: string): boolean =>
   !kindTraits[ref] || kindTraits[ref].includes(trait);
 
+/** Whether a kind wears a trait, or undefined where nothing is known of it. */
+export const kindWearsKnown = (
+  ref: string,
+  trait: string,
+): boolean | undefined => kindTraits[ref]?.includes(trait);
+
 /**
  * An actor option as its PICTURE, where we have one.
  *

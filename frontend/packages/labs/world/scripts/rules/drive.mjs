@@ -94,7 +94,11 @@ export const facing = rule.block({
   returns: 'vector',
   description:
     'The direction this actor is pointing, one unit long. Multiply it by a speed to move that way.',
-  say: ['the way', param('who', 'actor'), 'is facing'],
+  say: [
+    'the way',
+    param('who', 'actor', {wears: rule.traitRef('Driven by Arrow Keys')}),
+    'is facing',
+  ],
   body: ({who}) => [
     note(
       'Up the screen is a NEGATIVE y — the top of the picture is 0 and it grows downward — so straight up is (0, -1).',
@@ -115,7 +119,12 @@ export const pushedForward = rule.block({
   returns: 'vector',
   description:
     'A push of this size in the direction the actor is facing. Add it to a velocity to speed up that way.',
-  say: [param('who', 'actor'), 'pushed', param('amount'), 'forward'],
+  say: [
+    param('who', 'actor', {wears: rule.traitRef('Driven by Arrow Keys')}),
+    'pushed',
+    param('amount'),
+    'forward',
+  ],
   body: ({who, amount}) => [
     doc(
       '**Forward is wherever it is pointing.** `the way ⟨who⟩ is facing` is an arrow one pixel long in the direction of its rotation, so multiplying it by an amount gives that far in that direction.\n\nThis is what makes a car a car rather than a thing that slides: steering changes the rotation, and the same push then goes somewhere else.',
@@ -138,7 +147,11 @@ export const speedAhead = rule.block({
   returns: 'number',
   description:
     'How fast this actor is moving in the direction it is pointing. Negative when it is backing up, and zero when it is sliding straight sideways.',
-  say: ['how fast', param('who', 'actor'), 'is going forward'],
+  say: [
+    'how fast',
+    param('who', 'actor', {wears: rule.traitRef('Driven by Arrow Keys')}),
+    'is going forward',
+  ],
   body: ({who}) => [
     note(
       'The part of the velocity that lies along the nose; sideways counts for nothing.',

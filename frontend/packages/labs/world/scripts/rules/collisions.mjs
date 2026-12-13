@@ -185,7 +185,11 @@ const boxB = rule.local('boxB', 'Vector');
 export const isTouching = rule.block({
   returns: 'boolean',
   description: 'Whether these two actors’ boxes are overlapping right now.',
-  say: [param('a', 'actor'), 'is touching', param('b', 'actor')],
+  say: [
+    param('a', 'actor', {wears: rule.traitRef('Can Collide')}),
+    'is touching',
+    param('b', 'actor', {wears: rule.traitRef('Can Collide')}),
+  ],
   body: ({a, b}) => {
     const closeOn = which =>
       lessThan(

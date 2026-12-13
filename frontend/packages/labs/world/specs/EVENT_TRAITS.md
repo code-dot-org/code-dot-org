@@ -60,10 +60,46 @@ happens. Give it that trait, or pick another." In an actor's own file
 the subject is that actor. Checked when a field changes, when the file
 loads, and when the project changes (`extensions/eventTraits`).
 
+## Blocks
+
+BUILT. A rule's action or question says the same of its actors
+(`blockly/memberTraits`).
+
+- Its subject wears the trait the block is declared on: `spends` is
+  Carries', so its subject has a bag.
+- A kind argument says what it wears as an event's value does:
+  `param('what', 'kind', {wears: CanBeCarried})`. Its dropdown offers only
+  those kinds. So does an actor argument, `make ⟨who⟩ jump`, for the two
+  points below.
+
+`every ⟨kind⟩` in a subject socket offers only the kinds that subject
+wears.
+
+**The default inside an event.** A block's subject, and each actor
+argument still holding its default, starts as whichever of the event's
+actors wears the trait: the subject if it does, else the object if it
+does, else the subject as before. Under `when ⟨Key⟩ starts touching
+⟨Hero⟩`, `spends` starts on the object actor. An actor is judged by its
+kind where the hat names one, else by what the event promises of it.
+Chosen again when the block or its hat changes, and only while the socket
+holds a default: a block put there is an answer given.
+
+**The warning.** "Wall does not have “Carries”, which this needs. Give it
+that trait, or pick another." Raised for a kind in a field, for `every
+⟨kind⟩`, and for `this actor`, `subject actor` and `object actor` where
+the surroundings name the kind. Any other block in a socket (a variable,
+`first actor of`) is not judged: nothing is known of it until the game
+runs.
+
+Marked in the stock rules: Inventory, Collection, Jumping, Climbing,
+Jetpack, Conversation, Speech, Driving, Zaps, Motion, and Collisions' `is
+touching`.
+
 ## Not done
 
-- Blocks other than hats (`use the pad`, `make ⟨who⟩ jump`) take any
-  actor in their sockets.
+- A property block (`things of ⟨actor⟩`) is not checked.
+- A learner's own block has no way to say what a kind or actor argument
+  wears; the Rule Editor's Wears dropdown is on an event's values only.
 - An empty list reads `(any)` alone, not "nothing can be collected yet":
   the empty value is `(any)`'s, and a second empty row was taken out of
   these menus on purpose.

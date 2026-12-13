@@ -107,7 +107,7 @@ export const makeZap = rule.block({
   returns: 'none',
   description:
     'Zap, if enough time has passed since the last one. Does nothing if the actor is still recharging — handle "zaps" to say what a zap actually sends.',
-  say: ['make', param('who', 'actor'), 'zap'],
+  say: ['make', param('who', 'actor', {wears: rule.traitRef('Zaps')}), 'zap'],
   body: ({who}) => [
     doc(
       '**A cooldown, which is one subtraction.**\n\n`time - last zapped` is how long it has been. If that is at least the recharge time, the zap happens; otherwise nothing does, and asking again next frame costs nothing.\n\nTHE ORDER MATTERS. The time is written down BEFORE the event is raised, because the handler a project writes for `zaps` may itself ask this actor to zap — and if it did so before the clock was written, the cooldown would never have started and a single press would fire forever.\n\n`time` counts ticks rather than reading a wall clock, so a paused game does not recharge and a cooldown means the same on a 30Hz screen as on a 120Hz one.',

@@ -175,6 +175,8 @@ export interface EditorParam {
   readonly name: string;
   readonly type: ParamType;
   readonly default?: unknown;
+  /** The trait a kind or actor argument wears, as `Rule#Trait`. */
+  readonly wears?: string;
   /**
    * The block a call site starts with, when the author built one.
    *
@@ -208,6 +210,8 @@ export interface ActionMeta {
   readonly shared?: boolean;
   readonly scope: MemberScope;
   readonly ownerTraitId?: string;
+  /** That trait as an actor file lists it: what the block's subject wears. */
+  readonly ownerTrait?: string;
   readonly ref: MemberRef;
 }
 
@@ -224,6 +228,8 @@ export interface QueryMeta {
   readonly description?: string;
   readonly scope: MemberScope;
   readonly ownerTraitId?: string;
+  /** That trait as an actor file lists it: what the block's subject wears. */
+  readonly ownerTrait?: string;
   readonly ref: MemberRef;
 }
 
@@ -809,6 +815,7 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
               type: part.type,
               ...(part.default === undefined ? {} : {default: part.default}),
               ...(part.shadow === undefined ? {} : {shadow: part.shadow}),
+              ...(part.wears === undefined ? {} : {wears: part.wears}),
             },
           ]
         : [],
@@ -905,6 +912,20 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
     });
   }
 
+  /** A member with its owning trait as an actor file lists it. */
+  const owned = <T extends {ownerTraitId?: string}>(
+    member: T,
+  ): T & {ownerTrait?: string} => {
+    const owner = traits.find(trait => trait.id === member.ownerTraitId);
+    return owner
+      ? {
+          ...member,
+          ownerTrait: owner.ref.ruleName
+            ? `${owner.ref.ruleName}#${owner.ref.exportName}`
+            : owner.ref.exportName,
+        }
+      : member;
+  };
   return {
     id: slug(ruleName),
     name: ruleName,
@@ -918,19 +939,9 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
     requires: (data.uses ?? []).filter(dep => dep && dep !== ruleName),
     traits,
     properties,
-    actions,
-    queries,
-    events: events.map(event => {
-      const owner = traits.find(trait => trait.id === event.ownerTraitId);
-      return owner
-        ? {
-            ...event,
-            ownerTrait: owner.ref.ruleName
-              ? `${owner.ref.ruleName}#${owner.ref.exportName}`
-              : owner.ref.exportName,
-          }
-        : event;
-    }),
+    actions: actions.map(owned),
+    queries: queries.map(owned),
+    events: events.map(owned),
     steps,
   };
 }

@@ -1099,3 +1099,13 @@ themes. Not seen with a screen reader.
   spike on the track has a second actor, its picture, so anything that
   lists the game's actors lists each twice, once unseen. The layer
   inspector's order is a labeled checkbox, "Lower in the view is in front".
+
+## Blocks that name the wrong kind of actor
+
+BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
+
+- The warning is Blockly's warning icon and bubble, as for an event hat:
+  reachable by Blockly's keyboard navigation, not announced when it
+  appears.
+- OPEN: a kind left out of a dropdown is simply absent. Nothing says why
+  the Wall is not offered to someone who expects it.

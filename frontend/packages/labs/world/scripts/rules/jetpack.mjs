@@ -190,7 +190,11 @@ export const startFlying = rule.block({
     'Switch this actor’s jetpack on. It thrusts every frame until it is ' +
     'switched off or the tank runs dry. Does nothing with an empty tank, so ' +
     'the same key press is free for a jump.',
-  say: ['start', param('who', 'actor'), 'flying'],
+  say: [
+    'start',
+    param('who', 'actor', {wears: rule.traitRef('Flies with a Jetpack')}),
+    'flying',
+  ],
   body: ({who}) => [
     note('No fuel, no flight — and no promise to fly later either.'),
     when([
@@ -208,7 +212,11 @@ export const stopFlying = rule.block({
   description:
     'Switch this actor’s jetpack off. Gravity takes over — though it keeps ' +
     'rising for a moment, because thrust is an acceleration.',
-  say: ['stop', param('who', 'actor'), 'flying'],
+  say: [
+    'stop',
+    param('who', 'actor', {wears: rule.traitRef('Flies with a Jetpack')}),
+    'flying',
+  ],
   body: ({who}) => [
     note('Once, so a key released twice does not say so twice.'),
     when([
@@ -232,7 +240,12 @@ export const giveFuel = rule.block({
   returns: 'none',
   description:
     'Put fuel in this actor’s tank, up to its capacity. What a fuel pickup does.',
-  say: ['give', param('who', 'actor'), param('amount', 'number'), 'fuel'],
+  say: [
+    'give',
+    param('who', 'actor', {wears: rule.traitRef('Flies with a Jetpack')}),
+    param('amount', 'number'),
+    'fuel',
+  ],
   body: ({who, amount}) => [
     fuel.set(who.get(), add(fuel.of(who.get()), amount.get())),
     note('Never past the top of the tank.'),

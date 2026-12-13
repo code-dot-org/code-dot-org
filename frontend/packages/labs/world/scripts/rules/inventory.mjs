@@ -150,7 +150,10 @@ export const takes = carries.block({
   returns: 'none',
   description:
     'Put a thing in this actor’s bag. Usually said in a "collects" handler — collecting is picking it up off the floor, and this is having it.',
-  say: ['takes', param('item', 'actor')],
+  say: [
+    'takes',
+    param('item', 'actor', {wears: rule.traitRef('Can Be Carried')}),
+  ],
   body: ({item}) => [
     doc(
       'Only a thing that can be carried. The trait is the whole of what makes something bag-able, and a project that put anything at all in one would be keeping the world in a pocket.',
@@ -172,7 +175,10 @@ export const hasA = carries.block({
   returns: 'boolean',
   description:
     'Whether this actor is carrying one of a kind of thing. The question a locked door asks.',
-  say: ['has a', param('what', 'kind')],
+  say: [
+    'has a',
+    param('what', 'kind', {wears: rule.traitRef('Can Be Carried')}),
+  ],
   simple: true,
   body: ({what}) => [give(anyOf(ofKind(what.get())))],
 });
@@ -186,7 +192,10 @@ export const spends = carries.block({
   returns: 'none',
   description:
     'Take one thing of a kind out of the bag and raise "uses a thing". Does nothing if there is none — ask first if that matters.',
-  say: ['spends a', param('what', 'kind')],
+  say: [
+    'spends a',
+    param('what', 'kind', {wears: rule.traitRef('Can Be Carried')}),
+  ],
   simple: true,
   body: ({what}) => [
     doc(
