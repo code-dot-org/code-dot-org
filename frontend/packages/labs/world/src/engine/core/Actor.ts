@@ -337,6 +337,7 @@ export class Actor {
   }
 
   act(action: ActorAction, ...args: unknown[]): void {
+    this.world?.countRun('block', action, this, args);
     action.apply(this, ...args);
   }
 

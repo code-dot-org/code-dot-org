@@ -16,7 +16,7 @@ import type {
 } from 'world-lab';
 
 import type {WorldStorage} from '../../engine/core/types';
-import type {WorldScene} from '../../engine/core/World';
+import type {RunCount, WorldScene} from '../../engine/core/World';
 import {checkModuleUrl} from '../checkModuleUrl';
 import type {CheckResult} from '../checks';
 import {browserStorage} from '../driver/browserStorage';
@@ -561,6 +561,10 @@ export async function start(): Promise<void> {
     post({type: FromPreviewMessage.OFFERING, offering});
   }
 
+  function reportRuns(runs: RunCount[]) {
+    post({type: FromPreviewMessage.RUNS, runs});
+  }
+
   /**
    * A stable signature of the project's images: names AND bytes.
    *
@@ -638,6 +642,7 @@ export async function start(): Promise<void> {
           reportEffectError,
           reportRuntimeError,
           reportOffering,
+          reportRuns,
         );
         baseline = incoming.snapshot();
         mode = 'built';
@@ -657,6 +662,7 @@ export async function start(): Promise<void> {
             reportEffectError,
             reportRuntimeError,
             reportOffering,
+            reportRuns,
           );
         }
         // 'reconciled': reconcile() already patched runningWorld; keep the game.

@@ -8,7 +8,7 @@
 // ── URL params (set on an iframe `src`, never postMessage'd) ─────────────────
 
 /** The lab's origin, forwarded so the sandbox knows whom to trust. */
-import type {WorldScene} from '../engine/core/World';
+import type {RunCount, WorldScene} from '../engine/core/World';
 
 import type {CheckResult, CheckRun} from './checks';
 
@@ -261,6 +261,7 @@ export const FromPreviewMessage = {
   ENGINE_ERROR: 'engine_error',
   THUMBNAILS: 'thumbnails_ready',
   OFFERING: 'offering',
+  RUNS: 'runs',
 } as const;
 
 export interface PreviewReadyMessage {
@@ -299,6 +300,15 @@ export interface BuiltMessage {
 export interface OfferingMessage {
   type: typeof FromPreviewMessage.OFFERING;
   offering: boolean;
+}
+
+/**
+ * What has run in the game since it began, sent as it changes; a game
+ * beginning sends its own, which starts empty (specs/QUESTS_PLAN.md).
+ */
+export interface RunsMessage {
+  type: typeof FromPreviewMessage.RUNS;
+  runs: RunCount[];
 }
 
 export interface ConsoleMessage {
@@ -441,6 +451,7 @@ export type FromPreview =
   | BuiltMessage
   | ConsoleMessage
   | OfferingMessage
+  | RunsMessage
   | EngineErrorMessage
   | ThumbnailsReadyMessage;
 

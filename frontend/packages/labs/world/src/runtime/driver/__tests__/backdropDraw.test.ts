@@ -280,6 +280,8 @@ const world = (
     drainSounds: () => [],
     // Asked after every tick, for the button prompts.
     actionOffers: () => [],
+    runCounts: () => [],
+    runCountsVersion: 0,
     ruleValue: () => undefined,
     music: () => undefined,
     screenBackdropSnapshot: () =>

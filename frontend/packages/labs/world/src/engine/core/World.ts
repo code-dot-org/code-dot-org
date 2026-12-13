@@ -857,6 +857,29 @@ export interface ActionOffer {
   on: Actor;
 }
 
+/**
+ * How often one thing ran this play, on which kinds: a rule's block, an
+ * event, or `add actor` and `remove actor` (specs/QUESTS_PLAN.md).
+ */
+export interface RunCount {
+  what: 'block' | 'event';
+  /** The rule, kind or `world` that declares it. */
+  owner: string;
+  id: string;
+  /** The kinds it ran on: its subject, then each actor it was handed. */
+  kinds: readonly string[];
+  count: number;
+}
+
+/** What `World.countRun` is told ran: an action, an event, or a named block. */
+export interface Ran {
+  readonly id: string;
+  readonly ownerId: string;
+}
+
+export const ADDED_ACTOR: Ran = {ownerId: 'world', id: 'add actor'};
+export const REMOVED_ACTOR: Ran = {ownerId: 'world', id: 'remove actor'};
+
 export class World {
   readonly id: string;
   readonly name: string;
@@ -1293,6 +1316,9 @@ export class World {
   private readonly queuedSounds: SoundCue[] = [];
   /** What the action key would act on this frame, and for whom. */
   private offers: ActionOffer[] = [];
+  /** What has run, by the thing and then by the kinds it ran on. */
+  private readonly runs = new Map<Ran, Map<string, RunCount>>();
+  private runsVersion = 0;
   /** The track playing, or undefined for silence (specs/SOUND.md). */
   private track: string | undefined;
 
@@ -1344,6 +1370,9 @@ export class World {
     // the type is settled: `Actor.type` falls back to the instance id when the
     // caller named none, and that is the type the step has to walk.
     this.useActorKind(actor.type, template);
+    if (this.inTick) {
+      this.countRun('block', ADDED_ACTOR, actor, []);
+    }
     return this.place(actor, layer);
   }
 
@@ -1837,6 +1866,7 @@ export class World {
       return false;
     }
     if (this.inTick) {
+      this.countRun('block', REMOVED_ACTOR, target, []);
       this.leaving.add(target);
       return true;
     }
@@ -5081,6 +5111,53 @@ export class World {
       }
     }
     return undefined;
+  }
+
+  /** Count one run of a block or an event on these actors, by their kinds. */
+  countRun(
+    what: RunCount['what'],
+    ran: Ran,
+    subject: Actor | undefined,
+    values: readonly unknown[],
+  ): void {
+    let key = subject ? subject.type : '';
+    for (const value of values) {
+      // A value of type actor is held as a list of one (`Traited`).
+      const held = Array.isArray(value) ? value[0] : value;
+      if (typeof held === 'object' && held !== null && 'traits' in held) {
+        key += `|${(held as Actor).type}`;
+      }
+    }
+    let byKinds = this.runs.get(ran);
+    if (!byKinds) {
+      byKinds = new Map();
+      this.runs.set(ran, byKinds);
+    }
+    const counted = byKinds.get(key);
+    if (counted) {
+      counted.count++;
+    } else {
+      byKinds.set(key, {
+        what,
+        owner: ran.ownerId,
+        id: ran.id,
+        kinds: key ? key.split('|') : [],
+        count: 1,
+      });
+    }
+    this.runsVersion++;
+  }
+
+  /** Everything counted since the world began (`countRun`). */
+  runCounts(): RunCount[] {
+    return [...this.runs.values()].flatMap(byKinds =>
+      [...byKinds.values()].map(one => ({...one})),
+    );
+  }
+
+  /** Changes whenever `runCounts` would answer differently. */
+  get runCountsVersion(): number {
+    return this.runsVersion;
   }
 
   /** This frame's offers, in the order made (`offerAction`). */

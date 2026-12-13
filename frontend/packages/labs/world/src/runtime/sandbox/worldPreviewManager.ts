@@ -5,7 +5,7 @@
 // console / engine-error reports are handed to the supplied callbacks (the
 // Console/Debugger box wires these in milestone 5).
 
-import type {WorldScene} from '../../engine/core/World';
+import type {RunCount, WorldScene} from '../../engine/core/World';
 import type {CheckResult, CheckRun} from '../checks';
 import {
   ASSET_BASE_PARAM,
@@ -44,6 +44,8 @@ export interface PreviewManagerOptions {
   onEngineError?: (message: string, stack?: string) => void;
   /** Whether pressing the action key would do something, as that changes. */
   onOffering?: (offering: boolean) => void;
+  /** What has run in the game, as that changes. */
+  onRuns?: (runs: RunCount[]) => void;
 }
 
 interface Pending {
@@ -117,6 +119,9 @@ export class WorldPreviewManager {
         break;
       case FromPreviewMessage.OFFERING:
         this.opts.onOffering?.(data.offering);
+        break;
+      case FromPreviewMessage.RUNS:
+        this.opts.onRuns?.(data.runs);
         break;
       case FromPreviewMessage.ENGINE_ERROR:
         this.opts.onEngineError?.(data.message, data.stack);

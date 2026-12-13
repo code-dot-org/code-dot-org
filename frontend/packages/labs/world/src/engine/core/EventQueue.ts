@@ -95,6 +95,7 @@ export class EventQueue {
     const batch = this.pending;
     this.pending = [];
     for (const {event, actor, holder, values} of batch) {
+      world.countRun('event', event, actor, values);
       if (holder) {
         if (holder.live) {
           for (const handler of holder.handlersFor(event)) {

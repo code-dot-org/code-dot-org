@@ -28,6 +28,7 @@ import {
   refreshProjectDropdowns,
 } from '../blockly/projectDropdowns';
 import {projectOwnMetas, projectRuleMetas} from '../blockly/projectModules';
+import type {RunCount} from '../engine/core/World';
 import {useWorldSources} from '../files/useWorldSources';
 import {entryFileOf} from '../mainWorld';
 
@@ -94,6 +95,8 @@ interface WorldRuntimeValue {
   padKey: (key: string, down: boolean) => void;
   /** Whether pressing the action key would do something in the game now. */
   offering: boolean;
+  /** What has run in the game since it last began (specs/QUESTS_PLAN.md). */
+  runs: readonly RunCount[];
   /**
    * Introspect the actor templates (scene editor): picker thumbnails and inspector
    * property schemas, both keyed by actor type (module path).
@@ -174,6 +177,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
   const [consoleLog, setConsoleLog] = useState<ConsoleLine[]>([]);
   const [status, setStatus] = useState<RuntimeStatus>('idle');
   const [offering, setOffering] = useState(false);
+  const [runs, setRuns] = useState<readonly RunCount[]>([]);
   // True once the project has compiled at least once — esbuild is warm and the
   // sandbox surfaces are up, so thumbnails can be rendered without racing the
   // game's first compile. Flips before the game's Phaser boot, so the scene editor
@@ -282,6 +286,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
         pushConsole({level, text: args.map(String).join(' ')}),
       onEngineError: message => pushConsole({level: 'error', text: message}),
       onOffering: setOffering,
+      onRuns: setRuns,
     });
     managers.current = {compile, preview};
     setPreviewIframe(preview.iframe);
@@ -712,6 +717,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     padKey: (key: string, down: boolean) =>
       managers.current?.preview.padKey(key, down),
     offering,
+    runs,
     runCheck,
     getActorInfo,
     generatedProject: generateBlocklyFiles,

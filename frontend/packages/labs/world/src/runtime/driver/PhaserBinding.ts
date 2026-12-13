@@ -46,6 +46,7 @@ import type {
 // `core/keys` imports nothing, so nothing of the engine comes with it.
 import {keyLabel, keyName} from '../../engine/core/keys';
 import {buttonName} from '../../engine/core/pointer';
+import type {RunCount} from '../../engine/core/World';
 import {isSoundFile} from '../../sound/soundFiles';
 import {VIEWPORT_HEIGHT, VIEWPORT_WIDTH} from '../viewport';
 
@@ -311,6 +312,9 @@ export class PhaserBinding {
     // Told when pressing the action key starts or stops doing something, so
     // the page can light the gamepad's button (specs/ACTION_PROMPTS.md).
     onOffering: (offering: boolean) => void = () => {},
+    // Told what has run, as it changes and at most four times a second, for
+    // the quests (specs/QUESTS_PLAN.md).
+    onRuns: (runs: RunCount[]) => void = () => {},
   ) {
     // LEND THE WORLD THE MEASURING TAPE, once, before anything runs. The
     // engine has no font and no canvas; a caret has to sit after the last
@@ -347,6 +351,9 @@ export class PhaserBinding {
     /** Seconds since the last frame, for the prompts' timing. */
     let frameSeconds = 0;
     let offering = false;
+    let runsSent = world.runCountsVersion;
+    let sinceRuns = 0;
+    onRuns(world.runCounts());
     const objects = new Map<Actor, GameObject>();
     /**
      * One Container per actor that CARRIES others (specs/PARENTING.md): the
@@ -2157,6 +2164,12 @@ export class PhaserBinding {
             if (offering !== world.actionOffers().length > 0) {
               offering = !offering;
               onOffering(offering);
+            }
+            sinceRuns += frameSeconds;
+            if (sinceRuns >= 0.25 && runsSent !== world.runCountsVersion) {
+              sinceRuns = 0;
+              runsSent = world.runCountsVersion;
+              onRuns(world.runCounts());
             }
             // After the tick, so a sound a step or a handler raised this frame
             // is heard this frame. Draining is what empties the queue, so a
