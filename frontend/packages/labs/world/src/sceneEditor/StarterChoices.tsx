@@ -1,6 +1,7 @@
 // The bar a starter level shows under the stage for the selected placement:
 // how big, which way, turned, in front or behind, and gone
-// (specs/STARTER_MODE_PLAN.md). Choices, not handles.
+// (specs/STARTER_MODE_PLAN.md). Choices, not handles. For a kind in hand it
+// is the first three alone: what the next one put down will be.
 
 import {Button, Typography} from '@mui/material';
 
@@ -19,9 +20,12 @@ export interface StarterChoicesProps {
   onSize: (size: StarterSize) => void;
   onFacing: (facing: StarterFacing) => void;
   onTurn: () => void;
-  onFront: () => void;
-  onBack: () => void;
-  onRemove: () => void;
+  /** These three for a placement; a kind in hand has none of them. */
+  onFront?: () => void;
+  onBack?: () => void;
+  onRemove?: () => void;
+  /** What the bar is called, where it is not changing a placement. */
+  label?: string;
 }
 
 export const StarterChoices = ({
@@ -34,11 +38,12 @@ export const StarterChoices = ({
   onFront,
   onBack,
   onRemove,
+  label,
 }: StarterChoicesProps) => (
   <div
     className={styles.starterChoices}
     role="group"
-    aria-label={`Change ${name}`}
+    aria-label={label ?? `Change ${name}`}
     data-testid="starter-choices"
   >
     <div className={styles.starterChoice} role="group" aria-label="Size">
@@ -82,20 +87,36 @@ export const StarterChoices = ({
     >
       Turn
     </Button>
-    <Button variant="outlined" color="secondary" size="small" onClick={onFront}>
-      To front
-    </Button>
-    <Button variant="outlined" color="secondary" size="small" onClick={onBack}>
-      To back
-    </Button>
-    <Button
-      variant="outlined"
-      color="secondary"
-      size="small"
-      startIcon={<FontAwesomeV6Icon iconName="trash" iconStyle="solid" />}
-      onClick={onRemove}
-    >
-      Remove
-    </Button>
+    {onFront && (
+      <Button
+        variant="outlined"
+        color="secondary"
+        size="small"
+        onClick={onFront}
+      >
+        To front
+      </Button>
+    )}
+    {onBack && (
+      <Button
+        variant="outlined"
+        color="secondary"
+        size="small"
+        onClick={onBack}
+      >
+        To back
+      </Button>
+    )}
+    {onRemove && (
+      <Button
+        variant="outlined"
+        color="secondary"
+        size="small"
+        startIcon={<FontAwesomeV6Icon iconName="trash" iconStyle="solid" />}
+        onClick={onRemove}
+      >
+        Remove
+      </Button>
+    )}
   </div>
 );

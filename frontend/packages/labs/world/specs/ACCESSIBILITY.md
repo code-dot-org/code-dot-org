@@ -903,10 +903,13 @@ themes. Not seen with a screen reader.
   says its step aloud. A failed build is an `alert`. Not tried with a
   screen reader.
 
-- **The starter mode's size for what is put down**
-  (specs/STARTER_MODE_PLAN.md). A named group of three buttons over the
-  palette, the picked one pressed. Nothing announces the size when an
-  actor is placed by key. Not tried with a screen reader.
+- **The starter mode's bar for what is put down**
+  (specs/STARTER_MODE_PLAN.md). A group under the stage named "How Hero
+  is put down": Size and Facing as groups of buttons with the picked one
+  pressed, and Turn, which announces the angle. Nothing announces the
+  size or facing when an actor is placed by key. The bar comes after the
+  stage in tab order, so a keyboard user leaves the canvas to reach it.
+  Not tried with a screen reader.
 
 - **An event's subject name** (specs/STARTER_MODE_PLAN.md). A text field
   on a trait's event page, labeled by its visible question, with the

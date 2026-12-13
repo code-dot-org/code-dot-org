@@ -811,16 +811,14 @@ describe('a starter level (specs/STARTER_MODE_PLAN.md)', () => {
     expect(screen.getByRole('button', {name: 'Undo'})).toBeInTheDocument();
   });
 
-  it('offers a size for what is put down, medium unless said', () => {
+  it('keeps the size of what is put down off the toolbox', () => {
+    // It is on the stage's bar, with the kind in hand (`StarterChoices`).
     levelData = {interface: 'place'};
     openScreen();
-    const sizes = screen.getByRole('group', {
-      name: 'Size of what you put down',
-    });
-    expect(within(sizes).getByRole('button', {name: 'Medium'})).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(
+      screen.queryByRole('group', {name: 'Size of what you put down'}),
+    ).toBeNull();
+    expect(screen.queryByRole('button', {name: 'Medium'})).toBeNull();
   });
 
   it('shows it on a level with verbs', () => {

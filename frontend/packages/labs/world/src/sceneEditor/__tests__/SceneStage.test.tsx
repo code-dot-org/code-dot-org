@@ -525,6 +525,43 @@ describe('removing and placing', () => {
       expect(said()).toMatch(/^Placed a .* at column 7, row 5$/);
     });
 
+    it('puts one down as a starter level’s bar says: size, facing and turn', () => {
+      const {canvas, written, ...view} = mount(doc(), {
+        placing: 'actors/coin',
+        starter: true,
+      });
+      const bar = within(view.getByTestId('starter-choices'));
+      // What is being drawn, and nothing about one already there.
+      expect(bar.getByRole('button', {name: 'Medium'})).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(bar.queryByRole('button', {name: 'To front'})).toBeNull();
+      expect(bar.queryByRole('button', {name: 'Remove'})).toBeNull();
+
+      fireEvent.click(bar.getByRole('button', {name: 'Large'}));
+      fireEvent.click(bar.getByRole('button', {name: 'Left'}));
+      fireEvent.click(bar.getByRole('button', {name: 'Turn'}));
+      fireEvent.keyDown(canvas, {key: 'ArrowRight'});
+      fireEvent.keyDown(canvas, {key: 'Enter'});
+
+      expect(written().actors[2].properties?.positional).toEqual(
+        expect.objectContaining({scale: {x: -2, y: 2}, rotation: 90}),
+      );
+    });
+
+    it('puts one down as its kind is, the bar untouched', () => {
+      const {canvas, written} = mount(doc(), {
+        placing: 'actors/coin',
+        starter: true,
+      });
+      fireEvent.keyDown(canvas, {key: 'ArrowRight'});
+      fireEvent.keyDown(canvas, {key: 'Enter'});
+      const made = written().actors[2].properties?.positional ?? {};
+      expect(made).not.toHaveProperty('scale');
+      expect(made).not.toHaveProperty('rotation');
+    });
+
     it('takes away the one already there with Space, and says it is there', () => {
       const scene = doc(); // coins at cells (1, 1) and (4, 1)
       const {canvas, written} = mount(scene, {placing: 'actors/coin'});

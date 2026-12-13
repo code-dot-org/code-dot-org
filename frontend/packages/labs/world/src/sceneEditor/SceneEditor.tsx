@@ -142,7 +142,6 @@ import {
   writeScreenWorldLayers,
 } from './screenProperties';
 import {StarterCard} from './StarterCard';
-import {STARTER_SIZES, type StarterSize} from './starterChoices';
 import {
   OPENING_HERO,
   OPENING_QUESTIONS,
@@ -1091,8 +1090,6 @@ export const SceneEditor = ({
   const [starterCode, setStarterCode] = useState(false);
   /** Whether a starter level's code shows the JavaScript it becomes. */
   const [starterJs, setStarterJs] = useState(false);
-  // How big the next thing put down on a starter level's stage is.
-  const [placeSize, setPlaceSize] = useState<StarterSize>('medium');
   const pickOn = document.scriptKind === 'screen' ? 'screen' : 'scene';
   // Code opened any other way ends a pick that was waiting.
   useEffect(() => {
@@ -1970,24 +1967,6 @@ export const SceneEditor = ({
                 />
               </div>
             )}
-            {side === 'toolbox' && starter && !isReadOnly && (
-              <div
-                className={styles.sideTabs}
-                role="group"
-                aria-label="Size of what you put down"
-              >
-                <SegmentedButtons
-                  size="xs"
-                  selectedButtonValue={placeSize}
-                  onChange={value => setPlaceSize(value as StarterSize)}
-                  buttons={[
-                    {value: 'small', label: 'Small'},
-                    {value: 'medium', label: 'Medium'},
-                    {value: 'big', label: 'Large'},
-                  ]}
-                />
-              </div>
-            )}
             <ActorPalette
               // A screen holds an interface, a scene a game; either tab is a
               // press away.
@@ -2042,7 +2021,6 @@ export const SceneEditor = ({
         </div>
         {starterStageHead(
           <SceneStage
-            placeScale={starter ? STARTER_SIZES[placeSize] : 1}
             propertiesSlot={propertiesSlot}
             page={shownPage}
             onSelection={onSelection}

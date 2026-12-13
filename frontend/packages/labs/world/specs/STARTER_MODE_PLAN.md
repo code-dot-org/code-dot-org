@@ -925,11 +925,13 @@ facing ⟨left/right⟩ ?`. - Size is a range when asked, since grow and shrink 
      keeps size, and a carried actor is asked about itself. The size words
      are against the actor's scale, not its kind's. - In the starter drawer each starts on `subject actor`, and a copy
      from another on `object actor`.
-   - BUILT: Small, Medium, Large over the palette, between the Toolbox
-     head and the actors, Medium unless said. What is put down next is
-     that many times its kind's size (`STARTER_SIZES`), and the ghost
-     shows it. A starter level's alone. The selection's Size says Large
-     for what it called Big. Asked for by the user, 2026-12-10.
+   - BUILT: with a kind in hand, the bar under the stage shows Size,
+     Facing and Turn alone: what the next one put down will be, which the
+     ghost shows. Medium, facing right and unturned unless said. The size
+     is kept from kind to kind; facing and turn start over with each. A
+     starter level's alone. The selection's Size says Large for what it
+     called Big. Size was three buttons over the palette (the user,
+     2026-12-10) and moved here, with the other two, on 2026-12-13.
    - BUILT: a small thing snaps by the quarter tile (specs/BOXES_PLAN.md,
      "A kind with no box"). In the full lab too.
    - OPEN: undo over the scene does not take back what the card did,

@@ -200,6 +200,9 @@ import {
 } from './stageGeometry';
 import {
   STARTER_SCENE_SIZES,
+  STARTER_SIZES,
+  type StarterFacing,
+  type StarterSize,
   starterFacingOf,
   starterSceneSizeOf,
   starterSizeOf,
@@ -502,8 +505,6 @@ export interface SceneStageProps {
    * placements can be clicked.
    */
   starter?: boolean;
-  /** How many times its kind's size a new placement is made: 1 unless said. */
-  placeScale?: number;
   /**
    * The kinds that have a file of their own, by type, with the name each
    * declares: what `Enhance ⟨Hero⟩…` and `Open ⟨Hero⟩` say and act on.
@@ -723,7 +724,6 @@ export const SceneStage = ({
   withheld,
   appBuilder = false,
   starter = false,
-  placeScale = 1,
   kinds,
   onEnhanceKind,
   onOpenKind,
@@ -859,6 +859,17 @@ export const SceneStage = ({
   // skewed sprite (drawn far from a naive center point) is easy to find and grab.
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [hover, setHoverTo] = useState<Vec | null>(null);
+  // What a starter level's next one put down will be: its bar's choices for
+  // the kind in hand. The size is kept from kind to kind; which way it faces
+  // and stands is that kind's, and starts over with the next.
+  const [placeSize, setPlaceSize] = useState<StarterSize>('medium');
+  const [placeFacing, setPlaceFacing] = useState<StarterFacing>('right');
+  const [placeRotation, setPlaceRotation] = useState(0);
+  const placeScale = starter ? STARTER_SIZES[placeSize] : 1;
+  useEffect(() => {
+    setPlaceFacing('right');
+    setPlaceRotation(0);
+  }, [selected]);
   /** Where a kind dragged from the palette would land, while it is over. */
   const [dropAt, setDropAtTo] = useState<Vec | null>(null);
   /** Which way a draggable line under the pointer runs, for the cursor. */
@@ -1325,11 +1336,18 @@ export const SceneStage = ({
    * The scene with one more of `type` at `pos`: a child of the opened Scroll
    * View, where one is open.
    */
-  /** The scale a new placement of a kind is made at: the kind's, times `placeScale`. */
+  /**
+   * The scale a new placement of a kind is made at: the kind's, at the size
+   * and facing a starter level's bar says for what is in hand.
+   */
   const placedScale = (type: string): Vec => {
     const own = scales?.[type] ?? {x: 1, y: 1};
-    return {x: own.x * placeScale, y: own.y * placeScale};
+    return {
+      x: own.x * placeScale * (placeFacing === 'left' ? -1 : 1),
+      y: own.y * placeScale,
+    };
   };
+  const placedAsMade = placeScale === 1 && placeFacing === 'right';
 
   const withNewPlacement = (
     scene: SceneDoc,
@@ -1344,7 +1362,8 @@ export const SceneStage = ({
         properties: {
           positional: {
             position: pos,
-            ...(placeScale === 1 ? {} : {scale: placedScale(type)}),
+            ...(placedAsMade ? {} : {scale: placedScale(type)}),
+            ...(placeRotation ? {rotation: placeRotation} : {}),
           },
         },
       },
@@ -4138,7 +4157,7 @@ export const SceneStage = ({
         {
           pos: hover,
           scale: placedScale(selected),
-          rotation: 0,
+          rotation: placeRotation,
           skew: 0,
         },
         0.5,
@@ -5103,6 +5122,21 @@ export const SceneStage = ({
             </>
           ))}
       </div>
+      {starter && selected && !isReadOnly && (
+        <StarterChoices
+          name={kinds?.[selected]?.name ?? kindName(selected)}
+          label={`How ${kinds?.[selected]?.name ?? kindName(selected)} is put down`}
+          size={placeSize}
+          facing={placeFacing}
+          onSize={setPlaceSize}
+          onFacing={setPlaceFacing}
+          onTurn={() => {
+            const to = normalizeRotation(placeRotation + 90);
+            setPlaceRotation(to);
+            say(`Put down turned ${to} degrees`);
+          }}
+        />
+      )}
       {starter && selectedActor && !selected && !isReadOnly && (
         <StarterChoices
           name={
