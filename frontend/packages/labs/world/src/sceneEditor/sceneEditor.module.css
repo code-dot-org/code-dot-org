@@ -1156,6 +1156,10 @@
   margin: 0;
 }
 
+.starterWaitingChoose {
+  flex-basis: 100%;
+}
+
 .starterWaitingMark {
   color: #8a5a00;
 }

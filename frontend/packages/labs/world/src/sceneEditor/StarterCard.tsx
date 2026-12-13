@@ -117,6 +117,7 @@ export const StarterCard = ({
               size="small"
               aria-haspopup="dialog"
               onClick={waiting.onChoose}
+              className={styles.starterWaitingChoose}
             >
               Choose who
             </Button>
