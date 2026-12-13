@@ -47,7 +47,10 @@ BUILT.
   only if the crate is given Stomps. When something that stomps arrives
   on a thing that can be stomped, its feet above that thing's middle, the
   rule raises `is stomped by ⟨who⟩` on the one and `stomps ⟨what⟩` on the
-  other, once for the landing, and sends the stomper up.
+  other, once for the landing, and sends the stomper up. It is a reaction
+  to the stomped thing's own `starts touching`: built first as a step, it
+  read contacts in the phase that works them out, and in the browser it
+  missed landings, since steps within a phase run in no set order.
   - **It only says so** (the user's call, 2026-12-12). No health is taken
     and nothing is removed: what a stomp means is a handler's, so an enemy
     may be hurt by it, angered by it, or unmoved until a condition is met.
@@ -76,7 +79,8 @@ BUILT, in Steering.
 ⟨whom⟩`, each once, and on losing sight it stops where it is rather than
   gliding on. `chasing`, read-only, says which. On the card it is a
   setting of Chases, Sees.
-- **Wanders.** Holds a way for `changes way every` seconds and then picks
+- **Wanders**, which requires Can Collide so that a wall stops it (found
+  in the browser: without, a Gem wandered out of the room). Holds a way for `changes way every` seconds and then picks
   another, any way at all or, with `wanders up and down` off, left or
   right. It decides in `decide` and a chase pushes in `push`, so something
   that wanders and chases wanders until it notices its quarry and again

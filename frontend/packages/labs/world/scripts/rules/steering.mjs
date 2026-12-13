@@ -1,4 +1,5 @@
 import {CanMove, position, rotation, velocity} from './builtins.mjs';
+import {CanCollide} from './collisions.mjs';
 import {
   add,
   anyOf,
@@ -83,6 +84,7 @@ a room with walls, Path is the smarter cousin.`,
 // in this rule, and once it landed the block was four lines.`,
 });
 rule.uses('Physics');
+rule.uses('Collisions');
 
 const chases = rule
   .trait('Chases')
@@ -417,6 +419,8 @@ const wanders = rule
   .trait('Wanders')
   .describe('Goes one way for a while, then picks another.');
 wanders.uses(CanMove);
+// So that a wall stops it: without, a wanderer walks out of the room.
+wanders.uses(CanCollide);
 
 const wanderSpeed = wanders.number('wander speed', 1, {
   simple: true,
