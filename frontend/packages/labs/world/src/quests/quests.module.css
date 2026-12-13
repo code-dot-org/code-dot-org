@@ -1,0 +1,241 @@
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.panel {
+  font-family: var(--font-family-main, sans-serif);
+  font-size: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  overflow-y: auto;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-neutral-secondary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--borders-neutral-primary);
+  border-radius: 8px;
+  background: var(--background-neutral-primary);
+}
+
+.cardActive {
+  border-color: var(--borders-brand-teal-primary, #0093a4);
+  box-shadow: inset 0 0 0 1px var(--borders-brand-teal-primary, #0093a4);
+}
+
+.cardDone {
+  border-color: #5c3d00;
+  background: #fff4d1;
+  color: #3d2800;
+}
+
+.cardLocked {
+  color: var(--text-neutral-secondary);
+  background: var(--background-neutral-secondary);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tag {
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #7a3ff2;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4rem;
+}
+
+.says,
+.reward,
+.needs {
+  margin: 0;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.stepMark {
+  flex: none;
+  width: 1rem;
+  text-align: center;
+  color: var(--text-neutral-secondary);
+}
+
+.stepDone .stepMark {
+  color: #1a7f37;
+}
+
+.plainSteps {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.past {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pastHeading {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-neutral-secondary);
+}
+
+.disclosure {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--borders-neutral-primary);
+  border-radius: 6px;
+  background: var(--background-neutral-primary);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.disclosure:focus-visible {
+  outline: 2px solid var(--borders-brand-teal-primary, #0093a4);
+  outline-offset: 2px;
+}
+
+.disclosureTitle {
+  flex: 1;
+  font-weight: 600;
+}
+
+.disclosureWhen {
+  font-size: 0.8rem;
+  color: var(--text-neutral-secondary);
+}
+
+.pastBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+}
+
+/* The active quest, one line under the preview's header. */
+.strip {
+  font-family: var(--font-family-main, sans-serif);
+  position: relative;
+  flex: none;
+}
+
+.stripBar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--borders-neutral-primary);
+  background: var(--background-neutral-secondary);
+  color: var(--text-neutral-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.stripBar:focus-visible {
+  outline: 2px solid var(--borders-brand-teal-primary, #0093a4);
+  outline-offset: -2px;
+}
+
+.stripDone {
+  background: #fff4d1;
+  color: #3d2800;
+}
+
+.stripTitle {
+  flex: none;
+  font-weight: 600;
+}
+
+.stripCount {
+  flex: none;
+  color: var(--text-neutral-secondary);
+}
+
+.stripNext {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stripSteps {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border-bottom: 1px solid var(--borders-neutral-primary);
+  background: var(--background-neutral-primary);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+}

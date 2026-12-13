@@ -80,6 +80,10 @@ export const WorldLevelDataSchema = z.object({
   // offers. A level that says so is never asked
   // (specs/STARTER_OPENING_PLAN.md).
   gameKind: z.enum(['top-down', 'side', 'turn-based']).optional(),
+  // Whether a starter level has quests. Absent is yes for one that shows the
+  // game's code and does not gate its shelf by lessons; `false` turns them
+  // off (specs/QUESTS_PLAN.md).
+  quests: z.boolean().optional(),
 });
 
 /**

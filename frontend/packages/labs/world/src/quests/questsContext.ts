@@ -1,0 +1,28 @@
+import {createContext, useContext} from 'react';
+
+import type {QuestState} from './record';
+
+export interface QuestsValue {
+  /** Every quest but the hidden, as the panel lists them. */
+  states: readonly QuestState[];
+  /** The active quest, while it is not yet paid out. */
+  active?: QuestState;
+  /** What waits in the panel, in words: "1 new", "1 reward". */
+  badge?: string;
+  /** A request to show the Quests tab; a new object each time it is asked. */
+  requestedTab?: {id: string};
+  /** Show the Quests tab. */
+  open: () => void;
+  /** The panel is on show: nothing in it is new any more. */
+  seen: () => void;
+  activate: (id: string | undefined) => void;
+  accept: (id: string) => void;
+}
+
+export const QUESTS_TAB = 'quests';
+
+export const QuestsContext = createContext<QuestsValue | undefined>(undefined);
+
+/** The quests, or undefined on a level that has none. */
+export const useQuests = (): QuestsValue | undefined =>
+  useContext(QuestsContext);

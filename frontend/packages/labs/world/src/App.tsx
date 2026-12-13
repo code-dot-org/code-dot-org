@@ -9,6 +9,7 @@ import WorldLayout from './layout/WorldLayout';
 import {PictureKeeper} from './pictures/PictureKeeper';
 import {PlacePicker} from './pictures/PlacePicker';
 import {ProgressionProvider} from './progression/ProgressionProvider';
+import {QuestsProvider} from './quests/QuestsProvider';
 import {StockGate} from './rules/stock/StockGate';
 import {WorldRuntimeProvider} from './runtime/WorldRuntimeContext';
 import {LevelKindSchema} from './schema';
@@ -38,7 +39,9 @@ const WorldLab = () => (
               modal — see specs/PROGRESSION_UI.md. Outside the layout because
               the scene is opened from several places inside it. */}
             <ProgressionProvider>
-              <WorldLayout />
+              <QuestsProvider>
+                <WorldLayout />
+              </QuestsProvider>
             </ProgressionProvider>
             <PictureKeeper />
             <PlacePicker />

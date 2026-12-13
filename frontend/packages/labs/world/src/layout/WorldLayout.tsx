@@ -22,7 +22,7 @@ import {
 } from '@code-dot-org/lab/components';
 import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
 import {useAppSelector} from '@code-dot-org/lab/redux';
-import type {Setting} from '@code-dot-org/lab/resourcePanel';
+import type {ExtraTab, Setting} from '@code-dot-org/lab/resourcePanel';
 
 import {useWorldTutor} from '../aiTutor/useWorldTutor';
 import {setActiveAppBuilder} from '../appBuilder';
@@ -40,6 +40,8 @@ import {LibraryImports} from '../library/LibraryImports';
 import {entryFileOf} from '../mainWorld';
 import {WorldPreview} from '../preview/WorldPreview';
 import {ProgressionButton} from '../progression/ProgressionButton';
+import {QUESTS_TAB, useQuests} from '../quests/questsContext';
+import {QuestsPanel} from '../quests/QuestsPanel';
 import {fileIdAt} from '../runtime/projectFiles';
 
 import {useAddress} from './address';
@@ -303,6 +305,24 @@ const WorldLayout = () => {
   // here at all, which is what `ResourcePanel` reads as "no tab".
   const aiTutor = useWorldTutor();
 
+  const quests = useQuests();
+  const questBadge = quests?.badge;
+  const questsSeen = quests?.seen;
+  const questTabs = useMemo<ExtraTab[] | undefined>(
+    () =>
+      questsSeen && [
+        {
+          id: QUESTS_TAB,
+          title: 'Quests',
+          icon: 'scroll',
+          content: <QuestsPanel />,
+          badge: questBadge,
+          onShow: questsSeen,
+        },
+      ],
+    [questBadge, questsSeen],
+  );
+
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const openShortcuts = useCallback(() => setShortcutsOpen(true), []);
   useKeyboardShortcutsKey(openShortcuts, !shortcutsOpen);
@@ -341,6 +361,8 @@ const WorldLayout = () => {
               // The way into the progression map, in the panel's bottom icon strip
               // (specs/PROGRESSION_UI.md).
               extraLinks={starter ? undefined : <ProgressionButton />}
+              extraTabs={questTabs}
+              requestedTab={quests?.requestedTab}
             />
             {!isInstructionsCollapsed && (
               <ResizeHandle

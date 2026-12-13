@@ -145,3 +145,15 @@ export function catalogueName(
 ): string | undefined {
   return properties?.levelData?.catalogue;
 }
+
+/** Whether this level has quests (specs/QUESTS_PLAN.md). */
+export function showsQuests(
+  properties: WorldLevelProperties | undefined,
+): boolean {
+  const data = properties?.levelData;
+  return (
+    data?.interface === 'events' &&
+    data.gateShelf !== true &&
+    data.quests !== false
+  );
+}

@@ -7,6 +7,7 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 import {PanelContainer} from '@code-dot-org/lab/components';
 
 import {useWorldSources} from '../files/useWorldSources';
+import {ActiveQuest} from '../quests/ActiveQuest';
 import {projectFiles} from '../runtime/projectFiles';
 import {useWorldRuntime} from '../runtime/WorldRuntimeContext';
 
@@ -219,6 +220,7 @@ export const WorldPreview = () => {
         </>
       }
     >
+      <ActiveQuest />
       <div ref={containerRef} className={styles.frame} />
       {layout && padChoice !== 'hidden' && (
         <Gamepad
