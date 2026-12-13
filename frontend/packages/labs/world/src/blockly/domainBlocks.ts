@@ -7405,7 +7405,7 @@ const worldRemoveActor = defineBlock({
   previousStatement: true,
   nextStatement: true,
   extensions: [actorInputExtension, worldContextExtension],
-  style: 'behavior_blocks',
+  style: 'default',
   tooltip:
     'Remove an actor from the world. It stops being drawn and stops being ' +
     'seen by the rules. Removing one already gone does nothing.',
