@@ -2305,7 +2305,7 @@ const pads: WorldScenario = {
           sprite: 'ground.png',
           traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
         },
-        // TWO PADS, BOTH REAL, AND NO TWO OF A COLOR. Everything about them
+        // TWO PADS, BOTH REAL, AND NO TWO ON A CHANNEL. Everything about them
         // works: they are pads, the Hero uses pads, the key is wired. What is
         // missing is the one thing that makes two pads one place.
         {
@@ -2364,13 +2364,14 @@ pads, one on each side, and the Hero already knows what to do with one: stand
 on it and press **down**.
 
 Try it. Nothing happens — and nothing is wrong. A pad sends you to another pad
-**of the same color**, and these two are not.
+**on the same channel**, and these two are not: a channel is a color, and
+these two are different colors.
 
 ### What you do
 
-1. Set the Far Pad's **pad color** to the same red as the Near Pad. That is
-   the whole link: two pads of a color are one place, however far apart they
-   are drawn, and a room can be folded.
+1. Set the Far Pad's **channel** to the same red as the Near Pad's. That is
+   the whole link: two pads on a channel are one place, however far apart
+   they are drawn, and a room can be folded.
 2. Stand on the near one and press down. There is a moment before you arrive,
    and it is not lost time — it is where an animation goes, and you cannot be
    hurt during it.
@@ -2378,8 +2379,8 @@ Try it. Nothing happens — and nothing is wrong. A pad sends you to another pad
    others **afresh every time**, so three pads is three places rather than two
    and a decoration.
 4. Set that third one back to blue. Now it is a pad with nowhere to go: press
-   down on it all you like. One pad of a color is not half a mechanic, it is
-   a decoration, and the rule says so by doing nothing.
+   down on it all you like. One pad on a channel is not half a mechanic, it
+   is a decoration, and the rule says so by doing nothing.
 `.trim(),
 };
 
@@ -2463,7 +2464,7 @@ const walls: WorldScenario = {
           traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
         },
         // A REAL SWITCH, already wired, already pressed every time you walk
-        // over it. What it is not is the same color as the wall.
+        // over it. What it is not is on the same channel as the wall.
         {
           id: 'plate',
           name: 'Plate',
@@ -2508,18 +2509,19 @@ const walls: WorldScenario = {
 
 There is a block across the corridor and a green plate on the floor before it.
 Walk over the plate. It is a real switch and it fires every time — and the wall
-does not move, because a switch flips every wall painted **its own color**,
-and the wall is red.
+does not move, because a switch flips every wall on **its own channel**, a
+color, and the wall's is red.
 
 ### What you do
 
-1. Set the Wall's **wall color** to the same green as the Plate. Walk over it
+1. Set the Wall's **channel** to the same green as the Plate's. Walk over it
    again: the wall goes faint and you walk through where it was.
 2. Walk back over the plate. It comes back. A switch does not open walls, it
    SWAPS them — each one from wherever it was.
 3. That is worth having on purpose. Put a second wall further along, set its
-   **passes through things** to yes so that it starts open, and paint it green
-   too. Now one plate closes the way behind you as it opens the way on.
+   **passes through things** to yes so that it starts open, and set its
+   channel to green too. Now one plate closes the way behind you as it opens
+   the way on.
 4. Look at what "not there" means. The wall never stopped being a wall and
    never stopped being solid — **passes through things** is one lever that
    takes it out of every rule that reads a touch at once, which is why it stops

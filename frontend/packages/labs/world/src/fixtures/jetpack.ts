@@ -143,11 +143,10 @@ const place = (type: string, id: string, column: number, row: number) => ({
 /**
  * One pad, painted.
  *
- * The keys are the declaring TRAIT's id and then the property's, both of them
- * the member's own name with everything but letters, digits and underscores
- * replaced (`ruleMeta.slug`) — so "Is a Teleport Pad" and "pad color" are
- * these. Written out rather than derived because a wrong key here is silent:
- * the override lands on nothing and every pad is the default blue.
+ * The keys are the declaring TRAIT's id and then the property's: here the
+ * engine's own On a Channel, `onAChannel`, and its `channel`. Written out
+ * rather than derived because a wrong key here is silent: the override lands
+ * on nothing and every pad is on the default channel.
  */
 const padAt = (id: string, column: number, row: number, color: string) => ({
   type: 'actors/pad',
@@ -281,7 +280,7 @@ const RED = '#e0484a';
  * ONE KIND, SIX INSTANCES, THREE COLOURS.
  *
  * The pads used to be three `.actor` files that differed in one row — the
- * `set pad color` on each. Nothing else about them was different, because the
+ * `set channel` on each. Nothing else about them was different, because the
  * pad's picture is drawn FROM that property (`padActor`), and the rule matches
  * pads on it (`rules/teleport`). Three files to hold three values.
  *
@@ -1213,7 +1212,7 @@ const switchActor = (name: string, color: string) =>
  *
  * Its color is a property rather than a fact about the file, so the three
  * networks are three values on six placements (`PADS`) and not three files.
- * The picture follows: the drawing below fills with `pad color`, so a pad
+ * The picture follows: the drawing below fills with `channel`, so a pad
  * painted at placement time draws itself painted, and `placementKey` caches
  * one picture per distinct color.
  *
