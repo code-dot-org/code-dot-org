@@ -16,6 +16,7 @@ import {
   anyActor,
   axisOf,
   both,
+  canBeReached,
   countOf,
   defineRule,
   doc,
@@ -31,6 +32,7 @@ import {
   n,
   no,
   not,
+  offerAction,
   over,
   param,
   sameActor,
@@ -296,6 +298,16 @@ const padsReached = () =>
     ),
   });
 
+/** The other pads on `pad`'s channel: where a trip from it can go. */
+const elsewhere = pad =>
+  filter(other, {
+    from: allWithTrait(IsATeleportPad),
+    where: both(
+      equals(channel.of(other.get()), channel.of(pad)),
+      not(sameActor(other.get(), pad)),
+    ),
+  });
+
 /**
  * `⟨who⟩ use the pad` — the player's half, for a key handler to call.
  *
@@ -322,17 +334,7 @@ export const usePad = travels.block({
           doc(
             'Any OTHER pad on the same channel, picked afresh — which is what `any actor in` is for, and what `first actor in` could not say: three red pads read with `first` are two pads and a decoration.',
           ),
-          there.let(
-            anyActor(
-              filter(other, {
-                from: allWithTrait(IsATeleportPad),
-                where: both(
-                  equals(channel.of(other.get()), channel.of(here.get())),
-                  not(sameActor(other.get(), here.get())),
-                ),
-              }),
-            ),
-          ),
+          there.let(anyActor(elsewhere(here.get()))),
           when([
             [
               moreThan(countOf(there.get()), n(0)),
@@ -385,6 +387,26 @@ chooses.uses(UsesTeleportPads);
 chooses.uses('Input#UsesTheActionKeyTrait');
 chooses.reacts('world_on_Input_PressesTheActionKeyEvent', [
   usePad({}, thisActor()),
+]);
+// SETTLE, once contacts are known: whether a press now would go, asked as
+// \`use the pad\` asks it, so the game shows the key only when it would.
+chooses.step('offer', 'settle', [
+  here.let(firstActor(padsReached())),
+  when([
+    [
+      both(
+        both(canBeReached(thisActor()), not(traveling.of(thisActor()))),
+        both(
+          clear.of(thisActor()),
+          both(
+            moreThan(countOf(here.get()), n(0)),
+            moreThan(countOf(elsewhere(here.get())), n(0)),
+          ),
+        ),
+      ),
+      [offerAction(thisActor(), here.get())],
+    ],
+  ]),
 ]);
 
 // PUSH, one moment before `move`, and the phase is the fix rather than a

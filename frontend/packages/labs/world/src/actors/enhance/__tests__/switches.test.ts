@@ -213,6 +213,27 @@ describe('the switch rows, played', () => {
     expect(open()).toBe(true);
   });
 
+  it('offers the action key on a lever only to somebody touching it', async () => {
+    let source = isALeverEnhancement.apply(project(), GROUND);
+    source = worksLeversEnhancement.apply(source, PLAYER);
+    const {world} = await room(source);
+    const player = placedAt(world, 160, 100);
+    const lever = placedAt(world, 160, 300);
+
+    expect(world.actionOffers()).toEqual([]);
+    play(world, 1.5);
+    expect(world.actionOffers()).toEqual([{by: player, on: lever}]);
+  });
+
+  it('offers nothing on a plate, which is stepped on rather than worked', async () => {
+    let source = isASwitchEnhancement.apply(project(), GROUND);
+    source = worksLeversEnhancement.apply(source, PLAYER);
+    const {world} = await room(source);
+
+    play(world, 1.5);
+    expect(world.actionOffers()).toEqual([]);
+  });
+
   it('makes a lever of a plate, and a plate of a lever, one at a time', () => {
     const lever = isALeverEnhancement.apply(project(), GROUND);
     expect(isALeverEnhancement.applied(lever, GROUND)).toBe(true);

@@ -260,6 +260,7 @@ export const FromPreviewMessage = {
   CONSOLE: 'console',
   ENGINE_ERROR: 'engine_error',
   THUMBNAILS: 'thumbnails_ready',
+  OFFERING: 'offering',
 } as const;
 
 export interface PreviewReadyMessage {
@@ -289,6 +290,15 @@ export interface BuiltMessage {
   type: typeof FromPreviewMessage.BUILT;
   id: string;
   detail?: ReloadReport;
+}
+
+/**
+ * Whether pressing the action key would do something now, sent as it
+ * changes, so the gamepad can light its button (specs/ACTION_PROMPTS.md).
+ */
+export interface OfferingMessage {
+  type: typeof FromPreviewMessage.OFFERING;
+  offering: boolean;
 }
 
 export interface ConsoleMessage {
@@ -430,6 +440,7 @@ export type FromPreview =
   | PreviewReadyMessage
   | BuiltMessage
   | ConsoleMessage
+  | OfferingMessage
   | EngineErrorMessage
   | ThumbnailsReadyMessage;
 

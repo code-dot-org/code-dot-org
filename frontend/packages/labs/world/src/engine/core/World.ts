@@ -851,6 +851,12 @@ export const STOP_ALL_SOUNDS: unique symbol = Symbol('stop all sounds');
 /** One thing said about sound in a tick: play this, or stop everything. */
 export type SoundCue = string | typeof STOP_ALL_SOUNDS;
 
+/** That pressing the action key would make `by` act on `on` (`offerAction`). */
+export interface ActionOffer {
+  by: Actor;
+  on: Actor;
+}
+
 export class World {
   readonly id: string;
   readonly name: string;
@@ -1285,6 +1291,8 @@ export class World {
   }
   /** Sounds raised since the driver last drained, in the order raised. */
   private readonly queuedSounds: SoundCue[] = [];
+  /** What the action key would act on this frame, and for whom. */
+  private offers: ActionOffer[] = [];
   /** The track playing, or undefined for silence (specs/SOUND.md). */
   private track: string | undefined;
 
@@ -4706,6 +4714,9 @@ export class World {
   tick(delta: number): void {
     this.ticked = true;
     this.inTick = true;
+    // Made again each frame by the rules that answer the key, so one that
+    // stops being true, or a paused world, offers nothing.
+    this.offers = [];
     // A placement pointed at a kind that had nothing in it when its scene
     // loaded is pointed now, if there is one (`kindRefs`).
     this.resolveKindRefs();
@@ -5030,6 +5041,38 @@ export class World {
    */
   drainSounds(): readonly SoundCue[] {
     return this.queuedSounds.splice(0, this.queuedSounds.length);
+  }
+
+  /**
+   * Say that pressing the action key now would make `by` act on `on` — a
+   * lever it touches, a pad it stands on — so the game can show which key
+   * to press (specs/ACTION_PROMPTS.md). Good for this frame only.
+   */
+  offerAction(by: Actor, on: Actor): void {
+    if (by && on && !this.offers.some(one => one.by === by && one.on === on)) {
+      this.offers.push({by, on});
+    }
+  }
+
+  /**
+   * A rule's own property, by the rule's id and the property's: what the
+   * driver reads of a rule it does not import. Undefined when no rule the
+   * world holds has it.
+   */
+  ruleValue(ruleId: string, propertyId: string): unknown {
+    for (const rule of this.membership.items()) {
+      for (const property of Object.values(rule.properties)) {
+        if (property.ownerId === ruleId && property.id === propertyId) {
+          return this.get(property);
+        }
+      }
+    }
+    return undefined;
+  }
+
+  /** This frame's offers, in the order made (`offerAction`). */
+  actionOffers(): readonly ActionOffer[] {
+    return this.offers;
   }
 
   /**

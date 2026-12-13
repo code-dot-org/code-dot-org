@@ -206,6 +206,8 @@ export interface GamepadProps {
   side?: 'left' | 'right';
   /** A joystick in place of the D-pad. */
   stick?: boolean;
+  /** Whether pressing Action would do something now: it glows. */
+  offering?: boolean;
 }
 
 export const Gamepad = ({
@@ -213,6 +215,7 @@ export const Gamepad = ({
   onKey,
   side = 'left',
   stick = false,
+  offering = false,
 }: GamepadProps) => {
   const hasButtons = Boolean(layout.jump || layout.action);
   return (
@@ -247,8 +250,8 @@ export const Gamepad = ({
             <span className={classNames(styles.face, styles.action)}>
               <PadButton
                 keyName={layout.action}
-                label={`Action, ${keyLabel(layout.action)}`}
-                className={styles.round}
+                label={`Action, ${keyLabel(layout.action)}${offering ? ', ready' : ''}`}
+                className={classNames(styles.round, offering && styles.ready)}
                 onKey={onKey}
               >
                 <FaceShape shape="circle" />

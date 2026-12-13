@@ -79,6 +79,9 @@ const world = (over: Record<string, unknown> = {}) =>
     spaceSnapshot: () => [],
     // Drained after every tick (specs/SOUND.md).
     drainSounds: () => [],
+    // Asked after every tick, for the button prompts.
+    actionOffers: () => [],
+    ruleValue: () => undefined,
     music: () => undefined,
     snapshot: () => ({world: {}}),
     // Which keys this world has asked the browser to leave alone, and the

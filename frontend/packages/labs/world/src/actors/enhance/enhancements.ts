@@ -65,6 +65,7 @@ import {referByIds} from '../../files/referByIds';
 import type {OfferedTo} from '../actorPurpose';
 
 import {goesInTheBagEnhancement} from './bag';
+import {hidesButtonPromptsEnhancement} from './buttonPrompts';
 import {
   cameraConfinedEnhancement,
   cameraDeadzoneEnhancement,
@@ -449,7 +450,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
   },
   {
     name: 'The world',
-    members: [gameGravityEnhancement],
+    members: [gameGravityEnhancement, hidesButtonPromptsEnhancement],
   },
   {
     // The camera's, offered only on a starter level's camera card.

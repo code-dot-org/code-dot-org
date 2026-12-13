@@ -5,7 +5,7 @@
 
 import {projectRuleMetas} from '../blockly/projectModules';
 import {memberValue} from '../blockly/ruleRegistry';
-import {KEY_CHOICES} from '../engine/core/keys';
+import {keyLabel} from '../engine/core/keys';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
@@ -122,11 +122,7 @@ export function gamepadLayout(
   return layout.dpad || layout.jump || layout.action ? layout : undefined;
 }
 
-/** A key as a keyboard's own label says it: `Space`, `E`, `Down Arrow`. */
-export const keyLabel = (key: string): string => {
-  const label = KEY_CHOICES.find(([, value]) => value === key)?.[0] ?? key;
-  return label.replace(/\b\w/g, letter => letter.toUpperCase());
-};
+export {keyLabel};
 
 /** Where a direction points on the screen, y downward. */
 const POINTS: Readonly<Record<Direction, readonly [number, number]>> = {

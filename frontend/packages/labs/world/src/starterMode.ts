@@ -560,6 +560,13 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     about: 'Things that fall are pulled down. You say how hard.',
     demo: 'gravity',
   },
+  {
+    id: 'hides-button-prompts',
+    sentence: 'Hides button prompts',
+    about:
+      'No key appears over a lever or a pad when the player could use it. The gamepad still lights its button.',
+    demo: 'switches',
+  },
   // The camera's, on a starter level's camera card (`cameraAbilities`).
   {
     id: 'camera-follows',

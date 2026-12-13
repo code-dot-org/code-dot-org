@@ -1009,6 +1009,22 @@ themes. Not seen with a screen reader.
   the target size floor; the dimmed arrows' contrast is below it, as a
   disabled control's may be.
 
+### Button prompts (ACTION_PROMPTS.md)
+
+- **The key and its button, together**: the keycap in the game names the
+  key, and the gamepad's Action button glows at the same moment, so a
+  learner who plays with the gamepad learns which button the prompt
+  means.
+- **Named, not only lit**: the Action button's name gains ", ready"
+  while a press would do something. The glow is a color and a ring, and
+  a steady one under reduced motion.
+- **The game's to turn off** ("Hides button prompts"), for a learner who
+  finds a prompt in the scene distracting.
+- OPEN: a screen reader is not told when the button becomes ready; the
+  name changes, but a name change is announced only on focus.
+- OPEN: the keycap is drawn in the game, so it is as invisible to a
+  screen reader as the rest of the game is (specs/UI_ACTORS.md).
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

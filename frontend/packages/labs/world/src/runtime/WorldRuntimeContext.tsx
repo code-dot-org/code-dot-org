@@ -92,6 +92,8 @@ interface WorldRuntimeValue {
   focusPreview: () => void;
   /** Hold or let go of a key from the gamepad under the preview. */
   padKey: (key: string, down: boolean) => void;
+  /** Whether pressing the action key would do something in the game now. */
+  offering: boolean;
   /**
    * Introspect the actor templates (scene editor): picker thumbnails and inspector
    * property schemas, both keyed by actor type (module path).
@@ -171,6 +173,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
 
   const [consoleLog, setConsoleLog] = useState<ConsoleLine[]>([]);
   const [status, setStatus] = useState<RuntimeStatus>('idle');
+  const [offering, setOffering] = useState(false);
   // True once the project has compiled at least once — esbuild is warm and the
   // sandbox surfaces are up, so thumbnails can be rendered without racing the
   // game's first compile. Flips before the game's Phaser boot, so the scene editor
@@ -278,6 +281,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
       onConsole: (level, args) =>
         pushConsole({level, text: args.map(String).join(' ')}),
       onEngineError: message => pushConsole({level: 'error', text: message}),
+      onOffering: setOffering,
     });
     managers.current = {compile, preview};
     setPreviewIframe(preview.iframe);
@@ -707,6 +711,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     focusPreview: () => managers.current?.preview.focusGame(),
     padKey: (key: string, down: boolean) =>
       managers.current?.preview.padKey(key, down),
+    offering,
     runCheck,
     getActorInfo,
     generatedProject: generateBlocklyFiles,

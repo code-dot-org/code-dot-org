@@ -42,6 +42,8 @@ export interface PreviewManagerOptions {
   assetBase: string;
   onConsole?: (level: string, args: unknown[]) => void;
   onEngineError?: (message: string, stack?: string) => void;
+  /** Whether pressing the action key would do something, as that changes. */
+  onOffering?: (offering: boolean) => void;
 }
 
 interface Pending {
@@ -112,6 +114,9 @@ export class WorldPreviewManager {
         break;
       case FromPreviewMessage.CONSOLE:
         this.opts.onConsole?.(data.level, data.args);
+        break;
+      case FromPreviewMessage.OFFERING:
+        this.opts.onOffering?.(data.offering);
         break;
       case FromPreviewMessage.ENGINE_ERROR:
         this.opts.onEngineError?.(data.message, data.stack);

@@ -135,6 +135,30 @@
   box-shadow: 0 3px 0 #1c1c22;
 }
 
+/* Action while pressing it would do something: a lever, a pad. */
+.round.ready {
+  box-shadow:
+    0 3px 0 #1c1c22,
+    0 0 0 3px rgba(240, 122, 58, 0.6),
+    0 0 14px rgba(240, 122, 58, 0.75);
+  animation: ready 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes ready {
+  from {
+    box-shadow:
+      0 3px 0 #1c1c22,
+      0 0 0 2px rgba(240, 122, 58, 0.45),
+      0 0 6px rgba(240, 122, 58, 0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round.ready {
+    animation: none;
+  }
+}
+
 .round.held {
   transform: translateY(2px);
   box-shadow: 0 1px 0 #1c1c22;

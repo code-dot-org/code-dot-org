@@ -60,6 +60,7 @@ export const WorldPreview = () => {
     setPreviewColors,
     focusPreview,
     padKey,
+    offering,
   } = useWorldRuntime();
   // The buttons the game reads, under it (`Gamepad`).
   const {currentSources} = useWorldSources();
@@ -223,6 +224,7 @@ export const WorldPreview = () => {
         <Gamepad
           layout={layout}
           onKey={padKey}
+          offering={offering}
           side={padChoice.endsWith('right') ? 'right' : 'left'}
           stick={padChoice.startsWith('stick')}
         />

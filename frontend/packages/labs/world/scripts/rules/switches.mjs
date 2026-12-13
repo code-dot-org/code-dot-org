@@ -8,6 +8,7 @@ import {CanCollide, contacts, passable} from './collisions.mjs';
 import {
   allWithTrait,
   both,
+  canBeReached,
   countOf,
   defineRule,
   doc,
@@ -20,6 +21,7 @@ import {
   n,
   no,
   not,
+  offerAction,
   thisActor,
   when,
   yes,
@@ -248,6 +250,27 @@ flipper.reacts('world_on_Input_PressesTheActionKeyEvent', [
     }),
     body: [flips({}, touched.get())],
   }),
+]);
+
+// SETTLE, once contacts are known for the frame: what a press now would flip.
+flipper.step('offer', 'settle', [
+  when([
+    [
+      canBeReached(thisActor()),
+      [
+        forEach(touched, {
+          from: filter(touched, {
+            from: contacts.of(thisActor()),
+            where: both(
+              hasTrait(touched.get(), IsASwitch),
+              byKey.of(touched.get()),
+            ),
+          }),
+          body: [offerAction(thisActor(), touched.get())],
+        }),
+      ],
+    ],
+  ]),
 ]);
 
 export const FlipsSwitches = rule.traitRef('Flips Switches');

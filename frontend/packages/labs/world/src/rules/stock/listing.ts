@@ -15,7 +15,7 @@ export interface StockListing {
 export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   input: {
     name: 'Input',
-    version: '47fd5cbb',
+    version: '37de5d0a',
     requires: [],
   },
   mouse: {
@@ -125,12 +125,12 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   teleport: {
     name: 'Teleport',
-    version: '3d6c93a9',
+    version: '39206783',
     requires: ['motion', 'collisions', 'input'],
   },
   switches: {
     name: 'Switches',
-    version: '5b1425f6',
+    version: '8990b884',
     requires: ['collisions', 'motion', 'input'],
   },
   digging: {

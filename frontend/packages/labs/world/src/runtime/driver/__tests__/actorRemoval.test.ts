@@ -181,6 +181,9 @@ const world = (actors: string[]) => {
       // after every tick (specs/SOUND.md), so a fake without these throws
       // inside the frame guard and nothing after the tick runs.
       drainSounds: () => [],
+      // Asked after every tick, for the button prompts.
+      actionOffers: () => [],
+      ruleValue: () => undefined,
       music: () => undefined,
       snapshot: () => ({world: {}}),
       // The clock the binding lends at set-up (specs/CLOCK_PLAN.md).

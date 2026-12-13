@@ -109,3 +109,9 @@ export const KEY_CHOICES: ReadonlyArray<readonly [string, string]> = [
     .split('')
     .map(letter => [letter.toUpperCase(), letter] as const),
 ];
+
+/** A key as a keyboard's own label says it: `Space`, `E`, `Down Arrow`. */
+export const keyLabel = (key: string): string => {
+  const label = KEY_CHOICES.find(([, value]) => value === key)?.[0] ?? key;
+  return label.replace(/\b\w/g, letter => letter.toUpperCase());
+};

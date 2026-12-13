@@ -9628,6 +9628,43 @@ const worldForEachKey = defineBlock({
 });
 
 /**
+ * `⟨this actor⟩ can use the action key on ⟨lever⟩` — for this frame. What a
+ * rule that answers the action key says while pressing it would do
+ * something, so the game can show which key to press (specs/ACTION_PROMPTS.md).
+ */
+const worldOfferAction = defineBlock({
+  type: 'world_offer_action',
+  message0: '%1 can use the action key on %2',
+  args0: [
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+    {type: 'input_value', name: 'ON', check: 'Actor'},
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [actorInputExtension, worldContextExtension],
+  style: 'behavior_blocks',
+  tooltip:
+    'Say that pressing the action key now would act on something, so the ' +
+    'game shows the key over it. Lasts one frame: say it every frame it is true.',
+  generator: {
+    javascript(block, generator) {
+      const by = actorTarget(block, generator, Order.NONE);
+      const on = actorTarget(block, generator, Order.NONE, 'ON');
+      if (!generator.valueToCode(block, 'ON', Order.NONE)) {
+        return '';
+      }
+      return forEachActor(by, who =>
+        forEachActor(on, what => `world.offerAction(${who}, ${what})`).replace(
+          /;\n$/,
+          '',
+        ),
+      );
+    },
+  },
+});
+
+/**
  * `for each character typed ⟨c⟩ do …` — what was TYPED since the last frame.
  *
  * A block of its own rather than a third edge on the key loop, because it is a
@@ -10466,6 +10503,7 @@ export const DOMAIN_BLOCKS = [
   worldLayerDepth,
   worldAddActor,
   worldRemoveActor,
+  worldOfferAction,
   worldMoveToLayer,
   worldMoveTo,
   worldLayer,
@@ -11037,6 +11075,8 @@ const ENGINE_CATEGORY: ToolboxCategory = {
     'world_release_key',
     'world_keyboard_arrived',
     'world_for_each_key', // the edges: what went down or came up this frame
+    // …and saying what the action key would do now, for its prompt.
+    'world_offer_action',
     // …and what was TYPED, which is a different question: shift, a dead key,
     // an IME and a paste all make characters and no key edge.
     'world_for_each_typed',

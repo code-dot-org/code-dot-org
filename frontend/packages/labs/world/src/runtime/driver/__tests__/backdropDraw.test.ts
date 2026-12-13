@@ -278,6 +278,9 @@ const world = (
     useClock: () => {},
     // Drained after every tick (specs/SOUND.md).
     drainSounds: () => [],
+    // Asked after every tick, for the button prompts.
+    actionOffers: () => [],
+    ruleValue: () => undefined,
     music: () => undefined,
     screenBackdropSnapshot: () =>
       backdrops.map(backdrop => ({

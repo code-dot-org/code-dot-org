@@ -222,6 +222,38 @@ describe('the teleport rows, played', () => {
     expect(coin.get(PositionProperty).x).toBeCloseTo(400, 0);
   });
 
+  it('offers the action key on the pad it would leave by, and not while away', async () => {
+    let source = importStockActor(
+      project(),
+      stockActorById('teleport-pad')!,
+    ).source;
+    source = usesTeleportPadsEnhancement.apply(source, COIN);
+    const {world} = await compileProject(
+      projectFiles(
+        roomOf(source, [
+          ['actors/teleport-pad', 100, 200],
+          ['actors/teleport-pad', 400, 200],
+          ['actors/coin', 100, 200],
+        ]),
+      ),
+    );
+    const coin = [...world.actors].find(actor => actor.type === 'actors/coin')!;
+    const pads = [...world.actors].filter(
+      actor => actor.type === 'actors/teleport-pad',
+    );
+    const offered = () =>
+      world.actionOffers().map(({by, on}) => [by, on] as const);
+
+    play(world, 0.5);
+    expect(offered()).toEqual([[coin, pads[0]]]);
+    play(world, 0.1, ['e']);
+    play(world, 1);
+    // Arrived, and not yet clear of the pad it came out of: a press would
+    // do nothing, so nothing is offered.
+    expect(coin.get(PositionProperty).x).toBeCloseTo(400, 0);
+    expect(offered()).toEqual([]);
+  });
+
   it('works with two stock Teleport Pads, fading the traveler on the way', async () => {
     let source = importStockActor(
       project(),

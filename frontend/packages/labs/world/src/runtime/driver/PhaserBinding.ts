@@ -44,11 +44,12 @@ import type {
 // Straight from the source, not through `world-lab`: that specifier is the
 // LEARNER's name for the vendored engine bundle, and this is our own code.
 // `core/keys` imports nothing, so nothing of the engine comes with it.
-import {keyName} from '../../engine/core/keys';
+import {keyLabel, keyName} from '../../engine/core/keys';
 import {buttonName} from '../../engine/core/pointer';
 import {isSoundFile} from '../../sound/soundFiles';
 import {VIEWPORT_HEIGHT, VIEWPORT_WIDTH} from '../viewport';
 
+import {actionPromptTimer, INPUT_SETTINGS} from './actionPrompts';
 import {
   layerTransform,
   stretchedPlacement,
@@ -64,6 +65,36 @@ import {SoundChannel} from './sound';
 import {browserTextMetrics} from './textMetrics';
 
 const ACTOR_SIZE = 24;
+// Over every actor on its layer, an ordered one's included (at most one more).
+const PROMPT_DEPTH = 3;
+/** World units between a prompt and the top of what it is over. */
+const PROMPT_GAP = 4;
+
+/** A keycap with the key's label in it, for a button prompt. */
+function makePrompt(
+  scene: Phaser.Scene,
+  label: string,
+): Phaser.GameObjects.Container {
+  const text = scene.add
+    .text(0, 0, label, {
+      fontFamily: 'sans-serif',
+      fontStyle: 'bold',
+      fontSize: `${9 * RENDER_SCALE}px`,
+      color: '#ffffff',
+    })
+    .setOrigin(0.5)
+    .setScale(1 / RENDER_SCALE);
+  const width = Math.max(14, text.width / RENDER_SCALE + 8);
+  const height = 14;
+  const box = scene.add.graphics();
+  box.fillStyle(0x1b2433, 0.92);
+  box.fillRoundedRect(-width / 2, -height / 2, width, height, 3);
+  box.lineStyle(1, 0xffffff, 0.9);
+  box.strokeRoundedRect(-width / 2, -height / 2, width, height, 3);
+  const prompt = scene.add.container(0, 0, [box, text]);
+  prompt.setData('label', label);
+  return prompt;
+}
 // How much WORLD is on screen at startup, before the world has been built and
 // says its Main Screen's size (`World.setViewSize`, and `syncViewSize` below).
 // A world that says nothing keeps this, the ten-tile square.
@@ -277,6 +308,9 @@ export class PhaserBinding {
     // simulation runs inside Phaser's loop, so an error in a rule's step body
     // has no caller left to catch it.
     onRuntimeError: RuntimeErrorReporter = () => {},
+    // Told when pressing the action key starts or stops doing something, so
+    // the page can light the gamepad's button (specs/ACTION_PROMPTS.md).
+    onOffering: (offering: boolean) => void = () => {},
   ) {
     // LEND THE WORLD THE MEASURING TAPE, once, before anything runs. The
     // engine has no font and no canvas; a caret has to sit after the last
@@ -307,6 +341,12 @@ export class PhaserBinding {
     // Whether the game's element was focused by a click rather than by a Tab
     // from the page. Read and cleared by the focus handler below.
     let viaPointer = false;
+    /** The button prompts shown, by what each is over (`actionPrompts`). */
+    const prompts = actionPromptTimer<Actor>();
+    const promptObjects = new Map<Actor, Phaser.GameObjects.Container>();
+    /** Seconds since the last frame, for the prompts' timing. */
+    let frameSeconds = 0;
+    let offering = false;
     const objects = new Map<Actor, GameObject>();
     /**
      * One Container per actor that CARRIES others (specs/PARENTING.md): the
@@ -1709,6 +1749,53 @@ export class PhaserBinding {
         object.setAlpha(group ? 1 : state.opacity);
       }
 
+      // The button prompts, over what the action key would act on, once
+      // everything they sit over is placed (specs/ACTION_PROMPTS.md).
+      const prompting =
+        world.ruleValue(INPUT_SETTINGS.rule, INPUT_SETTINGS.showsPrompts) !==
+        false;
+      const shown = prompts.update(
+        prompting
+          ? world.actionOffers().flatMap(({by, on}) => {
+              const presser = stateOf.get(by);
+              return presser && stateOf.has(on)
+                ? [{by, on, x: presser.x, y: presser.y}]
+                : [];
+            })
+          : [],
+        frameSeconds,
+      );
+      for (const [actor, prompt] of [...promptObjects]) {
+        if (!shown.has(actor)) {
+          prompt.destroy();
+          promptObjects.delete(actor);
+        }
+      }
+      if (shown.size) {
+        const label = keyLabel(
+          String(
+            world.ruleValue(INPUT_SETTINGS.rule, INPUT_SETTINGS.actionKey) ??
+              'e',
+          ),
+        );
+        for (const [actor, opacity] of shown) {
+          const state = stateOf.get(actor)!;
+          let prompt = promptObjects.get(actor);
+          if (prompt?.getData('label') !== label) {
+            prompt?.destroy();
+            prompt = makePrompt(scene, label);
+            prompt.setDepth(PROMPT_DEPTH);
+            promptObjects.set(actor, prompt);
+          }
+          const object = objects.get(actor) as {displayHeight?: number};
+          const height = Math.abs(object?.displayHeight ?? ACTOR_SIZE);
+          const at = state.parent ? state.local! : state;
+          into(hostFor(state), prompt, true);
+          prompt.setPosition(at.x, at.y - height / 2 - PROMPT_GAP - 7);
+          prompt.setAlpha(opacity);
+        }
+      }
+
       // The space cameras LAST, once every group is where this frame put
       // it. Each draws into the Viewport's rectangle on the canvas: the
       // Viewport's group's world transform gives its middle, half its size
@@ -2040,9 +2127,7 @@ export class PhaserBinding {
         update(this: Phaser.Scene, _time: number, delta: number) {
           guard(() => {
             // Feed this frame's held keys in before advancing the simulation.
-            world.setInput(
-              padKeys.size ? [...downKeys, ...padKeys] : downKeys,
-            );
+            world.setInput(padKeys.size ? [...downKeys, ...padKeys] : downKeys);
             // Handed over and cleared together: the world drains what it was
             // given each tick, so anything left here would be typed twice.
             if (typed.length > 0) {
@@ -2068,6 +2153,11 @@ export class PhaserBinding {
             );
             // Phaser's delta is milliseconds; the engine ticks in seconds.
             world.tick(delta / 1000);
+            frameSeconds = delta / 1000;
+            if (offering !== world.actionOffers().length > 0) {
+              offering = !offering;
+              onOffering(offering);
+            }
             // After the tick, so a sound a step or a handler raised this frame
             // is heard this frame. Draining is what empties the queue, so a
             // frame that throws before here replays its sounds next frame

@@ -556,6 +556,10 @@ export async function start(): Promise<void> {
     });
   }
 
+  function reportOffering(offering: boolean) {
+    post({type: FromPreviewMessage.OFFERING, offering});
+  }
+
   /**
    * A stable signature of the project's images: names AND bytes.
    *
@@ -632,6 +636,7 @@ export async function start(): Promise<void> {
           assets,
           reportEffectError,
           reportRuntimeError,
+          reportOffering,
         );
         baseline = incoming.snapshot();
         mode = 'built';
@@ -650,6 +655,7 @@ export async function start(): Promise<void> {
             assets,
             reportEffectError,
             reportRuntimeError,
+            reportOffering,
           );
         }
         // 'reconciled': reconcile() already patched runningWorld; keep the game.

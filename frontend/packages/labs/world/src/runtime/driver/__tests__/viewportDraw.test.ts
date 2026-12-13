@@ -449,6 +449,9 @@ const world = (held: {
     effects: () => [],
     screenEffects: () => [],
     drainSounds: () => [],
+    // Asked after every tick, for the button prompts.
+    actionOffers: () => [],
+    ruleValue: () => undefined,
     music: () => undefined,
     screenBackdropSnapshot: () => [
       {effects: [], offset: {x: 0, y: 0}, repeat: false},

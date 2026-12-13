@@ -388,6 +388,15 @@ export const canBeReached = subject => ({
 });
 
 /**
+ * `<by> can use the action key on <on>` — for this frame, so the game can
+ * show the key (`World.offerAction`). Said every frame it is true.
+ */
+export const offerAction = (by, on) => ({
+  type: 'world_offer_action',
+  inputs: {ACTOR: value(by), ON: value(on)},
+});
+
+/**
  * `<subject> shows at the pointer` — false where a Scroll View carrying it
  * has it outside its window (`World.showsAtPointer`).
  */

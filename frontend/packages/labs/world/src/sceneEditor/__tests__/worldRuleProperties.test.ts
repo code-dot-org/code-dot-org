@@ -34,6 +34,8 @@ describe('what the world’s window offers', () => {
       'Input: action key',
       // …and the one for jumping.
       'Input: jump key',
+      // …and whether the game shows it over what it would act on.
+      'Input: shows button prompts',
       'Solid Bodies: grip strength',
       'Scoring: score',
       'Scoring: target score',

@@ -83,6 +83,12 @@ const jumpKey = rule.property({
   type: 'string',
   value: 'space',
 });
+/**
+ * Whether the game shows the action key over what pressing it would act on:
+ * a lever, a pad (specs/ACTION_PROMPTS.md). The game's to turn off, since
+ * the prompt is drawn in it.
+ */
+rule.property({name: 'shows button prompts', type: 'boolean', value: true});
 const jumpPressed = rule.event(['the jump key is pressed']);
 const jumpReleased = rule.event(['the jump key is released']);
 
