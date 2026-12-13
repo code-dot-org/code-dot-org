@@ -54,6 +54,7 @@ export default defineConfig({
       // the stage beside the other are ordinary code with ordinary tests.
       'src/rules/demos/record/recordRuleDemos.test.ts',
       'src/actors/demos/record/recordActorDemos.test.ts',
+      'src/sceneEditor/record/recordOpeningDemos.test.ts',
     ],
   },
 });

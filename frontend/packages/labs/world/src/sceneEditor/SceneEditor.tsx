@@ -68,6 +68,7 @@ import {CHANNELS} from '../engine/rules/channels';
 import {requestFileAct} from '../files/fileActs';
 import {fileLabel} from '../files/fileLabel';
 import {useWorldSources} from '../files/useWorldSources';
+import {isGameKind, type GameKind} from '../gameKind';
 import {useOpenShortcuts} from '../layout/ShortcutsContext';
 import {useScriptStep} from '../layout/TrailContext';
 import {worldOpensOn, type WorldLevelProperties} from '../levelData';
@@ -92,6 +93,7 @@ import {
   showsCode,
   showsVerbs,
   STARTER_BLOCKS,
+  useLevelGameKind,
   useStarterTier,
 } from '../starterMode';
 
@@ -131,10 +133,22 @@ import {
 } from './sceneModel';
 import {SceneStage, type ScenePage} from './SceneStage';
 import {SceneStrip} from './SceneStrip';
-import {screenPropertyUses, writeScreenWorldLayers} from './screenProperties';
+import {
+  readGameKind,
+  screenPropertyUses,
+  writeScreenWorldLayers,
+} from './screenProperties';
 import {StarterCard} from './StarterCard';
 import {STARTER_SIZES, type StarterSize} from './starterChoices';
+import {
+  OPENING_HERO,
+  OPENING_QUESTIONS,
+  withGameKind,
+  withOpening,
+} from './starterOpening';
+import {StarterOpeningDialog} from './StarterOpeningDialog';
 import {withPicture} from './starterPicture';
+import {StarterPlayerQuestions} from './StarterPlayerQuestions';
 import {
   starterVerbsFor,
   withoutStarterVerb,
@@ -223,6 +237,9 @@ export const SceneEditor = ({
   const appBuilder = useAppBuilder();
   // …and a starter level, most of the editor (`starterMode`).
   const starterTier = useStarterTier();
+  const levelKind = useLevelGameKind();
+  const [openingPutOff, setOpeningPutOff] = useState(false);
+  const [playerAsked, setPlayerAsked] = useState<GameKind | null>(null);
   const pictures = usePicturePicker(currentSources.source, {
     title: 'Choose a picture',
   });
@@ -921,6 +938,10 @@ export const SceneEditor = ({
     [document, files],
   );
   const hasMainScreen = files[mainScreenPath] !== undefined;
+  // The level's word first; else what the project was told at its opening.
+  const storedKind = readGameKind(files[mainScreenPath] ?? '');
+  const gameKind =
+    levelKind ?? (isGameKind(storedKind) ? storedKind : undefined);
   const writeWorldLayers = (layers: WorldLayerDoc[]) =>
     writeMainScreen(contents => writeScreenWorldLayers(contents, layers));
   const game = screenFileDocument.world!;
@@ -1288,6 +1309,7 @@ export const SceneEditor = ({
     : undefined;
   const actorCard = cardTarget && (
     <StarterCard
+      gameKind={gameKind}
       name={cardTarget.name}
       waiting={
         cardPath && waiting.has(refFor(files, pathFor(files, cardPath)))
@@ -1417,6 +1439,7 @@ export const SceneEditor = ({
   };
   const gameCard = starter && !cardTarget && showsVerbs(starterTier) && (
     <StarterCard
+      gameKind={gameKind}
       name={gameTarget.name}
       game
       verbs={starterVerbsFor(currentSources.source, gameTarget)}
@@ -1479,6 +1502,7 @@ export const SceneEditor = ({
     showsVerbs(starterTier);
   const cameraCard = cameraShown && (
     <StarterCard
+      gameKind={gameKind}
       name={cameraTarget.name}
       camera
       verbs={starterVerbsFor(currentSources.source, cameraTarget)}
@@ -1684,6 +1708,63 @@ export const SceneEditor = ({
     });
     forgetKind(path);
   };
+
+  // A new starter game is asked what kind it is. A level that says is not.
+  const scenePath = filePath(currentSources.source, fileId) ?? '';
+  const openingDue =
+    starter &&
+    showsVerbs(starterTier) &&
+    !isReadOnly &&
+    !levelKind &&
+    hasMainScreen &&
+    storedKind === undefined &&
+    scenePath.endsWith('.scene') &&
+    !openingPutOff &&
+    paletteActors.every(actor => actor.purpose === 'interface');
+  const openingDialog = openingDue ? (
+    <StarterOpeningDialog
+      onAccept={kind => {
+        const now = sourcesRef.current;
+        const source = withOpening(now.source, kind, scenePath);
+        updateSources({...now, source});
+        // The scene was written under this editor, which holds its own copy.
+        const contents = source.files[fileId]?.contents ?? '';
+        setHistory(EMPTY_HISTORY);
+        contentsRef.current = contents;
+        setFileText(contents);
+        setScene(asShown(document.read(contents)));
+        setPlayerAsked(kind);
+      }}
+      onSkip={() => {
+        const now = sourcesRef.current;
+        updateSources({...now, source: withGameKind(now.source, 'any')});
+      }}
+      onClose={() => setOpeningPutOff(true)}
+    />
+  ) : (
+    playerAsked && (
+      <StarterPlayerQuestions
+        questions={OPENING_QUESTIONS[playerAsked]}
+        onDone={ids => {
+          setPlayerAsked(null);
+          if (ids.length === 0) {
+            return;
+          }
+          // What the Hero now waits on is asked about next.
+          askAfterNextChange();
+          const now = sourcesRef.current;
+          updateSources({
+            ...now,
+            source: ids.reduce(
+              (source, id) => withStarterVerb(source, OPENING_HERO, id),
+              now.source,
+            ),
+          });
+          forgetKind(OPENING_HERO.path);
+        }}
+      />
+    )
+  );
 
   const expectsDialog = asking && !isReadOnly && (
     <ExpectsDialog
@@ -2012,6 +2093,7 @@ export const SceneEditor = ({
         )}
       </div>
       {expectsDialog}
+      {openingDialog}
     </div>
   );
   return stage;

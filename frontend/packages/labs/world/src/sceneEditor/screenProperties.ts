@@ -17,6 +17,7 @@ import {
   type ScreenProperty,
   type ScreenRuleSetting,
 } from '../blockly/screenData';
+import {isStoredGameKind, type StoredGameKind} from '../gameKind';
 
 import {DEFAULT_LAYER, type WorldLayerDoc} from './sceneModel';
 import type {
@@ -139,6 +140,18 @@ export const writeScreenWorldLayers = (
     } else {
       data.worldLayers = layers.map(layer => ({...layer}));
     }
+    return true;
+  });
+
+/** The kind of game the project says it is, if it says. */
+export const readGameKind = (contents: string): StoredGameKind | undefined => {
+  const kind = parse(contents)?.gameKind;
+  return isStoredGameKind(kind) ? kind : undefined;
+};
+
+export const writeGameKind = (contents: string, kind: StoredGameKind): string =>
+  rewrite(contents, data => {
+    data.gameKind = kind;
     return true;
   });
 

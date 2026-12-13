@@ -14,7 +14,9 @@
 
 import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
 
+import type {GameKind} from './gameKind';
 import {
+  levelGameKind,
   starterTier,
   type StarterTier,
   type WorldLevelProperties,
@@ -23,6 +25,11 @@ import {
 /** The level's tier, or undefined for the lab as it is. For a component. */
 export function useStarterTier(): StarterTier | undefined {
   return starterTier(useMaybeLevelProperties<WorldLevelProperties>());
+}
+
+/** The kind of game the level says it is, if it says. For a component. */
+export function useLevelGameKind(): GameKind | undefined {
+  return levelGameKind(useMaybeLevelProperties<WorldLevelProperties>());
 }
 
 /** Whether a tier shows the card's Can list: every tier past `place`. */

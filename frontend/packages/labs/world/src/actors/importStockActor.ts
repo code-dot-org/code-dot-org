@@ -203,27 +203,35 @@ function writeActor(
     current = importStockAnimation(current, animation).source;
   }
 
-  const placed = actorsFolder(current);
-  current = placed.source;
-  const path = `${ACTORS_FOLDER}/${actor.id}`;
-  if (alreadyImported(current, actor.id)) {
-    return {source: current, path};
+  return {
+    source: withActorFile(current, actor.id, importedContents(actor)),
+    path: `${ACTORS_FOLDER}/${actor.id}`,
+  };
+}
+
+/** The project with `actors/<stem>.actor`, or as it was if it has one. */
+export function withActorFile(
+  source: MultiFileSource,
+  stem: string,
+  contents: string,
+): MultiFileSource {
+  const placed = actorsFolder(source);
+  const current = placed.source;
+  if (alreadyImported(current, stem)) {
+    return current;
   }
   const fileId = newFileId(current);
   return {
-    source: {
-      ...current,
-      files: {
-        ...current.files,
-        [fileId]: {
-          id: fileId,
-          name: `${actor.id}.actor`,
-          language: 'actor',
-          contents: importedContents(actor),
-          folderId: placed.folderId,
-        },
+    ...current,
+    files: {
+      ...current.files,
+      [fileId]: {
+        id: fileId,
+        name: `${stem}.actor`,
+        language: 'actor',
+        contents,
+        folderId: placed.folderId,
       },
     },
-    path,
   };
 }

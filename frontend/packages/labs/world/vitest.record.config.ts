@@ -23,6 +23,7 @@ export default defineConfig({
     include: [
       'src/rules/demos/record/recordRuleDemos.test.ts',
       'src/actors/demos/record/recordActorDemos.test.ts',
+      'src/sceneEditor/record/recordOpeningDemos.test.ts',
     ],
     exclude: ['node_modules/**', 'dist/**'],
   },

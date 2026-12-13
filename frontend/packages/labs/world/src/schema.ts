@@ -76,6 +76,10 @@ export const WorldLevelDataSchema = z.object({
   // adds what it does when something happens (`starterMode`,
   // specs/STARTER_MODE_PLAN.md). Not `mode`, which says what is made.
   interface: z.enum(['place', 'verbs', 'events']).optional(),
+  // The kind of game a starter level is, which sorts the abilities it
+  // offers. A level that says so is never asked
+  // (specs/STARTER_OPENING_PLAN.md).
+  gameKind: z.enum(['top-down', 'side', 'turn-based']).optional(),
 });
 
 /**

@@ -9,6 +9,7 @@
 
 import {writeEffect, type ActorEffect} from '../actors/actorData';
 import type {BlockParam} from '../actors/stock/workspace';
+import type {StoredGameKind} from '../gameKind';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 import type {WorldLayerDoc} from '../sceneEditor/sceneModel';
 
@@ -64,6 +65,11 @@ export interface ScreenData {
    * (specs/WORLD_LAYERS_PLAN.md). Not `layers`, which is a scene's key.
    */
   worldLayers?: WorldLayerDoc[];
+  /**
+   * The kind of game a starter project is, or `any` once the question was
+   * skipped (specs/STARTER_OPENING_PLAN.md). The Main Screen's alone.
+   */
+  gameKind?: StoredGameKind;
 }
 
 /** A Blockly block as JSON, as much of one as is built here. */

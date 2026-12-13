@@ -15,6 +15,7 @@ import type {z} from 'zod';
 
 import type {LevelProperties} from '@code-dot-org/core/api';
 
+import type {GameKind} from './gameKind';
 import type {WorldLevelDataSchema} from './schema';
 
 /**
@@ -116,6 +117,13 @@ export function starterTier(
   properties: WorldLevelProperties | undefined,
 ): StarterTier | undefined {
   return properties?.levelData?.interface;
+}
+
+/** The kind of game this level says it is, if it says. */
+export function levelGameKind(
+  properties: WorldLevelProperties | undefined,
+): GameKind | undefined {
+  return properties?.levelData?.gameKind;
 }
 
 export function gatesShelf(

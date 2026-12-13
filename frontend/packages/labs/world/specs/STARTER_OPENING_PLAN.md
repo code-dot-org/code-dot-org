@@ -1,6 +1,6 @@
 # The starter's opening
 
-PROPOSED, 2026-12-12, from a conversation with the user. Nothing is built.
+BUILT, 2026-12-12, from a conversation with the user.
 
 A starter level offers 54 abilities in one flat list. The opening asks
 what kind of game is being made, builds a first scene for it, asks a few
@@ -47,16 +47,15 @@ First scenes, as a draft:
 Asked one screen at a time after the scene is made. Each answer gives
 or withholds an ability that exists today. Each screen can be skipped.
 
-| Kind          | Question                 | Yes gives                     |
-| ------------- | ------------------------ | ----------------------------- |
-| All           | Does it collect things?  | Collects things               |
-| All           | Can it be hurt?          | Has health                    |
-| Top down      | (movement, not asked)    | Moves with the arrow keys     |
-| Side scroller | Does it jump?            | Walks and jumps; no: see OPEN |
-| Side scroller | Does it climb ladders?   | Climbs ladders                |
-| Side scroller | Does it stomp on things? | Stomps                        |
-| Turn-based    | (movement, not asked)    | Moves a square at a time      |
-| Turn-based    | Can it push things?      | see OPEN                      |
+| Kind          | Question                 | Yes gives                 |
+| ------------- | ------------------------ | ------------------------- |
+| All           | Does it collect things?  | Collects things           |
+| All           | Can it be hurt?          | Has health                |
+| Top down      | (movement, not asked)    | Moves with the arrow keys |
+| Side scroller | (movement, not asked)    | Walks and jumps           |
+| Side scroller | Does it climb ladders?   | Climbs ladders            |
+| Side scroller | Does it stomp on things? | Stomps                    |
+| Turn-based    | (movement, not asked)    | Moves a square at a time  |
 
 An answer that leaves a hint unmet (`specs/EXPECTS_PLAN.md`) puts the
 warning mark on the player, and that mark is the learner's next step:
@@ -102,16 +101,41 @@ Draft tags, for correction. T top down, S side scroller, G turn-based.
 | Is a wall or a floor, Shoots, Is knocked back when hurt                                                                                                                                                                   | T S   |
 | Everything else (collecting, the bag, levers, plates, switched walls, teleport pads, health, hurting, leaving behind, disappearing, saying, the camera's, the HUD's, the endings, button prompts, Stays inside the scene) | T S G |
 
+## As built
+
+- **Where the kind is kept.** On the Main Screen's data, as `gameKind`:
+  `top-down`, `side`, `turn-based`, or `any` once the question was
+  skipped (`sceneEditor/screenProperties`). A level may say it instead,
+  with `levelData.gameKind`; a level that does is never asked and brings
+  its own first scene. The level's word wins.
+- **When it is asked.** In a starter level past the `place` tier, with
+  no kind said by the level or stored, and no game actor in the project.
+  Closing the dialog puts it off until the project is next opened.
+- **First scenes.** `sceneEditor/starterOpening.withOpening` writes them
+  into the scene that is open: a Hero and a Wall are made, placed, and
+  given the kind's abilities the way a card gives them. The Hero's way
+  of moving is given, not asked.
+- **Questions.** Collects and Can be hurt for every kind; Climbs ladders
+  and Stomps for a side scroller. The abilities answered Yes are given
+  together after the last, and the first hint that leaves unmet is then
+  asked about (`specs/EXPECTS_PLAN.md`), which offers to make the actor
+  it wants.
+- **The Add list.** Under headings whenever it holds more than one
+  group, with or without a kind (`gameKind.ABILITY_TAGS`). With a kind,
+  what does not suit it is under "More abilities".
+- **Previews.** One strip a kind, 320 pixels square a frame, recorded by
+  `yarn build:demos` from a real project: the kind's first scene with
+  gems and a Bat added, played by a script of keys
+  (`sceneEditor/record`). A test plays the same game and fails if the
+  Hero no longer collects every gem.
+
 ## OPEN
 
-- **Where the choice is kept.** It could be read back from the project
-  (gravity means side scroller, an actor that moves by squares means
-  turn-based). Skip argues for storing it: after Skip nothing is to be
-  demoted, whatever is added later. No place for it is chosen yet.
-- **The previews.** Rule demos are recorded strips 96 pixels square
-  (`specs/RULE_DEMOS.md`). A large preview needs either a larger
-  recording of a small game per kind, made by the same recorder, or a
-  live game in the dialog. Proposed: the larger recording.
+- **Ignoring the sorting later.** A way, on the game's card, to set a
+  game back to `any`, and to choose a kind for a game that skipped.
+- **A top-down game's card says "Has gravity".** Its Wall is a wall or a
+  floor, which brings the Gravity rule, and the card reads the rule's
+  presence. Nothing falls. The Collector level has the same line.
 - **Abilities the questions want that do not exist.** Walking without
   jumping in a side scroller. Stopping at a ledge, for a player. Moving
   in four directions only, top down. Pushing, as the pusher's ability

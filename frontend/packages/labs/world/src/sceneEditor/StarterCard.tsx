@@ -12,6 +12,7 @@ import {useState} from 'react';
 import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 
+import type {GameKind} from '../gameKind';
 import {STARTER_VERBS} from '../starterMode';
 
 import {ChannelSwatch} from './ChannelMenu';
@@ -51,6 +52,8 @@ export interface StarterCardProps {
    * to choose who (specs/EXPECTS_PLAN.md).
    */
   waiting?: {said: string; onChoose: () => void};
+  /** The kind of game, which sorts what could be added. */
+  gameKind?: GameKind;
   isReadOnly: boolean;
 }
 
@@ -68,6 +71,7 @@ export const StarterCard = ({
   onRename,
   channel,
   waiting,
+  gameKind,
   isReadOnly,
 }: StarterCardProps) => {
   const [adding, setAdding] = useState(false);
@@ -322,6 +326,7 @@ export const StarterCard = ({
                 : `What can ${name} do?`
           }
           verbs={offered}
+          kind={gameKind}
           onGive={(id, answer) => {
             setAdding(false);
             onGive(id, answer);

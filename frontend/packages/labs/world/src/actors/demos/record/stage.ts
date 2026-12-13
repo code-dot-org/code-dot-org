@@ -212,12 +212,16 @@ export function actorDemoFrame(
   world: World,
   demo: ActorDemo,
   seconds: number,
+  /** Which of what is drawn to film. All of it, when not given. */
+  only: (state: ReturnType<World['renderSnapshot']>[number]) => boolean = () =>
+    true,
 ): Cell[] {
   const images = stockPixels();
   const shrink = demo.shrink ?? ACTOR_DEMO_SHRINK;
   const pointer = demo.pointer?.(seconds);
   return (
     [...world.renderSnapshot()]
+      .filter(only)
       // By layer, as the driver sorts: a Player behind its own floor would be a
       // recording of a floor.
       .sort((one, other) => one.layer - other.layer)

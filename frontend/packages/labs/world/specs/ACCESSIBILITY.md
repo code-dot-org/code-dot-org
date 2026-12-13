@@ -1048,6 +1048,25 @@ themes. Not seen with a screen reader.
   focus into a dialog the learner did not ask for; nothing says why
   before it opens.
 
+### A starter game's opening (STARTER_OPENING_PLAN.md)
+
+- The kinds of game are a radio group, "Kind of game", of three buttons.
+  Each is a tab stop; the arrows do not move among them. OPEN: a radio
+  group is expected to take one tab stop and move by the arrows.
+- The chosen kind's name and three points are text in a live region, so
+  choosing one says them. The recorded preview beside them is hidden
+  from a screen reader and holds on its first frame under reduced
+  motion.
+- A question about the player is a dialog whose title is the question,
+  answered by Yes and No. Its close button is named "Skip the rest".
+- The Add list's headings are `h3`, and each list under one is named by
+  its heading. "More abilities" is a button that says whether it is
+  expanded.
+- OPEN: the opening appears on its own when a new project loads, and a
+  question about what the Hero waits on may follow the last answer.
+  Nothing says beforehand that either will.
+- Not tried with a screen reader.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

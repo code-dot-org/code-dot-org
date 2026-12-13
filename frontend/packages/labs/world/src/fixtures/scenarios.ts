@@ -33,6 +33,7 @@ import {
   type ProjectSpec,
 } from '../constants';
 import type {WorldLevelData} from '../levelData';
+import {TILE_SIZE} from '../runtime/viewport';
 import {importStockScene} from '../scenes/importStockScene';
 import {stockSceneById} from '../scenes/stock';
 
@@ -76,6 +77,7 @@ export const WORLD_SCENARIO_TAGS = [
   'empty',
   'many-scenes',
   'starter',
+  'starterNew',
 ] as const;
 
 export type WorldScenarioTag = (typeof WORLD_SCENARIO_TAGS)[number];
@@ -531,6 +533,38 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
       '- Click the **Bat**. Make it chase the Hero\n' +
       '- Click a picture, then click the stage, to put another one down\n' +
       '- Press **Restart** to play your game',
+  },
+  starterNew: {
+    name: 'Starter, new',
+    description:
+      'An empty project in the starter mode: what a learner making their ' +
+      'own game starts from. It opens on the question of what kind of game ' +
+      'it is (specs/STARTER_OPENING_PLAN.md).',
+    source: withViewport(
+      buildProject({
+        ...EMPTY_SPEC,
+        files: {
+          ...EMPTY_SPEC.files,
+          level: {
+            ...EMPTY_SPEC.files.level,
+            contents: JSON.stringify(
+              {
+                type: 'scene',
+                size: {width: 10, height: 10},
+                tile: {width: TILE_SIZE, height: TILE_SIZE},
+                actors: [],
+              },
+              null,
+              2,
+            ),
+          },
+        },
+      }).source,
+    ),
+    levelData: {interface: 'events'},
+    instructions:
+      '## Your own game\n\nPick what kind of game to make, then give each ' +
+      'actor what it can do.',
   },
 };
 
