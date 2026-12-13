@@ -1,0 +1,79 @@
+// Who can do what a kind waits for (specs/EXPECTS_PLAN.md).
+
+import {fireEvent, render, screen} from '@testing-library/react';
+import {describe, expect, it, vi} from 'vitest';
+
+import {asAbility, ExpectsDialog} from '../ExpectsDialog';
+
+const ACTORS = [
+  {path: 'actors/hero', name: 'Hero'},
+  {path: 'actors/bat', name: 'Bat'},
+];
+
+describe('the question', () => {
+  it('asks what can do it, in words', () => {
+    render(
+      <ExpectsDialog
+        kindName="Pad"
+        expectsName="Uses Teleport Pads"
+        actors={ACTORS}
+        onGive={() => {}}
+        onClose={() => {}}
+      />,
+    );
+    expect(
+      screen.getByText(
+        'Before you can fully use Pad, it needs to know what can interact with it. Which actor can use teleport pads?',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('gives the one picked, and not before one is', () => {
+    const onGive = vi.fn();
+    render(
+      <ExpectsDialog
+        kindName="Pad"
+        expectsName="Uses Teleport Pads"
+        actors={ACTORS}
+        onGive={onGive}
+        onClose={() => {}}
+      />,
+    );
+    const give = screen.getByRole('button', {name: 'Give it that'});
+    expect((give as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', {name: 'Bat'}));
+    fireEvent.click(give);
+    expect(onGive).toHaveBeenCalledWith('actors/bat');
+  });
+
+  it('offers to make one, where making one is allowed', () => {
+    const onNew = vi.fn();
+    render(
+      <ExpectsDialog
+        kindName="Coin"
+        expectsName="Collects"
+        actors={[]}
+        onGive={() => {}}
+        onNew={onNew}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByText('There is no other actor yet.')).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Make a new actor that can collect'}),
+    );
+    expect(onNew).toHaveBeenCalled();
+  });
+});
+
+describe('a trait as the end of "which actor can…"', () => {
+  it.each([
+    ['Uses Teleport Pads', 'use teleport pads'],
+    ['Collects', 'collect'],
+    ['Can Be Collected', 'be collected'],
+    ['Is a Switch', 'be a switch'],
+    ['Climbs', 'climb'],
+    ['Carries', 'carry'],
+    ['Stomps', 'stomp'],
+  ])('%s', (trait, said) => expect(asAbility(trait)).toBe(said));
+});

@@ -1035,6 +1035,19 @@ themes. Not seen with a screen reader.
 - OPEN: Blockly's warning is an icon to open; a screen reader is not
   told one appeared.
 
+### A kind waiting on another (EXPECTS_PLAN.md)
+
+- **The mark** is a button of its own after the tile, named with the
+  kind and what it waits for; dark on amber, well over 3:1 against the
+  palette.
+- **The question** is a dialog with tiles that are toggle buttons
+  (`aria-pressed`), as the starter verb dialog's are.
+- **The card's note** repeats the mark in text, so it is not color or
+  icon alone.
+- OPEN: the prompt that opens on its own after an ability is given moves
+  focus into a dialog the learner did not ask for; nothing says why
+  before it opens.
+
 ## Not yet done for any phase
 
 - A screen-reader pass through the shell: the breadcrumb, the palette,

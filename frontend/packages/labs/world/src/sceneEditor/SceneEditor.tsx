@@ -32,6 +32,7 @@ import {purposeOf, type PaletteTab} from '../actors/actorPurpose';
 import {requestActorCreate} from '../actors/create/actorCreate';
 import {lookOf} from '../actors/create/actorLook';
 import {requestActorEnhance} from '../actors/enhance/actorEnhance';
+import {withExpected} from '../actors/enhance/giveExpected';
 import {useAppBuilder} from '../appBuilder';
 import {isBackgroundPath} from '../appearance/backgroundsFolder';
 import {usePicturePicker} from '../appearance/usePicturePicker';
@@ -41,6 +42,10 @@ import {actorIconImage} from '../blockly/actorIcons';
 import {addActorThumbnails} from '../blockly/actorThumbnails';
 import {buildDomainPalette} from '../blockly/domainBlocks';
 import {eventChoicesIn, type EventChoice} from '../blockly/eventChoices';
+import {
+  unmetExpectations,
+  type UnmetExpectation,
+} from '../blockly/expectations';
 import {eventsNarrowerFor, type NarrowEvents} from '../blockly/kindEvents';
 import {fileIdForModule} from '../blockly/openModule';
 import {
@@ -94,6 +99,7 @@ import {ActorPalette, type PaletteActor} from './ActorPalette';
 import {channelOf} from './channels';
 import {atSize, fitLayout} from './docking';
 import {EMPTY_HISTORY, record, redo, undo, type History} from './editHistory';
+import {asAbility, ExpectsDialog} from './ExpectsDialog';
 import {requestLayerRemove} from './layerRemove';
 import {
   drawsItself,
@@ -257,6 +263,57 @@ export const SceneEditor = ({
   );
   const actorOptions = useMemo(() => projectActorOptions(files), [files]);
 
+  // What each kind waits for another to be able to do, and the one being
+  // asked about (specs/EXPECTS_PLAN.md).
+  const unmet = useMemo(() => unmetExpectations(files), [files]);
+  const waiting = useMemo(() => {
+    const said = new Map<string, string>();
+    for (const one of unmet) {
+      const ref = refFor(files, one.kind);
+      if (!said.has(ref)) {
+        said.set(ref, `Nothing can ${asAbility(one.expectsName)} yet`);
+      }
+    }
+    return said;
+  }, [unmet, files]);
+  const [asking, setAsking] = useState<UnmetExpectation | null>(null);
+  /** A kind being made to be given a trait, once its file is there. */
+  const [toGive, setToGive] = useState<{path: string; trait: string} | null>(
+    null,
+  );
+  /**
+   * What was unmet before something a starter level asks after: an
+   * ability given, an actor made. Whatever is unmet once it lands, and was
+   * not before, is asked about at once.
+   */
+  const askAfter = useRef<Set<string> | null>(null);
+  const unmetKey = (one: UnmetExpectation) => `${one.kind} ${one.expects}`;
+  useEffect(() => {
+    if (toGive && files[`${toGive.path}.actor`] !== undefined) {
+      setToGive(null);
+      giveExpected(toGive.path, toGive.trait);
+    }
+    // giveExpected reads the latest sources itself.
+  }, [toGive, files]);
+  useEffect(() => {
+    const before = askAfter.current;
+    if (!before) {
+      return;
+    }
+    askAfter.current = null;
+    const fresh = unmet.find(one => !before.has(unmetKey(one)));
+    if (fresh) {
+      setAsking(fresh);
+    }
+    // Asked once, after the change that was waited on.
+  }, [unmet]);
+  /** Ask about what the next change leaves unmet: a starter level's. */
+  const askAfterNextChange = () => {
+    if (starter) {
+      askAfter.current = new Set(unmet.map(unmetKey));
+    }
+  };
+
   /**
    * The events an actor of a kind can start a section with, for the scene
    * inspector's quick add (`blockly/eventChoices`): what a placement's own
@@ -324,14 +381,20 @@ export const SceneEditor = ({
    * and the kind that was made is the one in hand: a learner who asked from
    * the scene wants to place it.
    */
-  const newActor = useCallback((purpose?: PaletteTab) => {
+  const newActor = (purpose?: PaletteTab) => {
+    // A template may bring a trait nothing else answers: a pad.
+    // Set before asking: the new file may land before the answer does.
+    askAfterNextChange();
     void requestActorCreate(purpose).then(path => {
+      if (!path) {
+        askAfter.current = null;
+      }
       if (path) {
         setSelected(path);
         setTakenByKey(false);
       }
     });
-  }, []);
+  };
   /** A kind's own file, made the active tab. */
   const openKind = useCallback(
     (type: string) => {
@@ -1226,6 +1289,18 @@ export const SceneEditor = ({
   const actorCard = cardTarget && (
     <StarterCard
       name={cardTarget.name}
+      waiting={
+        cardPath && waiting.has(refFor(files, pathFor(files, cardPath)))
+          ? {
+              said: waiting.get(refFor(files, pathFor(files, cardPath)))!,
+              onChoose: () =>
+                setAsking(
+                  unmet.find(one => one.kind === pathFor(files, cardPath)) ??
+                    null,
+                ),
+            }
+          : undefined
+      }
       channel={
         cardPlacement && cardChannel
           ? {
@@ -1254,6 +1329,7 @@ export const SceneEditor = ({
           : []
       }
       onGive={(id, answer) => {
+        askAfterNextChange();
         updateSources({
           ...currentSources,
           source: withStarterVerb(
@@ -1586,6 +1662,57 @@ export const SceneEditor = ({
     ) : (
       element
     );
+  const giveExpected = (path: string, trait: string) => {
+    const now = sourcesRef.current;
+    const name =
+      actorOptions.find(([, ref]) => pathFor(files, ref) === path)?.[0] ?? path;
+    updateSources({
+      ...now,
+      source: withExpected(now.source, {kind: 'actor', path, name}, trait),
+    });
+    forgetKind(path);
+  };
+
+  const expectsDialog = asking && !isReadOnly && (
+    <ExpectsDialog
+      kindName={
+        actorOptions.find(
+          ([, ref]) => pathFor(files, ref) === asking.kind,
+        )?.[0] ?? asking.kind
+      }
+      expectsName={asking.expectsName}
+      actors={paletteActors
+        .filter(
+          actor =>
+            actor.purpose !== 'interface' &&
+            pathFor(files, actor.path) !== asking.kind,
+        )
+        .map(actor => ({
+          path: pathFor(files, actor.path),
+          name: actor.name,
+          picture: actor.picture,
+        }))}
+      onGive={path => {
+        setAsking(null);
+        giveExpected(path, asking.expects);
+      }}
+      onNew={
+        withheld.has('scene-new-actor')
+          ? undefined
+          : () => {
+              const trait = asking.expects;
+              setAsking(null);
+              void requestActorCreate('game').then(path => {
+                if (path) {
+                  setToGive({path, trait});
+                }
+              });
+            }
+      }
+      onClose={() => setAsking(null)}
+    />
+  );
+
   const stage = (
     <div className={styles.editor}>
       {!starter && (
@@ -1760,6 +1887,12 @@ export const SceneEditor = ({
               fixedTab={starter || document.scriptKind === 'screen'}
               bare={starter}
               foot={starterFoot}
+              waiting={waiting}
+              onWaiting={path =>
+                setAsking(
+                  unmet.find(one => one.kind === pathFor(files, path)) ?? null,
+                )
+              }
             />
             <div className={styles.properties} hidden={side !== 'properties'}>
               <div ref={setPropertiesSlot} className={styles.propertiesBody} />
@@ -1877,6 +2010,7 @@ export const SceneEditor = ({
           isReadOnly={isReadOnly}
         />
       )}
+      {expectsDialog}
     </div>
   );
   return stage;

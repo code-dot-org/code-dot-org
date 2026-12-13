@@ -80,7 +80,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   collisions: {
     name: 'Collisions',
-    version: '1293a236',
+    version: '685d1b6c',
     requires: ['motion'],
   },
   gravity: {
@@ -100,7 +100,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   climb: {
     name: 'Climbing',
-    version: 'd41246d2',
+    version: '3002eb4c',
     requires: ['gravity', 'motion'],
   },
   surfaces: {
@@ -125,12 +125,12 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   teleport: {
     name: 'Teleport',
-    version: 'd7cda99d',
+    version: '22da47cc',
     requires: ['motion', 'collisions', 'input'],
   },
   switches: {
     name: 'Switches',
-    version: '8990b884',
+    version: 'db5e796c',
     requires: ['collisions', 'motion', 'input'],
   },
   digging: {
@@ -155,7 +155,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   collect: {
     name: 'Collection',
-    version: '1b05601a',
+    version: '3e48f72d',
     requires: ['collisions'],
   },
   health: {
@@ -260,7 +260,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   inventory: {
     name: 'Inventory',
-    version: '34ffa407',
+    version: 'c73725f3',
     requires: ['collect'],
   },
 };

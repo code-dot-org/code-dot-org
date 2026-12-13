@@ -119,6 +119,7 @@ const walls = rule
   .describe('Opens or closes when a switch on its channel is flipped.');
 walls.uses(CanCollide);
 walls.uses(OnAChannel);
+walls.expects(rule.traitRef('Is a Switch'));
 walls.uses(ListensOnItsChannel);
 
 export const IsASwitchedWall = rule.traitRef('Is a Switched Wall');

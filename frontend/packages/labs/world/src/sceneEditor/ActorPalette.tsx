@@ -88,6 +88,13 @@ export interface ActorPaletteProps {
   bare?: boolean;
   /** What stands at the foot when bare: a starter level's card. */
   foot?: ReactNode;
+  /**
+   * What each kind is waiting for another to be able to do, by path, said
+   * as its warning's name: "nothing can use it yet" (specs/EXPECTS_PLAN.md).
+   */
+  waiting?: ReadonlyMap<string, string>;
+  /** Its warning was pressed: ask who can. */
+  onWaiting?: (path: string) => void;
 }
 
 export const ActorPalette = ({
@@ -103,6 +110,8 @@ export const ActorPalette = ({
   isReadOnly,
   onDragOut,
   onTakenByKey,
+  waiting,
+  onWaiting,
   focusTile,
   hidden,
   pages = [],
@@ -259,6 +268,21 @@ export const ActorPalette = ({
                 </span>
                 <span className={styles.name}>{actor.name}</span>
               </button>
+              {waiting?.has(actor.path) && (
+                <button
+                  type="button"
+                  className={styles.waiting}
+                  aria-label={`${actor.name}: ${waiting.get(actor.path)}`}
+                  title={waiting.get(actor.path)}
+                  disabled={isReadOnly || !onWaiting}
+                  onClick={() => onWaiting?.(actor.path)}
+                >
+                  <FontAwesomeV6Icon
+                    iconName="triangle-exclamation"
+                    iconStyle="solid"
+                  />
+                </button>
+              )}
             </li>
           );
         })}

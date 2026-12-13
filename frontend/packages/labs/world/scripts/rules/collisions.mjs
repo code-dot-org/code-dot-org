@@ -412,6 +412,7 @@ const stompable = rule
   .trait('Can Be Stomped')
   .describe('Is told when something that stomps lands on top of it.');
 stompable.uses(CanCollide);
+stompable.expects(rule.traitRef('Stomps'));
 
 /**
  * How much of a stomper's bounce it gives back: one is all of it, nothing

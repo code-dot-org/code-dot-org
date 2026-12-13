@@ -1132,6 +1132,15 @@ export function defineRule({name, ability, header, purpose}) {
           members.push({use: dep});
           return self;
         },
+        /**
+         * A trait some OTHER actor should wear for this one to be of use:
+         * a hint the editor asks about, never a requirement
+         * (specs/EXPECTS_PLAN.md).
+         */
+        expects(other) {
+          members.push({expect: other});
+          return self;
+        },
         property(spec) {
           const made = property(name, traitId, spec);
           members.push({property: made.declaration});
@@ -1288,6 +1297,7 @@ export function defineRule({name, ability, header, purpose}) {
         const of = key =>
           entries.filter(one => key in one).map(one => one[key]);
         const uses = of('use');
+        const expects = of('expect');
         const properties = of('property');
         const members = of('member').map(({kind, ...rest}) => ({
           id: `${kind}-${made++}`,
@@ -1298,6 +1308,7 @@ export function defineRule({name, ability, header, purpose}) {
         const reactions = of('reaction');
         return {
           ...(uses.length ? {uses} : {}),
+          ...(expects.length ? {expects} : {}),
           ...(properties.length ? {properties} : {}),
           ...(members.length ? {members} : {}),
           ...(steps.length ? {steps} : {}),

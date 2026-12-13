@@ -108,7 +108,8 @@ const things = carries.actors('things', {readonly: true});
  */
 rule
   .trait('Can Be Carried')
-  .describe('Can be put in the bag of something that carries.');
+  .describe('Can be put in the bag of something that carries.')
+  .expects(rule.traitRef('Carries'));
 
 /**
  * Something that shows what is in a bag: the HUD's, drawing the pictures of

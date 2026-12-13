@@ -102,6 +102,11 @@ export interface TraitMeta {
    */
   readonly requires: readonly string[];
   /**
+   * Traits some OTHER actor should wear for this one to be of use, as
+   * `Rule#Trait`: what the editor asks about (specs/EXPECTS_PLAN.md).
+   */
+  readonly expects?: readonly string[];
+  /**
    * What elects this trait — an actor, or a camera.
    *
    * Absent on a trait saved before the field existed, which reads as `actor`:
@@ -891,6 +896,7 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
       name: trait.name,
       ref: ref(`${pascal(trait.name)}Trait`),
       requires: (trait.uses ?? []).filter(Boolean),
+      ...(trait.expects?.length ? {expects: trait.expects} : {}),
       subject,
       ...(trait.description ? {description: trait.description} : {}),
     });

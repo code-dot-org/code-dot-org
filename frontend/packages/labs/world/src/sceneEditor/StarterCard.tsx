@@ -46,6 +46,11 @@ export interface StarterCardProps {
    * not its kind's (specs/CHANNELS_PLAN.md). Absent for a kind in hand.
    */
   channel?: {current: string; onChoose: (color: string) => void};
+  /**
+   * What it waits for another actor to be able to do, said, and the way
+   * to choose who (specs/EXPECTS_PLAN.md).
+   */
+  waiting?: {said: string; onChoose: () => void};
   isReadOnly: boolean;
 }
 
@@ -62,6 +67,7 @@ export const StarterCard = ({
   onPicture,
   onRename,
   channel,
+  waiting,
   isReadOnly,
 }: StarterCardProps) => {
   const [adding, setAdding] = useState(false);
@@ -95,6 +101,28 @@ export const StarterCard = ({
           </Tooltip>
         )}
       </div>
+      {waiting && (
+        <div className={styles.starterWaiting}>
+          <FontAwesomeV6Icon
+            iconName="triangle-exclamation"
+            iconStyle="solid"
+            className={styles.starterWaitingMark}
+          />
+          <Typography variant="body3" component="p">
+            {waiting.said}.
+          </Typography>
+          {!isReadOnly && (
+            <Button
+              variant="text"
+              size="small"
+              aria-haspopup="dialog"
+              onClick={waiting.onChoose}
+            >
+              Choose who
+            </Button>
+          )}
+        </div>
+      )}
       {onPicture && !isReadOnly && (
         <Button
           variant="outlined"

@@ -116,6 +116,7 @@ const pad = rule
   .trait('Is a Teleport Pad')
   .describe('Sends whatever uses it out of another pad on the same channel.');
 pad.uses(CanCollide);
+pad.expects(rule.traitRef('Uses Teleport Pads'));
 // Which network it is in: its channel, matched exactly (specs/CHANNELS_PLAN.md).
 pad.uses(OnAChannel);
 pad.uses(SendsOnItsChannel);

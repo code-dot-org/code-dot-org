@@ -144,6 +144,7 @@ const climbable = rule
   .trait('Can Be Climbed')
   .describe('Is a ladder: something that climbs can go up and down it.');
 climbable.uses('Collisions#CanCollideTrait');
+climbable.expects(rule.traitRef('Climbs'));
 export const CanBeClimbed = rule.traitRef('Can Be Climbed');
 
 const climbs = rule.trait('Climbs').describe('Goes up and down ladders.');

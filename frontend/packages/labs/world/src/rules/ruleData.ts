@@ -53,6 +53,11 @@ export interface RuleTrait {
   description?: string;
   /** The traits it needs, as `<Rule>#<Export>Trait`. */
   uses?: string[];
+  /**
+   * Traits some other actor should wear for this one to be of use, as
+   * `<Rule>#<Export>Trait`: a hint, never a requirement.
+   */
+  expects?: string[];
   properties?: RuleProperty[];
   members?: ActorMember[];
   steps?: RuleStep[];
