@@ -390,6 +390,7 @@ export async function start(): Promise<void> {
       const manifest = mod.default;
       if (manifest) {
         const world = manifest.world.instantiate();
+        world.beUnplayed();
         // The same measuring tape the game gets, because these thumbnails are
         // painted by the same painter with the same font: a kind whose size or
         // whose picture asks how wide its words are (`World.textWidth`) must

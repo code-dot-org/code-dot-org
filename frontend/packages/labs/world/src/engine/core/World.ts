@@ -3708,6 +3708,19 @@ export class World {
   }
 
   /**
+   * Say this world is only looked at, never played (the editors' pictures).
+   *
+   * A drawing may read what a game's first tick sets up: the HUD Bag draws
+   * the bag of an actor its `when created` names. Unplayed, that read
+   * throws, and one kind's picture must not cost every other kind's.
+   */
+  beUnplayed(): void {
+    this.unplayed = true;
+  }
+
+  private unplayed = false;
+
+  /**
    * Lend the world somewhere to remember things — see `save`, `recall` and
    * `forget` below (specs/SAVING_PLAN.md).
    *
@@ -5612,7 +5625,13 @@ export class World {
         return undefined;
       }
       const pen = new CommandPen();
-      drawing.run(actor, pen, this);
+      try {
+        drawing.run(actor, pen, this);
+      } catch (error) {
+        if (!this.unplayed) {
+          throw error;
+        }
+      }
       // ASKED HERE TOO, and this is where a size that changes is honoured: an
       // actor made wider draws wider on the next frame, because the canvas is
       // read with the commands rather than remembered from when it was placed.

@@ -27,7 +27,7 @@ import {boxValue, labelSizeOf} from '../stock/label';
 import {progressBarDrawing} from '../stock/progressBar';
 import {drawing, fill, labelValue, rectangle} from '../stock/workspace';
 
-import {edit, importRules, me} from './actorPatch';
+import {edit, editActor, importRules, me} from './actorPatch';
 import {CARRIES} from './bag';
 import {kindsWearing} from './endings';
 import type {Enhancement, EnhanceTarget} from './enhancements';
@@ -38,6 +38,7 @@ import {
   hudHealthKind,
   kindToldIn,
 } from './hudHealth';
+import {electTraits} from './patch';
 import {boardName, boardPath, withScoreboardKind} from './scoreboard';
 import {editScreen, screenAt, type ScreenData} from './screenPatch';
 
@@ -459,6 +460,13 @@ export const hudBagEnhancement: Enhancement = {
     }
     let current = hudBagEnhancement.remove!(source, target);
     current = writeStrip(writeHudBag(current, refAt(current, answer)));
+    // A bag to show: a collector has none until something is given the
+    // ability to go in one, which a stock Key never was.
+    current = editActor(
+      current,
+      {kind: 'actor', path: pathAt(current, answer), name: ''},
+      data => electTraits(data, [CARRIES]),
+    );
     current = editScreen(current, target, screen => ({
       ...screen,
       actors: [

@@ -10,6 +10,8 @@ import {
   starterVerbsFor,
   withStarterVerb,
 } from '../../../sceneEditor/starterVerbs';
+import {importStockActor} from '../../importStockActor';
+import {stockActorById} from '../../stock';
 import {actorAt} from '../actorPatch';
 
 const HERO = {kind: 'actor' as const, path: 'actors/hero', name: 'Hero'};
@@ -100,5 +102,63 @@ describe('going in the bag', () => {
       world.tick(1 / 60);
     }
     expect(images().map(image => image.sprite)).toEqual(['gem.png']);
+  }, 60000);
+
+  it('gives whoever the HUD shows a bag, where nothing had', async () => {
+    // A stock Key can be carried without anything having been given a bag,
+    // and the HUD drew what was not there (the user's report, 2026-12-12).
+    const GAME = {kind: 'game' as const, path: 'screens/main', name: ''};
+    const collecting = importStockActor(
+      withStarterVerb(COLLECTOR_SOURCE, HERO, 'collects'),
+      stockActorById('key')!,
+    ).source;
+    expect(actorAt(collecting, HERO)?.traits).not.toContain(
+      'Inventory#CarriesTrait',
+    );
+    const shown = withStarterVerb(collecting, GAME, 'hud-bag', 'actors/hero');
+    expect(actorAt(shown, HERO)?.traits).toContain('Inventory#CarriesTrait');
+    const {world} = await compileProject(projectFiles(shown));
+    for (let frame = 0; frame < 5; frame++) {
+      world.tick(1 / 60);
+    }
+    // Every frame drew: the bag among it, and the level under it.
+    expect(world.renderSnapshot().length).toBeGreaterThan(10);
+  }, 60000);
+
+  it('leaves the editor its pictures, the bag unplayed', async () => {
+    // The editors draw every kind in a world that never ticks, where the
+    // HUD Bag has not been told whose bag it shows; its drawing threw and
+    // took every picture with it (the user's report, 2026-12-12).
+    const GAME = {kind: 'game' as const, path: 'screens/main', name: ''};
+    const shown = withStarterVerb(kept(true), GAME, 'hud-bag', 'actors/hero');
+    const {modules} = await compileProject(projectFiles(shown));
+    const unplayed = () =>
+      (
+        modules['screens/main'].default as unknown as {
+          instantiate(): {
+            beUnplayed(): void;
+            useActorKind(type: string, builder: unknown): void;
+            addActor(actor: unknown): void;
+            renderSnapshot(): unknown[];
+          };
+        }
+      ).instantiate();
+    const kinds = (world: ReturnType<typeof unplayed>) => {
+      for (const [path, module] of Object.entries(modules)) {
+        if (path.startsWith('actors/')) {
+          const builder = module.default as unknown as {
+            instantiate(id: string): {type: string};
+          };
+          const actor = builder.instantiate(`thumb:${path}`);
+          world.useActorKind(actor.type, builder);
+          world.addActor(actor);
+        }
+      }
+      return world;
+    };
+    expect(() => kinds(unplayed()).renderSnapshot()).toThrow();
+    const looked = unplayed();
+    looked.beUnplayed();
+    expect(kinds(looked).renderSnapshot().length).toBeGreaterThan(3);
   }, 60000);
 });
