@@ -44,6 +44,16 @@ is what `blockly/kindTraits` works out: its file's traits, what those
 require, and what it acts like. Counted over the kinds the project has,
 placed or not (`blockly/expectations`).
 
+## Ready-made
+
+The question also offers each stock game actor that wears the expected
+trait as it comes, as "Add a Ladder": pressing one imports it, which
+meets the hint, and leaves it in hand to be put down. By the traits the
+stock file lists, not what those require
+(`actors/enhance/giveExpected.stockActorsWearing`). Left out where the
+project has that actor already, where New actor is withheld, and where a
+lesson has not unlocked it.
+
 ## What the learner sees
 
 - **A mark** on the kind's tile in the Actor Palette, in both labs: a

@@ -20,6 +20,9 @@ export interface ExpectsDialogProps {
   /** The game's other actors, any of which could be given it. */
   actors: ReadonlyArray<{path: string; name: string; picture?: string}>;
   onGive: (path: string) => void;
+  /** Stock actors that can already, each added at a press: a Ladder. */
+  stock?: ReadonlyArray<{id: string; name: string; picture?: string}>;
+  onStock?: (id: string) => void;
   /** Make a new actor, and give it this once it is made. */
   onNew?: () => void;
   onClose: () => void;
@@ -42,12 +45,15 @@ export const ExpectsDialog = ({
   kindName,
   expectsName,
   actors,
+  stock = [],
+  onStock,
   onGive,
   onNew,
   onClose,
 }: ExpectsDialogProps) => {
   const [chosen, setChosen] = useState<string | null>(null);
   const can = asAbility(expectsName);
+  const offers = !!onStock && stock.length > 0;
   return (
     <Dialog
       role="dialog"
@@ -63,11 +69,29 @@ export const ExpectsDialog = ({
       secondaryButtonProps={{children: 'Not now', onClick: onClose}}
       customContent={
         <div className={styles.expects}>
-          {actors.length ? (
+          {actors.length || offers ? (
             <ul
               className={styles.expectsActors}
               aria-label={`Actors that could ${can}`}
             >
+              {offers &&
+                stock.map(actor => (
+                  <li key={actor.id}>
+                    <button
+                      type="button"
+                      className={styles.expectsActor}
+                      onClick={() => onStock?.(actor.id)}
+                    >
+                      <span
+                        className={styles.expectsThumb}
+                        style={{background: DEFAULT_BACKDROP_COLOR}}
+                      >
+                        {actor.picture && <img src={actor.picture} alt="" />}
+                      </span>
+                      Add a {actor.name}
+                    </button>
+                  </li>
+                ))}
               {actors.map(actor => (
                 <li key={actor.path}>
                   <button

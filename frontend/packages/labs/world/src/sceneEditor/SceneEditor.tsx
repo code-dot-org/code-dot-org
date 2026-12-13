@@ -32,9 +32,12 @@ import {purposeOf, type PaletteTab} from '../actors/actorPurpose';
 import {requestActorCreate} from '../actors/create/actorCreate';
 import {lookOf} from '../actors/create/actorLook';
 import {requestActorEnhance} from '../actors/enhance/actorEnhance';
-import {withExpected} from '../actors/enhance/giveExpected';
-import {useAppBuilder} from '../appBuilder';
+import {stockActorsWearing, withExpected} from '../actors/enhance/giveExpected';
+import {importStockActor} from '../actors/importStockActor';
+import {stockActorById} from '../actors/stock';
+import {offersActor, useAppBuilder} from '../appBuilder';
 import {isBackgroundPath} from '../appearance/backgroundsFolder';
+import {STOCK_SPRITES} from '../appearance/stock';
 import {usePicturePicker} from '../appearance/usePicturePicker';
 import {useProjectImages} from '../appearance/useProjectImages';
 import {projectActorIcons} from '../blockly/actorIconMeta';
@@ -1789,6 +1792,46 @@ export const SceneEditor = ({
         setAsking(null);
         giveExpected(path, asking.expects);
       }}
+      stock={stockActorsWearing(asking.expects)
+        .filter(
+          actor =>
+            offersActor(actor.id, appBuilder) &&
+            (progression?.holds({kind: 'actor', id: actor.id}) ?? true) &&
+            // One the project has already wears it, or was asked about above.
+            !paletteActors.some(
+              held => pathFor(files, held.path) === `actors/${actor.id}`,
+            ),
+        )
+        .map(actor => {
+          const look = lookOf(actor.contents);
+          return {
+            id: actor.id,
+            name: actor.name,
+            picture:
+              look?.kind === 'sprite'
+                ? STOCK_SPRITES.find(
+                    sprite => `${sprite.id}.png` === look.value,
+                  )?.dataUrl
+                : undefined,
+          };
+        })}
+      onStock={
+        withheld.has('scene-new-actor')
+          ? undefined
+          : id => {
+              const stock = stockActorById(id);
+              if (!stock) {
+                return;
+              }
+              setAsking(null);
+              const now = sourcesRef.current;
+              const imported = importStockActor(now.source, stock);
+              updateSources({...now, source: imported.source});
+              // In hand, to be put down.
+              setSelected(imported.ref);
+              setTakenByKey(false);
+            }
+      }
       onNew={
         withheld.has('scene-new-actor')
           ? undefined

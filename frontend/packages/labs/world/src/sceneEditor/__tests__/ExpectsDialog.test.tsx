@@ -46,6 +46,24 @@ describe('the question', () => {
     expect(onGive).toHaveBeenCalledWith('actors/bat');
   });
 
+  it('offers a ready-made actor that can already, added at a press', () => {
+    const onStock = vi.fn();
+    render(
+      <ExpectsDialog
+        kindName="Hero"
+        expectsName="Can Be Climbed"
+        actors={[]}
+        stock={[{id: 'ladder', name: 'Ladder'}]}
+        onStock={onStock}
+        onGive={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText('There is no other actor yet.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name: 'Add a Ladder'}));
+    expect(onStock).toHaveBeenCalledWith('ladder');
+  });
+
   it('offers to make one, where making one is allowed', () => {
     const onNew = vi.fn();
     render(

@@ -8,7 +8,7 @@ import {projectFiles} from '../../../runtime/projectFiles';
 import {importStockActor} from '../../importStockActor';
 import {stockActorById} from '../../stock';
 import {actorAt} from '../actorPatch';
-import {abilityGiving, withExpected} from '../giveExpected';
+import {abilityGiving, stockActorsWearing, withExpected} from '../giveExpected';
 
 const player = {kind: 'actor' as const, path: 'actors/player', name: 'P'};
 
@@ -61,5 +61,32 @@ describe('giving a kind what another expects', () => {
     expect(withExpected(source, player, 'Collection#CollectsTrait')).toBe(
       source,
     );
+  });
+
+  it.each([
+    ['Climbing#CanBeClimbedTrait', ['ladder']],
+    ['Collection#CanBeCollectedTrait', ['coin', 'key']],
+    ['Teleport#IsATeleportPadTrait', ['teleport-pad']],
+    ['Switches#IsASwitchTrait', ['lever', 'plate']],
+    ['Collisions#CanBeStompedTrait', []],
+  ])('names the stock actors that wear %s as they come', (trait, ids) => {
+    expect(stockActorsWearing(trait).map(actor => actor.id)).toEqual(ids);
+  });
+
+  it('has a stock actor that wears it meet the hint once imported', () => {
+    const waiting = withExpected(
+      importStockActor(EMPTY_APP_PROJECT, stockActorById('player')!).source,
+      player,
+      'Climbing#ClimbsTrait',
+    );
+    expect(
+      unmetExpectations(projectFiles(waiting)).map(one => one.expectsName),
+    ).toContain('Can Be Climbed');
+    const [ladder] = stockActorsWearing('Climbing#CanBeClimbedTrait');
+    expect(
+      unmetExpectations(
+        projectFiles(importStockActor(waiting, ladder).source),
+      ).map(one => one.expectsName),
+    ).not.toContain('Can Be Climbed');
   });
 });

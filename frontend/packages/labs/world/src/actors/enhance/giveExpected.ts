@@ -7,6 +7,8 @@ import type {MultiFileSource} from '@code-dot-org/core/api';
 import {projectKindTraits} from '../../blockly/kindTraits';
 import {projectFiles} from '../../runtime/projectFiles';
 import {STARTER_VERBS} from '../../starterMode';
+import {isActorData} from '../actorData';
+import {STOCK_ACTORS, type StockActor} from '../stock';
 
 import {actorAt, editActor, importRules} from './actorPatch';
 import {
@@ -84,3 +86,23 @@ export function withExpected(
     electTraits(data, [trait]),
   );
 }
+
+const listedTraits = (contents: string): readonly string[] => {
+  try {
+    const data = JSON.parse(contents) as unknown;
+    return isActorData(data) ? (data.traits ?? []) : [];
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * The stock game actors that wear `trait` as they come: a Ladder for Can
+ * Be Climbed. By the traits each file lists, since a stock rule's contents
+ * may not be loaded to ask what those require.
+ */
+export const stockActorsWearing = (trait: string): StockActor[] =>
+  STOCK_ACTORS.filter(
+    actor =>
+      actor.for === 'game' && listedTraits(actor.contents).includes(trait),
+  );
