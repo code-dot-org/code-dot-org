@@ -971,6 +971,8 @@ export const ActorEditor = (props: CustomEditorProps) => {
           fileId={fileId}
           isNew={opened.id === fresh}
           isReadOnly={isReadOnly}
+          // An actor depends on the rules of the traits it lists.
+          wearsFrom={(data.traits ?? []).map(trait => trait.split('#')[0])}
           onUpdate={update}
           onDelete={() => void deleteFromPage(deleteOne(opened))}
           onLeave={(before, after) => {

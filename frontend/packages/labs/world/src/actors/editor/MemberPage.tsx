@@ -25,7 +25,7 @@ import {BlocklyFileEditor} from '../../blockly/BlocklyFileEditor';
 import {settledParts} from '../../blockly/designParts';
 import {argumentTypeOptions} from '../../blockly/domainBlocks';
 import {designedName} from '../../blockly/ruleMeta';
-import {actorTraitOptions} from '../../blockly/traitOptions';
+import {actorTraitOptionsOf} from '../../blockly/traitOptions';
 import {TrailActions} from '../../layout/TrailContext';
 import type {ActorData, ActorMember, ActorMemberPart} from '../actorData';
 
@@ -90,6 +90,11 @@ export interface MemberPageProps {
    * something of its own (`ActorMember.subject`); absent, nothing to name.
    */
   namesSubject?: boolean;
+  /**
+   * The rules whose actor traits an event's actor value may say it wears:
+   * the one being edited and those it depends on. Absent, it says none.
+   */
+  wearsFrom?: readonly string[];
 }
 
 /** The arranged parts with what the data has bound since: a new value's variable. */
@@ -135,6 +140,7 @@ export const MemberPage = ({
   language = 'actor',
   reports,
   namesSubject = false,
+  wearsFrom,
 }: MemberPageProps) => {
   const opened = useRef(member);
   const latest = useRef(member);
@@ -236,7 +242,11 @@ export const MemberPage = ({
         problems={problems}
         name={name}
         typeOptions={argumentTypeOptions()}
-        wearsOptions={member.kind === 'event' ? actorTraitOptions() : undefined}
+        wearsOptions={
+          member.kind === 'event' && wearsFrom
+            ? actorTraitOptionsOf(wearsFrom)
+            : undefined
+        }
         isReadOnly={isReadOnly}
       />
     </>

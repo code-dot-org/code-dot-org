@@ -270,6 +270,24 @@ describe('an actor value of an event', () => {
     expect(parts[1]).not.toHaveProperty('wears');
   });
 
+  it('shows a trait it wears that is no longer offered, to take it off', () => {
+    render(
+      <Harness
+        start={[word('collects'), {...actor, wears: 'Gone#OldTrait'}]}
+        wearsOptions={TRAITS}
+      />,
+    );
+    fireEvent.click(screen.getAllByRole('button', {name: /collected/})[0]);
+    const wears = screen.getByLabelText('Wears') as HTMLSelectElement;
+    expect(wears.value).toBe('Gone#OldTrait');
+  });
+
+  it('is not offered when nothing could be worn', () => {
+    render(<Harness start={[word('collects'), actor]} wearsOptions={[]} />);
+    fireEvent.click(screen.getAllByRole('button', {name: /collected/})[0]);
+    expect(screen.queryByLabelText('Wears')).toBeNull();
+  });
+
   it('is not asked of a value that is no actor, nor of a block', () => {
     render(
       <Harness start={[word('heal'), value('amount')]} wearsOptions={TRAITS} />,

@@ -183,6 +183,20 @@ export function cameraTraitOptions(): Array<[string, string]> {
   return traitOptionsFor('camera');
 }
 
+/**
+ * The actor traits the named rules declare: what an event designed in a rule
+ * or an actor may say its actor value wears, being that rule's own and those
+ * of the rules it names as its own (specs/EVENT_TRAITS.md).
+ */
+export function actorTraitOptionsOf(
+  ruleNames: readonly string[],
+): Array<[string, string]> {
+  const wanted = new Set(ruleNames);
+  return actorTraitOptions().filter(
+    ([, value]) => value !== '' && wanted.has(value.split('#')[0] ?? ''),
+  );
+}
+
 /** For `has trait`: every trait, because the subject is a value, not a place. */
 export function anyTraitOptions(): Array<[string, string]> {
   return traitOptionsFor(undefined);

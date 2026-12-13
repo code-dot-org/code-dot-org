@@ -9,6 +9,7 @@ import {beforeEach, describe, expect, it} from 'vitest';
 
 import {
   actorTraitOptions,
+  actorTraitOptionsOf,
   anyTraitOptions,
   cameraTraitOptions,
   setProjectRuleMeta,
@@ -67,6 +68,13 @@ describe('which traits each dropdown offers', () => {
   beforeEach(() => {
     setProjectRuleMeta([rule as never]);
     setProjectRules(['rules/follow']);
+  });
+
+  it('for an event design, offers the actor traits of the rules named', () => {
+    expect(actorTraitOptionsOf(['Camera Follow'])).toEqual([
+      ['Watched', 'Camera Follow#WatchedTrait'],
+    ]);
+    expect(actorTraitOptionsOf(['Gravity'])).toEqual([]);
   });
 
   const names = (rows: Array<[string, string]>) => rows.map(([label]) => label);

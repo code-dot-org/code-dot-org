@@ -1110,6 +1110,7 @@ export const RuleEditor = (props: CustomEditorProps) => {
           language="rule"
           palette={palette}
           reports={member.kind === 'block' ? RULE_REPORTS : undefined}
+          wearsFrom={[data.name, ...(data.uses ?? [])]}
           namesSubject={
             member.kind === 'event' &&
             Boolean(owner) &&

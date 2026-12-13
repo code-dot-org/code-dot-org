@@ -21,8 +21,12 @@ trait, and a hat that already names such a kind says so.
 
 - **A learner's own event** says it the same way. In the event's design
   (the Blocks tab of an actor, or a rule's page), an Actor value has a
-  Wears choice beside its Type, listing every actor trait in play;
-  `(any kind)` says nothing. It is stored as `wears` on the part, and
+  Wears choice beside its Type; `(any kind)` says nothing. It lists the
+  actor traits of the rules the design depends on: for a rule, that
+  rule and those it uses; for an actor, the rules of the traits it
+  lists. Not those rules' own dependencies. With nothing to list the
+  choice is not shown, and a trait worn that is no longer listed stays
+  shown so it can be taken off. It is stored as `wears` on the part, and
   changing the value's type drops it.
 
 Stock events that say so: `collects` / `is collected by`, `starts` /

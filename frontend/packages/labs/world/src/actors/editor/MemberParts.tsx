@@ -41,6 +41,7 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 import TextField from '@code-dot-org/component-library/textField';
 
 import {endsNothing} from '../../blockly/designParts';
+import {traitWords} from '../../blockly/extensions/eventTraits';
 import type {ActorMemberPart} from '../actorData';
 
 import {
@@ -840,28 +841,36 @@ const ValueDetails = ({
           onChange({...rest, type: event.target.value} as ActorMemberPart);
         }}
       />
-      {part.type === 'actor' && wearsOptions && (
-        <SimpleDropdown
-          name="member-value-wears"
-          labelText="Wears"
-          size="s"
-          disabled={isReadOnly}
-          selectedValue={typeof part.wears === 'string' ? part.wears : ''}
-          items={[
-            {text: '(any kind)', value: ''},
-            ...wearsOptions
-              .filter(([, value]) => value !== '')
-              .map(([text, value]) => ({text, value})),
-          ]}
-          onChange={event => {
-            const trait = event.target.value;
-            const rest = without(part, 'wears');
-            onChange(
-              (trait ? {...rest, wears: trait} : rest) as ActorMemberPart,
-            );
-          }}
-        />
-      )}
+      {part.type === 'actor' &&
+        wearsOptions &&
+        (wearsOptions.length > 0 || typeof part.wears === 'string') && (
+          <SimpleDropdown
+            name="member-value-wears"
+            labelText="Wears"
+            size="s"
+            disabled={isReadOnly}
+            selectedValue={typeof part.wears === 'string' ? part.wears : ''}
+            items={[
+              {text: '(any kind)', value: ''},
+              ...wearsOptions
+                .filter(([, value]) => value !== '')
+                .map(([text, value]) => ({text, value})),
+              // One it wears that is no longer offered: shown, so it can be
+              // seen and taken off.
+              ...(typeof part.wears === 'string' &&
+              !wearsOptions.some(([, value]) => value === part.wears)
+                ? [{text: traitWords(part.wears), value: part.wears}]
+                : []),
+            ]}
+            onChange={event => {
+              const trait = event.target.value;
+              const rest = without(part, 'wears');
+              onChange(
+                (trait ? {...rest, wears: trait} : rest) as ActorMemberPart,
+              );
+            }}
+          />
+        )}
       {starts === 'boolean' ? (
         <Checkbox
           name="member-value-default"
