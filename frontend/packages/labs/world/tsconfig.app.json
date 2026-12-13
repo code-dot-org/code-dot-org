@@ -8,5 +8,5 @@
       "world-lab": ["src/engine/index.ts"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "src/**/*.json"]
 }
