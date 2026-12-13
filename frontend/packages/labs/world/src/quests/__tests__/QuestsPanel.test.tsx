@@ -44,6 +44,7 @@ const shown = (states: QuestState[], over: Partial<QuestsValue> = {}) => {
   const value: QuestsValue = {
     states,
     active: states.find(one => one.active),
+    holdsActor: () => true,
     open: vi.fn(),
     seen: vi.fn(),
     activate: vi.fn(),

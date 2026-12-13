@@ -321,6 +321,27 @@ export const STOCK_SPRITES: readonly StockSprite[] = [
     dataUrl: image('gem'),
   },
   {
+    id: 'ruby',
+    name: 'Ruby',
+    description:
+      'A red round-cut stone seen from above, with a bright table. Told from a Gem by color and by being round.',
+    dataUrl: image('ruby'),
+  },
+  {
+    id: 'emerald',
+    name: 'Emerald',
+    description:
+      'A green step-cut stone, long and square-cornered. Told from a Gem by its shape.',
+    dataUrl: image('emerald'),
+  },
+  {
+    id: 'chest',
+    name: 'Treasure Chest',
+    description:
+      'A shut wooden chest banded in gold, standing on the floor, for the biggest prize in a room.',
+    dataUrl: image('chest'),
+  },
+  {
     id: 'key',
     name: 'Key',
     description:

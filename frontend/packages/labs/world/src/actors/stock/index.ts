@@ -21,6 +21,14 @@ import {GROUND_SPRITE, groundActor} from './ground';
 import {healthBarActor} from './healthBar';
 import {imageActor} from './image';
 import {KEY_SPRITE, keyActor} from './key';
+import {
+  CHEST_SPRITE,
+  chestActor,
+  EMERALD_SPRITE,
+  emeraldActor,
+  RUBY_SPRITE,
+  rubyActor,
+} from './treasure';
 import {labelActor} from './label';
 import {LADDER_SPRITE, ladderActor} from './ladder';
 import {LEVER_SPRITES, PLATE_SPRITE, leverActor, plateActor} from './lever';
@@ -389,6 +397,36 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     requires: ['Climbing', 'Gravity'],
     sprites: [LADDER_SPRITE],
     contents: ladderActor,
+  },
+  {
+    id: 'ruby',
+    for: 'game',
+    name: 'Ruby',
+    description:
+      'A red stone that can be picked up. Worth whatever the game says it is.',
+    requires: ['Collection'],
+    sprites: [RUBY_SPRITE],
+    contents: rubyActor,
+  },
+  {
+    id: 'emerald',
+    for: 'game',
+    name: 'Emerald',
+    description:
+      'A green square-cut stone that can be picked up. Worth whatever the game says it is.',
+    requires: ['Collection'],
+    sprites: [EMERALD_SPRITE],
+    contents: emeraldActor,
+  },
+  {
+    id: 'chest',
+    for: 'game',
+    name: 'Treasure Chest',
+    description:
+      'A chest that can be picked up, for the prize a room is built around.',
+    requires: ['Collection'],
+    sprites: [CHEST_SPRITE],
+    contents: chestActor,
   },
   {
     id: 'key',

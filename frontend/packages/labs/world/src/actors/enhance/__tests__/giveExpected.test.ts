@@ -65,7 +65,10 @@ describe('giving a kind what another expects', () => {
 
   it.each([
     ['Climbing#CanBeClimbedTrait', ['ladder']],
-    ['Collection#CanBeCollectedTrait', ['coin', 'key']],
+    [
+      'Collection#CanBeCollectedTrait',
+      ['coin', 'ruby', 'emerald', 'chest', 'key'],
+    ],
     ['Teleport#IsATeleportPadTrait', ['teleport-pad']],
     ['Switches#IsASwitchTrait', ['lever', 'plate']],
     ['Collisions#CanBeStompedTrait', []],

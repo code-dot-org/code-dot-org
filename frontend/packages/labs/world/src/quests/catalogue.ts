@@ -35,10 +35,23 @@ export const QUESTS: readonly Quest[] = [
         },
       },
     ],
-    reward: [],
-    rewardSays: '',
+    reward: [
+      {kind: 'actor', id: 'ruby'},
+      {kind: 'actor', id: 'emerald'},
+      {kind: 'actor', id: 'chest'},
+    ],
+    rewardSays:
+      'Each is something new to collect. Press New actor and pick one to add it to your game.',
   },
 ];
+
+/** The quest that pays out a stock actor, if one does. */
+export const questPaying = (actorId: string): Quest | undefined =>
+  QUESTS.find(quest =>
+    quest.reward.some(
+      target => target.kind === 'actor' && target.id === actorId,
+    ),
+  );
 
 export const questById = (id: string): Quest | undefined =>
   QUESTS.find(quest => quest.id === id);

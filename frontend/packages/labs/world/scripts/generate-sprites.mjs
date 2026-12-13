@@ -82,6 +82,11 @@ export const SPRITE_NAMES = [
   // coin by shape and color both, because "collect these and not those" only
   // works if the two cannot be confused at a glance.
   'gem',
+  // Rewards of the Treasure hunter quest (specs/QUESTS_PLAN.md): two more
+  // stones, each its own cut as well as its own color, and a chest.
+  'ruby',
+  'emerald',
+  'chest',
   // Something a door asks for. Gold, lying flat, the ring to the left.
   'key',
   // A switch worked with a key, off and on: the handle leans left, then
@@ -831,6 +836,81 @@ const STATIC = {
     ); // …and the shaded half, which is what makes it read as cut
     c.rect(7, 5, 18, 4, [88, 224, 176]); // the table, brightest
     c.rect(7, 5, 18, 2, [180, 250, 230]);
+  },
+  ruby(c) {
+    // A round brilliant seen from above: eight sides, a bright table in the
+    // middle. RED and round, where a Gem is green and comes to a point.
+    const sided = (r, turn = 0) =>
+      Array.from({length: 8}, (_, at) => {
+        const t = ((at + turn) / 8) * 2 * Math.PI;
+        return [16 + Math.cos(t) * r, 16 + Math.sin(t) * r];
+      });
+    c.polygon(sided(12, 0.5), [120, 16, 40]); // the girdle's edge
+    c.polygon(sided(11, 0.5), [208, 40, 72]); // the crown
+    c.polygon([[16, 16], ...sided(11, 0.5).slice(0, 5)], [164, 24, 56]); // its lower half, in shade
+    c.polygon(sided(6, 0.5), [244, 96, 120]); // the table
+    c.rect(13, 11, 4, 2, [255, 214, 222]); // a glint
+  },
+  emerald(c) {
+    // A step cut: a long rectangle with its corners taken off and a table
+    // inside it. GREEN as a Gem is, but square where a Gem is a point.
+    const cut = (x, y, w, h, k) => [
+      [x + k, y],
+      [x + w - k, y],
+      [x + w, y + k],
+      [x + w, y + h - k],
+      [x + w - k, y + h],
+      [x + k, y + h],
+      [x, y + h - k],
+      [x, y + k],
+    ];
+    c.polygon(cut(7, 4, 18, 24, 5), [12, 88, 60]); // the edge
+    c.polygon(cut(8, 5, 16, 22, 4), [28, 156, 104]); // the crown
+    c.polygon(cut(11, 9, 10, 14, 2), [84, 220, 160]); // the table
+    c.polygon(
+      [
+        [16, 9],
+        [21, 11],
+        [21, 21],
+        [16, 23],
+      ],
+      [48, 184, 128],
+    ); // …half of it in shade
+    c.rect(12, 10, 3, 2, [214, 255, 236]); // a glint
+  },
+  chest(c) {
+    // A wooden chest, shut: a curved lid over a box, banded in gold, with a
+    // lock in the middle. Stands on the floor, as a door does.
+    c.rect(3, 14, 26, 16, [92, 52, 20]); // the box's edge
+    c.rect(4, 15, 24, 14, [150, 92, 40]); // the box
+    c.polygon(
+      [
+        [3, 14],
+        [5, 8],
+        [10, 5],
+        [22, 5],
+        [27, 8],
+        [29, 14],
+      ],
+      [92, 52, 20],
+    ); // the lid's edge
+    c.polygon(
+      [
+        [4, 14],
+        [6, 9],
+        [10, 6],
+        [22, 6],
+        [26, 9],
+        [28, 14],
+      ],
+      [176, 112, 52],
+    ); // the lid
+    c.rect(3, 13, 26, 2, [226, 184, 56]); // the band where it opens
+    c.rect(7, 6, 3, 23, [226, 184, 56]); // a strap
+    c.rect(22, 6, 3, 23, [226, 184, 56]); // and another
+    c.rect(13, 12, 6, 7, [150, 110, 24]); // the lock's plate
+    c.rect(14, 13, 4, 5, [250, 222, 120]); // the lock
+    c.rect(15, 15, 2, 2, [26, 24, 38]); // its keyhole
   },
   key(c) {
     // An old key lying on its side: a ring to hold, a shaft, and two teeth

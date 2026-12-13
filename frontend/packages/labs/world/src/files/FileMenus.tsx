@@ -72,6 +72,7 @@ import {actorIcon, actorThumbnail} from '../blockly/actorThumbnails';
 import {label} from '../blockly/label';
 import {authoredName} from '../blockly/projectModules';
 import {folderIn, withRandomIds} from '../projectWrite';
+import {useQuestHoldsActor} from '../quests/questsContext';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {modulePathOf} from '../runtime/fileIds';
 import {
@@ -999,12 +1000,15 @@ export const FileMenus = () => {
 
   // In App Builder, the controls only (`appBuilder`).
   const app = useAppBuilder();
+  // On a level with quests, not a reward still to be earned.
+  const earned = useQuestHoldsActor();
   const templates = useMemo(
     () =>
       creating
         ? STOCK_ACTORS.filter(
             actor =>
               offersActor(actor.id, app) &&
+              earned(actor.id) &&
               // The palette's tab's, when it asked (`creatingFor`).
               (!creatingFor || isUnder(actor.for, creatingFor)),
           ).map(actor => ({
@@ -1014,7 +1018,7 @@ export const FileMenus = () => {
             look: lookOf(actor.contents),
           }))
         : [],
-    [creating, app, creatingFor],
+    [creating, app, creatingFor, earned],
   );
 
   /** The project's pictures, as the wizard's picture step wants them. */

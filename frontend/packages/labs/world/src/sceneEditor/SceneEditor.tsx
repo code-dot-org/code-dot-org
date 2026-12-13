@@ -80,6 +80,7 @@ import {fingerprintOf} from '../pictures/fingerprint';
 import {setDrawnPicture} from '../pictures/pictureRegistry';
 import {useMaybeProgression} from '../progression/progressionContext';
 import type {Affordance} from '../progression/types';
+import {useQuestHoldsActor} from '../quests/questsContext';
 import {gameViewSize} from '../runtime/declaredSizes';
 import {browserTextMetrics} from '../runtime/driver/textMetrics';
 import {pathFor, refFor} from '../runtime/fileIds';
@@ -237,6 +238,7 @@ export const SceneEditor = ({
   // …and what App Builder leaves out altogether: layers and cameras
   // (`appBuilder`).
   const appBuilder = useAppBuilder();
+  const earned = useQuestHoldsActor();
   // …and a starter level, most of the editor (`starterMode`).
   const starterTier = useStarterTier();
   const levelKind = useLevelGameKind();
@@ -1798,6 +1800,7 @@ export const SceneEditor = ({
         .filter(
           actor =>
             offersActor(actor.id, appBuilder) &&
+            earned(actor.id) &&
             (progression?.holds({kind: 'actor', id: actor.id}) ?? true) &&
             // One the project has already wears it, or was asked about above.
             !paletteActors.some(

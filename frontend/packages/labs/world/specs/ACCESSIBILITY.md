@@ -1112,3 +1112,18 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   appears.
 - OPEN: a kind left out of a dropdown is simply absent. Nothing says why
   the Wall is not offered to someone who expects it.
+
+## Quests (specs/QUESTS_PLAN.md)
+
+- A quest unlocking, a step of the active quest ticking or unticking, and
+  a quest completing are said in a polite live region.
+- The tab's badge is a dot; its words ("1 new", "1 reward") are in the
+  tab button's name.
+- A step is done or to do by an icon and by hidden words, not by color.
+- The completed quests are disclosure buttons; the active quest's strip
+  is one too.
+- OPEN: a step that needs something to happen in the game can only be
+  ticked by playing it. A learner who cannot play has no other way.
+- OPEN: the strip's step list opens over the game and does not close on
+  Escape or when focus leaves it.
+- OPEN: steps of a quest that is not the active one tick in silence.

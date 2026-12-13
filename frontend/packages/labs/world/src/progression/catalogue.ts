@@ -1926,6 +1926,14 @@ export const TILES: readonly Tile[] = [
       {kind: 'rule', id: 'collect'},
       {kind: 'actor', id: 'coin'},
       {kind: 'asset', id: 'coinSpin'},
+      // More to collect. In a level with quests these are a quest's to give
+      // (specs/QUESTS_PLAN.md); in a lesson they come with collecting.
+      {kind: 'actor', id: 'ruby'},
+      {kind: 'actor', id: 'emerald'},
+      {kind: 'actor', id: 'chest'},
+      {kind: 'asset', id: 'ruby'},
+      {kind: 'asset', id: 'emerald'},
+      {kind: 'asset', id: 'chest'},
     ],
     check: {
       kind: 'outcome',

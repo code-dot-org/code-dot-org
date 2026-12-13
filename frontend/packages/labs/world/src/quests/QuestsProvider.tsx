@@ -17,7 +17,7 @@ import {showsQuests, type WorldLevelProperties} from '../levelData';
 import {projectFiles} from '../runtime/projectFiles';
 import {useMaybeWorldRuntime} from '../runtime/WorldRuntimeContext';
 
-import {QUESTS} from './catalogue';
+import {questPaying, QUESTS} from './catalogue';
 import {readGame, type Game} from './game';
 import styles from './quests.module.css';
 import {QUESTS_TAB, QuestsContext, type QuestsValue} from './questsContext';
@@ -91,6 +91,15 @@ const Held = ({children}: {children: ReactNode}) => {
     [],
   );
 
+  const paidOut = record.accepted;
+  const holdsActor = useCallback(
+    (id: string) => {
+      const quest = questPaying(id);
+      return !quest || paidOut.includes(quest.id);
+    },
+    [paidOut],
+  );
+
   const value = useMemo<QuestsValue>(() => {
     const fresh = states.filter(state => state.isNew).length;
     const waiting = states.filter(state => state.status === 'complete').length;
@@ -104,13 +113,14 @@ const Held = ({children}: {children: ReactNode}) => {
       states: states.filter(state => state.status !== 'hidden'),
       active: states.find(state => state.active),
       ...(badge ? {badge} : {}),
+      holdsActor,
       requestedTab,
       open,
       seen,
       activate,
       accept,
     };
-  }, [states, requestedTab, open, seen, activate, accept]);
+  }, [states, holdsActor, requestedTab, open, seen, activate, accept]);
 
   return (
     <QuestsContext.Provider value={value}>

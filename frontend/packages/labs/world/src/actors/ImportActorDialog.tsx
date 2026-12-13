@@ -27,6 +27,7 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 import {offersActor, useAppBuilder} from '../appBuilder';
 import {LessonLink, unlockLesson} from '../progression/LessonLink';
 import {useMaybeProgression} from '../progression/progressionContext';
+import {useQuestHoldsActor} from '../quests/questsContext';
 
 import type {PaletteTab} from './actorPurpose';
 import {actorDemoFrames, actorDemoUrl, ACTOR_DEMO_SIZE} from './demos';
@@ -86,8 +87,10 @@ export const ImportActorDialog = ({
   const progression = useMaybeProgression();
   // In App Builder, the controls only (`appBuilder`).
   const app = useAppBuilder();
+  const earned = useQuestHoldsActor();
   const offered = STOCK_ACTORS.filter(
-    actor => offersActor(actor.id, app) && shows(actor.for),
+    actor =>
+      offersActor(actor.id, app) && shows(actor.for) && earned(actor.id),
   );
   const held = (actor: StockActor) =>
     progression?.holds({kind: 'actor', id: actor.id}) ?? true;

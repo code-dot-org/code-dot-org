@@ -1,7 +1,10 @@
 # The Quest System
 
-PROPOSED, 2026-12-13, from the user's proposal (kept whole at the end)
-and the conversation that followed. Nothing is built.
+BUILT in part, 2026-12-13, from the user's proposal (kept whole at the
+end) and the conversation that followed. Built: the run log, the
+validator, the record, the Quests tab, the active quest's strip, rewards,
+and one quest, Treasure hunter. NOT BUILT: the other five first quests
+and what they pay.
 
 Quests are the simple lab's progression. A quest asks the learner to
 make their own game do something, watches the game for it, and pays in
@@ -68,8 +71,13 @@ The sandbox sends the counts to the page as they change, the way action
 prompts are sent. A play starts on Run and on Restart; the counts of the
 last play are kept until the next begins.
 
-Where a block's run is counted, and where an event's raising is, is to
-be found when built; both must be one place each, not a line a block.
+Counted in three places (`World.countRun`): `Actor.act`, for a rule's
+action; `EventQueue.dispatch`, for an event as it is delivered; and
+`World.addActor` and `removeActor`, while the world ticks, as the blocks
+`add actor` and `remove actor` of owner `world`. A rule's own code counts
+as a learner's does: Collection removing a coin is a `remove actor` on a
+Coin. A step that must be the learner's doing is preceded by a `block`
+step. A live reload that keeps the game keeps its counts.
 
 ## Judging
 
@@ -89,6 +97,13 @@ from then nothing is judged.
 `unlock` is the same kind of condition, on the files alone, judged on
 each edit. Once true it is recorded and not read again.
 
+Every unlocked quest is judged, the active one or not: a quest never
+accepted can complete and offer its reward.
+
+In `src/quests`: `game.ts` reads the files, `judge.ts` judges,
+`record.ts` holds what a learner has done, `catalogue.ts` the quests.
+`catalogue.test` looks up every trait, block type and run a quest names.
+
 ## What is kept
 
 One record a learner, in the browser for now, as lesson progress is
@@ -100,9 +115,12 @@ Per game, nothing. Ticks are worked out, not stored.
 
 ## Rewards
 
-A reward is a list of unlock targets, the lessons' own type. The shelf
-already withholds only what some tile grants (`progression/shelf`); the
-quest catalogue is a second granter, and accepted rewards are its keys.
+A reward is a list of unlock targets, the lessons' own type; only
+`actor` is honored so far. A stock actor that some quest pays is left out
+of New actor, of the import dialog and of the "Add a ⟨Ladder⟩" offers
+until that quest's reward is accepted (`useQuestHoldsActor`). It is not
+shown locked: it is not there. On a level with no quests every stock
+actor is offered.
 A game that uses a reward and is opened by somebody who has not earned
 it draws and runs; only importing it again is withheld.
 
@@ -111,6 +129,13 @@ first quests need new stock content to pay with; each names its own
 below.
 
 ## Interface
+
+A level has quests when its `interface` is `events` and it does not gate
+its shelf by lessons; `levelData.quests: false` turns them off.
+
+The tab is a change to the shared packages: `ResourcePanel` (`labs/base`)
+takes `extraTabs` and `requestedTab`, and Codebridge's `InfoPanel` passes
+them through. To be backported to the stack branches that own them.
 
 **The Quests tab**, beside Instructions and the AI tutor. Top to bottom:
 
@@ -128,8 +153,8 @@ Accepting a quest makes it the active one and the one before inactive.
 "Accept reward" opens a dialog saying what was earned and how to use
 it, and files the quest under Completed.
 
-**The active quest.** PROPOSED in place of the panel under the gamepad:
-a strip under the preview's header, one line: the title, "2 of 4", and
+**The active quest.** BUILT in place of the panel under the gamepad: a
+strip under the preview's header, one line: the title, "2 of 4", and
 the sentence of the next step. Pressing it opens the step list in
 place, over the top of the preview, and pressing again closes it. It is
 the same at every width, costs one line, and leaves the gamepad where
@@ -142,8 +167,6 @@ the tab.
 
 ## Accessibility
 
-To be entered in `specs/ACCESSIBILITY.md` when built.
-
 - A quest unlocking, a step ticking or unticking, and a quest completing
   are each announced in a polite live region, in words.
 - The badge has a text equivalent in the tab's name: "Quests, 1 new".
@@ -155,7 +178,8 @@ To be entered in `specs/ACCESSIBILITY.md` when built.
 
 ## The first quests
 
-DRAFT, to try the shape against. Block and trait names are to be
+Treasure hunter is BUILT, with Ruby, Emerald and Treasure Chest as new
+stock actors. The rest are DRAFT. Block and trait names are to be
 checked against the code when written; a wrong one fails silently.
 
 | Quest                    | Unlocks when                | Roles                                                          | Steps                                                                                                                    | Reward                        |

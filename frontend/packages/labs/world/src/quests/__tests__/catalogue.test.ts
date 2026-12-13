@@ -2,11 +2,12 @@
 
 import {describe, expect, it} from 'vitest';
 
+import {stockActorById} from '../../actors/stock';
 import {callBlockType, eventBlockType} from '../../blockly/domainBlocks';
 import {projectRuleMetas} from '../../blockly/projectModules';
 import {memberValue} from '../../blockly/ruleRegistry';
 import {STOCK_RULES} from '../../rules/stock';
-import {QUESTS} from '../catalogue';
+import {questPaying, QUESTS} from '../catalogue';
 import type {GameCondition, KindCondition, Quest} from '../types';
 
 const RULES = projectRuleMetas(
@@ -106,6 +107,18 @@ describe.each(QUESTS.map(quest => [quest.id, quest] as [string, Quest]))(
       }
       expect(quest.title).not.toBe('');
       expect(quest.needs).not.toBe('');
+    });
+
+    it('pays in stock actors that exist, and says how to use them', () => {
+      expect(quest.reward.length).toBeGreaterThan(0);
+      expect(quest.rewardSays).not.toBe('');
+      for (const target of quest.reward) {
+        expect(target.kind).toBe('actor');
+        if (target.kind === 'actor') {
+          expect(stockActorById(target.id), target.id).toBeDefined();
+          expect(questPaying(target.id)).toBe(quest);
+        }
+      }
     });
 
     it('does not end on a step that only reads the code', () => {
