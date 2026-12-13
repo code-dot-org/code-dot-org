@@ -90,7 +90,7 @@ const hurtable = rule
   .trait('Has Health')
   .describe('Can be hurt, and says when its health runs out.');
 hurtable.uses(CanCollide);
-hurtable.expects(rule.traitRef('Deals Damage'));
+hurtable.expects(rule.traitRef('Deals Damage'), 'can hurt this', 'What');
 const dangerous = rule
   .trait('Deals Damage')
   .describe('Hurts anything with health that touches it.');

@@ -119,7 +119,7 @@ const walls = rule
   .describe('Opens or closes when a switch on its channel is flipped.');
 walls.uses(CanCollide);
 walls.uses(OnAChannel);
-walls.expects(rule.traitRef('Is a Switch'));
+walls.expects(rule.traitRef('Is a Switch'), 'can open this', 'What');
 walls.uses(ListensOnItsChannel);
 
 export const IsASwitchedWall = rule.traitRef('Is a Switched Wall');
@@ -237,7 +237,7 @@ const flipper = rule
     'Flips a switch worked by a key, by pressing the action key while touching it.',
   );
 flipper.uses(CanCollide);
-flipper.expects(rule.traitRef('Is a Switch'));
+flipper.expects(rule.traitRef('Is a Switch'), 'can be switched', 'What');
 // The game's action key, whichever it is (`rules/input`).
 flipper.uses('Input#UsesTheActionKeyTrait');
 

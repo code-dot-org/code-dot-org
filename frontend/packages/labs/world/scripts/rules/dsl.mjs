@@ -1135,10 +1135,21 @@ export function defineRule({name, ability, header, purpose}) {
         /**
          * A trait some OTHER actor should wear for this one to be of use:
          * a hint the editor asks about, never a requirement
-         * (specs/EXPECTS_PLAN.md).
+         * (specs/EXPECTS_PLAN.md). `phrase` is what that other actor does
+         * for this one, as the editor asks it: 'can collect this item'
+         * makes "Who can collect this item?". `asks` is 'What' where the
+         * other is a thing, not a doer.
          */
-        expects(other) {
+        expects(other, phrase, asks) {
           members.push({expect: other});
+          if (phrase) {
+            members.push({
+              asked: [
+                other,
+                {phrase, ...(asks === 'What' ? {what: true} : {})},
+              ],
+            });
+          }
           return self;
         },
         property(spec) {
@@ -1298,6 +1309,7 @@ export function defineRule({name, ability, header, purpose}) {
           entries.filter(one => key in one).map(one => one[key]);
         const uses = of('use');
         const expects = of('expect');
+        const asked = of('asked');
         const properties = of('property');
         const members = of('member').map(({kind, ...rest}) => ({
           id: `${kind}-${made++}`,
@@ -1309,6 +1321,7 @@ export function defineRule({name, ability, header, purpose}) {
         return {
           ...(uses.length ? {uses} : {}),
           ...(expects.length ? {expects} : {}),
+          ...(asked.length ? {expectsAsked: Object.fromEntries(asked)} : {}),
           ...(properties.length ? {properties} : {}),
           ...(members.length ? {members} : {}),
           ...(steps.length ? {steps} : {}),

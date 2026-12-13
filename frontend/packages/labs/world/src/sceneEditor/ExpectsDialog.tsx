@@ -15,8 +15,10 @@ import styles from './sceneEditor.module.css';
 export interface ExpectsDialogProps {
   /** The kind that waits: "Pad". */
   kindName: string;
-  /** What another must be able to do, as its trait is named. */
-  expectsName: string;
+  /** What another does for it: "can collect this item". */
+  phrase: string;
+  /** Which word asks: "Who can collect this item?". */
+  asks: 'Who' | 'What';
   /** The game's other actors, any of which could be given it. */
   actors: ReadonlyArray<{path: string; name: string; picture?: string}>;
   onGive: (path: string) => void;
@@ -28,22 +30,10 @@ export interface ExpectsDialogProps {
   onClose: () => void;
 }
 
-/** "Uses Teleport Pads" as the end of a question: "use teleport pads". */
-export const asAbility = (traitName: string): string =>
-  traitName
-    .toLowerCase()
-    .replace(/^uses\b/, 'use')
-    .replace(/^collects\b/, 'collect')
-    .replace(/^climbs\b/, 'climb')
-    .replace(/^carries\b/, 'carry')
-    .replace(/^stomps\b/, 'stomp')
-    .replace(/^deals\b/, 'deal')
-    .replace(/^is\b/, 'be')
-    .replace(/^can be\b/, 'be');
-
 export const ExpectsDialog = ({
   kindName,
-  expectsName,
+  phrase,
+  asks,
   actors,
   stock = [],
   onStock,
@@ -52,13 +42,12 @@ export const ExpectsDialog = ({
   onClose,
 }: ExpectsDialogProps) => {
   const [chosen, setChosen] = useState<string | null>(null);
-  const can = asAbility(expectsName);
   const offers = !!onStock && stock.length > 0;
   return (
     <Dialog
       role="dialog"
-      title={`What can ${can}?`}
-      description={`Before you can fully use ${kindName}, it needs to know what can interact with it. Which actor can ${can}?`}
+      title={`${asks} ${phrase}?`}
+      description={`Before you can fully use ${kindName}, it needs to know what can interact with it. Which actor ${phrase}?`}
       onClose={onClose}
       closeLabel="Close"
       primaryButtonProps={{
@@ -72,7 +61,7 @@ export const ExpectsDialog = ({
           {actors.length || offers ? (
             <ul
               className={styles.expectsActors}
-              aria-label={`Actors that could ${can}`}
+              aria-label="Actors to choose from"
             >
               {offers &&
                 stock.map(actor => (
@@ -123,7 +112,7 @@ export const ExpectsDialog = ({
           )}
           {onNew && (
             <Button variant="text" size="small" onClick={onNew}>
-              Make a new actor that can {can}
+              Make a new actor that {phrase}
             </Button>
           )}
         </div>

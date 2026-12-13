@@ -46,6 +46,11 @@ export interface RuleStep {
 }
 
 /** What a trait declares: `define trait` and the members under it. */
+export interface ExpectsAsked {
+  phrase: string;
+  what?: boolean;
+}
+
 export interface RuleTrait {
   name: string;
   /** What holds it, when that is not an actor. */
@@ -58,6 +63,11 @@ export interface RuleTrait {
    * `<Rule>#<Export>Trait`: a hint, never a requirement.
    */
   expects?: string[];
+  /**
+   * How the editor asks about an expected trait, by that trait: "can
+   * collect this item", and whether it asks "What" in place of "Who".
+   */
+  expectsAsked?: Record<string, ExpectsAsked>;
   properties?: RuleProperty[];
   members?: ActorMember[];
   steps?: RuleStep[];

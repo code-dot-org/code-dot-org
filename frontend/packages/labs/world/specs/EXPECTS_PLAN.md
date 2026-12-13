@@ -33,6 +33,25 @@ Stock traits that expect:
 | Uses Teleport Pads | Is a Teleport Pad                |
 | Has Health         | Deals Damage                     |
 
+## How it is asked
+
+A hint says what the other actor does for this one, and the editor asks
+in those words:
+
+    collectible.expects(rule.traitRef('Collects'), 'can collect this item');
+    climbs.expects(rule.traitRef('Can Be Climbed'), 'can be climbed', 'What');
+
+The phrase makes the question ("Who can collect this item?"), the mark
+and the card's note ("Nothing can collect this item yet"), the card's
+button ("Choose who", or "Choose what" for a hint that asks What) and
+the offer to make one ("Make a new actor that can collect this item").
+Stored beside `expects` as `expectsAsked`, by the expected trait.
+
+A hint with no phrase is asked by its trait's name with a few leading
+words swapped ("Uses Teleport Pads" is "can use teleport pads"), and by
+What (`blockly/expectations.asAbility`). Every stock hint has a phrase,
+which a test holds it to.
+
 Is a Switch expects nothing: a plate answers anything that moves, and
 which it is lives in a setting a hint cannot read.
 

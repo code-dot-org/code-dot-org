@@ -116,7 +116,7 @@ const pad = rule
   .trait('Is a Teleport Pad')
   .describe('Sends whatever uses it out of another pad on the same channel.');
 pad.uses(CanCollide);
-pad.expects(rule.traitRef('Uses Teleport Pads'));
+pad.expects(rule.traitRef('Uses Teleport Pads'), 'can use this teleport pad');
 // Which network it is in: its channel, matched exactly (specs/CHANNELS_PLAN.md).
 pad.uses(OnAChannel);
 pad.uses(SendsOnItsChannel);
@@ -160,7 +160,11 @@ const travels = rule
   .describe('Can travel from one teleport pad to another.');
 travels.uses(CanMove);
 travels.uses(CanCollide);
-travels.expects(rule.traitRef('Is a Teleport Pad'));
+travels.expects(
+  rule.traitRef('Is a Teleport Pad'),
+  'can be used as a teleport pad',
+  'What',
+);
 
 export const UsesTeleportPads = rule.traitRef('Uses Teleport Pads');
 

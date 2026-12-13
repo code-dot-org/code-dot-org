@@ -22,6 +22,7 @@ import type {
 } from '../engine';
 import {
   isRuleData,
+  type ExpectsAsked,
   type RuleData,
   type RuleProperty,
   type RuleStep,
@@ -106,6 +107,7 @@ export interface TraitMeta {
    * `Rule#Trait`: what the editor asks about (specs/EXPECTS_PLAN.md).
    */
   readonly expects?: readonly string[];
+  readonly expectsAsked?: Readonly<Record<string, ExpectsAsked>>;
   /**
    * What elects this trait — an actor, or a camera.
    *
@@ -897,6 +899,7 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
       ref: ref(`${pascal(trait.name)}Trait`),
       requires: (trait.uses ?? []).filter(Boolean),
       ...(trait.expects?.length ? {expects: trait.expects} : {}),
+      ...(trait.expectsAsked ? {expectsAsked: trait.expectsAsked} : {}),
       subject,
       ...(trait.description ? {description: trait.description} : {}),
     });

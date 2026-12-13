@@ -278,3 +278,20 @@ describe('a starter level’s card', () => {
     expect(onSet).toHaveBeenLastCalledWith('most', 2);
   });
 });
+
+describe('a card whose actor waits on another', () => {
+  it.each([
+    ['Who', 'Choose who'],
+    ['What', 'Choose what'],
+  ] as const)('asks by %s', (asks, label) => {
+    const onChoose = vi.fn();
+    card({
+      waiting: {said: 'Nothing can collect this item yet', asks, onChoose},
+    });
+    expect(
+      screen.getByText('Nothing can collect this item yet.'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: label}));
+    expect(onChoose).toHaveBeenCalled();
+  });
+});

@@ -3,7 +3,8 @@
 import {fireEvent, render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
-import {asAbility, ExpectsDialog} from '../ExpectsDialog';
+import {asAbility} from '../../blockly/expectations';
+import {ExpectsDialog} from '../ExpectsDialog';
 
 const ACTORS = [
   {path: 'actors/hero', name: 'Hero'},
@@ -15,7 +16,8 @@ describe('the question', () => {
     render(
       <ExpectsDialog
         kindName="Pad"
-        expectsName="Uses Teleport Pads"
+        phrase="can use this teleport pad"
+        asks="Who"
         actors={ACTORS}
         onGive={() => {}}
         onClose={() => {}}
@@ -23,8 +25,11 @@ describe('the question', () => {
     );
     expect(
       screen.getByText(
-        'Before you can fully use Pad, it needs to know what can interact with it. Which actor can use teleport pads?',
+        'Before you can fully use Pad, it needs to know what can interact with it. Which actor can use this teleport pad?',
       ),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', {name: 'Who can use this teleport pad?'}),
     ).toBeTruthy();
   });
 
@@ -33,7 +38,8 @@ describe('the question', () => {
     render(
       <ExpectsDialog
         kindName="Pad"
-        expectsName="Uses Teleport Pads"
+        phrase="can use this teleport pad"
+        asks="Who"
         actors={ACTORS}
         onGive={onGive}
         onClose={() => {}}
@@ -51,7 +57,8 @@ describe('the question', () => {
     render(
       <ExpectsDialog
         kindName="Hero"
-        expectsName="Can Be Climbed"
+        phrase="can be climbed"
+        asks="What"
         actors={[]}
         stock={[{id: 'ladder', name: 'Ladder'}]}
         onStock={onStock}
@@ -69,7 +76,8 @@ describe('the question', () => {
     render(
       <ExpectsDialog
         kindName="Coin"
-        expectsName="Collects"
+        phrase="can collect this item"
+        asks="Who"
         actors={[]}
         onGive={() => {}}
         onNew={onNew}
@@ -78,7 +86,9 @@ describe('the question', () => {
     );
     expect(screen.getByText('There is no other actor yet.')).toBeTruthy();
     fireEvent.click(
-      screen.getByRole('button', {name: 'Make a new actor that can collect'}),
+      screen.getByRole('button', {
+        name: 'Make a new actor that can collect this item',
+      }),
     );
     expect(onNew).toHaveBeenCalled();
   });

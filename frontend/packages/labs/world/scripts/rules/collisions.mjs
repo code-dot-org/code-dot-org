@@ -398,7 +398,7 @@ const stomps = rule
   .describe('Stomps what it lands on top of, if that can be stomped.');
 stomps.uses(CanCollide);
 stomps.uses(CanMove);
-stomps.expects(rule.traitRef('Can Be Stomped'));
+stomps.expects(rule.traitRef('Can Be Stomped'), 'can be stomped', 'What');
 
 /**
  * How hard a stomp sends it back up, in the units a jump is. Its own: a
@@ -413,7 +413,7 @@ const stompable = rule
   .trait('Can Be Stomped')
   .describe('Is told when something that stomps lands on top of it.');
 stompable.uses(CanCollide);
-stompable.expects(rule.traitRef('Stomps'));
+stompable.expects(rule.traitRef('Stomps'), 'can stomp on this');
 
 /**
  * How much of a stomper's bounce it gives back: one is all of it, nothing

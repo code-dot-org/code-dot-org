@@ -18,7 +18,27 @@ export interface UnmetExpectation {
   /** The trait some other kind should wear, and its name. */
   readonly expects: string;
   readonly expectsName: string;
+  /** What that other does for this one: "can collect this item". */
+  readonly phrase: string;
+  /** Which word asks for it: "Who can collect this item?". */
+  readonly asks: 'Who' | 'What';
 }
+
+/**
+ * "Uses Teleport Pads" as an ability: "use teleport pads". What a hint
+ * with no phrase of its own is asked by.
+ */
+export const asAbility = (traitName: string): string =>
+  traitName
+    .toLowerCase()
+    .replace(/^uses\b/, 'use')
+    .replace(/^collects\b/, 'collect')
+    .replace(/^climbs\b/, 'climb')
+    .replace(/^carries\b/, 'carry')
+    .replace(/^stomps\b/, 'stomp')
+    .replace(/^deals\b/, 'deal')
+    .replace(/^is\b/, 'be')
+    .replace(/^can be\b/, 'be');
 
 /** `Collection#CanBeCollectedTrait` spelled out, for a rule not in play. */
 const spelled = (trait: string): string =>
@@ -38,6 +58,9 @@ export function unmetExpectations(
       .filter(trait => trait.expects?.length)
       .map(trait => [memberValue(trait.ref), trait.expects!]),
   );
+  const askedOf = new Map(
+    traits.map(trait => [memberValue(trait.ref), trait.expectsAsked]),
+  );
   if (expectsOf.size === 0) {
     return [];
   }
@@ -53,12 +76,16 @@ export function unmetExpectations(
           ([other, theirs]) => other !== kind && theirs.includes(expects),
         );
         if (!met) {
+          const expectsName = nameOf.get(expects) ?? spelled(expects);
+          const asked = askedOf.get(trait)?.[expects];
           unmet.push({
             kind,
             trait,
             traitName: nameOf.get(trait) ?? spelled(trait),
             expects,
-            expectsName: nameOf.get(expects) ?? spelled(expects),
+            expectsName,
+            phrase: asked?.phrase ?? `can ${asAbility(expectsName)}`,
+            asks: asked ? (asked.what ? 'What' : 'Who') : 'What',
           });
         }
       }

@@ -51,7 +51,7 @@ export interface StarterCardProps {
    * What it waits for another actor to be able to do, said, and the way
    * to choose who (specs/EXPECTS_PLAN.md).
    */
-  waiting?: {said: string; onChoose: () => void};
+  waiting?: {said: string; asks: 'Who' | 'What'; onChoose: () => void};
   /** The kind of game, which sorts what could be added. */
   gameKind?: GameKind;
   isReadOnly: boolean;
@@ -123,7 +123,7 @@ export const StarterCard = ({
               onClick={waiting.onChoose}
               className={styles.starterWaitingChoose}
             >
-              Choose who
+              {waiting.asks === 'Who' ? 'Choose who' : 'Choose what'}
             </Button>
           )}
         </div>

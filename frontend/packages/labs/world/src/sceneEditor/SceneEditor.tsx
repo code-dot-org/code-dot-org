@@ -104,7 +104,7 @@ import {ActorPalette, type PaletteActor} from './ActorPalette';
 import {channelOf} from './channels';
 import {atSize, fitLayout} from './docking';
 import {EMPTY_HISTORY, record, redo, undo, type History} from './editHistory';
-import {asAbility, ExpectsDialog} from './ExpectsDialog';
+import {ExpectsDialog} from './ExpectsDialog';
 import {requestLayerRemove} from './layerRemove';
 import {
   drawsItself,
@@ -287,15 +287,19 @@ export const SceneEditor = ({
   // asked about (specs/EXPECTS_PLAN.md).
   const unmet = useMemo(() => unmetExpectations(files), [files]);
   const waiting = useMemo(() => {
-    const said = new Map<string, string>();
+    const said = new Map<string, {said: string; asks: 'Who' | 'What'}>();
     for (const one of unmet) {
       const ref = refFor(files, one.kind);
       if (!said.has(ref)) {
-        said.set(ref, `Nothing can ${asAbility(one.expectsName)} yet`);
+        said.set(ref, {said: `Nothing ${one.phrase} yet`, asks: one.asks});
       }
     }
     return said;
   }, [unmet, files]);
+  const waitingSaid = useMemo(
+    () => new Map([...waiting].map(([ref, one]) => [ref, one.said])),
+    [waiting],
+  );
   const [asking, setAsking] = useState<UnmetExpectation | null>(null);
   /** A kind being made to be given a trait, once its file is there. */
   const [toGive, setToGive] = useState<{path: string; trait: string} | null>(
@@ -1317,7 +1321,7 @@ export const SceneEditor = ({
       waiting={
         cardPath && waiting.has(refFor(files, pathFor(files, cardPath)))
           ? {
-              said: waiting.get(refFor(files, pathFor(files, cardPath)))!,
+              ...waiting.get(refFor(files, pathFor(files, cardPath)))!,
               onChoose: () =>
                 setAsking(
                   unmet.find(one => one.kind === pathFor(files, cardPath)) ??
@@ -1776,7 +1780,8 @@ export const SceneEditor = ({
           ([, ref]) => pathFor(files, ref) === asking.kind,
         )?.[0] ?? asking.kind
       }
-      expectsName={asking.expectsName}
+      phrase={asking.phrase}
+      asks={asking.asks}
       actors={paletteActors
         .filter(
           actor =>
@@ -2023,7 +2028,7 @@ export const SceneEditor = ({
               fixedTab={starter || document.scriptKind === 'screen'}
               bare={starter}
               foot={starterFoot}
-              waiting={waiting}
+              waiting={waitingSaid}
               onWaiting={path =>
                 setAsking(
                   unmet.find(one => one.kind === pathFor(files, path)) ?? null,

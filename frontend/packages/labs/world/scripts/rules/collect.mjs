@@ -75,12 +75,12 @@ const collects = rule
   .trait('Collects')
   .describe('Picks up the things it walks into.');
 collects.uses(CanCollide);
-collects.expects(rule.traitRef('Can Be Collected'));
+collects.expects(rule.traitRef('Can Be Collected'), 'can be collected', 'What');
 const collectible = rule
   .trait('Can Be Collected')
   .describe('Can be picked up by something that collects.');
 collectible.uses(CanCollide);
-collectible.expects(rule.traitRef('Collects'));
+collectible.expects(rule.traitRef('Collects'), 'can collect this item');
 
 export const Collects = rule.traitRef('Collects');
 export const CanBeCollected = rule.traitRef('Can Be Collected');
