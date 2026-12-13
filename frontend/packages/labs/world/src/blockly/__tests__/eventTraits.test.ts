@@ -23,6 +23,7 @@ import {
   setKindTraits,
   setProjectActors,
 } from '../moduleOptions';
+import {actorOwnMeta} from '../ownProperties';
 import {parseRuleMeta} from '../ruleMeta';
 
 const COLLECTS = 'Collection#CollectsTrait';
@@ -126,6 +127,33 @@ describe('a dropdown of kinds for a value that wears a trait', () => {
     expect(traitWords(COLLECTIBLE)).toBe('Can Be Collected');
     expect(traitWords('Teleport#IsATeleportPadTrait')).toBe(
       'Is A Teleport Pad',
+    );
+  });
+});
+
+describe('an event a learner designs', () => {
+  it('carries what its actor value wears to the hat it is minted into', () => {
+    const own = actorOwnMeta('actors/door', {
+      name: 'Door',
+      members: [
+        {
+          id: 'm',
+          kind: 'event',
+          parts: [
+            {kind: 'label', text: 'is opened by'},
+            {
+              kind: 'param',
+              type: 'actor',
+              var: '',
+              name: 'opener',
+              wears: COLLECTS,
+            },
+          ],
+        },
+      ],
+    } as never);
+    expect(own.events[0]?.parts).toContainEqual(
+      expect.objectContaining({kind: 'param', wears: COLLECTS}),
     );
   });
 });

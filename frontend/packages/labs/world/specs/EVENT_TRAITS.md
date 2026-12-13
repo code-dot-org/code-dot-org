@@ -10,12 +10,20 @@ trait, and a hat that already names such a kind says so.
 ## What an event says
 
 - **Its subject** wears the trait the event is declared on: `collects`
-  belongs to Collects. Rule metadata records it as `ownerTrait`, written
-  `Rule#Trait` as an actor file lists traits (`blockly/ruleMeta`).
+  belongs to Collects. Rule metadata records it as `ownerTrait`,
+  written `Rule#Trait` as an actor file lists traits
+  (`blockly/ruleMeta`). This holds for a learner's rule as for a stock
+  one; an actor's own event has no such trait, being that actor's.
 - **An actor value** may say what it wears:
   `param('collected', 'actor', {wears: CanBeCollected})` in a rule
   script, stored as `wears` on the event's part. A value that says
   nothing offers every kind, as before.
+
+- **A learner's own event** says it the same way. In the event's design
+  (the Blocks tab of an actor, or a rule's page), an Actor value has a
+  Wears choice beside its Type, listing every actor trait in play;
+  `(any kind)` says nothing. It is stored as `wears` on the part, and
+  changing the value's type drops it.
 
 Stock events that say so: `collects` / `is collected by`, `starts` /
 `stops touching` (Can Collide), `stomps` / `is stomped by`, `uses a
@@ -50,8 +58,6 @@ loads, and when the project changes (`extensions/eventTraits`).
 
 ## Not done
 
-- The Rule Editor has no way yet to say what an event's value wears; a
-  learner's own events offer every kind.
 - Blocks other than hats (`use the pad`, `make ⟨who⟩ jump`) take any
   actor in their sockets.
 - An empty list reads `(any)` alone, not "nothing can be collected yet":

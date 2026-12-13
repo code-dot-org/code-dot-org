@@ -75,6 +75,11 @@ export interface MemberPartsProps {
   name: string;
   /** The types a value may be: the designer's, enums included. */
   typeOptions: ReadonlyArray<[string, string]>;
+  /**
+   * The traits an actor value may say it wears, for an event's design:
+   * what its hat's dropdown then offers (specs/EVENT_TRAITS.md).
+   */
+  wearsOptions?: ReadonlyArray<[string, string]>;
   isReadOnly: boolean;
 }
 
@@ -101,6 +106,7 @@ export const MemberParts = ({
   problems,
   name,
   typeOptions,
+  wearsOptions,
   isReadOnly,
 }: MemberPartsProps) => {
   const parts = arranged.map(one => one.part);
@@ -515,6 +521,7 @@ export const MemberParts = ({
           <ValueDetails
             part={chosenPart}
             typeOptions={typeOptions}
+            wearsOptions={wearsOptions}
             isReadOnly={isReadOnly}
             onChange={next =>
               onArrange(
@@ -800,12 +807,14 @@ export const MOVE_HELP = 'member-parts-move-help';
 const ValueDetails = ({
   part,
   typeOptions,
+  wearsOptions,
   isReadOnly,
   onChange,
   onRemove,
 }: {
   part: Extract<ActorMemberPart, {kind: 'param'}>;
   typeOptions: ReadonlyArray<[string, string]>;
+  wearsOptions?: ReadonlyArray<[string, string]>;
   isReadOnly: boolean;
   onChange: (part: ActorMemberPart) => void;
   onRemove: () => void;
@@ -826,11 +835,33 @@ const ValueDetails = ({
         items={typeOptions.map(([text, value]) => ({text, value}))}
         onChange={event => {
           // A new type starts with no starting value: the old one may not be
-          // one of these.
-          const rest = without(part, 'default');
+          // one of these. Nor does it wear anything, unless it is an actor.
+          const rest = without(without(part, 'default'), 'wears');
           onChange({...rest, type: event.target.value} as ActorMemberPart);
         }}
       />
+      {part.type === 'actor' && wearsOptions && (
+        <SimpleDropdown
+          name="member-value-wears"
+          labelText="Wears"
+          size="s"
+          disabled={isReadOnly}
+          selectedValue={typeof part.wears === 'string' ? part.wears : ''}
+          items={[
+            {text: '(any kind)', value: ''},
+            ...wearsOptions
+              .filter(([, value]) => value !== '')
+              .map(([text, value]) => ({text, value})),
+          ]}
+          onChange={event => {
+            const trait = event.target.value;
+            const rest = without(part, 'wears');
+            onChange(
+              (trait ? {...rest, wears: trait} : rest) as ActorMemberPart,
+            );
+          }}
+        />
+      )}
       {starts === 'boolean' ? (
         <Checkbox
           name="member-value-default"

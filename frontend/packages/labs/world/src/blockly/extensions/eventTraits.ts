@@ -16,27 +16,40 @@ import {defineExtension, type Extension} from '@code-dot-org/blockly';
 import {editingActorModule} from '../editingRule';
 import {subjectKindOf, subjectTraitOf} from '../eventSubject';
 import {kindName, kindWears} from '../moduleOptions';
+import {traitOfValue} from '../traitOptions';
 
 import {addOnChange} from './onChange';
 
 export const EVENT_TRAITS_EXTENSION = 'world_event_traits_warning';
 
 /** The trait each actor filter of a hat needs, by hat type and field. */
-const filterTraits = new Map<string, Array<{field: string; trait: string}>>();
+const filterTraits = new Map<string, Map<string, string>>();
 
+/**
+ * Say what a hat's actor filter needs, or that it needs nothing: a hat is
+ * defined again whenever its rule changes, and a learner may take a trait
+ * off a value as well as put one on.
+ */
 export function registerFilterTrait(
   blockType: string,
   field: string,
-  trait: string,
+  trait: string | undefined,
 ): void {
-  filterTraits.set(blockType, [
-    ...(filterTraits.get(blockType) ?? []),
-    {field, trait},
-  ]);
+  const fields = filterTraits.get(blockType) ?? new Map<string, string>();
+  if (trait) {
+    fields.set(field, trait);
+  } else {
+    fields.delete(field);
+  }
+  filterTraits.set(blockType, fields);
 }
 
-/** `Collection#CanBeCollectedTrait` as a person says it: Can Be Collected. */
+/**
+ * A trait as a person says it: its author's name for it, where the rules in
+ * play declare it, else its export spelled out (`CanBeCollectedTrait`).
+ */
 export const traitWords = (trait: string): string =>
+  traitOfValue(trait)?.name ??
   (trait.split('#').pop() ?? trait)
     .replace(/Trait$/, '')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
@@ -51,8 +64,8 @@ export function eventTraitProblem(block: Block): string | undefined {
   const subject = subjectKindOf(block) ?? editingActorModule(block);
   return (
     lacking(subject, subjectTraitOf(block.type)) ??
-    (filterTraits.get(block.type) ?? [])
-      .map(({field, trait}) =>
+    [...(filterTraits.get(block.type) ?? new Map<string, string>())]
+      .map(([field, trait]) =>
         lacking(
           (block.getFieldValue(field) as string | null) || undefined,
           trait,
@@ -74,7 +87,7 @@ export function refreshEventTraitWarnings(
   workspace: Blockly.WorkspaceSvg | null | undefined,
 ): void {
   for (const block of workspace?.getAllBlocks(false) ?? []) {
-    if (subjectTraitOf(block.type) || filterTraits.has(block.type)) {
+    if (subjectTraitOf(block.type) || filterTraits.get(block.type)?.size) {
       syncWarning(block);
     }
   }

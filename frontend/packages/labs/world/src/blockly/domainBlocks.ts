@@ -1922,9 +1922,7 @@ const defineEventBlock = (event: EventMeta) => {
       // to (`actorAbout`): from here, an enum filter and a kind filter are two
       // dropdowns with numbered names, and only this side knows which is which.
       registerKindFilter(eventBlockType(event), field);
-      if (wears) {
-        registerFilterTrait(eventBlockType(event), field, wears);
-      }
+      registerFilterTrait(eventBlockType(event), field, wears);
       message0 += ` %${args0.length}`;
       continue;
     }

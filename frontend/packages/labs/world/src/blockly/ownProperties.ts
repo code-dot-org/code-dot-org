@@ -68,6 +68,8 @@ type DesignedPart = {
   /** What a call site starts with — a value, or the whole block. */
   default?: unknown;
   shadow?: SocketState;
+  /** The trait an actor value wears, as `Rule#Trait`. */
+  wears?: string;
 };
 
 /** What an actor's own declarations amount to. */
@@ -450,6 +452,9 @@ function designedEventOf(
           // one (`ruleMeta.addEvent`).
           ...(part.default === undefined ? {} : {default: part.default}),
           ...(part.shadow === undefined ? {} : {shadow: part.shadow}),
+          // The trait an actor value wears, which its dropdown offers
+          // (specs/EVENT_TRAITS.md).
+          ...(typeof part.wears === 'string' ? {wears: part.wears} : {}),
         },
       ];
     }

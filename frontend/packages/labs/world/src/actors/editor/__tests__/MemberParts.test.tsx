@@ -36,9 +36,13 @@ const value = (name: string): ActorMemberPart => ({
 const Harness = ({
   start,
   isReadOnly = false,
+  wearsOptions,
+  onParts,
 }: {
   start: ActorMemberPart[];
   isReadOnly?: boolean;
+  wearsOptions?: ReadonlyArray<[string, string]>;
+  onParts?: (parts: ActorMemberPart[]) => void;
 }) => {
   const keys = useRef(0);
   const mintKey = () => `k${(keys.current += 1)}`;
@@ -55,11 +59,16 @@ const Harness = ({
         mintKey={mintKey}
         onArrange={(next, announcement) => {
           setArranged(next);
+          onParts?.(next.map(one => one.part));
           say(announcement);
         }}
         problems={designProblems(parts, {id: 'm', kind: 'block', parts}, [])}
         name="heal"
-        typeOptions={[['number', 'number']]}
+        typeOptions={[
+          ['number', 'number'],
+          ['actor', 'actor'],
+        ]}
+        wearsOptions={wearsOptions}
         isReadOnly={isReadOnly}
       />
       <div role="status" id="said">
@@ -229,5 +238,43 @@ describe('when read-only', () => {
     expect(screen.getByRole('textbox', {name: 'Word, part 1'})).toHaveAttribute(
       'readonly',
     );
+  });
+});
+
+describe('an actor value of an event', () => {
+  const actor: ActorMemberPart = {
+    kind: 'param',
+    type: 'actor',
+    var: '',
+    name: 'collected',
+  };
+  const TRAITS: Array<[string, string]> = [
+    ['Can Be Collected', 'Collection#CanBeCollectedTrait'],
+  ];
+  it('says which trait it wears, and can say none again', () => {
+    let parts: ActorMemberPart[] = [];
+    render(
+      <Harness
+        start={[word('collects'), actor]}
+        wearsOptions={TRAITS}
+        onParts={next => (parts = next)}
+      />,
+    );
+    fireEvent.click(screen.getAllByRole('button', {name: /collected/})[0]);
+    const wears = screen.getByLabelText('Wears') as HTMLSelectElement;
+    fireEvent.change(wears, {
+      target: {value: 'Collection#CanBeCollectedTrait'},
+    });
+    expect(parts[1]).toMatchObject({wears: 'Collection#CanBeCollectedTrait'});
+    fireEvent.change(wears, {target: {value: ''}});
+    expect(parts[1]).not.toHaveProperty('wears');
+  });
+
+  it('is not asked of a value that is no actor, nor of a block', () => {
+    render(
+      <Harness start={[word('heal'), value('amount')]} wearsOptions={TRAITS} />,
+    );
+    fireEvent.click(screen.getAllByRole('button', {name: /amount/})[0]);
+    expect(screen.queryByLabelText('Wears')).toBeNull();
   });
 });

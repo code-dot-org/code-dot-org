@@ -25,6 +25,7 @@ import {BlocklyFileEditor} from '../../blockly/BlocklyFileEditor';
 import {settledParts} from '../../blockly/designParts';
 import {argumentTypeOptions} from '../../blockly/domainBlocks';
 import {designedName} from '../../blockly/ruleMeta';
+import {actorTraitOptions} from '../../blockly/traitOptions';
 import {TrailActions} from '../../layout/TrailContext';
 import type {ActorData, ActorMember, ActorMemberPart} from '../actorData';
 
@@ -235,6 +236,7 @@ export const MemberPage = ({
         problems={problems}
         name={name}
         typeOptions={argumentTypeOptions()}
+        wearsOptions={member.kind === 'event' ? actorTraitOptions() : undefined}
         isReadOnly={isReadOnly}
       />
     </>
