@@ -458,43 +458,43 @@ export const isStomping = (upper, lower) =>
     feetAbove(upper, lower),
   );
 
-const lander = rule.local('lander', 'Actor');
 const bounce = rule.local('bounce', 'Number');
+/** What has just arrived against this, which `starts touching` carries. */
+const lander = () => ({type: 'world_object_actor'});
 
-stompable.step('be stomped', 'react', [
+stompable.reacts('world_on_Collisions_StartsTouchingEvent', [
   doc(
-    'What has just ARRIVED on top of this, and stomps. Arriving, not resting: one landing is one stomp, however long it stands there. The stomper is sent back up before anyone is told, so a handler that removes this actor still leaves a stomper that bounced.',
+    'On ARRIVING, not every frame it rests there: one landing is one stomp. A reaction to `starts touching` rather than a step, because that is said once contacts are known, and a step in their own phase could read them before or after. The stomper is sent back up before anyone is told, so a handler that removes this actor still leaves a stomper that bounced.',
   ),
-  forEach(lander, {
-    from: filter(lander, {
-      from: newlyTouching.of(thisActor()),
-      where: isStomping(lander.get(), thisActor()),
-    }),
-    body: [
-      bounce.let(
-        times(stompBounce.of(lander.get()), springiness.of(thisActor())),
-      ),
-      doc(
-        'No bounce is no push at all: a rock that stomps keeps the fall it had, rather than being stopped for a frame.',
-      ),
-      when([
-        [
-          moreThan(bounce.get(), n(0)),
+  when([
+    [
+      isStomping(lander(), thisActor()),
+      [
+        bounce.let(
+          times(stompBounce.of(lander()), springiness.of(thisActor())),
+        ),
+        doc(
+          'No bounce is no push at all: a rock that stomps keeps the fall it had, rather than being stopped for a frame.',
+        ),
+        when([
           [
-            velocity.set(
-              lander.get(),
-              vector(
-                axisOf('x', velocity.of(lander.get())),
-                minus(n(0), bounce.get()),
+            moreThan(bounce.get(), n(0)),
+            [
+              velocity.set(
+                lander(),
+                vector(
+                  axisOf('x', velocity.of(lander())),
+                  minus(n(0), bounce.get()),
+                ),
               ),
-            ),
+            ],
           ],
-        ],
-      ]),
-      stompedBy({who: lander.get()}, thisActor()),
-      stompsIt({what: thisActor()}, lander.get()),
+        ]),
+        stompedBy({who: lander()}, thisActor()),
+        stompsIt({what: thisActor()}, lander()),
+      ],
     ],
-  }),
+  ]),
 ]);
 
 export default () => moduleFor(rule, 'collisions');

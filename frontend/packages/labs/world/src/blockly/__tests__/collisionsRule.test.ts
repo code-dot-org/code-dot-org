@@ -86,8 +86,8 @@ describe('rules/collisions.rule', () => {
 
     expect(step).toBeDefined();
     expect(step.order).toEqual({kind: 'phase', phase: 'react'});
-    // …and the third, which says a stomp (`Can Be Stomped`).
-    expect(meta.steps).toHaveLength(3);
+    // A stomp is said by a reaction to `starts touching`, not a step.
+    expect(meta.steps).toHaveLength(2);
   });
 
   it('raises the two edges of an overlap', () => {

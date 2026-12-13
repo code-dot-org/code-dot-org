@@ -69,7 +69,6 @@ describe('the pipeline the stock rules describe', () => {
       'resolve', // settle  — push solids apart
       'handleCollisions', // react   — land, and raise the falling events
       'notice_contacts', // react   — turn the contact set into its edges
-      'be_stomped', // react   — say a landing that was a stomp
     ]);
   });
 

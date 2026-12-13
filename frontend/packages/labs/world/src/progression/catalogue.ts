@@ -2077,9 +2077,13 @@ export const TILES: readonly Tile[] = [
         probes: {ball: {kind: 'positions', of: 'Ball'}},
         trace: Array.from({length: 14}, () => ({seconds: 0.4})),
       },
+      // The learner's code, not a rule's: Collisions itself answers
+      // `starts touching`, for a stomp.
       inspect: files =>
-        !Object.values(files).some(contents =>
-          contents.includes('world_on_Collisions_StartsTouchingEvent'),
+        !Object.entries(files).some(
+          ([path, contents]) =>
+            !path.endsWith('.rule') &&
+            contents.includes('world_on_Collisions_StartsTouchingEvent'),
         ),
       passes: ({samples}) => {
         const path = (samples.ball ?? []).map(

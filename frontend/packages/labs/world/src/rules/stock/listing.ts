@@ -80,7 +80,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   collisions: {
     name: 'Collisions',
-    version: '780b2c71',
+    version: '187228fd',
     requires: ['motion'],
   },
   gravity: {
@@ -165,8 +165,8 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   steering: {
     name: 'Steering',
-    version: '7dccd866',
-    requires: ['motion'],
+    version: 'e5139251',
+    requires: ['motion', 'collisions'],
   },
   path: {
     name: 'Path',
