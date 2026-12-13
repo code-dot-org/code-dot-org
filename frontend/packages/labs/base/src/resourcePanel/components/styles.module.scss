@@ -51,6 +51,22 @@
   }
 
   // Doubling class name to increase specificity and override default button styles.
+  .tabSlot {
+    position: relative;
+  }
+
+  .tabBadge {
+    background-color: var(--background-brand-purple-primary, #7a3ff2);
+    border: 2px solid var(--background-neutral-secondary);
+    border-radius: 50%;
+    height: 0.75rem;
+    inset-block-start: 0.6rem;
+    inset-inline-end: 0.6rem;
+    pointer-events: none;
+    position: absolute;
+    width: 0.75rem;
+  }
+
   .tabButton.tabButton {
     background-color: var(--background-neutral-secondary);
     border-bottom: var(--lab-border-default);

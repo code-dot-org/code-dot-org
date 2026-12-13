@@ -1,4 +1,4 @@
 import ResourcePanel from './components/ResourcePanel';
 export * from './components';
-export type {Setting} from './types';
+export type {ExtraTab, Setting} from './types';
 export default ResourcePanel;

@@ -6,7 +6,10 @@ import type {MultiFileSource, ProjectSources} from '@code-dot-org/core/api';
 import {useMaybeLevelProperties, useSources} from '@code-dot-org/lab/contexts';
 import {useThemeSetting} from '@code-dot-org/lab/hooks';
 import {labProjectActions, labSystemActions} from '@code-dot-org/lab/redux';
-import ResourcePanel, {type Setting} from '@code-dot-org/lab/resourcePanel';
+import ResourcePanel, {
+  type ExtraTab,
+  type Setting,
+} from '@code-dot-org/lab/resourcePanel';
 
 import {useCodebridgeRuntime} from '../contexts/CodebridgeRuntimeContext';
 import {useCodebridgeSettings} from '../hooks/useCodebridgeSettings';
@@ -51,6 +54,10 @@ export interface InfoPanelProps {
    * and for the same reason: what belongs there is the lab's to know.
    */
   extraLinks?: ReactNode;
+  /** Tabs of the lab's own, passed straight through to the base panel. */
+  extraTabs?: readonly ExtraTab[];
+  /** A tab to show now, passed straight through to the base panel. */
+  requestedTab?: {id: string};
   /**
    * What a clickable in the instructions does: `[label](#clickable=id)` in a
    * level's markdown is drawn as a button that calls this with the id
@@ -80,6 +87,8 @@ export const InfoPanel = ({
   extraSettings = [],
   aiTutor,
   extraLinks,
+  extraTabs,
+  requestedTab,
   onInstructionsTextClick,
 }: InfoPanelProps) => {
   const levelProperties = useMaybeLevelProperties();
@@ -198,6 +207,8 @@ export const InfoPanel = ({
       className={className}
       aiTutor={aiTutor}
       extraLinks={extraLinks}
+      extraTabs={extraTabs}
+      requestedTab={requestedTab}
       onInstructionsTextClick={onInstructionsTextClick}
       levelProperties={levelProperties}
       isRunning={isRunning}

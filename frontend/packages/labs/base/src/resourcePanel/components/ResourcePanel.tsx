@@ -41,7 +41,7 @@ import {
   resourcePanelTabsElementId,
   resourcePanelLinksElementId,
 } from '../constants';
-import type {TabsType, Setting} from '../types';
+import type {ExtraTab, TabsType, Setting} from '../types';
 import {Tabs} from '../types';
 import '../../introjs.scss';
 
@@ -83,6 +83,9 @@ export interface VersionHistoryProps {
   alwaysShowAutoSaves?: boolean;
   onLoadVersion?: (sources: ProjectSources) => void;
 }
+
+/** One of the panel's own tabs, or the id of an extra one. */
+type TabKey = string;
 
 const tabInfo: {[key in TabsType]: {title: string; icon: string}} = {
   [Tabs.Instructions]: {title: 'Instructions', icon: 'info-circle'},
@@ -147,6 +150,13 @@ export type ResourcePanelProps = InstructionsProps & {
    * this file is the shape to copy.
    */
   extraLinks?: ReactNode;
+  /** Tabs of the lab's own, drawn after the panel's. */
+  extraTabs?: readonly ExtraTab[];
+  /**
+   * A tab to show now, by id. A new object asks again, so the same tab can be
+   * asked for twice.
+   */
+  requestedTab?: {id: string};
   /** Only display the sidebar and hide all tabs. */
   sidebarOnly?: boolean;
 };
@@ -173,20 +183,20 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
   //aiTutorResponseSchemaSettings,
   documentationUrl,
   extraLinks,
+  extraTabs,
+  requestedTab,
   sidebarOnly = false,
   ...instructionsProps
 }) => {
   const {theme} = useTheme();
   //const {showRubric} = useRubric();
-  const [currentTab, setCurrentTab] = useState<TabsType | undefined>(undefined);
+  const [currentTab, setCurrentTab] = useState<TabKey | undefined>(undefined);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isFloatingSettingsOpen, setIsFloatingSettingsOpen] = useState(false);
   const hasAutoCollapsedNoTabs = useRef(false);
   const settingsButtonRef = useRef<HTMLDivElement | null>(null);
   const floatingPanelRef = useRef<HTMLDivElement | null>(null);
-  const tabContentRefs = useRef<{[key in TabsType]?: HTMLDivElement | null}>(
-    {},
-  );
+  const tabContentRefs = useRef<{[key in TabKey]?: HTMLDivElement | null}>({});
   const isUserTeacher = useAppSelector(state => state.currentUser.isTeacher);
   const [selectedVersion, setSelectedVersion] = useState<string>('');
   const isViewingOldVersion = useAppSelector(
@@ -224,7 +234,7 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
     if (sidebarOnly) {
       return {};
     }
-    const tabMap: {[key in TabsType]?: ReactNode} = {};
+    const tabMap: {[key in TabKey]?: ReactNode} = {};
 
     if (levelProperties.longInstructions) {
       tabMap[Tabs.Instructions] = (
@@ -289,8 +299,13 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
       );
     }
 
+    for (const tab of extraTabs ?? []) {
+      tabMap[tab.id] = tab.content;
+    }
+
     return tabMap;
   }, [
+    extraTabs,
     sidebarOnly,
     levelProperties,
     instructionsProps,
@@ -333,6 +348,42 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
       hasAutoCollapsedNoTabs.current = true;
     }
   }, [isProjectLevel, hasTabs, dispatch]);
+
+  const infoOf = useCallback(
+    (tab: TabKey): {title: string; icon: string; badge?: string} =>
+      extraTabs?.find(extra => extra.id === tab) ?? tabInfo[tab as TabsType],
+    [extraTabs],
+  );
+
+  // Show the tab a lab asks for, opening the panel if it is collapsed.
+  const [shownRequest, setShownRequest] = useState(requestedTab);
+  if (requestedTab !== shownRequest) {
+    setShownRequest(requestedTab);
+    if (requestedTab && requestedTab.id in availableTabs) {
+      setCurrentTab(requestedTab.id);
+    }
+  }
+  useEffect(() => {
+    if (requestedTab && isStandaloneCollapsed) {
+      dispatch(setIsStandaloneCollapsed(false));
+    }
+    // Only when asked: a learner may collapse the panel again afterwards.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestedTab]);
+
+  // Tell an extra tab each time it comes to be the one on show.
+  const shownExtra =
+    !isStandaloneCollapsed && currentTab
+      ? extraTabs?.find(tab => tab.id === currentTab)
+      : undefined;
+  const onShowRef = useRef(shownExtra?.onShow);
+  onShowRef.current = shownExtra?.onShow;
+  const shownExtraId = shownExtra?.id;
+  useEffect(() => {
+    if (shownExtraId) {
+      onShowRef.current?.();
+    }
+  }, [shownExtraId]);
 
   const updateTab = useCallback(
     (tab: TabsType | undefined) => {
@@ -397,7 +448,7 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
   }, [setShowExtraLinksButton]);
 
   const onClickTab = useCallback(
-    (tab: TabsType) => {
+    (tab: TabKey) => {
       if (currentTab && currentTab !== tab) {
         sendLabAnalyticsEvent('Resource Panel Tab Clicked', {
           resourcePanelTabClickedTo: tab,
@@ -514,7 +565,7 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
               {getTypedKeys(availableTabs).map(tab => (
                 <Tooltip
                   id={`tooltip-${tab}`}
-                  title={tabInfo[tab].title}
+                  title={infoOf(tab).title}
                   placement="right"
                   leaveDelay={hideTooltipDelayMs}
                   disableInteractive
@@ -523,7 +574,10 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
                   }}
                   key={`tooltip-${tab}`}
                 >
-                  <div id={`resource-panel-tab-${tab}`}>
+                  <div
+                    id={`resource-panel-tab-${tab}`}
+                    className={styles.tabSlot}
+                  >
                     <Button
                       className={classNames(
                         styles.tabButton,
@@ -537,13 +591,20 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
                       type={'tertiary'}
                       isIconOnly={true}
                       icon={{
-                        iconName: tabInfo[tab].icon,
-                        iconFamily: kitIcons.has(tabInfo[tab].icon)
+                        iconName: infoOf(tab).icon,
+                        iconFamily: kitIcons.has(infoOf(tab).icon)
                           ? 'kit'
                           : undefined,
                       }}
-                      aria-label={tabInfo[tab].title}
+                      aria-label={
+                        infoOf(tab).badge
+                          ? `${infoOf(tab).title}, ${infoOf(tab).badge}`
+                          : infoOf(tab).title
+                      }
                     />
+                    {infoOf(tab).badge && (
+                      <span className={styles.tabBadge} aria-hidden="true" />
+                    )}
                   </div>
                 </Tooltip>
               ))}
@@ -589,7 +650,7 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
           <div className={styles.panels}>
             <PanelContainer
               id={currentTab || 'resource-panel'}
-              headerContent={currentTab && tabInfo[currentTab].title}
+              headerContent={currentTab && infoOf(currentTab).title}
               headerClassName={headerClassName}
               rightHeaderContent={
                 // The tutor's own buttons — Clear Chat — replace whatever the
