@@ -23,7 +23,10 @@ const RAN = new Set([
   'block world#remove actor',
   ...RULES.flatMap(rule => [
     ...rule.events.map(event => `event ${rule.id}#${event.id}`),
-    ...rule.actions.map(action => `block ${rule.id}#${action.id}`),
+    // An action on a trait runs as the trait's, not the rule's.
+    ...rule.actions.map(
+      action => `block ${action.ownerTraitId ?? rule.id}#${action.id}`,
+    ),
   ]),
 ]);
 const BLOCKS = new Set(

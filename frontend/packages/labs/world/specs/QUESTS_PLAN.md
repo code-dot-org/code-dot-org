@@ -1,10 +1,9 @@
 # The Quest System
 
-BUILT in part, 2026-12-13, from the user's proposal (kept whole at the
+BUILT, 2026-12-13, from the user's proposal (kept whole at the
 end) and the conversation that followed. Built: the run log, the
 validator, the record, the Quests tab, the active quest's strip, rewards,
-and one quest, Treasure hunter. NOT BUILT: the other five first quests
-and what they pay.
+and the six first quests with what they pay.
 
 Quests are the simple lab's progression. A quest asks the learner to
 make their own game do something, watches the game for it, and pays in
@@ -189,21 +188,29 @@ the tab.
 
 ## The first quests
 
-Treasure hunter is BUILT, with Ruby, Emerald and Treasure Chest as new
-stock actors. The rest are DRAFT. Block and trait names are to be
-checked against the code when written; a wrong one fails silently.
+BUILT, all six (`quests/catalogue`). Each reward is a stock actor new
+with its quest: a second look for something the library already has. In
+a lesson the same actors come with the tile that gives the first.
 
-| Quest                    | Unlocks when                | Roles                                                          | Steps                                                                                                                    | Reward                        |
-| ------------------------ | --------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
-| Treasure hunter          | something Collects things   | player (collects), treasure (can be collected)                 | has: 3 treasure placed. ran: `collects`, player of treasure, 3 times                                                     | Ruby, Emerald, Treasure Chest |
-| Locked door              | something Goes in the bag   | player (carries), key (can be carried), door (placed, neither) | block: `when player starts touching door`. block: `has a key` under it. ran: `spends a key`. ran: `remove actor` on door | Wooden Door, Gate             |
-| Squash                   | something Stomps            | player (stomps), pest (can be stomped)                         | block: `when pest is stomped by`. ran: `is stomped by`, pest by player. ran: `remove actor` on pest                      | Slime, Beetle                 |
-| Secret passage           | something Is a switch       | switch (sends), wall (listens)                                 | has: switch and wall placed, one channel. ran: `is switched on`                                                          | Torch, Stone Plate            |
-| There and back           | something Is a teleport pad | pad, traveler (uses pads)                                      | has: 2 pads placed on each of 2 channels. ran: `sends`, pad of traveler, 2 times                                         | Portal, Rune Pad              |
-| Again and again (hidden) | a `repeat` block is used    | maker (any)                                                    | block: `add actor` under `repeat`. ran: `add actor`, 5 times                                                             | Sparkle effect                |
+| Quest                    | Unlocks when                     | Roles                                                                    | Steps                                                                                                                                                                     | Reward                        |
+| ------------------------ | -------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Treasure hunter          | something Collects things        | player (collects), treasure (can be collected)                           | has: 3 treasure placed. ran: event `collects`, player of treasure, 3 times                                                                                                | Ruby, Emerald, Treasure Chest |
+| Locked door              | something can be carried         | player (carries), key (can be carried), door (placed, collides, neither) | block: `starts touching` naming player and door. block: `if` under it. block: `spends a` key under the `if`. ran: block `spends a` on player. ran: `remove actor` on door | Silver Key, Gate              |
+| Squash                   | something Stomps                 | player (stomps), pest (can be stomped)                                   | has: pest placed. block: `is stomped by` naming pest. block: `remove actor` under it. ran: `remove actor` on pest                                                         | Slime, Beetle                 |
+| Secret passage           | something is a switch            | switch, wall (opens with a switch)                                       | has: switch placed. has: wall placed. block: `is switched on` naming switch. ran: event `opens` on wall                                                                   | Stone Plate, Force Field      |
+| There and back           | something is a teleport pad      | pad, traveler (uses pads)                                                | has: 2 pads placed. ran: event `sends`, pad of traveler, 2 times                                                                                                          | Portal, Rune Pad              |
+| Again and again (hidden) | a `repeat` is in the game's code | none                                                                     | block: `add to the score` under `repeat`. ran: block `add to the score`, 5 times                                                                                          | Star                          |
 
-"One channel" is a condition between two roles (equal `channel` on some
-placement of each); the only one of its kind in the draft.
+Changed from the draft:
+
+- Secret passage needs no condition between two roles. A wall opens only
+  for a switch on its channel, so `opens` on the wall says it.
+- Again and again adds to the score, not an actor: the simple lab has no
+  `add actor`. The score's blocks are offered once the game has a score.
+- A reward is always a stock actor. There is no effect to give yet.
+- A `ran` step names an action by the owner the engine has for it: the
+  trait's id for an action on a trait (`Carries`, not `Inventory`), the
+  rule's id otherwise. `catalogue.test` looks each up the same way.
 
 ## Order of building
 

@@ -563,6 +563,11 @@ export const TILES: readonly Tile[] = [
     requires: ['logic/if'],
     unlocks: [
       {kind: 'rule', id: 'collisions'},
+      // Two things to stomp on. On a level with quests, a quest's to give.
+      {kind: 'actor', id: 'slime'},
+      {kind: 'actor', id: 'beetle'},
+      {kind: 'asset', id: 'slime'},
+      {kind: 'asset', id: 'beetle'},
       {kind: 'rule', id: 'solid'},
     ],
     check: {
@@ -1649,6 +1654,11 @@ export const TILES: readonly Tile[] = [
       // …and the pad itself, with its picture.
       {kind: 'actor', id: 'teleport-pad'},
       {kind: 'asset', id: 'teleportPad'},
+      // On a level with quests these four are a quest's to give.
+      {kind: 'actor', id: 'portal'},
+      {kind: 'actor', id: 'rune-pad'},
+      {kind: 'asset', id: 'portal'},
+      {kind: 'asset', id: 'runePad'},
     ],
     check: {
       kind: 'outcome',
@@ -1697,6 +1707,11 @@ export const TILES: readonly Tile[] = [
       {kind: 'asset', id: 'lever'},
       {kind: 'asset', id: 'leverOn'},
       {kind: 'asset', id: 'plate'},
+      // On a level with quests these four are a quest's to give.
+      {kind: 'actor', id: 'stone-plate'},
+      {kind: 'actor', id: 'force-field'},
+      {kind: 'asset', id: 'stonePlate'},
+      {kind: 'asset', id: 'forceField'},
     ],
     check: {
       kind: 'outcome',
@@ -1931,6 +1946,8 @@ export const TILES: readonly Tile[] = [
       {kind: 'actor', id: 'ruby'},
       {kind: 'actor', id: 'emerald'},
       {kind: 'actor', id: 'chest'},
+      {kind: 'actor', id: 'star'},
+      {kind: 'asset', id: 'star'},
       {kind: 'asset', id: 'ruby'},
       {kind: 'asset', id: 'emerald'},
       {kind: 'asset', id: 'chest'},
@@ -3177,6 +3194,11 @@ export const TILES: readonly Tile[] = [
       {kind: 'actor', id: 'key'},
       {kind: 'actor', id: 'door'},
       {kind: 'asset', id: 'key'},
+      // On a level with quests these four are a quest's to give.
+      {kind: 'actor', id: 'silver-key'},
+      {kind: 'actor', id: 'gate'},
+      {kind: 'asset', id: 'silverKey'},
+      {kind: 'asset', id: 'gate'},
       {kind: 'block', type: 'world_remove_actor'},
     ],
     // Three lent blocks, all for the same reason `adventure/world` lends the

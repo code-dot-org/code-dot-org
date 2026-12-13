@@ -187,6 +187,20 @@ describe('the switch rows, played', () => {
     expect(open()).toBe(false);
     play(world, 1.5);
     expect(open()).toBe(true);
+    // As the Secret passage quest reads it (`quests/catalogue`).
+    for (const [id, kind] of [
+      ['is_switched_on', 'actors/ground'],
+      ['opens', 'actors/coin'],
+    ]) {
+      expect(world.runCounts()).toContainEqual(
+        expect.objectContaining({
+          what: 'event',
+          owner: 'Switches',
+          id,
+          kinds: [kind],
+        }),
+      );
+    }
   });
 
   it('leaves a wall alone when the plate is not a switch', async () => {

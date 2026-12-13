@@ -67,11 +67,11 @@ describe('giving a kind what another expects', () => {
     ['Climbing#CanBeClimbedTrait', ['ladder']],
     [
       'Collection#CanBeCollectedTrait',
-      ['coin', 'ruby', 'emerald', 'chest', 'key'],
+      ['coin', 'ruby', 'emerald', 'chest', 'key', 'silver-key', 'star'],
     ],
-    ['Teleport#IsATeleportPadTrait', ['teleport-pad']],
-    ['Switches#IsASwitchTrait', ['lever', 'plate']],
-    ['Collisions#CanBeStompedTrait', []],
+    ['Teleport#IsATeleportPadTrait', ['teleport-pad', 'portal', 'rune-pad']],
+    ['Switches#IsASwitchTrait', ['lever', 'plate', 'stone-plate']],
+    ['Collisions#CanBeStompedTrait', ['slime', 'beetle']],
   ])('names the stock actors that wear %s as they come', (trait, ids) => {
     expect(stockActorsWearing(trait).map(actor => actor.id)).toEqual(ids);
   });

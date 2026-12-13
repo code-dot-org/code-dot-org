@@ -89,6 +89,17 @@ export const SPRITE_NAMES = [
   'chest',
   // Something a door asks for. Gold, lying flat, the ring to the left.
   'key',
+  // Rewards of the other first quests (specs/QUESTS_PLAN.md), two a quest
+  // bar the last: each a second look for something the game already has.
+  'silverKey',
+  'gate',
+  'slime',
+  'beetle',
+  'stonePlate',
+  'forceField',
+  'portal',
+  'runePad',
+  'star',
   // A switch worked with a key, off and on: the handle leans left, then
   // right. And a plate, a switch stepped on, flat on the floor.
   'lever',
@@ -924,6 +935,137 @@ const STATIC = {
     c.rect(15, 14, 14, 1, [250, 222, 120]); // lit along the top
     c.rect(22, 18, 3, 5, [226, 184, 56]); // a tooth
     c.rect(27, 18, 3, 7, [226, 184, 56]); // and a longer one at the end
+  },
+  silverKey(c) {
+    // The Key stood on end and SILVER: the ring on top, the teeth to the
+    // right at the bottom. Told from the gold one by color and by standing.
+    c.disc(16, 8, 7, [96, 104, 120]); // the ring's edge
+    c.disc(16, 8, 6, [196, 204, 218]); // the ring
+    c.disc(16, 8, 3, [26, 24, 38]); // the hole through it
+    c.rect(14, 13, 4, 17, [96, 104, 120]); // the shaft's edge
+    c.rect(15, 13, 2, 17, [196, 204, 218]); // the shaft
+    c.rect(15, 13, 1, 17, [240, 244, 250]); // lit down one side
+    c.rect(18, 21, 5, 3, [196, 204, 218]); // a tooth
+    c.rect(18, 26, 7, 3, [196, 204, 218]); // and a longer one at the end
+  },
+  gate(c) {
+    // An iron portcullis: bars floor to lintel, spiked at the foot, with the
+    // room showing dark between them. Fills the cell, as a Door does.
+    c.rect(0, 0, 32, 32, [26, 24, 38]); // what is behind it
+    c.rect(0, 0, 32, 4, [70, 76, 90]); // the lintel
+    c.rect(0, 0, 32, 1, [130, 138, 154]);
+    for (const x of [3, 10, 17, 24]) {
+      c.rect(x, 4, 5, 24, [70, 76, 90]); // a bar's edge
+      c.rect(x + 1, 4, 3, 24, [130, 138, 154]); // the bar
+      c.rect(x + 1, 4, 1, 24, [186, 194, 208]); // lit down one side
+      c.polygon(
+        [
+          [x, 28],
+          [x + 5, 28],
+          [x + 2.5, 32],
+        ],
+        [130, 138, 154],
+      ); // its spike
+    }
+    c.rect(0, 12, 32, 3, [70, 76, 90]); // two rails across
+    c.rect(0, 21, 32, 3, [70, 76, 90]);
+  },
+  slime(c) {
+    // A dome of jelly with two eyes, sat on the floor. PURPLE, because the
+    // Blob is green and has no eyes, and this one is looking at you.
+    c.ellipse(16, 31, 14, 17, [92, 52, 140]); // its edge
+    c.ellipse(16, 31, 13, 16, [146, 96, 208]); // the body
+    c.rect(2, 30, 28, 2, [92, 52, 140]); // flat where it sits
+    c.ellipse(11, 20, 4, 3, [196, 160, 240]); // a wet highlight
+    c.disc(11, 24, 3, [250, 250, 255]); // an eye
+    c.disc(21, 24, 3, [250, 250, 255]); // and the other
+    c.disc(12, 25, 1.5, [26, 24, 38]);
+    c.disc(22, 25, 1.5, [26, 24, 38]);
+  },
+  beetle(c) {
+    // Seen from the side, walking right: a round RED shell with a line down
+    // its back, a dark head and three legs. Low, so it reads as stompable.
+    c.ellipse(15, 27, 13, 13, [110, 22, 26]); // the shell's edge
+    c.ellipse(15, 27, 12, 12, [204, 52, 48]); // the shell
+    c.rect(0, 29, 32, 3, [0, 0, 0, 0]); // cut flat, clear of the floor
+    c.rect(2, 27, 27, 2, [110, 22, 26]); // its rim
+    c.rect(5, 29, 3, 3, [40, 30, 34]); // three legs
+    c.rect(14, 29, 3, 3, [40, 30, 34]);
+    c.rect(22, 29, 3, 3, [40, 30, 34]);
+    c.rect(14, 15, 2, 12, [110, 22, 26]); // the line where the wings meet
+    c.disc(9, 21, 2, [40, 30, 34]); // spots
+    c.disc(21, 21, 2, [40, 30, 34]);
+    c.ellipse(9, 18, 3, 2, [244, 132, 120]); // lit on top
+    c.disc(28, 24, 4, [40, 30, 34]); // the head
+    c.disc(29, 23, 1, [250, 250, 255]); // its eye
+  },
+  stonePlate(c) {
+    // The Plate in STONE: a thicker slab, worn at the corners, with a mark
+    // cut into its top. Low, as a Plate is.
+    c.rect(1, 24, 30, 8, [70, 64, 60]); // the slab's edge
+    c.rect(2, 25, 28, 6, [142, 134, 124]); // the slab
+    c.rect(2, 25, 28, 1, [196, 188, 176]); // lit along the top
+    c.rect(1, 24, 2, 2, [0, 0, 0, 0]); // two corners worn off
+    c.rect(29, 24, 2, 2, [0, 0, 0, 0]);
+    c.rect(12, 27, 8, 1, [86, 80, 74]); // the mark: a bar over a dot
+    c.rect(15, 29, 2, 1, [86, 80, 74]);
+  },
+  forceField(c) {
+    // A wall of light between two posts: pale BLUE bands with gaps, so it
+    // reads as something that could switch off. Fills the cell.
+    c.rect(0, 0, 5, 32, [52, 48, 72]); // a post
+    c.rect(27, 0, 5, 32, [52, 48, 72]); // and the other
+    c.rect(1, 0, 2, 32, [112, 106, 150]);
+    c.rect(28, 0, 2, 32, [112, 106, 150]);
+    for (let y = 1; y < 32; y += 6) {
+      c.rect(5, y, 22, 4, [64, 150, 230]); // a band of light
+      c.rect(5, y + 1, 22, 2, [150, 214, 255]); // brightest in its middle
+    }
+    c.rect(2, 14, 2, 4, [150, 250, 250]); // the lamp on each post
+    c.rect(28, 14, 2, 4, [150, 250, 250]);
+  },
+  portal(c) {
+    // A standing ring you step into, where a Teleport Pad lies flat: VIOLET
+    // stone around a bright swirl.
+    c.ellipse(16, 16, 12, 16, [70, 40, 110]); // the ring's edge
+    c.ellipse(16, 16, 11, 15, [132, 88, 190]); // the ring
+    c.ellipse(16, 16, 8, 12, [40, 16, 70]); // the way through
+    c.ellipse(16, 16, 6, 10, [116, 60, 200]); // the swirl, outermost
+    c.ellipse(15, 15, 4, 7, [186, 130, 250]);
+    c.ellipse(15, 14, 2, 3, [240, 220, 255]); // lit in the middle
+    c.rect(22, 8, 2, 2, [240, 220, 255]); // motes
+    c.rect(8, 24, 2, 2, [240, 220, 255]);
+  },
+  runePad(c) {
+    // The Teleport Pad cut from stone, its ring ORANGE: the same low base,
+    // told from the pad by color and by the marks round its rim.
+    const ring = (rx, ry, cy) =>
+      Array.from({length: 24}, (_, at) => {
+        const t = (at / 24) * 2 * Math.PI;
+        return [16 + Math.cos(t) * rx, cy + Math.sin(t) * ry];
+      });
+    c.rect(3, 25, 26, 7, [70, 64, 60]); // the base's side
+    c.polygon(ring(13, 4, 25), [142, 134, 124]); // the base's top
+    c.polygon(ring(11, 3.2, 24), [250, 150, 40]); // the glowing ring
+    c.polygon(ring(8, 2.2, 24), [150, 70, 20]); // and its well
+    c.polygon(ring(5, 1.2, 24), [255, 214, 130]); // lit in the middle
+    c.rect(6, 28, 2, 3, [250, 150, 40]); // marks cut into the side
+    c.rect(15, 29, 2, 3, [250, 150, 40]);
+    c.rect(24, 28, 2, 3, [250, 150, 40]);
+    c.rect(10, 13, 2, 2, [255, 214, 130]); // motes rising off it
+    c.rect(21, 9, 2, 2, [255, 214, 130]);
+  },
+  star(c) {
+    // Five points, GOLD with a darker edge. Told from a Coin by its points.
+    const points = (outer, inner) =>
+      Array.from({length: 10}, (_, at) => {
+        const t = (at / 10) * 2 * Math.PI - Math.PI / 2;
+        const r = at % 2 === 0 ? outer : inner;
+        return [16 + Math.cos(t) * r, 17 + Math.sin(t) * r];
+      });
+    c.polygon(points(15, 7), [150, 110, 24]); // the edge
+    c.polygon(points(13, 6), [250, 204, 64]); // the star
+    c.polygon(points(7, 3.5), [255, 236, 150]); // lit in the middle
   },
   lever(c) {
     // A stone block on the floor with a handle out of its top, leaning LEFT.

@@ -44,7 +44,11 @@ export interface BlockEvidence {
 export interface RanEvidence {
   ran: {
     what: 'block' | 'event';
-    /** The rule's id, or `world` for `add actor` and `remove actor`. */
+    /**
+     * Whose it is as the engine has it: a rule's id for an event or a
+     * rule's own action, a trait's id for an action on a trait, `world`
+     * for `add actor` and `remove actor`.
+     */
     owner: string;
     id: string;
     /** The kinds it ran on, in order, by role; null is any kind. */

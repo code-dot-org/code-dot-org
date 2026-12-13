@@ -349,6 +349,66 @@ export const STOCK_SPRITES: readonly StockSprite[] = [
     dataUrl: image('key'),
   },
   {
+    id: 'silverKey',
+    name: 'Silver Key',
+    description:
+      'A silver key stood on end, the ring on top. Told from the gold Key by color and by standing.',
+    dataUrl: image('silverKey'),
+  },
+  {
+    id: 'gate',
+    name: 'Gate',
+    description:
+      'An iron portcullis: gray bars from lintel to floor, spiked at the foot, dark between them.',
+    dataUrl: image('gate'),
+  },
+  {
+    id: 'slime',
+    name: 'Slime',
+    description: 'A purple dome of jelly with two eyes, sat on the floor.',
+    dataUrl: image('slime'),
+  },
+  {
+    id: 'beetle',
+    name: 'Beetle',
+    description:
+      'A red beetle seen from the side, walking right: a round spotted shell, a dark head, three legs.',
+    dataUrl: image('beetle'),
+  },
+  {
+    id: 'stonePlate',
+    name: 'Stone Plate',
+    description:
+      'A low slab of gray stone on the floor with a mark cut into it.',
+    dataUrl: image('stonePlate'),
+  },
+  {
+    id: 'forceField',
+    name: 'Force Field',
+    description:
+      'Bands of pale blue light between two dark posts, filling the cell.',
+    dataUrl: image('forceField'),
+  },
+  {
+    id: 'portal',
+    name: 'Portal',
+    description: 'A standing ring of violet stone around a bright swirl.',
+    dataUrl: image('portal'),
+  },
+  {
+    id: 'runePad',
+    name: 'Rune Pad',
+    description:
+      'A low stone base with a glowing orange ring on top and marks cut into its side.',
+    dataUrl: image('runePad'),
+  },
+  {
+    id: 'star',
+    name: 'Star',
+    description: 'A gold five-pointed star with a darker edge.',
+    dataUrl: image('star'),
+  },
+  {
     id: 'lever',
     name: 'Lever',
     description:

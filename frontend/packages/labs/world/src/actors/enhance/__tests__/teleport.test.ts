@@ -281,5 +281,14 @@ describe('the teleport rows, played', () => {
     expect(faintest).toBeLessThan(0.2);
     // …and back, so a traveler does not arrive unseen.
     expect(coin.get(OpacityProperty)).toBeCloseTo(1, 2);
+    // As the There and back quest reads it (`quests/catalogue`).
+    expect(world.runCounts()).toContainEqual(
+      expect.objectContaining({
+        what: 'event',
+        owner: 'Teleport',
+        id: 'sends',
+        kinds: ['actors/teleport-pad', 'actors/coin'],
+      }),
+    );
   });
 });

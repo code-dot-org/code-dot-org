@@ -41,9 +41,12 @@ const fade = (event: 'Sends' | 'Receives', opacity: number) => {
   };
 };
 
+/** A pad's own code: whoever it carries fades out, then in. */
+export const teleportPadCode = () => [fade('Sends', 0), fade('Receives', 1)];
+
 export const teleportPadActor = actorDocument({
   name: 'Teleport Pad',
   traits: ['Teleport#IsATeleportPadTrait'],
   sprite: `${TELEPORT_PAD_SPRITE}.png`,
-  code: [fade('Sends', 0), fade('Receives', 1)],
+  code: teleportPadCode(),
 });

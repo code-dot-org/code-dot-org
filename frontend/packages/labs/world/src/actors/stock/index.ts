@@ -21,14 +21,6 @@ import {GROUND_SPRITE, groundActor} from './ground';
 import {healthBarActor} from './healthBar';
 import {imageActor} from './image';
 import {KEY_SPRITE, keyActor} from './key';
-import {
-  CHEST_SPRITE,
-  chestActor,
-  EMERALD_SPRITE,
-  emeraldActor,
-  RUBY_SPRITE,
-  rubyActor,
-} from './treasure';
 import {labelActor} from './label';
 import {LADDER_SPRITE, ladderActor} from './ladder';
 import {LEVER_SPRITES, PLATE_SPRITE, leverActor, plateActor} from './lever';
@@ -37,6 +29,26 @@ import {panelActor} from './panel';
 import {PLAYER_ANIMATION, playerActor} from './player';
 import {PORTRAIT_SPRITE, portraitActor} from './portrait';
 import {progressBarActor} from './progressBar';
+import {
+  BEETLE_SPRITE,
+  beetleActor,
+  FORCE_FIELD_SPRITE,
+  forceFieldActor,
+  GATE_SPRITE,
+  gateActor,
+  PORTAL_SPRITE,
+  portalActor,
+  RUNE_PAD_SPRITE,
+  runePadActor,
+  SILVER_KEY_SPRITE,
+  silverKeyActor,
+  SLIME_SPRITE,
+  slimeActor,
+  STAR_SPRITE,
+  starActor,
+  STONE_PLATE_SPRITE,
+  stonePlateActor,
+} from './rewards';
 import {scrollViewActor} from './scrollView';
 import {shotActor} from './shot';
 import {sliderActor} from './slider';
@@ -46,6 +58,14 @@ import {TELEPORT_PAD_SPRITE, teleportPadActor} from './teleportPad';
 import {textAreaActor} from './textArea';
 import {textInputActor} from './textInput';
 import {toggleActor} from './toggle';
+import {
+  CHEST_SPRITE,
+  chestActor,
+  EMERALD_SPRITE,
+  emeraldActor,
+  RUBY_SPRITE,
+  rubyActor,
+} from './treasure';
 import {viewportActor} from './viewport';
 
 /** One entry in the library. */
@@ -477,6 +497,95 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     requires: ['Teleport'],
     sprites: [TELEPORT_PAD_SPRITE],
     contents: teleportPadActor,
+  },
+  {
+    id: 'silver-key',
+    for: 'game',
+    name: 'Silver Key',
+    description:
+      'A second key, for a second door. Goes in the bag of whatever collects it, as a Key does.',
+    requires: ['Collection', 'Inventory'],
+    sprites: [SILVER_KEY_SPRITE],
+    contents: silverKeyActor,
+  },
+  {
+    id: 'gate',
+    for: 'game',
+    name: 'Gate',
+    description:
+      'An iron gate. Nothing walks through it until your code takes it away, as with a Door.',
+    requires: ['Solid Bodies'],
+    sprites: [GATE_SPRITE],
+    contents: gateActor,
+  },
+  {
+    id: 'slime',
+    for: 'game',
+    name: 'Slime',
+    description:
+      'Something to stomp on. It does nothing more until you give it more on its card.',
+    requires: ['Collisions'],
+    sprites: [SLIME_SPRITE],
+    contents: slimeActor,
+  },
+  {
+    id: 'beetle',
+    for: 'game',
+    name: 'Beetle',
+    description:
+      'Something else to stomp on. It does nothing more until you give it more on its card.',
+    requires: ['Collisions'],
+    sprites: [BEETLE_SPRITE],
+    contents: beetleActor,
+  },
+  {
+    id: 'stone-plate',
+    for: 'game',
+    name: 'Stone Plate',
+    description:
+      'A switch on the floor, in stone: anything that moves steps on it, and the walls on its channel open or close.',
+    requires: ['Switches'],
+    sprites: [STONE_PLATE_SPRITE],
+    contents: stonePlateActor,
+  },
+  {
+    id: 'force-field',
+    for: 'game',
+    name: 'Force Field',
+    description:
+      'A wall of light that a switch on its channel opens and closes.',
+    requires: ['Switches'],
+    sprites: [FORCE_FIELD_SPRITE],
+    contents: forceFieldActor,
+  },
+  {
+    id: 'portal',
+    for: 'game',
+    name: 'Portal',
+    description:
+      'A teleport pad that stands up. Whatever uses pads goes from one to another on its channel.',
+    requires: ['Teleport'],
+    sprites: [PORTAL_SPRITE],
+    contents: portalActor,
+  },
+  {
+    id: 'rune-pad',
+    for: 'game',
+    name: 'Rune Pad',
+    description:
+      'A teleport pad cut from stone. Whatever uses pads goes from one to another on its channel.',
+    requires: ['Teleport'],
+    sprites: [RUNE_PAD_SPRITE],
+    contents: runePadActor,
+  },
+  {
+    id: 'star',
+    for: 'game',
+    name: 'Star',
+    description: 'A gold star that can be picked up.',
+    requires: ['Collection'],
+    sprites: [STAR_SPRITE],
+    contents: starActor,
   },
 ];
 
