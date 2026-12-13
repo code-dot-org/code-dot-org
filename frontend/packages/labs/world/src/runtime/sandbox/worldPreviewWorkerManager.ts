@@ -208,6 +208,13 @@ export async function start(): Promise<void> {
   // The running game and the baseline snapshot for hot-reload decisions.
   let binding: PhaserBinding | null = null;
   let runningWorld: World | null = null;
+  // The running world, for a browser driving the dev server to read rather
+  // than judge from pixels. Not in a production build.
+  if (import.meta.env.DEV) {
+    (globalThis as {__worldLab?: unknown}).__worldLab = {
+      world: () => runningWorld,
+    };
+  }
   let baseline: WorldSnapshot | null = null;
   // The last load's uploaded textures — reused when rendering thumbnails.
   let lastAssets: Record<string, string> = {};
