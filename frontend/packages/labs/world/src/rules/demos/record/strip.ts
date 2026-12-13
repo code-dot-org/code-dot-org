@@ -95,6 +95,8 @@ export interface Drawing {
   scale: number;
   opacity?: number;
   commands: readonly DrawCommand[];
+  /** The stock pictures by name, for a drawing that draws one (`image`). */
+  images?: Readonly<Record<string, Picture['pixels']>>;
 }
 
 /** What a frame is made of: filled boxes, lettering, pictures and drawings. */
@@ -490,11 +492,47 @@ export function drawStrip(
         continue;
       }
 
-      // `image`, which a stock drawing has never used: a picture inside a
-      // drawing is a sprite the actor could have worn. Say so rather than
-      // record a hole.
+      if (command.op === 'image') {
+        // A stock picture inside the drawing: in its box, fitted or
+        // stretched, or at its own size with no box.
+        const image = drawing.images?.[command.sprite.replace(/\.png$/, '')];
+        if (!image) {
+          throw new Error(
+            `the strip writer has no stock picture "${command.sprite}"`,
+          );
+        }
+        const source = command.cell ?? {
+          x: 0,
+          y: 0,
+          width: image.width,
+          height: image.height,
+        };
+        const boxW = command.width ?? source.width;
+        const boxH = command.height ?? source.height;
+        const fit =
+          command.width !== undefined && !command.stretch
+            ? Math.min(boxW / source.width, boxH / source.height)
+            : undefined;
+        const w = fit === undefined ? boxW : source.width * fit;
+        const h = fit === undefined ? boxH : source.height * fit;
+        const [cx, cy] = at(command.x + boxW / 2, command.y + boxH / 2);
+        draw(
+          {
+            id: drawing.id,
+            x: cx,
+            y: cy,
+            width: Math.max(1, Math.round(w * scale)),
+            height: Math.max(1, Math.round(h * scale)),
+            opacity,
+            pixels: image,
+            source,
+          },
+          offset,
+        );
+        continue;
+      }
       throw new Error(
-        `the strip writer cannot draw a "${command.op}" command yet`,
+        `the strip writer cannot draw a "${(command as {op: string}).op}" command yet`,
       );
     }
   };

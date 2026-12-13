@@ -239,6 +239,7 @@ export function actorDemoFrame(
             scale: Math.abs(state.scaleX) / shrink,
             opacity: state.opacity,
             commands: state.drawing.commands,
+            images,
           };
         }
         if (!state.frame) {
