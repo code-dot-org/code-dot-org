@@ -1,5 +1,9 @@
 # Splitting collision: detection from response
 
+> December 2026: describing a picture to be drawn was removed from the lab
+> (BUILD_FROM_WORDS_PLAN.md, step 5). What this document says of it, of
+> `appearance/generate` and of IMAGE_GENERATION.md no longer holds.
+
 ## Where it stands
 
 `rules/collision.rule` does both jobs in one step. `resolve` walks the solids,

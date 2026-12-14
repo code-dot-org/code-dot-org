@@ -22,25 +22,9 @@
 // open", for the Sprites folder button, which is gone; a picture is opened
 // from the look that shows it now (specs/SHELL_FINISH_PLAN.md).
 //
-// …AND THERE IS A FOURTH WAY TO MORE OF THEM, which is to describe one and
-// have it drawn. A tile like the other three, opening a view of its own: a
-// prompt and a picture big enough to judge do not fit under a palette
-// (`appearance/generate/DescribePicture`). Offered only where something can
-// draw and the caller can write what comes back, so a lab with neither looks
-// like a lab without the feature.
-//
-// AND IT IS THE ONE DOOR THAT HAS TO ASK WHAT IT IS DRAWING. Every other place
-// a picture is described knows from where it was opened — the backdrop shelf
-// wants a backdrop — but this folder holds both kinds of sprite. The
-// platformer's `player.png` is a thing with an outline and its `ground.png` is
-// a surface that has to join up where copies meet, and a stone wall asked for
-// as a thing comes back as a picture OF a wall, sitting on nothing. Nothing
-// here can tell which was meant, so the panel asks
-// (`appearance/generate/imagePrompts`).
-//
-// …AND A FIFTH, which is to build one from word chips: a sentence whose
-// every filling was drawn ahead of time and published (`appearance/fromWords`).
-// It needs nothing to draw, so it is offered wherever a picture can be kept.
+// …AND THERE IS A FOURTH WAY TO MORE OF THEM, which is to build one from
+// word chips: a sentence whose every filling was drawn ahead of time and
+// published (`appearance/fromWords`). Offered wherever a picture can be kept.
 //
 // THE CONFIRM KEEPS IT, whichever question this is answering. Choosing a
 // picture off the palette costs one press, so a drawn one wanting a second —
@@ -62,9 +46,7 @@ import {BuildPicture} from './fromWords/BuildPicture';
 import type {BuiltPicture} from './fromWords/buildPicture';
 import {characterAnimations} from './fromWords/characterAnimations';
 import type {BuildKind} from './fromWords/sentences';
-import {DescribePicture} from './generate/DescribePicture';
-import type {GeneratedPicture, ImageGenerator} from './generate/imageGenerator';
-import type {ImageKind} from './generate/imagePrompts';
+import type {GeneratedPicture} from './generatedPicture';
 import {requestPictureKeep} from './pictureKeep';
 import type {SheetFile} from './sheetFile';
 import {sheetCells, type CellRect} from './sheetFrames';
@@ -110,13 +92,6 @@ export interface SpritePickerDialogProps {
   onNew?: () => void;
   /** Take one off this machine. Absent leaves the tile out. */
   onUpload?: () => void;
-  /**
-   * Where a described picture comes from, if anywhere.
-   *
-   * Absent leaves the tile out rather than offering one that fails
-   * (`appearance/generate/imageGenerator`).
-   */
-  drawing?: ImageGenerator;
   /** Keep a drawn one — write it, and answer with its file name. */
   onKeep?: (picture: GeneratedPicture) => Promise<string | undefined>;
   onCancel: () => void;
@@ -124,15 +99,6 @@ export interface SpritePickerDialogProps {
 
 /** How wide a tile is drawn, in pixels. Tall art is fitted inside it. */
 const TILE = 56;
-
-/**
- * What this folder can be asked for, in the order the question is put.
- *
- * No backdrop among them: a backdrop is a backdrop because it is in
- * `backgrounds/`, and one drawn here would land in `sprites/` and be a sprite
- * (`appearance/backgroundsFolder`).
- */
-const DRAWABLE: readonly ImageKind[] = ['thing', 'surface'];
 
 /** What a sprite can be built as; a place is a backdrop's. */
 const BUILDABLE: readonly BuildKind[] = ['character', 'object', 'block'];
@@ -164,7 +130,6 @@ export const SpritePickerDialog = ({
   onImport,
   onNew,
   onUpload,
-  drawing,
   onKeep: keeper,
   onCancel,
 }: SpritePickerDialogProps) => {
@@ -250,20 +215,11 @@ export const SpritePickerDialog = ({
     }
   }, [tiles]);
 
-  /** Whether the palette has been given over to describing one. */
-  const [describing, setDescribing] = useState(false);
   /** Whether it has been given over to building one from words. */
   const [building, setBuilding] = useState(false);
   const [buildKind, setBuildKind] = useState<BuildKind>('character');
   /** A picture drawn and not yet written, which the confirm writes. */
   const [pending, setPending] = useState<GeneratedPicture | BuiltPicture>();
-  /**
-   * Which of the two this folder holds is being asked for.
-   *
-   * A thing by default, because most sprites are one and every project starts
-   * with more of them than surfaces.
-   */
-  const [kind, setKind] = useState<ImageKind>('thing');
   const [busy, setBusy] = useState(false);
   /**
    * A kept picture's answer, held until the host's project has the file.
@@ -303,7 +259,6 @@ export const SpritePickerDialog = ({
       return undefined;
     }
     setPending(undefined);
-    setDescribing(false);
     setBuilding(false);
     return file;
   };
@@ -378,41 +333,12 @@ export const SpritePickerDialog = ({
                 setBuilding(false);
               }}
             />
-          ) : describing ? (
-            <DescribePicture
-              drawing={drawing}
-              kind={kind}
-              kinds={DRAWABLE}
-              onKind={setKind}
-              placeholder={
-                kind === 'thing' ? 'a purple crab' : 'mossy stone bricks'
-              }
-              onDrew={setPending}
-              onBack={() => {
-                // Back to the palette is a rejection of the drawn one, so the
-                // confirm must not then keep it.
-                setPending(undefined);
-                setDescribing(false);
-              }}
-              onKeep={onKeep}
-              // …and it comes back to the palette selected, where the picture
-              // it just became one of is under the cursor the learner left.
-              onKept={file => {
-                setChosen(file);
-                setPending(undefined);
-                setDescribing(false);
-              }}
-            />
           ) : (
             <>
               <ul ref={palette} className={styles.palette} {...listProps}>
                 {action('import', 'download', 'Import', onImport)}
                 {onNew && action('new', 'plus', 'New', onNew)}
                 {onUpload && action('upload', 'upload', 'Upload', onUpload)}
-                {drawing &&
-                  action('draw', 'wand-magic-sparkles', 'Describe', () =>
-                    setDescribing(true),
-                  )}
                 {action('build', 'puzzle-piece', 'Build', () =>
                   setBuilding(true),
                 )}

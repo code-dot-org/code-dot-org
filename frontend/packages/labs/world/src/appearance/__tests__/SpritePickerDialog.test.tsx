@@ -7,7 +7,6 @@
 import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 
-import type {GeneratedPicture} from '../generate/imageGenerator';
 import type {SheetFile} from '../sheetFile';
 import {SpritePickerDialog} from '../SpritePickerDialog';
 
@@ -16,26 +15,6 @@ const SHEET: SheetFile = {type: 'sheet', cell: {width: 32, height: 32}};
 /** An image of `columns` cells in a row, as far as the palette can tell. */
 const image = (columns: number): HTMLImageElement =>
   ({width: columns * 32, height: 32, src: 'data:,'}) as HTMLImageElement;
-
-/** A generator that answers at once, so the tests are about the flow. */
-const DRAWN: GeneratedPicture[] = [
-  {name: 'crab', dataUrl: 'data:image/png;base64,AAAA', mediaType: 'image/png'},
-];
-const draw = vi.fn(async () => DRAWN);
-const onKeep = vi.fn(async () => 'crab.png');
-
-/** The palette with the fourth way in behind its tile. */
-const canDraw = () => ({drawing: {kind: 'fixture' as const, draw}, onKeep});
-
-/** Open the panel, ask for a picture, and wait for one. */
-const drawOne = async () => {
-  fireEvent.click(screen.getByRole('button', {name: 'Describe'}));
-  fireEvent.change(screen.getByLabelText('Describe a picture'), {
-    target: {value: 'a purple crab'},
-  });
-  fireEvent.click(screen.getByRole('button', {name: /^Draw$/}));
-  await screen.findByRole('button', {name: 'Keep this one'});
-};
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -212,129 +191,7 @@ describe('SpritePickerDialog', () => {
   });
 });
 
-describe('describing a picture', () => {
-  it('is a tile like the other three, and takes the whole palette', () => {
-    open(canDraw());
-    expect(screen.queryByLabelText('Describe a picture')).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', {name: 'Describe'}));
-    expect(screen.getByLabelText('Describe a picture')).toBeTruthy();
-    expect(screen.queryByRole('button', {name: 'player.png'})).toBeNull();
-  });
-
-  it('gives the palette back', () => {
-    open(canDraw());
-    fireEvent.click(screen.getByRole('button', {name: 'Describe'}));
-
-    fireEvent.click(screen.getByRole('button', {name: /Choose a picture/}));
-    expect(screen.getByRole('button', {name: 'player.png'})).toBeTruthy();
-  });
-
-  it('is not offered where nothing can draw, or nothing may be written', () => {
-    open();
-    expect(screen.queryByRole('button', {name: 'Describe'})).toBeNull();
-
-    open({onKeep});
-    expect(screen.queryByRole('button', {name: 'Describe'})).toBeNull();
-  });
-
-  it('asks for no shape, which a picture in a folder has no answer to', () => {
-    // How many tiles an ACTOR fills is a question the Actor Creator asks about
-    // the actor, not one the palette can ask about a file
-    // (`actors/create/ActorCreator`).
-    open(canDraw());
-    fireEvent.click(screen.getByRole('button', {name: 'Describe'}));
-
-    expect(screen.queryByLabelText('How many tiles it fills')).toBeNull();
-  });
-
-  it('asks what it is, which this folder cannot tell from the door', async () => {
-    // `player.png` and `ground.png` are both sprites. A stone wall asked for
-    // as a thing comes back as a picture OF a wall, sitting on nothing.
-    open(canDraw());
-    fireEvent.click(screen.getByRole('button', {name: 'Describe'}));
-
-    expect(screen.getByLabelText('What it is')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', {name: /A surface/}));
-    fireEvent.click(screen.getByRole('button', {name: 'Every way'}));
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'mossy stone bricks'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: /^Draw$/}));
-
-    await vi.waitFor(() => expect(draw).toHaveBeenCalled());
-    const asked = draw.mock.calls.at(-1) as unknown as [
-      {kind?: string; surface?: object},
-    ];
-    expect(asked[0]).toMatchObject({
-      kind: 'surface',
-      surface: {ways: 'both', through: false},
-    });
-  });
-
-  it('starts on a thing, which most sprites are', () => {
-    open(canDraw());
-    fireEvent.click(screen.getByRole('button', {name: 'Describe'}));
-
-    expect(screen.getByRole('button', {name: /A thing/})).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-  });
-
-  it('keeps what is drawn, and uses it, when the confirm is the answer', async () => {
-    // The confirm names a drawing rather than closing. The one that lands is
-    // the answer.
-    const onPick = vi.fn();
-    const {rerender} = open({...canDraw(), onPick});
-    await drawOne();
-
-    fireEvent.click(screen.getByRole('button', {name: 'Use this picture'}));
-
-    await vi.waitFor(() => expect(onKeep).toHaveBeenCalledWith(DRAWN[0]));
-    // Held until the host's project has the file, or the host's next write,
-    // made from the project before the keep, would put it back without it.
-    expect(onPick).not.toHaveBeenCalled();
-    rerender(
-      <SpritePickerDialog
-        sprites={['player.png', 'coinSpin.png', 'crab.png']}
-        images={{'player.png': image(1), 'coinSpin.png': image(6)}}
-        sheets={{'coinSpin.png': SHEET}}
-        onPick={onPick}
-        onImport={vi.fn()}
-        onCancel={vi.fn()}
-        {...canDraw()}
-      />,
-    );
-    await vi.waitFor(() =>
-      expect(onPick).toHaveBeenCalledWith({sprite: 'crab.png'}),
-    );
-  });
-
-  it('lets a drawn picture answer where nothing is selected', () => {
-    // Nothing pressed and nothing drawn is nothing to confirm; a drawn one is
-    // an answer before it is a file.
-    open(canDraw());
-    expect(
-      screen.getByRole('button', {name: 'Use this picture'}),
-    ).toBeDisabled();
-  });
-
-  it('stays up when the write refused, rather than acting without it', async () => {
-    onKeep.mockResolvedValueOnce(undefined as never);
-    const onCancel = vi.fn();
-    const onPick = vi.fn();
-    open({...canDraw(), onPick, onCancel});
-    await drawOne();
-
-    fireEvent.click(screen.getByRole('button', {name: 'Use this picture'}));
-
-    await vi.waitFor(() => expect(onKeep).toHaveBeenCalled());
-    expect(onPick).not.toHaveBeenCalled();
-    expect(onCancel).not.toHaveBeenCalled();
-    expect(screen.getByLabelText('Describe a picture')).toBeTruthy();
-  });
-
+describe('building a picture from words', () => {
   it('offers to build one from words, wherever it can be kept', () => {
     open();
     fireEvent.click(screen.getByRole('button', {name: 'Build'}));
@@ -343,15 +200,15 @@ describe('describing a picture', () => {
     expect(screen.getByRole('button', {name: 'Build'})).toBeTruthy();
   });
 
-  it('does not keep one the learner walked away from', async () => {
-    const onCancel = vi.fn();
-    open({...canDraw(), onCancel});
-    await drawOne();
+  it('has nothing to confirm until a picture is pressed or built', () => {
+    open();
+    expect(
+      screen.getByRole('button', {name: 'Use this picture'}),
+    ).toBeDisabled();
+  });
 
-    fireEvent.click(screen.getByRole('button', {name: /Choose a picture/}));
-    fireEvent.click(screen.getByRole('button', {name: 'Cancel'}));
-
-    expect(onKeep).not.toHaveBeenCalled();
-    expect(onCancel).toHaveBeenCalled();
+  it('offers no way to describe one to be drawn', () => {
+    open({onKeep: vi.fn()});
+    expect(screen.queryByRole('button', {name: 'Describe'})).toBeNull();
   });
 });

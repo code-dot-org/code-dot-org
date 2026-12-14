@@ -1,5 +1,9 @@
 # How big an actor is
 
+> December 2026: describing a picture to be drawn was removed from the lab
+> (BUILD_FROM_WORDS_PLAN.md, step 5). What this document says of it, of
+> `appearance/generate` and of IMAGE_GENERATION.md no longer holds.
+
 A picture's pixels decide how big the actor wearing it is, which stops being
 reasonable the moment a picture is not 32 pixels. Not built; this is what to
 change, what it breaks, and what to leave alone.

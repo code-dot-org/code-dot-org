@@ -76,7 +76,7 @@ Each copied file says what it came from.
      character, the prompt every later frame shared and each pose; that the
      lab took away the flat colour and shrank the picture; and one of Quest
      Builder's tips about image-making AI.
-   - A Build tile in the picture picker, beside Describe, offered wherever a
+   - A Build tile in the picture picker, offered wherever a
      picture can be kept. A picker with no keep of its own asks the file
      host's through a seam (`appearance/pictureKeep`), so a starter level's
      Change picture and a block's picture field have it.
@@ -115,8 +115,27 @@ animation` block can, by name. Choosing by motion, as Quest Builder's
      engine does, would be a rule.
    - OPEN: the Actor Creator's grid draws a kept character as its whole
      strip, five small frames in one tile.
-4. **Place, for backdrops.** OPEN, asked for by the user as the step after
-   these.
+4. **Place, for backdrops.** BUILT, December 2026.
+   - `files/BuildPictureDialog`: the builder in a dialog of its own, for a
+     door with no grid of pictures to put it under. Asked for a background
+     it offers Place alone; asked for an actor's picture it offers
+     Character, Object and Block. Keep this one writes the file and tells
+     the door its name.
+   - Reached by the file act `build`: Build from words… in the simple lab's
+     background chooser, Build a background from words… in the full lab's
+     Background field, and Build a picture from words… on the Actor
+     Editor's look.
+   - The background chooser steps aside while the builder is open, and
+     comes back if the builder is left with nothing kept.
+   - Tried in a browser: a forest, built from the simple lab's chooser,
+     kept, drawn behind the scene, and listed first in the chooser.
+5. **Describing a picture is gone.** REMOVED, December 2026, at the user's
+   word: the lab draws no picture to order. Removed with it: the Describe
+   tile, the Actor Creator's describe step and its tiles-across-and-up
+   question, the file act `draw`, `appearance/generate`, the dev server's
+   image proxy, and the specs IMAGE_GENERATION.md and
+   AI_IMAGE_GENERATION.md. Every picture a learner makes from words is one
+   drawn ahead of time and published.
 
 ## As Quest Builder lays it out
 

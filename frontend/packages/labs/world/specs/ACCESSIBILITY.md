@@ -1156,3 +1156,11 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   file**, which is whatever the upload was called.
 - **Gap: nothing says a stock background is being fetched** beyond the
   Choose button reading "Adding…".
+
+## Building a background from words (2026-12-14)
+
+- **The builder is the one the picture picker already uses**, in a dialog
+  of its own; its gaps are the ones recorded for it above.
+- **Gap: the background chooser closes while the builder is open and opens
+  again if nothing is kept**, and focus is not sent back to the Build from
+  words button.

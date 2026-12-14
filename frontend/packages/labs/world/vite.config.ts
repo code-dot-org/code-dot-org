@@ -9,7 +9,6 @@ import {libInjectCss} from 'vite-plugin-lib-inject-css';
 import {tutorKeyProxy} from '@code-dot-org/aitutor/dev';
 
 import {bundleEngine} from './scripts/bundleEngine.mjs';
-import {imageKeyProxy} from './src/appearance/generate/dev/imageProxy';
 import {iconProxy} from './src/dev/iconProxy';
 
 /**
@@ -96,13 +95,6 @@ export default defineConfig(({command, mode}) => {
       // the isDemo branch on purpose — that one is the BUILT demo, and this
       // plugin is `apply: 'serve'`, so it is already inert in every build.
       tutorKeyProxy(),
-      // …and the same arrangement for drawing a picture to order: with
-      // OPENAI_API_KEY set it serves `/__images/draw` from this dev server's
-      // node process. `apply: 'serve'` for the same reason, and its status
-      // route answers either way — a dev server with no key is a different
-      // situation from no dev server, and the wizard tells them apart
-      // (specs/IMAGE_GENERATION.md).
-      imageKeyProxy(),
       // The design system's icons, same-origin, for a dev server opened by
       // its LAN address, whose webfonts the CDN refuses (src/dev/iconProxy.ts).
       iconProxy(),

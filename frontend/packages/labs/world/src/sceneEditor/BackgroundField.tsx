@@ -195,7 +195,7 @@ export const BackgroundField = ({
                 importThen(
                   () =>
                     requestFileAct({
-                      act: 'draw',
+                      act: 'build',
                       folder: BACKGROUNDS_FOLDER,
                       answer: 'name',
                     }),
@@ -203,7 +203,7 @@ export const BackgroundField = ({
                 ),
               )}
             >
-              <ListItemText>Draw a background with AI…</ListItemText>
+              <ListItemText>Build a background from words…</ListItemText>
             </MenuItem>
             {chosen && (
               <MenuItem

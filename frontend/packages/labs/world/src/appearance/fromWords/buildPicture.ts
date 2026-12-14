@@ -5,7 +5,7 @@
 //
 // Kept at its art size, 32 pixels or so, the size of the lab's stock sprites:
 // the model draws a thousand pixels square to say thirty-two, and a project
-// carries its pictures inside itself (`generate/shrinkPicture`).
+// carries its pictures inside itself.
 //
 // The pixel work is on rasters, here and testable; a canvas only decodes the
 // bytes and encodes the answer.
@@ -18,7 +18,7 @@ import {
   rasterFromCanvas,
 } from '../../imageEditor/pixelArt';
 import type {Raster} from '../../imageEditor/tools';
-import type {GeneratedPicture} from '../generate/imageGenerator';
+import type {GeneratedPicture} from '../generatedPicture';
 
 import {
   CHARACTER_FRAMES,

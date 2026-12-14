@@ -158,7 +158,7 @@ folder). Then, by kind:
 
 - **Pictures and animations**, from the Actor Editor: beside the look,
   "Edit" opens the picture or animation in its editor, as a trail step;
-  the look's picker gains New, Upload, Draw with AI, Rename and Delete.
+  the look's picker gains New, Upload, Build from words, Rename and Delete.
 - **Backgrounds**, from the Background field: Edit, and the same picker
   acts.
 - **Effects**, from the Actor Editor's Effects tab: Edit opens the effect
@@ -182,7 +182,7 @@ BUILT, door by door; each line below is a commit.
 - **Pictures and animations.** Under the Actor Editor's "Looks like",
   Edit picture (or Edit animation) opens the file it looks like, a step
   on the trail ("Player › Game"), and a Pictures menu has New picture,
-  New animation, Upload a picture, Draw a picture with AI, and Rename and
+  New animation, Upload a picture, Build a picture from words, and Rename and
   Delete of the one it looks like. A picture or animation made or drawn
   there is what the actor then looks like. Two acts were added for it:
   `make` may leave the new file closed (`open: false`), and `draw` asks
@@ -195,8 +195,8 @@ BUILT, door by door; each line below is a commit.
   the image editor as "Player › Crab", and the Player looked like it.
 - **Backgrounds.** The Background field — in a layer's inspector, the
   scene's, and the world's — has Edit background, which opens the chosen
-  one, and a Backgrounds menu: New background, Upload a background, Draw
-  a background with AI, and Rename and Delete of the chosen one. A new or
+  one, and a Backgrounds menu: New background, Upload a background, Build
+  a background from words, and Rename and Delete of the chosen one. A new or
   drawn one is the one shown. For it the acts take a file by its path as
   well as its id (the field holds file names, not a project), and `make`
   and `draw` can answer the new file's name; `open` now opens on the file
@@ -303,7 +303,7 @@ with a test that fails without it.
   like it; the ledger has this.
 - **Focus after a door opens a file** stays on the page, and nothing is
   said (ACCESSIBILITY.md).
-- **Not driven in the browser:** Draw with AI, any upload (both need what
+- **Not driven in the browser:** Build from words, any upload (both need what
   the demo has not got: a drawing service, a file chosen by hand), and
   Clone for pictures, backgrounds and effects. Each is covered by tests of
   how it is wired.

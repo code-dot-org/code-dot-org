@@ -58,6 +58,8 @@ const Chooser = ({
   const [chosen, setChosen] = useState(current);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string>();
+  // The builder's dialog opens under this one, so this one steps aside for it.
+  const [away, setAway] = useState(false);
   const importThen = useAfterImport(backgrounds, file => {
     onChoose(file);
     onClose();
@@ -104,6 +106,9 @@ const Chooser = ({
     );
   };
 
+  if (away) {
+    return null;
+  }
   return (
     <Dialog
       role="dialog"
@@ -143,19 +148,25 @@ const Chooser = ({
                   iconStyle="solid"
                 />
               }
-              onClick={() =>
+              onClick={() => {
+                setAway(true);
                 importThen(
                   () =>
                     requestFileAct({
-                      act: 'draw',
+                      act: 'build',
                       folder: BACKGROUNDS_FOLDER,
                       answer: 'name',
+                    }).then(kept => {
+                      if (!kept) {
+                        setAway(false);
+                      }
+                      return kept;
                     }),
                   undefined,
-                )
-              }
+                );
+              }}
             >
-              Draw with AI…
+              Build from words…
             </Button>
           </div>
           <ul className={shelf.shelf}>

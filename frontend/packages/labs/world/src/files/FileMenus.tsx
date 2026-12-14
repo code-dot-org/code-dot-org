@@ -53,17 +53,13 @@ import {isUnder, type PaletteTab} from '../actors/actorPurpose';
 import {purposeOf} from '../actors/actorPurpose';
 import {setActorCreateHandler} from '../actors/create/actorCreate';
 import {ActorCreator, type ActorDraft} from '../actors/create/ActorCreator';
-import {lookOf, withLook, withScale} from '../actors/create/actorLook';
+import {lookOf, withLook} from '../actors/create/actorLook';
 import {newActorFile} from '../actors/create/newActor';
 import {importStockActor} from '../actors/importStockActor';
 import {STOCK_ACTORS, stockActorById} from '../actors/stock';
 import {stockActorPicture} from '../actors/stock/picture';
 import {offersActor, useAppBuilder} from '../appBuilder';
-import {chooseImageGenerator} from '../appearance/generate/chooseImageGenerator';
-import type {
-  GeneratedPicture,
-  ImageGenerator,
-} from '../appearance/generate/imageGenerator';
+import type {GeneratedPicture} from '../appearance/generatedPicture';
 import {importStockAnimation} from '../appearance/importStock';
 import {setPictureKeepHandler} from '../appearance/pictureKeep';
 import {setImageSheet} from '../appearance/sheetFile';
@@ -76,7 +72,7 @@ import {authoredName} from '../blockly/projectModules';
 import {folderIn, withRandomIds} from '../projectWrite';
 import {useQuestHoldsActor} from '../quests/questsContext';
 import {resolveRuleContents} from '../rules/ruleReference';
-import {refFor,modulePathOf} from '../runtime/fileIds';
+import {refFor, modulePathOf} from '../runtime/fileIds';
 import {
   fileIdAt,
   filePath,
@@ -91,7 +87,7 @@ import {layerName} from '../sceneEditor/sceneModel';
 import {projectWorldLayers} from '../sceneEditor/worldLayers';
 
 import {actorUses, withoutPlacementsOf} from './actorUses';
-import {DrawPictureDialog} from './DrawPictureDialog';
+import {BuildPictureDialog} from './BuildPictureDialog';
 import {setFileActHandler, type FileRef, type MadeAnswer} from './fileActs';
 import styles from './fileMenus.module.css';
 import {
@@ -145,7 +141,7 @@ export const FileMenus = () => {
    * A picture being drawn from words for a door (`fileActs`, `draw`): which
    * folder it lands in, and how to answer the door.
    */
-  const [describingFor, setDescribingFor] = useState<{
+  const [buildingFor, setBuildingFor] = useState<{
     folder: string;
     settle: (kept: Made | undefined) => void;
   }>();
@@ -433,9 +429,7 @@ export const FileMenus = () => {
    */
   const dressed = useCallback(
     (source: MultiFileSource, fileName: string, draft: ActorDraft) => {
-      const shaped =
-        draft.shape && (draft.shape.x !== 1 || draft.shape.y !== 1);
-      if (!draft.look && !shaped) {
+      if (!draft.look) {
         return source;
       }
       const id = fileIdAt(source, `${ACTORS_FOLDER}/${fileName}`);
@@ -456,14 +450,6 @@ export const FileMenus = () => {
       const withPictures = stock
         ? importStockAnimation(source, stock).source
         : source;
-      if (draft.shape) {
-        // How many tiles it fills, as a row of its own. One tile writes
-        // nothing, which is every actor that never touched the widget — and
-        // what the picture MEASURES decides the numbers, since scaling by
-        // (x, y) lands on that box only for a square one
-        // (`create/actorLook.withScale`).
-        contents = withScale(contents, draft.shape, draft.drawn);
-      }
       return {
         ...withPictures,
         files: {...withPictures.files, [id as string]: {...file, contents}},
@@ -810,10 +796,10 @@ export const FileMenus = () => {
             )
           : undefined;
       }
-      if (request.act === 'draw') {
+      if (request.act === 'build') {
         await thenAsk();
         const kept = await new Promise<Made | undefined>(settle =>
-          setDescribingFor({folder: request.folder, settle}),
+          setBuildingFor({folder: request.folder, settle}),
         );
         return answer(kept, request.answer);
       }
@@ -1061,33 +1047,6 @@ export const FileMenus = () => {
   );
 
   /**
-   * Where a described picture comes from, if anywhere.
-   *
-   * ASKED ONCE, AND BEFORE THE DOOR IS OFFERED. Which of the transports this
-   * is — a dev proxy really drawing, the fixture, or nothing at all — depends
-   * on what is answering on this origin, and a door that offered to draw and
-   * then failed would read as a broken lab
-   * (`appearance/generate/chooseImageGenerator`).
-   *
-   * Undefined until the question comes back, which is a few milliseconds in
-   * the harness and for ever anywhere else. The wizard simply does not offer
-   * the door while it is undefined, which is the same thing it does when the
-   * answer is that nothing can draw.
-   */
-  const [drawing, setDrawing] = useState<ImageGenerator>();
-  useEffect(() => {
-    let gone = false;
-    void chooseImageGenerator().then(chosen => {
-      if (!gone) {
-        setDrawing(chosen.generator);
-      }
-    });
-    return () => {
-      gone = true;
-    };
-  }, []);
-
-  /**
    * Keep a drawn picture: upload the bytes, and say what it is called.
    *
    * THE BYTES GO TO THE ASSETS BACKEND and the project keeps only the URL it
@@ -1205,7 +1164,6 @@ export const FileMenus = () => {
           sprites={spriteNames}
           images={decoded}
           animations={pickableAnimations}
-          drawing={drawing}
           onKeep={picture => keepPicture(picture, SPRITES_FOLDER)}
           nameProblem={value =>
             nameProblem(
@@ -1229,13 +1187,12 @@ export const FileMenus = () => {
           }}
         />
       )}
-      {describingFor && (
-        <DrawPictureDialog
-          drawing={drawing}
-          background={describingFor.folder === BACKGROUNDS_FOLDER}
-          onKeep={picture => keepPicture(picture, describingFor.folder)}
+      {buildingFor && (
+        <BuildPictureDialog
+          background={buildingFor.folder === BACKGROUNDS_FOLDER}
+          onKeep={picture => keepPicture(picture, buildingFor.folder)}
           onDone={fileName => {
-            const folderId = folderIds.get(describingFor.folder);
+            const folderId = folderIds.get(buildingFor.folder);
             // By its name in its folder, as it is now: the keep has written
             // it, and this render's project may not have it yet.
             const kept = fileName
@@ -1245,8 +1202,8 @@ export const FileMenus = () => {
                     (folderId === undefined || file.folderId === folderId),
                 )
               : undefined;
-            describingFor.settle(kept && {id: kept.id, name: kept.name});
-            setDescribingFor(undefined);
+            buildingFor.settle(kept && {id: kept.id, name: kept.name});
+            setBuildingFor(undefined);
           }}
         />
       )}

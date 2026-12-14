@@ -1,5 +1,9 @@
 # The Actor Creator
 
+> December 2026: describing a picture to be drawn was removed from the lab
+> (BUILD_FROM_WORDS_PLAN.md, step 5). What this document says of it, of
+> `appearance/generate` and of IMAGE_GENERATION.md no longer holds.
+
 A wizard that makes an actor, rather than a file with an actor's name on it.
 Not built; this is what it would be, what it composes, and what it needs that
 does not exist yet.

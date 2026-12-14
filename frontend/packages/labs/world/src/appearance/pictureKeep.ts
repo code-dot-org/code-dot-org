@@ -8,7 +8,7 @@
 
 import {importSeam} from '../blockly/libraryImport';
 
-import type {GeneratedPicture} from './generate/imageGenerator';
+import type {GeneratedPicture} from './generatedPicture';
 
 const seam = importSeam<[picture: GeneratedPicture]>();
 

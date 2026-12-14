@@ -679,7 +679,7 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      (`StarterBackgroundButton`): a grid of Color, then the pictures the
      learner uploaded or drew, then every stock background, as though the
      project held them all. A stock one is put in the project the first
-     time it is chosen. Above the grid, Upload… and Draw with AI… make a
+     time it is chosen. Above the grid, Upload… and Build from words… make a
      background of the learner's own. With Color, a swatch beside the
      button opens the picker, with no hex to type; with a picture, Fit
      (Stretch, Tile) takes its place. It writes what the scene's inspector

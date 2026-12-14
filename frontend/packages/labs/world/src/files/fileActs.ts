@@ -39,10 +39,10 @@ export type FileAct =
       answer?: MadeAnswer;
     }
   /**
-   * A picture drawn from words, into `sprites` or `backgrounds`; answers
-   * the kept file's id, or nothing.
+   * A picture built from word chips, into `sprites` or `backgrounds`;
+   * answers the kept file's id, or nothing.
    */
-  | {act: 'draw'; folder: string; answer?: MadeAnswer}
+  | {act: 'build'; folder: string; answer?: MadeAnswer}
   /** One of the learner's own files, into a folder that takes them. */
   | {act: 'upload'; folder: string}
   /**

@@ -8,10 +8,7 @@
 import {fireEvent, render, screen} from '@testing-library/react';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 
-import type {
-  GeneratedPicture,
-  ImageGenerator,
-} from '../../../appearance/generate/imageGenerator';
+import type {GeneratedPicture} from '../../../appearance/generatedPicture';
 import {stockAnimation} from '../../../appearance/stock';
 import {actorDocument} from '../../actorDocument';
 import {groupsFor} from '../../enhance/enhancements';
@@ -55,13 +52,6 @@ const build = vi.fn((draft: {name: string}) => ({
   path: 'actors/chaser',
 }));
 
-/** A generator that answers at once, so the tests are about the flow. */
-const DRAWN: GeneratedPicture[] = [
-  {name: 'crab', dataUrl: 'data:image/png;base64,AAAA', mediaType: 'image/png'},
-  {name: 'star', dataUrl: 'data:image/png;base64,BBBB', mediaType: 'image/png'},
-];
-const draw = vi.fn(async () => DRAWN);
-const drawing: ImageGenerator = {kind: 'fixture', draw};
 const onKeep = vi.fn(
   async (picture: GeneratedPicture) => `${picture.name}.png`,
 );
@@ -78,7 +68,6 @@ const show = (props: Partial<React.ComponentProps<typeof ActorCreator>> = {}) =>
       images={{}}
       animations={ANIMATIONS}
       build={build}
-      drawing={drawing}
       onKeep={onKeep}
       onCreate={onCreate}
       onCancel={onCancel}
@@ -179,8 +168,6 @@ describe('the three doors', () => {
       name: 'Crawler',
       // …and nothing about its look, which it already has.
       look: undefined,
-      // One tile, which every actor is and which writes no row.
-      shape: {x: 1, y: 1},
     });
     expect(onCreate).toHaveBeenCalled();
   });
@@ -635,26 +622,6 @@ describe('the way out', () => {
     );
   });
 
-  it('keeps a drawn picture on the way out', async () => {
-    show();
-    pastOrigin('Create my own');
-    fireEvent.click(screen.getByText(/Or describe one to be drawn/));
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'a crab'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-    await screen.findByRole('img');
-
-    fireEvent.click(out());
-
-    await vi.waitFor(() => expect(onKeep).toHaveBeenCalledWith(DRAWN[0]));
-    await vi.waitFor(() =>
-      expect(build).toHaveBeenCalledWith(
-        expect.objectContaining({look: {kind: 'sprite', value: 'crab.png'}}),
-      ),
-    );
-  });
-
   it('stays put when the actor could not be made', async () => {
     // The caller's complaint is on screen by then, and a wizard that vanished
     // would take the answers with it — the same reasoning `Create` has.
@@ -667,272 +634,5 @@ describe('the way out', () => {
 
     await vi.waitFor(() => expect(onCreate).toHaveBeenCalled());
     expect(onCancel).not.toHaveBeenCalled();
-  });
-});
-
-describe('describing a picture', () => {
-  /** Step two, with the drawing panel open. */
-  const atThePictures = () => {
-    show();
-    pastOrigin('Create my own');
-    fireEvent.click(screen.getByText(/Or describe one to be drawn/));
-  };
-
-  it('is a door under the pictures the project has', () => {
-    // Another way of answering the same question, and the likelier answer is
-    // still one of the pictures already there — so it is a press away rather
-    // than in the way.
-    show();
-    pastOrigin('Create my own');
-    expect(screen.queryByLabelText('Describe a picture')).toBeNull();
-
-    fireEvent.click(screen.getByText(/Or describe one to be drawn/));
-    expect(screen.getByLabelText('Describe a picture')).toBeTruthy();
-    expect(screen.getByRole('button', {name: 'Draw'})).toBeDisabled();
-  });
-
-  it('takes the whole view, and gives it back', () => {
-    // A prompt, a shape and a picture big enough to judge do not fit under the
-    // grid; the grid is a press away in both directions.
-    atThePictures();
-    expect(screen.queryByRole('button', {name: 'coin.png'})).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', {name: /Choose a picture/}));
-    expect(screen.getByRole('button', {name: 'coin.png'})).toBeTruthy();
-  });
-
-  it('asks how many tiles it fills', () => {
-    atThePictures();
-
-    expect(screen.getByLabelText('How many tiles it fills')).toBeTruthy();
-  });
-
-  it('is not offered at all when nothing can draw', () => {
-    // A lab with nothing behind the door should look like a lab without the
-    // feature, rather than one whose button fails.
-    show({drawing: undefined});
-    pastOrigin('Create my own');
-
-    expect(screen.queryByText(/Or describe one to be drawn/)).toBeNull();
-  });
-
-  it('asks with the learner’s own words', async () => {
-    atThePictures();
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: '  a purple crab  '},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-
-    await vi.waitFor(() => expect(draw).toHaveBeenCalled());
-    const asked = draw.mock.calls.at(-1) as unknown as [{prompt: string}];
-    expect(asked[0].prompt).toBe('a purple crab');
-  });
-
-  it('shows what came back, big enough to judge', async () => {
-    atThePictures();
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'a crab'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-
-    expect(await screen.findByRole('img')).toBeTruthy();
-    expect(screen.getByRole('button', {name: 'Keep this one'})).toBeTruthy();
-  });
-
-  it('keeps the words, so asking again is an edit', async () => {
-    // The commonest second action is a small change to the prompt rather than
-    // a fresh thought.
-    atThePictures();
-    const field = screen.getByLabelText('Describe a picture');
-    fireEvent.change(field, {target: {value: 'a crab'}});
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-
-    await screen.findByRole('button', {name: 'Keep this one'});
-    expect((field as HTMLTextAreaElement).value).toBe('a crab');
-  });
-
-  it('writes the one that was pressed, and makes it the actor’s picture', async () => {
-    atThePictures();
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'a crab'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-    fireEvent.click(await screen.findByRole('button', {name: 'Keep this one'}));
-
-    await vi.waitFor(() => expect(onKeep).toHaveBeenCalledWith(DRAWN[0]));
-    // …and the panel gives the view back, with the kept picture chosen among
-    // the project's own — it is one of those now.
-    await vi.waitFor(() =>
-      expect(screen.getByRole('button', {name: 'coin.png'})).toBeTruthy(),
-    );
-    toTheEnd();
-    expect(build).toHaveBeenCalledWith(
-      expect.objectContaining({look: {kind: 'sprite', value: 'crab.png'}}),
-    );
-  });
-
-  it('says so when the drawing failed, rather than showing nothing', async () => {
-    // The fixture cannot fail, so this was dead until the dev proxy could: a
-    // service that refuses a key leaves a learner pressing a button that
-    // appears to do nothing, and "nothing happened" is the one answer a door
-    // must never give.
-    draw.mockRejectedValueOnce(
-      new Error('The drawing service refused the key.') as never,
-    );
-    atThePictures();
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'a crab'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-
-    expect(
-      await screen.findByText('The drawing service refused the key.'),
-    ).toBeTruthy();
-    // …and the button comes back, so asking again is one press.
-    expect(screen.getByRole('button', {name: 'Draw'})).not.toBeDisabled();
-  });
-
-  it('clears the complaint when the next ask works', async () => {
-    draw.mockRejectedValueOnce(new Error('Busy.') as never);
-    atThePictures();
-    const field = screen.getByLabelText('Describe a picture');
-    fireEvent.change(field, {target: {value: 'a crab'}});
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-    await screen.findByText('Busy.');
-
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-
-    await screen.findByRole('button', {name: 'Keep this one'});
-    expect(screen.queryByText('Busy.')).toBeNull();
-  });
-
-  it('keeps nothing when the write refused', async () => {
-    onKeep.mockResolvedValueOnce(undefined as never);
-    atThePictures();
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'a crab'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-    fireEvent.click(await screen.findByRole('button', {name: 'Keep this one'}));
-
-    await vi.waitFor(() => expect(onKeep).toHaveBeenCalled());
-    // Still there to try again, rather than silently gone.
-    expect(screen.getByRole('button', {name: 'Keep this one'})).toBeTruthy();
-  });
-
-  it('keeps what is drawn when the learner presses on', async () => {
-    // THE REPORTED SURPRISE: a picture made, looked at, and not on the actor,
-    // because the press that kept it sat beside the press a learner was going
-    // to make anyway. Choosing one from the grid costs one press; so does
-    // this, and `Next` is what says "that one".
-    atThePictures();
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'a crab'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-    await screen.findByRole('img');
-
-    fireEvent.click(onward());
-
-    await vi.waitFor(() => expect(onKeep).toHaveBeenCalledWith(DRAWN[0]));
-    await vi.waitFor(() =>
-      expect(build).toHaveBeenCalledWith(
-        expect.objectContaining({look: {kind: 'sprite', value: 'crab.png'}}),
-      ),
-    );
-  });
-
-  it('stays put when the write refused, rather than walking on without it', async () => {
-    onKeep.mockResolvedValueOnce(undefined as never);
-    atThePictures();
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'a crab'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-    await screen.findByRole('img');
-
-    fireEvent.click(onward());
-
-    await vi.waitFor(() => expect(onKeep).toHaveBeenCalled());
-    // Walking on would be the same surprise wearing a different hat: an actor
-    // built without the picture the learner had just been looking at.
-    expect(build).not.toHaveBeenCalled();
-    expect(screen.getByLabelText('Describe a picture')).toBeTruthy();
-  });
-
-  it('does not keep one the learner walked away from', async () => {
-    // Going back to the grid is a rejection of the drawn one, so pressing on
-    // from there must write nothing.
-    atThePictures();
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'a crab'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-    await screen.findByRole('img');
-
-    fireEvent.click(screen.getByRole('button', {name: /Choose a picture/}));
-    fireEvent.click(onward());
-
-    expect(onKeep).not.toHaveBeenCalled();
-  });
-
-  it('asks what sort of picture it is, which the door cannot tell', async () => {
-    // THE REPORTED BUG. The door hard-coded a centred subject, so a learner
-    // asking for tileable ground got "draw only the subject, centred … no
-    // ground" wrapped round their words. An actor is as often terrain as it is
-    // a character — the platformer's ground is an actor.
-    atThePictures();
-    expect(screen.getByLabelText('What it is')).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('button', {name: /A surface/}));
-    fireEvent.click(screen.getByRole('button', {name: 'Side to side'}));
-    fireEvent.click(screen.getByRole('button', {name: 'Partly see-through'}));
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'a mossy platform with vines under it'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-
-    await vi.waitFor(() => expect(draw).toHaveBeenCalled());
-    const asked = draw.mock.calls.at(-1) as unknown as [
-      {kind?: string; surface?: object},
-    ];
-    expect(asked[0]).toMatchObject({
-      kind: 'surface',
-      surface: {ways: 'across', through: true},
-    });
-  });
-
-  it('keeps the size question for a surface that repeats', async () => {
-    // A platform three tiles wide and two high, joining side to side, is one
-    // actor whose picture is the whole platform — and `set scale` stretches a
-    // sprite rather than repeating it, so the shape has to reach the provider.
-    atThePictures();
-    fireEvent.click(screen.getByRole('button', {name: /A surface/}));
-    expect(screen.getByLabelText('How many tiles it fills')).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('button', {name: '3 across, 2 up'}));
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'earth with grass on top'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-
-    await vi.waitFor(() => expect(draw).toHaveBeenCalled());
-    const asked = draw.mock.calls.at(-1) as unknown as [
-      {shape?: object; kind?: string},
-    ];
-    expect(asked[0]).toMatchObject({kind: 'surface', shape: {x: 3, y: 2}});
-  });
-
-  it('writes the shape it was given into the actor', async () => {
-    // A fact about the ACTOR rather than the picture, so it survives leaving
-    // the panel and is written whatever the picture ends up being.
-    atThePictures();
-    fireEvent.click(screen.getByRole('button', {name: '2 across, 3 up'}));
-    fireEvent.click(screen.getByRole('button', {name: /Choose a picture/}));
-    toTheEnd();
-
-    expect(build).toHaveBeenCalledWith(
-      expect.objectContaining({shape: {x: 2, y: 3}}),
-    );
   });
 });

@@ -237,16 +237,25 @@ vi.mock('@code-dot-org/lab/contexts', () => ({
   useMaybeLevelProperties: () => undefined,
 }));
 
-// The drawing door asks what can draw before it offers itself, and in jsdom
-// nothing answers `/__images/status` — so without this there is no door to
-// drive. The fixture is what a harness with no key would have chosen anyway
-// (`appearance/generate/chooseImageGenerator`).
-vi.mock('../../appearance/generate/chooseImageGenerator', async () => {
-  const {fixtureImages} = await import(
-    '../../appearance/generate/fixtureImages'
-  );
-  return {chooseImageGenerator: async () => ({generator: fixtureImages()})};
-});
+// The builder fetches from the published cache; here a press stands for a
+// picture built.
+vi.mock('../../appearance/fromWords/BuildPicture', () => ({
+  BuildPicture: ({onBuilt}: {onBuilt?: (picture: unknown) => void}) => (
+    <button
+      type="button"
+      onClick={() =>
+        onBuilt?.({
+          name: 'crab',
+          dataUrl: 'data:image/png;base64,AAAA',
+          mediaType: 'image/png',
+          variant: 0,
+        })
+      }
+    >
+      Stub build
+    </button>
+  ),
+}));
 
 vi.mock('@code-dot-org/lab/redux', () => ({
   labActions: {isReadOnlyWorkspace: () => false},
@@ -433,7 +442,7 @@ describe('the file acts, as each door asks them', () => {
     expect(screen.getByRole('button', {name: 'Next'})).toBeDisabled();
   });
 
-  it('keeps a described picture as an upload, and opens nothing', async () => {
+  it('keeps a built picture as an upload, and opens nothing', async () => {
     // TWO CLAIMS, and each was a bug first. The bytes go to the assets
     // backend and the project keeps the URL — inlining them as a data URL,
     // the way an imported backdrop is written, put a megabyte and a half into
@@ -441,25 +450,9 @@ describe('the file acts, as each door asks them', () => {
     // quietly: `createExternalFile` activates what it makes, which would open
     // an editor behind a dialog the learner has not finished with.
     render(<FileMenus />);
-    void requestActorCreate();
-    await screen.findByText('Create my own');
-    fireEvent.click(screen.getByText('Create my own'));
-    fireEvent.change(screen.getByRole('textbox'), {target: {value: 'Crabby'}});
-    fireEvent.click(screen.getByRole('button', {name: 'Next'}));
-
-    // The drawing panel is a door under the pictures now, not a row in them.
-    fireEvent.click(screen.getByText(/Or describe one to be drawn/));
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'a purple crab'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-    fireEvent.click(
-      await screen.findByRole(
-        'button',
-        {name: 'Keep this one'},
-        {timeout: 4000},
-      ),
-    );
+    const asked = requestFileAct({act: 'build', folder: 'sprites'});
+    fireEvent.click(await screen.findByText('Stub build'));
+    fireEvent.click(screen.getByRole('button', {name: 'Keep this one'}));
 
     await vi.waitFor(() => expect(uploadAsset).toHaveBeenCalled());
     const sent = uploadAsset.mock.calls.at(-1)![0];
@@ -482,10 +475,12 @@ describe('the file acts, as each door asks them', () => {
     expect(made.open).toBe(false);
     expect(made.active).toBe(false);
     expect(source.openFiles).toEqual(SOURCE.openFiles);
+    // …and the door that asked is told which file it was.
+    expect(await asked).toBe(made.id);
   });
 
   it('carries the picture into the actor, when pressing on is what kept it', async () => {
-    // THE SECOND HALF OF ONE TICK. `Next` keeps the drawn picture and then
+    // THE SECOND HALF OF ONE TICK. `Next` keeps the built picture and then
     // builds the actor that names it, and the build reads the project — so it
     // has to read the project the keep just wrote. Built on the render's copy
     // instead, the commit put the pre-keep project back, and the actor came
@@ -497,14 +492,9 @@ describe('the file acts, as each door asks them', () => {
     fireEvent.change(screen.getByRole('textbox'), {target: {value: 'Crabby'}});
     fireEvent.click(screen.getByRole('button', {name: 'Next'}));
 
-    fireEvent.click(screen.getByText(/Or describe one to be drawn/));
-    fireEvent.change(screen.getByLabelText('Describe a picture'), {
-      target: {value: 'a purple crab'},
-    });
-    fireEvent.click(screen.getByRole('button', {name: 'Draw'}));
-    await screen.findByRole('button', {name: 'Keep this one'}, {timeout: 4000});
+    fireEvent.click(screen.getByText(/Or build one from words/));
+    fireEvent.click(screen.getByText('Stub build'));
 
-    // …and NOT pressing it. This is the press a learner makes anyway.
     fireEvent.click(screen.getByRole('button', {name: 'Next'}));
     fireEvent.click(await screen.findByRole('button', {name: 'Create'}));
 

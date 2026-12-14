@@ -51,7 +51,7 @@
 // them in one go — which is what makes Back work at all, and what means a
 // wizard somebody walks out of leaves nothing behind.
 //
-// A DRAWN PICTURE IS THE ONE EXCEPTION, and it has to be: what a generator
+// A BUILT PICTURE IS THE ONE EXCEPTION, and it has to be: what the builder
 // answers with is bytes, and what a `set sprite` row names is a file. So the
 // picture is written when the learner presses on from the step that made it,
 // and the actor still lands in one go afterwards. Walking out after that
@@ -70,13 +70,7 @@ import {CellThumb} from '../../appearance/CellThumb';
 import {BuildPicture} from '../../appearance/fromWords/BuildPicture';
 import {characterAnimations} from '../../appearance/fromWords/characterAnimations';
 import type {BuildKind} from '../../appearance/fromWords/sentences';
-import {DescribePicture} from '../../appearance/generate/DescribePicture';
-import type {
-  GeneratedPicture,
-  ImageGenerator,
-} from '../../appearance/generate/imageGenerator';
-import type {ImageKind} from '../../appearance/generate/imagePrompts';
-import type {TileScale} from '../../appearance/generate/ScaleGrid';
+import type {GeneratedPicture} from '../../appearance/generatedPicture';
 import type {StockAnimation} from '../../appearance/stock';
 import type {PaletteTab} from '../actorPurpose';
 import {
@@ -105,12 +99,6 @@ const lookOfKept = (file: string, picture: GeneratedPicture): ActorLook =>
         animations: characterAnimations(file, picture.cell),
       }
     : {kind: 'sprite', value: file};
-
-/** What a kept picture measures, for the scale: one frame of a strip. */
-const drawnOf = (picture: GeneratedPicture) =>
-  picture.cell
-    ? {width: picture.cell, height: picture.cell}
-    : {width: picture.width, height: picture.height};
 
 /** Where a new actor comes from. */
 export type OriginKind = 'new' | 'copy' | 'template';
@@ -157,24 +145,6 @@ export interface ActorDraft {
   source?: string;
   name: string;
   /**
-   * How many tiles it fills, which becomes a `set scale` row in its file.
-   *
-   * One tile is every actor's default and writes nothing: a row saying "scale
-   * 1 by 1" is a row saying nothing, and a file that opens with one is a file
-   * that explains a thing nobody did (`generate/ScaleGrid`).
-   */
-  shape?: {x: number; y: number};
-  /**
-   * How big the DRAWN picture measures, where one was drawn.
-   *
-   * The `set scale` row is computed from it: scaling by (x, y) lands on the
-   * asked-for box only when the picture is square, and a provider's nearest
-   * offered shape rarely is (`create/actorLook.withScale`). Absent for a
-   * picture chosen from the project's own grid, which keeps the old
-   * arithmetic.
-   */
-  drawn?: {width?: number; height?: number};
-  /**
    * What it is drawn as, or nothing to leave it as it came.
    *
    * Nothing is a real answer rather than an unanswered question: an actor made
@@ -200,19 +170,8 @@ export interface ActorCreatorProps {
   /** The project's animations, which the tiles play. */
   animations: readonly PickableAnimation[];
   /**
-   * Somewhere pictures come from, when a learner describes one instead.
-   *
-   * Absent means the door is not offered at all rather than offered and
-   * broken: a lab with nothing behind it should look like a lab without the
-   * feature (`appearance/generate/imageGenerator`).
-   */
-  drawing?: ImageGenerator;
-  /**
-   * Keep one of the drawn pictures — write it into the project, and answer
-   * with the file name it landed under.
-   *
-   * The caller's, because writing a file is: what comes back from a generator
-   * is bytes, and what a `set sprite` row names is a file in `sprites/`.
+   * Keep a built picture: write it into the project, and answer with the
+   * file name it landed under.
    */
   onKeep?: (picture: GeneratedPicture) => Promise<string | undefined>;
   /**
@@ -293,22 +252,12 @@ const STEPS = [
 /** How wide a picture tile is drawn. Tall art is fitted inside it. */
 const TILE = 56;
 
-/**
- * What an actor's picture can be asked to be.
- *
- * No backdrop among them: a backdrop is a backdrop because it lives in
- * `backgrounds/`, and one drawn here would land in `sprites/`
- * (`appearance/backgroundsFolder`).
- */
-const DRAWABLE: readonly ImageKind[] = ['thing', 'surface'];
-
 export const ActorCreator = ({
   actors,
   templates,
   sprites,
   images,
   animations,
-  drawing,
   onKeep,
   nameProblem,
   build,
@@ -329,50 +278,11 @@ export const ActorCreator = ({
   const [source, setSource] = useState<string>();
   const [name, setName] = useState('');
   const [look, setLook] = useState<ActorLook>();
-  /**
-   * Whether the picture step has been given over to describing one.
-   *
-   * A VIEW, not a row: a prompt, a shape and a picture big enough to judge do
-   * not fit under the grid, and the picture is the point
-   * (`generate/DescribePicture`). The grid is a press away either direction,
-   * because the pictures a project already has are still the likelier answer.
-   */
-  const [describing, setDescribing] = useState(false);
   /** Whether it has been given over to building one from word chips. */
   const [building, setBuilding] = useState(false);
   const [buildKind, setBuildKind] = useState<BuildKind>('character');
-  /**
-   * How many tiles the actor fills, which is a fact about the ACTOR and not
-   * about the picture — so it survives leaving the panel, and is written into
-   * the file whatever the picture ends up being.
-   */
-  const [shape, setShape] = useState<TileScale>({x: 1, y: 1});
-  /**
-   * How the drawn picture should meet its frame.
-   *
-   * ASKED HERE TOO, and not only on the sprites shelf. An actor is as often a
-   * piece of terrain as a character — the platformer's ground is an actor —
-   * and the door cannot tell which from the fact that it is the Actor
-   * Creator's. Hard-coding `centered` here told a model "draw only the
-   * subject, centred … no ground" over the top of a learner asking for ground
-   * (`generate/imagePrompts`).
-   */
-  const [kind, setKind] = useState<ImageKind>('thing');
-  /**
-   * A picture that has been drawn and not yet written, which `Next` writes.
-   *
-   * THE DRAWING IS THE ANSWER once it is on screen. Choosing a picture from
-   * the grid takes one press, so a drawn one asking for a second press — under
-   * a button a learner has to notice, next to the one they were going to press
-   * anyway — is a picture that gets left behind. It was: made, looked at, and
-   * not on the actor.
-   *
-   * Held here rather than in the panel because the way on is here: the panel
-   * says what is drawn (`generate/DescribePicture.onDrew`) and this keeps it.
-   */
+  /** A picture built and not yet written, which Next writes. */
   const [pending, setPending] = useState<GeneratedPicture>();
-  /** What the kept picture measures, for the scale — see {@link ActorDraft}. */
-  const [drawn, setDrawn] = useState<{width?: number; height?: number}>();
   const [busy, setBusy] = useState(false);
   /**
    * The actor as it would be, once there is enough to say.
@@ -489,12 +399,7 @@ export const ActorCreator = ({
     }
     const kept: ActorLook = lookOfKept(file, picture);
     setLook(kept);
-    // …and what it measures, which is what the scale is worked out from. Kept
-    // beside the look rather than looked up later: the file has only just been
-    // written, and nothing has decoded it yet.
-    setDrawn(drawnOf(picture));
     setPending(undefined);
-    setDescribing(false);
     setBuilding(false);
     return kept;
   };
@@ -526,8 +431,6 @@ export const ActorCreator = ({
             source,
             name: chosenName,
             look: keeping,
-            shape,
-            drawn,
             purpose,
           }),
         );
@@ -582,8 +485,6 @@ export const ActorCreator = ({
       source,
       name: chosenName,
       look: keeping,
-      shape,
-      drawn,
       purpose,
     });
     if (!made) {
@@ -778,44 +679,6 @@ export const ActorCreator = ({
             </>
           )}
 
-          {steps[at].id === 'look' && describing && (
-            <DescribePicture
-              drawing={drawing}
-              kind={kind}
-              kinds={DRAWABLE}
-              onKind={setKind}
-              placeholder={
-                kind === 'thing' ? 'a purple crab' : 'mossy stone bricks'
-              }
-              // ASKED OF EVERY KIND, a repeating surface included: three
-              // tiles wide and two high, joining side to side, is a platform
-              // whose picture is the whole platform. `set scale` stretches a
-              // sprite rather than repeating it, so the shape has to reach
-              // the provider or the platform arrives squashed
-              // (`generate/imagePrompts`).
-              scale={shape}
-              onScale={setShape}
-              onDrew={setPending}
-              onBack={() => {
-                // Choosing from the grid instead is a rejection of the drawn
-                // one, so it goes: `Next` must not keep a picture the learner
-                // has just walked away from.
-                setPending(undefined);
-                setDescribing(false);
-              }}
-              onKeep={onKeep ?? (async () => undefined)}
-              // What a described picture MEANS here: this actor's look. The
-              // shelf that draws backdrops does something else with the file
-              // it gets, which is why the component does neither — and coming
-              // back to the grid shows it chosen among the project's own.
-              onKept={file => {
-                setLook({kind: 'sprite', value: file});
-                setPending(undefined);
-                setDescribing(false);
-              }}
-            />
-          )}
-
           {steps[at].id === 'look' && building && onKeep && (
             <BuildPicture
               kind={buildKind}
@@ -829,7 +692,7 @@ export const ActorCreator = ({
             />
           )}
 
-          {steps[at].id === 'look' && !describing && !building && (
+          {steps[at].id === 'look' && !building && (
             <>
               <ul className={styles.choices}>
                 {/* THE PICTURES FIRST, then the animations, which is the order
@@ -850,9 +713,6 @@ export const ActorCreator = ({
                         title={sprite}
                         onClick={() => {
                           setLook({kind: 'sprite', value: sprite});
-                          // Chosen rather than drawn: nothing measured it,
-                          // and the old arithmetic is what it keeps.
-                          setDrawn(undefined);
                         }}
                       >
                         <span className={styles.picture}>
@@ -925,22 +785,6 @@ export const ActorCreator = ({
                 <Typography variant="body4" className={styles.empty}>
                   Or none — an actor that paints itself needs no picture.
                 </Typography>
-              )}
-              {drawing && (
-                // The way into the panel. A press rather than a field, because
-                // describing one takes the whole view: a prompt, a shape and a
-                // picture big enough to judge do not fit under this grid
-                // (`generate/DescribePicture`).
-                <MuiButton
-                  variant="outlined"
-                  color="secondary"
-                  className={styles.describe}
-                  onClick={() => setDescribing(true)}
-                >
-                  <Typography component="span" variant="body3" color="inherit">
-                    Or describe one to be drawn…
-                  </Typography>
-                </MuiButton>
               )}
               {onKeep && (
                 <MuiButton

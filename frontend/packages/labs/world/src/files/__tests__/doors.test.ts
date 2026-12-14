@@ -69,10 +69,10 @@ const AUDIT: ReadonlyArray<[item: string, doors: readonly Door[]]> = [
     [[BACKGROUND_FIELD, /act: 'upload',\s+folder: BACKGROUNDS_FOLDER/]],
   ],
   ['uploading a sound', [[SHELVES, /act: 'upload', folder: SOUNDS_FOLDER/]]],
-  // 4. An AI-drawn background.
+  // 4. A background built from words.
   [
-    'drawing a background from words',
-    [[BACKGROUND_FIELD, /act: 'draw',\s+folder: BACKGROUNDS_FOLDER/]],
+    'building a background from words',
+    [[BACKGROUND_FIELD, /act: 'build',\s+folder: BACKGROUNDS_FOLDER/]],
   ],
   // 5. Rename, clone and delete.
   [

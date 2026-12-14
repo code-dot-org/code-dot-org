@@ -1667,7 +1667,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                                   lookThen(
                                     () =>
                                       requestFileAct({
-                                        act: 'draw',
+                                        act: 'build',
                                         folder: 'sprites',
                                       }),
                                     {open: false},
@@ -1675,7 +1675,7 @@ export const ActorEditor = (props: CustomEditorProps) => {
                                 )}
                               >
                                 <ListItemText>
-                                  Draw a picture with AI…
+                                  Build a picture from words…
                                 </ListItemText>
                               </MenuItem>
                               {lookFile && <Divider />}
