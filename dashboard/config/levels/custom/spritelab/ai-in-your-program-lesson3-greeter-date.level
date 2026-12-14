@@ -1,0 +1,362 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "game_id": 64,
+  "created_at": "2026-12-09T03:50:44.000Z",
+  "level_num": "custom",
+  "user_id": 23972,
+  "properties": {
+    "encrypted": "false",
+    "header_label": "Introduction",
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "embed": "false",
+    "instructions_important": "false",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+          "2e75c91f-12cc-46cf-a573-ed57c9db1b88",
+          "e2e1c128-ec6b-476d-92ff-32b9e4284450"
+        ],
+        "propsByKey": {
+          "2e75c91f-12cc-46cf-a573-ed57c9db1b88": {
+            "name": "Background 1",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson3-greeter-date/uuid/d26aaa3b-24b4-4898-8db9-2ca00d35d24f.png",
+            "frameSize": {
+              "x": 1024,
+              "y": 1024
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "e2e1c128-ec6b-476d-92ff-32b9e4284450": {
+            "name": "Sprite 2",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson3-greeter-date/uuid/dcdc62fd-cb0d-40de-9b70-f46f5e550730.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          }
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "c5ff0ea8-df52-486f-a3e4-f2fe336a5126",
+          "name": "Start Scene",
+          "source": {
+            "variables": [
+              {
+                "name": "aiAnswer",
+                "id": "var-aiAnswer"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "b590kx7hg",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "b60ppsmbz",
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">\"Background 1\"</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_makeSpriteAtPosition",
+                          "id": "b617i5qsi",
+                          "fields": {
+                            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 2\"</field>",
+                            "POSITION": "<field name=\"POSITION\">center</field>"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_spriteClicked",
+                  "id": "b65f18ciu",
+                  "x": 16,
+                  "y": 207,
+                  "fields": {
+                    "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+                  },
+                  "inputs": {
+                    "SPRITE": {
+                      "block": {
+                        "type": "gamelab_allSpritesWithAnimation",
+                        "id": "b66nfmzlc",
+                        "fields": {
+                          "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 2\"</field>"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_askAI",
+                      "id": "b625zmmgd",
+                      "inputs": {
+                        "PROMPT": {
+                          "block": {
+                            "type": "text",
+                            "id": "b63alztxy",
+                            "fields": {
+                              "TEXT": "Greet the player and tell them today’s date."
+                            }
+                          }
+                        },
+                        "VAR": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "b64bcf8as",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "var-aiAnswer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "Dcn}95a|^[XaNJ0$hV+u",
+                  "x": 15,
+                  "y": 396,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "=~6Voy.$MDyLZ9zGyld+",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "var-aiAnswer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "gamelab_spriteSayTime",
+                      "id": "b670yll1l",
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "b68bz6wez",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 2\"</field>"
+                            }
+                          }
+                        },
+                        "TEXT1": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "b695lwgyx",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "var-aiAnswer"
+                              }
+                            }
+                          }
+                        },
+                        "NUM": {
+                          "block": {
+                            "type": "math_number",
+                            "id": "b70h968r5",
+                            "fields": {
+                              "NUM": 20
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "long_instructions": "#### Fix the greeting\r\n\r\nHelp AI get the date right.",
+    "toolbox_definition": {
+      "contents": [
+        {
+          "kind": "block",
+          "type": "gamelab_setBackgroundImageAs",
+          "id": "b711yjnzw",
+          "fields": {
+            "IMG": "<field name=\"IMG\">null</field>"
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_makeSpriteAtPosition",
+          "id": "b72ssyaec",
+          "fields": {
+            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+            "POSITION": "<field name=\"POSITION\">center</field>"
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_askAI",
+          "id": "YR{A^07I4btqpv[?Ip(|",
+          "inputs": {
+            "PROMPT": {
+              "block": {
+                "type": "text",
+                "fields": {
+                  "TEXT": "Greet the player and tell them today’s date."
+                }
+              }
+            },
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-aiAnswer",
+                    "name": "aiAnswer",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "AIDSC2Blocks_addContext",
+          "id": "b73vwbpef",
+          "fields": {
+            "LABEL": "Info:"
+          },
+          "inputs": {
+            "VALUE": {
+              "block": {
+                "type": "text",
+                "fields": {
+                  "TEXT": "Today’s date is ____."
+                }
+              }
+            }
+          },
+          "enabled": true
+        }
+      ],
+      "kind": "flyoutToolbox"
+    },
+    "teacher_markdown": "BUILD NOTE (delete before launch). Image: game start screen with a glowing archway; sprite: game guide in a wizard hat. Starter: ask AI “Greet the player and tell them today’s date.” under when run. Students add add context (Info:) above it with today’s date.",
+    "objectives": {
+      "title": "**Fix the greeting**",
+      "items": [
+        {
+          "text": "Add add context above ask AI, and fill in the date.",
+          "check": {
+            "kind": "block",
+            "type": "AIDSC2Blocks_addContext",
+            "under": "spritelab2_whenRun"
+          }
+        },
+        {
+          "text": "Run your program, then click the sprite.",
+          "check": {
+            "kind": "play"
+          }
+        }
+      ]
+    },
+    "level_mode": {
+      "kind": "code"
+    },
+    "preload_asset_list": null
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-09T03:50:44.183+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-spritlab2-template\\\"\"],\"cloned_from\":\"ai-in-your-program-spritlab2-template\"},{\"changed_at\":\"2026-12-09 03:59:12 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:21:10 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:21:10 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:21:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:24:25 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:24:25 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:35:45 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:35:45 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:35:46 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 05:32:33 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 05:32:33 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 05:32:33 +0000\",\"changed\":[\"long_instructions\",\"teacher_markdown\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 05:32:54 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 19:29:59 +0000\",\"changed\":[\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 19:30:34 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 19:30:49 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-11 01:01:14 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-11 01:04:49 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>

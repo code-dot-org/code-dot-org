@@ -1,0 +1,11 @@
+name 'csp-unit2-lesson28-reflect-recommender_27_28'
+title 'Final Reflection'
+submittable 'true'
+anonymous 'false'
+activity_guide_level 'true'
+
+page
+level 'csp-unit2-lesson28-reflect-decision_27_28'
+level 'csp-unit2-lesson28-reflect-testing_27_28'
+level 'csp-unit2-lesson28-reflect-ai-tutor_27_28'
+

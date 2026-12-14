@@ -1,0 +1,39 @@
+name 'pl-aif-y2-u3-s5-intro-visualize-data'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Why Visualize Data?</h1>
+
+<p>Lesson 7 opens with a contrast. Your students get a page of raw results from the American Time Use Survey and try to find something interesting in it. Most can't find much in 3 to 4 minutes, and that's the point. Then they see the same data as a chart, and the patterns jump out.</p>
+
+<h2>Feel the Difference</h2>
+
+<p>The chart your students see has one column for each hour of the day. Each section in a column shows the share of Americans doing one activity, listed in the legend. Questions like "When does school seem to start?" and "When are most people asleep?" take seconds to answer with the chart and a long time with the raw numbers.</p>
+
+<div style="margin: 16px 0;">
+  <img src="https://images.code.org/9be33427b009dc10d7316aff5b8e23b2-image-1796658749630.png" alt="Stacked column chart of the American Time Use Survey. Each column is one hour of the day, and the colored sections show the share of Americans doing each activity listed in the legend." style="max-width: 100%; border-radius: 10px;">
+</div>
+
+<h2>Today's Tool</h2>
+
+<p>To build charts like this with code, your students use a library called matplotlib. Writing a few lines to call it is much faster than drawing the chart by hand.</p>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>library:</strong> a collection of code, written by somebody else, that you can use in your own programs.</p>
+</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Question of the Day:</strong> How can I use code to better see my data?</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>➡️ Find the full details in the <a href="PASTE_UNIT_3_LESSON_7_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 7 lesson plan: Visualizing Data (Part 1)</a></p>
+</div>
+</div>
+
+
+MARKDOWN
