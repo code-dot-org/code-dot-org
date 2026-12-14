@@ -159,8 +159,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "`2mt)Jd--*t1|ii_h2nW",
-                  "x": 1225,
-                  "y": 168,
+                  "x": 815,
+                  "y": 333,
                   "extraState": {
                     "procedureId": "Y4+D[E;-=L@9n}d71yeG",
                     "initialDeleteConfig": true,
@@ -206,8 +206,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "zLrz*}-xYkRa8p2F$AKu",
-                  "x": 1180,
-                  "y": 283,
+                  "x": 815,
+                  "y": 473,
                   "extraState": {
                     "procedureId": "(W}J*MQd5Uvat[#4jfW-",
                     "initialDeleteConfig": true,
@@ -304,8 +304,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "fF9wvZ_-I`*fm_.H@T2;",
-                  "x": 1182,
-                  "y": 514,
+                  "x": 815,
+                  "y": 729,
                   "extraState": {
                     "procedureId": "cXJZT}KzEo+1EIql%sTu",
                     "initialDeleteConfig": true,
@@ -410,8 +410,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "KTLkrBjNGlN;|/UMkyOo",
-                  "x": 1180,
-                  "y": 730,
+                  "x": 815,
+                  "y": 1465,
                   "extraState": {
                     "procedureId": "k/(qdY:0jN:8S=,ow/C!",
                     "initialDeleteConfig": true,
@@ -461,7 +461,7 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "T/OUbILdq~22zah*(rct",
-                  "x": 673,
+                  "x": 815,
                   "y": 20,
                   "extraState": {
                     "procedureId": "]W7xHKTPu/+Wr.jm1@dI",
@@ -522,8 +522,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "Z9njlGvRm3Pi-xSRT};I",
-                  "x": 673,
-                  "y": 168,
+                  "x": 815,
+                  "y": 193,
                   "extraState": {
                     "procedureId": "8X,xpn}x](]LjNr%:0YN",
                     "initialDeleteConfig": true,
@@ -569,8 +569,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "f/k~?{?xbh50YjQ#~Vnw",
-                  "x": 663,
-                  "y": 560,
+                  "x": 815,
+                  "y": 970,
                   "extraState": {
                     "procedureId": "Km#6[OCb!HwQ{0OR6tAd",
                     "initialDeleteConfig": true,
@@ -643,8 +643,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "UvDp8+1`9Qo%/I5nf6jo",
-                  "x": 618,
-                  "y": 1007,
+                  "x": 815,
+                  "y": 2062,
                   "extraState": {
                     "procedureId": "vSA*a;^?VDe}n_Ho,ePl",
                     "initialDeleteConfig": true,
@@ -690,8 +690,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "y)T1RF]h5n_=:_R5IFeV",
-                  "x": 20,
-                  "y": 700,
+                  "x": 815,
+                  "y": 1197,
                   "extraState": {
                     "procedureId": "Lu*F:z2,f;h6zf(*cB#I",
                     "initialDeleteConfig": true,
@@ -804,8 +804,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "+@Fpz*kYP0UmM![|.mm8",
-                  "x": 20,
-                  "y": 943,
+                  "x": 815,
+                  "y": 1951,
                   "extraState": {
                     "procedureId": "6/UK,3Jhb,L=]8@p@nvq",
                     "initialDeleteConfig": true,
@@ -830,8 +830,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "z8Ve%N;r_mY_hc*$7R-p",
-                  "x": 618,
-                  "y": 921,
+                  "x": 815,
+                  "y": 1840,
                   "extraState": {
                     "procedureId": "S!xMm=$]~M3Z6Vk(sJe*",
                     "initialDeleteConfig": true,
@@ -856,8 +856,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "~a?]#MCU(95/)ar~n6NQ",
-                  "x": 1180,
-                  "y": 845,
+                  "x": 815,
+                  "y": 1605,
                   "extraState": {
                     "procedureId": "XG(v@xvOj,;^bi,NJ{A]",
                     "initialDeleteConfig": true,
@@ -1043,7 +1043,7 @@
                   "type": "gamelab_whenPromptAnswered",
                   "id": "F;AYeWTjCBDJ3U$,rTe3",
                   "x": 20,
-                  "y": 347,
+                  "y": 406,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1072,8 +1072,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "l?V6lBLu:G:;c(WjBg.1",
-                  "x": 276,
-                  "y": 440,
+                  "x": 20,
+                  "y": 518,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1141,8 +1141,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "f5F6I(a1:}Tat^9C+r-+",
-                  "x": 1180,
-                  "y": 1294,
+                  "x": 20,
+                  "y": 961,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1312,8 +1312,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "b}IXf;%]U!J?)Ez20-rR",
-                  "x": 685,
-                  "y": 290,
+                  "x": 20,
+                  "y": 232,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1381,8 +1381,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": ":n3xI#H7+n?_{aoy@mSb",
-                  "x": 1026,
-                  "y": 1055,
+                  "x": 20,
+                  "y": 692,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1503,8 +1503,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "l~%%u9kjlJCWj`e%n+$5",
-                  "x": 1008,
-                  "y": 1590,
+                  "x": 20,
+                  "y": 1287,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1636,8 +1636,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "o.32WA9rIlwo#m^YcdXW",
-                  "x": 600,
-                  "y": 1904,
+                  "x": 20,
+                  "y": 1631,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1877,8 +1877,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "pub|YR(nosx=*2E0-3$0",
-                  "x": 20,
-                  "y": 600,
+                  "x": 815,
+                  "y": 2242,
                   "collapsed": true,
                   "deletable": false,
                   "movable": false,
@@ -2052,7 +2052,7 @@
     "preload_asset_list": null
   },
   "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-11-24T05:11:53.556+00:00\",\"changed\":[\"cloned from \\\"prototype-ai-in-your-program-sprite-lab\\\"\"],\"cloned_from\":\"prototype-ai-in-your-program-sprite-lab\"},{\"changed_at\":\"2026-11-24 05:13:55 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 04:47:13 +0000\",\"changed\":[\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:31:17 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:31:53 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:33:20 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-11-24T05:11:53.556+00:00\",\"changed\":[\"cloned from \\\"prototype-ai-in-your-program-sprite-lab\\\"\"],\"cloned_from\":\"prototype-ai-in-your-program-sprite-lab\"},{\"changed_at\":\"2026-11-24 05:13:55 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 04:47:13 +0000\",\"changed\":[\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:31:17 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:31:53 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:33:20 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 05:53:01 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 05:54:07 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>

@@ -11,6 +11,7 @@ import {
   findReferenceProblems,
   referencedSkillIds,
 } from '@cdo/apps/adaptive/schema';
+import {LevelProperties} from '@cdo/apps/lab2/types';
 
 const resolvedStandard = {
   framework: 'csta2026',
@@ -26,12 +27,18 @@ type RawSource = z.input<typeof pathwaySourceSchema>;
 type Step = Raw['checkpoints'][number]['steps'][number];
 
 // What the server inlines for a level it found.
-const levelProperties = (id: number, name: string, template?: string) => ({
+const levelProperties = (
+  id: number,
+  name: string,
+  template?: string,
+  extra: Partial<LevelProperties> = {}
+) => ({
   id,
   name,
   appName: 'weblab2' as const,
   longInstructions: `Instructions for ${name}.`,
   projectTemplateLevelName: template,
+  ...extra,
 });
 
 const panels = (id: string): Step => ({
@@ -844,6 +851,21 @@ describe('findReferenceProblems', () => {
     ]);
   });
 
+  it('flags a project step whose level uses no project', () => {
+    const raw = served();
+    const build = raw.checkpoints[1].steps[0];
+    if (build.kind !== 'level') throw new Error('fixture changed');
+    build.levelProperties = levelProperties(
+      2,
+      'web-project-basics',
+      'web-template',
+      {usesProjects: false}
+    );
+    expect(problemsOf(raw)).toEqual([
+      "checkpoints.basics.steps.build: marked project but level 'web-project-basics' uses no project (no_project)",
+    ]);
+  });
+
   it('flags a step that plays the project template level', () => {
     const raw = served();
     const build = raw.checkpoints[1].steps[0];
@@ -1140,6 +1162,76 @@ describe('evidence fields', () => {
     expect(problemsOf(raw)).toEqual([
       'checkpoints.intro: skippable needs skillIds',
     ]);
+  });
+});
+
+describe('scale questions', () => {
+  // The fixture's quiz with a scale question after its graded one.
+  const scale = (fields: object) =>
+    Object.assign(
+      {
+        id: 3,
+        type: 'scale' as const,
+        text: 'How sure are you?',
+        min: 1,
+        max: 5,
+        lowLabel: 'Not sure',
+        highLabel: 'Very sure',
+      },
+      fields
+    );
+  const withScale = (fields: object = {}): Raw => {
+    const raw = served();
+    const quiz = raw.checkpoints[0].steps[1];
+    if (quiz.kind !== 'questions') throw new Error('fixture has no quiz');
+    quiz.questions.push(scale(fields));
+    return raw;
+  };
+
+  it('accepts a scale with its optional fields, served or authored', () => {
+    const fields = {
+      descriptionText: 'No wrong answer.',
+      step: 2,
+      start: 'mid',
+      showTicks: true,
+      numberLabels: 'ends',
+    };
+    expect(problemsOf(withScale(fields))).toEqual([]);
+    const authored = source();
+    const quiz = authored.checkpoints[0].steps[1];
+    if (quiz.kind !== 'questions') throw new Error('fixture has no quiz');
+    quiz.questions.push(scale(fields));
+    expect(sourceProblemsOf(authored)).toEqual([]);
+  });
+
+  it('rejects a min that is not below max', () => {
+    expect(problemsOf(withScale({min: 5}))).toEqual([
+      expect.stringContaining('max: must exceed min'),
+    ]);
+  });
+
+  it('rejects a step that does not reach max, and too many positions', () => {
+    expect(problemsOf(withScale({step: 3}))).toEqual([
+      expect.stringContaining(
+        'step: max is not a whole number of steps from min'
+      ),
+    ]);
+    expect(problemsOf(withScale({max: 1000}))).toEqual([
+      expect.stringContaining('step: more than 100 positions'),
+    ]);
+    expect(problemsOf(withScale({min: 0, max: 10, step: 2}))).toEqual([]);
+  });
+
+  it('rejects a min, max or step that is not a whole number', () => {
+    const whole = expect.stringContaining('must be a whole number');
+    expect(problemsOf(withScale({step: 0.5}))).toEqual([whole]);
+    expect(problemsOf(withScale({min: 0.5}))).toEqual([whole]);
+  });
+
+  it('rejects an unknown start or numberLabels, and a plan slot', () => {
+    expect(problemsOf(withScale({start: 'max'}))).toHaveLength(1);
+    expect(problemsOf(withScale({numberLabels: 'some'}))).toHaveLength(1);
+    expect(problemsOf(withScale({plan: 'confidence'}))).toHaveLength(1);
   });
 });
 

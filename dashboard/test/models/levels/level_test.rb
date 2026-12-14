@@ -1510,6 +1510,34 @@ class LevelTest < ActiveSupport::TestCase
     assert_nil properties["generateSuppliedCode"]
   end
 
+  test "summarize_for_lab2_properties marks long instructions without a translation as untranslated" do
+    level = create(:music, long_instructions: 'Drag a block.')
+
+    properties = with_locale('es-MX') {level.summarize_for_lab2_properties(nil).stringify_keys}
+
+    assert_equal 'Drag a block.', properties["longInstructions"]
+    assert properties["longInstructionsUntranslated"]
+  end
+
+  test "summarize_for_lab2_properties leaves translated long instructions unmarked" do
+    level_name = 'test_lab2_translated_instructions'
+    I18n.backend.store_translations :'es-MX', {'data' => {'long_instructions' => {level_name => 'Arrastra un bloque.'}}}
+    level = create(:music, name: level_name, long_instructions: 'Drag a block.')
+
+    properties = with_locale('es-MX') {level.summarize_for_lab2_properties(nil).stringify_keys}
+
+    assert_equal 'Arrastra un bloque.', properties["longInstructions"]
+    refute properties.key?("longInstructionsUntranslated")
+  end
+
+  test "summarize_for_lab2_properties leaves English long instructions unmarked" do
+    level = create(:music, long_instructions: 'Drag a block.')
+
+    properties = level.summarize_for_lab2_properties(nil).stringify_keys
+
+    refute properties.key?("longInstructionsUntranslated")
+  end
+
   test "student_properties drops every generate_* property and generate_fields keeps them" do
     level = create(:pythonlab, properties: {generate_outline: 'author prompt', generate_supplied_code: 'print("secret")', long_instructions: 'Do it.'})
 

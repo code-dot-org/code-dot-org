@@ -1,0 +1,14 @@
+{
+  "category": "AI",
+  "config": {
+    "func": "setPersona",
+    "blockText": "set persona to {PERSONA}",
+    "args": [
+      {
+        "name": "PERSONA",
+        "type": "String"
+      }
+    ],
+    "style": "default"
+  }
+}

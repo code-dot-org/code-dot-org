@@ -76,4 +76,61 @@ class CourseOfferingsControllerTest < ActionController::TestCase
     assert_equal false, course_offering.is_featured
     assert_equal ["CS Fundamentals", "CS Principles", "CS Discoveries"], course_offering.facilitator_course_permissions
   end
+
+  test_user_gets_response_for :recommended_course_offerings, user: nil, response: :redirect
+  test_user_gets_response_for :recommended_course_offerings, user: :student, response: :forbidden
+
+  test 'recommended_course_offerings returns catalog summaries in the order of the DCDO flag' do
+    CourseOffering.destroy_all
+    first = create_catalog_course_offering('rec-first')
+    second = create_catalog_course_offering('rec-second')
+    DCDO.set('curriculum-quick-assign-recs-keys', [second.key, first.key])
+    sign_in create(:teacher)
+
+    get :recommended_course_offerings
+
+    assert_response :success
+    summaries = JSON.parse(response.body)
+    assert_equal [second.key, first.key], summaries.pluck('key')
+    assert_equal second.summarize_for_catalog.keys.map(&:to_s).sort, summaries.first.keys.sort
+  end
+
+  test 'recommended_course_offerings defaults to QUICK_ASSIGN_RECOMMENDED_KEYS' do
+    CourseOffering.destroy_all
+    CourseOffering::QUICK_ASSIGN_RECOMMENDED_KEYS.each {|key| create_catalog_course_offering(key)}
+    sign_in create(:teacher)
+
+    get :recommended_course_offerings
+
+    assert_response :success
+    assert_equal CourseOffering::QUICK_ASSIGN_RECOMMENDED_KEYS, JSON.parse(response.body).pluck('key')
+  end
+
+  test 'recommended_course_offerings omits unknown and unpublished keys' do
+    CourseOffering.destroy_all
+    published = create_catalog_course_offering('rec-published')
+    unpublished = create_catalog_course_offering('rec-unpublished', published_state: 'in_development')
+    DCDO.set('curriculum-quick-assign-recs-keys', ['no-such-key', unpublished.key, published.key])
+    sign_in create(:teacher)
+
+    get :recommended_course_offerings
+
+    assert_response :success
+    assert_equal [published.key], JSON.parse(response.body).pluck('key')
+  end
+
+  # Builds an offering that CourseOffering.assignable_published_for_students_course_offerings
+  # returns when published_state is 'stable'. See the helper of the same name in
+  # curriculum_catalog_controller_test.rb for why it goes through add_course_offering.
+  private def create_catalog_course_offering(key, published_state: 'stable')
+    content_root = create(
+      :single_unit_course,
+      family_name: key,
+      version_year: '1991',
+      published_state: published_state,
+      instructor_audience: 'universal_instructor',
+      participant_audience: 'student'
+    )
+    CourseOffering.add_course_offering(content_root)
+  end
 end
