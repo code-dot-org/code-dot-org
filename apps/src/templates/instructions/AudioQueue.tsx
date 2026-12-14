@@ -16,6 +16,8 @@ interface AudioQueueContextProps {
   playNextAudio: () => void;
   clearQueue: () => void;
   isPlaying: React.MutableRefObject<boolean>;
+  claimPlayback: (stop: () => void) => void;
+  releasePlayback: (stop: () => void) => void;
 }
 
 export const AudioQueueContext = createContext<AudioQueueContextProps>({
@@ -23,6 +25,8 @@ export const AudioQueueContext = createContext<AudioQueueContextProps>({
   playNextAudio: () => {},
   clearQueue: () => {},
   isPlaying: {current: false},
+  claimPlayback: () => {},
+  releasePlayback: () => {},
 });
 
 interface AudioQueueProps {
@@ -32,6 +36,7 @@ interface AudioQueueProps {
 export const AudioQueue: React.FC<AudioQueueProps> = ({children}) => {
   const [audioQueue, setAudioQueue] = useState<InlineAudio[]>([]);
   const isPlaying = useRef<boolean>(false);
+  const stopCurrent = useRef<(() => void) | null>(null);
 
   const playNextAudio = useCallback(() => {
     if (audioQueue.length > 0) {
@@ -49,6 +54,16 @@ export const AudioQueue: React.FC<AudioQueueProps> = ({children}) => {
     setAudioQueue([]);
   }, []);
 
+  const claimPlayback = useCallback((stop: () => void) => {
+    const stopPrevious = stopCurrent.current;
+    stopCurrent.current = stop;
+    if (stopPrevious && stopPrevious !== stop) stopPrevious();
+  }, []);
+
+  const releasePlayback = useCallback((stop: () => void) => {
+    if (stopCurrent.current === stop) stopCurrent.current = null;
+  }, []);
+
   useEffect(() => {
     if (!isPlaying.current) {
       playNextAudio();
@@ -57,7 +72,14 @@ export const AudioQueue: React.FC<AudioQueueProps> = ({children}) => {
 
   return (
     <AudioQueueContext.Provider
-      value={{addToQueue, playNextAudio, clearQueue, isPlaying}}
+      value={{
+        addToQueue,
+        playNextAudio,
+        clearQueue,
+        isPlaying,
+        claimPlayback,
+        releasePlayback,
+      }}
     >
       {children}
     </AudioQueueContext.Provider>

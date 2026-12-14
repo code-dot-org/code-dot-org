@@ -99,6 +99,34 @@ class AdaptiveTracesControllerTest < ActionController::TestCase
     assert_equal({pathway_id: 'p', step_id: 's', inputs_hash: 'h', prompt_version: 'v1', work_at: 't', instructions_trace_id: 'i', replies: 5, level_id: 7}, opts[:metadata])
   end
 
+  test 'links the generation to the Langfuse prompt version it compiled' do
+    sign_in(@student)
+    allow_adaptive_ai(true)
+
+    opts = capture_trace(langfusePrompt: {name: 'adaptive/step-instructions', version: 4})
+
+    assert_equal 'adaptive/step-instructions', opts[:prompt_name]
+    assert_equal 4, opts[:prompt_version]
+  end
+
+  test 'drops a Langfuse prompt it does not serve or a malformed version' do
+    sign_in(@student)
+    allow_adaptive_ai(true)
+
+    [
+      {name: 'other/prompt', version: 4},
+      {name: 'adaptive/step-instructions', version: 0},
+      {name: 'adaptive/step-instructions', version: '4'},
+      'adaptive/step-instructions',
+    ].each do |langfuse_prompt|
+      opts = capture_trace(langfusePrompt: langfuse_prompt)
+      assert_response :success
+      assert_nil opts[:prompt_name], "expected #{langfuse_prompt.inspect} to be dropped"
+      assert_nil opts[:prompt_version]
+    end
+    assert_nil capture_trace[:prompt_name]
+  end
+
   test 'groups traces into a session per student, unit and level' do
     sign_in(@student)
     allow_adaptive_ai(true)

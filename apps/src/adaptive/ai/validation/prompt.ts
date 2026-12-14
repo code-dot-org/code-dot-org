@@ -1,4 +1,4 @@
-// The prompt behind the check of a piece of work on a project step, and
+// The prompt behind the check of a piece of work on a level step, and
 // the shape the verdict comes back in. Lab-specific wording comes from
 // labEnvironments.
 
@@ -17,7 +17,7 @@ import {labEnvironment} from '../labEnvironments';
 import {StepWork} from './types';
 
 /** Bumped when the prompt text changes, so traces say which wording ran. */
-export const VALIDATION_PROMPT_VERSION = '2026-10-27';
+export const VALIDATION_PROMPT_VERSION = '2026-12-01';
 
 export const verdictSchema = z.object({
   /** Whether the work meets the step's condition. */
@@ -63,19 +63,29 @@ export function buildValidationPrompt({
   const name = project.name ? `"${project.name}"` : 'untitled so far';
   const environment = labEnvironment(pathway);
   return [
-    "You check one piece of work in a student's project in a project-based learning pathway. Judge that work: the change below, in light of how the student went about it. The rest of the project is there for context only.",
+    step.project
+      ? "You check one piece of work in a student's project in a project-based learning pathway. Judge that work: the change below, in light of how the student went about it. The rest of the project is there for context only."
+      : "You check one piece of work a student did on a practice level in a project-based learning pathway. The level has code of its own, separate from the student's project. Judge that work: the change below, in light of how the student went about it. The rest of the level's code is there for context only.",
     environment ? `How the student works in this lab:\n${environment}` : '',
     `Pathway: ${pathway.title}\nObjective: ${pathway.objective}`,
     `Checkpoint: ${checkpoint.title}\n${checkpoint.description}`,
     `Step: ${step.title}${
       instructions ? `\nWhat the student was asked to do:\n${instructions}` : ''
     }`,
-    `The student's project is called ${name}.${
-      project.description ? `\nThey describe it as: ${project.description}` : ''
-    }`,
-    work.project
-      ? `Their whole project right now:\n${work.project}`
-      : 'Their project has no other files.',
+    step.project
+      ? `The student's project is called ${name}.${
+          project.description
+            ? `\nThey describe it as: ${project.description}`
+            : ''
+        }`
+      : '',
+    step.project
+      ? work.project
+        ? `Their whole project right now:\n${work.project}`
+        : 'Their project has no other files.'
+      : work.project
+      ? `All the code on this level right now:\n${work.project}`
+      : 'The level has no other files.',
     [
       'THE WORK',
       'How it came about:',

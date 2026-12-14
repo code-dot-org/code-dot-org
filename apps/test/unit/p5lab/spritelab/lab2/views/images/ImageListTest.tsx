@@ -374,6 +374,22 @@ describe('ImageList', () => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
 
+  it('keeps the upload button where uploads are blocked', () => {
+    const onUploadBlocked = jest.fn();
+    render(
+      <ImageList
+        images={images}
+        draft={null}
+        chosenId="a"
+        onChoose={jest.fn()}
+        onUploadBlocked={onUploadBlocked}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', {name: 'Upload image'}));
+    expect(onUploadBlocked).toHaveBeenCalled();
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
   it('disables every button while a picture is being handled', () => {
     render(
       <ImageList

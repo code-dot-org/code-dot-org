@@ -105,4 +105,45 @@ class SpritelabLab2ImagesReviewControllerTest < ActionController::TestCase
     assert_includes response.body, 'discarded'
     assert_includes response.body, "/projects/spritelab/#{project.channel_id}/view"
   end
+  test 'a project with a long stack of blocks shows its images\' prompts' do
+    level = create(:spritelab, name: 'lab2 images deep test level')
+    level.properties['uses_lab2'] = 'true'
+    level.save!
+    project = create(:project)
+    ChannelToken.create!(
+      level: level,
+      storage_app_id: project.id,
+      storage_id: project.storage_id
+    )
+
+    SpritelabLab2GeneratedAssets.any_instance.stubs(:generated_files).returns(
+      [{filename: 'generated-abc.png', version_id: 'v1', last_modified: Time.now}]
+    )
+    # 60 blocks nest past JSON.parse's default limit of 100.
+    stack = (1..60).inject({type: 'some_block'}) {|below, _| {type: 'some_block', next: {block: below}}}
+    manifest = JSON.generate(
+      {
+        source: {blocks: {blocks: [stack]}},
+        animations: {
+          propsByKey: {
+            key1: {
+              name: 'Wizard',
+              sourceUrl: "/v3/assets/#{project.channel_id}/generated-abc.png",
+              generation: {prompt: 'a friendly wizard', imageType: 'sprite', style: 'pixel'},
+            },
+          },
+        },
+      },
+      max_nesting: false
+    )
+    SourceBucket.any_instance.stubs(:get).returns({status: 'FOUND', body: StringIO.new(manifest)})
+    SourceBucket.any_instance.stubs(:list_versions).returns([])
+
+    sign_in @project_validator
+    get :index
+    assert_response :success
+    assert_includes response.body, 'a friendly wizard'
+    assert_select '.slir-image', 1
+    assert_select '.slir-image.slir-discarded', 0
+  end
 end

@@ -81,6 +81,17 @@ describe('startTrace', () => {
     expect(body).not.toHaveProperty('responseId');
   });
 
+  it('sends the Langfuse prompt version only when the trace has one', () => {
+    startTrace(start).end({outcome: 'success'});
+    expect(postedBody()).not.toHaveProperty('langfusePrompt');
+
+    const langfusePrompt = {name: 'adaptive/step-instructions', version: 2};
+    startTrace({...start, langfusePrompt}).end({outcome: 'success'});
+    expect(JSON.parse(mockPost.mock.calls[1][1]).langfusePrompt).toEqual(
+      langfusePrompt
+    );
+  });
+
   it('cuts a long error message', () => {
     startTrace(start).end({outcome: 'error', errorMessage: 'x'.repeat(5_000)});
 

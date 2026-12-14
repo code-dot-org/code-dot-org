@@ -126,6 +126,31 @@ class AdaptiveSnapshotContextTest < ActiveSupport::TestCase
     refute_includes build_context, 'Why that one?'
   end
 
+  test 'build reports a scale answer with the ends of its scale' do
+    @dir.join('scaled.json').write(
+      {
+        'id' => 'scaled', 'title' => 'Rate it', 'skills' => PATHWAY['skills'],
+        'checkpoints' => [{
+          'id' => 'rate', 'title' => 'Rate', 'description' => 'Rate.', 'skillIds' => ['build'],
+          'steps' => [
+            {'id' => 'rate-check', 'title' => 'Check', 'kind' => 'questions', 'questions' => [{
+              'id' => 5, 'type' => 'scale', 'text' => 'How sure are you?', 'min' => 1, 'max' => 5,
+              'lowLabel' => 'Not sure', 'highLabel' => 'Very sure',
+            }]},
+          ],
+        }],
+      }.to_json
+    )
+    AdaptiveContent.reset_cache!
+    level = create(:adaptive, adaptive_id: 'scaled')
+    user_level = create(:user_level, user: @student, level: level, script: @unit)
+    UserAdaptiveStep.create!(user_level: user_level, step_id: 'rate-check', progress: {'answers' => {'5' => [{'value' => 4}]}})
+
+    text = AiSystemPrompts::AdaptiveSnapshotContext.build(level, @student.id, @unit.id)
+
+    assert_includes text, 'Q: How sure are you? A: 4 on a scale from 1 (Not sure) to 5 (Very sure)'
+  end
+
   test 'build keeps only the last few checks of a step' do
     record_progress(validation_history: (1..5).map {|i| work_check("2026-11-19T0#{i}:00:00Z", "Reason #{i}")})
 

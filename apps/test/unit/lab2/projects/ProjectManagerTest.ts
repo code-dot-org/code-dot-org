@@ -242,6 +242,30 @@ describe('ProjectManager', () => {
     assert.isTrue(channelsStore.save.notCalled);
   });
 
+  it('warns once when asked to save after being destroyed', async () => {
+    stubSuccessfulSourceLoad(sourcesStore);
+    const metricsReporter = stubObject<LabMetricsReporter>(
+      new LabMetricsReporter()
+    );
+    const projectManager = new ProjectManager({
+      sourcesStore,
+      channelsStore,
+      channelId: FAKE_CHANNEL_ID,
+      reduceChannelUpdates: false,
+      isStandaloneProjectLevel: false,
+      metricsReporter,
+    });
+    await projectManager.load();
+    projectManager.destroy();
+    await projectManager.save(UPDATED_SOURCE);
+    await projectManager.save(UPDATED_SOURCE);
+
+    sinon.assert.calledOnceWithExactly(
+      metricsReporter.logWarning,
+      'Tried to save, but the Project Manager was destroyed.'
+    );
+  });
+
   it('skips second channel update in emergency mode', async () => {
     stubSuccessfulSourceLoad(sourcesStore);
     const projectManager = new ProjectManager({
