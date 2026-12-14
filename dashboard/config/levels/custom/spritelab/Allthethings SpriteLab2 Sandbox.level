@@ -1,7 +1,7 @@
 <GamelabJr>
   <config><![CDATA[{
   "game_id": 64,
-  "created_at": "2026-10-31T09:28:00.000Z",
+  "created_at": "2026-10-29T19:30:41.000Z",
   "level_num": "custom",
   "user_id": 2,
   "properties": {
@@ -2167,10 +2167,150 @@
         }
       ]
     },
+    "exemplar_sources": {
+      "animations": {
+        "orderedKeys": [
+          "5c289163-0fdc-411e-b749-6f51b491138c",
+          "5d7a7b0b-470e-4809-9d42-a5d9acd0c18d"
+        ],
+        "propsByKey": {
+          "5c289163-0fdc-411e-b749-6f51b491138c": {
+            "name": "Sprite 1",
+            "sourceUrl": "/level_starter_assets/Allthethings%20SpriteLab2%20Sandbox/uuid/a32babd1-e613-4c82-b48c-fcd6fa9601ca.png",
+            "frameSize": {
+              "x": 45,
+              "y": 45
+            },
+            "frameCount": 5,
+            "looping": true,
+            "frameDelay": 20,
+            "categories": [
+
+            ],
+            "pixelGridSize": 1,
+            "trimmed": false,
+            "generation": {
+              "prompt": "A cute axolotl",
+              "imageType": "sprite",
+              "style": "pixel",
+              "variant": 5,
+              "pixelGrid": 32,
+              "bodyPlan": "quadruped",
+              "sentenceId": "character",
+              "choices": {
+                "creature": "axolotl",
+                "adjective": "cute"
+              }
+            },
+            "edited": false,
+            "fromGeneration": true,
+            "poses": {
+              "stand-right": {
+                "start": 0,
+                "count": 2,
+                "frameDelay": 20
+              },
+              "walk-right": {
+                "start": 1,
+                "count": 2,
+                "frameDelay": 8
+              },
+              "jump-right": {
+                "start": 3,
+                "count": 2,
+                "frameDelay": 8
+              }
+            }
+          },
+          "5d7a7b0b-470e-4809-9d42-a5d9acd0c18d": {
+            "name": "Background 1",
+            "sourceUrl": "/level_starter_assets/Allthethings%20SpriteLab2%20Sandbox/uuid/39796b76-fe63-4834-a361-81749cfad1f6.png",
+            "frameSize": {
+              "x": 100,
+              "y": 100
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "pixelGridSize": 1,
+            "trimmed": false,
+            "generation": {
+              "prompt": "A clouds",
+              "imageType": "background",
+              "style": "pixel",
+              "variant": 7,
+              "pixelGrid": 128,
+              "sentenceId": "place",
+              "choices": {
+                "place": "clouds"
+              }
+            },
+            "edited": false,
+            "fromGeneration": true
+          }
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Scene 1",
+          "source": {
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "GT=3CW*|zek,yBy%QV@8",
+                  "x": 20,
+                  "y": 20,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "-O*K/-vJ*Ux7OtvgX;bR",
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">\"Background 1\"</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_makeSpriteAtPosition",
+                          "id": "hG`K;6KPqG9G2SUUKmv%",
+                          "fields": {
+                            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>",
+                            "POSITION": "<field name=\"POSITION\">left</field>"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "deletable": false,
+                  "movable": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
     "preload_asset_list": null
   },
   "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-10-29 12:31:19 -0700\",\"changed\":[\"show_debug_watch\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-04 14:17:47 -0800\",\"changed\":[],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-05 13:51:16 -0800\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-05 13:51:24 -0800\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 11:09:52 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 11:28:35 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 12:04:22 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-12 13:30:21 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-12 13:46:28 -0800\",\"changed\":[\"level_mode\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-13 13:06:32 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"},{\"changed_at\":\"2026-11-13 13:30:40 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"},{\"changed_at\":\"2026-11-18 17:51:56 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-10-29 12:31:19 -0700\",\"changed\":[\"show_debug_watch\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-04 14:17:47 -0800\",\"changed\":[],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-05 13:51:16 -0800\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-05 13:51:24 -0800\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 11:09:52 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 11:28:35 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 12:04:22 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-12 13:30:21 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-12 13:46:28 -0800\",\"changed\":[\"level_mode\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-13 13:06:32 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"},{\"changed_at\":\"2026-11-13 13:30:40 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"},{\"changed_at\":\"2026-11-18 17:51:56 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"},{\"changed_at\":\"2026-12-14 10:23:51 -0800\",\"changed\":[\"block_pools\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 10:24:11 -0800\",\"changed\":[\"block_pools\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 10:24:34 -0800\",\"changed\":[\"block_pools\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 10:44:05 -0800\",\"changed\":[],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>
