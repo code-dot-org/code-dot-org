@@ -295,6 +295,12 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'grid',
   },
   {
+    id: 'grid-slides',
+    sentence: 'Slides until something stops it',
+    about: 'Each step carries on in a straight line, like on ice.',
+    demo: 'grid',
+  },
+  {
     id: 'climbs-with-arrows',
     sentence: 'Climbs ladders',
     about: 'Up and down arrows take it up and down a ladder.',
@@ -464,6 +470,14 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'turns',
   },
   {
+    id: 'steps-away',
+    sentence: 'Steps away from',
+    told: whom => `Steps away from ${whom}`,
+    question: 'Steps away from whom?',
+    about: 'Each turn, it steps a square further from somebody.',
+    demo: 'turns',
+  },
+  {
     id: 'grid-wanders',
     sentence: 'Wanders a square at a time',
     about: 'Each turn, it steps a square any way it can.',
@@ -527,6 +541,15 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     sentence: 'Hurts what it touches',
     about: 'Anything with health loses some when they touch.',
     demo: 'health',
+  },
+  {
+    id: 'grid-strikes',
+    sentence: 'Attacks by bumping',
+    settingsFrom: [
+      {label: 'How hard', rule: 'Turn Moves', property: 'strike damage'},
+    ],
+    about: 'Stepping into something with health hurts it.',
+    demo: 'turns',
   },
   {
     id: 'knocked-back',

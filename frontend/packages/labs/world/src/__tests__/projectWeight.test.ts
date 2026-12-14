@@ -147,7 +147,8 @@ describe('what the references stand for', () => {
 
     expect(shelf).toHaveLength(48);
     // Raised from 3.25 MB in December 2026 for the action and jump keys and
-    // the enemy traits (specs/ENEMIES_PLAN.md), which came to 3.46 MB.
-    expect(shelf.reduce((sum, one) => sum + one, 0)).toBeLessThan(3_600_000);
+    // the enemy traits (specs/ENEMIES_PLAN.md), which came to 3.46 MB, and
+    // from 3.6 MB for sliding, striking and stepping away, at 3.67 MB.
+    expect(shelf.reduce((sum, one) => sum + one, 0)).toBeLessThan(3_800_000);
   });
 });

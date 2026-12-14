@@ -119,6 +119,36 @@ export const stepsTowardEnhancement = huntRow({
   property: 'world_set_TurnMoves_StepsTowardProperty',
 });
 
+export const stepsAwayEnhancement = huntRow({
+  id: 'steps-away',
+  name: 'Steps away from somebody',
+  description:
+    'Sets this actor getting away from another one a square at a time: each turn it steps one square further off, straight on the way it is already furthest. It takes up its square, so a wall or a corner stops it.',
+  brings: ['Steps Away', 'Fills a Tile', 'a line saying who'],
+  label: 'Stepping away from',
+  rules: ['Turn Moves'],
+  traits: ['Turn Moves#StepsAwayTrait'],
+  property: 'world_set_TurnMoves_StepsAwayFromProperty',
+});
+
+const STRIKES = 'Turn Moves#StrikesWhatItBumpsTrait';
+
+export const gridStrikesEnhancement: Enhancement = {
+  id: 'grid-strikes',
+  subject: 'actor',
+  name: 'Attacks by bumping',
+  description:
+    'Makes stepping into something with health an attack: the step is not taken, and what was in the way takes damage. For the player, the attack is the turn. How much it takes off is a block in its file, and “strikes” says when it lands.',
+  brings: ['Strikes What It Bumps'],
+  applied(source: MultiFileSource, target: EnhanceTarget) {
+    return wears(actorAt(source, target), STRIKES);
+  },
+  apply(source: MultiFileSource, target: EnhanceTarget) {
+    const current = importRules(source, ['Turn Moves']);
+    return editActor(current, target, data => electTraits(data, [STRIKES]));
+  },
+};
+
 /** A row that is a turn-taking trait and its square. */
 const turnRow = (spec: {
   id: string;
@@ -189,6 +219,15 @@ export const fillsATileEnhancement = gridRow({
     'Makes this actor take up a whole square of the grid, so nothing can step into it: a wall, in a game that moves a square at a time. Something stepping at it bumps into it.',
   traits: [FILLS],
   brings: ['Fills a Tile'],
+});
+
+export const gridSlidesEnhancement = gridRow({
+  id: 'grid-slides',
+  name: 'Slides until something stops it',
+  description:
+    'Makes each step this actor takes carry on in a straight line, square after square, until something is in the way: a floor of ice, or a block that slides when pushed. It pushes nothing as it goes.',
+  traits: ['Grid#SlidesOnTheGridTrait'],
+  brings: ['Slides on the Grid'],
 });
 
 export const canBePushedEnhancement = gridRow({

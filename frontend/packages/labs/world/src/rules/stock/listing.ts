@@ -230,7 +230,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   grid: {
     name: 'Grid',
-    version: 'd253dfcb',
+    version: '7043e151',
     requires: [],
   },
   carry: {
@@ -255,8 +255,8 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   turnMoves: {
     name: 'Turn Moves',
-    version: '392909ac',
-    requires: ['grid', 'turns'],
+    version: '9bcfb287',
+    requires: ['grid', 'turns', 'health'],
   },
   inventory: {
     name: 'Inventory',

@@ -13,18 +13,21 @@ import {withStarterVerb} from '../../sceneEditor/starterVerbs';
 
 const HERO = {kind: 'actor' as const, path: 'actors/hero', name: 'Hero'};
 const GEM = {kind: 'actor' as const, path: 'actors/gem', name: 'Gem'};
+const WALL = {kind: 'actor' as const, path: 'actors/wall', name: 'Wall'};
 const TILE = 32;
 
-const started = async () => {
+type Given = readonly [typeof HERO, string, string?];
+
+const COLLECTING: readonly Given[] = [
+  [HERO, 'grid-controls'],
+  [HERO, 'collects'],
+  [GEM, 'can-be-collected'],
+];
+
+const started = async (given: readonly Given[] = COLLECTING) => {
   const files = projectFiles(
-    (
-      [
-        [HERO, 'grid-controls'],
-        [HERO, 'collects'],
-        [GEM, 'can-be-collected'],
-      ] as const
-    ).reduce<typeof COLLECTOR_SOURCE>(
-      (now, [who, verb]) => withStarterVerb(now, who, verb),
+    given.reduce<typeof COLLECTOR_SOURCE>(
+      (now, [who, verb, answer]) => withStarterVerb(now, who, verb, answer),
       COLLECTOR_SOURCE,
     ),
   );
@@ -40,7 +43,7 @@ const started = async () => {
   for (const wall of walls) {
     wall.set(PositionProperty, {x: -900, y: -900} as never);
   }
-  return {world, hero, gems};
+  return {world, hero, gems, walls};
 };
 
 const frame = (world: World, keys: string[] = []) => {
@@ -99,5 +102,85 @@ describe('a grid step', () => {
       frame(world);
     }
     expect(gems().length).toBe(count - 1);
+  });
+});
+
+/** A number an actor holds, by the name its rule gave it. */
+const numberOf = (who: Actor, name: string): number => {
+  for (const trait of who.traits()) {
+    for (const property of Object.values(trait.properties)) {
+      if (property.name === name) {
+        return who.get(property) as number;
+      }
+    }
+  }
+  throw new Error(`no ${name}`);
+};
+
+const run = (world: World, frames: number) => {
+  for (let i = 0; i < frames; i++) {
+    frame(world);
+  }
+};
+
+describe('a slide', () => {
+  it('carries on to the square before a wall, as one step', async () => {
+    const {world, hero, gems, walls} = await started([
+      [HERO, 'grid-controls'],
+      [HERO, 'grid-slides'],
+      [WALL, 'fills-a-tile'],
+    ]);
+    for (const gem of gems()) {
+      put(gem, -900, 900);
+    }
+    put(hero, 320, 320);
+    put(walls[0], 320 + 5 * TILE, 320);
+    frame(world, ['right arrow']);
+    run(world, 20);
+    expect(hero.get(PositionProperty).x).toBeGreaterThan(320 + TILE);
+    run(world, 60);
+    expect(hero.get(PositionProperty).x).toBe(320 + 4 * TILE);
+    expect(hero.get(DrawnOffsetProperty).x).toBe(0);
+  });
+});
+
+describe('a strike', () => {
+  it('hurts what is bumped, and leaves the striker where it was', async () => {
+    const {world, hero, gems} = await started([
+      [HERO, 'grid-controls'],
+      [HERO, 'grid-strikes'],
+      [GEM, 'fills-a-tile'],
+      [GEM, 'health'],
+    ]);
+    const [gem, ...rest] = gems();
+    for (const other of rest) {
+      put(other, -900, 900);
+    }
+    put(hero, 320, 320);
+    put(gem, 320 + TILE, 320);
+    const before = numberOf(gem, 'health');
+    frame(world, ['right arrow']);
+    run(world, 20);
+    expect(hero.get(PositionProperty).x).toBe(320);
+    expect(numberOf(gem, 'health')).toBe(before - 1);
+  });
+});
+
+describe('stepping away', () => {
+  it('goes a square further off each turn', async () => {
+    const {world, hero, gems} = await started([
+      [HERO, 'grid-controls'],
+      [GEM, 'steps-away', 'actors/hero'],
+    ]);
+    const [gem, ...rest] = gems();
+    for (const other of rest) {
+      put(other, -900, 900);
+    }
+    put(hero, 320, 320);
+    put(gem, 320 + 2 * TILE, 320);
+    frame(world, ['left arrow']);
+    run(world, 40);
+    expect(hero.get(PositionProperty).x).toBe(320 - TILE);
+    expect(gem.get(PositionProperty).x).toBe(320 + 3 * TILE);
   });
 });

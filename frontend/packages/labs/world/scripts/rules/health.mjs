@@ -199,7 +199,7 @@ hurtable.block({
  */
 const left = rule.local('left', 'Number');
 
-const takeDamage = hurtable.block({
+export const takeDamage = hurtable.block({
   returns: 'none',
   description:
     'Take damage. Raises “is damaged”, and “runs out of health” if that was the last of it.',

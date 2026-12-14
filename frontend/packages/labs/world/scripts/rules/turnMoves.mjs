@@ -7,16 +7,21 @@ import {
   defineRule,
   doc,
   equals,
+  hasTrait,
   minus,
   moduleFor,
   n,
+  not,
   over,
+  param,
   pick,
   signOf,
   thisActor,
   when,
 } from './dsl.mjs';
 import {FillsATile, StepsOnTheGrid, stepBy, tileSize} from './grid.mjs';
+import {HasHealth, takeDamage} from './health.mjs';
+import {endTheTurn} from './turns.mjs';
 
 const rule = defineRule({
   name: 'Turn Moves',
@@ -42,6 +47,7 @@ the Grid**. Each takes a turn, and steps as anything on the grid steps.`,
 });
 rule.uses('Grid');
 rule.uses('Turns');
+rule.uses('Health');
 
 const TAKES_ITS_TURN = 'world_on_Turns_TakesItsTurnEvent';
 const TAKES_A_TURN = 'Turns#TakesATurnTrait';
@@ -93,6 +99,87 @@ stepsToward.reacts(TAKES_ITS_TURN, [
             [stepBy({across: n(0), down: signOf(awayY.get())}, thisActor())],
           ],
         ]),
+      ],
+    ],
+  ]),
+]);
+
+const stepsAway = rule
+  .trait('Steps Away')
+  .describe('Each turn, steps one square further from an actor.');
+stepsAway.uses(StepsOnTheGrid);
+stepsAway.uses(FillsATile);
+stepsAway.uses(TAKES_A_TURN);
+
+/** Who to get away from. Empty until something says. */
+const fleeing = stepsAway.actor('steps away from');
+
+stepsAway.reacts(TAKES_ITS_TURN, [
+  when([
+    [
+      anyOf(fleeing.of(thisActor())),
+      [
+        awayX.let(
+          minus(position.x(thisActor()), position.x(fleeing.of(thisActor()))),
+        ),
+        awayY.let(
+          minus(position.y(thisActor()), position.y(fleeing.of(thisActor()))),
+        ),
+        doc(
+          'Along whichever way it is already further off, so it runs straight on; across, when they are level. On the same square, nowhere.',
+        ),
+        when([
+          [
+            both(
+              atLeast(absolute(awayX.get()), absolute(awayY.get())),
+              atLeast(
+                absolute(awayX.get()),
+                over(tileSize.of(thisActor()), n(2)),
+              ),
+            ),
+            [stepBy({across: signOf(awayX.get()), down: n(0)}, thisActor())],
+          ],
+          [
+            atLeast(
+              absolute(awayY.get()),
+              over(tileSize.of(thisActor()), n(2)),
+            ),
+            [stepBy({across: n(0), down: signOf(awayY.get())}, thisActor())],
+          ],
+        ]),
+      ],
+    ],
+  ]),
+]);
+
+const striker = rule
+  .trait('Strikes What It Bumps')
+  .describe('Stepping into something with health hurts it.');
+striker.uses(StepsOnTheGrid);
+striker.expects(HasHealth, 'can be struck', 'What');
+
+/** How much a strike takes off. */
+const strikeDamage = striker.number('strike damage', 1);
+
+/** `when ⟨Player⟩ strikes ⟨what⟩` — raised after the damage is taken. */
+const strikes = striker.event(['strikes', param('what', 'actor')], {
+  simple: true,
+});
+
+/** What was in the way, which `bumps into` carries. */
+const bumped = () => ({type: 'world_object_actor'});
+
+striker.reacts('world_on_Grid_BumpsIntoEvent', [
+  when([
+    [
+      hasTrait(bumped(), HasHealth),
+      [
+        takeDamage({amount: strikeDamage.of(thisActor())}, bumped()),
+        strikes({what: bumped()}, thisActor()),
+        doc(
+          'A strike is the move. What acts when a turn passes is already spending one; what acts on its own, the player, spends it here.',
+        ),
+        when([[not(hasTrait(thisActor(), TAKES_A_TURN)), [endTheTurn({})]]]),
       ],
     ],
   ]),

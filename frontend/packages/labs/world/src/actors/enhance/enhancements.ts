@@ -99,7 +99,10 @@ import {
   fillsATileEnhancement,
   gridBeatEnhancement,
   gridControlsEnhancement,
+  gridSlidesEnhancement,
+  gridStrikesEnhancement,
   gridWandersEnhancement,
+  stepsAwayEnhancement,
   stepsTowardEnhancement,
 } from './gridMoves';
 import {healthEnhancement} from './health';
@@ -323,6 +326,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       gridControlsEnhancement,
       fillsATileEnhancement,
       canBePushedEnhancement,
+      gridSlidesEnhancement,
       climbArrowsEnhancement,
       // …and what it climbs (`ladder`).
       isALadderEnhancement,
@@ -393,6 +397,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       turnsAtLedgesEnhancement,
       hopsEnhancement,
       dealsDamageEnhancement,
+      gridStrikesEnhancement,
       canBeStompedEnhancement,
       stompsEnhancement,
       knockedBackEnhancement,
@@ -403,6 +408,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       fleesEnhancement,
       // …and what an enemy does with its turn, in a game that takes them.
       stepsTowardEnhancement,
+      stepsAwayEnhancement,
       gridWandersEnhancement,
       gridBeatEnhancement,
       // …and the two that chase differently: one that gives up and goes back

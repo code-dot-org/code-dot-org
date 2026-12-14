@@ -117,6 +117,20 @@ BUILT.
   Grid requires Appearance. Camera Follow adds the followed actor's
   drawn offset, so the view glides with the picture. OPEN: an animation
   moment that moves the drawn offset fights a step for it.
+- **Slides on the Grid** (BUILT), Grid's, `grid-slides`. On arrival a
+  slider begins another step the same way while the next square is free,
+  pushing nothing. `finishes a step` is raised where it comes to rest,
+  so one slide is one turn. OPEN: with nothing in the way it leaves the
+  scene; nothing stops a step at the scene's edge.
+- **Steps Away** (BUILT), Turn Moves', `steps-away`. Each turn it steps
+  a square further from an actor, along the axis it is already further
+  on. It does not try the other axis when that way is shut.
+- **Strikes What It Bumps** (BUILT), Turn Moves', `grid-strikes`. A
+  reaction to `bumps into`: what was bumped takes `strike damage`
+  (default 1) if it has Has Health, and `strikes ⟨what⟩` is raised. A
+  striker without Takes a Turn then ends the turn; one with it is
+  already spending its turn. Turn Moves now needs Health. The trait
+  expects Has Health ("What can be struck?").
 - **`bumps into ⟨what⟩`**, Grid's, raised beside `is blocked` when what
   was in the way is an actor. It carries what was bumped and does no more:
   hurting it is a handler's, as with a stomp. This is what "hurts what it

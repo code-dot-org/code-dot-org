@@ -20,6 +20,7 @@ import {
   hasTrait,
   lessThan,
   minus,
+  moreThan,
   moduleFor,
   n,
   no,
@@ -149,6 +150,9 @@ const stepping = mover.boolean('is stepping', false, {readonly: true});
  */
 const target = mover.vector('step target', {x: 0, y: 0}, {readonly: true});
 
+/** Which way the last step went, in squares: what a slide carries on along. */
+const heading = mover.vector('step heading', {x: 0, y: 0}, {readonly: true});
+
 /** The moment the step is due to finish. A deadline, not a speed — see the header. */
 const arriveAt = mover.number('step ends at', 0, {readonly: true});
 
@@ -169,7 +173,20 @@ export const StepsOnTheGrid = rule.traitRef('Steps on the Grid');
 
 // ── Events ───────────────────────────────────────────────────────────────────
 
-/** `when ⟨Player⟩ finishes a step` — raised on arrival, once per square. */
+/**
+ * A step that does not stop at one square.
+ *
+ * It pushes nothing on the way: what it reaches stops it. One slide is one
+ * step to everything that listens, so `finishes a step` is said where it
+ * comes to rest.
+ */
+const slider = rule
+  .trait('Slides on the Grid')
+  .describe('Once stepping, keeps going until something stops it.');
+slider.uses(rule.traitRef('Steps on the Grid'));
+const SlidesOnTheGrid = rule.traitRef('Slides on the Grid');
+
+/** `when ⟨Player⟩ finishes a step` — raised on arrival, where it comes to rest. */
 const arrives = mover.event(['finishes a step']);
 
 /**
@@ -253,6 +270,7 @@ const beyond = rule.local('beyond', 'Actor');
 
 /** Book a step: where it ends, and when. */
 const begin = (who, by) => [
+  heading.set(who, by),
   target.set(who, oneOver(posOf(who), by)),
   arriveAt.set(who, add(time(), stepTime.of(who))),
   stepping.set(who, yes()),
@@ -376,8 +394,34 @@ mover.step('cross the square', 'move', [
               ),
               moveTo(thisActor(), target.of(thisActor())),
               setDrawnOffset(thisActor(), n(0), n(0)),
-              stepping.set(thisActor(), no()),
-              arrives({}, thisActor()),
+              when([
+                [
+                  both(
+                    hasTrait(thisActor(), SlidesOnTheGrid),
+                    both(
+                      moreThan(vectorLength(heading.of(thisActor())), n(0)),
+                      not(
+                        anyOf(
+                          fillerAt(
+                            oneOver(
+                              posOf(thisActor()),
+                              heading.of(thisActor()),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  [
+                    note('Ice: the next square is free, so it keeps going.'),
+                    ...begin(thisActor(), heading.of(thisActor())),
+                  ],
+                ],
+                [
+                  yes(),
+                  [stepping.set(thisActor(), no()), arrives({}, thisActor())],
+                ],
+              ]),
             ],
           ],
           [
