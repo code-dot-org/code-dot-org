@@ -139,8 +139,8 @@ export const STARTER_BLOCKS: ReadonlyArray<{
     // What sets an actor's or the game's value outright, each with what
     // reads it. Filled by the rules' simple settings (`withSimpleBlocks`).
     name: 'Change',
-    // The owl asked for is not in Font Awesome 6.7, the set the lab loads.
-    icon: 'sliders',
+    // A crow until the lab loads a Font Awesome with the owl; 6.7 has none.
+    icon: 'crow',
     blocks: ['world_get_Scoring_ScoreProperty'],
   },
   {

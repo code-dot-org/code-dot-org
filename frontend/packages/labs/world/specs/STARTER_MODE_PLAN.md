@@ -855,9 +855,9 @@ allowed` (once, twice, three times); Steering's `chase speed` (slow
      compare, and/or/not, a number). Since 2026-12-14 there is no Know: a
      getter follows its setter in Change, and a value with no setter is
      there alone. Each drawer has a Font Awesome icon before its name
-     (`STARTER_BLOCKS`): bell-ring, bolt-lightning, sliders, paintbrush,
+     (`STARTER_BLOCKS`): bell-ring, bolt-lightning, crow, paintbrush,
      cloud-question, brain-circuit. OPEN: Change was asked an owl, which
-     Font Awesome 6.7 does not have. Look, Change and Ask begin with
+     Font Awesome 6.7 does not have; a crow stands in. Look, Change and Ask begin with
      `any ⟨kind⟩`, so a stack can act on a kind and not only on one actor or
      all of them. A drawer with nothing offered is not shown, and nor is one
      holding only that.
