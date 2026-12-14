@@ -518,29 +518,36 @@ class LevelsHelperTest < ActionView::TestCase
     assert_nil app_options[:level]['pairingChannelId']
   end
 
-  test 'uncached non-channel-backed levels include pairing_driver and pairing_attempt when viewed by navigator' do
-    @public_caching = false
-    @level = create(:maze)
-    @driver = create(:student)
-    @navigator = create(:student)
-    create_level_source_progress_for_pair @level, @driver, @navigator
+  describe '#app_options' do
+    subject(:level_options) {app_options[:level]}
 
-    sign_in @navigator
-    assert_equal true, app_options[:level]['isNavigator']
-    assert_equal @driver.name, app_options[:level]['pairingDriver']
-    refute_nil app_options[:level]['pairingAttempt']
-  end
+    let(:driver) {create(:student)}
+    let(:navigator) {create(:student)}
 
-  test 'cached non-channel-backed levels omit pairing properties when viewed by navigator' do
-    @public_caching = true
-    @level = create(:maze)
-    @driver = create(:student)
-    @navigator = create(:student)
-    create_level_source_progress_for_pair @level, @driver, @navigator
+    before do
+      @level = create(:maze)
+      create_level_source_progress_for_pair @level, driver, navigator
+      sign_in navigator
+    end
 
-    sign_in @navigator
-    assert_nil app_options[:level]['isNavigator']
-    assert_nil app_options[:level]['pairingDriver']
+    context 'when the page is not publicly cached' do
+      before {@public_caching = false}
+
+      it 'includes pairing properties for a navigator on a non-channel-backed level' do
+        _(level_options['isNavigator']).must_equal true
+        _(level_options['pairingDriver']).must_equal driver.name
+        _(level_options['pairingAttempt']).wont_be_nil
+      end
+    end
+
+    context 'when the page is publicly cached' do
+      before {@public_caching = true}
+
+      it 'omits pairing properties for a navigator on a non-channel-backed level' do
+        _(level_options['isNavigator']).must_be_nil
+        _(level_options['pairingDriver']).must_be_nil
+      end
+    end
   end
 
   def create_level_source_progress_for_pair(level, driver, navigator)
