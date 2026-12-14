@@ -1,0 +1,117 @@
+name 'pl-aif-y2-u3-s6-facilitating-collecting-data'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Facilitating Collecting Data
+
+## What's Actually Happening in This Lesson
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Warm-up:</strong> students discuss how sleep and screen time might relate to grades and how data could answer that, then you introduce the objectives and the Question of the Day, "Where does data come from?"</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Exploring sampling strategies:</strong> you define sampling and students discuss who a first-20-to-arrive survey would miss. In pairs, they then judge two strategies on the Sampling Strategies guide as biased or representative</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Asking the right questions:</strong> students discuss whether they'd feel comfortable answering the three survey questions</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">4</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Online:</strong> in Level 1, students work with an AI chat to write better questions. In Level 2, they complete a Check Your Understanding</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">5</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Wrap up:</strong> you review the objectives and vocabulary, and students answer the Question of the Day in their unit guide</div>
+  </div>
+</div>
+
+<hr>
+
+## Watch for: "It's Biased" Without Saying Who
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Names the Verdict Only</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"It's biased because it's not everyone."</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Names a Group and a Reason</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"It misses students who arrive late, like ones with a long bus route or a morning job."</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Language to borrow:</strong></p></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Imagine you're standing at the entrance early in the morning. Who do you actually see?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Who is easy to include this way, and who is hard to reach?"</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Teacher tip:</strong> Some students find it easier to say who a strategy includes before they say who it excludes. Let them start there.</p></div>
+</div>
+
+## Watch for: Discomfort Treated as Only a Privacy Issue
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Drops the Question</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"GPA is private, so just don't ask it."</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Sees the Effect on the Data</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"People might skip it or round their GPA up, so the data wouldn't be accurate."</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Language to borrow:</strong></p></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Which of your three answers would you least want read aloud? Why?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "If someone rounds their GPA up, what happens to our data?"</div>
+</div>
+
+## Watch for: Stopping After the First AI Reply
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Accepts the First Answer</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Pastes in the first suggestion and moves on without reading the feedback.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Revises Using the Feedback</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Reads what the AI flagged, changes the question, and tries it again.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Language to borrow:</strong></p></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What did the AI flag about your question?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What would you change, and what would that protect?"</div>
+</div>
+
+## Moments Worth Protecting
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; "Who might the first-20-to-arrive strategy miss?":</strong> strong responses name students who arrive late and say why: a long bus route, a long walk, dropping off a younger sibling, or a job. If students struggle, ask them to picture the 20 people they'd actually see at the entrance.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; "Would students feel comfortable answering the survey questions?":</strong> expect GPA to come up as the most uncomfortable. Strong responses go further and notice that discomfort can change the data, because people skip, round in their favor, or decline. If students are stuck, ask which of their three answers they'd least want read aloud, and why.</div>
+</div>
+
+## Assessment: Collecting Data
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Level 2 Check Your Understanding:</strong> students explain the choices they made in their revised survey questions to get useful data and to respect privacy. Look for responses that name a specific change and say what it did for both goals. For example, a student who turned an exact GPA into a range can explain that it still shows how a student is doing in school and keeps the exact number private. If a student can only name one goal, ask them to look at one revised question and say what it protects and what it still tells them.</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>&#10145;&#65039; Find the full details in the <a href="PASTE_UNIT_3_LESSON_10_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 10 lesson plan: Collecting Data</a></p>
+  </div>
+</div>
+MARKDOWN

@@ -5,19 +5,66 @@ description 'description here'
 markdown <<MARKDOWN
 # Where Unit 2 Fits
 
-Unit 2 maps onto AI-901 far more directly than Unit 1 did. Classification and regression aren't just useful mental models here, they're core conceptual content the exam actually tests.
+Unit 2 is where students first see AI learn from data. Its strongest links to AI-901 are in Responsible AI and in how models work with images and sound.
 
-<div style="background: #FFFFFF; border: 1px solid #D5EFFF; padding: 18px 20px; border-radius: 10px; box-shadow: 2px 2px 8px rgba(0,0,0,0.1); margin: 20px 0;">
-  <ul style="list-style-type: disc; padding-left: 20px; font-size: 16px;">
-    <li>Recognizing whether a problem calls for classification or regression is a classic Domain 1 conceptual question, not an implementation detail.</li><br>
-    <li>Evaluation metrics, accuracy, recall, precision, loss, are exactly the kind of "identify AI concepts" territory Domain 1 tests.</li><br>
-    <li>Fairness, safety, and accountability map directly onto AI-901's Responsible AI content within Domain 1.</li>
-  </ul>
+## AI-901 at a glance
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin: 20px 0;">
+
+  <div style="flex: 1 1 300px; background: #FFFFFF; border: 1px solid #E4E2F8; border-top: 6px solid #4C42CF; padding: 18px 20px; border-radius: 10px;">
+    <h3>Domain 1: Identify AI concepts and capabilities</h3>
+    <div style="font-size: 16px; color: #1F1976;"><p><strong>40-45% of the exam</strong></p></div>
+    <ul style="list-style-type: disc; padding-left: 20px; font-size: 16px;">
+      <li>Principles of responsible AI, such as fairness, reliability and safety, transparency, and accountability</li><br>
+      <li>AI model components and configurations</li><br>
+      <li>Common AI workloads: generative and agentic AI, text, speech, vision, and information extraction</li>
+    </ul>
+    <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px;">Unit 2 connects here</div>
+  </div>
+
+  <div style="flex: 1 1 300px; background: #FFFFFF; border: 1px solid #E4E2F8; border-top: 6px solid #4C42CF; padding: 18px 20px; border-radius: 10px;">
+    <h3>Domain 2: Implement AI solutions by using Microsoft Foundry</h3>
+    <div style="font-size: 16px; color: #1F1976;"><p><strong>55-60% of the exam</strong></p></div>
+    <ul style="list-style-type: disc; padding-left: 20px; font-size: 16px;">
+      <li>Generative AI apps and agents</li><br>
+      <li>Text and speech solutions</li><br>
+      <li>Computer vision and image generation</li><br>
+      <li>Information extraction</li>
+    </ul>
+    <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px;">Lesson 10 builds background</div>
+  </div>
+
+</div>
+
+---
+
+## Where Unit 2 connects
+
+<div style="background: #FFFFFF; border: 1px solid #D5EFFF; padding: 18px 20px; border-radius: 10px; margin: 20px 0;">
+
+  <div style="font-size: 16px; line-height: 1.5;"><p><strong>Fairness and inclusiveness.</strong> Checking whether training data represents every group a model will serve (Lessons 7 and 11) is where this thinking starts.</p></div>
+  <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px; margin-bottom: 16px;">Domain 1 &middot; Responsible AI &middot; Fairness and inclusiveness</div>
+
+  <div style="font-size: 16px; line-height: 1.5;"><p><strong>Reliability and safety.</strong> Weighing how some mistakes from a model cost more than others (Lesson 9), and judging a model's safety risks (Lesson 11), practices this kind of reasoning.</p></div>
+  <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px; margin-bottom: 16px;">Domain 1 &middot; Responsible AI &middot; Reliability and safety</div>
+
+  <div style="font-size: 16px; line-height: 1.5;"><p><strong>Transparency and accountability.</strong> Asking who is accountable when a model makes mistakes, as well as what can make a model difficult to interpret (Lesson 12) mirrors the exam's transparency and accountability considerations.</p></div>
+  <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px; margin-bottom: 16px;">Domain 1 &middot; Responsible AI &middot; Transparency and accountability</div>
+
+  <div style="font-size: 16px; line-height: 1.5;"><p><strong>Vision and speech.</strong> Seeing how patterns of numbers can represent images and sound (Lesson 10) helps students understand how models "see" and "hear"".</p></div>
+  <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px;">Domain 1 &middot; AI workloads &middot; Vision and speech</div>
+
 </div>
 
 <div style="background-color: #D5EFFF; border-radius: 10px; padding: 16px 18px;">
   <div style="font-size: 16px; color: #06338D; line-height: 1.6;">
-    <strong>The takeaway:</strong> if Unit 1 felt like it was building foundations for a test still far away, Unit 2 is where that foundation starts paying off directly. Treat this unit's vocabulary, regression, classification, loss, accuracy, fairness, as exam-relevant language worth reinforcing deliberately, not just teaching for understanding's sake.
+    <p><strong>The takeaway:</strong> the exam outline doesn't name regression, classification, or evaluation metrics, so teach those for understanding. Reinforce the language of fairness, safety, transparency, and accountability deliberately, because that is where this unit meets the exam most directly.</p>
+  </div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 20px 0;">
+  <div style="font-size: 16px; line-height: 1.5;">
+    <img src="https://images.code.org/5ec7d742efa4da97d9ae60b79611ef3d-image-1790625929941.png" alt="Microsoft Foundry logo" style="width: 24px; height: 24px; vertical-align: middle; margin-right: 6px;"> <strong>Look for this icon:</strong> Throughout this module, a callout with this icon and the label "AI-901 connection" marks a moment where a lesson ties directly to what the exam measures. When you see one, take a moment to name the exam skill for your students.
   </div>
 </div>
 MARKDOWN

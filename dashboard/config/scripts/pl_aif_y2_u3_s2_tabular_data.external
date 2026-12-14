@@ -1,0 +1,107 @@
+name 'pl-aif-y2-u3-s2-tabular-data'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Tabular Data and CSV Files</h1>
+
+<img src="https://images.code.org/e962ab48358e887cea92e500646faadd-image-1796226248935.png" alt="school bus" width="150px" style="border-radius:10px; float:right; margin: 10px 10px 10px 10px; transform: scaleX(-1);">
+
+<p>In Lesson 2, students move from collecting data by hand to working with data that has a structure. They explore tabular datasets, then learn how a computer can read a table stored as a text file. This is the groundwork for the Python your students write in the next few lessons.</p>
+
+<p>They start by organizing some school bus data on a blank sheet of paper however they like. The results are usually a mix of tables, lists, and sketches. That variety is the point: how you organize data decides how easy it is to read and use later.</p>
+
+<h2>Rows and columns</h2>
+
+<p>The bus data covers which bus ran, on what date, how far it went, how much fuel it used, and how many riders it carried. The most common way to organize data like this is a table, where each row is one entry and each column is one piece of information about it.</p>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>tabular data:</strong> data organized in rows and columns.</p>
+</div>
+</div>
+
+<div style="overflow-x: auto; margin: 16px 0;">
+  <div role="table" aria-label="Sample of the school bus data: three rows for Bus 1" style="min-width: 560px; border: 1px solid #ACA8EA; border-radius: 8px; overflow: hidden; font-size: 16px;">
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #E4E2F8; color: #1F1976; font-weight: bold;">
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">Bus</div>
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">Date</div>
+        <div role="columnheader" style="flex: 1.2; padding: 8px 10px;">Day of Week</div>
+        <div role="columnheader" style="flex: 1.4; padding: 8px 10px;">Distance (miles)</div>
+        <div role="columnheader" style="flex: 1.3; padding: 8px 10px;">Fuel Used (gallons)</div>
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">Total Riders</div>
+      </div>
+    </div>
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #FFFFFF; color: #222222; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1; padding: 8px 10px;">Bus 1</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">May 3</div>
+        <div role="cell" style="flex: 1.2; padding: 8px 10px;">Monday</div>
+        <div role="cell" style="flex: 1.4; padding: 8px 10px;">43</div>
+        <div role="cell" style="flex: 1.3; padding: 8px 10px;">4.4</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">48</div>
+      </div>
+      <div role="row" style="display: flex; background-color: #F7F7FB; color: #222222; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1; padding: 8px 10px;">Bus 1</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">May 4</div>
+        <div role="cell" style="flex: 1.2; padding: 8px 10px;">Tuesday</div>
+        <div role="cell" style="flex: 1.4; padding: 8px 10px;">42</div>
+        <div role="cell" style="flex: 1.3; padding: 8px 10px;">4.1</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">46</div>
+      </div>
+      <div role="row" style="display: flex; background-color: #FFFFFF; color: #222222; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1; padding: 8px 10px;">Bus 1</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">May 5</div>
+        <div role="cell" style="flex: 1.2; padding: 8px 10px;">Wednesday</div>
+        <div role="cell" style="flex: 1.4; padding: 8px 10px;">44</div>
+        <div role="cell" style="flex: 1.3; padding: 8px 10px;">4.3</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">45</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p>Here, each row is one bus journey on one date, and each column is one detail about it. A table with one row per day and a column for each bus would work too. If a student asks, tell them more than one structure is valid.</p>
+
+<h2>Storing a table in a text file</h2>
+
+<p>Computers keep information in files, so students need a way to write a table as plain text. Their first idea is usually to line things up with spaces, because it looks like the table. Ask them what would go wrong.</p>
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #F7F7FB; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #1F1976; margin-bottom: 10px;">Aligned with spaces</div>
+    <div style="font-family: 'Courier New', monospace; font-size: 14px; color: #222222; line-height: 1.6; white-space: pre; overflow-x: auto;">Bus    Day        Fuel Used
+Bus 1  Monday     4.4
+Bus 1  Wednesday  4.3</div>
+    <div style="font-size: 16px; color: #222222; line-height: 1.5; margin-top: 10px;">Easy for people to read. Hard for a computer: you can't tell whether "Fuel Used" is one column or two, and a longer word like "Wednesday" means re-spacing every other line.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #E4E2F8; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #1F1976; margin-bottom: 10px;">Separated with commas</div>
+    <div style="font-family: 'Courier New', monospace; font-size: 14px; color: #222222; line-height: 1.6; white-space: pre; overflow-x: auto;">Bus,Day,Fuel Used
+Bus 1,Monday,4.4
+Bus 1,Wednesday,4.3</div>
+    <div style="font-size: 16px; color: #222222; line-height: 1.5; margin-top: 10px;">A little harder for people to read, but a computer can find the commas and line breaks and know exactly where each value belongs.</div>
+  </div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>CSV file:</strong> a text file that stores tabular data by separating values in a row with commas. CSV stands for "comma-separated values."</p>
+</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #222222;">
+<p><strong>💡 Teacher tip:</strong> Students who struggle to name the problems with the spaces version do better when you ask a concrete question: "What would you have to change to add a new row for Wednesday?"</p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>➡️ Find the full details in the <a href="PASTE_UNIT_3_LESSON_2_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 2 lesson plan: Exploring Structured Data</a></p>
+</div>
+</div>
+
+![]()
+MARKDOWN

@@ -1,0 +1,70 @@
+name 'pl-aif-y2-u3-l1-why-data-now'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Where Unit 3 Fits
+
+Unit 3 is a skills-building unit. AI-901 doesn't test data analysis itself, but the Python fluency and responsible-data habits your students build here support what the exam does measure.
+
+## AI-901 at a glance
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; margin: 20px 0;">
+
+  <div style="flex: 1 1 300px; background: #FFFFFF; border: 1px solid #E4E2F8; border-top: 6px solid #4C42CF; padding: 18px 20px; border-radius: 10px;">
+    <h3>Domain 1: Identify AI concepts and capabilities</h3>
+    <div style="font-size: 16px; color: #1F1976;"><p><strong>40-45% of the exam</strong></p></div>
+    <ul style="list-style-type: disc; padding-left: 20px; font-size: 16px;">
+      <li>Principles of responsible AI, such as fairness, privacy and security, and inclusiveness</li><br>
+      <li>AI model components and configurations</li><br>
+      <li>Common AI workloads: generative and agentic AI, text, speech, vision, and information extraction</li>
+    </ul>
+    <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px;">Unit 3 connects here</div>
+  </div>
+
+  <div style="flex: 1 1 300px; background: #FFFFFF; border: 1px solid #E4E2F8; border-top: 6px solid #4C42CF; padding: 18px 20px; border-radius: 10px;">
+    <h3>Domain 2: Implement AI solutions by using Microsoft Foundry</h3>
+    <div style="font-size: 16px; color: #1F1976;"><p><strong>55-60% of the exam</strong></p></div>
+    <ul style="list-style-type: disc; padding-left: 20px; font-size: 16px;">
+      <li>Generative AI apps and agents</li><br>
+      <li>Text and speech solutions</li><br>
+      <li>Computer vision and image generation</li><br>
+      <li>Information extraction</li>
+    </ul>
+    <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px;">Python skills carry over</div>
+  </div>
+
+</div>
+
+---
+
+## Where Unit 3 connects
+
+<div style="background: #FFFFFF; border: 1px solid #D5EFFF; padding: 18px 20px; border-radius: 10px; margin: 20px 0;">
+
+  <div style="font-size: 16px; line-height: 1.5;"><p><strong>Fairness.</strong> Spotting who a sampling strategy leaves out in Lesson 10 builds the same instinct behind the exam's fairness considerations.</p></div>
+  <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px; margin-bottom: 16px;">Domain 1 &middot; Responsible AI &middot; Fairness</div>
+
+  <div style="font-size: 16px; line-height: 1.5;"><p><strong>Privacy.</strong> Choosing survey questions that people are comfortable answering, and steering clear of sensitive topics, practices privacy and security thinking in Lessons 10 and 12.</p></div>
+  <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px; margin-bottom: 16px;">Domain 1 &middot; Responsible AI &middot; Privacy and security</div>
+
+  <div style="font-size: 16px; line-height: 1.5;"><p><strong>Inclusiveness.</strong> Making charts readable for colorblind viewers in Lesson 8 is an early lesson in designing for everyone who will use your work.</p></div>
+  <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px; margin-bottom: 16px;">Domain 1 &middot; Responsible AI &middot; Inclusiveness</div>
+
+  <div style="font-size: 16px; line-height: 1.5;"><p><strong>Python.</strong> Reading files, looping, using dictionaries, importing libraries, and passing keyword arguments are the programming techniques the exam expects, and the foundation for building lightweight apps in Domain 2.</p></div>
+  <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-size: 16px; font-weight: bold; padding: 4px 10px; border-radius: 10px;">Audience profile &middot; Python &middot; Domain 2</div>
+
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 16px 18px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;">
+    <p><strong>The takeaway:</strong> don't expect exam questions on mean or standard deviation. Do use this unit to reinforce the language of fairness, privacy, and inclusiveness whenever it comes up naturally, and give students plenty of Python practice, since both carry forward.</p>
+  </div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 20px 0;">
+  <div style="font-size: 16px; line-height: 1.5;">
+    <img src="https://images.code.org/5ec7d742efa4da97d9ae60b79611ef3d-image-1790625929941.png" alt="Microsoft Foundry logo" style="width: 24px; height: 24px; vertical-align: middle; margin-right: 6px;"> <strong>Look for this icon:</strong> Throughout this module, a callout with this icon and the label "AI-901 connection" marks a moment where a lesson ties directly to what the exam measures. When you see one, take a moment to name the exam skill for your students.
+  </div>
+</div>
+MARKDOWN

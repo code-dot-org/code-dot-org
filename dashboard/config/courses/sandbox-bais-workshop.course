@@ -1,0 +1,28 @@
+{
+  "name": "sandbox-bais-workshop",
+  "script_names": [
+    "sandbox-bais-workshop-day-1",
+    "sandbox-bais-workshop-day-2",
+    "sandbox-bais-workshop-day-3"
+  ],
+  "original_script_names": [
+    "sandbox-bais-workshop-day-1",
+    "sandbox-bais-workshop-day-2",
+    "sandbox-bais-workshop-day-3"
+  ],
+  "published_state": "in_development",
+  "instruction_type": "teacher_led",
+  "participant_audience": "student",
+  "instructor_audience": "teacher",
+  "properties": {
+    "family_name": "sandbox-bais-workshop",
+    "numbered_units": "auto",
+    "version_year": "unversioned"
+  },
+  "resources": [
+
+  ],
+  "student_resources": [
+
+  ]
+}

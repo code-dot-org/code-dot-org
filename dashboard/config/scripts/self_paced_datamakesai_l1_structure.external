@@ -1,0 +1,97 @@
+name 'self-paced-DataMakesAI-L1-Structure'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Unit Structure
+
+<div style="float: right; position: relative; width: 236px; height: 200px; margin: 4px 0px 16px 24px;">
+  <div style="position: absolute; left: 0; top: 0; width: 130px;">
+    <img src="https://images.code.org/dc1ad2ac6a140e963d8297f028a5ce52-image-1796251093597.31.01 PM.png" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: 4px solid #FFFFFF; border-radius: 10px; box-shadow: 0 4px 7px rgba(0,0,0,0.07), 0 2px 2px rgba(0,0,0,0.07);">
+    <span style="position: absolute; left: 8px; bottom: 8px; background-color: #FFFFFF; color: #1F1976; border-radius: 6px; padding: 0px 8px; font-size: 14px; font-weight: 600;">Husky</span>
+  </div>
+  <div style="position: absolute; right: 0; bottom: 0; width: 130px;">
+    <img src="https://images.code.org/6adf59d271f15664d81a21f3a7a40e68-image-1796251133822.31.05 PM.png" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: 4px solid #FFFFFF; border-radius: 10px; box-shadow: 0 4px 7px rgba(0,0,0,0.07), 0 2px 2px rgba(0,0,0,0.07);">
+    <span style="position: absolute; left: 8px; bottom: 8px; background-color: #FFFFFF; color: #1F1976; border-radius: 6px; padding: 0px 8px; font-size: 14px; font-weight: 600;">Wolf</span>
+  </div>
+</div>
+
+To put it simply, this unit is about how computers learn to sort things from examples. Give a computer hundreds of photos that are already marked "husky" or "wolf," and it looks for patterns across all of them, then uses those patterns to guess the right group for a new photo. That pattern-finder is called a **model**. 
+
+Students spend the unit building models, testing them, and scrutinizing where their answers come from. Your role is to guide students to be critical of models based on their source data.
+
+## Unit Stages
+
+Data Makes AI has 15 lessons in three stages. Students start by sorting and tracing by hand, move into AI Studio once they know what a model is doing, and finish by building a model of their own. By the time students open AI Studio, they have already sorted data, traced a decision tree, and fixed a wrong prediction without a computer.
+
+<div style="clear: both;"></div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 24px 0px; font-size: 16px;">
+
+  <div style="flex: 1 1 200px; background-color: #F1F2F4; border-radius: 10px; padding: 20px 16px;">
+    <div style="width: 72px; height: 72px; margin: 0 auto 12px auto; background-color: #FFFFFF; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+      <img src="https://images.code.org/041007b4d7b1fc3094cfaaf6654a809e-image-1796251675073.png" alt="" style="display: block; width: 40px; height: 40px; object-fit: contain;">
+    </div>
+    <p style="margin: 0; font-size: 14px; text-align: center;">Lessons 1 to 3</p>
+    <p style="margin: 4px 0 0 0; text-align: center;"><strong>By Hand</strong></p>
+    <p style="margin: 8px 0 0 0;">Through hands-on activities, students explore how a model sorts information and makes decisions. They understand how models work before they use one on a computer.</p>
+  </div>
+
+  <div aria-hidden="true" style="display: flex; align-items: center; color: #4C42CF; font-size: 24px;">&rarr;</div>
+
+  <div style="flex: 1 1 200px; background-color: #E4E2F8; border-radius: 10px; padding: 20px 16px;">
+    <div style="width: 72px; height: 72px; margin: 0 auto 12px auto; background-color: #FFFFFF; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+      <img src="https://images.code.org/03a14f04890203e10a5932dd21e38d32-image-1796251675049.png" alt="" style="display: block; width: 40px; height: 40px; object-fit: contain;">
+    </div>
+    <p style="margin: 0; font-size: 14px; text-align: center;">Lessons 4 to 11</p>
+    <p style="margin: 4px 0 0 0; text-align: center;"><strong>In AI Studio</strong></p>
+    <p style="margin: 8px 0 0 0;">Students train and test models in AI Studio, then trace each prediction back to the data behind it. They also learn that a model can be accurate and still be unfair.</p>
+  </div>
+
+  <div aria-hidden="true" style="display: flex; align-items: center; color: #4C42CF; font-size: 24px;">&rarr;</div>
+
+  <div style="flex: 1 1 200px; background-color: #4C42CF; color: #FFFFFF; border-radius: 10px; padding: 20px 16px;">
+    <div style="width: 72px; height: 72px; margin: 0 auto 12px auto; background-color: #FFFFFF; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+      <img src="https://images.code.org/fea7e3fe56194e7dc8ebc0771fcc19d2-image-1796251675003.png" alt="" style="display: block; width: 40px; height: 40px; object-fit: contain;">
+      
+    </div>
+    <p style="margin: 0; font-size: 14px; text-align: center; color: #FFFFFF;">Lessons 12 to 15</p>
+    <p style="margin: 4px 0 0 0; text-align: center; color: #FFFFFF;"><strong>Their Own Model</strong></p>
+    <p style="margin: 8px 0 0 0; color: #FFFFFF;">Students use what they've learned to build, test, and audit a model of their own, and explain how it works and where it falls short.</p>
+  </div>
+
+</div>
+
+<div style="display: flex; align-items: center; gap: 16px; background-color: #D5EFFF; border-radius: 10px; padding: 16px 20px; margin: 0px 0px 24px 0px; font-size: 16px;">
+  <img src="https://images.code.org/14df0d459af57a79facc7475c29f5521-image-1796256852647.png" alt="" style="flex: 0 0 56px; width: 56px; height: 56px;">
+  <div>
+    <p style="margin: 0;"><strong>What is AI Studio?</strong></p>
+    <p style="margin: 8px 0 0 0;">AI Studio is the tool students use to build and test their own models. Students choose the examples and details a model learns from, train it, and then see exactly how it reached each answer. You'll try it yourself in a later section.</p>
+  </div>
+</div>
+
+## What a Lesson Looks Like
+
+Most lessons follow the same shape, so students know what to expect each day:
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0px 24px 0px; font-size: 16px;">
+  <div style="flex: 1 1 160px; border: 1px solid #D3D6DA; border-radius: 10px; padding: 12px 14px;">
+    <p style="margin: 0;"><strong>Warm Up</strong> <span style="font-size: 14px;">(5 minutes)</span></p>
+    <p style="margin: 4px 0 0 0;">A quick puzzle or story that raises the lesson's question</p>
+  </div>
+  <div style="flex: 2 1 220px; border: 1px solid #D3D6DA; border-radius: 10px; padding: 12px 14px;">
+    <p style="margin: 0;"><strong>Activity</strong> <span style="font-size: 14px;">(35 minutes)</span></p>
+    <p style="margin: 4px 0 0 0;">Hands-on work with cards, activity guides, and online levels, with class discussion between steps</p>
+  </div>
+  <div style="flex: 1 1 160px; border: 1px solid #D3D6DA; border-radius: 10px; padding: 12px 14px;">
+    <p style="margin: 0;"><strong>Wrap Up</strong> <span style="font-size: 14px;">(5 minutes)</span></p>
+    <p style="margin: 4px 0 0 0;">A short reflection, often a check for understanding</p>
+  </div>
+</div>
+
+Lessons 1-11 include a short End-of-Lesson Survey to provide CodeAI with feedback on the unit, while Lesson 15 includes an End-of-Project Survey. The teacher notes in the slides include discussion goals and the student answers to listen for.
+
+## Up Next
+
+In the next three levels, you'll take a look at through-unit pedagogical structures that will help you facilitate this unit.
+MARKDOWN

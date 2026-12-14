@@ -1,0 +1,15 @@
+{
+  "category": "AI",
+  "config": {
+    "func": "turnOnMemory",
+    "blockText": "turn on memory: keep last {MESSAGES} messages",
+    "args": [
+      {
+        "name": "MESSAGES",
+        "type": "Number"
+      }
+    ],
+    "inline": true,
+    "style": "default"
+  }
+}
