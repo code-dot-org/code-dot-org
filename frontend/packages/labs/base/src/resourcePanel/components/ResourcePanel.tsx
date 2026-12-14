@@ -150,7 +150,7 @@ export type ResourcePanelProps = InstructionsProps & {
    * this file is the shape to copy.
    */
   extraLinks?: ReactNode;
-  /** Tabs of the lab's own, drawn after the panel's. */
+  /** Tabs of the lab's own, drawn after the panel's unless one says `first`. */
   extraTabs?: readonly ExtraTab[];
   /**
    * A tab to show now, by id. A new object asks again, so the same tab can be
@@ -229,6 +229,11 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
 
   const levelProperties = instructionsProps.levelProperties;
 
+  // The lab's tab that draws the instructions in place of a tab of their own.
+  const instructionsHostId = levelProperties.longInstructions
+    ? extraTabs?.find(tab => tab.holdsInstructions)?.id
+    : undefined;
+
   // Build available tabs based on level information.
   const availableTabs = useMemo(() => {
     if (sidebarOnly) {
@@ -236,7 +241,27 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
     }
     const tabMap: {[key in TabKey]?: ReactNode} = {};
 
-    if (levelProperties.longInstructions) {
+    const contentOf = (tab: ExtraTab): ReactNode =>
+      tab.id === instructionsHostId ? (
+        <div className={styles.tabWithInstructions}>
+          <Instructions
+            {...instructionsProps}
+            className={styles.instructionsInTab}
+            hideNavigation={hideInstructionsNavigation}
+          />
+          {tab.content}
+        </div>
+      ) : (
+        tab.content
+      );
+
+    for (const tab of extraTabs ?? []) {
+      if (tab.first) {
+        tabMap[tab.id] = contentOf(tab);
+      }
+    }
+
+    if (levelProperties.longInstructions && !instructionsHostId) {
       tabMap[Tabs.Instructions] = (
         <Instructions
           {...instructionsProps}
@@ -300,12 +325,15 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
     }
 
     for (const tab of extraTabs ?? []) {
-      tabMap[tab.id] = tab.content;
+      if (!tab.first) {
+        tabMap[tab.id] = contentOf(tab);
+      }
     }
 
     return tabMap;
   }, [
     extraTabs,
+    instructionsHostId,
     sidebarOnly,
     levelProperties,
     instructionsProps,
@@ -400,7 +428,7 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
   const [prevLevelId, setPrevLevelId] = useState(levelId);
   const [prevViewAsUserId, setPrevViewAsUserId] = useState(viewAsUserId);
   if (levelId !== prevLevelId || viewAsUserId !== prevViewAsUserId) {
-    setCurrentTab(Tabs.Instructions);
+    setCurrentTab(instructionsHostId ?? Tabs.Instructions);
     setPrevLevelId(levelId);
     setPrevViewAsUserId(viewAsUserId);
   }
@@ -410,6 +438,11 @@ const ResourcePanel: FunctionComponent<ResourcePanelProps> = ({
   // default to opening it.
   if (currentTab === undefined && Tabs.Instructions in availableTabs) {
     setCurrentTab(Tabs.Instructions);
+  } else if (currentTab === undefined) {
+    const first = extraTabs?.find(tab => tab.first);
+    if (first) {
+      setCurrentTab(first.id);
+    }
   }
 
   // Move focus to panel content when AI Tutor or Version History tab is selected via keyboard.

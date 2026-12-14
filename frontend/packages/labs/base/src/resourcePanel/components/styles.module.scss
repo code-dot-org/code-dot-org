@@ -221,6 +221,17 @@
   height: 100%;
 }
 
+.tabWithInstructions {
+  background-color: var(--background-neutral-primary);
+  height: 100%;
+  overflow-y: auto;
+
+  // As tall as their text, so the tab's content follows in one scroll.
+  .instructionsInTab {
+    height: auto;
+  }
+}
+
 .tabContentContainer {
   height: 100%;
   position: relative;
