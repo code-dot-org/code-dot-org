@@ -1137,3 +1137,9 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   `motion`; nothing in the effect editor sets it.
 - The Effect choices on a card and beside Background are named dropdowns.
   What an effect looks like is said nowhere in words.
+- **The effect chooser** (`play … on …`): a dialog of buttons, each named
+  by the effect and its description; a locked one says which quest pays
+  it and is `aria-disabled`, still focusable. OPEN: the preview is a
+  picture only, and nothing says in words what a play looked like beyond
+  the description. For a viewer who asks for less motion no row plays;
+  the stills stand.

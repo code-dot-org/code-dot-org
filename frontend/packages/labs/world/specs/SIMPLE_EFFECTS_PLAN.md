@@ -28,6 +28,15 @@ the blocks below it run at once. `play ⟨…⟩ on ⟨actor⟩, afterwards do`
 holds a stack that runs when the effect is over (`World.playEffectOn`);
 the blocks below it run at once too. Both count as one block run,
 `world#play effect`.
+
+The effect field of either block, pressed, opens a chooser in place of
+its menu (2026-12-13): the full lab's effect library dialog, given the
+stock one-shots that fit an actor. Each row is the effect's still, name
+and description. The row pointed at or focused plays, again and again
+with a rest between. One a quest holds back is listed, locked, with the
+quest that pays it, and cannot be chosen. NOT BUILT: the effect shown on
+the picture of the actor the block acts on (a sample sprite is used); the
+same chooser for a kind's effect on its card and a scene's effect.
 The stock document is written into the module, so a project needs no
 `.effect` file. Pop brightens; it does not swell.
 

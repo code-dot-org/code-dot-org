@@ -134,4 +134,52 @@ describe('ImportEffectDialog', () => {
     expect(onCancel).toHaveBeenCalled();
     expect(onImport).not.toHaveBeenCalled();
   });
+
+  describe('given a list of its own, as a `play` block gives it', () => {
+    const oneShots = STOCK_EFFECTS.filter(effect => effect.document.oneShot);
+    const chooser = (
+      props: Partial<React.ComponentProps<typeof ImportEffectDialog>> = {},
+    ) =>
+      open({
+        effects: oneShots,
+        title: 'Choose an effect',
+        primaryLabel: 'Choose',
+        plain: true,
+        ...props,
+      });
+
+    it('lists those alone, under no shelf, with no knobs named', () => {
+      chooser();
+
+      expect(screen.getAllByRole('button', {pressed: false})).toHaveLength(
+        oneShots.length,
+      );
+      expect(screen.queryByRole('heading', {level: 3})).toBeNull();
+      expect(screen.queryByText(/^Knobs:/)).toBeNull();
+    });
+
+    it('opens on the one the block holds', () => {
+      chooser({currentId: 'pop'});
+
+      expect(screen.getByRole('button', {pressed: true})).toHaveTextContent(
+        /^Pop/,
+      );
+    });
+
+    it('shows a locked one with why, and does not choose it', () => {
+      const onImport = vi.fn();
+      chooser({
+        onImport,
+        locked: new Map([['jolt', 'Earn this in the quest “Ouch”.']]),
+      });
+
+      const jolt = screen.getByRole('button', {name: /^Jolt/});
+      expect(jolt).toHaveAttribute('aria-disabled', 'true');
+      expect(jolt).toHaveTextContent('Earn this in the quest “Ouch”.');
+      fireEvent.click(jolt);
+      fireEvent.doubleClick(jolt);
+      expect(screen.getByRole('button', {name: 'Choose'})).toBeDisabled();
+      expect(onImport).not.toHaveBeenCalled();
+    });
+  });
 });

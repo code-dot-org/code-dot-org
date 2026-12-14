@@ -141,3 +141,11 @@
   left: 0;
   pointer-events: none;
 }
+
+/* Why a row cannot be chosen yet: its lock and the quest that pays it. */
+.locked {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+}

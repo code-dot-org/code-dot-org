@@ -119,6 +119,7 @@ import {lessonButtonExtension} from './extensions/lessonButton';
 import {missingRuleExtension} from './extensions/missingRule';
 import {openSourceButtonExtension} from './extensions/openSourceButton';
 import {placementPickButtonExtension} from './extensions/placementPickButton';
+import {playEffectPickFieldExtension} from './extensions/playEffectPickField';
 import {rgbaPreviewExtension} from './extensions/rgbaPreview';
 import {screenImportFieldExtension} from './extensions/screenImportField';
 import {sliderRangeMutator} from './extensions/sliderRange';
@@ -816,6 +817,8 @@ export const setWithheldEffects = (ids: ReadonlySet<string>): void => {
   withheldEffects = ids;
 };
 
+export const effectWithheld = (id: string): boolean => withheldEffects.has(id);
+
 /** The stock effects that play once on an actor, as the block lists them. */
 export const playEffectOptions = (): Array<[string, string]> => {
   const held = STOCK_EFFECTS.filter(
@@ -869,6 +872,7 @@ const worldPlayEffect = defineBlock({
   inputsInline: true,
   previousStatement: true,
   nextStatement: true,
+  extensions: [playEffectPickFieldExtension],
   style: 'default',
   tooltip:
     'Play an effect on an actor once. The blocks below run straight away.',
@@ -887,6 +891,7 @@ const worldPlayEffectThen = defineBlock({
   inputsInline: true,
   previousStatement: true,
   nextStatement: true,
+  extensions: [playEffectPickFieldExtension],
   style: 'default',
   tooltip:
     'Play an effect on an actor once. What is inside runs when it is over; the blocks below run straight away.',

@@ -57,9 +57,11 @@ import type {
   StockBackground,
   StockSprite,
 } from '../appearance/stock';
+import {effectWithheld} from '../blockly/domainBlocks';
 import {
   setEffectImportHandler,
   setEffectPickHandler,
+  setPlayEffectPickHandler,
 } from '../blockly/effectImport';
 import {
   setCameraRuleImportHandler,
@@ -72,9 +74,10 @@ import {
 import {EffectPicker} from '../effect/EffectPicker';
 import {ImportEffectDialog} from '../effect/ImportEffectDialog';
 import {importStockEffect} from '../effect/importStockEffect';
-import type {StockEffect} from '../effect/stock';
+import {STOCK_EFFECTS, type StockEffect} from '../effect/stock';
 import {requestFileAct} from '../files/fileActs';
 import {useWorldSources} from '../files/useWorldSources';
+import {questPayingEffect} from '../quests/catalogue';
 import {ImportRuleDialog} from '../rules/ImportRuleDialog';
 import {importStockRule} from '../rules/importStockRule';
 import {removeRule, type HeldRule} from '../rules/removeRule';
@@ -115,6 +118,8 @@ type Shelf =
   // …and the Actor Editor's effect picker, for an `add effect` block, with
   // the effect the block holds now.
   | {picking: string | undefined}
+  // …and the stock one-shots a `play … on …` block chooses among.
+  | {playing: string | undefined}
   | 'rule'
   | 'actor'
   | 'screen'
@@ -126,6 +131,22 @@ type Shelf =
   // done to, chosen on that actor's row before anything opened.
   | {enhancing: EnhanceTarget}
   | null;
+
+/** The stock effects a `play … on …` block plays: once, on an actor. */
+const ONE_SHOTS = STOCK_EFFECTS.filter(
+  effect => effect.document.oneShot && effect.fits?.includes('actor'),
+);
+
+/** The one-shots not yet earned, each with the quest that pays it. */
+const lockedOneShots = (): ReadonlyMap<string, string> =>
+  new Map(
+    ONE_SHOTS.filter(effect => effectWithheld(effect.id)).map(effect => [
+      effect.id,
+      `Earn this in the quest “${
+        questPayingEffect(effect.id)?.title ?? 'a quest'
+      }”.`,
+    ]),
+  );
 
 /**
  * Mount the import shelves and register the seams they answer.
@@ -163,6 +184,7 @@ export const LibraryImports = () => {
   useEffect(() => {
     setEffectImportHandler(() => open('effect'));
     setEffectPickHandler(current => open({picking: current}));
+    setPlayEffectPickHandler(current => open({playing: current}));
     setRuleImportHandler(() => open('rule'));
     setCameraRuleImportHandler(() => open('cameraRule'));
     setActorImportHandler(() => open('actor'));
@@ -177,6 +199,7 @@ export const LibraryImports = () => {
     return () => {
       setEffectImportHandler(null);
       setEffectPickHandler(null);
+      setPlayEffectPickHandler(null);
       setRuleImportHandler(null);
       setCameraRuleImportHandler(null);
       setActorImportHandler(null);
@@ -377,6 +400,19 @@ export const LibraryImports = () => {
           }}
           onClose={cancel}
           isReadOnly={false}
+        />
+      )}
+      {shelf !== null && typeof shelf === 'object' && 'playing' in shelf && (
+        <ImportEffectDialog
+          title="Choose an effect"
+          description="Point at one to see it play."
+          primaryLabel="Choose"
+          plain
+          effects={ONE_SHOTS}
+          currentId={shelf.playing}
+          locked={lockedOneShots()}
+          onImport={(effect: StockEffect) => finish(effect.id)}
+          onCancel={cancel}
         />
       )}
       {shelf === 'effect' && (

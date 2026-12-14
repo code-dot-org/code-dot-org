@@ -35,3 +35,18 @@ export const setEffectPickHandler: typeof pickSeam.register = next => {
 export const requestEffectPick = pickSeam.request;
 /** Whether an editor is mounted that can show the picker. */
 export const canPickEffect = (): boolean => picking;
+
+/**
+ * Opens the chooser of stock one-shots, and resolves with the stock id
+ * chosen, or undefined on Close. The `play … on …` blocks ask it in place of
+ * their dropdown's menu.
+ */
+const playSeam = importSeam<[current: string | undefined]>();
+let playing = false;
+
+export const setPlayEffectPickHandler: typeof playSeam.register = next => {
+  playing = next !== null;
+  playSeam.register(next);
+};
+export const requestPlayEffectPick = playSeam.request;
+export const canPickPlayEffect = (): boolean => playing;

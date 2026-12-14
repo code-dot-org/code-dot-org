@@ -27,6 +27,7 @@
 
 import {Button, Typography} from '@mui/material';
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -36,14 +37,19 @@ import {
 } from 'react';
 
 import {MuiDialog as Dialog} from '@code-dot-org/component-library/dialog';
+import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 
 import styles from './importEffectDialog.module.css';
+import {oneShotSeconds} from './model/oneShot';
 import {PreviewCanvas} from './preview/PreviewCanvas';
+import {restartEffectTime} from './preview/previewClock';
 import {STOCK_EFFECTS, STOCK_GROUPS, type StockEffect} from './stock';
 import {useEffectPreviews} from './useEffectPreviews';
 
 /** Edge length of a row's preview, in CSS pixels. */
 const PREVIEW_SIZE = 72;
+/** How long a one-shot rests between plays while it is looked at. */
+const REST_SECONDS = 0.7;
 
 export interface ImportEffectDialogProps {
   /** Chosen — copy this into the project. */
@@ -52,22 +58,51 @@ export interface ImportEffectDialogProps {
   onCancel: () => void;
   /** The picture of the actor it is chosen for, to show each effect on. */
   own?: string;
+  /** The effects listed, as one shelf; the whole library where not given. */
+  effects?: readonly StockEffect[];
+  /** The one chosen as it opens, by stock id. */
+  currentId?: string;
+  /** Effects shown and not choosable, by stock id, each with why. */
+  locked?: ReadonlyMap<string, string>;
+  /** The dialog's words; the import shelf's where not given. */
+  title?: string;
+  description?: string;
+  primaryLabel?: string;
+  /** Leave each effect's knobs unnamed: nothing here sets them. */
+  plain?: boolean;
 }
 
 export const ImportEffectDialog = ({
   onImport,
   onCancel,
   own,
+  effects,
+  currentId,
+  locked,
+  title = 'Add an effect',
+  description = 'Pick one to copy into your project. You can open it afterwards and change anything you like.',
+  primaryLabel = 'Import',
+  plain,
 }: ImportEffectDialogProps) => {
+  const listed = effects ?? STOCK_EFFECTS;
+  const groups = useMemo(
+    () => (effects ? [{name: '', effects}] : STOCK_GROUPS),
+    [effects],
+  );
   // Picking a row selects it; `Import` is what commits. A click that copies a
   // file into the project the moment it lands is a decision made by the mouse,
   // and reading the next row down is how somebody decides they wanted that one.
-  const [chosen, setChosen] = useState<StockEffect | null>(null);
-  const documents = useMemo(
-    () => STOCK_EFFECTS.map(effect => effect.document),
-    [],
+  const [chosen, setChosen] = useState<StockEffect | null>(
+    () =>
+      listed.find(
+        effect => effect.id === currentId && !locked?.has(effect.id),
+      ) ?? null,
   );
-  const ids = useMemo(() => STOCK_EFFECTS.map(effect => effect.id), []);
+  const documents = useMemo(
+    () => listed.map(effect => effect.document),
+    [listed],
+  );
+  const ids = useMemo(() => listed.map(effect => effect.id), [listed]);
   const {previews, textures, canAnimate} = useEffectPreviews(
     documents,
     ids,
@@ -142,6 +177,21 @@ export const ImportEffectDialog = ({
     setDrawn(false);
   };
 
+  // A one-shot looked at plays again and again, with a rest between.
+  const looked = active === null ? undefined : listed[active]?.document;
+  useEffect(() => {
+    const seconds = looked && oneShotSeconds(looked);
+    if (seconds === undefined) {
+      return undefined;
+    }
+    restartEffectTime();
+    const timer = setInterval(
+      restartEffectTime,
+      (seconds + REST_SECONDS) * 1000,
+    );
+    return () => clearInterval(timer);
+  }, [looked]);
+
   /** Where the parked canvas sits, and whether it is showing. */
   const listRef = useRef<HTMLDivElement>(null);
   const [parked, setParked] = useState<CSSProperties>({opacity: 0});
@@ -170,12 +220,11 @@ export const ImportEffectDialog = ({
   // Stills are what the dialog is; without them it is the list it always was.
   const showPreviews = previews.some(preview => preview.still !== null);
   const headingId = useId();
-  // Each shelf's first row, as an index into STOCK_EFFECTS.
-  const shelfStarts = STOCK_GROUPS.map((_, shelf) =>
-    STOCK_GROUPS.slice(0, shelf).reduce(
-      (count, group) => count + group.effects.length,
-      0,
-    ),
+  // Each shelf's first row, as an index into `listed`.
+  const shelfStarts = groups.map((_, shelf) =>
+    groups
+      .slice(0, shelf)
+      .reduce((count, group) => count + group.effects.length, 0),
   );
 
   return (
@@ -184,12 +233,12 @@ export const ImportEffectDialog = ({
       // announces something that needs answering now. The prop spread lands
       // after it, so this is the role that reaches the DOM.
       role="dialog"
-      title="Add an effect"
-      description="Pick one to copy into your project. You can open it afterwards and change anything you like."
+      title={title}
+      description={description}
       onClose={onCancel}
       closeLabel="Close"
       primaryButtonProps={{
-        children: 'Import',
+        children: primaryLabel,
         disabled: chosen === null,
         onClick: () => chosen && onImport(chosen),
       }}
@@ -201,23 +250,27 @@ export const ImportEffectDialog = ({
         /* In the library's order, which is the order they teach in: the first
            is the one to read if you have never seen a shader. */
         <div className={styles.list} ref={listRef}>
-          {STOCK_GROUPS.map((group, shelf) => (
+          {groups.map((group, shelf) => (
             <section
               key={group.name}
               className={styles.shelf}
-              aria-labelledby={`${headingId}-${shelf}`}
+              aria-labelledby={group.name ? `${headingId}-${shelf}` : undefined}
+              aria-label={group.name ? undefined : title}
             >
-              <Typography
-                id={`${headingId}-${shelf}`}
-                component="h3"
-                variant="overline2"
-                className={styles.heading}
-              >
-                {group.name}
-              </Typography>
+              {group.name && (
+                <Typography
+                  id={`${headingId}-${shelf}`}
+                  component="h3"
+                  variant="overline2"
+                  className={styles.heading}
+                >
+                  {group.name}
+                </Typography>
+              )}
               <ul className={styles.rows}>
                 {group.effects.map((effect, place) => {
                   const index = shelfStarts[shelf] + place;
+                  const why = locked?.get(effect.id);
                   return (
                     <li key={effect.id}>
                       <Button
@@ -232,8 +285,10 @@ export const ImportEffectDialog = ({
                         size="small"
                         fullWidth
                         aria-pressed={chosen?.id === effect.id}
-                        onClick={() => setChosen(effect)}
-                        onDoubleClick={() => onImport(effect)}
+                        // Not `disabled`: a locked one is still looked at.
+                        aria-disabled={why ? true : undefined}
+                        onClick={() => !why && setChosen(effect)}
+                        onDoubleClick={() => !why && onImport(effect)}
                         // Hover AND focus, because the keyboard is not a lesser way to
                         // read this list: tabbing down it should show the same thing
                         // moving the pointer down it does.
@@ -284,7 +339,17 @@ export const ImportEffectDialog = ({
                           >
                             {effect.document.description}
                           </Typography>
-                          {effect.document.parameters.length > 0 && (
+                          {why && (
+                            <Typography
+                              component="span"
+                              variant="body4"
+                              color="inherit"
+                              className={styles.locked}
+                            >
+                              <FontAwesomeV6Icon iconName="lock" /> {why}
+                            </Typography>
+                          )}
+                          {!plain && effect.document.parameters.length > 0 && (
                             // The knobs, named. Two effects can do similar things and
                             // differ entirely in what they let you control.
                             <Typography
