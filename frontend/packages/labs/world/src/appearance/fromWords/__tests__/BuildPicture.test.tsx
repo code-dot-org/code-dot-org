@@ -8,7 +8,8 @@ import type {BuiltPicture} from '../buildPicture';
 import {BuildPicture} from '../BuildPicture';
 
 const built = vi.hoisted(() => ({
-  next: [] as BuiltPicture[],
+  variants: [2, 4, 6],
+  more: {} as Partial<BuiltPicture>,
   fail: undefined as Error | undefined,
 }));
 const buildPicture = vi.hoisted(() => vi.fn());
@@ -18,23 +19,24 @@ vi.mock('../buildPicture', async () => {
     await vi.importActual<typeof import('../buildPicture')>('../buildPicture');
   return {
     ...real,
-    buildPicture: buildPicture.mockImplementation(async () => {
-      if (built.fail) {
-        throw built.fail;
-      }
-      return built.next.shift();
-    }),
+    pictureVariants: async () => built.variants,
+    buildPicture: buildPicture.mockImplementation(
+      async (_kind: string, _choices: unknown, variant: number) => {
+        if (built.fail) {
+          throw built.fail;
+        }
+        return {
+          name: 'coin',
+          dataUrl: 'data:image/png;base64,AAAA',
+          mediaType: 'image/png',
+          width: 30,
+          height: 30,
+          variant,
+          ...built.more,
+        };
+      },
+    ),
   };
-});
-
-const picture = (variant: number, more: Partial<BuiltPicture> = {}) => ({
-  name: 'coin',
-  dataUrl: 'data:image/png;base64,AAAA',
-  mediaType: 'image/png',
-  width: 30,
-  height: 30,
-  variant,
-  ...more,
 });
 
 const onBuilt = vi.fn();
@@ -58,15 +60,13 @@ const choose = (word: string) =>
 const make = (kind = 'Object') =>
   fireEvent.click(screen.getByRole('button', {name: new RegExp(`^${kind}`)}));
 
-const generate = () =>
-  fireEvent.click(
-    screen.getByRole('button', {name: /^(Generate|Regenerate)$/}),
-  );
-
 beforeEach(() => {
   vi.clearAllMocks();
-  built.next = [];
+  built.variants = [2, 4, 6];
+  built.more = {};
   built.fail = undefined;
+  // The middle of the variants there are.
+  vi.spyOn(Math, 'random').mockReturnValue(0.5);
 });
 
 describe('BuildPicture', () => {
@@ -82,56 +82,71 @@ describe('BuildPicture', () => {
 
   it('skips the question when there is one kind', () => {
     open({kinds: ['object']});
-    expect(screen.getByRole('button', {name: 'Generate'})).toBeTruthy();
+    expect(
+      screen.getByRole('region', {name: 'Make your picture'}),
+    ).toBeTruthy();
   });
 
-  it('generates nothing until the sentence has its required word', () => {
+  it('fetches nothing until the sentence has its required word', async () => {
     open();
     make();
-    expect(screen.getByRole('button', {name: 'Generate'})).toBeDisabled();
+    expect(buildPicture).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', {name: /Generate/})).toBeNull();
     choose('coin');
-    expect(screen.getByRole('button', {name: 'Generate'})).toBeEnabled();
+    expect(await screen.findByRole('img', {name: 'A coin'})).toBeTruthy();
   });
 
-  it('shows the picture the words make in the frame, and hands it up', async () => {
-    built.next = [picture(4)];
+  it('shows one of the pictures the words name at once, and hands it up', async () => {
     open();
     make();
     // The other words open once the one it needs is chosen.
     choose('coin');
     choose('fiery');
-    generate();
 
     expect(await screen.findByRole('img', {name: 'A fiery coin'})).toBeTruthy();
-    expect(buildPicture).toHaveBeenCalledWith(
+    expect(buildPicture).toHaveBeenLastCalledWith(
       'object',
       {adjective: 'fiery', thing: 'coin'},
-      undefined,
+      4,
     );
     expect(onBuilt).toHaveBeenLastCalledWith(
       expect.objectContaining({variant: 4}),
     );
+    expect(screen.getByText('Picture 2 of 3')).toBeTruthy();
   });
 
-  it('regenerates the same words, passing over the one on show', async () => {
-    built.next = [picture(4), picture(6)];
+  it('goes through the pictures there are, round from the last to the first', async () => {
     open();
     make();
     choose('coin');
-    generate();
-    await screen.findByRole('button', {name: 'Regenerate'});
-    generate();
+    await screen.findByText('Picture 2 of 3');
 
-    await vi.waitFor(() => expect(buildPicture).toHaveBeenCalledTimes(2));
-    expect(buildPicture.mock.calls[1][2]).toBe(4);
+    fireEvent.click(screen.getByRole('button', {name: 'Next picture'}));
+    await screen.findByText('Picture 3 of 3');
+    expect(buildPicture.mock.calls.at(-1)?.[2]).toBe(6);
+    fireEvent.click(screen.getByRole('button', {name: 'Next picture'}));
+    await screen.findByText('Picture 1 of 3');
+    fireEvent.click(screen.getByRole('button', {name: 'Previous picture'}));
+    await screen.findByText('Picture 3 of 3');
+    expect(onBuilt).toHaveBeenLastCalledWith(
+      expect.objectContaining({variant: 6}),
+    );
+  });
+
+  it('has nothing to keep once the words no longer name a picture', async () => {
+    open();
+    make();
+    choose('coin');
+    await screen.findByRole('img', {name: 'A coin'});
+    fireEvent.click(screen.getByRole('button', {name: /Remove coin/i}));
+    await vi.waitFor(() => expect(onBuilt).toHaveBeenLastCalledWith(undefined));
+    expect(screen.queryByRole('img', {name: 'A coin'})).toBeNull();
   });
 
   it('shows behind the scenes the words the model was sent', async () => {
-    built.next = [picture(1)];
     open();
     make();
     choose('coin');
-    generate();
     fireEvent.click(
       await screen.findByRole('button', {name: 'Behind the scenes'}),
     );
@@ -144,39 +159,24 @@ describe('BuildPicture', () => {
     ).toBeTruthy();
   });
 
-  it('asks how the AI did, and why', async () => {
-    built.next = [picture(1)];
-    open();
-    make();
-    choose('coin');
-    generate();
-    fireEvent.click(await screen.findByRole('button', {name: 'Good'}));
-
-    expect(
-      screen.getByRole('dialog', {name: 'What did AI do well?'}),
-    ).toBeTruthy();
-  });
-
   it('plays a character in the frame', async () => {
-    built.next = [picture(0, {width: 150, cell: 30, standing: 1})];
+    built.more = {width: 150, cell: 30, standing: 1};
     open({kind: 'character'});
     make('Character');
     choose('cat');
-    generate();
 
     expect(await screen.findByRole('img', {name: 'A cat'})).toBeTruthy();
   });
 
   it('says so when no picture was made for the words', async () => {
-    const {NoPictureError} = await import('../buildPicture');
-    built.fail = new NoPictureError('A coin');
+    built.variants = [];
     open();
     make();
     choose('coin');
-    generate();
 
     expect((await screen.findByRole('alert')).textContent).toMatch(
       /No picture was made for those words/,
     );
+    expect(buildPicture).not.toHaveBeenCalled();
   });
 });

@@ -13,15 +13,19 @@
 // host's own confirm writes it, as a described picture is
 // (`SpritePickerDialog`, `ActorCreator`).
 
-import {Button as MuiButton, Typography} from '@mui/material';
+import {Button as MuiButton, IconButton, Typography} from '@mui/material';
 import classNames from 'classnames';
 import {useEffect, useRef, useState} from 'react';
 
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 
-import {buildPicture, NoPictureError, type BuiltPicture} from './buildPicture';
+import {
+  buildPicture,
+  NoPictureError,
+  pictureVariants,
+  type BuiltPicture,
+} from './buildPicture';
 import {CharacterPreview} from './CharacterPreview';
-import {pickTip} from './generationTips';
 import {sentPromptsFor, type SentPrompts} from './prompts';
 import {
   chosenBodyPlan,
@@ -33,10 +37,7 @@ import {
 } from './sentences';
 import BehindTheScenes from './teaching/BehindTheScenes';
 import LearningDialog, {type LearningStory} from './teaching/LearningDialog';
-import RatingBar from './teaching/RatingBar';
-import type {Verdict} from './teaching/verdict';
 import {FirstShowingOnly, PixelReveal, SparkleBurst} from './words/PixelReveal';
-import SentenceReadOnly from './words/SentenceReadOnly';
 import {useWordMenus} from './words/WordMenus';
 
 import styles from './buildPicture.module.scss';
@@ -59,8 +60,6 @@ const KINDS: Record<BuildKind, {name: string; icon: string; what: string}> = {
 
 /** The verb in front of the sentence, so it reads as an instruction. */
 const LEAD = 'Generate';
-
-type Mode = 'edit' | 'generating' | 'result';
 
 interface Made {
   picture: BuiltPicture;
@@ -94,16 +93,15 @@ export const BuildPicture = ({
   );
   const sentence = sentenceFor(kind);
   const [choices, setChoices] = useState<Choices>({});
-  const [mode, setMode] = useState<Mode>('edit');
+  const onBuiltRef = useRef(onBuilt);
+  onBuiltRef.current = onBuilt;
+  const [loading, setLoading] = useState(false);
   const [made, setMade] = useState<Made>();
+  const [variants, setVariants] = useState<number[]>([]);
   const [problem, setProblem] = useState<string>();
-  const [tip, setTip] = useState<string | null>(null);
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
-  const [ratingDismissed, setRatingDismissed] = useState(false);
   const [story, setStory] = useState<LearningStory>();
   const revealed = useRef(new Set<string>());
   const asked = useRef(0);
-  const pane = useRef<HTMLElement>(null);
 
   const show = (next?: Made) => {
     setMade(next);
@@ -113,49 +111,40 @@ export const BuildPicture = ({
   const choose = (next: BuildKind) => {
     if (next !== kind) {
       setChoices({});
-      show(undefined);
-      setMode('edit');
-      setProblem(undefined);
     }
     onKind(next);
     setStep('make');
   };
 
-  // The control that changed the mode goes with it, so focus moves to the
-  // pane; not on opening.
-  const firstMode = useRef(true);
-  useEffect(() => {
-    if (firstMode.current) {
-      firstMode.current = false;
-      return;
-    }
-    pane.current?.focus();
-  }, [mode]);
-
-  const generating = mode === 'generating';
   const menus = useWordMenus({
     sentence,
     choices,
     onChange: setChoices,
-    disabled: generating,
+    disabled: false,
     lead: LEAD,
   });
   const complete = isComplete(sentence, choices);
 
-  const generate = async () => {
+  /** Fetches a variant of the words as they stand; unnamed, one at random. */
+  const load = async (variant?: number) => {
     const ask = ++asked.current;
-    const same =
-      made?.kind === kind &&
-      JSON.stringify(made.choices) === JSON.stringify(choices);
-    setMode('generating');
+    setLoading(true);
     setProblem(undefined);
-    setTip(previous => pickTip(previous));
     try {
-      const picture = await buildPicture(
-        kind,
-        choices,
-        same ? made?.picture.variant : undefined,
-      );
+      let pick = variant;
+      if (pick === undefined) {
+        show(undefined);
+        const known = await pictureVariants(kind, choices);
+        if (ask !== asked.current) {
+          return;
+        }
+        setVariants(known);
+        if (!known.length) {
+          throw new NoPictureError(promptText(sentence, choices));
+        }
+        pick = known[Math.floor(Math.random() * known.length)];
+      }
+      const picture = await buildPicture(kind, choices, pick);
       if (ask !== asked.current) {
         return;
       }
@@ -167,9 +156,6 @@ export const BuildPicture = ({
         prompt: promptText(sentence, choices),
         sent: sentPromptsFor(sent, kind, chosenBodyPlan(sentence, choices)),
       });
-      setVerdict(null);
-      setRatingDismissed(false);
-      setMode('result');
     } catch (error) {
       if (ask !== asked.current) {
         return;
@@ -179,9 +165,30 @@ export const BuildPicture = ({
           ? 'No picture was made for those words. Try other words.'
           : 'The picture could not be fetched. Check the connection and try again.',
       );
-      setMode(made ? 'result' : 'edit');
     }
+    setLoading(false);
   };
+
+  // The pictures are made already, so words that name one show it at once.
+  const words = complete ? JSON.stringify([kind, choices]) : undefined;
+  const loadRef = useRef(load);
+  loadRef.current = load;
+  useEffect(() => {
+    if (words) {
+      void loadRef.current();
+      return;
+    }
+    asked.current++;
+    setLoading(false);
+    setVariants([]);
+    setProblem(undefined);
+    setMade(undefined);
+    onBuiltRef.current?.(undefined);
+  }, [words]);
+
+  const at = made ? variants.indexOf(made.picture.variant) : -1;
+  const turn = (by: number) =>
+    void load(variants[(at + by + variants.length) % variants.length]);
 
   if (step === 'kind') {
     return (
@@ -233,17 +240,17 @@ export const BuildPicture = ({
     );
   }
 
-  const showing = mode === 'result' && made;
+  const showing = made;
   const picture = made?.picture;
   const strip = picture?.cell !== undefined ? {cell: picture.cell} : undefined;
 
   return (
     <div className={styles.scene}>
       <div className={styles.srOnly} role="status">
-        {generating
-          ? 'Making your picture…'
-          : showing
-            ? 'Your picture is ready.'
+        {made
+          ? `Picture ${at + 1} of ${variants.length} is showing.`
+          : loading
+            ? 'Getting your picture…'
             : ''}
       </div>
       <div className={styles.frameColumn}>
@@ -253,7 +260,7 @@ export const BuildPicture = ({
             showing && picture && styles.frameFilled,
           )}
         >
-          {generating ? (
+          {loading && !made ? (
             <div className={styles.generating}>
               <FontAwesomeV6Icon
                 iconName="spinner"
@@ -297,42 +304,45 @@ export const BuildPicture = ({
                 />
                 <SparkleBurst />
               </FirstShowingOnly>
-              {!ratingDismissed && (
-                <RatingBar
-                  verdict={verdict}
-                  onJudge={setVerdict}
-                  onReasons={() => undefined}
-                  onDismiss={() => setRatingDismissed(true)}
-                />
-              )}
             </>
           ) : null}
-          {generating && tip && (
-            <p className={styles.frameTip}>
-              <FontAwesomeV6Icon
-                iconName="lightbulb"
-                className={styles.frameTipIcon}
-                aria-hidden
-              />
-              {tip}
-            </p>
-          )}
         </div>
+        {made && at >= 0 && (
+          <div
+            role="group"
+            aria-label="Which picture"
+            className={styles.variants}
+          >
+            <IconButton
+              size="small"
+              aria-label="Previous picture"
+              disabled={variants.length < 2}
+              onClick={() => turn(-1)}
+            >
+              <FontAwesomeV6Icon iconName="chevron-left" iconStyle="solid" />
+            </IconButton>
+            <Typography variant="body3" component="span">
+              Picture {at + 1} of {variants.length}
+            </Typography>
+            <IconButton
+              size="small"
+              aria-label="Next picture"
+              disabled={variants.length < 2}
+              onClick={() => turn(1)}
+            >
+              <FontAwesomeV6Icon iconName="chevron-right" iconStyle="solid" />
+            </IconButton>
+          </div>
+        )}
       </div>
 
-      <section
-        ref={pane}
-        tabIndex={-1}
-        className={styles.pane}
-        aria-label="Make your picture"
-      >
+      <section className={styles.pane} aria-label="Make your picture">
         <div className={styles.paneHeader}>
           {kinds.length > 1 ? (
             <MuiButton
               variant="text"
               color="secondary"
               size="small"
-              disabled={generating}
               startIcon={
                 <FontAwesomeV6Icon iconName="arrow-left" iconStyle="solid" />
               }
@@ -364,34 +374,13 @@ export const BuildPicture = ({
             />
           )}
         </div>
-        <div className={styles.sentencePanel}>
-          {generating ? (
-            <SentenceReadOnly sentence={sentence} choices={choices} />
-          ) : (
-            menus.sentence
-          )}
-        </div>
-        {!generating && (
-          <div className={styles.paneScroll}>{menus.chooser}</div>
-        )}
+        <div className={styles.sentencePanel}>{menus.sentence}</div>
+        <div className={styles.paneScroll}>{menus.chooser}</div>
         {problem && (
           <Typography variant="body3" className={styles.error} role="alert">
             {problem}
           </Typography>
         )}
-        <div className={styles.paneBottom}>
-          <MuiButton
-            variant={made ? 'outlined' : 'contained'}
-            color="primary"
-            startIcon={
-              <FontAwesomeV6Icon iconName="sparkles" iconStyle="solid" />
-            }
-            disabled={!complete || generating}
-            onClick={() => void generate()}
-          >
-            {generating ? 'Generating…' : made ? 'Regenerate' : 'Generate'}
-          </MuiButton>
-        </div>
       </section>
 
       {story && (

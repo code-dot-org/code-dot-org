@@ -308,6 +308,10 @@ button.chipWord {
 .cluster {
   padding: 14px 0;
 
+  &:first-child {
+    padding-top: 4px;
+  }
+
   & + & {
     border-top: 1px solid var(--border-neutral-secondary);
   }

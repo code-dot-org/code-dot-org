@@ -88,7 +88,18 @@ $frame-border: 2px;
 .frameColumn {
   display: flex;
   flex: none;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+// Which of the pictures made for these words is on show.
+.variants {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-neutral-primary);
 }
 
 .frame {
@@ -119,9 +130,14 @@ $frame-border: 2px;
   @include checkerboard.light-checkerboard(24px);
 }
 
-.preview {
+// Two classes: the design system's dialog sizes any `img` in its text, and
+// one class loses to that.
+.frame .preview {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  aspect-ratio: auto;
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -137,33 +153,6 @@ $frame-border: 2px;
 .spinner {
   font-size: 48px;
   color: var(--text-neutral-quaternary);
-}
-
-// A tip over the frame's foot while a picture is fetched.
-.frameTip {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 10px 12px;
-  background-color: color-mix(
-    in srgb,
-    var(--neutral-base-true-black) 65%,
-    transparent
-  );
-  color: var(--text-neutral-white-fixed);
-  font-size: 0.95rem;
-  line-height: 1.35;
-}
-
-.frameTipIcon {
-  flex: none;
-  font-size: 18px;
 }
 
 .sheetPreview {
@@ -243,15 +232,10 @@ $frame-border: 2px;
   border-radius: 12px;
   background-color: var(--background-neutral-primary);
   overflow-y: auto;
+  // More word sets arrive under the first; the list stays where it was.
+  overflow-anchor: none;
 }
 
 .error {
   color: var(--text-error-primary);
-}
-
-.paneBottom {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  margin-top: auto;
 }

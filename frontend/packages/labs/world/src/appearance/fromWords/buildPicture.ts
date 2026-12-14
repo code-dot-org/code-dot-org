@@ -21,6 +21,7 @@ import type {Raster} from '../../imageEditor/tools';
 import type {GeneratedPicture} from '../generatedPicture';
 
 import {
+  cachedVariants,
   CHARACTER_FRAMES,
   EMPTY_WORD_ID,
   findCachedImage,
@@ -223,14 +224,27 @@ async function singleFrom(cached: CachedImage, kind: BuildKind) {
   return cropRaster(toArtPixels(raster, PIXEL_BLOCK[kind]));
 }
 
+/** Which of a filled sentence's variants were drawn, in order. */
+export const pictureVariants = (
+  kind: BuildKind,
+  choices: Choices,
+): Promise<number[]> => {
+  const sentence = sentenceFor(kind);
+  return cachedVariants({
+    sentenceId: sentence.id,
+    wordIds: sentenceWordIds(sentence, choices, EMPTY_WORD_ID),
+    characterSet: kind === 'character',
+  });
+};
+
 /**
- * The picture a filled sentence names: one of its cached variants, another
- * than `avoidVariant` while there is one.
+ * The picture a filled sentence names: the variant asked for, or one of
+ * those drawn at random.
  */
 export async function buildPicture(
   kind: BuildKind,
   choices: Choices,
-  avoidVariant?: number,
+  variant?: number,
 ): Promise<BuiltPicture> {
   const sentence = sentenceFor(kind);
   const words = promptText(sentence, choices);
@@ -239,7 +253,7 @@ export async function buildPicture(
     sentenceId: sentence.id,
     wordIds: sentenceWordIds(sentence, choices, EMPTY_WORD_ID),
     characterSet,
-    avoidVariant,
+    variant,
   });
   if (!cached) {
     throw new NoPictureError(words);

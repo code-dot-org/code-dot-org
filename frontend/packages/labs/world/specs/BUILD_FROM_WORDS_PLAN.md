@@ -150,17 +150,25 @@ like the original as can be.
    - the kind as a way back to the first question, and Behind the scenes
      once there is a picture;
    - the sentence pinned on a brand panel, led by "Generate";
-   - the words in a box of their own that scrolls;
-   - Generate, which says Regenerate once there is a picture.
-3. **Generating.** The frame shows a spinner and one of Quest Builder's tips;
-   the sentence is read back with nothing to press. No wait is put on: the
-   picture shows when it is fetched, where Quest Builder holds a cached one
-   for six seconds.
-4. **The result.** A picture is revealed in coarse blocks and a burst of
-   sparks, once. A character plays its poses, Idle, Walk and Jump, its pose
-   named in the corner. "How did AI do?" floats over the frame; a thumb asks
-   why, from three reasons. Nothing records the answer: it is the learner's
-   reflection.
+   - the words in a box of their own that scrolls.
+3. **The picture comes by itself.** BUILT, December 2026: there is no
+   Generate button. The pictures are made already, so once the sentence
+   has the word it needs, one of the pictures drawn for it is fetched and
+   shown, chosen at random, and again whenever a word changes. The frame
+   shows a spinner until it arrives. The words stay live meanwhile. Words
+   that no longer name a picture empty the frame, and the host has nothing
+   to keep.
+4. **The result.** A picture fills the frame, revealed in coarse blocks and
+   a burst of sparks, once. A character plays its poses, Idle, Walk and
+   Jump, its pose named in the corner. Under the frame, "Picture 3 of 8"
+   between two arrows: which of the pictures drawn for these words is on
+   show, and the way to the next and the last, round from one end to the
+   other. The count is of the pictures that are there, found by asking for
+   each when the words change.
+
+   REMOVED, December 2026: Generate and Regenerate, the tips shown during
+   the wait, and "How did AI do?", which recorded nothing.
+
 5. **Behind the scenes** is Quest Builder's dialog: the picture, the words
    the model was sent, and for a character a second view of the words every
    pose shared. Its words say the pictures were drawn ahead of time, eight

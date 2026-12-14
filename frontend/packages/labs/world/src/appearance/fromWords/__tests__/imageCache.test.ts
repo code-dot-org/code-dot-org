@@ -1,6 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {
+  cachedVariants,
   findCachedImage,
   frameFileName,
   IMAGE_CACHE_BASE_URL,
@@ -53,20 +54,21 @@ describe('the published pictures', () => {
     ).toBeUndefined();
   });
 
-  it('tries the variant shown last only when there is no other', async () => {
+  it('lists the variants there are, and finds the one asked for', async () => {
     vi.stubGlobal(
       'fetch',
       serving(['object/_/coin/pixel/02.png', 'object/_/coin/pixel/06.png']),
     );
+    const words = {
+      sentenceId: 'object',
+      wordIds: ['_', 'coin'],
+      characterSet: false,
+    };
+    expect(await cachedVariants(words)).toEqual([2, 6]);
     for (let at = 0; at < 4; at++) {
-      const found = await findCachedImage({
-        sentenceId: 'object',
-        wordIds: ['_', 'coin'],
-        characterSet: false,
-        avoidVariant: 2,
-      });
-      expect(found?.variant).toBe(6);
+      expect((await findCachedImage({...words, variant: 6}))?.variant).toBe(6);
     }
+    expect(await findCachedImage({...words, variant: 3})).toBeUndefined();
   });
 
   it('finds a character by its first frame and fetches the others by name', async () => {

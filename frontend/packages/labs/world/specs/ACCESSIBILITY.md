@@ -1176,3 +1176,13 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   from the keyboard means opening it first.
 - **Gap: the mark for where a dragged scene would land is a colored edge**,
   with nothing said.
+
+## Pictures from words, without a Generate button (2026-12-14)
+
+- **The picture's arrival is said**: a status line reads "Picture 3 of 8 is
+  showing." when one arrives and as the arrows step through them.
+- **The arrows are buttons**, "Previous picture" and "Next picture".
+- **Gap: a picture changes when a word does**, without being asked for. The
+  status line says so, but nothing warns of it beforehand.
+- **Gap: the pictures differ only to the eye.** Each has the same words for
+  its name, so a screen reader hears no difference between picture 3 and 4.

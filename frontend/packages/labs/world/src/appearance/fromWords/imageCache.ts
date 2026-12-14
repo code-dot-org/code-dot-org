@@ -98,23 +98,24 @@ export interface FindCachedImageParams {
   /** Word ids in slot order (`sentenceWordIds`). */
   wordIds: string[];
   characterSet: boolean;
-  /** The variant shown last; another is preferred while one exists. */
-  avoidVariant?: number;
+  /** This variant and no other; unset, one at random. */
+  variant?: number;
   baseUrl?: string;
   version?: string;
   random?: () => number;
 }
 
 /**
- * A variant of the filled sentence, chosen at random among those whose first
- * frame is there, or undefined when none is. The first frame is fetched to
+ * A variant of the filled sentence: the one asked for, or one chosen at
+ * random among those whose first frame is there. Undefined when it is not
+ * there, or none is. The first frame is fetched to
  * find it and kept, so asking for it again costs nothing.
  */
 export async function findCachedImage({
   sentenceId,
   wordIds,
   characterSet,
-  avoidVariant,
+  variant: only,
   baseUrl = IMAGE_CACHE_BASE_URL,
   version = IMAGE_CACHE_VERSION,
   random = Math.random,
@@ -123,10 +124,7 @@ export async function findCachedImage({
   const firstFrame = characterSet ? 'base' : 'single';
   const url = (variant: number, frame: CharacterFrame | 'single') =>
     `${folder}/${frameFileName(variant, frame)}`;
-  const order = [
-    ...shuffled(VARIANT_COUNT, random).filter(v => v !== avoidVariant),
-    ...(avoidVariant === undefined ? [] : [avoidVariant]),
-  ];
+  const order = only === undefined ? shuffled(VARIANT_COUNT, random) : [only];
   for (const variant of order) {
     const at = url(variant, firstFrame);
     if (missing.has(at)) {
@@ -152,4 +150,35 @@ export async function findCachedImage({
     };
   }
   return undefined;
+}
+
+/** The variants of the filled sentence whose first frame is there, in order. */
+export async function cachedVariants({
+  sentenceId,
+  wordIds,
+  characterSet,
+  baseUrl = IMAGE_CACHE_BASE_URL,
+  version = IMAGE_CACHE_VERSION,
+}: Omit<FindCachedImageParams, 'variant' | 'random'>): Promise<number[]> {
+  const folder = `${baseUrl}${version}/${sentencePath(sentenceId, wordIds)}`;
+  const firstFrame = characterSet ? 'base' : 'single';
+  const there = await Promise.all(
+    [...Array(VARIANT_COUNT).keys()].map(async variant => {
+      const at = `${folder}/${frameFileName(variant, firstFrame)}`;
+      if (missing.has(at)) {
+        return false;
+      }
+      try {
+        await fetchBlob(at);
+        return true;
+      } catch (error) {
+        if (!(error instanceof ImageCacheMissError && error.status === 404)) {
+          throw error;
+        }
+        missing.add(at);
+        return false;
+      }
+    }),
+  );
+  return there.flatMap((is, variant) => (is ? [variant] : []));
 }
