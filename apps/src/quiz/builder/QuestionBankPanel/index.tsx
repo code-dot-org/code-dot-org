@@ -1,6 +1,7 @@
+import Alert from '@code-dot-org/component-library/alert';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import TextField from '@code-dot-org/component-library/textField';
-import {Alert, Typography} from '@mui/material';
+import {Typography} from '@mui/material';
 import {visuallyHidden} from '@mui/utils';
 import React, {useEffect, useState} from 'react';
 
@@ -118,13 +119,11 @@ const QuestionBankPanel: React.FunctionComponent<QuestionBankPanelProps> = ({
 
   let content: React.ReactNode;
   if (isSearchTooShort) {
-    content = <Typography variant="body2">{SEARCH_TOO_SHORT}</Typography>;
-  } else if (error) {
     content = (
-      <Alert severity="error" role="alert">
-        {error}
-      </Alert>
+      <Alert type="info" size="xs" role="note" text={SEARCH_TOO_SHORT} />
     );
+  } else if (error) {
+    content = <Alert type="danger" size="xs" text={error} />;
   } else if (isLoading && results.length === 0) {
     content = <Typography variant="body2">Loading questions…</Typography>;
   } else if (results.length === 0) {

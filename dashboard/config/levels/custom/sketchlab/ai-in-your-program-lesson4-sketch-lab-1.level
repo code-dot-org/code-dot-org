@@ -1,0 +1,20 @@
+<Sketchlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 75,
+  "created_at": "2026-12-11T15:40:51.000Z",
+  "level_num": "custom",
+  "user_id": 18603,
+  "properties": {
+    "encrypted": "false",
+    "long_instructions": "#Flowchart a Scenario\r\n\r\nRead the scenario in at the top of the canvas.\r\n\r\nWith your partner, decide how you can best represent the _questions_ and _actions_ that Dev made in the scenario. \r\n\r\nDrag the flowchart symbols provided in order to construct a flowchart to describe the scenario.",
+    "hide_share_and_remix": "false",
+    "require_edit_to_continue": "true",
+    "project_template_level_name": "ai-in-your-program-lesson4-sketch-lab-template",
+    "display_name": "Dev",
+    "bubble_choice_description": "Dev walks Biscuit, his neighbor's dog, every afternoon.",
+    "thumbnail_url": "https://images.code.org/f02a09f8c4b76b4bd3027a45e2ab4d69-dev.jpg"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-11 15:41:06 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 22:15:17 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 22:16:12 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 22:18:58 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]"
+}]]></config>
+</Sketchlab>

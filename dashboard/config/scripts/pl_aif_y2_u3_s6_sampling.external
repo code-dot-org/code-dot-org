@@ -1,0 +1,100 @@
+name 'pl-aif-y2-u3-s6-sampling'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Who's in Your Data?
+
+Lesson 10 asks your students something a spreadsheet can't tell them: how did these numbers get collected? Start with the idea that makes that question matter.
+
+## Sampling
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;"><p>&#128214; <strong>sampling:</strong> collecting data from only some members of a group, when collecting from everyone isn't practical</p></div>
+</div>
+
+Your students work with one research question all lesson: how do sleep and screen time relate to academic performance? Surveying every student in a school would take too long, so they interview 20 students.
+
+Lesson 10 asks your students something a spreadsheet can't tell them: how did these numbers get collected? Start with the idea that makes that question matter.
+
+
+
+## Biased or Representative
+
+In Unit 2, your students learned that representative data reflects the real situations the data will be used for, and biased data does not. 
+
+Sampling adds a new way for data to go biased: *who gets asked*. 
+
+Standing at the school entrance and surveying the first 20 students to arrive sounds fair, but it leaves out everyone who arrives later.
+
+## Three Ideas to Untangle
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 200px; background-color: #F7F7FB; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #1F1976; margin-bottom: 8px;">"Random" means whoever I run into</div>
+    <div style="font-size: 16px; line-height: 1.5;">Random means every student has the same chance. Standing at the door gives early arrivers a much better chance than everyone else.</div>
+  </div>
+  <div style="flex: 1; min-width: 200px; background-color: #F7F7FB; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #1F1976; margin-bottom: 8px;">A bigger sample fixes bias</div>
+    <div style="font-size: 16px; line-height: 1.5;">Asking more people the same way repeats the same gap. Four hundred responses from the same group is still one group.</div>
+  </div>
+  <div style="flex: 1; min-width: 200px; background-color: #F7F7FB; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #1F1976; margin-bottom: 8px;">Bias means someone cheated</div>
+    <div style="font-size: 16px; line-height: 1.5;">Bias is usually a side effect of convenience. The easy way to reach people tends to be the way that leaves some of them out.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Teacher tip:</strong> Ask "Who is easy to reach this way?" before "Who gets missed?" Students often find it easier to name who is included first. The students who are easy to reach tend to share habits that matter to the research question, like sleeping late or using social media a lot.</p></div>
+</div> budget and pay $5 per participant. That buys 20 students. Which 20 you pick is the whole lesson.
+
+## Biased or Representative
+
+In Unit 2, your students learned that representative data reflects the real situations the data will be used for, and biased data does not. Sampling adds a new way for data to go biased: who gets asked. Standing at the school entrance and surveying the first 20 students to arrive sounds fair, but it leaves out everyone who arrives later.
+
+## Three Ideas to Untangle
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 200px; background-color: #F7F7FB; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #1F1976; margin-bottom: 8px;">"Random" means whoever I run into</div>
+    <div style="font-size: 16px; line-height: 1.5;">Random means every student has the same chance. Standing at the door gives early arrivers a much better chance than everyone else.</div>
+  </div>
+  <div style="flex: 1; min-width: 200px; background-color: #F7F7FB; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #1F1976; margin-bottom: 8px;">A bigger sample fixes bias</div>
+    <div style="font-size: 16px; line-height: 1.5;">Asking more people the same way repeats the same gap. Four hundred responses from the same group is still one group.</div>
+  </div>
+  <div style="flex: 1; min-width: 200px; background-color: #F7F7FB; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #1F1976; margin-bottom: 8px;">Bias means someone cheated</div>
+    <div style="font-size: 16px; line-height: 1.5;">Bias is usually a side effect of convenience. The easy way to reach people tends to be the way that leaves some of them out.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Teacher tip:</strong> Ask "Who is easy to reach this way?" before "Who gets missed?" Students often find it easier to name who is included first. The students who are easy to reach tend to share habits that matter to the research question, like sleeping late or using social media a lot.</p></div>
+</div>0 budget and pay $5 per participant. That buys 20 students. Which 20 you pick is the whole lesson.
+
+## Biased or Representative
+
+In Unit 2, your students learned that representative data reflects the real situations the data will be used for, and biased data does not. Sampling adds a new way for data to go biased: who gets asked. Standing at the school entrance and surveying the first 20 students to arrive sounds fair, but it leaves out everyone who arrives later.
+
+## Three Ideas to Untangle
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 200px; background-color: #F7F7FB; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #1F1976; margin-bottom: 8px;">"Random" means whoever I run into</div>
+    <div style="font-size: 16px; line-height: 1.5;">Random means every student has the same chance. Standing at the door gives early arrivers a much better chance than everyone else.</div>
+  </div>
+  <div style="flex: 1; min-width: 200px; background-color: #F7F7FB; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #1F1976; margin-bottom: 8px;">A bigger sample fixes bias</div>
+    <div style="font-size: 16px; line-height: 1.5;">Asking more people the same way repeats the same gap. Four hundred responses from the same group is still one group.</div>
+  </div>
+  <div style="flex: 1; min-width: 200px; background-color: #F7F7FB; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #1F1976; margin-bottom: 8px;">Bias means someone cheated</div>
+    <div style="font-size: 16px; line-height: 1.5;">Bias is usually a side effect of convenience. The easy way to reach people tends to be the way that leaves some of them out.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Teacher tip:</strong> Ask "Who is easy to reach this way?" before "Who gets missed?" Students often find it easier to name who is included first. The students who are easy to reach tend to share habits that matter to the research question, like sleeping late or using social media a lot.</p></div>
+</div>
+MARKDOWN

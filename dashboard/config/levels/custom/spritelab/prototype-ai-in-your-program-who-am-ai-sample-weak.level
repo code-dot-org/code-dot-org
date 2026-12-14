@@ -159,8 +159,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "`2mt)Jd--*t1|ii_h2nW",
-                  "x": 587,
-                  "y": 45,
+                  "x": 776,
+                  "y": 193,
                   "extraState": {
                     "procedureId": "Y4+D[E;-=L@9n}d71yeG",
                     "initialDeleteConfig": true,
@@ -206,8 +206,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "zLrz*}-xYkRa8p2F$AKu",
-                  "x": 1028,
-                  "y": 870,
+                  "x": 776,
+                  "y": 941,
                   "extraState": {
                     "procedureId": "(W}J*MQd5Uvat[#4jfW-",
                     "initialDeleteConfig": true,
@@ -304,8 +304,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "fF9wvZ_-I`*fm_.H@T2;",
-                  "x": 1026,
-                  "y": 616,
+                  "x": 776,
+                  "y": 700,
                   "extraState": {
                     "procedureId": "cXJZT}KzEo+1EIql%sTu",
                     "initialDeleteConfig": true,
@@ -410,8 +410,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "KTLkrBjNGlN;|/UMkyOo",
-                  "x": 1046,
-                  "y": 1538,
+                  "x": 776,
+                  "y": 1337,
                   "extraState": {
                     "procedureId": "k/(qdY:0jN:8S=,ow/C!",
                     "initialDeleteConfig": true,
@@ -461,8 +461,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "T/OUbILdq~22zah*(rct",
-                  "x": 1030,
-                  "y": 42,
+                  "x": 776,
+                  "y": 20,
                   "extraState": {
                     "procedureId": "]W7xHKTPu/+Wr.jm1@dI",
                     "initialDeleteConfig": true,
@@ -522,8 +522,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "Z9njlGvRm3Pi-xSRT};I",
-                  "x": 1027,
-                  "y": 224,
+                  "x": 776,
+                  "y": 333,
                   "extraState": {
                     "procedureId": "8X,xpn}x](]LjNr%:0YN",
                     "initialDeleteConfig": true,
@@ -569,8 +569,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "f/k~?{?xbh50YjQ#~Vnw",
-                  "x": 1023,
-                  "y": 376,
+                  "x": 776,
+                  "y": 473,
                   "extraState": {
                     "procedureId": "Km#6[OCb!HwQ{0OR6tAd",
                     "initialDeleteConfig": true,
@@ -643,8 +643,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "UvDp8+1`9Qo%/I5nf6jo",
-                  "x": 1027,
-                  "y": 1138,
+                  "x": 776,
+                  "y": 1197,
                   "extraState": {
                     "procedureId": "vSA*a;^?VDe}n_Ho,ePl",
                     "initialDeleteConfig": true,
@@ -690,8 +690,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "y)T1RF]h5n_=:_R5IFeV",
-                  "x": 1033,
-                  "y": 2009,
+                  "x": 776,
+                  "y": 1699,
                   "extraState": {
                     "procedureId": "Lu*F:z2,f;h6zf(*cB#I",
                     "initialDeleteConfig": true,
@@ -716,8 +716,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "+@Fpz*kYP0UmM![|.mm8",
-                  "x": 1046,
-                  "y": 1811,
+                  "x": 776,
+                  "y": 1588,
                   "extraState": {
                     "procedureId": "6/UK,3Jhb,L=]8@p@nvq",
                     "initialDeleteConfig": true,
@@ -742,8 +742,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "z8Ve%N;r_mY_hc*$7R-p",
-                  "x": 1050,
-                  "y": 1693,
+                  "x": 776,
+                  "y": 1477,
                   "extraState": {
                     "procedureId": "S!xMm=$]~M3Z6Vk(sJe*",
                     "initialDeleteConfig": true,
@@ -768,8 +768,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "~a?]#MCU(95/)ar~n6NQ",
-                  "x": 1029,
-                  "y": 1290,
+                  "x": 776,
+                  "y": 1850,
                   "collapsed": true,
                   "deletable": false,
                   "movable": false,
@@ -1095,8 +1095,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "F;AYeWTjCBDJ3U$,rTe3",
-                  "x": 17,
-                  "y": 201,
+                  "x": 20,
+                  "y": 232,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1125,8 +1125,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "l?V6lBLu:G:;c(WjBg.1",
-                  "x": 16,
-                  "y": 276,
+                  "x": 20,
+                  "y": 344,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1194,8 +1194,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "f5F6I(a1:}Tat^9C+r-+",
-                  "x": 18,
-                  "y": 563,
+                  "x": 20,
+                  "y": 692,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1366,7 +1366,7 @@
                   "type": "gamelab_whenPromptAnswered",
                   "id": "b}IXf;%]U!J?)Ez20-rR",
                   "x": 20,
-                  "y": 421,
+                  "y": 518,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1434,8 +1434,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": ":n3xI#H7+n?_{aoy@mSb",
-                  "x": 24,
-                  "y": 865,
+                  "x": 20,
+                  "y": 1018,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1556,8 +1556,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "l~%%u9kjlJCWj`e%n+$5",
-                  "x": 18,
-                  "y": 1103,
+                  "x": 20,
+                  "y": 1287,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1689,8 +1689,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "o.32WA9rIlwo#m^YcdXW",
-                  "x": 22,
-                  "y": 1425,
+                  "x": 20,
+                  "y": 1631,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -1930,8 +1930,8 @@
                 {
                   "type": "procedures_defnoreturn",
                   "id": "pub|YR(nosx=*2E0-3$0",
-                  "x": 1040,
-                  "y": 1932,
+                  "x": 776,
+                  "y": 1919,
                   "collapsed": true,
                   "deletable": false,
                   "movable": false,
@@ -2250,7 +2250,7 @@
     "preload_asset_list": null
   },
   "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-11-24T05:12:18.152+00:00\",\"changed\":[\"cloned from \\\"prototype-ai-in-your-program-sprite-lab\\\"\"],\"cloned_from\":\"prototype-ai-in-your-program-sprite-lab\"},{\"changed_at\":\"2026-11-24 05:12:54 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 04:47:31 +0000\",\"changed\":[\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 04:55:22 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:06:06 +0000\",\"changed\":[\"hide_share_and_remix\",\"expand_debugger\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:11:22 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:14:35 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:17:13 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:20:04 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:41:09 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:41:58 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:42:20 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:44:48 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 06:03:05 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-11-24T05:12:18.152+00:00\",\"changed\":[\"cloned from \\\"prototype-ai-in-your-program-sprite-lab\\\"\"],\"cloned_from\":\"prototype-ai-in-your-program-sprite-lab\"},{\"changed_at\":\"2026-11-24 05:12:54 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 04:47:31 +0000\",\"changed\":[\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 04:55:22 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:06:06 +0000\",\"changed\":[\"hide_share_and_remix\",\"expand_debugger\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:11:22 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:14:35 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:17:13 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:20:04 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:41:09 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:41:58 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:42:20 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:44:48 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 06:03:05 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 05:54:41 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>

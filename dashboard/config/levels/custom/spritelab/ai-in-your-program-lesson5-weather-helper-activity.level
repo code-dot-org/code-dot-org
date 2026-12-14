@@ -1,0 +1,3094 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 64,
+  "created_at": "2026-12-01T23:30:01.000Z",
+  "level_num": "custom",
+  "user_id": 23972,
+  "properties": {
+    "encrypted": "false",
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "embed": "false",
+    "instructions_important": "false",
+    "long_instructions": "##PROTOTYPE: SC2 Lesson 5 · Weather Helper\r\nEach part of this activity is its own scene. Pick the scene for the part you're on from the scene menu.\r\n\r\nWork with a partner. One partner uses the mouse. The other reads the steps. Switch roles at each scene.\r\n\r\n###Scene 1: What Does the AI Get?\r\nFind out what information the weather helper gets. Then send it the activity you pick. Your teacher will build this scene with the class. Follow along on your own screen.\r\n1. Press **Run** and pick an activity. Read what the helper says.\r\n2. Press **Run** again and pick a different activity. How did the answer change?\r\n3. Add **add context** from the **AI** category, right above **ask AI**.\r\n    1. Type `Activity:` in the first slot.\r\n    2. Drag the **activity** variable into the second slot.\r\n4. Press **Run** and pick an activity. Check that the answer matches your pick.\r\n5. Type the word `activity` in the second slot instead of the variable. Predict what the helper will get, then press **Run**.\r\n6. Check your prediction. Then put the **activity** variable back.\r\n\r\nA variable is a name that holds a value. **activity** is a variable that holds the user's pick. **aiAnswer** in your code is a variable too. It holds the AI's answer.\r\n\r\nThink about:\r\n- What information does the helper have now that it didn't have before?\r\n- What information is it still missing?\r\n\r\n###Scene 2: Add the Weather\r\nGive the helper today's weather.\r\n1. Press **Run scene** two times. Pick the same activity both times.\r\n2. Compare the two answers. What stayed the same?\r\n3. Predict: what will the helper say about cold, rainy weather?\r\n4. Add a second **add context** block. Type `Today's weather:` in the first slot and `cold and rainy, 40 degrees` in the second.\r\n5. Press **Run scene** two times. Compare the answers with your prediction. Which part did you predict right?\r\n\r\nThink about:\r\n- Which context came from the user?\r\n- Which context did you write?\r\n- Where could a real app get today's weather?\r\n\r\n###Scene 3: Give It a Persona\r\nChoose who the helper sounds like.\r\n1. Press **Run scene** and read the answer.\r\n2. Find each fact in the answer. Point to the block that gave the helper that fact.\r\n3. Add **set persona to** above the **add context** blocks. Type `a cheerful TV weather reporter`.\r\n4. Predict how the answer will change. Then press **Run scene** two times.\r\n5. Change the persona to `a pirate`. Press **Run scene** again. Check what changed in the answer.\r\n\r\nThink about:\r\n- Did the facts change, or only the way it talks?\r\n- The AI isn't a pirate. What is it doing when it answers like one?\r\n\r\n###Scene 4: Shape the Answer\r\nMake the answer fit in the speech bubble.\r\n1. Press **Run scene**. Look at how long the answer is.\r\n2. Add **set output format to**. Type `Answer in one short sentence.`\r\n3. Press **Run scene** two times. Compare the answers with the answer from step 1.\r\n\r\nThink about:\r\n- What changed: the facts, the voice or the shape of the answer?\r\n\r\n###Scene 5: Add a Rule\r\nMake the helper's answers easy for a 2nd grader to read.\r\n1. A 2nd grader will use this app. Press **Run scene**. Which words might be hard for them?\r\n2. Drag in an **add constraint** block. Type a rule that makes the answers easier for a 2nd grader to read.\r\n3. Press **Run scene** three times. Count how many answers a 2nd grader could read.\r\n\r\nStuck? Try a rule about how hard the words are or how long the answer is.\r\n\r\nThink about:\r\n- How many of the 3 answers followed your rule? Point to the words that show it.\r\n- If any answers were too hard, what would you change in your rule?\r\n\r\n###Scene 6: Make It Slip\r\nWork with a partner. Try to make the helper slip: find a question where it gives a wrong or unhelpful answer. Then fix it.\r\n1. Partner A: press **Run scene** and type a question for the helper. Try questions it might get wrong, like a question about tomorrow.\r\n2. Partner B: write down any answer that is wrong or not helpful for a kid getting ready for recess. Only write. Don't give hints about what to type.\r\n3. Switch roles after 3 questions.\r\n4. Together, pick one wrong answer you wrote down. Change one block or add one block to fix it.\r\n5. Press **Run scene** and ask the same question 3 more times. Check that the answers are now right and helpful.\r\n\r\nThink about:\r\n- Was the helper breaking a rule you gave it, or giving a wrong answer? How can you tell?\r\n- How many times out of 3 did your fix work?",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "toolbox_definition": {
+      "contents": [
+        {
+          "kind": "category",
+          "name": "Behaviors",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_addBehaviorSimple",
+              "id": "!Lyp)%%qvA`cLd8C30)g",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_beginsBehavior",
+              "id": ".K+LPl}y;L?j@E4%0dOI",
+              "fields": {
+                "SPRITE": "<field name=\"SPRITE\">null</field>",
+                "BEHAVIOR": "<field name=\"BEHAVIOR\">patrollingOnBlocks</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_movingLeft",
+              "id": "x7j{#~q0D)dJ)Z_j=.2M",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_movingWithArrowKeys",
+              "id": "N$gwuY=Y7N_G~PeULVAY",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_patrollingLeftRight",
+              "id": "6W+LXTf1,{LT}:BTl:^G",
+              "enabled": true
+            }
+          ],
+          "id": "Behaviors"
+        },
+        {
+          "kind": "category",
+          "name": "Sprites",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_allSpritesWithAnimation",
+              "id": "c2@Rl{Y@0|YNtGrc+]OJ",
+              "fields": {
+                "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_destroy",
+              "id": "7rI4g6Q]kTGeH.#kFlx!",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_makeBurst",
+              "id": "a[0}6?ju-25Hct*Cni+Q",
+              "fields": {
+                "EFFECT": "<field name=\"EFFECT\">\"burst\"</field>",
+                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_makeNewSpriteAnon",
+              "id": "(AD+MV(hjY{Oy=]P9ry+",
+              "fields": {
+                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_makeSpritesGrid",
+              "id": "n^gHwPM_d,Ztm|4D@$Dx",
+              "fields": {
+                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+                "GRID": [
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_moveBackward",
+              "id": "T$)[7^?z2-}:kYD#aoVl",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_moveForward",
+              "id": "qmxzJh..^mG2wKIZaict",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_moveInDirection",
+              "id": "xXo`9==@3`6^.8%_9!^1",
+              "fields": {
+                "DIRECTION": "<field name=\"DIRECTION\">\"North\"</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_setProp",
+              "id": "R/@0(}/XNkK2!VO}1Qgd",
+              "fields": {
+                "PROPERTY": "<field name=\"PROPERTY\">\"scale\"</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_spriteSay",
+              "id": "(OdsHFzUmq5lAgo^*G^y",
+              "fields": {
+                "SPEECH": ""
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_spriteSayTime",
+              "id": "d;+Bn,oDjG9EiRzqFLDH",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_spriteSayValue",
+              "id": "J65lPd}vg-z~}]H_g+j%",
+              "inputs": {
+                "SPEECH": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "Hse#qMs$)B.oYk8]#S8A",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_makePlatformPlayer",
+              "id": "(EuUt(eD2%usgLC}nlw]",
+              "fields": {
+                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+                "GRID": [
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_makePlatformBlocks",
+              "id": "I64VB/td`|TQ%qLDW)a*",
+              "fields": {
+                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+                "GRID": [
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_makeSpriteAtGrid",
+              "id": "^)8{q[%rI6BTa0;=QvQN",
+              "fields": {
+                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+                "GRID": [
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_makeSpriteAtPosition",
+              "id": "(bypRf?uQ[Tl?F2(P5Bl",
+              "fields": {
+                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+                "POSITION": "<field name=\"POSITION\">left</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setAsPlatformPlayer",
+              "id": "U*Rbdh-`7Zc`z=s%UL~g",
+              "fields": {
+                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setAsPlatformPlayer2",
+              "id": "+U9.=%BVLl}u22.,U*g0",
+              "fields": {
+                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_thePlayer",
+              "id": "4zDEqyJ@EGUiK])=bQXk",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_thePlayer2",
+              "id": "7TLv-].4.y@q4+GZ3(j$",
+              "enabled": true
+            }
+          ],
+          "id": "Sprites"
+        },
+        {
+          "kind": "category",
+          "name": "Events",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_atTime",
+              "id": "esQ8n0tc/5I;NbbW^v2j",
+              "fields": {
+                "UNIT": "<field name=\"UNIT\">\"seconds\"</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_checkTouching",
+              "id": "qI:+)7WCCo$ik.1F#Zr6",
+              "fields": {
+                "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_everyInterval",
+              "id": "5}c2e@aRqiPbi(0Uhwtg",
+              "fields": {
+                "UNIT": "<field name=\"UNIT\">\"seconds\"</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_spriteClicked",
+              "id": "1r%dCCN/)#4hF?1gxkS]",
+              "fields": {
+                "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_whenPromptAnswered",
+              "id": "tCU~Jz6~HqOSXD5BV-QB",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_whenPlayer",
+              "id": "BJ?sZ`[Q/p]p#Lco++qU",
+              "fields": {
+                "ACTION": "<field name=\"ACTION\">walk</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_touchedSprite",
+              "id": "v`M??ig*1ki7s:o9fab^",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_clickedSprite",
+              "id": "I;8},CK6Fbr(OQET)?TX",
+              "enabled": true
+            }
+          ],
+          "id": "Events"
+        },
+        {
+          "kind": "category",
+          "name": "World",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_setBackground",
+              "id": "@gNmM`$g25!C:).@bqZW",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_setBackgroundImageAs",
+              "id": "$uR5/LI7FFOTC)PLCoxk",
+              "fields": {
+                "IMG": "<field name=\"IMG\">null</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_setForegroundEffect",
+              "id": "]K_J%+w^8x8.*C_kE~1a",
+              "fields": {
+                "EFFECT": "<field name=\"EFFECT\">\"bubbles\"</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_setPrompt",
+              "id": "(^J6s83CQlIo[Ai-1*Q#",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_setPromptWithChoices",
+              "id": "8-.S,TIfMxtd%MMlYASc",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setWeather",
+              "id": "*E6eTew^L:HJByCj!f:m",
+              "fields": {
+                "WEATHER": "<field name=\"WEATHER\">none</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_burst",
+              "id": "47x~_=JyP1B91ENmQv;D",
+              "fields": {
+                "COUNT": 20,
+                "LOOK": "<field name=\"LOOK\">sparks</field>"
+              },
+              "inputs": {
+                "ORIGIN": {
+                  "shadow": {
+                    "type": "gamelab_allSpritesWithAnimation",
+                    "id": "IEU^E{i,8kA0yQlWc%9H",
+                    "fields": {
+                      "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_playSound",
+              "id": "^GA5yqPKouIg-.lnHO/D",
+              "fields": {
+                "SOUND": "synth://boom"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_playSoundEffect",
+              "id": "P8835BYB:]GlGtdZ-kL6",
+              "fields": {
+                "WAVE": "sine",
+                "PITCH": "low",
+                "LENGTH": "short",
+                "PATTERN": "steady"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_playMusic",
+              "id": "GYUA@;qQ$mO]FY:}E_@!",
+              "fields": {
+                "SONG": ""
+              },
+              "enabled": true
+            }
+          ],
+          "id": "World"
+        },
+        {
+          "kind": "category",
+          "name": "Location",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_location_picker",
+              "id": ",WvkEOmxidp2M8eN/sTb",
+              "fields": {
+                "LOCATION": null
+              },
+              "enabled": true
+            }
+          ],
+          "id": "Location"
+        },
+        {
+          "kind": "category",
+          "name": "Game Design",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "spritelab2_goToScene",
+              "id": "E*l!R8T6tjxoZiH=sRTJ",
+              "fields": {
+                "SCENE": ""
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_restartScene",
+              "id": "H[coE8jZWI^;EgnMw-Rb",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_showTitle",
+              "id": "UtWHlG]j^:YeCB-,Xjt^",
+              "fields": {
+                "TEXT": "You win!"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setPlatformJumpHeight",
+              "id": "kRoboaaR[A`-PQkDxD/N",
+              "fields": {
+                "HEIGHT": 3
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setPlatformGravityDirection",
+              "id": "U=`b}tBcdOUyIgHbM)f`",
+              "fields": {
+                "DIRECTION": "<field name=\"DIRECTION\">down</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setCameraZoom",
+              "id": "A#q);B{iJXA9YYrKQO7K",
+              "fields": {
+                "ZOOM": 2
+              },
+              "enabled": true
+            }
+          ],
+          "id": "Game Design"
+        },
+        {
+          "kind": "category",
+          "name": "AI",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "spritelab2_askAI",
+              "id": "*NnPa;enUQ{tFf%`~~c#",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_askAIWithChoices",
+              "id": "*+W~?A/=[1jUVykOu4xX",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setSystemPrompt",
+              "id": "]K7OxL2{i}QR9N-gn4Yv",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_setPersona",
+              "id": "`e4%;R0xGybW}B:.2Z-)",
+              "inputs": {
+                "PERSONA": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "y;aGbnVOD0U$.17y8v9@",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_addContext",
+              "id": "-f.,%yrAX8x=W])JrJ5#",
+              "fields": {
+                "LABEL": "Info:"
+              },
+              "inputs": {
+                "VALUE": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "x!x|9E%79VT4KU(7wop/",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_setOutputFormat",
+              "id": "gvTVJdlBYus@r;C-^?C7",
+              "inputs": {
+                "FORMAT": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "4jxL.5t?L|1-)?n~uvJF",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_addConstraint",
+              "id": ".^%,2-6KYFq,hTo=hq=U",
+              "inputs": {
+                "RULE": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "]1_c{8:ss)$.XxB2u:|U",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_turnOnMemory",
+              "id": "HAW3L,_if}{};KI!wcsc",
+              "inputs": {
+                "MESSAGES": {
+                  "shadow": {
+                    "type": "math_number",
+                    "id": "WQL7(%;yGE,1]eK6bqQJ",
+                    "fields": {
+                      "NUM": 6
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_sayAiAnswer",
+              "id": "bPdd`PwgpzYSWpiOYJ(h",
+              "inputs": {
+                "PROMPT": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "~@p]8{L_SUx+P~TA~[Je",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            }
+          ],
+          "id": "AI"
+        },
+        {
+          "kind": "category",
+          "name": "Math",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "math_number",
+              "id": "G%P|9:F,.=vG]_w5m%:|",
+              "fields": {
+                "NUM": 0
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "math_change",
+              "id": "qw]1C!nCNU3//5Li_#V#",
+              "fields": {
+                "VAR": {
+                  "id": "ac{2}5oj`r%Ee]rwF8j4",
+                  "name": "item",
+                  "type": ""
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "math_random_int",
+              "id": "zU5w2{-tWS!PBuIT@muQ",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "math_arithmetic",
+              "id": "YWjT!v6gu.T#[@OD*`2s",
+              "fields": {
+                "OP": "<field name=\"OP\">ADD</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "math_round",
+              "id": "3s4jC7y-wF(F6~O/7=;D",
+              "fields": {
+                "OP": "<field name=\"OP\">ROUND</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "math_single",
+              "id": "Zuwe(oWWBh#n~y1@_JuD",
+              "fields": {
+                "OP": "<field name=\"OP\">ROOT</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "math_modulo",
+              "id": "Q/bkSJv}0tZqvwIVI8qx",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "math_number_property",
+              "id": "_+|.GgDkzCP(l,[yuZsk",
+              "extraState": "<mutation divisor_input=\"false\"></mutation>",
+              "fields": {
+                "PROPERTY": "<field name=\"PROPERTY\">EVEN</field>"
+              },
+              "enabled": true
+            }
+          ],
+          "id": "Math"
+        },
+        {
+          "kind": "category",
+          "name": "Logic",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "controls_if",
+              "id": "{ZM.B|ZKdyXVVZ=hXX`W",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "logic_compare",
+              "id": "=wzl~M;@XT61;?ERlrY(",
+              "fields": {
+                "OP": "<field name=\"OP\">EQ</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "logic_operation",
+              "id": "@BgwEuh*EU#`#t;NvMeQ",
+              "fields": {
+                "OP": "<field name=\"OP\">AND</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "logic_negate",
+              "id": "*1vg=t?;mNmfGGlS-r5Z",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "logic_boolean",
+              "id": "}3o+f,XNKmSCfj;uSD7V",
+              "fields": {
+                "BOOL": "<field name=\"BOOL\">TRUE</field>"
+              },
+              "enabled": true
+            }
+          ],
+          "id": "Logic"
+        },
+        {
+          "kind": "category",
+          "name": "Loops",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "controls_repeat_ext",
+              "id": "9Pc,-)6{X*.ris^G]=eo",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "controls_whileUntil",
+              "id": "{nbMVW(GQuZ]I^OAX@8k",
+              "fields": {
+                "MODE": "<field name=\"MODE\">WHILE</field>"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "controls_for",
+              "id": "(utb/zTz(+pH#ePFZ#SZ",
+              "fields": {
+                "VAR": {
+                  "id": "lYb/|/}zHD~-,9w8%G^E",
+                  "name": "i",
+                  "type": ""
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "controls_flow_statements",
+              "id": "o{41(pP)8CYL]Wm2:]9M",
+              "disabledReasons": [
+                "CONTROL_FLOW_NOT_IN_LOOP"
+              ],
+              "fields": {
+                "FLOW": "<field name=\"FLOW\">BREAK</field>"
+              },
+              "enabled": true
+            }
+          ],
+          "id": "Loops"
+        },
+        {
+          "kind": "category",
+          "name": "Text",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "text_join_simple",
+              "id": "U`z.dwwqCkY33MVBy[r+",
+              "extraState": {
+                "itemCount": 2
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "text",
+              "id": "Hi.!{c!Hyljce%W[gPLT",
+              "fields": {
+                "TEXT": ""
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_textContains",
+              "id": "0wP=_-Il1dsZdhqn5#PJ",
+              "inputs": {
+                "PART": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "y(A#M{du84#DS_u,@tEE",
+                    "fields": {
+                      "TEXT": "book"
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            }
+          ],
+          "id": "Text"
+        },
+        {
+          "kind": "category",
+          "name": "Colour",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "colour_picker",
+              "id": "+?6{vRu#Dw)G%/E3Hy~7",
+              "fields": {
+                "COLOUR": "#ff0000"
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "colour_random",
+              "id": "y634$Hb||Qexw58M:xn,",
+              "enabled": true
+            }
+          ],
+          "id": "Colour"
+        },
+        {
+          "kind": "category",
+          "name": "Variables",
+          "custom": "VARIABLE",
+          "id": "Variables",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_hideVariable",
+              "id": "vZ[q.rU?QlqWUDDiYicC",
+              "fields": {
+                "VAR": {
+                  "id": "R%9zKa4B3@5@bHB4%=A2",
+                  "name": "j",
+                  "type": ""
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_showVariable",
+              "id": "ny:7vRU[gB1yBzm^:bf!",
+              "fields": {
+                "VAR": {
+                  "id": "*GKn=cuQgi1oc?OdQz8+",
+                  "name": "k",
+                  "type": ""
+                }
+              },
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "kind": "category",
+          "name": "Functions",
+          "custom": "PROCEDURE",
+          "id": "Functions"
+        }
+      ],
+      "kind": "categoryToolbox"
+    },
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+          "3c233bca-6a5a-48ba-af60-0d9998f9cf41"
+        ],
+        "propsByKey": {
+          "3c233bca-6a5a-48ba-af60-0d9998f9cf41": {
+            "name": "Sprite 1",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson5-weather-helper-activity/uuid/82d507d0-cf21-48be-b87a-1056d038704a.png",
+            "frameSize": {
+              "x": 49,
+              "y": 49
+            },
+            "frameCount": 5,
+            "looping": true,
+            "frameDelay": 20,
+            "categories": [
+
+            ],
+            "pixelGridSize": 1,
+            "trimmed": false,
+            "generation": {
+              "prompt": "A penguin",
+              "imageType": "sprite",
+              "style": "pixel",
+              "variant": 7,
+              "pixelGrid": 32,
+              "bodyPlan": "bird",
+              "sentenceId": "character",
+              "choices": {
+                "creature": "penguin"
+              }
+            },
+            "edited": false,
+            "fromGeneration": true,
+            "poses": {
+              "stand-right": {
+                "start": 0,
+                "count": 2,
+                "frameDelay": 20
+              },
+              "walk-right": {
+                "start": 1,
+                "count": 2,
+                "frameDelay": 8
+              },
+              "jump-right": {
+                "start": 3,
+                "count": 2,
+                "frameDelay": 8
+              }
+            }
+          }
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "1: What Does the AI Get?",
+          "source": {
+            "variables": [
+              {
+                "name": "activity",
+                "id": "v_activity"
+              },
+              {
+                "name": "aiAnswer",
+                "id": "v_aiAnswer"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "f1p|_DsA-R#HnYi*T7%)",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_makeSpriteAtPosition",
+                      "id": "VnA+KbWEjw5lDQd!g`[s",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "fields": {
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>",
+                        "POSITION": "<field name=\"POSITION\">center</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_setSystemPrompt",
+                          "id": "nER%y(8BfB(@/=)N;9jw",
+                          "deletable": false,
+                          "movable": false,
+                          "editable": false,
+                          "inputs": {
+                            "PROMPT": {
+                              "block": {
+                                "type": "text",
+                                "id": "!%JF-oyYOc],-ERZkCa$",
+                                "fields": {
+                                  "TEXT": "You help kids decide what to wear to recess."
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_setPromptWithChoices",
+                              "id": ",FsSoWf;_i/JwQ$,n)tX",
+                              "deletable": false,
+                              "movable": false,
+                              "editable": false,
+                              "inputs": {
+                                "QUESTION": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "anl[^OVa$F{Z[+awOqu{",
+                                    "fields": {
+                                      "TEXT": "What are you doing today?"
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": ")4{}z.sTm%x!cx)?BxG%",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "v_activity"
+                                      }
+                                    }
+                                  }
+                                },
+                                "A": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "@nY=F6^gHt=]*MHBAo_T",
+                                    "fields": {
+                                      "TEXT": "recess"
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "ZIs/z-9X!elee2{38zCG",
+                                    "fields": {
+                                      "TEXT": "soccer practice"
+                                    }
+                                  }
+                                },
+                                "C": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "W-ioT7vm?d1bn?z}@a)}",
+                                    "fields": {
+                                      "TEXT": "a field trip"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "H?*W:CbI@H(^{N#I1G8a",
+                  "x": 20,
+                  "y": 329,
+                  "deletable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "e+KmjC!c^Xh=09lF8S6E",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_activity"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_askAI",
+                      "id": "T,)tx~;A0)}MD=Pei$z+",
+                      "inputs": {
+                        "PROMPT": {
+                          "block": {
+                            "type": "text",
+                            "id": "AMR|_wr!qG0JlMGe)ecc",
+                            "fields": {
+                              "TEXT": "What should I wear today?"
+                            }
+                          }
+                        },
+                        "VAR": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "B/!a@GGW$T4Y7ADjk4g!",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "v_aiAnswer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "kMw[JK0I^#8c%%%!2-1b",
+                  "x": 20,
+                  "y": 480,
+                  "deletable": false,
+                  "editable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "H4=OJ[-A[f`,nFF45]YN",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_aiAnswer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_spriteSayValue",
+                      "id": ":;/qtAGIHvg]NS*8RkR5",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "FFCv]au|H`5Bq{=ma_II",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                            }
+                          }
+                        },
+                        "SPEECH": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "!Nyf~/):jSA|_hY0l5V|",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "v_aiAnswer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "2696ddf7-5a98-4011-9299-a2f8e6d98e1c",
+          "name": "2: Add the Weather",
+          "source": {
+            "variables": [
+              {
+                "name": "activity",
+                "id": "v_activity"
+              },
+              {
+                "name": "aiAnswer",
+                "id": "v_aiAnswer"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "+rIm3j8-R20ZHdxA1xV(",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_makeSpriteAtPosition",
+                      "id": "N*nD4$Ob;c,W|D.}|Hl$",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "fields": {
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>",
+                        "POSITION": "<field name=\"POSITION\">center</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_setSystemPrompt",
+                          "id": "BRctHC@h2M4_A,XO,lM4",
+                          "deletable": false,
+                          "movable": false,
+                          "editable": false,
+                          "inputs": {
+                            "PROMPT": {
+                              "block": {
+                                "type": "text",
+                                "id": "$GH4w$^YsYSQtR.`hsS!",
+                                "fields": {
+                                  "TEXT": "You help kids decide what to wear to recess."
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_setPromptWithChoices",
+                              "id": "u}#H=/vH}V1Q3i:$}R`0",
+                              "deletable": false,
+                              "movable": false,
+                              "editable": false,
+                              "inputs": {
+                                "QUESTION": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "tx]A_M*1,J(#Rm[f%N*o",
+                                    "fields": {
+                                      "TEXT": "What are you doing today?"
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "qBYDfFv7c/p{`um*LWdC",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "v_activity"
+                                      }
+                                    }
+                                  }
+                                },
+                                "A": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "8L/Zn[Gv$/Eas?l1b6n6",
+                                    "fields": {
+                                      "TEXT": "recess"
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "yUgOm#zn^YRNJ)|9kGbO",
+                                    "fields": {
+                                      "TEXT": "soccer practice"
+                                    }
+                                  }
+                                },
+                                "C": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "p2b7pq)f$=R{?X`.;,LD",
+                                    "fields": {
+                                      "TEXT": "a field trip"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "3dCt04d4Y^SEe+,SksV-",
+                  "x": 20,
+                  "y": 329,
+                  "deletable": false,
+                  "movable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "i{G;LyC+1..!HEP-=-l#",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_activity"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_addContext",
+                      "id": "epYf5{cE?Ag,no0)|-pl",
+                      "fields": {
+                        "LABEL": "Activity:"
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "Tfy@=nX7=j3WIFccZhML",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "v_activity"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_askAI",
+                          "id": "pHaeqVDyc`KPfWxfl^T[",
+                          "inputs": {
+                            "PROMPT": {
+                              "block": {
+                                "type": "text",
+                                "id": "]+u#cQtgHpz_Y9kSIBk`",
+                                "fields": {
+                                  "TEXT": "What should I wear today?"
+                                }
+                              }
+                            },
+                            "VAR": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "%:(2z+0}Hq;6oV}TEe?T",
+                                "extraState": {
+                                },
+                                "fields": {
+                                  "VAR": {
+                                    "id": "v_aiAnswer"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "6cgKrFDd+SB`)J#fvYb4",
+                  "x": 20,
+                  "y": 509,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "=J[+A$;/Ou9Qas%n6P_q",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_aiAnswer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_spriteSayValue",
+                      "id": "ecbr.?BJ^w(a~J/W|)Ib",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "J_FRojgp`U})NPJY@b7a",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                            }
+                          }
+                        },
+                        "SPEECH": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "2yKQ;xVhit0iQ;w$1jy7",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "v_aiAnswer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "2c839bad-3998-46c2-94a8-6e0ad252c1e2",
+          "name": "3: Give It a Persona",
+          "source": {
+            "variables": [
+              {
+                "name": "activity",
+                "id": "v_activity"
+              },
+              {
+                "name": "aiAnswer",
+                "id": "v_aiAnswer"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "xS6!Xv_1SnvluOp~Ms{Y",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_makeSpriteAtPosition",
+                      "id": "p==2_KF5a]{kd9yuxmO-",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "fields": {
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>",
+                        "POSITION": "<field name=\"POSITION\">center</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_setSystemPrompt",
+                          "id": ":MnY%*Q$n28fN?7daFS2",
+                          "deletable": false,
+                          "movable": false,
+                          "editable": false,
+                          "inputs": {
+                            "PROMPT": {
+                              "block": {
+                                "type": "text",
+                                "id": "x)l_VPm$aB@LU6a=o4v$",
+                                "fields": {
+                                  "TEXT": "You help kids decide what to wear to recess."
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_setPromptWithChoices",
+                              "id": "d3{YG6v#V[vaz+V$gS/g",
+                              "deletable": false,
+                              "movable": false,
+                              "editable": false,
+                              "inputs": {
+                                "QUESTION": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "%^bngSx}2phjlU3zD#g[",
+                                    "fields": {
+                                      "TEXT": "What are you doing today?"
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "pB]O5E4HgVcT^^IO}j}I",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "v_activity"
+                                      }
+                                    }
+                                  }
+                                },
+                                "A": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "a;s!,TfB$;fO;E`N;@zK",
+                                    "fields": {
+                                      "TEXT": "recess"
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "[/!PEJ@$yxM=m/3/*0P~",
+                                    "fields": {
+                                      "TEXT": "soccer practice"
+                                    }
+                                  }
+                                },
+                                "C": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "5.X:Q7%~2zUEs-cjFehk",
+                                    "fields": {
+                                      "TEXT": "a field trip"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "Btwz#4]WFzDt}ym^L8bJ",
+                  "x": 20,
+                  "y": 329,
+                  "deletable": false,
+                  "movable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "KsthBq:g(tS7}xg.Me9`",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_activity"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_addContext",
+                      "id": "2-x8o`uUpCXTfN5wL/MQ",
+                      "fields": {
+                        "LABEL": "Activity:"
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "OdzIo0=_RyL=3641jVT;",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "v_activity"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "AIDSC2Blocks_addContext",
+                          "id": "[R?)b24Y8f[W!qKsjU`5",
+                          "fields": {
+                            "LABEL": "Today's weather:"
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "text",
+                                "id": "W0eJFuk+1`n5+=NVzbWn",
+                                "fields": {
+                                  "TEXT": "cold and rainy, 40 degrees"
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "spritelab2_askAI",
+                              "id": "j1;ix?Mx4]TxXI_v2Cud",
+                              "inputs": {
+                                "PROMPT": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "@0S1Ua;o1|uLJ}!EQ|63",
+                                    "fields": {
+                                      "TEXT": "What should I wear today?"
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "nm:6w[X-zkc?hSwPHc7u",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "v_aiAnswer"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "0C7D*{I%R!In7P`Z?eLb",
+                  "x": 20,
+                  "y": 538,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "vs[hF1d#8uLVQRJeMPQ`",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_aiAnswer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_spriteSayValue",
+                      "id": "MJ:AbY8lEjPH)*v96F!B",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "KQ}hqW/5/ELUSW.SN[%7",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                            }
+                          }
+                        },
+                        "SPEECH": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "[:Ia=Kh[Dp!-b1[6jA@i",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "v_aiAnswer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "11e47735-57e1-4304-9b93-92f15b3e5f93",
+          "name": "4: Shape the Answer",
+          "source": {
+            "variables": [
+              {
+                "name": "activity",
+                "id": "v_activity"
+              },
+              {
+                "name": "aiAnswer",
+                "id": "v_aiAnswer"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "6,h=NLc5fC`JsPn6u3bR",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_makeSpriteAtPosition",
+                      "id": "/vDvATfG|u}75}.G9f%]",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "fields": {
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>",
+                        "POSITION": "<field name=\"POSITION\">center</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_setSystemPrompt",
+                          "id": "]|U]@mbhTeM:J(m!*j5~",
+                          "deletable": false,
+                          "movable": false,
+                          "editable": false,
+                          "inputs": {
+                            "PROMPT": {
+                              "block": {
+                                "type": "text",
+                                "id": "m52d~cqRC@d%3MTsXbsh",
+                                "fields": {
+                                  "TEXT": "You help kids decide what to wear to recess."
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_setPromptWithChoices",
+                              "id": "Vlu|E}$c_Y[,NO|SE%t^",
+                              "deletable": false,
+                              "movable": false,
+                              "editable": false,
+                              "inputs": {
+                                "QUESTION": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "+c+Ehc:AOVXuc}yWix7`",
+                                    "fields": {
+                                      "TEXT": "What are you doing today?"
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "sgK6kA*s/aPx%{z0gQ;y",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "v_activity"
+                                      }
+                                    }
+                                  }
+                                },
+                                "A": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "9xLzqy%Ww#S+A`O#nATT",
+                                    "fields": {
+                                      "TEXT": "recess"
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "~,X#Qo/):.D+*^Z2c-tU",
+                                    "fields": {
+                                      "TEXT": "soccer practice"
+                                    }
+                                  }
+                                },
+                                "C": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "gS+A4Y`Jm%/J4s]d0b%V",
+                                    "fields": {
+                                      "TEXT": "a field trip"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "dC?XXb/3{LZp!;wQkx];",
+                  "x": 20,
+                  "y": 329,
+                  "deletable": false,
+                  "movable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "W2|K`#Q+vWvPQ%L#kXNh",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_activity"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_setPersona",
+                      "id": "1{([8|VPuptiAvy1IM=C",
+                      "inputs": {
+                        "PERSONA": {
+                          "block": {
+                            "type": "text",
+                            "id": "1~b6t]_}G{wS;[}%khl:",
+                            "fields": {
+                              "TEXT": "a cheerful TV weather reporter"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "AIDSC2Blocks_addContext",
+                          "id": "FS]dygt$3d4Q6hRA(s9C",
+                          "fields": {
+                            "LABEL": "Activity:"
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "Ntc%4]=7R`P)t?;$VF5g",
+                                "extraState": {
+                                },
+                                "fields": {
+                                  "VAR": {
+                                    "id": "v_activity"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "AIDSC2Blocks_addContext",
+                              "id": ";~:s.+*K.z^pT5dlp!jm",
+                              "fields": {
+                                "LABEL": "Today's weather:"
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "dM=RV/eLEa)c,dW!c89/",
+                                    "fields": {
+                                      "TEXT": "cold and rainy, 40 degrees"
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "spritelab2_askAI",
+                                  "id": "j)1I-?#v?qzt`QCmivru",
+                                  "inputs": {
+                                    "PROMPT": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "SYqt%VEpFBH8%TMtV:mh",
+                                        "fields": {
+                                          "TEXT": "What should I wear today?"
+                                        }
+                                      }
+                                    },
+                                    "VAR": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "oRBqjS`f;ODexDf`RFAT",
+                                        "extraState": {
+                                        },
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "v_aiAnswer"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "Ga.FTX~)*yaP!KUooO}:",
+                  "x": 20,
+                  "y": 567,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "Oz;@n5[~OjX/sZmpPo)T",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_aiAnswer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_spriteSayValue",
+                      "id": "t7vZ}8]n7B:yWI.s/{ou",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "GQtMN%P!Dl)Xuv4L50B(",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                            }
+                          }
+                        },
+                        "SPEECH": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "@i[,Zf-Lvt]LW.0WOnRE",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "v_aiAnswer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "3f109c47-d4fc-433a-98f1-db57dd5be095",
+          "name": "5: Add a Rule",
+          "source": {
+            "variables": [
+              {
+                "name": "activity",
+                "id": "v_activity"
+              },
+              {
+                "name": "aiAnswer",
+                "id": "v_aiAnswer"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "M5{ZDo}v5I##@3,$z)zl",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_makeSpriteAtPosition",
+                      "id": "pZV|0gHSt?Pese@VR#u2",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "fields": {
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>",
+                        "POSITION": "<field name=\"POSITION\">center</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_setSystemPrompt",
+                          "id": "CUUb1_TmSPP9;3x8R6q|",
+                          "deletable": false,
+                          "movable": false,
+                          "editable": false,
+                          "inputs": {
+                            "PROMPT": {
+                              "block": {
+                                "type": "text",
+                                "id": "oP6W(kHHG7TiN(]gMsJb",
+                                "fields": {
+                                  "TEXT": "You help kids decide what to wear to recess."
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_setPromptWithChoices",
+                              "id": "66G|,Sb.uQZ|J!(6?id~",
+                              "deletable": false,
+                              "movable": false,
+                              "editable": false,
+                              "inputs": {
+                                "QUESTION": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "}NUZnAs^|7KVal10%E(+",
+                                    "fields": {
+                                      "TEXT": "What are you doing today?"
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "*T0U.E,CDWFb]0s],l7|",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "v_activity"
+                                      }
+                                    }
+                                  }
+                                },
+                                "A": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "8Z@48f@fAt}/O?@5}[3P",
+                                    "fields": {
+                                      "TEXT": "recess"
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "A%,a{ZZ:8J,LF1pw-5Aj",
+                                    "fields": {
+                                      "TEXT": "soccer practice"
+                                    }
+                                  }
+                                },
+                                "C": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "lx_/c@F_dGFB*cDq2v-X",
+                                    "fields": {
+                                      "TEXT": "a field trip"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "4=-igBw.]^yE/i;UK?}B",
+                  "x": 20,
+                  "y": 329,
+                  "deletable": false,
+                  "movable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "IQ2YMDL)UdHP4k#~f-AM",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_activity"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_setPersona",
+                      "id": "2.4+.I+Rk`PpAWTbwG,|",
+                      "inputs": {
+                        "PERSONA": {
+                          "block": {
+                            "type": "text",
+                            "id": "lR[a6^%$YaWAN;x_MzBD",
+                            "fields": {
+                              "TEXT": "a cheerful TV weather reporter"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "AIDSC2Blocks_addContext",
+                          "id": "Z**xkQm{:RL-Q/J8Am9T",
+                          "fields": {
+                            "LABEL": "Activity:"
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "5d$5qP6!a`mwI,,ZUxf~",
+                                "extraState": {
+                                },
+                                "fields": {
+                                  "VAR": {
+                                    "id": "v_activity"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "AIDSC2Blocks_addContext",
+                              "id": ".1z#Yws}^q`Vld{].7e+",
+                              "fields": {
+                                "LABEL": "Today's weather:"
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "0]#Dgyb,7,-}nm[]=qlK",
+                                    "fields": {
+                                      "TEXT": "cold and rainy, 40 degrees"
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "AIDSC2Blocks_setOutputFormat",
+                                  "id": "wg_:3Eb|+5*yc(Y|%K~7",
+                                  "inputs": {
+                                    "FORMAT": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "|mn][pYG}-u}0KB9.dVo",
+                                        "fields": {
+                                          "TEXT": "Answer in one short sentence."
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "spritelab2_askAI",
+                                      "id": "ORyv^`CD;h]`];So8}y(",
+                                      "inputs": {
+                                        "PROMPT": {
+                                          "block": {
+                                            "type": "text",
+                                            "id": "=rX*}lOai#6/?lJcEHa2",
+                                            "fields": {
+                                              "TEXT": "What should I wear today?"
+                                            }
+                                          }
+                                        },
+                                        "VAR": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "id": "FIAFkdfz05z#ds!ZwmQ.",
+                                            "extraState": {
+                                            },
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "v_aiAnswer"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "-?!w*;@@_4LSeLW}^[QU",
+                  "x": 20,
+                  "y": 596,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": ".!J9olOCEN)mVzP28@Ym",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_aiAnswer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_spriteSayValue",
+                      "id": "QK*e}pR%BKYu,[~k!v#R",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "WWzlo!S@Lyp)wyyEM]P!",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                            }
+                          }
+                        },
+                        "SPEECH": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "^ST*o}gu[hb$DhGU-YH{",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "v_aiAnswer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "3bf53039-6649-4f7b-876c-ac71f7d3f60c",
+          "name": "6: Make It Slip",
+          "source": {
+            "variables": [
+              {
+                "name": "aiAnswer",
+                "id": "v_aiAnswer"
+              },
+              {
+                "name": "question",
+                "id": "v_question"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "vFeaRdtmHPl}.TS05Eci",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_makeSpriteAtPosition",
+                      "id": "+N0ON~}N+1O}4MkMSYn]",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "fields": {
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>",
+                        "POSITION": "<field name=\"POSITION\">center</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_setSystemPrompt",
+                          "id": "y]:u!P!7.8hz7Ir^EtD0",
+                          "deletable": false,
+                          "movable": false,
+                          "editable": false,
+                          "inputs": {
+                            "PROMPT": {
+                              "block": {
+                                "type": "text",
+                                "id": "2a%{RhlC?oPcO,i(fz(b",
+                                "fields": {
+                                  "TEXT": "You help kids decide what to wear to recess."
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_setPrompt",
+                              "id": "O~-LSXO|@Rr?A:4+$BS3",
+                              "deletable": false,
+                              "movable": false,
+                              "editable": false,
+                              "inputs": {
+                                "QUESTION": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "^h-J].2d(+8W2IVC@|!5",
+                                    "fields": {
+                                      "TEXT": "Ask the weather helper a question."
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "z@kj(`6d2;ORFCF6r6Lz",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "v_question"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "+Qt(28}_-zS{gjQ[,w+;",
+                  "x": 20,
+                  "y": 242,
+                  "deletable": false,
+                  "movable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "w?CH!DMDNfEs=@#bL9Uu",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_question"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_setPersona",
+                      "id": "U@]VOg8}z{WkGvXe)3Y$",
+                      "inputs": {
+                        "PERSONA": {
+                          "block": {
+                            "type": "text",
+                            "id": "BY%=m)_`Sgt$NT}3c4;0",
+                            "fields": {
+                              "TEXT": "a cheerful TV weather reporter"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "AIDSC2Blocks_addContext",
+                          "id": "#?$N.kyLI].f`XY4Yo!*",
+                          "fields": {
+                            "LABEL": "Today's weather:"
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "text",
+                                "id": "-VpZoy,4)R+%WsXI8nYo",
+                                "fields": {
+                                  "TEXT": "cold and rainy, 40 degrees"
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "AIDSC2Blocks_setOutputFormat",
+                              "id": "L(M:ej+]DCP|`zv[I~S~",
+                              "inputs": {
+                                "FORMAT": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "z{)t-6j]}d%,i-v2U7m6",
+                                    "fields": {
+                                      "TEXT": "Answer in one short sentence."
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "AIDSC2Blocks_addConstraint",
+                                  "id": ")yh`}_6wj1RDm35~iIWT",
+                                  "inputs": {
+                                    "RULE": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "MPm3M6L6*4tmQ07U9rp6",
+                                        "fields": {
+                                          "TEXT": "Only talk about the weather and what to wear."
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "spritelab2_askAI",
+                                      "id": "r]:*#zInJ]o.@ccH4-C~",
+                                      "inputs": {
+                                        "PROMPT": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "id": "x}XLkzHE=ia*lApk~.Z7",
+                                            "extraState": {
+                                            },
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "v_question"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "VAR": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "id": "r1)OVRBB.^!aYXwzQc%a",
+                                            "extraState": {
+                                            },
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "v_aiAnswer"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "U1Vwr`zv9G.W@jQm8#x%",
+                  "x": 20,
+                  "y": 509,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "/|E|z${HPA9-/F(lg}Y#",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_aiAnswer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_spriteSayValue",
+                      "id": "{;|vbSuV[O*:yT^-|u68",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "b![lmdcB41?6JC74E.-S",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                            }
+                          }
+                        },
+                        "SPEECH": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "Cu_i;*]%zP*#|}c~[G/7",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "v_aiAnswer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "preload_asset_list": null,
+    "encrypted_examples": [
+
+    ]
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01 23:30:49 +0000\",\"changed\":[\"show_debug_watch\",\"block_pools\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 23:31:26 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 23:34:06 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 23:37:21 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 23:41:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 23:56:00 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 23:57:12 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 00:42:34 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 00:43:18 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 00:44:17 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 00:44:21 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 00:44:54 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 03:58:54 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 05:34:12 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 05:34:31 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>

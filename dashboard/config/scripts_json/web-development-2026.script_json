@@ -17,7 +17,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-10-20 22:35:55 UTC",
+    "serialized_at": "2026-12-08 01:02:26 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -14073,6 +14073,788 @@
       "seeding_key": {
         "lesson.key": "Lesson 21: Peer Review and Final Touches",
         "objective.key": "fd092716-7bd6-4ba2-8cf5-0875e305f6a8"
+      }
+    }
+  ],
+  "objectives_script_levels": [
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD Header Size MC_2018_2019_pilot_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "a11c0c95-e956-4ca8-9839-acd922677b9b",
+        "objective.key": "387087e4-5286-4a85-80e9-148fbb3d7854"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L1-L1_2026"
+        ],
+        "lesson.key": "Lesson 1: Exploring Web Pages",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "ac32bc77-cf6e-4df0-ae36-c667f2e1db6b",
+        "objective.key": "6dad8f0a-1559-4dc9-9c21-e9057a6aa252"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L10-L2_2026"
+        ],
+        "lesson.key": "Lesson 10: Mini-Project - Adding Style to a Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "09d2ba07-2268-433d-84f7-7ebc5c18c0c7",
+        "objective.key": "3b4c0302-4739-4a6b-ab5b-cf537762b001"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L10-L2_2026"
+        ],
+        "lesson.key": "Lesson 10: Mini-Project - Adding Style to a Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "09d2ba07-2268-433d-84f7-7ebc5c18c0c7",
+        "objective.key": "778d3746-346b-4f69-b558-733c810d1d66"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L10-L3_2026"
+        ],
+        "lesson.key": "Lesson 10: Mini-Project - Adding Style to a Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "09d2ba07-2268-433d-84f7-7ebc5c18c0c7",
+        "objective.key": "3b4c0302-4739-4a6b-ab5b-cf537762b001"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L10-L3_2026"
+        ],
+        "lesson.key": "Lesson 10: Mini-Project - Adding Style to a Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "09d2ba07-2268-433d-84f7-7ebc5c18c0c7",
+        "objective.key": "778d3746-346b-4f69-b558-733c810d1d66"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L10-L4_2026"
+        ],
+        "lesson.key": "Lesson 10: Mini-Project - Adding Style to a Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "09d2ba07-2268-433d-84f7-7ebc5c18c0c7",
+        "objective.key": "3b4c0302-4739-4a6b-ab5b-cf537762b001"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L10-L4_2026"
+        ],
+        "lesson.key": "Lesson 10: Mini-Project - Adding Style to a Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "09d2ba07-2268-433d-84f7-7ebc5c18c0c7",
+        "objective.key": "778d3746-346b-4f69-b558-733c810d1d66"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L10-L5_2026"
+        ],
+        "lesson.key": "Lesson 10: Mini-Project - Adding Style to a Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "b0bb2089-afdd-4d36-a07e-cce22604f861",
+        "objective.key": "778d3746-346b-4f69-b558-733c810d1d66"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L10-L5_2026"
+        ],
+        "lesson.key": "Lesson 10: Mini-Project - Adding Style to a Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "b0bb2089-afdd-4d36-a07e-cce22604f861",
+        "objective.key": "79fadc67-119c-41d9-b205-17235fcefe9a"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L2-L1_2026"
+        ],
+        "lesson.key": "Lesson 2: Intro to HTML",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "3b925768-d044-4417-a866-130cae71b311",
+        "objective.key": "eec6c8fe-d806-4d2f-a19d-3fd4cab5842d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L2-L2_2026"
+        ],
+        "lesson.key": "Lesson 2: Intro to HTML",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "14bf07fe-7f5c-4986-b311-28af6ec9f0c1",
+        "objective.key": "c9d3555a-f469-4ccb-b876-f4ee33c4522a"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L2-L2_2026"
+        ],
+        "lesson.key": "Lesson 2: Intro to HTML",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "14bf07fe-7f5c-4986-b311-28af6ec9f0c1",
+        "objective.key": "eec6c8fe-d806-4d2f-a19d-3fd4cab5842d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L2-L3_2026"
+        ],
+        "lesson.key": "Lesson 2: Intro to HTML",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "653b184a-87f6-4868-9c24-7ef0d38d4831",
+        "objective.key": "7e959fc2-1c2d-4a65-a113-108ebaf41f01"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L2-L4_2026"
+        ],
+        "lesson.key": "Lesson 2: Intro to HTML",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "653b184a-87f6-4868-9c24-7ef0d38d4831",
+        "objective.key": "7e959fc2-1c2d-4a65-a113-108ebaf41f01"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L2-L5_2026"
+        ],
+        "lesson.key": "Lesson 2: Intro to HTML",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "653b184a-87f6-4868-9c24-7ef0d38d4831",
+        "objective.key": "7e959fc2-1c2d-4a65-a113-108ebaf41f01"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L2-L6_2026"
+        ],
+        "lesson.key": "Lesson 2: Intro to HTML",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "56b3048e-de5e-4c87-a947-b4fa39a3ff34",
+        "objective.key": "7e959fc2-1c2d-4a65-a113-108ebaf41f01"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L2-L7_2026"
+        ],
+        "lesson.key": "Lesson 2: Intro to HTML",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "082439ba-259a-4481-968d-b388c80e3078",
+        "objective.key": "7e959fc2-1c2d-4a65-a113-108ebaf41f01"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L1_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "421c71b2-aae5-4004-9ef6-098eaeb94a29",
+        "objective.key": "387087e4-5286-4a85-80e9-148fbb3d7854"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L2_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "f84db3a5-e91b-4a9c-9a9b-6a491f664363",
+        "objective.key": "387087e4-5286-4a85-80e9-148fbb3d7854"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L2_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "f84db3a5-e91b-4a9c-9a9b-6a491f664363",
+        "objective.key": "d79e0cf7-b0b6-47e5-9031-c9f8fbcd2724"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L3_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "f84db3a5-e91b-4a9c-9a9b-6a491f664363",
+        "objective.key": "387087e4-5286-4a85-80e9-148fbb3d7854"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L3_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "f84db3a5-e91b-4a9c-9a9b-6a491f664363",
+        "objective.key": "d79e0cf7-b0b6-47e5-9031-c9f8fbcd2724"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L5_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "7eb09e80-0dff-43c7-b056-7ca5febf4f0b",
+        "objective.key": "387087e4-5286-4a85-80e9-148fbb3d7854"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L5_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "7eb09e80-0dff-43c7-b056-7ca5febf4f0b",
+        "objective.key": "d79e0cf7-b0b6-47e5-9031-c9f8fbcd2724"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L6_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "7eb09e80-0dff-43c7-b056-7ca5febf4f0b",
+        "objective.key": "387087e4-5286-4a85-80e9-148fbb3d7854"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L6_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "7eb09e80-0dff-43c7-b056-7ca5febf4f0b",
+        "objective.key": "d79e0cf7-b0b6-47e5-9031-c9f8fbcd2724"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L8_weblab2_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "20ee4e1f-b6f0-4e44-84d0-982b8d6b4f9b",
+        "objective.key": "d79e0cf7-b0b6-47e5-9031-c9f8fbcd2724"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L9_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "8fbffc75-5bdb-41f0-89ac-ab7414a84b32",
+        "objective.key": "387087e4-5286-4a85-80e9-148fbb3d7854"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L3-L9_2026"
+        ],
+        "lesson.key": "Lesson 3: Headings and Lists",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "8fbffc75-5bdb-41f0-89ac-ab7414a84b32",
+        "objective.key": "d79e0cf7-b0b6-47e5-9031-c9f8fbcd2724"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L5-L2_2026"
+        ],
+        "lesson.key": "Lesson 5: Mini-Project - HTML Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "4d1ea2db-4555-4073-9d1d-9583c1c40dc9",
+        "objective.key": "149f7963-2e35-493e-966e-0e6ec5b28bdc"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L5-L2_2026"
+        ],
+        "lesson.key": "Lesson 5: Mini-Project - HTML Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "4d1ea2db-4555-4073-9d1d-9583c1c40dc9",
+        "objective.key": "6795b870-8ad4-41fc-b24d-d3642b6b7545"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L5-L3_2026"
+        ],
+        "lesson.key": "Lesson 5: Mini-Project - HTML Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "d8b9838e-2dad-4625-a5b2-82dad58c93e0",
+        "objective.key": "149f7963-2e35-493e-966e-0e6ec5b28bdc"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L5-L3_2026"
+        ],
+        "lesson.key": "Lesson 5: Mini-Project - HTML Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "d8b9838e-2dad-4625-a5b2-82dad58c93e0",
+        "objective.key": "658f3040-1c15-4b87-9cff-d521380160f8"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L5-L3_2026"
+        ],
+        "lesson.key": "Lesson 5: Mini-Project - HTML Web Page",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "d8b9838e-2dad-4625-a5b2-82dad58c93e0",
+        "objective.key": "6795b870-8ad4-41fc-b24d-d3642b6b7545"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L6-L10_2026"
+        ],
+        "lesson.key": "Lesson 6: Styling Text with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "d05f9fe4-689f-416b-8c44-ad777af7002e",
+        "objective.key": "00dee102-9bc7-43aa-9e15-04f9d0f31d4d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L6-L10_2026"
+        ],
+        "lesson.key": "Lesson 6: Styling Text with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "d05f9fe4-689f-416b-8c44-ad777af7002e",
+        "objective.key": "d291babe-18da-462c-9bd4-aef723e9644a"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L6-L2_2026"
+        ],
+        "lesson.key": "Lesson 6: Styling Text with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "6c6c7686-1f5d-4abe-a716-7b23ff445a24",
+        "objective.key": "7b231821-bde9-4223-87ce-9d274d4f67d4"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L6-L3_2026"
+        ],
+        "lesson.key": "Lesson 6: Styling Text with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "24f67124-713a-4152-bb30-9d241d5567e6",
+        "objective.key": "00dee102-9bc7-43aa-9e15-04f9d0f31d4d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L6-L4_2026"
+        ],
+        "lesson.key": "Lesson 6: Styling Text with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "24f67124-713a-4152-bb30-9d241d5567e6",
+        "objective.key": "00dee102-9bc7-43aa-9e15-04f9d0f31d4d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L6-L5_2026"
+        ],
+        "lesson.key": "Lesson 6: Styling Text with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "24f67124-713a-4152-bb30-9d241d5567e6",
+        "objective.key": "00dee102-9bc7-43aa-9e15-04f9d0f31d4d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L6-L6_2026"
+        ],
+        "lesson.key": "Lesson 6: Styling Text with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "24f67124-713a-4152-bb30-9d241d5567e6",
+        "objective.key": "00dee102-9bc7-43aa-9e15-04f9d0f31d4d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L6-L7_2026"
+        ],
+        "lesson.key": "Lesson 6: Styling Text with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "24f67124-713a-4152-bb30-9d241d5567e6",
+        "objective.key": "00dee102-9bc7-43aa-9e15-04f9d0f31d4d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L6-L8_2026"
+        ],
+        "lesson.key": "Lesson 6: Styling Text with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "6a25d89c-25f5-4ef7-bae1-683201dd30ef",
+        "objective.key": "d291babe-18da-462c-9bd4-aef723e9644a"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L6-L9_2026"
+        ],
+        "lesson.key": "Lesson 6: Styling Text with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "51a13c12-fc99-42d9-bc80-e22f29bb34f2",
+        "objective.key": "00dee102-9bc7-43aa-9e15-04f9d0f31d4d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L8-L1_2026"
+        ],
+        "lesson.key": "Lesson 8: Using Images",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "fc6a6fdd-83a6-4709-9e81-8aca6c71920b",
+        "objective.key": "82848c47-a006-4a2f-889d-b200053e4a6d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L8-L2_2026"
+        ],
+        "lesson.key": "Lesson 8: Using Images",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "31e9d386-527a-4112-8c06-69b23b70c1ce",
+        "objective.key": "82848c47-a006-4a2f-889d-b200053e4a6d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L8-L3_2026"
+        ],
+        "lesson.key": "Lesson 8: Using Images",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "31e9d386-527a-4112-8c06-69b23b70c1ce",
+        "objective.key": "9edc48d3-bf7a-4eba-bc16-caf9d850dfb2"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L8-L4_2026"
+        ],
+        "lesson.key": "Lesson 8: Using Images",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "31e9d386-527a-4112-8c06-69b23b70c1ce",
+        "objective.key": "82848c47-a006-4a2f-889d-b200053e4a6d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L8-L5_2026"
+        ],
+        "lesson.key": "Lesson 8: Using Images",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "31e9d386-527a-4112-8c06-69b23b70c1ce",
+        "objective.key": "82848c47-a006-4a2f-889d-b200053e4a6d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L8-L6_2026"
+        ],
+        "lesson.key": "Lesson 8: Using Images",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "31e9d386-527a-4112-8c06-69b23b70c1ce",
+        "objective.key": "82848c47-a006-4a2f-889d-b200053e4a6d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L8-L6_2026"
+        ],
+        "lesson.key": "Lesson 8: Using Images",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "31e9d386-527a-4112-8c06-69b23b70c1ce",
+        "objective.key": "9edc48d3-bf7a-4eba-bc16-caf9d850dfb2"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L8-L7_2026"
+        ],
+        "lesson.key": "Lesson 8: Using Images",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "df1cadf0-de26-4283-95c0-ef15974397c7",
+        "objective.key": "82848c47-a006-4a2f-889d-b200053e4a6d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L8-L8_2026"
+        ],
+        "lesson.key": "Lesson 8: Using Images",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "2c39cbc6-e0dd-4fdc-9eb0-7ed99908d36b",
+        "objective.key": "82848c47-a006-4a2f-889d-b200053e4a6d"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L8-L8_2026"
+        ],
+        "lesson.key": "Lesson 8: Using Images",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "2c39cbc6-e0dd-4fdc-9eb0-7ed99908d36b",
+        "objective.key": "9edc48d3-bf7a-4eba-bc16-caf9d850dfb2"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L9-L2_2026"
+        ],
+        "lesson.key": "Lesson 9: Styling Elements with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "7324cdae-6dcc-49d6-b63a-77fa94d9a4d6",
+        "objective.key": "d0d63d02-8a76-4c92-a307-2a084bf588f4"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L9-L2_2026"
+        ],
+        "lesson.key": "Lesson 9: Styling Elements with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "7324cdae-6dcc-49d6-b63a-77fa94d9a4d6",
+        "objective.key": "e771f08b-26a3-4e10-a6be-e2dd24f531f8"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L9-L3_2026"
+        ],
+        "lesson.key": "Lesson 9: Styling Elements with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "c380ce22-1a9f-4c73-9f8e-9346d02830ca",
+        "objective.key": "e771f08b-26a3-4e10-a6be-e2dd24f531f8"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L9-L4_2026"
+        ],
+        "lesson.key": "Lesson 9: Styling Elements with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "c380ce22-1a9f-4c73-9f8e-9346d02830ca",
+        "objective.key": "e771f08b-26a3-4e10-a6be-e2dd24f531f8"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L9-L5_2026"
+        ],
+        "lesson.key": "Lesson 9: Styling Elements with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "c380ce22-1a9f-4c73-9f8e-9346d02830ca",
+        "objective.key": "d0d63d02-8a76-4c92-a307-2a084bf588f4"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L9-L6_2026"
+        ],
+        "lesson.key": "Lesson 9: Styling Elements with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "c380ce22-1a9f-4c73-9f8e-9346d02830ca",
+        "objective.key": "d0d63d02-8a76-4c92-a307-2a084bf588f4"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L9-L7_2026"
+        ],
+        "lesson.key": "Lesson 9: Styling Elements with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "42a93f09-34ed-4437-91ba-6964a1f62cd6",
+        "objective.key": "d0d63d02-8a76-4c92-a307-2a084bf588f4"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L9-L8_2026"
+        ],
+        "lesson.key": "Lesson 9: Styling Elements with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "7ba48647-7a34-45a8-9e2f-a7527ac1830d",
+        "objective.key": "d0d63d02-8a76-4c92-a307-2a084bf588f4"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "CSD U2L9-L8_2026"
+        ],
+        "lesson.key": "Lesson 9: Styling Elements with CSS",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "7ba48647-7a34-45a8-9e2f-a7527ac1830d",
+        "objective.key": "e771f08b-26a3-4e10-a6be-e2dd24f531f8"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "Social Sleuth_2018_2019_pilot_2026"
+        ],
+        "lesson.key": "Lesson 4: Digital Footprint",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "web-development-2026",
+        "activity_section.key": "db1537d5-3234-4747-9077-9383d0271ac4",
+        "objective.key": "7b157e42-9deb-4e64-9c95-da4f80db499c"
       }
     }
   ],
