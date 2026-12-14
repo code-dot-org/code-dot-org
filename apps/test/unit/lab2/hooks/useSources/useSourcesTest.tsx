@@ -708,4 +708,37 @@ describe('useSources', () => {
       expect(result.current.hasEdited).toBe(false);
     });
   });
+
+  describe('viewing an exemplar', () => {
+    let appOptions: HTMLScriptElement;
+
+    beforeEach(() => {
+      appOptions = document.createElement('script');
+      appOptions.setAttribute(
+        'data-appoptions',
+        JSON.stringify({isViewingExemplar: true})
+      );
+      document.body.appendChild(appOptions);
+    });
+
+    afterEach(() => appOptions.remove());
+
+    it('loads no project, so the exemplar has nothing to overwrite', async () => {
+      const {result} = renderUseSources();
+      await flush();
+
+      expect(mockGetProjectManagerForLevel).not.toHaveBeenCalled();
+      expect(result.current.projectManager).toBeNull();
+      expect(result.current.isEditable).toBe(false);
+    });
+
+    it('saves nothing when the lab updates sources', async () => {
+      const {result} = renderUseSources();
+      await flush();
+
+      act(() => result.current.updateSources({source: 'edited'}));
+
+      expect(fakeManager.save).not.toHaveBeenCalled();
+    });
+  });
 });

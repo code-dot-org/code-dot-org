@@ -10,6 +10,7 @@ import {setPageError} from '@cdo/apps/lab2/lab2Redux';
 import {
   getStandaloneProjectId,
   getAppOptionsEditBlocks,
+  getAppOptionsViewingExemplar,
   getIsLevelEditMode,
 } from '@cdo/apps/lab2/projects/utils';
 import {LabProps} from '@cdo/apps/lab2/types';
@@ -32,6 +33,7 @@ import useShareCheck, {checksOnLoad} from './useShareCheck';
 
 const isToolboxMode = getAppOptionsEditBlocks() === TOOLBOX_BLOCKS;
 const isLevelEditMode = getIsLevelEditMode();
+const isViewingExemplar = !!getAppOptionsViewingExemplar();
 
 /**
  * Returns the level's toolbox as workspace blocks, if in toolbox mode.
@@ -144,14 +146,15 @@ const SpriteLab2Container: React.FunctionComponent<
   }
   const storedForLoad =
     loadedForRef.current === loadKey ? storedSources : undefined;
-  // View only on a project page the user cannot edit, and when a teacher
-  // opens a student's level.
+  // View only on a project page the user cannot edit, when a teacher opens a
+  // student's level, and on an exemplar.
   // A level with no project shows nobody's work, so it is never view only.
   const isViewOnly =
-    !restOutputs.isEditable &&
-    !isShareView &&
-    !readOnlyLevel &&
-    (!!levelProperties.isProjectLevel || !!viewAsUserId);
+    isViewingExemplar ||
+    (!restOutputs.isEditable &&
+      !isShareView &&
+      !readOnlyLevel &&
+      (!!levelProperties.isProjectLevel || !!viewAsUserId));
   // Such a level's start sources may write a scene's world in the packed
   // form (packedWorld.ts). It is expanded here, for readers and for the base
   // an updater builds on, so the rest of the lab only sees the grid.
