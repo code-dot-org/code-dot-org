@@ -61,6 +61,9 @@ const USAGE_ITEMS = [
 const FILES_REMOVED = 'This removes its CSV and metadata files.';
 const PICKER_WARNING =
   'Student projects that chose it in the dataset picker may be lost.';
+const LEVELS_GO_BACK = 'Levels go back to the bundled dataset.';
+const COPY_PICKER_WARNING =
+  'Student projects that chose it in the dataset picker lose any columns only this copy has, and their training.';
 
 function matchesFilters(
   dataset: ListedDataset,
@@ -91,7 +94,9 @@ function deleteDialogText(dataset: ListedDataset) {
   if (dataset.source === 'saved_copy') {
     return {
       title: `Delete the saved copy of ${dataset.name}?`,
-      description: 'Levels go back to the bundled dataset.',
+      description: dataset.isToy
+        ? LEVELS_GO_BACK
+        : `${LEVELS_GO_BACK} ${COPY_PICKER_WARNING}`,
     };
   }
   return {

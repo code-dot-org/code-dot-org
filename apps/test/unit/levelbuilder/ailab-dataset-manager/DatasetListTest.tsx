@@ -185,6 +185,16 @@ describe('DatasetList', () => {
     ).toBeInTheDocument();
   });
 
+  it('warns about student project columns when the dataset picker shows a saved copy', () => {
+    renderList([{...ZOO, isToy: false}]);
+
+    expect(
+      openDeleteDialog('saved copy of New Zoo').getByText(
+        'Levels go back to the bundled dataset. Student projects that chose it in the dataset picker lose any columns only this copy has, and their training.'
+      )
+    ).toBeInTheDocument();
+  });
+
   it('says that deleting a saved copy brings the bundled dataset back', () => {
     renderList([ZOO]);
 
