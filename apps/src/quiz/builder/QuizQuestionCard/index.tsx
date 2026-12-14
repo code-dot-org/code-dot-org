@@ -41,6 +41,7 @@ function toDraft(question: QuizBuilderQuestion): QuizQuestionDraft {
     questionTitle: question.questionTitle,
     description: question.description,
     explanation: question.explanation,
+    standards: question.standards,
   };
   switch (question.type) {
     case 'MultipleChoiceQuestion':

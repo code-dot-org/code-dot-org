@@ -161,6 +161,29 @@ describe('QuizQuestionCard', () => {
     );
   });
 
+  it('saves edited standards', async () => {
+    const standard = {
+      frameworkShortcode: 'csta',
+      frameworkName: 'CSTA',
+      shortcode: '3A-CS-01',
+      description: 'Explain abstractions.',
+    };
+    const {onSave} = renderCard({
+      isExpanded: true,
+      question: {...MULTIPLE_CHOICE_QUESTION, standards: [standard]},
+    });
+
+    fireEvent.click(screen.getByRole('checkbox', {name: /3A-CS-01/}));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', {name: 'Save'}));
+    });
+
+    expect(onSave).toHaveBeenCalledWith(
+      7,
+      expect.objectContaining({standards: []})
+    );
+  });
+
   it('disables Save and Discard until something is edited', () => {
     renderCard({isExpanded: true});
 
