@@ -23,6 +23,7 @@ import {START_SOURCES} from '@cdo/apps/lab2/constants';
 import {useFlaggedImage} from '@cdo/apps/lab2/hooks/useFlaggedImage';
 import useLifecycleNotifier from '@cdo/apps/lab2/hooks/useLifecycleNotifier';
 import {getAppOptionsEditBlocks} from '@cdo/apps/lab2/projects/utils';
+import {isProjectOwner} from '@cdo/apps/lab2/redux/lab2ReduxSelectors';
 import {ProjectSources} from '@cdo/apps/lab2/types';
 import {LifecycleEvent} from '@cdo/apps/lab2/utils/LifecycleNotifier';
 import FlaggedImageModal from '@cdo/apps/sharedComponents/FlaggedImageModal';
@@ -99,8 +100,12 @@ export const Codebridge = React.memo(
       isPredictLevel: !!levelProperties.predictSettings?.isPredictLevel,
       hasSubmittedPredictResponse,
     });
+    const isNotStandaloneProjectOwner =
+      !useAppSelector(isProjectOwner) && !!levelProperties.isProjectLevel;
     const aiTutorDisabled =
-      !!levelProperties.hideAiTutor || aiTutorDisabledByAccess;
+      !!levelProperties.hideAiTutor ||
+      aiTutorDisabledByAccess ||
+      isNotStandaloneProjectOwner;
 
     // Adds keyboard shortcuts for Editor (1), Run (2), and Console (3)
     // which are preceded by Control (Windows/Linux) or Command (macOS).

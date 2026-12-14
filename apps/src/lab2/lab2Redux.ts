@@ -276,6 +276,28 @@ export const setUpWithLevel = createAsyncThunk<
   }
 });
 
+interface ProjectSharingMetadata {
+  appName: LevelProperties['appName'];
+  abuseScore?: number;
+  sharingDisabled?: boolean;
+  shareFailure?: ShareFailure | null;
+  isTeacherOfProjectOwner?: boolean;
+}
+
+function applyProjectSharingMetadata(
+  state: LabState,
+  payload: ProjectSharingMetadata
+) {
+  state.isBlockedAbuse =
+    typeof payload.abuseScore === 'number' &&
+    payload.abuseScore >= ABUSE_SCORE_BLOCK_THRESHOLD;
+  state.shareFailure = payload.shareFailure ?? null;
+  state.projectSharingDisabled =
+    payload.sharingDisabled &&
+    OPEN_ENDED_LAB2_PROJECT_TYPES.includes(payload.appName);
+  state.isTeacherOfProjectOwner = payload.isTeacherOfProjectOwner;
+}
+
 // SLICE
 
 const labSlice = createSlice({
@@ -328,14 +350,16 @@ const labSlice = createSlice({
       state.channel = action.payload.channel;
       state.levelProperties = levelProperties;
       state.initialSources = action.payload.initialSources;
-      state.isBlockedAbuse =
-        typeof action.payload.abuseScore === 'number' &&
-        action.payload.abuseScore >= ABUSE_SCORE_BLOCK_THRESHOLD;
-      state.shareFailure = action.payload.shareFailure ?? null;
-      state.projectSharingDisabled =
-        action.payload.sharingDisabled &&
-        OPEN_ENDED_LAB2_PROJECT_TYPES.includes(levelProperties.appName);
-      state.isTeacherOfProjectOwner = action.payload.isTeacherOfProjectOwner;
+      applyProjectSharingMetadata(state, {
+        ...action.payload,
+        appName: levelProperties.appName,
+      });
+    },
+    setProjectSharingMetadata(
+      state,
+      action: PayloadAction<ProjectSharingMetadata>
+    ) {
+      applyProjectSharingMetadata(state, action.payload);
     },
     setIsShareView(state, action: PayloadAction<boolean>) {
       state.isShareView = action.payload;
@@ -348,9 +372,6 @@ const labSlice = createSlice({
     },
     setPermissions(state, action: PayloadAction<string[]>) {
       state.permissions = action.payload;
-    },
-    setIsTeacherOfProjectOwner(state, action: PayloadAction<boolean>) {
-      state.isTeacherOfProjectOwner = action.payload;
     },
     setIsBlockedAbuse(state, action: PayloadAction<boolean>) {
       state.isBlockedAbuse = action.payload;
@@ -569,8 +590,8 @@ export const {
   onLevelChange,
   setPermissions,
   setChannel,
-  setIsTeacherOfProjectOwner,
   setIsBlockedAbuse,
+  setProjectSharingMetadata,
   setShareFailure,
   setShareCheckPending,
   setIsFullScreenView,

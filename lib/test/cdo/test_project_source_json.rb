@@ -206,6 +206,16 @@ class ProjectSourceJsonTest < Minitest::Test
     refute psj.animation_manifest?
   end
 
+  def test_keeps_a_source_nested_deeper_than_the_default_json_limit
+    deepest = {'type' => 'some_block'}
+    stack = (1..60).inject(deepest) {|below, _| {'type' => 'some_block', 'next' => {'block' => below}}}
+    source = {'source' => {'blocks' => {'blocks' => [stack]}}}.to_json(max_nesting: false)
+
+    psj = ProjectSourceJson.new(source)
+
+    assert_equal source, psj.to_json
+  end
+
   private def assert_equal_json(expected_json, actual_json)
     pretty_expected = JSON.pretty_generate JSON.parse expected_json
     pretty_actual = JSON.pretty_generate JSON.parse actual_json

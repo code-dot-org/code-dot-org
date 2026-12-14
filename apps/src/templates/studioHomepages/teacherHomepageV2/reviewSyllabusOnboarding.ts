@@ -89,7 +89,7 @@ const buildQuizHtml = (
 ): string =>
   `<div class="onboarding-step-content">` +
   `<i class="fa-solid fa-sparkle onboarding-sparkle-icon"></i>` +
-  `<span class="onboarding-step-text">If you're only reviewing one level, CodeAI recommends the Check for Understanding level — look for the purple checkmark — because it offers a quick snapshot of student readiness. Where would you look in this lesson to quickly assess student learning?
+  `<span class="onboarding-step-text">If you're only reviewing one level, CodeAI recommends the Check for Understanding level — look for the black star — because it offers a quick snapshot of student readiness. Where would you look in this lesson to quickly assess student learning?
 </span>` +
   `</div>` +
   `<div class="quiz-options-grid">` +
@@ -168,7 +168,7 @@ const createQuizStep = (
     when: createQuizWhenHandlers(
       tour,
       tourName,
-      'Take another look. The purple checkmark indicator on a level means CodeAI recommends teachers review it.'
+      'Take another look. The black star indicator on a level means CodeAI recommends teachers review it.'
     ),
   };
 };

@@ -1,8 +1,6 @@
 import {ChangeEvent, useCallback, useRef, useState} from 'react';
 
 import {useFlaggedImage} from '@cdo/apps/lab2/hooks/useFlaggedImage';
-import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
-import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import useHiddenFileInput from '@cdo/apps/util/hooks/useHiddenFileInput';
 import {moderateImage} from '@cdo/apps/util/moderateImage';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
@@ -11,6 +9,7 @@ import {downscaleToFit} from '../../ai/images/imageGeneration';
 import {MODEL_OUTPUT_PX, STORED_MAX_PX} from '../../ai/images/modelHelpers';
 import {ImageKind, ImageType} from '../../ai/images/types';
 
+import reportUploadFailure from './reportUploadFailure';
 import type {UploadedImage} from './useImageWriter';
 
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg'];
@@ -25,9 +24,6 @@ const EXTENSIONS: Record<string, string> = {
   'image/png': 'png',
   'image/jpeg': 'jpg',
 };
-
-const errorDetail = (error: unknown) =>
-  error instanceof Error ? error.message : String(error);
 
 export const UPLOAD_ERRORS = {
   tooBig: 'That picture is too big. Pick one smaller than 5 MB.',
@@ -103,15 +99,7 @@ export default function useImageUpload({
   const fail = useCallback(
     (reason: keyof typeof UPLOAD_ERRORS, error?: unknown) => {
       onError(UPLOAD_ERRORS[reason]);
-      analyticsReporter.sendEvent(
-        EVENTS.HOAI2026_IMAGE_UPLOAD_FAILED,
-        {
-          picture: 'uploaded',
-          reason,
-          ...(error !== undefined && {detail: errorDetail(error)}),
-        },
-        true
-      );
+      void reportUploadFailure({picture: 'uploaded', reason, error});
     },
     [onError]
   );
