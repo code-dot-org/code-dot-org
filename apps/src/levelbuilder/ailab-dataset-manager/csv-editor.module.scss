@@ -24,8 +24,6 @@
 .scroller {
   max-height: 480px;
   overflow: auto;
-  border: 1px solid var(--borders-neutral-primary);
-  border-radius: 4px;
 }
 
 .table {
@@ -37,34 +35,46 @@
   td {
     @include typography.body-three;
     margin: 0;
-    padding: var(--spacing-p-xxs) var(--spacing-p-xs);
+    padding: var(--spacing-p-xs) var(--spacing-p-s) var(--spacing-p-xs) 0;
     border: none;
     border-bottom: 1px solid var(--borders-neutral-primary);
     background-color: transparent;
     color: var(--text-neutral-primary);
     text-align: left;
-    vertical-align: top;
+    vertical-align: middle;
     white-space: nowrap;
   }
 
   thead th {
+    @include typography.strong;
     position: sticky;
     z-index: 1;
     top: 0;
-    background-color: var(--background-neutral-secondary);
+    border-bottom-color: var(--borders-neutral-solid);
+    background-color: var(--background-neutral-primary);
+    color: var(--text-neutral-secondary);
   }
 
   tbody th {
     color: var(--text-neutral-secondary);
   }
+
+  label {
+    min-width: 0;
+  }
+
+  input {
+    width: 8rem;
+  }
 }
 
 .cellWithAction {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--spacing-p-xxs);
 }
 
-.emptyCell input {
+// Duplicated class name to ensure precedence over MUI.
+.emptyCell.emptyCell input {
   background-color: var(--background-warning-light);
 }
