@@ -28,7 +28,9 @@
 
 .table {
   margin: 0;
-  border-collapse: collapse;
+  // Collapsed borders stay behind when sticky cells move.
+  border-collapse: separate;
+  border-spacing: 0;
 
   // Resets the site-wide th style.
   th,
@@ -48,7 +50,7 @@
   thead th {
     @include typography.strong;
     position: sticky;
-    z-index: 1;
+    z-index: 2;
     top: 0;
     border-bottom-color: var(--borders-neutral-solid);
     background-color: var(--background-neutral-primary);
@@ -56,7 +58,16 @@
   }
 
   tbody th {
+    position: sticky;
+    z-index: 1;
+    left: 0;
+    background-color: var(--background-neutral-primary);
     color: var(--text-neutral-secondary);
+  }
+
+  thead th:first-child {
+    z-index: 3;
+    left: 0;
   }
 
   label {
